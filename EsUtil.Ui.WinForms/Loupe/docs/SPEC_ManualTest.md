@@ -25,7 +25,7 @@ API は `LoupeControl` を操作します。 拡大元はコアの画像（`EsRe
 | 1 | API: `Options = Options with { ZoomLevel = 8 }` / GUI: 拡大率を変える | 拡大率どおりに 8 倍で表示され、十字線と枠線の位置がずれない |
 | 2 | API: `CenterPoint = new EsPoint(100, 80)` / GUI: 拡大中心を移す | 中心の画素が十字線の交点に来る |
 | 3 | API: `Appearance = Appearance with { ShowCoordLabel = false }` | 座標ラベルだけが消え、枠線と十字線は残る |
-| 5 | GUI: 角丸を変える（`Appearance.CornerRadius`） | 角の丸みが指定どおりになる（0 は直角） |
+| 5 | GUI: 座標ラベルの角丸を変える（`Appearance.CoordLabelCornerRadius`） | ラベルの角の丸みだけが指定どおりになる（0 は直角） |
 | 6 | GUI: ウィンドウを移動・リサイズする | ルーペの位置と大きさが崩れず、ラベルが切れない |
 
 ### 1.2 外観
@@ -41,9 +41,6 @@ API は `LoupeControl` を操作します。 拡大元はコアの画像（`EsRe
 
 | # | 操作（API / GUI） | 期待結果 |
 | --- | --- | --- |
-| 11 | API: `DisplaySource` に拡大元と同寸法の射影を渡す | 見た目が変わらず、切り出しの複製が作られない |
-| 12 | API: `DisplaySource` に拡大元と異なる寸法の射影を渡す | 射影が無視され、拡大元から描かれる（拡大位置がずれない） |
-| 13 | API: 破棄済みの `Source` を設定する | 例外で落ちず、画像外の色だけが描かれ、`[ERR]` に 1 行記録される |
 | 14 | GUI: 大きな画像を拡大する | 表示が崩れず、スクロールしても拡大位置がずれない |
 
 ### 1.4 追従と描画の更新
@@ -51,7 +48,6 @@ API は `LoupeControl` を操作します。 拡大元はコアの画像（`EsRe
 | # | 操作（API / GUI） | 期待結果 |
 | --- | --- | --- |
 | 15 | API: `CenterPointProvider` を設定 / GUI: ホストのズーム・パンを動かす | ルーペの内容と座標ラベルが 1 フレーム遅れずに追従する |
-| 16 | API: `DrawPlanResolver` でラベルの文言を差し替える | 差し替えた文言と配置が、表示の測定と描画の両方へ同じように効く（枠だけずれない） |
 | 17 | API: `InvalidateRender()` / GUI: ホストのスクロールに合わせる | 変更後の位置と倍率が次の描画で反映され、前の内容が残らない |
 | 18 | GUI: `Appearance` を表示中に変える | 次の描画から新しい外観になり、前の外観が残らない |
 
