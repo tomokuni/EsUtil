@@ -43,4 +43,25 @@ public sealed record TextStyle(
             : FontFamily,
         FontSize = TextLimits.CoerceFontSize(FontSize),
     };
+
+    /// <summary>基準から変わった属性だけを、この書式へ重ねた書式を返す。</summary>
+    /// <param name="basis">変換の基準にした書式（変換前）。</param>
+    /// <param name="changed">変換した書式（<paramref name="basis"/> との差分を持つ）。</param>
+    /// <returns>変わった属性だけをこの書式へ書いた書式。</returns>
+    /// <remarks>
+    /// <b>文字単位の書式を保つ</b>: 範囲へ書式を適用するとき、変換していない属性（色・大きさなど）まで
+    /// 変換後の値へ揃えると、範囲内で変えていた書式が失われる。 変換で変わった属性だけを重ねる。
+    /// </remarks>
+    public TextStyle MergeChanges(TextStyle basis, TextStyle changed) => this with
+    {
+        FontFamily = string.Equals(changed.FontFamily, basis.FontFamily, StringComparison.Ordinal)
+            ? FontFamily
+            : changed.FontFamily,
+        FontSize = changed.FontSize == basis.FontSize ? FontSize : changed.FontSize,
+        Color = changed.Color == basis.Color ? Color : changed.Color,
+        IsBold = changed.IsBold == basis.IsBold ? IsBold : changed.IsBold,
+        IsItalic = changed.IsItalic == basis.IsItalic ? IsItalic : changed.IsItalic,
+        IsUnderline = changed.IsUnderline == basis.IsUnderline ? IsUnderline : changed.IsUnderline,
+        IsStrike = changed.IsStrike == basis.IsStrike ? IsStrike : changed.IsStrike,
+    };
 }

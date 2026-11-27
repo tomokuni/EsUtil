@@ -392,17 +392,22 @@ public sealed class TextEditState
     /// <returns>変換した本文（選択が無い・同じ値の場合は同じ実体）。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> または <paramref name="transform"/> が null の場合。</exception>
     /// <remarks>
-    /// <b>切り替えの判断は 1 回だけ行う</b>: 範囲の先頭の書式で「太字にする／戻す」を決め、その値を範囲の全 run へ
-    /// 書く（run ごとに反転すると、範囲の中で太字と通常が入れ替わる）。
+    /// <b>切り替えの判断は 1 回だけ行う</b>: 範囲の先頭の書式で「太字にする／戻す」を決める<br/>
+    /// （run ごとに反転すると、範囲の中で太字と通常が入れ替わる）。<br/>
+    /// <b>変えない属性は run ごとの値を保つ</b>: 変換で変わった属性だけを各 run へ重ねる
+    /// （変換後の書式をそのまま全 run へ書くと、範囲内の色・太字・大きさが範囲の先頭の値へ揃ってしまう）。
     /// </remarks>
     public RichText TransformStyle(RichText text, Func<TextStyle, TextStyle> transform)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(transform);
 
-        var next = transform(ResolveDisplayStyle(text));
+        var basis = ResolveDisplayStyle(text);
+        var next = transform(basis);
         SetTypingStyle(next);
-        return HasSelection ? text.TransformStyle(SelectionStart, SelectionLength, _ => next) : text;
+        return HasSelection
+            ? text.TransformStyle(SelectionStart, SelectionLength, style => style.MergeChanges(basis, next))
+            : text;
     }
 
     /// <summary>選択範囲の文字がすべて条件を満たすかどうかを返す（書式ボタンの押下状態に使う）。</summary>

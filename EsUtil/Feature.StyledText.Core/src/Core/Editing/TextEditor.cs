@@ -331,14 +331,19 @@ public sealed class TextEditor
     /// <param name="transform">現在の書式を受け取って新しい書式を返す関数。</param>
     /// <returns>変わった内容。 本文が変わらない場合は <see cref="TextEditChange.Selection"/>。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="transform"/> が null の場合。</exception>
+    /// <remarks>
+    /// <b>変えない属性は run ごとの値を保つ</b>: 変換で変わった属性だけを範囲の各 run へ重ねる
+    /// （変換後の書式をそのまま書くと、範囲内の色・太字・大きさが基準の値へ揃ってしまう）。
+    /// </remarks>
     public TextEditChange TransformStyle(int start, int length, Func<TextStyle, TextStyle> transform)
     {
         ArgumentNullException.ThrowIfNull(transform);
 
         var at = Math.Clamp(start, 0, _text.PlainText.Length);
-        var next = transform(_text.StyleAt(at));
+        var basis = _text.StyleAt(at);
+        var next = transform(basis);
         _state.SetTypingStyle(next);
-        var change = Commit(_text.TransformStyle(start, length, _ => next));
+        var change = Commit(_text.TransformStyle(start, length, style => style.MergeChanges(basis, next)));
         LogStyleApplied(start, length, change);
         return change;
     }

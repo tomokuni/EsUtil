@@ -50,7 +50,23 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
 
     /// <summary>画像を自分で描くかどうかを取得または設定する。</summary>
     /// <value>プレビューへ重ねるときは <see langword="false"/>（画像と影はプレビューが描く）。</value>
-    public bool ShowImage { get; set; } = true;
+    public bool ShowImage
+    {
+        get => _showImage;
+        set
+        {
+            if (_showImage == value)
+            {
+                return;
+            }
+
+            _showImage = value;
+            InvalidateVisual();
+        }
+    }
+
+    /// <summary>画像を自分で描くかどうか（プロパティの実体）。</summary>
+    private bool _showImage = true;
 
     /// <summary>プレビュー内の画像の表示矩形（DIP）を取得または設定する。</summary>
     /// <value>プレビューが画像を表示している矩形。 未設定の場合は自分の領域いっぱいへ中央寄せで表示する。</value>
@@ -58,7 +74,16 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     public EsRect? PreviewImageRect
     {
         get => ImageRectProvider?.Invoke() ?? _previewImageRect;
-        set => _previewImageRect = value;
+        set
+        {
+            if (Nullable.Equals(_previewImageRect, value))
+            {
+                return;
+            }
+
+            _previewImageRect = value;
+            InvalidateVisual();
+        }
     }
 
     /// <summary>画像の表示矩形を取り直す関数（ホストが設定する）。</summary>

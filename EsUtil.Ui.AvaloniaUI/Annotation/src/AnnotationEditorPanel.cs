@@ -111,6 +111,9 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             IsHitTestVisible = false,
             Focusable = false,
             IsVisible = false,
+            // **位置を丸めない**: レイヤーの本文矩形（元画像ピクセル）と少しでもずれると、
+            // 選択したときに行の位置が 1 画素動いて見える。
+            UseLayoutRounding = false,
             MeasureText = AnnotationPainter.Measure,
             LineHeightFactor = _layer.LineHeightFactor,
             Editor = _layer.Session.Editor,
@@ -545,6 +548,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     public void ShowStylePanel(double x, double y)
     {
         EnsureOutsidePressHook();
+
         _stylePanel.Show(AnnotationPanelKind.StyleEditor, ToOverlayPoint(new Point(x, y)));
         _stylePanel.Constrain(MeasurePanel(AnnotationPanelKind.StyleEditor));
     }
@@ -1010,6 +1014,10 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// <summary>パネルのドラッグを終える。</summary>
     /// <param name="kind">パネルの種別。</param>
     /// <param name="e">ポインターの引数。</param>
+    /// <remarks>
+    /// <b>捕捉はドラッグしたときだけ解放する</b>: 項目（ボタン・入力欄）は押下のたびに自分で捕捉する。
+    /// 捕捉を無条件に外すと項目の押下が取り消され、書式バーのボタンを押しても何も起きない。
+    /// </remarks>
     private void EndPanelDrag(AnnotationPanelKind kind, PointerReleasedEventArgs e)
     {
         if (_pressedRoot is null)
@@ -1019,10 +1027,10 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
 
         var wasDragging = _draggingRoot is not null;
         EndPress(kind);
-        e.Pointer.Capture(null);
 
         if (wasDragging)
         {
+            e.Pointer.Capture(null);
             e.Handled = true;
         }
     }
@@ -1108,6 +1116,11 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             HideTextEditor();
             return;
         }
+
+        // **変換中の文字列は本文コントロールが描く**: 本文へ混ぜて渡すと二重になるため、
+        // 本文は文書の値のまま渡し、変換中の文字列は PreeditText で別に渡す。
+        _textEditor.RichTextValue = bubble.Text;
+        _textEditor.SourceToClientScaling = _layer.SourceToClientScaling;
 
         // **変換中の文字列は本文コントロールが描く**: 本文へ混ぜて渡すと二重になるため、
         // 本文は文書の値のまま渡し、変換中の文字列は PreeditText で別に渡す。

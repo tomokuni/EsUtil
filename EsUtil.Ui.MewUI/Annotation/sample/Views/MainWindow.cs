@@ -24,6 +24,9 @@ internal static class MainWindow
     /// <summary>生成した画像（コントロールが参照するため、静的で保持する）。</summary>
     private static readonly EsBitmap s_image = TestImageFactory.Create();
 
+    /// <summary>差し替え用の画像（押すたびに作ると解放されないため保持する）。</summary>
+    private static EsReadOnlyBitmap? s_replacedImage;
+
     /// <summary>注釈ファイルを書き出す元画像のパス（保存と読み込みで同じパスを使う）。</summary>
     private static readonly string s_imagePath =
         Path.Combine(Path.GetTempPath(), "esutil-annotation-sample.png");
@@ -86,6 +89,7 @@ internal static class MainWindow
 
         // プロパティ設定（対象コントロールの公開プロパティ。 並びは他 UI と共通）
         var properties = new StackPanel().Vertical().Spacing(6).Children(
+            SampleSettings.Slider("表示倍率", 1.0, 0.5, 4.0, 0.25, true, ApplyZoom),
             SampleSettings.Slider("行間の倍率", AnnotationPresenter.LineHeightFactorDefault, 1.0, 2.0, 0.05, true,
                 value => layer.LineHeightFactor = value),
             SampleSettings.Slider("枠線の太さ", defaults.FrameAppearance.BorderThickness, 1, 16, 1, true,
@@ -141,7 +145,9 @@ internal static class MainWindow
                 ("再描画を要求", () => layer.InvalidateRender())),
             SampleSettings.Buttons(
                 ("合成画像を保存", () => SaveComposed()),
-                ("当たり判定（位置 200,200）", () => ShowHitTest())));
+                ("当たり判定（位置 200,200）", () => ShowHitTest()),
+                ("破棄済みの画像を設定", () => SetDisposedSource()),
+                ("画像を差し替える（注釈を消す）", () => ReplaceImage())));
 
         // ── サンプル設定（サンプルアプリの外観と状態） ──
         var samples = new StackPanel().Vertical().Spacing(6).Children(
@@ -176,6 +182,35 @@ internal static class MainWindow
         };
 
         return window;
+
+        // プレビューの表示倍率を変える（画像の表示矩形をレイヤーへ渡し、注釈を画像と一緒に拡大・縮小する）
+        void ApplyZoom(double zoom)
+        {
+            editor.Width = s_image.Width * zoom;
+            editor.Height = s_image.Height * zoom;
+            layer.PreviewImageRect = new EsRect(0, 0, editor.Width, editor.Height);
+        }
+
+        // 破棄済みの画像を渡しても落ちないことを確かめる（描画は画像なしとして扱う）
+        void SetDisposedSource()
+        {
+            var disposed = EsReadOnlyBitmap.Create(320, 240);
+            disposed.Dispose();
+            layer.Source = disposed;
+            status.Text = "破棄済みの画像を設定しました。";
+        }
+
+        // 画像を差し替える（前の画像の注釈は残さない）
+        void ReplaceImage()
+        {
+            s_replacedImage?.Dispose();
+            s_replacedImage = EsReadOnlyBitmap.Create(s_image.Width / 2, s_image.Height / 2);
+            layer.Source = s_replacedImage;
+            layer.SourcePixelWidth = s_replacedImage.Width;
+            layer.SourcePixelHeight = s_replacedImage.Height;
+            layer.Document = core.CreateDocument(s_replacedImage.Width, s_replacedImage.Height, "replaced.png");
+            status.Text = $"画像を差し替えました。 注釈={layer.Document.Items.Length} 件";
+        }
 
         // 新規作成時の既定値を変える（既存の注釈は変わらない）
         void ApplyDraft(Func<AnnotationDraftDefaults, AnnotationDraftDefaults> update)
@@ -213,8 +248,11 @@ internal static class MainWindow
 
         void SaveAnnotations()
         {
-            core.SaveForImage(s_imagePath, layer.Document);
-            status.Text = $"保存: {AnnotationJson.GetDocumentPath(s_imagePath)}";
+            // 0 件のときの後始末（付随ファイルの削除）はコアが単一所有する
+            core.SaveOrRemoveCompanionFiles(s_imagePath, layer.Document, SaveComposed);
+            status.Text = layer.Document.Items.Length == 0
+                ? "注釈が 0 件のため付随ファイルを削除しました。"
+                : $"保存: {AnnotationJson.GetDocumentPath(s_imagePath)}";
         }
 
         void LoadAnnotations()
