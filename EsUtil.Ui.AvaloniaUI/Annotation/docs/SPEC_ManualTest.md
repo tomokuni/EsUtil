@@ -87,8 +87,8 @@ API は `AnnotationEditorPanel` の `Layer`（`AnnotationLayerControl`）と `An
 | 31 | API: `layer.AddBubble(new EsRect(520, 340, 380, 170), "文字")` / GUI: 追加メニューから吹き出しを選ぶ | 吹き出しと本文が表示され、本文の上で編集を始められる |
 | 32 | API: `layer.AddFrameAt(EsPoint dip)` / GUI: 何もない場所を右クリックして追加する | 押した位置を左上とする既定の大きさで追加される |
 | 33 | GUI: 注釈の本体を押す | 選択され、選択枠と 8 方向のハンドルが出る |
-| 34 | GUI: 注釈の無い場所を押してドラッグする | 選択が解除され、操作がプレビュー（パン）へ渡る（`PreviewGestureRequested`） |
-| 35 | GUI: 注釈の無い場所を右クリックする | 注釈の追加メニューが出る（`AddMenuRequested`） |
+| 34 | GUI: 注釈の無い場所を押してドラッグする | 選択が解除され、状態表示に渡した操作（`プレビューへ渡す: 種類 位置=(x, y)`）が出る（`PreviewGestureRequested`。 パンの実行はホストの仕事） |
+| 35 | GUI: 注釈の無い場所を右クリックする | `AddMenuRequested` が出て、状態表示に押した位置（`追加メニュー: (x, y)`）が出る（メニューの表示はホストの仕事） |
 | 36 | GUI: 注釈を右クリックする | 外観と本文の書式の編集が出る（未選択なら先に選択される） |
 | 37 | API: `layer.SelectedId = null` / GUI: 選択を解除する | 選択枠とハンドルが消え、`SelectionChanged` が出る |
 

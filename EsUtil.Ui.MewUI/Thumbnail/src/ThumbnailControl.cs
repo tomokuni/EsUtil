@@ -246,6 +246,7 @@ public sealed class ThumbnailControl : Panel
         tile.MouseDoubleClick += _ =>
         {
             _selection.Select(index, _items.Count);
+            _log.LogItemActivated(index, tile.Tag);
             ItemActivated?.Invoke(this, new ThumbnailActivatedEventArgs(index, tile.Tag));
         };
 

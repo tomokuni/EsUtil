@@ -75,6 +75,22 @@ internal static partial class ThumbnailLogMessage
         logger.LogSettingChangedTrace(name, Describe(oldValue), Describe(newValue));
     }
 
+    /// <summary>項目の活性化（ダブルクリック）を記録する。</summary>
+    /// <remarks>LogLevel: Information<br/>出力書式: <c>[Thumbnail] 活性化: 添字={Index} タグ={Tag:l}</c></remarks>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="index">活性化した項目の添字。</param>
+    /// <param name="tag">項目のタグ（未設定は null）。</param>
+    [LoggerMessage(LogLevel.Information, "{Prefix:l} 活性化: 添字={Index} タグ={Tag:l}")]
+    private static partial void LogItemActivatedCore(this ILogger logger, string prefix, int index, string? tag);
+
+    /// <summary>項目の活性化（ダブルクリック）を記録する。</summary>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="index">活性化した項目の添字。</param>
+    /// <param name="tag">項目のタグ（未設定は null）。</param>
+    internal static void LogItemActivated(this ILogger logger, int index, object? tag)
+        => logger.LogItemActivatedCore(Prefix, index, tag?.ToString() ?? "null");
+
     /// <summary>項目数の変更を記録する（同数では出力しない）。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="oldValue">変更前の項目数。</param>

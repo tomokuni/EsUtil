@@ -176,6 +176,14 @@ public sealed class MainWindow : Window
 
         layer.SelectionChanged += (_, _) => UpdateStatus();
         layer.DocumentChanged += (_, _) => UpdateStatus();
+
+        // プレビューへの操作の受け渡しはホストの仕事（サンプルは渡された操作と位置を状態へ出す）
+        layer.PreviewGestureRequested += (_, e) =>
+            _status.Text = $"プレビューへ渡す: {e.Gesture} 位置=({e.X:0.#}, {e.Y:0.#}) 回数={e.ClickCount}";
+
+        // 追加メニューの表示はホストの仕事（サンプルは要求された位置を状態へ出す）
+        layer.AddMenuRequested += (_, e) =>
+            _status.Text = $"追加メニュー: ({e.X:0.#}, {e.Y:0.#})";
         UpdateStatus();
 
         var content = new ScrollViewer

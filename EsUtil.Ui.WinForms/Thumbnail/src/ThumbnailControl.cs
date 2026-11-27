@@ -310,7 +310,7 @@ public sealed class ThumbnailControl : ScrollableControl
         if (index >= 0 && index < _items.Count)
         {
             var previous = _items[index].Caption;
-            _items[index].Caption = caption;
+            _items[index].SetCaption(caption);
             Invalidate();
             _log.LogSettingChangedTrace(
                 $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption));
@@ -627,6 +627,7 @@ public sealed class ThumbnailControl : ScrollableControl
         }
 
         _selection.Select(index, _items.Count);
+        _log.LogItemActivated(index, _items[index].Tag);
         ItemActivated?.Invoke(this, new ThumbnailActivatedEventArgs(index, _items[index].Tag));
     }
 
@@ -727,8 +728,20 @@ public sealed class ThumbnailControl : ScrollableControl
         /// <summary>表示する名前。</summary>
         public string Caption { get; set; } = caption;
 
+        /// <summary>利用者が渡したツールヒントの本文（null または空は名前だけを出す）。</summary>
+        private readonly string? _toolTipText = toolTip;
+
         /// <summary>ツールヒント（省略していない名前 + ホストの付加情報）。</summary>
-        public string ToolTip { get; } = string.IsNullOrEmpty(toolTip) ? caption : $"{caption}{Environment.NewLine}{toolTip}";
+        public string ToolTip { get; private set; } =
+            string.IsNullOrEmpty(toolTip) ? caption : $"{caption}{Environment.NewLine}{toolTip}";
+
+        /// <summary>名前を差し替える（ツールヒントも追随させる）。</summary>
+        /// <param name="caption">新しい名前。</param>
+        public void SetCaption(string caption)
+        {
+            Caption = caption;
+            ToolTip = string.IsNullOrEmpty(_toolTipText) ? caption : $"{caption}{Environment.NewLine}{_toolTipText}";
+        }
 
         /// <summary>2 回押しの通知へ渡す任意の値。</summary>
         public object? Tag { get; } = tag;

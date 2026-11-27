@@ -38,6 +38,9 @@ internal sealed class ThumbnailTile : Panel
     private static TextBlock CreateToolTip(string text)
         => new() { Text = text, MaxWidth = ToolTipMaxWidth, TextWrapping = TextWrapping.Wrap };
 
+    /// <summary>利用者が渡したツールヒントの本文（null または空は名前だけを出す）。</summary>
+    private readonly string? _toolTip;
+
     /// <summary>サムネイル 1 件分の要素を生成する。</summary>
     /// <param name="image">表示する画像。 null の場合は画像を描かない。</param>
     /// <param name="caption">表示する名前。</param>
@@ -50,13 +53,8 @@ internal sealed class ThumbnailTile : Panel
 
         Add(_viewport);
         Add(_label);
-        // ツールヒントには省略していない名前を出す（折り返して全体を読めるようにする）。
-        // 子の要素がポインターを受け取るため、子にも同じ内容を設定する（親をたどって解決する実装に依存しない）
-        var tipText = string.IsNullOrEmpty(toolTip) ? caption : $"{caption}{Environment.NewLine}{toolTip}";
-        ToolTip = CreateToolTip(tipText);
-        _viewport.ToolTip = CreateToolTip(tipText);
-        _label.ToolTip = CreateToolTip(tipText);
 
+        _toolTip = toolTip;
         SetImage(image);
         SetCaption(caption);
     }
@@ -87,7 +85,18 @@ internal sealed class ThumbnailTile : Panel
     {
         Caption = caption;
         _label.Text = caption;
+        UpdateToolTip();
         InvalidateMeasure();
+    }
+
+    /// <summary>ツールヒントの内容を名前と本文から組み立て直す。</summary>
+    /// <remarks>名を差し替えたときに古い名前が残らないよう、名を書き換える経路から呼ぶ。<br/>子の要素がポインターを受け取るため、子にも同じ内容を設定する（親をたどって解決する実装に依存しない）。</remarks>
+    private void UpdateToolTip()
+    {
+        var text = string.IsNullOrEmpty(_toolTip) ? Caption : $"{Caption}{Environment.NewLine}{_toolTip}";
+        ToolTip = CreateToolTip(text);
+        _viewport.ToolTip = CreateToolTip(text);
+        _label.ToolTip = CreateToolTip(text);
     }
 
     /// <summary>描画計画を適用する。</summary>

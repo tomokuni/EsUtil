@@ -42,6 +42,9 @@ internal sealed partial class ThumbnailTile : Grid
     private static TextBlock CreateToolTip(string text)
         => new() { Text = text, MaxWidth = ToolTipMaxWidth, TextWrapping = TextWrapping.Wrap };
 
+    /// <summary>利用者が渡したツールヒントの本文（null または空は名前だけを出す）。</summary>
+    private readonly string? _toolTip;
+
     /// <summary>表示する画像。</summary>
     private EsReadOnlyBitmap? _source;
 
@@ -55,19 +58,16 @@ internal sealed partial class ThumbnailTile : Grid
         Tag = tag;
         Caption = caption;
 
-        // 入力は一覧が位置から判定する（子要素のヒット テストに依存しない）
-        IsHitTestVisible = false;
+        // 入力は一覧が位置から判定する（子要素のヒット テストに依存しない）が、
+        // ツールヒントは要素がポインターを受け取って初めて出るため、本要素だけは受け取る
+        Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
         _viewport.IsHitTestVisible = false;
         _label.IsHitTestVisible = false;
 
         Children.Add(_viewport);
         Children.Add(_label);
-        // ツールヒントには省略していない名前を出す（折り返して全体を読めるようにする）。
-        // 子はポインターを受け取らない（IsHitTestVisible = false）ため、項目の親にだけ設定する
-        // （子ごとに持つと、項目数 × 3 個の TextBlock を一覧の分だけ確保することになる）
-        var tipText = string.IsNullOrEmpty(toolTip) ? caption : $"{caption}{Environment.NewLine}{toolTip}";
-        ToolTipService.SetToolTip(this, CreateToolTip(tipText));
 
+        _toolTip = toolTip;
         SetImage(image);
         SetCaption(caption);
     }
@@ -93,8 +93,16 @@ internal sealed partial class ThumbnailTile : Grid
     {
         Caption = caption;
         _label.Text = caption;
+        UpdateToolTip();
         InvalidateMeasure();
     }
+
+    /// <summary>ツールヒントの内容を名前と本文から組み立て直す。</summary>
+    /// <remarks>名を差し替えたときに古い名前が残らないよう、名を書き換える経路から呼ぶ。</remarks>
+    private void UpdateToolTip()
+        => ToolTipService.SetToolTip(
+            this,
+            CreateToolTip(string.IsNullOrEmpty(_toolTip) ? Caption : $"{Caption}{Environment.NewLine}{_toolTip}"));
 
     /// <summary>描画計画を適用する。</summary>
     /// <param name="plan">1 件分の描画計画。</param>

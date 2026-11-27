@@ -367,6 +367,7 @@ public sealed partial class ThumbnailControl : Grid
         }
 
         _selection.Select(index, _items.Count);
+        _log.LogItemActivated(index, _items[index].Tag);
         ItemActivated?.Invoke(this, new ThumbnailActivatedEventArgs(index, _items[index].Tag));
     }
 

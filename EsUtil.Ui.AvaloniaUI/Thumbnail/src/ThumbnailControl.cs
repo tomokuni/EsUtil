@@ -372,6 +372,7 @@ public sealed class ThumbnailControl : ScrollViewer
         }
 
         _selection.Select(index, _panel.Items.Count);
+        _log.LogItemActivated(index, _panel.Items[index].Tag);
         ItemActivated?.Invoke(this, new ThumbnailActivatedEventArgs(index, _panel.Items[index].Tag));
     }
 
