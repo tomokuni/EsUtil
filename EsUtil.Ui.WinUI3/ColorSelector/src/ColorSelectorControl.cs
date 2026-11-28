@@ -116,40 +116,40 @@ public sealed partial class ColorSelectorControl : UserControl
     private static readonly (string Key, Func<ColorSelectorControl, Brush?> Resolve)[] s_themeColors =
     [
         // 3 UI で共通の意味を持つ色（同じ名前・同じ順）
-        ("背景", static _ => ResolveThemeResource("ApplicationPageBackgroundThemeBrush")),
-        ("レイヤー", static _ => ResolveThemeResource("LayerFillColorDefaultBrush")),
-        ("カード", static _ => ResolveThemeResource("CardBackgroundFillColorDefaultBrush")),
-        ("コントロールの背景", static _ => ResolveThemeResource("ControlFillColorDefaultBrush")),
-        ("コントロールの枠線", static _ => ResolveThemeResource("ControlStrokeColorDefaultBrush")),
-        ("区切り線", static _ => ResolveThemeResource("DividerStrokeColorDefaultBrush")),
-        ("文字", static control => ResolveThemeResource("TextFillColorPrimaryBrush") ?? control._combo.Foreground),
-        ("副次テキスト", static _ => ResolveThemeResource("TextFillColorSecondaryBrush")),
-        ("無効の文字", static _ => ResolveThemeResource("TextFillColorDisabledBrush")),
-        ("無効の背景", static _ => ResolveThemeResource("ControlFillColorDisabledBrush")),
+        ("背景", static control => ResolveThemeResource(control, "ApplicationPageBackgroundThemeBrush")),
+        ("レイヤー", static control => ResolveThemeResource(control, "LayerFillColorDefaultBrush")),
+        ("カード", static control => ResolveThemeResource(control, "CardBackgroundFillColorDefaultBrush")),
+        ("コントロールの背景", static control => ResolveThemeResource(control, "ControlFillColorDefaultBrush")),
+        ("コントロールの枠線", static control => ResolveThemeResource(control, "ControlStrokeColorDefaultBrush")),
+        ("区切り線", static control => ResolveThemeResource(control, "DividerStrokeColorDefaultBrush")),
+        ("文字", static control => ResolveThemeResource(control, "TextFillColorPrimaryBrush") ?? control._combo.Foreground),
+        ("副次テキスト", static control => ResolveThemeResource(control, "TextFillColorSecondaryBrush")),
+        ("無効の文字", static control => ResolveThemeResource(control, "TextFillColorDisabledBrush")),
+        ("無効の背景", static control => ResolveThemeResource(control, "ControlFillColorDisabledBrush")),
         ("アクセント", static _ => ResolveAccentBrush()),
-        ("アクセント（淡）", static _ => ResolveThemeResource("SystemAccentColorLight1")),
-        ("アクセント（濃）", static _ => ResolveThemeResource("SystemAccentColorDark1")),
-        ("アクセント文字", static _ => ResolveThemeResource("AccentTextFillColorPrimaryBrush")),
-        ("アクセント上の文字", static _ => ResolveThemeResource("TextOnAccentFillColorPrimaryBrush")),
-        ("選択の背景", static _ => ResolveThemeResource("SystemControlHighlightAccentBrush")),
-        ("ホバーの背景", static _ => ResolveThemeResource("SubtleFillColorSecondaryBrush")),
-        ("押下の背景", static _ => ResolveThemeResource("ControlFillColorSecondaryBrush")),
-        ("フォーカス", static _ => ResolveThemeResource("FocusStrokeColorOuterBrush")),
-        ("エラー", static _ => ResolveThemeResource("SystemFillColorCriticalBrush")),
+        ("アクセント（淡）", static control => ResolveThemeResource(control, "SystemAccentColorLight1")),
+        ("アクセント（濃）", static control => ResolveThemeResource(control, "SystemAccentColorDark1")),
+        ("アクセント文字", static control => ResolveThemeResource(control, "AccentTextFillColorPrimaryBrush")),
+        ("アクセント上の文字", static control => ResolveThemeResource(control, "TextOnAccentFillColorPrimaryBrush")),
+        ("選択の背景", static control => ResolveThemeResource(control, "SystemControlHighlightAccentBrush")),
+        ("ホバーの背景", static control => ResolveThemeResource(control, "SubtleFillColorSecondaryBrush")),
+        ("押下の背景", static control => ResolveThemeResource(control, "ControlFillColorSecondaryBrush")),
+        ("フォーカス", static control => ResolveThemeResource(control, "FocusStrokeColorOuterBrush")),
+        ("エラー", static control => ResolveThemeResource(control, "SystemFillColorCriticalBrush")),
 
         // WinUI 3 にしか無い色
-        ("三次テキスト", static _ => ResolveThemeResource("TextFillColorTertiaryBrush")),
-        ("成功", static _ => ResolveThemeResource("SystemFillColorSuccessBrush")),
-        ("注意", static _ => ResolveThemeResource("SystemFillColorCautionBrush")),
-        ("成功の背景", static _ => ResolveThemeResource("SystemFillColorSuccessBackgroundBrush")),
-        ("注意の背景", static _ => ResolveThemeResource("SystemFillColorCautionBackgroundBrush")),
-        ("危険の背景", static _ => ResolveThemeResource("SystemFillColorCriticalBackgroundBrush")),
-        ("スモーク", static _ => ResolveThemeResource("SmokeFillColorDefaultBrush")),
-        ("強調の枠線", static _ => ResolveThemeResource("ControlStrongStrokeColorDefaultBrush")),
-        ("サーフェスの枠線", static _ => ResolveThemeResource("SurfaceStrokeColorDefaultBrush")),
-        ("アクセント（より淡）", static _ => ResolveThemeResource("SystemAccentColorLight2")),
-        ("アクセント（より濃）", static _ => ResolveThemeResource("SystemAccentColorDark2")),
-        ("アプリの背景（濃）", static _ => ResolveThemeResource("SolidBackgroundFillColorBaseAltBrush")),
+        ("三次テキスト", static control => ResolveThemeResource(control, "TextFillColorTertiaryBrush")),
+        ("成功", static control => ResolveThemeResource(control, "SystemFillColorSuccessBrush")),
+        ("注意", static control => ResolveThemeResource(control, "SystemFillColorCautionBrush")),
+        ("成功の背景", static control => ResolveThemeResource(control, "SystemFillColorSuccessBackgroundBrush")),
+        ("注意の背景", static control => ResolveThemeResource(control, "SystemFillColorCautionBackgroundBrush")),
+        ("危険の背景", static control => ResolveThemeResource(control, "SystemFillColorCriticalBackgroundBrush")),
+        ("スモーク", static control => ResolveThemeResource(control, "SmokeFillColorDefaultBrush")),
+        ("強調の枠線", static control => ResolveThemeResource(control, "ControlStrongStrokeColorDefaultBrush")),
+        ("サーフェスの枠線", static control => ResolveThemeResource(control, "SurfaceStrokeColorDefaultBrush")),
+        ("アクセント（より淡）", static control => ResolveThemeResource(control, "SystemAccentColorLight2")),
+        ("アクセント（より濃）", static control => ResolveThemeResource(control, "SystemAccentColorDark2")),
+        ("アプリの背景（濃）", static control => ResolveThemeResource(control, "SolidBackgroundFillColorBaseAltBrush")),
     ];
 
     // ====================================================================
@@ -1423,8 +1423,11 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <param name="e">イベント引数。</param>
     private void OnTextLostFocus(object sender, RoutedEventArgs e)
     {
-        var valid = ColorValidation.IsValid(_selectedColor, ResolveCustomNameValue);
-        _log.LogLostFocus(_selectedColor, valid);
+        // **入力中の文字を検証する**: 保存値（最後の有効値）を見ると常に有効になり、
+        // 無効な入力を戻せない（実測）。
+        var text = _editableBox?.Text ?? _combo.Text;
+        var valid = ColorValidation.IsValid(text, ResolveCustomNameValue);
+        _log.LogLostFocus(text, valid);
         if (ColorValidation.ShouldRecover(valid, hasLastValid: true))
         {
             ApplyColor(_selectedColor, raiseChanged: false);
@@ -1472,6 +1475,14 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         _log.LogSettingChanged(nameof(SelectedColor), _selectedColor, normalized);
+
+        // **無効な入力は保存値にしない**: 最後の有効値を残す（保存値まで無効な文字列にすると、
+        // フォーカスを外したときに戻す先が無くなる。実測）。
+        if (state.HasError)
+        {
+            return;
+        }
+
         var changed = !string.Equals(_selectedColor, normalized, StringComparison.Ordinal);
         _selectedColor = normalized;
         if (changed && raiseChanged)
@@ -1601,22 +1612,86 @@ public sealed partial class ColorSelectorControl : UserControl
     }
 
     /// <summary>テーマの資源をブラシとして取得する。</summary>
+    /// <param name="control">テーマを決めるコントロール（そのときの実際のテーマを使う）。</param>
     /// <param name="key">資源のキー。</param>
     /// <returns>ブラシ。 取得できない場合は null。</returns>
-    private static Brush? ResolveThemeResource(string key)
+    /// <remarks>
+    /// <b>テーマ辞書を先に引く</b>: <see cref="Application.Resources"/> の直下は既定（明色）の値であり、
+    /// ルート要素の <c>RequestedTheme</c> をダークにしても直下の値は切り替わらない（実測）。
+    /// 実際のテーマに対応する <c>Light</c> / <c>Default</c>（ダーク）の辞書から引き、無い場合だけ直下へ戻す。
+    /// </remarks>
+    private static Brush? ResolveThemeResource(ColorSelectorControl control, string key)
     {
-        if (Application.Current?.Resources.TryGetValue(key, out var value) != true)
+        if (Application.Current is not { } application)
         {
             return null;
         }
 
-        return value switch
+        // **キーは "Default" がダーク**（WinUI 3 のテーマ辞書は Default / Light / HighContrast。
+        // "Dark" というキーは無い）。 実際のテーマがダークなら Default を引く。
+        var themeKey = control.ActualTheme == ElementTheme.Light ? "Light" : "Default";
+
+        // **結合した辞書の中まで探す**: XamlControlsResources は自分の ThemeDictionaries を持ち、
+        // アプリの Resources.ThemeDictionaries には現れない（実測: 空だった）。
+        if (FindThemeResource(application.Resources, themeKey, key) is { } themedBrush)
+        {
+            return themedBrush;
+        }
+
+        return application.Resources.TryGetValue(key, out var value) ? ToBrush(value) : null;
+    }
+
+    /// <summary>結合した辞書を含めて、テーマ辞書から資源を探す。</summary>
+    /// <param name="resources">探す辞書。</param>
+    /// <param name="themeKey">テーマ辞書のキー（<c>Light</c> / <c>Default</c>）。</param>
+    /// <param name="key">資源のキー。</param>
+    /// <returns>見つかったブラシ。 見つからない場合は null。</returns>
+    /// <remarks>
+    /// <b>テーマ辞書の <c>TryGetValue</c> は使わない</b>: ツリーに載っていない辞書では、
+    /// キーと値があっても <c>false</c> を返す（実測: アプリの辞書も結合した辞書も同様）。
+    /// 列挙してキーを照合する。
+    /// </remarks>
+    private static Brush? FindThemeResource(ResourceDictionary resources, string themeKey, string key)
+    {
+        foreach (var themeEntry in resources.ThemeDictionaries)
+        {
+            if (themeEntry.Key is string name
+                && string.Equals(name, themeKey, StringComparison.Ordinal)
+                && themeEntry.Value is ResourceDictionary themeDictionary)
+            {
+                foreach (var entry in themeDictionary)
+                {
+                    if (entry.Key is string entryKey
+                        && string.Equals(entryKey, key, StringComparison.Ordinal)
+                        && ToBrush(entry.Value) is { } brush)
+                    {
+                        return brush;
+                    }
+                }
+            }
+        }
+
+        foreach (var merged in resources.MergedDictionaries)
+        {
+            if (FindThemeResource(merged, themeKey, key) is { } result)
+            {
+                return result;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>資源の値をブラシへ写す（ブラシでない値は色として扱う）。</summary>
+    /// <param name="value">資源の値。</param>
+    /// <returns>ブラシ。 ブラシへ写せない場合は null。</returns>
+    private static Brush? ToBrush(object? value)
+        => value switch
         {
             Brush brush => brush,
             Windows.UI.Color color => new SolidColorBrush(color),
             _ => null,
         };
-    }
 
     /// <summary>テーマのアクセント色を取得する。</summary>
     /// <returns>アクセント色のブラシ。 取得できない場合は null。</returns>

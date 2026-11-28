@@ -82,6 +82,17 @@ public class ColorSelectorControlTests
     }
 
     [Fact]
+    internal void SelectedColor_無効な値は最後の有効値を残す()
+    {
+        var control = new ColorSelectorControl { SelectedColor = "Red" };
+
+        control.SelectedColor = "NotAColor";
+
+        Assert.True(control.HasValidationError);
+        Assert.Equal("#FFFF0000", control.SelectedColor);
+    }
+
+    [Fact]
     internal void SelectedColor_空文字はエラーにならない()
     {
         var control = new ColorSelectorControl { SelectedColor = "" };
