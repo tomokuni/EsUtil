@@ -282,15 +282,11 @@ public sealed partial class MarqueeControl : Panel
         return cached;
     }
 
-    /// <summary>保持している描画計画を取得する（未解決の場合のみ解決する）。</summary>
-    /// <param name="clientSize">描画領域のサイズ（DIP。 未解決時の解決にだけ使う）。</param>
+    /// <summary>そのフレームの描画計画を解決する。</summary>
+    /// <param name="clientSize">描画領域のサイズ（DIP）。</param>
     /// <returns>そのフレームの描画計画。</returns>
     /// <remarks>
-    /// 描画フェーズ（<c>RenderShapes</c>）は配置フェーズが解決した値をそのまま使う<br/>
-    /// （配置と描画で基準サイズが丸めによりわずかに違っても、1 フレームの解決を 2 回にしない）。
-    /// </remarks>
-    /// <remarks>
-    /// <b>キャッシュは尺寸ごとに判定する</b>: 保持した計画をそのまま返すと、初回の配置（尺寸 0）で解決した
+    /// <b>寸法ごとに解決し直す</b>: 保持した計画をそのまま返すと、初回の配置（寸法 0）で解決した
     /// 計画が描画にも使われ、ラベルのクランプ領域が 0 のままになる（右端・下端でラベルが切れる）。
     /// </remarks>
     private MarqueeDrawPlan CurrentFrame(EsSize clientSize) => ResolveFrame(clientSize);

@@ -332,6 +332,13 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     /// <remarks>
     /// MeasureOverride から呼び出されます。<br/>
     /// </remarks>
+    /// <summary>レイアウト結果（使用幅・最小高さ・列数・列の区切り）が変わったときに発生する。</summary>
+    /// <remarks>ホストが結果を画面へ出すための通知である。 サイズが変わらない再レイアウト（設定の変更）でも発生する。</remarks>
+    public event EventHandler? LayoutResultChanged;
+
+    /// <summary><see cref="LayoutResultChanged"/> を発生させる。</summary>
+    private void RaiseLayoutResultChanged() => LayoutResultChanged?.Invoke(this, EventArgs.Empty);
+
     private void UpdateLayoutResultProperties()
     {
         if (Layout is null)
@@ -350,6 +357,7 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
             var segments = Layout.GetLastColumnSegments();
             LayoutColumnCount = segments.Length;
             LayoutColumnSegments = "[" + string.Join(",", segments.Select(seg => seg.EndIndex)) + "]";
+            RaiseLayoutResultChanged();
         }
     }
 

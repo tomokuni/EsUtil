@@ -404,6 +404,13 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     /// <remarks>
     /// 配置の計算の直後、および計算結果を破棄したときに呼び出します。
     /// </remarks>
+    /// <summary>レイアウト結果（使用幅・最小高さ・列数・列の区切り）が変わったときに発生する。</summary>
+    /// <remarks>ホストが結果を画面へ出すための通知である。 サイズが変わらない再レイアウト（設定の変更）でも発生する。</remarks>
+    public event EventHandler? LayoutResultChanged;
+
+    /// <summary><see cref="LayoutResultChanged"/> を発生させる。</summary>
+    private void RaiseLayoutResultChanged() => LayoutResultChanged?.Invoke(this, EventArgs.Empty);
+
     private void UpdateLayoutResultProperties()
     {
         if (Layout is null)
@@ -422,6 +429,8 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         var segments = Layout.GetLastColumnSegments();
         SetValue(LayoutColumnCountPropertyKey, segments.Length);
         SetValue(LayoutColumnSegmentsPropertyKey, "[" + string.Join(",", segments.Select(static segment => segment.EndIndex)) + "]");
+
+        RaiseLayoutResultChanged();
     }
 
     /// <summary>レイアウト結果が変化していれば記録する（同じ結果の繰り返しは記録しない）。</summary>

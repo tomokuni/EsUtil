@@ -95,7 +95,7 @@ public sealed class MainWindow : Window
             Children =
             {
                 SampleSettings.LogLevel(_logging),
-                SampleSettings.Number("アイテム数", _itemCount, 1, 60, 1, true, value =>
+                SampleSettings.Number("アイテム数", _itemCount, 1, 200, 1, true, value =>
                 {
                     _itemCount = (int)value;
                     RebuildItems();
@@ -115,7 +115,10 @@ public sealed class MainWindow : Window
             Spacing = 6,
             Children =
             {
-                SampleSettings.Buttons(("項目を再設定（SetItems）", () => RebuildItems())),
+                SampleSettings.Buttons(
+                    ("項目を再設定（SetItems）", () => RebuildItems()),
+                    // 100 件以上を一度に並べる（例外が出ないことを画面から確かめる）
+                    ("項目を 200 件にする（SetItems）", () => UseManyItems())),
             },
         };
 
@@ -125,10 +128,25 @@ public sealed class MainWindow : Window
         SampleShell.ApplyWindowSize(this);
 
         _panel.SizeChanged += (_, _) => UpdateStatus();
+
+        // 設定（列の上限・間隔・配置の方法）を変えるとサイズは変わらずに再レイアウトされる。
+        // レイアウト後に結果を読み直さないと、表示が古い値のまま残る。
+        _panel.LayoutResultChanged += (_, _) => UpdateStatus();
         UpdateStatus();
         Closed += (_, _) => _logging.Dispose();
 
         return;
+
+        // 100 件以上を並べる（例外が出ず、スクロールなしで配置が完了することを確かめる）
+        void UseManyItems()
+        {
+            _itemCount = 200;
+            RebuildItems();
+            // 子を作り直した後にもう一度配置を要求する（作り直しの途中では再レイアウトが起きないことがある）
+            _panel.InvalidateMeasure();
+            _status.Text = $"項目を 200 件にしました。 "
+                + $"ItemsSource={(_panel.ItemsSource is null ? "null" : "設定済み")}";
+        }
 
         // 項目を作り直す（データ側だけを差し替える。 直接の子は初回の SetItems で保存済み）
         void RebuildItems()
@@ -170,7 +188,7 @@ public sealed class MainWindow : Window
             _status.Text = _panel.LayoutMinHeight is { } minHeight
                 ? string.Create(
                     CultureInfo.InvariantCulture,
-                    $"最小の高さ: {minHeight:F1} / 使用幅: {_panel.LayoutUsedWidth:F1} / 列数: {_panel.LayoutColumnCount} / 列の区切り: {_panel.LayoutColumnSegments}")
+                    $"最小の高さ: {minHeight:F1} / 使用幅: {_panel.LayoutUsedWidth:F1} / 列数: {_panel.LayoutColumnCount} / 列の区切り: {_panel.LayoutColumnSegments}" + $" / ItemsSource={(_panel.ItemsSource is null ? "null" : "設定済み")}")
                 : "レイアウトはまだ確定していません。";
         }
     }
