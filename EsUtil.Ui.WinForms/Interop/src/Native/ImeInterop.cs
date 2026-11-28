@@ -19,6 +19,13 @@ internal static class ImeInterop
     /// <summary>IME の変換内容（<c>WM_IME_COMPOSITION</c>）。</summary>
     internal const int WmImeComposition = 0x010F;
 
+    /// <summary>IME が確定した 1 文字（<c>WM_IME_CHAR</c>）。</summary>
+    /// <remarks>
+    /// 確定した文字列は <c>WM_IME_COMPOSITION</c>（<see cref="GcsResultStr"/>）で受け取るため、
+    /// 同じ文字が <c>WM_IME_CHAR</c> からも届く（そのまま通すと本文へ 2 回入る）。
+    /// </remarks>
+    internal const int WmImeChar = 0x0286;
+
     /// <summary>確定した文字列（<c>GCS_RESULTSTR</c>）。</summary>
     internal const int GcsResultStr = 0x0800;
 

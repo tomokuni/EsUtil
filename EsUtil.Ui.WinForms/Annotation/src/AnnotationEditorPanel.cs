@@ -82,6 +82,10 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
         Controls.Add(_layer);
         Controls.Add(_textEditor);
 
+        // **本文コントロールはレイヤーの上へ置く**: Controls の並びは先頭が最前面であり、
+        // 追加しただけではレイヤー（全面を塗る）の後ろへ隠れて本文とキャレットが見えない。
+        _textEditor.BringToFront();
+
         // **書式バーは本文コントロールの後に作る**: バーは本文へのフォーカスとキー転送を受け取る
         _formatBar = CreateFormatBar();
         HookDrag(AnnotationPanelKind.FormatBar, _formatBar.View);
@@ -182,6 +186,10 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
         var body = _layer.GetSelectedBodyRect();
         _textEditor.Bounds = _layer.ToClientPixels(body);
         _textEditor.Visible = true;
+
+        // **本文コントロールはレイヤーの上へ置く**: 重なりの順序が変わっても、本文の押下・選択・
+        // キャレットが本文コントロールへ届くようにする（レイヤーが受けると本文の押下が無視される）。
+        _textEditor.BringToFront();
 
         // レイヤーは同じ本文を描かない（二重に描くと縁が太り、位置も二重に見える）
         _layer.ExternalTextId = bubble.Id;

@@ -1081,12 +1081,20 @@ public sealed class StyledTextControl : Control
             case ImeInterop.WmImeComposition:
                 HandleImeComposition((int)m.LParam);
                 break;
+            case ImeInterop.WmImeChar when _pendingImeChars > 0:
+                // **確定した文字列は 2 度届く**: WM_IME_COMPOSITION（GCS_RESULTSTR）で本文へ入れているため、
+                // 同じ文字を運ぶ WM_IME_CHAR は捨てる（捨てないと 1 文字確定するたびに 2 文字入る）。
+                _pendingImeChars--;
+                return;
             default:
                 break;
         }
 
         base.WndProc(ref m);
     }
+
+    /// <summary>WM_IME_COMPOSITION で本文へ入れた文字数（続いて届く WM_IME_CHAR を捨てるために数える）。</summary>
+    private int _pendingImeChars;
 
     /// <summary>IME の変換内容を本文へ反映する。</summary>
     /// <param name="flags">変換の指定（<c>GCS_*</c> の組み合わせ）。</param>
@@ -1104,6 +1112,7 @@ public sealed class StyledTextControl : Control
             if (committed.Length > 0)
             {
                 ReplaceSelection(committed);
+                _pendingImeChars = committed.Length;
                 PositionCompositionWindow();
                 return;
             }
