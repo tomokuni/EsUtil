@@ -158,4 +158,34 @@ public class ThumbnailControlTests
 
         Assert.Equal(1, control.ItemCount);
     }
+
+    /// <summary>クライアント座標（物理ピクセル）を内容の座標（DIP）へ換算することを検証する。</summary>
+    /// <remarks>
+    /// <b>配置は DIP、マウスは物理ピクセル</b>である: 換算を忘れると高 DPI で押した項目と選ばれる項目がずれる。
+    /// </remarks>
+    [Fact]
+    internal void ToContentDip_DPIの倍率で物理ピクセルをDIPへ換算する()
+    {
+        using var control = new ThumbnailControl { ClientToPixelScaling = 1.5 };
+
+        var dip = control.ToContentDip(new System.Drawing.Point(240, 150));
+
+        Assert.Equal(160, dip.X, 3);
+        Assert.Equal(100, dip.Y, 3);
+    }
+
+    /// <summary>スケーリング係数を変えると項目の幅が DIP のまま保たれることを検証する。</summary>
+    /// <remarks>画像の幅（DIP）は設定値であり、DPI が変わっても画素の幅だけが変わる。</remarks>
+    [Fact]
+    internal void ClientToPixelScaling_変えても項目の幅はDIPのまま()
+    {
+        using var control = new ThumbnailControl { ImageWidth = 100 };
+        control.Add(null, "a");
+        var before = control.SlotBounds(0);
+
+        control.ClientToPixelScaling = 1.5;
+        var after = control.SlotBounds(0);
+
+        Assert.Equal(before.Width, after.Width, 3);
+    }
 }
