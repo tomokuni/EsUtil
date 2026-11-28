@@ -337,9 +337,15 @@ public sealed class ColorSelectorControl : Grid
 
     /// <summary>選択中の色（保存値）を取得または設定する。</summary>
     /// <value><c>#AARRGGBB</c>（アルファが先頭）の保存値。 色名や <c>+{n}%</c> の入力も設定できる（正規化する）。</value>
+    /// <remarks>
+    /// <b>テーマの色は読むたびに解決する</b>: 識別子を持つ間は、そのときのテーマの色を返す
+    /// （テーマが変わっても値が古いままにならない。実測）。
+    /// </remarks>
     public string SelectedColor
     {
-        get => _selectedColor;
+        get => _selectedThemeColor is { } key && TryResolveThemeColor(key, out var hex)
+            ? hex
+            : _selectedColor;
         set => ApplyColor(value, raiseChanged: true);
     }
 
@@ -610,6 +616,14 @@ public sealed class ColorSelectorControl : Grid
         }
 
         _log.LogSettingChanged(nameof(SelectedColor), _selectedColor, normalized);
+
+        // **無効な入力は保存値にしない**: 最後の有効値を残す（保存値まで無効な文字列にすると、
+        // フォーカスを外したときに戻す先が無くなる。実測）。
+        if (!isValid)
+        {
+            return;
+        }
+
         var changed = !string.Equals(_selectedColor, normalized, StringComparison.Ordinal);
         _selectedColor = normalized;
         if (changed && raiseChanged)

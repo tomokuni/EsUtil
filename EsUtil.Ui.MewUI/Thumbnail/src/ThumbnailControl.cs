@@ -229,7 +229,17 @@ public sealed class ThumbnailControl : Panel
         _log.LogItemCountChanged(previous, 0);
     }
 
-    /// <summary>サムネイルを 1 件追加する。</summary>
+    /// <summary>項目の添字を取得する（押下位置の項目を求める）。</summary>
+    /// <param name="position">内容パネルの座標（DIP）。</param>
+    /// <remarks>
+    /// <b>項目の無い領域の押下は選択を解除する</b>: タイルにだけ押下の処理を繋ぐと、一覧の背景を
+    /// 押しても選択が残る（実測）。 当たり判定はコア（<see cref="ThumbnailLayoutResult.IndexAt"/>）が
+    /// 単一所有する。
+    /// </remarks>
+    private void SelectAt(EsPoint position) => _selection.Select(
+        _content.Layout?.IndexAt(position) ?? -1, _items.Count);
+
+    /// <summary>項目を 1 件追加する。</summary>
     /// <param name="image">表示する画像。 null の場合は画像を描かない（代替画像を渡す）。</param>
     /// <param name="caption">サムネイルの下へ表示する名前。</param>
     /// <param name="toolTip">ツールヒント。 null または空の場合は表示しない。</param>
@@ -461,6 +471,25 @@ public sealed class ThumbnailControl : Panel
                 var slot = layout.GetSlot(i);
                 owner._items[i].Arrange(new Rect(bounds.X + slot.X, bounds.Y + slot.Y, slot.Width, slot.Height));
             }
+        }
+
+        /// <summary>内容パネルが押されたときに選択を移す（項目の無い領域なら解除する）。</summary>
+        /// <param name="e">マウスのイベント引数。</param>
+        /// <remarks>
+        /// <b>項目の無い領域も受ける</b>: タイルだけが押下を受けると、一覧の背景を押しても選択が
+        /// 残る（実測）。 当たり判定は内容パネルが持ち、項目の上でも同じ経路で選択する。
+        /// </remarks>
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+
+            if (!e.LeftButton)
+            {
+                return;
+            }
+
+            var position = e.GetPosition(this);
+            owner.SelectAt(new EsPoint(position.X, position.Y));
         }
     }
 }
