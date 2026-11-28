@@ -909,14 +909,22 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
     /// <returns>配置した寸法。</returns>
     /// <remarks>
     /// <b>本文コントロールの位置は選択に依存する</b>: レイヤーを配置してから本文の矩形を問い合わせ、
-    /// 最後に本文コントロールを置く（選択が変わったら <see cref="SyncTextEditor"/> が配置し直す）。
+    /// 最後に本文コントロールを置く。<br/>
+    /// <b>ここでプロパティを書き換えない</b>: 配置の途中で <c>Width</c> や <c>Margin</c> を変えると
+    /// レイアウトが収束せず <c>LayoutCycleException</c> で落ちる（実測）。 位置は
+    /// <see cref="ArrangeOverride"/> の中では <c>Arrange</c> だけで与え、選択が変わったときの
+    /// 置き直しは <see cref="SyncTextEditor"/> が（レイアウトの外で）要求する。
     /// </remarks>
     protected override Windows.Foundation.Size ArrangeOverride(Windows.Foundation.Size finalSize)
     {
         // 本文の矩形はレイヤーの実寸から決まるため、レイヤーを先に置いてから本文コントロールを置く
         _layer.Arrange(new Windows.Foundation.Rect(0, 0, finalSize.Width, finalSize.Height));
-        SyncTextEditor();
-        return base.ArrangeOverride(finalSize);
+
+        var body = ResolveTextEditorRect();
+        _textEditor.Arrange(new Windows.Foundation.Rect(
+            body.X, body.Y, Math.Max(0, body.Width), Math.Max(0, body.Height)));
+
+        return finalSize;
     }
 
     /// <summary>本文コントロールで本文が変わったら、編集セッション（文書）へ書き戻す。</summary>
@@ -1104,7 +1112,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             _textEditor.InvalidateMeasure();
         }
 
-        ArrangeTextEditor(bubble);
+        ArrangeTextEditor();
     }
 
     /// <summary>本文コントロールを隠し、レイヤーが本文を描く状態へ戻す。</summary>
@@ -1123,13 +1131,19 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
         _layer.ExternalTextId = null;
     }
 
-    /// <summary>本文コントロールを本文の矩形へ置く。</summary>
-    /// <param name="bubble">選択中の吹き出し。</param>
-    private void ArrangeTextEditor(BubbleAnnotation bubble)
-    {
-        var body = _layer.GetClientRect(bubble.ResolveBodyRect());
-        _textEditor.Width = Math.Max(0, body.Width);
-        _textEditor.Height = Math.Max(0, body.Height);
-        _textEditor.Margin = new Thickness(body.X, body.Y, 0, 0);
-    }
+    /// <summary>本文コントロールを本文の矩形へ置き直す。</summary>
+    /// <remarks>
+    /// <b>プロパティを書き換えない</b>: 幅・高さ・余白を書き換えるとレイアウトがやり直され、
+    /// 配置の途中で呼ばれたときにレイアウトが収束しない（実測）。 実際の配置は
+    /// <see cref="ArrangeOverride"/> が <c>Arrange</c> で行い、ここでは置き直しだけを要求する。
+    /// </remarks>
+    private void ArrangeTextEditor() => _textEditor.InvalidateArrange();
+
+    /// <summary>本文コントロールを置く矩形（このコントロールの座標の DIP）を求める。</summary>
+    /// <returns>矩形。 本文を重ねていない場合は大きさ 0 の矩形。</returns>
+    private Windows.Foundation.Rect ResolveTextEditorRect()
+        => _textEditor.Visibility == Visibility.Visible
+            && _layer.Session.Selected is BubbleAnnotation bubble
+                ? _layer.GetClientRect(bubble.ResolveBodyRect())
+                : default;
 }

@@ -42,6 +42,34 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     /// </remarks>
     protected ColumnPacker? Layout { get; set; }
 
+    /// <summary><b>詰め込み器を作ったときの項目の大きさ</b>（項目が変わったかの判定に使う）。</summary>
+    private (double Width, double Height)[] _layoutItems = [];
+
+    /// <summary>詰め込み器が持つ項目と一致するかを返す。</summary>
+    /// <param name="items">今回測った項目の大きさ。</param>
+    /// <returns>一致する場合は <see langword="true"/>。</returns>
+    /// <remarks>
+    /// <b>詰め込み器は項目を差し替えられない</b>: 作成時の項目を保持するため、項目が変わったら
+    /// 作り直す（作り直さないと、増えた項目が配置されない。実測: 22 件から 200 件へ増やしても 22 件のまま）。
+    /// </remarks>
+    private bool LayoutItemsMatch((double Width, double Height)[] items)
+    {
+        if (_layoutItems.Length != items.Length)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < items.Length; i++)
+        {
+            if (_layoutItems[i] != items[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
 
     /// <summary><b>行間スペースを指定する DependencyProperty</b></summary>
     /// <remarks>
@@ -449,8 +477,13 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
             items[i] = (childElements[i].DesiredSize.Width, childElements[i].DesiredSize.Height);
         }
 
-        // ColumnPacking インスタンスを作成
-        Layout ??= new ColumnPacker(items, (RowSpace, ColumnSpace), ColumnLimit);
+        // ColumnPacking インスタンスを作成（項目が変わったら作り直す）
+        if (Layout is null || !LayoutItemsMatch(items))
+        {
+            Layout = new ColumnPacker(items, (RowSpace, ColumnSpace), ColumnLimit);
+            _layoutItems = items;
+        }
+
         Layout.CurrentMethod = Method;
 
         // 幅の上限を決める。 無限大・0 以下（幅が未確定のパス）は直前に確定した幅を使う
