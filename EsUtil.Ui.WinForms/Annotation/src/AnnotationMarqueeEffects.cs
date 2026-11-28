@@ -39,7 +39,7 @@ internal sealed class AnnotationMarqueeEffects : IMarqueeEffects
     /// <returns>画面座標。</returns>
     public EsPointInt ToScreenPoint(EsPoint sourcePoint)
     {
-        var screen = _owner.PointToScreen(new Point((int)sourcePoint.X, (int)sourcePoint.Y));
+        var screen = _owner.PointToScreen(_owner.ToClientPixels(sourcePoint));
         return new EsPointInt(screen.X, screen.Y);
     }
 

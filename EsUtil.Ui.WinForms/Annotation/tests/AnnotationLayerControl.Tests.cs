@@ -207,6 +207,42 @@ public class AnnotationLayerControlTests
         Assert.Equal(40, AnnotationPalette.RepresentativeColors.Count);
     }
 
+    /// <summary>クライアント座標（物理ピクセル）とローカル DIP の変換が DPI の倍率に従う。</summary>
+    /// <remarks>
+    /// <b>座標は DIP、GDI+ は物理ピクセル</b>である: 換算を忘れると高 DPI で当たり判定が押した位置からずれる。
+    /// </remarks>
+    [Fact]
+    internal void クライアント座標とDIPの変換はDPIの倍率に従う()
+    {
+        using var layer = CreateLayer(200, 120);
+        layer.ClientToPixelScaling = 1.5;
+
+        var dip = layer.FromClientPixels(new System.Drawing.Point(150, 96));
+        Assert.Equal(100, dip.X, 3);
+        Assert.Equal(64, dip.Y, 3);
+
+        var pixels = layer.ToClientPixels(dip);
+        Assert.Equal(150, pixels.X);
+        Assert.Equal(96, pixels.Y);
+    }
+
+    /// <summary>本文の矩形を物理ピクセルの矩形へ換算する（高 DPI では 1.5 倍になる）。</summary>
+    /// <remarks>本文編集コントロールを重ねる位置に使う（換算しないと本文と重ならない）。</remarks>
+    [Fact]
+    internal void 本文の矩形はDPIの倍率で物理ピクセルへ換算される()
+    {
+        using var layer = CreateLayer(200, 120);
+        layer.ClientToPixelScaling = 1.5;
+        layer.AddBubble(new EsRect(10, 20, 100, 60), "本文");
+
+        var body = layer.GetSelectedBodyRect();
+        var pixels = layer.ToClientPixels(body);
+
+        Assert.Equal(1.5, pixels.Width / body.Width, 1);
+        Assert.Equal(1.5, pixels.Height / body.Height, 1);
+        Assert.InRange(pixels.Width, (int)Math.Round(body.Width * 1.5) - 1, (int)Math.Round(body.Width * 1.5) + 1);
+    }
+
     /// <summary>指定サイズの画像を持つレイヤーを作る。</summary>
     /// <param name="width">幅（ピクセル）。</param>
     /// <param name="height">高さ（ピクセル）。</param>

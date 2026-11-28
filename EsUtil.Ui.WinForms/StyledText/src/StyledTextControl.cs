@@ -385,7 +385,19 @@ public sealed class StyledTextControl : Control
         base.Dispose(disposing);
     }
 
-    /// <summary>選択範囲の矩形（このコントロールの座標の DIP）を取得する。</summary>
+    /// <summary>DPI が変わったら描き直す（文字とキャレットの実寸を合わせる）。</summary>
+    /// <param name="deviceDpiOld">変更前の DPI。</param>
+    /// <param name="deviceDpiNew">変更後の DPI。</param>
+    /// <remarks>倍率は描画と入力のたびに <see cref="Control.DeviceDpi"/> から解決するため、描き直すだけで追随する。</remarks>
+    protected override void RescaleConstantsForDpi(int deviceDpiOld, int deviceDpiNew)
+    {
+        base.RescaleConstantsForDpi(deviceDpiOld, deviceDpiNew);
+
+        Invalidate();
+        UpdateFormatBarHost();
+    }
+
+    /// <summary>選択範囲の矩形（このコントロールの座標。 物理ピクセル）を取得する。</summary>
     /// <value>選択範囲の外接矩形。 選択が無い・解決できない場合は <see cref="CaretRect"/>。</value>
     internal RectangleF SelectionBounds
     {
@@ -655,7 +667,7 @@ public sealed class StyledTextControl : Control
         return Task.FromResult<string?>(normalized);
     }
 
-    /// <summary>キャレットの矩形（このコントロールの座標の DIP）を取得する。</summary>
+    /// <summary>キャレットの矩形（このコントロールの座標。 物理ピクセル）を取得する。</summary>
     internal RectangleF CaretRect
     {
         get
@@ -669,7 +681,7 @@ public sealed class StyledTextControl : Control
             return new RectangleF(
                 (float)(caret.X * scale),
                 (float)(caret.Y * scale),
-                (float)TextEditorAppearance.CaretThicknessDip,
+                (float)TextEditorAppearance.CaretThicknessDip * (float)EsUtil.Platform.Core.Coord.DpiScaler.ToScaling(DeviceDpi),
                 (float)(caret.Height * scale));
         }
     }
@@ -733,7 +745,11 @@ public sealed class StyledTextControl : Control
 
             var color = TextEditorAppearance.CaretColor;
             using var caretBrush = new SolidBrush(Color.FromArgb(color.A, color.R, color.G, color.B));
-            var thickness = TextEditorAppearance.CaretThicknessDip / scale;
+
+            // **キャレットの太さは DIP で一定**にする: この座標系は元画像ピクセルなので、DPI を掛けてから
+            // 表示倍率だけで割る（描画面へ掛ける拡大は表示倍率 × DPI のため）
+            var thickness = TextEditorAppearance.CaretThicknessDip
+                / EsUtil.Platform.Core.Coord.DpiScaler.NormalizeScaling(SourceToClientScaling);
             graphics.FillRectangle(
                 caretBrush, (float)caret.X, (float)caret.Y, (float)thickness, (float)caret.Height);
         }
@@ -913,10 +929,17 @@ public sealed class StyledTextControl : Control
     private TextLineIndex? ResolveLineIndex()
         => _editor.ResolveLineIndex(ResolveBodySize(), MeasureText, LineHeightFactor);
 
-    /// <summary>表示倍率を取得する（無効な値は基準値へ正規化する）。</summary>
-    /// <returns>表示倍率。</returns>
-    /// <remarks>正規化の規則は <see cref="EsUtil.Platform.Core.Coord.DpiScaler.NormalizeScaling"/> が単一所有する。</remarks>
-    private double ResolveScale() => EsUtil.Platform.Core.Coord.DpiScaler.NormalizeScaling(SourceToClientScaling);
+    /// <summary>表示倍率を取得する（元画像ピクセル → クライアント画素。 DPI を含む）。</summary>
+    /// <returns>倍率。</returns>
+    /// <remarks>
+    /// <b>DPI を含める</b>: GDI+ の座標は物理ピクセルであるため、含めないと高 DPI で文字とキャレットが
+    /// 小さくなる（ほかの UI 版は DIP で描くため、実寸が揃わない）。<br/>
+    /// 正規化の規則は <see cref="EsUtil.Platform.Core.Coord.DpiScaler.NormalizeScaling"/> が単一所有する。
+    /// </remarks>
+    private double ResolveScale()
+        => EsUtil.Platform.Core.Coord.DpiScaler.NormalizeScaling(
+            EsUtil.Platform.Core.Coord.DpiScaler.NormalizeScaling(SourceToClientScaling)
+            * EsUtil.Platform.Core.Coord.DpiScaler.ToScaling(DeviceDpi));
 
     /// <summary>編集の結果を通知して描画を更新する。</summary>
     /// <param name="change">変わった内容。</param>

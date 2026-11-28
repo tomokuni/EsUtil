@@ -180,7 +180,7 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
         _textEditor.IsInputEnabled = _layer.IsEditing;
         _textEditor.TabStop = _layer.IsEditing;
         var body = _layer.GetSelectedBodyRect();
-        _textEditor.Bounds = Rectangle.Round(new RectangleF((float)body.X, (float)body.Y, (float)body.Width, (float)body.Height));
+        _textEditor.Bounds = _layer.ToClientPixels(body);
         _textEditor.Visible = true;
 
         // レイヤーは同じ本文を描かない（二重に描くと縁が太り、位置も二重に見える）
@@ -773,7 +773,7 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
         }
 
         var size = GetPanelSize(kind);
-        var location = PointToScreen(new Point((int)Math.Round(position.X), (int)Math.Round(position.Y)));
+        var location = PointToScreen(_layer.ToClientPixels(new EsPoint(position.X, position.Y)));
         var area = Screen.FromPoint(location).WorkingArea;
         // 収める規則は提示層の AnnotationPanelPlacement.Clamp が単一所有する
         var clamped = AnnotationPanelPlacement.Clamp(
@@ -793,7 +793,7 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
     private EsPoint ToLocal(Point screen)
     {
         var local = PointToClient(screen);
-        return new EsPoint(local.X, local.Y);
+        return _layer.FromClientPixels(local);
     }
 
     /// <summary>パネルの大きさ（DIP）を測る。</summary>

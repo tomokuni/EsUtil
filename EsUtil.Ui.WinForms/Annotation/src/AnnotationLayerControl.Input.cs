@@ -1,5 +1,6 @@
 using System.Drawing.Drawing2D;
 using EsUtil.Feature.Marquee;
+using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using EsUtil.Feature.Annotation.Core.Contract;
@@ -21,6 +22,10 @@ public sealed partial class AnnotationLayerControl
     private readonly DoubleClickTracker _doubleClick = new();
 
     /// <summary>再描画と選択枠の更新を行う（画像・注釈・選択枠を今の状態へ合わせる）。</summary>
+    /// <remarks>
+    /// <b>座標は DIP</b>である: 描画面へスケーリング係数（DPI）の拡大を掛けてから DIP で描く
+    /// （コアの計算と座標系を一致させ、DPI が変わっても枠線・文字の実寸を保つ）。
+    /// </remarks>
     protected override void OnPaint(PaintEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
@@ -30,27 +35,40 @@ public sealed partial class AnnotationLayerControl
         graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
         graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
-        var (scale, offset) = ResolveImageTransform();
-        if (ShowImage && _image is { } image)
+        var scaling = ResolveClientScaling(graphics);
+        var clientSize = DpiScaler.ToDip(new EsSize(ClientSize.Width, ClientSize.Height), scaling);
+        var state = graphics.Save();
+        try
         {
-            graphics.DrawImage(
-                image,
-                new RectangleF(
-                    (float)offset.X,
-                    (float)offset.Y,
-                    (float)(SourcePixelWidth * scale),
-                    (float)(SourcePixelHeight * scale)));
+            graphics.ScaleTransform((float)scaling, (float)scaling);
+
+            var (scale, offset) = ResolveImageTransform();
+            if (ShowImage && _image is { } image)
+            {
+                graphics.DrawImage(
+                    image,
+                    new RectangleF(
+                        (float)offset.X,
+                        (float)offset.Y,
+                        (float)(SourcePixelWidth * scale),
+                        (float)(SourcePixelHeight * scale)));
+            }
+
+            var plan = _presenter.ResolveDrawPlan(_session.Document, StyledText.RichTextPainter.Measure, _session.SelectedId);
+            AnnotationPainter.Draw(graphics, plan, scale, offset.X, offset.Y, ExternalTextId);
+
+            DrawSelection(graphics, clientSize);
         }
-
-        var plan = _presenter.ResolveDrawPlan(_session.Document, StyledText.RichTextPainter.Measure, _session.SelectedId);
-        AnnotationPainter.Draw(graphics, plan, scale, offset.X, offset.Y, ExternalTextId);
-
-        DrawSelection(graphics);
+        finally
+        {
+            graphics.Restore(state);
+        }
     }
 
     /// <summary>選択枠としっぽのハンドルを描く。</summary>
     /// <param name="graphics">描画先（DIP）。</param>
-    private void DrawSelection(Graphics graphics)
+    /// <param name="clientSize">描画領域の大きさ（DIP）。</param>
+    private void DrawSelection(Graphics graphics, EsSize clientSize)
     {
         if (_session.SelectedId is null)
         {
@@ -58,7 +76,7 @@ public sealed partial class AnnotationLayerControl
         }
 
         var plan = _marquee.ResolveDrawPlan(
-            new EsSize(ClientSize.Width, ClientSize.Height),
+            clientSize,
             AnnotationMarqueeMetrics.MeasureText,
             false);
 
@@ -148,7 +166,7 @@ public sealed partial class AnnotationLayerControl
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseDown(e);
 
-        var position = new EsPoint(e.X, e.Y);
+        var position = FromClientPixels(e.Location);
         _core.Log.LogPointerPressed(ToSource(position), 1);
 
         // 押下をホストへ知らせる（表示中のメニューを外側の押下で閉じるために使う）
@@ -241,7 +259,7 @@ public sealed partial class AnnotationLayerControl
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseMove(e);
 
-        var position = new EsPoint(e.X, e.Y);
+        var position = FromClientPixels(e.Location);
         var source = ToSource(position);
         _lastPointerSource = source;
 
@@ -286,7 +304,7 @@ public sealed partial class AnnotationLayerControl
         }
 
         // 注釈の上に無い間は、プレビューのホバー表示（座標・自動切り出しの強調）へ位置を渡す
-        if (!IsOverAnnotation(new Point(e.X, e.Y)))
+        if (!IsOverAnnotation(position))
         {
             RaisePreviewGesture(AnnotationPreviewGesture.Hover, position, 1, 0);
         }
@@ -328,12 +346,13 @@ public sealed partial class AnnotationLayerControl
         // 押下中に固定した変換を解除する
         ReleaseTransform();
 
-        var source = ToSource(new EsPoint(e.X, e.Y));
+        var position = FromClientPixels(e.Location);
+        var source = ToSource(position);
         _core.Log.LogPointerReleased(source, _session.SelectedId is not null);
         if (_isPreviewDragging)
         {
             _isPreviewDragging = false;
-            RaisePreviewGesture(AnnotationPreviewGesture.DragEnd, new EsPoint(e.X, e.Y), 1, 0);
+            RaisePreviewGesture(AnnotationPreviewGesture.DragEnd, position, 1, 0);
         }
         else if (_isDraggingTail)
         {
@@ -465,7 +484,7 @@ public sealed partial class AnnotationLayerControl
         base.OnMouseWheel(e);
 
         RaisePreviewGesture(
-            AnnotationPreviewGesture.Wheel, new EsPoint(e.X, e.Y), 1, e.Delta);
+            AnnotationPreviewGesture.Wheel, FromClientPixels(e.Location), 1, e.Delta);
     }
 
     /// <summary>マウスが領域から外れたときの処理（プレビューのホバー表示を消す）。</summary>

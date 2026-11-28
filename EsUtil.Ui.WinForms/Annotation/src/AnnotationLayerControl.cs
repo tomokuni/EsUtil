@@ -75,6 +75,9 @@ public sealed partial class AnnotationLayerControl : Control
     /// <summary>最後に観測したポインター位置（元画像ピクセル。 nudge の起点に使う）。</summary>
     private EsPoint _lastPointerSource;
 
+    /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数（DPI の追随用）。</summary>
+    private double _clientToPixelScaling = DpiScaler.StandardScaling;
+
     /// <summary>表示用に変換した画像（差し替え時に解放する）。</summary>
     private Bitmap? _image;
 
@@ -213,11 +216,6 @@ public sealed partial class AnnotationLayerControl : Control
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈の近くにある場合は <see langword="true"/>。</returns>
     public bool HitTestAt(EsPoint dip) => IsOverAnnotation(dip);
-
-    /// <summary>指定した位置（ローカル DIP）に注釈があるかどうかを判定する。</summary>
-    /// <param name="dip">位置（ローカル DIP）。</param>
-    /// <returns>注釈・ハンドル・しっぽの近くにある場合は <see langword="true"/>。</returns>
-    private bool IsOverAnnotation(System.Drawing.Point dip) => IsOverAnnotation(new EsPoint(dip.X, dip.Y));
 
     /// <summary>指定した位置（コアの座標）に注釈があるかどうかを判定する。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
@@ -548,6 +546,78 @@ public sealed partial class AnnotationLayerControl : Control
     /// <summary>画像の表示倍率（元画像ピクセル → DIP）を取得する。</summary>
     internal double SourceToClientScaling => ResolveImageTransform().Scale;
 
+    /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数を取得または設定する。</summary>
+    /// <value>スケーリング係数。 DPI の変更時に自動で更新される（描画面の DPI を解決できない場合の代替値）。</value>
+    /// <remarks>
+    /// <b>座標は DIP、GDI+ は物理ピクセル</b>である: 描画は描画面へこの係数の拡大を掛けてから DIP で行い、
+    /// 入力はマウス イベントの物理ピクセルをこの係数で DIP へ換算してから扱う（DPI が変わっても
+    /// 枠線・文字・当たり判定の実寸が変わらない）。
+    /// </remarks>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public double ClientToPixelScaling
+    {
+        get => _clientToPixelScaling;
+        set
+        {
+            _clientToPixelScaling = value;
+            Invalidate();
+        }
+    }
+
+    /// <summary>描画に使うスケーリング係数（DIP → 物理ピクセル）を解決する。</summary>
+    /// <param name="graphics">描画面。</param>
+    /// <returns>スケーリング係数（0.1〜8.0 へ補正済み）。</returns>
+    /// <remarks>
+    /// 描画面の実サイズ（物理ピクセル）と、同じ辺の割り当て領域（DIP）の比を採る。 割り当て領域が
+    /// 確定しない間は DPI の通知から保持している係数を使う（規則は <see cref="DpiScaler.ResolveClientScale"/> が単一所有する）。
+    /// </remarks>
+    internal double ResolveClientScaling(Graphics graphics)
+    {
+        ArgumentNullException.ThrowIfNull(graphics);
+
+        var paintScaling = DpiScaler.ToScaling(graphics.DpiX);
+        return DpiScaler.ResolveClientScale(
+            ClientSize.Width,
+            DpiScaler.ToDip(ClientSize.Width, paintScaling),
+            ClientToPixelScaling);
+    }
+
+    /// <summary>クライアント座標（物理ピクセル）をローカル DIP へ変換する。</summary>
+    /// <param name="clientPixels">クライアント座標（物理ピクセル。 マウス イベントが渡す座標）。</param>
+    /// <returns>ローカル DIP の座標。</returns>
+    internal EsPoint FromClientPixels(Point clientPixels)
+    {
+        var scaling = DpiScaler.NormalizeScaling(ClientToPixelScaling);
+        return new EsPoint(
+            DpiScaler.ToDip(clientPixels.X, scaling),
+            DpiScaler.ToDip(clientPixels.Y, scaling));
+    }
+
+    /// <summary>ローカル DIP をクライアント座標（物理ピクセル）へ変換する。</summary>
+    /// <param name="dip">ローカル DIP の座標。</param>
+    /// <returns>クライアント座標（物理ピクセル）。</returns>
+    internal Point ToClientPixels(EsPoint dip)
+    {
+        var scaling = DpiScaler.NormalizeScaling(ClientToPixelScaling);
+        return new Point(
+            DpiScaler.ScaleToPixel(dip.X, scaling),
+            DpiScaler.ScaleToPixel(dip.Y, scaling));
+    }
+
+    /// <summary>ローカル DIP の矩形をクライアント座標（物理ピクセル）の矩形へ変換する。</summary>
+    /// <param name="dip">ローカル DIP の矩形。</param>
+    /// <returns>クライアント座標（物理ピクセル）の矩形。</returns>
+    /// <remarks>幅と高さは両端を換算してから引く（丸めの誤差を溜めない）。</remarks>
+    internal Rectangle ToClientPixels(EsRect dip)
+    {
+        var scaling = DpiScaler.NormalizeScaling(ClientToPixelScaling);
+        var left = DpiScaler.ScaleToPixel(dip.X, scaling);
+        var top = DpiScaler.ScaleToPixel(dip.Y, scaling);
+        var right = DpiScaler.ScaleToPixel(dip.X + dip.Width, scaling);
+        var bottom = DpiScaler.ScaleToPixel(dip.Y + dip.Height, scaling);
+        return new Rectangle(left, top, Math.Max(0, right - left), Math.Max(0, bottom - top));
+    }
+
     /// <summary>元画像ピクセルの矩形を、このコントロールの座標（DIP）の矩形へ変換する。</summary>
     /// <param name="source">矩形（元画像ピクセル）。</param>
     /// <returns>矩形（このコントロールの座標の DIP）。</returns>
@@ -713,6 +783,29 @@ public sealed partial class AnnotationLayerControl : Control
         MarqueeCursorKind.DiagonalNESW => Cursors.SizeNESW,
         _ => Cursors.Default,
     };
+
+    /// <summary>ハンドルの生成時にスケーリング係数を DPI へ追随させる。</summary>
+    /// <param name="e">イベントの情報。</param>
+    /// <remarks>
+    /// 保持しないと、DPI の変更が届くまで係数が 1.0 のままになり、高 DPI の環境で描画と入力の座標がずれる。
+    /// </remarks>
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnHandleCreated(e);
+
+        ClientToPixelScaling = DpiScaler.ToScaling(DeviceDpi);
+    }
+
+    /// <summary>モニター間の移動で DPI が変わったときにスケーリング係数を追従させる。</summary>
+    /// <param name="deviceDpiOld">変更前の DPI。</param>
+    /// <param name="deviceDpiNew">変更後の DPI。</param>
+    protected override void RescaleConstantsForDpi(int deviceDpiOld, int deviceDpiNew)
+    {
+        base.RescaleConstantsForDpi(deviceDpiOld, deviceDpiNew);
+
+        ClientToPixelScaling = DpiScaler.ToScaling(deviceDpiNew);
+    }
 
     /// <summary>表示用の画像を破棄する。</summary>
     /// <param name="disposing">マネージド リソースを解放する場合は <see langword="true"/>。</param>
