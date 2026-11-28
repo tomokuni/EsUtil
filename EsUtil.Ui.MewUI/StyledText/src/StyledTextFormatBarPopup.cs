@@ -55,6 +55,21 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
     /// <summary>OS の移動の仕組みが動いている間かどうか。</summary>
     private bool _dragging;
 
+    /// <summary>位置の追随のために購読している本文のウィンドウ。</summary>
+    private Window? _observedWindow;
+
+    /// <summary>直近に測ったパネルの大きさ（本文のウィンドウが動いたときの置き直しに使う）。</summary>
+    private EsSize _panelSize;
+
+    /// <summary>直近に置いたときの本文のウィンドウの位置（動いたかを比べる）。</summary>
+    private double _appliedMainX;
+
+    /// <summary>直近に置いたときの本文のウィンドウの位置（動いたかを比べる）。</summary>
+    private double _appliedMainY;
+
+    /// <summary>直近に置いたときの本文のウィンドウの位置を覚えているかどうか。</summary>
+    private bool _hasAppliedPosition;
+
     /// <summary>バーをポップアップで表示中かどうかを取得する。</summary>
     public bool IsOpen => _shown && _window is not null;
 
@@ -75,6 +90,7 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
 
         var panelSize = s_appearance.ResolvePanelSize(MeasureBar(bar));
         window.WindowSize = WindowSize.Fixed(panelSize.Width, panelSize.Height);
+        _panelSize = panelSize;
 
         if (!_shown)
         {
@@ -82,7 +98,62 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
             _shown = true;
         }
 
+        // **本文のウィンドウが動いたら置き直す**: 位置は絶対座標で置くため、動かしただけでは
+        // バーが前の画面位置に取り残される（実測。 所有ウィンドウでも一緒には動かない）
+        ObserveOwner(main);
+        Place(window, main, panelSize);
+    }
+
+    /// <summary>本文のウィンドウの描画のたびに、動いたかを確かめる。</summary>
+    /// <param name="main">本文のウィンドウ。</param>
+    /// <remarks>
+    /// <b>移動の通知を購読しない</b>: MewUI のウィンドウは移動のイベントを持たず、生のメッセージは
+    /// 種類を判別できない（<c>NativeMessageEventArgs</c> は <c>Handled</c> と <c>Result</c> だけを持つ）。
+    /// 描画の通知は毎フレーム届くため、位置が変わったときだけ置き直す。
+    /// </remarks>
+    private void ObserveOwner(Window main)
+    {
+        if (ReferenceEquals(_observedWindow, main))
+        {
+            return;
+        }
+
+        if (_observedWindow is { } previous)
+        {
+            previous.FrameRendered -= OnOwnerFrameRendered;
+        }
+
+        _observedWindow = main;
+        _hasAppliedPosition = false;
+        main.FrameRendered += OnOwnerFrameRendered;
+    }
+
+    /// <summary>本文のウィンドウが動いたらバーを置き直す（選択が変わっていなくても追随させる）。</summary>
+    private void OnOwnerFrameRendered()
+    {
+        if (!_shown || _window is not { } window || _observedWindow is not { } main)
+        {
+            return;
+        }
+
+        if (!_hasAppliedPosition
+            || main.Position.X != _appliedMainX
+            || main.Position.Y != _appliedMainY)
+        {
+            Place(window, main, _panelSize);
+        }
+    }
+
+    /// <summary>バーを置き、置いたときの本文のウィンドウの位置を覚える。</summary>
+    /// <param name="window">バーのウィンドウ。</param>
+    /// <param name="main">本文のウィンドウ。</param>
+    /// <param name="panelSize">パネルの大きさ（DIP）。</param>
+    private void Place(Window window, Window main, EsSize panelSize)
+    {
         ApplyPosition(window, ResolvePosition(main, panelSize));
+        _appliedMainX = main.Position.X;
+        _appliedMainY = main.Position.Y;
+        _hasAppliedPosition = true;
     }
 
 
@@ -94,6 +165,13 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
 
         // **中身を先に外す**: 隠したウィンドウに要素を残すと、次に載せるときに「既に親がある」で落ちる
         _root.Child = null;
+
+        if (_observedWindow is { } observed)
+        {
+            observed.FrameRendered -= OnOwnerFrameRendered;
+            _observedWindow = null;
+            _hasAppliedPosition = false;
+        }
 
         if (_shown)
         {
