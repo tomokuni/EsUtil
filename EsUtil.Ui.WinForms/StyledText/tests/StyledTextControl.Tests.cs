@@ -211,6 +211,26 @@ public class StyledTextControlTests
             Height = 100,
             MeasureText = FixedTextMetrics.Measure,
         };
+
+    /// <summary>選択が無いときの Ctrl+B が以降の入力だけを太字にすることを検証する。</summary>
+    /// <remarks>
+    /// <b>既存の文字は変えない</b>: 選択を畳んだ状態で書式を切り替えると、切り替えた書式は
+    /// これから入力する文字へ効く（本文の書式は触らない）。
+    /// </remarks>
+    [Fact]
+    internal void CtrlB_選択が無ければ以降の入力だけを太字にする()
+    {
+        var control = CreateEditor("あいう");
+        control.BeginEdit();
+        control.Select(3, 0);
+
+        Assert.True(control.TryHandleEditingKey(Keys.B | Keys.Control));
+        control.ReplaceSelection("X");
+
+        var text = control.RichTextValue;
+        Assert.False(text.StyleAt(0).IsBold);
+        Assert.True(text.StyleAt(3).IsBold);
+    }
 }
 
 /// <summary>テスト用の文字の実寸（1 文字 = 文字サイズの半分の幅、行の高さ = 文字サイズ）。</summary>
