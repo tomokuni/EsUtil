@@ -9,7 +9,7 @@ using Microsoft.UI.Xaml.Input;
 
 namespace EsUtil.Ui.WinUI3.StyledText;
 
-/// <summary>書式バーを選択範囲の近くへポップアップで出す（<see cref="TextFormatBarHosting.Popup"/>）。</summary>
+/// <summary>書式バーを選択範囲の近くへ出す（<see cref="TextFormatBarHosting.Popup"/>）。</summary>
 /// <remarks>
 /// <b>位置の規則は提示層が単一所有する</b>: 選択の上・下の判断と置ける領域への収めは
 /// <see cref="FloatingPanelPlacement"/> が決める（4 つの UI 版で同じ結果になる）。<br/>
@@ -39,8 +39,17 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
             s_appearance.Padding, s_appearance.VerticalPadding),
     };
 
-    /// <summary>バーを載せるポップアップ（初回の表示で作る）。</summary>
-    private Popup? _popup;
+    /// <summary>バーを重ねる先（アプリの画面の最上位。 初回の表示で作る）。</summary>
+    /// <remarks>
+    /// <b>別のウィンドウに載せない</b>: <see cref="Popup"/> は別のウィンドウとして開くため、
+    /// 開いた時点と押した時点でアプリのウィンドウが非アクティブになり、本文からキーボード
+    /// フォーカスが外れる（以降のキー入力が本文へ届かない。実測）。 同じウィンドウの最上位へ
+    /// 重ねればフォーカスは本文のままになる。
+    /// </remarks>
+    private Canvas? _overlay;
+
+    /// <summary>バーを表示中かどうか。</summary>
+    private bool _isOpen;
 
     /// <summary>利用者が動かした後の左上（ウィンドウの座標の DIP。 まだ動かしていない場合は <see langword="null"/>）。</summary>
     private EsPoint? _manualPosition;
@@ -68,7 +77,7 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
     private readonly ICursorService _cursor = new WinCursorService();
 
     /// <summary>バーをポップアップで表示中かどうかを取得する。</summary>
-    public bool IsOpen => _popup is { IsOpen: true };
+    public bool IsOpen => _isOpen;
 
     /// <summary>いまの状態に合わせて、バーを出し入れし、位置を合わせる。</summary>
     public void Update()
@@ -82,7 +91,12 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         var bar = owner.FormatBar;
         bar.Refresh();
 
-        var popup = EnsurePopup(root);
+        if (EnsureOverlay(root) is not { } overlay)
+        {
+            Close();
+            return;
+        }
+
         SetBar(bar);
 
         var panelSize = s_appearance.ResolvePanelSize(MeasureBar(bar));
@@ -95,52 +109,35 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
             : FloatingPanelPlacement.ResolveOutside(
                 ToEsRect(owner.SelectionBounds), panelSize, available, FloatingPanelPlacement.FormatBarGap);
 
-        // **位置はウィンドウの左上を原点とする DIP**: コントロールの原点を足して写す
-        popup.HorizontalOffset = origin.X + position.X;
-        popup.VerticalOffset = origin.Y + position.Y;
-        popup.IsOpen = true;
+        // **位置はウィンドウの左上を原点とする DIP**: コントロールの原点を足して重ねる先の座標へ写す
+        overlay.Visibility = Visibility.Visible;
+        SetPosition(new EsPoint(origin.X + position.X, origin.Y + position.Y));
+        _isOpen = true;
+    }
 
-        // **フォーカスは本文へ戻す**: ポップアップは別のウィンドウとして開くため、開いた時点で
-        // キーボード フォーカスがバーへ移り、以降の入力が本文へ届かない（実測）。 バーの操作は
-        // 押下だけで行うため、開いた後に本文へフォーカスを戻す（選択範囲も保たれる）。
-        if (owner.DispatcherQueue is { } queue)
-        {
-            queue.TryEnqueue(() =>
-            {
-                if (IsOpen)
-                {
-                    _ = owner.Focus(FocusState.Programmatic);
-                }
-            });
-        }
+    /// <summary>バーの左上（重ねる先の座標の DIP）を設定する。</summary>
+    /// <param name="position">左上の位置。</param>
+    private void SetPosition(EsPoint position)
+    {
+        Canvas.SetLeft(_root, position.X);
+        Canvas.SetTop(_root, position.Y);
     }
 
     /// <summary>バーを閉じる（出ていなければ何もしない）。</summary>
     public void Close()
     {
-        // **中身を先に外す**: 閉じたポップアップに要素を残すと、次に載せるときに「既に親がある」で落ちる
+        // **中身を先に外す**: 次に載せるときに「既に親がある」で落ちないようにする
         _root.Child = null;
 
         // **動かした位置は捨てる**: 次に出したときは選択の位置から出す
         _manualPosition = null;
         _dragging = false;
+        _pressed = false;
+        _isOpen = false;
 
-        if (_popup is { IsOpen: true } popup)
+        if (_overlay is { } overlay)
         {
-            popup.IsOpen = false;
-
-            // **フォーカスを本文へ戻す**: バーは別のウィンドウとして開くため、閉じた時点で
-            // キーボード フォーカスが宙に浮き、以降の入力が本文へ届かない（実測）。
-            if (owner.DispatcherQueue is { } queue)
-            {
-                queue.TryEnqueue(() =>
-                {
-                    if (!IsOpen && owner.IsInputEnabled)
-                    {
-                        _ = owner.Focus(FocusState.Programmatic);
-                    }
-                });
-            }
+            overlay.Visibility = Visibility.Collapsed;
         }
     }
 
@@ -156,7 +153,7 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
     private void OnBarPointerPressed(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
     {
         _ = sender;
-        if (_popup is not { } popup
+        if (_overlay is null
             || !_cursor.TryGetCursorScreenPoint(out var screen))
         {
             return;
@@ -165,7 +162,8 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         // **項目の押下は妨げない**: ここでは処理済みにせず、捕捉もしない（ドラッグが始まるまで項目が使える）
         // 位置はコントロールの座標で持つ（置ける領域と同じ座標系にする）
         var origin = ResolveOrigin();
-        _dragOrigin = new EsPoint(popup.HorizontalOffset - origin.X, popup.VerticalOffset - origin.Y);
+        _dragOrigin = new EsPoint(
+            Canvas.GetLeft(_root) - origin.X, Canvas.GetTop(_root) - origin.Y);
         _pressCursor = ToDip(screen);
         _pressed = true;
         _dragging = false;
@@ -177,7 +175,7 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
     private void OnBarPointerMoved(object sender, PointerRoutedEventArgs e)
     {
         _ = sender;
-        if (!_pressed || _popup is not { } popup || owner.XamlRoot is not { } root
+        if (!_pressed || _overlay is null || owner.XamlRoot is not { } root
             || !_cursor.TryGetCursorScreenPoint(out var screen))
         {
             return;
@@ -205,8 +203,7 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         _manualPosition = FloatingPanelPlacement.Clamp(
             moved, panelSize.Width, panelSize.Height, available);
 
-        popup.HorizontalOffset = origin.X + _manualPosition.Value.X;
-        popup.VerticalOffset = origin.Y + _manualPosition.Value.Y;
+        SetPosition(new EsPoint(origin.X + _manualPosition.Value.X, origin.Y + _manualPosition.Value.Y));
         e.Handled = true;
     }
 
@@ -236,9 +233,6 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         }
     }
 
-
-
-
     /// <summary>画面の位置（物理ピクセル）を DIP へ写す。</summary>
     /// <param name="screen">画面の位置（物理ピクセル）。</param>
     /// <returns>画面の位置（DIP）。</returns>
@@ -261,6 +255,31 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         // **1 つの要素は 1 つの親しか持てない**: ホストのレイアウトに残っていれば外してから載せる
         DetachFromParent(bar.View);
         _root.Child = bar.View;
+
+        // **バーはフォーカスを取らない**: 中のボタンがフォーカスを取ると本文からキーボード
+        // フォーカスが外れ、以降のキー入力が本文へ届かない（実測）。 操作は押下だけで行う。
+        PrepareForPointerOperation(bar.View);
+    }
+
+    /// <summary>バーの中身を、本文のフォーカスを奪わないように整える。</summary>
+    /// <param name="element">対象の要素。</param>
+    /// <remarks>
+    /// <b>フォーカスを取らせない</b>: 中の要素がフォーカスを取ると本文からキーボード フォーカスが
+    /// 外れ、以降のキー入力が本文へ届かない（実測）。 操作は押下だけで行う。
+    /// </remarks>
+    private static void PrepareForPointerOperation(DependencyObject element)
+    {
+        if (element is Control control)
+        {
+            control.IsTabStop = false;
+            control.AllowFocusOnInteraction = false;
+        }
+
+        var count = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(element);
+        for (var i = 0; i < count; i++)
+        {
+            PrepareForPointerOperation(Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(element, i));
+        }
     }
 
     /// <summary>バーを以前の親から外す（1 つの要素は 1 つの親しか持てない）。</summary>
@@ -283,33 +302,75 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         }
     }
 
-    /// <summary>バーを載せるポップアップを用意する。</summary>
+    /// <summary>バーを重ねる先を用意する（既にあれば使い回す）。</summary>
     /// <param name="root">XAML のルート。</param>
-    /// <returns>ポップアップ。</returns>
-    private Popup EnsurePopup(XamlRoot root)
+    /// <returns>重ねる先。 用意できない場合は <see langword="null"/>。</returns>
+    /// <remarks>
+    /// <b>根のパネルへ直接足す</b>: 全面を覆う要素を挟むと本文への押下を吸ってしまう。 重ねる先の
+    /// <see cref="Canvas"/> は背景を持たないため、バーの外側の押下はそのまま本文へ届く。
+    /// </remarks>
+    private Canvas? EnsureOverlay(XamlRoot root)
     {
-        if (_popup is { } existing)
+        if (root.Content is not Panel panel)
         {
-            existing.XamlRoot = root;
+            return null;
+        }
+
+        if (_overlay is { } existing)
+        {
+            if (!ReferenceEquals(existing.Parent, panel))
+            {
+                if (existing.Parent is Panel previous)
+                {
+                    previous.Children.Remove(existing);
+                }
+
+                panel.Children.Add(existing);
+            }
+
             return existing;
         }
 
-        _popup = new Popup
-        {
-            XamlRoot = root,
-            ShouldConstrainToRootBounds = false,
-            IsLightDismissEnabled = false,
-            Child = _root,
-        };
+        var overlay = new Canvas();
+        _overlay = overlay;
+        panel.Children.Add(overlay);
 
-        // **余白を掴んで動かせるようにする**: 中身（ボタン・入力欄）は押下を処理済みにするため、
-        // 本ハンドラーは余白を掴んだときだけ呼ばれる
+        // **格子の全セルにまたがらせる**: アプリの根が格子のとき、1 つのセルへ置くとそのセルの
+        // 内側だけに切られて見えなくなる（実測）。
+        if (panel is Grid grid)
+        {
+            Grid.SetColumn(overlay, 0);
+            Grid.SetRow(overlay, 0);
+            Grid.SetColumnSpan(overlay, Math.Max(1, grid.ColumnDefinitions.Count));
+            Grid.SetRowSpan(overlay, Math.Max(1, grid.RowDefinitions.Count));
+        }
+
+        overlay.Children.Add(_root);
+
         // **バーのどこを掴んでも動かせるようにする**: 中身（ボタン・入力欄）は押下を処理済みにするため、
         // 通常の購読では届かない。 処理済みも受け、動かしたときだけドラッグとする
         _root.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnBarPointerPressed), handledEventsToo: true);
         _root.AddHandler(UIElement.PointerMovedEvent, new PointerEventHandler(OnBarPointerMoved), handledEventsToo: true);
         _root.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler(OnBarPointerReleased), handledEventsToo: true);
-        return _popup;
+
+        // **中身ができてから整える**: 作った直後は中の要素がまだ実体化しておらず、走査しても何も無い。
+        // 最初のレイアウトが済んだ時点で 1 度だけ整える。
+        _root.LayoutUpdated += OnRootLayoutUpdated;
+        return overlay;
+    }
+
+    /// <summary>最初のレイアウトが済んだ時点で、バーの中身をフォーカスを取らないよう整える。</summary>
+    /// <param name="sender">送信元。</param>
+    /// <param name="e">イベントの引数。</param>
+    private void OnRootLayoutUpdated(object? sender, object e)
+    {
+        _ = sender;
+        _ = e;
+        _root.LayoutUpdated -= OnRootLayoutUpdated;
+        if (_root.Child is { } content)
+        {
+            PrepareForPointerOperation(content);
+        }
     }
 
     /// <summary>このコントロールの左上（ウィンドウの座標の DIP）を求める。</summary>

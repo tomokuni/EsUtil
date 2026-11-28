@@ -5,7 +5,6 @@ using EsUtil.Platform.Core.Palette;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using EsUtil.Feature.Annotation.Presenter.Panel;
 using EsUtil.Feature.Annotation.Logging;
@@ -48,13 +47,6 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
     /// <summary>右クリックの外観フライアウトを出すコントローラー。</summary>
     private readonly AnnotationPanelController _stylePanel;
 
-    /// <summary>ポップアップのウィンドウが中身のまわりに持つ影の余白（DIP）。</summary>
-    /// <remarks>
-    /// <b>見えている中身を基準に収める</b>: WinUI 3 のポップアップのウィンドウは中身のまわりに透明な
-    /// 影の余白を含むため、ウィンドウの矩形だけで挟むと中身が画面の端を越えます。
-    /// </remarks>
-    private const double PopupShadowMargin = 20;
-
     /// <summary>表示中のパネルの根（種別ごとに 1 つ。 使い回す）。</summary>
     private readonly Dictionary<AnnotationPanelKind, Border> _roots = [];
 
@@ -64,9 +56,6 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
     /// <summary>パネルを重ねた先（アプリの画面の最上位）。</summary>
     private Panel? _overlay;
 
-
-    /// <summary>パネルを載せるポップアップ（種別ごとに 1 つ。 使い回す）。</summary>
-    private readonly Dictionary<AnnotationPanelKind, Popup> _popups = [];
     /// <summary>ドラッグ中のパネルの根（押下を受けた要素）。</summary>
     /// <summary>押したままのパネルの根（まだドラッグが始まっていない押下を含む）。</summary>
     private Border? _pressedRoot;
@@ -383,6 +372,19 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
 
             // 高さはコアの固定値で確定する（見積りと実寸のずれで注釈に重なるのを防ぐ）
             root.Height = appearance.ResolvePanelHeight(appearance.FixedContentHeight);
+
+            // **バーはフォーカスを取らない**: 中のボタンがフォーカスを取ると本文からキーボード
+            // フォーカスが外れ、以降のキー入力が本文へ届かない（実測）。 中身は押下で操作する。
+            // 実体化の前は走査しても何も無いため、最初のレイアウトが済んだ時点で 1 度だけ整える。
+            void PrepareForPointerOperation(object? sender, object args)
+            {
+                _ = sender;
+                _ = args;
+                root.LayoutUpdated -= PrepareForPointerOperation;
+                DisableFocusOnInteraction(root);
+            }
+
+            root.LayoutUpdated += PrepareForPointerOperation;
         }
 
         root.Background = StyledText.RichTextPainter.ToBrush(appearance.Background);
@@ -399,24 +401,19 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
         root.AddHandler(UIElement.PointerMovedEvent, new PointerEventHandler((_, e) => ContinuePanelDrag(kind, root, e)), handledEventsToo: true);
         root.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler((_, e) => EndPanelDrag(kind, root, e)), handledEventsToo: true);
 
-        // **ポップアップへ載せる**: ウィンドウの中へ重ねると、ウィンドウが小さいときに中身が切れる。
-        // WinUI 3 の <see cref="Popup"/> は ShouldConstrainToRootBounds を false にすると
-        // ウィンドウの外（画面の作業領域の内側）へも出せる。
-        if (!_popups.TryGetValue(kind, out var popup))
+        // **ウィンドウの中へ重ねる**: ポップアップ（別のウィンドウ）に載せると、開いた時点と
+        // 押した時点でアプリのウィンドウが非アクティブになり、本文からキーボード フォーカスが
+        // 外れる（以降のキー入力が本文へ届かない。実測）。
+        if (!ReferenceEquals(root.Parent, overlay))
         {
-            popup = new Popup
+            if (root.Parent is Panel previous)
             {
-                XamlRoot = XamlRoot,
-                ShouldConstrainToRootBounds = false,
-                IsLightDismissEnabled = false,
-                Child = root,
-            };
+                previous.Children.Remove(root);
+            }
 
-            _popups[kind] = popup;
+            overlay.Children.Add(root);
+            SpanAllCells(root, overlay);
         }
-
-        popup.Child = root;
-        popup.IsOpen = true;
 
         ApplyPosition(kind, position);
 
@@ -437,7 +434,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
     /// <param name="position">左上の位置（アプリの画面の左上を原点とする DIP）。</param>
     public void MovePanel(AnnotationPanelKind kind, EsPoint position)
     {
-        if (_popups.ContainsKey(kind))
+        if (_roots.ContainsKey(kind))
         {
             ApplyPosition(kind, position);
         }
@@ -587,87 +584,78 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
     /// <param name="kind">パネルの種別。</param>
     private void RemovePanel(AnnotationPanelKind kind)
     {
-        if (_popups.TryGetValue(kind, out var popup))
+        if (_roots.TryGetValue(kind, out var root) && root.Parent is Panel parent)
         {
-            popup.IsOpen = false;
+            parent.Children.Remove(root);
         }
     }
 
-    /// <summary>パネルの位置をポップアップへ適用する。</summary>
+    /// <summary>パネルの位置を重ねる先へ適用する。</summary>
     /// <param name="kind">パネルの種別。</param>
     /// <param name="position">左上の位置（DIP）。</param>
     /// <remarks>
-    /// <b>位置はポップアップのオフセットで与える</b>: 余白（<c>Margin</c>）で与えるとウィンドウの外へ出せません。
-    /// <see cref="Popup.ShouldConstrainToRootBounds"/> を <see langword="false"/> にしてあるため、
-    /// 中身がウィンドウより大きいときは外へはみ出して描けます。
+    /// <b>余白（<c>Margin</c>）で位置を与える</b>: 重ねる先はアプリの画面の最上位であり、
+    /// 位置はその座標で与える。 ウィンドウの外へは出せないが、代わりにアプリのウィンドウが
+    /// 非アクティブにならない（本文のキーボード フォーカスが保たれる）。
     /// </remarks>
     private void ApplyPosition(AnnotationPanelKind kind, EsPoint position)
     {
         _positions[kind] = position;
 
-        if (!_popups.TryGetValue(kind, out var popup))
+        if (!_roots.TryGetValue(kind, out var root) || root.Parent is not Panel parent)
         {
             return;
         }
 
-        // **画面の外へは出さない**: パネルはポップアップとしてウィンドウの外へも描けるため、
-        // 置く位置をアプリのウィンドウがあるモニターの作業領域で挟みます（画面外で見えなくなるのを
-        // 防ぐ）
-        // **単位を揃える**: ポップアップの位置（`HorizontalOffset`）はウィンドウの左上を原点とする
-        // **DIP**、作業領域は**ピクセル**です。 表示倍率（125% など）を掛けずに挟むと、
-        // 画面の外へはみ出します。
-        // **ウィンドウのハンドルは XamlRoot から取る**: このコントロール自身を渡すと
-        // `WinRT.Interop.WindowNative.GetWindowHandle` が InvalidCastException で落ちます。
-        var x = position.X;
-        var y = position.Y;
-        if (MainWindowHandle() is { } handle && handle != IntPtr.Zero
-            && XamlRoot is { } root)
-        {
-            var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(handle);
-            var window = Microsoft.UI.Windowing.AppWindow.GetFromWindowId(windowId);
-            var work = Microsoft.UI.Windowing.DisplayArea
-                .GetFromWindowId(windowId, Microsoft.UI.Windowing.DisplayAreaFallback.Nearest)
-                .WorkArea;
-
-            var scale = root.RasterizationScale > 0 ? root.RasterizationScale : 1;
-
-            // **実寸が取れないときは中身を測る**: 出した直後の `ActualWidth` は 0 のため、それだけで
-            // 挟むと画面の外へ出ます。
-            var measured = GetPanelSize(kind);
-            var width = popup.ActualWidth > 0 ? popup.ActualWidth : measured.Width;
-            var height = popup.ActualHeight > 0 ? popup.ActualHeight : measured.Height;
-
-            // **影の余白を差し引く**: WinUI 3 のポップアップのウィンドウは、中身のまわりに影の
-            // 透明な余白を含みます。 余白を考えずに挟むと、見えている中身が
-            // 画面の端を越えます。
-            // 収める規則は提示層の AnnotationPanelPlacement.Clamp が単一所有します。
-            var margin = PopupShadowMargin;
-            var available = new EsRect(
-                (work.X - window.Position.X) / scale,
-                (work.Y - window.Position.Y) / scale,
-                work.Width / scale,
-                work.Height / scale);
-            var clamped = AnnotationPanelPlacement.Clamp(
-                new EsPoint(x, y), width + margin, height + margin, available);
-            x = clamped.X;
-            y = clamped.Y;
-        }
-
-        popup.HorizontalOffset = x;
-        popup.VerticalOffset = y;
-        _positions[kind] = new EsPoint(x, y);
+        // **重ねる先の内側へ収める**: 収める規則は提示層の AnnotationPanelPlacement.Clamp が
+        // 単一所有する。 **実寸が取れないときは中身を測る**（出した直後の ActualWidth は 0）。
+        var measured = GetPanelSize(kind);
+        var width = root.ActualWidth > 0 ? root.ActualWidth : measured.Width;
+        var height = root.ActualHeight > 0 ? root.ActualHeight : measured.Height;
+        var available = new EsRect(0, 0, parent.ActualWidth, parent.ActualHeight);
+        var clamped = AnnotationPanelPlacement.Clamp(position, width, height, available);
+        root.Margin = new Thickness(clamped.X, clamped.Y, 0, 0);
+        _positions[kind] = clamped;
     }
 
-    /// <summary>アプリのウィンドウのハンドルを取得する。</summary>
-    /// <returns>ウィンドウのハンドル。 取得できない場合は <see cref="IntPtr.Zero"/>。</returns>
-    private IntPtr MainWindowHandle()
+    /// <summary>要素とその子孫をフォーカス不可にする。</summary>
+    /// <param name="element">対象の要素。</param>
+    /// <remarks>
+    /// <b>本文のキーボード フォーカスを保つ</b>: バーの中のボタンがフォーカスを取ると、以降の
+    /// キー入力が本文へ届かない（実測）。 バーは押下だけで操作する。
+    /// </remarks>
+    private static void DisableFocusOnInteraction(DependencyObject element)
     {
-        if (XamlRoot?.ContentIslandEnvironment is not { } environment)
+        if (element is Control control)
         {
-            return IntPtr.Zero;
+            control.IsTabStop = false;
+            control.AllowFocusOnInteraction = false;
         }
 
-        return Microsoft.UI.Win32Interop.GetWindowFromWindowId(environment.AppWindowId);
+        var count = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(element);
+        for (var i = 0; i < count; i++)
+        {
+            DisableFocusOnInteraction(Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(element, i));
+        }
+    }
+
+    /// <summary>重ねる先が格子のとき、要素を全セルにまたがらせる。</summary>    /// <param name="element">重ねる要素。</param>
+    /// <param name="parent">重ねる先。</param>
+    /// <remarks>
+    /// <b>1 つのセルに置かない</b>: アプリの根が格子（設定欄とキャンバスの 2 列など）のとき、
+    /// 1 つのセルへ置くとそのセルの内側だけに切られて見えなくなる（実測）。
+    /// </remarks>
+    private static void SpanAllCells(FrameworkElement element, Panel parent)
+    {
+        if (parent is not Grid grid)
+        {
+            return;
+        }
+
+        Grid.SetColumn(element, 0);
+        Grid.SetRow(element, 0);
+        Grid.SetColumnSpan(element, Math.Max(1, grid.ColumnDefinitions.Count));
+        Grid.SetRowSpan(element, Math.Max(1, grid.RowDefinitions.Count));
     }
 
     /// <summary>パネルを重ねる先（アプリの画面の最上位）を取得する。</summary>
