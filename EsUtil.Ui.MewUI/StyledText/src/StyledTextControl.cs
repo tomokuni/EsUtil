@@ -41,6 +41,11 @@ public sealed partial class StyledTextControl : Panel
     /// <summary>本文の編集と表示を担うコントロールを初期化する。</summary>
     public StyledTextControl()
     {
+        // **自分でフォーカスを持つ**: MewUI の Panel は既定でフォーカスを持てず、
+        // フォーカスが無いと入力（HandleTextInput）が届かない（実測。 打った文字が本文へ入らない）。
+        Focusable = true;
+        IsTabStop = true;
+
         _caretTimer = new DispatcherTimer(TextCaretBlink.Interval);
         _caretTimer.Tick += () =>
         {

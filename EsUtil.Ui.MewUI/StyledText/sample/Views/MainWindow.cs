@@ -68,7 +68,12 @@ public static class MainWindow
         UpdateFormatBar();
 
         var editorHost = new Border().BorderThickness(1).BorderBrush(new Color(0xC0, 0xC0, 0xC0)).Child(editor);
-        var content = new Grid().Columns("*").Rows("Auto,*").Children(barHost, editorHost);
+
+        // **行を明示する**: MewUI の Grid は子の行を既定の 0 行にするため、指定しないと本文の枠が
+        // Auto 行（高さ 0）へ入り、本文の高さが 0 になる（実測。 クリックが本文へ届かない）。
+        var content = new Grid().Columns("*").Rows("Auto,*");
+        content.Add(barHost.Row(0));
+        content.Add(editorHost.Row(1));
 
         // ── プロパティ設定（対象コントロールの公開プロパティ。 並びは他 UI と共通） ──
         var properties = new StackPanel().Spacing(6);
