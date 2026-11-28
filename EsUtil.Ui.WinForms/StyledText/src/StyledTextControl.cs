@@ -797,6 +797,33 @@ public sealed class StyledTextControl : Control
         return true;
     }
 
+    /// <summary>キャレットを動かすキーをダイアログ キーではなく本文への入力として扱う。</summary>
+    /// <param name="keyData">キーと修飾キー。</param>
+    /// <returns>本文への入力として扱う場合は <see langword="true"/>。</returns>
+    /// <remarks>
+    /// <b>上書きが要る</b>: WinForms は矢印キー・Home・End をダイアログ キーとして扱うため、
+    /// 上書きしないと押した時点でフォーカスが隣のコントロールへ移り、以降の文字入力が本文へ届かない
+    /// （実測）。 編集中だけ本文のキーとして受け取る（編集していないときは従来どおりフォーカス移動）。
+    /// </remarks>
+    protected override bool IsInputKey(Keys keyData)
+    {
+        if (_isInputEnabled && IsEditing)
+        {
+            switch (keyData & Keys.KeyCode)
+            {
+                case Keys.Left:
+                case Keys.Right:
+                case Keys.Up:
+                case Keys.Down:
+                case Keys.Home:
+                case Keys.End:
+                    return true;
+            }
+        }
+
+        return base.IsInputKey(keyData);
+    }
+
     /// <summary>文字入力を処理する。</summary>
     /// <param name="e">入力の引数。</param>
     protected override void OnKeyPress(KeyPressEventArgs e)

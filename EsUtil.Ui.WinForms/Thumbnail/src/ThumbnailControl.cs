@@ -177,9 +177,21 @@ public sealed class ThumbnailControl : ScrollableControl
 
     /// <summary>描画計画を差し替える関数の保持先。<see cref="DrawPlanResolver"/> が変更時に反映する。</summary>
     private Func<ThumbnailDrawPlan, ThumbnailDrawPlan>? _drawPlanResolver;
+    /// <summary>暗色テーマのときの地の色。</summary>
+    private static readonly Color s_darkThemeBackground = Color.FromArgb(0xFF, 0x20, 0x20, 0x20);
+
+    /// <summary>暗色テーマのときの文字の色（強調の帯の計算へ渡す）。</summary>
+    private static readonly Color s_darkThemeText = Color.FromArgb(0xFF, 0xE8, 0xE8, 0xE8);
+
+    /// <summary>暗色テーマのときのアクセント色（強調の帯の計算へ渡す）。</summary>
+    private static readonly Color s_darkThemeAccent = Color.FromArgb(0xFF, 0x4C, 0x8B, 0xF5);
+
     /// <summary>暗色テーマかどうかを取得または設定する。</summary>
     /// <value>暗色テーマの場合は true。 既定は false。</value>
-    /// <remarks>変更すると見た目を解決し直す（背景色のテーマ切り替え）。</remarks>
+    /// <remarks>
+    /// <b>見た目へ反映する</b>: 地の色と、強調の帯を解くための文字色・アクセント色を切り替える
+    /// （記録と再描画だけでは明暗を切り替えても画素が変わらない。実測）。
+    /// </remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool IsDarkTheme
     {
@@ -193,6 +205,7 @@ public sealed class ThumbnailControl : ScrollableControl
 
             var previous = field;
             field = value;
+            BackColor = value ? s_darkThemeBackground : SystemColors.Window;
             _log.LogSettingChanged(nameof(IsDarkTheme), previous, value);
             Invalidate();
         }
@@ -490,12 +503,13 @@ public sealed class ThumbnailControl : ScrollableControl
     /// <returns>帯の色（<c>0xAARRGGBB</c>。 0 は描かない）。</returns>
     /// <remarks>
     /// WinForms はテーマを持たないため、文字色はコントロールの <see cref="Control.ForeColor"/>、<br/>
-    /// アクセント色はシステムの選択色（<see cref="SystemColors.Highlight"/>）を使う。
+    /// アクセント色はシステムの選択色（<see cref="SystemColors.Highlight"/>）を使う。<br/>
+    /// 暗色テーマ（<see cref="IsDarkTheme"/>）のときは、地の色に合わせた文字色とアクセント色を使う。
     /// </remarks>
     private uint ResolveHighlightArgb(ThumbnailDrawPlan plan)
     {
-        var text = ToArgb(ForeColor);
-        var accent = ToArgb(SystemColors.Highlight);
+        var text = ToArgb(IsDarkTheme ? s_darkThemeText : ForeColor);
+        var accent = ToArgb(IsDarkTheme ? s_darkThemeAccent : SystemColors.Highlight);
         return _presenter.Appearance.ResolveHighlightArgb(plan.Highlight, text, accent);
     }
 
