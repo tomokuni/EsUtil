@@ -96,11 +96,21 @@ internal static class MainWindow
         ),
                 ("末尾へスクロール", () => thumbnails.ScrollToIndex(thumbnails.ItemCount - 1))),
             SampleSettings.Buttons(
-                ("先頭の説明を変える", () => thumbnails.SetCaption(0, $"説明を変更 {DateTime.Now:HH:mm:ss}")),
+                ("先頭の説明を変える", () => thumbnails.SetCaption(0, $"長い説明を設定しました {DateTime.Now:HH:mm:ss} これは省略表示を確かめるためのとても長い名前です")),
                 ("先頭の画像を差し替える", () => thumbnails.SetImage(0, EsReadOnlyBitmap.FromBitmap(s_images[0]))),
+                ("先頭の画像を消す（SetImage(null)）", () => thumbnails.SetImage(0, null)),
+                ("0 件にする（ClearItems）", ClearAll),
+                ("解決し直す（Refresh）", () => thumbnails.Refresh()),
                 ("先頭の矩形を状態へ（SlotBounds）", ShowSlotBounds),
                 ("可視範囲を状態へ（VisibleRange）", ShowVisibleRange),
                 ("提示層の状態を出す（Presentation）", ShowPresentation)));
+
+        // すべての項目を消す（0 件の描画を確かめる）
+        void ClearAll()
+        {
+            thumbnails.ClearItems();
+            status.Text = $"0 件にした（項目数={thumbnails.ItemCount}）";
+        }
 
         // 項目の外枠の矩形を状態へ出す（SlotBounds の公開 API）
         void ShowSlotBounds()
@@ -163,12 +173,13 @@ internal static class MainWindow
         var image = TestImageFactory.Create(320, 200, s_count);
         s_images.Add(image);
 
-        thumbnails.Add(
+        var index = thumbnails.Add(
             EsReadOnlyBitmap.FromBitmap(image),
             $"capture-{s_count:D4}.png",
-            $"生成した画像 {s_count}");
+            $"生成した画像 {s_count}",
+            tag: $"item-{s_count:D4}");
 
         s_count++;
-        status.Text = $"{s_count} 件を表示しています。";
+        status.Text = $"追加: 添字={index}（{s_count} 件）";
     }
 }

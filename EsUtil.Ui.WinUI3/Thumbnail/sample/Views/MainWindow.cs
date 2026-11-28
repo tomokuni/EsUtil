@@ -94,8 +94,11 @@ public sealed class MainWindow : Window
                     ("12 件に戻す", ResetItems),
                     ("末尾へスクロール", () => _thumbnails.ScrollToIndex(_thumbnails.ItemCount - 1))),
                 SampleSettings.Buttons(
-                    ("先頭の説明を変える", () => _thumbnails.SetCaption(0, $"説明を変更 {DateTime.Now:HH:mm:ss}")),
+                    ("先頭の説明を変える", () => _thumbnails.SetCaption(0, $"長い説明を設定しました {DateTime.Now:HH:mm:ss} これは省略表示を確かめるためのとても長い名前です")),
                     ("先頭の画像を差し替える", () => _thumbnails.SetImage(0, EsReadOnlyBitmap.FromBitmap(_images[0]))),
+                    ("先頭の画像を消す（SetImage(null)）", () => _thumbnails.SetImage(0, null)),
+                    ("0 件にする（ClearItems）", ClearAllItems),
+                    ("解決し直す（Refresh）", () => _thumbnails.Refresh()),
                     ("先頭の矩形を状態へ（SlotBounds）", ShowSlotBounds),
                     ("可視範囲を状態へ（VisibleRange）", ShowVisibleRange),
                     ("提示層の状態を出す（Presentation）", ShowPresentation)),
@@ -171,13 +174,21 @@ public sealed class MainWindow : Window
         var image = TestImageFactory.Create(320, 200, _count);
         _images.Add(image);
 
-        _thumbnails.Add(
+        var index = _thumbnails.Add(
             EsReadOnlyBitmap.FromBitmap(image),
             $"capture-{_count:D4}.png",
-            $"生成した画像 {_count}");
+            $"生成した画像 {_count}",
+            tag: $"item-{_count:D4}");
 
         _count++;
-        _status.Text = $"{_count} 件を表示しています。";
+        _status.Text = $"追加: 添字={index}（{_count} 件）";
+    }
+
+    /// <summary>すべての項目を消す（0 件の描画を確かめる）。</summary>
+    private void ClearAllItems()
+    {
+        _thumbnails.ClearItems();
+        _status.Text = $"0 件にした（項目数={_thumbnails.ItemCount}）";
     }
 
     /// <summary>12 件に戻す（すべて作り直す）。</summary>

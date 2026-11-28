@@ -79,8 +79,11 @@ internal static class MainForm
                 ("12 件に戻す", ResetItems),
                 ("末尾へスクロール", () => thumbnails.ScrollToIndex(thumbnails.ItemCount - 1))),
             SampleSettings.Buttons(
-                ("先頭の説明を変える", () => thumbnails.SetCaption(0, $"説明を変更 {DateTime.Now:HH:mm:ss}")),
+                ("先頭の説明を変える", () => thumbnails.SetCaption(0, $"長い説明を設定しました {DateTime.Now:HH:mm:ss} これは省略表示を確かめるためのとても長い名前です")),
                 ("先頭の画像を差し替える", () => thumbnails.SetImage(0, EsReadOnlyBitmap.FromBitmap(images[0]))),
+                ("先頭の画像を消す（SetImage(null)）", () => thumbnails.SetImage(0, null)),
+                ("0 件にする（ClearItems）", ClearAll),
+                ("解決し直す（Refresh）", () => thumbnails.Refresh()),
                 ("先頭の矩形を状態へ（SlotBounds）", ShowSlotBounds),
                 ("可視範囲を状態へ（VisibleRange）", ShowVisibleRange),
                 ("提示層の状態を出す（Presentation）", ShowPresentation),
@@ -160,10 +163,17 @@ internal static class MainForm
             image.SetReadOnly();
             images.Add(image);
 
-            thumbnails.Add(EsReadOnlyBitmap.FromBitmap(images[^1]), $"capture-{count:D4}.png", $"生成した画像 {count}");
+            var index = thumbnails.Add(EsReadOnlyBitmap.FromBitmap(images[^1]), $"capture-{count:D4}.png", $"生成した画像 {count}", $"item-{count:D4}");
 
             count++;
-            status.Text = $"{count} 件を表示しています。";
+            status.Text = $"追加: 添字={index}（{count} 件）";
+        }
+
+        // すべての項目を消す（0 件の描画を確かめる）
+        void ClearAll()
+        {
+            thumbnails.ClearItems();
+            status.Text = $"0 件にした（項目数={thumbnails.ItemCount}）";
         }
 
         // 外観を更新してコントロールへ反映する
