@@ -97,16 +97,18 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
         _formatBarPanel = new AnnotationPanelController(this, AnnotationPanelAppearance.FormatBar, () => _layer.Log);
         _stylePanel = new AnnotationPanelController(this, AnnotationPanelAppearance.StyleEditor, () => _layer.Log);
 
-        // **本文の表示は専用のコントロールが担う**: 選択中の吹き出しの本文の上へ重ね、
-        // 本文の文字・選択範囲・キャレット・変換中の文字列を描く（レイヤーは本文を描かない）。
+        // **本文の表示は専用のコントロールが担う**: 選択中の吹き出しの本文の上へ重ね、本文の文字・
+        // 選択範囲・キャレット・変換中の文字列を描く（レイヤーは本文を描かない）。
         // 入力とフォーカスはレイヤーが持つため、本コントロールは表示専用にする。
+        // **配置は親が与える**: 幅・高さを自分で持たず（<c>Stretch</c> のまま）、
+        // <see cref="ArrangeOverride"/> が本文の矩形を <c>Arrange</c> で与える
+        // （自分で大きさを持つと、配置の途中で書き換えることになりレイアウトが収束しない。実測）。
         _textEditor = new StyledText.StyledTextControl
         {
             IsInputEnabled = false,
             IsHitTestVisible = false,
             Visibility = Visibility.Collapsed,
-            HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Top,
+            IsTabStop = true,
             MeasureText = StyledText.RichTextPainter.Measure,
             Editor = _layer.Session.Editor,
         };
@@ -921,6 +923,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
         _layer.Arrange(new Windows.Foundation.Rect(0, 0, finalSize.Width, finalSize.Height));
 
         var body = ResolveTextEditorRect();
+
         _textEditor.Arrange(new Windows.Foundation.Rect(
             body.X, body.Y, Math.Max(0, body.Width), Math.Max(0, body.Height)));
 
@@ -1103,6 +1106,14 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
         _textEditor.IsHitTestVisible = _layer.IsEditing;
         _textEditor.RefreshCaretBlink();
 
+        // **編集中はフォーカスを本文コントロールへ保つ**: 再配置や書式バーの開閉でフォーカスが
+        // 外れると、以降のキー入力が本文へ届かない（実測）。
+        if (_layer.IsEditing
+            && !ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), _textEditor))
+        {
+            _ = _textEditor.Focus(FocusState.Programmatic);
+        }
+
         // レイヤーは同じ本文を描かない（二重に描くと縁が太り、位置も二重に見える）
         _layer.ExternalTextId = bubble.Id;
 
@@ -1129,15 +1140,22 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
         _textEditor.IsInputEnabled = false;
         _textEditor.IsHitTestVisible = false;
         _layer.ExternalTextId = null;
+        InvalidateMeasure();
     }
 
     /// <summary>本文コントロールを本文の矩形へ置き直す。</summary>
     /// <remarks>
     /// <b>プロパティを書き換えない</b>: 幅・高さ・余白を書き換えるとレイアウトがやり直され、
     /// 配置の途中で呼ばれたときにレイアウトが収束しない（実測）。 実際の配置は
-    /// <see cref="ArrangeOverride"/> が <c>Arrange</c> で行い、ここでは置き直しだけを要求する。
+    /// <see cref="ArrangeOverride"/> が <c>Arrange</c> で行い、ここでは置き直しだけを要求する。<br/>
+    /// <b>自分も測り直す</b>: 隠れていた本文コントロールはレイアウトの対象から外れているため、
+    /// 子だけを無効化しても配置が来ない（キャレットと選択範囲が出ない。実測）。
     /// </remarks>
-    private void ArrangeTextEditor() => _textEditor.InvalidateArrange();
+    private void ArrangeTextEditor()
+    {
+        InvalidateMeasure();
+        _textEditor.InvalidateArrange();
+    }
 
     /// <summary>本文コントロールを置く矩形（このコントロールの座標の DIP）を求める。</summary>
     /// <returns>矩形。 本文を重ねていない場合は大きさ 0 の矩形。</returns>

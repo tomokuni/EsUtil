@@ -99,6 +99,20 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         popup.HorizontalOffset = origin.X + position.X;
         popup.VerticalOffset = origin.Y + position.Y;
         popup.IsOpen = true;
+
+        // **フォーカスは本文へ戻す**: ポップアップは別のウィンドウとして開くため、開いた時点で
+        // キーボード フォーカスがバーへ移り、以降の入力が本文へ届かない（実測）。 バーの操作は
+        // 押下だけで行うため、開いた後に本文へフォーカスを戻す（選択範囲も保たれる）。
+        if (owner.DispatcherQueue is { } queue)
+        {
+            queue.TryEnqueue(() =>
+            {
+                if (IsOpen)
+                {
+                    _ = owner.Focus(FocusState.Programmatic);
+                }
+            });
+        }
     }
 
     /// <summary>バーを閉じる（出ていなければ何もしない）。</summary>
@@ -114,6 +128,19 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         if (_popup is { IsOpen: true } popup)
         {
             popup.IsOpen = false;
+
+            // **フォーカスを本文へ戻す**: バーは別のウィンドウとして開くため、閉じた時点で
+            // キーボード フォーカスが宙に浮き、以降の入力が本文へ届かない（実測）。
+            if (owner.DispatcherQueue is { } queue)
+            {
+                queue.TryEnqueue(() =>
+                {
+                    if (!IsOpen && owner.IsInputEnabled)
+                    {
+                        _ = owner.Focus(FocusState.Programmatic);
+                    }
+                });
+            }
         }
     }
 
