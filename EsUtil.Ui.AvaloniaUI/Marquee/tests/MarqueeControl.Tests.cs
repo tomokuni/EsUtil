@@ -1292,6 +1292,28 @@ public class MarqueeControlTests
     // カーソル座標ラベル
     // ====================================================================
 
+    /// <summary>右端に寄せた選択のサイズラベルが描画領域の内側に収まることを検証する。</summary>
+    /// <remarks>切れた文言は読めないため、ラベルの右端は描画領域の幅を超えない（クランプは提示層が単一所有する）。</remarks>
+    [AvaloniaFact]
+    internal void 右端のサイズラベルは描画領域の内側に収まる()
+    {
+        var control = CreateControl();
+        var window = Show(control);
+        control.SetSelection(new EsRect(150, 140, 40, 40));
+        control.Measure(new Avalonia.Size(200, 200));
+        control.Arrange(new Avalonia.Rect(0, 0, 200, 200));
+
+        var labels = control.Children.OfType<Border>().ToList();
+        Assert.NotEmpty(labels);
+
+        // 文字は折り返されても領域の右端を超えない（切れない）
+        var text = Assert.IsType<TextBlock>(labels[0].Child);
+        Assert.True(
+            text.Bounds.Right <= 200.0,
+            $"ラベルの文字の右端 {text.Bounds.Right} が描画領域の幅 200 を超えている");
+        window.Close();
+    }
+
     [AvaloniaFact]
     internal void カーソル座標ラベル有効時の描画が例外なく実行される()
     {
@@ -1554,9 +1576,11 @@ public class MarqueeControlTests
     internal async Task サイズラベルの要素は枠線の幅だけ内側へ置かれる()
     {
         const double thickness = 6.0;
+
+        // 幅を広く取る（狭いと右端のクランプが勝ち、基準点の規則を確かめられない）
         var control = new MarqueeControl
         {
-            Width = 300,
+            Width = 900,
             Height = 300,
             Options = TestOptions,
             Appearance = MarqueeAppearance.Default with

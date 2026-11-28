@@ -272,6 +272,7 @@ public sealed partial class MarqueeControl : Panel
         if (_frame is not { } cached || _frameSize != clientSize || _framePointerOver != pointerOver)
         {
             cached = _marquee.ResolveDrawPlan(clientSize, MeasureText, pointerOver);
+            System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "marquee-diag.txt"), $"client={clientSize.Width}x{clientSize.Height} labelX={(cached.Labels.SizeLabel is { } sl ? sl.DipRect.X : -1)} labelW={(cached.Labels.SizeLabel is { } sw ? sw.DipRect.Width : -1)}\n");
             cached = DrawPlanResolver?.Invoke(cached) ?? cached;
             _frame = cached;
             _frameSize = clientSize;
@@ -288,7 +289,11 @@ public sealed partial class MarqueeControl : Panel
     /// 描画フェーズ（<c>RenderShapes</c>）は配置フェーズが解決した値をそのまま使う<br/>
     /// （配置と描画で基準サイズが丸めによりわずかに違っても、1 フレームの解決を 2 回にしない）。
     /// </remarks>
-    private MarqueeDrawPlan CurrentFrame(EsSize clientSize) => _frame ?? ResolveFrame(clientSize);
+    /// <remarks>
+    /// <b>キャッシュは尺寸ごとに判定する</b>: 保持した計画をそのまま返すと、初回の配置（尺寸 0）で解決した
+    /// 計画が描画にも使われ、ラベルのクランプ領域が 0 のままになる（右端・下端でラベルが切れる）。
+    /// </remarks>
+    private MarqueeDrawPlan CurrentFrame(EsSize clientSize) => ResolveFrame(clientSize);
 
     /// <summary>保持している描画計画を破棄する（次の解決で最新の状態を反映する）。</summary>
     private void InvalidateFrame() => _frame = null;

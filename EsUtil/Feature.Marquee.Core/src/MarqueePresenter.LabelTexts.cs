@@ -62,6 +62,7 @@ public sealed partial class MarqueePresenter
     /// 基準点は注目矩形の左上から枠線の幅（+ 余白）だけ内側へ寄せた点である（ラベルは左上起点で置く）。<br/>
     /// 座標の換算は <paramref name="displayScaleScaling"/> を使い、DisplayScale の百分率だけを<br/>
     /// <paramref name="displayScalingProvider"/> で矩形ごとに差し替えられる。<br/>
+    /// ラベルは描画領域の内側へ収める（右端・下端で切れないようにクランプする）。<br/>
     /// <b>表示可否（<paramref name="appearance"/> の <c>ShowSizeLabel</c>）では本値を消さない</b><br/>
     /// （文言は値として残し、描くかどうかは描画側が判断する。 配置指示の <c>IsVisible</c> が表示可否を持つ）。
     /// </remarks>
@@ -86,7 +87,9 @@ public sealed partial class MarqueePresenter
             ? FormatSizeLabel(focusDipRect, displayScaleScaling, rectDisplayScale)
             : overrideText;
 
-        return new MarqueeTextPlacement(text, ResolveLabelAnchor(focusDipRect, appearance), default);
+        // **描画領域の内側へ収める**: 選択を画面の右端・下端へ寄せると、ラベルが領域の外へ出て切れる
+        // （切れた文言は読めない）。 クランプは <see cref="EsSize.ClampOffset"/> が単一所有する。
+        return new MarqueeTextPlacement(text, ResolveLabelAnchor(focusDipRect, appearance), geometry.ClientSize);
     }
 
     /// <summary>カーソル座標ラベルの文言と基準点を解決する。</summary>

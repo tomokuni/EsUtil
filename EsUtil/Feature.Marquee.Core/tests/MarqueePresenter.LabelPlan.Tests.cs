@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using EsUtil.Feature.Marquee.Presenter.Drawing;
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
@@ -184,4 +185,33 @@ public class MarqueePresenterLabelPlanTests
         Assert.Throws<ArgumentNullException>(
             () => MarqueePresenter.ResolveLabelPlacements(CreateSizeLabel(), null, null!, Measure));
     }
+
+    /// <summary>クランプ領域があるときは右端でラベルが内側へ回ることを検証する。</summary>
+    /// <remarks>切れた文言は読めないため、描画領域の幅を超えない位置へ寄せる。</remarks>
+    [Fact]
+    internal void ResolveLabelPlacements_クランプ領域で右端のラベルが内側へ回る()
+    {
+        // 幅 42＋余白 2x2 だと幅 46。 基準点 180 のままだと右端 226 で領域 200 を超える
+        var placement = new MarqueeTextPlacement("(180, 10) - (200, 30),  (20×20)", new EsPoint(180, 10), new EsSize(200, 200));
+
+        var result = MarqueePresenter.ResolveLabelPlacements(
+            placement, null, CreateAppearance(), Measure);
+
+        Assert.Equal(200.0, result.SizeLabel!.Value.DipRect.Right, precision: 3);
+    }
+
+    /// <summary>描画計画のサイズラベルが右端で描画領域の内側に収まることを検証する。</summary>
+    /// <remarks>入力はコントロールと同じ経路（描画領域のサイズを渡して計画を解決する）で与える。</remarks>
+    [Fact]
+    internal void ResolveDrawPlan_右端のサイズラベルは描画領域の内側に収まる()
+    {
+        var presenter = new MarqueePresenter(new EffectsSpy()) { Log = NullLogger.Instance };
+        presenter.SetSelection(new EsRect(150, 140, 40, 40, EsRectInterval.Closed));
+
+        var plan = presenter.ResolveDrawPlan(new EsSize(200, 200), (_, _) => new EsSize(42, 14));
+
+        var label = plan.Labels.SizeLabel!.Value.DipRect;
+        Assert.True(label.Right <= 200.0, $"ラベルの右端 {label.Right}");
+    }
+
 }

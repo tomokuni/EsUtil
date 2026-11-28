@@ -83,4 +83,21 @@ public class MarqueePresenterLabelTextsTests
 
         Assert.Equal(new EsSize(200, 100), result!.Value.ClampArea);
     }
+
+    /// <summary>サイズラベルのクランプ領域が描画領域のサイズになることを検証する。</summary>
+    /// <remarks>選択を右端・下端へ寄せたときにラベルが領域の外へ出て切れないことを保証する。</remarks>
+    [Fact]
+    internal void ResolveSizeLabelText_クランプ領域は描画領域のサイズになる()
+    {
+        // 右端に寄せた選択（ラベルは幅が広いので右へはみ出す）
+        var geometry = CreateGeometry(new EsPoint(30, 40), new EsPoint(30, 40)) with
+        {
+            FocusDipRect = new EsRect(180, 70, 15, 20),
+        };
+
+        var result = MarqueePresenter.ResolveSizeLabelText(
+            geometry, MarqueeAppearance.Default, displayScaleScaling: 1.0, overrideProvider: null, displayScalingProvider: null);
+
+        Assert.Equal(new EsSize(200, 100), result!.Value.ClampArea);
+    }
 }

@@ -222,6 +222,8 @@ public sealed class MainWindow : Window
                 SampleSettings.Text("ログ接頭辞", "[Marquee]", value => _marquee.LogPrefix = value),
                 SampleSettings.Check("描画計画を差し替える（破線・ガイド線）", false, value =>
                     _marquee.DrawPlanResolver = value ? static plan => GuideMarqueePlan.Resolve(in plan) : null),
+                SampleSettings.Check("サイズ ラベルを差し替える（ホストの文言）", false, value =>
+                    _marquee.SizeLabelOverrideProvider = value ? static () => "ホストの文言" : null),
             },
         };
 
