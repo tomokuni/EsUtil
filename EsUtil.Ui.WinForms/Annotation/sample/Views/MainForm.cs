@@ -1,3 +1,4 @@
+using System.Globalization;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.WinForms.Annotation.Sample.Imaging;
@@ -165,9 +166,13 @@ internal static class MainForm
         layer.PreviewGestureRequested += (_, e) =>
             status.Text = $"プレビューへ渡す: {e.Gesture} 位置=({e.X:0.#}, {e.Y:0.#}) 回数={e.ClickCount}";
 
-        // 追加メニューの表示はホストの仕事（サンプルは要求された位置を状態へ出す）
+        // 追加メニューの表示はホストの仕事（サンプルは要求された位置を状態とログへ出す）
         layer.AddMenuRequested += (_, e) =>
+        {
             status.Text = $"追加メニュー: ({e.X:0.#}, {e.Y:0.#})";
+            var text = string.Create(CultureInfo.InvariantCulture, $"追加メニュー: 位置=({e.X}, {e.Y})");
+            logger.Log(LogLevel.Information, default, text, null, static (state, _) => state);
+        };
         UpdateStatus();
 
         var content = new Panel { AutoScroll = true, Dock = DockStyle.Fill };
