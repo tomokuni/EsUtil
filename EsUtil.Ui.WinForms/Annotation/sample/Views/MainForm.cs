@@ -124,10 +124,18 @@ internal static class MainForm
                 ("吹き出しを追加（位置指定）", () => layer.AddBubbleAt(new EsPoint(260, 120)))),
             SampleSettings.Buttons(
                 ("選択の書式を太字に", () => layer.ApplyStyle(layer.SelectedTextStyle with { IsBold = true })),
+
+                // **斜体・下線・取り消し線も入口を置く**: 文字単位の書式が本文へ描かれること（手動確認書 1）と、
+                // 斜体でも行の高さが変わらないこと（同 4）を画面から確かめられるようにする
+                ("選択の書式を斜体に", () => layer.ApplyStyle(layer.SelectedTextStyle with { IsItalic = true })),
+                ("選択の書式に下線", () => layer.ApplyStyle(layer.SelectedTextStyle with { IsUnderline = true })),
+                ("選択の書式に取り消し線", () => layer.ApplyStyle(layer.SelectedTextStyle with { IsStrike = true })),
                 ("選択の太字を切替", () => layer.TransformStyle(static style => style with { IsBold = !style.IsBold })),
                 ("本文の 0〜5 を選択", () => layer.Select(0, 5))),
             SampleSettings.Buttons(
-                ("本文の余白を 12 に", () => layer.SetSelectedBodyPadding(12)),
+                // **既定値（12）と違う値にする**: 既定と同じ値を入れると画素が変わらず、余白だけが
+                // 変わったことを画面から確かめられない（手動確認書 48）
+                ("本文の余白を 24 に", () => layer.SetSelectedBodyPadding(24)),
                 ("しっぽの幅を 30 に", () => layer.TransformSelectedTail(static tail => tail with { Width = 30 })),
                 ("外観の枠線を 3 に", () => layer.TransformSelectedAppearance(static appearance => appearance with { BorderThickness = 3 }))),
             SampleSettings.Buttons(
