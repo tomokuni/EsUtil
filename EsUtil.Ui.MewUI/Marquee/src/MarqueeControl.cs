@@ -132,6 +132,9 @@ public sealed class MarqueeControl : Panel
     /// <remarks>既定実装（Win32）の解決は本 UI 層が行う（コアは抽象と <see langword="null"/> のみを扱う）。</remarks>
     private readonly ICursorService _cursor;
 
+    /// <summary>nudge の終了漏れを防ぐために非アクティブ化を購読しているウィンドウ。</summary>
+    private Window? _observedWindow;
+
     /// <summary>ドラッグ矩形コントロールを既定構成で初期化する。</summary>
     /// <remarks>
     /// カーソル操作は Win32 の既定実装（<see cref="ICursorService"/>）を生成して動作する（Windows 専用）。<br/>
@@ -738,8 +741,36 @@ public sealed class MarqueeControl : Panel
         }
 
         e.Handled = true;
+        ObserveWindow();
         _marquee.Press(ToSource(e.GetPosition(this)), e.ClickCount);
     }
+
+    /// <summary>ウィンドウの非アクティブ化を購読する（nudge の終了漏れを防ぐ）。</summary>
+    /// <remarks>
+    /// <b>フォーカス喪失だけでは足りない</b>: <see cref="EndNudge"/> は本コントロールの
+    /// <c>LostFocus</c> でも呼ぶが、ウィンドウが非アクティブになっても要素のフォーカスは
+    /// 残るため、nudge が終わらず非表示にした実カーソルが戻らない（実測）。
+    /// ウィンドウの <c>Deactivated</c> を購読して同じ終了処理へ繋ぐ。<br/>
+    /// <b>購読は押下時に行う</b>: 構築時にはビジュアル ルート（ウィンドウ）が未確定のため。
+    /// </remarks>
+    private void ObserveWindow()
+    {
+        if (FindVisualRoot() is not Window window || ReferenceEquals(_observedWindow, window))
+        {
+            return;
+        }
+
+        if (_observedWindow is { } previous)
+        {
+            previous.Deactivated -= OnWindowDeactivated;
+        }
+
+        _observedWindow = window;
+        window.Deactivated += OnWindowDeactivated;
+    }
+
+    /// <summary>ウィンドウが非アクティブになったときに nudge を終了する。</summary>
+    private void OnWindowDeactivated() => EndNudge();
 
     /// <summary>ポインターの出入りでカーソル座標ラベルの表示を切り替える。</summary>
     /// <remarks>
@@ -814,7 +845,8 @@ public sealed class MarqueeControl : Panel
         }
 
         var local = window.ScreenToClient(screenPoint.ToMewUIPoint()).ToEsPoint();
-        return _marquee.ToSource(local);
+        var bounds = Bounds;
+        return _marquee.ToSource(new EsPoint(local.X - bounds.X, local.Y - bounds.Y));
     }
 
     /// <summary>nudge を終了し、マウスポインターを再表示する。</summary>
@@ -872,7 +904,13 @@ public sealed class MarqueeControl : Panel
     /// <summary>対象座標を画面物理座標へ変換する。</summary>
     /// <param name="sourcePos">対象座標。</param>
     /// <returns>画面物理座標。 ウィンドウを特定できない場合は default。</returns>
-    /// <remarks>カーソルの移動（nudge）に使用する。 変換できない場合は原点へカーソルが飛ぶため、呼び出し側は nudge 中のウィンドウ表示を前提とする。</remarks>
+    /// <remarks>
+    /// カーソルの移動（nudge）に使用する。 変換できない場合は原点へカーソルが飛ぶため、呼び出し側は nudge 中のウィンドウ表示を前提とする。<br/>
+    /// <b>クライアント座標へ写してから渡す</b>: <c>ToDip</c> は本コントロールの左上を原点とする座標であり、
+    /// <see cref="Window.ClientToScreen"/> が要求するのはウィンドウのクライアント座標である。
+    /// MewUI の <c>Bounds</c> はウィンドウ絶対座標（DIP）のため、左上加算でクライアント座標になる<br/>
+    /// （加算しないと、カーソルが本コントロールのウィンドウ内の位置だけずれた所へ飛ぶ）。
+    /// </remarks>
     private EsPointInt ToScreen(EsPoint sourcePos)
     {
         if (FindVisualRoot() is not Window window)
@@ -881,7 +919,8 @@ public sealed class MarqueeControl : Panel
         }
 
         var localDip = _marquee.ToDip(sourcePos);
-        var screen = window.ClientToScreen(localDip.ToMewUIPoint());
+        var bounds = Bounds;
+        var screen = window.ClientToScreen(new Point(bounds.X + localDip.X, bounds.Y + localDip.Y));
         return screen.ToEsPointInt();
     }
 
