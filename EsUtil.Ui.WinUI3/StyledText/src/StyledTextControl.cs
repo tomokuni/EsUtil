@@ -938,6 +938,14 @@ public sealed partial class StyledTextControl : Canvas
     private void OnEditorCharacterReceived(UIElement sender, CharacterReceivedRoutedEventArgs e)
     {
         _ = sender;
+
+        // **子（IME の受け口）から伝播した文字は扱わない**: CharacterReceived は伝播するため、
+        // 受け口が受けた文字をここでも入れると同じ文字が 2 回入る（実測）。
+        if (!ReferenceEquals(e.OriginalSource, this))
+        {
+            return;
+        }
+
         if (!IsInputEnabled || !IsEditing)
         {
             return;
