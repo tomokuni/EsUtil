@@ -62,6 +62,16 @@ public sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
     /// <summary>表示を更新している最中かどうか（操作の再入を防ぐ）。</summary>
     private bool _isRefreshing;
 
+    /// <summary>ドラッグで動かし始めたため、離した位置の項目を押さないかどうか。</summary>
+    /// <remarks>
+    /// <b>移動はウィンドウごと動く</b>: OS の移動の仕組みでバーを動かすと、離した位置に同じ項目が残る
+    /// （ポインターとボタンの位置関係が変わらない）。 そのままでは「ドラッグしただけ」が項目の押下になるため、
+    /// 動かし始めた時点でフラグを立て、次の書式の切り替えを 1 回だけ捨てる。<br/>
+    /// <b>次の押下で解除する</b>: 離した位置が項目の外なら切り替えは起きないため、フラグは押下で戻す
+    /// （戻さないと、次に正当に押した項目まで捨ててしまう）。
+    /// </remarks>
+    private bool _suppressActivation;
+
     /// <summary>書式バーを初期化する。</summary>
     /// <param name="context">書式を読み書きする相手（ホストが実装する）。</param>
     /// <param name="options">バーの構成（フォントの一覧・色のタブ）。 省略すると既定の構成を使う。</param>
@@ -150,6 +160,9 @@ public sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
         foreach (var toggle in new[] { _bold, _italic, _underline, _strike })
         {
             toggle.KeyDown += OnBarKeyDown;
+
+            // 押したら抑制を解除する（次に正当に押した項目まで捨てない）
+            toggle.OnMouseDown(_ => _suppressActivation = false);
         }
 
         _bold.OnCheckedChanged(_ => ToggleDecoration(
@@ -446,11 +459,33 @@ public sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
         Func<TextStyle, bool> read,
         Func<TextStyle, bool, TextStyle> write)
     {
-        if (_isRefreshing)
+        if (_isRefreshing || ConsumeSuppressedActivation())
         {
             return;
         }
 
         Apply(style => write(style, !read(_context.SelectedTextStyle)));
+    }
+
+    /// <summary>ドラッグで動かし始めたことを伝える（次に起きる書式の切り替えを 1 回だけ捨てる）。</summary>
+    /// <remarks>
+    /// <b>既定のバーだけが対象</b>: 差し替えたバーは自分の判断で動かす（本メソッドは呼ばれない）。
+    /// </remarks>
+    internal void SuppressActivation() => _suppressActivation = true;
+
+    /// <summary>抑制が立っていれば、表示を選択の状態へ戻して切り替えを捨てる。</summary>
+    /// <returns>切り替えを捨てた場合は <see langword="true"/>。</returns>
+    private bool ConsumeSuppressedActivation()
+    {
+        if (!_suppressActivation)
+        {
+            return false;
+        }
+
+        _suppressActivation = false;
+
+        // 押された見た目を選択の状態へ戻す（再入は _isRefreshing が止める）
+        Refresh();
+        return true;
     }
 }

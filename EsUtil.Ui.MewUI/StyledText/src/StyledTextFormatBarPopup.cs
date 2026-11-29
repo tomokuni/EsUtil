@@ -285,6 +285,14 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         // **押したウィンドウを有効にしてから動かす**: 有効でないウィンドウでは、押したままの
         // 移動の通知が届かない（実測。 最初の 1 回だけ動かない）
         _dragging = true;
+
+        // **動かしただけの操作を項目の押下にしない**: バーはポインターと一緒に動くため、離した位置に
+        // 同じ項目が残り、そのままでは押下として扱われる（実測）。 動かし始めた時点で切り替えを 1 回捨てる
+        if (owner.FormatBar is StyledTextFormatBar concrete)
+        {
+            concrete.SuppressActivation();
+        }
+
         window.Activate();
         window.DragMove();
         _dragging = false;
