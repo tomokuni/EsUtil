@@ -449,3 +449,49 @@ jobs:
           & gh release create $env:TAG --target $env:SHA --title "v$($env:VERSION)" --notes $notes --latest @($sboms.FullName)
           if ($LASTEXITCODE -ne 0) { throw "タグと Release の作成が失敗しました: $($env:TAG)" }
           Write-Host "作成しました: $($env:TAG)（添付: $($sboms.Count) 件）"
+
+  # ────────────────────────────────────────────────────────────
+  # 公開したコミットへ `dev` を進める（`dev` → `main` をマージコミットで入れたときの後始末）。
+  # **fast-forward できるときだけ進める**: `dev` に `main` へ無いコミットがあるときは触らない
+  # （強制 push をすると、まだマージしていない作業を消す）。 判定と実行は本ジョブが単一所有する
+  # （人が手で `dev` を進めない。 手順は .github/RELEASE.md §1.1 の 6）。
+  sync-dev:
+    needs: [verify, tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: チェックアウト
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: dev が遅れていれば進める
+        shell: pwsh
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          # **`dev` を明示して取る**（チェックアウトはビルドする ref だけを取るため）
+          & git fetch --no-tags origin '+refs/heads/dev:refs/remotes/origin/dev'
+          if ($LASTEXITCODE -ne 0) { throw 'dev の取得に失敗しました' }
+
+          $dev = (& git rev-parse refs/remotes/origin/dev).Trim()
+          $target = $env:SHA
+          if ($dev -eq $target) {
+              Write-Host "dev は公開したコミットと同じです: $target"
+              exit 0
+          }
+
+          # **進めてよいのは fast-forward できるときだけ**（`dev` の内容がすべて `main` に含まれる）
+          & git merge-base --is-ancestor $dev $target
+          if ($LASTEXITCODE -ne 0) {
+              Write-Host "dev に main へ無いコミットがあります（未マージの作業を消さないため進めません）: dev=$dev main=$target"
+              exit 0
+          }
+
+          & git push origin "$($target):refs/heads/dev"
+          if ($LASTEXITCODE -ne 0) { throw "dev の更新に失敗しました: $target" }
+          Write-Host "dev を $dev から $target へ進めました"

@@ -25,6 +25,9 @@
    - `pack` が**この実行で配布物を作り、その場で検証**する（`pack.yml`。 3〜4 分。 他の実行のビルドは待たない）
    - `validate` が**配布物の過不足と同封物を確かめる**（公開の直前。 `dry-run-pack` でも同じ検証が走る）
    - `environment: release` の**承認**を経て、NuGet へ公開し、その後にタグと GitHub Release を作成する
+6. **`dev` を公開したコミットへ進める（自動）**
+   - `release` の最後に `sync-dev` が走り、**`dev` が `main` に遅れているだけなら fast-forward で進めます**（`dev` → `main` をマージコミットで入れると `dev` は 1 コミット遅れるため。 `git push` を人が打たない）
+   - **`dev` に `main` へ無いコミットがあるときは進めません**（未マージの作業を消さないため。 強制 push はしません）。 その場合は何もせずに成功で終わり、次の Pull Request が `dev` の分を持ち込みます
 
 **公開済みの版は不変**です。 同じ版を再公開しようとすると `release` は失敗します（`dry-run` / `dry-run-pack` は確認のため続行します）。
 
@@ -68,6 +71,8 @@ gh run list --workflow release.yml --limit 3
 # 結果を確認する（タグ・Release・nuget.org）
 git fetch --tags
 git tag --list 'v*'
+# dev が公開したコミットへ進んでいること（sync-dev。 fast-forward できないときは遅れたまま）
+git log --oneline -1 origin/dev
 gh release list --limit 6
 (Invoke-RestMethod 'https://api.nuget.org/v3-flatcontainer/esutil.platform.core/index.json').versions
 ```
@@ -139,10 +144,11 @@ flowchart LR
     P --> V["validate<br/>配布物の過不足・同封物"]
     V -->|"release のみ<br/>同じ実行の成果物・承認（environment: release）"| H["publish<br/>NuGet へ公開"]
     H --> T["tag<br/>由来の証明 → タグ 1 本と Release 1 件"]
+    T --> S["sync-dev<br/>dev を公開したコミットへ進める（fast-forward のときだけ）"]
     W["build: verify<br/>ビルドとテスト（Release）"] -->|"パッケージへ影響する変更のみ"| Q["build: package<br/>→ pack.yml"]
 ```
 
-**公開が成功した後にだけタグを打ちます**（公開できなかった版にタグを残さないため）。 **ジョブの実行条件は既定の `success()` に任せます**（`!cancelled()` も `needs.*.result` の手書きもしません）。 ただし **`publish` だけは明示の `if` を持ちます**: `dry-run-pack` でも `pack` と `validate` が走るため、既定の `success()` だけでは **`dry-run-pack` が公開まで進んでしまう**からです（`mode == 'release'` と `count != '0'` と `validate` の成功を条件にします）。 `pack` は `release` / `dry-run-pack` のとき走り、`validate` はその後に、`publish` は `release` のときだけ、`tag` は `publish` の後に置くため、**スキップされた `needs` を持つジョブは自動的にスキップされます**（`dry-run` でも、リリースする変更が無いときも、公開もタグ付けも走りません）。
+**公開が成功した後にだけタグを打ちます**（公開できなかった版にタグを残さないため）。 **ジョブの実行条件は既定の `success()` に任せます**（`!cancelled()` も `needs.*.result` の手書きもしません）。 ただし **`publish` だけは明示の `if` を持ちます**: `dry-run-pack` でも `pack` と `validate` が走るため、既定の `success()` だけでは **`dry-run-pack` が公開まで進んでしまう**からです（`mode == 'release'` と `count != '0'` と `validate` の成功を条件にします）。 `pack` は `release` / `dry-run-pack` のとき走り、`validate` はその後に、`publish` は `release` のときだけ、`tag` は `publish` の後に、`sync-dev` は `tag` の後に置くため、**スキップされた `needs` を持つジョブは自動的にスキップされます**（`dry-run` でも、リリースする変更が無いときも、公開もタグ付けも `dev` の更新も走りません）。
 
 **配布物は [`workflows/pack.yml`](workflows/pack.yml) が単一所有します**（`build.yml` の `package` ジョブも `release.yml` の `pack` ジョブも、このワークフローを `workflow_call` で呼びます）。 作成の手順（Pull Request では `dotnet pack --no-build` で `verify` のビルドを使い、変更の無かったソリューションだけ作り足す。 公開時は `verify` のビルドが無いため `dotnet pack` がビルドも行う）も、パッケージングの検証（`verifyPackaging.ps1 -SkipPack -Feed artifacts -Version <版>`）も、SBOM も 1 か所にあります。
 
@@ -200,6 +206,7 @@ Release には、**ソリューションごとの SBOM**（`<ソリューショ�
 | `pack` / `validate`（作成・検証の失敗） | 何も公開していない | 原因を直して `release`（または `dry-run-pack`）を再実行する（作成からやり直す） |
 | `publish`（一部だけ公開） | 公開済みの版は取り消せない | 残りを再実行する（公開済みの版は HEAD で確認して**省略**する） |
 | `tag`（タグ作成の失敗） | 公開済み・タグ無し | `release` を再実行する（公開は省略され、タグだけが作られる） |
+| `sync-dev`（`dev` の更新の失敗） | 公開・タグ付けは済んでいる | `dev` を手で進める（`git switch dev; git merge --ff-only origin/main; git push origin dev`。 公開済みの版には影響しない） |
 
 **版を公開した後に中身を直すことはできません**。 修正は**版を上げて**行います。
 
