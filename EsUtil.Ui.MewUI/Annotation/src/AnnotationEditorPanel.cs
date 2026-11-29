@@ -995,7 +995,13 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         _textEditor.IsVisible = true;
         _textEditor.RefreshCaretBlink();
 
-        // **編集中だけ入力を受ける**: 編集していない間はレイヤーが本文を描き、押下もレイヤーへ渡す
+        // **編集中だけ入力を前面で受ける**: 編集中は本文コントロールがキーと IME を受ける
+        // （`Focus` は当たり判定を持つ要素でしか効かず、当たり判定を切ったままだとキーが届かない。 実測:
+        // 文字の入力は届くが Escape・Ctrl+A・Alt+Shift+5 が届かず、変換も始まらない）。 編集していない間は
+        // レイヤーが本文を描き、押下もレイヤーへ渡す。
+        _textEditor.IsHitTestVisible = _layer.IsEditing;
+
+        // 編集中だけ入力を受ける
         _textEditor.IsInputEnabled = _layer.IsEditing;
 
         // レイヤーは同じ本文を描かない（二重に描くと縁が太り、位置も二重に見える）
