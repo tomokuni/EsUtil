@@ -21,14 +21,14 @@ internal static partial class ColumnPackingLogMessage
     internal static string Prefix { get; set; } = DefaultPrefix;
 
     /// <summary>生成（初期設定）を記録する（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Information<br/>出力書式: <c>[ColumnPacking] ファサードを作成しました: ColumnLimit={ColumnLimit}, RowSpace={RowSpace:0.#}, ColumnSpace={ColumnSpace:0.#}, Method={Method:l}</c></remarks>
+    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[ColumnPacking] ファサードを作成しました: ColumnLimit={ColumnLimit}, RowSpace={RowSpace:0.#}, ColumnSpace={ColumnSpace:0.#}, Method={Method:l}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
     /// <param name="columnLimit">列の上限。</param>
     /// <param name="rowSpace">行間（DIP。 整形済み）。</param>
     /// <param name="columnSpace">列間（DIP。 整形済み）。</param>
     /// <param name="method">配置の方法。</param>
-    [LoggerMessage(LogLevel.Information, "{Prefix:l} ファサードを作成しました: ColumnLimit={ColumnLimit}, RowSpace={RowSpace:0.#}, ColumnSpace={ColumnSpace:0.#}, Method={Method:l}")]
+    [LoggerMessage(LogLevel.Debug, "{Prefix:l} ファサードを作成しました: ColumnLimit={ColumnLimit}, RowSpace={RowSpace:0.#}, ColumnSpace={ColumnSpace:0.#}, Method={Method:l}")]
     private static partial void LogFacadeCreatedCore(
         this ILogger logger, string prefix, int columnLimit, double rowSpace, double columnSpace, string method);
 
