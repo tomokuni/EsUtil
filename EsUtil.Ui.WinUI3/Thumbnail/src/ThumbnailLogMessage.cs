@@ -71,13 +71,29 @@ internal static partial class ThumbnailLogMessage
     /// </remarks>
     internal static void LogImageChanged(this ILogger logger, string name, EsReadOnlyBitmap? oldValue, EsReadOnlyBitmap? newValue)
     {
-        if (ReferenceEquals(oldValue, newValue))
+        if (ReferenceEquals(oldValue, newValue) || !logger.IsEnabled(LogLevel.Trace))
         {
             return;
         }
 
         logger.LogSettingChangedTrace(name, Describe(oldValue), Describe(newValue));
     }
+
+    /// <summary>項目の活性化（ダブルクリック）を記録する。</summary>
+    /// <remarks>LogLevel: Information<br/>出力書式: <c>[Thumbnail] 活性化: 添字={Index} タグ={Tag:l}</c></remarks>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="index">活性化した項目の添字。</param>
+    /// <param name="tag">項目のタグ（未設定は null）。</param>
+    [LoggerMessage(LogLevel.Information, "{Prefix:l} 活性化: 添字={Index} タグ={Tag:l}")]
+    private static partial void LogItemActivatedCore(this ILogger logger, string prefix, int index, string? tag);
+
+    /// <summary>項目の活性化（ダブルクリック）を記録する。</summary>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="index">活性化した項目の添字。</param>
+    /// <param name="tag">項目のタグ（未設定は null）。</param>
+    internal static void LogItemActivated(this ILogger logger, int index, object? tag)
+        => logger.LogItemActivatedCore(Prefix, index, tag?.ToString() ?? "null");
 
     /// <summary>項目数の変更を記録する（同数では出力しない）。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
@@ -90,13 +106,18 @@ internal static partial class ThumbnailLogMessage
             return;
         }
 
+        // 1 件ずつの追加は一覧の読み込みで件数分出力される（高頻度）ため Trace へ落とす。
+        // 一括のクリアや差し替え（件数が減る・複数変わる）は低頻度のため Debug のままにする
+        var level = newValue == oldValue + 1 ? LogLevel.Trace : LogLevel.Debug;
+        if (!logger.IsEnabled(level))
+        {
+            return;
+        }
+
         var name = "ItemCount";
         var oldText = oldValue.ToString(CultureInfo.InvariantCulture);
         var newText = newValue.ToString(CultureInfo.InvariantCulture);
-
-        // 1 件ずつの追加は一覧の読み込みで件数分出力される（高頻度）ため Trace へ落とす。
-        // 一括のクリアや差し替え（件数が減る・複数変わる）は低頻度のため Debug のままにする
-        if (newValue == oldValue + 1)
+        if (level == LogLevel.Trace)
         {
             logger.LogSettingChangedTrace(name, oldText, newText);
             return;

@@ -19,6 +19,8 @@ namespace EsUtil.Feature.Loupe.Logging;
 /// ログ基盤（ファイル出力・レベル制御）はホストアプリケーションが所有する（本クラスは定義のみ）。<br/>
 /// 各メソッドは <see cref="ILogger"/> の拡張メソッド（<c>this ILogger</c> 第一引数）として定義し、呼び出し側では logger 引数を省略する。<br/>
 /// <b>可視性</b>: 値を所有する層だけが呼ぶため <c>internal</c> とする（ホストはロガーを設定するだけである）。<br/>
+/// <b>整形を伴う定義は、整形の前に <see cref="ILogger.IsEnabled"/> で有効かどうかを判定する</b>: 引数は呼び出し前に評価されるため、
+/// 生成コードの判定では整形を省けない（規則は <c>.github/ログ規約.md</c> §5）。<br/>
 /// <b>UI が出力する定義は各 UI が持つ</b>（拡大元画像の変更・描画の例外）。
 /// </remarks>
 internal static partial class LoupeLogMessage
@@ -54,7 +56,7 @@ internal static partial class LoupeLogMessage
 
     /// <summary>ファサードの生成（生成時の設定）を記録する。</summary>
     /// <remarks>
-    /// LogLevel: Information<br/>
+    /// LogLevel: Debug<br/>
     /// 出力書式: <c>[Loupe] ファサードを作成しました: RequestedSize={RequestedSize}, ZoomLevel={ZoomLevel}</c><br/>
     /// <b>コンストラクタでロガーが注入された場合はその時点で出力し</b>、注入されなかった場合はロガーが初めて<br/>
     /// 設定された時点で 1 度だけ出力する（生成時点では出力先が未設定のため、その場では記録できない。
@@ -64,7 +66,7 @@ internal static partial class LoupeLogMessage
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
     /// <param name="requestedSize">生成時の要求サイズ（DIP）。</param>
     /// <param name="zoomLevel">生成時の拡大率。</param>
-    [LoggerMessage(LogLevel.Information, "{Prefix:l} ファサードを作成しました: RequestedSize={RequestedSize}, ZoomLevel={ZoomLevel}")]
+    [LoggerMessage(LogLevel.Debug, "{Prefix:l} ファサードを作成しました: RequestedSize={RequestedSize}, ZoomLevel={ZoomLevel}")]
     private static partial void LogFacadeCreatedCore(this ILogger logger, string prefix, int requestedSize, int zoomLevel);
 
     /// <summary>ファサードの生成（生成時の設定）を記録する。</summary>
@@ -75,31 +77,62 @@ internal static partial class LoupeLogMessage
         => logger.LogFacadeCreatedCore(Prefix, requestedSize, zoomLevel);
 
     /// <summary>提示層の生成を記録する（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Loupe] 提示層を作成しました</c><br/>
-    /// 撮影のたびに作られるため Debug で記録する（規則の所有者は <c>.github/ログ規約.md</c> §2・§6）。</remarks>
+    /// <remarks>
+    /// LogLevel: Debug<br/>出力書式:
+    /// <c>[Loupe] 提示層を作成しました: 枠線={BorderThickness} 十字線={ShowCrosshair} 枠={ShowBorder} 座標={ShowCoordLabel}</c><br/>
+    /// 撮影のたびに作られるため Debug で記録する（規則の所有者は <c>.github/ログ規約.md</c> §2・§6）。
+    /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix:l} 提示層を作成しました")]
-    private static partial void LogPresenterCreatedCore(this ILogger logger, string prefix);
+    /// <param name="borderThickness">枠線の太さ（整形済み）。</param>
+    /// <param name="showCrosshair">十字線を描くかどうか。</param>
+    /// <param name="showBorder">枠線を描くかどうか。</param>
+    /// <param name="showCoordLabel">座標ラベルを描くかどうか。</param>
+    [LoggerMessage(
+        LogLevel.Debug,
+        "{Prefix:l} 提示層を作成しました: 枠線={BorderThickness:l} 十字線={ShowCrosshair} 枠={ShowBorder} 座標={ShowCoordLabel}")]
+    private static partial void LogPresenterCreatedCore(
+        this ILogger logger,
+        string prefix,
+        string borderThickness,
+        bool showCrosshair,
+        bool showBorder,
+        bool showCoordLabel);
 
     /// <summary>提示層の生成を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    internal static void LogPresenterCreated(this ILogger logger)
-        => logger.LogPresenterCreatedCore(Prefix);
+    /// <param name="appearance">生成時の外観。</param>
+    internal static void LogPresenterCreated(this ILogger logger, LoupeAppearance appearance)
+    {
+        if (!logger.IsEnabled(LogLevel.Debug))
+        {
+            return;
+        }
+
+        logger.LogPresenterCreatedCore(
+            Prefix,
+            NumberText.Format(appearance.BorderThickness),
+            appearance.ShowCrosshair,
+            appearance.ShowBorder,
+            appearance.ShowCoordLabel);
+    }
 
     /// <summary>出力先（ロガー）の設定を記録する。</summary>
     /// <remarks>
-    /// LogLevel: Debug<br/>出力書式: <c>[Loupe] ロガーを接続しました</c><br/>
+    /// LogLevel: Debug<br/>出力書式: <c>[Loupe] ロガーを接続しました: 接頭辞={AttachedPrefix}</c><br/>
     /// ログの出力を開始した契機を残す（以降の設定変更のログがどの時点から有効かを追えるようにする）。
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix:l} ロガーを接続しました")]
-    private static partial void LogLoggerAttachedCore(this ILogger logger, string prefix);
+    /// <param name="attachedPrefix">接続時点の接頭辞（整形済み）。</param>
+    [LoggerMessage(LogLevel.Debug, "{Prefix:l} ロガーを接続しました: 接頭辞={AttachedPrefix:l}")]
+    private static partial void LogLoggerAttachedCore(
+        this ILogger logger, string prefix, string attachedPrefix);
 
     /// <summary>出力先（ロガー）の設定を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    internal static void LogLoggerAttached(this ILogger logger) => logger.LogLoggerAttachedCore(Prefix);
+    internal static void LogLoggerAttached(this ILogger logger)
+        => logger.LogLoggerAttachedCore(Prefix, Prefix);
 
     /// <summary>設定値変更のログ（変更前後）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[Loupe] 設定: {Name:l} {OldValue:l} → {NewValue:l}</c></remarks>
@@ -175,7 +208,7 @@ internal static partial class LoupeLogMessage
     /// <param name="newValue">変更後の値。</param>
     internal static void LogSettingChanged(this ILogger logger, string name, bool oldValue, bool newValue)
     {
-        if (oldValue == newValue)
+        if (oldValue == newValue || !logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
@@ -194,7 +227,7 @@ internal static partial class LoupeLogMessage
     /// </remarks>
     internal static void LogSettingChanged(this ILogger logger, string name, DrawingColor oldValue, DrawingColor newValue)
     {
-        if (oldValue.ToArgb() == newValue.ToArgb())
+        if (oldValue.ToArgb() == newValue.ToArgb() || !logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
@@ -242,7 +275,7 @@ internal static partial class LoupeLogMessage
     private static void LogSettingChangedIfChanged<T>(this ILogger logger, string name, T oldValue, T newValue)
         where T : struct, IEquatable<T>, IFormattable
     {
-        if (oldValue.Equals(newValue))
+        if (oldValue.Equals(newValue) || !logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
@@ -265,7 +298,7 @@ internal static partial class LoupeLogMessage
     /// <param name="newValue">変更後の拡大中心（未設定は null）。</param>
     internal static void LogCenterPointChanged(this ILogger logger, EsPoint? oldValue, EsPoint? newValue)
     {
-        if (oldValue == newValue)
+        if (oldValue == newValue || !logger.IsEnabled(LogLevel.Trace))
         {
             return;
         }
@@ -275,7 +308,7 @@ internal static partial class LoupeLogMessage
 
     /// <summary>座標変換ポートの設定変更を記録する（同値の再設定では出力しない）。</summary>
     /// <remarks>
-    /// LogLevel: Information<br/>出力書式: <c>[Loupe] 設定: CoordTransform {OldValue} → {NewValue}</c><br/>
+    /// LogLevel: Debug<br/>出力書式: <c>[Loupe] 設定: CoordTransform {OldValue} → {NewValue}</c><br/>
     /// 値は未設定（<c>null</c> = 等価変換）またはポートの実装型名で表す（ポートは値として比較・整形できないため）。
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
@@ -283,7 +316,7 @@ internal static partial class LoupeLogMessage
     /// <param name="newValue">変更後の座標変換ポート（未設定は null）。</param>
     internal static void LogCoordTransformChanged(this ILogger logger, ICoordTransform? oldValue, ICoordTransform? newValue)
     {
-        if (ReferenceEquals(oldValue, newValue))
+        if (ReferenceEquals(oldValue, newValue) || !logger.IsEnabled(LogLevel.Information))
         {
             return;
         }

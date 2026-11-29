@@ -1,3 +1,4 @@
+using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.WinUI3.Loupe.Sample.Imaging;
@@ -121,7 +122,7 @@ public sealed class MainWindow : Window
         host.Children.Add(_loupe);
         host.Children.Add(_preview);
 
-        // 座標ラベルは**ルーペより前面**に置く（後に足す子ほど前面になる。 ルーペの下だと重なった部分の文字が欠ける。 実測 2026-11-02）
+        // 座標ラベルは**ルーペより前面**に置く（後に足す子ほど前面になる。 ルーペの下だと重なった部分の文字が欠ける）
         _selectionLabelBox.Child = _selectionLabel;
         host.Children.Add(_selectionLabelBox);
         host.PointerMoved += (_, e) =>
@@ -218,6 +219,10 @@ public sealed class MainWindow : Window
                 SampleSettings.Text("ログ接頭辞", "[Loupe]", value => _loupe.LogPrefix = value),
                 SampleSettings.Check("見本の描画計画（格子線・四隅の鉤）", false, value =>
                     _loupe.DrawPlanResolver = value ? static plan => GridLoupePlan.Resolve(in plan) : null),
+                SampleSettings.Check("座標変換（拡大率に追従）", false, value =>
+                    _loupe.SetCoordTransform(value
+                        ? CoordTransform.CreateClientToSource(() => 1.0 / _loupe.Options.ZoomLevel)
+                        : null)),
             },
         };
 
@@ -254,7 +259,7 @@ public sealed class MainWindow : Window
             Spacing = 6,
             Children =
             {
-                SampleSettings.Buttons(("再描画を要求", () => _loupe.RequestRedraw())),
+                SampleSettings.Buttons(("再描画を要求", () => _loupe.InvalidateRender())),
             },
         };
 
@@ -295,7 +300,7 @@ public sealed class MainWindow : Window
             _selectionLabel.Text = _selection.Label;
             _selectionLabelBox.Visibility = _selection.IsVisible ? Visibility.Visible : Visibility.Collapsed;
 
-            _loupe.RequestRedraw();
+            _loupe.InvalidateRender();
         }
 
         // ルーペをコアが解決した位置・サイズへ配置する

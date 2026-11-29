@@ -440,6 +440,34 @@ if (-not $SkipRepoChecks) {
         }
     }
 
+    # 2e2) 生成のログを Information 以上にしない（ログ規約 §2）
+    #     ファサード・提示層・コントロールの生成はプログラムが作るものであり、利用者の操作ではない。
+    #     Information 以上にすると起動のたびに利用者のログへ出るため、Debug に落とす
+    #     （規則の所有者は .github/ログ規約.md §2）。
+    $creationLogViolations = [System.Collections.Generic.List[string]]::new()
+    foreach ($logFile in @(Get-ChildItem -Path (Join-Path $repoRoot 'EsUtil*') -Recurse -Filter '*LogMessage.cs' -File -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' -and $_.FullName -notmatch '\\tests\\' })) {
+        $logLines = [IO.File]::ReadAllLines($logFile.FullName, $enc)
+        for ($i = 0; $i -lt $logLines.Count; $i++) {
+            if ($logLines[$i] -notmatch '\[LoggerMessage\(') { continue }
+            $block = [System.Text.StringBuilder]::new()
+            $start = $i
+            while ($i -lt $logLines.Count) {
+                [void]$block.AppendLine($logLines[$i])
+                if ($logLines[$i] -match '\)\]') { break }
+                $i++
+            }
+
+            $blockText = $block.ToString()
+            if ($blockText -notmatch 'ファサードを作成しました|提示層を作成しました|コントロールを作成しました|を生成しました') { continue }
+            if ($blockText -match 'LogLevel\.(Debug|Trace)') { continue }
+            $relative = $logFile.FullName.Substring($repoRoot.Length).TrimStart('\', '/') -replace '\\', '/'
+            $creationLogViolations.Add(("{0}:{1}  生成のログを Information 以上で定義している" -f $relative, ($start + 1)))
+        }
+    }
+    Add-Result '生成ログのレベル' ($creationLogViolations.Count -eq 0) "生成のログが Information 以上 $($creationLogViolations.Count) 件"
+    $creationLogViolations | Select-Object -First 8 | ForEach-Object { "      $_" }
+
     # 2f) 層の参照（Core → Presenter の禁止）
     #     Core と Presenter は 1 つのアセンブリへ統合したため、コアから提示層への参照はビルドの DEP0003
     #     （ProjectReference の検査）では検出できない。 コア側のソースを走査し、提示層の名前空間・型名を
@@ -451,13 +479,21 @@ if (-not $SkipRepoChecks) {
         'MarqueeTextPlacement', 'MarqueeLabelPlacements',
         'ThumbnailPresenter', 'ThumbnailAppearance', 'ThumbnailDrawPlan', 'ThumbnailDrawLayer', 'ThumbnailHighlightKind',
         'ThumbnailLabelPlan', 'ThumbnailShadowPlan', 'ThumbnailShadowBand', 'ThumbnailShadowEdge', 'ThumbnailShadowSide',
-        'ThumbnailShadowStop', 'IThumbnailShadowPlan')
+        'ThumbnailShadowStop', 'IThumbnailShadowPlan',
+        'AnnotationPresenter', 'AnnotationTypingStyle', 'AnnotationPanelAppearance', 'AnnotationPanelController',
+        'AnnotationPanelKind', 'AnnotationPanelMetrics', 'AnnotationPanelPlacement', 'IAnnotationPanelHost',
+        'AnnotationEditorLayout', 'AnnotationEditorText', 'AnnotationPaletteCatalog', 'AnnotationPaletteColor', 'AnnotationSelectionPresenter',
+        'AnnotationCaretBlink', 'AnnotationCaretRect', 'AnnotationCompositionPreview', 'AnnotationEditingOutline',
+        'AnnotationMarqueeMetrics', 'AnnotationTextLineIndex', 'AnnotationTextLineLayout', 'AnnotationBubbleEdgeCatalog')
     $rxPresenterType = [regex]('\b(' + ($presenterTypes -join '|') + ')\b')
+    # 公開面のファサードは提示層を成員として持つ（ファサードは層ではなく窓口のため、走査の対象外にする）
+    $facadeTypes = @('AnnotationCore')
     $layerViolations = [System.Collections.Generic.List[string]]::new()
     foreach ($feature in @(
             @{ Name = 'EsUtil/Feature.Loupe.Core'; Namespace = 'EsUtil.Feature.Loupe.Presenter' },
             @{ Name = 'EsUtil/Feature.Marquee.Core'; Namespace = 'EsUtil.Feature.Marquee.Presenter' },
-            @{ Name = 'EsUtil/Feature.Thumbnail.Core'; Namespace = 'EsUtil.Feature.Thumbnail.Presenter' })) {
+            @{ Name = 'EsUtil/Feature.Thumbnail.Core'; Namespace = 'EsUtil.Feature.Thumbnail.Presenter' },
+            @{ Name = 'EsUtil/Feature.Annotation.Core'; Namespace = 'EsUtil.Feature.Annotation.Presenter' })) {
         $srcRoot = Join-Path $repoRoot ($feature.Name + '/src')
         if (-not (Test-Path -LiteralPath $srcRoot)) { continue }
 
@@ -470,7 +506,7 @@ if (-not $SkipRepoChecks) {
             $declaration = [regex]::Match(
                 [IO.File]::ReadAllText($file.FullName, $enc),
                 '(?m)^\s*(?:(?:public|internal|private|protected|file|static|sealed|abstract|partial|readonly)\s+)*(?:class|struct|interface|enum|record(?:\s+(?:class|struct))?)\s+([A-Za-z_]\w*)')
-            if ($declaration.Success -and $presenterTypes -contains $declaration.Groups[1].Value) { continue }
+            if ($declaration.Success -and ($presenterTypes -contains $declaration.Groups[1].Value -or $facadeTypes -contains $declaration.Groups[1].Value)) { continue }
             $coreFiles.Add($file)
         }
 

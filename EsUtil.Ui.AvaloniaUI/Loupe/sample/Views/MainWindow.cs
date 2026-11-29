@@ -1,10 +1,12 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using EsUtil.Ui.AvaloniaUI.Loupe.Sample.Imaging;
 using EsUtil.Ui.AvaloniaUI.Loupe.Sample.Presentation;
 using EsUtil.Ui.AvaloniaUI.SampleKit;
+using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using Microsoft.Extensions.Logging;
@@ -82,6 +84,9 @@ public sealed class MainWindow : Window
     /// <summary>選択矩形の表示可否。</summary>
     private bool _selectionVisible = true;
 
+    /// <summary>レイアウトの解決結果を出す文言。</summary>
+    private readonly TextBlock _layoutStatus = new() { FontSize = SampleSettings.FontSize };
+
     /// <summary>選択矩形（対象座標）。</summary>
     private EsRect _selection = new(250, 180, 300, 200);
 
@@ -102,7 +107,7 @@ public sealed class MainWindow : Window
         logger.LogInformation("サンプルを起動しました。");
 
         // ── 画像とルーペを重ねるキャンバス ──
-        // 地色は固定せず、テーマの地色を透かす（白で固定するとダークで画像の余白が白い帯として残る。 実測 2026-11-01）。
+        // 地色は固定せず、テーマの地色を透かす（白で固定するとダークで画像の余白が白い帯として残る）。
         // 当たり判定は必要（PointerMoved を受ける）ため、null ではなく透過色を指定する。
         var canvas = new Canvas { Background = Brushes.Transparent, ClipToBounds = true };
         var image = new Image
@@ -114,7 +119,7 @@ public sealed class MainWindow : Window
         };
         canvas.Children.Add(image);
         canvas.Children.Add(_selectionRect);
-        // 座標ラベルは**ルーペより前面**に置く（後に足す子ほど前面になる。 ルーペの下だと重なった部分の文字が欠ける。 実測 2026-11-02）
+        // 座標ラベルは**ルーペより前面**に置く（後に足す子ほど前面になる。 ルーペの下だと重なった部分の文字が欠ける）
         canvas.Children.Add(_selectionLabel);
 
         _loupe = new LoupeControl
@@ -124,7 +129,7 @@ public sealed class MainWindow : Window
             PositionOffset = 24,
             Options = LoupeOptions.Default with { ZoomLevel = 4, RequestedSize = 160 },
             Appearance = _appearance,
-            CenterPoint = new Point(120, 120),
+            CenterPoint = new EsPoint(120, 120),
             Log = logger,
             LogPrefix = "[Loupe]",
         };
@@ -135,7 +140,7 @@ public sealed class MainWindow : Window
             PositionOffset = 0,
             Options = LoupeOptions.Default with { ZoomLevel = 6, RequestedSize = 150 },
             Appearance = GridLoupePlan.Appearance,
-            CenterPoint = new Point(70, 60),
+            CenterPoint = new EsPoint(70, 60),
             DrawPlanResolver = static plan => GridLoupePlan.Resolve(in plan),
             Log = logger,
             // 接頭辞はプロセス内の全インスタンスで共有される（設定パネルの「ログ接頭辞」が全ルーペへ効く）
@@ -147,7 +152,7 @@ public sealed class MainWindow : Window
         canvas.Children.Remove(_selectionLabel);
         canvas.Children.Add(_selectionLabel);
 
-        canvas.PointerMoved += (_, e) => _loupe.CenterPoint = e.GetPosition(image);
+        canvas.PointerMoved += (_, e) => _loupe.CenterPoint = e.GetPosition(image).ToEsPoint();
 
         // ルーペ画像上の破線は、描画完了直後に同じ描画コンテキストへ描く（Rendered の用途）
         _loupe.Rendered += (_, e) =>
@@ -175,13 +180,12 @@ public sealed class MainWindow : Window
                 SampleSettings.Slider("拡大率", 4, 1, 16, 1, true, value => _loupe.Options = _loupe.Options with { ZoomLevel = (int)value }),
                 SampleSettings.Slider("ルーペ サイズ", 160, 80, 480, 10, true, value => _loupe.Options = _loupe.Options with { RequestedSize = (int)value }),
                 SampleSettings.Slider("位置オフセット", 0, 0, 64, 4, true, value => _loupe.PositionOffset = value),
-                SampleSettings.Slider("中心 X", 120, 0, ImageWidth, 10, true, value => _loupe.CenterPoint = new Point(value, _loupe.CenterPoint?.Y ?? 0)),
-                SampleSettings.Slider("中心 Y", 120, 0, ImageHeight, 10, true, value => _loupe.CenterPoint = new Point(_loupe.CenterPoint?.X ?? 0, value)),
+                SampleSettings.Slider("中心 X", 120, 0, ImageWidth, 10, true, value => _loupe.CenterPoint = new EsPoint(value, _loupe.CenterPoint?.Y ?? 0)),
+                SampleSettings.Slider("中心 Y", 120, 0, ImageHeight, 10, true, value => _loupe.CenterPoint = new EsPoint(_loupe.CenterPoint?.X ?? 0, value)),
                 SampleSettings.Buttons(
                     ("ソースを設定", () => _loupe.Source = _source),
                     ("ソースを解除（描画資源を解放）", () =>
                     {
-                        _loupe.Clear();
                         _loupe.Source = null;
                         loupeVisible.IsChecked = false;
                     }),
@@ -216,6 +220,17 @@ public sealed class MainWindow : Window
                 SampleSettings.Text("ログ接頭辞", "[Loupe]", value => _loupe.LogPrefix = value),
                 SampleSettings.Check("見本の描画計画（格子線・四隅の鉤）", false, value =>
                     _loupe.DrawPlanResolver = value ? static plan => GridLoupePlan.Resolve(in plan) : null),
+                SampleSettings.Check("座標変換（拡大率に追従）", false, value =>
+                {
+                    _loupe.SetCoordTransform(value
+                        ? CoordTransform.CreateClientToSource(() => 1.0 / _loupe.Options.ZoomLevel)
+                        : null);
+                    _loupe.RefreshPosition();
+                }),
+                SampleSettings.Check("描画直前に中心を取り直す", false, value =>
+                    _loupe.CenterPointProvider = value
+                        ? () => new EsPoint(_selection.X + (_selection.Width / 2), _selection.Y + (_selection.Height / 2))
+                        : null),
             },
         };
 
@@ -226,6 +241,7 @@ public sealed class MainWindow : Window
             Children =
             {
                 SampleSettings.LogLevel(_logging),
+                _layoutStatus,
                 SampleSettings.Buttons(("テスト ログを出力（非同期）", () => logger.LogInformation("テスト ログ（非同期）"))),
                 SampleSettings.Check("選択矩形を表示", true, value =>
                 {
@@ -262,7 +278,10 @@ public sealed class MainWindow : Window
             Spacing = 6,
             Children =
             {
-                SampleSettings.Buttons(("再描画を要求", () => _loupe.RequestRender())),
+                SampleSettings.Buttons(
+                    ("再描画を要求", () => _loupe.InvalidateRender()),
+                    ("位置を再計算", () => _loupe.RefreshPosition()),
+                    ("レイアウトを解決（ログへ）", ShowLayout)),
             },
         };
 
@@ -283,12 +302,20 @@ public sealed class MainWindow : Window
 
         return;
 
+        // 親領域の大きさから求めたレイアウトを状態へ出す（ResolveLayout の公開 API）
+        void ShowLayout()
+        {
+            var layout = _loupe.ResolveLayout(new EsSize(ImageWidth, ImageHeight));
+            var position = layout.Position is { } p ? $"({p.X}, {p.Y})" : "なし";
+            _layoutStatus.Text = $"レイアウト: クライアント={layout.ClientSize:0.#} 位置={position}";
+        }
+
         // 外観を更新してルーペへ反映し、再描画を要求する（計画に効く入力のため）
         void Apply(LoupeAppearance value)
         {
             _appearance = value;
             _loupe.Appearance = value;
-            _loupe.RequestRender();
+            _loupe.InvalidateRender();
         }
 
         // 選択矩形の枠とラベルを更新する
@@ -307,7 +334,7 @@ public sealed class MainWindow : Window
                 $"({_selection.X:0}, {_selection.Y:0}) {_selection.Width:0}×{_selection.Height:0}");
             _selectionLabel.IsVisible = _selectionVisible;
 
-            _loupe.RequestRender();
+            _loupe.InvalidateRender();
         }
     }
 

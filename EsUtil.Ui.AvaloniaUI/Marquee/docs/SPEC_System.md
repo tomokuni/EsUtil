@@ -131,7 +131,7 @@ flowchart TB
 
     AP -->|等イベント購読 / SetCoordTransform / RequestConfirm / RequestCancel| Ctl
     AP -->|Rendered（付加情報の描画）| Lbl
-    Ctl -->|操作（Press / Move / Release / KeyDown / SetSelection）| Prs
+    Ctl -->|操作（Press / Move / Release / HandleKeyDown / SetSelection）| Prs
     Ctl -.->|効果の適用| Eff
     Ctl -->|描画計画の解決| Prs
     Ctl -->|描画| Painter
@@ -172,7 +172,7 @@ flowchart TB
 - イベント 8 種: `SelectionStarted` / `SelectionChanged` / `SelectionCompleted` / `SelectionCancelled` / `LoupePositionMoved` / `ConfirmRequested` / `CancelRequested` / `Rendered`（描画完了。 描画コンテキストと描画内容を渡し、ホストは付加情報（操作・情報ラベル）を描ける。 サイズ・座標ラベルはコントロールがテキスト要素として表示する）。 **生のポインター入力（Mouse 系）は公開しない**（ホストは自 UI の入力イベントを使う。 押下状態は `CurrentSnapshot.IsMouseDown`）
   - StyledProperty 4 種: `Options`（不変の設定値 `MarqueeOptions`。 寸法・対話パラメータを内包） / `Appearance`（外観の単一値 `MarqueeAppearance`） / `ClientToSourceScaling` / `DisplayScaleScaling`（環境値。 XAML のバインディング・スタイルで設定できるよう依存関係プロパティとして公開する）。 設定はコア（ファサード）または提示層（外観）へ委譲する（MewUI 版と同じ形）
   - プロパティ: `Log`（保持・`NullLogger` へのフォールバックはコアが単一所有） / `SizeLabelOverrideProvider`（外側の装飾のラベル文言。 デリゲートのため設定値に含めない） / `HasSelection` / `SelectionSourceRect` / `CurrentSnapshot`
-  - メソッド: `SetCoordTransform(ICoordTransform?)` / `SetSelection` / `ResetSelection` / `RequestCancel` / `RequestConfirm` / **`InvalidateRender()`**（描画に関わる変更の唯一の入口。 図形の層・ラベル・配置をまとめて無効化する）/ `TryGetCurrentLoupePosition(out Point)`（追従位置を実カーソルから取り直す。 **ポインター移動イベントの座標は入力へ積まれた分だけ古い**ため、イベント処理の直後に取り直すとルーペ中心がカーソルへ一致する。 取り直しの可否はコアの状態（ドラッグ中・nudge 中でないか）と `IsPointerOver` が決め、本メソッドは状態を変えない）
+  - メソッド: `SetCoordTransform(ICoordTransform?)` / `SetSelection` / `ResetSelection` / `RequestCancel` / `RequestConfirm` / **`InvalidateRender()`**（描画に関わる変更の唯一の入口。 図形の層・ラベル・配置をまとめて無効化する）/ `TryGetCurrentLoupePosition(out EsPoint)`（追従位置を実カーソルから取り直す。 **ポインター移動イベントの座標は入力へ積まれた分だけ古い**ため、イベント処理の直後に取り直すとルーペ中心がカーソルへ一致する。 取り直しの可否はコアの状態（ドラッグ中・nudge 中でないか）と `IsPointerOver` が決め、本メソッドは状態を変えない）
 - **構成（薄い層）**: 公開 API・入力の受付・効果の適用・通知の転送・描画の起動のみを集約し、判断（状態遷移・確定/キャンセル・スナップ・クリック検出・装飾の描画内容）と描画の手順はコアと描画層へ委譲する
 - **依存**: MarqueeCore（公開ファサード）/ IMarqueeEffects / MarqueeSession（間接） / MarqueeOptions / MarqueeNotice / MarqueeGeometry（EsUtil.Feature.Marquee.Core）/ MarqueePresenter（描画計画と配置の写像）/ MarqueeAppearance / MarqueeDrawPlan（EsUtil.Feature.Marquee.Core）/ ICoordTransform（EsUtil.Platform.Core）/ ICursorService（EsUtil.Platform.Core の `Native`）/ ScreenConverter（`Internal/`）
 
@@ -180,7 +180,7 @@ flowchart TB
 
 - **分類**: ファサードクラス（`public sealed class`・コア提供。 適用パターン: Facade）
 - **責務**: Marquee の**操作の唯一の窓口**。 UI 層とホストは本型だけを参照する
-  - 操作の提供: `Press` / `Move` / `Release` / `KeyDown` / `EndNudge` / `SetSelection` / `ResetSelection` / `RequestConfirm` / `RequestCancel` / `ResolveDrawPlan`
+  - 操作の提供: `Press` / `Move` / `Release` / `HandleKeyDown` / `EndNudge` / `SetSelection` / `ResetSelection` / `RequestConfirm` / `RequestCancel` / `ResolveDrawPlan`
   - 設定・環境値の保持: `Options` / `Appearance` / `ClientToSourceScaling` / `DisplayScaleScaling` / `SizeLabelOverrideProvider` / `Log` / `SetCoordTransform`
   - 効果の適用: `IMarqueeEffects`（UI が実装）へフォーカス・再描画・カーソル形状・ポインターキャプチャ・座標変換を要求する（適用順の単一所有）
   - ホイール操作はホストが行う（本コントロールは通知も要求も持たない。 コントロール化を前提とした処理は UI 層の責務である）
@@ -265,8 +265,8 @@ flowchart TB
 
 - `MarqueeInteractionState` enum（public）: NoSelection / StartPointNudging / Dragging / DraggingNudging / Selected / SelectedNudging
 - `MarqueeSnapshot` readonly record struct（public）: State / SelectionSourceRect / ActiveTarget / MousePosition / IsMouseDown / IsNudgeActive / HasSelection。 座標は UI 非依存の `EsRect` / `EsPoint`（各 UI の境界で自前の型へ変換する）。 値型のため通知のたびにヒープを確保しない
-- `SelectionRectEventArgs`（public）: Rect（Avalonia）+ Snapshot
-- `MarqueePointEventArgs`（public）: Point（Avalonia）+ Snapshot
+- `SelectionRectEventArgs`（public）: `EsRect`（対象座標）+ Snapshot
+- `MarqueePointEventArgs`（public）: EsPoint（コア）+ Snapshot
 - `MarqueeRenderedEventArgs`（public）: Context（`DrawingContext`。 描画中のみ有効）+ Content（`MarqueeDrawPlan`。 描画計画）
 
 ## 7. 依存ルール
@@ -317,9 +317,9 @@ sequenceDiagram
 
     Note over Ctl,AP: マウスホイールは本コントロールが扱わない（ホストがビューポートへ転送する）
 
-    AP->>Ctl: 矢印キー（KeyDown）
-    Ctl->>Fac: KeyDown(EsKey, カーソル位置)
-    Fac->>Ses: KeyDown
+    AP->>Ctl: 矢印キー（キー入力）
+    Ctl->>Fac: HandleKeyDown(EsKey, カーソル位置)
+    Fac->>Ses: HandleKeyDown
     Ses->>Stt: Nudge（整数加算）
     Ctl-->>AP: SelectionChanged / LoupePositionMoved
 ```

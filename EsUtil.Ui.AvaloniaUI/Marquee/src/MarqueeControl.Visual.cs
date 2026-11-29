@@ -129,7 +129,8 @@ public partial class MarqueeControl
     {
         // 描画計画は本フェーズで 1 回だけ解決し、図形の描画（RenderShapes）と共有する。
         // ラベルは描画計画が持つ配置指示（実寸を反映済み）をそのまま反映する。
-        SyncLabels(ResolveFrame(finalSize.ToEsSize()).Labels);
+        var frame = ResolveFrame(finalSize.ToEsSize());
+        SyncLabels(frame.Labels, frame.ClientRect.Width);
 
         // 図形を描く子も併せて無効化する（子は自分の描画リストを持ち、親の配置だけでは描き直されない）。
         // これにより、サイズ変更や追加直後の初回描画でも図形が最新の状態で描かれる。
@@ -140,11 +141,12 @@ public partial class MarqueeControl
 
     /// <summary>ラベル要素（背景 + テキスト）を配置指示へ同期する。</summary>
     /// <param name="placements">配置するラベル（サイズラベル → カーソル座標ラベルの順）。</param>
+    /// <param name="clientWidth">描画領域の幅（DIP。 ラベルの文字を領域の内側で折り返すため）。</param>
     /// <remarks>
     /// 余分な要素は親から外し、不足分は生成して子の末尾へ追加する（配置のたびに呼ばれる）。<br/>
     /// 各要素は左上寄せと <c>Margin</c> で絶対配置する（配置矩形はコアと描画層が単一所有する）。
     /// </remarks>
-    private void SyncLabels(in MarqueeLabelPlacements placements)
+    private void SyncLabels(in MarqueeLabelPlacements placements, double clientWidth)
     {
         while (_labels.Count > placements.Count)
         {
@@ -162,19 +164,20 @@ public partial class MarqueeControl
 
         for (var i = 0; i < placements.Count; i++)
         {
-            Apply(_labels[i], placements[i]);
+            Apply(_labels[i], placements[i], clientWidth);
         }
     }
 
     /// <summary>1 つのラベル要素の内容と配置を配置指示に合わせる。</summary>
     /// <param name="border">更新する要素（背景）。</param>
     /// <param name="placement">配置指示（寸法は実寸を反映済み）。</param>
+    /// <param name="clientWidth">描画領域の幅（DIP。 ラベルの文字を領域の内側で折り返すため）。</param>
     /// <remarks>
     /// <b>表示可否は本層が反映する</b>: 計画は表示可否（外観の <c>Show*</c>）でも指示を消さないため、<br/>
     /// 要素として置くかどうかを要素の <see cref="Visual.IsVisible"/> で表す<br/>
     /// （止めたラベルの文言・位置も指示としては残る）。
     /// </remarks>
-    private static void Apply(Border border, in MarqueeLabelPlacement placement)
+    private static void Apply(Border border, in MarqueeLabelPlacement placement, double clientWidth)
     {
         border.IsVisible = placement.IsVisible;
         border.Background = SolidColorBrushCache.GetOrCreate(placement.BackgroundColor);
@@ -182,7 +185,7 @@ public partial class MarqueeControl
 
         // 寸法は「計画の実寸以上・文字に合わせて伸びる」にする
         // （計画の実寸は測定 API の値であり、TextBlock が実際に描く幅・高さより小さいことがある。
-        //  固定すると文字の右端・下端が欠ける。 実測 2026-10-31）
+        //  固定すると文字の右端・下端が欠ける）
         border.Width = double.NaN;
         border.Height = double.NaN;
         border.MinWidth = placement.DipRect.Width;
@@ -195,6 +198,18 @@ public partial class MarqueeControl
         {
             text.Text = placement.Text;
             text.FontSize = placement.FontSize;
+
+            // **領域の右端で切れないように折り返す**：測定 API の実寸と要素が描く幅は
+            // 完全には一致しないため、右端を超える分は折り返して全文を残す（文字を切らない）。
+            var available = clientWidth - placement.DipRect.X - (placement.PaddingX * 2);
+            text.TextWrapping = available > 0 ? TextWrapping.Wrap : TextWrapping.NoWrap;
+            text.MaxWidth = available > 0 ? available : double.PositiveInfinity;
+
+            // 折り返した幅に合わせる（計画の実寸を下限にすると、右端で寄せた意味がなくなる）
+            if (available > 0 && placement.DipRect.Width > available)
+            {
+                border.MinWidth = 0;
+            }
             text.Foreground = SolidColorBrushCache.GetOrCreate(placement.TextColor);
         }
     }

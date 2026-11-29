@@ -28,6 +28,8 @@ Avalonia UI / MewUI / WinUI 3 / WinForms の 4 つの UI 実装で、同じ計�
 | ルーペ（拡大鏡） | [`EsUtil.Ui.<UI>/Loupe/README.md`](EsUtil.Ui.AvaloniaUI/Loupe/README.md) |
 | マーキー（ドラッグ矩形） | [`EsUtil.Ui.<UI>/Marquee/README.md`](EsUtil.Ui.AvaloniaUI/Marquee/README.md) |
 | サムネイル一覧 | [`EsUtil.Ui.<UI>/Thumbnail/README.md`](EsUtil.Ui.AvaloniaUI/Thumbnail/README.md) |
+| 注釈（枠線・吹き出し） | [`EsUtil.Ui.<UI>/Annotation/README.md`](EsUtil.Ui.AvaloniaUI/Annotation/README.md) |
+| 書式付きの文字列（表示とその場編集・書式バー） | [`EsUtil.Ui.<UI>/StyledText/README.md`](EsUtil.Ui.AvaloniaUI/StyledText/README.md) |
 | 複数列の配置 | [`EsUtil.Ui.<UI>/ColumnPacking/README.md`](EsUtil.Ui.AvaloniaUI/ColumnPacking/README.md) |
 | 色選択（Avalonia UI / MewUI / WinUI 3） | [`EsUtil.Ui.<UI>/ColorSelector/README.md`](EsUtil.Ui.AvaloniaUI/ColorSelector/README.md) |
 | 全角・半角・かなの変換 | [`EsUtil/Feature.ZenHan.Core/README.md`](EsUtil/Feature.ZenHan.Core/README.md) |
@@ -54,6 +56,8 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Feature.Loupe.Core`](EsUtil/Feature.Loupe.Core/README.md) | 拡大表示の計算層（Core）+ 外観・描画計画（Presenter） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.Loupe.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.Loupe.Core) |
 | [`EsUtil.Feature.Marquee.Core`](EsUtil/Feature.Marquee.Core/README.md) | ドラッグ矩形の計算層（Core）+ 外観・描画計画（Presenter） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.Marquee.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.Marquee.Core) |
 | [`EsUtil.Feature.Thumbnail.Core`](EsUtil/Feature.Thumbnail.Core/README.md) | 折り返し配置の計算層（Core）+ 外観・影・描画計画（Presenter） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.Thumbnail.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.Thumbnail.Core) |
+| [`EsUtil.Feature.Annotation.Core`](EsUtil/Feature.Annotation.Core/README.md) | 注釈（枠線・吹き出し）の計算層（Core）+ 外観・描画計画（Presenter） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.Annotation.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.Annotation.Core) |
+| [`EsUtil.Feature.StyledText.Core`](EsUtil/Feature.StyledText.Core/README.md) | 書式付き文字列（折り返し・行と文字位置の対応・編集状態）の計算層（Core）+ 外観・書式バー（Presenter） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.StyledText.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.StyledText.Core) |
 | [`EsUtil.Feature.ColumnPacking.Core`](EsUtil/Feature.ColumnPacking.Core/README.md) | 複数列の配置（最大列高さの最小化）の計算層 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.ColumnPacking.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.ColumnPacking.Core) |
 | [`EsUtil.Feature.ZenHan.Core`](EsUtil/Feature.ZenHan.Core/README.md) | 全角・半角・ひらがな・カタカナ・記号の相互変換 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.ZenHan.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.ZenHan.Core) |
 
@@ -68,6 +72,8 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Ui.AvaloniaUI.Loupe`](EsUtil.Ui.AvaloniaUI/Loupe/README.md) | ルーペ（拡大鏡） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.Loupe.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.Loupe) |
 | [`EsUtil.Ui.AvaloniaUI.Marquee`](EsUtil.Ui.AvaloniaUI/Marquee/README.md) | マーキー（ドラッグ矩形） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.Marquee.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.Marquee) |
 | [`EsUtil.Ui.AvaloniaUI.Thumbnail`](EsUtil.Ui.AvaloniaUI/Thumbnail/README.md) | サムネイル一覧 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.Thumbnail.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.Thumbnail) |
+| [`EsUtil.Ui.AvaloniaUI.Annotation`](EsUtil.Ui.AvaloniaUI/Annotation/README.md) | 注釈（枠線・吹き出し） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.Annotation.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.Annotation) |
+| [`EsUtil.Ui.AvaloniaUI.StyledText`](EsUtil.Ui.AvaloniaUI/StyledText/README.md) | 書式付き文字列の表示とその場編集（書式バー） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.StyledText.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.StyledText) |
 | [`EsUtil.Ui.AvaloniaUI.ColumnPacking`](EsUtil.Ui.AvaloniaUI/ColumnPacking/README.md) | 複数列の配置（パネル） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.ColumnPacking.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.ColumnPacking) |
 
 ### 3.3 `EsUtil.Ui.MewUI`（MewUI 版）
@@ -81,6 +87,8 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Ui.MewUI.Loupe`](EsUtil.Ui.MewUI/Loupe/README.md) | ルーペ（拡大鏡） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.Loupe.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.Loupe) |
 | [`EsUtil.Ui.MewUI.Marquee`](EsUtil.Ui.MewUI/Marquee/README.md) | マーキー（ドラッグ矩形） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.Marquee.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.Marquee) |
 | [`EsUtil.Ui.MewUI.Thumbnail`](EsUtil.Ui.MewUI/Thumbnail/README.md) | サムネイル一覧 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.Thumbnail.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.Thumbnail) |
+| [`EsUtil.Ui.MewUI.Annotation`](EsUtil.Ui.MewUI/Annotation/README.md) | 注釈（枠線・吹き出し） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.Annotation.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.Annotation) |
+| [`EsUtil.Ui.MewUI.StyledText`](EsUtil.Ui.MewUI/StyledText/README.md) | 書式付き文字列の表示とその場編集（書式バー） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.StyledText.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.StyledText) |
 | [`EsUtil.Ui.MewUI.ColumnPacking`](EsUtil.Ui.MewUI/ColumnPacking/README.md) | 複数列の配置（パネル） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.ColumnPacking.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.ColumnPacking) |
 
 ### 3.4 `EsUtil.Ui.WinUI3`（WinUI 3 版）
@@ -94,6 +102,8 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Ui.WinUI3.Loupe`](EsUtil.Ui.WinUI3/Loupe/README.md) | ルーペ（拡大鏡） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.Loupe.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.Loupe) |
 | [`EsUtil.Ui.WinUI3.Marquee`](EsUtil.Ui.WinUI3/Marquee/README.md) | マーキー（ドラッグ矩形） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.Marquee.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.Marquee) |
 | [`EsUtil.Ui.WinUI3.Thumbnail`](EsUtil.Ui.WinUI3/Thumbnail/README.md) | サムネイル一覧 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.Thumbnail.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.Thumbnail) |
+| [`EsUtil.Ui.WinUI3.Annotation`](EsUtil.Ui.WinUI3/Annotation/README.md) | 注釈（枠線・吹き出し） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.Annotation.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.Annotation) |
+| [`EsUtil.Ui.WinUI3.StyledText`](EsUtil.Ui.WinUI3/StyledText/README.md) | 書式付き文字列の表示とその場編集（書式バー） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.StyledText.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.StyledText) |
 | [`EsUtil.Ui.WinUI3.ColumnPacking`](EsUtil.Ui.WinUI3/ColumnPacking/README.md) | 複数列の配置（パネル） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.ColumnPacking.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.ColumnPacking) |
 
 ### 3.5 `EsUtil.Ui.WinForms`（WinForms 版）
@@ -106,6 +116,8 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Ui.WinForms.Loupe`](EsUtil.Ui.WinForms/Loupe/README.md) | ルーペ（拡大鏡） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.Loupe.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.Loupe) |
 | [`EsUtil.Ui.WinForms.Marquee`](EsUtil.Ui.WinForms/Marquee/README.md) | マーキー（ドラッグ矩形） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.Marquee.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.Marquee) |
 | [`EsUtil.Ui.WinForms.Thumbnail`](EsUtil.Ui.WinForms/Thumbnail/README.md) | サムネイル一覧 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.Thumbnail.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.Thumbnail) |
+| [`EsUtil.Ui.WinForms.Annotation`](EsUtil.Ui.WinForms/Annotation/README.md) | 注釈（枠線・吹き出し） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.Annotation.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.Annotation) |
+| [`EsUtil.Ui.WinForms.StyledText`](EsUtil.Ui.WinForms/StyledText/README.md) | 書式付き文字列の表示とその場編集（書式バー） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.StyledText.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.StyledText) |
 
 色選択（`ColorSelector`）は **WinForms 版だけありません**（WinForms には相当するコントロールが無く、作る予定もありません）。
 
@@ -137,7 +149,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 - **Windows の下限は Windows 10 バージョン 1809（ビルド 17763）**です（Windows Server 2019 も同じビルド 17763）。
 - WinUI 3 層が要求する Windows App Runtime は **2.0.1 以降**（`Directory.Packages.props` の `Microsoft.WindowsAppSDK` の版）です。 **ランタイムの MSIX も 17763 を要求します**（OS の下限とランタイムの下限は同じです）。
 - **17763 の射影に無い API は、そのままでは呼べません**。 例: `GraphicsCaptureSession.IsCursorCaptureEnabled`（Windows 10 バージョン 2004 / ビルド 19041）と `IsBorderRequired`（Windows 11 / ビルド 22000）は**射影にメンバーが無い**ため、内部インターフェースを COM の IID で問い合わせて呼びます（**パッケージの対象フレームワークは 17763 のまま**です。 射影を上げると利用側のプロジェクトも同じ射影を要求するため、この手段を採ります）。 設定できるかは `WindowsGraphicsCaptureSupport.IsCursorCaptureSupported` / `IsBorderControlSupported` が返し、**設定できない環境**ではカーソルを写さない設定は GDI へ委譲し、枠は OS の既定どおり描かれます。 **ほかの API を含む一覧と手段**は [`.github/ビルド設定規約.md`](.github/ビルド設定規約.md) §5「17763 で使う Windows API と使用可能にした手法」にあります。
-- **利用側のプロジェクトも `net10.0-windows10.0.17763.0` 以上にする**（NuGet の互換判定は**対象フレームワーク**で行われ、`<SupportedOSPlatformVersion>` は使われません。 実測 2026-11-14: 古い対象フレームワークのプロジェクトは `NU1201` / `NU1202` で復元できません）。
+- **利用側のプロジェクトも `net10.0-windows10.0.17763.0` 以上にする**（NuGet の互換判定は**対象フレームワーク**で行われ、`<SupportedOSPlatformVersion>` は使われません）。
 
 ### 5.1 依存パッケージの下限（.NET 10）
 
@@ -149,17 +161,16 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | `System.Drawing.Common` | **10.0.0** | 同上（本リポジトリは色の値型だけを使う） |
 
 - **`PackageReference` の版は nuspec の依存下限になります**（範囲指定にしないため。 [`ビルド設定規約.md`](.github/ビルド設定規約.md) §4）。 したがって**ビルドに使う版も 10.0.0** にしています。 .NET 10 より新しい版へ上げると、**.NET 10 の利用者が `NU1605`（ダウングレード）で復元できなくなります**（機能上は新しい版でも動きますが、要求する版を上げない方針です）。
-- **利用側が新しい版を参照しても問題ありません**。 NuGet の統合により、利用側の版（例: .NET 11 のアプリが参照する 11.0.0）で解決されます。 実測 2026-11-13: `.NET 10` / `.NET 11` の両ランタイムで、ログ出力と `System.Drawing` の利用が動作しました。
-- **ビルドには .NET 11 SDK を使います**（[`global.json`](global.json) が単一所有。 対象フレームワークは `net10.0` のまま）。 利用者の実行環境に要求するのは上の 2 つだけであり、**SDK の版は公開物に影響しません**。
+- **利用側が新しい版を参照しても問題ありません**。 NuGet の統合により、利用側の版（例: .NET 11 のアプリが参照する 11.0.0）で解決されます。 利用者の実行環境に要求するのは上の 2 つだけであり、**SDK の版は公開物に影響しません**。
 
 ### 5.2 Native AOT
 
-| 層 | Native AOT | 根拠（実測） |
+| 層 | Native AOT | 根拠 |
 | --- | --- | --- |
 | 共通基盤・機能層 | **互換** | Win32 / WIC の呼び出しを **CsWin32 の生成物**（関数ポインター）で行い、D3D11 だけを `[LibraryImport]` で宣言する |
 | Avalonia UI 層 | **互換** | サンプルを AOT で発行し、起動を確認 |
 | MewUI 層 | **互換** | 同上 |
-| WinUI 3 層 | **互換** | 同上（Windows App SDK 2.0.1 以降が Native AOT に対応。 実測 2026-11-14: 2.0.1 でサンプルを `-p:PublishAot=true -r win-x64` により発行し、警告 0 件で成功） |
+| WinUI 3 層 | **互換** | 同上（Windows App SDK 2.0.1 以降が Native AOT に対応） |
 | WinForms 層 | **非対応** | **Windows Forms 自体がトリミング/AOT に対応しない**（`PublishAot` は `NETSDK1175` で失敗する） |
 
 - **言語**: C# 14 / .NET 10。

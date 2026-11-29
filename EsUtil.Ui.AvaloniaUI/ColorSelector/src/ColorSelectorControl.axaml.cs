@@ -34,7 +34,7 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 ///   <see cref="ShowPickerTab"/> / <see cref="ShowTabTitles"/> / <see cref="CustomTabs"/><br/>
 /// - 検証: <see cref="HasValidationError"/> / <see cref="ValidationErrorMessage"/> / <see cref="HighlightBorderOnError"/><br/>
 /// - 外観（入力欄の文字サイズ）: <see cref="TextFontSize"/><br/>
-/// - イベント: <see cref="ColorApplied"/>（同じ色を選び直したときも発生する）<br/>
+/// - イベント: <see cref="SelectedColorChanged"/>（同じ色では発生しない） / <see cref="ColorApplied"/>（同じ色を選び直したときも発生する）<br/>
 /// - ログ: <see cref="Log"/><br/>
 /// - 関連型: <see cref="ColorSortMode"/>（コア）/ <see cref="ColorTextFormat"/>（コア）/ <see cref="StringToBrushConverter"/> /
 ///   <see cref="ColorString"/>（コア）/ <see cref="ColorEntry"/>（コア）
@@ -253,10 +253,14 @@ public sealed partial class ColorSelectorControl : UserControl
     // イベント
     // ====================================================================
 
+    /// <summary>選択中の色が変わったときに発生する。</summary>
+    /// <remarks><b>同じ値では発生しない</b>: 同じ色を選び直したことを知るには <see cref="ColorApplied"/> を使う。</remarks>
+    public event EventHandler? SelectedColorChanged;
+
     /// <summary>一覧・カラーピッカーで色を確定したときに発生する。</summary>
     /// <remarks>
     /// <b>同じ色を選び直したときも発生する</b>: 文字単位で色が混ざった範囲を一律にそろえる用途では、
-    /// <see cref="SelectedColor"/> の変更（同じ値では通知されない）だけでは足りない。
+    /// <see cref="SelectedColorChanged"/>（同じ値では通知されない）だけでは足りない。
     /// 入力欄へ打ち込んだ場合は発生しない（確定はフォーカスを外したとき）。
     /// </remarks>
     public event EventHandler? ColorApplied;
@@ -300,7 +304,7 @@ public sealed partial class ColorSelectorControl : UserControl
         _combo.LostFocus += OnTextLostFocus;
 
         // 展開ボタン（右端）の押下は自前で受ける。 標準の一覧を開かせず、タブ付きのフライアウトだけを出す
-        // （標準の一覧を開いてから閉じる方式は、開閉が往復して一覧が出なかった。 実測 2026-11-17）
+        // （標準の一覧を開いてから閉じる方式は、開閉が往復して一覧が出なかった）
         _combo.AddHandler(PointerPressedEvent, OnComboPointerPressed, RoutingStrategies.Tunnel);
         _combo.AddHandler(KeyDownEvent, OnComboKeyDown, RoutingStrategies.Tunnel);
 
@@ -338,7 +342,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <param name="sender">イベント送信元。</param>
     /// <param name="e">ポインターの引数。</param>
     /// <remarks>
-    /// <b>標準の一覧を開かせない</b>: 開いてから閉じる方式は開閉が往復して一覧が出なかった（実測 2026-11-17）。
+    /// <b>標準の一覧を開かせない</b>: 開いてから閉じる方式は開閉が往復して一覧が出なかった。
     /// 右端の展開ボタンの範囲だけを自前で扱い、入力欄の文字を扱う左側は標準のまま残す。
     /// </remarks>
     private void OnComboPointerPressed(object? sender, PointerPressedEventArgs e)
@@ -522,9 +526,12 @@ public sealed partial class ColorSelectorControl : UserControl
             }
 
             Log.LogSelectedColorChanged((string)change.OldValue!, color);
+            RaiseSelectedColorChanged();
 
-            // 解析は 1 回だけ行い、最終有効値の追跡とバリデーション更新で共有する（二重解析の排除）
-            var valid = ColorValidation.IsValid(color);
+            // 解析は 1 回だけ行い、最終有効値の追跡とバリデーション更新で共有する（二重解析の排除）。
+            // **利用者が付けた色名も有効として扱う**: 入力欄にはその名前（例: 「黒」）が出るため、
+            // 貼り付けたときに無効と表示されるのは矛盾する
+            var valid = ColorValidation.IsValid(color, ResolveCustomNameValue);
             if (valid)
             {
                 _lastValidColor = color;
@@ -614,6 +621,45 @@ public sealed partial class ColorSelectorControl : UserControl
         return ColorString.ToText(normalized, TextFormat);
     }
 
+    /// <summary>利用者が付けた色名（カスタム タブの名前）を保存値へ解決する。</summary>
+    /// <param name="text">入力された色名。</param>
+    /// <returns>解決した保存値。 見つからない場合は <see langword="null"/>。</returns>
+    /// <remarks>
+    /// <b>名前の照合は大文字小文字を無視する</b>: 手で打ち直しても同じ色として扱います。
+    /// 値は登録された保存値をそのまま返し、解釈はコアへ任せます。
+    /// </remarks>
+    private string? ResolveCustomNameValue(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        var trimmed = text.Trim();
+        foreach (var tab in CustomTabs)
+        {
+            if (tab is null)
+            {
+                continue;
+            }
+
+            foreach (var entry in tab.Colors)
+            {
+                if (entry is null || string.IsNullOrWhiteSpace(entry.Value))
+                {
+                    continue;
+                }
+
+                if (string.Equals(entry.Name, trimmed, StringComparison.OrdinalIgnoreCase))
+                {
+                    return entry.Value;
+                }
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>色に一致するカスタム タブの色名を探す。</summary>
     /// <param name="normalized">保存値（<c>#AARRGGBB</c>）。</param>
     /// <returns>見つかった色名。 無い場合は <see langword="null"/>。</returns>
@@ -684,7 +730,7 @@ public sealed partial class ColorSelectorControl : UserControl
     private void OnTextLostFocus(object? sender, RoutedEventArgs e)
     {
         var color = SelectedColor;
-        var valid = ColorValidation.IsValid(color);
+        var valid = ColorValidation.IsValid(color, ResolveCustomNameValue);
         var hasLastValid = _lastValidColor is not null;
 
         // 無効な入力を最終有効値へ復帰するかは純粋関数（ColorValidation.ShouldRecover）で判定する
@@ -725,9 +771,8 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <remarks>
     /// 片方だけが選ばれるよう、切り替えは一覧を開く処理の <c>ApplyTab</c> が両方の状態を書く。<br/>
     /// <b>幅は指定しない</b>: タブの行は均等な列へ並べるため、幅は列が決める（幅を固定すると
-    /// タブが多いときにフライアウトからはみ出して横スクロールが出る。 実測 2026-11-17）。<br/>
-    /// <b>文言は省略記号で切る</b>: 詰めたときに文字が途中で切れて読めなくなるのを防ぐ
-    /// （実測 2026-11-17: 「ColorPicker」が「ColorPicke」になった）。
+    /// タブが多いときにフライアウトからはみ出して横スクロールが出る）。<br/>
+    /// <b>文言は省略記号で切る</b>: 詰めたときに文字が途中で切れて読めなくなるのを防ぐ。
     /// </remarks>
     private static ToggleButton CreateCategoryTab(string text) => new()
     {
@@ -755,7 +800,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>タブの行。</returns>
     /// <remarks>
     /// <b>幅は列に任せる</b>: 列を等分にすると、タブが増えても行の幅は変わらず、フライアウトからはみ出さない
-    /// （幅を固定すると横スクロールが出る。 実測 2026-11-17）。
+    /// （幅を固定すると横スクロールが出る）。
     /// </remarks>
     private static Grid CreateTabStrip(int count)
     {
@@ -788,7 +833,7 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         // 一覧の幅は**開く前に決める**（タブの行・一覧の内容・枠のうち最も広いもの。 フライアウトが表示できる幅で頭打ち）。
-        // 決めずに置くとタブの行だけが広がり、スクロール バーがフライアウトの途中に出る（実測 2026-11-17）。
+        // 決めずに置くとタブの行だけが広がり、スクロール バーがフライアウトの途中に出る。
         // 幅は**固定しない**: カスタム タブの数・題名・一覧の内容に応じて変わり、上限だけがフライアウトの実寸になる。
         var width = ResolveFlyoutWidth(tabs);
 
@@ -796,7 +841,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
         // 中身へ**確定した幅**を与える（MinWidth では足りない）: フライアウトの外側の ScrollViewer は
         // 内容を横方向に無限幅で測るため、幅が確定していないとタブの行が自然幅まで広がり、
-        // フライアウト自身に横スクロール バーが出る（実測 2026-11-18）。
+        // フライアウト自身に横スクロール バーが出る。
         var body = new Panel { Width = width };
         var panel = new StackPanel { Spacing = 6, Width = width };
 
@@ -864,7 +909,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <c>FlyoutContentThemePadding</c> / <c>FlyoutBorderThemeThickness</c>）を実行時に読み、そこから求める。
     /// ホストが <c>FlyoutThemeMaxWidth</c> を広げれば、そのぶん中身も広げられる。<br/>
     /// <b>この上限を超えるとフライアウト自身に横スクロール バーが出る</b>（外側の <see cref="ScrollViewer"/> が
-    /// 内容を横方向に無限幅で測るため）ので、中身の幅は必ずこの値で頭打ちにする（実測 2026-11-18）。
+    /// 内容を横方向に無限幅で測るため）ので、中身の幅は必ずこの値で頭打ちにする。
     /// </remarks>
     internal static double ResolveMaxContentWidth()
     {
@@ -902,6 +947,44 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>タブ 1 つ分の最小幅（DIP。 文言が読める下限）。</summary>
     internal const double MinTabWidth = 56;
 
+    /// <summary>タブの行の幅（DIP）を求める（題名の実寸と余白の合計）。</summary>
+    /// <param name="tabs">開くタブ。</param>
+    /// <returns>幅（DIP）。</returns>
+    /// <remarks>
+    /// <b>題名の実寸から求める</b>: 固定値で見積もると、長い題名（「ColorPicker」）のタブが
+    /// 詰められて省略記号になり、何のタブか読めません。
+    /// </remarks>
+    private static double ResolveTabStripWidth(IReadOnlyList<ColorSelectorTabSpec> tabs)
+    {
+        var total = 0.0;
+        foreach (var tab in tabs)
+        {
+            total += Math.Max(CategoryTabWidth, MeasureTabTitle(tab.Title));
+        }
+
+        return total + ((tabs.Count - 1) * TabSpacing);
+    }
+
+    /// <summary>タブの題名に必要な幅（DIP）を求める。</summary>
+    /// <param name="title">題名。</param>
+    /// <returns>幅（DIP。 余白と枠を含む）。</returns>
+    private static double MeasureTabTitle(string title)
+    {
+        var formatted = new FormattedText(
+            title,
+            System.Globalization.CultureInfo.CurrentCulture,
+            FlowDirection.LeftToRight,
+            new Typeface(FontFamily.Default),
+            CategoryTabFontSize,
+            Brushes.Black);
+        return Math.Ceiling(formatted.WidthIncludingTrailingWhitespace)
+            + s_categoryTabPadding.Left + s_categoryTabPadding.Right
+            + TabChromeWidth;
+    }
+
+    /// <summary>タブの枠線と内側の余白の幅（DIP）。</summary>
+    private const double TabChromeWidth = 8;
+
     /// <summary>タブの幅を求める（数を増やすほど詰める）。</summary>
     /// <param name="width">フライアウトの中身の幅。</param>
     /// <param name="count">タブの数。</param>
@@ -926,7 +1009,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>幅（DIP）。 枠（入力欄）・タブの行・一覧の内容・カラーピッカーの最小幅のうち最も広いもの（上限あり）。</returns>
     /// <remarks>
     /// <b>タブの行も幅に含める</b>: 含めないと、タブの行だけが広がって一覧（とスクロール バー）が
-    /// 途中で切れる（実測 2026-11-17）。<br/>
+    /// 途中で切れる。<br/>
     /// <b>幅は固定しない</b>: タブの数・題名・一覧の内容に追随する。 上限だけを
     /// <see cref="ResolveMaxContentWidth"/>（テーマの資源から求める）で止める（超えるとフライアウト自身が
     /// 横スクロールするため）。
@@ -936,7 +1019,9 @@ public sealed partial class ColorSelectorControl : UserControl
         var width = Bounds.Width;
         if (tabs.Count > 1 || ShowTabTitles)
         {
-            width = Math.Max(width, (tabs.Count * CategoryTabWidth) + ((tabs.Count - 1) * TabSpacing));
+            // **題名の実寸で幅を決める**: 固定の 1 タブ幅（112 DIP）で見積もると、題名が長いタブ
+            // （「ColorPicker」）が詰められて見切れる。
+            width = Math.Max(width, ResolveTabStripWidth(tabs));
         }
 
         foreach (var tab in tabs)
@@ -978,7 +1063,8 @@ public sealed partial class ColorSelectorControl : UserControl
                 },
                 flyout.Hide,
                 _pickerTabIndex,
-                index => _pickerTabIndex = index);
+                index => _pickerTabIndex = index,
+                width);
         }
 
         return tab.IsList
@@ -993,7 +1079,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>一覧。</returns>
     /// <remarks>
     /// <b>幅をそろえる</b>: 一覧を内容の幅のまま置くと、スクロール バーがフライアウトの途中に出る
-    /// （タブの行だけが広いとき。 実測 2026-11-17）。 一覧はフライアウトの幅いっぱいにする。
+    /// （タブの行だけが広いとき）。 一覧はフライアウトの幅いっぱいにする。
     /// </remarks>
     private Control CreateColorList(ColorSelectorTabSpec tab, Flyout flyout, double width)
     {
@@ -1089,6 +1175,9 @@ public sealed partial class ColorSelectorControl : UserControl
         flyout.Hide();
         RaiseColorApplied();
     }
+
+    /// <summary><see cref="SelectedColorChanged"/> を発生させる。</summary>
+    private void RaiseSelectedColorChanged() => SelectedColorChanged?.Invoke(this, EventArgs.Empty);
 
     /// <summary><see cref="ColorApplied"/> を発生させる。</summary>
     private void RaiseColorApplied() => ColorApplied?.Invoke(this, EventArgs.Empty);

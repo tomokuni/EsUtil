@@ -18,7 +18,7 @@ namespace EsUtil.Ui.MewUI.Marquee.Sample.Views;
 /// ドラッグ選択・ズーム表示・外観の変更・確定/キャンセルの流れを組める。<br/>
 /// <br/>
 /// <b>座標系</b>: 選択矩形は対象座標（元画像ピクセル）で扱う。 表示のズームは座標変換ポート
-/// （<c>CoordTransform.ClientToSource</c>）が担うため、コントロールはズームを知らない。<br/>
+/// （<c>CoordTransform.CreateClientToSource</c>）が担うため、コントロールはズームを知らない。<br/>
 /// <br/>
 /// <b>配置</b>: サンプル共通の <see cref="SampleShell"/>（左: 設定 / 右上: 画像 / 右下: ログ）を使う。<br/>
 /// <b>ログ</b>: Serilog の出力を非同期に表示する（<see cref="SampleLogging"/>）。<br/>
@@ -111,7 +111,7 @@ internal static class MainWindow
         // 倍率は「対象座標 / ローカル DIP」。 ズームは画像を倍率ぶん大きく描くため、1 DIP が覆う対象座標は 1 / ズームになる
         marquee.ClientToSourceScaling = 1.0 / zoom;
         marquee.SetCoordTransform(
-            CoordTransform.ClientToSource(() => 1.0 / zoom, () => new EsSize(ImageWidth, ImageHeight)));
+            CoordTransform.CreateClientToSource(() => 1.0 / zoom, () => new EsSize(ImageWidth, ImageHeight)));
 
         // 起動直後に枠線・ハンドル・ラベルが見えるように、選択を 1 つ与えておく
         marquee.SetSelection(new EsRect(120, 80, 240, 180));
@@ -218,7 +218,9 @@ internal static class MainWindow
             SampleSettings.Slider("ラベルの余白", 4, 0, 24, 1, true, value => Apply(appearance with { LabelPadding = value })),
             SampleSettings.Text("ログ接頭辞", "[Marquee]", value => marquee.LogPrefix = value),
             SampleSettings.Check("描画計画を差し替える（破線・ガイド線）", false, value =>
-                marquee.DrawPlanResolver = value ? static plan => GuideMarqueePlan.Resolve(in plan) : null));
+                marquee.DrawPlanResolver = value ? static plan => GuideMarqueePlan.Resolve(in plan) : null),
+            SampleSettings.Check("サイズ ラベルを差し替える（ホストの文言）", false, value =>
+                marquee.SizeLabelOverrideProvider = value ? static () => "ホストの文言" : null));
 
         // ── API操作（対象コントロールのメソッド実行） ──
         var methods = new StackPanel().Vertical().Spacing(6).Children(
@@ -226,7 +228,25 @@ internal static class MainWindow
                 ("選択をクリア", () => marquee.ResetSelection()),
                 ("矩形を設定", () => marquee.SetSelection(new EsRect(250, 180, 300, 200))),
                 ("確定を要求", () => marquee.RequestConfirm()),
-                ("キャンセルを要求", () => marquee.RequestCancel())));
+                ("キャンセルを要求", () => marquee.RequestCancel())),
+            SampleSettings.Buttons(
+                ("再描画を要求", () => marquee.InvalidateRender()),
+                ("状態をログへ（CurrentSnapshot）", ShowSnapshot),
+                ("実カーソルから追従位置を取り直す", ShowLoupePosition)));
+
+        // スナップショット（現在の状態）をログへ出す
+        void ShowSnapshot()
+        {
+            var snapshot = marquee.CurrentSnapshot;
+            var rect = marquee.SelectionSourceRect;
+            WriteLog($"状態: 選択あり={marquee.HasSelection} 矩形=({rect.X:0.#}, {rect.Y:0.#}, {rect.Width:0.#}, {rect.Height:0.#}) 追従中={snapshot.IsMarkerFollowingPointer}");
+        }
+
+        // 実カーソルから追従位置を取り直す（取り直せないときはその旨を出す）
+        void ShowLoupePosition() =>
+            WriteLog(marquee.TryGetCurrentLoupePosition(out var position)
+                ? $"追従位置（実カーソル）: ({position.X:0.#}, {position.Y:0.#})"
+                : "追従位置を取り直せません（ドラッグ中・nudge 中・ポインターが外にある）");
 
         // ── サンプル設定（サンプルアプリの外観と状態） ──
         var samples = new StackPanel().Vertical().Spacing(6).Children(

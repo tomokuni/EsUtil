@@ -294,13 +294,13 @@ public class MarqueeSessionTests
     // ====================================================================
 
     [Fact]
-    internal void KeyDown_Escapeでキャンセル要求を通知し選択を破棄する()
+    internal void HandleKeyDown_Escapeでキャンセル要求を通知し選択を破棄する()
     {
         var session = CreateSession(out var notices);
         session.SetSelection(new EsRect(50, 50, 100, 80));
         notices.Clear();
 
-        var feedback = session.KeyDown(EsKey.Escape, null);
+        var feedback = session.HandleKeyDown(EsKey.Escape, null);
 
         Assert.True(feedback.IsHandled);
         Assert.True(feedback.ShouldRedraw);
@@ -311,13 +311,13 @@ public class MarqueeSessionTests
     [Theory]
     [InlineData(EsKey.Enter)]
     [InlineData(EsKey.Return)]
-    internal void KeyDown_EnterとReturnで確定要求を通知する(EsKey key)
+    internal void HandleKeyDown_EnterとReturnで確定要求を通知する(EsKey key)
     {
         var session = CreateSession(out var notices);
         session.SetSelection(new EsRect(50, 50, 100, 80));
         notices.Clear();
 
-        var feedback = session.KeyDown(key, null);
+        var feedback = session.HandleKeyDown(key, null);
 
         Assert.True(feedback.IsHandled);
         Assert.Equal([MarqueeNoticeKind.ConfirmRequested], Kinds(notices));
@@ -325,11 +325,11 @@ public class MarqueeSessionTests
     }
 
     [Fact]
-    internal void KeyDown_選択なしのEnterでも処理済みとして扱う()
+    internal void HandleKeyDown_選択なしのEnterでも処理済みとして扱う()
     {
         var session = CreateSession(out var notices);
 
-        var feedback = session.KeyDown(EsKey.Enter, null);
+        var feedback = session.HandleKeyDown(EsKey.Enter, null);
 
         // 確定要求は発火しないが、キーは処理済み（上位が既定動作へ流さない）
         Assert.True(feedback.IsHandled);
@@ -338,11 +338,11 @@ public class MarqueeSessionTests
     }
 
     [Fact]
-    internal void KeyDown_矢印キーでnudgeしカーソルを非表示にする()
+    internal void HandleKeyDown_矢印キーでnudgeしカーソルを非表示にする()
     {
         var session = CreateSession(out var notices);
 
-        var feedback = session.KeyDown(EsKey.Left, new EsPoint(100, 100));
+        var feedback = session.HandleKeyDown(EsKey.Left, new EsPoint(100, 100));
 
         Assert.True(feedback.IsHandled);
         Assert.True(feedback.ShouldRedraw);
@@ -354,13 +354,13 @@ public class MarqueeSessionTests
     }
 
     [Fact]
-    internal void KeyDown_選択確定後はnudgeしない()
+    internal void HandleKeyDown_選択確定後はnudgeしない()
     {
         var session = CreateSession(out var notices);
         session.SetSelection(new EsRect(50, 50, 100, 80));
         notices.Clear();
 
-        var feedback = session.KeyDown(EsKey.Left, null);
+        var feedback = session.HandleKeyDown(EsKey.Left, null);
 
         Assert.False(feedback.IsHandled);
         Assert.False(session.IsNudgeActive);
@@ -368,11 +368,11 @@ public class MarqueeSessionTests
     }
 
     [Fact]
-    internal void KeyDown_矢印キー以外は処理しない()
+    internal void HandleKeyDown_矢印キー以外は処理しない()
     {
         var session = CreateSession(out _);
 
-        var feedback = session.KeyDown(EsKey.A, null);
+        var feedback = session.HandleKeyDown(EsKey.A, null);
 
         Assert.False(feedback.IsHandled);
         Assert.False(session.IsNudgeActive);
@@ -791,7 +791,7 @@ public class MarqueeSessionTests
     {
         var session = CreateSession(out _);
         // 表示スケール 2.0（1 DIP = 0.5 対象）のポート
-        session.SetPort(CoordTransform.ClientToSource(() => 0.5));
+        session.SetPort(CoordTransform.CreateClientToSource(() => 0.5));
 
         Assert.Equal(new EsPoint(5, 10), session.ToSource(new EsPoint(10, 20)));
         Assert.Equal(new EsPoint(20, 40), session.ToDip(new EsPoint(10, 20)));
@@ -810,7 +810,7 @@ public class MarqueeSessionTests
     {
         var session = CreateSession(out _);
         // 表示スケール 2.0（1 DIP = 0.5 対象）にヒット半径 12 DIP を設定する（対象半径 6）
-        session.SetPort(CoordTransform.ClientToSource(() => 0.5));
+        session.SetPort(CoordTransform.CreateClientToSource(() => 0.5));
         session.ApplyOptions(session.Options with { HandleHitRadius = 12.0 });
         session.SetSelection(new EsRect(50, 50, 100, 80));
 
@@ -865,6 +865,64 @@ public class MarqueeSessionTests
             }
 
             Assert.NotEqual(MarqueeCursorKind.Default, MarqueeSession.ToCursorKind(handle));
+        }
+    }
+
+    // ====================================================================
+    // ハンドルのヒット範囲（カーソル形状が変わる範囲と押下で掴める範囲の一致）
+    // ====================================================================
+
+    /// <summary>ハンドルの種別と、選択矩形 <c>(50, 50, 100, 80)</c> での位置を列挙する。</summary>
+    /// <returns>ハンドル種別と位置の組み合わせ。</returns>
+    private static IEnumerable<(MarqueeHitTarget Handle, EsPoint Position)> HandlePositions()
+    {
+        yield return (MarqueeHitTarget.TopLeft, new EsPoint(50, 50));
+        yield return (MarqueeHitTarget.TopRight, new EsPoint(150, 50));
+        yield return (MarqueeHitTarget.BottomLeft, new EsPoint(50, 130));
+        yield return (MarqueeHitTarget.BottomRight, new EsPoint(150, 130));
+        yield return (MarqueeHitTarget.TopCenter, new EsPoint(100, 50));
+        yield return (MarqueeHitTarget.BottomCenter, new EsPoint(100, 130));
+        yield return (MarqueeHitTarget.MiddleLeft, new EsPoint(50, 90));
+        yield return (MarqueeHitTarget.MiddleRight, new EsPoint(150, 90));
+    }
+
+    /// <summary>
+    /// ホバー時のカーソル形状がハンドルの種別へ変わる範囲と、押下でそのハンドルを掴める範囲が一致することを検証する。
+    /// </summary>
+    /// <remarks>
+    /// ヒット半径（既定 12 DIP）の内外を挟む±13 の格子で、8 方向すべてのハンドルについて確かめる。<br/>
+    /// 「カーソルが変わるのに掴めない」「掴めるのにカーソルが変わらない」のどちらも起きないことが要件である。
+    /// </remarks>
+    [Fact]
+    internal void Move_カーソルの変わる範囲と押下で掴める範囲が一致する()
+    {
+        var selection = new EsRect(50, 50, 100, 80);
+        var offsets = new[] { -13, -12, -11, 0, 11, 12, 13 };
+
+        foreach (var (handle, position) in HandlePositions())
+        {
+            var expectedKind = MarqueeSession.ToCursorKind(handle);
+
+            foreach (var dx in offsets)
+            {
+                foreach (var dy in offsets)
+                {
+                    var probe = new EsPoint(position.X + dx, position.Y + dy);
+
+                    // ホバー時のカーソル形状（掴める範囲と同じヒット判定を使う）
+                    var hover = CreateSession(out _);
+                    hover.SetSelection(selection);
+                    var hoverFeedback = hover.Move(probe);
+                    Assert.True(hoverFeedback.ShouldUpdateCursorShape);
+
+                    // 同じ位置を押下したときにハンドルを掴むか（スナップはハンドルを掴んだときだけ要求される）
+                    var press = CreateSession(out _);
+                    press.SetSelection(selection);
+                    var grabbedHandle = press.Press(probe, clickCount: 1).Cursor.HasFlag(MarqueeCursorActions.MoveTo);
+
+                    Assert.Equal(grabbedHandle, hoverFeedback.CursorKind == expectedKind);
+                }
+            }
         }
     }
 }

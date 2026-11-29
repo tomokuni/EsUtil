@@ -42,6 +42,34 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     /// </remarks>
     protected ColumnPacker? Layout { get; set; }
 
+    /// <summary><b>詰め込み器を作ったときの項目の大きさ</b>（項目が変わったかの判定に使う）。</summary>
+    private (double Width, double Height)[] _layoutItems = [];
+
+    /// <summary>詰め込み器が持つ項目と一致するかを返す。</summary>
+    /// <param name="items">今回測った項目の大きさ。</param>
+    /// <returns>一致する場合は <see langword="true"/>。</returns>
+    /// <remarks>
+    /// <b>詰め込み器は項目を差し替えられない</b>: 作成時の項目を保持するため、項目が変わったら
+    /// 作り直す（作り直さないと、増えた項目が配置されない。実測: 22 件から 200 件へ増やしても 22 件のまま）。
+    /// </remarks>
+    private bool LayoutItemsMatch((double Width, double Height)[] items)
+    {
+        if (_layoutItems.Length != items.Length)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < items.Length; i++)
+        {
+            if (_layoutItems[i] != items[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
 
     /// <summary><b>行間スペースを指定する DependencyProperty</b></summary>
     /// <remarks>
@@ -153,19 +181,8 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
             : e.Property == ColumnSpaceProperty ? nameof(ColumnSpace)
             : e.Property == MethodProperty ? nameof(Method)
             : "unknown";
-        _log.LogSettingChanged(name, FormatSettingValue(e.OldValue), FormatSettingValue(e.NewValue));
+        _log.LogSettingChanged(name, e.OldValue, e.NewValue);
     }
-
-    /// <summary>プロパティの値をログ用の文字列へ整形する。</summary>
-    /// <param name="value">整形する値。</param>
-    /// <returns>不変カルチャの文字列。</returns>
-    private static string FormatSettingValue(object? value) => value switch
-    {
-        null => "null",
-        double number => ColumnPackingLogMessage.Format(number),
-        IFormattable formattable => formattable.ToString(null, System.Globalization.CultureInfo.InvariantCulture),
-        _ => value.ToString() ?? "null",
-    };
 
     /// <summary>プロパティの変更を記録するロガー（未設定は <see cref="NullLogger"/>）。</summary>
     private ILogger _log = NullLogger.Instance;
@@ -240,7 +257,7 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
 
         var result = Layout.GetLastResult();
         var segments = Layout.GetLastColumnSegments();
-        var segmentsText = "[" + string.Join(",", segments.Select(static seg => seg.EndIdx)) + "]";
+        var segmentsText = "[" + string.Join(",", segments.Select(static seg => seg.EndIndex)) + "]";
 
         // 丸めた値で比較する（レイアウトの再計算で同じ結果が繰り返し届くため、変化したときだけ記録する）
         var signature = string.Join(
@@ -343,6 +360,13 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     /// <remarks>
     /// MeasureOverride から呼び出されます。<br/>
     /// </remarks>
+    /// <summary>レイアウト結果（使用幅・最小高さ・列数・列の区切り）が変わったときに発生する。</summary>
+    /// <remarks>ホストが結果を画面へ出すための通知である。 サイズが変わらない再レイアウト（設定の変更）でも発生する。</remarks>
+    public event EventHandler? LayoutResultChanged;
+
+    /// <summary><see cref="LayoutResultChanged"/> を発生させる。</summary>
+    private void RaiseLayoutResultChanged() => LayoutResultChanged?.Invoke(this, EventArgs.Empty);
+
     private void UpdateLayoutResultProperties()
     {
         if (Layout is null)
@@ -360,7 +384,8 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
 
             var segments = Layout.GetLastColumnSegments();
             LayoutColumnCount = segments.Length;
-            LayoutColumnSegments = "[" + string.Join(",", segments.Select(seg => seg.EndIdx)) + "]";
+            LayoutColumnSegments = "[" + string.Join(",", segments.Select(seg => seg.EndIndex)) + "]";
+            RaiseLayoutResultChanged();
         }
     }
 
@@ -452,8 +477,13 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
             items[i] = (childElements[i].DesiredSize.Width, childElements[i].DesiredSize.Height);
         }
 
-        // ColumnPacking インスタンスを作成
-        Layout ??= new ColumnPacker(items, (RowSpace, ColumnSpace), ColumnLimit);
+        // ColumnPacking インスタンスを作成（項目が変わったら作り直す）
+        if (Layout is null || !LayoutItemsMatch(items))
+        {
+            Layout = new ColumnPacker(items, (RowSpace, ColumnSpace), ColumnLimit);
+            _layoutItems = items;
+        }
+
         Layout.CurrentMethod = Method;
 
         // 幅の上限を決める。 無限大・0 以下（幅が未確定のパス）は直前に確定した幅を使う

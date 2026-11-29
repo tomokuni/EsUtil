@@ -22,8 +22,8 @@ public class MarqueeCoreGeometryTests
 
     /// <summary>位置を受ける前はポインターが領域の上に無いものとして扱うことを検証する。</summary>
     /// <remarks>
-    /// 位置を受ける前の既定値（原点）を「カーソルがそこにある」と扱うと、カーソルの無い左上へ <c>(0, 0)</c> が出る
-    /// （実測 2026-11-02）。 位置を受けたあとは領域の上にあるかどうかだけに従う。
+    /// 位置を受ける前の既定値（原点）を「カーソルがそこにある」と扱うと、カーソルの無い左上へ <c>(0, 0)</c> が出る。
+    /// 位置を受けたあとは領域の上にあるかどうかだけに従う。
     /// </remarks>
     [Fact]
     internal void CreateRequest_位置を受ける前はポインターが領域の上に無い()
@@ -125,7 +125,7 @@ public class MarqueeCoreGeometryTests
         marquee.Move(new EsPoint(50, 40));
 
         // ドラッグ中に矢印キーで矩形を動かす（nudge に入ると始点マーカーが可視になる）
-        Assert.True(marquee.KeyDown(EsKey.Right, cursorPosition: null));
+        Assert.True(marquee.HandleKeyDown(EsKey.Right, cursorPosition: null));
 
         var geometry = MarqueeCore.ResolveGeometry(marquee.CreateRequest(new EsSize(200, 100)));
 

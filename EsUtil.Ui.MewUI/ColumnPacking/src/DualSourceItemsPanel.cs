@@ -145,6 +145,16 @@ public abstract class DualSourceItemsPanel : Panel
         InvalidateMeasure();
     }
 
+    /// <summary>子を作り直した直後に呼ばれる（派生クラスが計算結果のキャッシュを捨てる）。</summary>
+    /// <remarks>
+    /// <b><see cref="SetItems"/> と <see cref="ItemsSource"/> の両方から呼ばれる</b>: 経路によって
+    /// 派生クラスの後始末が変わらないようにする（片方だけ忘れると、項目を差し替えても
+    /// 配置が古いまま残る。 実測）。
+    /// </remarks>
+    protected virtual void OnChildrenRebuilt()
+    {
+    }
+
     /// <summary>項目を再構築します</summary>
     /// <remarks>
     /// <see cref="SetItems"/> で渡された項目がある場合はそちらを使います。<br/>
@@ -157,11 +167,13 @@ public abstract class DualSourceItemsPanel : Panel
             // プロパティを経由せず、保持しているリストから要素を作る
             ItemsManager.SaveDirectChildItems(Children);
             ItemsManager.RebuildChildren(this, ItemsManager.GenerateElements(items, ItemTemplate));
+            OnChildrenRebuilt();
             return;
         }
 
         // ItemsSource から要素を生成し、直接子要素を結合して子要素を再構築する
         ItemsManager.RebuildChildren(this, ItemsSource, ItemTemplate);
+        OnChildrenRebuilt();
     }
 
     /// <summary><b>プロパティが変更されたときに呼び出されます</b></summary>

@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using EsUtil.Ui.AvaloniaUI.SampleKit;
 using EsUtil.Ui.AvaloniaUI.Thumbnail.Sample.Imaging;
 using EsUtil.Ui.AvaloniaUI.Thumbnail.Sample.Presentation;
@@ -90,9 +89,39 @@ public sealed class MainWindow : Window
                     ("追加", AddItem),
                     ("12 件に戻す", ResetItems),
                     ("末尾へスクロール", () => _thumbnails.ScrollToIndex(_thumbnails.ItemCount - 1))),
+                SampleSettings.Buttons(
+                    ("先頭の説明を変える", () => _thumbnails.SetCaption(0, $"長い説明を設定しました {DateTime.Now:HH:mm:ss} これは省略表示を確かめるためのとても長い名前です")),
+                    ("先頭の画像を差し替える", () =>
+                        _thumbnails.SetImage(0, EsReadOnlyBitmap.FromBitmap(_images[0]))),
+                    ("先頭の画像を消す（SetImage(null)）", () => _thumbnails.SetImage(0, null)),
+                    ("0 件にする（ClearItems）", ClearAllItems),
+                    ("解決し直す（Refresh）", () => _thumbnails.Refresh()),
+                    ("先頭の矩形を状態へ（SlotBounds）", ShowSlotBounds),
+                    ("可視範囲を状態へ（VisibleRange）", ShowVisibleRange),
+                    ("提示層の状態を出す（Presentation）", ShowPresentation)),
             },
         };
 
+        // 項目の外枠の矩形を状態へ出す（SlotBounds の公開 API）
+        void ShowSlotBounds()
+        {
+            var bounds = _thumbnails.SlotBounds(0);
+            _status.Text = $"先頭の矩形: x={bounds.X:0.#} y={bounds.Y:0.#} w={bounds.Width:0.#} h={bounds.Height:0.#}";
+        }
+
+        // 見えている項目の範囲を状態へ出す（VisibleRange の公開 API）
+        void ShowVisibleRange()
+        {
+            var range = _thumbnails.VisibleRange;
+            _status.Text = $"可視範囲: {range.First}〜{range.Last}（{range.Count} 件 / 全 {_thumbnails.ItemCount} 件）";
+        }
+
+        // 提示層（設定・外観）の状態を出す（Presentation の公開 API）
+        void ShowPresentation() =>
+            _status.Text =
+                $"提示層: 行間={_thumbnails.Presentation.Options.RowSpace:0.#} " +
+                $"ラベルの文字サイズ={_thumbnails.Presentation.Appearance.LabelFontSize:0.#} " +
+                $"選択の背景={_thumbnails.Presentation.Appearance.ShowSelectionBackground}";
         // ── サンプル設定（サンプルアプリの外観と状態） ──
         var samples = new StackPanel
         {
@@ -154,13 +183,21 @@ public sealed class MainWindow : Window
         var image = TestImageFactory.Create(320, 200, _count);
         _images.Add(image);
 
-        _thumbnails.Add(
-            EsReadOnlyBitmap.FromBitmap(image).ToAvaloniaBitmap(),
+        var index = _thumbnails.Add(
+            EsReadOnlyBitmap.FromBitmap(image),
             $"capture-{_count:D4}.png",
-            $"生成した画像 {_count}");
+            $"生成した画像 {_count}",
+            tag: $"item-{_count:D4}");
 
         _count++;
-        _status.Text = $"{_count} 件を表示しています。";
+        _status.Text = $"追加: 添字={index}（{_count} 件）";
+    }
+
+    /// <summary>すべての項目を消す（0 件の描画を確かめる）。</summary>
+    private void ClearAllItems()
+    {
+        _thumbnails.ClearItems();
+        _status.Text = $"0 件にした（項目数={_thumbnails.ItemCount}）";
     }
 
     /// <summary>12 件に戻す（すべて作り直す）。</summary>

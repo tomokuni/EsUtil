@@ -103,7 +103,9 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | `MarqueeControl` | あり | あり（提示 + 外観） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `ThumbnailControl` | あり（配置・選択・可視範囲） | あり（提示 + 外観 + 影） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `LoupeControl` | あり | あり（提示 + 外観） | AvaloniaUI / MewUI / WinUI3 / WinForms |
+| `AnnotationLayerControl` / `AnnotationEditorPanel` | あり | あり（提示 + 外観） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `ColorSelectorControl` | なし（色名・色文字列の規則は共通基盤の `Palette` が持つ） | なし | AvaloniaUI / MewUI / WinUI3 |
+| `StyledTextControl` | `EsUtil.Feature.StyledText.Core`（書式・折り返し・行対応・編集状態（同アセンブリの `.Core.Editing`）。 提示層は同アセンブリの `.Presenter.Drawing` / `.Presenter.Formatting`） | あり（提示は同アセンブリ） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 
 **Core と Presenter の両方を持つ機能でも、プロジェクト（アセンブリ）は 1 つ**です（`EsUtil.Feature.<機能>.Core`。 公開面は `src/` 直下、層の内部は `src/Core/` と `src/Presenter/` で分ける）。
 
@@ -113,6 +115,7 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | --- | --- | --- |
 | 複数列の配置（最大列高さの最小化） | `EsUtil.Feature.ColumnPacking.Core` | `EsUtil.Ui.AvaloniaUI.ColumnPacking` / `EsUtil.Ui.MewUI.ColumnPacking` / `EsUtil.Ui.WinUI3.ColumnPacking` |
 | 全角・半角・かなの変換 | `EsUtil.Feature.ZenHan.Core` | なし（UI を持たない） |
+| 書式付きの文字列（書式・折り返し・行と文字位置の対応・本文の編集状態） | `EsUtil.Feature.StyledText.Core` | なし（UI を持たない。 注釈の本文が使う） |
 
 **コントロール化を前提とした処理は UI が持ちます**: ホイール操作（どの入力がズーム・パンかを決める）・ビューポートの変化の追従・組み込み先の概念は、コントロールを何かへ組み込んで初めて必要になるためです。
 
@@ -123,15 +126,49 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | Marquee | [`EsUtil.Feature.Marquee.Core`](../EsUtil/Feature.Marquee.Core/README.md)（[Core API](../EsUtil/Feature.Marquee.Core/docs/SPEC_API.md) / [Presenter API](../EsUtil/Feature.Marquee.Core/docs/SPEC_Presenter_API.md)） |
 | Loupe | [`EsUtil.Feature.Loupe.Core`](../EsUtil/Feature.Loupe.Core/README.md)（[Core API](../EsUtil/Feature.Loupe.Core/docs/SPEC_API.md) / [Presenter API](../EsUtil/Feature.Loupe.Core/docs/SPEC_Presenter_API.md)） |
 | Thumbnail | [`EsUtil.Feature.Thumbnail.Core`](../EsUtil/Feature.Thumbnail.Core/README.md)（[Core API](../EsUtil/Feature.Thumbnail.Core/docs/SPEC_API.md) / [Presenter API](../EsUtil/Feature.Thumbnail.Core/docs/SPEC_Presenter_API.md)） |
+| Annotation | [`EsUtil.Feature.Annotation.Core`](../EsUtil/Feature.Annotation.Core/README.md)（[API](../EsUtil/Feature.Annotation.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.Annotation.Core/docs/SPEC_System.md)） |
 | ColumnPacking | [`EsUtil.Feature.ColumnPacking.Core`](../EsUtil/Feature.ColumnPacking.Core/README.md)（Core のみ） |
 | ZenHan | [`EsUtil.Feature.ZenHan.Core`](../EsUtil/Feature.ZenHan.Core/README.md)（Core のみ） |
+| Text | [`EsUtil.Feature.StyledText.Core`](../EsUtil/Feature.StyledText.Core/README.md)（Core のみ） |
 
 UI 層は [`EsUtil.Ui.AvaloniaUI.ColorSelector`](../EsUtil.Ui.AvaloniaUI/ColorSelector/README.md) / [`EsUtil.Ui.MewUI.ColorSelector`](../EsUtil.Ui.MewUI/ColorSelector/README.md) / [`EsUtil.Ui.WinUI3.ColorSelector`](../EsUtil.Ui.WinUI3/ColorSelector/README.md) /
 [`EsUtil.Ui.AvaloniaUI.Marquee`](../EsUtil.Ui.AvaloniaUI/Marquee/README.md) / [`EsUtil.Ui.MewUI.Marquee`](../EsUtil.Ui.MewUI/Marquee/README.md) / [`EsUtil.Ui.WinUI3.Marquee`](../EsUtil.Ui.WinUI3/Marquee/README.md) / [`EsUtil.Ui.WinForms.Marquee`](../EsUtil.Ui.WinForms/Marquee/README.md) /
 [`EsUtil.Ui.AvaloniaUI.Loupe`](../EsUtil.Ui.AvaloniaUI/Loupe/README.md) / [`EsUtil.Ui.MewUI.Loupe`](../EsUtil.Ui.MewUI/Loupe/README.md) / [`EsUtil.Ui.WinUI3.Loupe`](../EsUtil.Ui.WinUI3/Loupe/README.md) / [`EsUtil.Ui.WinForms.Loupe`](../EsUtil.Ui.WinForms/Loupe/README.md) /
-[`EsUtil.Ui.AvaloniaUI.Thumbnail`](../EsUtil.Ui.AvaloniaUI/Thumbnail/README.md) / [`EsUtil.Ui.MewUI.Thumbnail`](../EsUtil.Ui.MewUI/Thumbnail/README.md) / [`EsUtil.Ui.WinUI3.Thumbnail`](../EsUtil.Ui.WinUI3/Thumbnail/README.md) / [`EsUtil.Ui.WinForms.Thumbnail`](../EsUtil.Ui.WinForms/Thumbnail/README.md)、
+[`EsUtil.Ui.AvaloniaUI.Thumbnail`](../EsUtil.Ui.AvaloniaUI/Thumbnail/README.md) / [`EsUtil.Ui.MewUI.Thumbnail`](../EsUtil.Ui.MewUI/Thumbnail/README.md) / [`EsUtil.Ui.WinUI3.Thumbnail`](../EsUtil.Ui.WinUI3/Thumbnail/README.md) / [`EsUtil.Ui.WinForms.Thumbnail`](../EsUtil.Ui.WinForms/Thumbnail/README.md) /
+[`EsUtil.Ui.AvaloniaUI.StyledText`](../EsUtil.Ui.AvaloniaUI/StyledText/README.md) / [`EsUtil.Ui.MewUI.StyledText`](../EsUtil.Ui.MewUI/StyledText/README.md) / [`EsUtil.Ui.WinUI3.StyledText`](../EsUtil.Ui.WinUI3/StyledText/README.md) / [`EsUtil.Ui.WinForms.StyledText`](../EsUtil.Ui.WinForms/StyledText/README.md) / [`EsUtil.Ui.AvaloniaUI.Annotation`](../EsUtil.Ui.AvaloniaUI/Annotation/README.md) / [`EsUtil.Ui.MewUI.Annotation`](../EsUtil.Ui.MewUI/Annotation/README.md) / [`EsUtil.Ui.WinUI3.Annotation`](../EsUtil.Ui.WinUI3/Annotation/README.md) / [`EsUtil.Ui.WinForms.Annotation`](../EsUtil.Ui.WinForms/Annotation/README.md)、
 共通基盤は [`EsUtil.Platform.Core`](../EsUtil/Platform.Core/README.md) / [`EsUtil.Platform.Core.Windows`](../EsUtil/Platform.Core.Windows/README.md) を参照してください。
 
 ## 8. 名前空間とフォルダ
 
 名前空間とフォルダの対応表・`Control` を除く短縮名の制約（CS0118）・アセンブリ名の規則は [`.github/命名規約.md`](../.github/命名規約.md) が単一所有します。 本ドキュメントは層の帰属（Core / Presenter / UI のどれに置くか）だけを扱います。
+
+## 9. 状態の所有者（コントロール別）
+
+**UI コントロールが持つ状態は、原則として Presenter（または Core）が所有します**。 UI は入力の受付と描画だけを行い、状態の変更は API を呼びます。 状態を UI が持つと、4 つの UI 版で挙動がずれ、単体テストで仕様を固定できません。
+
+### 9.1 状態の 3 分類
+
+| 分類 | 所有者 | 例 | 判定 |
+| --- | --- | --- | --- |
+| **仕様の状態**（UI をまたいで同じ意味を持つ値） | **Presenter / Core**（公開 API と通知で操作する） | 選択中の注釈・選択範囲・変更履歴・表示レイアウト・本文の編集状態・選択中の色・直近に使ったタブ | 4 UI で同じ値になるべきか（Yes なら Presenter） |
+| **入力の状態**（その UI の入力機構に属する値） | **UI** | ポインター キャプチャ・ホバー中の位置・ドラッグ中フラグ・フォーカス・IME の変換中文字列・キャレット点滅タイマー | 値を他 UI と共有する意味があるか（No なら UI） |
+| **提示資源**（フレームワークが所有するもの） | **UI** | `DrawingContext` / `SKCanvas` / 要素・ウィンドウ・DPI・再描画のスケジューリング | ライブラリが値として持てるか（No なら UI） |
+
+- **仕様の状態はプロパティに副作用を持たせない**（`set` で別の操作を起こさない）。 変更は意図を表すメソッド（`Select` / `ApplyStyle` / `BeginChange`）で行い、結果は通知で受け取る。
+- **入力の状態を API へ出さない**（外から書けると、入力機構と食い違った状態を作れる）。 ただし**入力の結果として確定した値**（選択範囲・キャレット位置など）は仕様の状態であるため API に出す。
+
+### 9.2 コントロール別の判定
+
+| コントロール | 仕様の状態（Presenter / Core） | UI が持つ状態（理由） |
+| --- | --- | --- |
+| `MarqueeControl` | `MarqueeSession` / `MarqueeState`（対話の進行・選択矩形・スナップショット） | ポインター キャプチャ・カーソルの実体・再描画の予約（入力機構と描画資源のため） |
+| `ThumbnailControl` | 選択（`ThumbnailSelection`）・配置と可視範囲（`ThumbnailLayout`）・外観 | ホバー中の項目（ポインターの位置そのもの）・スクロール位置（スクロール バーの機構） |
+| `LoupeControl` | 拡大中心・倍率・種類・余白（`LoupeCore` / `LoupeOptions`）・外観 | 描画面・表示用の射影（ホストが渡す画像と描画資源） |
+| `AnnotationLayerControl` / `AnnotationEditorPanel` | 文書・選択・変更履歴・本文の編集状態・既定値（`AnnotationEditSession`）・外観 | ポインター キャプチャ・ドラッグ中フラグ・IME の変換中文字列・キャレット点滅タイマー |
+| `ColorSelectorControl` | 選択中の色・直近に使ったタブ（分類タブ・カラーピッカーのタブ） | 一覧の開閉・入力途中のテキスト（コントロール化を前提とした処理と入力機構） |
+
+**判定の補足**:
+
+- **一覧の開閉は UI が持ちます**（「コントロールを何かへ組み込んだときに初めて必要になる」ため。 §6）。 ただし**開いたときに選ばれるタブ**は仕様の状態であるため、API で指定・取得でき、変更を通知します。
+- **入力途中のテキスト（検証前の文字列）は UI が持ちます**。 確定した値（`SelectedColor` 等）だけを仕様の状態として扱います。
+- **IME は UI が持ちます**（ライブラリが変換を制御できないため）。

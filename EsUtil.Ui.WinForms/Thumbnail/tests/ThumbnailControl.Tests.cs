@@ -1,3 +1,4 @@
+using EsUtil.Platform.Core.Imaging;
 using Microsoft.Extensions.Logging;
 using Xunit;
 
@@ -16,7 +17,7 @@ public class ThumbnailControlTests
     /// <param name="width">幅（ピクセル）。</param>
     /// <param name="height">高さ（ピクセル）。</param>
     /// <returns>生成した画像。 所有権は <see cref="ThumbnailControl"/> へ移す。</returns>
-    private static Bitmap CreateBitmap(int width, int height) => new(width, height);
+    private static EsReadOnlyBitmap CreateBitmap(int width, int height) => EsReadOnlyBitmap.Create(width, height);
 
     /// <summary>項目を末尾へ追加し、追加した添字を返すことを検証する。</summary>
     [Fact]
@@ -76,17 +77,17 @@ public class ThumbnailControlTests
 
     /// <summary>レイアウト後の項目の矩形が内容の座標で返ることを検証する。</summary>
     [Fact]
-    internal void ItemBounds_レイアウト後に矩形を返す()
+    internal void SlotBounds_レイアウト後に矩形を返す()
     {
         using var control = new ThumbnailControl { Width = 400, Height = 300 };
         control.Add(null, "a");
 
-        control.RefreshLayout();
+        control.Refresh();
 
-        var bounds = control.ItemBounds(0);
+        var bounds = control.SlotBounds(0);
         Assert.True(bounds.Width > 0);
         Assert.True(bounds.Height > 0);
-        Assert.Equal(Rectangle.Empty, control.ItemBounds(5));
+        Assert.True(control.SlotBounds(5).IsEmpty);
     }
 
     /// <summary>項目数の変更がログへ記録されることを検証する。</summary>
@@ -156,5 +157,35 @@ public class ThumbnailControlTests
         control.Add(null, "a");
 
         Assert.Equal(1, control.ItemCount);
+    }
+
+    /// <summary>クライアント座標（物理ピクセル）を内容の座標（DIP）へ換算することを検証する。</summary>
+    /// <remarks>
+    /// <b>配置は DIP、マウスは物理ピクセル</b>である: 換算を忘れると高 DPI で押した項目と選ばれる項目がずれる。
+    /// </remarks>
+    [Fact]
+    internal void ToContentDip_DPIの倍率で物理ピクセルをDIPへ換算する()
+    {
+        using var control = new ThumbnailControl { ClientToPixelScaling = 1.5 };
+
+        var dip = control.ToContentDip(new System.Drawing.Point(240, 150));
+
+        Assert.Equal(160, dip.X, 3);
+        Assert.Equal(100, dip.Y, 3);
+    }
+
+    /// <summary>スケーリング係数を変えると項目の幅が DIP のまま保たれることを検証する。</summary>
+    /// <remarks>画像の幅（DIP）は設定値であり、DPI が変わっても画素の幅だけが変わる。</remarks>
+    [Fact]
+    internal void ClientToPixelScaling_変えても項目の幅はDIPのまま()
+    {
+        using var control = new ThumbnailControl { ImageWidth = 100 };
+        control.Add(null, "a");
+        var before = control.SlotBounds(0);
+
+        control.ClientToPixelScaling = 1.5;
+        var after = control.SlotBounds(0);
+
+        Assert.Equal(before.Width, after.Width, 3);
     }
 }

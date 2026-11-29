@@ -165,7 +165,9 @@ internal static class MainForm
             SampleSettings.Slider("ラベルの余白", 4, 0, 24, 1, true, value => Apply(appearance with { LabelPadding = value })),
             SampleSettings.Text("ログ接頭辞", "[Marquee]", value => marquee.LogPrefix = value),
             SampleSettings.Check("描画計画を差し替える（破線・ガイド線）", false, value =>
-                marquee.DrawPlanResolver = value ? static plan => GuideMarqueePlan.Resolve(in plan) : null));
+                marquee.DrawPlanResolver = value ? static plan => GuideMarqueePlan.Resolve(in plan) : null),
+            SampleSettings.Check("サイズ ラベルを差し替える（ホストの文言）", false, value =>
+                marquee.SizeLabelOverrideProvider = value ? static () => "ホストの文言" : null));
 
         // ── API操作（対象コントロールのメソッド実行） ──
         var methods = Column(
@@ -173,7 +175,24 @@ internal static class MainForm
                 ("選択をクリア", () => marquee.ResetSelection()),
                 ("矩形を設定", () => marquee.SetSelection(new EsRect(250, 180, 300, 200))),
                 ("確定を要求", () => marquee.RequestConfirm()),
-                ("キャンセルを要求", () => marquee.RequestCancel())));
+                ("キャンセルを要求", () => marquee.RequestCancel())),
+            SampleSettings.Buttons(
+                ("状態をログへ（CurrentSnapshot）", ShowSnapshot),
+                ("実カーソルから追従位置を取り直す", ShowLoupePosition)));
+
+        // スナップショット（現在の状態）をログへ出す
+        void ShowSnapshot()
+        {
+            var snapshot = marquee.CurrentSnapshot;
+            var rect = marquee.SelectionSourceRect;
+            Write($"状態: 選択あり={marquee.HasSelection} 矩形=({rect.X:0.#}, {rect.Y:0.#}, {rect.Width:0.#}, {rect.Height:0.#}) 追従中={snapshot.IsMarkerFollowingPointer}");
+        }
+
+        // 実カーソルから追従位置を取り直す（取り直せないときはその旨を出す）
+        void ShowLoupePosition() =>
+            Write(marquee.TryGetCurrentLoupePosition(out var position)
+                ? $"追従位置（実カーソル）: ({position.X:0.#}, {position.Y:0.#})"
+                : "追従位置を取り直せません（ドラッグ中・nudge 中・ポインターが外にある）");
 
         // ── サンプル設定（サンプルアプリの外観と状態） ──
         var samples = Column(
@@ -243,7 +262,7 @@ internal static class MainForm
             // 倍率は「対象座標 / ローカル DIP」。 ズームは画像を倍率ぶん大きく描くため、1 DIP が覆う対象座標は 1 / ズームになる
             marquee.ClientToSourceScaling = 1.0 / value;
             marquee.SetCoordTransform(
-                CoordTransform.ClientToSource(() => 1.0 / zoom, () => new EsSize(ImageWidth, ImageHeight)));
+                CoordTransform.CreateClientToSource(() => 1.0 / zoom, () => new EsSize(ImageWidth, ImageHeight)));
         }
     }
 

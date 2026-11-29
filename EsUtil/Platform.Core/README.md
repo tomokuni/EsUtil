@@ -30,7 +30,7 @@ var center = rect.Center;                             // EsPoint
 var inside = rect.ClampToArea(new EsSize(200, 100));  // 領域内へクランプ
 
 // 座標系の変換ポート（対象座標 = ローカル DIP × 倍率）
-var port = CoordTransform.ClientToSource(() => 2.0);
+var port = CoordTransform.CreateClientToSource(() => 2.0);
 var source = port.ToSource(new EsPoint(100, 100));
 ```
 
@@ -46,7 +46,7 @@ services.AddSingleton<IUserPreferenceService, WinUserPreferenceService>();
 | グループ | 型 |
 | --- | --- |
 | 窓口（ルート名前空間） | `EsInput` / `EsWindow` / `EsCapture` / `EsColor` / `EsErrors` / `EsCallbacks` / `EsImageCodec`（機能の型へ委譲する薄い入口。 `using EsUtil.Platform.Core;` だけで解釈・正規化・生成ができる） |
-| キーと入力（`Input.*`） | `EsKey` / `EsKeyExtensions` / `HotKeyModifiers` / `HotKeySetting` / `HotKeyParser`（`"Ctrl + Shift + Q"` の解釈） |
+| キーと入力（`Input.*`） | `EsKey` / `EsKeyExtensions` / `HotKeyModifiers` / `HotKeySetting` / `HotKeyParser`（`"Ctrl + Shift + Q"` の解釈）/ `DoubleClickTracker`（クリック回数を返さない UI のダブルクリック判定） |
 | ウィンドウ（`Window.*`） | `EsPlatformHandle`（ネイティブ ハンドル） / `EsWindowState` / `EsWindowPlacementMath`（復元可否・はみ出しの補正・DIP ⇔ 物理ピクセル） |
 | キャプチャ（`Capture.*`） | `CaptureType` / `CaptureMethod`（GDI / Windows.Graphics.Capture）/ `WindowsGraphicsCaptureSupport`（実行中の環境で WGC の画面撮影・ウィンドウ撮影・カーソル制御・枠の制御が使えるかを返す。 使えない理由の文言も単一所有） |
 | 小さな共通基盤（`Common.*`） | `EnumCanonical` / `BoundaryCatch` / `CallbackList<T>` / `NumberText` |
@@ -81,7 +81,7 @@ services.AddSingleton<IUserPreferenceService, WinUserPreferenceService>();
 | --- | --- | --- |
 | 初期化 | 初回に `CoInitializeEx` と `CoCreateInstance`（`CLSID_WICImagingFactory`）を 1 回だけ呼ぶ | **スレッドは増えない**（GDI+ の `GdiplusStartup` が起こす表示設定の通知スレッドに相当するものが無い） |
 | 既に COM が初期化済みのプロセス | `CoInitializeEx` の `RPC_E_CHANGED_MODE`（`0x80010106`）は**成功として続行する** | 変更モードのプロセスでも全形式の保存と読み込みが成功した |
-| Native AOT | `[ComImport]` も `[GeneratedComInterface]` も使わず、**CsWin32 が `wincodec.h` から生成した型（関数ポインター）**を生ポインターのまま使う（`allowMarshaling: false`。 詳細は [`docs/SPEC_System.md`](docs/SPEC_System.md) の §7.3.1） | `[ComImport]` + `Marshal.GetObjectForIUnknown` は `NotSupportedException` になった（実測） |
+| Native AOT | `[ComImport]` も `[GeneratedComInterface]` も使わず、**CsWin32 が `wincodec.h` から生成した型（関数ポインター）**を生ポインターのまま使う（`allowMarshaling: false`。 詳細は [`docs/SPEC_System.md`](docs/SPEC_System.md) の §7.3.1） | `[ComImport]` + `Marshal.GetObjectForIUnknown` は `NotSupportedException` になった |
 
 **初期化を前倒しする公開 API はありません**（初期化は `WinWicFactory` が単一所有しますが `internal` のため本アセンブリ専用です）。 コストを払うのは最初の `Save` / `Load` です。
 

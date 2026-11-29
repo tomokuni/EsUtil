@@ -52,6 +52,11 @@ internal static class MainWindow
             status.Text = $"選択: {thumbnails.SelectedIndex}（{thumbnails.ItemCount} 件中）";
         };
         thumbnails.ItemActivated += (_, e) => status.Text = $"確定: {e.Index}";
+        thumbnails.ScrollChanged += (_, _) =>
+        {
+            var range = thumbnails.VisibleRange;
+            status.Text = $"スクロール: 可視範囲 {range.First}〜{range.Last}";
+        };
 
         // プロパティ設定（対象コントロールの公開プロパティ。 並びは他 UI と共通）
         var properties = new StackPanel().Vertical().Spacing(6).Children(
@@ -89,7 +94,44 @@ internal static class MainWindow
                     thumbnails.SelectedIndex = 0;
                 }
         ),
-                ("末尾へスクロール", () => thumbnails.ScrollToIndex(thumbnails.ItemCount - 1))));
+                ("末尾へスクロール", () => thumbnails.ScrollToIndex(thumbnails.ItemCount - 1))),
+            SampleSettings.Buttons(
+                ("先頭の説明を変える", () => thumbnails.SetCaption(0, $"長い説明を設定しました {DateTime.Now:HH:mm:ss} これは省略表示を確かめるためのとても長い名前です")),
+                ("先頭の画像を差し替える", () => thumbnails.SetImage(0, EsReadOnlyBitmap.FromBitmap(s_images[0]))),
+                ("先頭の画像を消す（SetImage(null)）", () => thumbnails.SetImage(0, null)),
+                ("0 件にする（ClearItems）", ClearAll),
+                ("解決し直す（Refresh）", () => thumbnails.Refresh()),
+                ("先頭の矩形を状態へ（SlotBounds）", ShowSlotBounds),
+                ("可視範囲を状態へ（VisibleRange）", ShowVisibleRange),
+                ("提示層の状態を出す（Presentation）", ShowPresentation)));
+
+        // すべての項目を消す（0 件の描画を確かめる）
+        void ClearAll()
+        {
+            thumbnails.ClearItems();
+            status.Text = $"0 件にした（項目数={thumbnails.ItemCount}）";
+        }
+
+        // 項目の外枠の矩形を状態へ出す（SlotBounds の公開 API）
+        void ShowSlotBounds()
+        {
+            var bounds = thumbnails.SlotBounds(0);
+            status.Text = $"先頭の矩形: x={bounds.X:0.#} y={bounds.Y:0.#} w={bounds.Width:0.#} h={bounds.Height:0.#}";
+        }
+
+        // 見えている項目の範囲を状態へ出す（VisibleRange の公開 API）
+        void ShowVisibleRange()
+        {
+            var range = thumbnails.VisibleRange;
+            status.Text = $"可視範囲: {range.First}〜{range.Last}（{range.Count} 件 / 全 {thumbnails.ItemCount} 件）";
+        }
+
+        // 提示層（設定・外観）の状態を出す（Presentation の公開 API）
+        void ShowPresentation() =>
+            status.Text =
+                $"提示層: 行間={thumbnails.Presentation.Options.RowSpace:0.#} " +
+                $"ラベルの文字サイズ={thumbnails.Presentation.Appearance.LabelFontSize:0.#} " +
+                $"選択の背景={thumbnails.Presentation.Appearance.ShowSelectionBackground}";
 
         // サンプル設定（サンプルアプリの外観と状態）
         var samples = new StackPanel().Vertical().Spacing(6).Children(
@@ -131,12 +173,13 @@ internal static class MainWindow
         var image = TestImageFactory.Create(320, 200, s_count);
         s_images.Add(image);
 
-        thumbnails.Add(
+        var index = thumbnails.Add(
             EsReadOnlyBitmap.FromBitmap(image),
             $"capture-{s_count:D4}.png",
-            $"生成した画像 {s_count}");
+            $"生成した画像 {s_count}",
+            tag: $"item-{s_count:D4}");
 
         s_count++;
-        status.Text = $"{s_count} 件を表示しています。";
+        status.Text = $"追加: 添字={index}（{s_count} 件）";
     }
 }

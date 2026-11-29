@@ -92,12 +92,15 @@ internal static class MainWindow
 
         // ── API操作（対象コントロールのメソッド実行） ──
         var methods = new StackPanel().Vertical().Spacing(6).Children(
-            SampleSettings.Buttons(("項目を再設定（SetItems）", () => RebuildItems())));
+            SampleSettings.Buttons(
+                ("項目を再設定（SetItems）", () => RebuildItems()),
+                // 100 件以上を一度に並べる（例外が出ないことを画面から確かめる）
+                ("項目を 200 件にする（SetItems）", () => UseManyItems())));
 
         // ── サンプル設定（サンプルアプリの外観と状態） ──
         var samples = new StackPanel().Vertical().Spacing(6).Children(
             SampleSettings.LogLevel(logging),
-            SampleSettings.Number("アイテム数", itemCount, 1, 60, 1, true, value =>
+            SampleSettings.Number("アイテム数", itemCount, 1, 200, 1, true, value =>
             {
                 itemCount = (int)value;
                 RebuildItems();
@@ -113,8 +116,28 @@ internal static class MainWindow
 
         // レイアウト結果は配置のたびに変わるため、パネルの大きさが変わったら表示を追随させる
         panel.SizeChanged += _ => UpdateStatus();
+
+        // 設定（列の上限・間隔・配置の方法）を変えるとサイズは変わらずに再レイアウトされる。
+        // レイアウト後に結果を読み直さないと、表示が古い値のまま残る。
+        panel.LayoutResultChanged += (_, _) => UpdateStatus();
         UpdateStatus();
         return window;
+
+        // 100 件以上を並べる（例外が出ず、スクロールなしで配置が完了することを確かめる）
+        void UseManyItems()
+        {
+            logger.LogInformation("「項目を 200 件にする」を実行します。");
+            itemCount = 200;
+            RebuildItems();
+            var text = string.Create(
+                CultureInfo.InvariantCulture,
+                $"項目を 200 件にしました。 子={panel.Children.Count} 件 ItemsSource={(panel.ItemsSource is null ? "null" : "設定済み")}");
+            logger.Log(LogLevel.Information, default, text, null, static (state, _) => state);
+            // 子を作り直した後にもう一度配置を要求する（作り直しの途中では再レイアウトが起きないことがある）
+            panel.InvalidateMeasure();
+            status.Text = $"項目を 200 件にしました。 "
+                + $"ItemsSource={(panel.ItemsSource is null ? "null" : "設定済み")}";
+        }
 
         // 項目を作り直す（データ側だけを差し替える。 直接の子は初回の SetItems で保存済み）
         void RebuildItems()
@@ -155,7 +178,7 @@ internal static class MainWindow
             status.Text = panel.LayoutMinHeight is { } minHeight
                 ? string.Create(
                     CultureInfo.InvariantCulture,
-                    $"最小の高さ: {minHeight:F1} / 使用幅: {panel.LayoutUsedWidth:F1} / 列数: {panel.LayoutColumnCount} / 列の区切り: {panel.LayoutColumnSegments}")
+                    $"最小の高さ: {minHeight:F1} / 使用幅: {panel.LayoutUsedWidth:F1} / 列数: {panel.LayoutColumnCount} / 列の区切り: {panel.LayoutColumnSegments}" + $" / ItemsSource={(panel.ItemsSource is null ? "null" : "設定済み")}")
                 : "レイアウトはまだ確定していません。";
         }
     }
@@ -181,7 +204,7 @@ internal static class MainWindow
     /// <returns>作った要素。</returns>
     /// <remarks>
     /// <b>文字色も固定する理由</b>: タイルの地色は明るい色で固定している。 文字色をテーマの既定（ダークでは白）に任せると、
-    /// 明るい地色の上で読めなくなる（実測 2026-11-01）。
+    /// 明るい地色の上で読めなくなる。
     /// </remarks>
     private static Border CreateItemBorder()
         => new()

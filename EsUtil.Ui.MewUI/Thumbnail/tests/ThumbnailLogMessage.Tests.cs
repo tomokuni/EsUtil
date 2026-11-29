@@ -79,4 +79,35 @@ public class ThumbnailLogMessageTests
 
         Assert.Empty(logger.Messages);
     }
+
+    /// <summary>項目の活性化が書式どおりに記録されることを検証する。</summary>
+    [Fact]
+    internal void LogItemActivated_添字とタグを含むメッセージを出力する()
+    {
+        var logger = new RecordingLogger();
+
+        try
+        {
+            ThumbnailLogMessage.Prefix = "[Test]";
+            logger.LogItemActivated(2, "tag-2");
+        }
+        finally
+        {
+            ThumbnailLogMessage.Prefix = ThumbnailLogMessage.DefaultPrefix;
+        }
+
+        Assert.Equal("[Test] 活性化: 添字=2 タグ=tag-2", Assert.Single(logger.Messages));
+        Assert.Equal(LogLevel.Information, Assert.Single(logger.Levels));
+    }
+
+    /// <summary>タグが未設定でも記録できることを検証する。</summary>
+    [Fact]
+    internal void LogItemActivated_タグが無くても記録する()
+    {
+        var logger = new RecordingLogger();
+
+        logger.LogItemActivated(0, null);
+
+        Assert.Equal("[Thumbnail] 活性化: 添字=0 タグ=null", Assert.Single(logger.Messages));
+    }
 }

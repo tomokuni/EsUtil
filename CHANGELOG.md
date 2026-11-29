@@ -5,6 +5,189 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 0.9.0（2026-11-29）
+
+### 破壊的な変更
+
+- **書式バーの色の入力を差し替えるメンバーを 4 つの UI 版とも `CreateColorInput` にしました**（従来は AvaloniaUI / MewUI が `ConfigureColorSelector` + `PaletteColumns`、WinUI 3 が `CreateColorSelector`、WinForms が `CreateColorButton`。 同じ役割に 4 つの名前があり、UI を替えると読み替えが要りました）。 AvaloniaUI / MewUI は「作って構成する」から「作る」へ変わりました（構成は返す処理の中で行う。 代表色の列数はホストが自分で決める）。
+- **`AnnotationPalette.RepresentativeColors` を 4 つの UI 版とも `IReadOnlyList<AnnotationPaletteColor>`（コアの型）にしました**（AvaloniaUI / MewUI / WinUI 3 は `ColorSelectorCustomColor`、WinForms は `(string Name, Color Value)` と、同じ役割で型が 3 通りありました）。 色の選択用の型への変換は `CreatePaletteTab` が行い、WinForms は色へ変換してからメニューへ並べます。
+- **`AnnotationPalette.Configure` を AvaloniaUI でも公開しました**（MewUI / WinUI 3 と同じ公開面にする）。
+- **AvaloniaUI の `AnnotationPalette.GetHex` / `TryGetColor` を削除しました**（コアの `AnnotationPaletteCatalog` と同じ実装の重複で、利用箇所がありませんでした）。
+
+- **注釈の外観・しっぽの変更を `TransformSelectedAppearance` / `TransformSelectedTail` に改名しました**（`AnnotationEditSession` と 4 つの UI 版の `AnnotationLayerControl`）。 関数を受け取って新しい値を返す操作は `TransformStyle` と同じ語に揃えます（同じ役割に同じ名前を使う）。
+- **`AnnotationLayerControl.SetPreviewImageRect(rect)` を削除し、`PreviewImageRect` を取得または設定できるプロパティにしました**（4 つの UI 版）。 同じ値を取得するプロパティと設定するメソッドを並べないためです。
+- **AvaloniaUI の `AnnotationLayerControl.Source` を `EsReadOnlyBitmap?` にしました**（従来は `IImage?`）。 拡大元・切り出し元の画像を 4 つの UI 版で同じ契約にするためです（`EsUtil/README.md` §5）。 表示境界の画像しか持たないホストは、コアの画像へ変換してから設定します。
+- **書式付き文字列の編集操作をログへ記録するようにしました**（`TextLogMessage`。 4 つの UI 版の `StyledTextControl` に `Log` / `LogPrefix` を追加）。 定義はコアが単一所有し、接頭辞は `[StyledText]` です。 本文は先頭 100 文字へ切り詰めて記録します。
+- **`PasteAsync` が貼り付けた文字列を返すようにしました**（`Task<string?>`。 貼り付ける文字列が無い場合は `null`）。 呼び出し側の `_ = PasteAsync()` はそのまま使えます。
+- **WinUI 3 の `AnnotationLayerControl.MeasureText` を削除しました**（本文の実寸は描画に使うテキスト エンジンが決めるため、ホストが差し替える入口を置きません）。
+- **`StyledTextControl.EditState` を `Editor` に置き換えました**（4 つの UI 版）。 状態だけでなく本文も含めて 1 つの `TextEditor` を共有するためです（別の実体を持つと本文とキャレットが食い違います）。 状態だけを差し替えていたホストは `Editor` へ `TextEditor` を渡します。
+- **`AnnotationEditSession.TextEditState` を `TextEditor` に置き換え、本文の操作 API を削除しました**（`Select` / `SelectAllText` / `MoveCaret` / `MoveCaretByCluster` / `MoveCaretByLine` / `MoveCaretToLineEdge` / `SetCaretFromPoint` / `ClampCaret` / `DeleteAtCaret` / `ReplaceSelection` / `ReplaceRange` / `SelectedText`）。 本文の操作は `TextEditor` が単一所有し、セッションは選択中の本文を揃えて文書へ書き戻すだけにしました（操作の規則を 2 か所に持たない）。
+- **公開 API の名前を .NET の慣例へ揃えました**（同じ役割に同じ名前を使い、メソッドは動詞で始める）。
+  - `TextEditor.SelectedText()` → `GetSelectedText()`（4 つの UI 版の `StyledTextControl` も同じ）。
+  - `TextEditState.Remember(style)` → `SetTypingStyle(style)`。
+  - `AnnotationEditSession.TextEditor` → `Editor`（`StyledTextControl.Editor` と同じ名前にする）。
+  - `AnnotationEditSession.ApplySelectedRichText(text)` → `CommitTextEdit()`（共有する編集器の結果を文書へ書き戻す）。
+  - `AnnotationEditSession.MoveSelectedToFront/Back` → `BringSelectedToFront` / `SendSelectedToBack`（`AnnotationDocument.BringToFront` / `SendToBack` と同じ語にする。 4 つの UI 版のレイヤーも同じ）。
+  - `AnnotationCore.SaveDocument(imagePath, document)` → `SaveForImage(imagePath, document)`（`Save(documentPath, document)` と対にする）。
+  - `ThumbnailLayout.ImageHeight` / `ThumbnailPresenter.ImageHeight` → `ResolveImageHeight`（同じ型の `ResolveLayout` / `ResolveMetrics` と語を揃える）。
+  - `TextEditor.Begin()` / `End()` → `BeginEdit()` / `EndEdit()`（`TextEditState.Begin(textLength)` / `End()` も同じ。 `IEditableObject` の名前へ揃える）。
+  - `RichText.Normalized()` / `TextStyle.Normalized()` / `AnnotationAppearance.Normalized()` / `BubbleTail.Normalized()` → `Normalize()`（メソッドは動詞で始める。 `TextInput.Normalize` と同じ語にする）。
+- **`AnnotationLayerControl.ExternalTextId` を `internal` にしました**（4 つの UI 版。 本文を重ねるコントロールとレイヤーの間の実装都合であり、ホストが使う値ではない）。
+- **注釈レイヤーの矩形の取得を 4 つの UI 版ともコアの `EsRect`（DIP）に揃えました**（`GetSelectedBodyRect()` / `GetSelectedBoundsRect()`）。 同じクラスが画像の表示矩形を `EsRect` で公開しているのに、この 2 つだけフレームワークの矩形型を返していました（AvaloniaUI は `Rect`、WinForms は `RectangleF`）。
+- **注釈レイヤーの `RenderComposedImage()` を 4 つの UI 版とも `EsBitmap`（非 null）に揃え、生成できない場合は `InvalidOperationException` にしました**（従来は AvaloniaUI だけが非 null で、他の 3 版は `null`。 合成画像を書けなかったことを黙って握りつぶすと、古い合成画像が残ります）。 失敗は境界で `Error` ログへ記録して再スローします。
+- **`ThumbnailControl.SlotBounds(int)` を 4 つの UI 版ともコアの `EsRect` に揃えました**（WinForms だけ `System.Drawing.Rectangle`）。
+- **AvaloniaUI の Marquee / Loupe がフレームワークの座標型を公開していた箇所をコアの座標型へ揃えました**（他の 3 版と同じ契約にするため）。
+  - `MarqueeControl.SetSelection(EsRect)`（従来は `Rect`）。
+  - `MarqueeControl.TryGetCurrentLoupePosition(out EsPoint)`（従来は `out Point`）。
+  - `MarqueePointEventArgs.Point` が `EsPoint`（従来は `Point`）。
+  - `LoupeControl.CenterPoint` が `EsPoint?`、`CenterPointProvider` が `Func<EsPoint?>?`（従来は `Point?`）。
+- **`StyledTextControl.CaretRect` を `internal` にしました**（4 つの UI 版。 IME の変換候補の位置に使う実装値であり、ホストが使う値ではない）。
+- **`WinAppUserModelId.SetProcessId` を `TrySetProcessAppUserModelId` に改名しました**（設定するのはプロセス ID ではなくアプリ ユーザー モデル ID であり、成否を返すため `Try` を付ける）。
+- **`CoordTransform.ClientToSource` を `CreateClientToSource` に改名しました**（生成は動詞 `Create` で始める規則に合わせる）。
+- **`AnnotationLogMessage.LogOperationError` を公開しました**（UI 層が公開操作の例外を Error で記録して再スローできるようにする。 ログ定義はアセンブリに 1 つという規則を保つ）。
+- **書式バーの表示可否を提示層へ移しました**（`EsUtil.Feature.StyledText.Presenter.Formatting.TextFormatBarVisibility`）。 **表示可否はコアに置かない**規則（`EsUtil/README.md` §3）に合わせるためです。 次の公開 API を削除しました: `TextEditor.ShowFormatBarWhileEditing` / `TextEditor.ShouldShowFormatBar` / `TextEditState.ShouldShowFormatBar(bool)` / `TextEditState.FormatBarMinimumSelectionLength`。 UI コントロール（`StyledTextControl`）の `ShowFormatBarWhileEditing` / `ShouldShowFormatBar` はそのまま使えます（条件は本判定が単一所有する）。
+- **本文の選択と書式の公開面を .NET の慣例へ揃えました**（値の設定で別の操作を起こさない。 `EsUtil/README.md` §9）。
+  - `AnnotationEditSession.SelectedTextStyle` / 4 つの UI の `AnnotationLayerControl.SelectedTextStyle` の setter を削除しました（書式は `ApplyStyle(style)` で適用する）。
+  - `AnnotationEditSession.TextSelectionRange` / 4 つの UI の `TextSelectionRange` の setter を削除し、`Select(start, length)` を追加しました（選択は意図を表すメソッドで指定する）。
+- **`AddFrameAt` / `AddBubbleAt` / `HitTestAt` の引数を 4 つの UI 版とも `EsPoint`（ローカル DIP）にしました**（フレームワークの `Point` を公開 API へ出さない。 UI を替えても同じコードで呼べ、座標の意味も 1 つに定まる）。 呼び出し側はフレームワークの点を `new EsPoint(x, y)` で渡します。
+- **同じ役割のメンバー名を 4 つの UI 版で揃えました**（`EsUtil/Feature.*.Core` と各 UI の公開 API。 同じ処理に別名があると、UI を替えたときに読み替えが要る）。
+  - 本文の編集開始・終了: `BeginEditing` / `EndEditing`・`BeginTextEditing` / `EndTextEditing` → **`BeginEdit` / `EndEdit`**。
+  - 本文の編集中の判定: `IsEditingText` → **`IsEditing`**。
+  - 本文の選択の有無: `HasTextSelection` → **`HasSelection`**。
+  - 本文の選択: `SelectText(start, length)` → **`Select(start, length)`**。
+  - 書式の適用・変換: `ApplyTextStyle` / `TransformTextStyle` → **`ApplyStyle` / `TransformStyle`**。
+  - 注釈の選択: `AnnotationEditSession.Select(id)` → **`SelectItem(id)`**（本文の `Select(start, length)` と同じ名前で引数の意味が違うため）。
+- **`SelectionRectEventArgs.Rect` を AvaloniaUI でも `EsRect`（対象座標）にしました**（他の 3 版と同じ型にする。 `Rect` のアダプタ変換は不要になり、区間の流儀も渡る）。
+- **`ThumbnailControl.Add` / `SetImage` の画像を 4 つの UI 版とも `EsReadOnlyBitmap` にしました**（AvaloniaUI は `IImage`、WinForms は `Bitmap` を受け取っていた）。 表示境界の画像への変換は Interop（`EsBitmapAdapter` / `EsBitmapDrawingInterop`）が行い、ホストは変換を書きません。 WinForms は渡した画像の所有権を取りません（表示用の複製をコントロールが持ちます）。
+- **`AnnotationEditorControls` を `internal` にしました**（AvaloniaUI / MewUI。 4 つの UI 版で公開面を揃える。 WinForms / WinUI 3 と同じ扱い）。 `MewUI` の `AnnotationStylePanel` も `internal` にしました。
+- **MewUI の `ThumbnailControl.Clear()` を削除しました**（基底の `Panel.Clear()` を隠していた。 一覧を空にする API は `ClearItems()` に 1 本化）。
+- **ログの切り詰めを `EsUtil.Platform.Core` の `LogText.ToPreview` に集約しました**（本文の切り詰めが Annotation と StyledText に同じ実装で 2 つあった）。
+- **WinForms の `ThumbnailControl` の公開面を他の UI 版へ揃えました**。 `ItemBounds(int)` → `SlotBounds(int)`、`RefreshLayout()` → `Refresh()`（基底の `Control.Refresh` を隠し、配置の解決も行う）。 `Presentation` を取得として公開し、`Options` / `Appearance` は提示層の実体が保持します（設定の写しを UI が持たない）。
+- **`ThumbnailLayoutResult.Slot` / `Image` / `Label` を `GetSlot` / `GetImageRect` / `GetLabelRect` に改名しました**（取得は動詞で始める。 `Image` / `Label` は同じ型のプロパティ名と紛らわしかった）。
+- **`ColumnPacker.GetLastColumnSegments()` の要素名を `StartIdx` / `EndIdx` から `StartIndex` / `EndIndex` に改名しました**（略語を使わない）。
+- **`ColumnPacker.ClearCache()` を `internal ClearMetrics()` にしました**（アイテムと余白は生成時に固定され、公開の利用者が計測を破棄する場面が無い。 名前も内部の実装都合（キャッシュ）を出さない）。
+- **Marquee の `KeyDown(EsKey, EsPoint?)` を `HandleKeyDown(EsKey, EsPoint?)` に改名しました**（`MarqueeCore` / `MarqueePresenter`。 イベント名と同じ名前のメソッドを避け、動詞で始める）。
+- **本文の編集状態（`TextEditor` / `TextEditState` / `TextEditKeyMap` 等）を提示層からコアへ移しました**（`EsUtil.Feature.StyledText.Presenter.Editing` → `EsUtil.Feature.StyledText.Core.Editing`）。 本文の編集は描画に依存しない状態と計算であり、層の帰属（単体で成立する概念は Core）に合わせます。 提示層にはキャレットと選択範囲の見た目（`.Presenter.Drawing`）と書式バーの並び・寸法（`.Presenter.Formatting`）だけが残ります。
+- **注釈レイヤーの再描画要求を `InvalidateRender()` に揃えました**（4 つの UI 版。 WinUI 3 の `Redraw()` / `Invalidate()` は同じ処理の別名だったため削除）。 Marquee のコントロールと同じ名前になります。
+- **Loupe の再描画要求を 4 つの UI 版とも `InvalidateRender()` に揃えました**（AvaloniaUI の `RequestRender()` と WinUI 3 の `RequestRedraw()` を改名し、MewUI / WinForms にも追加）。 Marquee・Annotation と同じ名前になります（同じ役割に同じ名前を使う）。 **AvaloniaUI の `LoupeControl` に `ResolveLayout(EsSize)` を追加**し、4 つの UI 版で同じ入口にしました。
+- **AvaloniaUI の `AnnotationLayerControl.RenderComposedImage()` の戻り値を `EsBitmap` にしました**（従来は `RenderTargetBitmap`。 4 つの UI 版で同じ型を返し、保存形式の判定とエンコードは `EsBitmap.Save` が単一所有する）。 ホストは画素を写さずにそのまま保存できます。
+- **AvaloniaUI だけが持っていた書式バーの `PaletteColumns` / `ColorWidth` を削除しました**（`AnnotationEditorPanel` と `StyledTextFormatBar`。 他の UI 版には無く、利用箇所も無かったため）。
+- **倍率の名前へ向きを含めました**（4 つの UI 版の `StyledTextControl`）。 `RenderScale` → `SourceToClientScaling`（元画像ピクセル → DIP の倍率であることを名前で示す。 名前の規則は [`命名規約.md`](.github/命名規約.md) が単一所有する）。 注釈レイヤーの内部値 `ViewScale` も同じ名前に揃えました。
+- **書式バーが書式を読み書きする相手のメソッド名を役割が分かる名前にしました**（`ITextFormatBarContext`。 4 つの UI 版）。 `Transform` → `TransformStyle`、`Apply` → `ApplyStyle`（本文コントロールの同じ役割のメソッドと同じ名前にする）。
+- **`AnnotationEditorPanel.TextFormat` を `ColorTextFormat` に改名しました**（4 つの UI 版）。 本文の書式（太字・色など）と紛らわしく、同じ役割の `AnnotationLayerControl.ColorTextFormat` と名前が食い違っていたためです。
+- **`AnnotationEditSession.SelectedId` の setter を削除しました**（選択は `Select(id)` で行う。 §9「仕様の状態はプロパティに副作用を持たせない」に合わせる。 4 つの UI の `AnnotationLayerControl.SelectedId` はバインド可能なプロパティとして残る）。
+
+### 追加
+
+- **`ColumnPackingPanel.LayoutResultChanged` イベントを追加しました**（AvaloniaUI / MewUI / WinUI 3）。 レイアウト結果（使用幅・最小高さ・列数・列の区切り）が変わったことをホストへ知らせます。 列の上限・間隔・配置の方法を変えるとサイズを変えずに再レイアウトされるため、イベントが無いと状態を出すホストは古い値を出し続けます。
+- **文字の描画で使う外観の値（`TextDrawingAppearance`）を追加しました**（`EsUtil.Feature.StyledText.Presenter.Drawing`）。 行の実寸を測る代表の文字列と下線・取り消し線の太さの比率を単一所有し、4 つの UI 版が同じ値を使います（各 UI に同じ定数を書き写さない）。
+- **書式バーに出す項目を選べるようにしました**（4 つの UI 版。 `TextFormatBarItemVisibility`）。 太字・斜体・下線・取り消し線・色・フォントの大きさ・フォント名のそれぞれを表示するか決められます（`StyledTextControl.FormatBarItems` / `AnnotationEditorPanel.FormatBarItems` / `StyledTextFormatBarOptions.Items`）。 **出さない項目は場所ごと詰めて並べ**、バーの幅も出す項目だけで決まります（空の枠を残しません）。 **すべて出さない場合は書式バー自体を表示しません**。
+- **注釈の書式バーの差し替えを表示中でもできるようにしました**（4 つの UI 版の `AnnotationEditorPanel`）。 `FormatBarItems` / `FormatBarFactory` を書式バーの表示中に設定しても `InvalidOperationException` になりません（バーを作り直し、詰めた幅を測り直して出し直します）。 ホストに「出す前かどうか」を判断させると、判断を UI ごとに間違えて表示中に設定しただけで落ちるためです。
+- **注釈の `AnnotationEditorPanel.TextFormat` の値を `AnnotationLayerControl.ColorTextFormat` が単一所有するようにしました**（4 つの UI 版）。 右クリックの外観フライアウトと同じ値を使い、書式バーを作り直しても値が失われません（従来はバーの値だけを読み書きしており、作り直すと既定へ戻りました）。
+- **`AnnotationLogMessage.LogSettingChanged(string, string, string)` を公開しました**（列挙や組み合わせなど、数値・真偽で表せない設定値の変更を UI 層から記録できるようにする。 ログ定義はアセンブリに 1 つという規則を保つ）。
+- **書式バーはボタンや入力欄の上からでもドラッグで動かせるようにしました**（4 つの UI 版のポップアップと、注釈の書式バー）。 **動かしたときはクリックと見なさない**ため、太字などの切り替えは動かさずに押したときだけ効きます（`EsUtil.Platform.Core.Input.DragThreshold` を超えて動いた時点で押下を項目から取り上げる）。 押しただけで動かすとボタンの操作ができなくなるため、押下では動かしません。
+- **注釈の書式バーは、書式バーのどの位置を掴んでも動かせるようにしました**（4 つの UI 版の `AnnotationEditorPanel`）。 外観パネルは従来どおり余白だけで動かします（中身のスライダーとドラッグが競合するため）。
+- **WinForms の書式バーの枠と余白をパネル（`FloatingPanelAppearance`）が単一所有するようにしました**。 バー自身が枠と余白を持っていたため二重になり、ポップアップの高さが他の UI 版（46 DIP）と揃っていませんでした（実測 55 DIP）。 大きさも外観の値で固定します（中身に合わせて広げない）。
+- **WinUI 3 の書式バーのポップアップが表示されない不具合を直しました**。 読み込まれる前（ウィンドウの `Activated` の時点）は `XamlRoot` が無く、ポップアップを出せません（実測）。 本文コントロールは `Loaded` で出し直し、サンプルの起動オプションも読み込み後に切り替えます。
+- **WinUI 3 の書式バーのドラッグを直しました**（ポップアップ）。 ポインターの引数から取った位置は、ポップアップが別のウィンドウに載るため動かしても変わりません（実測）。 画面のカーソル位置（`ICursorService`）から取り、規則は `FloatingPanelPlacement.ResolveDrag` に委ねます。
+- **WinUI 3 の書式バーの色の入力欄の幅をコアの規則から決めるようにしました**（`TextFormatBarLayout.ResolveColorSelectorWidth`。 240 DIP の固定をやめる）。 同じ表記でも UI によってバーの長さが変わらないようにします。
+- **書式バーのパネル（枠・余白・高さ）を StyledText 側へ移しました**（`EsUtil.Feature.StyledText.Presenter.Formatting.FloatingPanelAppearance`）。 書式バーの枠と余白は Annotation のパネル外観が持っていましたが、バーの部品は StyledText のものであるため、見た目も StyledText が単一所有します（`AnnotationPanelAppearance.FormatBar` は同じ値を注釈のパネルへ写すだけ）。 余白を 8,6 DIP へ広げ、枠と余白が見えるようにしました（掴む場所にもなります）。
+- **ポップアップの書式バーを余白で掴んで動かせるようにしました**（4 つの UI 版）。 動かした位置は閉じるまで選択より優先し、置ける領域へ収めます。 枠なしのウィンドウは移動のつまみを持たないため、**移動は OS の移動の仕組み（`Window.DragMove`）に任せます**（要素へ届く移動の通知で動かすと、ウィンドウが動いた分だけ基準も動いて移動量が増幅されます。 実測）。
+- **注釈のパネル（書式バー・外観）を余白で掴んで動かせるようにしました**（MewUI 版）。 押下の通知では `LeftButton` が押す前の状態（`false`）で入るため、押下の判定に使うとドラッグが始まりません（実測）。 押下自体を「押された」とみなし、移動は OS の移動の仕組みに任せます。
+- **サンプルへ動作確認用の起動オプション `--popup-format-bar` を追加しました**（4 つの UI 版）。 起動しただけでポップアップの書式バーを出した状態になります。
+- **書式バーの位置とドラッグの規則を StyledText 側へ移しました**（EsUtil.Feature.StyledText.Presenter.Formatting.FloatingPanelPlacement）。 対象に被せない配置・置ける領域への収め・ドラッグの規則を 1 か所が所有し、注釈のフローティング パネル（AnnotationPanelPlacement）も同じ規則を使います（規則を 2 つ持たない）。 ポップアップの書式バーは**余白を掴んで動かせます**（動かした位置は閉じるまで選択より優先）。
+- **書式バーの余白を 6 DIP から 24 DIP へ広げました**（FloatingPanelPlacement.FormatBarGap。 実寸のずれで対象に重なるのを防ぐ注釈の値へ揃える）。
+- **書式バーを本文コントロールが所有するようにしました**（4 つの UI 版の StyledTextControl）。 FormatBar（生成・項目の反映・キーとフォーカスの転送・内容の更新をコントロールが行う）・FormatBarFactory・FormatBarOptions・FormatBarHosting・IsFormatBarOpen を追加しました。 ホストは FormatBar.View を置くだけでよく、同じ配線を書き写す必要がありません。
+- **書式バーをポップアップで出せるようにしました**（4 つの UI 版。 TextFormatBarHosting.Popup）。 置く場所を用意しなくても、選択範囲の近くへ出ます（位置は提示層の TextFormatBarPlacement が単一所有し、4 つの UI 版で同じ規則）。 既定は Custom（従来どおりホストが置く）です。
+- **`StyledTextFormatBarContext` を追加しました**（4 つの UI 版の `EsUtil.Ui.<UI>.StyledText`）。 `StyledTextControl` の上に書式バーを置くための公開の適合（`ITextFormatBarContext`）です。 サンプルと同じ組み立てをホストが書けるようになります。
+- **AvaloniaUI の `ColorSelectorControl` に `SelectedColorChanged` を追加しました**（他の UI 版と同じ契約。 同じ値では発生せず、同じ色を選び直したことは `ColorApplied` で知ります）。
+- **`EsUtil.Platform.Core.Input.DoubleClickTracker` を追加しました**。 入力の仕組みがクリック回数を返さない UI（WinForms / WinUI 3）が書き写していたダブルクリックの判定（500 ms・4 DIP）を 1 か所に集約します。
+- **`EsUtil.Platform.Core` に `WinMonitorWorkArea` を追加しました**（ウィンドウが載っているモニターの作業領域を画面物理ピクセルで返す）。 UI フレームワークごとに異なる API を 1 つの形へ揃え、フローティング パネルを画面の外へ出さない判定を共有します。
+- **本文の値と編集の状態を `EsUtil.Feature.StyledText.Core` の `TextEditor` へ集約しました**。 4 つの UI 版の `StyledTextControl` と注釈の `AnnotationEditSession` が同じ操作（入力・削除・キャレット・選択・書式・キーの実行・折り返しとキャレット位置の解決）を 1 つの型へ委ね、UI はフレームワーク固有の描画・入力・IME・クリップボードだけを、注釈は選択中の本文の差し替えと文書への書き戻しだけを持ちます。 改行の正規化は `TextInput.Normalize` が単一所有し、本文へ入れる入口（`ReplaceSelection` / `ReplaceRange`）が 1 回だけ適用します。
+- **書式バーの自動表示を `StyledTextControl.ShowFormatBarWhileEditing` で選べるようにし、表示の条件を「編集中・自動表示が有効・1 文字以上を選択」に揃えました**（`ShouldShowFormatBar` が単一所有する）。 注釈の編集パネルは `ShowFormatBarWhileEditing` を持ち、選択を畳むとバーを閉じます。
+- **本文のコピー・切り取り・貼り付けを `Debug` で記録するようにしました**（操作名・キャレット・選択範囲・本文の先頭 100 文字。 `AnnotationLogMessage.LogTextOperation`）。 書式バーの自動表示の変更は `Information` で記録します。
+- **本文の書式バー（文字単位の書式）を書式付き文字列の編集層へ移しました**。 `EsUtil.Ui.<UI>.StyledText` の `StyledTextFormatBar` が提供し、注釈は代表色の並びを渡して使います（注釈はバーを持ちません）。 **独自の GUI へ差し替えられます**: ホストは `IStyledTextFormatBarFactory` を実装して `FormatBarFactory` へ設定します（差し替えはバーを出す前に行います）。 並び順・寸法・フォントの並べ方も同層の `TextFormatBarLayout` / `TextEditorLayout` / `TextFontCatalog` が単一所有します。 **キー転送とフォーカスの戻しは 4 つの UI 版で同じ挙動**です（バーを操作した後もそのまま本文へ入力でき、バー内の入力欄では転送しません）。
+- **書式付き文字列の編集コントロール（`StyledTextControl`）を 4 つの UI 版へ追加しました**。 `EsUtil.Ui.AvaloniaUI.StyledText` / `EsUtil.Ui.MewUI.StyledText` / `EsUtil.Ui.WinUI3.StyledText` / `EsUtil.Ui.WinForms.StyledText` です。 本文を入力欄で覆わず自分で描き、その場で編集します（run 単位の書式が反映され、書式バーを操作してもフォーカスと選択が外れません）。 すべての操作（キャレット・選択・入力・削除・書式・クリップボード）を API で行えます。 折り返し・行の配置・キャレット・削除の単位・キーの割り当ては `EsUtil.Feature.StyledText.Core` が単一所有します。 IME だけは例外です（変換候補の表示は OS と入力方式が決めるため、位置と文字列を渡すだけにします）。
+  - **注釈の本文の描画と編集はこのコントロールが担います**: 選択中の吹き出しの本文の上へ重ね、注釈のレイヤーは本文を描きません（同じ文字を二重に描かない）。 キャレットの点滅と変換中の文字列の描画もコントロールが持ちます。
+  - **`AnnotationTextEditor` を `AnnotationEditorPanel` へ改名しました**（本文の編集コントロールと名前が紛らわしいため。 役割は変わりません）。
+  - **キャレットと選択範囲の見た目を `EsUtil.Feature.StyledText.Core` の `TextEditorAppearance` へ移しました**（4 つの UI 版で同じ見た目にするため）。
+- **文字の書式と行の計算を `EsUtil.Feature.StyledText.Core` として分離しました**。 書式付きの文字列（`RichText` / `TextRun` / `TextStyle`）・折り返しと行の配置（`TextLayout`）・行と文字位置の対応（`TextLineIndex` / `TextLineLayout`）・書記素クラスタの境界（`TextCursor`）・入力の挿入（`TextStyleEdit`）を UI にも特定の機能にも依存しない層へ移しました。 名前空間は `EsUtil.Feature.StyledText` です。 注釈の本文はこの層を使うため、**注釈の機能から文字の型（`AnnotationTextStyle` / `AnnotationTextCursor` / `AnnotationTextLayout` 等）は無くなりました**（同じ型が接頭辞なしで `EsUtil.Feature.StyledText` にあります）。 文字の実寸の計測だけは UI が渡します（描画エンジンによって字幅が違うため）。 折り返し・行の配置・削除の単位を 1 か所で決めるため、4 つの UI 版で同じ位置に折り返し、絵文字（サロゲート ペア）と結合文字を半分に割りません。
+- **注釈の編集状態の入口を `AnnotationEditSession` に集約しました**。 本文の編集状態は `EsUtil.Feature.StyledText.Core` の `TextEditState` へ移し、文書も注釈の識別子も知らない状態機械にしました（文書への書き戻しは編集セッションが担います）。 キーの割り当て（`Control` + B / I / U、`Alt` + `Shift` + 5 の取り消し線、`Escape` と `Control` + `Enter` の終了、矢印と `Shift` の選択の拡張など）も同層の `TextEditKeyMap` が単一所有し、4 つの UI 版は自分のキーの型を写すだけにしました（割り当てを UI ごとに書かないため、UI 版で操作が食い違いません）。 文字の書式の適用は 1 経路になり、文書を受け取る `AnnotationSelectionPresenter.ApplyStyle` / `ResolveTextStyle` は削除しました（書式は `AnnotationEditSession.ApplyStyle` / `TransformStyle` で変えます）。
+- **注釈（枠線・吹き出し）のコントロールを追加しました**。 `EsUtil.Feature.Annotation.Core`（Core / Presenter）と 4 つの UI 版（`EsUtil.Ui.AvaloniaUI.Annotation` / `EsUtil.Ui.MewUI.Annotation` / `EsUtil.Ui.WinUI3.Annotation` / `EsUtil.Ui.WinForms.Annotation`）です。 注釈は画像へ焼き込まず `*.annotations.json` として保存でき、保存時に `*.annotated.*`（合成画像）を書き出せます。 選択枠とハンドルは Marquee の提示層を、色の選択は ColorSelector を再利用します。
+  - **ファサード**: `AnnotationCore` が文書と注釈の生成・JSON の読み書き・ログを集約し、`AnnotationPresenter` を共有します。 公開面は `EsUtil.Feature.Annotation`（`src/` 直下）です。
+  - **ログ**: `Log` / `LogPrefix` で出力先と接頭辞（既定 `[Annotation]`）を設定します。 ファサードの生成・注釈ファイルの読み書きと付随ファイルの削除（`Information`）・注釈の追加（`Debug`）を記録します。
+  - **保存の入口**: `SaveDocument(imagePath, document)` と `RemoveCompanionFiles(imagePath)` を追加しました。 注釈ファイルのパス・書式・文字コード・削除はコアが単一所有し、ホストは合成画像の描画だけを持ちます（ホストごとに保存の作法がずれません）。 `AnnotationJson.IsCompanionFile` は付随ファイルかどうかの判定です（保存フォルダーの一覧から合成画像を除く用途）。
+  - **変更の単位**: `AnnotationHistory.BeginChange` / `CommitChange` で 1 操作 = 1 手を型で表します（変更が無い操作は積みません。 UI は押下から解放までを囲むだけです）。
+  - **共有する値**: `AnnotationDraftDefaultsFactory`（設定の値 → 新規作成時の既定値）と `AnnotationEditorAppearance`（キャレットと選択範囲の色・太さ）を追加しました。 4 つの UI 版が同じ値を使います。
+  - **サンプル**: 4 つの UI 版すべてに動作確認用のサンプル アプリを用意しました（サンプル共通の `SampleShell` と Serilog のログを使います）。
+  - **構成**: 公開面（ファサードとそのメンバーの型）は `EsUtil.Feature.Annotation`、層の内部は `EsUtil.Feature.Annotation.Core.*` / `.Presenter.*` に分けました（4 つの UI 版が共通で使う判断・外観・編集 UI の部品も層の名前空間に置きます）。 ログは Information（読み書き・生成）/ Debug（選択・編集・書式・パネル・押下）/ Trace（ドラッグ中の文書の変更）/ Error（読み書きの失敗）の 4 段階で、症状の報告時はレベルを上げて原因を切り分けられます。
+
+- **Marquee の `MarqueeAppearance.OutlineOnly` を追加しました**。 枠線だけを描き、外側・内側のマスクと目印・ラベルを出さない外観です（注釈の選択枠のように、対象を隠さず枠だけを示す用途）。
+
+### 修正
+
+- **ColumnPacking のサンプルの状態表示が設定の変更に追随しない不具合を修正しました**（AvaloniaUI / MewUI / WinUI 3）。 `SizeChanged` でしか更新していなかったため、列の上限・間隔・配置の方法を変えても表示が古い値のままでした。 `LayoutResultChanged` で更新します。
+- **MewUI の本文コントロールがフォーカスを持てず、打った文字が本文へ入らない不具合を修正しました**（MewUI）。 MewUI の `Panel` は既定でフォーカスを持てないため、`Focusable` / `IsTabStop` を自分で立てます（他の UI 版と同じ）。 フォーカスが無いと入力の受け取り（`HandleTextInput`）が呼ばれません。
+- **MewUI の StyledText サンプルで本文の高さが 0 になり、本文をクリックしても編集が始まらない不具合を修正しました**（MewUI）。 `Grid` の子に行を指定していなかったため、本文の枠が高さ 0 の `Auto` 行へ入っていました（実測。 本文の `Bounds` の高さが 0.8 DIP）。 行を明示して本文が領域いっぱいに入るようにしました。
+- **ColumnPacking のサンプルで 100 件以上を並べられるようにしました**（AvaloniaUI / MewUI / WinUI 3）。 アイテム数の上限を 200 に引き上げ、「項目を 200 件にする（SetItems）」を追加しました（例外が出ないことを画面から確かめられます）。
+- **手動確認書を実装と実測に合わせました**。 カラーセレクターのタブの並び（カスタムタブを追加して確かめる）を実際の操作に合わせ、自動テストが持つ項目（表記の切り替え・ピッカーのテーマが無い状態）を外しました。 ColumnPacking の操作と期待結果も画面に合わせました。
+- **マーキーのラベルが画面の右端・下端で切れる不具合を修正しました**（4 つの UI 版の共通層）。 保持した描画計画を寸法に関係なく返していたため、
+  初回の配置（寸法 0）で解決した計画（ラベルのクランプ領域が 0）が描画に使われ続け、ラベルが領域の外へ出て切れていました。
+  寸法ごとに解決し直し、サイズラベルにも描画領域のクランプを与え、右端では文字を折り返して全文を残すようにしました。
+- **マーキーのサンプルに「サイズ ラベルを差し替える」を追加しました**（4 つの UI 版）。 `SizeLabelOverrideProvider` を画面から確かめられます。
+- **手動確認書を実行して、実装と合わない記載を直しました**。
+  - **ルーペの角丸は座標ラベルのもの**です（`Appearance.CornerRadius` は存在せず、`CoordLabelCornerRadius` が角の丸みを持ちます）。 手動確認書の記載を実装に合わせました。
+  - **自動テストが持つ項目を手動確認書から外しました**（規約 §12「自動テストで確認できる項目はここへ書かない」）。 ルーペの `DisplaySource`（同寸法・異寸法・破棄済み）と `DrawPlanResolver` のラベル差し替え、カラーセレクターのタブの並び・幅の固定・ツールチップは `tests/` が検証しています。
+  - **マーキーの最小サイズの振る舞いを実装に合わせました**。 ハンドルで縮めると最小サイズで止まり、キャンセルは「最小サイズ未満の新しい選択」で起きます（実測: 3x3 の新規選択はキャンセル、ハンドルの縮小は 6x6 で停止）。
+- **手動確認書を実行して見つけた不具合を修正しました**。
+  - **注釈の本文を選択すると 2 行目が 1 画素下がる不具合**（AvaloniaUI）。 本文コントロールの配置を画素に丸めていたため、レイヤーが描く時と行の位置がずれていました。 丸めを停め、選択の前後で本文が 1 画素も動かなくなりました。
+  - **書式の切り替え（Ctrl+B / Ctrl+I など）で選択範囲の他の書式が失われる不具合**。 切り替え後の書式を範囲全体へ書いていたため、色・太字・大きさが範囲の先頭の値へ揃っていました。 変わった属性だけを各 run へ重ねるようにしました（`TextStyle.MergeChanges`）。
+  - **注釈の書式バーのボタンを押しても書式が変わらない不具合**（AvaloniaUI）。 パネルのドラッグ終了時にポインターの捕捉を無条件に解放していたため、ボタンの押下が取り消されていました。 ドラッグしたときだけ解放します。
+  - **`ShowImage` / `PreviewImageRect` を変えても描画が更新されない不具合**（4 つの UI 版）。 値の変更で再描画を要求するようにしました。
+  - **0 件で保存しても付随ファイルが残る不具合**（4 つの UI のサンプル）。 保存はコアの `SaveOrRemoveCompanionFiles` を使います。
+  - **手動確認書の項目を画面から確かめられるようにしました**（4 つの UI のサンプル）。 表示倍率のスライダーと、破棄済み画像・画像差し替えのボタンを追加しました。
+- **サムネイル一覧のツールヒントが出ない・名前を差し替えても古い名前のままになる不具合を修正しました**（4 つの UI 版）。 AvaloniaUI と WinUI 3 は項目の要素がポインターを受け取れず（背景が無く、子はすべてヒット テストの対象外）、ツールヒントが一度も出ませんでした。 MewUI と WinForms はツールヒントの文言を生成時に 1 度だけ作っていたため、`SetCaption` で名前を変えても古い名前が出ていました（4 つの UI で挙動が違っていました）。 項目の要素がポインターを受け取り、名前を書き換えるたびにツールヒントを組み立て直します。
+- **サムネイル一覧の活性化（ダブルクリック）を `Information` で記録するようにしました**（`活性化: 添字={Index} タグ={Tag}`。 4 つの UI 版）。 `ItemActivated` は公開イベントであるのに記録が無く、レベルを上げても「どの項目を開いたか」を追えませんでした（[`.github/ログ規約.md`](.github/ログ規約.md) §2）。
+- **注釈サンプルが `AddMenuRequested` と `PreviewGestureRequested` を購読するようにしました**（4 つの UI 版）。 どちらもホストが処理する公開イベントであり、サンプルが購読していなかったため、手動確認書の項目（追加メニューの要求・プレビューへの受け渡し）を画面から確かめられませんでした。 要求された位置と操作を状態の表示へ出します。
+- **AvaloniaUI の書式バーの入力欄で打ったキーが本文へ入る不具合を修正しました**（色の入力欄で文字を打つと本文へ入り、大きさの入力欄で `Enter` を押すと改行が入りました）。 書式を適用するたびにフォーカスを本文へ戻していたためです。 戻すのは項目を押したときと `Enter` の処理が終わった後だけにし、入力欄で打っている間は本文へ移しません。
+- **生成とロガー接続のログに値を加えました**（`提示層を作成しました: 行間=…` / `枠線=… 十字線=…` / `ハンドル=…` / `間隔=(…)`、`ロガーを接続しました: 接頭辞=…`。 `Annotation` / `Loupe` / `Marquee` / `Thumbnail`）。 操作名だけの行では、障害の切り分けに要る「どの値で動いていたか」が残りません（[`.github/ログ規約.md`](.github/ログ規約.md) §2）。 **ログの文言が変わるため、文言で絞り込んでいる場合は追随が必要です**。
+- **ColumnPacking のレイアウト ログ（列の区切り・項目ごとの Y 座標）を先頭 100 文字へ切り詰めるようにしました**。 項目数に比例して長くなる値であり、そのままでは 1 行が数百文字になります。 切り詰めは定義クラスの整形ヘルパーが単一所有します。
+- **MewUI の本文コントロールのクリップボード操作をコアの `WinClipboard` へ寄せました**。 開く・ロックする・解放する・閉じるの順序を UI 側へ書き写さず、`EsUtil.Platform.Core` の単一実装を使います。
+- **AvaloniaUI の書式バーの色でカラーピッカーが空になる不具合を修正しました**（サンプル）。 ColorView はカラーピッカーのテーマ（Avalonia.Controls.ColorPicker の Fluent.xaml）が無いと中身が描かれません。 サンプルがテーマを読み込むようにし、ホストの前提として SPEC_API.md へ明記しました。
+- **ポップアップで出す書式バーを操作すると例外になる不具合を修正しました**（4 つの UI 版）。 バーを作り直すたびにウィンドウの中身を差し替えていたため、要素の付け替えが重なって `InvalidOperationException`（既に親がある）で落ちていました。 中身は変わらない根を 1 度だけ載せ、根の子だけを差し替えるようにしました。 中身は隠す前に外します（隠したウィンドウに要素を残すと次に載せられない）。
+- **本文をドラッグで選択している間に書式バーがちらつく不具合を修正しました**（4 つの UI 版）。 選択が変わるたびにパネルを作り直していたため、ウィンドウの非表示と再表示が挟まっていました。 表示中の種別は作り直さず位置だけを移します。
+- **4 つの UI 版の注釈レイヤーの公開面を揃えました**。 WinForms にも `GetSelectedBodyRect()` を追加し、MewUI の説明の座標系（元画像ピクセル → DIP）を実装に合わせました。
+- **注釈の削除・重なり順・本文の差し替えを `Debug` で記録するようにしました**（種別と識別子、削除する注釈の位置・大きさ・本文の先頭 100 文字、差し替えた本文の先頭 100 文字）。 症状の切り分けで「どの注釈を・どの順へ動かしたか」を追えます。
+- **キャンセル要求の記録に操作内容と値を加えました**。 Marquee はドラッグ中か・選択の有無・選択範囲、ColorSelector はキャンセルした時点の色を残します（`Debug` で何をキャンセルしたかを追える）。
+- **書式バーの自動表示の設定は、値が変わったときだけ記録するようにしました**（同じ値の設定でログを増やさない）。
+- **注釈の選択の記録に種別を加えました**（`選択: 種別={Kind} 識別子={Id}`）。 症状の切り分けで「どの種類の注釈を選んだか」を識別子だけで推測せずに済みます。
+- **WinForms の注釈レイヤーにも `HandleHitRadius` を追加しました**（他の 3 UI と同じく、選択枠のハンドルを掴む半径を設定できる）。
+- **注釈の作成（位置と大きさ）と、ドラッグ中の位置と大きさ・しっぽ・外観・本文の余白の変更を値つきで記録するようにしました**（作成は `Debug`、1 歩ごとに届く変更は `Trace`）。 レベルを上げれば「どこへ動かしたか・どの値へ変えたか」を追えます。
+- **注釈レイヤーの矩形変換をコアの `AnnotationViewTransform.ToClient(EsRect)` へ統一しました**（各 UI が変換の式を書き写していました）。
+- **書式バーの大きさの計算を提示層の `AnnotationPanelAppearance.ResolvePanelSize` へ集約しました**（4 つの UI 版が余白と枠を足す計算を書き写していました）。 **MewUI / WinUI 3 でも高さの固定値が効く**ため、実測値の揺れでバーが注釈に重なることがなくなります（AvaloniaUI と同じ見た目）。
+- **注釈パネルを画面の作業領域へ収める計算を 4 つの UI 版で共有しました**。 同じ規則を各 UI が `Math.Clamp` で書き写していたため、`AnnotationPanelPlacement.Clamp` へ集約しました。
+- **WinUI 3 の注釈の色の整形とテンキー 5 の判定を単一所有へ揃えました**（色は `DrawingColorExtensions.ToHexText`、キーは名前付きの定数を使います）。
+- **4 つの UI 版で本文編集の挙動を揃えました**。 入力を受け付けない設定では編集を始めない・IME の変換候補の位置を変換中の文字列の末尾にする（MewUI / WinUI 3）・選択が変わったら外観パネルを閉じる（AvaloniaUI / MewUI）・IME の確定文字列の改行を揃える（WinUI 3）・キャレットの点滅の間隔を共有する（WinForms）。
+- **本文の選択の変更がログと購読者へ届くようにしました**（本文コントロールの入力による変更が `Trace` の記録と `TextSelectionChanged` の対象外でした）。
+- **コアの色からブラシへの変換を各 UI の Interop のキャッシュへ揃えました**（AvaloniaUI / WinUI 3 の注釈パネルが独自にブラシを作っていました）。
+- **AvaloniaUI の注釈パネルの矩形変換を Interop の拡張メソッドへ揃えました**（同じ変換の写しを持っていました）。
+
+- **WinUI 3 のサンプルが起動直後に `0xC000027B`（`Element is already the child of another element`）で落ちる不具合を修正しました**。 サンプル共通のヘルパーがウィンドウを先に作り、その `Content` を別のウィンドウへ移していました。 ヘルパーは中身の組み立て（`CreateContent`）だけを行い、各サンプルが自分のウィンドウの `Content` へ 1 度だけ設定します（ウィンドウを組み立てるヘルパーは置きません）。
+- **MewUI の色選択で、ColorPicker のタブを押すと一覧が閉じて操作できなくなる不具合を修正しました**。 MewUI の `ColorPicker` は中身をポップアップへ埋め込めないため、タブを選んでも一覧は代表色のままにし、一覧を閉じてからピッカーのドロップダウンを開きます。 ピッカーを閉じると代表色のタブで一覧を開き直すため、**代表色はいつでも選べます**。
+- **WinUI 3 の色選択で、ColorPicker のタブの中身が見切れる不具合を修正しました**。 ピッカーの幅を実測値の 312 DIP にし、操作ボタンは幅ではなく最小幅（70 DIP）にしました（「キャンセル」の文字が切れていました）。
+- **AvaloniaUI の色選択で、ColorPicker のタブの中身が見切れる不具合を修正しました**。 カラーピッカーの幅を一覧の幅へ収め、成分の入力欄とスライダーが切れないようにしました。
+- **色の入力欄の表記を「常に 8 桁のカラーコード」にしました**（`ColorString.Format`。 3 つの UI 版の色選択すべてに効きます）。 色名の無い色を 6 桁の `#RRGGBB` + `+{n}%` で表していたため、**色名の有無で桁数と形が変わり**、不透明度が読み取れない表記も生まれていました。 色名が無い色は `#AARRGGBB`、色名がある色は「色名 + 不透明度」で表します。
+- **AvaloniaUI の色選択で、タブの題名が見切れる不具合を修正しました**。 タブの行の幅を固定値（1 タブ 112 DIP）で見積もっていたため、長い題名（「ColorPicker」）が省略記号で切られていました。 題名の実寸から幅を求めます。
+- **一覧（ポップアップ）の中身へ余白（左右 10・上下 6 DIP）を与えました**。 ■ やスライダーが枠線に接して見えていたためです。
+- **注釈の本文の編集中に、本文が二重に描かれる不具合を修正しました**（MewUI / WinUI 3）。 注釈のレイヤーと本文コントロールの両方が本文を描いていたため、IME の変換中の文字列の分だけ後ろの文字が押し出され、既存の文字と重なって見えていました。 本文コントロールを重ねている間はレイヤーが本文を描きません。
+- **WinUI 3 の書式付き文字列で、日本語入力（IME）の変換が始まらない不具合を修正しました**。 再描画が子要素をすべて消していたため、IME の受け口（不可視の入力欄）が画面の木から外れてフォーカスを失っていました。 描画の要素だけを消して受け口を残し、押下とホストからのフォーカスも受け口へ渡します（あわせて `HasInputFocus` を追加し、ホストがフォーカスを戻すかの判断に使えるようにしました）。
+- **WinUI 3 の書式付き文字列で、`Control` + `A`・矢印キー・`Backspace` が本文へ届かない不具合を修正しました**。 IME の受け口の入力欄がこれらのキーを自分で処理して「処理済み」にするため、通常のキー購読では本文へ届かず、全選択やキャレットの移動ができませんでした。
+- **WinUI 3 の書式付き文字列で、1 回打つと 2 文字入る不具合を修正しました**。 文字入力の通知が受け口から親へ伝播するため、受け口と本文コントロールの両方が同じ文字を本文へ入れていました。 伝播した文字は扱いません。
+- **WinForms の注釈で、ドラッグ中の矢印キー（nudge）が効かない不具合を修正しました**。 WinForms は矢印キーをダイアログ キーとして扱うため `OnKeyDown` が呼ばれず、1 画素も動きませんでした（`IsInputKey` を上書きし、編集中以外は本文の入力として受け取ります）。
+- **MewUI の注釈で、本文を押してもキャレットが動かず、キー入力が不安定になる不具合を修正しました**。 本文コントロールが常にヒット テストの対象外になっていたため、押下が本文へ届いていませんでした（編集中だけ受け取ります）。
+- **WinForms の注釈で、外観パネルが 2×2 へ潰れる・色の一覧を開くとパネルが閉じる不具合を修正しました**。 パネルの大きさを中身に合わせて確定し（潰れを解消）、前面にある自分のポップアップへフォーカスが移っただけでは閉じないようにしました。
+- **ColumnPacking の生成のログのレベルを `Debug` へ直しました**（AvaloniaUI / MewUI / WinUI 3）。 「ファサードを作成しました」を `Information` で出していたため、アプリの起動のたびに利用者のログへ生成の行が出ていました（[`.github/ログ規約.md`](.github/ログ規約.md) §2 は生成を `Debug` と定めています）。 **`Information` 以上で定義すると `verify.ps1` が不合格にします**。
+
 ## 0.8.8（2026-11-19）
 
 ### 修正

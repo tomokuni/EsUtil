@@ -1,4 +1,9 @@
 <Solution>
+  <Folder Name="/Annotation/">
+    <Project Path="Annotation/sample/EsUtil.Ui.MewUI.Annotation.Sample.csproj" />
+    <Project Path="Annotation/src/EsUtil.Ui.MewUI.Annotation.csproj" />
+    <Project Path="Annotation/tests/EsUtil.Ui.MewUI.Annotation.Tests.csproj" />
+  </Folder>
   <Folder Name="/ColorSelector/">
     <Project Path="ColorSelector/sample/EsUtil.Ui.MewUI.ColorSelector.Sample.csproj" />
     <Project Path="ColorSelector/src/EsUtil.Ui.MewUI.ColorSelector.csproj" />
@@ -23,6 +28,11 @@
     <Project Path="Thumbnail/sample/EsUtil.Ui.MewUI.Thumbnail.Sample.csproj" />
     <Project Path="Thumbnail/src/EsUtil.Ui.MewUI.Thumbnail.csproj" />
     <Project Path="Thumbnail/tests/EsUtil.Ui.MewUI.Thumbnail.Tests.csproj" />
+  </Folder>
+  <Folder Name="/StyledText/">
+    <Project Path="StyledText/sample/EsUtil.Ui.MewUI.StyledText.Sample.csproj" />
+    <Project Path="StyledText/src/EsUtil.Ui.MewUI.StyledText.csproj" />
+    <Project Path="StyledText/tests/EsUtil.Ui.MewUI.StyledText.Tests.csproj" />
   </Folder>
   <Folder Name="/SampleKit/">
     <Project Path="SampleKit/src/EsUtil.Ui.MewUI.SampleKit.csproj" />

@@ -5,6 +5,8 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Logging;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -220,7 +222,7 @@ public sealed class ThumbnailControl : ScrollViewer
     /// <param name="index">項目の添字。</param>
     /// <returns>外枠の矩形。 未レイアウト・範囲外の場合は空の矩形。</returns>
     /// <remarks>表示の優先度（見えている項目を先に生成する）の計算に使う。</remarks>
-    public EsRect SlotBounds(int index) => _panel.Layout?.Slot(index) ?? EsRect.Empty;
+    public EsRect SlotBounds(int index) => _panel.Layout?.GetSlot(index) ?? EsRect.Empty;
 
     /// <summary>一覧を空にする。</summary>
     public void ClearItems()
@@ -238,7 +240,7 @@ public sealed class ThumbnailControl : ScrollViewer
     /// <param name="toolTip">ツールヒント。 null または空の場合は表示しない。</param>
     /// <param name="tag">2 回押しの通知へ渡す任意の値。</param>
     /// <returns>追加した項目の添字。</returns>
-    public int Add(IImage? image, string caption, string? toolTip = null, object? tag = null)
+    public int Add(EsReadOnlyBitmap? image, string caption, string? toolTip = null, object? tag = null)
     {
         var tile = new ThumbnailTile(image, caption, toolTip, tag)
         {
@@ -254,7 +256,7 @@ public sealed class ThumbnailControl : ScrollViewer
     /// <summary>項目の画像を差し替える。</summary>
     /// <param name="index">項目の添字。</param>
     /// <param name="image">新しい画像。 null の場合は画像を消す。</param>
-    public void SetImage(int index, IImage? image)
+    public void SetImage(int index, EsReadOnlyBitmap? image)
     {
         if (index < 0 || index >= _panel.Items.Count)
         {
@@ -278,8 +280,11 @@ public sealed class ThumbnailControl : ScrollViewer
             return;
         }
 
+        var previous = _panel.Items[index].Caption;
         _panel.Items[index].SetCaption(caption);
         ApplyState(index);
+        _log.LogSettingChangedTrace(
+            $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption));
     }
 
     /// <summary>項目を表示領域へスクロールする。</summary>
@@ -291,7 +296,7 @@ public sealed class ThumbnailControl : ScrollViewer
             return;
         }
 
-        var slot = layout.Slot(index);
+        var slot = layout.GetSlot(index);
         var top = Offset.Y;
         var bottom = top + Viewport.Height;
         if (slot.Y < top)
@@ -367,6 +372,7 @@ public sealed class ThumbnailControl : ScrollViewer
         }
 
         _selection.Select(index, _panel.Items.Count);
+        _log.LogItemActivated(index, _panel.Items[index].Tag);
         ItemActivated?.Invoke(this, new ThumbnailActivatedEventArgs(index, _panel.Items[index].Tag));
     }
 
@@ -513,7 +519,7 @@ public sealed class ThumbnailControl : ScrollViewer
 
             for (var i = 0; i < _items.Count; i++)
             {
-                var slot = layout.Slot(i);
+                var slot = layout.GetSlot(i);
 
                 // 見た目は計測の前に適用する（配置で子の計測を無効化するとレイアウト サイクルになる）
                 owner.ApplyState(i);
@@ -535,7 +541,7 @@ public sealed class ThumbnailControl : ScrollViewer
 
             for (var i = 0; i < _items.Count; i++)
             {
-                var slot = layout.Slot(i);
+                var slot = layout.GetSlot(i);
                 _items[i].Arrange(new Rect(slot.X, slot.Y, slot.Width, slot.Height));
             }
 

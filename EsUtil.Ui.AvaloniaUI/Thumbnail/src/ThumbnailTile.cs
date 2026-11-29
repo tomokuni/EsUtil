@@ -3,6 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Imaging;
+using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 
 namespace EsUtil.Ui.AvaloniaUI.Thumbnail;
 
@@ -49,14 +51,20 @@ internal sealed class ThumbnailTile : Panel
     /// <summary>ツールヒントの幅の上限（DIP）。 名前が長い場合はこの幅で折り返す。</summary>
     private const double ToolTipMaxWidth = 280;
 
+    /// <summary>利用者が渡したツールヒントの本文（null または空は名前だけを出す）。</summary>
+    private readonly string? _toolTip;
+
     /// <summary>ツールヒントの内容を作る（長い名前は折り返す）。</summary>
     /// <param name="text">表示する文言。</param>
     /// <returns>ツールヒントの要素。</returns>
     private static TextBlock CreateToolTip(string text)
         => new() { Text = text, MaxWidth = ToolTipMaxWidth, TextWrapping = TextWrapping.Wrap };
 
-    /// <summary>表示する画像（高さの計算に使う）。</summary>
-    private IImage? _source;
+    /// <summary>表示する画像（真実。 高さの計算と差し替えの判定に使う）。</summary>
+    private EsReadOnlyBitmap? _source;
+
+    /// <summary>表示用のアダプタ（表示境界の <see cref="IImage"/>。 差し替えのたびに作り直す）。</summary>
+    private EsBitmapAdapter? _adapter;
 
     /// <summary>画像の幅（DIP）。</summary>
     private double _imageWidth;
@@ -66,10 +74,14 @@ internal sealed class ThumbnailTile : Panel
     /// <param name="caption">表示する名前。</param>
     /// <param name="toolTip">ツールヒント。</param>
     /// <param name="tag">項目へ付ける任意の値。</param>
-    public ThumbnailTile(IImage? image, string caption, string? toolTip, object? tag)
+    public ThumbnailTile(EsReadOnlyBitmap? image, string caption, string? toolTip, object? tag)
     {
         Tag = tag;
         Caption = caption;
+
+        // ツールヒントは要素がポインターを受け取って初めて出る（子はすべてヒット テストの対象外にするため、
+        // 透明の背景を持つ本要素だけが受け取る）
+        Background = Brushes.Transparent;
 
         Children.Add(_background);
         Children.Add(_shadowBands);
@@ -86,12 +98,11 @@ internal sealed class ThumbnailTile : Panel
 
         SetImage(image);
         SetCaption(caption);
+
         // ツールヒントには省略していない名前を出す（折り返して全体を読めるようにする）。
-        // 子の要素がポインターを受け取るため、子にも同じ内容を設定する（親をたどって解決する実装に依存しない）
-        var tipText = string.IsNullOrEmpty(toolTip) ? caption : $"{caption}{Environment.NewLine}{toolTip}";
-        ToolTip.SetTip(this, CreateToolTip(tipText));
-        ToolTip.SetTip(_image, CreateToolTip(tipText));
-        ToolTip.SetTip(_label, CreateToolTip(tipText));
+        // 出るかどうかは本要素がポインターを受け取れるかで決まる（子はヒット テストの対象外）。
+        _toolTip = toolTip;
+        UpdateToolTip();
     }
 
     /// <summary>表示する名前を取得する。</summary>
@@ -119,14 +130,19 @@ internal sealed class ThumbnailTile : Panel
 
     /// <summary>表示する画像を取得する。</summary>
     /// <value>設定されている画像。 未設定は null。</value>
-    public IImage? CurrentImage => _source;
+    public EsReadOnlyBitmap? CurrentImage => _source;
 
     /// <summary>表示する画像を設定する。</summary>
     /// <param name="image">画像。 null の場合は画像を描かない。</param>
-    public void SetImage(IImage? image)
+    public void SetImage(EsReadOnlyBitmap? image)
     {
         _source = image;
-        _image.Source = image;
+        var previous = _adapter;
+        _adapter = image is null ? null : new EsBitmapAdapter(image);
+        _image.Source = _adapter;
+
+        // 旧アダプタは新しい表示へ差し替えた後に破棄する（表示が射影を参照している間は破棄しない）
+        previous?.Dispose();
         RecomputeHeight();
     }
 
@@ -135,7 +151,7 @@ internal sealed class ThumbnailTile : Panel
     {
         ImageHeight = _source is null
             ? _imageWidth
-            : ThumbnailPresenter.ImageHeight(_imageWidth, (int)_source.Size.Width, (int)_source.Size.Height);
+            : ThumbnailPresenter.ResolveImageHeight(_imageWidth, _source.Width, _source.Height);
         InvalidateMeasure();
     }
 
@@ -145,7 +161,15 @@ internal sealed class ThumbnailTile : Panel
     {
         Caption = caption;
         _label.Text = caption;
+        UpdateToolTip();
     }
+
+    /// <summary>ツールヒントの内容を名前と本文から組み立て直す。</summary>
+    /// <remarks>名前を差し替えたときに古い名前が残らないよう、名前を書き換える経路から呼ぶ。</remarks>
+    private void UpdateToolTip()
+        => ToolTip.SetTip(
+            this,
+            CreateToolTip(string.IsNullOrEmpty(_toolTip) ? Caption : $"{Caption}{Environment.NewLine}{_toolTip}"));
 
     /// <summary>描画計画を適用する。</summary>
     /// <param name="plan">1 件分の描画計画。</param>

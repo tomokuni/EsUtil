@@ -59,7 +59,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// 一覧が画面いっぱいに広がるのを防ぐ。<br/>
     /// WinUI のフライアウトの既定の最大幅（<c>FlyoutThemeMaxWidth</c> = 456）は、この幅に余白（24）を
     /// 足すと超えて右端のタブが切れる。 <see cref="CreateListPresenterStyle"/> が
-    /// <see cref="FlyoutPresenter"/> の幅の上限を外し、この値で止める（実測 2026-11-17）。
+    /// <see cref="FlyoutPresenter"/> の幅の上限を外し、この値で止める。
     /// </remarks>
     private const double FlyoutMaxContentWidth = 440;
 
@@ -72,11 +72,21 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>格子に並べる色の四角の一辺（DIP。 セルの中へ余白を取って置く）。</summary>
     private const double SwatchSize = 20;
 
-    /// <summary>ピッカーのタブの中身の幅（DIP）。</summary>
-    private const double PickerWidth = 320;
+    /// <summary>カラーピッカーの幅（DIP）。</summary>
+    /// <remarks>
+    /// <b>中身の実寸に合わせる</b>: WinUI 3 の <c>ColorPicker</c> は固定幅の格子で描くため、
+    /// これより広くすると**右側に余白が残り**（380 DIP では 68 DIP、344 DIP でも 32 DIP）、
+    /// 狭くすると成分の入力欄が見切れます。
+    /// 実測値（<c>DesiredSize.Width</c>）が 312 DIP です。
+    /// </remarks>
+    private const double PickerWidth = 312;
 
-    /// <summary>操作ボタン（OK / キャンセル）の幅（DIP）。</summary>
-    private const double ActionButtonWidth = 70;
+    /// <summary>操作ボタン（OK / キャンセル）の最小幅（DIP）。</summary>
+    /// <remarks>
+    /// <b>幅を固定しない</b>: 固定すると「キャンセル」の文字が切れる。
+    /// 最小幅だけを決め、文言が長ければボタンが広がるようにします。
+    /// </remarks>
+    private const double ActionButtonMinWidth = 70;
 
     /// <summary>テーマの色の表示名の接頭辞。</summary>
     private const string ThemeLabelPrefix = "テーマ: ";
@@ -106,40 +116,40 @@ public sealed partial class ColorSelectorControl : UserControl
     private static readonly (string Key, Func<ColorSelectorControl, Brush?> Resolve)[] s_themeColors =
     [
         // 3 UI で共通の意味を持つ色（同じ名前・同じ順）
-        ("背景", static _ => ResolveThemeResource("ApplicationPageBackgroundThemeBrush")),
-        ("レイヤー", static _ => ResolveThemeResource("LayerFillColorDefaultBrush")),
-        ("カード", static _ => ResolveThemeResource("CardBackgroundFillColorDefaultBrush")),
-        ("コントロールの背景", static _ => ResolveThemeResource("ControlFillColorDefaultBrush")),
-        ("コントロールの枠線", static _ => ResolveThemeResource("ControlStrokeColorDefaultBrush")),
-        ("区切り線", static _ => ResolveThemeResource("DividerStrokeColorDefaultBrush")),
-        ("文字", static control => ResolveThemeResource("TextFillColorPrimaryBrush") ?? control._combo.Foreground),
-        ("副次テキスト", static _ => ResolveThemeResource("TextFillColorSecondaryBrush")),
-        ("無効の文字", static _ => ResolveThemeResource("TextFillColorDisabledBrush")),
-        ("無効の背景", static _ => ResolveThemeResource("ControlFillColorDisabledBrush")),
+        ("背景", static control => ResolveThemeResource(control, "ApplicationPageBackgroundThemeBrush")),
+        ("レイヤー", static control => ResolveThemeResource(control, "LayerFillColorDefaultBrush")),
+        ("カード", static control => ResolveThemeResource(control, "CardBackgroundFillColorDefaultBrush")),
+        ("コントロールの背景", static control => ResolveThemeResource(control, "ControlFillColorDefaultBrush")),
+        ("コントロールの枠線", static control => ResolveThemeResource(control, "ControlStrokeColorDefaultBrush")),
+        ("区切り線", static control => ResolveThemeResource(control, "DividerStrokeColorDefaultBrush")),
+        ("文字", static control => ResolveThemeResource(control, "TextFillColorPrimaryBrush") ?? control._combo.Foreground),
+        ("副次テキスト", static control => ResolveThemeResource(control, "TextFillColorSecondaryBrush")),
+        ("無効の文字", static control => ResolveThemeResource(control, "TextFillColorDisabledBrush")),
+        ("無効の背景", static control => ResolveThemeResource(control, "ControlFillColorDisabledBrush")),
         ("アクセント", static _ => ResolveAccentBrush()),
-        ("アクセント（淡）", static _ => ResolveThemeResource("SystemAccentColorLight1")),
-        ("アクセント（濃）", static _ => ResolveThemeResource("SystemAccentColorDark1")),
-        ("アクセント文字", static _ => ResolveThemeResource("AccentTextFillColorPrimaryBrush")),
-        ("アクセント上の文字", static _ => ResolveThemeResource("TextOnAccentFillColorPrimaryBrush")),
-        ("選択の背景", static _ => ResolveThemeResource("SystemControlHighlightAccentBrush")),
-        ("ホバーの背景", static _ => ResolveThemeResource("SubtleFillColorSecondaryBrush")),
-        ("押下の背景", static _ => ResolveThemeResource("ControlFillColorSecondaryBrush")),
-        ("フォーカス", static _ => ResolveThemeResource("FocusStrokeColorOuterBrush")),
-        ("エラー", static _ => ResolveThemeResource("SystemFillColorCriticalBrush")),
+        ("アクセント（淡）", static control => ResolveThemeResource(control, "SystemAccentColorLight1")),
+        ("アクセント（濃）", static control => ResolveThemeResource(control, "SystemAccentColorDark1")),
+        ("アクセント文字", static control => ResolveThemeResource(control, "AccentTextFillColorPrimaryBrush")),
+        ("アクセント上の文字", static control => ResolveThemeResource(control, "TextOnAccentFillColorPrimaryBrush")),
+        ("選択の背景", static control => ResolveThemeResource(control, "SystemControlHighlightAccentBrush")),
+        ("ホバーの背景", static control => ResolveThemeResource(control, "SubtleFillColorSecondaryBrush")),
+        ("押下の背景", static control => ResolveThemeResource(control, "ControlFillColorSecondaryBrush")),
+        ("フォーカス", static control => ResolveThemeResource(control, "FocusStrokeColorOuterBrush")),
+        ("エラー", static control => ResolveThemeResource(control, "SystemFillColorCriticalBrush")),
 
         // WinUI 3 にしか無い色
-        ("三次テキスト", static _ => ResolveThemeResource("TextFillColorTertiaryBrush")),
-        ("成功", static _ => ResolveThemeResource("SystemFillColorSuccessBrush")),
-        ("注意", static _ => ResolveThemeResource("SystemFillColorCautionBrush")),
-        ("成功の背景", static _ => ResolveThemeResource("SystemFillColorSuccessBackgroundBrush")),
-        ("注意の背景", static _ => ResolveThemeResource("SystemFillColorCautionBackgroundBrush")),
-        ("危険の背景", static _ => ResolveThemeResource("SystemFillColorCriticalBackgroundBrush")),
-        ("スモーク", static _ => ResolveThemeResource("SmokeFillColorDefaultBrush")),
-        ("強調の枠線", static _ => ResolveThemeResource("ControlStrongStrokeColorDefaultBrush")),
-        ("サーフェスの枠線", static _ => ResolveThemeResource("SurfaceStrokeColorDefaultBrush")),
-        ("アクセント（より淡）", static _ => ResolveThemeResource("SystemAccentColorLight2")),
-        ("アクセント（より濃）", static _ => ResolveThemeResource("SystemAccentColorDark2")),
-        ("アプリの背景（濃）", static _ => ResolveThemeResource("SolidBackgroundFillColorBaseAltBrush")),
+        ("三次テキスト", static control => ResolveThemeResource(control, "TextFillColorTertiaryBrush")),
+        ("成功", static control => ResolveThemeResource(control, "SystemFillColorSuccessBrush")),
+        ("注意", static control => ResolveThemeResource(control, "SystemFillColorCautionBrush")),
+        ("成功の背景", static control => ResolveThemeResource(control, "SystemFillColorSuccessBackgroundBrush")),
+        ("注意の背景", static control => ResolveThemeResource(control, "SystemFillColorCautionBackgroundBrush")),
+        ("危険の背景", static control => ResolveThemeResource(control, "SystemFillColorCriticalBackgroundBrush")),
+        ("スモーク", static control => ResolveThemeResource(control, "SmokeFillColorDefaultBrush")),
+        ("強調の枠線", static control => ResolveThemeResource(control, "ControlStrongStrokeColorDefaultBrush")),
+        ("サーフェスの枠線", static control => ResolveThemeResource(control, "SurfaceStrokeColorDefaultBrush")),
+        ("アクセント（より淡）", static control => ResolveThemeResource(control, "SystemAccentColorLight2")),
+        ("アクセント（より濃）", static control => ResolveThemeResource(control, "SystemAccentColorDark2")),
+        ("アプリの背景（濃）", static control => ResolveThemeResource(control, "SolidBackgroundFillColorBaseAltBrush")),
     ];
 
     // ====================================================================
@@ -193,8 +203,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>入力欄へ表示のために書いた文字（この文字の通知は利用者の入力として扱わない）。</summary>
     /// <remarks>
     /// コンボボックスの <c>Text</c> は編集欄へ遅れて伝わるため、<see cref="_applying"/> の間だけでは
-    /// プログラムからの変更を弾けない（実測 2026-11-17: 起動直後に表示文字が入力として処理され、
-    /// テーマの色の識別子が外れた）。 表示した文字と同じ通知は入力として扱わない。
+    /// プログラムからの変更を弾けない。 表示した文字と同じ通知は入力として扱わない。
     /// </remarks>
     private string? _displayText;
 
@@ -532,7 +541,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>一覧の幅（DIP）。</returns>
     /// <remarks>
     /// <b>タブの行も幅に含める</b>: 含めないと、タブの行だけが広がって一覧（とスクロール バー）が
-    /// フライアウトの途中で切れる（実測 2026-11-17）。<br/>
+    /// フライアウトの途中で切れる。<br/>
     /// <b>枠の幅は変えない</b>: 一覧を開くたびに枠が広がると、開閉のたびに周りのレイアウトが動く。
     /// 一覧（ポップアップ）だけを広げる（コントロールの幅・最小幅は触らない）。<br/>
     /// <b>上限で止める</b>: フライアウトの既定の最大幅を超えると右端（タブ）が切れる。
@@ -587,7 +596,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <remarks>
     /// <b>タブは一覧の幅からはみ出さない</b>: 幅を指定せず、等分した列（星の列）へ並べるため、
     /// <c>count × 本値 + 間隔 × (count - 1)</c> は一覧の幅と一致する（横スクロールは出ない。 幅を固定すると
-    /// 5 つのときに一覧の幅を超える。 利用者の報告 2026-11-18）。 狭くなった分は文言を省略記号で切る。
+    /// 5 つのときに一覧の幅を超える）。 狭くなった分は文言を省略記号で切る。
     /// </remarks>
     internal static double CalculateFitTabWidth(double width, int count)
         => count <= 0 ? 0 : (width - ((count - 1) * TabSpacing)) / count;
@@ -680,6 +689,45 @@ public sealed partial class ColorSelectorControl : UserControl
         return ColorString.ToText(normalized, format);
     }
 
+    /// <summary>利用者が付けた色名（カスタム タブの名前）を保存値へ解決する。</summary>
+    /// <param name="text">入力された色名。</param>
+    /// <returns>解決した保存値。 見つからない場合は <see langword="null"/>。</returns>
+    /// <remarks>
+    /// <b>名前の照合は大文字小文字を無視する</b>: 手で打ち直しても同じ色として扱います。
+    /// 値は登録された保存値をそのまま返し、解釈はコアへ任せます。
+    /// </remarks>
+    private string? ResolveCustomNameValue(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        var trimmed = text.Trim();
+        foreach (var tab in CustomTabs)
+        {
+            if (tab is null)
+            {
+                continue;
+            }
+
+            foreach (var entry in tab.Colors)
+            {
+                if (string.IsNullOrWhiteSpace(entry.Value))
+                {
+                    continue;
+                }
+
+                if (string.Equals(entry.Name, trimmed, StringComparison.OrdinalIgnoreCase))
+                {
+                    return entry.Value;
+                }
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>色に一致するカスタム タブの色名を探す。</summary>
     /// <param name="normalized">保存値（<c>#AARRGGBB</c>）。</param>
     /// <param name="customTabs">利用者が追加したタブ。</param>
@@ -768,7 +816,7 @@ public sealed partial class ColorSelectorControl : UserControl
         var showTabStrip = ShouldShowTabStrip(tabs.Count, ShowTabTitles);
 
         // 一覧の幅は**開く前に決める**（枠・タブの行・中身のうち最も広いもの）。
-        // 決めずに置くとタブの行だけが広がり、スクロール バーがフライアウトの途中に出る（実測 2026-11-17）
+        // 決めずに置くとタブの行だけが広がり、スクロール バーがフライアウトの途中に出る
         var width = ResolveFlyoutWidth(ActualWidth, showTabStrip, tabs.Count, MeasureWidestTabContent(tabs));
 
         // タブは等分した列へ並べる（幅を固定すると、数が多いときに一覧の幅を超えて横スクロールが出る）
@@ -855,7 +903,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>一覧。</returns>
     /// <remarks>
     /// <b>幅をそろえる</b>: 一覧を内容の幅のまま置くと、スクロール バーがフライアウトの途中に出る
-    /// （タブの行だけが広いとき。 実測 2026-11-17）。 一覧はフライアウトの幅いっぱいにする。
+    /// （タブの行だけが広いとき）。 一覧はフライアウトの幅いっぱいにする。
     /// </remarks>
     private FrameworkElement CreateColorList(ColorSelectorTabSpec tab, Flyout flyout, double width)
     {
@@ -1070,11 +1118,15 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>Flyout の操作ボタン（OK / キャンセル）を作る。</summary>
     /// <param name="text">ボタンの表示テキスト。</param>
-    /// <returns>幅と中央揃えを揃えたボタン。</returns>
+    /// <returns>最小幅と中央揃えを揃えたボタン。</returns>
+    /// <remarks>
+    /// <b>幅を固定しない</b>: 固定すると「キャンセル」の文字が切れる。
+    /// 最小幅だけを決め、文字が収まる幅はボタン自身に決めさせます。
+    /// </remarks>
     private static Button CreateActionButton(string text) => new()
     {
         Content = text,
-        Width = ActionButtonWidth,
+        MinWidth = ActionButtonMinWidth,
         HorizontalContentAlignment = HorizontalAlignment.Center,
     };
 
@@ -1084,7 +1136,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <remarks>
     /// 片方だけが選ばれるよう、切り替えは一覧を開く処理の <c>ApplyTab</c> が両方の状態を書く。<br/>
     /// <b>幅は指定しない</b>: タブの行は一覧の幅を等分した列へ並べるため、幅は列が決める（幅を固定すると
-    /// タブが多いときにフライアウトからはみ出して横スクロールが出る。 利用者の報告 2026-11-18）。<br/>
+    /// タブが多いときにフライアウトからはみ出して横スクロールが出る）。<br/>
     /// <b>文言は省略記号で切る</b>: 詰めたときに文字が途中で切れて読めなくなるのを防ぐ。 左右の余白を
     /// 小さくして、文字の入る幅を稼ぐ。
     /// </remarks>
@@ -1106,9 +1158,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>タブの行。</returns>
     /// <remarks>
     /// <b>幅は列に任せる</b>: 列を等分（星の列）にすると、タブが増えても行の幅は一覧の幅のままで、
-    /// 横スクロールが出ない。 幅を固定すると 5 つのときに一覧の幅を超える（利用者の報告 2026-11-18）。<br/>
-    /// 実測 2026-11-18: 5 つ（代表色パレット / 代表色 / テーマカラー / 色名 / ColorPicker）で各 84.8 DIP
-    /// （一覧の幅 440 の等分）になり、横スクロール バーは出なかった。
+    /// 横スクロールが出ない。 幅を固定すると 5 つのときに一覧の幅を超える。<br/>
     /// </remarks>
     private static Grid CreateTabStrip(int count)
     {
@@ -1131,7 +1181,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// 一覧は <see cref="ListMaxHeight"/> で自分がスクロールし、格子はスクロールしないため、外側のスクロールを切る。<br/>
     /// <b>横にもスクロールさせない</b>: タブは一覧の幅を等分した列へ並ぶため、横スクロールは要らない。
     /// 既定の <c>HorizontalScrollMode</c> = Auto のままだと、行がわずかでも超えたときに横スクロール バーが
-    /// 出て高さを奪う（利用者の報告 2026-11-18）。<br/>
+    /// 出て高さを奪う。<br/>
     /// <b>幅の上限も外す</b>: 既定の <c>FlyoutThemeMaxWidth</c>（456）は、決めた一覧の幅
     /// （<see cref="FlyoutMaxContentWidth"/> = 440）にフライアウトの余白を足すと超えてタブが切れる。
     /// 中身の幅は <see cref="ResolveFlyoutWidth"/> が決めるため、ここでは制限しない。
@@ -1159,7 +1209,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <b>標準の一覧は出さない</b>: 一覧はタブ（カスタム / テーマカラー / 色名 / ColorPicker）で切り替えるため、
     /// コンボボックスが持つ一覧は開いた同じ処理の中で閉じる（処理を抜ける前に閉じるため、標準の一覧は一瞬も見えない）。<br/>
     /// <b>一覧は次の入力処理で出す</b>: 開いた処理の中でフライアウトを出すと、直後の標準の一覧の後始末に巻き込まれて
-    /// 閉じられることがある（AvaloniaUI 版で開閉が往復して一覧が出なかった。 実測 2026-11-17）。 WinUI 3 の
+    /// 閉じられることがある（AvaloniaUI 版で開閉が往復して一覧が出なかった）。 WinUI 3 の
     /// <see cref="ComboBox"/> は展開ボタンの押下を確実に止める手段が無いため、開いた直後に閉じ、
     /// <c>DispatcherQueue</c> で 1 つ後の処理としてフライアウトを出す。
     /// </remarks>
@@ -1239,7 +1289,7 @@ public sealed partial class ColorSelectorControl : UserControl
         _editableBox.LostFocus += OnTextLostFocus;
 
         // テンプレートが作られる前に設定した Text は、フォーカスが無いときの表示（コンボボックスの選択欄）へ
-        // 反映されない（実測 2026-11-17: 初期値の色名が入力欄に出なかった）。 同じ値の再設定では変更通知が
+        // 反映されない。 同じ値の再設定では変更通知が
         // 出ないため、一度空にしてから入れ直す
         _applying = true;
         try
@@ -1373,8 +1423,11 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <param name="e">イベント引数。</param>
     private void OnTextLostFocus(object sender, RoutedEventArgs e)
     {
-        var valid = ColorValidation.IsValid(_selectedColor);
-        _log.LogLostFocus(_selectedColor, valid);
+        // **入力中の文字を検証する**: 保存値（最後の有効値）を見ると常に有効になり、
+        // 無効な入力を戻せない（実測）。
+        var text = _editableBox?.Text ?? _combo.Text;
+        var valid = ColorValidation.IsValid(text, ResolveCustomNameValue);
+        _log.LogLostFocus(text, valid);
         if (ColorValidation.ShouldRecover(valid, hasLastValid: true))
         {
             ApplyColor(_selectedColor, raiseChanged: false);
@@ -1389,8 +1442,11 @@ public sealed partial class ColorSelectorControl : UserControl
     /// </remarks>
     private void ApplyColor(string? value, bool raiseChanged)
     {
-        var normalized = ColorString.ToArgbHex(value);
-        var state = ColorValidation.Determine(value, ColorValidation.IsValid(value));
+        // **利用者が付けた色名も入力として受け付ける**: 入力欄にはその名前（例: 「黒」）が出るため、
+        // 貼り付けたときに無効と表示されるのは矛盾する。 解決の規則は
+        // コア（ColorString.TryParseWithAliases）が単一所有する。
+        var normalized = ColorString.ToArgbHex(value, ResolveCustomNameValue);
+        var state = ColorValidation.Determine(value, ColorValidation.IsValid(value, ResolveCustomNameValue));
         var updateText = !_applying;
 
         _applying = true;
@@ -1419,6 +1475,14 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         _log.LogSettingChanged(nameof(SelectedColor), _selectedColor, normalized);
+
+        // **無効な入力は保存値にしない**: 最後の有効値を残す（保存値まで無効な文字列にすると、
+        // フォーカスを外したときに戻す先が無くなる。実測）。
+        if (state.HasError)
+        {
+            return;
+        }
+
         var changed = !string.Equals(_selectedColor, normalized, StringComparison.Ordinal);
         _selectedColor = normalized;
         if (changed && raiseChanged)
@@ -1548,22 +1612,86 @@ public sealed partial class ColorSelectorControl : UserControl
     }
 
     /// <summary>テーマの資源をブラシとして取得する。</summary>
+    /// <param name="control">テーマを決めるコントロール（そのときの実際のテーマを使う）。</param>
     /// <param name="key">資源のキー。</param>
     /// <returns>ブラシ。 取得できない場合は null。</returns>
-    private static Brush? ResolveThemeResource(string key)
+    /// <remarks>
+    /// <b>テーマ辞書を先に引く</b>: <see cref="Application.Resources"/> の直下は既定（明色）の値であり、
+    /// ルート要素の <c>RequestedTheme</c> をダークにしても直下の値は切り替わらない（実測）。
+    /// 実際のテーマに対応する <c>Light</c> / <c>Default</c>（ダーク）の辞書から引き、無い場合だけ直下へ戻す。
+    /// </remarks>
+    private static Brush? ResolveThemeResource(ColorSelectorControl control, string key)
     {
-        if (Application.Current?.Resources.TryGetValue(key, out var value) != true)
+        if (Application.Current is not { } application)
         {
             return null;
         }
 
-        return value switch
+        // **キーは "Default" がダーク**（WinUI 3 のテーマ辞書は Default / Light / HighContrast。
+        // "Dark" というキーは無い）。 実際のテーマがダークなら Default を引く。
+        var themeKey = control.ActualTheme == ElementTheme.Light ? "Light" : "Default";
+
+        // **結合した辞書の中まで探す**: XamlControlsResources は自分の ThemeDictionaries を持ち、
+        // アプリの Resources.ThemeDictionaries には現れない（実測: 空だった）。
+        if (FindThemeResource(application.Resources, themeKey, key) is { } themedBrush)
+        {
+            return themedBrush;
+        }
+
+        return application.Resources.TryGetValue(key, out var value) ? ToBrush(value) : null;
+    }
+
+    /// <summary>結合した辞書を含めて、テーマ辞書から資源を探す。</summary>
+    /// <param name="resources">探す辞書。</param>
+    /// <param name="themeKey">テーマ辞書のキー（<c>Light</c> / <c>Default</c>）。</param>
+    /// <param name="key">資源のキー。</param>
+    /// <returns>見つかったブラシ。 見つからない場合は null。</returns>
+    /// <remarks>
+    /// <b>テーマ辞書の <c>TryGetValue</c> は使わない</b>: ツリーに載っていない辞書では、
+    /// キーと値があっても <c>false</c> を返す（実測: アプリの辞書も結合した辞書も同様）。
+    /// 列挙してキーを照合する。
+    /// </remarks>
+    private static Brush? FindThemeResource(ResourceDictionary resources, string themeKey, string key)
+    {
+        foreach (var themeEntry in resources.ThemeDictionaries)
+        {
+            if (themeEntry.Key is string name
+                && string.Equals(name, themeKey, StringComparison.Ordinal)
+                && themeEntry.Value is ResourceDictionary themeDictionary)
+            {
+                foreach (var entry in themeDictionary)
+                {
+                    if (entry.Key is string entryKey
+                        && string.Equals(entryKey, key, StringComparison.Ordinal)
+                        && ToBrush(entry.Value) is { } brush)
+                    {
+                        return brush;
+                    }
+                }
+            }
+        }
+
+        foreach (var merged in resources.MergedDictionaries)
+        {
+            if (FindThemeResource(merged, themeKey, key) is { } result)
+            {
+                return result;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>資源の値をブラシへ写す（ブラシでない値は色として扱う）。</summary>
+    /// <param name="value">資源の値。</param>
+    /// <returns>ブラシ。 ブラシへ写せない場合は null。</returns>
+    private static Brush? ToBrush(object? value)
+        => value switch
         {
             Brush brush => brush,
             Windows.UI.Color color => new SolidColorBrush(color),
             _ => null,
         };
-    }
 
     /// <summary>テーマのアクセント色を取得する。</summary>
     /// <returns>アクセント色のブラシ。 取得できない場合は null。</returns>

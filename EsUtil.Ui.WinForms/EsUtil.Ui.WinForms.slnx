@@ -1,4 +1,9 @@
 <Solution>
+  <Folder Name="/Annotation/">
+    <Project Path="Annotation/sample/EsUtil.Ui.WinForms.Annotation.Sample.csproj" />
+    <Project Path="Annotation/src/EsUtil.Ui.WinForms.Annotation.csproj" />
+    <Project Path="Annotation/tests/EsUtil.Ui.WinForms.Annotation.Tests.csproj" />
+  </Folder>
   <Folder Name="/Loupe/">
     <Project Path="Loupe/sample/EsUtil.Ui.WinForms.Loupe.Sample.csproj" />
     <Project Path="Loupe/src/EsUtil.Ui.WinForms.Loupe.csproj" />
@@ -13,6 +18,11 @@
     <Project Path="Thumbnail/sample/EsUtil.Ui.WinForms.Thumbnail.Sample.csproj" />
     <Project Path="Thumbnail/src/EsUtil.Ui.WinForms.Thumbnail.csproj" />
     <Project Path="Thumbnail/tests/EsUtil.Ui.WinForms.Thumbnail.Tests.csproj" />
+  </Folder>
+  <Folder Name="/StyledText/">
+    <Project Path="StyledText/sample/EsUtil.Ui.WinForms.StyledText.Sample.csproj" />
+    <Project Path="StyledText/src/EsUtil.Ui.WinForms.StyledText.csproj" />
+    <Project Path="StyledText/tests/EsUtil.Ui.WinForms.StyledText.Tests.csproj" />
   </Folder>
   <Folder Name="/SampleKit/">
     <Project Path="SampleKit/src/EsUtil.Ui.WinForms.SampleKit.csproj" />

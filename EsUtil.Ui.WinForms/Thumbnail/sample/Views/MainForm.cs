@@ -1,10 +1,8 @@
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Ui.WinForms.Interop.Imaging;
 using EsUtil.Ui.WinForms.SampleKit;
 using EsUtil.Ui.WinForms.Thumbnail.Sample.Imaging;
 using EsUtil.Ui.WinForms.Thumbnail.Sample.Presentation;
 using Microsoft.Extensions.Logging;
-using DrawingBitmap = System.Drawing.Bitmap;
 
 namespace EsUtil.Ui.WinForms.Thumbnail.Sample.Views;
 
@@ -25,7 +23,7 @@ internal static class MainForm
         var logger = logging.Logger;
         logger.LogInformation("サンプルを起動しました。");
 
-        var images = new List<DrawingBitmap>();
+        var images = new List<EsBitmap>();
         var appearance = ThumbnailAppearance.Default;
         var count = 0;
 
@@ -79,7 +77,38 @@ internal static class MainForm
             SampleSettings.Buttons(
                 ("追加", () => AddItem()),
                 ("12 件に戻す", ResetItems),
-                ("末尾へスクロール", () => thumbnails.ScrollToIndex(thumbnails.ItemCount - 1))));
+                ("末尾へスクロール", () => thumbnails.ScrollToIndex(thumbnails.ItemCount - 1))),
+            SampleSettings.Buttons(
+                ("先頭の説明を変える", () => thumbnails.SetCaption(0, $"長い説明を設定しました {DateTime.Now:HH:mm:ss} これは省略表示を確かめるためのとても長い名前です")),
+                ("先頭の画像を差し替える", () => thumbnails.SetImage(0, EsReadOnlyBitmap.FromBitmap(images[0]))),
+                ("先頭の画像を消す（SetImage(null)）", () => thumbnails.SetImage(0, null)),
+                ("0 件にする（ClearItems）", ClearAll),
+                ("解決し直す（Refresh）", () => thumbnails.Refresh()),
+                ("先頭の矩形を状態へ（SlotBounds）", ShowSlotBounds),
+                ("可視範囲を状態へ（VisibleRange）", ShowVisibleRange),
+                ("提示層の状態を出す（Presentation）", ShowPresentation),
+                ("暗色テーマか（IsDarkTheme）", () => status.Text = $"暗色テーマ: {thumbnails.IsDarkTheme}")));
+
+        // 項目の外枠の矩形を状態へ出す（SlotBounds の公開 API）
+        void ShowSlotBounds()
+        {
+            var bounds = thumbnails.SlotBounds(0);
+            status.Text = $"先頭の矩形: x={bounds.X:0.#} y={bounds.Y:0.#} w={bounds.Width:0.#} h={bounds.Height:0.#}";
+        }
+
+        // 見えている項目の範囲を状態へ出す（VisibleRange の公開 API）
+        void ShowVisibleRange()
+        {
+            var range = thumbnails.VisibleRange;
+            status.Text = $"可視範囲: {range.First}〜{range.Last}（{range.Count} 件 / 全 {thumbnails.ItemCount} 件）";
+        }
+
+        // 提示層（設定・外観）の状態を出す（Presentation の公開 API）
+        void ShowPresentation() =>
+            status.Text =
+                $"提示層: 行間={thumbnails.Presentation.Options.RowSpace:0.#} " +
+                $"ラベルの文字サイズ={thumbnails.Presentation.Appearance.LabelFontSize:0.#} " +
+                $"選択の背景={thumbnails.Presentation.Appearance.ShowSelectionBackground}";
 
         // ── サンプル設定（サンプルアプリの外観と状態） ──
         var samples = Column(
@@ -131,12 +160,20 @@ internal static class MainForm
         void AddItem()
         {
             var image = TestImageFactory.Create(320, 200, count);
-            images.Add(EsBitmapDrawingInterop.ToDrawingBitmap(EsReadOnlyBitmap.FromBitmap(image)));
+            image.SetReadOnly();
+            images.Add(image);
 
-            thumbnails.Add(images[^1], $"capture-{count:D4}.png", $"生成した画像 {count}");
+            var index = thumbnails.Add(EsReadOnlyBitmap.FromBitmap(images[^1]), $"capture-{count:D4}.png", $"生成した画像 {count}", $"item-{count:D4}");
 
             count++;
-            status.Text = $"{count} 件を表示しています。";
+            status.Text = $"追加: 添字={index}（{count} 件）";
+        }
+
+        // すべての項目を消す（0 件の描画を確かめる）
+        void ClearAll()
+        {
+            thumbnails.ClearItems();
+            status.Text = $"0 件にした（項目数={thumbnails.ItemCount}）";
         }
 
         // 外観を更新してコントロールへ反映する

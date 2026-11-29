@@ -53,7 +53,7 @@
 | メンバー | 種別 | 説明 |
 | --- | --- | --- |
 | `Resolve(double availableWidth, double imageWidth, ReadOnlySpan<double> imageHeights, ThumbnailOptions? options = null, ThumbnailMetrics metrics = default)` | static method | 一覧の配置を解決する。 `availableWidth` は一覧の幅、`imageWidth` は画像の幅、`imageHeights` は項目ごとの画像の高さ（DIP）。 `options` が null の場合は `ThumbnailOptions.Default`。 `metrics` は外観から決まる寸法（省略すると影の余白も名前の行も確保しない） |
-| `ImageHeight(double width, int pixelWidth, int pixelHeight)` | static method | 幅を固定して縦横比を保つ画像の高さを求める。 画像の寸法が不正（0 以下）な場合は `width` をそのまま返す（正方形） |
+| `ResolveImageHeight(double width, int pixelWidth, int pixelHeight)` | static method | 幅を固定して縦横比を保つ画像の高さを求める。 画像の寸法が不正（0 以下）な場合は `width` をそのまま返す（正方形） |
 
 - `Resolve` は **`ArgumentOutOfRangeException`** を送出します（`imageHeights` に負の値が含まれる場合）。
 - `availableWidth` が 0 以下の場合は **1 列**で並べます（幅の確定後に呼び直す）。
@@ -74,9 +74,9 @@
 | `Slots` | property | 項目の枠線（ホバー帯）の矩形（並び順） |
 | `Images` | property | 画像の矩形（並び順） |
 | `Labels` | property | 名前の矩形（並び順） |
-| `Slot(int index)` | method | 指定した項目の枠線の矩形。 **範囲外は `EsRect.Empty`** |
-| `Image(int index)` | method | 指定した項目の画像の矩形。 **範囲外は `EsRect.Empty`** |
-| `Label(int index)` | method | 指定した項目の名前の矩形。 **範囲外は `EsRect.Empty`** |
+| `GetSlot(int index)` | method | 指定した項目の枠線の矩形。 **範囲外は `EsRect.Empty`** |
+| `GetImageRect(int index)` | method | 指定した項目の画像の矩形。 **範囲外は `EsRect.Empty`** |
+| `GetLabelRect(int index)` | method | 指定した項目の名前の矩形。 **範囲外は `EsRect.Empty`** |
 | `IndexAt(EsPoint position)` | method | 指定した位置にある項目の添字。 **どの項目にも当たらない場合は -1** |
 | `VisibleRange(double offsetY, double viewportHeight)` | method | 見えている項目の範囲。 **項目が無い場合は `ThumbnailRange.Empty`** |
 
@@ -147,7 +147,7 @@
 | `ResolveMaxLines(height, fontSize)` | method | 高さに収まる行数（最低 1） |
 
 - **名前の行は 2 行まで**です（`ThumbnailPresenter.ResolveMetrics` が `ThumbnailMetrics.LabelHeight` を「文字サイズから求めた 2 行ぶん + 上下の余白」で求めます）。 超える場合は拡張子を残して省略します（一覧の中で画像の形式を判別できるようにするため）。
-- **幅と高さの両方で判定**します（`width` は左右の余白を、`height` は上下の余白を除いた値）。 幅だけで判定すると、上下の余白を増やしたときに省略されないまま縦に切れます（実測 2026-11-01）。
+- **幅と高さの両方で判定**します（`width` は左右の余白を、`height` は上下の余白を除いた値）。 幅だけで判定すると、上下の余白を増やしたときに省略されないまま縦に切れます。
 - `measure`（[`ThumbnailTextMeasure`](#210-thumbnailtextmeasure実寸の測定)）を渡した場合は**描画エンジンの実寸**で、渡さない場合は**文字数**で判定します（文字数の見積もりは実際の折り返しと一致しないため、UI 層は必ず実寸を渡します）。
 - 省略した場合でも**ツールヒントには省略していない名前**を出します（UI 層が `Add` の `caption` から作ります）。
 
@@ -162,7 +162,7 @@
 
 - **`ThumbnailLayout.Resolve` へ渡します**（`options` の後ろの引数）。 省略すると 0 として扱います。
 - **利用者が設定する値ではありません**: 提示層（`ThumbnailPresenter.ResolveMetrics`）が外観の影の広がりと文字サイズから求めて渡します。 設定（`ThumbnailOptions`）には混ぜません。
-- **上下の余白は行の高さに含めます**: 含めないと、余白を増やした分だけ文字を置ける高さが減り、2 行目が切れます（実測 2026-11-01）。
+- **上下の余白は行の高さに含めます**: 含めないと、余白を増やした分だけ文字を置ける高さが減り、2 行目が切れます。
 - **影を描かない外観**（`ThumbnailAppearance.ShowShadow` が false、または影の計画が null）では `SlotInset` は 0 になります（余白だけが残ると項目の間が不自然に空きます）。
 
 ### 2.10 `ThumbnailTextMeasure`（実寸の測定）
@@ -203,7 +203,7 @@ using EsUtil.Feature.Thumbnail;
 
 // 画像の高さは幅を固定して縦横比から求める
 var imageWidth = 96.0;
-var heights = files.Select(f => ThumbnailLayout.ImageHeight(imageWidth, f.PixelWidth, f.PixelHeight)).ToArray();
+var heights = files.Select(f => ThumbnailLayout.ResolveImageHeight(imageWidth, f.PixelWidth, f.PixelHeight)).ToArray();
 
 // 幅が未確定（0 以下）なら 1 列で返る。 確定後に呼び直す
 var layout = ThumbnailLayout.Resolve(availableWidth: 800, imageWidth, heights);
@@ -212,7 +212,7 @@ var layout = ThumbnailLayout.Resolve(availableWidth: 800, imageWidth, heights);
 var visible = layout.VisibleRange(scrollOffset, viewportHeight);
 for (var i = visible.First; i <= visible.Last; i++)
 {
-    CreateTile(i, layout.Slot(i));
+    CreateTile(i, layout.GetSlot(i));
 }
 
 // 入力は一覧の位置から判定する（子要素のヒット テストに依存しない）

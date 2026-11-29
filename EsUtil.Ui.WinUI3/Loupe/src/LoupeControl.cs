@@ -98,7 +98,7 @@ public sealed partial class LoupeControl : Canvas
 
         // **ルーペの矩形で切り取る**。 十字線・枠線・破線は「ルーペの面」の座標で作られるが、
         // 選択矩形が切り出し領域より大きいと破線は面の外まで伸びる（Canvas は子を切り取らないため、
-        // ウィンドウ全体へ線が描かれる。 実測 2026-10-25）。 ルーペの外へは何も描かない。
+        // ウィンドウ全体へ線が描かれる）。 ルーペの外へは何も描かない。
         Clip = new RectangleGeometry();
         SizeChanged += (_, e) =>
         {
@@ -111,7 +111,7 @@ public sealed partial class LoupeControl : Canvas
         // レイアウトで大きさが決まった時点で計画を解決し直す。
         // 表示前は ActualWidth が 0 であり、その状態で解決した計画は面（ClientPixelSize）が 1 画素になる。
         // 計画は表示サイズをキーにキャッシュされるため、再解決しないと拡大画像も十字線も 1 画素のまま
-        // 描かれず、ペーストボード（下地）だけが見える（実測 2026-10-25）。
+        // 描かれず、ペーストボード（下地）だけが見える。
         SizeChanged += (_, _) =>
         {
             InvalidatePlan();
@@ -127,7 +127,7 @@ public sealed partial class LoupeControl : Canvas
     /// プロパティの変更を伴わない再表示（DPI の変更・親の再配置など）を要求する入口である。<br/>
     /// 要素で描くため、描画の無効化ではなく同じ更新手順を直接呼ぶ。
     /// </remarks>
-    public void RequestRedraw() => ApplyVisual();
+    public void InvalidateRender() => ApplyVisual();
     /// <summary>ルーペの描画完了を通知するイベント（追加描画の入力先と描画計画を渡す）。</summary>
     /// <remarks>
     /// 描画計画と、追加描画を受け取る矩形の列（<see cref="LoupeRenderedEventArgs.AddRect"/>）を通知する。<br/>
@@ -207,6 +207,32 @@ public sealed partial class LoupeControl : Canvas
         }
     }
 
+    /// <summary>更新の直前に拡大中心を取り直す関数を取得または設定する。</summary>
+    /// <value>拡大中心（<see cref="CenterPoint"/> と同じ対象座標）を返す関数。 null を返すと現在の中心を使う。 null（既定）の場合は取り直さない。</value>
+    /// <remarks>
+    /// <b>ポインター移動イベントの座標は入力へ積まれた分だけ古い</b>ため、ホストは本関数で実カーソルから中心を取り直せる。<br/>
+    /// 返された中心は <see cref="CenterPoint"/> へ反映する（中心座標ラベル・表示位置・拡大画像を同じ中心で揃えるため）。<br/>
+    /// 取り直しの可否（ポインターを追従している最中かどうか）はホストが判断する。<br/>
+    /// 実カーソルの取得と対象座標への変換もホストの責務である。
+    /// </remarks>
+    public Func<EsPoint?>? CenterPointProvider { get; set; }
+
+    /// <summary>表示位置と表示サイズを最新のレイアウトから再計算する（外部からの更新要求）。</summary>
+    /// <remarks>パン・ズーム等のレイアウト非変更なビューポート変化時に、ホストが呼び出す。</remarks>
+    public void RefreshPosition()
+    {
+        ApplyCenterPointProvider();
+        InvalidateRender();
+    }
+
+    /// <summary>保持している拡大中心を <see cref="CenterPointProvider"/> から取り直す。</summary>
+    private void ApplyCenterPointProvider()
+    {
+        if (CenterPointProvider?.Invoke() is { } center)
+        {
+            CenterPoint = center;
+        }
+    }
     /// <summary>ルーペの設定（表示サイズ・拡大率）を取得または設定する。</summary>
     /// <value>設定の単一値。 既定はコアの既定値（<see cref="LoupeOptions.Default"/>）。</value>
     /// <remarks>
@@ -381,6 +407,8 @@ public sealed partial class LoupeControl : Canvas
     /// </remarks>
     private void ApplyVisual()
     {
+        ApplyCenterPointProvider();
+
         try
         {
             // 倍率と表示サイズ（DIP）から描画計画を組み立てる

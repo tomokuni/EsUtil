@@ -1,5 +1,5 @@
 {
-    // サンプル アプリ（各 UI 層の `sample/`）の起動構成。 18 件を UI 層ごとに並べる。
+    // サンプル アプリ（各 UI 層の `sample/`）の起動構成。 UI 層ごとに並べる。
     // **VS Code のデバッグ一覧は階層を持てない**（`presentation.group` は区切り線を入れるだけで、
     // グループ名は表示されず、同名の構成には (1)(2) が付く）。 そのため**名前へ UI 層を含める**
     // （`AvaloniaUI / ColorSelector`）。 `presentation.group` と `presentation.order` は
@@ -18,7 +18,19 @@
     // 根拠は .github/検証手順.md §14。
     "version": "0.2.0",
     "configurations": [
+
         // AvaloniaUI
+        {
+            "name": "AvaloniaUI / Annotation",
+            "presentation": { "group": "AvaloniaUI", "order": 0 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（AvaloniaUI / Annotation）",
+            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Annotation/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.Annotation.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Annotation/sample"
+        },
         {
             "name": "AvaloniaUI / ColorSelector",
             "presentation": { "group": "AvaloniaUI", "order": 1 },
@@ -64,8 +76,19 @@
             "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Marquee/sample"
         },
         {
-            "name": "AvaloniaUI / Thumbnail",
+            "name": "AvaloniaUI / StyledText",
             "presentation": { "group": "AvaloniaUI", "order": 5 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（AvaloniaUI / StyledText）",
+            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/StyledText/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.StyledText.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/StyledText/sample"
+        },
+        {
+            "name": "AvaloniaUI / Thumbnail",
+            "presentation": { "group": "AvaloniaUI", "order": 6 },
             "type": "coreclr",
             "request": "launch",
             "justMyCode": false,
@@ -76,6 +99,16 @@
         },
         // MewUI
         {
+            "name": "MewUI / Annotation",
+            "presentation": { "group": "MewUI", "order": 0 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（MewUI / Annotation）",
+            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/Annotation/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.Annotation.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/Annotation/sample"
+        },        {
             "name": "MewUI / ColorSelector",
             "presentation": { "group": "MewUI", "order": 1 },
             "type": "coreclr",
@@ -120,8 +153,19 @@
             "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/Marquee/sample"
         },
         {
-            "name": "MewUI / Thumbnail",
+            "name": "MewUI / StyledText",
             "presentation": { "group": "MewUI", "order": 5 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（MewUI / StyledText）",
+            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/StyledText/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.StyledText.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/StyledText/sample"
+        },
+        {
+            "name": "MewUI / Thumbnail",
+            "presentation": { "group": "MewUI", "order": 6 },
             "type": "coreclr",
             "request": "launch",
             "justMyCode": false,
@@ -132,6 +176,16 @@
         },
         // WinUI3
         {
+            "name": "WinUI3 / Annotation",
+            "presentation": { "group": "WinUI3", "order": 0 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinUI3 / Annotation）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/Annotation/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.Annotation.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/Annotation/sample"
+        },        {
             "name": "WinUI3 / ColorSelector",
             "presentation": { "group": "WinUI3", "order": 1 },
             "type": "coreclr",
@@ -176,8 +230,19 @@
             "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/Marquee/sample"
         },
         {
-            "name": "WinUI3 / Thumbnail",
+            "name": "WinUI3 / StyledText",
             "presentation": { "group": "WinUI3", "order": 5 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinUI3 / StyledText）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/StyledText/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.StyledText.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/StyledText/sample"
+        },
+        {
+            "name": "WinUI3 / Thumbnail",
+            "presentation": { "group": "WinUI3", "order": 6 },
             "type": "coreclr",
             "request": "launch",
             "justMyCode": false,
@@ -188,6 +253,16 @@
         },
         // WinForms
         {
+            "name": "WinForms / Annotation",
+            "presentation": { "group": "WinForms", "order": 0 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinForms / Annotation）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/Annotation/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.Annotation.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/Annotation/sample"
+        },        {
             "name": "WinForms / Loupe",
             "presentation": { "group": "WinForms", "order": 1 },
             "type": "coreclr",
@@ -210,8 +285,19 @@
             "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/Marquee/sample"
         },
         {
+            "name": "WinForms / StyledText",
+            "presentation": { "group": "WinForms", "order": 5 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinForms / StyledText）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/StyledText/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.StyledText.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/StyledText/sample"
+        },
+        {
             "name": "WinForms / Thumbnail",
-            "presentation": { "group": "WinForms", "order": 3 },
+            "presentation": { "group": "WinForms", "order": 4 },
             "type": "coreclr",
             "request": "launch",
             "justMyCode": false,

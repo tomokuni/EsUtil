@@ -37,6 +37,7 @@ internal static class ColorSelectorFlyoutFactory
     /// <param name="close">OK / キャンセルの後に一覧を閉じる処理。</param>
     /// <param name="initialTabIndex">最初に選ぶカラーピッカーのタブ（前回選んだタブ。 範囲外は先頭）。</param>
     /// <param name="onTabChanged">カラーピッカーのタブが変わったときに、その索引を知らせる処理。</param>
+    /// <param name="availableWidth">一覧の中身に使える幅（DIP。 0 以下は既定の最小幅）。</param>
     /// <returns>カラーピッカーと OK / キャンセル ボタンを含む要素。</returns>
     /// <remarks>
     /// 処理フロー:<br/>
@@ -52,7 +53,8 @@ internal static class ColorSelectorFlyoutFactory
         Action<string> applyColor,
         Action close,
         int initialTabIndex = 0,
-        Action<int>? onTabChanged = null)
+        Action<int>? onTabChanged = null,
+        double availableWidth = 0)
     {
         // 初期色をパース（色 + 不透明度の統合形式に対応。 失敗時は白）
         var initColor = Colors.White;
@@ -66,10 +68,16 @@ internal static class ColorSelectorFlyoutFactory
         // タブ（Spectrum / Palette / Components）とスライダーを収めるには高さが必要なため、
         // 固定サイズ（280x240）ではコンテンツが左右下で見切れる。 テーマの自然なサイズに任せる。
         // Hex 入力タブは #AARRGGBB（アルファ先頭）形式で表示する（Avalonia 標準の Color.Parse と整合）。
+        // **一覧の幅へ収める**: 幅を指定しないと ColorView の希望幅が一覧の幅を超え、右側が切れる。
+        // 渡された幅を上限にする。
+        var width = availableWidth > 0 ? availableWidth : ColorViewMinWidth;
+
         var colorView = new ColorView
         {
             Color = initColor,
-            MinWidth = ColorViewMinWidth,
+            Width = width,
+            MinWidth = Math.Min(ColorViewMinWidth, width),
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
             MinHeight = ColorViewMinHeight,
             HexInputAlphaPosition = AlphaComponentPosition.Leading,
         };
@@ -124,10 +132,12 @@ internal static class ColorSelectorFlyoutFactory
             close();
         };
 
-        // キャンセル: 何もせず閉じる
+        // キャンセル: 何もせず閉じる（キャンセルした時点の色を記録する）
         cancelButton.Click += (_, _) =>
         {
-            log.LogFlyoutCancel();
+            log.LogFlyoutCancel(
+                ColorString.ToArgbHex(System.Drawing.Color.FromArgb(
+                    colorView.Color.A, colorView.Color.R, colorView.Color.G, colorView.Color.B)));
             close();
         };
 
@@ -143,7 +153,7 @@ internal static class ColorSelectorFlyoutFactory
     private static Button CreateActionButton(string content) => new()
     {
         Content = content,
-        Width = ActionButtonWidth,
+        MinWidth = ActionButtonWidth,
         Margin = new Thickness(3),
         HorizontalContentAlignment = HorizontalAlignment.Center,
     };
@@ -152,10 +162,18 @@ internal static class ColorSelectorFlyoutFactory
     private const int ColorViewTabCount = 3;
 
     /// <summary>ColorView（カラーピッカー）の最小幅。</summary>
-    internal const double ColorViewMinWidth = 280;
+    /// <remarks>
+    /// <b>実際に必要な幅に合わせる</b>: 280 DIP では成分の入力欄とスライダーが収まらず、
+    /// 一覧の幅（フライアウトの上限）を超えて**右側が切れます**。
+    /// </remarks>
+    internal const double ColorViewMinWidth = 380;
     /// <summary>ColorView（カラーピッカー）の最小高さ。</summary>
     private const double ColorViewMinHeight = 320;
 
-    /// <summary>操作ボタン（OK / キャンセル）の幅。</summary>
+    /// <summary>操作ボタン（OK / キャンセル）の最小幅（DIP）。</summary>
+    /// <remarks>
+    /// <b>幅を固定しない</b>: 固定すると「キャンセル」の文字が切れる。
+    /// 最小幅だけを決め、文言が長ければボタンが広がるようにします。
+    /// </remarks>
     private const double ActionButtonWidth = 70;
 }

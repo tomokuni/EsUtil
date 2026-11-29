@@ -25,11 +25,10 @@
     - [5.1.9 LogPrefix](#519-logprefix)
     - [5.1.10 CenterPointProvider（描画の直前の拡大中心の取り直し）](#5110-centerpointprovider描画の直前の拡大中心の取り直し)
   - [5.2 メソッド](#52-メソッド)
-    - [5.2.1 RequestRender](#521-requestrender)
-    - [5.2.2 Clear](#522-clear)
-    - [5.2.3 SetCoordTransform](#523-setcoordtransform)
-    - [5.2.4 RefreshPosition](#524-refreshposition)
-    - [5.2.5 DrawPlan（既定の描画の提供）](#525-drawplan既定の描画の提供)
+    - [5.2.1 InvalidateRender](#521-invalidaterender)
+    - [5.2.2 SetCoordTransform](#522-setcoordtransform)
+    - [5.2.3 RefreshPosition](#523-refreshposition)
+    - [5.2.4 DrawPlan（既定の描画の提供）](#524-drawplan既定の描画の提供)
   - [5.3 表示位置・サイズの自己計算（座標変換ポート方式）](#53-表示位置サイズの自己計算座標変換ポート方式)
     - [5.3.1 PositionOffset](#531-positionoffset)
   - [5.4 イベント](#54-イベント)
@@ -140,7 +139,7 @@ var loupe = new LoupeControl
     Source = sourceBitmap,
     // 省略可。 ホストが表示に使っている Avalonia の画像を渡すと、切り出しの複製を作らずに描ける
     DisplaySource = source,
-    CenterPoint = new Point(400, 300),
+    CenterPoint = new EsPoint(400, 300),
     Options = LoupeOptions.Default with { RequestedSize = 240, ZoomLevel = 4 },
     ClientToPixelScaling = 1.0,
     IsHitTestVisible = false,
@@ -161,7 +160,7 @@ public EsReadOnlyBitmap SourceBitmap { get; } = sourceBitmap;   // ルーペの�
 
 public IImage DisplaySource { get; } = displayImage;            // 省略可（表示用の射影）
 
-public Point? CenterPoint { get; set; } = new(400, 300);
+public EsPoint? CenterPoint { get; set; } = new(400, 300);
 
 public bool IsLoupeVisible { get; set; } = true;
 ```
@@ -217,7 +216,7 @@ loupe.DisplaySource = displayBitmap;               // 表示用の射影（ホ�
 
 | 項目 | 内容 |
 | --- | --- |
-| 型 | `Point?` |
+| 型 | `EsPoint?` |
 | 単位 | **対象座標系**（元画像の物理ピクセル座標） |
 | 既定値 | `null` |
 | 用途 | 拡大表示の中心座標 |
@@ -283,7 +282,7 @@ PixelSize = ceil(表示サイズ × ClientToPixelScaling)
 | `Options` | `LoupeOptions` | コアの既定値 | ルーペの基本サイズと拡大率。 `with` 式で部分変更する。 数値項目はコアの `LoupeOptions` が生成時に安全域へ補正する |
 | `Appearance` | `LoupeAppearance`（`EsUtil.Feature.Loupe`） | `LoupeAppearance.Default` | 枠線の太さ・表示可否（十字線・枠線・ラベル）と描画に使う色（ペーストボード（画像外）・枠線・十字線・中心座標ラベルの 6 色）・ラベルのフォントサイズ・角丸。 `LoupeAppearance.Default with { ... }` で部分変更する |
 | `DrawPlanResolver` | `Func<LoupeDrawPlan, LoupeDrawPlan>?` | `null` | **描画計画の差し替え点**（装飾の矩形・ラベルの文言と配置）。 設定すると保持中の計画を破棄して再解決する（配置と描画の両方に適用され、同じ入力では 1 フレーム 1 回だけ解決されるため、呼び出しの時点に依存しない純粋関数にすること） |
-| `CenterPointProvider` | `Func<Point?>?` | `null` | **描画の直前に拡大中心を取り直す関数**（[5.1.10](#5110-centerpointprovider描画の直前の拡大中心の取り直し)）。 null または null の戻り値は取り直さない |
+| `CenterPointProvider` | `Func<EsPoint?>?` | `null` | **描画の直前に拡大中心を取り直す関数**（[5.1.10](#5110-centerpointprovider描画の直前の拡大中心の取り直し)）。 null または null の戻り値は取り直さない |
 
 `Options`（コアの `LoupeOptions`）の項目（詳細は `EsUtil.Feature.Loupe.Core` の `docs/SPEC_API.md` を参照）:
 
@@ -341,7 +340,7 @@ Avalonia標準の `Visual.IsVisible` を使用します。 初期値は `false`�
 
 | 項目 | 内容 |
 | --- | --- |
-| 型 | `Func<Point?>?` |
+| 型 | `Func<EsPoint?>?` |
 | 既定値 | `null`（取り直さない） |
 | 用途 | 描画の直前に拡大中心を取り直す関数。 **返した中心は `CenterPoint` へ反映する**（中心座標ラベル・表示位置・拡大画像を同じ中心で揃える） |
 
@@ -357,10 +356,10 @@ loupe.CenterPointProvider = () => marquee.TryGetCurrentLoupePosition(out var pos
 
 ### 5.2 メソッド
 
-#### 5.2.1 RequestRender
+#### 5.2.1 InvalidateRender
 
 ```csharp
-void RequestRender()
+void InvalidateRender()
 ```
 
 現在の状態からルーペ画像の再生成を要求します（**プロパティ変更を伴わない再生成要求**）。
@@ -373,22 +372,10 @@ void RequestRender()
 
 ```csharp
 // 一覧の選択が変わったとき（ルーペの中心は変わらないが、破線を描き直したい）
-loupe.RequestRender();
+loupe.InvalidateRender();
 ```
 
-#### 5.2.2 Clear
-
-```csharp
-void Clear()
-```
-
-ルーペを非表示にします（解放する中間 Bitmap は無いため、`IsVisible = false` と等価です）。
-
-```csharp
-loupe.Clear();
-```
-
-#### 5.2.3 SetCoordTransform
+#### 5.2.2 SetCoordTransform
 
 ```csharp
 void SetCoordTransform(ICoordTransform? port)
@@ -398,7 +385,7 @@ void SetCoordTransform(ICoordTransform? port)
 
 変換関数は呼び出し毎に評価されるため、ウィンドウサイズ変更・ズーム・スクロール等のレイアウト変化に追従できます。 表示位置・サイズは本ポートから自己計算されます（イベント時の DIP キャッシュは使わない）。
 
-#### 5.2.4 RefreshPosition
+#### 5.2.3 RefreshPosition
 
 ```csharp
 void RefreshPosition()
@@ -408,7 +395,7 @@ void RefreshPosition()
 
 座標変換ポートは呼び出し毎に最新の表示状態を評価するため、パン・ズーム等のレイアウト非変更なビューポート変化時にホスト（上位 AP）が呼び出すことで、再計算だけで追従できます。
 
-#### 5.2.5 DrawPlan（既定の描画の提供）
+#### 5.2.4 DrawPlan（既定の描画の提供）
 
 ```csharp
 static void DrawPlan(DrawingContext context, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, IImage? display = null)
@@ -480,7 +467,7 @@ loupe.Rendered += (_, e) =>
 };
 ```
 
-> プロパティ変更による再描画（`RequestRender`）では、最新状態のスナップショットに対して 1 回だけ発火します（連続変更は 1 フレームに 1 回に結合）。
+> プロパティ変更による再描画（`InvalidateRender`）では、最新状態のスナップショットに対して 1 回だけ発火します（連続変更は 1 フレームに 1 回に結合）。
 
 ### 5.5 型
 
@@ -503,7 +490,7 @@ StyledProperty は同ファイルに定義されます（Avalonia のバイン�
 - `Source` / `DisplaySource` の変更
 - `Options`（設定・寸法）または `Appearance`（外観）の変更
 - `IsVisible = true`（表示の開始）
-- `RequestRender()` の実行
+- `InvalidateRender()` の実行
 
 描画エラー（ホストが付加情報を描くハンドラーの例外等）は `Log` へ記録され、アプリは落ちません（そのフレームは下地までで終わり、例外は呼び出し元へ伝播しません）。
 
@@ -574,7 +561,7 @@ private void UpdateLoupe(Point imagePixelPoint, Point displayPoint)
 private void RefreshLoupe()
 {
     // 中心は変わらないが、ビットマップへ重ねる内容が変わった場合に再生成を要求する
-    _loupe.RequestRender();
+    _loupe.InvalidateRender();
 }
 ```
 
@@ -586,7 +573,7 @@ private void RefreshLoupe()
 - 高頻度更新では、利用側でポインター更新頻度を制限することを推奨します。
 - `Source` / `DisplaySource` に設定した画像は利用側が有効期間を管理してください。
 - 色（`Appearance`）・寸法（`Options`）の連続変更は、同一Dispatcher待機中である場合に1回へ集約されます。
-- `RequestRender()` は完了待機APIではありません。 完了は `Rendered` イベントで通知されます。
+- `InvalidateRender()` は完了待機APIではありません。 完了は `Rendered` イベントで通知されます。
 - 外部 `DrawingContext` へルーペを描画するAPIは提供しません。 必要な場合も `LoupeControl` をVisual Treeへ配置してください。
 
 ## 11. サンプルアプリケーション
@@ -605,5 +592,5 @@ dotnet run --project EsUtil.Ui.AvaloniaUI/Loupe/sample/EsUtil.Ui.AvaloniaUI.Loup
 - `Options`（`ZoomLevel` / `RequestedSize`）と `Appearance`（色・枠線の太さ・表示可否）・`ClientToPixelScaling`
 - 十字線・枠線の色変更（`Appearance`）
 - 外観（`Appearance`）と描画計画（`DrawPlanResolver`）による見た目の差し替え（`sample/Presentation/`。 格子線と四隅の鉤の例）
-- `IsVisible`、`Clear()`、`RequestRender()`
+- `IsVisible`、`RefreshPosition()`、`InvalidateRender()`
 - `Log`（描画エラーの通知先 ILogger 設定例）

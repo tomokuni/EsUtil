@@ -1,6 +1,7 @@
 using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Logging;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.MewUI.Interop.Imaging;
 using Microsoft.Extensions.Logging;
@@ -215,7 +216,7 @@ public sealed class ThumbnailControl : Panel
     /// <param name="index">項目の添字。</param>
     /// <returns>外枠の矩形。 未レイアウト・範囲外の場合は空の矩形。</returns>
     /// <remarks>表示の優先度（見えている項目を先に生成する）の計算に使う。</remarks>
-    public EsRect SlotBounds(int index) => _content.Layout?.Slot(index) ?? EsRect.Empty;
+    public EsRect SlotBounds(int index) => _content.Layout?.GetSlot(index) ?? EsRect.Empty;
 
     /// <summary>一覧を空にする。</summary>
     public void ClearItems()
@@ -228,15 +229,17 @@ public sealed class ThumbnailControl : Panel
         _log.LogItemCountChanged(previous, 0);
     }
 
-    /// <summary>一覧を空にする（子要素の削除ではなく、項目の削除）。</summary>
+    /// <summary>項目の添字を取得する（押下位置の項目を求める）。</summary>
+    /// <param name="position">内容パネルの座標（DIP）。</param>
     /// <remarks>
-    /// <b>Panel の <c>Clear()</c> を隠す</b>: 基底の <see cref="Panel.Clear"/> は子要素（内部のスクロール）を
-    /// 取り除くるため、呼ぶと画面が空になる（項目は残る）。 利用者が意図する「一覧を空にする」と
-    /// 同じ意味にするため、本メソッドで隠して <see cref="ClearItems"/> へ委仲する。
+    /// <b>項目の無い領域の押下は選択を解除する</b>: タイルにだけ押下の処理を繋ぐと、一覧の背景を
+    /// 押しても選択が残る（実測）。 当たり判定はコア（<see cref="ThumbnailLayoutResult.IndexAt"/>）が
+    /// 単一所有する。
     /// </remarks>
-    public new void Clear() => ClearItems();
+    private void SelectAt(EsPoint position) => _selection.Select(
+        _content.Layout?.IndexAt(position) ?? -1, _items.Count);
 
-    /// <summary>サムネイルを 1 件追加する。</summary>
+    /// <summary>項目を 1 件追加する。</summary>
     /// <param name="image">表示する画像。 null の場合は画像を描かない（代替画像を渡す）。</param>
     /// <param name="caption">サムネイルの下へ表示する名前。</param>
     /// <param name="toolTip">ツールヒント。 null または空の場合は表示しない。</param>
@@ -253,6 +256,7 @@ public sealed class ThumbnailControl : Panel
         tile.MouseDoubleClick += _ =>
         {
             _selection.Select(index, _items.Count);
+            _log.LogItemActivated(index, tile.Tag);
             ItemActivated?.Invoke(this, new ThumbnailActivatedEventArgs(index, tile.Tag));
         };
 
@@ -286,8 +290,11 @@ public sealed class ThumbnailControl : Panel
     {
         if (index >= 0 && index < _items.Count)
         {
+            var previous = _items[index].Caption;
             _items[index].SetCaption(caption);
             ApplyState(index);
+            _log.LogSettingChangedTrace(
+                $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption));
         }
     }
 
@@ -300,7 +307,7 @@ public sealed class ThumbnailControl : Panel
             return;
         }
 
-        var slot = layout.Slot(index);
+        var slot = layout.GetSlot(index);
         var top = _scroll.VerticalOffset;
         if (slot.Y < top)
         {
@@ -431,7 +438,7 @@ public sealed class ThumbnailControl : Panel
                 var source = owner._items[i].Source;
                 heights[i] = source is null || source.IsDisposed
                     ? owner.ImageWidth
-                    : ThumbnailLayout.ImageHeight(owner.ImageWidth, source.Width, source.Height);
+                    : ThumbnailLayout.ResolveImageHeight(owner.ImageWidth, source.Width, source.Height);
             }
 
             var layout = owner.Presentation.ResolveLayout(width, owner.ImageWidth, heights);
@@ -439,7 +446,7 @@ public sealed class ThumbnailControl : Panel
 
             for (var i = 0; i < owner._items.Count; i++)
             {
-                var slot = layout.Slot(i);
+                var slot = layout.GetSlot(i);
 
                 // 見た目は計測の前に適用する（配置で子の計測を無効化するとレイアウト サイクルになる）
                 owner.ApplyState(i);
@@ -461,9 +468,28 @@ public sealed class ThumbnailControl : Panel
 
             for (var i = 0; i < owner._items.Count; i++)
             {
-                var slot = layout.Slot(i);
+                var slot = layout.GetSlot(i);
                 owner._items[i].Arrange(new Rect(bounds.X + slot.X, bounds.Y + slot.Y, slot.Width, slot.Height));
             }
+        }
+
+        /// <summary>内容パネルが押されたときに選択を移す（項目の無い領域なら解除する）。</summary>
+        /// <param name="e">マウスのイベント引数。</param>
+        /// <remarks>
+        /// <b>項目の無い領域も受ける</b>: タイルだけが押下を受けると、一覧の背景を押しても選択が
+        /// 残る（実測）。 当たり判定は内容パネルが持ち、項目の上でも同じ経路で選択する。
+        /// </remarks>
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+
+            if (!e.LeftButton)
+            {
+                return;
+            }
+
+            var position = e.GetPosition(this);
+            owner.SelectAt(new EsPoint(position.X, position.Y));
         }
     }
 }

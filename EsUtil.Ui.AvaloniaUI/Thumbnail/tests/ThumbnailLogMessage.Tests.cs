@@ -1,7 +1,5 @@
-using Avalonia;
+using EsUtil.Platform.Core.Imaging;
 using Avalonia.Headless.XUnit;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using Microsoft.Extensions.Logging;
 using Xunit;
 
@@ -19,8 +17,7 @@ public class ThumbnailLogMessageTests
     /// <param name="width">幅（ピクセル）。</param>
     /// <param name="height">高さ（ピクセル）。</param>
     /// <returns>生成した画像。</returns>
-    private static WriteableBitmap CreateBitmap(int width, int height)
-        => new(new PixelSize(width, height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+    private static EsReadOnlyBitmap CreateBitmap(int width, int height) => EsReadOnlyBitmap.Create(width, height);
 
     /// <summary>既定の接頭辞が規約の値であることを検証する。</summary>
     [Fact]
@@ -89,5 +86,36 @@ public class ThumbnailLogMessageTests
         logger.LogItemCountChanged(2, 2);
 
         Assert.Empty(logger.Messages);
+    }
+
+    /// <summary>項目の活性化が書式どおりに記録されることを検証する。</summary>
+    [Fact]
+    internal void LogItemActivated_添字とタグを含むメッセージを出力する()
+    {
+        var logger = new RecordingLogger();
+
+        try
+        {
+            ThumbnailLogMessage.Prefix = "[Test]";
+            logger.LogItemActivated(2, "tag-2");
+        }
+        finally
+        {
+            ThumbnailLogMessage.Prefix = ThumbnailLogMessage.DefaultPrefix;
+        }
+
+        Assert.Equal("[Test] 活性化: 添字=2 タグ=tag-2", Assert.Single(logger.Messages));
+        Assert.Equal(LogLevel.Information, Assert.Single(logger.Levels));
+    }
+
+    /// <summary>タグが未設定でも記録できることを検証する。</summary>
+    [Fact]
+    internal void LogItemActivated_タグが無くても記録する()
+    {
+        var logger = new RecordingLogger();
+
+        logger.LogItemActivated(0, null);
+
+        Assert.Equal("[Thumbnail] 活性化: 添字=0 タグ=null", Assert.Single(logger.Messages));
     }
 }

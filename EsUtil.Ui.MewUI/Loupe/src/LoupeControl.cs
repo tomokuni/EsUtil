@@ -181,7 +181,7 @@ public sealed class LoupeControl : Panel
     /// <summary>拡大元の画像の変換結果（本コントロールが所有する）。</summary>
     /// <remarks>
     /// <b>ルーペ 1 つにつき 1 つ持つ</b>: 描画側で共有すると、ソースの異なるルーペを同じフレームで描くたびに
-    /// 画像（画素数分）を作り直す（実測 2026-10-30）。 変換はソースが変わったときだけになる。
+    /// 画像（画素数分）を作り直す。 変換はソースが変わったときだけになる。
     /// </remarks>
     private readonly MewImageBinding _images = new();
 
@@ -199,6 +199,33 @@ public sealed class LoupeControl : Panel
     {
         get => GetValue(CenterPointProperty);
         set => SetValue(CenterPointProperty, value);
+    }
+
+    /// <summary>更新の直前に拡大中心を取り直す関数を取得または設定する。</summary>
+    /// <value>拡大中心（<see cref="CenterPoint"/> と同じ対象座標）を返す関数。 null を返すと現在の中心を使う。 null（既定）の場合は取り直さない。</value>
+    /// <remarks>
+    /// <b>ポインター移動イベントの座標は入力へ積まれた分だけ古い</b>ため、ホストは本関数で実カーソルから中心を取り直せる。<br/>
+    /// 返された中心は <see cref="CenterPoint"/> へ反映する（中心座標ラベル・表示位置・拡大画像を同じ中心で揃えるため）。<br/>
+    /// 取り直しの可否（ポインターを追従している最中かどうか）はホストが判断する。<br/>
+    /// 実カーソルの取得と対象座標への変換もホストの責務である。
+    /// </remarks>
+    public Func<EsPoint?>? CenterPointProvider { get; set; }
+
+    /// <summary>表示位置と表示サイズを最新のレイアウトから再計算する（外部からの更新要求）。</summary>
+    /// <remarks>パン・ズーム等のレイアウト非変更なビューポート変化時に、ホストが呼び出す。</remarks>
+    public void RefreshPosition()
+    {
+        ApplyCenterPointProvider();
+        InvalidateRender();
+    }
+
+    /// <summary>保持している拡大中心を <see cref="CenterPointProvider"/> から取り直す。</summary>
+    private void ApplyCenterPointProvider()
+    {
+        if (CenterPointProvider?.Invoke() is { } center)
+        {
+            CenterPoint = center;
+        }
     }
 
     /// <summary>ルーペの設定（表示サイズ・拡大率）を取得または設定する。</summary>
@@ -279,6 +306,13 @@ public sealed class LoupeControl : Panel
     /// 描画サイズも同じ値から決まる（描画ビットマップと配置サイズを一致させる）。
     /// </remarks>
     public LoupeLayout ResolveLayout(EsSize parentSize) => _presenter.ResolveLayout(parentSize);
+
+    /// <summary>今の状態で再描画する（プロパティの変更を伴わない再表示の要求）。</summary>
+    /// <remarks>
+    /// <b>プロパティを変えずに状態が変わったとき</b>（DPI の変更・親の再配置など）にホストが呼ぶ。
+    /// 4 つの UI 版で同じ名前の入口である（Marquee・Annotation のコントロールも同じ）。
+    /// </remarks>
+    public void InvalidateRender() => InvalidateVisual();
 
     /// <summary>ルーペコントロールを初期化する。</summary>
     /// <remarks>
@@ -442,6 +476,8 @@ public sealed class LoupeControl : Panel
     /// </remarks>
     private LoupeDrawPlan ResolvePlan(double displaySize)
     {
+        ApplyCenterPointProvider();
+
         var scaling = ClientToPixelScaling;
         if (_plan is not { } cached || _planSize != displaySize || _planScaling != scaling)
         {
@@ -564,7 +600,7 @@ public sealed class LoupeControl : Panel
     /// （DIP → 物理ピクセルの換算は描画層が単一所有する）。<br/>
     /// <b>描く層とその順序は描画層が単一所有する</b>（<see cref="LoupeDrawPlan.Layers"/> の順に処理する）。<br/>
     /// <b>計画の座標は物理ピクセルである</b>: コンテキストの座標は DIP のため、計画をそのまま描くと<br/>
-    /// 125% の環境では 1.25 倍の大きさになり、ルーペの矩形からはみ出す（実測 2026-10-25）。<br/>
+    /// 125% の環境では 1.25 倍の大きさになり、ルーペの矩形からはみ出す。<br/>
     /// そのため <c>1 / ClientToPixelScaling</c> の倍率を掛けてから描く（Avalonia 版の <c>PushTransform</c> と同じ規則）。<br/>
     /// 中心座標ラベルはテキストの実寸測定が必要なため本手順では描かず、<br/>
     /// 親パネルのラベル要素（<c>Border</c> + <c>TextBlock</c>）が表示する（要素は DIP で配置する）。

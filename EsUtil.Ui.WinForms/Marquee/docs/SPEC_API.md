@@ -190,7 +190,7 @@
 ### 6.3 描画に使うスケーリング係数の解決（コア）
 
 描画面（物理ピクセル）と表示領域（DIP）から描画に使う倍率を求める処理は
-**`EsUtil.Platform.Core.Coord.DpiScaler.ResolveClientScale` が単一所有**します（2026-10-23 に各 UI が持っていた `internal` の複製を削除）。
+**`EsUtil.Platform.Core.Coord.DpiScaler.ResolveClientScale` が単一所有**します。
 
 | メソッド | 説明 |
 | --- | --- |
@@ -258,7 +258,7 @@ var marquee = new MarqueeControl
 };
 
 // 対象座標 = 画像ピクセル（表示は等倍）
-marquee.SetCoordTransform(CoordTransform.ClientToSource(() => 1.0, () => new EsSize(1920, 1080)));
+marquee.SetCoordTransform(CoordTransform.CreateClientToSource(() => 1.0, () => new EsSize(1920, 1080)));
 
 marquee.SelectionCompleted += (_, e) => Console.WriteLine($"確定: {e.Rect}");
 marquee.ConfirmRequested += (_, e) => Console.WriteLine($"Enter で確定: {e.Rect}");

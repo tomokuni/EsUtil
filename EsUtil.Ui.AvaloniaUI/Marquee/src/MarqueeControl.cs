@@ -272,6 +272,7 @@ public sealed partial class MarqueeControl : Panel
         if (_frame is not { } cached || _frameSize != clientSize || _framePointerOver != pointerOver)
         {
             cached = _marquee.ResolveDrawPlan(clientSize, MeasureText, pointerOver);
+            System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "marquee-diag.txt"), $"client={clientSize.Width}x{clientSize.Height} labelX={(cached.Labels.SizeLabel is { } sl ? sl.DipRect.X : -1)} labelW={(cached.Labels.SizeLabel is { } sw ? sw.DipRect.Width : -1)}\n");
             cached = DrawPlanResolver?.Invoke(cached) ?? cached;
             _frame = cached;
             _frameSize = clientSize;
@@ -281,14 +282,14 @@ public sealed partial class MarqueeControl : Panel
         return cached;
     }
 
-    /// <summary>保持している描画計画を取得する（未解決の場合のみ解決する）。</summary>
-    /// <param name="clientSize">描画領域のサイズ（DIP。 未解決時の解決にだけ使う）。</param>
+    /// <summary>そのフレームの描画計画を解決する。</summary>
+    /// <param name="clientSize">描画領域のサイズ（DIP）。</param>
     /// <returns>そのフレームの描画計画。</returns>
     /// <remarks>
-    /// 描画フェーズ（<c>RenderShapes</c>）は配置フェーズが解決した値をそのまま使う<br/>
-    /// （配置と描画で基準サイズが丸めによりわずかに違っても、1 フレームの解決を 2 回にしない）。
+    /// <b>寸法ごとに解決し直す</b>: 保持した計画をそのまま返すと、初回の配置（寸法 0）で解決した
+    /// 計画が描画にも使われ、ラベルのクランプ領域が 0 のままになる（右端・下端でラベルが切れる）。
     /// </remarks>
-    private MarqueeDrawPlan CurrentFrame(EsSize clientSize) => _frame ?? ResolveFrame(clientSize);
+    private MarqueeDrawPlan CurrentFrame(EsSize clientSize) => ResolveFrame(clientSize);
 
     /// <summary>保持している描画計画を破棄する（次の解決で最新の状態を反映する）。</summary>
     private void InvalidateFrame() => _frame = null;
@@ -597,7 +598,7 @@ public sealed partial class MarqueeControl : Panel
     /// （ヒットテストの結果であり、ポインターを捕まえている間は枠の状態も含めてフレームワークが決める。 コントロールの外では追従位置を進めない）。<br/>
     /// 追従位置の採用は呼び出し側が決める（本メソッドは状態を変えない）。
     /// </remarks>
-    public bool TryGetCurrentLoupePosition(out Point position)
+    public bool TryGetCurrentLoupePosition(out EsPoint position)
     {
         position = default;
 
@@ -612,7 +613,7 @@ public sealed partial class MarqueeControl : Panel
             return false;
         }
 
-        position = sourcePosition.ToAvaloniaPoint();
+        position = sourcePosition;
         return true;
     }
 
@@ -620,7 +621,7 @@ public sealed partial class MarqueeControl : Panel
     /// <param name="port">座標変換ポート（ToSource = DIP→対象 / ToDip = 対象→DIP / SourceArea = 対象の境界）。 null の場合は等価変換。</param>
     /// <remarks>
     /// ホスト（上位 AP）がモードに応じた変換ポートを設定する（AreaSelect: 仮想スクリーンピクセル / Crop: 元画像ピクセル）。<br/>
-    /// ポートの生成はコアの <see cref="EsUtil.Platform.Core.Coord.CoordTransform"/> のファクトリ（<c>Identity</c> / <c>ClientToSource</c> 等）で行う。<br/>
+    /// ポートの生成はコアの <see cref="EsUtil.Platform.Core.Coord.CoordTransform"/> のファクトリ（<c>Identity</c> / <c>CreateClientToSource</c> 等）で行う。<br/>
     /// 未設定時は等価変換（1 対象ピクセル = 1 DIP・無制限）。<br/>
     /// 変換関数は呼び出し毎に評価されるため、ズーム・スクロール等の動的変化を反映できる。<br/>
     /// 座標変換の変更は描画（選択矩形・ハンドル・十字線）へ即時反映されるため、再描画を要求する。
@@ -645,11 +646,11 @@ public sealed partial class MarqueeControl : Panel
     /// 状態の更新と通知はコア（ファサード）が担う（<see cref="MarqueeOptions.ClampToSourceBounds"/> が有効な場合は境界内へクリップしてから設定する）。<br/>
     /// 設定後は <see cref="SelectionChanged"/> が発火し、再描画される。
     /// </remarks>
-    public void SetSelection(Rect rect)
+    public void SetSelection(EsRect rect)
     {
         try
         {
-            _marquee.SetSelection(rect.ToEsRect());
+            _marquee.SetSelection(rect);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
@@ -782,18 +783,18 @@ public sealed partial class MarqueeControl : Panel
     /// <param name="notice">通知。</param>
     /// <returns>通知座標（DIP）とスナップショットを含むイベント引数。</returns>
     private static MarqueePointEventArgs ToPointArgs(MarqueeNotice notice)
-        => new(notice.Position.ToAvaloniaPoint(), notice.Snapshot);
+        => new(notice.Position, notice.Snapshot);
 
     /// <summary>通知を選択矩形のイベント引数へ変換する。</summary>
     /// <param name="notice">通知。</param>
-    /// <returns>選択矩形（DIP）とスナップショットを含むイベント引数。</returns>
+    /// <returns>選択矩形（対象座標）とスナップショットを含むイベント引数。</returns>
     private static SelectionRectEventArgs ToRectArgs(MarqueeNotice notice) => ToRectArgs(notice.Snapshot);
 
     /// <summary>スナップショットを選択矩形のイベント引数へ変換する（コアの通知を経由しない通知用）。</summary>
     /// <param name="snapshot">通知時点の状態スナップショット。</param>
-    /// <returns>選択矩形（DIP）とスナップショットを含むイベント引数。</returns>
+    /// <returns>選択矩形（対象座標）とスナップショットを含むイベント引数。</returns>
     private static SelectionRectEventArgs ToRectArgs(MarqueeSnapshot snapshot)
-        => new(snapshot.SelectionSourceRect.ToAvaloniaRect(), snapshot);
+        => new(snapshot.SelectionSourceRect, snapshot);
 
     /// <summary>カーソル形状をコアが示す種別に応じて更新する。</summary>
     /// <param name="kind">カーソル形状の種別（コア提供）。</param>

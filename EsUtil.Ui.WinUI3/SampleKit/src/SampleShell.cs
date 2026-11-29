@@ -12,7 +12,10 @@ namespace EsUtil.Ui.WinUI3.SampleKit;
 /// 行の高さを書き換える）。 ログは下段の領域全体へ広がる。<br/>
 /// <b>設定の分け方</b>: 左は「プロパティ設定」（対象コントロールの公開プロパティ）・「API操作」
 /// （対象コントロールのメソッド実行）・「サンプル設定」（サンプルアプリの外観と状態の変更）の 3 つの領域に分ける。<br/>
-/// <b>ログ</b>: Serilog の出力を非同期に表示する（<see cref="SampleLogPanel"/>）。
+/// <b>ログ</b>: Serilog の出力を非同期に表示する（<see cref="SampleLogPanel"/>）。<br/>
+/// <b>ウィンドウを組み立てるヘルパーは置かない</b>: ウィンドウを先に作り、その <c>Content</c> を別の
+/// ウィンドウへ移すと <c>Element is already the child of another element</c>（<c>0xC000027B</c>）で落ちる。
+/// サンプルは <see cref="CreateContent"/> の結果を自分のウィンドウの <c>Content</c> へ 1 度だけ設定する。
 /// </remarks>
 public static class SampleShell
 {
@@ -31,36 +34,6 @@ public static class SampleShell
     /// <summary>境界の太さ（DIP）。</summary>
     private const double SplitterThickness = 6;
 
-    /// <summary>ウィンドウを組み立てる。</summary>
-    /// <param name="title">ウィンドウのタイトル。</param>
-    /// <param name="propertySettings">プロパティ設定の行。</param>
-    /// <param name="methodSettings">API操作の行。 null の場合は領域を作らない。</param>
-    /// <param name="sampleSettings">サンプル設定の行。</param>
-    /// <param name="content">画像と操作（右上の領域）。</param>
-    /// <param name="log">ログ（右下の領域）。</param>
-    /// <param name="width">ウィンドウの初期幅（DIP）。</param>
-    /// <param name="height">ウィンドウの初期高さ（DIP）。</param>
-    /// <returns>組み立てたウィンドウ。</returns>
-    /// <exception cref="ArgumentNullException">必須の引数が null の場合。</exception>
-    public static Window Create(
-        string title,
-        UIElement propertySettings,
-        UIElement? methodSettings,
-        UIElement sampleSettings,
-        UIElement content,
-        SampleLogPanel log,
-        double width = 1400,
-        double height = 900)
-    {
-        var window = new Window
-        {
-            Title = title,
-            Content = CreateContent(propertySettings, methodSettings, sampleSettings, content, log),
-        };
-        ApplyWindowSize(window, width, height);
-        return window;
-    }
-
     /// <summary>ウィンドウを指定の大きさ（DIP）へ広げる。</summary>
     /// <param name="window">対象のウィンドウ。</param>
     /// <param name="width">幅（DIP）。</param>
@@ -68,7 +41,7 @@ public static class SampleShell
     /// <exception cref="ArgumentNullException"><paramref name="window"/> が null の場合。</exception>
     /// <remarks>
     /// <b>ウィンドウの API は物理ピクセルを取る</b>: <c>AppWindow.Resize</c> へ DIP の値をそのまま渡すと、<br/>
-    /// 表示倍率の分だけ小さくなる（125% では 1400 DIP が 1120 DIP になる。 実測 2026-11-02）。<br/>
+    /// 表示倍率の分だけ小さくなる（125% では 1400 DIP が 1120 DIP になる）。<br/>
     /// <b>レイアウトの後に行う</b>: 倍率（<c>XamlRoot.RasterizationScale</c>）は要素が画面へ付いた後でないと読めないため、<br/>
     /// ルート要素の <c>Loaded</c> で 1 度だけ広げる。
     /// </remarks>
@@ -100,7 +73,7 @@ public static class SampleShell
     /// <exception cref="ArgumentNullException">必須の引数が null の場合。</exception>
     /// <remarks>
     /// <b>ウィンドウを作らない理由</b>: <c>Window.Content</c> の要素は既に親を持つため、別のウィンドウへ
-    /// 移すと例外になる（実測 2026-10-31）。 サンプルは自分のウィンドウの <c>Content</c> へ直接設定する。
+    /// 移すと例外になる。 サンプルは自分のウィンドウの <c>Content</c> へ直接設定する。
     /// </remarks>
     public static UIElement CreateContent(
         UIElement propertySettings,

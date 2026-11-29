@@ -121,7 +121,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     /// <remarks>
     /// <b>幅が確定しないパスがあるため保持する</b>: MewUI の <c>ScrollViewer</c> は内容を<br/>
     /// 「無限大の幅」と「表示領域の幅」の両方で測ることがあり、無限大のパスで別の結果を返すと<br/>
-    /// 2 つのレイアウトが交互に現れて確定しない（実測 2026-11-01）。 無限大のときは直前の幅を使う。
+    /// 2 つのレイアウトが交互に現れて確定しない。 無限大のときは直前の幅を使う。
     /// </remarks>
     private double _lastWidthLimit;
 
@@ -338,6 +338,20 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         UpdateLayoutResultProperties();
     }
 
+    /// <inheritdoc/>
+    /// <remarks>
+    /// <b>子の並びが変わったら計算結果を捨てる</b>: 本パネルは <see cref="ColumnPacker"/> を
+    /// 子の実寸から作り、以降は使い回す（<c>Layout ??=</c>）。 捨てないと、項目を差し替えても
+    /// 前の項目数・前の実寸のまま配置し続ける（<see cref="DualSourceItemsPanel.SetItems"/> で実測）。
+    /// </remarks>
+    protected override void OnChildrenRebuilt()
+    {
+        base.OnChildrenRebuilt();
+
+        Layout = null;
+        UpdateLayoutResultProperties();
+    }
+
     /// <summary><b>ItemTemplate が変更されたときに呼び出されます</b></summary>
     /// <remarks>
     /// ベースクラスが子を作り直した後に実行されます。
@@ -385,7 +399,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     /// </remarks>
     private void OnLayoutPropertyChanged(string name, object? oldValue, object? newValue)
     {
-        _log.LogSettingChanged(name, FormatSettingValue(oldValue), FormatSettingValue(newValue));
+        _log.LogSettingChanged(name, oldValue, newValue);
 
         // レイアウト キャッシュを無効化し、公開している結果も戻してから測り直す
         Layout = null;
@@ -393,16 +407,6 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         InvalidateMeasure();
     }
 
-    /// <summary>プロパティの値をログ用の文字列へ整形する。</summary>
-    /// <param name="value">整形する値。</param>
-    /// <returns>不変カルチャの文字列。</returns>
-    private static string FormatSettingValue(object? value) => value switch
-    {
-        null => "null",
-        double number => ColumnPackingLogMessage.Format(number),
-        IFormattable formattable => formattable.ToString(null, System.Globalization.CultureInfo.InvariantCulture),
-        _ => value.ToString() ?? "null",
-    };
 
     /// <summary>幅の上限を決める（確定しないパスでは直前に確定した幅を使う）。</summary>
     /// <param name="availableWidth">親から提示された幅。</param>
@@ -414,6 +418,13 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     /// <remarks>
     /// 配置の計算の直後、および計算結果を破棄したときに呼び出します。
     /// </remarks>
+    /// <summary>レイアウト結果（使用幅・最小高さ・列数・列の区切り）が変わったときに発生する。</summary>
+    /// <remarks>ホストが結果を画面へ出すための通知である。 サイズが変わらない再レイアウト（設定の変更）でも発生する。</remarks>
+    public event EventHandler? LayoutResultChanged;
+
+    /// <summary><see cref="LayoutResultChanged"/> を発生させる。</summary>
+    private void RaiseLayoutResultChanged() => LayoutResultChanged?.Invoke(this, EventArgs.Empty);
+
     private void UpdateLayoutResultProperties()
     {
         if (Layout is null)
@@ -431,7 +442,9 @@ public class ColumnPackingPanel : DualSourceItemsPanel
 
         var segments = Layout.GetLastColumnSegments();
         SetValue(LayoutColumnCountPropertyKey, segments.Length);
-        SetValue(LayoutColumnSegmentsPropertyKey, "[" + string.Join(",", segments.Select(static segment => segment.EndIdx)) + "]");
+        SetValue(LayoutColumnSegmentsPropertyKey, "[" + string.Join(",", segments.Select(static segment => segment.EndIndex)) + "]");
+
+        RaiseLayoutResultChanged();
     }
 
     /// <summary>レイアウト結果が変化していれば記録する（同じ結果の繰り返しは記録しない）。</summary>
@@ -445,7 +458,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
 
         var result = Layout.GetLastResult();
         var segments = Layout.GetLastColumnSegments();
-        var segmentsText = "[" + string.Join(",", segments.Select(static segment => segment.EndIdx)) + "]";
+        var segmentsText = "[" + string.Join(",", segments.Select(static segment => segment.EndIndex)) + "]";
 
         // 丸めた値で比較する（レイアウトの再計算で同じ結果が繰り返し届くため、変化したときだけ記録する）
         var signature = string.Join(

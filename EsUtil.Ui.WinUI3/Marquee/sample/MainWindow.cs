@@ -130,7 +130,7 @@ public sealed class MainWindow : Window
         // 倍率は「対象座標 / ローカル DIP」。 ズームは背景を倍率ぶん大きく描くため、1 DIP が覆う対象座標は 1 / ズームになる
         _marquee.ClientToSourceScaling = 1.0 / _zoom;
         _marquee.SetCoordTransform(
-            CoordTransform.ClientToSource(() => 1.0 / _zoom, () => new EsSize(SourceWidth, SourceHeight)));
+            CoordTransform.CreateClientToSource(() => 1.0 / _zoom, () => new EsSize(SourceWidth, SourceHeight)));
         ApplyZoom(_zoom);
 
         // 選択の状態を画面へ出す（ログとは別に、常に見える形で残す）
@@ -222,6 +222,8 @@ public sealed class MainWindow : Window
                 SampleSettings.Text("ログ接頭辞", "[Marquee]", value => _marquee.LogPrefix = value),
                 SampleSettings.Check("描画計画を差し替える（破線・ガイド線）", false, value =>
                     _marquee.DrawPlanResolver = value ? static plan => GuideMarqueePlan.Resolve(in plan) : null),
+                SampleSettings.Check("サイズ ラベルを差し替える（ホストの文言）", false, value =>
+                    _marquee.SizeLabelOverrideProvider = value ? static () => "ホストの文言" : null),
             },
         };
 
@@ -236,10 +238,30 @@ public sealed class MainWindow : Window
                     ("矩形を設定", () => _marquee.SetSelection(new EsRect(250, 180, 300, 200))),
                     ("確定を要求", () => _marquee.RequestConfirm()),
                     ("キャンセルを要求", () => _marquee.RequestCancel())),
+                SampleSettings.Buttons(
+                    ("状態をログへ（CurrentSnapshot）", ShowSnapshot),
+                    ("実カーソルから追従位置を取り直す", ShowLoupePosition)),
+                SampleSettings.Buttons(
+                    ("ポインターが上にあるか", () => Write($"ポインターが上にある: {_marquee.IsPointerOver}"))),
             },
         };
 
         // ── サンプル設定（サンプルアプリの外観と状態） ──
+        // スナップショット（現在の状態）をログへ出す
+        void ShowSnapshot()
+        {
+            var snapshot = _marquee.CurrentSnapshot;
+            var rect = _marquee.SelectionSourceRect;
+            Write($"状態: 選択あり={_marquee.HasSelection} " +
+                $"矩形=({rect.X:0.#}, {rect.Y:0.#}, {rect.Width:0.#}, {rect.Height:0.#}) " +
+                $"追従中={snapshot.IsMarkerFollowingPointer}");
+        }
+
+        // 実カーソルから追従位置を取り直す（取り直せないときはその旨を出す）
+        void ShowLoupePosition() =>
+            Write(_marquee.TryGetCurrentLoupePosition(out var position)
+                ? $"追従位置（実カーソル）: ({position.X:0.#}, {position.Y:0.#})"
+                : "追従位置を取り直せません（ドラッグ中・nudge 中・ポインターが外にある）");
         var samples = new StackPanel
         {
             Spacing = 6,

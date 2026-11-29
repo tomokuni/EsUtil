@@ -68,7 +68,7 @@ sequenceDiagram
     participant D as MarqueeDrawPlan（本層）
     participant H as ホスト
 
-    UI->>P: Press / Move / Release / KeyDown（対象座標）
+    UI->>P: Press / Move / Release / HandleKeyDown（対象座標）
     P->>M: 入力の転送
     M-->>P: 効果（IMarqueeEffects 経由）・通知
     P-->>UI: Subscribe の購読者へ通知
@@ -180,7 +180,7 @@ dotnet test EsUtil/Feature.Marquee.Core/tests/EsUtil.Feature.Marquee.Core.Tests.
 
 | 頻度 | 契機 | レベル |
 | --- | --- | --- |
-| 生成（ファサード） | コンストラクターでの注入、または `Log` の初回設定（コアの生成を 1 度だけ） | Information |
+| 生成（ファサード） | コンストラクターでの注入、または `Log` の初回設定（コアの生成を 1 度だけ） | Debug |
 | 生成（提示層） | コンストラクターでの注入、または `Log` の初回設定（本層の生成を 1 度だけ） | Debug |
 | 低頻度 | 本層が所有する設定の変更（外観・表示スケーリング係数。 **変化した項目だけ**） | Information |
 

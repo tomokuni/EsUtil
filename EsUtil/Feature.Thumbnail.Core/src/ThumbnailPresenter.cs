@@ -150,7 +150,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
         }
 
         _createdLogged = true;
-        _log.LogPresenterCreated();
+        _log.LogPresenterCreated(Options, Appearance);
     }
 
     /// <summary>一覧の配置を解決する。</summary>
@@ -173,7 +173,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
     /// 影を描かない外観（<see cref="ThumbnailAppearance.ShowShadow"/> が false、または影の計画が null）では 0<br/>
     /// （画像のすぐ外側に帯が付く）。<br/>
     /// <b>名前の行の高さ</b>: 文字サイズから 2 行ぶんを確保し、上下の余白（<see cref="ThumbnailAppearance.LabelVerticalPadding"/>）を足す<br/>
-    /// （余白を高さへ含めないと、余白を増やした分だけ文字を置ける高さが減り、2 行目が切れる。 実測 2026-11-01）。<br/>
+    /// （余白を高さへ含めないと、余白を増やした分だけ文字を置ける高さが減り、2 行目が切れる）。<br/>
     /// 1 行に収まる名前でも高さを変えない（行内の下端揃えで名前の位置が揃う）。
     /// </remarks>
     public ThumbnailMetrics ResolveMetrics()
@@ -202,7 +202,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
     /// <remarks>
     /// <b>名前の文言は実寸から決める</b>: 名前を置ける幅と高さ（左右・上下の余白を除いた値）へ収まるかを<br/>
     /// <paramref name="measureText"/> に問い合わせ、収まらない場合だけ拡張子を残して省略する<br/>
-    /// （見積もりだけで決めると、実際の折り返しが想定より多い場合に省略されずに切れる。 実測 2026-11-01）。<br/>
+    /// （見積もりだけで決めると、実際の折り返しが想定より多い場合に省略されずに切れる）。<br/>
     /// <b>太字は選択中の項目のとき</b>適用し、測定にも同じ太字を渡す（太字は幅が広いため、通常の太さで測ると収まらない）。
     /// </remarks>
     public virtual ThumbnailDrawPlan ResolveDrawPlan(
@@ -228,12 +228,12 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
 
         var highlighted = isSelected || isHovered;
         var shadow = _appearance.ShowShadow ? _appearance.Shadow : null;
-        var image = layout.Image(index);
+        var image = layout.GetImageRect(index);
         var shadowArea = shadow is null ? image : shadow.Expand(image);
 
         // 名前行は最大 2 行である（2 行に収まらない名前は拡張子を残して省略する）。
         // 文字を置ける幅と高さは行の矩形から余白を除いた値であり、太字は幅が広いため測定にも太字を渡す
-        var labelBounds = layout.Label(index);
+        var labelBounds = layout.GetLabelRect(index);
         var isBoldLabel = isSelected && _appearance.BoldSelectedLabel;
         var textWidth = Math.Max(0, labelBounds.Width - (_options.LabelHorizontalPadding * 2));
         var textHeight = Math.Max(0, labelBounds.Height - (_appearance.LabelVerticalPadding * 2));
@@ -253,7 +253,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
             : (shadow is null ? s_imageAndLabel : s_shadowImageAndLabel);
 
         return new ThumbnailDrawPlan(
-            index, layout.Slot(index), image, shadowArea, label, layers, highlight, shadow, isHovered, isSelected);
+            index, layout.GetSlot(index), image, shadowArea, label, layers, highlight, shadow, isHovered, isSelected);
     }
 
     /// <summary>画像の表示高さを求める（幅を固定し、縦横比を保つ）。</summary>
@@ -261,6 +261,6 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
     /// <param name="pixelWidth">元画像の幅（ピクセル）。</param>
     /// <param name="pixelHeight">元画像の高さ（ピクセル）。</param>
     /// <returns>表示高さ（DIP）。</returns>
-    public static double ImageHeight(double width, int pixelWidth, int pixelHeight)
-        => ThumbnailLayout.ImageHeight(width, pixelWidth, pixelHeight);
+    public static double ResolveImageHeight(double width, int pixelWidth, int pixelHeight)
+        => ThumbnailLayout.ResolveImageHeight(width, pixelWidth, pixelHeight);
 }

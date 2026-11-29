@@ -69,7 +69,7 @@ sequenceDiagram
     participant P as 描画層（本コアを参照する上位の層）
     participant H as ホスト
 
-    UI->>M: Press / Move / Release / KeyDown（対象座標）
+    UI->>M: Press / Move / Release / HandleKeyDown（対象座標）
     M->>S: 入力の解釈を委譲
     S->>S: 状態遷移の判断（スナップ・クリック・nudge・最小サイズ）
     S-->>M: MarqueeFeedback（効果）
@@ -93,9 +93,9 @@ stateDiagram-v2
     NoSelection --> Dragging: Press（ハンドル外）
     Dragging --> Selected: Release（最小サイズ以上）
     Dragging --> NoSelection: Release（最小サイズ未満＝キャンセル）
-    NoSelection --> StartPointNudging: KeyDown（矢印）
-    Dragging --> DraggingNudging: KeyDown（矢印）
-    Selected --> SelectedNudging: KeyDown（矢印）
+    NoSelection --> StartPointNudging: HandleKeyDown（矢印）
+    Dragging --> DraggingNudging: HandleKeyDown（矢印）
+    Selected --> SelectedNudging: HandleKeyDown（矢印）
     StartPointNudging --> NoSelection: EndNudge / Press / Reset
     DraggingNudging --> Dragging: EndNudge / Press / Reset
     SelectedNudging --> Selected: EndNudge
@@ -190,14 +190,14 @@ dotnet test EsUtil/Feature.Marquee.Core/tests/EsUtil.Feature.Marquee.Core.Tests.
 
 ## 9. ログ
 
-ロガーは `MarqueeCore.Log` で受け取り（**コンストラクターからの注入も可能**）、**生成**（`[Marquee] ファサードを作成しました`。 Information。 生成時の設定を 1 度だけ）・**入力の判断**（`[Marquee] マウス押下` / `マウス解放` / `ダブルクリック` / `ドラッグ開始` / `キー押下` / `確定が要求されました` / `キャンセルが要求されました` 等。 Debug。 位置の記録は Trace）・**設定の変更**（`[Marquee] 設定: {名前} {前} → {後}`）を出力します。 ロガー未設定（null）は出力なしです。
+ロガーは `MarqueeCore.Log` で受け取り（**コンストラクターからの注入も可能**）、**生成**（`[Marquee] ファサードを作成しました`。 Debug。 生成時の設定を 1 度だけ）・**入力の判断**（`[Marquee] マウス押下` / `マウス解放` / `ダブルクリック` / `ドラッグ開始` / `キー押下` / `確定が要求されました` / `キャンセルが要求されました` 等。 Debug。 位置の記録は Trace）・**設定の変更**（`[Marquee] 設定: {名前} {前} → {後}`）を出力します。 ロガー未設定（null）は出力なしです。
 
 **出力の方針**（頻度でレベルを分ける）:
 
 | 頻度 | 契機 | レベル |
 | --- | --- | --- |
-| 生成 | コンストラクターでの注入、または `Log` の初回設定 | Information |
-| 低頻度 | ロガーの設定（`ロガーを接続しました`）・入力の判断 | Debug |
+| 生成 | コンストラクターでの注入、または `Log` の初回設定 | Debug |
+| 低頻度 | ロガーの設定（`ロガーを接続しました: 接頭辞={AttachedPrefix}`）・入力の判断 | Debug |
 | 設定の変更 | `Options` の変更（変化した項目だけ）・`ClientToSourceScaling` の変更・`SetCoordTransform` の呼び出し | Information |
 | 高頻度 | `HighlightSourceRect` の変更（ホバーのたびに変わりうる） | Trace |
 
@@ -213,4 +213,4 @@ dotnet test EsUtil/Feature.Marquee.Core/tests/EsUtil.Feature.Marquee.Core.Tests.
 
 `MarqueeCore` は**マーキー選択**（ドラッグで矩形の範囲を指定する操作）の標準語に由来する名前です（Photoshop の矩形マーキー、Qt の `QRubberBand`、Windows Explorer のラバーバンド選択が同じ操作）。
 
-用語の由来と型名の衝突確認の規則は [`.github/命名規約.md`](../../../.github/命名規約.md) が単一所有します。 本コアの型は WinForms / WinUI3 / Avalonia / MewUI / .NET 10 BCL のいずれとも型名が衝突しません（実測）。 UI を追加するときに注意するのは型名ではなく、色型とコントロール基底の境界変換です。
+用語の由来と型名の衝突確認の規則は [`.github/命名規約.md`](../../../.github/命名規約.md) が単一所有します。 本コアの型は WinForms / WinUI3 / Avalonia / MewUI / .NET 10 BCL のいずれとも型名が衝突しません。 UI を追加するときに注意するのは型名ではなく、色型とコントロール基底の境界変換です。

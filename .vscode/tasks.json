@@ -82,10 +82,24 @@
       "problemMatcher": "$msCompile"
     },
     {
+      "label": "ビルド（AvaloniaUI / Annotation）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.AvaloniaUI/Annotation/sample/EsUtil.Ui.AvaloniaUI.Annotation.Sample.csproj --nologo",
+      "problemMatcher": "$msCompile"
+    },
+    {
       "label": "ビルド（AvaloniaUI / Marquee）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
       "command": "dotnet build EsUtil.Ui.AvaloniaUI/Marquee/sample/EsUtil.Ui.AvaloniaUI.Marquee.Sample.csproj --nologo",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（AvaloniaUI / StyledText）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.AvaloniaUI/StyledText/sample/EsUtil.Ui.AvaloniaUI.StyledText.Sample.csproj --nologo",
       "problemMatcher": "$msCompile"
     },
     {
@@ -97,6 +111,12 @@
     },
 
     {
+      "label": "ビルド（MewUI / Annotation）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.MewUI/Annotation/sample/EsUtil.Ui.MewUI.Annotation.Sample.csproj --nologo",
+      "problemMatcher": "$msCompile"
+    },    {
       "label": "ビルド（MewUI / ColorSelector）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
@@ -125,6 +145,13 @@
       "problemMatcher": "$msCompile"
     },
     {
+      "label": "ビルド（MewUI / StyledText）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.MewUI/StyledText/sample/EsUtil.Ui.MewUI.StyledText.Sample.csproj --nologo",
+      "problemMatcher": "$msCompile"
+    },
+    {
       "label": "ビルド（MewUI / Thumbnail）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
@@ -133,6 +160,12 @@
     },
 
     {
+      "label": "ビルド（WinUI3 / Annotation）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.WinUI3/Annotation/sample/EsUtil.Ui.WinUI3.Annotation.Sample.csproj --nologo",
+      "problemMatcher": "$msCompile"
+    },    {
       "label": "ビルド（WinUI3 / ColorSelector）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
@@ -161,6 +194,13 @@
       "problemMatcher": "$msCompile"
     },
     {
+      "label": "ビルド（WinUI3 / StyledText）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.WinUI3/StyledText/sample/EsUtil.Ui.WinUI3.StyledText.Sample.csproj --nologo",
+      "problemMatcher": "$msCompile"
+    },
+    {
       "label": "ビルド（WinUI3 / Thumbnail）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
@@ -169,6 +209,12 @@
     },
 
     {
+      "label": "ビルド（WinForms / Annotation）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.WinForms/Annotation/sample/EsUtil.Ui.WinForms.Annotation.Sample.csproj --nologo",
+      "problemMatcher": "$msCompile"
+    },    {
       "label": "ビルド（WinForms / Loupe）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
@@ -180,6 +226,13 @@
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
       "command": "dotnet build EsUtil.Ui.WinForms/Marquee/sample/EsUtil.Ui.WinForms.Marquee.Sample.csproj --nologo",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（WinForms / StyledText）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.WinForms/StyledText/sample/EsUtil.Ui.WinForms.StyledText.Sample.csproj --nologo",
       "problemMatcher": "$msCompile"
     },
     {
