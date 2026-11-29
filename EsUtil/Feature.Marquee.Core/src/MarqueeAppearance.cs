@@ -50,14 +50,7 @@ public sealed record MarqueeAppearance
     /// <b>ホストごとに同じ組合せを書かない</b>: マスクとラベルを消す指定は「枠だけを使う」という 1 つの意図であり、
     /// ホストが項目ごとに書くと、片方だけ内側マスクを消し忘れて見た目が変わる。
     /// </remarks>
-    public static MarqueeAppearance OutlineOnly { get; } = new MarqueeAppearance
-    {
-        ShowOuterMask = false,
-        ShowInnerMask = false,
-        ShowMarker = false,
-        ShowSizeLabel = false,
-        ShowCoordLabel = false,
-    };
+    public static MarqueeAppearance OutlineOnly { get; } = new MarqueeAppearance().AsOutlineOnly();
 
     // ----------------------------------------------------------------
     // 色
@@ -262,6 +255,21 @@ public sealed record MarqueeAppearance
     /// <remarks>ラベルの基準点はカーソル位置であり、位置は描画の幾何が常に持つため、矩形の有無のような条件は無い。</remarks>
     public bool ShouldShowCoordLabel() => ShowCoordLabel;
 
+    /// <summary>色と枠線の太さを保ったまま、枠とハンドルだけを描く外観にする。</summary>
+    /// <returns>マスク・ラベル・始点マーカーを出さない外観。</returns>
+    /// <remarks>
+    /// <b>選択枠だけを使うホストが色を変えるときに使う</b>: 色を指定するたびに 5 つの表示可否を書き写すと、
+    /// 片方だけ消し忘れてマスクやラベルが出る（<see cref="OutlineOnly"/> と同じ意図を 1 か所に保つ）。
+    /// 「枠線を描くか」「ハンドルを描くか」は指定した値をそのまま保つ。
+    /// </remarks>
+    public MarqueeAppearance AsOutlineOnly() => this with
+    {
+        ShowOuterMask = false,
+        ShowInnerMask = false,
+        ShowMarker = false,
+        ShowSizeLabel = false,
+        ShowCoordLabel = false,
+    };
 
     /// <summary>指定されたハンドル塗り色を描画に使う色へ解決する。</summary>
     /// <param name="color">設定された塗り色。</param>

@@ -3,6 +3,7 @@ using EsUtil.Platform.Core.Imaging;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
 using EsUtil.Feature.Annotation.Core.Defaults;
+using EsUtil.Feature.Marquee;
 using EsUtil.Feature.StyledText.Core.Defaults;
 
 namespace EsUtil.Ui.WinForms.Annotation.Tests;
@@ -28,6 +29,40 @@ public class AnnotationLayerControlTests
         Assert.Single(layer.Document.Items);
         Assert.Equal(id, layer.SelectedId);
         Assert.IsType<FrameAnnotation>(layer.Selected);
+    }
+
+    /// <summary>選択枠の外観を設定すると、装飾を出さない枠だけの外観になることを検証する。</summary>
+    [Fact]
+    internal void 選択枠の外観は枠だけに補正される()
+    {
+        using var layer = CreateLayer(200, 120);
+
+        // 既定は枠とハンドルだけを描く外観
+        Assert.Equal(MarqueeAppearance.OutlineOnly, layer.SelectionAppearance);
+
+        layer.SelectionAppearance = MarqueeAppearance.Default with
+        {
+            HandleColor = DrawingColor.Red,
+            BorderColor = DrawingColor.Blue,
+            ShowOuterMask = true,
+        };
+
+        // 色は指定値を保ち、暗転などの装飾は出さない
+        Assert.Equal(DrawingColor.Red, layer.SelectionAppearance.HandleColor);
+        Assert.Equal(DrawingColor.Blue, layer.SelectionAppearance.BorderColor);
+        Assert.False(layer.SelectionAppearance.ShowOuterMask);
+        Assert.False(layer.SelectionAppearance.ShowCoordLabel);
+    }
+
+    /// <summary>ハンドルの枠線の太さの設定が描画の設定へ届くことを検証する。</summary>
+    [Fact]
+    internal void ハンドルの枠線の太さを設定できる()
+    {
+        using var layer = CreateLayer(200, 120);
+
+        layer.HandleBorderThickness = 3;
+
+        Assert.Equal(3, layer.HandleBorderThickness);
     }
 
     /// <summary>追加した枠線を元に戻すと消え、やり直すと戻る。</summary>

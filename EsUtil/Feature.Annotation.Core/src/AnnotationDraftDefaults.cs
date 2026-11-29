@@ -31,5 +31,5 @@ public sealed record AnnotationDraftDefaults(
         TextDefaults.DefaultStyle,
         AnnotationDefaults.BodyPaddingDefault,
         AnnotationDefaults.TailWidthDefault,
-        BubbleEdge.Bottom);
+        AnnotationDefaults.TailEdgeDefault);
 }

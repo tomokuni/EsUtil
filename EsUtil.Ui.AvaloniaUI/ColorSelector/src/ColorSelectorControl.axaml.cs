@@ -613,9 +613,8 @@ public sealed partial class ColorSelectorControl : UserControl
     {
         if (TextFormat == ColorTextFormat.NameWithAlpha && ResolveCustomName(normalized) is { } name)
         {
-            return ColorString.TryParse(normalized, out _, out var opacity) && opacity < 0.999
-                ? string.Concat(name, "+", ((int)Math.Round(opacity * 100)).ToString(System.Globalization.CultureInfo.InvariantCulture), "%")
-                : name;
+            // 不透明度は書かれた値とアルファの両方を見る（規則は ColorString が単一所有する）
+            return ColorString.FormatWithName(normalized, name);
         }
 
         return ColorString.ToText(normalized, TextFormat);

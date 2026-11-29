@@ -54,6 +54,8 @@
 | `Core` | property | 文書・保存形式・ログの入口（ファサード。 アプリは `Core.Load` / `Core.Save` を使う） |
 | `LineHeightFactor` | property | 行間の倍率（既定 1.25） |
 | `HandleHitRadius` / `HandleSize` | property | ハンドルを掴む半径・見えている一辺の大きさ（DIP。 描画と当たり判定で同じ値を共有する） |
+| `HandleBorderThickness` | property | ハンドルの枠線の太さ（DIP。 既定は 1.5） |
+| `SelectionAppearance` | property | 選択枠の外観（枠線・ハンドルの色と太さ。 `MarqueeAppearance`）。 既定は `MarqueeAppearance.OutlineOnly`。 暗転・ラベル・始点マーカーは常に出さない（`AsOutlineOnly` で補正する。 注釈ごとの `Appearance` とは別） |
 | `TextSelectionRange` | property | 本文の書式を適用する範囲（開始位置・長さ。 長さ 0 は選択なし） |
 | `Select(start, length)` | method | 本文の選択範囲を指定する（ホストが本文の選択範囲を写す） |
 | `SelectedTextStyle` | property | 選択中の本文の書式（範囲の先頭の文字。 フライアウトの初期表示） |
@@ -63,7 +65,7 @@
 | `SetSelectedText(text)` | method | 選択中の吹き出しの本文を置き換える（**書式は文字位置で引き継ぐ**） |
 | `ApplyStyle(style)` / `ApplyStyle(start, length, style)` / `TransformStyle(transform)` / `TransformStyle(start, length, transform)` | method | 本文へ書式を適用する（`TextSelectionRange` の範囲、または指定した範囲。 **文字単位**。 長さ 0 は全体）。 `ApplyStyle` は**書式を丸ごと差し替える**、`TransformStyle` は**指定した属性だけを書く**（他の属性を保つ） |
 | `TransformSelectedAppearance(transform)` | method | 外観（枠線・内側・角丸）を差し替える |
-| `SetSelectedBodyPadding(padding)` / `TransformSelectedTail(transform)` | method | 吹き出しの本文の余白・しっぽ（幅・辺）を差し替える |
+| `SetSelectedBodyPadding(padding)` / `TransformSelectedTail(transform)` | method | 吹き出しの本文の余白・しっぽ（幅・辺）を差し替える（辺は **自動** / 上 / 右 / 下 / 左。 既定は自動で、先端のある方向の辺になる） |
 | `BringSelectedToFront()` / `SendSelectedToBack()` | method | 重なり順を変える |
 | `Undo()` / `Redo()` / `CanUndo` / `CanRedo` | method / property | 元に戻す・やり直す（変更の単位は 1 操作。 ドラッグは押下から離すまでで 1 手。 選択は識別子で引き継ぐ） |
 | `ShowStyleEditor()` | method | 外観・書式・重なり順の編集フライアウトを表示する（右クリックと同じ） |

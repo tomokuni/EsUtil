@@ -68,8 +68,54 @@ public class AnnotationPresenterTests
 
         Assert.True(shape.HasTail);
         Assert.Equal(new EsPoint(1000, 800), shape.Tail[0]);
-        Assert.Equal(bubble.Bounds.Bottom, shape.Tail[1].Y);
+
+        // 付け根は枠の内側へ置く（枠線の太さの半分と角丸の半径だけ内側）
+        var inset = (bubble.Appearance.BorderThickness / 2) + bubble.Appearance.CornerRadius;
+        Assert.Equal(bubble.Bounds.Bottom - inset, shape.Tail[1].Y);
         Assert.Equal(bubble.Bounds.Center.X, shape.Tail[1].X + 10);
+    }
+
+    /// <summary>先端が別の辺にあっても、付け根は指定した辺の内側へ置くことを検証する。</summary>
+    /// <remarks>
+    /// 付け根を辺の上へ置くと、先端が左にあるときにも下辺へ付け根の線が見える（本体の塗りに隠れない）。
+    /// </remarks>
+    [Fact]
+    internal void しっぽ_先端が別の辺でも付け根は枠の内側へ置く()
+    {
+        var bubble = CreateBubble("test", TextDefaults.DefaultStyle, width: 400);
+        bubble = bubble with
+        {
+            Bounds = new EsRect(100, 0, 400, 400),
+            Tail = new BubbleTail(new EsPoint(0, 200), BubbleEdge.Bottom, 0.5, 20),
+        };
+
+        var plan = new AnnotationPresenter().ResolveDrawPlan(CreateDocument(bubble), FixedTextMetrics.Measure);
+        var shape = Assert.Single(plan.Shapes);
+
+        Assert.All(shape.Tail.Skip(1), point =>
+        {
+            Assert.InRange(point.X, bubble.Bounds.X, bubble.Bounds.Right);
+            Assert.InRange(point.Y, bubble.Bounds.Y, bubble.Bounds.Bottom);
+            Assert.True(point.Y < bubble.Bounds.Bottom, "付け根が下辺の上にある");
+        });
+    }
+
+    /// <summary>辺が自動のときは先端のある方向の辺へ付け根を置くことを検証する。</summary>
+    [Fact]
+    internal void しっぽ_自動は先端のある方向の辺へ付ける()
+    {
+        var bubble = CreateBubble("test", TextDefaults.DefaultStyle, width: 400);
+        bubble = bubble with
+        {
+            Bounds = new EsRect(100, 0, 400, 200),
+            Tail = new BubbleTail(new EsPoint(0, 100)),
+        };
+
+        var plan = new AnnotationPresenter().ResolveDrawPlan(CreateDocument(bubble), FixedTextMetrics.Measure);
+        var shape = Assert.Single(plan.Shapes);
+
+        var inset = (bubble.Appearance.BorderThickness / 2) + bubble.Appearance.CornerRadius;
+        Assert.All(shape.Tail.Skip(1), point => Assert.Equal(bubble.Bounds.X + inset, point.X));
     }
 
     /// <summary>行の間隔が文字の実寸より広いことを検証する。</summary>

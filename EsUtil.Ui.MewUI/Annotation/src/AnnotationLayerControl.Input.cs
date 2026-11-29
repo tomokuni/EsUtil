@@ -196,11 +196,11 @@ public sealed partial class AnnotationLayerControl
         }
 
         var size = HandleSize;
-        var fill = AnnotationPainter.ToColor(MarqueeAppearance.Default.HandleColor);
-        var border = AnnotationPainter.ToColor(MarqueeAppearance.Default.HandleBorderColor);
+        var fill = AnnotationPainter.ToColor(_marquee.Appearance.HandleColor);
+        var border = AnnotationPainter.ToColor(_marquee.Appearance.HandleBorderColor);
         var rect = new Rect(center.X - (size / 2), center.Y - (size / 2), size, size);
         context.FillRectangle(rect, fill);
-        context.DrawRectangle(rect, border, 1);
+        context.DrawRectangle(rect, border, _marquee.Options.HandleBorderThickness);
     }
 
     /// <summary>しっぽの先端のハンドルの中心（DIP）を求める。</summary>

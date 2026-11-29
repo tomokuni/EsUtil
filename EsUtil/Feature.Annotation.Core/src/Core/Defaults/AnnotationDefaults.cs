@@ -26,6 +26,9 @@ public static class AnnotationDefaults
     /// <summary>しっぽの付け根の位置（辺上の比率）の既定値。</summary>
     public const double TailBaseOffsetDefault = 0.5;
 
+    /// <summary>しっぽを出す辺の既定値（先端のある方向の辺を選ぶ）。</summary>
+    public const BubbleEdge TailEdgeDefault = BubbleEdge.Auto;
+
     /// <summary>新規作成する注釈の幅の既定値（元画像ピクセル）。</summary>
     /// <remarks>追加メニューや本文の無いクリックで作る枠の大きさ。 4 つの UI 版で同じ値にする。</remarks>
     public const double NewItemWidthDefault = 240.0;

@@ -71,8 +71,8 @@ internal sealed class AnnotationStylePanel : Panel
                 value => _layer.SetSelectedBodyPadding(value));
             AddNumber(AnnotationEditorText.TailWidth, bubble.Tail.Width, AnnotationLimits.TailWidthMin, AnnotationLimits.TailWidthMax, ref y,
                 value => _layer.TransformSelectedTail(tail => tail with { Width = value }));
-            AddChoice(AnnotationBubbleEdgeCatalog.Label, [.. AnnotationBubbleEdgeCatalog.Options], (int)bubble.Tail.BaseEdge, ref y,
-                value => _layer.TransformSelectedTail(tail => tail with { BaseEdge = (BubbleEdge)value }));
+            AddChoice(AnnotationBubbleEdgeCatalog.Label, [.. AnnotationBubbleEdgeCatalog.Options], AnnotationBubbleEdgeCatalog.ToIndex(bubble.Tail.BaseEdge), ref y,
+                value => _layer.TransformSelectedTail(tail => tail with { BaseEdge = AnnotationBubbleEdgeCatalog.ToEdge(value) }));
         }
 
         var front = new Button

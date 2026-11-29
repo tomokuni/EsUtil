@@ -133,13 +133,15 @@ internal static class AnnotationPainter
     /// <param name="handleRects">ハンドルの矩形（無い場合は <see langword="null"/>）。</param>
     /// <param name="handleColor">ハンドルの塗り。</param>
     /// <param name="handleBorderColor">ハンドルの枠線の色。</param>
+    /// <param name="handleBorderThickness">ハンドルの枠線の太さ（DIP）。</param>
     internal static void DrawSelection(
         Graphics graphics,
         IReadOnlyList<EsRect> borderRects,
         Color borderColor,
         IReadOnlyList<EsRect>? handleRects,
         Color handleColor,
-        Color handleBorderColor)
+        Color handleBorderColor,
+        double handleBorderThickness)
     {
         ArgumentNullException.ThrowIfNull(graphics);
         ArgumentNullException.ThrowIfNull(borderRects);
@@ -157,7 +159,7 @@ internal static class AnnotationPainter
         }
 
         using var fill = new SolidBrush(handleColor);
-        using var stroke = new Pen(handleBorderColor, 1);
+        using var stroke = new Pen(handleBorderColor, (float)handleBorderThickness);
         foreach (var rect in handleRects)
         {
             graphics.FillRectangle(
@@ -173,12 +175,13 @@ internal static class AnnotationPainter
     /// <param name="size">一辺の大きさ。</param>
     /// <param name="fill">塗り。</param>
     /// <param name="stroke">枠線。</param>
-    internal static void DrawTailHandle(Graphics graphics, PointF center, double size, Color fill, Color stroke)
+    /// <param name="borderThickness">枠線の太さ（DIP）。</param>
+    internal static void DrawTailHandle(Graphics graphics, PointF center, double size, Color fill, Color stroke, double borderThickness)
     {
         ArgumentNullException.ThrowIfNull(graphics);
 
         using var brush = new SolidBrush(fill);
-        using var pen = new Pen(stroke, 1);
+        using var pen = new Pen(stroke, (float)borderThickness);
         var rect = new RectangleF(
             (float)(center.X - (size / 2)),
             (float)(center.Y - (size / 2)),

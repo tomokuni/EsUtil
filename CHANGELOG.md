@@ -5,6 +5,27 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 0.10.0（2026-11-30）
+
+### 追加
+
+- **しっぽの辺へ `BubbleEdge.Auto` を追加し、新規作成時の既定を自動にしました**（`AnnotationDefaults.TailEdgeDefault` / `AnnotationDraftDefaults` / `AnnotationDraftDefaultsFactory`）。 自動は**先端のある方向の辺**（本体の中心から見た先端の向きを幅・高さで正規化して比べる）を選び、付け根は先端を辺へ射影した位置に置きます（`BaseOffset` は使いません）。 外観パネルの選択肢は「自動 / 上 / 右 / 下 / 左」になりました（`AnnotationBubbleEdgeCatalog.ToEdge` / `ToIndex`。 保存値の数値は互換のため変えていません）。
+- **選択枠の外観を設定できるようにしました**（4 つの UI 版の `AnnotationLayerControl`）。 `SelectionAppearance`（`MarqueeAppearance`。 枠線とハンドルの色・枠線の太さ）と `HandleBorderThickness`（ハンドルの枠線の太さ）を追加しました。 既定は `MarqueeAppearance.OutlineOnly` で、**暗転・ラベル・始点マーカーは常に出しません**（`MarqueeAppearance.AsOutlineOnly()` を追加）。
+- **`ColorString.FormatWithName(text, name)`（窓口 `EsColor.FormatWithName`）を追加しました**。 利用者が付けた色名と不透明度を 1 つの文字列にします（`+{n}%` があればその値、無ければアルファ。 100% では付けない）。
+
+### 変更
+
+- **注釈のしっぽの付け根を枠の内側へ置くようにしました**（`AnnotationPresenter`）。 枠線の太さの半分と角丸の半径だけ内側へ寄せるため、先端が別の辺にあるときにもとの辺へ付け根の線が見えません。 付け根の幅は保ち、辺の端では内側へ寄せます（`BubbleTail.ResolveBase`）。
+- **注釈のサンプルへ選択枠の設定としっぽの辺の操作を追加しました**（4 つの UI 版）。 選択枠の色は AvaloniaUI / MewUI / WinUI 3 が `ColorSelector`、WinForms は色の設定ダイアログで選びます（既定は `#00000000`（透明）で、色を選ぶまで選択枠の線は見えません）。
+
+### 修正
+
+- **`ColorSelector` の入力欄で、表記が「色名 + 不透明度」のときに不透明度が 100% 以外でも `+{n}%` が出ない不具合を直しました**（AvaloniaUI / WinUI 3。 MewUI は元から正しく、3 版で規則がずれていました）。 保存値 `#AARRGGBB` は `+{n}%` を含まないため、書かれた不透明度ではなく**アルファ**を不透明度として扱います。
+
+### 手動確認
+
+- 4 つの UI 版のサンプルで項目 67〜72（選択枠の色・ハンドルの大きさと枠線の太さ・しっぽの辺の下と自動・既定の透明・不透明度の表示）を実施し、すべて 〇 でした（`docs/SPEC_ManualTest.md`）。
+
 ## 0.9.0（2026-11-29）
 
 ### 破壊的な変更

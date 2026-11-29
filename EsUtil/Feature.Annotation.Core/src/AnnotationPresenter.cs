@@ -195,8 +195,11 @@ public sealed class AnnotationPresenter
 
         // 折り返しと行の配置は文字の計算層が単一所有する（4 つの UI 版で同じ位置に折り返す）
         var lines = TextLayout.ResolveLines(bubble.Text, body, measureText, lineHeightFactor);
+
+        // 付け根は枠の内側へ置く（枠線と本体の塗りが付け根を隠す。 先端が別の辺にあっても、もとの辺へ付け根が見えない）
         var tail = bubble.Tail.Normalize();
-        var (from, to) = tail.ResolveBase(bubble.Bounds);
+        var baseRect = ResolveTailBaseRect(bubble.Bounds, appearance.BorderThickness, appearance.CornerRadius);
+        var (from, to) = tail.ResolveBase(baseRect);
         var polygon = new List<EsPoint>(3) { tail.Tip, from, to };
 
         return new AnnotationShapePlan(
@@ -209,5 +212,26 @@ public sealed class AnnotationPresenter
             appearance.BorderThickness,
             polygon,
             lines);
+    }
+
+    /// <summary>しっぽの付け根を置く矩形（枠の内側）を求める。</summary>
+    /// <param name="bounds">本体の矩形（枠線の中心。 元画像ピクセル）。</param>
+    /// <param name="borderThickness">枠線の太さ（元画像ピクセル）。</param>
+    /// <param name="cornerRadius">角丸の半径（元画像ピクセル）。</param>
+    /// <returns>付け根を置く矩形（枠線と角丸の内側）。</returns>
+    /// <remarks>
+    /// <b>枠線の太さの半分と角丸の半径だけ内側へ寄せる</b>: 付け根の線分は枠線と同じ太さで描かれるため、
+    /// 半分だけ寄せると線の外側が枠の縁に接し、本体の枠線と塗りが上書きする。 角丸の部分は塗りが内側へ
+    /// 入り込むため、さらに半径の分だけ寄せる（付け根の線が角の外へ見えない）。
+    /// </remarks>
+    private static EsRect ResolveTailBaseRect(EsRect bounds, double borderThickness, double cornerRadius)
+    {
+        var half = Math.Min(bounds.Width, bounds.Height) / 2;
+        var inset = Math.Min((borderThickness / 2) + cornerRadius, half);
+        return new EsRect(
+            bounds.X + inset,
+            bounds.Y + inset,
+            Math.Max(0, bounds.Width - (inset * 2)),
+            Math.Max(0, bounds.Height - (inset * 2)));
     }
 }

@@ -113,7 +113,8 @@ public sealed partial class AnnotationLayerControl
             plan.Appearance.BorderColor,
             handles,
             plan.Appearance.HandleColor,
-            plan.Appearance.HandleBorderColor);
+            plan.Appearance.HandleBorderColor,
+            _marquee.Options.HandleBorderThickness);
 
         if (GetTailHandleCenterDip() is not { } center)
         {
@@ -125,7 +126,8 @@ public sealed partial class AnnotationLayerControl
             new PointF((float)center.X, (float)center.Y),
             HandleSize,
             plan.Appearance.HandleColor,
-            plan.Appearance.HandleBorderColor);
+            plan.Appearance.HandleBorderColor,
+            _marquee.Options.HandleBorderThickness);
     }
 
     /// <summary>本文を編集中の注釈を破線で囲む。</summary>

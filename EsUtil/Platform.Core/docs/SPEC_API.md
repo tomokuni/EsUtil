@@ -1104,7 +1104,7 @@ SVG アイコンの**読み込み元**を表し、解析結果を共有します
 | `ColorEntry`（record） | 一覧の 1 件（`Name` / `Color`）。 色名順（`All`）と色相順（`AllByHue`）を持ち、`GetSorted(ColorSortMode)` で選ぶ |
 | `ColorSortMode`（enum） | 並び順（`ByName` / `ByHue`） |
 | `ColorTextFormat`（enum） | 入力欄の表記（`NameWithAlpha` = 色名 + 不透明度 / `HexCode` = `#AARRGGBB`） |
-| `ColorString`（static class） | 色文字列の解析（`TryParse`）・整形（`Format`）・表示（`ToDisplayText`）・保存値への正規化（`ToArgbHex`）・表記の切替（`ToText`） |
+| `ColorString`（static class） | 色文字列の解析（`TryParse`）・整形（`Format`）・表示（`ToDisplayText` / `FormatWithName`）・保存値への正規化（`ToArgbHex`）・表記の切替（`ToText`） |
 | `ColorValidation`（static class） / `ColorValidationState`（record struct） | 入力の妥当性（`IsValid`）、エラー状態の決定（`Determine`）、フォーカスを失ったときの復帰判定（`ShouldRecover`） |
 
 **色名の出所は Windows 標準です**（`KnownColor` から作り、`ActiveBorder` などのシステム色は除く）。 UI フレームワークの色名の表を使わないため、4 つの UI 版で同じ名前・同じ並びになります。 リフレクションを使わないため Native AOT でもそのまま動きます。
@@ -1119,15 +1119,18 @@ SVG アイコンの**読み込み元**を表し、解析結果を共有します
 
 **受理する入力**: 色名 / `#RRGGBB` / `#AARRGGBB`（`#` は省略可）/ それらに `+{0〜100}%` を付けた形。 3・4 桁の 16 進や `+50`（% なし）は**拒否します**（緩い解釈をしない）。 不透明度はアルファへ合成し、`50%` は誤差の出ない整数計算で `128`（`#80`）になります。
 
-**窓口**: `using EsUtil.Platform.Core;` だけで `EsColor`（`TryParse` / `ToArgbHex` / `ToDisplayText` / `ToText` / `Format` / `IsDefinedName` / `TryParseName` / `FindName` / `GetPalette` / `IsValid`）を使えます。
+**色名を付けた表示**（`FormatWithName`）は、色名の後ろへ不透明度を足します（`枠線の赤+50%`）。 不透明度は `+{n}%` があればその値、無ければ**アルファ**を使います（入力欄の値は `#AARRGGBB` のため）。 `TryParse` の `opacity` は「書かれた不透明度」であり `#80FF0000` では `1.0` になるため、表示には `FormatWithName`（または `ToDisplayText`）を使います。 100% のときは足しません。
+
+**窓口**: `using EsUtil.Platform.Core;` だけで `EsColor`（`TryParse` / `ToArgbHex` / `ToDisplayText` / `ToText` / `FormatWithName` / `Format` / `IsDefinedName` / `TryParseName` / `FindName` / `GetPalette` / `IsValid`）を使えます。
 
 ```csharp
 if (EsColor.TryParse("#80FF0000", out var color, out var opacity))
 {
-    // color = ARGB(128, 255, 0, 0) / opacity = 1.0
+    // color = ARGB(128, 255, 0, 0) / opacity = 1.0（書かれた不透明度。 アルファは color.A）
 }
 
 var text = EsColor.ToDisplayText("#80FF0000");   // "Red+50%"
+var named = EsColor.FormatWithName("#80FF0000", "枠線の赤");   // "枠線の赤+50%"
 var code = EsColor.ToText("#80FF0000", ColorTextFormat.HexCode);   // "#80FF0000"
 var hex = EsColor.ToArgbHex("Red+50%");          // "#80FF0000"
 foreach (var entry in EsColor.GetPalette(ColorSortMode.ByHue)) { /* Name と Color */ }

@@ -63,7 +63,7 @@ flowchart TB
 | `AnnotationCore` | ファサード | 文書と注釈の生成・JSON の読み書き・付随ファイルの保存と削除・ログの定義の接頭辞と出力先の所有。 提示層（`Presenter`）を共有する |
 | `AnnotationDocument` | Core | 注釈の集合（並びが重なり順）・画像の寸法・スキーマ版。 不変であり、すべての変更は新しい文書を返す（変化が無い場合は同じ実体。 収める・補正する規則は Core が単一所有する） |
 | `AnnotationItem` / `FrameAnnotation` / `BubbleAnnotation` | Core | 注釈 1 件（`Id` / `Bounds` / `Appearance`）。 JSON は `Kind` で型を判別する |
-| `BubbleTail` | Core | しっぽ（先端は独立・付け根は本体の辺に追従） |
+| `BubbleTail` | Core | しっぽ（先端は独立・付け根は本体の辺に追従し、枠の内側へ置く。 辺の既定は自動） |
 | `RichText` / `TextRun` / `TextStyle` | `EsUtil.Feature.StyledText.Core` | 文字単位の書式（run が自分の文字列と解決済みの書式を持つ）。 本アセンブリは型を写さず、そのまま公開面に載せる |
 | `AnnotationHitTest` | Core | 当たり判定（最前面から・先端は本体より優先） |
 | `TextLayout` / `TextWrap`（内部） | `EsUtil.Feature.StyledText.Core`（`.Core.Text` / `.Core.Internal`） | 折り返しと行の配置（クラスタ単位・明示改行・行頭禁則。 行の高さは行内で最も大きい文字に合わせる） |

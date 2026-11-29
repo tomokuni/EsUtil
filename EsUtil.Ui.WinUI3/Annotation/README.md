@@ -43,6 +43,7 @@
 - **`AnnotationLayerControl`**: 画像の表示・注釈の描画・入力の受付を担います（`AnnotationEditorPanel.Layer` として使います）。
 - **判断は `EsUtil.Feature.Annotation`（機能アセンブリ）が単一所有**します（当たり判定・折り返し・描画計画。 層の内部は `EsUtil.Feature.Annotation.Core.*` / `.Presenter.*`）。 本コントロールは XAML の図形と文字へ写すだけです。
 - **選択枠と 8 方向のハンドルは `EsUtil.Feature.Marquee.Core` の提示層を再利用**します。
+- **選択枠の色・ハンドルの色と太さ・枠線の太さは `SelectionAppearance`（`MarqueeAppearance`）で変えられます**（既定は `MarqueeAppearance.OutlineOnly`。 暗転・ラベル・始点マーカーは常に出しません）。
 - **本文はその場で編集します**（表示中のレイアウトのままキャレットを描く）。 日本語入力（IME）は `CoreTextEditContext` を本文へ繋ぎ、変換中の文字列は文書へ入れずキャレットの位置へ下線付きで描きます。
 
 **色の選択は `EsUtil.Ui.WinUI3.ColorSelector` を使います**（自前の色入力を作らない）。 書式バーと右クリックのフライアウトは「代表色」と「ColorPicker」のタブを出します。
@@ -53,6 +54,7 @@
 
 - 枠線・吹き出しの追加・移動・サイズ変更・削除
 - しっぽ（吹き出し口）の先端のドラッグ（本体と独立）
+- しっぽの辺は**自動（先端のある方向）**が既定。 外観の編集で 上 / 右 / 下 / 左 へ固定できる
 - 本文のその場編集（キャレット・選択範囲・IME 対応）
 - 文字単位の書式（フォント・大きさ・色・太字・斜体・下線・取り消し線）
 - 右クリックによる外観・重なり順の編集
