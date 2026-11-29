@@ -867,4 +867,62 @@ public class MarqueeSessionTests
             Assert.NotEqual(MarqueeCursorKind.Default, MarqueeSession.ToCursorKind(handle));
         }
     }
+
+    // ====================================================================
+    // ハンドルのヒット範囲（カーソル形状が変わる範囲と押下で掴める範囲の一致）
+    // ====================================================================
+
+    /// <summary>ハンドルの種別と、選択矩形 <c>(50, 50, 100, 80)</c> での位置を列挙する。</summary>
+    /// <returns>ハンドル種別と位置の組み合わせ。</returns>
+    private static IEnumerable<(MarqueeHitTarget Handle, EsPoint Position)> HandlePositions()
+    {
+        yield return (MarqueeHitTarget.TopLeft, new EsPoint(50, 50));
+        yield return (MarqueeHitTarget.TopRight, new EsPoint(150, 50));
+        yield return (MarqueeHitTarget.BottomLeft, new EsPoint(50, 130));
+        yield return (MarqueeHitTarget.BottomRight, new EsPoint(150, 130));
+        yield return (MarqueeHitTarget.TopCenter, new EsPoint(100, 50));
+        yield return (MarqueeHitTarget.BottomCenter, new EsPoint(100, 130));
+        yield return (MarqueeHitTarget.MiddleLeft, new EsPoint(50, 90));
+        yield return (MarqueeHitTarget.MiddleRight, new EsPoint(150, 90));
+    }
+
+    /// <summary>
+    /// ホバー時のカーソル形状がハンドルの種別へ変わる範囲と、押下でそのハンドルを掴める範囲が一致することを検証する。
+    /// </summary>
+    /// <remarks>
+    /// ヒット半径（既定 12 DIP）の内外を挟む±13 の格子で、8 方向すべてのハンドルについて確かめる。<br/>
+    /// 「カーソルが変わるのに掴めない」「掴めるのにカーソルが変わらない」のどちらも起きないことが要件である。
+    /// </remarks>
+    [Fact]
+    internal void Move_カーソルの変わる範囲と押下で掴める範囲が一致する()
+    {
+        var selection = new EsRect(50, 50, 100, 80);
+        var offsets = new[] { -13, -12, -11, 0, 11, 12, 13 };
+
+        foreach (var (handle, position) in HandlePositions())
+        {
+            var expectedKind = MarqueeSession.ToCursorKind(handle);
+
+            foreach (var dx in offsets)
+            {
+                foreach (var dy in offsets)
+                {
+                    var probe = new EsPoint(position.X + dx, position.Y + dy);
+
+                    // ホバー時のカーソル形状（掴める範囲と同じヒット判定を使う）
+                    var hover = CreateSession(out _);
+                    hover.SetSelection(selection);
+                    var hoverFeedback = hover.Move(probe);
+                    Assert.True(hoverFeedback.ShouldUpdateCursorShape);
+
+                    // 同じ位置を押下したときにハンドルを掴むか（スナップはハンドルを掴んだときだけ要求される）
+                    var press = CreateSession(out _);
+                    press.SetSelection(selection);
+                    var grabbedHandle = press.Press(probe, clickCount: 1).Cursor.HasFlag(MarqueeCursorActions.MoveTo);
+
+                    Assert.Equal(grabbedHandle, hoverFeedback.CursorKind == expectedKind);
+                }
+            }
+        }
+    }
 }
