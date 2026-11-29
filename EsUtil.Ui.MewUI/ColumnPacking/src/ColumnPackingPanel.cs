@@ -338,6 +338,20 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         UpdateLayoutResultProperties();
     }
 
+    /// <inheritdoc/>
+    /// <remarks>
+    /// <b>子の並びが変わったら計算結果を捨てる</b>: 本パネルは <see cref="ColumnPacker"/> を
+    /// 子の実寸から作り、以降は使い回す（<c>Layout ??=</c>）。 捨てないと、項目を差し替えても
+    /// 前の項目数・前の実寸のまま配置し続ける（<see cref="DualSourceItemsPanel.SetItems"/> で実測）。
+    /// </remarks>
+    protected override void OnChildrenRebuilt()
+    {
+        base.OnChildrenRebuilt();
+
+        Layout = null;
+        UpdateLayoutResultProperties();
+    }
+
     /// <summary><b>ItemTemplate が変更されたときに呼び出されます</b></summary>
     /// <remarks>
     /// ベースクラスが子を作り直した後に実行されます。

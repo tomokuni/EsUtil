@@ -126,8 +126,13 @@ internal static class MainWindow
         // 100 件以上を並べる（例外が出ず、スクロールなしで配置が完了することを確かめる）
         void UseManyItems()
         {
+            logger.LogInformation("「項目を 200 件にする」を実行します。");
             itemCount = 200;
             RebuildItems();
+            var text = string.Create(
+                CultureInfo.InvariantCulture,
+                $"項目を 200 件にしました。 子={panel.Children.Count} 件 ItemsSource={(panel.ItemsSource is null ? "null" : "設定済み")}");
+            logger.Log(LogLevel.Information, default, text, null, static (state, _) => state);
             // 子を作り直した後にもう一度配置を要求する（作り直しの途中では再レイアウトが起きないことがある）
             panel.InvalidateMeasure();
             status.Text = $"項目を 200 件にしました。 "
