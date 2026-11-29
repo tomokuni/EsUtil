@@ -8,6 +8,7 @@ using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Feature.StyledText;
 using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Ui.WinForms.StyledText;
+using EsUtil.Ui.WinForms.Interop.Native;
 
 namespace EsUtil.Ui.WinForms.Annotation;
 
@@ -518,9 +519,24 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
 
         window.SuspendLayout();
         window.Controls.Clear();
-        content.Dock = DockStyle.Fill;
+
+        // **外観のパネルは中身の寸法をそのまま窓の寸法にする**: 中身は自分の寸法（236×320）を持つが、
+        // Dock.Fill のまま AutoSize の窓へ入れると、窓が中身の寸法を測れず 2×2 に潰れる（実測）。
+        // 書式バーは中身が推奨寸法を返すため、従来どおり AutoSize に任せる。
+        if (kind == AnnotationPanelKind.FormatBar)
+        {
+            window.AutoSize = true;
+            window.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            content.Dock = DockStyle.Fill;
+        }
+        else
+        {
+            window.AutoSize = false;
+            window.ClientSize = content.Size;
+        }
+
         window.Controls.Add(content);
-        window.ResumeLayout();
+        window.ResumeLayout(performLayout: true);
 
         ApplyPosition(kind, position);
         if (!window.Visible)
@@ -809,6 +825,13 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
     /// <returns>実寸。 まだ出していない場合は中身の希望寸法。</returns>
     private EsSize MeasurePanel(AnnotationPanelKind kind)
     {
+        // **作った窓の寸法を使う**: 中身の寸法は窓ごとに決まる（外観のパネルは中身が自分の寸法を持つ）。
+        // 隠している間も窓の寸法は残るため、出し直したときも同じ大きさで収められる。
+        if (_windows.TryGetValue(kind, out var window) && window.Width > 0)
+        {
+            return new EsSize(window.Width, window.Height);
+        }
+
         if (kind != AnnotationPanelKind.FormatBar)
         {
             return default;
@@ -843,7 +866,9 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
 
         BeginInvoke(() =>
         {
-            if (_stylePanel.IsOpen)
+            // **ポップアップなら閉じない**: 色の一覧やメニューは別のウィンドウなのでフォーカスが外れる。
+            // 前面がこのプロセスのポップアップなら、利用者はまだパネルを操作している（閉じると一覧ごと消える）。
+            if (_stylePanel.IsOpen && !WindowInterop.IsForegroundOwnedPopup((uint)Environment.ProcessId))
             {
                 _stylePanel.Close();
             }

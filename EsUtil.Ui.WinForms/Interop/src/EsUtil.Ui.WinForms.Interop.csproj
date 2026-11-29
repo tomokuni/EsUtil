@@ -21,6 +21,8 @@
     <InternalsVisibleTo Include="EsUtil.Ui.WinForms.Interop.Tests" />
     <!-- 本文コントロールは IME（imm32）の呼び出しを本アセンブリの内部型へ委ねる -->
     <InternalsVisibleTo Include="EsUtil.Ui.WinForms.StyledText" />
+    <!-- 注釈の編集パネルは前面のウィンドウ（user32）の照会を本アセンブリの内部型へ委ねる -->
+    <InternalsVisibleTo Include="EsUtil.Ui.WinForms.Annotation" />
   </ItemGroup>
 
 </Project>
