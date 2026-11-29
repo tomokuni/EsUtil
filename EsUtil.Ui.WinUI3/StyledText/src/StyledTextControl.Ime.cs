@@ -57,7 +57,10 @@ public sealed partial class StyledTextControl
             VerticalAlignment = VerticalAlignment.Top,
         };
 
-        sink.KeyDown += OnImeSinkKeyDown;
+        // **処理済みのキーも受け取る**: 入力欄（TextBox）は Ctrl+A・矢印・Backspace などを
+        // 自分で処理して「処理済み」にするため、通常の購読では本文へ転送されない（実測）。
+        // 購読は 1 つだけにする（2 つ登録すると 1 回の押下で 2 回動く）。
+        sink.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnImeSinkKeyDown), handledEventsToo: true);
         sink.TextChanged += OnImeSinkTextChanged;
         sink.TextCompositionStarted += OnImeSinkCompositionStarted;
         sink.TextCompositionChanged += OnImeSinkCompositionChanged;
@@ -93,7 +96,7 @@ public sealed partial class StyledTextControl
         }
 
         Children.Remove(sink);
-        sink.KeyDown -= OnImeSinkKeyDown;
+        sink.RemoveHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnImeSinkKeyDown));
         sink.TextChanged -= OnImeSinkTextChanged;
         sink.TextCompositionStarted -= OnImeSinkCompositionStarted;
         sink.TextCompositionChanged -= OnImeSinkCompositionChanged;
