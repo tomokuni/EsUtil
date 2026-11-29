@@ -88,9 +88,11 @@ public sealed partial class AnnotationLayerControl
                 // 位置計算でレイアウトを作り直すと、丸めやキャッシュの差で位置が食い違う。
                 // 生成器を 1 つ渡す。
                 var layouts = new StyledText.TextLayoutCache();
+                var editingId = _session.IsEditing ? _session.SelectedId : null;
                 foreach (var shape in plan.Shapes)
                 {
-                    AnnotationPainter.DrawShape(context, shape, layouts.Create);
+                    // **編集中の本文は本文コントロールが描く**: ここでも描くと変換中の文字列が 2 重に写る
+                    AnnotationPainter.DrawShape(context, shape, layouts.Create, !string.Equals(shape.Id, editingId, StringComparison.Ordinal));
                 }
 
 

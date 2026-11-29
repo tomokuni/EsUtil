@@ -18,8 +18,16 @@ internal static class AnnotationPainter
     /// <param name="context">描画先。</param>
     /// <param name="shape">描画計画。</param>
     /// <param name="layouts">文字のレイアウトを取得する関数（同じフレームでは同じ実体を返す）。</param>
+    /// <param name="drawText">本文を描く場合は <see langword="true"/>。</param>
+    /// <remarks>
+    /// <b>編集中の本文は描かない</b>: 編集中は本文コントロールが重ねて文字・選択範囲・変換中の文字列を描く。
+    /// ここでも描くと、変換中の文字列だけが後ろの行から押し出されて 2 重に写る（実測）。
+    /// </remarks>
     internal static void DrawShape(
-        IGraphicsContext context, AnnotationShapePlan shape, Func<string, TextStyle, ITextLayout> layouts)
+        IGraphicsContext context,
+        AnnotationShapePlan shape,
+        Func<string, TextStyle, ITextLayout> layouts,
+        bool drawText = true)
     {
         ArgumentNullException.ThrowIfNull(layouts);
         var fill = shape.HasFill ? StyledText.RichTextPainter.ToMewColor(shape.Fill) : (Color?)null;
@@ -45,6 +53,11 @@ internal static class AnnotationPainter
 
         // **文字の描画は本文コントロールと同じ実装を使う**: 注釈に写しを持つと、行のベースラインや
         // 下線の位置が片方だけ直したときに食い違う。
+        if (!drawText)
+        {
+            return;
+        }
+
         foreach (var line in shape.Lines)
         {
             StyledText.RichTextPainter.DrawLine(context, line, layouts);
