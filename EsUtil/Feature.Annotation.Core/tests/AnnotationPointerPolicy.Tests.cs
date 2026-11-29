@@ -80,6 +80,37 @@ public sealed class AnnotationPointerPolicyTests
         Assert.Equal(AnnotationPointerKind.Tail, kind);
     }
 
+    /// <summary>サイズ変更になる範囲が、ハンドルの矩形そのものである（広すぎも狭すぎもしない）。</summary>
+    /// <remarks>
+    /// 押下の判断とポインターの形の判断は同じ <c>resolve</c> を通るため、範囲が矩形と一致すれば<br/>
+    /// 「掴めないのにカーソルが変わる」「掴めるのにカーソルが変わらない」は起きない。
+    /// </remarks>
+    [Fact]
+    internal void Resolve_サイズ変更の範囲がハンドルの矩形と一致する()
+    {
+        var document = CreateDocument();
+        var selected = document.Items[0].Id;
+        var handles = new EsRect[8];
+        for (var i = 0; i < handles.Length; i++)
+        {
+            handles[i] = new EsRect(1000 + (i * 40), 1000, 8, 8);
+        }
+
+        // 右のハンドルの内外を 1 DIP 単位で挟む
+        var handle = handles[4];
+        foreach (var dx in new[] { -1.0, 0.0, 4.0, 7.9, 8.1 })
+        {
+            foreach (var dy in new[] { -1.0, 0.0, 4.0, 7.9, 8.1 })
+            {
+                var point = new EsPoint(handle.X + dx, handle.Y + dy);
+                var kind = AnnotationPointerPolicy.Resolve(
+                    document, selected, new EsPoint(0, 0), point, handles, 0);
+
+                Assert.Equal(handle.Contains(point), AnnotationPointerPolicy.IsResize(kind));
+            }
+        }
+    }
+
     /// <summary>吹き出しと枠線を持つ文書を作る。</summary>
     /// <returns>文書。</returns>
     private static AnnotationDocument CreateDocument()
