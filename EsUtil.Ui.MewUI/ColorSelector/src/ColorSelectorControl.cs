@@ -659,13 +659,8 @@ public sealed class ColorSelectorControl : Grid
     {
         if (_textFormat == ColorTextFormat.NameWithAlpha && ResolveCustomName(normalized) is { } name)
         {
-            return ColorString.TryParse(normalized, out var color, out _) && color.A < 255
-                ? string.Concat(
-                    name,
-                    "+",
-                    ((int)Math.Round(color.A * 100.0 / 255.0)).ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    "%")
-                : name;
+            // 不透明度は書かれた値とアルファの両方を見る（規則は ColorString が単一所有する）
+            return ColorString.FormatWithName(normalized, name);
         }
 
         return ColorString.ToText(normalized, _textFormat);

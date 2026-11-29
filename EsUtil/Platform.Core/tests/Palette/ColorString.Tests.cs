@@ -86,6 +86,20 @@ public class ColorStringTests
     internal void ToDisplayText_nullは空文字を返す()
         => Assert.Equal(string.Empty, ColorString.ToDisplayText(null));
 
+    /// <summary>色名と不透明度を組み立てる（不透明度は書かれた値とアルファの両方を見る）。</summary>
+    [Theory]
+    [InlineData("#FFFF0000", "枠線の赤", "枠線の赤")]
+    [InlineData("#80FF0000", "枠線の赤", "枠線の赤+50%")]
+    [InlineData("#FFFF0000+25%", "枠線の赤", "枠線の赤+25%")]
+    [InlineData("#80FF0000+100%", "枠線の赤", "枠線の赤")]
+    [InlineData("Red", "枠線の赤", "枠線の赤")]
+    internal void FormatWithName_色名と不透明度を組み立てる(string text, string name, string expected)
+        => Assert.Equal(expected, ColorString.FormatWithName(text, name));
+
+    [Fact]
+    internal void FormatWithName_色名が無ければ画面表示と同じ()
+        => Assert.Equal("Red+50%", ColorString.FormatWithName("#80FF0000", null));
+
     [Theory]
     [InlineData("Red", ColorTextFormat.NameWithAlpha, "Red")]
     [InlineData("#80FF0000", ColorTextFormat.NameWithAlpha, "Red+50%")]

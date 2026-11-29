@@ -41,6 +41,8 @@ WinUI 3 版の注釈レイヤーが公開する API の一覧です。 操作と
 | `Document` / `SelectedId` / `Selected` | 注釈の文書と選択 |
 | `DraftDefaults` | 新規作成時の外観・書式 |
 | `HandleSize` / `HandleHitRadius` | 選択枠のハンドルの一辺の大きさ・掴む半径（DIP） |
+| `HandleBorderThickness` | ハンドルの枠線の太さ（DIP。 既定は 1.5） |
+| `SelectionAppearance` | 選択枠の外観（枠線・ハンドルの色と太さ。 `MarqueeAppearance`）。 既定は `MarqueeAppearance.OutlineOnly`。 暗転・ラベル・始点マーカーは常に出さない（`AsOutlineOnly` で補正する。 注釈ごとの `Appearance` とは別） |
 | `ColorTextFormat` | 書式バー・フライアウトの色の表記 |
 | `Log` / `LogPrefix` | ログの出力先と接頭辞（コアと提示層で共有する） |
 | `Presenter` | 描画計画を解決する提示層（ログと接頭辞を共有する） |
@@ -49,7 +51,7 @@ WinUI 3 版の注釈レイヤーが公開する API の一覧です。 操作と
 | `DeleteSelected()` / `SetSelectedText(text)` | 削除と本文の置き換え |
 | `ApplyStyle(...)` / `TransformStyle(...)` | 選択範囲の書式の差し替え・属性だけの変更 |
 | `SelectedTextStyle` / `SelectedTextMatches(match)` | 選択範囲の書式（書式バーの現在値）・すべての文字が条件を満たすか |
-| `TransformSelectedAppearance(...)` / `TransformSelectedTail(...)` / `SetSelectedBodyPadding(...)` | 外観・しっぽ・本文の余白の変更 |
+| `TransformSelectedAppearance(...)` / `TransformSelectedTail(...)` / `SetSelectedBodyPadding(...)` | 外観・しっぽ・本文の余白の変更（しっぽの辺は **自動** / 上 / 右 / 下 / 左。 既定は自動で、先端のある方向の辺になる） |
 | `BringSelectedToFront()` / `SendSelectedToBack()` | 重なり順の変更 |
 | `Undo()` / `Redo()` / `CanUndo` / `CanRedo` | 元に戻す・やり直す（1 操作 = 1 手） |
 | `BeginEdit()` / `EndEdit()` / `IsEditing` | 本文のその場編集の開始・終了（入力欄を重ねず、キャレットと選択範囲を描く） |

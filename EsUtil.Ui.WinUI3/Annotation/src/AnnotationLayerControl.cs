@@ -73,7 +73,7 @@ public sealed partial class AnnotationLayerControl : Grid
     private AnnotationViewTransform? _frozenTransform;
 
     /// <summary>選択枠の外観（暗転・ラベル・マーカーは使わない）。</summary>
-    private static readonly MarqueeAppearance s_marqueeAppearance = MarqueeAppearance.OutlineOnly;
+    private MarqueeAppearance _selectionAppearance = MarqueeAppearance.OutlineOnly;
 
     /// <summary>直近に描いた選択枠のハンドル（DIP。 ポインターの形を決めるのに使う）。</summary>
     private IReadOnlyList<EsRect>? _handleDipRects;
@@ -98,7 +98,7 @@ public sealed partial class AnnotationLayerControl : Grid
         _session.Subscribe(OnSessionChanged);
         _marquee = new MarqueePresenter(new AnnotationMarqueeEffects(this))
         {
-            Appearance = s_marqueeAppearance,
+            Appearance = _selectionAppearance,
         };
         _marquee.SetCoordTransform(CoordinateTransform);
         _marquee.Subscribe(OnMarqueeNotice);
@@ -321,6 +321,37 @@ public sealed partial class AnnotationLayerControl : Grid
         set
         {
             _marquee.Options = _marquee.Options with { HandleSize = value };
+            InvalidateRender();
+        }
+    }
+
+    /// <summary>選択枠のハンドルの枠線の太さ（DIP）を取得または設定する。</summary>
+    /// <value>既定は 1.5。</value>
+    public double HandleBorderThickness
+    {
+        get => _marquee.Options.HandleBorderThickness;
+        set
+        {
+            _marquee.Options = _marquee.Options with { HandleBorderThickness = value };
+            InvalidateRender();
+        }
+    }
+
+    /// <summary>選択枠の外観（枠線・ハンドルの色と太さ）を取得または設定する。</summary>
+    /// <value>外観。 既定は <see cref="MarqueeAppearance.OutlineOnly"/>（枠とハンドルだけを描く）。</value>
+    /// <remarks>
+    /// <b>枠線とハンドルの色・枠線の太さは本値が単一所有する</b>（注釈ごとの外観
+    /// <see cref="AnnotationAppearance"/> とは別であり、既存の注釈の見た目は変わらない）。<br/>
+    /// <b>暗転・ラベル・始点マーカーは常に出さない</b>（<see cref="MarqueeAppearance.AsOutlineOnly"/> で補正する）。
+    /// ハンドルの大きさと掴む半径は <see cref="HandleSize"/> / <see cref="HandleHitRadius"/> が決める。
+    /// </remarks>
+    public MarqueeAppearance SelectionAppearance
+    {
+        get => _selectionAppearance;
+        set
+        {
+            _marquee.Appearance = value.AsOutlineOnly();
+            _selectionAppearance = _marquee.Appearance;
             InvalidateRender();
         }
     }

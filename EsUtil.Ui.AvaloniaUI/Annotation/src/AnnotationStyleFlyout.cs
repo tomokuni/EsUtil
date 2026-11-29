@@ -111,8 +111,8 @@ internal static class AnnotationStyleFlyout
         panel.Children.Add(AnnotationEditorControls.ChoiceRow(
             AnnotationBubbleEdgeCatalog.Label,
             [.. AnnotationBubbleEdgeCatalog.Options],
-            (int)bubble.Tail.BaseEdge,
-            index => owner.TransformSelectedTail(tail => tail with { BaseEdge = (BubbleEdge)index })));
+            AnnotationBubbleEdgeCatalog.ToIndex(bubble.Tail.BaseEdge),
+            index => owner.TransformSelectedTail(tail => tail with { BaseEdge = AnnotationBubbleEdgeCatalog.ToEdge(index) })));
 
         return panel;
     }

@@ -129,13 +129,15 @@ internal static class AnnotationPainter
     /// <param name="handleRects">ハンドルの矩形（DIP）。</param>
     /// <param name="handleColor">ハンドルの塗り。</param>
     /// <param name="handleBorderColor">ハンドルの枠線の色。</param>
+    /// <param name="handleBorderThickness">ハンドルの枠線の太さ（DIP）。</param>
     internal static void DrawSelection(
         Canvas canvas,
         IReadOnlyList<EsRect> borderRects,
         DrawingColor borderColor,
         IReadOnlyList<EsRect>? handleRects,
         DrawingColor handleColor,
-        DrawingColor handleBorderColor)
+        DrawingColor handleBorderColor,
+        double handleBorderThickness)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(borderRects);
@@ -171,7 +173,7 @@ internal static class AnnotationPainter
                 Height = rect.Height,
                 Fill = fill,
                 Stroke = stroke,
-                StrokeThickness = 1,
+                StrokeThickness = handleBorderThickness,
             };
 
             Canvas.SetLeft(handle, rect.X);

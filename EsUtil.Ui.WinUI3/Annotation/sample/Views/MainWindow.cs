@@ -6,7 +6,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using EsUtil.Feature.Annotation.Core.Defaults;
+using EsUtil.Feature.Marquee;
 using EsUtil.Feature.StyledText;
+using EsUtil.Ui.WinUI3.ColorSelector;
 using EsUtil.Feature.StyledText.Core.Defaults;
 using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Platform.Core.Palette;
@@ -36,6 +38,12 @@ public sealed class MainWindow : Window
     /// <summary>注釈ファイルを書き出す元画像のパス（保存と読み込みで同じパスを使う）。</summary>
     private static readonly string s_imagePath =
         Path.Combine(Path.GetTempPath(), "esutil-annotation-sample.png");
+
+    /// <summary>選択枠の色の既定値（透明。 色を選ぶまで選択枠は見えない）。</summary>
+    private const string DefaultSelectionColor = "#00000000";
+
+    /// <summary>選択枠の色を選ぶ ColorSelector（「既定に戻す」で値を書き戻すために保持する）。</summary>
+    private ColorSelectorControl? _selectionSelector;
 
     /// <summary>ウィンドウを初期化する。</summary>
     public MainWindow()
@@ -98,6 +106,13 @@ public sealed class MainWindow : Window
                 SampleSettings.Slider("表示倍率", 1.0, 0.5, 4.0, 0.25, true, ApplyZoom),
                 SampleSettings.Slider("行間の倍率", AnnotationPresenter.LineHeightFactorDefault, 1.0, 2.0, 0.05, true,
                     value => layer.LineHeightFactor = value),
+                SampleSettings.Slider("選択枠の枠線の太さ", MarqueeAppearance.Default.BorderThickness, 1, 8, 1, true,
+                    value => layer.SelectionAppearance = layer.SelectionAppearance with { BorderThickness = value }),
+                SampleSettings.Slider("ハンドルの大きさ", MarqueeOptions.Default.HandleSize, 6, 24, 2, true,
+                    value => layer.HandleSize = value),
+                SampleSettings.Slider("ハンドルの枠線の太さ", MarqueeOptions.Default.HandleBorderThickness, 1, 6, 0.5, true,
+                    value => layer.HandleBorderThickness = value),
+                SelectionColorRow(),
                 SampleSettings.Slider("枠線の太さ", defaults.FrameAppearance.BorderThickness, 1, 16, 1, true,
                     value => ApplyDraft(draft => draft with { FrameAppearance = draft.FrameAppearance with { BorderThickness = value } })),
                 SampleSettings.Slider("本文の文字サイズ", defaults.TextStyle.FontSize, 8, 96, 1, true,
@@ -147,6 +162,10 @@ public sealed class MainWindow : Window
                     ("本文の余白を 12 に", () => layer.SetSelectedBodyPadding(12)),
                     ("しっぽの幅を 30 に", () => layer.TransformSelectedTail(static tail => tail with { Width = 30 })),
                     ("外観の枠線を 3 に", () => layer.TransformSelectedAppearance(static appearance => appearance with { BorderThickness = 3 }))),
+                SampleSettings.Buttons(
+                    ("しっぽの辺を自動に", () => layer.TransformSelectedTail(static tail => tail with { BaseEdge = BubbleEdge.Auto })),
+                    ("しっぽの辺を下に", () => layer.TransformSelectedTail(static tail => tail with { BaseEdge = BubbleEdge.Bottom })),
+                    ("選択枠の色を既定に", ResetSelectionColor)),
                 SampleSettings.Buttons(
                     ("外観パネルを表示", () => layer.ShowStyleEditor()),
                     ("外観パネルを閉じる", () => editor.CloseStylePanel()),
@@ -236,6 +255,54 @@ public sealed class MainWindow : Window
         {
             defaults = update(defaults);
             layer.DraftDefaults = defaults;
+        }
+
+        // 選択枠とハンドルの色を変える（注釈ごとの外観とは別。 ハンドルの塗りは白のまま）
+        void ApplySelectionColor(System.Drawing.Color color)
+        {
+            layer.SelectionAppearance = layer.SelectionAppearance with
+            {
+                BorderColor = color,
+                HandleBorderColor = color,
+            };
+        }
+
+        // 色の選択を ColorSelector で行う（代表色と「ColorPicker」のタブを出す）
+        UIElement SelectionColorRow()
+        {
+            var selector = new ColorSelectorControl
+            {
+                SelectedColor = DefaultSelectionColor,
+                Width = SampleSettings.EditorWidth,
+                Log = logger,
+                LogPrefix = "[ColorSelector]",
+            };
+            AnnotationPalette.Configure(selector, showPicker: true);
+            selector.SelectedColorChanged += (_, _) =>
+            {
+                if (EsUtil.Platform.Core.Imaging.DrawingColorExtensions.TryParseHexText(selector.SelectedColor, out var color))
+                {
+                    ApplySelectionColor(color);
+                }
+            };
+
+            // 既定値（透明）を起動時にも適用する（選択枠は色を選ぶまで見えない）
+            ApplySelectionColor(System.Drawing.Color.Transparent);
+
+            // 「既定に戻す」ボタンが選択中の色を書き戻せるようにする
+            _selectionSelector = selector;
+            return SampleSettings.Row("選択枠の色", selector);
+        }
+
+        // 選択枠の色を既定へ戻す（ColorSelector の値を変えると選択の通知で外観へ反映される）
+        void ResetSelectionColor()
+        {
+            if (_selectionSelector is { } selector)
+            {
+                selector.SelectedColor = DefaultSelectionColor;
+            }
+
+            ApplySelectionColor(System.Drawing.Color.Transparent);
         }
 
         // 書式バーに出す項目を変える（作り直しと出し直しはパネルが行う。 表示中でも差し替えられる）

@@ -100,6 +100,49 @@ public class MarqueeAppearanceTests
         Assert.Equal(new MarqueeAppearance(), MarqueeAppearance.Default);
     }
 
+    /// <summary>枠だけの外観は、色を変えてもマスク・ラベル・始点マーカーを出さないことを検証する。</summary>
+    [Fact]
+    internal void 枠だけの外観は色を変えても装飾を出さない()
+    {
+        var outline = MarqueeAppearance.Default with
+        {
+            HandleColor = DrawingColor.Red,
+            BorderColor = DrawingColor.Blue,
+            BorderThickness = 3,
+        };
+
+        var resolved = outline.AsOutlineOnly();
+
+        // 色と太さは指定値を保つ
+        Assert.Equal(DrawingColor.Red, resolved.HandleColor);
+        Assert.Equal(DrawingColor.Blue, resolved.BorderColor);
+        Assert.Equal(3, resolved.BorderThickness);
+
+        // 装飾（マスク・ラベル・始点マーカー）は出さない
+        Assert.False(resolved.ShowOuterMask);
+        Assert.False(resolved.ShowInnerMask);
+        Assert.False(resolved.ShowMarker);
+        Assert.False(resolved.ShowSizeLabel);
+        Assert.False(resolved.ShowCoordLabel);
+    }
+
+    /// <summary>枠線とハンドルの表示可否は指定値を保つことを検証する。</summary>
+    [Fact]
+    internal void 枠だけの外観は枠線とハンドルの表示可否を保つ()
+    {
+        var resolved = (MarqueeAppearance.Default with { ShowBorder = false, ShowHandles = false }).AsOutlineOnly();
+
+        Assert.False(resolved.ShowBorder);
+        Assert.False(resolved.ShowHandles);
+    }
+
+    /// <summary>既定の枠だけの外観が枠だけの外観と同じ値であることを検証する。</summary>
+    [Fact]
+    internal void OutlineOnlyは既定値から枠だけにした値と同じである()
+    {
+        Assert.Equal(MarqueeAppearance.Default.AsOutlineOnly(), MarqueeAppearance.OutlineOnly);
+    }
+
     /// <summary>サイズラベルの表示可否が設定値と注目矩形の有無の両方で決まることを検証する。</summary>
     /// <param name="showSizeLabel">表示の設定値。</param>
     /// <param name="hasFocusRect">注目矩形があるかどうか。</param>

@@ -167,6 +167,56 @@ public static class ColorString
     /// <remarks>不透明度はアルファとして統合される（保存値の形式である）。</remarks>
     public static string ToArgbHex(DrawingColor color) => color.ToHexText();
 
+    /// <summary>色文字列を、利用者が付けた色名と不透明度で表す。</summary>
+    /// <param name="text">保存値（例: <c>#80FF0000</c>）。 null 可。</param>
+    /// <param name="name">利用者が付けた色名。 null または空白の場合は <see cref="ToDisplayText"/> と同じ。</param>
+    /// <returns>色名と不透明度（例: <c>枠線の赤+50%</c>）。 不透明度が 100% のときは色名だけ。</returns>
+    /// <remarks>
+    /// <b>不透明度は書かれた値とアルファの両方を見る</b>: <c>+{n}%</c> がある入力はその値、無い入力（<c>#AARRGGBB</c> など）は
+    /// アルファを不透明度として扱う（<see cref="ToDisplayText"/> と同じ規則）。 <see cref="TryParse"/> の
+    /// <c>opacity</c> は「書かれた不透明度」であり、<c>#80FF0000</c> では 1.0 になるため、表示には本メソッドを使う。<br/>
+    /// <b>色名だけでは不透明度が伝わらない</b>ため、100% 以外では <c>+{n}%</c> を足す（100% では足さない）。
+    /// </remarks>
+    public static string FormatWithName(string? text, string? name)
+    {
+        if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(name))
+        {
+            return ToDisplayText(text);
+        }
+
+        if (!TryParseForDisplay(text, out _, out var opacity))
+        {
+            return name;
+        }
+
+        var percent = (int)Math.Round(opacity * 100);
+        return percent >= 100 ? name : string.Concat(name, "+", percent.ToString(CultureInfo.InvariantCulture), "%");
+    }
+
+    /// <summary>表示に使う色と不透明度を求める（<c>+{n}%</c> が無い入力はアルファを不透明度として扱う）。</summary>
+    /// <param name="text">保存値。</param>
+    /// <param name="color">解析した色。</param>
+    /// <param name="opacity">表示に使う不透明度（0.0〜1.0）。</param>
+    /// <returns>解析できた場合は <see langword="true"/>。</returns>
+    /// <remarks>
+    /// <b>不透明度の 2 つの書き方を 1 か所で解決する</b>（<c>+{n}%</c> 優先、無ければアルファ）。 画面表示の規則は
+    /// <see cref="ToDisplayText"/> と本メソッドだけが持ち、色選択コントロールは同じ判定を写さない。
+    /// </remarks>
+    private static bool TryParseForDisplay(string text, out DrawingColor color, out double opacity)
+    {
+        if (!TryParse(text, out color, out opacity))
+        {
+            return false;
+        }
+
+        if (!text.Contains('+', StringComparison.Ordinal))
+        {
+            opacity = color.A / 255.0;
+        }
+
+        return true;
+    }
+
     /// <summary>色文字列を解析する本体（キャッシュを持たない）。</summary>
     /// <param name="text">解析する文字列（空白は呼び出し側で除外済み）。</param>
     /// <param name="color">解析した色。</param>
@@ -209,20 +259,7 @@ public static class ColorString
     /// <param name="text">保存値。</param>
     /// <returns>画面表示。</returns>
     private static string FormatDisplayText(string text)
-    {
-        if (!TryParse(text, out var color, out var opacity))
-        {
-            return text;
-        }
-
-        // 「+{n}%」が無い入力はアルファを不透明度として扱う
-        if (!text.Contains('+', StringComparison.Ordinal))
-        {
-            opacity = color.A / 255.0;
-        }
-
-        return Format(color, opacity);
-    }
+        => TryParseForDisplay(text, out var color, out var opacity) ? Format(color, opacity) : text;
 
     /// <summary>保存値を正規化する（キャッシュの生成関数）。</summary>
     /// <param name="text">入力。</param>

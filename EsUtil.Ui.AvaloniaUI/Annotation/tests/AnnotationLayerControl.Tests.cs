@@ -4,6 +4,7 @@ using EsUtil.Platform.Core.Imaging;
 using Xunit;
 using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Feature.Annotation.Core.Geometry;
+using EsUtil.Feature.Marquee;
 using EsUtil.Feature.StyledText.Core.Defaults;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation.Tests;
@@ -69,6 +70,27 @@ public class AnnotationLayerControlTests
         }
 
         Assert.True(hasAnnotationPixel, "注釈が合成画像へ描かれていない");
+    }
+
+    /// <summary>選択枠の外観を設定すると、装飾を出さない枠だけの外観になることを検証する。</summary>
+    /// <remarks>画像の上へ重ねる選択枠では、対象を隠す暗転やラベルは用途に合わない（常に出さない）。</remarks>
+    [AvaloniaFact]
+    internal void 選択枠の外観は枠だけに補正される()
+    {
+        var layer = CreateLayer(200, 120);
+
+        // 既定は枠とハンドルだけを描く外観
+        Assert.Equal(MarqueeAppearance.OutlineOnly, layer.SelectionAppearance);
+
+        layer.SelectionAppearance = MarqueeAppearance.Default with
+        {
+            HandleColor = System.Drawing.Color.Red,
+            ShowOuterMask = true,
+        };
+
+        Assert.Equal(System.Drawing.Color.Red, layer.SelectionAppearance.HandleColor);
+        Assert.False(layer.SelectionAppearance.ShowOuterMask);
+        Assert.False(layer.SelectionAppearance.ShowCoordLabel);
     }
 
     /// <summary>追加した注釈を元に戻すと消え、やり直すと戻る。</summary>

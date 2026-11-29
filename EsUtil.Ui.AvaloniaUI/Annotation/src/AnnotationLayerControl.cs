@@ -130,7 +130,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     private AnnotationViewTransform? _frozenTransform;
 
     /// <summary>選択枠の外観（暗転・ラベル・マーカーは使わない）。</summary>
-    private static readonly MarqueeAppearance s_marqueeAppearance = MarqueeAppearance.OutlineOnly;
+    private MarqueeAppearance _selectionAppearance = MarqueeAppearance.OutlineOnly;
 
     /// <summary>直近に描いた選択枠のハンドル（DIP。 ポインターの形を決めるのに使う）。</summary>
     private IReadOnlyList<EsRect>? _handleDipRects;
@@ -154,7 +154,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         ClipToBounds = true;
         _marquee = new MarqueePresenter(new AnnotationMarqueeEffects(this))
         {
-            Appearance = s_marqueeAppearance,
+            Appearance = _selectionAppearance,
         };
         _marquee.SetCoordTransform(CoordinateTransform);
         _marquee.Subscribe(OnMarqueeNotice);
@@ -303,6 +303,38 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         set
         {
             _marquee.Options = _marquee.Options with { HandleSize = value };
+            InvalidateVisual();
+        }
+    }
+
+    /// <summary>選択枠のハンドルの枠線の太さ（DIP）を取得または設定する。</summary>
+    /// <value>既定は 1.5。</value>
+    public double HandleBorderThickness
+    {
+        get => _marquee.Options.HandleBorderThickness;
+        set
+        {
+            _marquee.Options = _marquee.Options with { HandleBorderThickness = value };
+            InvalidateVisual();
+        }
+    }
+
+    /// <summary>選択枠の外観（枠線・ハンドルの色と太さ）を取得または設定する。</summary>
+    /// <value>外観。 既定は <see cref="MarqueeAppearance.OutlineOnly"/>（枠とハンドルだけを描く）。</value>
+    /// <remarks>
+    /// <b>枠線とハンドルの色・枠線の太さは本値が単一所有する</b>（注釈ごとの外観
+    /// <see cref="AnnotationAppearance"/> とは別であり、既存の注釈の見た目は変わらない）。<br/>
+    /// <b>暗転・ラベル・始点マーカーは常に出さない</b>（<see cref="MarqueeAppearance.AsOutlineOnly"/> で補正する。
+    /// 画像の上に重ねる注釈では、対象を隠す装飾は選択枠の用途に合わない）。
+    /// ハンドルの大きさと掴む半径は <see cref="HandleSize"/> / <see cref="HandleHitRadius"/> が決める。
+    /// </remarks>
+    public MarqueeAppearance SelectionAppearance
+    {
+        get => _selectionAppearance;
+        set
+        {
+            _marquee.Appearance = value.AsOutlineOnly();
+            _selectionAppearance = _marquee.Appearance;
             InvalidateVisual();
         }
     }
@@ -1367,10 +1399,12 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
             return;
         }
 
-        // 本体のハンドルと同じ外観にする（白の塗り + 灰色の枠。 色は Marquee の既定値を共有する）
+        // 本体のハンドルと同じ外観にする（選択枠の外観の色と太さを共有する）
         var size = HandleSize;
-        var fill = AnnotationPainter.ToBrush(MarqueeAppearance.Default.HandleColor);
-        var pen = new Pen(AnnotationPainter.ToBrush(MarqueeAppearance.Default.HandleBorderColor), 1);
+        var fill = AnnotationPainter.ToBrush(_selectionAppearance.HandleColor);
+        var pen = new Pen(
+            AnnotationPainter.ToBrush(_selectionAppearance.HandleBorderColor),
+            _marquee.Options.HandleBorderThickness);
         var rect = new Rect(center.X - (size / 2), center.Y - (size / 2), size, size);
         context.DrawRectangle(fill, pen, rect);
     }

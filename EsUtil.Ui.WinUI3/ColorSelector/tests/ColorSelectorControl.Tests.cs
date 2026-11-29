@@ -369,6 +369,24 @@ public class ColorSelectorControlTests
             "枠線の赤+50%",
             ColorSelectorControl.FormatDisplayText("#80DC2626+50%", ColorTextFormat.NameWithAlpha, CustomTabs()));
 
+    /// <summary>アルファだけを持つ保存値でも色名へ不透明度を足すことを検証する。</summary>
+    /// <remarks>
+    /// 入力欄の値は <c>#AARRGGBB</c>（<c>+{n}%</c> を含まない）であるため、書かれた不透明度だけを見ると
+    /// 不透明度が表示されない（100% 以外でも色名だけになる）。 不透明度はアルファからも求める。
+    /// </remarks>
+    [Fact]
+    internal void カスタムの色名にはアルファの不透明度を足す()
+        => Assert.Equal(
+            "枠線の赤+50%",
+            ColorSelectorControl.FormatDisplayText("#80DC2626", ColorTextFormat.NameWithAlpha, CustomTabs()));
+
+    /// <summary>不透明度が 100% のときは <c>+{n}%</c> を足さないことを検証する。</summary>
+    [Fact]
+    internal void カスタムの色名は不透明度100パーセントなら足さない()
+        => Assert.Equal(
+            "枠線の赤",
+            ColorSelectorControl.FormatDisplayText("#FFDC2626", ColorTextFormat.NameWithAlpha, CustomTabs()));
+
     /// <summary>カラーコードの表記では色名を使わないことを検証する。</summary>
     /// <remarks>表記の設定（<see cref="ColorTextFormat"/>）が優先される。</remarks>
     [Fact]

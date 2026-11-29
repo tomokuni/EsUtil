@@ -26,7 +26,7 @@ public static class AnnotationDraftDefaultsFactory
     /// <param name="fontSize">本文の文字の大きさ（元画像ピクセル）。</param>
     /// <param name="bodyPadding">本文の余白（元画像ピクセル）。</param>
     /// <param name="tailWidth">しっぽの幅（元画像ピクセル）。</param>
-    /// <param name="tailEdge">しっぽを出す辺。 省略すると下辺。</param>
+    /// <param name="tailEdge">しっぽを出す辺。 省略すると <see cref="AnnotationDefaults.TailEdgeDefault"/>（自動）。</param>
     /// <returns>新規作成時の既定値（安全域へ補正済み）。</returns>
     public static AnnotationDraftDefaults FromText(
         string? frameBorderColor,
@@ -39,7 +39,7 @@ public static class AnnotationDraftDefaultsFactory
         double fontSize,
         double bodyPadding,
         double tailWidth,
-        BubbleEdge tailEdge = BubbleEdge.Bottom)
+        BubbleEdge tailEdge = AnnotationDefaults.TailEdgeDefault)
         => new(
             new AnnotationAppearance(
                 Parse(frameBorderColor),

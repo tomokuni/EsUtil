@@ -90,9 +90,13 @@
 | メンバー | 説明 |
 | --- | --- |
 | `Tip` | しっぽの先端（絶対座標。 **本体と独立して動かせる**） |
-| `BaseEdge` / `BaseOffset` / `Width` | 付け根の辺・辺上の比率（0〜1）・付け根の幅（本体に追従する） |
-| `ResolveBase(body)` | 本体の矩形から付け根の 2 点を求める |
+| `BaseEdge` / `BaseOffset` / `Width` | 付け根の辺（**既定は `Auto`**）・辺上の比率（0〜1）・付け根の幅（本体に追従する）。 `Auto` のとき `BaseOffset` は使わない |
+| `ResolveEdge(body)` | しっぽが出る辺を解決する（`Auto` は**先端のある方向の辺**） |
+| `ResolveBase(body)` | 付け根を置く矩形から付け根の 2 点を求める（**線分は矩形の内側へ収める**。 `Auto` は先端を辺へ射影した位置） |
 | `Normalize()` | 幅と比率を安全域へ補正する |
+
+- **`BubbleEdge` の数値は保存済みファイルの互換のため変えません**（`Top=0` / `Right=1` / `Bottom=2` / `Left=3` / `Auto=4`）。 UI の選択肢は `AnnotationBubbleEdgeCatalog.ToEdge` / `ToIndex` で対応付けます（表示は「自動」が先頭）。
+- **付け根は枠の内側へ置きます**（枠線の太さの半分と角丸の半径だけ内側）。 先端が別の辺にあっても、もとの辺へ付け根の線が見えません。
 
 ## 6. 文字の書式（`EsUtil.Feature.StyledText`）
 
@@ -169,7 +173,7 @@
 | --- | --- |
 | `FrameAppearance` / `BubbleAppearance` | 枠線・吹き出しの既定の外観（枠線の色・太さ・内側の色・角丸） |
 | `TextStyle` | 本文の既定の書式 |
-| `BodyPadding` / `TailWidth` / `TailEdge` | 本文の余白・しっぽの幅・しっぽを出す辺 |
+| `BodyPadding` / `TailWidth` / `TailEdge` | 本文の余白・しっぽの幅・しっぽを出す辺（**既定は自動**） |
 | `Default` | `AnnotationDefaults` と同じ値 |
 
 ## 13. `AnnotationHistory`（クラス）

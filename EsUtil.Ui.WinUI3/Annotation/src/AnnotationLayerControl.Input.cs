@@ -125,7 +125,7 @@ public sealed partial class AnnotationLayerControl
         {
             AnnotationPainter.DrawSelection(
                 _selection, [], AnnotationDefaults.FrameAppearance.Border, null, AnnotationDefaults.FrameAppearance.Border,
-                AnnotationDefaults.FrameAppearance.Border);
+                AnnotationDefaults.FrameAppearance.Border, _marquee.Options.HandleBorderThickness);
             return;
         }
 
@@ -149,7 +149,7 @@ public sealed partial class AnnotationLayerControl
             {
                 Width = outline.Width,
                 Height = outline.Height,
-                Stroke = StyledText.RichTextPainter.ToBrush(s_marqueeAppearance.BorderColor),
+                Stroke = StyledText.RichTextPainter.ToBrush(_selectionAppearance.BorderColor),
                 StrokeThickness = AnnotationEditingOutline.Thickness,
                 StrokeDashArray = [.. AnnotationEditingOutline.DashPattern],
             };
@@ -180,7 +180,8 @@ public sealed partial class AnnotationLayerControl
             plan.Appearance.BorderColor,
             handles,
             plan.Appearance.HandleColor,
-            plan.Appearance.HandleBorderColor);
+            plan.Appearance.HandleBorderColor,
+            _marquee.Options.HandleBorderThickness);
 
         if (GetTailHandleCenterDip() is not { } center)
         {
@@ -194,7 +195,7 @@ public sealed partial class AnnotationLayerControl
             Height = size,
             Fill = StyledText.RichTextPainter.ToBrush(plan.Appearance.HandleColor),
             Stroke = StyledText.RichTextPainter.ToBrush(plan.Appearance.HandleBorderColor),
-            StrokeThickness = 1,
+            StrokeThickness = _marquee.Options.HandleBorderThickness,
         };
 
         Canvas.SetLeft(handle, center.X - (size / 2));

@@ -38,6 +38,12 @@ public static class EsColor
     /// <returns>指定の表記の文字列。 解析できない場合は入力そのもの。</returns>
     public static string ToText(string? text, ColorTextFormat format) => ColorString.ToText(text, format);
 
+    /// <summary>保存値を利用者が付けた色名で表示する（不透明度が 100% 以外なら <c>+{n}%</c> を足す）。</summary>
+    /// <param name="text">保存値。 null 可。</param>
+    /// <param name="name">利用者が付けた色名。 null または空白の場合は <see cref="ToDisplayText"/> と同じ。</param>
+    /// <returns>表示用の文字列。 解析できない場合は色名。</returns>
+    public static string FormatWithName(string? text, string? name) => ColorString.FormatWithName(text, name);
+
     /// <summary>色と不透明度を画面表示の形へ整形する。</summary>
     /// <param name="color">色。</param>
     /// <param name="opacity">不透明度（0.0〜1.0）。</param>

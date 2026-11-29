@@ -62,7 +62,7 @@ var composedPath = AnnotationJson.GetComposedPath(imagePath);   // <画像名>.a
 | `AnnotationCore` | **ファサード**（文書の生成・注釈の生成・JSON の読み書きと付随ファイルの保存・削除・ログ。 提示層を `Presenter` で共有する） |
 | `AnnotationDocument` | 注釈の集合（並び順が重なり順）・画像の寸法・JSON の版。 不変（変更は `With...` が新しい文書を返す） |
 | `FrameAnnotation` / `BubbleAnnotation` | 枠線（矩形 + 角丸）/ 吹き出し（本文 + しっぽ） |
-| `BubbleTail` / `BubbleEdge` | しっぽ（先端は本体と独立・付け根は本体の辺に追従） |
+| `BubbleTail` / `BubbleEdge` | しっぽ（先端は本体と独立・辺は既定で自動（先端から一番近い辺）・付け根は枠の内側へ置く） |
 | `RichText` / `TextRun` / `TextStyle` | 文字単位の書式（`EsUtil.Feature.StyledText.Core` が所有する。 フォント・大きさ・色・太字・斜体・下線・取り消し線） |
 | `AnnotationAppearance` | 注釈の外観（枠線の色・太さ・内側の色・角丸） |
 | `AnnotationPresenter` / `AnnotationDrawPlan` / `AnnotationShapePlan` | 折り返しと描画計画の解決 |

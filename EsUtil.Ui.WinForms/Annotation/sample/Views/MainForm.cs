@@ -5,6 +5,7 @@ using EsUtil.Ui.WinForms.Annotation.Sample.Imaging;
 using EsUtil.Ui.WinForms.SampleKit;
 using Microsoft.Extensions.Logging;
 using EsUtil.Feature.Annotation.Core.Defaults;
+using EsUtil.Feature.Marquee;
 using EsUtil.Feature.StyledText;
 using EsUtil.Feature.StyledText.Core.Defaults;
 using EsUtil.Feature.StyledText.Presenter.Formatting;
@@ -26,6 +27,9 @@ internal static class MainForm
 
     /// <summary>差し替え用の画像（押すたびに作ると解放されないため保持する）。</summary>
     private static EsReadOnlyBitmap? s_replacedImage;
+
+    /// <summary>選択枠の色を選ぶボタン（「既定に戻す」で色を書き戻すために保持する）。</summary>
+    private static Button? s_selectionButton;
 
     /// <summary>メイン フォームを生成する。</summary>
     /// <returns>生成したフォーム。</returns>
@@ -88,6 +92,13 @@ internal static class MainForm
             SampleSettings.Slider("表示倍率", 1.0, 0.5, 4.0, 0.25, true, ApplyZoom),
             SampleSettings.Slider("行間の倍率", AnnotationPresenter.LineHeightFactorDefault, 1.0, 2.0, 0.05, true,
                 value => layer.LineHeightFactor = value),
+            SampleSettings.Slider("選択枠の枠線の太さ", MarqueeAppearance.Default.BorderThickness, 1, 8, 1, true,
+                value => layer.SelectionAppearance = layer.SelectionAppearance with { BorderThickness = value }),
+            SampleSettings.Slider("ハンドルの大きさ", MarqueeOptions.Default.HandleSize, 6, 24, 2, true,
+                value => layer.HandleSize = value),
+            SampleSettings.Slider("ハンドルの枠線の太さ", MarqueeOptions.Default.HandleBorderThickness, 1, 6, 0.5, true,
+                value => layer.HandleBorderThickness = value, scale: 10),
+            SelectionColorRow(),
             SampleSettings.Slider("枠線の太さ", defaults.FrameAppearance.BorderThickness, 1, 16, 1, true,
                 value => ApplyDraft(draft => draft with { FrameAppearance = draft.FrameAppearance with { BorderThickness = value } })),
             SampleSettings.Slider("本文の文字サイズ", defaults.TextStyle.FontSize, 8, 96, 1, true,
@@ -139,6 +150,10 @@ internal static class MainForm
                 ("本文の余白を 24 に", () => layer.SetSelectedBodyPadding(24)),
                 ("しっぽの幅を 30 に", () => layer.TransformSelectedTail(static tail => tail with { Width = 30 })),
                 ("外観の枠線を 3 に", () => layer.TransformSelectedAppearance(static appearance => appearance with { BorderThickness = 3 }))),
+            SampleSettings.Buttons(
+                ("しっぽの辺を自動に", () => layer.TransformSelectedTail(static tail => tail with { BaseEdge = BubbleEdge.Auto })),
+                ("しっぽの辺を下に", () => layer.TransformSelectedTail(static tail => tail with { BaseEdge = BubbleEdge.Bottom })),
+                ("選択枠の色を既定に", ResetSelectionColor)),
             SampleSettings.Buttons(
                 ("外観パネルを表示", () => layer.ShowStyleEditor()),
                 ("外観パネルを閉じる", () => editor.CloseStylePanel()),
@@ -227,6 +242,69 @@ internal static class MainForm
         {
             defaults = update(defaults);
             layer.DraftDefaults = defaults;
+        }
+
+        // 選択枠とハンドルの色を変える（注釈ごとの外観とは別。 ハンドルの塗りは白のまま）
+        void ApplySelectionColor(Color color)
+        {
+            layer.SelectionAppearance = layer.SelectionAppearance with
+            {
+                BorderColor = color,
+                HandleBorderColor = color,
+            };
+        }
+
+        // 色を色ダイアログで選ぶ（WinForms には ColorSelector が無いため、色の入力は OS のダイアログを使う）
+        Control SelectionColorRow()
+        {
+            var button = new Button
+            {
+                Width = SampleSettings.EditorWidth,
+                Height = 24,
+                FlatStyle = FlatStyle.Flat,
+            };
+            button.FlatAppearance.BorderColor = Color.FromArgb(90, 90, 90);
+            ShowSelectionColor(button, Color.Transparent);
+
+            // 既定値（透明）を起動時にも適用する（選択枠は色を選ぶまで見えない）
+            ApplySelectionColor(Color.Transparent);
+
+            button.Click += (_, _) =>
+            {
+                // 透明のままでは色ダイアログの初期値にならないため、黒から選び始める
+                var current = button.BackColor.A == 0 ? Color.Black : button.BackColor;
+                using var dialog = new ColorDialog { Color = current, FullOpen = true };
+                if (dialog.ShowDialog(button) != DialogResult.OK)
+                {
+                    return;
+                }
+
+                ShowSelectionColor(button, dialog.Color);
+                ApplySelectionColor(dialog.Color);
+            };
+
+            // 「既定に戻す」ボタンが選択中の色を書き戻せるようにする
+            s_selectionButton = button;
+            return SampleSettings.Row("選択枠の色", button);
+        }
+
+        // 選択枠の色を既定（透明）へ戻す
+        void ResetSelectionColor()
+        {
+            if (s_selectionButton is { } button)
+            {
+                ShowSelectionColor(button, Color.Transparent);
+            }
+
+            ApplySelectionColor(Color.Transparent);
+        }
+
+        // 色のボタンへ現在の色を出す（透明は色を塗れないため、表記で示す）
+        static void ShowSelectionColor(Button button, Color color)
+        {
+            button.BackColor = color;
+            button.Text = color.A == 0 ? "#00000000" : string.Empty;
+            button.ForeColor = color.A == 0 ? Color.DimGray : SystemColors.ControlText;
         }
 
         // 書式バーに出す項目を変える（作り直しと出し直しはパネルが行う。 表示中でも差し替えられる）

@@ -72,8 +72,8 @@ internal sealed partial class AnnotationStylePanel : ContentControl
             panel.Children.Add(AnnotationEditorControls.ChoiceRow(
                 AnnotationBubbleEdgeCatalog.Label,
                 AnnotationBubbleEdgeCatalog.Options,
-                (int)bubble.Tail.BaseEdge,
-                value => _layer.TransformSelectedTail(tail => tail with { BaseEdge = (BubbleEdge)value })));
+                AnnotationBubbleEdgeCatalog.ToIndex(bubble.Tail.BaseEdge),
+                value => _layer.TransformSelectedTail(tail => tail with { BaseEdge = AnnotationBubbleEdgeCatalog.ToEdge(value) })));
         }
 
         panel.Children.Add(AnnotationEditorControls.Divider());
