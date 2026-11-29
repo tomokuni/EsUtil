@@ -62,6 +62,7 @@ public sealed partial class StyledTextControl : Canvas
         PointerMoved += OnEditorPointerMoved;
         PointerReleased += OnEditorPointerReleased;
         CharacterReceived += OnEditorCharacterReceived;
+        GotFocus += OnEditorGotFocus;
         SizeChanged += (_, _) => Redraw();
 
         // **読み込まれたら書式バーを出し直す**: 読み込まれる前は XamlRoot が無く、ポップアップを
@@ -325,10 +326,20 @@ public sealed partial class StyledTextControl : Canvas
         bar.SetKeyHandler(TryHandleEditingKey);
         bar.SetFocusRequest(() =>
         {
-            if (IsInputEnabled)
+            if (!IsInputEnabled)
             {
-                Focus(FocusState.Programmatic);
+                return;
             }
+
+            // **編集中は IME の受け口へ戻す**: 本コントロールがフォーカスを取ると IME の宛先が
+            // 無くなり、次の文字が変換されずに ASCII のまま本文へ入る（実測）。
+            if (IsEditing)
+            {
+                FocusImeSink();
+                return;
+            }
+
+            Focus(FocusState.Programmatic);
         });
         return bar;
     }
@@ -652,7 +663,7 @@ public sealed partial class StyledTextControl : Canvas
     /// <summary>本文・選択範囲・キャレットを並べ直す（子要素はすべて作り直す）。</summary>
     private void Redraw()
     {
-        Children.Clear();
+        RemoveVisualChildren();
         var scale = ResolveScale();
 
         // **変換中の文字列も本文として描く**（重ねて描くと既存の文字と二重になる）
@@ -704,6 +715,23 @@ public sealed partial class StyledTextControl : Canvas
         SetLeft(caretShape, caret.X * scale);
         SetTop(caretShape, caret.Y * scale);
         Children.Add(caretShape);
+    }
+
+    /// <summary>本文・選択範囲・キャレットの要素だけを消す（IME の受け口は残す）。</summary>
+    /// <remarks>
+    /// <b>受け口を消してはいけない</b>: 子をすべて消すと入力の受け口も木から外れてフォーカスが
+    /// 外れ、変換が始まらなくなる（実測。 ローマ字が変換されず ASCII のまま本文へ入る）。
+    /// 受け口は作り直さずに残し、描画の要素だけを消す。
+    /// </remarks>
+    private void RemoveVisualChildren()
+    {
+        for (var index = Children.Count - 1; index >= 0; index--)
+        {
+            if (!ReferenceEquals(Children[index], _imeSink))
+            {
+                Children.RemoveAt(index);
+            }
+        }
     }
 
     /// <summary>描画に使う本文を取得する（変換中の文字列を含む）。</summary>
@@ -811,6 +839,26 @@ public sealed partial class StyledTextControl : Canvas
         }
     }
 
+    /// <summary>キーと IME の宛先が本コントロール（または入力の受け口）にあるかどうかを取得する。</summary>
+    /// <value>本コントロールか受け口にフォーカスがある場合は <see langword="true"/>。</value>
+    /// <remarks>
+    /// <b>受け口も「本文へ入力できる状態」に含める</b>: 編集中のフォーカスは受け口が持つため、
+    /// 本コントロールだけを見ると「フォーカスが外れた」と誤判定し、フォーカスを取り直して変換を止める。
+    /// </remarks>
+    public bool HasInputFocus
+    {
+        get
+        {
+            if (_imeSink is not { } sink || XamlRoot is null)
+            {
+                return ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), this);
+            }
+
+            var focused = FocusManager.GetFocusedElement(XamlRoot);
+            return ReferenceEquals(focused, this) || ReferenceEquals(focused, sink);
+        }
+    }
+
     /// <summary>キーが押されたときの処理（割り当ては <see cref="TextEditKeyMap"/> が単一所有する）。</summary>
     /// <param name="sender">送信元。</param>
     /// <param name="e">キーの引数。</param>
@@ -866,6 +914,24 @@ public sealed partial class StyledTextControl : Canvas
         return true;
     }
 
+    /// <summary>フォーカスを受け取ったときに IME の受け口へ移す。</summary>
+    /// <param name="sender">送信元。</param>
+    /// <param name="e">引数。</param>
+    /// <remarks>
+    /// <b>編集中は受け口が入力の窓口になる</b>: 本コントロールがフォーカスを持つと IME の宛先が
+    /// 無く、変換が始まらずローマ字が ASCII のまま本文へ入る（実測）。 ホストが本コントロールへ
+    /// フォーカスを戻す経路（書式バー・再配置）でも、受け口へ移し直して変換を続けられるようにする。
+    /// </remarks>
+    private void OnEditorGotFocus(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        if (IsInputEnabled && IsEditing)
+        {
+            FocusImeSink();
+        }
+    }
+
     /// <summary>文字入力を処理する。</summary>
     /// <param name="sender">送信元。</param>
     /// <param name="e">入力の引数。</param>
@@ -900,8 +966,12 @@ public sealed partial class StyledTextControl : Canvas
 
         // **押下で編集を始める**: 利用者は「編集を開始」を押さずに本文へ書き始められる
         BeginEdit();
-        Focus(FocusState.Pointer);
         SetCaretFromPoint(ToSource(e.GetCurrentPoint(this).Position), (CurrentModifiers() & TextEditModifiers.Shift) != 0);
+
+        // **フォーカスは IME の受け口へ残す**: 本コントロールがフォーカスを取ると IME の宛先が
+        // 無くなり、変換が始まらない（実測。 ローマ字が ASCII のまま本文へ入る）。
+        // キーは受け口の KeyDown から本文へ転送するため、フォーカスを本コントロールへ戻す必要はない。
+        FocusImeSink();
         CapturePointer(e.Pointer);
         e.Handled = true;
     }

@@ -1096,8 +1096,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
 
         // **編集中はフォーカスを本文コントロールへ保つ**: 再配置や書式バーの開閉でフォーカスが
         // 外れると、以降のキー入力が本文へ届かない（実測）。
-        if (_layer.IsEditing
-            && !ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), _textEditor))
+        if (_layer.IsEditing && !_textEditor.HasInputFocus)
         {
             _ = _textEditor.Focus(FocusState.Programmatic);
         }

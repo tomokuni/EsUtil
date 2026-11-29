@@ -415,6 +415,24 @@ public sealed partial class AnnotationLayerControl
         }
     }
 
+    /// <summary>矢印キーをダイアログ キーではなく本コントロールの入力として扱う。</summary>
+    /// <param name="keyData">キーと修飾キー。</param>
+    /// <returns>本コントロールの入力として扱う場合は <see langword="true"/>。</returns>
+    /// <remarks>
+    /// <b>上書きが要る</b>: WinForms は矢印キーをダイアログ キーとして扱うため、上書きしないと
+    /// <see cref="Control.OnKeyDown"/> が呼ばれず、ドラッグ中の nudge が 1 度も動かない（実測）。
+    /// 本文の編集中は本文コントロールがキーを受けるため、ここでは受け取らない（フォーカス移動を妨げない）。
+    /// </remarks>
+    protected override bool IsInputKey(Keys keyData)
+    {
+        if (!IsEditing && (keyData & Keys.KeyCode) is Keys.Left or Keys.Right or Keys.Up or Keys.Down)
+        {
+            return true;
+        }
+
+        return base.IsInputKey(keyData);
+    }
+
 
     /// <summary>キーをコアのキーへ写す（nudge に使う 4 方向だけ）。</summary>
     /// <param name="key">WinForms のキー。</param>

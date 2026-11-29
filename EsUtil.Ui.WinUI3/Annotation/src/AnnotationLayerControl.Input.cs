@@ -59,15 +59,15 @@ public sealed partial class AnnotationLayerControl
         // **変換中の文字列はここでは扱わない**: 編集中の本文は本文コントロールが描く
         var plan = _presenter.ResolveDrawPlan(_session.Document, MeasureText, _session.SelectedId);
 
-        // **編集中も本文を描く**: WinUI 3 は本文を別の入力欄で表示しないため、編集中に本文を
-        // 描かないと文字が消える。 キャレットと選択範囲は後から重ねる。
+        // **本文を 2 か所で描かない**: 本文コントロールを重ねている間は、その吹き出しの本文を
+        // 本レイヤーが描くと、変換中の文字列の分だけ後ろの文字がずれて二重に写る（実測）。
         AnnotationPainter.Draw(
             _shapes,
             plan,
             scale,
             offset.X,
             offset.Y,
-            null,
+            _externalTextId,
             MeasureText);
 
         DrawSelection();
