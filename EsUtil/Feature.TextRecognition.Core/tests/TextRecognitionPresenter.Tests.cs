@@ -1,0 +1,127 @@
+using System.Collections.Immutable;
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Ocr;
+using Xunit;
+
+namespace EsUtil.Feature.TextRecognition.Core.Tests;
+
+/// <summary><see cref="TextRecognitionPresenter"/> の検証。</summary>
+public sealed class TextRecognitionPresenterTests
+{
+    private static TextRecognitionDocument CreateDocument(params EsRectInt[] lineBounds)
+    {
+        var lines = ImmutableArray.CreateBuilder<TextRecognitionDocumentLine>(lineBounds.Length);
+        foreach (var bounds in lineBounds)
+        {
+            lines.Add(new TextRecognitionDocumentLine(
+                "text",
+                bounds,
+                ImmutableArray.Create(new TextRecognitionWord("text", bounds))));
+        }
+
+        return new TextRecognitionDocument(100, 100, "ja", "test", lines.ToImmutable());
+    }
+
+    /// <summary>行の位置を表示矩形へ写すことを確認する。</summary>
+    [Fact]
+    internal void ResolveDrawPlan_maps_lines_to_display_rect()
+    {
+        var presenter = new TextRecognitionPresenter();
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+
+        var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, 200, 200));
+
+        // 余白 2 ピクセル・倍率 2 倍（100 → 200）
+        var line = Assert.Single(plan.Lines);
+        var rect = line.Bounds;
+        Assert.Equal(16, rect.X, 3);
+        Assert.Equal(36, rect.Y, 3);
+        Assert.Equal(68, rect.Width, 3);
+        Assert.Equal(28, rect.Height, 3);
+        Assert.Equal("text", line.Text);
+        Assert.Equal(presenter.Appearance.BorderThickness, plan.BorderThickness, 3);
+    }
+
+    /// <summary>文字の大きさが行の高さから決まることを確認する。</summary>
+    /// <remarks>元画像の行の高さ 10 ピクセル・倍率 2 倍・比 0.72 のため 14.4 DIP になる。</remarks>
+    [Fact]
+    internal void ResolveDrawPlan_sizes_font_from_line_height()
+    {
+        var presenter = new TextRecognitionPresenter();
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+
+        var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, 200, 200));
+
+        var line = Assert.Single(plan.Lines);
+        Assert.Equal(14.4, line.FontSize, 3);
+    }
+
+    /// <summary>画像の表示位置の分だけずらすことを確認する。</summary>
+    [Fact]
+    internal void ResolveDrawPlan_offsets_by_display_origin()
+    {
+        var presenter = new TextRecognitionPresenter();
+        var document = CreateDocument(new EsRectInt(0, 0, 10, 10));
+
+        var plan = presenter.ResolveDrawPlan(document, new EsRect(50, 60, 100, 100));
+
+        // 余白は画像の外へはみ出さない（表示矩形の端で切る）
+        var rect = Assert.Single(plan.Lines).Bounds;
+        Assert.Equal(50, rect.X, 3);
+        Assert.Equal(60, rect.Y, 3);
+        Assert.Equal(12, rect.Width, 3);
+        Assert.Equal(12, rect.Height, 3);
+    }
+
+    /// <summary>行が無い場合は空の計画を返すことを確認する。</summary>
+    [Fact]
+    internal void ResolveDrawPlan_returns_empty_without_lines()
+    {
+        var presenter = new TextRecognitionPresenter();
+
+        var plan = presenter.ResolveDrawPlan(CreateDocument(), new EsRect(0, 0, 100, 100));
+
+        Assert.Empty(plan.MaskRects);
+        Assert.Empty(plan.Lines);
+    }
+
+    /// <summary>表示矩形が不正な場合は空の計画を返すことを確認する。</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    internal void ResolveDrawPlan_returns_empty_for_invalid_display(double width)
+    {
+        var presenter = new TextRecognitionPresenter();
+
+        var plan = presenter.ResolveDrawPlan(CreateDocument(new EsRectInt(0, 0, 10, 10)), new EsRect(0, 0, width, 100));
+
+        Assert.Empty(plan.Lines);
+    }
+
+    /// <summary>マスクが行の位置を除いた領域になることを確認する。</summary>
+    [Fact]
+    internal void ResolveDrawPlan_masks_area_except_lines()
+    {
+        var presenter = new TextRecognitionPresenter();
+        var document = CreateDocument(new EsRectInt(40, 40, 20, 20));
+
+        var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, 100, 100));
+
+        Assert.NotEmpty(plan.MaskRects);
+        var covered = plan.MaskRects.Sum(rect => rect.Width * rect.Height);
+        var lineArea = plan.Lines.Sum(line => line.Bounds.Width * line.Bounds.Height);
+        Assert.Equal((100 * 100) - lineArea, covered, 3);
+    }
+
+    /// <summary>外観を安全域へ補正することを確認する。</summary>
+    [Fact]
+    internal void Appearance_is_normalized()
+    {
+        var presenter = new TextRecognitionPresenter(
+            TextRecognitionAppearance.Default with { BorderThickness = 100, LinePadding = -5, FontScale = 5 });
+
+        Assert.Equal(8, presenter.Appearance.BorderThickness, 3);
+        Assert.Equal(0, presenter.Appearance.LinePadding, 3);
+        Assert.Equal(1.2, presenter.Appearance.FontScale, 3);
+    }
+}

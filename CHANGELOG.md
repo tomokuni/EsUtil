@@ -5,6 +5,13 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 0.11.0（未公開）
+
+### 追加
+
+- **文字認識（OCR）の層を追加しました**（`EsUtil.Feature.TextRecognition.Core`）。 画像から日本語・英数字の文字を取り出す手順（言語の選択・長辺の上限を超える画像の縮小・行の文字列の組み立て・位置の写像）と、結果の JSON（`<画像名>.ocr.json`）、重ね表示の描画計画（**文字の位置以外を覆う矩形の分解と、行ごとに描く文字列・文字の大きさ**）を持ちます。 計画の `Lines` をそのまま描けば、Snipping Tool のように**認識した文字が画像の上の同じ位置へ重なります**（行の下地の色・文字の色・枠線は `TextRecognitionAppearance` が持ちます）。 OS の呼び出しは `EsUtil.Platform.Core` の `Ocr.ITextRecognizer` / `Native.Win.WinOcrTextRecognizer`（`Windows.Media.Ocr`）が担い、**追加のモデル・ネイティブ DLL を持たずローカルで動きます**（Native AOT で動作することを実測）。
+- **`EsUtil.Platform.Core` に文字認識の抽象と Windows 実装を追加しました**（`Ocr.*` / `Native.Win.WinOcrTextRecognizer`）。 位置は画像ピクセルで返し、失敗（言語が無い・結果が得られない）は例外にせず値で表します。
+
 ## 0.10.0（2026-11-30）
 
 ### 追加

@@ -70,6 +70,8 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
   - [2.62 `Native.Win.CaptureServiceFactory`（static class）](#262-nativewincaptureservicefactorystatic-class)
   - [2.63 `Native.Win.WinMonitorWorkArea`（static class）](#263-nativewinwinmonitorworkareastatic-class)
   - [2.64 `Input.DoubleClickTracker`（sealed class）](#264-inputdoubleclicktrackersealed-class)
+  - [2.65 `Ocr.*`（文字認識の抽象）](#265-ocr文字認識の抽象)
+  - [2.66 `Native.Win.WinOcrTextRecognizer`（sealed class : `ITextRecognizer`）](#266-nativewinwinocrtextrecognizersealed-class--itextrecognizer)
 - [3. 使用例](#3-使用例)
   - [3.1 幾何と座標変換](#31-幾何と座標変換)
   - [3.2 OS サービスの注入（上位のアプリ）](#32-os-サービスの注入上位のアプリ)
@@ -90,10 +92,11 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
 | `.Coord` | `ICoordTransform` / `CoordTransform` / `ScrollMath` / `DpiScaler` / `CoordTransformExtensions` | 座標系の変換ポートとスクロール・DPI・ポイント換算の純粋計算（OS を呼ばない） |
 | `.Imaging` | `EsReadOnlyBitmap` / `EsBitmap` / `EsPixmap` / `DrawingColorExtensions` / `EsImageSaveOptions` / `EsImageFileFormat` / `EsImageScalingMode` / `EsDitherMode` / `EsImageFileExtensions` | 読み取り専用・書き換え可能な画像と 0 コピーのビュー、保存の指定、縮小と減色の品質、描画色の判定、一覧に並べる画像の拡張子の判定 |
 | `.Palette` | `ColorNames` / `ColorEntry` / `ColorString` / `ColorValidation` / `ColorValidationState` / `ColorSortMode` / `ColorTextFormat` | 色名（Windows 標準）の表と色名 ⇔ 色の相互参照、色文字列（色名・16 進・不透明度 %）の解析と整形、入力の妥当性、一覧の並び順、入力欄の表記 |
+| `.Ocr` | `ITextRecognizer` / `TextRecognitionAvailability` / `TextRecognitionLanguage` / `TextRecognitionResult` / `TextRecognitionLine` / `TextRecognitionWord` | 文字認識の抽象（利用できる言語・長辺の上限・結果の単語と位置）。 位置は画像ピクセル |
 | `.Caching` | `CapacityLimitedCache<TKey, TValue>` | 生成にコストがかかる値をキー単位で共有する容量制限付きのキャッシュ（汎用の単一所有者。 UI コントロールは複製せず本型を使う） |
 | `.Svg` | `SvgIconSource` / `SvgIcon` / `SvgPathParser` / `SvgPathFigure` / `SvgPathSegment` / `SvgPathRasterizer` | SVG アイコンの読み込み元・解析結果・パス データの解析・図形の画素への展開 |
 | `.Native.Win.Wic` | `WinWicFactory`（COM の生成・解放・画素の入出力）/ `WinWicFormats`（OS のエンコーダーから作る形式の一覧）/ `WinWicImageCodec`（符号化・復号） | WIC（windowscodecs）の実装 |
-| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
+| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
 
 可視性は public のみを記載します（`internal` は [`SPEC_System.md`](SPEC_System.md) の可視性ポリシーを参照）。
 
@@ -1285,6 +1288,34 @@ var doubleClick = new DoubleClickTracker();
 var first = doubleClick.Press(new EsPoint(10, 10), DateTimeOffset.UtcNow);   // false
 var second = doubleClick.Press(new EsPoint(12, 11), DateTimeOffset.UtcNow);  // true（間隔・距離の内側）
 ```
+
+### 2.65 `Ocr.*`（文字認識の抽象）
+
+画像から文字を取り出す手段の抽象です（実装は `Native.Win.WinOcrTextRecognizer`）。 **位置は画像ピクセル**であり、表示座標への変換は呼び出し側が行います。 失敗（言語が無い・結果が得られない）は例外にせず値で表します。
+
+| 型 | 内容 |
+| --- | --- |
+| `ITextRecognizer`（interface） | `EngineName`（保存する結果へ残す識別子）/ `MaxImageDimension`（長辺の上限。 0 は上限なし）/ `GetAvailability()` / `RecognizeAsync(EsReadOnlyBitmap, TextRecognitionLanguage, CancellationToken)` |
+| `TextRecognitionAvailability`（record） | `IsAvailable` / `Languages` / `MaxImageDimension`。 `Unavailable()` は利用できない状態 |
+| `TextRecognitionLanguage`（record） | `LanguageTag`（`ja-JP` 等）/ `DisplayName` |
+| `TextRecognitionResult`（record） | 実際に使われた `LanguageTag` と `Lines`（認識した順） |
+| `TextRecognitionLine`（record） | `Words`（認識した順）と `Bounds`（単語の外接矩形の和）。 **行の文字列は持たない**（連結の規則は機能アセンブリが単一所有する） |
+| `TextRecognitionWord`（record） | `Text` と `Bounds`（画像ピクセル） |
+
+**認識できる画像は長辺 10000 ピクセルまで**です（`OcrEngine.MaxImageDimension`）。 超える画像は呼び出し側が縮小してから渡します。
+
+### 2.66 `Native.Win.WinOcrTextRecognizer`（sealed class : `ITextRecognizer`）
+
+Windows の OCR（`Windows.Media.Ocr`）の実装です。 追加のモデル・ネイティブ DLL を持たず、完全にローカルで動きます。 認識できる言語は Windows の言語オプション（光学式文字認識）で入ります。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `EngineName` | `string`（取得のみ） | `Windows.Media.Ocr` |
+| `MaxImageDimension` | `int`（取得のみ） | `OcrEngine.MaxImageDimension`（実測 10000） |
+| `GetAvailability` | `TextRecognitionAvailability GetAvailability()` | 使える言語と上限。 **OCR の機能が無い環境でも例外にせず「利用できない」を返す** |
+| `RecognizeAsync` | `Task<TextRecognitionResult?> RecognizeAsync(EsReadOnlyBitmap image, TextRecognitionLanguage language, CancellationToken cancellationToken = default)` | 認識する。 言語を解決できない場合は `null`。 取り消しは `OperationCanceledException` |
+
+**日本語のエンジンでも英数字を認識できます**（実測 2026-11-30）。 日本語の行は単語が 1 文字ずつ返ることがあり、行の文字列の組み立ては機能アセンブリ（`EsUtil.Feature.TextRecognition.Core`）が行います。
 
 ## 3. 使用例
 

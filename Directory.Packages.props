@@ -68,10 +68,12 @@
 
   <ItemGroup Label="アナライザー（全プロジェクトが Directory.Build.props で参照する）">
     <!-- SDK が注入する版に追従させない（packages.lock.json を SDK 非依存に保つ。 ビルド設定規約 §8）。 -->
-    <PackageVersion Include="Microsoft.NET.ILLink.Tasks" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
+      <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
     <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" />
     <PackageVersion Include="Meziantou.Analyzer" Version="3.0.339" />
+    <!-- 明示の PackageReference（Directory.Build.targets）が使う版。 AOT・トリム・単一ファイルの公開で SDK が
+         暗黙の参照を加えるときに `NU1009` にならないよう、公開の条件にも同じ参照を置く。 -->
+    <PackageVersion Include="Microsoft.NET.ILLink.Tasks" Version="11.0.0" />
   </ItemGroup>
 
 </Project>

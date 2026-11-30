@@ -19,6 +19,10 @@
     <Project Path="Feature.Thumbnail.Core/src/EsUtil.Feature.Thumbnail.Core.csproj" />
     <Project Path="Feature.Thumbnail.Core/tests/EsUtil.Feature.Thumbnail.Core.Tests.csproj" />
   </Folder>
+  <Folder Name="/Feature.TextRecognition.Core/">
+    <Project Path="Feature.TextRecognition.Core/src/EsUtil.Feature.TextRecognition.Core.csproj" />
+    <Project Path="Feature.TextRecognition.Core/tests/EsUtil.Feature.TextRecognition.Core.Tests.csproj" />
+  </Folder>
   <Folder Name="/Platform.Core/">
     <Project Path="Platform.Core/src/EsUtil.Platform.Core.csproj" />
     <Project Path="Platform.Core/tests/EsUtil.Platform.Core.Tests.csproj" />

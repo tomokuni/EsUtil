@@ -33,6 +33,7 @@ Avalonia UI / MewUI / WinUI 3 / WinForms の 4 つの UI 実装で、同じ計�
 | 複数列の配置 | [`EsUtil.Ui.<UI>/ColumnPacking/README.md`](EsUtil.Ui.AvaloniaUI/ColumnPacking/README.md) |
 | 色選択（Avalonia UI / MewUI / WinUI 3） | [`EsUtil.Ui.<UI>/ColorSelector/README.md`](EsUtil.Ui.AvaloniaUI/ColorSelector/README.md) |
 | 全角・半角・かなの変換 | [`EsUtil/Feature.ZenHan.Core/README.md`](EsUtil/Feature.ZenHan.Core/README.md) |
+| 文字認識（OCR。 Windows の OCR を使う） | [`EsUtil/Feature.TextRecognition.Core/README.md`](EsUtil/Feature.TextRecognition.Core/README.md) |
 
 `<UI>` は `AvaloniaUI` / `MewUI` / `WinUI3` / `WinForms` のいずれかです（リンク先は Avalonia UI 版。 色選択に WinForms 版はありません）。
 
@@ -60,6 +61,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Feature.StyledText.Core`](EsUtil/Feature.StyledText.Core/README.md) | 書式付き文字列（折り返し・行と文字位置の対応・編集状態）の計算層（Core）+ 外観・書式バー（Presenter） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.StyledText.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.StyledText.Core) |
 | [`EsUtil.Feature.ColumnPacking.Core`](EsUtil/Feature.ColumnPacking.Core/README.md) | 複数列の配置（最大列高さの最小化）の計算層 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.ColumnPacking.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.ColumnPacking.Core) |
 | [`EsUtil.Feature.ZenHan.Core`](EsUtil/Feature.ZenHan.Core/README.md) | 全角・半角・ひらがな・カタカナ・記号の相互変換 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.ZenHan.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.ZenHan.Core) |
+| [`EsUtil.Feature.TextRecognition.Core`](EsUtil/Feature.TextRecognition.Core/README.md) | 文字認識（OCR。 Windows の OCR を使う）の計算層（Core）+ 外観・描画計画（Presenter） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.TextRecognition.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.TextRecognition.Core) |
 
 ### 3.2 `EsUtil.Ui.AvaloniaUI`（Avalonia UI 版）
 

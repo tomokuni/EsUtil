@@ -1,0 +1,139 @@
+# EsUtil.Feature.TextRecognition.Core API リファレンス
+
+`EsUtil.Feature.TextRecognition.Core` の公開 API です（名前空間は `EsUtil.Feature.TextRecognition`）。
+
+## 目次 <!-- omit from toc -->
+
+- [1. 前提条件](#1-前提条件)
+- [2. 公開 API](#2-公開-api)
+  - [2.1 `TextRecognitionCore`（認識の窓口）](#21-textrecognitioncore認識の窓口)
+  - [2.2 `TextRecognitionDocument`（結果）](#22-textrecognitiondocument結果)
+  - [2.3 `TextRecognitionDocumentLine`（行）](#23-textrecognitiondocumentline行)
+  - [2.4 `TextRecognitionJson`（JSON の書式とパス）](#24-textrecognitionjsonjson-の書式とパス)
+  - [2.5 `TextRecognitionOptions`（調整値）](#25-textrecognitionoptions調整値)
+  - [2.6 `TextRecognitionAppearance`（外観）](#26-textrecognitionappearance外観)
+  - [2.7 `TextRecognitionPresenter` / `TextRecognitionDrawPlan`（重ね表示）](#27-textrecognitionpresenter--textrecognitiondrawplan重ね表示)
+- [3. 契約（利用者が守る・受け取る値）](#3-契約利用者が守る受け取る値)
+- [4. 使用例](#4-使用例)
+- [5. 制限事項](#5-制限事項)
+
+## 1. 前提条件
+
+- **対象の文字**: 横書きの画面フォント（日本語・英数字）です。 縦書き・手書きは対象外です。
+- **OS の言語機能**: 認識できる言語は Windows の OCR 言語（設定 > 時刻と言語 > 言語 > 光学式文字認識）で入ります。 言語が無い場合は `Availability.IsAvailable` が false になり、`RecognizeAsync` は `null` を返します。
+- **画像の上限**: 長辺が `ITextRecognizer.MaxImageDimension`（Windows の実装では 10000 ピクセル）を超える画像は、認識の前に縮小します（元画像は変更しません）。
+- **位置の座標系**: 結果の位置は**元画像ピクセル**です。 画面の DIP への変換は提示層（`TextRecognitionPresenter`）が行います。
+
+## 2. 公開 API
+
+### 2.1 `TextRecognitionCore`（認識の窓口）
+
+`new TextRecognitionCore(ITextRecognizer recognizer, ILogger? logger = null, TextRecognitionOptions? options = null)` で作ります。 `recognizer` には `EsUtil.Platform.Core` の `WinOcrTextRecognizer` を渡します。
+
+| メンバー | 内容 |
+| --- | --- |
+| `string EngineName` | 認識に使うエンジンの名前（例: `Windows.Media.Ocr`）。 保存する結果へ残します。 |
+| `TextRecognitionAvailability Availability` | 実行できるかどうか・使える言語・長辺の上限。 |
+| `Task<TextRecognitionDocument?> RecognizeAsync(EsReadOnlyBitmap image, CancellationToken cancellationToken = default)` | 画像を認識します。 言語が無い・認識できない場合は `null`。 取り消しは `OperationCanceledException`。 |
+| `TextRecognitionDocument? TryLoadForImage(string imagePath)` | `<画像名>.ocr.json` を読みます。 無い・読めない場合は `null`。 |
+| `void SaveForImage(string imagePath, TextRecognitionDocument document)` | `<画像名>.ocr.json` を書きます。 失敗は記録して再スローします。 |
+| `static string LogPrefix { get; set; }` | ログの接頭辞（既定 `[TextRecognition]`。 アセンブリ単位で 1 つ）。 |
+
+### 2.2 `TextRecognitionDocument`（結果）
+
+| メンバー | 内容 |
+| --- | --- |
+| `int SchemaVersion` | JSON スキーマの版（現在 1）。 |
+| `int ImageWidth` / `int ImageHeight` | 元画像の寸法（ピクセル）。 |
+| `string LanguageTag` | 実際に使われた言語のタグ。 |
+| `string Engine` | 認識に使ったエンジンの名前。 |
+| `ImmutableArray<TextRecognitionDocumentLine> Lines` | 行の並び（上から下）。 |
+| `EsSize ImageSize` | 画像の寸法。 JSON には書きません。 |
+| `string Text` | 行を改行（CRLF）で連結した文字列。 JSON には書きません。 |
+
+### 2.3 `TextRecognitionDocumentLine`（行）
+
+`Text`（組み立てた文字列）・`Bounds`（行の外接矩形。 元画像ピクセル）・`Words`（単語と位置）を持ちます。 単語は `EsUtil.Platform.Core.Ocr.TextRecognitionWord`（`Text` と `Bounds`）です。
+
+### 2.4 `TextRecognitionJson`（JSON の書式とパス）
+
+| メンバー | 内容 |
+| --- | --- |
+| `const string FileSuffix` | `.ocr.json`。 |
+| `static string Serialize(TextRecognitionDocument document)` | JSON 文字列へ変換します。 |
+| `static TextRecognitionDocument Deserialize(string json)` | JSON 文字列から読みます（未知の項目は無視・大文字小文字は区別しない）。 |
+| `static string GetDocumentPath(string imagePath)` | `<画像名>.ocr.json` のパスを求めます（拡張子を置き換える）。 |
+| `static bool IsCompanionFile(string path)` | 付随ファイルかを名前の規則で判定します。 |
+
+### 2.5 `TextRecognitionOptions`（調整値）
+
+`PreferredLanguageTags`（既定 `["ja", "en"]`）だけを持ちます。 一致する言語が無い場合は取得できた先頭の言語を使います。
+
+### 2.6 `TextRecognitionAppearance`（外観）
+
+| メンバー | 内容 |
+| --- | --- |
+| `MaskColor` | 文字の位置以外を覆う色（既定は白 70%）。 |
+| `LineBackgroundColor` / `TextColor` | 行の下地と重ねて描く文字の色（既定は白と濃い灰色）。 |
+| `BorderColor` / `BorderThickness` | 行を囲む枠線（既定は青・0 DIP。 0 の場合は描かない）。 |
+| `LinePadding` | 行の領域の余白（既定 2 ピクセル。 元画像ピクセル）。 |
+| `FontScale` | 行の高さに対する文字の大きさの比（既定 0.72）。 |
+| `static Default` / `Normalize()` | 既定値と安全域への補正。 |
+
+### 2.7 `TextRecognitionPresenter` / `TextRecognitionDrawPlan`（重ね表示）
+
+`ResolveDrawPlan(TextRecognitionDocument document, EsRect imageDisplayRect)` が表示座標（DIP）の計画を返します。
+
+| 計画のメンバー | 内容 |
+| --- | --- |
+| `MaskRects` | 文字の位置以外を覆う矩形（半透明で塗る）。 穴あきの図形ではなく矩形の一覧。 |
+| `Lines` | 行の位置と描く文字（`TextRecognitionDrawLine` の一覧）。 マスクの穴の位置でもある。 |
+| `BorderThickness` | 枠線の太さ（DIP）。 0 の場合は描かない。 |
+
+`TextRecognitionDrawLine` は `Bounds`（表示座標の矩形）・`Text`（描く文字列）・`FontSize`（文字の大きさ。DIP）を持ちます。
+文字の大きさは行の高さ（元画像ピクセル）× 表示倍率 × `FontScale` です（拡大しても行との比が保たれます）。
+
+行が無い・表示矩形が不正な場合は `TextRecognitionDrawPlan.Empty` を返します。
+
+## 3. 契約（利用者が守る・受け取る値）
+
+- **結果の位置は元画像ピクセル**です。 別の大きさの画像へ重ねると位置がずれるため、読み込んだ結果は現在の画像の寸法と一致することを確かめてください。
+- **`RecognizeAsync` は元画像を変更しません**（縮小は新しい画像を作ります）。 画像の破棄は呼び出し側が行います。
+- **`SaveForImage` は失敗を再スローします**（記録は本層が行います）。 呼び出し側が利用者へ伝えてください。
+- **`Icon` などの見た目は持ちません**（色と太さだけが外観です）。 実際の描画は UI が行います。
+
+## 4. 使用例
+
+```csharp
+using EsUtil.Feature.TextRecognition;
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Native.Win;
+
+var core = new TextRecognitionCore(new WinOcrTextRecognizer(), logger);
+var document = await core.RecognizeAsync(image, cancellationToken);
+if (document is null)
+{
+    return;
+}
+
+core.SaveForImage(imagePath, document);
+
+var presenter = new TextRecognitionPresenter();
+var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, 800, 600));
+foreach (var rect in plan.MaskRects)
+{
+    // 半透明で塗る
+}
+
+foreach (var line in plan.Lines)
+{
+    // 行の下地を塗り、line.Text を line.FontSize で描く（行の矩形の内側で切る）
+}
+```
+
+## 5. 制限事項
+
+- **縦書き・手書き・表構造の解釈は行いません**（OS の OCR の能力に従います）。
+- **精度は OS のエンジンに依存します**（小さい文字・アンチエイリアスの文字は誤認識することがあります）。
+- **認識の間は UI を止めないでください**（OS の呼び出しは非同期です。 取り消しは `CancellationToken` で行います）。
+- **結果の JSON は画像の寸法を持ちます**（画像を差し替えた場合は古い結果を使わないでください）。
