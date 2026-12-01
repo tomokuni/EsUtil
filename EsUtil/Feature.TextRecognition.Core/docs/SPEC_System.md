@@ -86,16 +86,13 @@ sequenceDiagram
 sequenceDiagram
     participant H as 利用側の UI
     participant P as TextRecognitionPresenter
-    participant M as TextRecognitionMaskGeometry
 
     H->>P: ResolveDrawPlan(document, imageDisplayRect)
     P->>P: 行の外接矩形を表示座標へ写す（余白は元画像ピクセル）
     P->>P: 表示矩形の内側へ収める
     P->>P: 行の高さから文字の大きさを決める（FontScale）
-    P->>M: Resolve(表示矩形, 行の矩形)
-    M-->>P: 穴を除いた矩形の一覧
     P->>P: 選択の範囲を行ごとの矩形へ分解する（TextRecognitionTextMap）
-    P-->>H: TextRecognitionDrawPlan（MaskRects / Lines / SelectionRects / BorderThickness）
+    P-->>H: TextRecognitionDrawPlan（Lines / SelectionRects / BorderThickness）
 ```
 
 ## 4. コンポーネント構成
@@ -114,10 +111,10 @@ sequenceDiagram
 | `TextRecognitionTextMap` / `TextRecognitionTextRange` / `TextRecognitionTextPosition` | 提示層（公開面） | 文字ごとの位置と選択（押した位置・語・範囲の文字列）。 |
 | `OcrImagePreparation` / `OcrImageScaler` / `OcrPreparedImage` | 提示層（`src/Core/Imaging/`） | 小さい文字のための拡大・縮小・余白の計算と画像の生成（PowerToys と同じ方針）。 |
 | `OcrTextFormatter` | 提示層（`src/Core/Formatting/`） | 言語ごとの行の組み立て・1 行・表（TSV）。 |
-| `TextRecognitionMaskGeometry` | 提示層（`src/Core/Geometry/`） | 穴を除いたマスクの矩形分解（純粋関数）。 |
+
 | `TextRecognitionLogMessage` | ログ（`src/Logging/`） | 認識・保存・読み込みのログ定義。 |
 
-**マスクの分解を提示層に置く理由**: 色と太さ（外観）から決まる表示の都合であり、認識の判断ではないためです。 ただし入力は表示座標の矩形だけであり、UI には依存しません。
+**画像の位置以外を覆わない理由**: 全面を半透明のマスクで覆うと画像が灰色になり、元の画像を確かめられません。 重ねるのは行の下地と文字だけにします。
 
 ## 5. 依存関係
 

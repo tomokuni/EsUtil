@@ -79,7 +79,6 @@ public sealed class TextRecognitionPresenterTests
 
         var plan = presenter.ResolveDrawPlan(CreateDocument(), new EsRect(0, 0, 100, 100));
 
-        Assert.Empty(plan.MaskRects);
         Assert.Empty(plan.Lines);
         Assert.Empty(plan.SelectionRects);
     }
@@ -97,19 +96,19 @@ public sealed class TextRecognitionPresenterTests
         Assert.Empty(plan.Lines);
     }
 
-    /// <summary>マスクが行の位置を除いた領域になることを確認する。</summary>
+    /// <summary>行の下地と文字だけを計画し、画像の位置以外を覆わないことを確認する。</summary>
+    /// <remarks>全面を半透明で覆うと画像が灰色になるため、覆う矩形を持たない。</remarks>
     [Fact]
-    internal void ResolveDrawPlan_masks_area_except_lines()
+    internal void ResolveDrawPlan_does_not_cover_image()
     {
         var presenter = new TextRecognitionPresenter();
         var document = CreateDocument(new EsRectInt(40, 40, 20, 20));
 
         var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, 100, 100));
 
-        Assert.NotEmpty(plan.MaskRects);
-        var covered = plan.MaskRects.Sum(rect => rect.Width * rect.Height);
-        var lineArea = plan.Lines.Sum(line => line.Bounds.Width * line.Bounds.Height);
-        Assert.Equal((100 * 100) - lineArea, covered, 3);
+        var line = Assert.Single(plan.Lines);
+        Assert.Equal(24, line.Bounds.Width, 3);
+        Assert.Equal(24, line.Bounds.Height, 3);
     }
 
     /// <summary>選択の矩形が表示座標で返ることを確認する。</summary>

@@ -2,13 +2,13 @@ using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Feature.TextRecognition;
 
-/// <summary>文字認識の重ね表示の外観（マスク・文字・選択・枠線・余白）。</summary>
+/// <summary>文字認識の重ね表示の外観（行の下地・文字・選択・枠線・余白）。</summary>
 /// <remarks>
 /// <b>画像の上へ重ねる装飾であるため明暗で変えない</b>（下の画像が何でも読める必要がある。
 /// テーマ非依存の固定色を使う）。<br/>
-/// <b>不透明度は色のアルファに統合する</b>（別の不透明度の項目を持たない）。
+/// <b>不透明度は色のアルファに統合する</b>（別の不透明度の項目を持たない）。<br/>
+/// <b>画像の位置以外を覆う色は持たない</b>（全面を半透明で覆うと画像が灰色になる。 行の下地だけを塗る）。
 /// </remarks>
-/// <param name="MaskColor">文字の位置以外を覆う色（不透明度を含む。 既定は白の 70%）。</param>
 /// <param name="LineBackgroundColor">文字を描く行の下地の色（不透明度を含む）。</param>
 /// <param name="TextColor">重ねて描く文字の色（不透明度を含む）。</param>
 /// <param name="SelectionColor">選択した文字を覆う色（不透明度を含む。 文字の下へ描く）。</param>
@@ -17,7 +17,6 @@ namespace EsUtil.Feature.TextRecognition;
 /// <param name="LinePadding">行の領域を囲む余白（元画像ピクセル）。</param>
 /// <param name="FontScale">行の高さに対する文字の大きさの比。</param>
 public sealed record TextRecognitionAppearance(
-    DrawingColor MaskColor,
     DrawingColor LineBackgroundColor,
     DrawingColor TextColor,
     DrawingColor SelectionColor,
@@ -42,9 +41,8 @@ public sealed record TextRecognitionAppearance(
     private const double MaxFontScale = 1.2;
 
     /// <summary>既定の外観を取得する。</summary>
-    /// <value>白 70% のマスク・白の行の下地・濃い灰色の文字・青 30% の選択・枠線なし・余白 2 ピクセル・文字の比 0.72。</value>
+    /// <value>白の行の下地・濃い灰色の文字・青 30% の選択・枠線なし・余白 2 ピクセル・文字の比 0.72。</value>
     public static TextRecognitionAppearance Default { get; } = new(
-        DrawingColor.FromArgb(178, 255, 255, 255),
         DrawingColor.FromArgb(255, 255, 255, 255),
         DrawingColor.FromArgb(255, 31, 31, 31),
         DrawingColor.FromArgb(76, 15, 108, 189),

@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using EsUtil.Feature.TextRecognition.Core.Geometry;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Feature.TextRecognition;
@@ -59,7 +58,6 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
         var scaleY = imageDisplayRect.Height / document.ImageHeight;
         var padding = Appearance.LinePadding;
 
-        var lineRects = ImmutableArray.CreateBuilder<EsRect>(document.Lines.Length);
         var lines = ImmutableArray.CreateBuilder<TextRecognitionDrawLine>(document.Lines.Length);
         foreach (var line in document.Lines)
         {
@@ -80,21 +78,19 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
                 continue;
             }
 
-            lineRects.Add(rect);
             lines.Add(new TextRecognitionDrawLine(
                 rect,
                 line.Text,
                 Math.Clamp(line.Bounds.Height * scaleY * Appearance.FontScale, MinFontSize, MaxFontSize)));
         }
 
-        if (lineRects.Count == 0)
+        if (lines.Count == 0)
         {
             return TextRecognitionDrawPlan.Empty;
         }
 
-        var maskRects = TextRecognitionMaskGeometry.Resolve(imageDisplayRect, lineRects);
         var selectionRects = ResolveSelectionRects(document, imageDisplayRect, selection);
-        return new TextRecognitionDrawPlan(maskRects, lines.ToImmutable(), selectionRects, Appearance.BorderThickness);
+        return new TextRecognitionDrawPlan(lines.ToImmutable(), selectionRects, Appearance.BorderThickness);
     }
 
     /// <summary>表示座標の位置から、最も近い文字の間を求める。</summary>

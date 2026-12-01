@@ -82,7 +82,6 @@
 
 | メンバー | 内容 |
 | --- | --- |
-| `MaskColor` | 文字の位置以外を覆う色（既定は白 70%）。 |
 | `LineBackgroundColor` / `TextColor` | 行の下地と重ねて描く文字の色（既定は白と濃い灰色）。 |
 | `SelectionColor` | 選択した文字を覆う色（既定は青 30%。 文字の下へ描く）。 |
 | `BorderColor` / `BorderThickness` | 行を囲む枠線（既定は青・0 DIP。 0 の場合は描かない）。 |
@@ -96,15 +95,14 @@
 
 | 計画のメンバー | 内容 |
 | --- | --- |
-| `MaskRects` | 文字の位置以外を覆う矩形（半透明で塗る）。 穴あきの図形ではなく矩形の一覧。 |
-| `Lines` | 行の位置と描く文字（`TextRecognitionDrawLine` の一覧）。 マスクの穴の位置でもある。 |
+| `Lines` | 行の位置と描く文字（`TextRecognitionDrawLine` の一覧）。 行の下地もこの矩形へ塗る。 |
 | `SelectionRects` | 選択した文字を覆う矩形（表示座標）。 選択が無い場合は空。 |
 | `BorderThickness` | 枠線の太さ（DIP）。 0 の場合は描かない。 |
 
 `TextRecognitionDrawLine` は `Bounds`（表示座標の矩形）・`Text`（描く文字列）・`FontSize`（文字の大きさ。DIP）を持ちます。
 文字の大きさは行の高さ（元画像ピクセル）× 表示倍率 × `FontScale` です（拡大しても行との比が保たれます）。
 
-行が無い・表示矩形が不正な場合は `TextRecognitionDrawPlan.Empty` を返します。 選択を渡すと `SelectionRects` も解決します。 `HitTest(document, imageDisplayRect, displayPoint)` は表示座標から文字の間を求めます（文字の上の判定は呼び出し側が行の矩形で行います）。
+行が無い・表示矩形が不正な場合は `TextRecognitionDrawPlan.Empty` を返します。 **画像の位置以外を覆う矩形は返しません**（全面を半透明で覆うと画像が灰色になるため。 重ねるのは行の下地と文字だけです）。 選択を渡すと `SelectionRects` も解決します。 `HitTest(document, imageDisplayRect, displayPoint)` は表示座標から文字の間を求めます（文字の上の判定は呼び出し側が行の矩形で行います）。
 
 ### 2.8 `TextRecognitionTextMap` / `TextRecognitionTextRange`（文字の選択）
 
@@ -142,11 +140,6 @@ core.SaveForImage(imagePath, document);
 
 var presenter = new TextRecognitionPresenter();
 var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, 800, 600));
-foreach (var rect in plan.MaskRects)
-{
-    // 半透明で塗る
-}
-
 foreach (var line in plan.Lines)
 {
     // 行の下地を塗り、line.Text を line.FontSize で描く（行の矩形の内側で切る）
