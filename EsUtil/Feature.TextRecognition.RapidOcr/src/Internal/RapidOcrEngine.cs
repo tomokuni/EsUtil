@@ -120,7 +120,7 @@ internal sealed class RapidOcrEngine : IDisposable
             lines.Add(new TextRecognitionLine(ImmutableArray.Create(word), text));
         }
 
-        return new TextRecognitionResult(languageTag, lines.ToImmutable());
+        return new TextRecognitionResult(languageTag, lines.ToImmutable(), "RapidOCR");
     }
 
     /// <inheritdoc />

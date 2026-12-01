@@ -20,15 +20,15 @@ public static class RapidOcrAssets
 {
     /// <summary>検出モデルの取得元を取得する。</summary>
     public const string DetectionModelUri =
-        "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/onnx/PP-OCRv5/ch_PP-OCRv5_det_mobile.onnx";
+        "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_mobile.onnx";
 
     /// <summary>認識モデルの取得元を取得する。</summary>
     public const string RecognitionModelUri =
-        "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/onnx/PP-OCRv5/ch_PP-OCRv5_rec_mobile.onnx";
+        "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/onnx/PP-OCRv5/rec/ch_PP-OCRv5_rec_mobile.onnx";
 
     /// <summary>辞書の取得元を取得する。</summary>
     public const string DictionaryUri =
-        "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/paddleocr/ppocrv5_dict.txt";
+        "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/paddle/PP-OCRv5/rec/ch_PP-OCRv5_rec_mobile/ppocrv5_dict.txt";
 
     /// <summary>ONNX Runtime のパッケージの取得元の書式を取得する。</summary>
     /// <value><c>{0}</c> に版（例: <c>1.32.0</c>）を入れる。</value>
@@ -39,8 +39,19 @@ public static class RapidOcrAssets
     private const int TotalItems = 4;
 
     /// <summary>取得に使う HTTP のクライアント（使い回す）。</summary>
-    private static readonly HttpClient s_client = new() { Timeout = TimeSpan.FromMinutes(10) };
+    private static readonly HttpClient s_client = CreateClient();
 
+    /// <summary>取得に使う HTTP のクライアントを作る。</summary>
+    /// <returns>利用者エージェントを設定したクライアント。</returns>
+    /// <remarks>
+    /// <b>利用者エージェントは必須</b>である（実測 2026-12-01: 無いと取得元が <c>403</c> を返す）。
+    /// </remarks>
+    private static HttpClient CreateClient()
+    {
+        var client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("EsUtil/1.0 (RapidOCR assets)");
+        return client;
+    }
     /// <summary>パッケージの取得元の書式（繰り返し使うため解析を 1 回だけ行う）。</summary>
     private static readonly CompositeFormat s_runtimePackageUri = CompositeFormat.Parse(RuntimePackageUriFormat);
 
