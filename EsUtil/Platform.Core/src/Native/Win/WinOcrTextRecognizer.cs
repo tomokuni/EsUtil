@@ -114,7 +114,7 @@ public sealed class WinOcrTextRecognizer : ITextRecognizer
 
             if (words.Count > 0)
             {
-                lines.Add(new TextRecognitionLine(words.ToImmutable()));
+                lines.Add(new TextRecognitionLine(words.ToImmutable(), line.Text));
             }
         }
 

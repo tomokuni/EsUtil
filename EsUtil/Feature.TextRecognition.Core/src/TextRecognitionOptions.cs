@@ -2,7 +2,9 @@ namespace EsUtil.Feature.TextRecognition;
 
 /// <summary>文字認識の調整値（開発者が部品へ渡す不変の値）。</summary>
 /// <remarks>
-/// <b>利用者が決める設定ではない</b>（設定画面の項目と 1 対 1 にならない）。 言語の優先順位だけを持つ。
+/// <b>利用者が決める設定ではない</b>（設定画面の項目と 1 対 1 にならない）。 値は PowerToys の Text Extractor と
+/// 同じ既定にしてある（小さい文字の認識率を上げる拡大・最小寸法の埋め）。<br/>
+/// <b>失敗したときに緩めるための値を持つ</b>: 値を変えれば同じ手順で別の結果になる（手順は <see cref="TextRecognitionCore"/> が単一所有する）。
 /// </remarks>
 public sealed record TextRecognitionOptions
 {
@@ -13,6 +15,37 @@ public sealed record TextRecognitionOptions
     /// <value>先頭ほど優先される。 一致する言語が無い場合は取得できた先頭の言語を使う。</value>
     public IReadOnlyList<string> PreferredLanguageTags { get; init; } = s_defaultLanguageTags;
 
+    /// <summary>小さい文字のための拡大率を取得する。</summary>
+    /// <value>既定は <c>1.5</c>。 1 以下にすると拡大しない。</value>
+    /// <remarks>
+    /// <b>画面上の小さいフォントの認識率に最も効く</b>（PowerToys と同じ値）。 長辺の上限に収まる場合だけ拡大する。<br/>
+    /// 位置は拡大率で割って元画像の座標へ戻す。
+    /// </remarks>
+    public double EnhancedScale { get; init; } = 1.5;
+
+    /// <summary>認識へ渡す画像の最小の辺の長さ（ピクセル）を取得する。</summary>
+    /// <value>既定は <c>64</c>。</value>
+    /// <remarks>これ未満の辺は余白で埋める（極端に小さい画像はエンジンの精度が落ちるため）。</remarks>
+    public int MinimumDimension { get; init; } = 64;
+
+    /// <summary>最小寸法へ埋めるときの余白（ピクセル）を取得する。</summary>
+    /// <value>既定は <c>8</c>。</value>
+    public int Padding { get; init; } = 8;
+
+    /// <summary>表として組み立てるときに列とみなす隙間の倍率を取得する。</summary>
+    /// <value>既定は <c>1.0</c>（文字の高さの 1 倍を超える隙間で列を分ける）。</value>
+    public double TableColumnGapRatio { get; init; } = 1.0;
+
     /// <summary>既定の調整値を取得する。</summary>
     public static TextRecognitionOptions Default { get; } = new();
+
+    /// <summary>値を安全域へ補正した調整値を取得する。</summary>
+    /// <returns>拡大率・最小寸法・余白・列の隙間を安全域へ収めた調整値。</returns>
+    public TextRecognitionOptions Normalize() => this with
+    {
+        EnhancedScale = double.IsFinite(EnhancedScale) ? Math.Clamp(EnhancedScale, 1, 4) : 1.5,
+        MinimumDimension = Math.Clamp(MinimumDimension, 0, 4096),
+        Padding = Math.Clamp(Padding, 0, 256),
+        TableColumnGapRatio = double.IsFinite(TableColumnGapRatio) ? Math.Clamp(TableColumnGapRatio, 0.1, 8) : 1.0,
+    };
 }

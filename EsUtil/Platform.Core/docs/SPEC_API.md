@@ -93,6 +93,7 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
 | `.Imaging` | `EsReadOnlyBitmap` / `EsBitmap` / `EsPixmap` / `DrawingColorExtensions` / `EsImageSaveOptions` / `EsImageFileFormat` / `EsImageScalingMode` / `EsDitherMode` / `EsImageFileExtensions` | 読み取り専用・書き換え可能な画像と 0 コピーのビュー、保存の指定、縮小と減色の品質、描画色の判定、一覧に並べる画像の拡張子の判定 |
 | `.Palette` | `ColorNames` / `ColorEntry` / `ColorString` / `ColorValidation` / `ColorValidationState` / `ColorSortMode` / `ColorTextFormat` | 色名（Windows 標準）の表と色名 ⇔ 色の相互参照、色文字列（色名・16 進・不透明度 %）の解析と整形、入力の妥当性、一覧の並び順、入力欄の表記 |
 | `.Ocr` | `ITextRecognizer` / `TextRecognitionAvailability` / `TextRecognitionLanguage` / `TextRecognitionResult` / `TextRecognitionLine` / `TextRecognitionWord` | 文字認識の抽象（利用できる言語・長辺の上限・結果の単語と位置）。 位置は画像ピクセル |
+| `.Native`（`ICursorClipper`） | `Clip(EsRectInt)` が返すスコープを破棄すると解除する（選択中にポインターを範囲へ閉じ込める） | 実装は `Native.Win.WinCursorClipper`（`ClipCursor`）。 空の範囲では何もしない |
 | `.Caching` | `CapacityLimitedCache<TKey, TValue>` | 生成にコストがかかる値をキー単位で共有する容量制限付きのキャッシュ（汎用の単一所有者。 UI コントロールは複製せず本型を使う） |
 | `.Svg` | `SvgIconSource` / `SvgIcon` / `SvgPathParser` / `SvgPathFigure` / `SvgPathSegment` / `SvgPathRasterizer` | SVG アイコンの読み込み元・解析結果・パス データの解析・図形の画素への展開 |
 | `.Native.Win.Wic` | `WinWicFactory`（COM の生成・解放・画素の入出力）/ `WinWicFormats`（OS のエンコーダーから作る形式の一覧）/ `WinWicImageCodec`（符号化・復号） | WIC（windowscodecs）の実装 |
@@ -1299,7 +1300,7 @@ var second = doubleClick.Press(new EsPoint(12, 11), DateTimeOffset.UtcNow);  // 
 | `TextRecognitionAvailability`（record） | `IsAvailable` / `Languages` / `MaxImageDimension`。 `Unavailable()` は利用できない状態 |
 | `TextRecognitionLanguage`（record） | `LanguageTag`（`ja-JP` 等）/ `DisplayName` |
 | `TextRecognitionResult`（record） | 実際に使われた `LanguageTag` と `Lines`（認識した順） |
-| `TextRecognitionLine`（record） | `Words`（認識した順）と `Bounds`（単語の外接矩形の和）。 **行の文字列は持たない**（連結の規則は機能アセンブリが単一所有する） |
+| `TextRecognitionLine`（record） | `Words`（認識した順）・`Bounds`（単語の外接矩形の和）・`Text`（**エンジンが返した行の文字列**。 英語・コードの区切りを保つために残す。 日本語の連結の規則は機能アセンブリが単一所有する） |
 | `TextRecognitionWord`（record） | `Text` と `Bounds`（画像ピクセル） |
 
 **認識できる画像は長辺 10000 ピクセルまで**です（`OcrEngine.MaxImageDimension`）。 超える画像は呼び出し側が縮小してから渡します。

@@ -9,7 +9,14 @@
 
 ### 追加
 
-- **文字認識（OCR）の層を追加しました**（`EsUtil.Feature.TextRecognition.Core`）。 画像から日本語・英数字の文字を取り出す手順（言語の選択・長辺の上限を超える画像の縮小・行の文字列の組み立て・位置の写像）と、結果の JSON（`<画像名>.ocr.json`）、重ね表示の描画計画（**文字の位置以外を覆う矩形の分解と、行ごとに描く文字列・文字の大きさ**）を持ちます。 計画の `Lines` をそのまま描けば、Snipping Tool のように**認識した文字が画像の上の同じ位置へ重なります**（行の下地の色・文字の色・枠線は `TextRecognitionAppearance` が持ちます）。 OS の呼び出しは `EsUtil.Platform.Core` の `Ocr.ITextRecognizer` / `Native.Win.WinOcrTextRecognizer`（`Windows.Media.Ocr`）が担い、**追加のモデル・ネイティブ DLL を持たずローカルで動きます**（Native AOT で動作することを実測）。
+- **文字認識（OCR）の層を追加しました**（`EsUtil.Feature.TextRecognition.Core`）。 PowerToys の Text Extractor と同じ方針へ作り直しました:
+  - **小さい文字のために 1.5 倍へ拡大してから認識**します（長辺の上限に収まる場合）。 最小の辺が 64 ピクセル未満の画像は余白で埋めます。 位置は拡大率と余白を戻して元画像の座標で返します。
+  - **言語ごとに行の文字列を選びます**: 日本語・中国語は単語を Unicode の文字種で詰めて連結し、それ以外はエンジンの行の文字列をそのまま使います（英語・コードの空白が崩れません）。
+  - **取り出し方を 4 種持ちます**（領域・1 行・表（タブ区切り）・単語）。
+  - **文字を選べます**（`TextRecognitionTextMap`）: 押した位置の文字・語の選択・複数行にまたがる範囲の文字列と、選択の矩形（描画計画の `SelectionRects`）を返します。
+  - 結果の JSON（`<画像名>.ocr.json`）と重ね表示の描画計画（マスク・行ごとの文字と大きさ・選択）を持ちます。 OS の呼び出しは `EsUtil.Platform.Core` の `Ocr.ITextRecognizer` / `Native.Win.WinOcrTextRecognizer`（`Windows.Media.Ocr`）が担い、**追加のモデル・ネイティブ DLL を持たずローカルで動きます**（Native AOT で動作することを実測）。
+- **`ICursorClipper` / `WinCursorClipper` を追加しました**（`ClipCursor`）。 選択中にポインターを指定した画面の範囲へ閉じ込め、破棄で解除します（マルチモニターで別のモニターへ出て誤操作するのを防ぐ。 PowerToys の `CursorClipper` と同じ対策）。
+- **`Ocr.TextRecognitionLine` に `Text`（エンジンが返した行の文字列）を追加しました**。 英語・コードの単語の区切りを保つため、行の文字列の組み立てを機能アセンブリが言語ごとに選べるようにしました（既定は空文字で、単語だけを使う既存の実装はそのまま動きます）。
 - **`EsUtil.Platform.Core` に文字認識の抽象と Windows 実装を追加しました**（`Ocr.*` / `Native.Win.WinOcrTextRecognizer`）。 位置は画像ピクセルで返し、失敗（言語が無い・結果が得られない）は例外にせず値で表します。
 
 ## 0.10.0（2026-11-30）

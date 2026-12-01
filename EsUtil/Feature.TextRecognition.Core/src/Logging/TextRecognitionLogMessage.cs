@@ -37,6 +37,23 @@ internal static partial class TextRecognitionLogMessage
     internal static void LogRecognized(this ILogger logger, int lineCount, string languageTag, int width, int height)
         => logger.LogRecognizedCore(Prefix, lineCount, languageTag, width, height);
 
+    /// <summary>認識へ渡す画像を準備したことを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[TextRecognition] 認識用の画像を準備しました (scale=…, image=…x…)</c></remarks>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="prefix">接頭辞。</param>
+    /// <param name="scale">元画像から認識用の画像への倍率。</param>
+    /// <param name="width">認識用の画像の幅（ピクセル）。</param>
+    /// <param name="height">認識用の画像の高さ（ピクセル）。</param>
+    [LoggerMessage(LogLevel.Debug, "{Prefix} 認識用の画像を準備しました (scale={Scale}, image={Width}x{Height})")]
+    private static partial void LogPreparedCore(this ILogger logger, string prefix, double scale, int width, int height);
+
+    /// <summary>認識へ渡す画像を準備したことを記録する。</summary>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="scale">元画像から認識用の画像への倍率。</param>
+    /// <param name="width">認識用の画像の幅（ピクセル）。</param>
+    /// <param name="height">認識用の画像の高さ（ピクセル）。</param>
+    internal static void LogPrepared(this ILogger logger, double scale, int width, int height)
+        => logger.LogPreparedCore(Prefix, scale, width, height);
     /// <summary>文字認識の言語が無いことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Warning<br/>出力書式: <c>[TextRecognition] 文字認識の言語がありません</c></remarks>
     /// <param name="logger">ロガー。</param>

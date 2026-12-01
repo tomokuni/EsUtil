@@ -16,7 +16,8 @@ public sealed class TextRecognitionPresenterTests
             lines.Add(new TextRecognitionDocumentLine(
                 "text",
                 bounds,
-                ImmutableArray.Create(new TextRecognitionWord("text", bounds))));
+                ImmutableArray.Create(new TextRecognitionWord("text", bounds)),
+                "text"));
         }
 
         return new TextRecognitionDocument(100, 100, "ja", "test", lines.ToImmutable());
@@ -43,7 +44,6 @@ public sealed class TextRecognitionPresenterTests
     }
 
     /// <summary>文字の大きさが行の高さから決まることを確認する。</summary>
-    /// <remarks>元画像の行の高さ 10 ピクセル・倍率 2 倍・比 0.72 のため 14.4 DIP になる。</remarks>
     [Fact]
     internal void ResolveDrawPlan_sizes_font_from_line_height()
     {
@@ -52,8 +52,7 @@ public sealed class TextRecognitionPresenterTests
 
         var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, 200, 200));
 
-        var line = Assert.Single(plan.Lines);
-        Assert.Equal(14.4, line.FontSize, 3);
+        Assert.Equal(14.4, Assert.Single(plan.Lines).FontSize, 3);
     }
 
     /// <summary>画像の表示位置の分だけずらすことを確認する。</summary>
@@ -65,7 +64,6 @@ public sealed class TextRecognitionPresenterTests
 
         var plan = presenter.ResolveDrawPlan(document, new EsRect(50, 60, 100, 100));
 
-        // 余白は画像の外へはみ出さない（表示矩形の端で切る）
         var rect = Assert.Single(plan.Lines).Bounds;
         Assert.Equal(50, rect.X, 3);
         Assert.Equal(60, rect.Y, 3);
@@ -83,6 +81,7 @@ public sealed class TextRecognitionPresenterTests
 
         Assert.Empty(plan.MaskRects);
         Assert.Empty(plan.Lines);
+        Assert.Empty(plan.SelectionRects);
     }
 
     /// <summary>表示矩形が不正な場合は空の計画を返すことを確認する。</summary>
@@ -111,6 +110,34 @@ public sealed class TextRecognitionPresenterTests
         var covered = plan.MaskRects.Sum(rect => rect.Width * rect.Height);
         var lineArea = plan.Lines.Sum(line => line.Bounds.Width * line.Bounds.Height);
         Assert.Equal((100 * 100) - lineArea, covered, 3);
+    }
+
+    /// <summary>選択の矩形が表示座標で返ることを確認する。</summary>
+    [Fact]
+    internal void ResolveDrawPlan_returns_selection_rects()
+    {
+        var presenter = new TextRecognitionPresenter();
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+        var range = new TextRecognitionTextRange(
+            new TextRecognitionTextPosition(0, 0),
+            new TextRecognitionTextPosition(0, 4));
+
+        var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, 200, 200), range);
+
+        var selection = Assert.Single(plan.SelectionRects);
+        Assert.Equal(16, selection.X, 3);
+        Assert.True(selection.Width > 0);
+    }
+
+    /// <summary>表示座標の位置から文字の間を求めることを確認する。</summary>
+    [Fact]
+    internal void HitTest_maps_display_point_to_source()
+    {
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+        // 表示は 2 倍。 元画像の (12, 25) は表示の (24, 50)
+        var position = TextRecognitionPresenter.HitTest(document, new EsRect(0, 0, 200, 200), new EsPoint(24, 50));
+
+        Assert.Equal(0, position.Line);
     }
 
     /// <summary>外観を安全域へ補正することを確認する。</summary>

@@ -8,7 +8,8 @@ namespace EsUtil.Feature.TextRecognition;
 /// <remarks>
 /// <b>画像の表示矩形を受け取り、表示座標（DIP）の矩形へ写す</b>: 倍率と位置の解決を 1 か所へ集約し、
 /// 4 つの UI で同じ位置に重なるようにする。<br/>
-/// <b>コントロール化を前提としない</b>: 入力の受付・再描画の予約・要素の配置は UI が行う。
+/// <b>コントロール化を前提としない</b>: 入力の受付・再描画の予約・要素の配置は UI が行う。<br/>
+/// <b>選択も同じ写像で解決する</b>: 文字の位置と選択の矩形が同じ倍率・同じずれで動くため、拡大しても選択の枠がずれない。
 /// </remarks>
 public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearance = null)
 {
@@ -31,6 +32,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     /// <summary>結果と画像の表示矩形から描画計画を解決する。</summary>
     /// <param name="document">表示する結果。</param>
     /// <param name="imageDisplayRect">画像の表示矩形（プレビューの座標・DIP）。</param>
+    /// <param name="selection">選択の範囲。 選択が無い場合は null。</param>
     /// <returns>描画計画。 結果が空・表示矩形が不正な場合は <see cref="TextRecognitionDrawPlan.Empty"/>。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="document"/> が null の場合。</exception>
     /// <remarks>
@@ -38,7 +40,10 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     /// 余白は元画像ピクセルで与えるため、拡大しても文字との間隔が保たれる。<br/>
     /// <b>文字の大きさは行の高さから決める</b>（元画像の文字の大きさに追従し、拡大しても同じ比で見える）。
     /// </remarks>
-    public TextRecognitionDrawPlan ResolveDrawPlan(TextRecognitionDocument document, EsRect imageDisplayRect)
+    public TextRecognitionDrawPlan ResolveDrawPlan(
+        TextRecognitionDocument document,
+        EsRect imageDisplayRect,
+        TextRecognitionTextRange? selection = null)
     {
         ArgumentNullException.ThrowIfNull(document);
 
@@ -88,9 +93,85 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
         }
 
         var maskRects = TextRecognitionMaskGeometry.Resolve(imageDisplayRect, lineRects);
-        return new TextRecognitionDrawPlan(maskRects, lines.ToImmutable(), Appearance.BorderThickness);
+        var selectionRects = ResolveSelectionRects(document, imageDisplayRect, selection);
+        return new TextRecognitionDrawPlan(maskRects, lines.ToImmutable(), selectionRects, Appearance.BorderThickness);
     }
 
+    /// <summary>表示座標の位置から、最も近い文字の間を求める。</summary>
+    /// <param name="document">対象の結果。</param>
+    /// <param name="imageDisplayRect">画像の表示矩形（プレビューの座標・DIP）。</param>
+    /// <param name="displayPoint">表示座標（DIP）の位置。</param>
+    /// <returns>その位置を指す文字の間。 結果が空・表示矩形が不正な場合は先頭。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="document"/> が null の場合。</exception>
+    /// <remarks><b>表示座標から元画像の座標へ戻してから判定する</b>（拡大しても同じ文字を指す）。</remarks>
+    public static TextRecognitionTextPosition HitTest(
+        TextRecognitionDocument document,
+        EsRect imageDisplayRect,
+        EsPoint displayPoint)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        if (document.ImageWidth <= 0
+            || document.ImageHeight <= 0
+            || !IsValid(imageDisplayRect)
+            || document.Lines.IsDefaultOrEmpty)
+        {
+            return default;
+        }
+
+        var scaleX = document.ImageWidth / imageDisplayRect.Width;
+        var scaleY = document.ImageHeight / imageDisplayRect.Height;
+        var sourcePoint = new EsPointInt(
+            (int)Math.Round(imageDisplayRect.X >= displayPoint.X
+                ? 0
+                : (displayPoint.X - imageDisplayRect.X) * scaleX),
+            (int)Math.Round(imageDisplayRect.Y >= displayPoint.Y
+                ? 0
+                : (displayPoint.Y - imageDisplayRect.Y) * scaleY));
+
+        return new TextRecognitionTextMap(document).HitTest(sourcePoint);
+    }
+
+    /// <summary>選択の矩形を表示座標で求める。</summary>
+    /// <param name="document">対象の結果。</param>
+    /// <param name="imageDisplayRect">画像の表示矩形（プレビューの座標・DIP）。</param>
+    /// <param name="selection">選択の範囲。</param>
+    /// <returns>行ごとの選択の矩形（表示座標）。</returns>
+    private ImmutableArray<EsRect> ResolveSelectionRects(
+        TextRecognitionDocument document, EsRect imageDisplayRect, TextRecognitionTextRange? selection)
+    {
+        if (selection is not { IsEmpty: false } range)
+        {
+            return [];
+        }
+
+        var scaleX = imageDisplayRect.Width / document.ImageWidth;
+        var scaleY = imageDisplayRect.Height / document.ImageHeight;
+        var padding = Appearance.LinePadding;
+        var segments = new TextRecognitionTextMap(document).Resolve(range);
+        var rects = ImmutableArray.CreateBuilder<EsRect>(segments.Length);
+        foreach (var segment in segments)
+        {
+            if (segment.Bounds.Width <= 0 || segment.Bounds.Height <= 0)
+            {
+                continue;
+            }
+
+            var rect = new EsRect(
+                    imageDisplayRect.X + (segment.Bounds.X - padding) * scaleX,
+                    imageDisplayRect.Y + (segment.Bounds.Y - padding) * scaleY,
+                    (segment.Bounds.Width + (padding * 2)) * scaleX,
+                    (segment.Bounds.Height + (padding * 2)) * scaleY)
+                .Intersect(imageDisplayRect);
+
+            if (rect.Width > 0 && rect.Height > 0)
+            {
+                rects.Add(rect);
+            }
+        }
+
+        return rects.ToImmutable();
+    }
 
     /// <summary>矩形が表示に使える値かを返す。</summary>
     /// <param name="rect">判定する矩形。</param>

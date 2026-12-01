@@ -10,9 +10,10 @@
   - [2.2 `TextRecognitionDocument`（結果）](#22-textrecognitiondocument結果)
   - [2.3 `TextRecognitionDocumentLine`（行）](#23-textrecognitiondocumentline行)
   - [2.4 `TextRecognitionJson`（JSON の書式とパス）](#24-textrecognitionjsonjson-の書式とパス)
-  - [2.5 `TextRecognitionOptions`（調整値）](#25-textrecognitionoptions調整値)
+  - [2.5 `TextRecognitionOptions` / `TextRecognitionMode`（調整値と取り出し方）](#25-textrecognitionoptions--textrecognitionmode調整値と取り出し方)
   - [2.6 `TextRecognitionAppearance`（外観）](#26-textrecognitionappearance外観)
   - [2.7 `TextRecognitionPresenter` / `TextRecognitionDrawPlan`（重ね表示）](#27-textrecognitionpresenter--textrecognitiondrawplan重ね表示)
+  - [2.8 `TextRecognitionTextMap` / `TextRecognitionTextRange`（文字の選択）](#28-textrecognitiontextmap--textrecognitiontextrange文字の選択)
 - [3. 契約（利用者が守る・受け取る値）](#3-契約利用者が守る受け取る値)
 - [4. 使用例](#4-使用例)
 - [5. 制限事項](#5-制限事項)
@@ -65,9 +66,17 @@
 | `static string GetDocumentPath(string imagePath)` | `<画像名>.ocr.json` のパスを求めます（拡張子を置き換える）。 |
 | `static bool IsCompanionFile(string path)` | 付随ファイルかを名前の規則で判定します。 |
 
-### 2.5 `TextRecognitionOptions`（調整値）
+### 2.5 `TextRecognitionOptions` / `TextRecognitionMode`（調整値と取り出し方）
 
-`PreferredLanguageTags`（既定 `["ja", "en"]`）だけを持ちます。 一致する言語が無い場合は取得できた先頭の言語を使います。
+| メンバー | 内容 |
+| --- | --- |
+| `PreferredLanguageTags` | 優先する言語（既定 `["ja", "en"]`）。 一致する言語が無い場合は取得できた先頭の言語を使います。 |
+| `EnhancedScale` | 小さい文字のための拡大率（既定 `1.5`）。 長辺の上限に収まる場合だけ拡大します。 |
+| `MinimumDimension` / `Padding` | 認識へ渡す画像の最小の辺（既定 64）と、埋めるときの余白（既定 8）。 |
+| `TableColumnGapRatio` | 表の列を分ける隙間の比（既定 1.0）。 |
+| `Normalize()` | 値を安全域へ補正します。 |
+
+`TextRecognitionMode` は取り出し方です（`Region` / `SingleLine` / `Table` / `Word`）。 `RecognizeAsync` の第 2 引数は拡大の可否（`Word` 以外は拡大する）に、`TextRecognitionCore.FormatText` は文字列の組み立てに使います。
 
 ### 2.6 `TextRecognitionAppearance`（外観）
 
@@ -75,6 +84,7 @@
 | --- | --- |
 | `MaskColor` | 文字の位置以外を覆う色（既定は白 70%）。 |
 | `LineBackgroundColor` / `TextColor` | 行の下地と重ねて描く文字の色（既定は白と濃い灰色）。 |
+| `SelectionColor` | 選択した文字を覆う色（既定は青 30%。 文字の下へ描く）。 |
 | `BorderColor` / `BorderThickness` | 行を囲む枠線（既定は青・0 DIP。 0 の場合は描かない）。 |
 | `LinePadding` | 行の領域の余白（既定 2 ピクセル。 元画像ピクセル）。 |
 | `FontScale` | 行の高さに対する文字の大きさの比（既定 0.72）。 |
@@ -88,12 +98,24 @@
 | --- | --- |
 | `MaskRects` | 文字の位置以外を覆う矩形（半透明で塗る）。 穴あきの図形ではなく矩形の一覧。 |
 | `Lines` | 行の位置と描く文字（`TextRecognitionDrawLine` の一覧）。 マスクの穴の位置でもある。 |
+| `SelectionRects` | 選択した文字を覆う矩形（表示座標）。 選択が無い場合は空。 |
 | `BorderThickness` | 枠線の太さ（DIP）。 0 の場合は描かない。 |
 
 `TextRecognitionDrawLine` は `Bounds`（表示座標の矩形）・`Text`（描く文字列）・`FontSize`（文字の大きさ。DIP）を持ちます。
 文字の大きさは行の高さ（元画像ピクセル）× 表示倍率 × `FontScale` です（拡大しても行との比が保たれます）。
 
-行が無い・表示矩形が不正な場合は `TextRecognitionDrawPlan.Empty` を返します。
+行が無い・表示矩形が不正な場合は `TextRecognitionDrawPlan.Empty` を返します。 選択を渡すと `SelectionRects` も解決します。 `HitTest(document, imageDisplayRect, displayPoint)` は表示座標から文字の間を求めます（文字の上の判定は呼び出し側が行の矩形で行います）。
+
+### 2.8 `TextRecognitionTextMap` / `TextRecognitionTextRange`（文字の選択）
+
+| メンバー | 内容 |
+| --- | --- |
+| `TextRecognitionTextMap(document)` | 文字ごとの位置を持ちます（単語の矩形を文字数で按分します）。 |
+| `HitTest(EsPointInt)` | 画像ピクセルの位置から最も近い文字の間を求めます。 |
+| `SelectWord(position)` / `SelectAll()` | 語・全体の範囲を求めます。 |
+| `GetText(range)` / `Resolve(range)` | 範囲の文字列（行は改行で分ける）と、行ごとの選択矩形を求めます。 |
+| `TextRecognitionTextRange` | 選択の範囲（正規化済み。 空は選択なし）。 |
+| `TextRecognitionTextPosition` | 行と、その行の先頭からの文字数（文字の間）を表します。 |
 
 ## 3. 契約（利用者が守る・受け取る値）
 

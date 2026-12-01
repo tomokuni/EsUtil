@@ -97,6 +97,7 @@ MONITOR_DPI_TYPE
 // --- カーソル ---
 GetCursorPos
 SetCursorPos
+ClipCursor
 ShowCursor
 GetCursorInfo
 CURSORINFO

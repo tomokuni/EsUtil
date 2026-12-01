@@ -1,7 +1,10 @@
+using EsUtil.Feature.TextRecognition.Core.Formatting;
+using EsUtil.Feature.TextRecognition.Core.Imaging;
 using EsUtil.Feature.TextRecognition.Core.Language;
 using EsUtil.Feature.TextRecognition.Core.Logging;
 using EsUtil.Feature.TextRecognition.Core.Text;
 using EsUtil.Platform.Core;
+using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
 using Microsoft.Extensions.Logging;
@@ -9,13 +12,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace EsUtil.Feature.TextRecognition;
 
-/// <summary>文字認識の窓口（認識・結果の保存と読み込み）。</summary>
+/// <summary>文字認識の窓口（認識・文字列の取り出し・結果の保存と読み込み）。</summary>
 /// <remarks>
-/// <b>認識の手順を単一所有する</b>:
+/// <b>認識の手順を単一所有する</b>（PowerToys の Text Extractor と同じ方針）:
 /// <list type="number">
 /// <item><description>利用できる言語から使う言語を選ぶ（日本語 → 英語 → 取得できた先頭）。</description></item>
-/// <item><description>長辺がエンジンの上限を超える画像は縮小する（元画像は変更しない）。</description></item>
-/// <item><description>認識し、行の文字列を組み立て、位置を元画像ピクセルへ戻す。</description></item>
+/// <item><description>長辺の上限に収まるなら 1.5 倍へ拡大する（小さい文字の認識率を上げる）。 収まらなければ縮小する。</description></item>
+/// <item><description>最小の辺が 64 ピクセル未満なら余白で埋める。</description></item>
+/// <item><description>認識し、位置を元画像ピクセルへ戻し、言語に応じて行の文字列を組み立てる。</description></item>
 /// </list>
 /// <b>結果の JSON も本クラスが読み書きする</b>（パスは <see cref="TextRecognitionJson.GetDocumentPath"/> が決める）。<br/>
 /// <b>回復できる失敗は値で返す</b>（<see langword="null"/>。 例外は投げない）。 記録は本クラスが行う。
@@ -39,7 +43,7 @@ public sealed class TextRecognitionCore
         ArgumentNullException.ThrowIfNull(recognizer);
         _recognizer = recognizer;
         _logger = logger ?? NullLogger.Instance;
-        _options = options ?? TextRecognitionOptions.Default;
+        _options = (options ?? TextRecognitionOptions.Default).Normalize();
     }
 
     /// <summary>認識に使うエンジンの名前を取得する。</summary>
@@ -48,6 +52,9 @@ public sealed class TextRecognitionCore
     /// <summary>認識を実行できるかどうかと、使える言語を取得する。</summary>
     /// <returns>利用可否・言語・長辺の上限。</returns>
     public TextRecognitionAvailability Availability => _recognizer.GetAvailability();
+
+    /// <summary>実際に使う調整値を取得する。</summary>
+    public TextRecognitionOptions Options => _options;
 
     /// <summary>ログの接頭辞を取得または設定する。</summary>
     /// <value>既定は <c>[TextRecognition]</c>。</value>
@@ -60,16 +67,18 @@ public sealed class TextRecognitionCore
 
     /// <summary>画像を文字認識する。</summary>
     /// <param name="image">認識する画像（読み取り専用）。 破棄は呼び出し側が行う。</param>
+    /// <param name="mode">取り出し方。 既定は <see cref="TextRecognitionMode.Region"/>（拡大してから認識する）。</param>
     /// <param name="cancellationToken">処理の取り消し。</param>
     /// <returns>認識結果。 実行できない・認識できなかった場合は <see langword="null"/>。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="image"/> が null の場合。</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> が取り消された場合。</exception>
     /// <remarks>
-    /// <b>元画像は変更しない</b>（縮小は新しい画像を作る）。<br/>
-    /// <b>結果の位置は元画像ピクセル</b>である（縮小して認識した場合も元の座標へ戻す）。
+    /// <b>元画像は変更しない</b>（前処理は新しい画像を作る）。<br/>
+    /// <b>結果の位置は元画像ピクセル</b>である（拡大・縮小・余白を戻す）。
     /// </remarks>
     public async Task<TextRecognitionDocument?> RecognizeAsync(
         EsReadOnlyBitmap image,
+        TextRecognitionMode mode = TextRecognitionMode.Region,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(image);
@@ -82,38 +91,33 @@ public sealed class TextRecognitionCore
             return null;
         }
 
-        EsBitmap? scaled = null;
-        EsReadOnlyBitmap? scaledRead = null;
+        OcrPreparedImage? prepared = null;
         try
         {
-            var width = image.Width;
-            var height = image.Height;
-            var scaleX = 1d;
-            var scaleY = 1d;
-            var source = image;
+            prepared = OcrImagePreparation.Prepare(image, mode, _options, _recognizer.MaxImageDimension);
+            _logger.LogPrepared(prepared.ScaleX, prepared.Image.Width, prepared.Image.Height);
 
-            var maxDimension = _recognizer.MaxImageDimension;
-            if (maxDimension > 0 && Math.Max(width, height) > maxDimension)
-            {
-                // 縮小した画像は凍結して 0 コピーで認識へ渡し、結果の位置は元画像の座標へ戻す
-                scaled = image.Resize(maxDimension);
-                scaled.SetReadOnly();
-                scaledRead = EsReadOnlyBitmap.FromBitmap(scaled);
-                source = scaledRead;
-                scaleX = (double)width / scaled.Width;
-                scaleY = (double)height / scaled.Height;
-            }
-
-            var result = await _recognizer.RecognizeAsync(source, language, cancellationToken).ConfigureAwait(false);
+            prepared.Image.SetReadOnly();
+            using var readOnly = EsReadOnlyBitmap.FromBitmap(prepared.Image);
+            var result = await _recognizer.RecognizeAsync(readOnly, language, cancellationToken).ConfigureAwait(false);
             if (result is null)
             {
                 _logger.LogNotRecognized();
                 return null;
             }
 
-            var lines = TextRecognitionDocumentBuilder.Build(result.Lines, scaleX, scaleY, width, height);
-            var document = new TextRecognitionDocument(width, height, result.LanguageTag, EngineName, lines);
-            _logger.LogRecognized(lines.Length, result.LanguageTag, width, height);
+            var lines = TextRecognitionDocumentBuilder.Build(
+                result.Lines,
+                prepared.ScaleX,
+                prepared.ScaleY,
+                prepared.OffsetX,
+                prepared.OffsetY,
+                image.Width,
+                image.Height,
+                result.LanguageTag);
+            var document = new TextRecognitionDocument(
+                image.Width, image.Height, result.LanguageTag, EngineName, lines);
+            _logger.LogRecognized(lines.Length, result.LanguageTag, image.Width, image.Height);
             return document;
         }
         catch (OperationCanceledException)
@@ -128,9 +132,28 @@ public sealed class TextRecognitionCore
         }
         finally
         {
-            scaledRead?.Dispose();
-            scaled?.Dispose();
+            prepared?.Image.Dispose();
         }
+    }
+
+    /// <summary>結果から取り出す文字列を組み立てる。</summary>
+    /// <param name="document">対象の結果。</param>
+    /// <param name="mode">取り出し方。</param>
+    /// <param name="clickPoint">単語モードのときに対象の語を指す位置（元画像ピクセル）。</param>
+    /// <returns>取り出した文字列。 単語が見つからない場合は空文字。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="document"/> が null の場合。</exception>
+    /// <remarks>モードごとの組み立て（行・1 行・表・単語）は <see cref="OcrTextFormatter"/> と文字の地図が単一所有する。</remarks>
+    public static string FormatText(TextRecognitionDocument document, TextRecognitionMode mode, EsPointInt? clickPoint = null)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        return mode switch
+        {
+            TextRecognitionMode.SingleLine => OcrTextFormatter.FormatSingleLine(document.Lines, document.LanguageTag),
+            TextRecognitionMode.Table => OcrTextFormatter.FormatTable(document.Lines, document.LanguageTag),
+            TextRecognitionMode.Word => GetWordAt(document, clickPoint),
+            _ => OcrTextFormatter.FormatDocument(document.Lines, document.LanguageTag),
+        };
     }
 
     /// <summary>画像に対応する認識結果を読み込む。</summary>
@@ -180,5 +203,21 @@ public sealed class TextRecognitionCore
             _logger.LogSaveFailed(ex, documentPath);
             throw;
         }
+    }
+
+    /// <summary>指定した位置の語を取り出す。</summary>
+    /// <param name="document">対象の結果。</param>
+    /// <param name="clickPoint">対象の語を指す位置（元画像ピクセル）。</param>
+    /// <returns>語の文字列。 位置が無い・語が無い場合は空文字。</returns>
+    private static string GetWordAt(TextRecognitionDocument document, EsPointInt? clickPoint)
+    {
+        if (clickPoint is not { } point || document.Lines.IsDefaultOrEmpty)
+        {
+            return string.Empty;
+        }
+
+        var map = new TextRecognitionTextMap(document);
+        var range = map.SelectWord(map.HitTest(point));
+        return map.GetText(range).Trim();
     }
 }

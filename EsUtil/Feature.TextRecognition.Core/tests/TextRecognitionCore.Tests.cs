@@ -15,8 +15,8 @@ public sealed class TextRecognitionCoreTests
     {
         var core = new TextRecognitionCore(new FakeRecognizer(available: false));
 
-        using var image = CreateImage(32, 32);
-        var document = await core.RecognizeAsync(image, TestContext.Current.CancellationToken);
+        using var image = CreateImage(320, 320);
+        var document = await core.RecognizeAsync(image, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Null(document);
     }
@@ -28,7 +28,7 @@ public sealed class TextRecognitionCoreTests
         var core = new TextRecognitionCore(new FakeRecognizer(available: true));
 
         using var image = CreateImage(120, 80);
-        var document = await core.RecognizeAsync(image, TestContext.Current.CancellationToken);
+        var document = await core.RecognizeAsync(image, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.NotNull(document);
         Assert.Equal(120, document.ImageWidth);
@@ -38,17 +38,81 @@ public sealed class TextRecognitionCoreTests
         Assert.Equal("文字", Assert.Single(document.Lines).Text);
     }
 
+    /// <summary>小さい文字のために 1.5 倍へ拡大してから認識することを確認する。</summary>
+    [Fact]
+    internal async Task RecognizeAsync_upscales_before_recognition()
+    {
+        var recognizer = new FakeRecognizer(available: true);
+        var core = new TextRecognitionCore(recognizer);
+
+        using var image = CreateImage(400, 200);
+        var document = await core.RecognizeAsync(image, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.NotNull(document);
+        // 400x200 の 1.5 倍は 600x300（64 以上なので余白なし）
+        Assert.Equal(600, recognizer.LastWidth);
+        Assert.Equal(300, recognizer.LastHeight);
+    }
+
+    /// <summary>最小寸法に満たない画像を余白で埋めることを確認する。</summary>
+    [Fact]
+    internal async Task RecognizeAsync_pads_small_images()
+    {
+        var recognizer = new FakeRecognizer(available: true);
+        var core = new TextRecognitionCore(recognizer);
+
+        using var image = CreateImage(10, 10);
+        var document = await core.RecognizeAsync(image, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.NotNull(document);
+        // 15x15 へ拡大し、64 + 余白 8 x 2 = 80 へ埋める
+        Assert.Equal(80, recognizer.LastWidth);
+        Assert.Equal(80, recognizer.LastHeight);
+    }
+
+    /// <summary>拡大して認識した位置を元画像の座標へ戻すことを確認する。</summary>
+    [Fact]
+    internal async Task RecognizeAsync_maps_positions_back_to_source()
+    {
+        var recognizer = new FakeRecognizer(available: true);
+        var core = new TextRecognitionCore(recognizer);
+
+        using var image = CreateImage(400, 200);
+        var document = await core.RecognizeAsync(image, cancellationToken: TestContext.Current.CancellationToken);
+
+        // 偽の認識器は (0,0,30,30) の位置に 1 文字返す。 1.5 倍の座標なので元画像では (0,0,20,20)
+        var line = Assert.Single(document!.Lines);
+        Assert.Equal(new EsRectInt(0, 0, 40, 20), line.Bounds);
+    }
+
     /// <summary>取り消しを呼び出し側へ伝えることを確認する。</summary>
     [Fact]
     internal async Task RecognizeAsync_propagates_cancellation()
     {
         var core = new TextRecognitionCore(new FakeRecognizer(available: true));
-        using var image = CreateImage(32, 32);
+        using var image = CreateImage(320, 320);
         using var cancellation = new CancellationTokenSource();
         await cancellation.CancelAsync();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => core.RecognizeAsync(image, cancellation.Token));
+            () => core.RecognizeAsync(image, cancellationToken: cancellation.Token));
+    }
+
+    /// <summary>モードに応じた文字列を返すことを確認する。</summary>
+    [Fact]
+    internal void FormatText_supports_modes()
+    {
+        var document = new TextRecognitionDocument(
+            100, 100, "ja-JP", "test",
+            [
+                DocumentLine("文字", new EsRectInt(0, 0, 60, 30)),
+                DocumentLine("認識", new EsRectInt(0, 40, 60, 30)),
+            ]);
+
+        Assert.Equal("文字\r\n認識", TextRecognitionCore.FormatText(document, TextRecognitionMode.Region));
+        Assert.Equal("文字認識", TextRecognitionCore.FormatText(document, TextRecognitionMode.SingleLine));
+        Assert.Equal("文字", TextRecognitionCore.FormatText(
+            document, TextRecognitionMode.Word, new EsPointInt(10, 10)));
     }
 
     /// <summary>ファイルが無い場合は null を返すことを確認する。</summary>
@@ -72,10 +136,23 @@ public sealed class TextRecognitionCoreTests
         return EsReadOnlyBitmap.FromBitmap(bitmap);
     }
 
+    /// <summary>結果の行を作る（日本語）。</summary>
+    /// <param name="text">行の文字列。</param>
+    /// <param name="bounds">行の矩形。</param>
+    /// <returns>行。</returns>
+    private static TextRecognitionDocumentLine DocumentLine(string text, EsRectInt bounds)
+        => new(text, bounds, ImmutableArray.Create(new TextRecognitionWord(text, bounds)));
+
     /// <summary>テスト用の認識器（決まった 1 行を返す）。</summary>
     /// <param name="available">言語を持つかどうか。</param>
     private sealed class FakeRecognizer(bool available) : ITextRecognizer
     {
+        /// <summary>最後に認識へ渡された画像の幅。</summary>
+        public int LastWidth { get; private set; }
+
+        /// <summary>最後に認識へ渡された画像の高さ。</summary>
+        public int LastHeight { get; private set; }
+
         /// <inheritdoc />
         public string EngineName => "test";
 
@@ -95,6 +172,8 @@ public sealed class TextRecognitionCoreTests
             CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            LastWidth = image.Width;
+            LastHeight = image.Height;
 
             var line = new TextRecognitionLine(ImmutableArray.Create(
                 new TextRecognitionWord("文", new EsRectInt(0, 0, 30, 30)),

@@ -94,7 +94,8 @@ sequenceDiagram
     P->>P: 行の高さから文字の大きさを決める（FontScale）
     P->>M: Resolve(表示矩形, 行の矩形)
     M-->>P: 穴を除いた矩形の一覧
-    P-->>H: TextRecognitionDrawPlan（MaskRects / Lines / BorderThickness）
+    P->>P: 選択の範囲を行ごとの矩形へ分解する（TextRecognitionTextMap）
+    P-->>H: TextRecognitionDrawPlan（MaskRects / Lines / SelectionRects / BorderThickness）
 ```
 
 ## 4. コンポーネント構成
@@ -109,7 +110,10 @@ sequenceDiagram
 | `TextRecognitionLineComposer` | コア（`src/Core/Text/`） | 単語の間隔と文字の種類から行の文字列を組み立てる。 |
 | `TextRecognitionDocumentBuilder` | コア（`src/Core/Text/`） | 位置の写像と行の組み立て。 |
 | `TextRecognitionJsonContext` | コア（`src/Core/Internal/`） | JSON のソース生成コンテキスト。 |
-| `TextRecognitionPresenter` / `TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance` | 提示層（公開面） | 描画計画（行ごとの文字と大きさを含む）と外観。 |
+| `TextRecognitionPresenter` / `TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance` | 提示層（公開面） | 描画計画（行ごとの文字と大きさ・選択の矩形を含む）と外観。 |
+| `TextRecognitionTextMap` / `TextRecognitionTextRange` / `TextRecognitionTextPosition` | 提示層（公開面） | 文字ごとの位置と選択（押した位置・語・範囲の文字列）。 |
+| `OcrImagePreparation` / `OcrImageScaler` / `OcrPreparedImage` | 提示層（`src/Core/Imaging/`） | 小さい文字のための拡大・縮小・余白の計算と画像の生成（PowerToys と同じ方針）。 |
+| `OcrTextFormatter` | 提示層（`src/Core/Formatting/`） | 言語ごとの行の組み立て・1 行・表（TSV）。 |
 | `TextRecognitionMaskGeometry` | 提示層（`src/Core/Geometry/`） | 穴を除いたマスクの矩形分解（純粋関数）。 |
 | `TextRecognitionLogMessage` | ログ（`src/Logging/`） | 認識・保存・読み込みのログ定義。 |
 
