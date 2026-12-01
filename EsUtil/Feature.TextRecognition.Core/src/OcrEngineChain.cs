@@ -1,0 +1,156 @@
+using System.Collections.Immutable;
+using EsUtil.Platform.Core;
+using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Ocr;
+
+namespace EsUtil.Feature.TextRecognition;
+
+/// <summary>複数のエンジンを優先順に試す <see cref="IOcrEngine"/> の実装。</summary>
+/// <remarks>
+/// <b>順次フォールバック</b>である: <see cref="GetAvailability"/> で利用できると判定されたエンジンだけを順に試し、
+/// 文字が取れた最初の結果を採用する。 文字が無い・失敗した場合は次のエンジンへ進む（利用者の操作を失敗させない）。<br/>
+/// <b>可用性の判定は各エンジンがキャッシュする</b>（本クラスは判定をやり直さない。 <see cref="RefreshAvailability"/> が
+/// 呼ばれたときだけ全エンジンへ測り直しを指示する）。<br/>
+/// <b>取り消しは伝える</b>: <see cref="OperationCanceledException"/> は握りつぶさず呼び出し側へ投げる
+/// （利用者の指示であり、別のエンジンで続行してはならない）。<br/>
+/// <b>結果には採用したエンジンの名前を残す</b>（<see cref="TextRecognitionResult.EngineName"/>）。
+/// </remarks>
+public sealed class OcrEngineChain : IOcrEngine
+{
+    /// <summary>優先順に並べたエンジン。</summary>
+    private readonly ImmutableArray<IOcrEngine> _engines;
+
+    /// <summary>優先順に並べたエンジンを指定して初期化する。</summary>
+    /// <param name="engines">先頭ほど優先されるエンジン（1 つ以上）。</param>
+    /// <exception cref="ArgumentNullException"><paramref name="engines"/> が null の場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="engines"/> が空の場合。</exception>
+    public OcrEngineChain(IEnumerable<IOcrEngine> engines)
+    {
+        ArgumentNullException.ThrowIfNull(engines);
+
+        _engines = [.. engines];
+        if (_engines.IsEmpty)
+        {
+            throw new ArgumentException("エンジンが 1 つも指定されていません。", nameof(engines));
+        }
+    }
+
+    /// <summary>優先順に並べたエンジンを取得する。</summary>
+    public IReadOnlyList<IOcrEngine> Engines => _engines;
+
+    /// <summary>最後の認識で試したエンジンと結果を取得する。</summary>
+    /// <value>認識する前は空。 認識のたびに置き換わる。</value>
+    public IReadOnlyList<OcrEngineAttempt> LastAttempts { get; private set; } = [];
+
+    /// <inheritdoc />
+    public string EngineId => "auto";
+
+    /// <inheritdoc />
+    public string DisplayName => "自動（利用できるエンジンを順に試す）";
+
+    /// <inheritdoc />
+    /// <value>最初に利用できるエンジンの名前。 どれも使えない場合は先頭のエンジンの名前。</value>
+    public string EngineName => (Resolve() ?? _engines[0]).EngineName;
+
+    /// <inheritdoc />
+    /// <value>最初に利用できるエンジンの上限。 どれも使えない場合は <c>0</c>（上限なし）。</value>
+    public int MaxImageDimension => Resolve()?.MaxImageDimension ?? 0;
+
+    /// <summary>最初に利用できるエンジンを取得する。</summary>
+    /// <returns>利用できるエンジン。 どれも使えない場合は <see langword="null"/>。</returns>
+    public IOcrEngine? Resolve()
+    {
+        foreach (var engine in _engines)
+        {
+            if (engine.GetAvailability().IsAvailable)
+            {
+                return engine;
+            }
+        }
+
+        return null;
+    }
+
+    /// <inheritdoc />
+    /// <returns>最初に利用できるエンジンの可用性。 どれも使えない場合は「利用できない」。</returns>
+    public TextRecognitionAvailability GetAvailability()
+    {
+        foreach (var engine in _engines)
+        {
+            var availability = engine.GetAvailability();
+            if (availability.IsAvailable)
+            {
+                return availability;
+            }
+        }
+
+        return TextRecognitionAvailability.Unavailable();
+    }
+
+    /// <inheritdoc />
+    public TextRecognitionAvailability RefreshAvailability()
+    {
+        foreach (var engine in _engines)
+        {
+            engine.RefreshAvailability();
+        }
+
+        return GetAvailability();
+    }
+
+    /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="image"/> または <paramref name="language"/> が null の場合。</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> が取り消された場合。</exception>
+    public async Task<TextRecognitionResult?> RecognizeAsync(
+        EsReadOnlyBitmap image,
+        TextRecognitionLanguage language,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        ArgumentNullException.ThrowIfNull(language);
+
+        var attempts = new List<OcrEngineAttempt>(_engines.Length);
+        foreach (var engine in _engines)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (!engine.GetAvailability().IsAvailable)
+            {
+                attempts.Add(new OcrEngineAttempt(engine.EngineId, OcrEngineAttemptOutcome.Skipped));
+                continue;
+            }
+
+            TextRecognitionResult? result;
+            try
+            {
+                result = await engine.RecognizeAsync(image, language, cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                // 取り消しは利用者の指示である（別のエンジンで続行しない）
+                throw;
+            }
+            catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+            {
+                // 1 つのエンジンの失敗で全体を止めない（次のエンジンへ進む）
+                attempts.Add(new OcrEngineAttempt(engine.EngineId, OcrEngineAttemptOutcome.Failed));
+                continue;
+            }
+
+            if (result is null || result.Lines.IsDefaultOrEmpty)
+            {
+                attempts.Add(new OcrEngineAttempt(engine.EngineId, OcrEngineAttemptOutcome.NoText));
+                continue;
+            }
+
+            attempts.Add(new OcrEngineAttempt(engine.EngineId, OcrEngineAttemptOutcome.Recognized));
+            LastAttempts = attempts;
+            return result.EngineName.Length > 0
+                ? result
+                : new TextRecognitionResult(result.LanguageTag, result.Lines, engine.EngineName);
+        }
+
+        LastAttempts = attempts;
+        return null;
+    }
+}

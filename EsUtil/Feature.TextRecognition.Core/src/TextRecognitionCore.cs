@@ -115,8 +115,10 @@ public sealed class TextRecognitionCore
                 image.Width,
                 image.Height,
                 result.LanguageTag);
+            // 順に試すエンジン（OcrEngineChain）は採用したエンジンの名前を結果へ入れる
+            var engineName = result.EngineName.Length > 0 ? result.EngineName : EngineName;
             var document = new TextRecognitionDocument(
-                image.Width, image.Height, result.LanguageTag, EngineName, lines);
+                image.Width, image.Height, result.LanguageTag, engineName, lines);
             _logger.LogRecognized(lines.Length, result.LanguageTag, image.Width, image.Height);
             return document;
         }

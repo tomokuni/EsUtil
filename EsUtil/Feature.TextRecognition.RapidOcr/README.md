@@ -20,12 +20,21 @@
 
 - **1 つのモデルで日本語・英語・中国語を読む**: PP-OCRv5 の検出（DB）と認識（CTC）の 2 つの ONNX を使います。 OS の OCR 言語に依存しません。
 - **小さい文字に強い**: 検出の入力の長辺を 960 ピクセルへ縮め、検出した領域を `unclip_ratio`（1.5）で広げてから行ごとに認識します（PaddleOCR と同じ手順）。
-- **モデルは同梱しない**: `RapidOcrOptions.ModelDirectory`（既定はアプリのフォルダー配下の `models/rapidocr`）へ置かれた ONNX と辞書を読みます。 **無い場合は例外にせず「利用できない」として扱います**（`GetAvailability()`）。
+- **モデルは同梱しない**: `RapidOcrOptions.ModelDirectory`（既定はアプリのフォルダー配下の `models/rapidocr`）へ置かれた ONNX と辞書を読みます。 **無い場合は例外にせず「利用できない」として扱います**（`GetAvailability()`）。 **利用者の指示で取得できます**（`RapidOcrAssets.DownloadAsync`。 モデル 3 つと ONNX Runtime のネイティブ DLL を取得し、揃っているものは取得しません）。
 - **完全にローカル**: 推論は ONNX Runtime だけで完結し、外部へ送信・ダウンロードしません。
 - **Native AOT で動く**: `IsAotCompatible` を宣言し、`dotnet publish -p:PublishAot=true` で動作を確認しています。
 - **位置は画像ピクセル**: 検出の倍率を戻した座標で返すため、呼び出し側は元画像の座標として重ね表示できます。
 
 ## 2. 使い方
+
+```csharp
+// 0. モデルと DLL を取得する（利用者の指示で 1 回だけ。 失敗しても例外にせず状態を返す）
+var status = await RapidOcrAssets.DownloadAsync(options, progress, cancellationToken);
+if (!status.IsReady)
+{
+    return;
+}
+```
 
 ```csharp
 using EsUtil.Feature.TextRecognition.RapidOcr;
@@ -48,7 +57,7 @@ if (!availability.IsAvailable)
 var result = await recognizer.RecognizeAsync(image, availability.Languages[0], cancellationToken);
 ```
 
-`EsUtil.Feature.TextRecognition.Core` と組み合わせる場合は、`TextRecognitionCore` のコンストラクターへ渡すだけで、
+`EsUtil.Feature.TextRecognition.Core` と組み合わせる場合は、`TextRecognitionCore` のコンストラクター（または `OcrEngineChain`）へ渡すだけで、
 結果の組み立て・保存（`<画像名>.ocr.json`）・重ね表示の描画計画がそのまま使えます。
 
 ### 2.1 モデルのファイル名

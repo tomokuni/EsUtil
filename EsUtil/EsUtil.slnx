@@ -22,6 +22,10 @@
   <Folder Name="/Feature.TextRecognition.Core/">
     <Project Path="Feature.TextRecognition.Core/src/EsUtil.Feature.TextRecognition.Core.csproj" />
     <Project Path="Feature.TextRecognition.Core/tests/EsUtil.Feature.TextRecognition.Core.Tests.csproj" />
+  <Folder Name="/Feature.TextRecognition.OneOcr/">
+    <Project Path="Feature.TextRecognition.OneOcr/src/EsUtil.Feature.TextRecognition.OneOcr.csproj" />
+    <Project Path="Feature.TextRecognition.OneOcr/tests/EsUtil.Feature.TextRecognition.OneOcr.Tests.csproj" />
+  </Folder>
   <Folder Name="/Feature.TextRecognition.RapidOcr/">
     <Project Path="Feature.TextRecognition.RapidOcr/src/EsUtil.Feature.TextRecognition.RapidOcr.csproj" />
     <Project Path="Feature.TextRecognition.RapidOcr/tests/EsUtil.Feature.TextRecognition.RapidOcr.Tests.csproj" />

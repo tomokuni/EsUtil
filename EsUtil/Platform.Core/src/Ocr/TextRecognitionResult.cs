@@ -15,12 +15,30 @@ public sealed record TextRecognitionResult
     /// <summary>認識した行の並びを取得する（上から下・左から右の順）。</summary>
     public ImmutableArray<TextRecognitionLine> Lines { get; }
 
+    /// <summary>実際に認識したエンジンの名前を取得する。</summary>
+    /// <value>エンジンが名乗らない場合は空文字（呼び出し側が持つ名前を使う）。</value>
+    /// <remarks>
+    /// <b>順に試す場合に必要</b>である（<c>OcrEngineChain</c> は候補を順に試すため、どのエンジンが読んだかを
+    /// 結果へ残さないと、保存した結果の出所が分からなくなる）。
+    /// </remarks>
+    public string EngineName { get; }
+
     /// <summary>言語と行の並びを指定して初期化する。</summary>
     /// <param name="languageTag">実際に使われた言語のタグ。</param>
     /// <param name="lines">認識した行の並び。</param>
     public TextRecognitionResult(string languageTag, ImmutableArray<TextRecognitionLine> lines)
+        : this(languageTag, lines, string.Empty)
+    {
+    }
+
+    /// <summary>言語・行の並び・エンジンの名前を指定して初期化する。</summary>
+    /// <param name="languageTag">実際に使われた言語のタグ。</param>
+    /// <param name="lines">認識した行の並び。</param>
+    /// <param name="engineName">実際に認識したエンジンの名前。</param>
+    public TextRecognitionResult(string languageTag, ImmutableArray<TextRecognitionLine> lines, string engineName)
     {
         LanguageTag = languageTag;
         Lines = lines;
+        EngineName = engineName ?? string.Empty;
     }
 }

@@ -16,6 +16,14 @@ public sealed record RapidOcrOptions
     public string ModelDirectory { get; init; } =
         Path.Combine(AppContext.BaseDirectory, "models", "rapidocr");
 
+    /// <summary>ONNX Runtime のネイティブ DLL を置くフォルダーを取得する。</summary>
+    /// <value>絶対パス。 既定は <see cref="ModelDirectory"/> の下の <c>runtime</c>。</value>
+    /// <remarks>
+    /// <b>要求されたときに取得する</b>（<see cref="RapidOcrAssets.DownloadAsync"/>）。 空の場合は
+    /// <see cref="ModelDirectory"/> から決める（<see cref="Normalize"/> が補う）。
+    /// </remarks>
+    public string RuntimeDirectory { get; init; } = string.Empty;
+
     /// <summary>検出へ渡す画像の長辺の上限（ピクセル）を取得する。</summary>
     /// <value>既定は <c>960</c>。</value>
     /// <remarks>大きくすると小さい文字を拾いやすくなるが、推論の時間とメモリが増える。</remarks>
@@ -64,6 +72,13 @@ public sealed record RapidOcrOptions
             ModelDirectory = string.IsNullOrWhiteSpace(ModelDirectory)
                 ? Path.Combine(AppContext.BaseDirectory, "models", "rapidocr")
                 : ModelDirectory,
+            RuntimeDirectory = string.IsNullOrWhiteSpace(RuntimeDirectory)
+                ? Path.Combine(
+                    string.IsNullOrWhiteSpace(ModelDirectory)
+                        ? Path.Combine(AppContext.BaseDirectory, "models", "rapidocr")
+                        : ModelDirectory,
+                    "runtime")
+                : RuntimeDirectory,
             DetectionInputLimit = Math.Clamp(DetectionInputLimit, 32, 4096),
             DetectionThreshold = ClampRatio(DetectionThreshold, 0.3, 0.05, 0.95),
             UnclipRatio = ClampRatio(UnclipRatio, 1.5, 1.0, 3.0),

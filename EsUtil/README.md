@@ -115,7 +115,7 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | --- | --- | --- |
 | 複数列の配置（最大列高さの最小化） | `EsUtil.Feature.ColumnPacking.Core` | `EsUtil.Ui.AvaloniaUI.ColumnPacking` / `EsUtil.Ui.MewUI.ColumnPacking` / `EsUtil.Ui.WinUI3.ColumnPacking` |
 | 全角・半角・かなの変換 | `EsUtil.Feature.ZenHan.Core` | なし（UI を持たない） |
-| 文字認識（OCR） | `EsUtil.Feature.TextRecognition.Core` / `EsUtil.Feature.TextRecognition.RapidOcr` | なし（UI を持たない。 描画計画を各 UI が写す） |
+| 文字認識（OCR） | `EsUtil.Feature.TextRecognition.Core` / `EsUtil.Feature.TextRecognition.OneOcr` / `EsUtil.Feature.TextRecognition.RapidOcr` | なし（UI を持たない。 描画計画を各 UI が写す） |
 | 書式付きの文字列（書式・折り返し・行と文字位置の対応・本文の編集状態） | `EsUtil.Feature.StyledText.Core` | なし（UI を持たない。 注釈の本文が使う） |
 
 **コントロール化を前提とした処理は UI が持ちます**: ホイール操作（どの入力がズーム・パンかを決める）・ビューポートの変化の追従・組み込み先の概念は、コントロールを何かへ組み込んで初めて必要になるためです。
@@ -131,7 +131,7 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | ColumnPacking | [`EsUtil.Feature.ColumnPacking.Core`](../EsUtil/Feature.ColumnPacking.Core/README.md)（Core のみ） |
 | ZenHan | [`EsUtil.Feature.ZenHan.Core`](../EsUtil/Feature.ZenHan.Core/README.md)（Core のみ） |
 | Text | [`EsUtil.Feature.StyledText.Core`](../EsUtil/Feature.StyledText.Core/README.md)（Core のみ） |
-| TextRecognition | [`EsUtil.Feature.TextRecognition.Core`](../EsUtil/Feature.TextRecognition.Core/README.md)（Core + Presenter。 UI を持たない） · [`EsUtil.Feature.TextRecognition.RapidOcr`](../EsUtil/Feature.TextRecognition.RapidOcr/README.md)（ONNX Runtime の `ITextRecognizer` の実装） |
+| TextRecognition | [`EsUtil.Feature.TextRecognition.Core`](../EsUtil/Feature.TextRecognition.Core/README.md)（Core + Presenter。 UI を持たない） · [`EsUtil.Feature.TextRecognition.OneOcr`](../EsUtil/Feature.TextRecognition.OneOcr/README.md)（Snipping Tool の `oneocr.dll` の実装） · [`EsUtil.Feature.TextRecognition.RapidOcr`](../EsUtil/Feature.TextRecognition.RapidOcr/README.md)（ONNX Runtime の実装） |
 
 UI 層は [`EsUtil.Ui.AvaloniaUI.ColorSelector`](../EsUtil.Ui.AvaloniaUI/ColorSelector/README.md) / [`EsUtil.Ui.MewUI.ColorSelector`](../EsUtil.Ui.MewUI/ColorSelector/README.md) / [`EsUtil.Ui.WinUI3.ColorSelector`](../EsUtil.Ui.WinUI3/ColorSelector/README.md) /
 [`EsUtil.Ui.AvaloniaUI.Marquee`](../EsUtil.Ui.AvaloniaUI/Marquee/README.md) / [`EsUtil.Ui.MewUI.Marquee`](../EsUtil.Ui.MewUI/Marquee/README.md) / [`EsUtil.Ui.WinUI3.Marquee`](../EsUtil.Ui.WinUI3/Marquee/README.md) / [`EsUtil.Ui.WinForms.Marquee`](../EsUtil.Ui.WinForms/Marquee/README.md) /

@@ -4,7 +4,7 @@ using EsUtil.Platform.Core.Ocr;
 
 namespace EsUtil.Feature.TextRecognition.RapidOcr;
 
-/// <summary>RapidOCR（PP-OCRv5 / ONNX Runtime）を使う <see cref="ITextRecognizer"/> の実装。</summary>
+/// <summary>RapidOCR（PP-OCRv5 / ONNX Runtime）を使う <see cref="IOcrEngine"/> の実装。</summary>
 /// <remarks>
 /// <b>Windows の OCR を使わない代替</b>である: 認識は ONNX のモデル（文字の検出・認識）で行い、OS の言語機能に依存しない。<br/>
 /// <b>モデルは同梱しない</b>: <see cref="RapidOcrOptions.ModelDirectory"/> に置かれたファイルを読む
@@ -14,8 +14,9 @@ namespace EsUtil.Feature.TextRecognition.RapidOcr;
 /// <b>Native AOT で動く</b>（実測 2026-12-01）。 推論は同期 API のため、<see cref="Task.Run{TResult}(Func{TResult})"/> で
 /// 呼び出し側のスレッドを止めない。
 /// </remarks>
-public sealed class RapidOcrTextRecognizer : ITextRecognizer, IDisposable
+public sealed class RapidOcrTextRecognizer : IOcrEngine, IDisposable
 {
+
     /// <summary>モデルが対応する言語（PP-OCRv5 の mobile モデル）。</summary>
     private static readonly TextRecognitionLanguage[] s_languages =
     [
@@ -33,6 +34,9 @@ public sealed class RapidOcrTextRecognizer : ITextRecognizer, IDisposable
     /// <summary>推論（初回に生成する。 生成はスレッドセーフ）。</summary>
     private readonly Lazy<RapidOcrEngine?> _engine;
 
+    /// <summary>可用性の判定結果（初回だけ測る）。</summary>
+    private readonly OcrAvailabilityCache _availability;
+
     /// <summary>エンジンを初期化する。</summary>
     /// <param name="options">調整値。 null の場合は <see cref="RapidOcrOptions.Default"/>。</param>
     public RapidOcrTextRecognizer(RapidOcrOptions? options = null)
@@ -40,10 +44,19 @@ public sealed class RapidOcrTextRecognizer : ITextRecognizer, IDisposable
         _options = (options ?? RapidOcrOptions.Default).Normalize();
         _files = RapidOcrModelFiles.FromDirectory(_options.ModelDirectory);
         _engine = new Lazy<RapidOcrEngine?>(CreateEngine, isThreadSafe: true);
+        _availability = new OcrAvailabilityCache(() => _files.Exists()
+            ? new TextRecognitionAvailability(true, s_languages, MaxImageDimension)
+            : TextRecognitionAvailability.Unavailable(MaxImageDimension));
     }
 
     /// <inheritdoc />
     public string EngineName => "RapidOCR";
+
+    /// <inheritdoc />
+    public string EngineId => "rapidocr";
+
+    /// <inheritdoc />
+    public string DisplayName => "RapidOCR（ONNX）";
 
     /// <inheritdoc />
     /// <value>0（上限なし）。 本実装は検出の入力の長辺を <see cref="RapidOcrOptions.DetectionInputLimit"/> へ自前で縮める。</value>
@@ -53,10 +66,15 @@ public sealed class RapidOcrTextRecognizer : ITextRecognizer, IDisposable
     public RapidOcrModelFiles ModelFiles => _files;
 
     /// <inheritdoc />
-    public TextRecognitionAvailability GetAvailability()
-        => _files.Exists()
-            ? new TextRecognitionAvailability(true, s_languages, MaxImageDimension)
-            : TextRecognitionAvailability.Unavailable(MaxImageDimension);
+    public TextRecognitionAvailability GetAvailability() => _availability.Current;
+
+    /// <inheritdoc />
+    /// <remarks>モデルを置いた直後に呼ぶ（<c>RapidOcrAssets.DownloadAsync</c> の完了後など）。</remarks>
+    public TextRecognitionAvailability RefreshAvailability()
+    {
+        _availability.Refresh();
+        return GetAvailability();
+    }
 
     /// <inheritdoc />
     /// <exception cref="ArgumentNullException"><paramref name="image"/> または <paramref name="language"/> が null の場合。</exception>
@@ -91,6 +109,18 @@ public sealed class RapidOcrTextRecognizer : ITextRecognizer, IDisposable
 
     /// <summary>推論のエンジンを生成する（モデルが無い場合は <see langword="null"/>）。</summary>
     /// <returns>生成したエンジン。 モデルが無い場合は <see langword="null"/>。</returns>
+    /// <remarks>
+    /// <b>ネイティブ DLL は先に読み込む</b>: アプリのフォルダーに無い場合でも、要求に応じて取得した
+    /// <see cref="RapidOcrOptions.RuntimeDirectory"/> の DLL を使えるようにする（<see cref="RapidOcrAssets"/>）。
+    /// </remarks>
     private RapidOcrEngine? CreateEngine()
-        => _files.Exists() ? new RapidOcrEngine(_files, _options) : null;
+    {
+        if (!_files.Exists())
+        {
+            return null;
+        }
+
+        RapidOcrAssets.LoadNativeRuntime(_options);
+        return new RapidOcrEngine(_files, _options);
+    }
 }

@@ -9,7 +9,7 @@ using Windows.Media.Ocr;
 
 namespace EsUtil.Platform.Core.Native.Win;
 
-/// <summary>Windows の OCR（<c>Windows.Media.Ocr</c>）を使う <see cref="ITextRecognizer"/> の実装。</summary>
+/// <summary>Windows の OCR（<c>Windows.Media.Ocr</c>）を使う <see cref="IOcrEngine"/> の実装。</summary>
 /// <remarks>
 /// <b>OS の言語機能を使う</b>: 追加のモデル・ネイティブ DLL を持たない（言語は Windows の言語オプションで入る）。<br/>
 /// <b>認識できる画像は長辺 <c>10000</c> ピクセルまで</b>である（<see cref="OcrEngine.MaxImageDimension"/>）。
@@ -17,16 +17,38 @@ namespace EsUtil.Platform.Core.Native.Win;
 /// <b>日本語のエンジンでも英数字を認識できる</b>（実測 2026-11-30）。<br/>
 /// <b>ログを出さない</b>（共通基盤の規則）。 記録は呼び出し側の層が行う。
 /// </remarks>
-public sealed class WinOcrTextRecognizer : ITextRecognizer
+public sealed class WinOcrTextRecognizer : IOcrEngine
 {
+    /// <summary>言語の一覧の判定結果（初回だけ OS へ問い合わせる）。</summary>
+    private readonly OcrAvailabilityCache _availability;
+
+    /// <summary>OS の OCR を使う実装を初期化する。</summary>
+    public WinOcrTextRecognizer()
+    {
+        _availability = new OcrAvailabilityCache(ProbeAvailability);
+    }
+
     /// <inheritdoc />
     public string EngineName => "Windows.Media.Ocr";
+
+    /// <inheritdoc />
+    public string EngineId => "windows-ocr";
+
+    /// <inheritdoc />
+    public string DisplayName => "Windows の OCR";
 
     /// <inheritdoc />
     public int MaxImageDimension => (int)OcrEngine.MaxImageDimension;
 
     /// <inheritdoc />
-    public TextRecognitionAvailability GetAvailability()
+    public TextRecognitionAvailability GetAvailability() => _availability.Current;
+
+    /// <inheritdoc />
+    public TextRecognitionAvailability RefreshAvailability() => _availability.Refresh();
+
+    /// <summary>OS へ問い合わせて可用性を測る。</summary>
+    /// <returns>使える言語と長辺の上限。</returns>
+    private TextRecognitionAvailability ProbeAvailability()
     {
         try
         {
@@ -118,7 +140,7 @@ public sealed class WinOcrTextRecognizer : ITextRecognizer
             }
         }
 
-        return new TextRecognitionResult(languageTag, lines.ToImmutable());
+        return new TextRecognitionResult(languageTag, lines.ToImmutable(), "Windows.Media.Ocr");
     }
 
     /// <summary>OS の矩形を画像ピクセルの整数矩形へ写す。</summary>

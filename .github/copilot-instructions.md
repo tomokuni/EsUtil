@@ -55,7 +55,7 @@
 | 複数列の配置（計算のみ） | `EsUtil.Feature.ColumnPacking.Core` |
 | 複数列の配置（Avalonia UI / MewUI / WinUI 3 のパネル） | `EsUtil.Ui.<UI>.ColumnPacking`（計算は `EsUtil.Feature.ColumnPacking.Core`） |
 | 全角・半角・かなの変換 | `EsUtil.Feature.ZenHan.Core` |
-| 文字認識（OCR。 Windows の OCR と RapidOCR） | `EsUtil.Platform.Core`（`Ocr.*` / `Native.Win.WinOcrTextRecognizer`）/ `EsUtil.Feature.TextRecognition.Core`（計算層 + 提示層。 UI を持たない）/ `EsUtil.Feature.TextRecognition.RapidOcr`（ONNX Runtime の `ITextRecognizer` の実装） |
+| 文字認識（OCR。 OneOCR と RapidOCR と Windows の OCR） | `EsUtil.Platform.Core`（`Ocr.IOcrEngine` / `Ocr.OcrAvailabilityCache` / `Native.Win.WinOcrTextRecognizer`）/ `EsUtil.Feature.TextRecognition.Core`（計算層 + 提示層。 `OcrEngineChain` が順に試す）/ `EsUtil.Feature.TextRecognition.OneOcr`（Snipping Tool の `oneocr.dll` の実装）/ `EsUtil.Feature.TextRecognition.RapidOcr`（ONNX Runtime の実装。 モデルと DLL は要求されたときに取得する） |
 
 - **`<UI>` は `AvaloniaUI` / `MewUI` / `WinUI3` / `WinForms`** である（UI 層は UI ごとのソリューションへ分かれる）。
 - **ソリューションは 5 本**（`EsUtil/EsUtil.slnx` と `EsUtil.Ui.<UI>/EsUtil.Ui.<UI>.slnx`）。 `.slnx` は各ソリューション フォルダーの直下に置く。

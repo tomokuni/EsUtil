@@ -1,0 +1,207 @@
+using System.Collections.Immutable;
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Ocr;
+using Xunit;
+
+namespace EsUtil.Feature.TextRecognition.Core.Tests;
+
+/// <summary><see cref="OcrEngineChain"/> の検証（順次フォールバックと可用性の扱い）。</summary>
+public sealed class OcrEngineChainTests
+{
+    /// <summary>利用できないエンジンは飛ばし、利用できるエンジンで認識することを確認する。</summary>
+    [Fact]
+    internal async Task Skips_unavailable_engines()
+    {
+        var unavailable = new FakeEngine("oneocr", available: false);
+        var available = new FakeEngine("rapidocr", available: true);
+        var chain = new OcrEngineChain([unavailable, available]);
+
+        using var image = CreateImage();
+        var result = await chain.RecognizeAsync(
+            image, new TextRecognitionLanguage("ja", "日本語"), TestContext.Current.CancellationToken);
+
+        Assert.NotNull(result);
+        Assert.Equal("rapidocr", result.EngineName);
+        Assert.Equal(0, unavailable.Calls);
+        Assert.Equal(1, available.Calls);
+        Assert.Equal(
+            [OcrEngineAttemptOutcome.Skipped, OcrEngineAttemptOutcome.Recognized],
+            chain.LastAttempts.Select(attempt => attempt.Outcome));
+    }
+
+    /// <summary>文字が取れなかった場合は次のエンジンへ進むことを確認する。</summary>
+    [Fact]
+    internal async Task Falls_back_when_no_text()
+    {
+        var empty = new FakeEngine("oneocr", available: true, result: new TextRecognitionResult("ja", []));
+        var next = new FakeEngine("windows-ocr", available: true);
+        var chain = new OcrEngineChain([empty, next]);
+
+        using var image = CreateImage();
+        var result = await chain.RecognizeAsync(
+            image, new TextRecognitionLanguage("ja", "日本語"), TestContext.Current.CancellationToken);
+
+        Assert.NotNull(result);
+        Assert.Equal("windows-ocr", result.EngineName);
+        Assert.Equal(
+            [OcrEngineAttemptOutcome.NoText, OcrEngineAttemptOutcome.Recognized],
+            chain.LastAttempts.Select(attempt => attempt.Outcome));
+    }
+
+    /// <summary>例外を投げるエンジンは失敗として扱い、次のエンジンへ進むことを確認する。</summary>
+    [Fact]
+    internal async Task Falls_back_when_engine_throws()
+    {
+        var failing = new FakeEngine("oneocr", available: true, failure: new IOException("読めない"));
+        var next = new FakeEngine("windows-ocr", available: true);
+        var chain = new OcrEngineChain([failing, next]);
+
+        using var image = CreateImage();
+        var result = await chain.RecognizeAsync(
+            image, new TextRecognitionLanguage("ja", "日本語"), TestContext.Current.CancellationToken);
+
+        Assert.NotNull(result);
+        Assert.Equal("windows-ocr", result.EngineName);
+        Assert.Equal(
+            [OcrEngineAttemptOutcome.Failed, OcrEngineAttemptOutcome.Recognized],
+            chain.LastAttempts.Select(attempt => attempt.Outcome));
+    }
+
+    /// <summary>取り消しは握りつぶさず、別のエンジンでも続行しないことを確認する。</summary>
+    [Fact]
+    internal async Task Propagates_cancellation()
+    {
+        using var source = new CancellationTokenSource();
+        await source.CancelAsync();
+        var engine = new FakeEngine("oneocr", available: true);
+        var chain = new OcrEngineChain([engine]);
+
+        using var image = CreateImage();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => chain.RecognizeAsync(
+            image, new TextRecognitionLanguage("ja", "日本語"), source.Token));
+        Assert.Empty(chain.LastAttempts);
+    }
+
+    /// <summary>可用性は最初に利用できるエンジンのものを返すことを確認する。</summary>
+    [Fact]
+    internal void Availability_comes_from_firstavailable_engine()
+    {
+        var chain = new OcrEngineChain(
+        [
+            new FakeEngine("oneocr", available: false),
+            new FakeEngine("rapidocr", available: true, maxImageDimension: 4096),
+        ]);
+
+        var availability = chain.GetAvailability();
+
+        Assert.True(availability.IsAvailable);
+        Assert.Equal(4096, availability.MaxImageDimension);
+        Assert.Equal("rapidocr", chain.EngineName);
+        Assert.Equal("rapidocr", chain.Resolve()?.EngineId);
+    }
+
+    /// <summary>測り直しはすべてのエンジンへ指示することを確認する。</summary>
+    [Fact]
+    internal void Refresh_refreshes_every_engine()
+    {
+        var first = new FakeEngine("oneocr", available: false);
+        var second = new FakeEngine("rapidocr", available: true);
+        var chain = new OcrEngineChain([first, second]);
+
+        _ = chain.RefreshAvailability();
+
+        Assert.Equal(1, first.RefreshCalls);
+        Assert.Equal(1, second.RefreshCalls);
+    }
+
+    /// <summary>エンジンが 1 つも無い場合は作れないことを確認する。</summary>
+    [Fact]
+    internal void Rejects_empty_engines()
+    {
+        Assert.Throws<ArgumentException>(() => new OcrEngineChain([]));
+    }
+
+    /// <summary>テスト用の画像（白・20x20）を作る。</summary>
+    /// <returns>読み取り専用の画像。 破棄は呼び出し側。</returns>
+    private static EsReadOnlyBitmap CreateImage()
+    {
+        using var bitmap = EsBitmap.Create(20, 20, System.Drawing.Color.White);
+        bitmap.SetReadOnly();
+        return EsReadOnlyBitmap.FromBitmap(bitmap);
+    }
+
+    /// <summary>テスト用のエンジン（決まった結果・失敗・未対応を切り替えられる）。</summary>
+    /// <param name="engineId">エンジンの識別子。</param>
+    /// <param name="available">利用できるかどうか。</param>
+    /// <param name="result">返す結果。 null の場合は文字なし。</param>
+    /// <param name="failure">投げる例外。 null の場合は投げない。</param>
+    /// <param name="maxImageDimension">長辺の上限。</param>
+    private sealed class FakeEngine(
+        string engineId,
+        bool available,
+        TextRecognitionResult? result = null,
+        Exception? failure = null,
+        int maxImageDimension = 0) : IOcrEngine
+    {
+        /// <inheritdoc />
+        public string EngineId { get; } = engineId;
+
+        /// <inheritdoc />
+        public string DisplayName => EngineId;
+
+        /// <inheritdoc />
+        public string EngineName => EngineId;
+
+        /// <inheritdoc />
+        public int MaxImageDimension { get; } = maxImageDimension;
+
+        /// <summary>認識を呼ばれた回数。</summary>
+        public int Calls { get; private set; }
+
+        /// <summary>測り直しを呼ばれた回数。</summary>
+        public int RefreshCalls { get; private set; }
+
+        /// <inheritdoc />
+        public TextRecognitionAvailability GetAvailability()
+            => available
+                ? new TextRecognitionAvailability(
+                    true,
+                    [new TextRecognitionLanguage("ja", "日本語")],
+                    MaxImageDimension)
+                : TextRecognitionAvailability.Unavailable(MaxImageDimension);
+
+        /// <inheritdoc />
+        public TextRecognitionAvailability RefreshAvailability()
+        {
+            RefreshCalls++;
+            return GetAvailability();
+        }
+
+        /// <inheritdoc />
+        public Task<TextRecognitionResult?> RecognizeAsync(
+            EsReadOnlyBitmap image,
+            TextRecognitionLanguage language,
+            CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Calls++;
+            if (failure is not null)
+            {
+                throw failure;
+            }
+
+            if (result is not null)
+            {
+                return Task.FromResult<TextRecognitionResult?>(result);
+            }
+
+            var line = new TextRecognitionLine(
+                ImmutableArray.Create(new TextRecognitionWord("文", new EsRectInt(0, 0, 10, 10))),
+                "文");
+            return Task.FromResult<TextRecognitionResult?>(
+                new TextRecognitionResult(language.LanguageTag, [line]));
+        }
+    }
+}
