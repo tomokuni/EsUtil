@@ -9,6 +9,7 @@
 
 ### 追加
 
+- **文字認識（RapidOCR / ONNX Runtime）の実装を追加しました**（`EsUtil.Feature.TextRecognition.RapidOcr`）。 `EsUtil.Feature.TextRecognition.Core` の `ITextRecognizer` を差し替えられる実装で、**PP-OCRv5 の ONNX モデルだけで日本語・英語・中国語を読みます**（OS の OCR 言語に依存しません）。 検出の入力は長辺 960 ピクセルへ縮め、DB の事後処理（`unclip_ratio` 1.5）で領域を広げてから行ごとに認識します（PaddleOCR と同じ手順）。 **モデルは同梱しません**: `RapidOcrOptions.ModelDirectory`（既定はアプリのフォルダー配下の `models/rapidocr`）に置かれた ONNX と辞書を読み、無い場合は例外にせず「利用できない」として扱います。 Native AOT で動作することを実測しています。
 - **文字認識（OCR）の層を追加しました**（`EsUtil.Feature.TextRecognition.Core`）。 PowerToys の Text Extractor と同じ方針へ作り直しました:
   - **小さい文字のために 1.5 倍へ拡大してから認識**します（長辺の上限に収まる場合）。 最小の辺が 64 ピクセル未満の画像は余白で埋めます。 位置は拡大率と余白を戻して元画像の座標で返します。
   - **言語ごとに行の文字列を選びます**: 日本語・中国語は単語を Unicode の文字種で詰めて連結し、それ以外はエンジンの行の文字列をそのまま使います（英語・コードの空白が崩れません）。
