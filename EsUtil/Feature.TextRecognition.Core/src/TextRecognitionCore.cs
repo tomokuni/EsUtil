@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using EsUtil.Feature.TextRecognition.Core.Formatting;
 using EsUtil.Feature.TextRecognition.Core.Imaging;
 using EsUtil.Feature.TextRecognition.Core.Language;
@@ -27,12 +28,12 @@ namespace EsUtil.Feature.TextRecognition;
 public sealed class TextRecognitionCore
 {
     private readonly ITextRecognizer _recognizer;
-    private readonly ILogger _logger;
+    private ILogger _logger;
     private readonly TextRecognitionOptions _options;
 
     /// <summary>文字認識の窓口を初期化する。</summary>
     /// <param name="recognizer">文字を認識する手段。</param>
-    /// <param name="logger">ロガー。 null の場合は何も記録しない。</param>
+    /// <param name="logger">ロガー。 null の場合は何も記録しない（後から <see cref="Logger"/> でも設定できる）。</param>
     /// <param name="options">調整値。 null の場合は <see cref="TextRecognitionOptions.Default"/>。</param>
     /// <exception cref="ArgumentNullException"><paramref name="recognizer"/> が null の場合。</exception>
     public TextRecognitionCore(
@@ -56,13 +57,27 @@ public sealed class TextRecognitionCore
     /// <summary>実際に使う調整値を取得する。</summary>
     public TextRecognitionOptions Options => _options;
 
-    /// <summary>ログの接頭辞を取得または設定する。</summary>
-    /// <value>既定は <c>[TextRecognition]</c>。</value>
-    /// <remarks>接頭辞はアセンブリ単位で 1 つのため、設定すると本アセンブリのすべてのログに効く。</remarks>
-    public static string LogPrefix
+    /// <summary>ログの出力先を取得または設定する。</summary>
+    /// <value>ロガー。 null を設定すると何も記録しない。</value>
+    public ILogger Logger
     {
-        get => TextRecognitionLogMessage.Prefix;
-        set => TextRecognitionLogMessage.Prefix = value;
+        get => _logger;
+        set => _logger = value ?? NullLogger.Instance;
+    }
+
+    /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
+    /// <value>接頭辞（例: <c>[TextRecognition]</c>）。 null または空白を設定すると既定値へ戻す。</value>
+    /// <remarks>接頭辞はアセンブリ単位で 1 つのため、設定すると本アセンブリのすべてのログに効く。</remarks>
+    public string? LogPrefix
+    {
+        get;
+        set
+        {
+            field = value;
+            TextRecognitionLogMessage.Prefix = string.IsNullOrWhiteSpace(value)
+                ? TextRecognitionLogMessage.DefaultPrefix
+                : value;
+        }
     }
 
     /// <summary>画像を文字認識する。</summary>
@@ -122,7 +137,7 @@ public sealed class TextRecognitionCore
             var engineName = result.EngineName.Length > 0 ? result.EngineName : EngineName;
             var document = new TextRecognitionDocument(
                 image.Width, image.Height, result.LanguageTag, engineName, lines);
-            _logger.LogRecognized(lines.Length, result.LanguageTag, image.Width, image.Height);
+            _logger.LogRecognized(engineName, lines.Length, result.LanguageTag, image.Width, image.Height);
             return document;
         }
         catch (OperationCanceledException)
@@ -163,28 +178,31 @@ public sealed class TextRecognitionCore
 
     /// <summary>画像に対応する認識結果を読み込む。</summary>
     /// <param name="imagePath">元画像のパス。</param>
-    /// <returns>読み込んだ結果。 ファイルが無い・読み込めない場合は <see langword="null"/>。</returns>
+    /// <param name="document">読み込んだ結果。 ファイルが無い・読み込めない場合は <see langword="null"/>。</param>
+    /// <returns>読み込めた場合は <see langword="true"/>。</returns>
     /// <exception cref="ArgumentException"><paramref name="imagePath"/> が空白の場合。</exception>
     /// <remarks>
     /// <b>画像の寸法は確かめない</b>（呼び出し側が現在の画像と比べる）。 保存した結果の位置は元画像ピクセルであるため、
     /// 別の大きさの画像へ重ねると位置がずれる。
     /// </remarks>
-    public TextRecognitionDocument? TryLoadForImage(string imagePath)
+    public bool TryLoadForImage(string imagePath, [NotNullWhen(true)] out TextRecognitionDocument? document)
     {
+        document = null;
         var documentPath = TextRecognitionJson.GetDocumentPath(imagePath);
         if (!File.Exists(documentPath))
         {
-            return null;
+            return false;
         }
 
         try
         {
-            return TextRecognitionJson.Load(documentPath);
+            document = TextRecognitionJson.Load(documentPath);
+            return true;
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             _logger.LogLoadFailed(ex, documentPath);
-            return null;
+            return false;
         }
     }
 

@@ -1,7 +1,10 @@
 using System.Collections.Immutable;
+using EsUtil.Feature.TextRecognition.Core.Logging;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace EsUtil.Feature.TextRecognition;
 
@@ -20,11 +23,20 @@ public sealed class OcrEngineChain : IOcrEngine
     /// <summary>優先順に並べたエンジン。</summary>
     private readonly ImmutableArray<IOcrEngine> _engines;
 
+    /// <summary>試行の記録に使うロガー（未設定は何も記録しない）。</summary>
+    private readonly ILogger _logger;
+
     /// <summary>優先順に並べたエンジンを指定して初期化する。</summary>
     /// <param name="engines">先頭ほど優先されるエンジン（1 つ以上）。</param>
+    /// <param name="logger">ロガー。 null の場合は何も記録しない。</param>
     /// <exception cref="ArgumentNullException"><paramref name="engines"/> が null の場合。</exception>
     /// <exception cref="ArgumentException"><paramref name="engines"/> が空の場合。</exception>
-    public OcrEngineChain(IEnumerable<IOcrEngine> engines)
+    /// <remarks>
+    /// <b>試行の結果を記録する</b>: どのエンジンが飛ばされ（利用できない）・文字を返さず・失敗したかは、
+    /// 障害の切り分けに要る。 失敗は <c>Warning</c>（回復して続行した）、それ以外は <c>Debug</c> で記録する
+    /// （規則は <c>.github/ログ規約.md</c> 第 2 節）。
+    /// </remarks>
+    public OcrEngineChain(IEnumerable<IOcrEngine> engines, ILogger? logger = null)
     {
         ArgumentNullException.ThrowIfNull(engines);
 
@@ -33,6 +45,8 @@ public sealed class OcrEngineChain : IOcrEngine
         {
             throw new ArgumentException("エンジンが 1 つも指定されていません。", nameof(engines));
         }
+
+        _logger = logger ?? NullLogger.Instance;
     }
 
     /// <summary>優先順に並べたエンジンを取得する。</summary>
@@ -127,6 +141,7 @@ public sealed class OcrEngineChain : IOcrEngine
             if (!engine.GetAvailability().IsAvailable)
             {
                 attempts.Add(new OcrEngineAttempt(engine.EngineId, OcrEngineAttemptOutcome.Skipped));
+                _logger.LogEngineSkipped(engine.EngineId);
                 continue;
             }
 
@@ -142,14 +157,16 @@ public sealed class OcrEngineChain : IOcrEngine
             }
             catch (Exception ex) when (EsErrors.IsRecoverable(ex))
             {
-                // 1 つのエンジンの失敗で全体を止めない（次のエンジンへ進む）
+                // 1 つのエンジンの失敗で全体を止めない（次のエンジンへ進む。 原因は記録して切り分けられるようにする）
                 attempts.Add(new OcrEngineAttempt(engine.EngineId, OcrEngineAttemptOutcome.Failed));
+                _logger.LogEngineFailed(ex, engine.EngineId);
                 continue;
             }
 
             if (result is null || result.Lines.IsDefaultOrEmpty)
             {
                 attempts.Add(new OcrEngineAttempt(engine.EngineId, OcrEngineAttemptOutcome.NoText));
+                _logger.LogEngineNoText(engine.EngineId);
                 continue;
             }
 

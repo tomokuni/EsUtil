@@ -106,7 +106,8 @@ public sealed class TextRecognitionJsonTests
             Assert.True(File.Exists(documentPath));
             var bytes = File.ReadAllBytes(documentPath);
             Assert.False(bytes is [0xEF, 0xBB, 0xBF, ..]);
-            Assert.Equal("文字認識", Assert.Single(core.TryLoadForImage(imagePath)!.Lines).Text);
+            Assert.True(core.TryLoadForImage(imagePath, out var loaded));
+            Assert.Equal("文字認識", Assert.Single(loaded!.Lines).Text);
         }
         finally
         {

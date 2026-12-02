@@ -60,8 +60,11 @@ using EsUtil.Feature.TextRecognition;
 // 画像のパスから <画像名>.ocr.json を書き出す
 core.SaveForImage(imagePath, document);
 
-// 後から読み込む（ファイルが無い・読めない場合は null）
-var loaded = core.TryLoadForImage(imagePath);
+// 後から読み込む（ファイルが無い・読めない場合は false。 例外は投げない）
+if (core.TryLoadForImage(imagePath, out var loaded))
+{
+    // loaded を使う
+}
 ```
 
 ### 2.2 言語を選ぶ
@@ -70,7 +73,7 @@ var loaded = core.TryLoadForImage(imagePath);
 
 ## 3. 含まれるもの
 
-`TextRecognitionCore`（認識・保存・読み込みの窓口）・`TextRecognitionDocument` / `TextRecognitionDocumentLine`（結果と行）・`TextRecognitionJson`（JSON の書式とパス）・`TextRecognitionOptions`（調整値）・`TextRecognitionPresenter` / `TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance`（重ね表示の計画・行ごとの文字と大きさ・外観）。
+`TextRecognitionCore`（認識・保存・読み込みの窓口）・`TextRecognitionDocument` / `TextRecognitionDocumentLine`（結果と行）・`TextRecognitionJson`（JSON の書式とパス）・`TextRecognitionOptions`（調整値）・`TextRecognitionPresenter` / `TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance`（重ね表示の計画・行ごとの文字と大きさ・外観）・`OcrEngineChain` / `OcrEngineAttempt` / `OcrEngineAttemptOutcome`（複数のエンジンを優先順に試した結果）。
 
 計画は**文字の位置と、その位置へ描く文字列・文字の大きさ**を持ちます（UI は矩形を塗って文字を描くだけで、Snipping Tool のように画像の上の同じ位置へ結果が重なります）。
 

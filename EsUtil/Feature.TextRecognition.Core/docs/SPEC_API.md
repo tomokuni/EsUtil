@@ -14,6 +14,7 @@
   - [2.6 `TextRecognitionAppearance`（外観）](#26-textrecognitionappearance外観)
   - [2.7 `TextRecognitionPresenter` / `TextRecognitionDrawPlan`（重ね表示）](#27-textrecognitionpresenter--textrecognitiondrawplan重ね表示)
   - [2.8 `TextRecognitionTextMap` / `TextRecognitionTextRange`（文字の選択）](#28-textrecognitiontextmap--textrecognitiontextrange文字の選択)
+  - [2.9 `OcrEngineChain`（複数のエンジンを順に試す）](#29-ocrenginechain複数のエンジンを順に試す)
 - [3. 契約（利用者が守る・受け取る値）](#3-契約利用者が守る受け取る値)
 - [4. 使用例](#4-使用例)
 - [5. 制限事項](#5-制限事項)
@@ -35,10 +36,12 @@
 | --- | --- |
 | `string EngineName` | 認識に使うエンジンの名前（例: `Windows.Media.Ocr`）。 保存する結果へ残します。 |
 | `TextRecognitionAvailability Availability` | 実行できるかどうか・使える言語・長辺の上限。 |
-| `Task<TextRecognitionDocument?> RecognizeAsync(EsReadOnlyBitmap image, CancellationToken cancellationToken = default)` | 画像を認識します。 言語が無い・認識できない場合は `null`。 取り消しは `OperationCanceledException`。 |
-| `TextRecognitionDocument? TryLoadForImage(string imagePath)` | `<画像名>.ocr.json` を読みます。 無い・読めない場合は `null`。 |
+| `Task<TextRecognitionDocument?> RecognizeAsync(EsReadOnlyBitmap image, TextRecognitionMode mode = TextRecognitionMode.Region, CancellationToken cancellationToken = default)` | 画像を認識します。 言語が無い・認識できない場合は `null`。 取り消しは `OperationCanceledException`。 |
+| `bool TryLoadForImage(string imagePath, out TextRecognitionDocument? document)` | `<画像名>.ocr.json` を読みます。 無い・読めない場合は `false`（例外は投げない）。 |
 | `void SaveForImage(string imagePath, TextRecognitionDocument document)` | `<画像名>.ocr.json` を書きます。 失敗は記録して再スローします。 |
-| `static string LogPrefix { get; set; }` | ログの接頭辞（既定 `[TextRecognition]`。 アセンブリ単位で 1 つ）。 |
+| `static string FormatText(TextRecognitionDocument document, TextRecognitionMode mode, EsPointInt? clickPoint = null)` | 結果から取り出す文字列を組み立てます（行・1 行・表・単語）。 |
+| `ILogger Logger { get; set; }` | ログの出力先（null は何も記録しない）。 他のファサードと同じく生成後にも設定できます。 |
+| `string? LogPrefix { get; set; }` | ログの接頭辞（既定 `[TextRecognition]`。 アセンブリ単位で 1 つ。 null・空白は既定値へ戻す）。 |
 
 ### 2.2 `TextRecognitionDocument`（結果）
 
@@ -103,6 +106,8 @@
 `TextRecognitionDrawLine` は `Bounds`（表示座標の矩形）・`Text`（描く文字列）・`FontSize`（文字の大きさ。DIP）を持ちます。
 文字の大きさは行の高さ（元画像ピクセル）× 表示倍率 × `FontScale` です（拡大しても行との比が保たれます）。
 
+**描く順序は外部仕様です**（UI が違っても同じ見た目にする）。 **行の下地 → 選択 → 枠線 → 文字** の順に描きます（選択は行の下地の上・文字の下。 枠線は行の矩形の外周）。 文字は行の矩形の内側で切り、行の高さの中央へ寄せます。
+
 行が無い・表示矩形が不正な場合は `TextRecognitionDrawPlan.Empty` を返します。 **画像の位置以外を覆う矩形は返しません**（全面を半透明で覆うと画像が灰色になるため。 重ねるのは行の下地と文字だけです）。 選択を渡すと `SelectionRects` も解決します。 `HitTest(document, imageDisplayRect, displayPoint)` は表示座標から文字の間を求めます（文字の上の判定は呼び出し側が行の矩形で行います）。
 
 ### 2.8 `TextRecognitionTextMap` / `TextRecognitionTextRange`（文字の選択）
@@ -115,6 +120,19 @@
 | `GetText(range)` / `Resolve(range)` | 範囲の文字列（行は改行で分ける）と、行ごとの選択矩形を求めます。 |
 | `TextRecognitionTextRange` | 選択の範囲（正規化済み。 空は選択なし）。 |
 | `TextRecognitionTextPosition` | 行と、その行の先頭からの文字数（文字の間）を表します。 |
+
+### 2.9 `OcrEngineChain`（複数のエンジンを順に試す）
+
+`new OcrEngineChain(IEnumerable<IOcrEngine> engines, ILogger? logger = null)` で作ります（先頭ほど優先）。 `TextRecognitionCore` には `ITextRecognizer` として渡せます。
+
+| メンバー | 内容 |
+| --- | --- |
+| `IReadOnlyList<IOcrEngine> Engines` | 優先順に並べたエンジン。 |
+| `IReadOnlyList<OcrEngineAttempt> LastAttempts` | 最後の認識で試したエンジンと結果（`Recognized` / `Skipped` / `NoText` / `Failed`）。 認識する前は空。 |
+| `IOcrEngine? Resolve()` | 最初に利用できるエンジン。 どれも使えない場合は `null`。 |
+| `RecognizeAsync` / `GetAvailability` / `RefreshAvailability` | `IOcrEngine` として振る舞います（利用できない・文字が無い・失敗した場合は次のエンジンへ進みます）。 |
+
+**試行の結果はログにも残ります**（第 2 引数の `ILogger` を渡した場合。 `Debug` は飛ばした・文字が無い、`Warning` は失敗。 失敗は例外込み）。 採用したエンジンの名前は結果（`TextRecognitionDocument.Engine`）に残ります。
 
 ## 3. 契約（利用者が守る・受け取る値）
 

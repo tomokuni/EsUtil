@@ -115,13 +115,15 @@ public sealed class TextRecognitionCoreTests
             document, TextRecognitionMode.Word, new EsPointInt(10, 10)));
     }
 
-    /// <summary>ファイルが無い場合は null を返すことを確認する。</summary>
+    /// <summary>ファイルが無い場合は false を返すことを確認する。</summary>
     [Fact]
-    internal void TryLoadForImage_returns_null_when_missing()
+    internal void TryLoadForImage_returns_false_when_missing()
     {
         var core = new TextRecognitionCore(new FakeRecognizer(available: true));
 
-        Assert.Null(core.TryLoadForImage(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".png")));
+        Assert.False(core.TryLoadForImage(
+            Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".png"), out var document));
+        Assert.Null(document);
     }
 
     /// <summary>指定した寸法の白い画像を作る。</summary>
