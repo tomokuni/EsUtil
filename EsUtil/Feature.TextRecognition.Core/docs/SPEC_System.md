@@ -100,19 +100,18 @@ sequenceDiagram
 | 型 | 層 | 内容 |
 | --- | --- | --- |
 | `TextRecognitionCore` | コア（公開面） | 認識・保存・読み込みの窓口。 言語の選択と縮小の手順を持つ。 |
+| `OcrEngineChain` / `OcrEngineAttempt` / `OcrEngineAttemptOutcome` | コア（公開面） | 複数のエンジンを優先順に試し、試行の結果を残す。 |
 | `TextRecognitionDocument` / `TextRecognitionDocumentLine` | コア（公開面） | 結果と行（文字列・位置・単語）。 |
 | `TextRecognitionJson` | コア（公開面） | `<画像名>.ocr.json` の書式とパス。 |
-| `TextRecognitionOptions` | コア（公開面） | 優先する言語。 |
+| `TextRecognitionOptions` | コア（公開面） | 優先する言語と前処理の調整値。 |
 | `TextRecognitionLanguageSelection` | コア（`src/Core/Language/`） | 優先タグから使う言語を選ぶ。 |
-| `TextRecognitionLineComposer` | コア（`src/Core/Text/`） | 単語の間隔と文字の種類から行の文字列を組み立てる。 |
 | `TextRecognitionDocumentBuilder` | コア（`src/Core/Text/`） | 位置の写像と行の組み立て。 |
+| `OcrImagePreparation` / `OcrImageScaler` / `OcrPreparedImage` | コア（`src/Core/Imaging/`） | 小さい文字のための拡大・縮小・余白の計算と画像の生成（PowerToys と同じ方針）。 |
+| `OcrTextFormatter` | コア（`src/Core/Formatting/`） | 言語ごとの行の組み立て・1 行・表（TSV）。 |
 | `TextRecognitionJsonContext` | コア（`src/Core/Internal/`） | JSON のソース生成コンテキスト。 |
 | `TextRecognitionPresenter` / `TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance` | 提示層（公開面） | 描画計画（行ごとの文字と大きさ・選択の矩形を含む）と外観。 |
 | `TextRecognitionTextMap` / `TextRecognitionTextRange` / `TextRecognitionTextPosition` | 提示層（公開面） | 文字ごとの位置と選択（押した位置・語・範囲の文字列）。 |
-| `OcrImagePreparation` / `OcrImageScaler` / `OcrPreparedImage` | 提示層（`src/Core/Imaging/`） | 小さい文字のための拡大・縮小・余白の計算と画像の生成（PowerToys と同じ方針）。 |
-| `OcrTextFormatter` | 提示層（`src/Core/Formatting/`） | 言語ごとの行の組み立て・1 行・表（TSV）。 |
-
-| `TextRecognitionLogMessage` | ログ（`src/Logging/`） | 認識・保存・読み込みのログ定義。 |
+| `TextRecognitionLogMessage` | ログ（`src/Logging/`） | 認識・保存・読み込み・エンジンの試行のログ定義。 |
 
 **画像の位置以外を覆わない理由**: 全面を半透明のマスクで覆うと画像が灰色になり、元の画像を確かめられません。 重ねるのは行の下地と文字だけにします。
 
@@ -127,12 +126,12 @@ sequenceDiagram
 - **回復できる失敗は値で返します**（言語が無い・結果が得られない → `null`。 取れなかった理由はログ）。
 - **取り消しは呼び出し側へ伝えます**（`OperationCanceledException` を再スロー）。
 - **保存の失敗は記録して再スローします**（保存の可否はアプリが利用者へ伝える）。
-- 文字列・結果の読み込みは、壊れたファイルでも例外を投げず `null` を返します（記録は Warning）。
+- 文字列・結果の読み込みは、壊れたファイルでも例外を投げず `false` を返します（記録は Warning）。
 - 共通方針は [`.github/例外処理規約.md`](../../../.github/例外処理規約.md) に従います。
 
 ## 7. テスト方針
 
-- **純粋な計算はすべて単体テストで固定します**（言語の選択・行の組み立て・位置の写像・マスクの分解・描画計画・JSON の往復）。
+- **純粋な計算はすべて単体テストで固定します**（言語の選択・行の組み立て・位置の写像・エンジンの試行の順序・描画計画・JSON の往復）。
 - **OS の OCR を呼ぶ確認は `EsUtil.Platform.Core` のテストが行います**（言語が無い環境は `Assert.SkipUnless` で読み飛ばす）。
 - 実画面の認識（日本語・英数字の精度）は手動で確認します（OS の言語に依存するため、単体テストでは固定できません）。
 

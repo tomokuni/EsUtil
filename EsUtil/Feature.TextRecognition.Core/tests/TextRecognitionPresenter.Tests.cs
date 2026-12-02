@@ -139,6 +139,32 @@ public sealed class TextRecognitionPresenterTests
         Assert.Equal(0, position.Line);
     }
 
+    /// <summary>行の矩形の内側を指したときだけ true を返すことを確認する。</summary>
+    [Fact]
+    internal void TryHitTest_returns_true_inside_line()
+    {
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+        // 表示は 2 倍。 元画像の (12, 25) は表示の (24, 50)
+        var hit = TextRecognitionPresenter.TryHitTest(
+            document, new EsRect(0, 0, 200, 200), new EsPoint(24, 50), out var position);
+
+        Assert.True(hit);
+        Assert.Equal(0, position.Line);
+    }
+
+    /// <summary>文字の無い余白を指したときは false を返すことを確認する。</summary>
+    [Fact]
+    internal void TryHitTest_returns_false_outside_line()
+    {
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+        // 元画像の (90, 90) は表示の (180, 180)。 どの行にも入らない
+        var hit = TextRecognitionPresenter.TryHitTest(
+            document, new EsRect(0, 0, 200, 200), new EsPoint(180, 180), out var position);
+
+        Assert.False(hit);
+        Assert.Equal(default, position);
+    }
+
     /// <summary>外観を安全域へ補正することを確認する。</summary>
     [Fact]
     internal void Appearance_is_normalized()

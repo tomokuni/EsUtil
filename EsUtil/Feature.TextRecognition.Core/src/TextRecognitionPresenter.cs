@@ -128,6 +128,61 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
         return new TextRecognitionTextMap(document).HitTest(sourcePoint);
     }
 
+    /// <summary>表示座標の位置が認識した行の上かを判定し、指している文字の間を求める。</summary>
+    /// <param name="document">対象の結果。</param>
+    /// <param name="imageDisplayRect">画像の表示矩形（プレビューの座標・DIP）。</param>
+    /// <param name="displayPoint">表示座標（DIP）の位置。</param>
+    /// <param name="position">指している文字の間（行の上でない場合は既定値）。</param>
+    /// <returns>行の上を指している場合は <see langword="true"/>。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="document"/> が null の場合。</exception>
+    /// <remarks>
+    /// <b>行の矩形の内側だけを「文字の上」とする</b>（文字の無い余白を押したときは選択を始めない。 ホストは
+    /// 余白の操作（画像のパン等）をそのまま行える）。<br/>
+    /// <b>表示座標から元画像の座標へ戻してから判定する</b>（拡大しても同じ文字を指す）。
+    /// </remarks>
+    public static bool TryHitTest(
+        TextRecognitionDocument document,
+        EsRect imageDisplayRect,
+        EsPoint displayPoint,
+        out TextRecognitionTextPosition position)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        position = default;
+        if (document.ImageWidth <= 0
+            || document.ImageHeight <= 0
+            || !IsValid(imageDisplayRect)
+            || document.Lines.IsDefaultOrEmpty
+            || displayPoint.X < imageDisplayRect.X
+            || displayPoint.Y < imageDisplayRect.Y
+            || displayPoint.X > imageDisplayRect.Right
+            || displayPoint.Y > imageDisplayRect.Bottom)
+        {
+            return false;
+        }
+
+        var sourceX = (int)Math.Round((displayPoint.X - imageDisplayRect.X) * document.ImageWidth / imageDisplayRect.Width);
+        var sourceY = (int)Math.Round((displayPoint.Y - imageDisplayRect.Y) * document.ImageHeight / imageDisplayRect.Height);
+        if (sourceX < 0 || sourceY < 0 || sourceX >= document.ImageWidth || sourceY >= document.ImageHeight)
+        {
+            return false;
+        }
+
+        foreach (var line in document.Lines)
+        {
+            var bounds = line.Bounds;
+            if (sourceX < bounds.X || sourceY < bounds.Y || sourceX >= bounds.Right || sourceY >= bounds.Bottom)
+            {
+                continue;
+            }
+
+            position = new TextRecognitionTextMap(document).HitTest(new EsPointInt(sourceX, sourceY));
+            return true;
+        }
+
+        return false;
+    }
+
     /// <summary>選択の矩形を表示座標で求める。</summary>
     /// <param name="document">対象の結果。</param>
     /// <param name="imageDisplayRect">画像の表示矩形（プレビューの座標・DIP）。</param>
