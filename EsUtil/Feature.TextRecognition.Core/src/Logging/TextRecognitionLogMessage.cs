@@ -108,6 +108,23 @@ internal static partial class TextRecognitionLogMessage
     internal static void LogEngineSkipped(this ILogger logger, string engineId)
         => logger.LogEngineSkippedCore(Prefix, engineId);
 
+    /// <summary>エンジンを利用できないことを記録する（生成メソッド。 初回の判定時だけ出す）。</summary>
+    /// <remarks>LogLevel: Information<br/>出力書式: <c>[TextRecognition] エンジンを利用できません (engine=…, reason=…)</c></remarks>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="prefix">接頭辞。</param>
+    /// <param name="engineId">利用できないエンジンの識別子。</param>
+    /// <param name="reason">利用できない理由。</param>
+    [LoggerMessage(LogLevel.Information, "{Prefix:l} エンジンを利用できません (engine={EngineId:l}, reason={Reason:l})")]
+    private static partial void LogEngineUnavailableCore(
+        this ILogger logger, string prefix, string engineId, string reason);
+
+    /// <summary>エンジンを利用できないことを記録する。</summary>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="engineId">利用できないエンジンの識別子。</param>
+    /// <param name="reason">利用できない理由。</param>
+    internal static void LogEngineUnavailable(this ILogger logger, string engineId, string reason)
+        => logger.LogEngineUnavailableCore(Prefix, engineId, reason);
+
     /// <summary>エンジンで文字が取れずに次へ進んだことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[TextRecognition] エンジンの結果に文字がありません (engine=…)</c></remarks>
     /// <param name="logger">ロガー。</param>

@@ -1297,7 +1297,7 @@ var second = doubleClick.Press(new EsPoint(12, 11), DateTimeOffset.UtcNow);  // 
 | 型 | 内容 |
 | --- | --- |
 | `ITextRecognizer`（interface） | `EngineName`（保存する結果へ残す識別子）/ `MaxImageDimension`（長辺の上限。 0 は上限なし）/ `GetAvailability()` / `RecognizeAsync(EsReadOnlyBitmap, TextRecognitionLanguage, CancellationToken)` |
-| `TextRecognitionAvailability`（record） | `IsAvailable` / `Languages` / `MaxImageDimension`。 `Unavailable()` は利用できない状態 |
+| `TextRecognitionAvailability`（record） | `IsAvailable` / `Languages` / `MaxImageDimension` / `UnavailableReason`（利用できない理由。 利用者へそのまま案内できる文言）。 `Unavailable(maxImageDimension, reason)` は利用できない状態 |
 | `TextRecognitionLanguage`（record） | `LanguageTag`（`ja-JP` 等）/ `DisplayName` |
 | `TextRecognitionResult`（record） | 実際に使われた `LanguageTag` と `Lines`（認識した順） |
 | `TextRecognitionLine`（record） | `Words`（認識した順）・`Bounds`（単語の外接矩形の和）・`Text`（**エンジンが返した行の文字列**。 英語・コードの区切りを保つために残す。 日本語の連結の規則は機能アセンブリが単一所有する） |

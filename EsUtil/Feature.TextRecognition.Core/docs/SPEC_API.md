@@ -108,7 +108,7 @@
 
 **描く順序は外部仕様です**（UI が違っても同じ見た目にする）。 **行の下地 → 選択 → 枠線 → 文字** の順に描きます（選択は行の下地の上・文字の下。 枠線は行の矩形の外周）。 文字は行の矩形の内側で切り、行の高さの中央へ寄せます。
 
-行が無い・表示矩形が不正な場合は `TextRecognitionDrawPlan.Empty` を返します。 **画像の位置以外を覆う矩形は返しません**（全面を半透明で覆うと画像が灰色になるため。 重ねるのは行の下地と文字だけです）。 選択を渡すと `SelectionRects` も解決します。 `HitTest(document, imageDisplayRect, displayPoint)` は表示座標から文字の間を求めます（文字の上の判定は呼び出し側が行の矩形で行います）。
+行が無い・表示矩形が不正な場合は `TextRecognitionDrawPlan.Empty` を返します。 **画像の位置以外を覆う矩形は返しません**（全面を半透明で覆うと画像が灰色になるため。 重ねるのは行の下地と文字だけです）。 選択を渡すと `SelectionRects` も解決します。 `HitTest(document, imageDisplayRect, displayPoint)` は表示座標から最も近い文字の間を求め、`TryHitTest(...)` は**行の矩形の内側を指したときだけ** `true` を返します（余白の操作をホストへ残すため）。
 
 ### 2.8 `TextRecognitionTextMap` / `TextRecognitionTextRange`（文字の選択）
 

@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
+using Microsoft.Extensions.Logging;
 using Xunit;
 
 namespace EsUtil.Feature.TextRecognition.Core.Tests;
@@ -131,6 +132,40 @@ public sealed class OcrEngineChainTests
         Assert.Equal(0.6, chain.PreferredSharpenAmount);
     }
 
+    /// <summary>利用できないエンジンを Information で 1 回だけ記録し、理由とともに次のエンジンへ進むことを確認する。</summary>
+    /// <remarks>
+    /// <b>毎回は出さない</b>（認識のたびに記録すると、使えないエンジンがある環境でログが埋まる）。 測り直したときは
+    /// 状態が変わり得るため、記録し直す。
+    /// </remarks>
+    [Fact]
+    internal async Task Logs_unavailable_engine_at_information_once()
+    {
+        var sink = new List<string>();
+        var chain = new OcrEngineChain(
+        [
+            new FakeEngine("rapidocr", available: false, unavailableReason: "必要なファイルがありません"),
+            new FakeEngine("windows-ocr", available: true),
+        ],
+        new CaptureLogger(sink));
+
+        using var image = CreateImage();
+        await chain.RecognizeAsync(
+            image, new TextRecognitionLanguage("ja", "日本語"), TestContext.Current.CancellationToken);
+        await chain.RecognizeAsync(
+            image, new TextRecognitionLanguage("ja", "日本語"), TestContext.Current.CancellationToken);
+
+        var information = sink.Where(line => line.StartsWith("[Information]", StringComparison.Ordinal)).ToArray();
+        Assert.Single(information);
+        Assert.Contains("rapidocr", information[0], StringComparison.Ordinal);
+        Assert.Contains("必要なファイルがありません", information[0], StringComparison.Ordinal);
+
+        _ = chain.RefreshAvailability();
+        await chain.RecognizeAsync(
+            image, new TextRecognitionLanguage("ja", "日本語"), TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, sink.Count(line => line.StartsWith("[Information]", StringComparison.Ordinal)));
+    }
+
     /// <summary>エンジンが 1 つも無い場合は作れないことを確認する。</summary>
     [Fact]
     internal void Rejects_empty_engines()
@@ -154,13 +189,15 @@ public sealed class OcrEngineChainTests
     /// <param name="failure">投げる例外。 null の場合は投げない。</param>
     /// <param name="maxImageDimension">長辺の上限。</param>
     /// <param name="sharpenAmount">このエンジンに適した輪郭の強調の強さ（null は呼び出し側の設定を使う）。</param>
+    /// <param name="unavailableReason">利用できない理由（利用できる場合は使わない）。</param>
     private sealed class FakeEngine(
         string engineId,
         bool available,
         TextRecognitionResult? result = null,
         Exception? failure = null,
         int maxImageDimension = 0,
-        double? sharpenAmount = null) : IOcrEngine
+        double? sharpenAmount = null,
+        string? unavailableReason = null) : IOcrEngine
     {
         /// <inheritdoc />
         public double? PreferredSharpenAmount => sharpenAmount;
@@ -189,7 +226,7 @@ public sealed class OcrEngineChainTests
                     true,
                     [new TextRecognitionLanguage("ja", "日本語")],
                     MaxImageDimension)
-                : TextRecognitionAvailability.Unavailable(MaxImageDimension);
+                : TextRecognitionAvailability.Unavailable(MaxImageDimension, unavailableReason);
 
         /// <inheritdoc />
         public TextRecognitionAvailability RefreshAvailability()
@@ -222,5 +259,26 @@ public sealed class OcrEngineChainTests
             return Task.FromResult<TextRecognitionResult?>(
                 new TextRecognitionResult(language.LanguageTag, [line]));
         }
+    }
+
+    /// <summary>テスト用のロガー（「[レベル] 本文」の形で 1 行ずつ保持する）。</summary>
+    private sealed class CaptureLogger(List<string> sink) : ILogger
+    {
+        /// <inheritdoc />
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull
+            => null;
+
+        /// <inheritdoc />
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        /// <inheritdoc />
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter)
+            => sink.Add($"[{logLevel}] {formatter(state, exception)}");
     }
 }

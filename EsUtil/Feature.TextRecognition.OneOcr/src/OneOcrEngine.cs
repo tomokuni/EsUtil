@@ -131,23 +131,37 @@ public sealed class OneOcrEngine : IOcrEngine, IDisposable
     private TextRecognitionAvailability ProbeAvailability()
     {
         var files = _locate();
-        if (files is null || !files.Exists())
+        if (files is null)
         {
             _session = null;
-            return TextRecognitionAvailability.Unavailable(MaxImageDimension);
+            return TextRecognitionAvailability.Unavailable(
+                MaxImageDimension,
+                "Snipping Tool（Microsoft.ScreenSketch）が見つかりません");
+        }
+
+        if (!files.Exists())
+        {
+            _session = null;
+            return TextRecognitionAvailability.Unavailable(
+                MaxImageDimension,
+                $"Snipping Tool の OCR のファイルが揃っていません（{files.Directory}）");
         }
 
         var prepared = OneOcrRuntime.Prepare(files);
         if (prepared is null)
         {
             _session = null;
-            return TextRecognitionAvailability.Unavailable(MaxImageDimension);
+            return TextRecognitionAvailability.Unavailable(
+                MaxImageDimension,
+                $"oneocr.dll を読み込める場所へ用意できませんでした（{files.Directory}）");
         }
 
         var session = OneOcrSession.TryCreate(prepared);
         _session = session;
         return session is null
-            ? TextRecognitionAvailability.Unavailable(MaxImageDimension)
+            ? TextRecognitionAvailability.Unavailable(
+                MaxImageDimension,
+                $"oneocr.dll を読み込めませんでした（{prepared.Directory}）")
             : new TextRecognitionAvailability(true, s_languages, MaxImageDimension);
     }
 }

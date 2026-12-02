@@ -21,8 +21,14 @@ public sealed class RapidOcrTextRecognizerTests
         {
             using var recognizer = new RapidOcrTextRecognizer(new RapidOcrOptions { ModelDirectory = directory });
 
-            Assert.False(recognizer.GetAvailability().IsAvailable);
+            var availability = recognizer.GetAvailability();
+            Assert.False(availability.IsAvailable);
             Assert.Equal("RapidOCR", recognizer.EngineName);
+
+            // 不足しているファイル名を理由として返す（利用者へそのまま案内できる）
+            Assert.Contains(RapidOcrModelFiles.DetectionModelFileName, availability.UnavailableReason, StringComparison.Ordinal);
+            Assert.Contains(RapidOcrModelFiles.RecognitionModelFileName, availability.UnavailableReason, StringComparison.Ordinal);
+            Assert.Contains(RapidOcrModelFiles.DictionaryFileName, availability.UnavailableReason, StringComparison.Ordinal);
 
             using var bitmap = EsBitmap.Create(32, 32, System.Drawing.Color.White);
             bitmap.SetReadOnly();

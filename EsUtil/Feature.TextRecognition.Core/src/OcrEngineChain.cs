@@ -26,6 +26,9 @@ public sealed class OcrEngineChain : IOcrEngine
     /// <summary>試行の記録に使うロガー（未設定は何も記録しない）。</summary>
     private readonly ILogger _logger;
 
+    /// <summary>利用できないことを既に記録したエンジン（同じ理由を毎回出さない）。</summary>
+    private readonly HashSet<string> _reportedUnavailable = new(StringComparer.Ordinal);
+
     /// <summary>優先順に並べたエンジンを指定して初期化する。</summary>
     /// <param name="engines">先頭ほど優先されるエンジン（1 つ以上）。</param>
     /// <param name="logger">ロガー。 null の場合は何も記録しない。</param>
@@ -111,9 +114,40 @@ public sealed class OcrEngineChain : IOcrEngine
         return TextRecognitionAvailability.Unavailable();
     }
 
+    /// <summary>エンジンを利用できないことを、エンジンごとに 1 回だけ Information で記録する。</summary>
+    /// <param name="engine">利用できないエンジン。</param>
+    /// <param name="availability">そのエンジンの可用性（理由を含む）。</param>
+    /// <remarks>
+    /// <b>毎回は出さない</b>: 認識のたびに記録すると、使えないエンジンがある環境でログが埋まる。 同じエンジンは
+    /// 1 回だけ記録し、<see cref="RefreshAvailability"/> で測り直したときに記録し直せるようにする（利用者が
+    /// モデルや Snipping Tool を用意した後は、再び測ることで状態が変わるため）。<br/>
+    /// <b>理由も残す</b>: 「DLL が無い」「モデルが無い」「OS の言語が無い」は対処が異なるため、そのまま案内できる文言で出す。
+    /// </remarks>
+    private void ReportUnavailable(IOcrEngine engine, TextRecognitionAvailability availability)
+    {
+        var reason = string.IsNullOrWhiteSpace(availability.UnavailableReason)
+            ? "理由は報告されていません"
+            : availability.UnavailableReason;
+
+        lock (_reportedUnavailable)
+        {
+            if (!_reportedUnavailable.Add(engine.EngineId))
+            {
+                return;
+            }
+        }
+
+        _logger.LogEngineUnavailable(engine.EngineId, reason);
+    }
+
     /// <inheritdoc />
     public TextRecognitionAvailability RefreshAvailability()
     {
+        lock (_reportedUnavailable)
+        {
+            _reportedUnavailable.Clear();
+        }
+
         foreach (var engine in _engines)
         {
             engine.RefreshAvailability();
@@ -138,9 +172,11 @@ public sealed class OcrEngineChain : IOcrEngine
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (!engine.GetAvailability().IsAvailable)
+            var availability = engine.GetAvailability();
+            if (!availability.IsAvailable)
             {
                 attempts.Add(new OcrEngineAttempt(engine.EngineId, OcrEngineAttemptOutcome.Skipped));
+                ReportUnavailable(engine, availability);
                 _logger.LogEngineSkipped(engine.EngineId);
                 continue;
             }

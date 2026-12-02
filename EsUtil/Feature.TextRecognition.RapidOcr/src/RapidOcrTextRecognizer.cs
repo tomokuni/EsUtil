@@ -44,9 +44,7 @@ public sealed class RapidOcrTextRecognizer : IOcrEngine, IDisposable
         _options = (options ?? RapidOcrOptions.Default).Normalize();
         _files = RapidOcrModelFiles.FromDirectory(_options.ModelDirectory);
         _engine = new Lazy<RapidOcrEngine?>(CreateEngine, isThreadSafe: true);
-        _availability = new OcrAvailabilityCache(() => _files.Exists()
-            ? new TextRecognitionAvailability(true, s_languages, MaxImageDimension)
-            : TextRecognitionAvailability.Unavailable(MaxImageDimension));
+        _availability = new OcrAvailabilityCache(ProbeAvailability);
     }
 
     /// <inheritdoc />
@@ -105,6 +103,38 @@ public sealed class RapidOcrTextRecognizer : IOcrEngine, IDisposable
         {
             _engine.Value?.Dispose();
         }
+    }
+
+    /// <summary>モデルとネイティブ DLL が揃っているかを測る。</summary>
+    /// <returns>測った可用性。 不足しているものがあれば、その名前を理由として返す。</returns>
+    private TextRecognitionAvailability ProbeAvailability()
+    {
+        var missing = new System.Collections.Generic.List<string>();
+        if (!File.Exists(_files.DetectionModel))
+        {
+            missing.Add(RapidOcrModelFiles.DetectionModelFileName);
+        }
+
+        if (!File.Exists(_files.RecognitionModel))
+        {
+            missing.Add(RapidOcrModelFiles.RecognitionModelFileName);
+        }
+
+        if (!File.Exists(_files.Dictionary))
+        {
+            missing.Add(RapidOcrModelFiles.DictionaryFileName);
+        }
+
+        if (!RapidOcrAssets.IsRuntimeAvailable(_options))
+        {
+            missing.Add("onnxruntime.dll");
+        }
+
+        return missing.Count == 0
+            ? new TextRecognitionAvailability(true, s_languages, MaxImageDimension)
+            : TextRecognitionAvailability.Unavailable(
+                MaxImageDimension,
+                $"必要なファイルがありません（{string.Join(", ", missing)}。 配置先: {_options.ModelDirectory}）");
     }
 
     /// <summary>推論のエンジンを生成する（モデルが無い場合は <see langword="null"/>）。</summary>
