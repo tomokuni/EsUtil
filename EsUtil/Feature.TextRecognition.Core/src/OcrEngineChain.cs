@@ -56,6 +56,16 @@ public sealed class OcrEngineChain : IOcrEngine
     /// <value>最初に利用できるエンジンの上限。 どれも使えない場合は <c>0</c>（上限なし）。</value>
     public int MaxImageDimension => Resolve()?.MaxImageDimension ?? 0;
 
+    /// <inheritdoc />
+    /// <value>最初に利用できるエンジンの値。 どれも使えない場合は <see langword="null"/>（呼び出し側の設定を使う）。</value>
+    /// <remarks>
+    /// <b>前処理は 1 回だけ行う</b>ため、実際に認識するエンジン（通常は最初に利用できるもの）の値を先に使う。
+    /// 先のエンジンが文字を返さず次のエンジンで認識した場合、前処理は先のエンジン向けのままになる
+    /// （前処理をエンジンごとに変えるには、エンジン側へ前処理を移す必要がある）。
+    /// </remarks>
+    public double? PreferredSharpenAmount
+        => Resolve()?.PreferredSharpenAmount ?? _engines[0].PreferredSharpenAmount;
+
     /// <summary>最初に利用できるエンジンを取得する。</summary>
     /// <returns>利用できるエンジン。 どれも使えない場合は <see langword="null"/>。</returns>
     public IOcrEngine? Resolve()

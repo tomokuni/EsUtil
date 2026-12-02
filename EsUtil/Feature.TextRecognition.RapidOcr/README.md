@@ -19,7 +19,7 @@
 ## 1. 概要
 
 - **1 つのモデルで日本語・英語・中国語を読む**: PP-OCRv5 の検出（DB）と認識（CTC）の 2 つの ONNX を使います。 OS の OCR 言語に依存しません。
-- **小さい文字に強い**: 検出の入力の長辺を 960 ピクセルへ縮め、検出した領域を `unclip_ratio`（1.5）で広げてから行ごとに認識します（PaddleOCR と同じ手順）。
+- **小さい文字に強い**: 検出の入力の長辺を 1280 ピクセルへ縮め、検出した領域を `unclip_ratio`（1.5）で広げてから行ごとに認識します（PaddleOCR と同じ手順。 入力の上限は 4K の画面で認識率が上がるため 960 から 1280 へ上げてある）。
 - **モデルは同梱しない**: `RapidOcrOptions.ModelDirectory`（既定はアプリのフォルダー配下の `models/rapidocr`）へ置かれた ONNX と辞書を読みます。 **無い場合は例外にせず「利用できない」として扱います**（`GetAvailability()`）。 **利用者の指示で取得できます**（`RapidOcrAssets.DownloadAsync`。 モデル 3 つと ONNX Runtime のネイティブ DLL を取得し、揃っているものは取得しません）。
 - **完全にローカル**: 推論は ONNX Runtime だけで完結し、外部へ送信・ダウンロードしません。
 - **Native AOT で動く**: `IsAotCompatible` を宣言し、`dotnet publish -p:PublishAot=true` で動作を確認しています。
@@ -76,7 +76,7 @@ var result = await recognizer.RecognizeAsync(image, availability.Languages[0], c
 
 | 値 | 既定 | 意味 |
 | --- | --- | --- |
-| `DetectionInputLimit` | 960 | 検出へ渡す画像の長辺の上限（ピクセル） |
+| `DetectionInputLimit` | 1280 | 検出へ渡す画像の長辺の上限（ピクセル）。 4K の画面では 960 より認識率が高い（実測: 88〜89% → 95%） |
 | `DetectionThreshold` | 0.3 | 文字らしさのしきい値（0〜1） |
 | `UnclipRatio` | 1.5 | 検出した領域を広げる比率 |
 | `RecognitionHeight` | 48 | 認識へ渡す行の高さ（ピクセル） |

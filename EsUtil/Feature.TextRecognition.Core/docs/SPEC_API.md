@@ -73,6 +73,7 @@
 | `PreferredLanguageTags` | 優先する言語（既定 `["ja", "en"]`）。 一致する言語が無い場合は取得できた先頭の言語を使います。 |
 | `EnhancedScale` | 小さい文字のための拡大率（既定 `1.5`）。 長辺の上限に収まる場合だけ拡大します。 |
 | `MinimumDimension` / `Padding` | 認識へ渡す画像の最小の辺（既定 64）と、埋めるときの余白（既定 8）。 |
+| `SharpenAmount` | 拡大したあとの輪郭の強調の強さ（既定 `0`。 0〜2）。 エンジンが `PreferredSharpenAmount` を持つ場合はそちらを使います。 |
 | `TableColumnGapRatio` | 表の列を分ける隙間の比（既定 1.0）。 |
 | `Normalize()` | 値を安全域へ補正します。 |
 

@@ -41,6 +41,11 @@ public sealed class WinOcrTextRecognizer : IOcrEngine
     public int MaxImageDimension => (int)OcrEngine.MaxImageDimension;
 
     /// <inheritdoc />
+    /// <value><c>0.6</c>（拡大でぼけた細い線を戻す。 実測 2026/12/02: 13 ピクセルの文字で 76.5% → 82.6%）。</value>
+    /// <remarks>OS の OCR は線の細い小さい文字に弱いため、拡大したあとの強調が効く（OneOCR と RapidOCR では効かなかった）。</remarks>
+    public double? PreferredSharpenAmount => 0.6;
+
+    /// <inheritdoc />
     public TextRecognitionAvailability GetAvailability() => _availability.Current;
 
     /// <inheritdoc />

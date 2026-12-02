@@ -19,6 +19,7 @@ internal static class OcrImagePreparation
     /// <param name="mode">取り出し方（<see cref="TextRecognitionMode.Word"/> 以外は拡大する）。</param>
     /// <param name="options">調整値。</param>
     /// <param name="maxDimension">エンジンが認識できる長辺の上限（0 は上限なし）。</param>
+    /// <param name="sharpenAmount">拡大したあとの輪郭の強調の強さ（0 は強調しない）。</param>
     /// <returns>前処理した画像と、座標を戻すための倍率・ずれ。 <see cref="OcrPreparedImage.Image"/> の破棄は呼び出し側。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="image"/> が null の場合。</exception>
     /// <exception cref="InvalidOperationException">長辺の上限へ収められない場合。</exception>
@@ -26,7 +27,8 @@ internal static class OcrImagePreparation
         EsReadOnlyBitmap image,
         TextRecognitionMode mode,
         TextRecognitionOptions options,
-        int maxDimension)
+        int maxDimension,
+        double sharpenAmount = 0)
     {
         ArgumentNullException.ThrowIfNull(image);
         var normalized = options.Normalize();
@@ -43,7 +45,7 @@ internal static class OcrImagePreparation
 
         var background = image.Width > 0 && image.Height > 0 ? GetTopLeftColor(image) : DrawingColor.White;
         var prepared = OcrImageScaler.Create(
-            image, width, height, scale, scale, offsetX, offsetY, background);
+            image, width, height, scale, scale, offsetX, offsetY, background, sharpenAmount);
 
         return new OcrPreparedImage(prepared, scale, scale, offsetX, offsetY, image.Width, image.Height);
     }

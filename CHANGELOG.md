@@ -9,6 +9,10 @@
 
 ### 追加
 
+- **文字認識の認識率を上げる前処理を実測にもとづいて強化しました**。
+  - **RapidOCR の検出の入力の上限を 960 から 1280 へ**上げました（4K の画面で 88〜89% → 95%。 1080p・1440p では差なし。 4K で推論が約 0.3 秒増えます）。
+  - **拡大したあとの輪郭の強調（アンシャープ マスク）を追加しました**（`TextRecognitionOptions.SharpenAmount`）。 **エンジンごとに効き方が違う**ため、エンジンが `IOcrEngine.PreferredSharpenAmount` で宣言します（Windows の OCR は 0.6。 13 ピクセルの文字で 76.5% → 82.6% に改善し、OneOCR と RapidOCR は変わらないため 0）。 等倍のときは行いません。
+  - **コントラストの補正は入れていません**（実測で 3 エンジンとも結果が変わらなかったため）。
 - **文字認識のエンジンを差し替えられるようにしました**（`EsUtil.Platform.Core.Ocr.IOcrEngine`）。 共通の入力（画像と言語）と出力（行・単語・位置）を使い、エンジンごとに型を変えません。 **可用性の判定はキャッシュ**し（`OcrAvailabilityCache`）、`RefreshAvailability()` が呼ばれたときだけ測り直します。 `EsUtil.Feature.TextRecognition.Core` の **`OcrEngineChain` が複数のエンジンを優先順に試し**、文字が取れた最初の結果を採用します（利用できない・文字が無い・失敗した場合は次へ進み、取り消しは伝えます）。
 - **OneOCR（Snipping Tool の `oneocr.dll`）の実装を追加しました**（`EsUtil.Feature.TextRecognition.OneOcr`）。 Windows 11 の Snipping Tool が同梱するネイティブ ライブラリとモデルをそのまま使い、**追加の配布物なし**で動きます。 可用性は動的に判定してキャッシュします。 **実測では WindowsApps の DLL を直接読み込めない**（`E_ACCESSDENIED`）ため、DLL だけを `%LOCALAPPDATA%\EsUtil\ocr\oneocr\<版>` へ 1 回コピーして読み込みます（モデルはコピーしません）。
 - **文字認識（RapidOCR / ONNX Runtime）の実装を追加しました**（`EsUtil.Feature.TextRecognition.RapidOcr`）。 `EsUtil.Feature.TextRecognition.Core` の `ITextRecognizer` を差し替えられる実装で、**PP-OCRv5 の ONNX モデルだけで日本語・英語・中国語を読みます**（OS の OCR 言語に依存しません）。 検出の入力は長辺 960 ピクセルへ縮め、DB の事後処理（`unclip_ratio` 1.5）で領域を広げてから行ごとに認識します（PaddleOCR と同じ手順）。 **モデルは同梱しません**: `RapidOcrOptions.ModelDirectory`（既定はアプリのフォルダー配下の `models/rapidocr`）に置かれた ONNX と辞書を読み、無い場合は例外にせず「利用できない」として扱います。 Native AOT で動作することを実測しています。

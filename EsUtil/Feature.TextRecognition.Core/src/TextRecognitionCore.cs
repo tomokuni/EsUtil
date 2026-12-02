@@ -94,7 +94,10 @@ public sealed class TextRecognitionCore
         OcrPreparedImage? prepared = null;
         try
         {
-            prepared = OcrImagePreparation.Prepare(image, mode, _options, _recognizer.MaxImageDimension);
+            // 前処理（強調）の強さはエンジンが自分の得意な値を宣言できる（無ければ呼び出し側の設定）
+            var sharpen = (_recognizer as IOcrEngine)?.PreferredSharpenAmount ?? _options.SharpenAmount;
+            prepared = OcrImagePreparation.Prepare(
+                image, mode, _options, _recognizer.MaxImageDimension, sharpen);
             _logger.LogPrepared(prepared.ScaleX, prepared.Image.Width, prepared.Image.Height);
 
             prepared.Image.SetReadOnly();

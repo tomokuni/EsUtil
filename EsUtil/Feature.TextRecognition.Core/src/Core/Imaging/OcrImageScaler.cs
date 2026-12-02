@@ -3,17 +3,21 @@ using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Feature.TextRecognition.Core.Imaging;
 
-/// <summary>認識へ渡す画像を作る（拡大・縮小と余白の埋めを 1 回の走査で行う）。</summary>
+/// <summary>認識へ渡す画像を作る（拡大・縮小と余白の埋めを行い、必要なら輪郭を強調する）。</summary>
 /// <remarks>
 /// <b>拡大にも対応する</b>（共通基盤の縮小 API は長辺の上限へ縮めるだけで、拡大できない）。
 /// 補間は双線形である（PowerToys の高品質立方より単純だが、1.5 倍の拡大では差が出にくく、
 /// 画素を 1 回走査するだけで済む）。<br/>
 /// <b>画素はアルファ乗算済みの BGRA</b> である（共通基盤の画像と同じ並び）。 双線形の補間は
 /// 乗算済みの値に対して行う（半透明の縁が暗くならない）。<br/>
-/// <b>余白は背景色で埋める</b>（PowerToys と同じく元画像の左上の画素の色を使う）。
+/// <b>余白は背景色で埋める</b>（PowerToys と同じく元画像の左上の画素の色を使う）。<br/>
+/// <b>強調は拡大したときだけ行う</b>（等倍では輪郭の差が無く、強めると文字の縁が濁るだけになる）。
 /// </remarks>
 internal static class OcrImageScaler
 {
+    /// <summary>強調で参照する近傍の半径（画素）。</summary>
+    private const int SharpenRadius = 1;
+
     /// <summary>元画像を拡大・縮小し、余白を付けた画像を作る。</summary>
     /// <param name="source">元の画像（読み取り専用）。 破棄はしない。</param>
     /// <param name="width">出力の幅（ピクセル）。</param>
@@ -23,6 +27,7 @@ internal static class OcrImageScaler
     /// <param name="offsetX">元画像を置く左端（余白の幅）。</param>
     /// <param name="offsetY">元画像を置く上端（余白の高さ）。</param>
     /// <param name="background">余白の色。</param>
+    /// <param name="sharpenAmount">拡大したあとの輪郭の強調の強さ（0 は強調しない）。</param>
     /// <returns>生成した画像。 所有権は呼び出し側へ移る。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> が null の場合。</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> または <paramref name="height"/> が 0 以下、
@@ -35,7 +40,8 @@ internal static class OcrImageScaler
         double scaleY,
         int offsetX,
         int offsetY,
-        DrawingColor background)
+        DrawingColor background,
+        double sharpenAmount = 0)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(width, 0);
@@ -87,7 +93,56 @@ internal static class OcrImageScaler
             }
         }
 
+        if (sharpenAmount > 0 && (scaleX > 1 || scaleY > 1))
+        {
+            Sharpen(result, sharpenAmount);
+        }
+
         return result;
+    }
+
+    /// <summary>輪郭を強調する（3×3 の平均との差を足すアンシャープ マスク）。</summary>
+    /// <param name="image">対象の画像（書き換える）。</param>
+    /// <param name="amount">強調の強さ（0〜2）。</param>
+    /// <remarks>
+    /// <b>色とアルファを別々に扱う</b>: 画素はアルファ乗算済みの BGRA であるため、色だけを強調する
+    /// （アルファまで強めると縁が透ける）。 元の画素を読んでから書くため、1 行分の複製を使う。
+    /// </remarks>
+    private static void Sharpen(EsBitmap image, double amount)
+    {
+        var width = image.Width;
+        var height = image.Height;
+        var stride = image.Stride;
+        var pixels = image.Pixels;
+        var source = new byte[stride * height];
+        pixels.CopyTo(source);
+
+        var size = ((SharpenRadius * 2) + 1);
+        var divisor = size * size;
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var index = (y * stride) + (x * 4);
+                for (var channel = 0; channel < 3; channel++)
+                {
+                    var sum = 0;
+                    for (var dy = -SharpenRadius; dy <= SharpenRadius; dy++)
+                    {
+                        var sy = Math.Clamp(y + dy, 0, height - 1);
+                        for (var dx = -SharpenRadius; dx <= SharpenRadius; dx++)
+                        {
+                            var sx = Math.Clamp(x + dx, 0, width - 1);
+                            sum += source[(sy * stride) + (sx * 4) + channel];
+                        }
+                    }
+
+                    var center = source[index + channel];
+                    var value = center + (amount * (center - (sum / (double)divisor)));
+                    pixels[index + channel] = (byte)Math.Clamp((int)Math.Round(value), 0, 255);
+                }
+            }
+        }
     }
 
     /// <summary>双線形で 1 画素を読む。</summary>

@@ -116,6 +116,21 @@ public sealed class OcrEngineChainTests
         Assert.Equal(1, second.RefreshCalls);
     }
 
+    /// <summary>前処理（輪郭の強調）の強さは最初に利用できるエンジンの値を使うことを確認する。</summary>
+    /// <remarks>前処理は 1 回だけ行うため、実際に認識するエンジン（通常は最初に利用できるもの）の値を使う。</remarks>
+    [Fact]
+    internal void PreferredSharpenAmount_comes_from_first_available_engine()
+    {
+        var chain = new OcrEngineChain(
+        [
+            new FakeEngine("oneocr", available: false, sharpenAmount: 0),
+            new FakeEngine("windows-ocr", available: true, sharpenAmount: 0.6),
+            new FakeEngine("rapidocr", available: true, sharpenAmount: 0),
+        ]);
+
+        Assert.Equal(0.6, chain.PreferredSharpenAmount);
+    }
+
     /// <summary>エンジンが 1 つも無い場合は作れないことを確認する。</summary>
     [Fact]
     internal void Rejects_empty_engines()
@@ -138,13 +153,17 @@ public sealed class OcrEngineChainTests
     /// <param name="result">返す結果。 null の場合は文字なし。</param>
     /// <param name="failure">投げる例外。 null の場合は投げない。</param>
     /// <param name="maxImageDimension">長辺の上限。</param>
+    /// <param name="sharpenAmount">このエンジンに適した輪郭の強調の強さ（null は呼び出し側の設定を使う）。</param>
     private sealed class FakeEngine(
         string engineId,
         bool available,
         TextRecognitionResult? result = null,
         Exception? failure = null,
-        int maxImageDimension = 0) : IOcrEngine
+        int maxImageDimension = 0,
+        double? sharpenAmount = null) : IOcrEngine
     {
+        /// <inheritdoc />
+        public double? PreferredSharpenAmount => sharpenAmount;
         /// <inheritdoc />
         public string EngineId { get; } = engineId;
 
