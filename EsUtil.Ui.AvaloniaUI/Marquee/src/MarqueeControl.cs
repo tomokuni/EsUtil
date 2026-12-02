@@ -41,7 +41,7 @@ namespace EsUtil.Ui.AvaloniaUI.Marquee;
 /// 寸法・対話パラメータの設定は 1 つの依存関係プロパティ（<see cref="Options"/>）で公開し、外部バインディングで制御できる<br/>
 /// （色の不透明度は色のアルファに統合。 設定値の既定値と範囲補正はコアの <see cref="MarqueeOptions"/> が単一所有する）。<br/>
 /// 対話パラメータ（最小選択サイズ・境界外選択の禁止・ハンドルのヒットテスト半径）はファサードへ伝搬し、判断はコアが行う。<br/>
-/// ログは <see cref="Log"/> プロパティで注入する（デフォルトは <see cref="NullLogger"/>）。<br/>
+/// ログは <see cref="Logger"/> プロパティで注入する（デフォルトは <see cref="NullLogger"/>）。<br/>
 /// <br/>
 /// 選択矩形の変更は <see cref="SelectionChanged"/> イベントで外部（上位 Mediator）に通知する。<br/>
 /// <br/>
@@ -339,13 +339,13 @@ public sealed partial class MarqueeControl : Panel
     /// <summary>内部ロガー（null の場合は出力なし）。</summary>
     /// <value>null を設定した場合は <see cref="NullLogger"/> へフォールバックする。</value>
     /// <remarks>
-    /// 保持とフォールバック、ファサードへの伝搬はコア（<see cref="MarqueePresenter.Log"/>）が単一所有する（本層は委譲するだけ）。<br/>
+    /// 保持とフォールバック、ファサードへの伝搬はコア（<see cref="MarqueePresenter.Logger"/>）が単一所有する（本層は委譲するだけ）。<br/>
     /// 入力の判断に伴うログはコアが同じロガーで出力する。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
-        get => _marquee.Log;
-        set => _marquee.Log = value;
+        get => _marquee.Logger;
+        set => _marquee.Logger = value;
     }
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
@@ -635,7 +635,7 @@ public sealed partial class MarqueeControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform));
             throw;
         }
     }
@@ -655,22 +655,22 @@ public sealed partial class MarqueeControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetSelection));
+            Logger.LogOperationError(ex, nameof(SetSelection));
             throw;
         }
     }
 
     /// <summary>選択状態と nudge 状態を初期化する。</summary>
     /// <remarks>状態の初期化はコア（ファサード）が担う（再描画される）。</remarks>
-    public void ResetSelection()
+    public void ClearSelection()
     {
         try
         {
-            _marquee.ResetSelection();
+            _marquee.ClearSelection();
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(ResetSelection));
+            Logger.LogOperationError(ex, nameof(ClearSelection));
             throw;
         }
     }
@@ -688,7 +688,7 @@ public sealed partial class MarqueeControl : Panel
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(RequestCancel));
+            Logger.LogOperationError(ex, nameof(RequestCancel));
             throw;
         }
     }
@@ -707,7 +707,7 @@ public sealed partial class MarqueeControl : Panel
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(RequestConfirm));
+            Logger.LogOperationError(ex, nameof(RequestConfirm));
             throw;
         }
     }

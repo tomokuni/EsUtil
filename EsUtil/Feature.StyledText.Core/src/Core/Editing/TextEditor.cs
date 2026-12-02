@@ -70,7 +70,7 @@ public sealed class TextEditor
     /// <summary>ログの出力先を取得または設定する。</summary>
     /// <value>ロガー。 null を設定すると出力しない。</value>
     /// <remarks>編集操作の記録（本文の変更・書式の適用・選択）は <see cref="TextLogMessage"/> が単一所有する。</remarks>
-    public ILogger Log
+    public ILogger Logger
     {
         get => _log;
         set => _log = value ?? NullLogger.Instance;

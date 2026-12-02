@@ -48,7 +48,7 @@ public sealed class MainWindow : Window
         logger.LogInformation("サンプルを起動しました。");
 
         // パネルのログをログ領域へ流す（プロパティ変更は Information、レイアウト結果の変化は Debug）
-        _panel.Log = logger;
+        _panel.Logger = logger;
         _panel.LogPrefix = "[ColumnPacking]";
 
         // 順序が重要: ItemTemplate を先に設定する（この時点の子は再構築で消えるため、直接の子はその後に足す）。

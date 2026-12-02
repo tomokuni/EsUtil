@@ -351,11 +351,11 @@ public class LoupeCoreTests
         var loupe = new LoupeCore();
         var logger = new RecordingLogger();
 
-        loupe.Log = logger;
-        Assert.Same(logger, loupe.Log);
+        loupe.Logger = logger;
+        Assert.Same(logger, loupe.Logger);
 
-        loupe.Log = null!;
-        Assert.Same(NullLogger.Instance, loupe.Log);
+        loupe.Logger = null!;
+        Assert.Same(NullLogger.Instance, loupe.Logger);
     }
 
     /// <summary>生成の記録がロガーの設定時に 1 度だけ出力されることを検証する（注入しない場合）。</summary>
@@ -366,8 +366,8 @@ public class LoupeCoreTests
         var loupe = new LoupeCore(new LoupeOptions { RequestedSize = 200, ZoomLevel = 8 });
         var logger = new RecordingLogger();
 
-        loupe.Log = logger;
-        loupe.Log = logger;   // 再設定（生成の記録は繰り返さない）
+        loupe.Logger = logger;
+        loupe.Logger = logger;   // 再設定（生成の記録は繰り返さない）
 
         Assert.Equal(
             [
@@ -398,7 +398,7 @@ public class LoupeCoreTests
             logger.Messages);
 
         // 注入後に同じロガーを設定し直しても生成の記録は繰り返さない
-        loupe.Log = logger;
+        loupe.Logger = logger;
 
         Assert.Equal(
             [
@@ -426,8 +426,8 @@ public class LoupeCoreTests
     [Fact]
     internal void SetCoordTransform_変更したときだけ記録する()
     {
-        var loupe = new LoupeCore { Log = new RecordingLogger() };
-        var logger = (RecordingLogger)loupe.Log;
+        var loupe = new LoupeCore { Logger = new RecordingLogger() };
+        var logger = (RecordingLogger)loupe.Logger;
         logger.Messages.Clear();
 
         var port = CreateDoublingPort();
@@ -448,8 +448,8 @@ public class LoupeCoreTests
     [Fact]
     internal void CenterPoint_変更はTraceで記録する()
     {
-        var loupe = new LoupeCore { Log = new RecordingLogger() };
-        var logger = (RecordingLogger)loupe.Log;
+        var loupe = new LoupeCore { Logger = new RecordingLogger() };
+        var logger = (RecordingLogger)loupe.Logger;
         logger.Messages.Clear();
         logger.Levels.Clear();
 
@@ -463,8 +463,8 @@ public class LoupeCoreTests
     [Fact]
     internal void PositionOffset_変更したときだけ記録する()
     {
-        var loupe = new LoupeCore { Log = new RecordingLogger() };
-        var logger = (RecordingLogger)loupe.Log;
+        var loupe = new LoupeCore { Logger = new RecordingLogger() };
+        var logger = (RecordingLogger)loupe.Logger;
         logger.Messages.Clear();
 
         loupe.PositionOffset = 20;

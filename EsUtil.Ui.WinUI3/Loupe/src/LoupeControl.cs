@@ -91,7 +91,7 @@ public sealed partial class LoupeControl : Canvas
     public LoupeControl()
     {
         // 提示層（描画計画の窓口）を先に生成する（以降のプロパティ設定で参照されるため）
-        // ロガーは Log プロパティの setter が提示層へ伝搬する（生成時点では未設定のため引き継がない）
+        // ロガーは Logger プロパティの setter が提示層へ伝搬する（生成時点では未設定のため引き継がない）
         _presenter = new LoupePresenter();
 
         Children.Add(_visual);
@@ -177,7 +177,7 @@ public sealed partial class LoupeControl : Canvas
                 return;
             }
 
-            Log.LogSourceChanged(previous, value);
+            Logger.LogSourceChanged(previous, value);
             ApplyVisual();
         }
     }
@@ -325,13 +325,13 @@ public sealed partial class LoupeControl : Canvas
     /// getter / setter とも null を <see cref="NullLogger"/> へ安全に変換する。<br/>
     /// 設定・環境値・拡大中心の変更ログはコアが出力するため、同じロガーをコアへも渡す。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
         get => field ?? NullLogger.Instance;
         set
         {
             field = value ?? NullLogger.Instance;
-            _presenter.Log = field;
+            _presenter.Logger = field;
         }
     }
 
@@ -368,7 +368,7 @@ public sealed partial class LoupeControl : Canvas
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform));
             throw;
         }
     }
@@ -416,7 +416,7 @@ public sealed partial class LoupeControl : Canvas
             var plan = ResolvePlan(ActualWidth);
 
             // 割り当て（DIP）と面（物理ピクセル）の対応を残す（DPI の解釈がずれた場合にログだけで特定できる）
-            Log.LogGeometry(ActualWidth, ActualHeight, plan.ClientPixelSize, plan.ClientToPixelScaling);
+            Logger.LogGeometry(ActualWidth, ActualHeight, plan.ClientPixelSize, plan.ClientToPixelScaling);
 
             // 層の順序と描画内容は LoupeVisualLayer が計画に従って写す。
             // 下地の色はテーマで決まり有限であるため、同じ色のブラシを使い回す（更新のたびに作らない）
@@ -431,7 +431,7 @@ public sealed partial class LoupeControl : Canvas
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 表示の例外はアプリを落とさずログへ記録する（要素は中途半端な状態になりうるが、次の更新で復帰する）
-            Log.LogUpdateError(ex);
+            Logger.LogUpdateError(ex);
         }
     }
 

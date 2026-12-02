@@ -78,7 +78,7 @@ UI 層（Avalonia / MewUI の実装）
 | `ScrollViewer` を自動購読しない | MewUI の入力はポインター下の要素が受け取るため祖先の `ScrollViewer` を探索しない。 表示の変化はホストが検知して `InvalidateRender()` で再描画を要求する |
 | ホイール操作を扱わない | コントロール化を前提とした処理であり、ホストが `MouseWheel` を購読してビューポートへ転送する（本コントロールは素通しする） |
 | マウスダウン・アップのイベントを公開しない | `UIElement` が同名メンバー（＝同じ情報を提供するイベント）を持つため、本コントロールでは公開しない（重複を避ける） |
-| ログの出力先を持つ | 入力を持つコントロールは操作ログが必要（上位 AP はドラッグ・nudge 用のキー・マウスイベントを直接検出しないため）。 既定は `NullLogger` で、ホストが `Log` プロパティで注入する（保持・フォールバック・ファサードへの伝搬はコアが単一所有する） |
+| ログの出力先を持つ | 入力を持つコントロールは操作ログが必要（上位 AP はドラッグ・nudge 用のキー・マウスイベントを直接検出しないため）。 既定は `NullLogger` で、ホストが `Logger` プロパティで注入する（保持・フォールバック・ファサードへの伝搬はコアが単一所有する） |
 
 ## 4. コンポーネント構成
 
@@ -129,7 +129,7 @@ classDiagram
         +bool TryGetCurrentLoupePosition(out EsPoint position)
         +SetCoordTransform(port) void
         +SetSelection(rect) void
-        +ResetSelection() void
+        +ClearSelection() void
         +RequestConfirm() void
         +RequestCancel() void
         +InvalidateRender() void

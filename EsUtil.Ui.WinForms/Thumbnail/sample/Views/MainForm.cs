@@ -32,7 +32,7 @@ internal static class MainForm
         {
             Dock = DockStyle.Fill,
             ImageWidth = 160,
-            Log = logger,
+            Logger = logger,
             LogPrefix = "[Thumbnail]",
         };
 

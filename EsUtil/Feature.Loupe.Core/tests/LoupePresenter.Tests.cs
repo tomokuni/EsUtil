@@ -34,7 +34,7 @@ public class LoupePresenterTests
     {
         var presenter = new LoupePresenter();
         var logger = new RecordingLogger();
-        presenter.Log = logger;
+        presenter.Logger = logger;
         logger.Messages.Clear();
 
         presenter.Appearance = LoupeAppearance.Default with { ShowCrosshair = false };
@@ -48,7 +48,7 @@ public class LoupePresenterTests
     {
         var presenter = new LoupePresenter();
         var logger = new RecordingLogger();
-        presenter.Log = logger;
+        presenter.Logger = logger;
         logger.Messages.Clear();
 
         presenter.Appearance = LoupeAppearance.Default with { };
@@ -64,8 +64,8 @@ public class LoupePresenterTests
         var presenter = new LoupePresenter();
         var logger = new RecordingLogger();
 
-        presenter.Log = logger;
-        presenter.Log = logger;   // 再設定（生成の記録は繰り返さない）
+        presenter.Logger = logger;
+        presenter.Logger = logger;   // 再設定（生成の記録は繰り返さない）
 
         Assert.Equal(
             [
@@ -95,7 +95,7 @@ public class LoupePresenterTests
             logger.Messages);
 
         // 注入後に同じロガーを設定し直しても生成の記録は繰り返さない（ロガーを接続しました だけが増える）
-        presenter.Log = logger;
+        presenter.Logger = logger;
 
         Assert.Equal(4, logger.Messages.Count);
     }
@@ -122,14 +122,14 @@ public class LoupePresenterTests
     /// <summary>設定（<see cref="LoupeOptions"/>）の変更がコアのログ定義で記録されることを検証する。</summary>
     /// <remarks>
     /// 設定を所有するのはコアであり、記録もコアが行う（提示層は委譲するだけである）。<br/>
-    /// ログの出力先は 1 つであり、提示層の <c>Log</c> がコアの出力先を設定する。
+    /// ログの出力先は 1 つであり、提示層の <c>Logger</c> がコアの出力先を設定する。
     /// </remarks>
     [Fact]
     internal void 設定_コアのログ定義で記録する()
     {
         var presenter = new LoupePresenter();
         var logger = new RecordingLogger();
-        presenter.Log = logger;
+        presenter.Logger = logger;
         logger.Messages.Clear();
 
         presenter.Options = LoupeOptions.Default with { ZoomLevel = 8 };

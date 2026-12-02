@@ -96,7 +96,7 @@ sequenceDiagram
 
 | ファイル | 型 | 可視性 | 責務 |
 | --- | --- | --- | --- |
-| `EsUtil/Feature.Loupe.Core/src/LoupeCore.cs` | `LoupeCore` | public | **公開ファサード（操作の唯一の窓口）**。 設定・環境値・拡大中心・位置オフセットの保持、設定変更の検出とログ出力（`Log`）、座標変換ポートの設定（`SetCoordTransform`） |
+| `EsUtil/Feature.Loupe.Core/src/LoupeCore.cs` | `LoupeCore` | public | **公開ファサード（操作の唯一の窓口）**。 設定・環境値・拡大中心・位置オフセットの保持、設定変更の検出とログ出力（`Logger`）、座標変換ポートの設定（`SetCoordTransform`） |
 | `EsUtil/Feature.Loupe.Core/src/LoupeCore.Limits.cs` | `LoupeCore.Limits`（`LoupeCore` の入れ子） | public | 数値パラメータの既定値・安全域（最小 / 最大）の単一所有と、範囲外の値の補正。 **UI がプロパティ登録に使う**（枠線の太さの安全域は描画層の外観が参照する） |
 | `EsUtil/Feature.Loupe.Core/src/LoupeOptions.cs` | `LoupeOptions` | public | 計算に必要な設定の値オブジェクト（表示サイズ・拡大率）。 既定値・生成時の補正（`init` アクセサ。 設定経路によらず範囲内の値だけを保持する）・`Default`。 **色・フォント・枠線の太さ・表示可否は持たない**（描画層の外観が単一所有する） |
 | `EsUtil/Feature.Loupe.Core/src/LoupeGeometry.cs` | `LoupeGeometry` | public | 1 フレーム分の描画の幾何（コア⇔UI の契約）。 値の組は `LoupeCore.ResolveGeometry` が 1 箇所に閉じる（UI 層は自分で組み立てない）。 可視域の幾何を導出する（`CaptureSize` / `CaptureTopLeft` / `CaptureCropTopLeft` / `CaptureDrawOffset` / `CaptureCenterOffset` / `MagnifiedImage` / `ClientPixelRect`） |
@@ -151,7 +151,7 @@ dotnet test EsUtil/Feature.Loupe.Core/tests/EsUtil.Feature.Loupe.Core.Tests.cspr
 
 ## 9. ログ
 
-ロガーは `LoupeCore.Log` で受け取り、**ファサードの生成**（Debug）・**設定の変更**（`[Loupe] 設定: {名前} {前} → {後}`。 Information）・**低頻度のメソッド呼び出し**（Debug）を出力します。 ロガー未設定（null）は出力なしです。
+ロガーは `LoupeCore.Logger` で受け取り、**ファサードの生成**（Debug）・**設定の変更**（`[Loupe] 設定: {名前} {前} → {後}`。 Information）・**低頻度のメソッド呼び出し**（Debug）を出力します。 ロガー未設定（null）は出力なしです。
 
 **メッセージの接頭辞は、その定義を所有するアセンブリの機能名（本アセンブリは `[Loupe]`）とします**（規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md) が単一所有する）。 定義はアセンブリに 1 つ（`src/Logging/LoupeLogMessage.cs`）で、コアと提示層が共有します。
 
@@ -161,8 +161,8 @@ dotnet test EsUtil/Feature.Loupe.Core/tests/EsUtil.Feature.Loupe.Core.Tests.cspr
 
 | 操作 | 頻度 | レベル | 出力 |
 | --- | --- | --- | --- |
-| 生成（コンストラクター注入時、または `Log` の初回設定時） | 1 回 | Debug | 生成時の設定（`RequestedSize` / `ZoomLevel`） |
-| `Log` の set | 低頻度（ホストの結線時） | Debug | 出力を開始した契機（初回のみ） |
+| 生成（コンストラクター注入時、または `Logger` の初回設定時） | 1 回 | Debug | 生成時の設定（`RequestedSize` / `ZoomLevel`） |
+| `Logger` の set | 低頻度（ホストの結線時） | Debug | 出力を開始した契機（初回のみ） |
 | `Options` の set | 低頻度（設定変更時） | Information | 変化した項目だけ（`RequestedSize` / `ZoomLevel`） |
 | `ClientToPixelScaling` の set | 低頻度（DPI 変更時） | Information | 変化したときだけ |
 | `PositionOffset` の set | 低頻度（ホストの結線時） | Information | 変化したときだけ |
@@ -170,7 +170,7 @@ dotnet test EsUtil/Feature.Loupe.Core/tests/EsUtil.Feature.Loupe.Core.Tests.cspr
 | `CenterPoint` の set | 高頻度（マウス移動ごと） | **Trace** | 変化したときだけ |
 | `ResolveLayout` / `ResolveGeometry` | 高頻度（毎フレーム） | — | 出力しない |
 
-**生成の記録は、ロガーが注入された時点（コンストラクターまたは初回の `Log` 設定）に行います**（初期値はフィールドへ直接保持するため、構築時点では出力先が未設定であり、その場で出力しても記録が残らない。 どちらの経路でも生成時の設定を 1 度だけ記録する）。
+**生成の記録は、ロガーが注入された時点（コンストラクターまたは初回の `Logger` 設定）に行います**（初期値はフィールドへ直接保持するため、構築時点では出力先が未設定であり、その場で出力しても記録が残らない。 どちらの経路でも生成時の設定を 1 度だけ記録する）。
 
 **差分検出（変化した項目だけを出力する判断）と「同値なら出力しない」規則は本コアが単一所有します**（UI 層は前後の値を渡さず、変更を通知するだけです）。 描画にだけ必要な設定（枠線の太さ・表示可否）の変更ログは描画層が出力します。 ログ基盤（ファイル出力・レベル制御）はホストが所有し、本コアは定義だけを持ちます。
 

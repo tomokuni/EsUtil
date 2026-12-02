@@ -177,7 +177,7 @@ composed?.Save(AnnotationJson.GetComposedPath(imagePath)); // PNG
 
 ## 13. ログ
 
-`Log`（`ILogger`）と `LogPrefix` で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 記録する内容とレベルは頻度で決めます（規則は [`ログ規約.md`](../../../.github/ログ規約.md) §2・§6）。
+`Logger`（`ILogger`）と `LogPrefix` で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 記録する内容とレベルは頻度で決めます（規則は [`ログ規約.md`](../../../.github/ログ規約.md) §2・§6）。
 
 | レベル | 記録する内容 |
 | --- | --- |

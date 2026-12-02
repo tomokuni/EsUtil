@@ -434,7 +434,7 @@ public class LoupeControlTests
     internal void プロパティ変更がログへ記録される(string propertyName)
     {
         var logger = new RecordingLogger();
-        using var control = new LoupeControl { Log = logger };
+        using var control = new LoupeControl { Logger = logger };
         using var source = TestHelper.CreateBitmap(8, 6, DrawingColor.Red);
 
         switch (propertyName)
@@ -464,7 +464,7 @@ public class LoupeControlTests
     internal void 拡大元画像の再設定はログへ記録しない()
     {
         var logger = new RecordingLogger();
-        using var control = new LoupeControl { Log = logger };
+        using var control = new LoupeControl { Logger = logger };
         using var source = TestHelper.CreateBitmap(8, 6, DrawingColor.Red);
 
         control.Source = source;
@@ -479,7 +479,7 @@ public class LoupeControlTests
     internal void 変更ログは補正後の値を記録する()
     {
         var logger = new RecordingLogger();
-        using var control = new LoupeControl { Log = logger };
+        using var control = new LoupeControl { Logger = logger };
 
         control.Options = control.Options with { RequestedSize = 100_000 };
 

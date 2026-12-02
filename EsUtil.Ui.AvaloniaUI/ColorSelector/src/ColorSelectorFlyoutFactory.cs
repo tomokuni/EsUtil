@@ -32,7 +32,7 @@ internal static class ColorSelectorFlyoutFactory
 {
     /// <summary>カラーピッカーの中身（OK / キャンセル付き）を構築する。</summary>
     /// <param name="currentColor">現在の選択色（保存値。 例: "#80FF0000"）。 解析失敗時は初期色が白になる。</param>
-    /// <param name="log">ログ出力先。 null は許可しない（呼び出し側が <see cref="ColorSelectorControl.Log"/> を渡す）。</param>
+    /// <param name="log">ログ出力先。 null は許可しない（呼び出し側が <see cref="ColorSelectorControl.Logger"/> を渡す）。</param>
     /// <param name="applyColor">OK 確定時に選択色（#AARRGGBB）を反映するコールバック。</param>
     /// <param name="close">OK / キャンセルの後に一覧を閉じる処理。</param>
     /// <param name="initialTabIndex">最初に選ぶカラーピッカーのタブ（前回選んだタブ。 範囲外は先頭）。</param>

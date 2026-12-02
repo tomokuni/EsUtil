@@ -68,7 +68,7 @@
 | `SizeLabelOverrideProvider` | `Func<string?>?` | `null` | サイズラベルの文言を描画時に与える関数（`null` または空文字を返す場合は自動生成）。 設定すると再描画されます |
 | `SizeLabelDisplayScalingProvider` | `Func<EsRect, double>?` | `null` | 矩形ごとの表示倍率を与える関数（モニタごとに倍率が違う場合）。 `null` の場合は `DisplayScaleScaling` を使います |
 | `DrawPlanResolver` | `Func<MarqueeDrawPlan, MarqueeDrawPlan>?` | `null` | 描画計画（装飾の矩形列・ラベル配置）を差し替える関数。 同じ入力に同じ出力を返す純粋関数にします |
-| `Log` | `ILogger` | 出力なし | 操作ログの出力先。 保持とフォールバックは提示層・コアが単一所有します |
+| `Logger` | `ILogger` | 出力なし | 操作ログの出力先。 保持とフォールバックは提示層・コアが単一所有します |
 | `LogPrefix` | `string?` | `null`（既定 `[Marquee]`） | ログの接頭辞。 `null` または空白を設定すると既定値へ戻します |
 
 ## 5. メソッド
@@ -77,7 +77,7 @@
 | --- | --- |
 | `SetCoordTransform(ICoordTransform?)` | 対象 ↔ ローカル DIP の座標変換ポートを設定します。 `null` は等価変換（1 対象ピクセル = 1 DIP・無制限）です。 変換関数は呼び出しごとに評価されるため、ズーム・スクロールの変化を反映できます |
 | `SetSelection(EsRect)` | 選択矩形を外部状態から復元します。 境界が有効な場合は境界内へクリップしてから設定し、`SelectionChanged` を発火します |
-| `ResetSelection()` | 選択状態と nudge 状態を初期化します。 nudge 中だった場合はカーソルを再表示します |
+| `ClearSelection()` | 選択状態と nudge 状態を初期化します。 nudge 中だった場合はカーソルを再表示します |
 | `RequestConfirm()` | 確定要求を処理します（Enter キーと同じ条件。 ドラッグ中は無視し、選択確定後のみ `ConfirmRequested` を発火します） |
 | `RequestCancel()` | キャンセル要求を処理します（Escape キーと同じ条件。 選択を破棄してから `CancelRequested` を発火します） |
 | `TryGetCurrentLoupePosition(out EsPoint)` | 追従位置（ルーペ中心。 対象座標）を実カーソルから取り直します。 追従していない場合（ドラッグ中・nudge 中）とポインターがコントロールの外にある場合は `false` を返します |
@@ -212,7 +212,7 @@ Marquee.Rendered += (sender, e) =>
 };
 
 // 内部の判断と例外を確認する
-Marquee.Log = logger;
+Marquee.Logger = logger;
 Marquee.LogPrefix = "[Marquee]";
 ```
 
@@ -220,7 +220,7 @@ Marquee.LogPrefix = "[Marquee]";
 
 | 状況 | 挙動 |
 | --- | --- |
-| 公開ファサードの操作（`SetCoordTransform` / `SetSelection` / `ResetSelection` / `RequestCancel` / `RequestConfirm`）で下位の層が例外を投げた | `Log` へ `Error` で記録し、呼び出し側へ再スローします（記録の書式は `[接頭辞] {操作名} で例外が発生`） |
+| 公開ファサードの操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm`）で下位の層が例外を投げた | `Logger` へ `Error` で記録し、呼び出し側へ再スローします（記録の書式は `[接頭辞] {操作名} で例外が発生`） |
 | `DrawPlan` / 描画の入口へ `null` のキャンバスを渡した | `ArgumentNullException`（呼び出し側の実装誤り） |
 | 座標変換ポートが未設定 | 等価変換（1 対象ピクセル = 1 DIP・無制限）へフォールバックし、例外にしません |
 | カーソル位置を取得できない（未ロード・OS の取得失敗） | `TryGetCurrentLoupePosition` が `false` を返し、nudge の基点を記録しません（失敗を原点で表しません） |

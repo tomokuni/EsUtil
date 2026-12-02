@@ -43,7 +43,7 @@
 - 十字線・枠線・中心座標ラベルの表示（色・太さ・表示可否は `Appearance`）
 - 描画計画の差し替え（`DrawPlanResolver`）と描画完了通知（`Rendered`）
 - 表示位置・表示サイズは提示層が計算し、ホストが `ResolveLayout` の結果で配置する
-- `ILogger` によるログ（`Log` / `LogPrefix`）
+- `ILogger` によるログ（`Logger` / `LogPrefix`）
 
 ---
 
@@ -147,7 +147,7 @@ loupe.Rendered += (_, e) =>
 
 ## 7. ログ
 
-`Log` へ `ILogger` を設定すると、設定変更と描画の例外を出力します（既定は出力なし）。
+`Logger` へ `ILogger` を設定すると、設定変更と描画の例外を出力します（既定は出力なし）。
 
 | レベル | 出力例 |
 | --- | --- |
@@ -181,7 +181,7 @@ dotnet run --project EsUtil.Ui.WinForms/Loupe/sample/EsUtil.Ui.WinForms.Loupe.Sa
 - 拡大率・表示サイズ・描画スケール（DIP → 物理ピクセル）の変更
 - 十字線・画像外の色・枠線・座標ラベルの変更（「なし」で非表示）
 - `Source` の解除（未設定時の下地）と再設定
-- `Log`（設定変更ログの出力先 `ILogger` の設定例）
+- `Logger`（設定変更ログの出力先 `ILogger` の設定例）
 - 外観と描画計画の差し替え（見本。 `Appearance` と `DrawPlanResolver`）
 - 描画完了通知（`Rendered`）へのオーバーレイ（選択矩形の破線）
 

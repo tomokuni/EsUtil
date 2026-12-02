@@ -24,7 +24,7 @@ public class MarqueeCoreTests
     private static MarqueeCore CreateMarquee(out EffectsSpy effects, MarqueeOptions? options = null)
     {
         effects = new EffectsSpy();
-        return new MarqueeCore(effects, options) { Log = NullLogger.Instance };
+        return new MarqueeCore(effects, options) { Logger = NullLogger.Instance };
     }
 
     // ====================================================================
@@ -302,12 +302,12 @@ public class MarqueeCoreTests
     }
 
     [Fact]
-    internal void ResetSelection_選択とnudgeを初期化する()
+    internal void ClearSelection_選択とnudgeを初期化する()
     {
         var marquee = CreateMarquee(out _);
         marquee.SetSelection(new EsRect(10, 20, 100, 50));
 
-        marquee.ResetSelection();
+        marquee.ClearSelection();
 
         Assert.False(marquee.HasSelection);
     }
@@ -412,9 +412,9 @@ public class MarqueeCoreTests
         var marquee = CreateMarquee(out _);
         var logger = new RecordingLogger();
 
-        marquee.Log = logger;
+        marquee.Logger = logger;
 
-        Assert.Same(logger, marquee.Log);
+        Assert.Same(logger, marquee.Logger);
     }
 
     [Fact]
@@ -422,9 +422,9 @@ public class MarqueeCoreTests
     {
         var marquee = CreateMarquee(out _);
 
-        marquee.Log = null!;
+        marquee.Logger = null!;
 
-        Assert.Same(NullLogger.Instance, marquee.Log);
+        Assert.Same(NullLogger.Instance, marquee.Logger);
     }
 
     /// <summary>生成の記録がロガーの設定時に一度だけ出力されることを検証する。</summary>
@@ -438,8 +438,8 @@ public class MarqueeCoreTests
         var marquee = new MarqueeCore(effects, new MarqueeOptions { HandleSize = 14.0, MinSelectionSize = 9.0 });
         var logger = new RecordingLogger();
 
-        marquee.Log = logger;
-        marquee.Log = logger;   // 再設定（生成の記録は繰り返さない）
+        marquee.Logger = logger;
+        marquee.Logger = logger;   // 再設定（生成の記録は繰り返さない）
 
         Assert.Equal(
             [
@@ -471,7 +471,7 @@ public class MarqueeCoreTests
             logger.Messages);
 
         // 注入後に同じロガーを設定し直しても生成の記録は繰り返さない
-        marquee.Log = logger;
+        marquee.Logger = logger;
 
         Assert.Equal(3, logger.Messages.Count);
     }
@@ -482,7 +482,7 @@ public class MarqueeCoreTests
     {
         var marquee = CreateMarquee(out _);
         var logger = new RecordingLogger();
-        marquee.Log = logger;
+        marquee.Logger = logger;
         logger.Messages.Clear();
         logger.Levels.Clear();
 
@@ -507,7 +507,7 @@ public class MarqueeCoreTests
     {
         var marquee = CreateMarquee(out _);
         var logger = new RecordingLogger();
-        marquee.Log = logger;
+        marquee.Logger = logger;
         logger.Messages.Clear();
         logger.Levels.Clear();
 
@@ -532,7 +532,7 @@ public class MarqueeCoreTests
     {
         var marquee = CreateMarquee(out _);
         var logger = new RecordingLogger();
-        marquee.Log = logger;
+        marquee.Logger = logger;
         logger.Messages.Clear();
         logger.Levels.Clear();
 

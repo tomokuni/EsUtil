@@ -13,7 +13,7 @@ namespace EsUtil.Ui.MewUI.Loupe.Sample.Views;
 /// <summary>メイン ウィンドウ（設定パネル + テスト画像 + ルーペ）。</summary>
 /// <remarks>
 /// <b>示すこと</b>: <c>LoupeControl</c> の公開 API（<c>Source</c> / <c>CenterPoint</c> / <c>Options</c> /
-/// <c>Appearance</c> / <c>ClientToPixelScaling</c> / <c>PositionOffset</c> / <c>Log</c> / <c>LogPrefix</c> /
+/// <c>Appearance</c> / <c>ClientToPixelScaling</c> / <c>PositionOffset</c> / <c>Logger</c> / <c>LogPrefix</c> /
 /// <c>DrawPlanResolver</c>）だけで、マウス追従の拡大表示・外観の変更・計画の差し替えができる。<br/>
 /// <br/>
 /// <b>配置</b>: サンプル共通の <see cref="SampleShell"/>（左: 設定 / 右上: 画像 / 右下: ログ）を使う。<br/>
@@ -67,7 +67,7 @@ internal static class MainWindow
             // ルーペ サイズは設定パネルの初期値（160）に合わせる（既定と違う値で作ると、生成直後に 240 → 160 の変更が走る）
             Options = LoupeOptions.Default with { ZoomLevel = 4, RequestedSize = 160 },
             Appearance = appearance,
-            Log = logger,
+            Logger = logger,
             LogPrefix = "[Loupe]",
             CenterPoint = new EsPoint(120, 120),
         };
@@ -81,7 +81,7 @@ internal static class MainWindow
             Options = LoupeOptions.Default with { ZoomLevel = 6, RequestedSize = 150 },
             Appearance = GridLoupePlan.Appearance,
             CenterPoint = new EsPoint(70, 60),
-            Log = logger,
+            Logger = logger,
             // 接頭辞はプロセス内の全インスタンスで共有される（設定パネルの「ログ接頭辞」が全ルーペへ効く）
             DrawPlanResolver = static plan => GridLoupePlan.Resolve(in plan),
         };

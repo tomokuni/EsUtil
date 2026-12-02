@@ -227,7 +227,7 @@ public sealed partial class AnnotationLayerControl
         base.OnMouseDown(e);
 
         var position = e.GetPosition(this);
-        _core.Log.LogPointerPressed(ToSource(position), 1);
+        _core.Logger.LogPointerPressed(ToSource(position), 1);
         RaisePreviewGesture(AnnotationPreviewGesture.Press, position, 1, 0, e.ShiftKey, e.ControlKey);
 
         if (e.RightButton)
@@ -456,7 +456,7 @@ public sealed partial class AnnotationLayerControl
 
         // 押下中に固定した変換を解除する（次の押下で最新の表示矩形から取り直す）
         ReleaseTransform();
-        _core.Log.LogPointerReleased(ToSource(e.GetPosition(this)), _session.SelectedId is not null);
+        _core.Logger.LogPointerReleased(ToSource(e.GetPosition(this)), _session.SelectedId is not null);
 
 
         if (_isDraggingTail)

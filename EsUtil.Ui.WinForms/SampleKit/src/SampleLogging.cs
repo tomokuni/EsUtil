@@ -12,7 +12,7 @@ namespace EsUtil.Ui.WinForms.SampleKit;
 /// 書式化以外の処理（UI の更新）を呼び出し側のスレッドで行わない。 画面の更新は
 /// <see cref="SampleLogPanel"/> が一定間隔でまとめて行う。<br/>
 /// <b>コントロールへ渡す</b>: サンプルは <see cref="Logger"/>（<see cref="ILogger"/>）をコントロールの
-/// <c>Log</c> プロパティへ設定する。<br/>
+/// <c>Logger</c> プロパティへ設定する。<br/>
 /// <b>後始末</b>: <see cref="LoggerFactory"/> を <see cref="IDisposable.Dispose"/> すると Serilog のロガーも破棄する。
 /// </remarks>
 public sealed class SampleLogging : IDisposable

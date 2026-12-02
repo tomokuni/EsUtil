@@ -52,7 +52,7 @@ dotnet run -c Release --project EsUtil.Ui.MewUI/Marquee/sample/EsUtil.Ui.MewUI.M
 | 枠線の太さのスライダー | `Appearance.BorderThickness`（0.5〜8 DIP） |
 | 「外側マスクを表示」チェック | `Appearance.ShowOuterMask`（選択矩形の外側を暗転する） |
 | 寸法・対話パラメータのスライダー | `Options`（ハンドル サイズ・枠の太さ・マーカーの長さ・ヒット半径・最小選択サイズ） |
-| 「選択をクリア」/「矩形を設定」ボタン | `ResetSelection()` / `SetSelection(new EsRect(250, 180, 300, 200))` |
+| 「選択をクリア」/「矩形を設定」ボタン | `ClearSelection()` / `SetSelection(new EsRect(250, 180, 300, 200))` |
 | 「ハイライト切替」ボタン | **表示専用の注目矩形**を設定する（`HighlightSourceRect`）／解除する。 選択（`SetSelection`）とは別で、**ハンドルを出さず、ドラッグやキー操作も受け付けない**（確定・キャンセルの対象にもならない）。 注目矩形はハイライトが優先されるため、外側マスク・枠線・サイズ ラベルもハイライト一つになる |
 | 「確定を要求」/「キャンセルを要求」ボタン | `RequestConfirm()` / `RequestCancel()`（選択がある場合だけ確定要求が発火する） |
 | 「状態を状態欄へ出す（CurrentSnapshot）」ボタン | CurrentSnapshot（選択の有無・矩形・マーカーの追従）と HasSelection を状態の行へ出し、TryGetCurrentLoupePosition でルーペの現在位置も出す |

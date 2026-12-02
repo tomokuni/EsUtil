@@ -35,7 +35,7 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 /// - 検証: <see cref="HasValidationError"/> / <see cref="ValidationErrorMessage"/> / <see cref="HighlightBorderOnError"/><br/>
 /// - 外観（入力欄の文字サイズ）: <see cref="TextFontSize"/><br/>
 /// - イベント: <see cref="SelectedColorChanged"/>（同じ色では発生しない） / <see cref="ColorApplied"/>（同じ色を選び直したときも発生する）<br/>
-/// - ログ: <see cref="Log"/><br/>
+/// - ログ: <see cref="Logger"/><br/>
 /// - 関連型: <see cref="ColorSortMode"/>（コア）/ <see cref="ColorTextFormat"/>（コア）/ <see cref="StringToBrushConverter"/> /
 ///   <see cref="ColorString"/>（コア）/ <see cref="ColorEntry"/>（コア）
 /// </remarks>
@@ -271,7 +271,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>内部ロガーを取得または設定する。</summary>
     /// <value>ロガー。 null を設定した場合は <see cref="NullLogger"/> を使う。</value>
-    public ILogger Log
+    public ILogger Logger
     {
         get => _log;
         set => _log = value ?? NullLogger.Instance;
@@ -383,7 +383,7 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         _flyout = flyout;
-        Log.LogOpenList(SelectedColor);
+        Logger.LogOpenList(SelectedColor);
         flyout.ShowAt(_combo);
     }
 
@@ -525,7 +525,7 @@ public sealed partial class ColorSelectorControl : UserControl
                 SetCurrentValue(SelectedThemeColorProperty, null);
             }
 
-            Log.LogSelectedColorChanged((string)change.OldValue!, color);
+            Logger.LogSelectedColorChanged((string)change.OldValue!, color);
             RaiseSelectedColorChanged();
 
             // 解析は 1 回だけ行い、最終有効値の追跡とバリデーション更新で共有する（二重解析の排除）。
@@ -746,7 +746,7 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         // ログ用の最終有効性（復帰時は復帰値が有効なため true）
-        Log.LogLostFocus(color, valid || hasLastValid);
+        Logger.LogLostFocus(color, valid || hasLastValid);
     }
 
     /// <summary>一覧の上部に置くタブの幅（DIP。 タブが少ないときに広げる上限）。</summary>
@@ -1049,10 +1049,10 @@ public sealed partial class ColorSelectorControl : UserControl
     {
         if (tab.IsPicker)
         {
-            Log.LogOpenPicker(SelectedColor);
+            Logger.LogOpenPicker(SelectedColor);
             return ColorSelectorFlyoutFactory.CreateContent(
                 SelectedColor,
-                Log,
+                Logger,
                 value =>
                 {
                     SelectedColor = value;

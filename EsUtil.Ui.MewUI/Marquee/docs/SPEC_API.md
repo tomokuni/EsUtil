@@ -94,7 +94,7 @@ Avalonia 版と同一の挙動になります。
 | --- | --- | --- |
 | `SetCoordTransform(ICoordTransform?)` | - | 対象 ↔ ローカル DIP の変換ポートを設定する。 null の場合は等価変換（1 対象ピクセル = 1 DIP・境界なし） |
 | `SetSelection(EsRect)` | - | 選択矩形を外部状態から復元する。 `Options.ClampToSourceBounds` が有効な場合は境界内へクリップしてから設定する |
-| `ResetSelection()` | - | 選択状態と nudge 状態を初期化する（nudge 中だった場合はカーソルを再表示する） |
+| `ClearSelection()` | - | 選択状態と nudge 状態を初期化する（nudge 中だった場合はカーソルを再表示する） |
 | `RequestConfirm()` | - | 確定要求を処理する（Enter と同じ条件）。 ドラッグ中・未選択では何もしない |
 | `RequestCancel()` | - | キャンセル要求を処理する（Escape と同じ条件）。 選択を破棄した後にイベントを発火する |
 | `InvalidateRender()` | - | 表示（パン・ズーム・表示サイズ）の変化へ追従する（再描画と配置の再評価。 選択の状態は変更しない） |
@@ -176,12 +176,12 @@ marquee.Rendered += (_, e) =>
 | マウスダウン・アップのイベント | 持たない（基底 `UIElement` の同名メンバーが同じ情報を提供するため、本コントロールでは公開しない） |
 | 表示の変化への追従 | ホストが `InvalidateRender()` を呼ぶ（自己完結する UI 層の処理） |
 | nudge のキー入力 | フォーカス依存（Avalonia 版は `TopLevel` を購読してフォーカス非依存） |
-| ログ | `Log` プロパティで `ILogger` を注入して出力する（書式・レベルは Avalonia 版と同一） |
+| ログ | `Logger` プロパティで `ILogger` を注入して出力する（書式・レベルは Avalonia 版と同一） |
 | 文字（サイズラベル・座標ラベル）の表示 | **コントロールがテキスト要素（`Border` + `TextBlock`）として配置する**（文言と基準点は提示層の `MarqueePresenter`（`LabelTexts` partial）、色とフォントサイズは `MarqueeAppearance`、実寸測定は **MewUI のテキスト エンジン**（`MewUITextMeasure.Measure`）、配置は提示層の `MarqueePresenter`（`LabelPlan` partial）） |
 
 ### 9.1 ログ
 
-`Log` プロパティへ `ILogger` を設定すると操作ログを出力します（未設定・null の場合は `NullLogger` になり出力しません）。 `LogPrefix` プロパティでログの接頭辞を設定できます（既定 `[Marquee]`。 コアと提示層のログの両方に適用する）。
+`Logger` プロパティへ `ILogger` を設定すると操作ログを出力します（未設定・null の場合は `NullLogger` になり出力しません）。 `LogPrefix` プロパティでログの接頭辞を設定できます（既定 `[Marquee]`。 コアと提示層のログの両方に適用する）。
 
 | レベル | 出力内容 |
 | --- | --- |

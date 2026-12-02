@@ -53,7 +53,7 @@ internal static class MainWindow
 
         var editor = new AnnotationEditorPanel { Width = s_image.Width, Height = s_image.Height };
         var layer = editor.Layer;
-        layer.Log = logger;
+        layer.Logger = logger;
         layer.LogPrefix = "[Annotation]";
 
         // 画像と文書を設定する（注釈の座標は元画像ピクセル）
@@ -153,7 +153,7 @@ internal static class MainWindow
             SampleSettings.Buttons(
                 ("しっぽの辺を自動に", () => layer.TransformSelectedTail(static tail => tail with { BaseEdge = BubbleEdge.Auto })),
                 ("しっぽの辺を下に", () => layer.TransformSelectedTail(static tail => tail with { BaseEdge = BubbleEdge.Bottom })),
-                ("選択枠の色を既定に", ResetSelectionColor)),
+                ("選択枠の色を既定に", ClearSelectionColor)),
             SampleSettings.Buttons(
                 ("外観パネルを表示", () => layer.ShowStyleEditor()),
                 ("外観パネルを閉じる", () => editor.CloseStylePanel()),
@@ -255,7 +255,7 @@ internal static class MainWindow
             {
                 SelectedColor = DefaultSelectionColor,
                 Width = SampleSettings.EditorWidth,
-                Log = logger,
+                Logger = logger,
                 LogPrefix = "[ColorSelector]",
             };
             AnnotationPalette.Configure(selector, showPicker: true);
@@ -276,7 +276,7 @@ internal static class MainWindow
         }
 
         // 選択枠の色を既定へ戻す（ColorSelector の値を変えると選択の通知で外観へ反映される）
-        void ResetSelectionColor()
+        void ClearSelectionColor()
         {
             if (s_selectionSelector is { } selector)
             {

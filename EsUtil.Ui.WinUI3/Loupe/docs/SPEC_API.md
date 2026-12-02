@@ -41,7 +41,7 @@
 
 | 種別 | メンバー |
 | --- | --- |
-| プロパティ | `Source` / `CenterPoint` / `Options` / `Appearance` / `ClientToPixelScaling` / `PositionOffset` / `DrawPlanResolver` / `Log` / `LogPrefix` |
+| プロパティ | `Source` / `CenterPoint` / `Options` / `Appearance` / `ClientToPixelScaling` / `PositionOffset` / `DrawPlanResolver` / `Logger` / `LogPrefix` |
 | メソッド | `ResolveLayout` / `SetCoordTransform` / `RefreshPosition` / `InvalidateRender` |
 | イベント | `Rendered` |
 
@@ -56,7 +56,7 @@
 | `ClientToPixelScaling` | `double` | 1.0 | 0.1〜8.0（非有限は既定値） | DIP → 物理ピクセルの係数（環境値。 設定には含めない）。 **描画のたびに描画面と割り当て領域の比へ合わせる**（DPI の変更通知が届かない状況でも拡大画像がルーペ領域と一致する） |
 | `PositionOffset` | `double` | 0 | — | 拡大中心からの右下方向へのオフセット量（DIP）。 保持と位置の補正はコアが単一所有する |
 | `DrawPlanResolver` | `Func<LoupeDrawPlan, LoupeDrawPlan>?` | `null` | — | **描画計画の差し替え点**（装飾の矩形・ラベルの文言と配置）。 設定すると再描画を要求する（同じ入力では 1 フレーム 1 回だけ解決されるため、呼び出しの時点に依存しない純粋関数にすること） |
-| `Log` | `ILogger` | `NullLogger` | — | 設定変更ログと描画例外の出力先（null を設定した場合は出力なし） |
+| `Logger` | `ILogger` | `NullLogger` | — | 設定変更ログと描画例外の出力先（null を設定した場合は出力なし） |
 | `LogPrefix` | `string?` | `[Loupe]` | — | ログの接頭辞（コアと提示層のログの両方に適用する。 null または空白を設定すると既定値へ戻す） |
 
 `CenterPoint` は基底（`UIElement`）の同名プロパティ（描画変換の中心点）を隠します。 名前を揃えて移植しやすくするためで、描画変換の中心点が必要な場合は基底の実装として扱います。
@@ -181,7 +181,7 @@ if (layout.Position is { } position)
 
 | 状況 | 挙動 |
 | --- | --- |
-| 描画中の例外 | アプリを落とさない。 `Log` へ Error（`[Loupe] 描画の更新で例外が発生`）を記録し、そのフレームの描画を中断する（次の描画で復帰する） |
+| 描画中の例外 | アプリを落とさない。 `Logger` へ Error（`[Loupe] 描画の更新で例外が発生`）を記録し、そのフレームの描画を中断する（次の描画で復帰する） |
 | 描画中に拡大元画像が破棄された場合 | 拡大画像の層だけを描かずに戻る（画像外の色のみが残る） |
 | `SetCoordTransform` の例外 | Error（`[Loupe] SetCoordTransform で例外が発生`）を記録して再送出する |
 
@@ -199,7 +199,7 @@ if (layout.Position is { } position)
 
 ## 8. ログ
 
-`Log` へ `ILogger` を設定すると、次のログを出力します（既定は出力なし）。
+`Logger` へ `ILogger` を設定すると、次のログを出力します（既定は出力なし）。
 
 | レベル | 出力書式 | 所有者 |
 | --- | --- | --- |

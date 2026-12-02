@@ -21,7 +21,7 @@
     - [5.1.5 ClientToPixelScaling](#515-clienttopixelscaling)
     - [5.1.6 寸法と外観（Appearance）](#516-寸法と外観appearance)
     - [5.1.7 IsVisible](#517-isvisible)
-    - [5.1.8 Log](#518-log)
+    - [5.1.8 Logger](#518-logger)
     - [5.1.9 LogPrefix](#519-logprefix)
     - [5.1.10 CenterPointProvider（描画の直前の拡大中心の取り直し）](#5110-centerpointprovider描画の直前の拡大中心の取り直し)
   - [5.2 メソッド](#52-メソッド)
@@ -195,7 +195,7 @@ loupe.DisplaySource = displayBitmap;               // 表示用の射影（ホ�
 
 **拡大元の型はコアの具象型です**（MewUI 版 / WinUI3 版 / WinForms 版と同じ契約）。 表示境界の画像（`Bitmap` / `EsBitmapAvaloniaAdapter` 等）は**そのままでは設定できません**。 ホストがコアの画像へ変換してから設定します（`ToEsBitmap()` で複製し、`SetReadOnly()` の後に `EsReadOnlyBitmap.FromBitmap()` で読み取り専用の面へ渡します）。
 
-**所有権はホストにあります**: 本コントロールは設定された画像を破棄しません。 破棄済みの画像を設定した場合は、そのフレームは下地のみになります（例外は `LoupeControl.Log` へ記録し、アプリを落としません）。
+**所有権はホストにあります**: 本コントロールは設定された画像を破棄しません。 破棄済みの画像を設定した場合は、そのフレームは下地のみになります（例外は `LoupeControl.Loggerger` へ記録し、アプリを落としません）。
 
 #### 5.1.2 DisplaySource
 
@@ -320,7 +320,7 @@ Avalonia標準の `Visual.IsVisible` を使用します。 初期値は `false`�
 
 非表示中に画像・座標・設定を変更しても描画されません（状態は保持され、表示時に反映されます）。
 
-#### 5.1.8 Log
+#### 5.1.8 Logger
 
 | 項目 | 内容 |
 | --- | --- |
@@ -492,9 +492,9 @@ StyledProperty は同ファイルに定義されます（Avalonia のバイン�
 - `IsVisible = true`（表示の開始）
 - `InvalidateRender()` の実行
 
-描画エラー（ホストが付加情報を描くハンドラーの例外等）は `Log` へ記録され、アプリは落ちません（そのフレームは下地までで終わり、例外は呼び出し元へ伝播しません）。
+描画エラー（ホストが付加情報を描くハンドラーの例外等）は `Logger` へ記録され、アプリは落ちません（そのフレームは下地までで終わり、例外は呼び出し元へ伝播しません）。
 
-`Log` へ設定したロガーは**コアへも伝搬**します。 設定（`Options`）・環境値（`ClientToPixelScaling`）・拡大中心（`CenterPoint`）の変更ログはコアが出力し、本コントロールは `Source` の変更と描画の例外だけを出力します。
+`Logger` へ設定したロガーは**コアへも伝搬**します。 設定（`Options`）・環境値（`ClientToPixelScaling`）・拡大中心（`CenterPoint`）の変更ログはコアが出力し、本コントロールは `Source` の変更と描画の例外だけを出力します。
 
 ## 7. ライフサイクルと所有権
 
@@ -593,4 +593,4 @@ dotnet run --project EsUtil.Ui.AvaloniaUI/Loupe/sample/EsUtil.Ui.AvaloniaUI.Loup
 - 十字線・枠線の色変更（`Appearance`）
 - 外観（`Appearance`）と描画計画（`DrawPlanResolver`）による見た目の差し替え（`sample/Presentation/`。 格子線と四隅の鉤の例）
 - `IsVisible`、`RefreshPosition()`、`InvalidateRender()`
-- `Log`（描画エラーの通知先 ILogger 設定例）
+- `Logger`（描画エラーの通知先 ILogger 設定例）

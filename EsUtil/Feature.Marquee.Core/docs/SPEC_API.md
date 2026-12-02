@@ -61,7 +61,7 @@
 | --- | --- | --- |
 | `MarqueeCore(IMarqueeEffects, MarqueeOptions?)` | ctor | `effects` は null 不可（カーソル操作も効果が担う）。 描画実装も外観も受け取らない（描画は UI の関心事であり、本コアは描画 API を持たない） |
 | `Subscribe` | `IDisposable Subscribe(Action<MarqueeNotice>)` | 通知（`MarqueeNotice`）の購読。 解除は戻り値の `Dispose`（値型の通知は `event` を使わない） |
-| `Log` | property | ロガー。 null は `NullLogger` へ吸収される |
+| `Logger` | property | ロガー。 null は `NullLogger` へ吸収される |
 | `Options` | property | 設定。 設定すると対話パラメータを反映し、**変化した項目をログ出力**し、境界外選択の禁止の変化時のみ即時クリップを行う |
 | `ClientToSourceScaling` | property | 座標変換ポート未指定時に適用する倍率。 既定は `Limits.ClientToSourceScalingDefault`（1.0）。 設定時は 0.1〜8.0 へ補正される |
 | `HighlightSourceRect` | property | ハイライト矩形（対象座標）。 null が「ハイライトしない」。 **変更は最も低いレベル（Trace）で記録する**（ホバーのたびに変わりうる最も頻度の高い設定のため）。 **ハイライト中は表示専用になる**（`MarqueeCore.IsReadOnly`: ハンドルを出さず、ポインター・キーの入力を受け付けない。 選択は編集できない）。 ハイライトは注目矩形を選択より優先するため、外側マスク・枠線・サイズ ラベルもハイライト一つになる |
@@ -72,7 +72,7 @@
 | `Press(EsPoint, int)` / `Move(EsPoint)` / `Release(EsPoint)` | method | ポインター入力の通知（対象座標） |
 | `HandleKeyDown(EsKey, EsPoint?)` | method | キー入力の通知。 処理済みの真偽を返す（`Escape` / `Enter`（`Return` 含む）/ 矢印キー） |
 | `EndNudge()` | method | nudge の終了（フォーカス喪失で使用） |
-| `SetSelection(EsRect)` / `ResetSelection()` | method | 選択の復元・対話状態の初期化 |
+| `SetSelection(EsRect)` / `ClearSelection()` | method | 選択の復元・対話状態の初期化 |
 | `RequestConfirm()` / `RequestCancel()` | method | 確定/キャンセルの要求（キー・ダブルクリックと同一経路） |
 | `CreateRequest(EsSize)` | method | 幾何 1 フレーム分の入力（`MarqueeRenderRequest`）の生成（設定・状態と、描画時に決まる値） |
 | `ResolveGeometry(MarqueeRenderRequest)` | method | 1 フレーム分の幾何（`MarqueeGeometry`）の解決 |
@@ -177,7 +177,7 @@
 using EsUtil.Feature.Marquee;
 
 var marquee = new MarqueeCore(effects, cursorService, new MarqueeOptions { HandleSize = 8 });
-marquee.Log = logger;                                          // null は NullLogger へ吸収される
+marquee.Logger = logger;                                          // null は NullLogger へ吸収される
 marquee.SetCoordTransform(CoordTransform.Identity);            // 対象の境界（画像サイズ等）
 
 // 入力の通知（効果の適用までファサードが行う）

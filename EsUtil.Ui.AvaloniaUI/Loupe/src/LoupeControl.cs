@@ -53,7 +53,7 @@ namespace EsUtil.Ui.AvaloniaUI.Loupe;
 /// - 設定: <see cref="Options"/>（コアの <see cref="LoupeOptions"/> が単一所有。 表示サイズ・拡大率）<br/>
 /// - 環境: <see cref="ClientToPixelScaling"/>（DPI スケーリング係数）<br/>
 /// - 位置: <see cref="SetCoordTransform"/> / <see cref="PositionOffset"/> / <see cref="RefreshPosition"/><br/>
-/// - ログ: <see cref="Log"/><br/>
+/// - ログ: <see cref="Logger"/><br/>
 /// - イベント: <see cref="Rendered"/>（描画完了時に描画済み Bitmap と表示情報を通知。 ホストが Bitmap に直接オーバーレイを描画できる）<br/>
 /// - 操作: <see cref="RefreshPosition"/>（位置の取り直し。 非表示にする場合は枠組みの可視性を使う） / <see cref="InvalidateRender()"/>（プロパティ変更を伴わない再生成要求）<br/>
 /// - 見た目のカスタマイズ: <see cref="Appearance"/>（色・太さ・表示可否） / <see cref="DrawPlanResolver"/>（矩形の並び・文言・位置） / <see cref="DrawPlan"/>（自前描画への既定描画の提供）
@@ -72,7 +72,7 @@ public sealed class LoupeControl : Panel
     public LoupeControl()
     {
         // 提示層（描画計画の窓口）を先に初期化する（以降のプロパティ設定で参照されるため）
-        // ロガーは Log プロパティの setter が提示層へ伝搬する（生成時点では未設定のため引き継がない）
+        // ロガーは Logger プロパティの setter が提示層へ伝搬する（生成時点では未設定のため引き継がない）
         _presenter = new LoupePresenter();
 
         // 内容を描く子要素を最初に加える（子は親より後に描かれるため、ラベル要素より下になる）
@@ -219,7 +219,7 @@ public sealed class LoupeControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform));
             throw;
         }
     }
@@ -291,7 +291,7 @@ public sealed class LoupeControl : Panel
         // テキストは描画層が文言と基準点を渡し、要素として置くか画像として描くかは本層が決める
         // （実寸は要素の大きさ（親から割り当てられたサイズ）を基準に測る）
         var plan = ResolvePlan(finalSize.Width);
-        Log.LogGeometry(finalSize.Width, finalSize.Height, plan.ClientPixelSize, plan.ClientToPixelScaling);
+        Logger.LogGeometry(finalSize.Width, finalSize.Height, plan.ClientPixelSize, plan.ClientToPixelScaling);
         SyncLabels(plan.Label);
 
         return base.ArrangeOverride(finalSize);
@@ -427,7 +427,7 @@ public sealed class LoupeControl : Panel
     {
         SourceProperty.Changed.AddClassHandler<LoupeControl>(static (o, e) =>
         {
-            o.Log.LogSourceChanged(e.GetOldValue<EsReadOnlyBitmap?>(), e.GetNewValue<EsReadOnlyBitmap?>());
+            o.Logger.LogSourceChanged(e.GetOldValue<EsReadOnlyBitmap?>(), e.GetNewValue<EsReadOnlyBitmap?>());
             o.InvalidateRender();
         });
         // 表示用の射影は表示（0 コピーのヒント）だけを変えるため、再描画だけを要求する
@@ -659,13 +659,13 @@ public sealed class LoupeControl : Panel
     /// <summary>内部ロガー（描画エラーの記録と UI 固有のログに使う）。</summary>
     /// <value>注入されたロガー。 null 可（null の場合は <see cref="NullLogger"/> へフォールバックする）。</value>
     /// <remarks>設定・環境値・拡大中心の変更ログはコアが出力するため、同じロガーをコアへも渡す。</remarks>
-    public ILogger Log
+    public ILogger Logger
     {
         get => _log ?? NullLogger.Instance;
         set
         {
             _log = value;
-            _presenter.Log = value;
+            _presenter.Logger = value;
         }
     }
 
@@ -783,7 +783,7 @@ public sealed class LoupeControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 描画の例外は記録して、そのフレームは下地までで終える（アプリを落とさない）
-            Log.LogUpdateError(ex);
+            Logger.LogUpdateError(ex);
         }
     }
 

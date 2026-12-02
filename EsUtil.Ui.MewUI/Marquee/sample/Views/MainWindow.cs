@@ -14,7 +14,7 @@ namespace EsUtil.Ui.MewUI.Marquee.Sample.Views;
 /// <summary>メイン ウィンドウ（設定パネル + 背景画像 + ドラッグ選択）を組み立てる。</summary>
 /// <remarks>
 /// <b>示すこと</b>: <c>MarqueeControl</c> の公開 API（<c>SetCoordTransform</c> / <c>Options</c> / <c>Appearance</c> /
-/// <c>SetSelection</c> / <c>ResetSelection</c> / <c>RequestConfirm</c> / <c>RequestCancel</c> / <c>Log</c>）だけで
+/// <c>SetSelection</c> / <c>ClearSelection</c> / <c>RequestConfirm</c> / <c>RequestCancel</c> / <c>Logger</c>）だけで
 /// ドラッグ選択・ズーム表示・外観の変更・確定/キャンセルの流れを組める。<br/>
 /// <br/>
 /// <b>座標系</b>: 選択矩形は対象座標（元画像ピクセル）で扱う。 表示のズームは座標変換ポート
@@ -89,7 +89,7 @@ internal static class MainWindow
         {
             Options = MarqueeOptions.Default,
             Appearance = appearance,
-            Log = logger,
+            Logger = logger,
             LogPrefix = "[Marquee]",
         };
 
@@ -225,7 +225,7 @@ internal static class MainWindow
         // ── API操作（対象コントロールのメソッド実行） ──
         var methods = new StackPanel().Vertical().Spacing(6).Children(
             SampleSettings.Buttons(
-                ("選択をクリア", () => marquee.ResetSelection()),
+                ("選択をクリア", () => marquee.ClearSelection()),
                 ("矩形を設定", () => marquee.SetSelection(new EsRect(250, 180, 300, 200))),
                 ("確定を要求", () => marquee.RequestConfirm()),
                 ("キャンセルを要求", () => marquee.RequestCancel())),

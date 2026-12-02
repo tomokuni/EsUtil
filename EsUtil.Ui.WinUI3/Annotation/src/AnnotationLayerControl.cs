@@ -94,7 +94,7 @@ public sealed partial class AnnotationLayerControl : Grid
     public AnnotationLayerControl()
     {
         _core = new AnnotationCore(_presenter);
-        _session = new AnnotationEditSession(new AnnotationDocument(1, 1), () => _core.Log);
+        _session = new AnnotationEditSession(new AnnotationDocument(1, 1), () => _core.Logger);
         _session.Subscribe(OnSessionChanged);
         _marquee = new MarqueePresenter(new AnnotationMarqueeEffects(this))
         {
@@ -290,10 +290,10 @@ public sealed partial class AnnotationLayerControl : Grid
     /// ログの定義はコアが単一所有する（<c>AnnotationLogMessage</c>）。 本コントロールは同じロガーを<br/>
     /// コアと提示層へ渡す（生成の記録・文書の読み書き・設定の変更が同じ出力先へ流れる）。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
-        get => _core.Log;
-        set => _core.Log = value;
+        get => _core.Logger;
+        set => _core.Logger = value;
     }
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
@@ -656,7 +656,7 @@ public sealed partial class AnnotationLayerControl : Grid
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(RenderComposedImage));
+            Logger.LogOperationError(ex, nameof(RenderComposedImage));
             throw;
         }
     }
@@ -704,7 +704,7 @@ public sealed partial class AnnotationLayerControl : Grid
             }
             else
             {
-                _marquee.ResetSelection();
+                _marquee.ClearSelection();
             }
 
             RaiseEditingChanged();
@@ -714,7 +714,7 @@ public sealed partial class AnnotationLayerControl : Grid
         {
             if (_session.IsEditing)
             {
-                _marquee.ResetSelection();
+                _marquee.ClearSelection();
             }
             else if (_session.Selected is { } item)
             {
@@ -722,7 +722,7 @@ public sealed partial class AnnotationLayerControl : Grid
             }
             else
             {
-                _marquee.ResetSelection();
+                _marquee.ClearSelection();
             }
 
             RaiseSelectionChanged();

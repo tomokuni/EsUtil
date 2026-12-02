@@ -722,7 +722,7 @@ public class LoupeControlTests
     {
         var control = CreateControl();
         var sink = new TestHelper.ListLogger();
-        control.Log = sink;
+        control.Logger = sink;
         control.Source = TestHelper.CreateSource(200, 200, DrawingColor.Blue);
         control.CenterPoint = new EsPoint(100, 100);
 
@@ -742,7 +742,7 @@ public class LoupeControlTests
     {
         var control = CreateControl();
         var sink = new TestHelper.ListLogger();
-        control.Log = sink;
+        control.Logger = sink;
         control.Source = TestHelper.CreateSource(200, 200, DrawingColor.Blue);
         control.CenterPoint = new EsPoint(100, 100);
         control.Rendered += static (_, _) => throw new InvalidOperationException("付加情報の描画に失敗");
@@ -1194,7 +1194,7 @@ public class LoupeControlTests
     internal async Task 実ロガー設定時に全ログメソッドが実行される()
     {
         var control = CreateControl();
-        control.Log = new TestHelper.ListLogger();
+        control.Logger = new TestHelper.ListLogger();
         var window = TestHelper.ShowInWindow(control);
 
         // 初回設定（OldValue = null）と再設定（NewValue あり）の両経路で LogSettingChanged を実行する

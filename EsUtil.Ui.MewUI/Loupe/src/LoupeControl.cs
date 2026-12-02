@@ -50,7 +50,7 @@ public sealed class LoupeControl : Panel
     public static readonly MewProperty<EsReadOnlyBitmap?> SourceProperty =
         MewProperty<EsReadOnlyBitmap?>.Register<LoupeControl>(
             nameof(Source), null, MewPropertyOptions.AffectsRender,
-            changed: static (o, oldValue, newValue) => o.Log.LogSourceChanged(oldValue, newValue));
+            changed: static (o, oldValue, newValue) => o.Logger.LogSourceChanged(oldValue, newValue));
 
     /// <summary><see cref="CenterPoint"/> プロパティ（拡大中心の元画像ピクセル座標）。</summary>
     /// <remarks>変更ログはコアのログ定義が単一所有する（本コントロールは変更通知で呼ぶだけ）。</remarks>
@@ -293,7 +293,7 @@ public sealed class LoupeControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform));
             throw;
         }
     }
@@ -322,7 +322,7 @@ public sealed class LoupeControl : Panel
     public LoupeControl()
     {
         // 提示層（描画計画の窓口）を先に生成する（以降のプロパティ設定で参照されるため）
-        // ロガーは Log プロパティの setter が提示層へ伝搬する（生成時点では未設定のため引き継がない）
+        // ロガーは Logger プロパティの setter が提示層へ伝搬する（生成時点では未設定のため引き継がない）
         _presenter = new LoupePresenter();
 
         // 図形は専用の子キャンバスが描く（ラベル要素より先に子として加えるため、常にラベルの下になる）
@@ -380,13 +380,13 @@ public sealed class LoupeControl : Panel
     /// getter / setter とも null を <see cref="NullLogger"/> へ安全に変換する。<br/>
     /// 設定・環境値・拡大中心の変更ログはコアが出力するため、同じロガーをコアへも渡す。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
         get => field ?? NullLogger.Instance;
         set
         {
             field = value ?? NullLogger.Instance;
-            _presenter.Log = field;
+            _presenter.Logger = field;
         }
     }
 
@@ -445,7 +445,7 @@ public sealed class LoupeControl : Panel
         // （表示サイズは要素の大きさ（ホストが描画層のレイアウト結果で配置したサイズ）である）
         // 実寸は配置（本ルート）と描画（OnPaintSurface）の両方で同じ値を使う必要があるため、同じ測定関数を渡す
         var plan = ResolvePlan(bounds.Size.Width);
-        Log.LogGeometry(bounds.Size.Width, bounds.Size.Height, plan.ClientPixelSize, plan.ClientToPixelScaling);
+        Logger.LogGeometry(bounds.Size.Width, bounds.Size.Height, plan.ClientPixelSize, plan.ClientToPixelScaling);
         SyncLabels(plan.Label, bounds);
     }
 
@@ -637,7 +637,7 @@ public sealed class LoupeControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 描画の例外はアプリを落とさずログへ記録する（描画面は中途半端な状態になりうるが、次の描画で復帰する）
-            Log.LogUpdateError(ex);
+            Logger.LogUpdateError(ex);
         }
     }
 }

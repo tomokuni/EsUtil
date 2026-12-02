@@ -75,8 +75,8 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     {
         _layer = new AnnotationLayerControl();
 
-        _formatBarPanel = new AnnotationPanelController(this, AnnotationPanelAppearance.FormatBar, () => _layer.Log);
-        _stylePanel = new AnnotationPanelController(this, AnnotationPanelAppearance.StyleEditor, () => _layer.Log);
+        _formatBarPanel = new AnnotationPanelController(this, AnnotationPanelAppearance.FormatBar, () => _layer.Logger);
+        _stylePanel = new AnnotationPanelController(this, AnnotationPanelAppearance.StyleEditor, () => _layer.Logger);
 
         // **本文の表示は専用のコントロールが担う**: 選択中の吹き出しの本文の上へ重ね、
         // 本文の文字・選択範囲・キャレット・変換中の文字列を描く（レイヤーは本文を描かない）。
@@ -197,7 +197,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// </remarks>
     public void CopyTextSelection()
     {
-        _layer.Log.LogTextOperation(
+        _layer.Logger.LogTextOperation(
             "コピー", _textEditor.CaretIndex, _textEditor.SelectionStart, _textEditor.SelectionLength, _textEditor.GetSelectedText());
         _ = _textEditor.CopyAsync();
     }
@@ -205,7 +205,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// <summary>選択中の本文をクリップボードへ切り取る。</summary>
     public void CutTextSelection()
     {
-        _layer.Log.LogTextOperation(
+        _layer.Logger.LogTextOperation(
             "切り取り", _textEditor.CaretIndex, _textEditor.SelectionStart, _textEditor.SelectionLength, _textEditor.GetSelectedText());
         _ = _textEditor.CutAsync();
     }
@@ -223,7 +223,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             return;
         }
 
-        _layer.Log.LogTextOperation(
+        _layer.Logger.LogTextOperation(
             "貼り付け", _textEditor.CaretIndex, _textEditor.SelectionStart, _textEditor.SelectionLength, inserted);
     }
     /// <summary>注釈の表示と編集を担うレイヤーを取得する。</summary>
@@ -231,10 +231,10 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
 
     /// <summary>ログの出力先を取得または設定する（レイヤーへ委譲する）。</summary>
     /// <value>ロガー。 null を設定すると出力しない。</value>
-    public ILogger Log
+    public ILogger Logger
     {
-        get => _layer.Log;
-        set => _layer.Log = value;
+        get => _layer.Logger;
+        set => _layer.Logger = value;
     }
 
     /// <summary>ログの接頭辞を取得または設定する（レイヤーへ委譲する）。</summary>
@@ -263,7 +263,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             if (previous != value)
             {
                 _textEditor.ShowFormatBarWhileEditing = value;
-                _layer.Log.LogSettingChanged(nameof(ShowFormatBarWhileEditing), previous, value);
+                _layer.Logger.LogSettingChanged(nameof(ShowFormatBarWhileEditing), previous, value);
             }
 
             UpdateFormatBarVisibility();
@@ -285,7 +285,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
                 return;
             }
 
-            _layer.Log.LogSettingChanged(
+            _layer.Logger.LogSettingChanged(
                 nameof(ColorTextFormat), _layer.ColorTextFormat.ToString(), value.ToString());
             _layer.ColorTextFormat = value;
             _formatBar.TextFormat = value;
@@ -861,7 +861,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
                 return;
             }
 
-            _layer.Log.LogSettingChanged(
+            _layer.Logger.LogSettingChanged(
                 nameof(FormatBarFactory), _formatBarFactory.GetType().Name, value.GetType().Name);
             _formatBarFactory = value;
             RebuildFormatBar();
@@ -901,7 +901,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
                 return;
             }
 
-            _layer.Log.LogSettingChanged(
+            _layer.Logger.LogSettingChanged(
                 nameof(FormatBarItems), DescribeItems(_formatBarItems), DescribeItems(value));
             _formatBarItems = value;
             _textEditor.FormatBarItems = value;

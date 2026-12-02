@@ -90,7 +90,7 @@ public class ThumbnailSelectionTests
     [Fact]
     internal void Log_nullを設定しても例外にしない()
     {
-        var selection = new ThumbnailSelection { Log = null! };
+        var selection = new ThumbnailSelection { Logger = null! };
 
         Assert.True(selection.Select(0, 1));
         Assert.Equal(0, selection.Index);
@@ -102,7 +102,7 @@ public class ThumbnailSelectionTests
     {
         var original = ThumbnailLogMessage.Prefix;
         var logger = new RecordingLogger();
-        var selection = new ThumbnailSelection { Log = logger };
+        var selection = new ThumbnailSelection { Logger = logger };
 
         try
         {
@@ -126,7 +126,7 @@ public class ThumbnailSelectionTests
     internal void Select_同値の再設定では記録しない()
     {
         var logger = new RecordingLogger();
-        var selection = new ThumbnailSelection { Log = logger };
+        var selection = new ThumbnailSelection { Logger = logger };
         selection.Select(1, 3);
         logger.Messages.Clear();
 

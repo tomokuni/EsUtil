@@ -96,14 +96,14 @@ public sealed class ThumbnailControl : ScrollViewer
     /// 設定・外観の変更は提示層が記録し、選択の変更はコア（<see cref="ThumbnailSelection"/>）が記録する。<br/>
     /// 本コントロールは画像と項目数の変更を記録するため、同じロガーを両者へ渡す。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
         get => _log;
         set
         {
             _log = value ?? NullLogger.Instance;
-            Presentation.Log = _log;
-            _selection.Log = _log;
+            Presentation.Logger = _log;
+            _selection.Logger = _log;
         }
     }
 

@@ -40,7 +40,7 @@ var visible = layout.VisibleRange(scrollOffset, viewportHeight);
 コントロールへ組み込む場合は **`ThumbnailPresenter`** を使います。
 
 ```csharp
-var presenter = new ThumbnailPresenter(options, appearance) { Log = logger };
+var presenter = new ThumbnailPresenter(options, appearance) { Logger = logger };
 var layout = presenter.ResolveLayout(availableWidth, imageWidth, imageHeights);
 var plan = presenter.ResolveDrawPlan(layout, index, text, selectedIndex, hoveredIndex, measureText);
 ```
@@ -71,7 +71,7 @@ var plan = presenter.ResolveDrawPlan(layout, index, text, selectedIndex, hovered
 | --- | --- |
 | Debug | `[Thumbnail] 選択: -1 → 3`（選択の変更。 同じ添字の再設定では出力しない） |
 
-`ThumbnailSelection.Log` へ `ILogger` を設定します（null は `NullLogger`）。 接頭辞は `LogPrefix` で設定します（既定 `[Thumbnail]`）。
+`ThumbnailSelection.Logger` へ `ILogger` を設定します（null は `NullLogger`）。 接頭辞は `LogPrefix` で設定します（既定 `[Thumbnail]`）。
 
 ## 7. ドキュメント
 

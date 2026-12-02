@@ -135,7 +135,7 @@ flowchart TB
   - 入力欄のツールチップ（色名+不透明度 / `#AARRGGBB` の 2 行）
   - **色を確定したときの通知**（`ColorApplied`。 同じ色を選び直したときも発生させる）
   - バリデーション失敗時の枠線強調（`UpdateBorderValidationVisual`）
-- **公開API**: `SelectedColor` / `ColorSortMode` / `TextFormat` / `HighlightBorderOnError` / `HasValidationError` / `ValidationErrorMessage` / `TextFontSize` / `ShowCustomTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` / `ShowTabTitles` / `CustomTabs` / `ColorApplied` / `Log` / `LogPrefix`（StyledProperty も同ファイルに定義）
+- **公開API**: `SelectedColor` / `ColorSortMode` / `TextFormat` / `HighlightBorderOnError` / `HasValidationError` / `ValidationErrorMessage` / `TextFontSize` / `ShowCustomTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` / `ShowTabTitles` / `CustomTabs` / `ColorApplied` / `Logger` / `LogPrefix`（StyledProperty も同ファイルに定義）
 - **構成**: 公開 API（StyledProperty・公開プロパティ）とイベント処理・バリデーション状態を保持し、関心事ごとに専用クラスへ委譲（単一責任・疎結合）
 - **内部メソッド（internal）**: `UpdateValidationStatus`（テストからの検証用に公開）
 - **依存**: ColorSelectorFlyoutFactory / ColorValidator / ColorEntry / ColorSortMode / ColorString / ColorTextFormat
@@ -280,7 +280,7 @@ sequenceDiagram
 
 ログ定義は `EsUtil.Ui.AvaloniaUI/ColorSelector/src/Logging/ColorSelectorLogMessage.cs`（internal・LoggerMessage ソース生成）に集約し、`ILogger` の拡張メソッドとして定義する。
 各メソッドは `this ILogger` 第一引数で定義し、呼び出し側では logger 引数を省略する（例: `_log.LogSelectedColorChanged(old, new)`）。
-ログ出力先の `ILogger` は公開プロパティ `Log` で注入する（未設定時は `NullLogger` のため出力なし）。
+ログ出力先の `ILogger` は公開プロパティ `Logger` で注入する（未設定時は `NullLogger` のため出力なし）。
 出力先・レベル制御はホストアプリケーションが所有する（本クラスは定義のみ）。
 
 ### 10.1 LogLevel 設定ポリシー

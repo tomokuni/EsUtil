@@ -896,7 +896,7 @@ public class ColorSelectorControlTests
         => control.FindControl<ComboBox>("PART_Combo")!;
 
     // ====================================================================
-    // ログ（Log プロパティ）
+    // ログ（Logger プロパティ）
     // ====================================================================
 
     [AvaloniaFact]
@@ -904,7 +904,7 @@ public class ColorSelectorControlTests
     {
         var control = CreateControl();
 
-        Assert.Same(NullLogger.Instance, control.Log);
+        Assert.Same(NullLogger.Instance, control.Logger);
     }
 
     [AvaloniaFact]
@@ -913,9 +913,9 @@ public class ColorSelectorControlTests
         var control = CreateControl();
         var logger = NullLogger.Instance;
 
-        control.Log = logger;
+        control.Logger = logger;
 
-        Assert.Same(logger, control.Log);
+        Assert.Same(logger, control.Logger);
     }
 
     [AvaloniaFact]
@@ -923,9 +923,9 @@ public class ColorSelectorControlTests
     {
         var control = CreateControl();
 
-        control.Log = null!;
+        control.Logger = null!;
 
-        Assert.Same(NullLogger.Instance, control.Log);
+        Assert.Same(NullLogger.Instance, control.Logger);
     }
 
     [AvaloniaFact]

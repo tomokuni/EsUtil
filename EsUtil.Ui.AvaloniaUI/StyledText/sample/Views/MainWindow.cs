@@ -37,7 +37,7 @@ public sealed class MainWindow : Window
     {
         var logger = _logging.Logger;
         logger.LogInformation("サンプルを起動しました。");
-        _editor.Log = logger;
+        _editor.Logger = logger;
 
         // 本文は run 単位の書式で持つ（色・太字を混ぜられる）。 本文はコントロールが単一所有する
         _editor.RichTextValue = RichText.Create("ここが重要です。\n文字単位の書式は API でも変えられます。", TextDefaults.DefaultStyle)

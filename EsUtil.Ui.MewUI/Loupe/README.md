@@ -134,7 +134,7 @@ if (layout.Position is { } position)
 
 ## 7. ログ
 
-`Log` プロパティへ `ILogger` を設定すると、設定変更と描画の例外を出力します（既定は出力なし）。 書式は Avalonia 版と同一です。
+`Logger` プロパティへ `ILogger` を設定すると、設定変更と描画の例外を出力します（既定は出力なし）。 書式は Avalonia 版と同一です。
 
 | レベル | 出力例 |
 | --- | --- |
@@ -170,7 +170,7 @@ dotnet run --project EsUtil.Ui.MewUI/Loupe/sample/EsUtil.Ui.MewUI.Loupe.Sample.c
 - 拡大率・サイズ・描画スケール（DPI）の変更
 - 十字線・枠線・座標ラベルの変更（「なし」で非表示）
 - `Source` の解除（未設定時の下地）と再設定
-- `Log`（設定変更ログの出力先 ILogger 設定例）
+- `Logger`（設定変更ログの出力先 ILogger 設定例）
 - 外観と描画計画の差し替え（見本。 `Appearance` と `DrawPlanResolver`）
 
 詳細は [sample/README.md](sample/README.md) を参照してください。

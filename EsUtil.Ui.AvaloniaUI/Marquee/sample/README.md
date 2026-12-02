@@ -24,8 +24,8 @@
 - 矢印キーによる nudge（対象 1Pixel 移動）を確認できます。
 - ダブルクリック検出（選択内=確定 / 外=キャンセル）を確認できます。
 - 公開イベント（`SelectionChanged` / `SelectionCompleted` / `SelectionCancelled` / `LoupePositionMoved` / `ConfirmRequested` / `CancelRequested`）の購読パターンを示します。
-- `SetSelection` / `ResetSelection` / `RequestConfirm` / `RequestCancel` の API 呼び出しをボタンで確認できます。
-- `MarqueeControl.Log` に `ILogger` を設定し、コントロール内部の操作ログを選択面の下のログ表示領域で確認できます。
+- `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel` の API 呼び出しをボタンで確認できます。
+- `MarqueeControl.Logger` に `ILogger` を設定し、コントロール内部の操作ログを選択面の下のログ表示領域で確認できます。
 - 左側の設定パネルで、コントロールの外観・動作プロパティ（枠線・ハンドル・判定半径・最小サイズ）をリアルタイムに変更できます。
 
 ---
@@ -59,7 +59,7 @@ dotnet run -c Release --project EsUtil.Ui.AvaloniaUI/Marquee/sample/EsUtil.Ui.Av
 | Enter | 確定要求（選択確定後に `ConfirmRequested` を発火） |
 | ダブルクリック（選択内） | 確定扱いのデモ |
 | ダブルクリック（選択外） | キャンセル扱いのデモ |
-| 「選択をクリア」ボタン | `ResetSelection()` を呼び出し |
+| 「選択をクリア」ボタン | `ClearSelection()` を呼び出し |
 | 「固定矩形」ボタン | `SetSelection()` による外部復元 |
 | 「確定要求」ボタン | `RequestConfirm()`（Enter キーと同じ条件）を呼び出し |
 | 「キャンセル要求」ボタン | `RequestCancel()`（Escape キーと同じ条件）を呼び出し |
@@ -113,7 +113,7 @@ EsUtil.Ui.AvaloniaUI/Marquee/sample/
 5. **nudge**: 矢印キーで選択矩形を対象 1Pixel 単位で移動します（領域作成後はマウスボタン押下中のみ有効）。
 6. **確定・キャンセル**: Enter で確定（`ConfirmRequested`）、Escape でキャンセル（`CancelRequested`）です。 ダブルクリックは選択内 = 確定 / 選択外 = キャンセルとして扱われます。
 7. **API 呼び出し**: 「選択をクリア」/「矩形を設定」/「ハイライト切替」/「確定を要求」/「キャンセルを要求」ボタンで各公開 API の動作を確認できます。 「ハイライト切替」は**表示専用の注目矩形**を設定します（`HighlightSourceRect`。 選択とは別で、ハンドルを出さず、**ドラッグやキー操作も受け付けません**）。 注目矩形はハイライトが優先されるため、外側マスク・枠線・サイズ ラベルもハイライト一つになります。
-8. **ログ**: 選択面下のログ表示領域に、`MarqueeControl` 内部の操作ログ（`Log` に設定した `ILogger` 経由）が表示されます。
+8. **ログ**: 選択面下のログ表示領域に、`MarqueeControl` 内部の操作ログ（`Logger` に設定した `ILogger` 経由）が表示されます。
 
 ---
 
@@ -161,11 +161,11 @@ MarqueeCore.SetCoordTransform(new CoordTransform(
 
 ## 9. ログ表示について
 
-ログは **Serilog** で受け、ロックフリーなバッファから UI が一定間隔でまとめて表示します（書き込み側を待たせません）。 コントロールの `Log` へは `Microsoft.Extensions.Logging.ILogger` を設定します。
+ログは **Serilog** で受け、ロックフリーなバッファから UI が一定間隔でまとめて表示します（書き込み側を待たせません）。 コントロールの `Logger` へは `Microsoft.Extensions.Logging.ILogger` を設定します。
 
 ```csharp
 var logging = new SampleLogging();
-Marquee.Log = logging.Logger;
+Marquee.Logger = logging.Logger;
 Marquee.LogPrefix = "[Marquee]";
 ```
 

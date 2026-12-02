@@ -205,7 +205,7 @@ public class MarqueePresenterLabelPlanTests
     [Fact]
     internal void ResolveDrawPlan_右端のサイズラベルは描画領域の内側に収まる()
     {
-        var presenter = new MarqueePresenter(new EffectsSpy()) { Log = NullLogger.Instance };
+        var presenter = new MarqueePresenter(new EffectsSpy()) { Logger = NullLogger.Instance };
         presenter.SetSelection(new EsRect(150, 140, 40, 40, EsRectInterval.Closed));
 
         var plan = presenter.ResolveDrawPlan(new EsSize(200, 200), (_, _) => new EsSize(42, 14));

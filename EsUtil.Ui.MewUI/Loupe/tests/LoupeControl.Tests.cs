@@ -349,7 +349,7 @@ public class LoupeControlTests
     internal void プロパティ変更がログへ記録される(string propertyName)
     {
         var logger = new RecordingLogger();
-        var control = new LoupeControl { Log = logger };
+        var control = new LoupeControl { Logger = logger };
         using var source = TestHelper.CreateBitmap(8, DrawingColor.Red);
 
         switch (propertyName)
@@ -379,7 +379,7 @@ public class LoupeControlTests
     internal void 変更ログは補正後の値を記録する()
     {
         var logger = new RecordingLogger();
-        var control = new LoupeControl { Log = logger };
+        var control = new LoupeControl { Logger = logger };
 
         control.Options = control.Options with { RequestedSize = 100_000 };
 

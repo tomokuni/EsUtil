@@ -101,14 +101,14 @@ public sealed class ThumbnailControl : ScrollableControl
     /// </remarks>
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public ILogger Log
+    public ILogger Logger
     {
         get => _log;
         set
         {
             _log = value ?? NullLogger.Instance;
-            _presenter.Log = _log;
-            _selection.Log = _log;
+            _presenter.Logger = _log;
+            _selection.Logger = _log;
         }
     }
 

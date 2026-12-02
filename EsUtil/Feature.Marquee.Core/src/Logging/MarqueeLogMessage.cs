@@ -18,7 +18,7 @@ namespace EsUtil.Feature.Marquee.Logging;
 /// 毎フレーム呼ばれる解決メソッド（<c>CreateRequest</c> / <c>ResolveGeometry</c>）と高頻度の入力通知（<c>Move</c>）は出力しない。<br/>
 /// <b>整形を伴う定義は、整形の前に <see cref="ILogger.IsEnabled"/> で有効かどうかを判定する</b>: 引数は呼び出し前に評価されるため、
 /// 生成コードの判定では整形を省けない（規則は <c>.github/ログ規約.md</c> §5）。<br/>
-/// <b>可視性</b>: 本定義を呼ぶのはコアと提示層だけであり、UI 層・ホストはロガー（<see cref="MarqueeCore.Log"/>）を渡すだけでよいため internal とする。
+/// <b>可視性</b>: 本定義を呼ぶのはコアと提示層だけであり、UI 層・ホストはロガー（<see cref="MarqueeCore.Logger"/>）を渡すだけでよいため internal とする。
 /// </remarks>
 internal static partial class MarqueeLogMessage
 {

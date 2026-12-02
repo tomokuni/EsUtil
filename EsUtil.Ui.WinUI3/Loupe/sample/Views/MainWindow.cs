@@ -14,7 +14,7 @@ namespace EsUtil.Ui.WinUI3.Loupe.Sample.Views;
 /// <summary>メイン ウィンドウ（設定パネル + テスト画像 + ルーペ）を組み立てる。</summary>
 /// <remarks>
 /// <b>示すこと</b>: <c>LoupeControl</c> の公開 API（<c>Source</c> / <c>CenterPoint</c> / <c>Options</c> /
-/// <c>Appearance</c> / <c>ClientToPixelScaling</c> / <c>PositionOffset</c> / <c>Log</c> / <c>LogPrefix</c> /
+/// <c>Appearance</c> / <c>ClientToPixelScaling</c> / <c>PositionOffset</c> / <c>Logger</c> / <c>LogPrefix</c> /
 /// <c>DrawPlanResolver</c>）だけで、マウス追従の拡大表示・外観の変更・計画の差し替えができる。<br/>
 /// <b>配置</b>: サンプル共通の <see cref="SampleShell"/>（左: 設定 / 右上: 画像 / 右下: ログ）を使う。<br/>
 /// <b>ログ</b>: Serilog の出力を非同期に表示する（<see cref="SampleLogging"/>）。
@@ -101,7 +101,7 @@ public sealed class MainWindow : Window
         _loupe.Options = LoupeOptions.Default with { ZoomLevel = 4, RequestedSize = 160 };
         _loupe.Appearance = _appearance;
         _loupe.CenterPoint = new EsPoint(120, 120);
-        _loupe.Log = logger;
+        _loupe.Logger = logger;
         _loupe.LogPrefix = "[Loupe]";
 
         _preview.Source = _previewSource;
@@ -109,7 +109,7 @@ public sealed class MainWindow : Window
         _preview.Appearance = GridLoupePlan.Appearance;
         _preview.CenterPoint = new EsPoint(70, 60);
         _preview.DrawPlanResolver = static plan => GridLoupePlan.Resolve(in plan);
-        _preview.Log = logger;
+        _preview.Logger = logger;
         // 接頭辞はプロセス内の全インスタンスで共有される（設定パネルの「ログ接頭辞」が全ルーペへ効く）
 
         var host = new Canvas

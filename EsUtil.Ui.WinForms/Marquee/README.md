@@ -197,7 +197,7 @@ MarqueeControl は 3 つの座標系を使い分けます。
 ## 10. ログ
 
 ```csharp
-marquee.Log = loggerFactory.CreateLogger("Marquee");
+marquee.Logger = loggerFactory.CreateLogger("Marquee");
 marquee.LogPrefix = "[MyApp]";
 ```
 

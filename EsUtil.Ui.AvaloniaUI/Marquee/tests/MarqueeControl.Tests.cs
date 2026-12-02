@@ -1117,7 +1117,7 @@ public class MarqueeControlTests
         control.RaiseEvent(new KeyEventArgs { Key = Key.Right, RoutedEvent = InputElement.KeyDownEvent });
         Assert.False(mock.IsVisible);
 
-        // キャンセル（Escape）→ ResetSelection → カーソル再表示（非表示残留の防止）
+        // キャンセル（Escape）→ ClearSelection → カーソル再表示（非表示残留の防止）
         control.RaiseEvent(new KeyEventArgs { Key = Key.Escape, RoutedEvent = InputElement.KeyDownEvent });
         Assert.True(mock.IsVisible);
         window.Close();

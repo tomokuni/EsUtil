@@ -17,7 +17,7 @@ namespace EsUtil.Ui.WinUI3.Marquee.Sample;
 /// <summary>サンプルのメイン ウィンドウ（背景 + ドラッグ選択 + ログ表示）。</summary>
 /// <remarks>
 /// <b>示すこと</b>: コントロールの公開 API（<c>SetCoordTransform</c> / <c>Options</c> / <c>Appearance</c> /
-/// <c>SetSelection</c> / <c>ResetSelection</c> / <c>RequestConfirm</c> / <c>RequestCancel</c> / <c>Log</c>）だけで
+/// <c>SetSelection</c> / <c>ClearSelection</c> / <c>RequestConfirm</c> / <c>RequestCancel</c> / <c>Logger</c>）だけで
 /// ドラッグ選択・表示倍率・外観の変更・確定/キャンセルの流れを組める。<br/>
 /// <b>配置</b>: サンプル共通の <see cref="SampleShell"/>（左: 設定 / 右上: 画像 / 右下: ログ）を使う。<br/>
 /// <b>ログ</b>: Serilog の出力を非同期に表示する（<see cref="SampleLogging"/>）。
@@ -71,7 +71,7 @@ public sealed class MainWindow : Window
     {
         var logger = _logging.Logger;
         logger.LogInformation("サンプルを起動しました。");
-        _marquee.Log = logger;
+        _marquee.Logger = logger;
         _marquee.LogPrefix = "[Marquee]";
 
         // 背景（選択対象）と選択オーバーレイを重ねる
@@ -234,7 +234,7 @@ public sealed class MainWindow : Window
             Children =
             {
                 SampleSettings.Buttons(
-                    ("選択をクリア", () => _marquee.ResetSelection()),
+                    ("選択をクリア", () => _marquee.ClearSelection()),
                     ("矩形を設定", () => _marquee.SetSelection(new EsRect(250, 180, 300, 200))),
                     ("確定を要求", () => _marquee.RequestConfirm()),
                     ("キャンセルを要求", () => _marquee.RequestCancel())),

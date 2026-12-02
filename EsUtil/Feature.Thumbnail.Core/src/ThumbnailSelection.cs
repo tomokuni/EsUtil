@@ -13,7 +13,7 @@ namespace EsUtil.Feature.Thumbnail;
 /// 見た目の切り替えは UI が行う。<br/>
 /// <br/>
 /// <b>選択の変更は本クラスが記録する</b>: 値を所有する主体が記録する規則（ログ規約 §6）により、<br/>
-/// UI 層は選択のログを重複して出力しない（<see cref="Log"/> を設定するだけ）。
+/// UI 層は選択のログを重複して出力しない（<see cref="Logger"/> を設定するだけ）。
 /// </remarks>
 public sealed class ThumbnailSelection
 {
@@ -44,7 +44,7 @@ public sealed class ThumbnailSelection
     /// <summary>ログの出力先を取得または設定する。</summary>
     /// <value>ロガー。 null を設定すると <see cref="NullLogger"/> になる。</value>
     /// <remarks>選択の変更は本クラスが記録する（ホストはロガーを設定するだけでよい）。</remarks>
-    public ILogger Log
+    public ILogger Logger
     {
         get => _log;
         set => _log = value ?? NullLogger.Instance;

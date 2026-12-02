@@ -30,7 +30,7 @@ UI 非依存のためヘッドレス実行が不要で、`[Fact]` で並列実�
 using EsUtil.Feature.Marquee;
 
 var marquee = new MarqueeCore(effects, cursorService, new MarqueeOptions { HandleSize = 8 });
-marquee.Log = logger;                                          // null は NullLogger へ吸収される
+marquee.Logger = logger;                                          // null は NullLogger へ吸収される
 marquee.SetCoordTransform(CoordTransform.Identity);            // 対象の境界（画像サイズ等）
 
 // 入力の通知（効果の適用までファサードが行う）
@@ -50,7 +50,7 @@ marquee.Subscribe(notice => Raise(notice));
 
 ### 2.1 ログの注入
 
-ロガーは**コンストラクター（`new MarqueeCore(effects, cursorService, options, logger)`）と `Log` プロパティのどちらでも注入**できます。 ロガーが確定した時点（コンストラクター注入時、または `Log` の初回設定時）で**生成の記録を 1 度だけ**出力します（それ以降は設定の変更だけが出力されます）。
+ロガーは**コンストラクター（`new MarqueeCore(effects, cursorService, options, logger)`）と `Logger` プロパティのどちらでも注入**できます。 ロガーが確定した時点（コンストラクター注入時、または `Logger` の初回設定時）で**生成の記録を 1 度だけ**出力します（それ以降は設定の変更だけが出力されます）。
 
 ### 2.2 2 つの解決メソッドの使い分け
 

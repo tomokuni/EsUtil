@@ -78,7 +78,7 @@ public sealed class MainWindow : Window
             {
                 SelectedColor = initial,
                 Width = RowWidth,
-                Log = logger,
+                Logger = logger,
                 LogPrefix = "[ColorSelector]",
             };
             _controls[i] = control;

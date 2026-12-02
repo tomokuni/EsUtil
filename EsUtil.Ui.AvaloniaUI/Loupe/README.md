@@ -209,7 +209,7 @@ Canvas.SetTop(loupe, 220);
 
 ## 8. ログ
 
-`Log` へ `ILogger` を設定すると、設定の変更と、描画・操作の例外を出力します（既定は出力なし）。
+`Logger` へ `ILogger` を設定すると、設定の変更と、描画・操作の例外を出力します（既定は出力なし）。
 
 | レベル | 出力例 |
 | --- | --- |
@@ -219,7 +219,7 @@ Canvas.SetTop(loupe, 220);
 接頭辞は `LogPrefix` で設定し、コアと提示層のログの両方に適用します（既定 `[Loupe]`）。 ログ基盤（出力先・レベルの制御）はホストが所有します。
 
 ```csharp
-loupe.Log = logger;
+loupe.Logger = logger;
 ```
 
 `LoupeControl` はログをファイルへ直接出力しません。 出力先（ファイル・コンソール・デバッグ出力）は利用側の `ILogger` 構成が決めます。
@@ -252,7 +252,7 @@ dotnet run --project sample/EsUtil.Ui.AvaloniaUI.Loupe.Sample.csproj
 - ズーム・サイズ・DPIスケール変更
 - 十字線・枠線の変更
 - `IsVisible`、`RefreshPosition()`、`InvalidateRender()`
-- `Log`（描画エラーの通知先 ILogger 設定例）
+- `Logger`（描画エラーの通知先 ILogger 設定例）
 
 詳細は [sample/README.md](sample/README.md) を参照してください。
 

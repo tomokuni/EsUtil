@@ -69,7 +69,7 @@ internal static class MainWindow
             {
                 SelectedColor = initial,
                 Width = RowWidth,
-                Log = logger,
+                Logger = logger,
                 LogPrefix = "[ColorSelector]",
             };
             controls[i] = control;

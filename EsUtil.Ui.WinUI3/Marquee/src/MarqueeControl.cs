@@ -38,7 +38,7 @@ namespace EsUtil.Ui.WinUI3.Marquee;
 /// - 矢印キーの nudge はフォーカスを必要とする（コントロールにフォーカスが無い間はキーが届かない）。<br/>
 /// - ドラッグ中はポインター キャプチャを行う（コントロール外への移動でもイベントを受け取る）。<br/>
 /// - ダブルクリックは OS の設定値（時間の上限）と押下位置の距離から本 UI が判定する。<br/>
-/// - ログ出力は <see cref="Log"/> プロパティで注入する（デフォルトは <see cref="NullLogger"/>。 他の UI 版と同一の書式）。<br/>
+/// - ログ出力は <see cref="Logger"/> プロパティで注入する（デフォルトは <see cref="NullLogger"/>。 他の UI 版と同一の書式）。<br/>
 /// <br/>
 /// <b>見た目のカスタマイズ</b>: 色・太さ・表示可否は <see cref="Appearance"/> で、<br/>
 /// 矩形の並びで表せる装飾とラベルの文言・位置は <see cref="DrawPlanResolver"/> で差し替えられる。<br/>
@@ -323,13 +323,13 @@ public sealed partial class MarqueeControl : Canvas
     /// <summary>操作ログの出力先を取得または設定する。</summary>
     /// <value>ロガー。 null を設定した場合は出力なしへフォールバックする。</value>
     /// <remarks>
-    /// 保持とフォールバック、ファサードへの伝搬はコア（<see cref="MarqueePresenter.Log"/>）が単一所有する（本層は委譲するだけ）。<br/>
+    /// 保持とフォールバック、ファサードへの伝搬はコア（<see cref="MarqueePresenter.Logger"/>）が単一所有する（本層は委譲するだけ）。<br/>
     /// 入力の判断に伴うログはコアが同じロガーで出力する。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
-        get => _marquee.Log;
-        set => _marquee.Log = value;
+        get => _marquee.Logger;
+        set => _marquee.Logger = value;
     }
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
@@ -418,7 +418,7 @@ public sealed partial class MarqueeControl : Canvas
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform));
             throw;
         }
     }
@@ -437,22 +437,22 @@ public sealed partial class MarqueeControl : Canvas
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(SetSelection));
+            Logger.LogOperationError(ex, nameof(SetSelection));
             throw;
         }
     }
 
     /// <summary>選択状態と nudge 状態を初期化する。</summary>
     /// <remarks>nudge 中だった場合はカーソルを再表示する（非表示残留の防止。 状態の初期化はコアが担う）。</remarks>
-    public void ResetSelection()
+    public void ClearSelection()
     {
         try
         {
-            _marquee.ResetSelection();
+            _marquee.ClearSelection();
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(ResetSelection));
+            Logger.LogOperationError(ex, nameof(ClearSelection));
             throw;
         }
     }
@@ -470,7 +470,7 @@ public sealed partial class MarqueeControl : Canvas
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(RequestCancel));
+            Logger.LogOperationError(ex, nameof(RequestCancel));
             throw;
         }
     }
@@ -488,7 +488,7 @@ public sealed partial class MarqueeControl : Canvas
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(RequestConfirm));
+            Logger.LogOperationError(ex, nameof(RequestConfirm));
             throw;
         }
     }

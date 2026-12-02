@@ -36,7 +36,7 @@ public sealed class MainWindow : Window
     {
         var logger = _logging.Logger;
         logger.LogInformation("サンプルを起動しました。");
-        _thumbnails.Log = logger;
+        _thumbnails.Logger = logger;
         _thumbnails.LogPrefix = "[Thumbnail]";
 
         // 選択は利用者の操作でコントロール側が変えるため、設定パネルの表示を追随させる

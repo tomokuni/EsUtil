@@ -64,12 +64,12 @@ public sealed partial class MarqueeCore
     /// <summary>ファサードを初期化する。</summary>
     /// <param name="effects">効果（フォーカス・再描画・カーソル形状・カーソル操作・キャプチャ・座標変換）の適用先。 null 不可。</param>
     /// <param name="options">初期設定。 null 可（null の場合は <see cref="MarqueeOptions.Default"/>）。</param>
-    /// <param name="logger">ロガー。 null 可（null の場合は出力なし。 後から <see cref="Log"/> でも設定できる）。</param>
+    /// <param name="logger">ロガー。 null 可（null の場合は出力なし。 後から <see cref="Logger"/> でも設定できる）。</param>
     /// <exception cref="ArgumentNullException"><paramref name="effects"/> が null の場合。</exception>
     /// <remarks>
     /// <b>ロガーを注入した場合は、その場で生成の記録を出力する</b>（コンストラクター呼び出しの記録と、<br/>
     /// 生成時の設定を 1 度だけ出力する規則を兼ねる）。 注入しない場合は出力先が未設定のため、<br/>
-    /// <see cref="Log"/> が初めて設定された時点で生成の記録を出力する（<see cref="LogCreatedOnce"/>）。<br/>
+    /// <see cref="Logger"/> が初めて設定された時点で生成の記録を出力する（<see cref="LogCreatedOnce"/>）。<br/>
     /// <b>カーソル操作は効果の実装が担う</b>（<see cref="IMarqueeEffects.TryMoveCursor"/> / <see cref="IMarqueeEffects.ShowCursor"/>）。
     /// 既定実装（<see cref="Core.Contract.MarqueeEffectsBase"/>）は操作しないため、UI 初期化なしの検証ができる。
     /// </remarks>
@@ -86,7 +86,7 @@ public sealed partial class MarqueeCore
         if (logger is not null)
         {
             // コンストラクター由来の注入（生成の記録を今すぐ出力する）
-            Log = logger;
+            Logger = logger;
         }
     }
 
@@ -108,14 +108,14 @@ public sealed partial class MarqueeCore
     /// <b>生成の記録</b>: コンストラクターでロガーが注入されていない場合、本プロパティの <b>初回の設定時</b>に
     /// 生成時の設定を 1 度だけ記録する（生成時は出力先が未設定のため、その場では記録できない。 2 回目以降の設定では繰り返さない）。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
-        get => _session.Log;
+        get => _session.Logger;
         set
         {
-            _session.Log = value;
+            _session.Logger = value;
             LogCreatedOnce();
-            Log.LogLoggerAttached();
+            Logger.LogLoggerAttached();
         }
     }
 
@@ -163,7 +163,7 @@ public sealed partial class MarqueeCore
         {
             if (ChangeTracking.SetIfChanged(ref _dipToSourceScaling, CoerceClientToSourceScaling(value), out var previous))
             {
-                Log.LogSettingChanged(nameof(ClientToSourceScaling), previous, _dipToSourceScaling);
+                Logger.LogSettingChanged(nameof(ClientToSourceScaling), previous, _dipToSourceScaling);
             }
         }
     }
@@ -185,7 +185,7 @@ public sealed partial class MarqueeCore
         {
             if (ChangeTracking.SetIfChanged(ref field, value, out var previous))
             {
-                Log.LogHighlightSourceRectChanged(previous, value);
+                Logger.LogHighlightSourceRectChanged(previous, value);
             }
         }
     }
@@ -239,12 +239,12 @@ public sealed partial class MarqueeCore
             _coordPort = port;
             _session.SetPort(port);
             _effects.RequestRedraw();
-            Log.LogCoordTransformChanged(previous, port);
+            Logger.LogCoordTransformChanged(previous, port);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform));
             throw;
         }
     }
@@ -359,7 +359,7 @@ public sealed partial class MarqueeCore
     /// 上位（UI 層）が対話を終了する場合の後片付けにも本メソッドを使う（「終了」自体は UI のライフサイクルであり、<br/>
     /// コアが必要とするのは「対話状態の初期化」だけである）。
     /// </remarks>
-    public void ResetSelection() => Apply(_session.Reset());
+    public void ClearSelection() => Apply(_session.Reset());
 
     /// <summary>確定要求を処理する（Enter キー・ダブルクリック・ホストからの API 呼び出しと同じ経路）。</summary>
     /// <remarks>ドラッグ中は無視し、選択確定後のみ確定要求を通知する（確定後は選択状態をクリアする）。</remarks>
@@ -416,7 +416,7 @@ public sealed partial class MarqueeCore
             return false;
         }
 
-        Log.LogInputIgnored(operation);
+        Logger.LogInputIgnored(operation);
         return true;
     }
 
@@ -432,7 +432,7 @@ public sealed partial class MarqueeCore
         // カーソル移動は表示上の追従であり、失敗しても選択操作は続行する（値で返された失敗をここで記録する）
         if (feedback.ApplyCursor(_effects) is false)
         {
-            Log.LogCursorMoveFailed(feedback.CursorSourcePosition);
+            Logger.LogCursorMoveFailed(feedback.CursorSourcePosition);
         }
 
         feedback.ApplyVisual(_effects);
@@ -445,7 +445,7 @@ public sealed partial class MarqueeCore
 
     /// <summary>生成時の設定を 1 度だけ記録する（既に記録済みの場合は何もしない）。</summary>
     /// <remarks>
-    /// 生成時にロガーが注入されていない場合、出力先（<see cref="Log"/>）が未設定のためその場では記録できず、<br/>
+    /// 生成時にロガーが注入されていない場合、出力先（<see cref="Logger"/>）が未設定のためその場では記録できず、<br/>
     /// ロガーが設定された時点で生成時の設定を出力する（「どの設定で生成されたファサードからのログか」を追えるようにする。 記録は 1 回だけとする）。<br/>
     /// コンストラクターから注入された場合はその時点で既に記録済みであるため、本メソッドは何もしない。
     /// </remarks>
@@ -457,7 +457,7 @@ public sealed partial class MarqueeCore
         }
 
         _createdLogged = true;
-        Log.LogFacadeCreated(_session.Options.HandleSize, _session.Options.MinSelectionSize);
+        Logger.LogFacadeCreated(_session.Options.HandleSize, _session.Options.MinSelectionSize);
     }
 
 

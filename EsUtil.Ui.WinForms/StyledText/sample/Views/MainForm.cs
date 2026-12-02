@@ -36,7 +36,7 @@ public static class MainForm
                     Color = System.Drawing.Color.FromArgb(255, 200, 0, 0),
                 }),
             LineHeightFactor = 1.2,
-            Log = logger,
+            Logger = logger,
             Dock = DockStyle.Fill,
         };
 

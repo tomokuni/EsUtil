@@ -135,12 +135,12 @@ classDiagram
         +EsRect? HighlightSourceRect
         +double ClientToSourceScaling
         +double ClientToPixelScaling
-        +ILogger Log
+        +ILogger Logger
         +bool HasSelection
         +MarqueeSnapshot CurrentSnapshot
         +SetCoordTransform(ICoordTransform)
         +SetSelection(EsRect)
-        +ResetSelection()
+        +ClearSelection()
         +RequestConfirm()
         +RequestCancel()
         +InvalidateRender()
@@ -263,7 +263,7 @@ stateDiagram-v2
     Nudging --> Selected : nudge の終了・フォーカス喪失
     Selected --> Idle : Escape / RequestCancel
     Selected --> Idle : Enter / RequestConfirm
-    Selected --> Idle : ResetSelection()
+    Selected --> Idle : ClearSelection()
 ```
 
 状態の判断はコアが単一所有します。 本コントロールは状態を保持せず、`CurrentSnapshot`（`MarqueeSnapshot.State`）から同じ真実を読み取れます。
@@ -294,7 +294,7 @@ flowchart TD
 
 | 状況 | 挙動 |
 | --- | --- |
-| 公開操作（`SetCoordTransform` / `SetSelection` / `ResetSelection` / `RequestConfirm` / `RequestCancel`）でコアが例外を送出した場合 | 境界として捕捉し、`MarqueeLogMessage.LogOperationError` で `Error` を記録してから呼び出し側へ再送出する。 |
+| 公開操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel`）でコアが例外を送出した場合 | 境界として捕捉し、`MarqueeLogMessage.LogOperationError` で `Error` を記録してから呼び出し側へ再送出する。 |
 | カーソル位置の取得に失敗した場合 | 例外にせず `false` を返す（追従位置の取り直しを諦め、nudge の基点を記録しない）。 |
 | 画面座標への変換を要求されたがハンドルが未生成の場合 | 例外にせず既定値を返す（`PointToScreen` は例外を送出するため、呼ぶ前に判定する）。 |
 | 設定値が安全域を外れている場合 | 例外にせずコアの安全域へ補正する。 |

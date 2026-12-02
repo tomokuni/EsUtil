@@ -104,7 +104,7 @@ public sealed partial class StyledTextControl : Panel
             }
 
             _editor = value;
-            _editor.Log = _log;
+            _editor.Logger = _log;
             InvalidateVisual();
         }
     }
@@ -112,13 +112,13 @@ public sealed partial class StyledTextControl : Panel
     /// <summary>ログの出力先を取得または設定する。</summary>
     /// <value>ロガー。 null を設定すると出力しない。</value>
     /// <remarks>定義はコアの <see cref="TextLogMessage"/> が単一所有する。 設定すると現在の設定値を 1 行記録する。</remarks>
-    public ILogger Log
+    public ILogger Logger
     {
         get => _log;
         set
         {
             _log = value ?? NullLogger.Instance;
-            _editor.Log = _log;
+            _editor.Logger = _log;
             _log.LogControlCreated(SourceToClientScaling, LineHeightFactor, FormatBarHosting);
         }
     }

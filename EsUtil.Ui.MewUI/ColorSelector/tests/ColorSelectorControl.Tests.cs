@@ -18,7 +18,7 @@ public class ColorSelectorControlTests
     internal void ColorSortMode_並び順を変えても色の変更として扱わない()
     {
         var logger = new RecordingLogger();
-        var control = new ColorSelectorControl { Log = logger, SelectedColor = "Blue" };
+        var control = new ColorSelectorControl { Logger = logger, SelectedColor = "Blue" };
         var raised = 0;
         control.SelectedColorChanged += (_, _) => raised++;
 
@@ -113,7 +113,7 @@ public class ColorSelectorControlTests
     internal void Log_設定するとログが記録される()
     {
         var logger = new RecordingLogger();
-        var control = new ColorSelectorControl { Log = logger, SelectedColor = "Green" };
+        var control = new ColorSelectorControl { Logger = logger, SelectedColor = "Green" };
 
         Assert.Contains(logger.Messages, message => message.Contains("SelectedColor", StringComparison.Ordinal));
     }
@@ -122,7 +122,7 @@ public class ColorSelectorControlTests
     internal void LogPrefix_接頭辞を変更するとログの接頭辞が変わる()
     {
         var logger = new RecordingLogger();
-        var control = new ColorSelectorControl { Log = logger, LogPrefix = "[MyColor]", SelectedColor = "Green" };
+        var control = new ColorSelectorControl { Logger = logger, LogPrefix = "[MyColor]", SelectedColor = "Green" };
 
         Assert.Contains(logger.Messages, message => message.StartsWith("[MyColor]", StringComparison.Ordinal));
     }
@@ -130,7 +130,7 @@ public class ColorSelectorControlTests
     [Fact]
     internal void Log_nullを設定しても例外にならない()
     {
-        var control = new ColorSelectorControl { Log = null!, SelectedColor = "Green" };
+        var control = new ColorSelectorControl { Logger = null!, SelectedColor = "Green" };
 
         Assert.Equal("#FF008000", control.SelectedColor);
     }
@@ -635,7 +635,7 @@ public class ColorSelectorControlTests
         var logger = new RecordingLogger();
         var control = new ColorSelectorControl
         {
-            Log = logger,
+            Logger = logger,
             CustomTabs = [new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
         };
 

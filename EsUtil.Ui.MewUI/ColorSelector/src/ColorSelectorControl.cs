@@ -500,7 +500,7 @@ public sealed class ColorSelectorControl : Grid
 
     /// <summary>内部ロガーを取得または設定する。</summary>
     /// <value>ロガー。 null を設定した場合は <see cref="NullLogger"/> を使う。</value>
-    public ILogger Log
+    public ILogger Logger
     {
         get => _log;
         set => _log = value ?? NullLogger.Instance;

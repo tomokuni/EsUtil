@@ -33,7 +33,7 @@ namespace EsUtil.Ui.WinUI3.ColorSelector;
 /// - 検証: <see cref="HasValidationError"/> / <see cref="ValidationErrorMessage"/> / <see cref="HighlightBorderOnError"/><br/>
 /// - 外観（入力欄の文字サイズ）: <see cref="TextFontSize"/><br/>
 /// - イベント: <see cref="ColorApplied"/>（同じ色を選び直したときも発生する） / <see cref="SelectedColorChanged"/><br/>
-/// - ログ: <see cref="Log"/> / <see cref="LogPrefix"/>
+/// - ログ: <see cref="Logger"/> / <see cref="LogPrefix"/>
 /// </remarks>
 public sealed partial class ColorSelectorControl : UserControl
 {
@@ -424,7 +424,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>内部ロガーを取得または設定する。</summary>
     /// <value>ロガー。 null を設定した場合は <see cref="NullLogger"/> を使う。</value>
-    public ILogger Log
+    public ILogger Logger
     {
         get => _log;
         set => _log = value ?? NullLogger.Instance;

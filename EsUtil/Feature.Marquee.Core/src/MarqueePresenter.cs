@@ -72,12 +72,12 @@ public sealed partial class MarqueePresenter
     /// <summary>選択矩形コントロールの提示層を初期化する。</summary>
     /// <param name="effects">効果（フォーカス・再描画・カーソル形状・キャプチャ・座標変換）の適用先。 null 不可。</param>
     /// <param name="options">初期設定。 null 可（null の場合は <see cref="MarqueeOptions.Default"/>）。</param>
-    /// <param name="logger">ロガー。 null 可（null の場合は出力なし。 後から <see cref="Log"/> でも設定できる）。</param>
+    /// <param name="logger">ロガー。 null 可（null の場合は出力なし。 後から <see cref="Logger"/> でも設定できる）。</param>
     /// <exception cref="ArgumentNullException"><paramref name="effects"/> が null の場合。</exception>
     /// <remarks>
     /// <b>ロガーを注入した場合は、その場で生成の記録を出力する</b>（コンストラクター呼び出しの記録と、<br/>
     /// 本層とコアの生成を 1 度だけ出力する規則を兼ねる）。 注入しない場合は出力先が未設定のため、<br/>
-    /// <see cref="Log"/> が初めて設定された時点で生成の記録を出力する。
+    /// <see cref="Logger"/> が初めて設定された時点で生成の記録を出力する。
     /// </remarks>
     public MarqueePresenter(
         IMarqueeEffects effects,
@@ -89,7 +89,7 @@ public sealed partial class MarqueePresenter
         if (logger is not null)
         {
             // コンストラクタ由来の注入（本層とコアの生成の記録を今すぐ出力する）
-            Log = logger;
+            Logger = logger;
         }
     }
 
@@ -108,7 +108,7 @@ public sealed partial class MarqueePresenter
         {
             if (ChangeTracking.SetIfChanged(ref _appearance, value, out var previous))
             {
-                Log.LogAppearanceChanged(previous, value);
+                Logger.LogAppearanceChanged(previous, value);
             }
         }
     }
@@ -126,7 +126,7 @@ public sealed partial class MarqueePresenter
         {
             if (ChangeTracking.SetIfChanged(ref _displayScaleScaling, value, out var previous))
             {
-                Log.LogSettingChanged(nameof(DisplayScaleScaling), previous, value);
+                Logger.LogSettingChanged(nameof(DisplayScaleScaling), previous, value);
             }
         }
     }
@@ -148,12 +148,12 @@ public sealed partial class MarqueePresenter
     /// <b>生成の記録</b>: コンストラクターでロガーが注入されていない場合、本プロパティの <b>初回の設定時</b>に<br/>
     /// 本層とコアの生成を 1 度だけ記録する（生成時は出力先が未設定のため、その場では記録できない。 2 回目以降の設定では繰り返さない）。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
-        get => _core.Log;
+        get => _core.Logger;
         set
         {
-            _core.Log = value;
+            _core.Logger = value;
             LogPresenterCreatedOnce();
         }
     }
@@ -243,7 +243,7 @@ public sealed partial class MarqueePresenter
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform));
             throw;
         }
     }
@@ -285,7 +285,7 @@ public sealed partial class MarqueePresenter
     public void SetSelection(EsRect rect) => _core.SetSelection(rect);
 
     /// <summary>選択状態と nudge 状態を初期化する。</summary>
-    public void ResetSelection() => _core.ResetSelection();
+    public void ClearSelection() => _core.ClearSelection();
 
     /// <summary>確定要求を処理する。</summary>
     public void RequestConfirm() => _core.RequestConfirm();
@@ -425,7 +425,7 @@ public sealed partial class MarqueePresenter
 
     /// <summary>本層の生成を 1 度だけ記録する（既に記録済みの場合は何もしない）。</summary>
     /// <remarks>
-    /// 生成時にロガーが注入されていない場合、出力先（<see cref="Log"/>）が未設定のためその場では記録できない。<br/>
+    /// 生成時にロガーが注入されていない場合、出力先（<see cref="Logger"/>）が未設定のためその場では記録できない。<br/>
     /// ロガーが設定された時点で本層の生成を出力する（記録は 1 回だけとする）。<br/>
     /// コンストラクターから注入された場合はその時点で既に記録済みであるため、本メソッドは何もしない。
     /// </remarks>
@@ -437,7 +437,7 @@ public sealed partial class MarqueePresenter
         }
 
         _createdLogged = true;
-        Log.LogPresenterCreated(Options.HandleSize, Appearance);
+        Logger.LogPresenterCreated(Options.HandleSize, Appearance);
     }
 
 
