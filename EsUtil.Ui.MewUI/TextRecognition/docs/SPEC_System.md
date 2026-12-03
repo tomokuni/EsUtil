@@ -29,7 +29,7 @@
 ```mermaid
 flowchart LR
     CORE["EsUtil.Feature.TextRecognition.Core<br/>TextRecognitionPresenter / TextRecognitionDrawPlan / TextRecognitionAppearance"]
-    UI["EsUtil.Ui.MewUI.TextRecognition<br/>TextRecognitionOverlayControl"]
+    UI["EsUtil.Ui.MewUI.TextRecognition<br/>TextRecognitionControl"]
     HOST["ホスト（アプリ）"]
     HOST -->|計画と外観を渡す| UI
     CORE -->|計画を解決する| HOST
@@ -42,7 +42,7 @@ flowchart LR
 
 | 型 | 層 | 内容 |
 | --- | --- | --- |
-| `TextRecognitionOverlayControl` | UI | 計画の矩形・文字を描く。 入力を受け取らない。 `ITextRecognitionTextMeasurer` を実装する。 |
+| `TextRecognitionControl` | UI | 計画の矩形・文字を描く。 入力を受け取らない。 `ITextRecognitionTextMeasurer` を実装する。 |
 | `TextRecognitionTextMeasurer` | UI（`internal`） | MewUI の `ITextLayout.GetCaretBounds` で文字ごとの位置を測る（描画と同じレイアウト）。 文字列と大きさごとに結果を覚える。 |
 | `PaintTo`（`internal`） | UI | 描画だけを切り出す（オフスクリーンへ描いて画素を検証する）。 |
 

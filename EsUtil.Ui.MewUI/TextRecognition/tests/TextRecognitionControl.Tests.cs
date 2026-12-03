@@ -9,14 +9,14 @@ namespace EsUtil.Ui.MewUI.TextRecognition.Tests;
 /// <b>描画計画の幾何だけでは足りない</b>: 計画が正しくても UI が矩形を描かなければ利用者には見えない。
 /// GDI バックエンドのオフスクリーンへ描いて画素を読み、<b>行の位置だけが塗られ、それ以外は覆われない</b>ことを確かめる。
 /// </remarks>
-public sealed class TextRecognitionOverlayControlTests
+public sealed class TextRecognitionControlTests
 {
     /// <summary>行の位置だけが下地で塗られ、それ以外は覆われないことを確認する。</summary>
     [Fact]
     internal void 行の位置だけを塗りそれ以外は覆わない()
     {
         const int size = 100;
-        var overlay = new TextRecognitionOverlayControl
+        var overlay = new TextRecognitionControl
         {
             Appearance = TextRecognitionAppearance.Default with
             {
@@ -42,7 +42,7 @@ public sealed class TextRecognitionOverlayControlTests
     {
         const int width = 100;
         const int height = 40;
-        var overlay = new TextRecognitionOverlayControl
+        var overlay = new TextRecognitionControl
         {
             Appearance = TextRecognitionAppearance.Default with
             {
@@ -66,7 +66,7 @@ public sealed class TextRecognitionOverlayControlTests
     [Fact]
     internal void 計画が空なら描かない()
     {
-        var overlay = new TextRecognitionOverlayControl();
+        var overlay = new TextRecognitionControl();
 
         var pixels = TestCanvas.Render(20, 20, overlay.PaintTo);
 
@@ -80,7 +80,7 @@ public sealed class TextRecognitionOverlayControlTests
     {
         const int width = 200;
         const int height = 40;
-        var overlay = new TextRecognitionOverlayControl
+        var overlay = new TextRecognitionControl
         {
             Appearance = TextRecognitionAppearance.Default with
             {

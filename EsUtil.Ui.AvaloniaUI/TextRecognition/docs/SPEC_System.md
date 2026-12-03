@@ -29,7 +29,7 @@
 ```mermaid
 flowchart LR
     CORE["EsUtil.Feature.TextRecognition.Core<br/>TextRecognitionPresenter / TextRecognitionDrawPlan / TextRecognitionAppearance"]
-    UI["EsUtil.Ui.AvaloniaUI.TextRecognition<br/>TextRecognitionOverlayControl"]
+    UI["EsUtil.Ui.AvaloniaUI.TextRecognition<br/>TextRecognitionControl"]
     HOST["ホスト（アプリ）"]
     HOST -->|計画と外観を渡す| UI
     CORE -->|計画を解決する| HOST
@@ -42,7 +42,7 @@ flowchart LR
 
 | 型 | 層 | 内容 |
 | --- | --- | --- |
-| `TextRecognitionOverlayControl` | UI | 計画の矩形・文字を描く。 入力を受け取らない。 `ITextRecognitionTextMeasurer` を実装する。 |
+| `TextRecognitionControl` | UI | 計画の矩形・文字を描く。 入力を受け取らない。 `ITextRecognitionTextMeasurer` を実装する。 |
 | `TextRecognitionTextMeasurer` | UI（`internal`） | Avalonia の `TextLayout.HitTestTextPosition` で文字ごとの位置を測る（描画と同じレイアウト）。 文字列と大きさごとに結果を覚える。 |
 
 **文字は行の領域の内側へ、計画の `TextX` / `TextY` から描きます**（位置はコアが実測して決めるため、UI 側で中央へ寄せません。 UI が寄せると選択の矩形と文字がずれます。 実測 2026-12-03）。

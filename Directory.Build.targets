@@ -106,10 +106,13 @@
            Code="DEP0002"
            Text="依存関係違反: EsUtil.Platform.Core.Windows は EsUtil.Platform.Core だけを参照できます（違反: @(_SeBad2->'%(Name)', ', ')）。 規則は .github/依存関係.md §3。" />
 
-    <!-- R3: 機能アセンブリは EsUtil.Platform.Core と、再利用可能な文字の計算層（EsUtil.Feature.StyledText.Core）だけを参照する -->
+    <!-- R3: 機能アセンブリは EsUtil.Platform.Core と、再利用可能な文字の計算層（EsUtil.Feature.StyledText.Core）だけを参照する。
+         例外は文字認識のコアだけ: エンジンの選択（優先順・指定・フォールバック）を単一所有するため、
+         同じ機能のエンジン実装（OneOcr / RapidOcr）を参照する（EsUtil/Feature.TextRecognition.Core）。 -->
     <ItemGroup Condition="'$(_SeIsTestOrSample)' != 'true' And '$(_SeIsFeatureCore)' == 'true'">
       <_SeBad3 Include="@(_SeRef)"
                Exclude="@(_SeRef->WithMetadataValue('Name', 'EsUtil.Platform.Core'));@(_SeRef->WithMetadataValue('Name', 'EsUtil.Feature.StyledText.Core'))" />
+      <_SeBad3 Remove="@(_SeBad3)" Condition="'$(MSBuildProjectName)' == 'EsUtil.Feature.TextRecognition.Core' And ('%(Name)' == 'EsUtil.Feature.TextRecognition.OneOcr' Or '%(Name)' == 'EsUtil.Feature.TextRecognition.RapidOcr')" />
     </ItemGroup>
     <Error Condition="'@(_SeBad3)' != ''"
            Code="DEP0003"
@@ -128,6 +131,9 @@
       <_SeAllowed5 Include="@(_SeRef)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Name)', '^EsUtil\.Feature\.[A-Za-z][A-Za-z0-9]*(\.Core)?$'))" />
       <!-- 同一 UI の別コントロール（構成部品。 例: Annotation は色の選択に ColorSelector を使う） -->
       <_SeAllowed5 Include="@(_SeRef)" Condition="$([System.String]::Copy('%(Name)').StartsWith('$(_SeUiPlatformPrefix).')) And $([System.Text.RegularExpressions.Regex]::IsMatch('%(Name)', '^EsUtil\.Ui\.[A-Za-z0-9]+\.[A-Za-z0-9]+$'))" />
+      <!-- 文字認識のコントロールは、コアが公開面に出すエンジン実装（OneOcr / RapidOcr）を推移参照で解決する。
+           エンジンの選択はコアが単一所有するため、コントロールが直接使う型は無い -->
+      <_SeAllowed5 Include="@(_SeRef)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '^EsUtil\.Ui\.[A-Za-z0-9]+\.TextRecognition$')) And ('%(Name)' == 'EsUtil.Feature.TextRecognition.OneOcr' Or '%(Name)' == 'EsUtil.Feature.TextRecognition.RapidOcr')" />
       <_SeBad5 Include="@(_SeRef)" Exclude="@(_SeAllowed5)" />
     </ItemGroup>
     <Error Condition="'@(_SeBad5)' != ''"

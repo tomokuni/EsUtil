@@ -10,7 +10,7 @@ namespace EsUtil.Ui.WinForms.TextRecognition.Tests;
 /// GDI+ のビットマップへ描いて画素を読み、<b>行の位置だけが塗られ、それ以外は背景のまま</b>であることと、
 /// 行の位置に文字が描かれることを確かめる。
 /// </remarks>
-public sealed class TextRecognitionOverlayControlTests
+public sealed class TextRecognitionControlTests
 {
     /// <summary>テストで使う背景色（既定のコントロール色に依存しない）。</summary>
     private static readonly DrawingColor s_background = DrawingColor.FromArgb(255, 10, 20, 30);
@@ -77,9 +77,9 @@ public sealed class TextRecognitionOverlayControlTests
     /// <summary>テスト用の重ね表示を作る（行の下地を緑・背景を暗い色にする）。</summary>
     /// <param name="plan">描画する計画。</param>
     /// <returns>重ね表示。 破棄は呼び出し側。</returns>
-    private static TextRecognitionOverlayControl CreateOverlay(TextRecognitionDrawPlan plan)
+    private static TextRecognitionControl CreateOverlay(TextRecognitionDrawPlan plan)
     {
-        var overlay = new TextRecognitionOverlayControl
+        var overlay = new TextRecognitionControl
         {
             Appearance = TextRecognitionAppearance.Default with
             {
@@ -96,7 +96,7 @@ public sealed class TextRecognitionOverlayControlTests
     /// <summary>重ね表示をビットマップへ描く。</summary>
     /// <param name="overlay">描く重ね表示。</param>
     /// <returns>描いたビットマップ。 破棄は呼び出し側。</returns>
-    private static Bitmap Paint(TextRecognitionOverlayControl overlay)
+    private static Bitmap Paint(TextRecognitionControl overlay)
     {
         const int size = 200;
 

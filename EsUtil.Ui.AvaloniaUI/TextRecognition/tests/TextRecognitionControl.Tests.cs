@@ -15,7 +15,7 @@ namespace EsUtil.Ui.AvaloniaUI.TextRecognition.Tests;
 /// 行の位置に文字が描かれることを確かめる。
 /// </remarks>
 [Collection("AvaloniaHeadless")]
-public sealed class TextRecognitionOverlayControlTests
+public sealed class TextRecognitionControlTests
 {
     /// <summary>行の位置だけが下地で塗られ、それ以外は覆われないことを確認する。</summary>
     [AvaloniaFact]
@@ -23,7 +23,7 @@ public sealed class TextRecognitionOverlayControlTests
     {
         const int size = 100;
         const int stride = size * 4;
-        var overlay = new TextRecognitionOverlayControl
+        var overlay = new TextRecognitionControl
         {
             Width = size,
             Height = size,
@@ -85,9 +85,9 @@ public sealed class TextRecognitionOverlayControlTests
             ]);
 
         var presenter = new TextRecognitionPresenter();
-        var measurer = new TextRecognitionOverlayControl();
+        var measurer = new TextRecognitionControl();
         var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, displayWidth, displayHeight), null, measurer);
-        var overlay = new TextRecognitionOverlayControl
+        var overlay = new TextRecognitionControl
         {
             Width = displayWidth,
             Height = displayHeight,
@@ -147,7 +147,7 @@ public sealed class TextRecognitionOverlayControlTests
         const int width = 100;
         const int height = 40;
         const int stride = width * 4;
-        var overlay = new TextRecognitionOverlayControl
+        var overlay = new TextRecognitionControl
         {
             Width = width,
             Height = height,
@@ -204,7 +204,7 @@ public sealed class TextRecognitionOverlayControlTests
         var document = new TextRecognitionDocument(width, height, "ja", "test", [line]);
 
         var presenter = new TextRecognitionPresenter();
-        var measurer = new TextRecognitionOverlayControl
+        var measurer = new TextRecognitionControl
         {
             Appearance = presenter.Appearance with
             {
@@ -275,7 +275,7 @@ public sealed class TextRecognitionOverlayControlTests
     {
         const int size = 20;
         const int stride = size * 4;
-        var overlay = new TextRecognitionOverlayControl { Width = size, Height = size };
+        var overlay = new TextRecognitionControl { Width = size, Height = size };
 
         overlay.Measure(new Size(size, size));
         overlay.Arrange(new Rect(0, 0, size, size));

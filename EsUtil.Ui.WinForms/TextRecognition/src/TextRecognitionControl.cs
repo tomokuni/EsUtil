@@ -1,0 +1,440 @@
+using System.ComponentModel;
+using System.Drawing.Drawing2D;
+using EsUtil.Feature.TextRecognition.RapidOcr;
+using EsUtil.Platform.Core.Coord;
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Ocr;
+using EsUtil.Ui.WinForms.Interop;
+using EsUtil.Ui.WinForms.Interop.Imaging;
+using DrawingBitmap = System.Drawing.Bitmap;
+using DrawingBrush = System.Drawing.SolidBrush;
+using DrawingFont = System.Drawing.Font;
+
+namespace EsUtil.Ui.WinForms.TextRecognition;
+
+/// <summary>画像を文字認識し、その結果を画像の上へ重ねて表示するコントロール（WinForms 版）。</summary>
+/// <remarks>
+/// <b>認識も表示も本コントロールが行う</b>: ホストは画像（<see cref="Source"/>）と、画像の表示矩形
+/// （<see cref="SourceBounds"/>）を設定し、<see cref="RecognizeAsync"/> を呼ぶだけでよい。<br/>
+/// <b>画像も自分で描く</b>: WinForms のコントロールは下の兄弟コントロールと合成できないため、
+/// 画像の上へ重ねるには自分の面へ画像を描いてから塗る（<see cref="Source"/> を設定した場合だけ）。<br/>
+/// <b>判断と計算はコアが持つ</b>: エンジンの選択・前処理・行の組み立て・選択の範囲・描画計画は
+/// <see cref="TextRecognitionSession"/>（`EsUtil.Feature.TextRecognition.Core`）が単一所有する。 本クラスは
+/// GDI+ への写像と、入力の転送だけを行う。<br/>
+/// <b>文字はコアが決めた位置（TextX / TextY）から描く</b>（UI 側で中央へ寄せると選択の矩形とずれる）。
+/// </remarks>
+public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasurer
+{
+    /// <summary>マウス入力を下のコントロールへ通す拡張スタイル（<c>WS_EX_TRANSPARENT</c>）。</summary>
+    /// <remarks>
+    /// <see cref="Control.Enabled"/> = false だけでは入力が親へ渡り、下のコントロール（ズーム・パン）が操作できない。
+    /// </remarks>
+    private const int WsExTransparent = 0x20;
+
+    /// <summary>文字の描画に使うフォントのキャッシュ（大きさごとに 1 つ）。</summary>
+    private readonly Dictionary<double, DrawingFont> _fonts = [];
+
+    /// <summary>文字の実寸を測る仕組み（初回の測定で作る）。</summary>
+    private TextRecognitionTextMeasurer? _measurer;
+
+    private TextRecognitionSession _session;
+    private TextRecognitionDrawPlan _plan = TextRecognitionDrawPlan.Empty;
+    private EsReadOnlyBitmap? _source;
+    private DrawingBitmap? _image;
+    private EsRect? _sourceBounds;
+
+    /// <summary>文字認識のコントロールを初期化する。</summary>
+    public TextRecognitionControl()
+    {
+        SetStyle(
+            ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer,
+            true);
+        Enabled = false;
+        Visible = false;
+        _session = CreateSession();
+    }
+
+    /// <summary>結果・選択・計画が変わったときに発生する。</summary>
+    public event EventHandler? Changed;
+
+    /// <inheritdoc />
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            var parameters = base.CreateParams;
+            parameters.ExStyle |= WsExTransparent;
+            return parameters;
+        }
+    }
+
+    /// <summary>認識と表示の状態を取得または設定する（ホストが共有する場合に差し替える）。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public TextRecognitionSession Session
+    {
+        get => _session;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (ReferenceEquals(_session, value))
+            {
+                return;
+            }
+
+            _session.Changed -= OnSessionChanged;
+            _session = value;
+            _session.Changed += OnSessionChanged;
+            _session.Measurer ??= this;
+            RefreshPlan();
+        }
+    }
+
+    /// <summary>認識する画像を取得または設定する。</summary>
+    /// <value>null の場合は認識せず、画像も描かない。 破棄は設定した側が行う。</value>
+    /// <remarks><b>複製は設定したときだけ</b>行う（描画のたびに全面を複製しない）。</remarks>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public EsReadOnlyBitmap? Source
+    {
+        get => _source;
+        set
+        {
+            if (ReferenceEquals(_source, value))
+            {
+                return;
+            }
+
+            _source = value;
+            _image?.Dispose();
+            _image = value is null ? null : EsBitmapDrawingInterop.ToDrawingBitmap(value);
+            _session.Clear();
+            Invalidate();
+        }
+    }
+
+    /// <summary>画像の表示矩形（DIP）を取得または設定する。</summary>
+    /// <value>null の場合は画像を描かない。</value>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public EsRect? SourceBounds
+    {
+        get => _sourceBounds;
+        set
+        {
+            _sourceBounds = value;
+            if (value is { } rect)
+            {
+                _session.ImageDisplayRect = rect;
+            }
+
+            Invalidate();
+        }
+    }
+
+    /// <summary>画像の無い部分を埋める色を取得または設定する。</summary>
+    /// <value>既定は <see cref="SystemColors.Control"/>。</value>
+    /// <remarks>コントロールは透明にできないため、面全体をこの色で埋めてから画像と計画を描く。</remarks>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Color BackgroundColor { get; set; } = SystemColors.Control;
+
+    /// <summary>文字の描画に使う基準のフォントを取得または設定する。</summary>
+    /// <value>既定は <see cref="Control.DefaultFont"/>。 文字の大きさは行ごとにこのフォントから作る。</value>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public DrawingFont BaseFont { get; set; } = DefaultFont;
+
+    /// <summary>指定するエンジンを取得または設定する。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public TextRecognitionEngine Engine
+    {
+        get => _session.Engine;
+        set => _session.Engine = value;
+    }
+
+    /// <summary>実際に使うエンジンを取得する。</summary>
+    public TextRecognitionEngine ActiveEngine => _session.ActiveEngine;
+
+    /// <summary>実際に使うエンジンの表示名を取得する。</summary>
+    public string ActiveEngineName => _session.ActiveEngineName;
+
+    /// <summary>認識を実行できるかどうかを取得する。</summary>
+    public bool IsAvailable => _session.IsAvailable;
+
+    /// <summary>認識した結果を取得する。</summary>
+    public TextRecognitionDocument? Document => _session.Document;
+
+    /// <summary>選択の範囲を取得または設定する。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public TextRecognitionTextRange? Selection
+    {
+        get => _session.Selection;
+        set => _session.Selection = value;
+    }
+
+    /// <summary>重ね表示の外観を取得または設定する。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public TextRecognitionAppearance Appearance
+    {
+        get => _session.Appearance;
+        set
+        {
+            _session.Appearance = value;
+            Invalidate();
+        }
+    }
+
+    /// <summary>表示する計画を取得または設定する。</summary>
+    /// <remarks>行が 1 つも無い場合は非表示にする（下のコントロールの操作を妨げない）。</remarks>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public TextRecognitionDrawPlan Plan
+    {
+        get => _plan;
+        set
+        {
+            _plan = value ?? TextRecognitionDrawPlan.Empty;
+            Visible = !_plan.Lines.IsDefaultOrEmpty;
+            Invalidate();
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>画像を文字認識し、結果を重ねて表示する。</summary>
+    /// <param name="cancellationToken">処理の取り消し。</param>
+    /// <returns>認識結果。 実行できない・認識できなかった場合は null。</returns>
+    /// <exception cref="InvalidOperationException"><see cref="Source"/> が設定されていない場合。</exception>
+    public Task<TextRecognitionDocument?> RecognizeAsync(CancellationToken cancellationToken = default)
+    {
+        if (_source is not { } image)
+        {
+            throw new InvalidOperationException("認識する画像（Source）が設定されていません。");
+        }
+
+        return _session.RecognizeAsync(image, TextRecognitionMode.Region, cancellationToken);
+    }
+
+    /// <summary>保存済みの結果を読み込む。</summary>
+    /// <param name="imagePath">元画像のパス。</param>
+    /// <returns>読み込めた場合は <see langword="true"/>。</returns>
+    public bool TryLoadForImage(string imagePath) => _session.TryLoadForImage(imagePath);
+
+    /// <summary>結果を保存する。</summary>
+    /// <param name="imagePath">元画像のパス。</param>
+    public void SaveForImage(string imagePath) => _session.SaveForImage(imagePath);
+
+    /// <summary>コピーする文字列を求める（選択があればその範囲、無ければ全体）。</summary>
+    public string GetText() => _session.GetText();
+
+    /// <summary>指定した取り出し方で文字列を求める。</summary>
+    public string GetText(TextRecognitionMode mode, EsPointInt? clickPoint = null)
+        => _session.GetText(mode, clickPoint);
+
+    /// <summary>すべてを選択する。</summary>
+    public void SelectAll() => _session.SelectAll();
+
+    /// <summary>選択を解除する。</summary>
+    public void ClearSelection() => _session.ClearSelection();
+
+    /// <summary>押した位置から文字の選択を始める。</summary>
+    public bool BeginSelection(EsPoint displayPoint) => _session.BeginSelection(displayPoint);
+
+    /// <summary>ドラッグ中の位置まで選択を広げる。</summary>
+    public void ExtendSelection(EsPoint displayPoint) => _session.ExtendSelection(displayPoint);
+
+    /// <summary>押した位置の語を選ぶ（ダブルクリック相当）。</summary>
+    public bool SelectWordAt(EsPoint displayPoint) => _session.SelectWordAt(displayPoint);
+
+    /// <summary>RapidOCR のモデルと DLL が揃っているかを取得する。</summary>
+    public RapidOcrAssetStatus GetRapidOcrStatus() => _session.GetRapidOcrStatus();
+
+    /// <summary>RapidOCR のモデルと DLL を取得する。</summary>
+    public Task<RapidOcrAssetStatus> DownloadRapidOcrAsync(
+        IProgress<RapidOcrDownloadProgress>? progress = null,
+        CancellationToken cancellationToken = default)
+        => _session.DownloadRapidOcrAsync(progress, cancellationToken);
+
+    /// <summary>可用性を測り直す。</summary>
+    public TextRecognitionAvailability RefreshAvailability() => _session.RefreshAvailability();
+
+    /// <inheritdoc />
+    public TextRecognitionTextMetrics Measure(string text, double fontSize)
+    {
+        _measurer ??= new TextRecognitionTextMeasurer(GetFont);
+        return _measurer.Measure(text, fontSize);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+
+        base.OnPaint(e);
+
+        PaintTo(e.Graphics, ClientSize, (float)DpiScaler.ToScaling(DeviceDpi));
+    }
+
+    /// <summary>面へ計画を描く。</summary>
+    /// <param name="graphics">描画先。</param>
+    /// <param name="clientSize">面の大きさ（物理ピクセル）。</param>
+    /// <param name="scaling">DIP から物理ピクセルへの倍率。</param>
+    /// <remarks>
+    /// <b>描画だけを切り出す</b>: ウィンドウ（ハンドル）を作らずに画素を検証できるようにするため、
+    /// <see cref="OnPaint"/> からもテストからも本メソッドを呼ぶ。
+    /// </remarks>
+    internal void PaintTo(Graphics graphics, Size clientSize, float scaling)
+    {
+        ArgumentNullException.ThrowIfNull(graphics);
+
+        graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+        graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+        var state = graphics.Save();
+        try
+        {
+            graphics.ScaleTransform(scaling, scaling);
+
+            // 面の下（画像の外側）を背景色で埋める（コントロールは透明にできない）
+            using (var background = new DrawingBrush(BackgroundColor))
+            {
+                graphics.FillRectangle(background, 0, 0, clientSize.Width / scaling, clientSize.Height / scaling);
+            }
+
+            if (_image is { } image && _sourceBounds is { } area)
+            {
+                graphics.DrawImage(image, area.ToRectangleF());
+            }
+
+            DrawPlan(graphics);
+        }
+        finally
+        {
+            graphics.Restore(state);
+        }
+    }
+
+    /// <summary>本コントロール専用の状態を作る。</summary>
+    /// <returns>文字認識の状態。</returns>
+    private TextRecognitionSession CreateSession()
+    {
+        var session = new TextRecognitionSession(new TextRecognitionCore(new TextRecognizerFactory()))
+        {
+            Measurer = this,
+        };
+        session.Changed += OnSessionChanged;
+        return session;
+    }
+
+    /// <summary>状態の変化を計画へ反映する。</summary>
+    private void OnSessionChanged(object? sender, EventArgs e) => RefreshPlan();
+
+    /// <summary>計画を作り直して再描画を予約する。</summary>
+    private void RefreshPlan()
+    {
+        _plan = _session.ResolvePlan();
+        Visible = !_plan.Lines.IsDefaultOrEmpty;
+        Invalidate();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>行の下地・選択・枠線・文字を描く。</summary>
+    /// <param name="graphics">描画先（DIP）。</param>
+    private void DrawPlan(Graphics graphics)
+    {
+        if (_plan.Lines.IsDefaultOrEmpty)
+        {
+            return;
+        }
+
+        var appearance = _session.Appearance;
+
+        // 行の下地 → 選択 → 枠線 → 文字（順序は TextRecognitionDrawPlan が定める外部仕様）
+        using (var line = new DrawingBrush(appearance.LineBackgroundColor))
+        {
+            foreach (var item in _plan.Lines)
+            {
+                graphics.FillRectangle(line, item.Bounds.ToRectangleF());
+            }
+        }
+
+        using (var selection = new DrawingBrush(appearance.SelectionColor))
+        {
+            foreach (var rect in _plan.SelectionRects)
+            {
+                graphics.FillRectangle(selection, rect.ToRectangleF());
+            }
+        }
+
+        if (_plan.BorderThickness > 0)
+        {
+            using var border = new Pen(appearance.BorderColor, (float)_plan.BorderThickness);
+            foreach (var item in _plan.Lines)
+            {
+                graphics.DrawRectangle(border, item.Bounds.ToRectangleF());
+            }
+        }
+
+        using var text = new DrawingBrush(appearance.TextColor);
+        using var format = TextRecognitionTextMeasurer.CreateFormat(measurable: false);
+
+        foreach (var item in _plan.Lines)
+        {
+            if (string.IsNullOrEmpty(item.Text))
+            {
+                continue;
+            }
+
+            var bounds = item.Bounds.ToRectangleF();
+            var clip = graphics.Clip;
+            try
+            {
+                // 行の領域の外へはみ出さない（認識した文字列の幅は元画像と一致しない）
+                graphics.SetClip(bounds);
+                graphics.DrawString(
+                    item.Text,
+                    GetFont(item.FontSize),
+                    text,
+                    new PointF((float)item.TextX, (float)item.TextY),
+                    format);
+            }
+            finally
+            {
+                graphics.Clip = clip;
+            }
+        }
+    }
+
+    /// <summary>大きさに対応するフォントを取得する（初回だけ生成する）。</summary>
+    /// <param name="fontSize">文字の大きさ（DIP）。</param>
+    /// <returns>フォント。</returns>
+    private DrawingFont GetFont(double fontSize)
+    {
+        if (_fonts.TryGetValue(fontSize, out var cached))
+        {
+            return cached;
+        }
+
+        var font = new DrawingFont(
+            BaseFont.FontFamily,
+            Math.Max(1, (float)fontSize),
+            BaseFont.Style,
+            GraphicsUnit.Pixel);
+        _fonts[fontSize] = font;
+        return font;
+    }
+
+    /// <inheritdoc />
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            foreach (var font in _fonts.Values)
+            {
+                font.Dispose();
+            }
+
+            _fonts.Clear();
+            _image?.Dispose();
+            _image = null;
+        }
+
+        base.Dispose(disposing);
+    }
+}

@@ -25,6 +25,7 @@
     <Project Path="Marquee/tests/EsUtil.Ui.AvaloniaUI.Marquee.Tests.csproj" />
   </Folder>
   <Folder Name="/TextRecognition/">
+    <Project Path="TextRecognition/sample/EsUtil.Ui.AvaloniaUI.TextRecognition.Sample.csproj" />
     <Project Path="TextRecognition/src/EsUtil.Ui.AvaloniaUI.TextRecognition.csproj" />
     <Project Path="TextRecognition/tests/EsUtil.Ui.AvaloniaUI.TextRecognition.Tests.csproj" />
   </Folder>

@@ -29,7 +29,7 @@
 ```mermaid
 flowchart LR
     CORE["EsUtil.Feature.TextRecognition.Core<br/>TextRecognitionPresenter / TextRecognitionDrawPlan / TextRecognitionAppearance"]
-    UI["EsUtil.Ui.WinUI3.TextRecognition<br/>TextRecognitionOverlayControl"]
+    UI["EsUtil.Ui.WinUI3.TextRecognition<br/>TextRecognitionControl"]
     HOST["ホスト（アプリ）"]
     HOST -->|計画と外観を渡す| UI
     CORE -->|計画を解決する| HOST
@@ -42,7 +42,7 @@ flowchart LR
 
 | 型 | 層 | 内容 |
 | --- | --- | --- |
-| `TextRecognitionOverlayControl` | UI | 計画の矩形・文字を描く。 入力を受け取らない。 `ITextRecognitionTextMeasurer` を実装する。 |
+| `TextRecognitionControl` | UI | 計画の矩形・文字を描く。 入力を受け取らない。 `ITextRecognitionTextMeasurer` を実装する。 |
 | `TextRecognitionTextMeasurer` | UI（`internal`） | `TextBlock` の実測で文字ごとの幅を測り、合計を実寸の幅へ合わせる。 文字列と大きさごとに結果を覚える。 |
 | `TextRecognitionShapePlan` / `TextRecognitionShape` / `TextRecognitionShapeKind` | UI（`internal`） | 計画から XAML の要素の並びを解決する（行の下地 → 選択 → 枠線 → 文字）。 |
 

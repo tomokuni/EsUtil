@@ -6,23 +6,23 @@
 
 - [1. 概要](#1-概要)
 - [2. 型一覧](#2-型一覧)
-- [3. TextRecognitionOverlayControl](#3-textrecognitionoverlaycontrol)
+- [3. TextRecognitionControl](#3-textrecognitioncontrol)
 - [4. 使用例](#4-使用例)
 
 ---
 
 ## 1. 概要
 
-`TextRecognitionOverlayControl` は `TextRecognitionDrawPlan`（描画計画）を表示するだけのコントロールです。
+`TextRecognitionControl` は `TextRecognitionDrawPlan`（描画計画）を表示するだけのコントロールです。
 位置・文字の大きさ・選択の矩形・色は `EsUtil.Feature.TextRecognition.Core` が単一所有し、本コントロールは計算・判断・文言を持ちません。
 
 ## 2. 型一覧
 
 | 型 | 種別 | 内容 |
 | --- | --- | --- |
-| `TextRecognitionOverlayControl` | クラス（公開） | 描画計画を重ねて表示するコントロール。 入力は受け取らない。 `ITextRecognitionTextMeasurer` も実装する。 |
+| `TextRecognitionControl` | クラス（公開） | 描画計画を重ねて表示するコントロール。 入力は受け取らない。 `ITextRecognitionTextMeasurer` も実装する。 |
 
-## 3. TextRecognitionOverlayControl
+## 3. TextRecognitionControl
 
 | メンバー | 型 | 既定 | 内容 |
 | --- | --- | --- | --- |

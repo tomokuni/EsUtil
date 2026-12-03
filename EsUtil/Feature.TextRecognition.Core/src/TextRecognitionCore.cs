@@ -4,6 +4,7 @@ using EsUtil.Feature.TextRecognition.Core.Imaging;
 using EsUtil.Feature.TextRecognition.Core.Language;
 using EsUtil.Feature.TextRecognition.Core.Logging;
 using EsUtil.Feature.TextRecognition.Core.Text;
+using EsUtil.Feature.TextRecognition.RapidOcr;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -27,11 +28,33 @@ namespace EsUtil.Feature.TextRecognition;
 /// </remarks>
 public sealed class TextRecognitionCore
 {
-    private readonly ITextRecognizer _recognizer;
+    /// <summary>エンジンを固定した場合の実装（テストや独自の実装向け）。</summary>
+    private readonly ITextRecognizer? _fixedRecognizer;
+
+    /// <summary>エンジンを選ぶ仕組み（エンジンの指定と可用性を持つ）。</summary>
+    private readonly TextRecognizerFactory? _factory;
+
     private ILogger _logger;
     private readonly TextRecognitionOptions _options;
 
-    /// <summary>文字認識の窓口を初期化する。</summary>
+    /// <summary>文字認識の窓口を初期化する（エンジンは <see cref="TextRecognizerFactory"/> が選ぶ）。</summary>
+    /// <param name="factory">エンジンを選ぶ仕組み。</param>
+    /// <param name="logger">ロガー。 null の場合は何も記録しない（後から <see cref="Logger"/> でも設定できる）。</param>
+    /// <param name="options">調整値。 null の場合は <see cref="TextRecognitionOptions.Default"/>。</param>
+    /// <exception cref="ArgumentNullException"><paramref name="factory"/> が null の場合。</exception>
+    public TextRecognitionCore(
+        TextRecognizerFactory factory,
+        ILogger? logger = null,
+        TextRecognitionOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        _factory = factory;
+        _logger = logger ?? NullLogger.Instance;
+        _options = (options ?? TextRecognitionOptions.Default).Normalize();
+        _factory.Logger = _logger;
+    }
+
+    /// <summary>文字認識の窓口を初期化する（エンジンを固定する。 テストや独自の実装向け）。</summary>
     /// <param name="recognizer">文字を認識する手段。</param>
     /// <param name="logger">ロガー。 null の場合は何も記録しない（後から <see cref="Logger"/> でも設定できる）。</param>
     /// <param name="options">調整値。 null の場合は <see cref="TextRecognitionOptions.Default"/>。</param>
@@ -42,17 +65,65 @@ public sealed class TextRecognitionCore
         TextRecognitionOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(recognizer);
-        _recognizer = recognizer;
+        _fixedRecognizer = recognizer;
         _logger = logger ?? NullLogger.Instance;
         _options = (options ?? TextRecognitionOptions.Default).Normalize();
     }
 
+    /// <summary>認識に使う手段を取得する（エンジンの指定が変われば作り直す）。</summary>
+    private ITextRecognizer Recognizer => _fixedRecognizer ?? _factory!.Create();
+
+    /// <summary>指定するエンジンを取得または設定する。</summary>
+    /// <value>既定は <see cref="TextRecognitionEngine.Auto"/>（優先順に利用できるものを試す）。</value>
+    /// <remarks>エンジンを固定した場合（<see cref="ITextRecognizer"/> を渡した場合）は常に <see cref="TextRecognitionEngine.Auto"/> です。</remarks>
+    public TextRecognitionEngine Engine
+    {
+        get => _factory?.Engine ?? TextRecognitionEngine.Auto;
+        set
+        {
+            if (_factory is not null)
+            {
+                _factory.Engine = value;
+            }
+        }
+    }
+
+    /// <summary>実際に使うエンジンを取得する。</summary>
+    /// <value>指定が自動の場合は最初に利用できるエンジン（どれも使えない場合は <see cref="TextRecognitionEngine.Auto"/>）。</value>
+    public TextRecognitionEngine ActiveEngine => _factory?.ActiveEngine ?? TextRecognitionEngine.Auto;
+
+    /// <summary>実際に使うエンジンの表示名を取得する。</summary>
+    public string ActiveEngineName => _factory is null
+        ? EngineName
+        : TextRecognitionEngines.GetDisplayName(ActiveEngine);
+
     /// <summary>認識に使うエンジンの名前を取得する。</summary>
-    public string EngineName => _recognizer.EngineName;
+    public string EngineName => Recognizer.EngineName;
 
     /// <summary>認識を実行できるかどうかと、使える言語を取得する。</summary>
     /// <returns>利用可否・言語・長辺の上限。</returns>
-    public TextRecognitionAvailability Availability => _recognizer.GetAvailability();
+    public TextRecognitionAvailability Availability => Recognizer.GetAvailability();
+
+    /// <summary>すべてのエンジンの可用性を測り直し、キャッシュを更新する。</summary>
+    /// <returns>測り直したあとの、実際に使うエンジンの可用性。</returns>
+    public TextRecognitionAvailability RefreshAvailability()
+        => _factory?.RefreshAvailability() ?? Recognizer.GetAvailability();
+
+    /// <summary>RapidOCR のモデルと DLL が揃っているかを取得する。</summary>
+    /// <returns>揃っているかと、置き場所。</returns>
+    public RapidOcrAssetStatus GetRapidOcrStatus()
+        => _factory?.GetRapidOcrStatus() ?? RapidOcrAssets.GetStatus(TextRecognizerFactory.DefaultRapidOcrOptions);
+
+    /// <summary>RapidOCR のモデルと DLL を取得する。</summary>
+    /// <param name="progress">取得の進み具合（不要な場合は null）。</param>
+    /// <param name="cancellationToken">処理の取り消し。</param>
+    /// <returns>取得後の状態。</returns>
+    public Task<RapidOcrAssetStatus> DownloadRapidOcrAsync(
+        IProgress<RapidOcrDownloadProgress>? progress = null,
+        CancellationToken cancellationToken = default)
+        => _factory is null
+            ? RapidOcrAssets.DownloadAsync(TextRecognizerFactory.DefaultRapidOcrOptions, progress, cancellationToken)
+            : _factory.DownloadRapidOcrAsync(progress, cancellationToken);
 
     /// <summary>実際に使う調整値を取得する。</summary>
     public TextRecognitionOptions Options => _options;
@@ -62,7 +133,14 @@ public sealed class TextRecognitionCore
     public ILogger Logger
     {
         get => _logger;
-        set => _logger = value ?? NullLogger.Instance;
+        set
+        {
+            _logger = value ?? NullLogger.Instance;
+            if (_factory is not null)
+            {
+                _factory.Logger = _logger;
+            }
+        }
     }
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
@@ -98,7 +176,8 @@ public sealed class TextRecognitionCore
     {
         ArgumentNullException.ThrowIfNull(image);
 
-        var availability = _recognizer.GetAvailability();
+        var recognizer = Recognizer;
+        var availability = recognizer.GetAvailability();
         var language = TextRecognitionLanguageSelection.Select(availability.Languages, _options.PreferredLanguageTags);
         if (language is null)
         {
@@ -110,14 +189,14 @@ public sealed class TextRecognitionCore
         try
         {
             // 前処理（強調）の強さはエンジンが自分の得意な値を宣言できる（無ければ呼び出し側の設定）
-            var sharpen = (_recognizer as IOcrEngine)?.PreferredSharpenAmount ?? _options.SharpenAmount;
+            var sharpen = (recognizer as IOcrEngine)?.PreferredSharpenAmount ?? _options.SharpenAmount;
             prepared = OcrImagePreparation.Prepare(
-                image, mode, _options, _recognizer.MaxImageDimension, sharpen);
+                image, mode, _options, recognizer.MaxImageDimension, sharpen);
             _logger.LogPrepared(prepared.ScaleX, prepared.Image.Width, prepared.Image.Height);
 
             prepared.Image.SetReadOnly();
             using var readOnly = EsReadOnlyBitmap.FromBitmap(prepared.Image);
-            var result = await _recognizer.RecognizeAsync(readOnly, language, cancellationToken).ConfigureAwait(false);
+            var result = await recognizer.RecognizeAsync(readOnly, language, cancellationToken).ConfigureAwait(false);
             if (result is null)
             {
                 _logger.LogNotRecognized();

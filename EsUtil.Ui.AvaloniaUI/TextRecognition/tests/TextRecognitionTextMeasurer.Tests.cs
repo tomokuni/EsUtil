@@ -3,7 +3,7 @@ using Xunit;
 
 namespace EsUtil.Ui.AvaloniaUI.TextRecognition.Tests;
 
-/// <summary>重ねて描く文字の実測（<see cref="TextRecognitionOverlayControl.Measure"/>）の検証。</summary>
+/// <summary>重ねて描く文字の実測（<see cref="TextRecognitionControl.Measure"/>）の検証。</summary>
 /// <remarks>
 /// <b>文字の境界が文字数ぶん返る</b>ことを確かめる（選択の矩形と押した位置の判定がこの位置だけを使うため、
 /// 数が足りないと選択が行の端へ張り付く）。
@@ -14,7 +14,7 @@ public sealed class TextRecognitionTextMeasurerTests
     [AvaloniaFact]
     internal void Measure_returns_monotonic_offsets()
     {
-        var overlay = new TextRecognitionOverlayControl();
+        var overlay = new TextRecognitionControl();
         const string text = "abcあい";
 
         var metrics = overlay.Measure(text, 20);
@@ -40,5 +40,5 @@ public sealed class TextRecognitionTextMeasurerTests
     /// <summary>空の文字列は空の実測になることを確認する。</summary>
     [AvaloniaFact]
     internal void Measure_returns_empty_for_empty_text()
-        => Assert.Equal(0, new TextRecognitionOverlayControl().Measure("", 20).Length);
+        => Assert.Equal(0, new TextRecognitionControl().Measure("", 20).Length);
 }
