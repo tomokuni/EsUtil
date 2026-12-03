@@ -79,17 +79,6 @@ public sealed partial class MarqueeControl : Canvas
         typeof(MarqueeControl),
         new PropertyMetadata(null, OnHighlightSourceRectChanged));
 
-    /// <summary><see cref="ClientToPixelScaling"/> プロパティ（DIP → 物理ピクセルのスケーリング係数）。</summary>
-    /// <remarks>
-    /// 描画の倍率は描画面の実寸と割り当て領域の比から求めるため、本値が使われるのは割り当て領域が未確定の場合だけである<br/>
-    /// （値はホストが現在の表示倍率を読むためにも公開する。 表示倍率の変化へは XAML のルートの変更通知で追従する）。
-    /// </remarks>
-    public static readonly DependencyProperty ClientToPixelScalingProperty = DependencyProperty.Register(
-        nameof(ClientToPixelScaling),
-        typeof(double),
-        typeof(MarqueeControl),
-        new PropertyMetadata(DpiScaler.StandardScaling, OnAffectsRenderChanged));
-
     /// <summary><see cref="ClientToSourceScaling"/> プロパティ（座標変換ポートへ適用する倍率）。</summary>
     /// <remarks>
     /// <see cref="SetCoordTransform"/> でポートを設定した場合は使用しない（等倍スケール専用の簡易指定）。<br/>
@@ -296,14 +285,6 @@ public sealed partial class MarqueeControl : Canvas
             _marquee.SizeLabelDisplayScalingProvider = value;
             InvalidateRender();
         }
-    }
-
-    /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数を取得または設定する。</summary>
-    /// <value>スケーリング係数。 表示倍率の変化（XAML のルートの変更通知）で自動更新される。</value>
-    public double ClientToPixelScaling
-    {
-        get => (double)GetValue(ClientToPixelScalingProperty);
-        set => SetValue(ClientToPixelScalingProperty, value);
     }
 
     /// <summary>現在の選択状態のスナップショットを取得する（ポーリング不要の完全状態）。</summary>
@@ -582,13 +563,8 @@ public sealed partial class MarqueeControl : Canvas
         control.InvalidateRender();
     }
 
-    /// <summary>適用先を持たない値（表示倍率）の変更を処理する（再描画だけを要求する）。</summary>
-    /// <param name="sender">変更されたコントロール。</param>
-    /// <param name="args">変更前後の値。</param>
-    private static void OnAffectsRenderChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
-        => ((MarqueeControl)sender).InvalidateRender();
-
     /// <summary>コア（ファサード）が要求する効果を本コントロールへ適用する実装。</summary>
+    /// <param name="owner">効果を適用するコントロール。</param>
     /// <remarks>
     /// 効果の適用順序（フォーカス → カーソル形状 → 再描画）はコアが単一所有するため、<br/>
     /// 本実装は呼ばれた順に自 UI の操作へ接続するだけでよい（判断を持たない）。<br/>

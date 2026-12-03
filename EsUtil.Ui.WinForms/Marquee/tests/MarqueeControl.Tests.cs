@@ -37,7 +37,6 @@ public sealed class MarqueeControlTests
         Assert.Equal(MarqueeAppearance.Default.ShowHandles, control.Appearance.ShowHandles);
         Assert.Null(control.HighlightSourceRect);
         Assert.Equal(1.0, control.ClientToSourceScaling, 6);
-        Assert.Equal(1.0, control.ClientToPixelScaling, 6);
         Assert.Equal(1.0, control.DisplayScaleScaling, 6);
         Assert.Null(control.LogPrefix);
         Assert.Null(control.DrawPlanResolver);
@@ -174,17 +173,6 @@ public sealed class MarqueeControlTests
         control.DrawPlanResolver = resolver;
 
         Assert.Same(resolver, control.DrawPlanResolver);
-    }
-
-    /// <summary>表示スケーリング係数（物理ピクセルへの換算）が保持されることを検証する。</summary>
-    [Fact]
-    internal void 設定_表示ピクセル倍率を設定できる()
-    {
-        using var control = new MarqueeControl();
-
-        control.ClientToPixelScaling = 1.5;
-
-        Assert.Equal(1.5, control.ClientToPixelScaling, 6);
     }
 
     // ====================================================================

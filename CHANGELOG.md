@@ -35,6 +35,7 @@
 - **文字認識の結果の読み込みを `Try` パターンにしました**（`TextRecognitionCore.TryLoadForImage(imagePath, out document)`。 旧: `null` を返す）。 成否を `bool` で返し、結果を出力引数で受け取ります（.NET の `TryParse` と同じ形）。
 - **`TextRecognitionCore` へ `Logger` と `LogPrefix` を追加しました**（他のファサードと同じく、生成後にも出力先と接頭辞を設定できます）。 `LogPrefix` は `static` ではなくインスタンスのプロパティになりました。
 - **`OcrEngineChain` が試行の結果を記録するようにしました**（`ILogger` を渡した場合。 飛ばした・文字が無いエンジンは `Debug`、失敗は `Warning`）。 リリース後にログ レベルを上げれば、どのエンジンがなぜ使われなかったかを確認できます。
+- **`MarqueeControl.ClientToPixelScaling` を削除しました**（MewUI / WinUI 3 / WinForms。 WinForms は内部の実装詳細へ降格）。 Marquee の描画計画は DIP で完結し（`MarqueeDrawPlan` の矩形はすべて DIP）、入力も 3 UI は DIP、WinForms だけが物理ピクセルのため自前で換算します。 **値を使わないまま公開していた**ため、4 つの UI の公開面を `ClientToSourceScaling` / `DisplayScaleScaling` に揃えました。 **`LoupeControl.ClientToPixelScaling` は残します**（拡大画像を物理ピクセル解像度で切り出すために 4 つの UI すべてで必要です）。
 
 ### 修正
 

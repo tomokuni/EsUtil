@@ -124,7 +124,6 @@ classDiagram
     class MarqueeControl {
         +MarqueeOptions Options
         +MarqueeAppearance Appearance
-        +double ClientToPixelScaling
         +MarqueeSnapshot CurrentSnapshot
         +bool TryGetCurrentLoupePosition(out EsPoint position)
         +SetCoordTransform(port) void

@@ -78,7 +78,6 @@
 | `HighlightSourceRect` | `EsRect?` | null | ハイライトする矩形（対象座標）。 指定がある場合は選択矩形より優先して注目矩形になる。 |
 | `ClientToSourceScaling` | `double` | 1.0 | 座標変換ポートへ適用する倍率（対象座標 / ローカル DIP）。 設定時は 0.1〜8.0 へ補正する。 ポート未指定時のみ使う。 |
 | `DisplayScaleScaling` | `double` | 1.0 | サイズラベルの表示スケーリング係数（マルチ モニタ補正）。 0 以下を設定した場合は `ClientToSourceScaling` の値として解決される。 |
-| `ClientToPixelScaling` | `double` | 1.0 | 表示 DIP を物理ピクセルへ変換する係数。 DPI の通知（`RescaleConstantsForDpi`）が更新する。 描画面の DPI を解決できない場合の代替値。 |
 | `SizeLabelOverrideProvider` | `Func<string?>?` | null | サイズラベルの文言を返す関数。 null または空文字を返す場合は自動生成する。 |
 | `SizeLabelDisplayScalingProvider` | `Func<EsRect, double>?` | null | サイズラベルの表示スケーリングを矩形ごとに解決する関数。 |
 | `DrawPlanResolver` | `Func<MarqueeDrawPlan, MarqueeDrawPlan>?` | null | 描画計画を差し替える関数。 矩形の並びで表せる装飾とラベルの文言・位置を差し替える入口。 |
@@ -115,8 +114,8 @@
 | `OnMouseEnter` / `OnMouseLeave` | ポインターがコントロールの上にあるかどうかを記録する（追従位置の取り直しの判断に使う）。 |
 | `OnKeyDown(KeyEventArgs)` | キーをコア型（`EsKey`）へ変換して通知し、処理したキーの押下音と既定の処理を抑止する。 |
 | `OnLostFocus(EventArgs)` | nudge を終了し、非表示にしたカーソルを再表示する。 |
-| `OnHandleCreated(EventArgs)` | `ClientToPixelScaling` を `DeviceDpi` から設定して再描画する（入力座標の換算と描画の倍率を一致させる）。 |
-| `RescaleConstantsForDpi(int, int)` | DPI が変わったときに `ClientToPixelScaling` を更新して再描画する。 |
+| `OnHandleCreated(EventArgs)` | DIP → 物理ピクセルの係数を `DeviceDpi` から設定して再描画する（入力座標の換算と描画の倍率を一致させる）。 |
+| `RescaleConstantsForDpi(int, int)` | DPI が変わったときに DIP → 物理ピクセルの係数を更新して再描画する。 |
 
 ### 4.3 イベント
 

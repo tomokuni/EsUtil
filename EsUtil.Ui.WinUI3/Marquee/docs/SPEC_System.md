@@ -148,7 +148,6 @@ classDiagram
         +Appearance
         +HighlightSourceRect
         +ClientToSourceScaling
-        +ClientToPixelScaling
         +DrawPlanResolver
         +Logger
         +SetCoordTransform()

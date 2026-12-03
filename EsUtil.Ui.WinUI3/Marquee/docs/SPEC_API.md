@@ -63,7 +63,6 @@
 | `Appearance` | `MarqueeAppearance` | `MarqueeAppearance.Default` | 描画にだけ必要な外観（色・フォントサイズ・枠線の太さ・表示可否）。 部分変更は `MarqueeAppearance.Default with { ... }` で行います |
 | `HighlightSourceRect` | `EsRect?` | `null` | ホストが与えるハイライト矩形（対象座標）。 値がある場合は選択矩形より優先して注目矩形になります |
 | `ClientToSourceScaling` | `double` | `1.0` | 座標変換ポートを設定しない場合に使う倍率（対象座標 / ローカル DIP）。 安全域へ補正されます |
-| `ClientToPixelScaling` | `double` | `1.0` | 表示倍率（DIP → 物理ピクセル）。 XAML のルートの変化（`XamlRoot.Changed`）に追従して更新されます |
 | `DisplayScaleScaling` | `double` | 未設定（`0` 以下） | サイズラベルの百分率に使う倍率（マルチモニタ補正）。 未設定の場合は `ClientToSourceScaling` と同値として扱われます |
 | `SizeLabelOverrideProvider` | `Func<string?>?` | `null` | サイズラベルの文言を描画時に与える関数（`null` または空文字を返す場合は自動生成）。 設定すると再描画されます |
 | `SizeLabelDisplayScalingProvider` | `Func<EsRect, double>?` | `null` | 矩形ごとの表示倍率を与える関数（モニタごとに倍率が違う場合）。 `null` の場合は `DisplayScaleScaling` を使います |

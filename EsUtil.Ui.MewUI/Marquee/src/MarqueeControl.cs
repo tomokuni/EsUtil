@@ -89,10 +89,6 @@ public sealed class MarqueeControl : Panel
                 owner.InvalidateRender();
             });
 
-    /// <summary><see cref="ClientToPixelScaling"/> プロパティ（DIP → 物理ピクセルのスケーリング係数）。</summary>
-    public static readonly MewProperty<double> ClientToPixelScalingProperty =
-        MewProperty<double>.Register<MarqueeControl>(nameof(ClientToPixelScaling), DpiScaler.StandardScaling, MewPropertyOptions.AffectsRender);
-
     /// <summary><see cref="ClientToSourceScaling"/> プロパティ（座標変換ポートへ適用する倍率）。</summary>
     /// <remarks>
     /// <see cref="SetCoordTransform"/> でポートを設定した場合は使用しない（等倍スケール専用の簡易指定）。<br/>
@@ -336,14 +332,6 @@ public sealed class MarqueeControl : Panel
             _marquee.SizeLabelDisplayScalingProvider = value;
             InvalidateRender();
         }
-    }
-
-    /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数を取得または設定する。</summary>
-    /// <value>スケーリング係数。 DPI 変更時に自動更新される。</value>
-    public double ClientToPixelScaling
-    {
-        get => GetValue(ClientToPixelScalingProperty);
-        set => SetValue(ClientToPixelScalingProperty, value);
     }
 
     /// <summary>現在の選択状態のスナップショットを取得する（ポーリング不要の完全状態）。</summary>
@@ -714,14 +702,17 @@ public sealed class MarqueeControl : Panel
         }
     }
 
-    /// <summary>DPI の変更時に表示スケーリング係数を追従させる。</summary>
+    /// <summary>DPI が変わったときに描き直す。</summary>
     /// <param name="oldDpi">変更前の DPI。</param>
     /// <param name="newDpi">変更後の DPI。</param>
-    /// <remarks>モニター間の移動で DPI が変わっても、枠線・ハンドル・マーカーの画面上の大きさを保つ。</remarks>
+    /// <remarks>
+    /// 描画は DIP で行うため倍率を保持しないが、文字のレイアウトは DPI ごとに作り直す必要がある<br/>
+    /// （モニター間の移動で文字の解像度が変わる）。
+    /// </remarks>
     protected override void OnDpiChanged(uint oldDpi, uint newDpi)
     {
         base.OnDpiChanged(oldDpi, newDpi);
-        ClientToPixelScaling = DpiScaler.ToScaling(newDpi);
+        InvalidateVisual();
     }
 
     /// <summary>左ボタン押下時にドラッグを開始する。</summary>
@@ -1011,14 +1002,11 @@ public sealed class MarqueeControl : Panel
     /// </remarks>
     private void Paint(IGraphicsContext context)
     {
-        var scaling = DpiScaler.NormalizeScaling(context.DpiScale);
-
         // 前フレームの描画は残らない（MewUI はフレームごとに要素を描き直す）。
         // Clear は描画面全体（ウィンドウ）を消すため使わない（兄弟の要素まで消える）。
 
         // 描画計画は配置フェーズ（ArrangeContent）が解決した値を共有する（未解決の場合のみ本メソッドが解決する）
         var plan = CurrentFrame(new EsSize(Bounds.Width > 0 ? Bounds.Width : RenderSize.Width, Bounds.Height > 0 ? Bounds.Height : RenderSize.Height));
-        _ = scaling;
 
         MarqueePainter.Paint(context, in plan);
 

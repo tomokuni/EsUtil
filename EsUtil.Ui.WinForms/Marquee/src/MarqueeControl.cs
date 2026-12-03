@@ -82,8 +82,11 @@ public sealed class MarqueeControl : Control
     /// <summary>ポインターが本コントロールの上にあるかどうか。</summary>
     private bool _isPointerOver;
 
-    /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数（<see cref="ClientToPixelScaling"/> の保持先）。</summary>
-    /// <remarks>DPI の通知（<see cref="Control.RescaleConstantsForDpi"/>）が更新する。</remarks>
+    /// <summary>入力座標（物理ピクセル）と描画の倍率に使う、DIP → 物理ピクセルのスケーリング係数。</summary>
+    /// <remarks>
+    /// DPI の通知（<see cref="Control.RescaleConstantsForDpi"/>）が更新する。 公開はしない（入力の換算と
+    /// 描画面の DPI を解決できない場合の代替値という実装の都合であり、ホストが設定する値ではない）。
+    /// </remarks>
     private double _clientToPixelScaling = DpiScaler.StandardScaling;
 
     /// <summary>描画計画を差し替える関数（<see cref="DrawPlanResolver"/> の保持先）。</summary>
@@ -271,19 +274,6 @@ public sealed class MarqueeControl : Control
         set
         {
             _marquee.SizeLabelDisplayScalingProvider = value;
-            InvalidateRender();
-        }
-    }
-
-    /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数を取得または設定する。</summary>
-    /// <value>スケーリング係数。 DPI 変更時に自動更新される（描画面の DPI を解決できない場合の代替値）。</value>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public double ClientToPixelScaling
-    {
-        get => _clientToPixelScaling;
-        set
-        {
-            _clientToPixelScaling = value;
             InvalidateRender();
         }
     }
@@ -670,7 +660,7 @@ public sealed class MarqueeControl : Control
         ArgumentNullException.ThrowIfNull(e);
         base.OnHandleCreated(e);
 
-        ClientToPixelScaling = DpiScaler.ToScaling(DeviceDpi);
+        _clientToPixelScaling = DpiScaler.ToScaling(DeviceDpi);
         InvalidateRender();
     }
 
@@ -682,7 +672,7 @@ public sealed class MarqueeControl : Control
     {
         base.RescaleConstantsForDpi(deviceDpiOld, deviceDpiNew);
 
-        ClientToPixelScaling = DpiScaler.ToScaling(deviceDpiNew);
+        _clientToPixelScaling = DpiScaler.ToScaling(deviceDpiNew);
         InvalidateRender();
     }
 
@@ -700,7 +690,7 @@ public sealed class MarqueeControl : Control
         return DpiScaler.ResolveClientScale(
             ClientSize.Width,
             DpiScaler.ToDip(ClientSize.Width, paintScaling),
-            ClientToPixelScaling);
+            _clientToPixelScaling);
     }
 
     /// <summary>1 フレーム分の描画計画を解決して保持する（同じ基準サイズでは再解決しない）。</summary>
@@ -747,7 +737,7 @@ public sealed class MarqueeControl : Control
     /// <remarks>倍率は DPI の通知（<see cref="Control.OnHandleCreated"/> / <see cref="Control.RescaleConstantsForDpi"/>）が保つ値を使う。</remarks>
     private EsPoint ToLocalDip(Point clientPixels)
     {
-        var scaling = DpiScaler.NormalizeScaling(ClientToPixelScaling);
+        var scaling = DpiScaler.NormalizeScaling(_clientToPixelScaling);
         return new EsPoint(
             DpiScaler.ToDip(clientPixels.X, scaling),
             DpiScaler.ToDip(clientPixels.Y, scaling));
@@ -768,7 +758,7 @@ public sealed class MarqueeControl : Control
             return default;
         }
 
-        var scaling = DpiScaler.NormalizeScaling(ClientToPixelScaling);
+        var scaling = DpiScaler.NormalizeScaling(_clientToPixelScaling);
         var localDip = _marquee.ToDip(sourcePos);
         var localPixels = new Point(
             DpiScaler.ScaleToPixel(localDip.X, scaling),
