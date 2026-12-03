@@ -76,4 +76,62 @@ public sealed class EsBitmapDrawingInteropTests
 
         Assert.Throws<ObjectDisposedException>(() => EsBitmapDrawingInterop.ToDrawingBitmap(source));
     }
+
+    /// <summary>GDI+ のビットマップから画素を保って読み取り専用の画像を作ることを検証する。</summary>
+    [Fact]
+    internal void ToEsReadOnlyBitmap_画素の位置と色を保つ()
+    {
+        var topLeft = DrawingColor.FromArgb(255, 255, 0, 0);
+        var bottomRight = DrawingColor.FromArgb(255, 0, 0, 255);
+        using var bitmap = new Bitmap(2, 2, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+        bitmap.SetPixel(0, 0, topLeft);
+        bitmap.SetPixel(1, 0, DrawingColor.FromArgb(255, 0, 255, 0));
+        bitmap.SetPixel(0, 1, DrawingColor.FromArgb(255, 255, 255, 0));
+        bitmap.SetPixel(1, 1, bottomRight);
+
+        using var image = EsBitmapDrawingInterop.ToEsReadOnlyBitmap(bitmap);
+
+        Assert.Equal(2, image.Width);
+        Assert.Equal(2, image.Height);
+        Assert.Equal(topLeft, image.GetPixel(new EsPointInt(0, 0)));
+        Assert.Equal(bottomRight, image.GetPixel(new EsPointInt(1, 1)));
+    }
+
+    /// <summary>GDI+ のビットマップから書き換え可能な画像を作ることを検証する。</summary>
+    [Fact]
+    internal void ToEsBitmap_画素の位置と色を保つ()
+    {
+        var color = DrawingColor.FromArgb(255, 12, 34, 56);
+        using var bitmap = new Bitmap(2, 3, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+        bitmap.SetPixel(1, 2, color);
+
+        using var image = EsBitmapDrawingInterop.ToEsBitmap(bitmap);
+
+        Assert.Equal(2, image.Width);
+        Assert.Equal(3, image.Height);
+        Assert.Equal(color, image.GetPixel(new EsPointInt(1, 2)));
+    }
+
+    /// <summary>GDI+ のビットマップから作った画像が往復しても画素を保つことを検証する。</summary>
+    [Fact]
+    internal void 往復で画素を保つ()
+    {
+        var color = DrawingColor.FromArgb(255, 10, 20, 30);
+        using var source = TestHelper.CreateBitmap(3, 2, color);
+
+        using var bitmap = EsBitmapDrawingInterop.ToDrawingBitmap(source);
+        using var roundTrip = EsBitmapDrawingInterop.ToEsReadOnlyBitmap(bitmap);
+
+        Assert.Equal(color, roundTrip.GetPixel(new EsPointInt(2, 1)));
+    }
+
+    /// <summary>引数が null の場合に例外になることを検証する。</summary>
+    [Fact]
+    internal void ToEsReadOnlyBitmap_nullは例外になる()
+        => Assert.Throws<ArgumentNullException>(() => EsBitmapDrawingInterop.ToEsReadOnlyBitmap(null!));
+
+    /// <summary>引数が null の場合に例外になることを検証する。</summary>
+    [Fact]
+    internal void ToEsBitmap_nullは例外になる()
+        => Assert.Throws<ArgumentNullException>(() => EsBitmapDrawingInterop.ToEsBitmap(null!));
 }
