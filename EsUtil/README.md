@@ -104,6 +104,7 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | `ThumbnailControl` | あり（配置・選択・可視範囲） | あり（提示 + 外観 + 影） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `LoupeControl` | あり | あり（提示 + 外観） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `AnnotationLayerControl` / `AnnotationEditorPanel` | あり | あり（提示 + 外観） | AvaloniaUI / MewUI / WinUI3 / WinForms |
+| `TextRecognitionOverlayControl` | あり（`EsUtil.Feature.TextRecognition.Core`。 描画計画・選択・語） | あり（同じアセンブリの `TextRecognitionPresenter`。 描画計画・選択・語） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `ColorSelectorControl` | なし（色名・色文字列の規則は共通基盤の `Palette` が持つ） | なし | AvaloniaUI / MewUI / WinUI3 |
 | `StyledTextControl` | `EsUtil.Feature.StyledText.Core`（書式・折り返し・行対応・編集状態（同アセンブリの `.Core.Editing`）。 提示層は同アセンブリの `.Presenter.Drawing` / `.Presenter.Formatting`） | あり（提示は同アセンブリ） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 
@@ -115,7 +116,7 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | --- | --- | --- |
 | 複数列の配置（最大列高さの最小化） | `EsUtil.Feature.ColumnPacking.Core` | `EsUtil.Ui.AvaloniaUI.ColumnPacking` / `EsUtil.Ui.MewUI.ColumnPacking` / `EsUtil.Ui.WinUI3.ColumnPacking` |
 | 全角・半角・かなの変換 | `EsUtil.Feature.ZenHan.Core` | なし（UI を持たない） |
-| 文字認識（OCR） | `EsUtil.Feature.TextRecognition.Core` / `EsUtil.Feature.TextRecognition.OneOcr` / `EsUtil.Feature.TextRecognition.RapidOcr` | なし（UI を持たない。 描画計画を各 UI が写す） |
+| 文字認識（OCR） | `EsUtil.Feature.TextRecognition.Core` / `EsUtil.Feature.TextRecognition.OneOcr` / `EsUtil.Feature.TextRecognition.RapidOcr` | AvaloniaUI / MewUI / WinUI3 / WinForms（`EsUtil.Ui.<UI>.TextRecognition` の `TextRecognitionOverlayControl`） |
 | 書式付きの文字列（書式・折り返し・行と文字位置の対応・本文の編集状態） | `EsUtil.Feature.StyledText.Core` | なし（UI を持たない。 注釈の本文が使う） |
 
 **コントロール化を前提とした処理は UI が持ちます**: ホイール操作（どの入力がズーム・パンかを決める）・ビューポートの変化の追従・組み込み先の概念は、コントロールを何かへ組み込んで初めて必要になるためです。
@@ -131,12 +132,13 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | ColumnPacking | [`EsUtil.Feature.ColumnPacking.Core`](../EsUtil/Feature.ColumnPacking.Core/README.md)（Core のみ） |
 | ZenHan | [`EsUtil.Feature.ZenHan.Core`](../EsUtil/Feature.ZenHan.Core/README.md)（Core のみ） |
 | Text | [`EsUtil.Feature.StyledText.Core`](../EsUtil/Feature.StyledText.Core/README.md)（Core のみ） |
-| TextRecognition | [`EsUtil.Feature.TextRecognition.Core`](../EsUtil/Feature.TextRecognition.Core/README.md)（Core + Presenter。 UI を持たない） · [`EsUtil.Feature.TextRecognition.OneOcr`](../EsUtil/Feature.TextRecognition.OneOcr/README.md)（Snipping Tool の `oneocr.dll` の実装） · [`EsUtil.Feature.TextRecognition.RapidOcr`](../EsUtil/Feature.TextRecognition.RapidOcr/README.md)（ONNX Runtime の実装） |
+| TextRecognition | [`EsUtil.Feature.TextRecognition.Core`](../EsUtil/Feature.TextRecognition.Core/README.md)（[API](../EsUtil/Feature.TextRecognition.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.TextRecognition.Core/docs/SPEC_System.md)） / [`EsUtil.Feature.TextRecognition.OneOcr`](../EsUtil/Feature.TextRecognition.OneOcr/README.md) / [`EsUtil.Feature.TextRecognition.RapidOcr`](../EsUtil/Feature.TextRecognition.RapidOcr/README.md) / [`EsUtil.Ui.AvaloniaUI.TextRecognition`](../EsUtil.Ui.AvaloniaUI/TextRecognition/README.md)（結果の重ね表示。 描画計画を写すだけ） |
 
 UI 層は [`EsUtil.Ui.AvaloniaUI.ColorSelector`](../EsUtil.Ui.AvaloniaUI/ColorSelector/README.md) / [`EsUtil.Ui.MewUI.ColorSelector`](../EsUtil.Ui.MewUI/ColorSelector/README.md) / [`EsUtil.Ui.WinUI3.ColorSelector`](../EsUtil.Ui.WinUI3/ColorSelector/README.md) /
 [`EsUtil.Ui.AvaloniaUI.Marquee`](../EsUtil.Ui.AvaloniaUI/Marquee/README.md) / [`EsUtil.Ui.MewUI.Marquee`](../EsUtil.Ui.MewUI/Marquee/README.md) / [`EsUtil.Ui.WinUI3.Marquee`](../EsUtil.Ui.WinUI3/Marquee/README.md) / [`EsUtil.Ui.WinForms.Marquee`](../EsUtil.Ui.WinForms/Marquee/README.md) /
 [`EsUtil.Ui.AvaloniaUI.Loupe`](../EsUtil.Ui.AvaloniaUI/Loupe/README.md) / [`EsUtil.Ui.MewUI.Loupe`](../EsUtil.Ui.MewUI/Loupe/README.md) / [`EsUtil.Ui.WinUI3.Loupe`](../EsUtil.Ui.WinUI3/Loupe/README.md) / [`EsUtil.Ui.WinForms.Loupe`](../EsUtil.Ui.WinForms/Loupe/README.md) /
 [`EsUtil.Ui.AvaloniaUI.Thumbnail`](../EsUtil.Ui.AvaloniaUI/Thumbnail/README.md) / [`EsUtil.Ui.MewUI.Thumbnail`](../EsUtil.Ui.MewUI/Thumbnail/README.md) / [`EsUtil.Ui.WinUI3.Thumbnail`](../EsUtil.Ui.WinUI3/Thumbnail/README.md) / [`EsUtil.Ui.WinForms.Thumbnail`](../EsUtil.Ui.WinForms/Thumbnail/README.md) /
+[`EsUtil.Ui.AvaloniaUI.TextRecognition`](../EsUtil.Ui.AvaloniaUI/TextRecognition/README.md) / [`EsUtil.Ui.MewUI.TextRecognition`](../EsUtil.Ui.MewUI/TextRecognition/README.md) / [`EsUtil.Ui.WinUI3.TextRecognition`](../EsUtil.Ui.WinUI3/TextRecognition/README.md) / [`EsUtil.Ui.WinForms.TextRecognition`](../EsUtil.Ui.WinForms/TextRecognition/README.md)（文字認識（OCR）の結果の重ね表示）
 [`EsUtil.Ui.AvaloniaUI.StyledText`](../EsUtil.Ui.AvaloniaUI/StyledText/README.md) / [`EsUtil.Ui.MewUI.StyledText`](../EsUtil.Ui.MewUI/StyledText/README.md) / [`EsUtil.Ui.WinUI3.StyledText`](../EsUtil.Ui.WinUI3/StyledText/README.md) / [`EsUtil.Ui.WinForms.StyledText`](../EsUtil.Ui.WinForms/StyledText/README.md) / [`EsUtil.Ui.AvaloniaUI.Annotation`](../EsUtil.Ui.AvaloniaUI/Annotation/README.md) / [`EsUtil.Ui.MewUI.Annotation`](../EsUtil.Ui.MewUI/Annotation/README.md) / [`EsUtil.Ui.WinUI3.Annotation`](../EsUtil.Ui.WinUI3/Annotation/README.md) / [`EsUtil.Ui.WinForms.Annotation`](../EsUtil.Ui.WinForms/Annotation/README.md)、
 共通基盤は [`EsUtil.Platform.Core`](../EsUtil/Platform.Core/README.md) / [`EsUtil.Platform.Core.Windows`](../EsUtil/Platform.Core.Windows/README.md) を参照してください。
 
@@ -167,6 +169,7 @@ UI 層は [`EsUtil.Ui.AvaloniaUI.ColorSelector`](../EsUtil.Ui.AvaloniaUI/ColorSe
 | `ThumbnailControl` | 選択（`ThumbnailSelection`）・配置と可視範囲（`ThumbnailLayout`）・外観 | ホバー中の項目（ポインターの位置そのもの）・スクロール位置（スクロール バーの機構） |
 | `LoupeControl` | 拡大中心・倍率・種類・余白（`LoupeCore` / `LoupeOptions`）・外観 | 描画面・表示用の射影（ホストが渡す画像と描画資源） |
 | `AnnotationLayerControl` / `AnnotationEditorPanel` | 文書・選択・変更履歴・本文の編集状態・既定値（`AnnotationEditSession`）・外観 | ポインター キャプチャ・ドラッグ中フラグ・IME の変換中文字列・キャレット点滅タイマー |
+| `TextRecognitionOverlayControl` | 描画計画・外観・選択の範囲・語の判定（`TextRecognitionPresenter` / `TextRecognitionTextMap`） | ポインター キャプチャ・ドラッグ中フラグ・押した位置の追跡 |
 | `ColorSelectorControl` | 選択中の色・直近に使ったタブ（分類タブ・カラーピッカーのタブ） | 一覧の開閉・入力途中のテキスト（コントロール化を前提とした処理と入力機構） |
 
 **判定の補足**:

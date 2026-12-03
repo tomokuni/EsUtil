@@ -33,7 +33,7 @@ Avalonia UI / MewUI / WinUI 3 / WinForms の 4 つの UI 実装で、同じ計�
 | 複数列の配置 | [`EsUtil.Ui.<UI>/ColumnPacking/README.md`](EsUtil.Ui.AvaloniaUI/ColumnPacking/README.md) |
 | 色選択（Avalonia UI / MewUI / WinUI 3） | [`EsUtil.Ui.<UI>/ColorSelector/README.md`](EsUtil.Ui.AvaloniaUI/ColorSelector/README.md) |
 | 全角・半角・かなの変換 | [`EsUtil/Feature.ZenHan.Core/README.md`](EsUtil/Feature.ZenHan.Core/README.md) |
-| 文字認識（OCR。 OneOCR と RapidOCR と Windows の OCR） | [`EsUtil/Feature.TextRecognition.Core/README.md`](EsUtil/Feature.TextRecognition.Core/README.md) · [`EsUtil/Feature.TextRecognition.OneOcr/README.md`](EsUtil/Feature.TextRecognition.OneOcr/README.md) · [`EsUtil/Feature.TextRecognition.RapidOcr/README.md`](EsUtil/Feature.TextRecognition.RapidOcr/README.md) |
+| 文字認識（OCR。 OneOCR と RapidOCR と Windows の OCR。 結果の重ね表示） | [`EsUtil/Feature.TextRecognition.Core/README.md`](EsUtil/Feature.TextRecognition.Core/README.md) · [`EsUtil/Feature.TextRecognition.OneOcr/README.md`](EsUtil/Feature.TextRecognition.OneOcr/README.md) · [`EsUtil/Feature.TextRecognition.RapidOcr/README.md`](EsUtil/Feature.TextRecognition.RapidOcr/README.md) · [`EsUtil.Ui.AvaloniaUI/TextRecognition/README.md`](EsUtil.Ui.AvaloniaUI/TextRecognition/README.md) |
 
 `<UI>` は `AvaloniaUI` / `MewUI` / `WinUI3` / `WinForms` のいずれかです（リンク先は Avalonia UI 版。 色選択に WinForms 版はありません）。
 
@@ -76,6 +76,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Ui.AvaloniaUI.Loupe`](EsUtil.Ui.AvaloniaUI/Loupe/README.md) | ルーペ（拡大鏡） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.Loupe.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.Loupe) |
 | [`EsUtil.Ui.AvaloniaUI.Marquee`](EsUtil.Ui.AvaloniaUI/Marquee/README.md) | マーキー（ドラッグ矩形） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.Marquee.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.Marquee) |
 | [`EsUtil.Ui.AvaloniaUI.Thumbnail`](EsUtil.Ui.AvaloniaUI/Thumbnail/README.md) | サムネイル一覧 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.Thumbnail.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.Thumbnail) |
+| [`EsUtil.Ui.AvaloniaUI.TextRecognition`](EsUtil.Ui.AvaloniaUI/TextRecognition/README.md) | 文字認識（OCR）の結果の重ね表示 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.TextRecognition.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.TextRecognition) |
 | [`EsUtil.Ui.AvaloniaUI.Annotation`](EsUtil.Ui.AvaloniaUI/Annotation/README.md) | 注釈（枠線・吹き出し） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.Annotation.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.Annotation) |
 | [`EsUtil.Ui.AvaloniaUI.StyledText`](EsUtil.Ui.AvaloniaUI/StyledText/README.md) | 書式付き文字列の表示とその場編集（書式バー） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.StyledText.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.StyledText) |
 | [`EsUtil.Ui.AvaloniaUI.ColumnPacking`](EsUtil.Ui.AvaloniaUI/ColumnPacking/README.md) | 複数列の配置（パネル） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.ColumnPacking.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.ColumnPacking) |
@@ -91,6 +92,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Ui.MewUI.Loupe`](EsUtil.Ui.MewUI/Loupe/README.md) | ルーペ（拡大鏡） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.Loupe.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.Loupe) |
 | [`EsUtil.Ui.MewUI.Marquee`](EsUtil.Ui.MewUI/Marquee/README.md) | マーキー（ドラッグ矩形） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.Marquee.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.Marquee) |
 | [`EsUtil.Ui.MewUI.Thumbnail`](EsUtil.Ui.MewUI/Thumbnail/README.md) | サムネイル一覧 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.Thumbnail.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.Thumbnail) |
+| [`EsUtil.Ui.MewUI.TextRecognition`](EsUtil.Ui.MewUI/TextRecognition/README.md) | 文字認識（OCR）の結果の重ね表示 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.TextRecognition.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.TextRecognition) |
 | [`EsUtil.Ui.MewUI.Annotation`](EsUtil.Ui.MewUI/Annotation/README.md) | 注釈（枠線・吹き出し） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.Annotation.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.Annotation) |
 | [`EsUtil.Ui.MewUI.StyledText`](EsUtil.Ui.MewUI/StyledText/README.md) | 書式付き文字列の表示とその場編集（書式バー） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.StyledText.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.StyledText) |
 | [`EsUtil.Ui.MewUI.ColumnPacking`](EsUtil.Ui.MewUI/ColumnPacking/README.md) | 複数列の配置（パネル） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.ColumnPacking.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.ColumnPacking) |
@@ -106,6 +108,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Ui.WinUI3.Loupe`](EsUtil.Ui.WinUI3/Loupe/README.md) | ルーペ（拡大鏡） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.Loupe.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.Loupe) |
 | [`EsUtil.Ui.WinUI3.Marquee`](EsUtil.Ui.WinUI3/Marquee/README.md) | マーキー（ドラッグ矩形） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.Marquee.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.Marquee) |
 | [`EsUtil.Ui.WinUI3.Thumbnail`](EsUtil.Ui.WinUI3/Thumbnail/README.md) | サムネイル一覧 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.Thumbnail.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.Thumbnail) |
+| [`EsUtil.Ui.WinUI3.TextRecognition`](EsUtil.Ui.WinUI3/TextRecognition/README.md) | 文字認識（OCR）の結果の重ね表示 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.TextRecognition.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.TextRecognition) |
 | [`EsUtil.Ui.WinUI3.Annotation`](EsUtil.Ui.WinUI3/Annotation/README.md) | 注釈（枠線・吹き出し） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.Annotation.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.Annotation) |
 | [`EsUtil.Ui.WinUI3.StyledText`](EsUtil.Ui.WinUI3/StyledText/README.md) | 書式付き文字列の表示とその場編集（書式バー） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.StyledText.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.StyledText) |
 | [`EsUtil.Ui.WinUI3.ColumnPacking`](EsUtil.Ui.WinUI3/ColumnPacking/README.md) | 複数列の配置（パネル） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.ColumnPacking.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.ColumnPacking) |
@@ -120,6 +123,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Ui.WinForms.Loupe`](EsUtil.Ui.WinForms/Loupe/README.md) | ルーペ（拡大鏡） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.Loupe.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.Loupe) |
 | [`EsUtil.Ui.WinForms.Marquee`](EsUtil.Ui.WinForms/Marquee/README.md) | マーキー（ドラッグ矩形） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.Marquee.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.Marquee) |
 | [`EsUtil.Ui.WinForms.Thumbnail`](EsUtil.Ui.WinForms/Thumbnail/README.md) | サムネイル一覧 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.Thumbnail.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.Thumbnail) |
+| [`EsUtil.Ui.WinForms.TextRecognition`](EsUtil.Ui.WinForms/TextRecognition/README.md) | 文字認識（OCR）の結果の重ね表示 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.TextRecognition.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.TextRecognition) |
 | [`EsUtil.Ui.WinForms.Annotation`](EsUtil.Ui.WinForms/Annotation/README.md) | 注釈（枠線・吹き出し） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.Annotation.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.Annotation) |
 | [`EsUtil.Ui.WinForms.StyledText`](EsUtil.Ui.WinForms/StyledText/README.md) | 書式付き文字列の表示とその場編集（書式バー） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.StyledText.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.StyledText) |
 
