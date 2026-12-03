@@ -1,55 +1,130 @@
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Ui.WinForms.SampleKit;
+using Microsoft.Extensions.Logging;
 
 namespace EsUtil.Ui.WinForms.TextRecognition.Sample.Views;
 
-/// <summary>画像を読み込み、文字認識と重ね表示をコントロールへ任せるサンプル（WinForms 版）。</summary>
+/// <summary>文字認識コントロールの動作確認フォーム（サンプル共通の <see cref="SampleShell"/> を使う）。</summary>
+/// <remarks>
+/// <b>確認できること</b>: エンジンの選択とフォールバック・画像への重ね表示・ドラッグでの文字選択・
+/// ダブルクリックでの語の選択・全選択・文字列の取得・結果の保存と読み込み。<br/>
+/// <b>画像</b>: 同封の <c>sample-text.png</c> を読み込む（起動引数で別の画像も指定できる）。
+/// </remarks>
 public sealed class MainForm : Form
 {
-    private readonly TextRecognitionControl _overlay = new() { Dock = DockStyle.Fill };
-    private readonly TextBox _text = new() { Multiline = true, ReadOnly = true, Dock = DockStyle.Bottom, Height = 120 };
-    private readonly Label _status = new() { Text = "画像を引数で指定してください。", AutoSize = true };
-    private readonly EsReadOnlyBitmap? _source;
+    private readonly SampleLogging _logging = new();
+    private readonly TextRecognitionControl _control = new() { Dock = DockStyle.Fill };
+    private readonly Label _status = new() { Text = "文字認識を押してください。", AutoSize = true };
+    private readonly TextBox _text = new() { Multiline = true, ReadOnly = true, Height = 110, Dock = DockStyle.Bottom };
+    private EsReadOnlyBitmap? _source;
 
-    /// <summary>サンプルのウィンドウを作る。</summary>
-    /// <param name="imagePath">画像のパス（無い場合は null）。</param>
+    /// <summary>フォームを初期化する。</summary>
+    /// <param name="imagePath">読み込む画像のパス（無い場合は null）。</param>
     private MainForm(string? imagePath)
     {
-        Text = "TextRecognition サンプル（WinForms）";
-        Width = 900;
-        Height = 700;
+        var logger = _logging.Logger;
+        logger.LogInformation("サンプルを起動しました。");
 
-        var panel = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 40 };
-        var recognize = new Button { Text = "文字認識", AutoSize = true };
-        recognize.Click += async (_, _) => await RecognizeAsync();
-        var selectAll = new Button { Text = "全選択", AutoSize = true };
-        selectAll.Click += (_, _) => { _overlay.SelectAll(); UpdateText(); };
-        panel.Controls.AddRange([recognize, selectAll, _status]);
-
-        _overlay.Changed += (_, _) => UpdateText();
-        Controls.Add(_overlay);
-        Controls.Add(_text);
-        Controls.Add(panel);
-
-        if (imagePath is not null)
+        _control.Changed += (_, _) =>
         {
-            _source = EsReadOnlyBitmap.Load(imagePath);
-            _overlay.Source = _source;
-            _overlay.SourceBounds = new EsRect(0, 0, _source.Width, _source.Height);
-            _status.Text = $"エンジン: {_overlay.ActiveEngineName}（{_source.Width}x{_source.Height}）";
+            _text.Text = _control.GetText();
+            _status.Text = _control.HasDocument
+                ? $"エンジン: {_control.ActiveEngineName} / {_control.Document!.Lines.Length} 行"
+                : "結果はありません。";
+        };
+
+        // ── プロパティ設定 ──
+        var appearance = _control.Appearance;
+        var properties = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true };
+        properties.Controls.Add(SampleSettings.Choice(
+            "エンジン",
+            ["自動", "OneOCR", "RapidOCR", "Windows の OCR"],
+            (int)_control.Engine,
+            index => _control.Engine = (EsUtil.Feature.TextRecognition.TextRecognitionEngine)index));
+        properties.Controls.Add(SampleSettings.Slider("行の余白", (int)appearance.LinePadding, 0, 24, 1, true,
+            value => Apply(appearance with { LinePadding = value })));
+        properties.Controls.Add(SampleSettings.Slider("文字の比", (int)(appearance.FontScale * 100), 30, 120, 2, true,
+            value => Apply(appearance with { FontScale = value / 100.0 })));
+        properties.Controls.Add(SampleSettings.Slider("枠線の太さ", (int)(appearance.BorderThickness * 2), 0, 16, 1, true,
+            value => Apply(appearance with { BorderThickness = value / 2.0 })));
+
+        // ── API 操作 ──
+        var methods = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true };
+        methods.Controls.Add(SampleSettings.Buttons(("文字認識", () => { _ = RecognizeAsync(); }), ("全選択", _control.SelectAll)));
+        methods.Controls.Add(SampleSettings.Buttons(
+            ("選択解除", _control.ClearSelection),
+            ("最初の語を選択", SelectFirstWord),
+            ("1 行で取得", () => _text.Text = _control.GetText(EsUtil.Feature.TextRecognition.TextRecognitionMode.SingleLine))));
+        methods.Controls.Add(SampleSettings.Buttons(
+            ("結果を保存", SaveResult),
+            ("結果を読み込む", LoadResult),
+            ("エンジンを測り直す", ShowAvailability)));
+
+        // ── サンプル設定 ──
+        var samples = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true };
+        samples.Controls.Add(SampleSettings.LogLevel(_logging));
+        samples.Controls.Add(_status);
+        samples.Controls.Add(SampleSettings.Buttons(("テスト ログを出力", () => logger.LogInformation("テスト ログ"))));
+
+        // ── 画像と重ね表示 ──
+        var canvas = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
+        _control.Visible = true;
+        canvas.Controls.Add(_control);
+
+        var log = new SampleLogPanel(_logging.Buffer);
+        var form = SampleShell.Create("TextRecognition サンプル (WinForms)", properties, methods, samples, canvas, log);
+        Text = form.Text;
+        Size = form.Size;
+        MinimumSize = form.MinimumSize;
+        Controls.AddRange([.. form.Controls.Cast<Control>()]);
+        form.Dispose();
+
+        FormClosed += (_, _) =>
+        {
+            _logging.Dispose();
+            _source?.Dispose();
+        };
+
+        LoadImage(imagePath ?? Path.Combine(AppContext.BaseDirectory, "sample-text.png"));
+
+        // 外観を更新してコントロールへ反映する
+        void Apply(EsUtil.Feature.TextRecognition.TextRecognitionAppearance value)
+        {
+            appearance = value;
+            _control.Appearance = value;
         }
     }
 
-    /// <summary>サンプルのウィンドウを作る。</summary>
+    /// <summary>フォームを作る。</summary>
     /// <param name="args">起動引数（先頭が画像のパス）。</param>
-    /// <returns>ウィンドウ。</returns>
+    /// <returns>フォーム。</returns>
     public static MainForm Create(string[] args)
         => new(args.Length > 0 && File.Exists(args[0]) ? args[0] : null);
+
+    /// <summary>画像を読み込んでコントロールへ渡す。</summary>
+    /// <param name="path">画像のパス。</param>
+    private void LoadImage(string path)
+    {
+        if (!File.Exists(path))
+        {
+            _status.Text = $"画像がありません: {path}";
+            return;
+        }
+
+        _source?.Dispose();
+        _source = EsReadOnlyBitmap.Load(path);
+        _control.Source = _source;
+        _control.SourceBounds = new EsRect(0, 0, _source.Width, _source.Height);
+        _control.Width = _source.Width;
+        _control.Height = _source.Height;
+        _status.Text = $"画像: {Path.GetFileName(path)}（{_source.Width}x{_source.Height}） / 実際のエンジン: {_control.ActiveEngineName}";
+    }
 
     /// <summary>文字認識を実行する。</summary>
     private async Task RecognizeAsync()
     {
-        if (!_overlay.IsAvailable)
+        if (!_control.IsAvailable)
         {
             _status.Text = "文字認識を利用できません（Windows の OCR 言語が必要です）";
             return;
@@ -58,20 +133,66 @@ public sealed class MainForm : Form
         _status.Text = "認識しています...";
         try
         {
-            var document = await _overlay.RecognizeAsync();
-            _status.Text = document is null
-                ? "認識できませんでした"
-                : $"エンジン: {_overlay.ActiveEngineName} / {document.Lines.Length} 行";
+            var document = await _control.RecognizeAsync();
+            if (document is null)
+            {
+                _status.Text = "認識できませんでした。";
+            }
+
+            _logging.Logger.LogInformation("文字認識を実行しました。");
         }
         catch (InvalidOperationException ex)
         {
-            // 画像を読み込まずに押した場合（利用者の操作であり障害ではない）
-            _status.Text = $"画像が読み込まれていません: {ex.Message}";
+            // 画像を読み込めていない場合（利用者の操作であり障害ではない）
+            _status.Text = $"画像がありません: {ex.Message}";
         }
-
-        UpdateText();
     }
 
-    /// <summary>取得した文字列を画面へ反映する。</summary>
-    private void UpdateText() => _text.Text = _overlay.GetText();
+    /// <summary>先頭の語を選ぶ（語の選択と取得の確認）。</summary>
+    private void SelectFirstWord()
+    {
+        if (_control.Document is not { } document || document.Lines.IsDefaultOrEmpty)
+        {
+            _status.Text = "先に文字認識を実行してください。";
+            return;
+        }
+
+        var bounds = document.Lines[0].Bounds;
+        _control.SelectWordAt(new EsPoint(bounds.X + 4, bounds.Y + (bounds.Height / 2)));
+        _status.Text = $"語を選択しました: {_control.GetText()}";
+    }
+
+    /// <summary>結果を保存する（<c>&lt;画像名&gt;.ocr.json</c>）。</summary>
+    private void SaveResult()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "textrecognition-sample.png");
+        try
+        {
+            _control.SaveForImage(path);
+            _status.Text = $"保存しました: {path}";
+        }
+        catch (IOException ex)
+        {
+            // 保存できない場合（利用者へ理由を出す）
+            _status.Text = $"保存できません: {ex.Message}";
+        }
+    }
+
+    /// <summary>保存した結果を読み込む。</summary>
+    private void LoadResult()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "textrecognition-sample.png");
+        _status.Text = _control.TryLoadForImage(path)
+            ? "保存した結果を読み込みました。"
+            : "保存した結果がありません。";
+    }
+
+    /// <summary>実際に使うエンジンと可用性を表示する。</summary>
+    private void ShowAvailability()
+    {
+        var availability = _control.RefreshAvailability();
+        _status.Text = availability.IsAvailable
+            ? $"利用できます（実際: {_control.ActiveEngineName}）"
+            : $"利用できません: {availability.UnavailableReason}";
+    }
 }

@@ -104,6 +104,9 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>認識した結果を取得する。</summary>
     public TextRecognitionDocument? Document => _session.Document;
 
+    /// <summary>認識した結果を持っているかどうかを取得する。</summary>
+    public bool HasDocument => _session.HasDocument;
+
     /// <summary>選択の範囲を取得または設定する。</summary>
     public TextRecognitionTextRange? Selection
     {
@@ -293,8 +296,34 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         return session;
     }
 
-    /// <summary>状態の変化を計画へ反映する。</summary>
-    private void OnSessionChanged(object? sender, EventArgs e) => RefreshPlan();
+    /// <summary>状態の変化を計画へ反映する（UI スレッドへ移す）。</summary>
+    /// <remarks>
+    /// <b>認識は背景で終わる</b>: 結果の通知は認識したスレッドから来るため、UI の要素へ触る前に
+    /// UI スレッドへ移す（移さないと「別のスレッドが所有している」例外になる。 実測 2026-12-03）。
+    /// </remarks>
+    private void OnSessionChanged(object? sender, EventArgs e)
+    {
+        if (!Application.IsRunning)
+        {
+            // アプリがまだ初期化されていない（ウィンドウを作る前・単体テスト）場合はその場で反映する
+            RefreshPlan();
+            return;
+        }
+
+        if (Application.Current is not { } application || application.Dispatcher is not { } dispatcher)
+        {
+            RefreshPlan();
+            return;
+        }
+
+        if (dispatcher.IsOnUIThread)
+        {
+            RefreshPlan();
+            return;
+        }
+
+        dispatcher.BeginInvoke(RefreshPlan);
+    }
 
     /// <summary>計画を作り直して再描画を予約する。</summary>
     private void RefreshPlan()

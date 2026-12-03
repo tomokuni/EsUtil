@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
+using Avalonia.Threading;
 using EsUtil.Feature.TextRecognition.RapidOcr;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -109,6 +110,9 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>認識した結果を取得する。</summary>
     /// <value>未認識の場合は null。</value>
     public TextRecognitionDocument? Document => _session.Document;
+
+    /// <summary>認識した結果を持っているかどうかを取得する。</summary>
+    public bool HasDocument => _session.HasDocument;
 
     /// <summary>選択の範囲を取得または設定する。</summary>
     public TextRecognitionTextRange? Selection
@@ -299,10 +303,23 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         return session;
     }
 
-    /// <summary>状態の変化を計画へ反映する。</summary>
+    /// <summary>状態の変化を計画へ反映する（UI スレッドへ移す）。</summary>
     /// <param name="sender">送信元。</param>
     /// <param name="e">イベントの引数。</param>
-    private void OnSessionChanged(object? sender, EventArgs e) => RefreshPlan();
+    /// <remarks>
+    /// <b>認識は背景で終わる</b>: 結果の通知は認識したスレッドから来るため、UI の要素へ触る前に
+    /// UI スレッドへ移す（移さないと「別のスレッドが所有している」例外になる。 実測 2026-12-03）。
+    /// </remarks>
+    private void OnSessionChanged(object? sender, EventArgs e)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            RefreshPlan();
+            return;
+        }
+
+        Dispatcher.UIThread.Post(RefreshPlan);
+    }
 
     /// <summary>計画を作り直して再描画を予約する。</summary>
     private void RefreshPlan()

@@ -25,6 +25,7 @@
     <Project Path="Marquee/tests/EsUtil.Ui.MewUI.Marquee.Tests.csproj" />
   </Folder>
   <Folder Name="/TextRecognition/">
+    <Project Path="TextRecognition/sample/EsUtil.Ui.MewUI.TextRecognition.Sample.csproj" />
     <Project Path="TextRecognition/src/EsUtil.Ui.MewUI.TextRecognition.csproj" />
     <Project Path="TextRecognition/tests/EsUtil.Ui.MewUI.TextRecognition.Tests.csproj" />
   </Folder>

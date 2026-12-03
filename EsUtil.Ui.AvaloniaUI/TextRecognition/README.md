@@ -19,7 +19,8 @@
 - [4. 他の UI 版との違い](#4-他の-ui-版との違い)
 - [5. テスト](#5-テスト)
 - [6. ドキュメント](#6-ドキュメント)
-- [7. ライセンス](#7-ライセンス)
+- [7. サンプル](#7-サンプル)
+- [8. ライセンス](#8-ライセンス)
 
 ---
 
@@ -93,6 +94,10 @@ dotnet test EsUtil.Ui.AvaloniaUI/TextRecognition/tests/EsUtil.Ui.AvaloniaUI.Text
 
 ---
 
-## 7. ライセンス
+## 7. サンプル
+
+動作確認用のサンプルは `sample/` にあります（サンプル共通の `SampleKit` を使う）。 確認の項目は [`docs/SPEC_ManualTest.md`](docs/SPEC_ManualTest.md) が所有します。
+
+## 8. ライセンス
 
 [MIT License](LICENSE)

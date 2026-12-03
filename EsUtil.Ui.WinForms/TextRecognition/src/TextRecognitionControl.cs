@@ -51,7 +51,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer,
             true);
         Enabled = false;
-        Visible = false;
         _session = CreateSession();
     }
 
@@ -161,6 +160,9 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>認識した結果を取得する。</summary>
     public TextRecognitionDocument? Document => _session.Document;
 
+    /// <summary>認識した結果を持っているかどうかを取得する。</summary>
+    public bool HasDocument => _session.HasDocument;
+
     /// <summary>選択の範囲を取得または設定する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public TextRecognitionTextRange? Selection
@@ -182,7 +184,10 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     }
 
     /// <summary>表示する計画を取得または設定する。</summary>
-    /// <remarks>行が 1 つも無い場合は非表示にする（下のコントロールの操作を妨げない）。</remarks>
+    /// <remarks>
+    /// <b>行が 1 つも無くても表示したままにする</b>: 本コントロールは画像も描くため、隠すと画像が消える
+    /// （入力は <c>WS_EX_TRANSPARENT</c> で下へ通すため、表示していても操作を妨げない）。
+    /// </remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public TextRecognitionDrawPlan Plan
     {
@@ -190,7 +195,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         set
         {
             _plan = value ?? TextRecognitionDrawPlan.Empty;
-            Visible = !_plan.Lines.IsDefaultOrEmpty;
             Invalidate();
             Changed?.Invoke(this, EventArgs.Empty);
         }
@@ -322,14 +326,26 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         return session;
     }
 
-    /// <summary>状態の変化を計画へ反映する。</summary>
-    private void OnSessionChanged(object? sender, EventArgs e) => RefreshPlan();
+    /// <summary>状態の変化を計画へ反映する（UI スレッドへ移す）。</summary>
+    /// <remarks>
+    /// <b>認識は背景で終わる</b>: 結果の通知は認識したスレッドから来るため、UI の要素へ触る前に
+    /// UI スレッドへ移す（移さないと「別のスレッドが所有している」例外になる。 実測 2026-12-03）。
+    /// </remarks>
+    private void OnSessionChanged(object? sender, EventArgs e)
+    {
+        if (InvokeRequired && IsHandleCreated)
+        {
+            BeginInvoke(RefreshPlan);
+            return;
+        }
+
+        RefreshPlan();
+    }
 
     /// <summary>計画を作り直して再描画を予約する。</summary>
     private void RefreshPlan()
     {
         _plan = _session.ResolvePlan();
-        Visible = !_plan.Lines.IsDefaultOrEmpty;
         Invalidate();
         Changed?.Invoke(this, EventArgs.Empty);
     }

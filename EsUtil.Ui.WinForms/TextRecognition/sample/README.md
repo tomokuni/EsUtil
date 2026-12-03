@@ -1,21 +1,26 @@
 # EsUtil.Ui.WinForms.TextRecognition サンプルアプリケーション
 
-画像を読み込み、`TextRecognitionControl` に文字認識と重ね表示を任せる最小のサンプルです。
+文字認識コントロール（`TextRecognitionControl`）の動作確認用サンプルです。 サンプル共通の `SampleKit`（左: プロパティ設定 / 右上: 画像と重ね表示 / 右下: ログ）を使います。
 
 ## 1. 実行
 
 ```powershell
-dotnet run --project <このフォルダー> -- <画像のパス>
+# 引数を省くと同封の sample-text.png を使う
+dotnet run --project EsUtil.Ui.WinForms/TextRecognition/sample/EsUtil.Ui.WinForms.TextRecognition.Sample.csproj
+
+# 画像を指定する
+dotnet run --project EsUtil.Ui.WinForms/TextRecognition/sample/EsUtil.Ui.WinForms.TextRecognition.Sample.csproj -- <画像のパス>
 ```
 
-画像のパスを省くと、画像を読み込まずに起動します（ボタンを押しても認識しません）。
+## 2. 確認できること
 
-## 2. 操作
+- **文字認識**: 「文字認識」を押すと、画像の上の同じ位置に認識した文字が重なります（**画像の位置以外は覆いません**）。
+- **文字の選択**: 文字の上をドラッグすると選んだ範囲が選択色で塗られ、ダブルクリックで語を選べます（「全選択」「選択解除」もあります）。
+- **エンジン**: 「エンジン」で自動（OneOCR → RapidOCR → Windows の OCR の順に試す）と個別の指定を切り替えられます。 実際に使うエンジンは状態の表示で確かめられます。
+- **外観**: 行の余白・文字の比・枠線の太さを変えられます。
+- **保存と読み込み**: 結果を `<画像名>.ocr.json` へ保存し、読み込みで再現できます。
+- **取得**: 「1 行で取得」で 1 行に畳んだ文字列を確認できます。
 
-1. 「文字認識」を押す → 画像の上に認識した文字が重なります（**画像の位置以外は覆いません**）。
-2. 文字の上をドラッグ → 選んだ範囲だけが選択色で塗られます（取得した文字列が下に出ます）。
-3. 文字をダブルクリック → 押した語が選ばれます。
-4. 「全選択」「選択解除」で選択を操作できます。
+## 3. 手動確認書
 
-エンジンは既定で自動（OneOCR → RapidOCR → Windows の OCR の順に、利用できるものを試す）です。
-現在使うエンジンは画面の「エンジン」に表示されます。
+確認の項目と手順は [`docs/SPEC_ManualTest.md`](../docs/SPEC_ManualTest.md) が所有します。

@@ -25,6 +25,7 @@
     <Project Path="ColumnPacking/tests/EsUtil.Ui.WinUI3.ColumnPacking.Tests.csproj" />
   </Folder>
   <Folder Name="/TextRecognition/">
+    <Project Path="TextRecognition/sample/EsUtil.Ui.WinUI3.TextRecognition.Sample.csproj" />
     <Project Path="TextRecognition/src/EsUtil.Ui.WinUI3.TextRecognition.csproj" />
     <Project Path="TextRecognition/tests/EsUtil.Ui.WinUI3.TextRecognition.Tests.csproj" />
   </Folder>
