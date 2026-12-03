@@ -355,7 +355,21 @@ public sealed class TextRecognitionTextMap
         }
 
         // 文字列が空でも行の矩形は残す（クリックしても何も選ばれないだけにする）
-        var content = text.Length > 0 ? text.ToString() : line.Text;
+        var content = line.Text ?? string.Empty;
+        var joined = text.ToString();
+        if (content.Length > 0 && !string.Equals(content, joined, StringComparison.Ordinal))
+        {
+            // 連結の結果が保存した行の文字列と一致しない場合は、行の矩形へ比例配分する
+            // （文字の添字と選択・コピーの対象を、重ねて描く文字列と必ず一致させる）
+            characters.Clear();
+            for (var i = 0; i < content.Length; i++)
+            {
+                var left = line.Bounds.X + (int)Math.Round(line.Bounds.Width * (double)i / content.Length);
+                var right = line.Bounds.X + (int)Math.Round(line.Bounds.Width * (double)(i + 1) / content.Length);
+                characters.Add(EsRectInt.FromLTRB(left, line.Bounds.Y, Math.Max(left, right), line.Bounds.Bottom));
+            }
+        }
+
         while (characters.Count < content.Length)
         {
             characters.Add(line.Bounds);

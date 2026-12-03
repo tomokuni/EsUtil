@@ -8,9 +8,6 @@ using EsUtil.Ui.WinForms.Interop.Imaging;
 using DrawingBitmap = System.Drawing.Bitmap;
 using DrawingBrush = System.Drawing.SolidBrush;
 using DrawingFont = System.Drawing.Font;
-using DrawingStringAlignment = System.Drawing.StringAlignment;
-using DrawingStringFormat = System.Drawing.StringFormat;
-using DrawingStringTrimming = System.Drawing.StringTrimming;
 
 namespace EsUtil.Ui.WinForms.TextRecognition;
 
@@ -20,9 +17,9 @@ namespace EsUtil.Ui.WinForms.TextRecognition;
 /// 画像の上へ重ねるには自分の面へ画像を描いてから塗る（<see cref="Source"/> を設定した場合だけ）。<br/>
 /// <b>描画計画をそのまま写すだけ</b>: 位置・文字の大きさ・描く順序は <see cref="TextRecognitionPresenter"/> が
 /// 単一所有する。 入力は受け取らない（<c>WS_EX_TRANSPARENT</c> で下のコントロールへ通す）。<br/>
-/// <b>文字は行の領域の内側へ描き、行の高さの中央へ寄せる</b>（4 つの UI で同じ見た目にする）。
+/// <b>文字はコアが決めた位置（TextX / TextY）から描く</b>（実測した位置をそのまま使う。 UI 側で中央へ寄せない）。
 /// </remarks>
-public sealed class TextRecognitionOverlayControl : Control
+public sealed class TextRecognitionOverlayControl : Control, ITextRecognitionTextMeasurer
 {
     /// <summary>マウス入力を下のコントロールへ通す拡張スタイル（<c>WS_EX_TRANSPARENT</c>）。</summary>
     /// <remarks>
@@ -32,6 +29,9 @@ public sealed class TextRecognitionOverlayControl : Control
 
     /// <summary>文字の描画に使うフォントのキャッシュ（大きさごとに 1 つ）。</summary>
     private readonly Dictionary<double, DrawingFont> _fonts = [];
+
+    /// <summary>文字の実寸を測る仕組み（初回の測定で作る）。</summary>
+    private TextRecognitionTextMeasurer? _measurer;
 
     private TextRecognitionDrawPlan _plan = TextRecognitionDrawPlan.Empty;
     private TextRecognitionAppearance _appearance = TextRecognitionAppearance.Default;
@@ -127,6 +127,13 @@ public sealed class TextRecognitionOverlayControl : Control
     public DrawingFont BaseFont { get; set; } = DefaultFont;
 
     /// <inheritdoc />
+    public TextRecognitionTextMetrics Measure(string text, double fontSize)
+    {
+        _measurer ??= new TextRecognitionTextMeasurer(GetFont);
+        return _measurer.Measure(text, fontSize);
+    }
+
+    /// <inheritdoc />
     protected override void OnPaint(PaintEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
@@ -212,13 +219,7 @@ public sealed class TextRecognitionOverlayControl : Control
         }
 
         using var text = new DrawingBrush(_appearance.TextColor);
-        using var format = new DrawingStringFormat
-        {
-            Trimming = DrawingStringTrimming.EllipsisCharacter,
-            FormatFlags = StringFormatFlags.NoWrap | StringFormatFlags.NoClip,
-            Alignment = DrawingStringAlignment.Near,
-            LineAlignment = DrawingStringAlignment.Center,
-        };
+        using var format = TextRecognitionTextMeasurer.CreateFormat(measurable: false);
 
         foreach (var item in _plan.Lines)
         {
@@ -233,7 +234,12 @@ public sealed class TextRecognitionOverlayControl : Control
             {
                 // 行の領域の外へはみ出さない（認識した文字列の幅は元画像と一致しない）
                 graphics.SetClip(bounds);
-                graphics.DrawString(item.Text, GetFont(item.FontSize), text, bounds, format);
+                graphics.DrawString(
+                    item.Text,
+                    GetFont(item.FontSize),
+                    text,
+                    new PointF((float)item.TextX, (float)item.TextY),
+                    format);
             }
             finally
             {

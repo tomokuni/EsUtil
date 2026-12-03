@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
-using Windows.Foundation;
 
 namespace EsUtil.Ui.WinUI3.TextRecognition;
 
@@ -13,9 +12,9 @@ namespace EsUtil.Ui.WinUI3.TextRecognition;
 /// <b>XAML の図形と文字だけを使う</b>: 位置・文字の大きさ・描く順序は <see cref="TextRecognitionPresenter"/> が
 /// 単一所有する。 本クラスは要素を並べるだけで、入力を受け取らない（<c>IsHitTestVisible</c> は false）。<br/>
 /// <b>並べる順序は <see cref="TextRecognitionShapePlan"/> が単一所有する</b>（4 つの UI 版で重なり方を揃える）。<br/>
-/// <b>文字は行の領域の内側へ描き、行の高さの中央へ寄せる</b>（他の UI 版と同じ位置に重なる）。
+/// <b>文字はコアが決めた位置（TextX / TextY）から描く</b>（実測した位置をそのまま使う。 UI 側で中央へ寄せない）。
 /// </remarks>
-public sealed partial class TextRecognitionOverlayControl : Canvas
+public sealed partial class TextRecognitionOverlayControl : Canvas, ITextRecognitionTextMeasurer
 {
     private TextRecognitionDrawPlan _plan = TextRecognitionDrawPlan.Empty;
     private TextRecognitionAppearance _appearance = TextRecognitionAppearance.Default;
@@ -57,6 +56,10 @@ public sealed partial class TextRecognitionOverlayControl : Canvas
         }
     }
 
+    /// <inheritdoc />
+    public TextRecognitionTextMetrics Measure(string text, double fontSize)
+        => TextRecognitionTextMeasurer.Instance.Measure(text, fontSize);
+
     /// <summary>外観からブラシを作り直す。</summary>
     private void RebuildBrushes()
     {
@@ -84,7 +87,7 @@ public sealed partial class TextRecognitionOverlayControl : Canvas
         }
     }
 
-    /// <summary>文字の要素を作る（行の高さの中央へ寄せる）。</summary>
+    /// <summary>文字の要素を作る（コアが決めた位置から描く）。</summary>
     /// <param name="shape">文字の要素。</param>
     /// <param name="foreground">文字の色。</param>
     /// <returns>配置済みの文字。</returns>
@@ -100,10 +103,8 @@ public sealed partial class TextRecognitionOverlayControl : Canvas
             Width = Math.Max(0, shape.Bounds.Width),
         };
 
-        // 実測した文字の高さを使う（他の UI 版と同じ位置に重なる）
-        text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        SetLeft(text, shape.Bounds.X);
-        SetTop(text, shape.Bounds.Y + Math.Max(0, (shape.Bounds.Height - text.DesiredSize.Height) / 2));
+        SetLeft(text, shape.TextX);
+        SetTop(text, shape.TextY);
         return text;
     }
 

@@ -10,10 +10,10 @@ namespace EsUtil.Ui.MewUI.TextRecognition;
 /// <remarks>
 /// <b>描画計画をそのまま写すだけ</b>: 位置・文字の大きさ・描く順序は <see cref="TextRecognitionPresenter"/> が
 /// 単一所有する。 本クラスは矩形を塗り・文字を描くだけで、入力を受け取らない（<c>IsHitTestVisible</c> は false）。<br/>
-/// <b>文字は行の領域の内側へ描き、行の高さの中央へ寄せる</b>（4 つの UI で同じ見た目にする）。<br/>
+/// <b>文字はコアが決めた位置（TextX / TextY）から描く</b>（実測した位置をそのまま使う。 UI 側で中央へ寄せない）。<br/>
 /// <b>描画コンテキストの原点はウィンドウの左上</b>であるため、自領域の左上へ原点を移してから描く。
 /// </remarks>
-public sealed class TextRecognitionOverlayControl : Control
+public sealed class TextRecognitionOverlayControl : Control, ITextRecognitionTextMeasurer
 {
     /// <summary>レイアウトのキャッシュ（文字列・大きさ・DPI ごとに 1 つ）。</summary>
     /// <remarks>文字列が毎フレーム変わらない限り作り直さない（超えたら捨てる）。</remarks>
@@ -91,6 +91,9 @@ public sealed class TextRecognitionOverlayControl : Control
             return;
         }
 
+        // 実測と描画で同じ DPI を使う（文字の実寸は DPI で変わる）
+        TextRecognitionTextMeasurer.Dpi = (uint)Math.Round(context.DpiScale * 96);
+
         // 行の下地 → 選択 → 枠線 → 文字（順序は TextRecognitionDrawPlan が定める外部仕様）
         var line = _appearance.LineBackgroundColor.ToMewUIColor();
         var selection = _appearance.SelectionColor.ToMewUIColor();
@@ -161,20 +164,12 @@ public sealed class TextRecognitionOverlayControl : Control
             s_layouts.Clear();
         }
 
-        var request = new TextLayoutRequest
-        {
-            Text = text.AsMemory(),
-            Dpi = dpi,
-            DefaultStyle = new TextRunStyle
-            {
-                FontFamily = "Segoe UI",
-                FontSize = fontSize,
-                Weight = FontWeight.Normal,
-            },
-        };
-
-        var layout = Application.DefaultGraphicsFactory.TextEngine.CreateLayout(request);
+        var layout = TextRecognitionTextMeasurer.CreateLayout(text, fontSize, dpi);
         s_layouts[key] = layout;
         return layout;
     }
+
+    /// <inheritdoc />
+    public TextRecognitionTextMetrics Measure(string text, double fontSize)
+        => TextRecognitionTextMeasurer.Instance.Measure(text, fontSize);
 }

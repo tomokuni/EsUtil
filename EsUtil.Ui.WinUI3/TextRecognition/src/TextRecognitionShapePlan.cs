@@ -25,19 +25,19 @@ internal static class TextRecognitionShapePlan
         var shapes = ImmutableArray.CreateBuilder<TextRecognitionShape>();
         foreach (var line in plan.Lines)
         {
-            shapes.Add(new TextRecognitionShape(TextRecognitionShapeKind.LineBackground, line.Bounds, string.Empty, 0));
+            shapes.Add(new TextRecognitionShape(TextRecognitionShapeKind.LineBackground, line.Bounds, string.Empty, 0, 0, 0));
         }
 
         foreach (var selection in plan.SelectionRects)
         {
-            shapes.Add(new TextRecognitionShape(TextRecognitionShapeKind.Selection, selection, string.Empty, 0));
+            shapes.Add(new TextRecognitionShape(TextRecognitionShapeKind.Selection, selection, string.Empty, 0, 0, 0));
         }
 
         if (plan.BorderThickness > 0)
         {
             foreach (var line in plan.Lines)
             {
-                shapes.Add(new TextRecognitionShape(TextRecognitionShapeKind.Border, line.Bounds, string.Empty, 0));
+                shapes.Add(new TextRecognitionShape(TextRecognitionShapeKind.Border, line.Bounds, string.Empty, 0, 0, 0));
             }
         }
 
@@ -48,7 +48,7 @@ internal static class TextRecognitionShapePlan
                 continue;
             }
 
-            shapes.Add(new TextRecognitionShape(TextRecognitionShapeKind.Text, line.Bounds, line.Text, line.FontSize));
+            shapes.Add(new TextRecognitionShape(TextRecognitionShapeKind.Text, line.Bounds, line.Text, line.FontSize, line.TextX, line.TextY));
         }
 
         return shapes.ToImmutable();

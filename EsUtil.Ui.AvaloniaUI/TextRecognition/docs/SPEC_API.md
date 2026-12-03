@@ -20,7 +20,7 @@
 
 | 型 | 種別 | 内容 |
 | --- | --- | --- |
-| `TextRecognitionOverlayControl` | クラス（公開） | 描画計画を重ねて表示するコントロール。 入力は受け取らない。 |
+| `TextRecognitionOverlayControl` | クラス（公開） | 描画計画を重ねて表示するコントロール。 入力は受け取らない。 `ITextRecognitionTextMeasurer` も実装する。 |
 
 ## 3. TextRecognitionOverlayControl
 
@@ -28,6 +28,7 @@
 | --- | --- | --- | --- |
 | `Plan` | `TextRecognitionDrawPlan` | `TextRecognitionDrawPlan.Empty` | 表示する計画。 null は空として扱う。 |
 | `Appearance` | `TextRecognitionAppearance` | `TextRecognitionAppearance.Default` | 色・枠線の太さ。 null は既定として扱う。 |
+| `Measure(text, fontSize)` | `TextRecognitionTextMetrics` | - | `ITextRecognitionTextMeasurer` の実装。 描画と同じ仕組みで文字の実寸と文字の境界の位置を測る（計画の解決へ渡す）。 |
 
 **描画の順序**は計画が定めます（行の下地 → 選択 → 枠線 → 文字）。 **画像の位置以外は覆いません**。
 
@@ -38,5 +39,5 @@ using EsUtil.Feature.TextRecognition;
 
 var presenter = new TextRecognitionPresenter();
 overlay.Appearance = presenter.Appearance;
-overlay.Plan = presenter.ResolveDrawPlan(document, imageDisplayRect, selection);
+overlay.Plan = presenter.ResolveDrawPlan(document, imageDisplayRect, selection, overlay);
 ```

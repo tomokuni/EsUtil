@@ -169,7 +169,7 @@ UI 層は [`EsUtil.Ui.AvaloniaUI.ColorSelector`](../EsUtil.Ui.AvaloniaUI/ColorSe
 | `ThumbnailControl` | 選択（`ThumbnailSelection`）・配置と可視範囲（`ThumbnailLayout`）・外観 | ホバー中の項目（ポインターの位置そのもの）・スクロール位置（スクロール バーの機構） |
 | `LoupeControl` | 拡大中心・倍率・種類・余白（`LoupeCore` / `LoupeOptions`）・外観 | 描画面・表示用の射影（ホストが渡す画像と描画資源） |
 | `AnnotationLayerControl` / `AnnotationEditorPanel` | 文書・選択・変更履歴・本文の編集状態・既定値（`AnnotationEditSession`）・外観 | ポインター キャプチャ・ドラッグ中フラグ・IME の変換中文字列・キャレット点滅タイマー |
-| `TextRecognitionOverlayControl` | 描画計画・外観・選択の範囲・語の判定（`TextRecognitionPresenter` / `TextRecognitionTextMap`） | ポインター キャプチャ・ドラッグ中フラグ・押した位置の追跡 |
+| `TextRecognitionOverlayControl` | 描画計画・外観・選択の範囲・語の判定（`TextRecognitionPresenter` / `TextRecognitionTextMap`） | 文字の実寸の測定（`ITextRecognitionTextMeasurer`。 描画に使う文字の仕組みで測る）・ポインター キャプチャ・ドラッグ中フラグ・押した位置の追跡 |
 | `ColorSelectorControl` | 選択中の色・直近に使ったタブ（分類タブ・カラーピッカーのタブ） | 一覧の開閉・入力途中のテキスト（コントロール化を前提とした処理と入力機構） |
 
 **判定の補足**:

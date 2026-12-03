@@ -21,7 +21,7 @@ public sealed class TextRecognitionOverlayControlTests
     {
         using var overlay = CreateOverlay(
             new TextRecognitionDrawPlan(
-                [new TextRecognitionDrawLine(new EsRect(0, 30, 100, 20), "", 14)],
+                [new TextRecognitionDrawLine(new EsRect(0, 30, 100, 20), "", 14, 0, 30)],
                 [],
                 0));
 
@@ -43,7 +43,7 @@ public sealed class TextRecognitionOverlayControlTests
     {
         using var overlay = CreateOverlay(
             new TextRecognitionDrawPlan(
-                [new TextRecognitionDrawLine(new EsRect(0, 30, 200, 40), "文字認識", 24)],
+                [new TextRecognitionDrawLine(new EsRect(0, 30, 200, 40), "文字認識", 24, 0, 30)],
                 [],
                 0));
 

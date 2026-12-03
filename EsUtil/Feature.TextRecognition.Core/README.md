@@ -47,9 +47,10 @@ if (document is null)
 var text = document.Text;
 
 // 4. 画像へ重ねる描画計画（表示矩形はプレビュー内の画像の位置）
+//    文字の実寸は UI のコントロール（ITextRecognitionTextMeasurer の実装）から受け取る
 var presenter = new TextRecognitionPresenter();
-var plan = presenter.ResolveDrawPlan(document, imageDisplayRect);
-// plan.Lines の行の下地を塗り、文字を描く（画像の位置以外は覆わない）
+var plan = presenter.ResolveDrawPlan(document, imageDisplayRect, null, overlay);
+// plan.Lines の行の下地を塗り、行の TextX / TextY から文字を描く（画像の位置以外は覆わない）
 ```
 
 ### 2.1 結果を保存する・読み込む
@@ -73,9 +74,9 @@ if (core.TryLoadForImage(imagePath, out var loaded))
 
 ## 3. 含まれるもの
 
-`TextRecognitionCore`（認識・保存・読み込みの窓口）・`TextRecognitionDocument` / `TextRecognitionDocumentLine`（結果と行）・`TextRecognitionJson`（JSON の書式とパス）・`TextRecognitionOptions`（調整値）・`TextRecognitionPresenter` / `TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance`（重ね表示の計画・行ごとの文字と大きさ・外観）・`OcrEngineChain` / `OcrEngineAttempt` / `OcrEngineAttemptOutcome`（複数のエンジンを優先順に試した結果）。
+`TextRecognitionCore`（認識・保存・読み込みの窓口）・`TextRecognitionDocument` / `TextRecognitionDocumentLine`（結果と行）・`TextRecognitionJson`（JSON の書式とパス）・`TextRecognitionOptions`（調整値）・`TextRecognitionPresenter` / `TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance`（重ね表示の計画・行ごとの文字と大きさ・外観）・`ITextRecognitionTextMeasurer` / `TextRecognitionTextMetrics`（UI が実装する文字の実寸と文字の境界の位置）・`OcrEngineChain` / `OcrEngineAttempt` / `OcrEngineAttemptOutcome`（複数のエンジンを優先順に試した結果）。
 
-計画は**文字の位置と、その位置へ描く文字列・文字の大きさ**を持ちます（UI は矩形を塗って文字を描くだけで、Snipping Tool のように画像の上の同じ位置へ結果が重なります）。
+計画は**文字の位置と、その位置へ描く文字列・文字の大きさ・描き始めの位置**を持ちます（UI は矩形を塗って文字を描くだけで、Snipping Tool のように画像の上の同じ位置へ結果が重なります）。 **文字の実寸は UI が測ります**（`ITextRecognitionTextMeasurer`。 字幅は UI のフォントで決まるため、測った位置と描いた位置を一致させるには UI の実測が要ります）。
 
 認識の抽象（`ITextRecognizer`）と Windows の実装（`WinOcrTextRecognizer`）は `EsUtil.Platform.Core` が持ちます。
 

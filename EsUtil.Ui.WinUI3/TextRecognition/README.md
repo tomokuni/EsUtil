@@ -38,7 +38,7 @@
 
 - **描画計画の表示**: `Plan`（`TextRecognitionDrawPlan`）の行の下地・選択・枠線・文字を表示します（**並べる順序は描画計画が定めます**）。
 - **外観の指定**: `Appearance`（`TextRecognitionAppearance`）で色・枠線の太さを指定します（既定は `TextRecognitionAppearance.Default`）。
-- **文字を読める形で置く**: 行の領域の内側へ描き、行の高さの中央へ寄せます（4 つの UI 版で同じ見た目にするため）。
+- **文字を読める形で置く**: 行の領域の内側へ、計画の `TextX` / `TextY` から描きます（位置はコアが実測して決めるため、UI 側で中央へ寄せません）。 コントロール自身が `ITextRecognitionTextMeasurer` を実装します（描画と同じ仕組みで測るため、選択の範囲と文字が一致します）。
 - **行が無ければ何もしない**: `Plan` が空の場合は描画しません。
 
 ---
@@ -54,7 +54,7 @@ var overlay = new TextRecognitionOverlayControl { Appearance = presenter.Appeara
 host.Children.Add(overlay);
 
 // プレビュー内の画像の表示矩形と選択の範囲から計画を解決する（計画の計算は EsUtil が所有する）
-overlay.Plan = presenter.ResolveDrawPlan(document, imageDisplayRect, selection);
+overlay.Plan = presenter.ResolveDrawPlan(document, imageDisplayRect, selection, overlay);
 ```
 
 ---

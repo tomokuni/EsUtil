@@ -1,6 +1,6 @@
-using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using AvPen = Avalonia.Media.Pen;
 
@@ -11,9 +11,9 @@ namespace EsUtil.Ui.AvaloniaUI.TextRecognition;
 /// <b>描画計画をそのまま写すだけ</b>: 位置・文字の大きさ・描く順序は <see cref="TextRecognitionPresenter"/> が
 /// 単一所有する。 本クラスは矩形を塗り・文字を描くだけで、入力を受け取らない（<c>IsHitTestVisible</c> は false）。<br/>
 /// <b>画像の位置以外は覆わない</b>（全面を半透明で覆うと画像が灰色になる。 重ねるのは行の下地と文字だけ）。<br/>
-/// <b>文字は行の領域の内側へ描き、行の高さの中央へ寄せる</b>（4 つの UI で同じ見た目にする）。
+/// <b>文字はコアが決めた位置（TextX / TextY）から描く</b>（実測した位置をそのまま使う。 UI 側で中央へ寄せない）。
 /// </remarks>
-public sealed class TextRecognitionOverlayControl : Control
+public sealed class TextRecognitionOverlayControl : Control, ITextRecognitionTextMeasurer
 {
     private TextRecognitionDrawPlan _plan = TextRecognitionDrawPlan.Empty;
     private TextRecognitionAppearance _appearance = TextRecognitionAppearance.Default;
@@ -97,7 +97,6 @@ public sealed class TextRecognitionOverlayControl : Control
             return;
         }
 
-        var typeface = new Typeface(FontFamily.Default);
         foreach (var text in _plan.Lines)
         {
             if (string.IsNullOrEmpty(text.Text))
@@ -105,27 +104,28 @@ public sealed class TextRecognitionOverlayControl : Control
                 continue;
             }
 
-            var formatted = new FormattedText(
+            // 実測（Measurer）と同じレイアウトで描く（測った位置と描いた位置を一致させる）
+            using var layout = new TextLayout(
                 text.Text,
-                CultureInfo.CurrentCulture,
-                FlowDirection.LeftToRight,
-                typeface,
+                TextRecognitionTextMeasurer.Typeface,
                 text.FontSize,
-                foreground)
-            {
-                MaxTextWidth = text.Bounds.Width,
-                MaxTextHeight = text.Bounds.Height,
-                Trimming = TextTrimming.CharacterEllipsis,
-            };
+                foreground,
+                TextAlignment.Left,
+                TextWrapping.NoWrap,
+                TextTrimming.CharacterEllipsis,
+                maxWidth: Math.Max(1, text.Bounds.Width),
+                maxHeight: Math.Max(1, text.Bounds.Height));
 
-            // 行の高さに合わせて縦方向の中央へ寄せる（他の UI 版と同じ位置に重なる）
-            var top = text.Bounds.Y + Math.Max(0, (text.Bounds.Height - formatted.Height) / 2);
             using (context.PushClip(text.Bounds.ToAvaloniaRect()))
             {
-                context.DrawText(formatted, new Avalonia.Point(text.Bounds.X, top));
+                layout.Draw(context, new Avalonia.Point(text.TextX, text.TextY));
             }
         }
     }
+
+    /// <inheritdoc />
+    public TextRecognitionTextMetrics Measure(string text, double fontSize)
+        => TextRecognitionTextMeasurer.Instance.Measure(text, fontSize);
 
     /// <summary>外観からブラシを作り直す。</summary>
     private void RebuildBrushes()

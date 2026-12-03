@@ -23,7 +23,7 @@ public sealed class TextRecognitionOverlayControlTests
                 LineBackgroundColor = DrawingColor.FromArgb(255, 0, 255, 0),
             },
             Plan = new TextRecognitionDrawPlan(
-                [new TextRecognitionDrawLine(new EsRect(0, 30, 100, 20), "", 14)],
+                [new TextRecognitionDrawLine(new EsRect(0, 30, 100, 20), "", 14, 0, 30)],
                 [],
                 0),
         };
@@ -50,7 +50,7 @@ public sealed class TextRecognitionOverlayControlTests
                 SelectionColor = DrawingColor.FromArgb(255, 0, 255, 0),
             },
             Plan = new TextRecognitionDrawPlan(
-                [new TextRecognitionDrawLine(new EsRect(0, 0, width, height), "", 14)],
+                [new TextRecognitionDrawLine(new EsRect(0, 0, width, height), "", 14, 0, 0)],
                 [new EsRect(10, 0, 30, height)],
                 0),
         };
@@ -88,7 +88,7 @@ public sealed class TextRecognitionOverlayControlTests
                 TextColor = DrawingColor.FromArgb(255, 0, 0, 0),
             },
             Plan = new TextRecognitionDrawPlan(
-                [new TextRecognitionDrawLine(new EsRect(0, 0, width, height), "文字認識", 24)],
+                [new TextRecognitionDrawLine(new EsRect(0, 0, width, height), "文字認識", 24, 0, 0)],
                 [],
                 0),
         };

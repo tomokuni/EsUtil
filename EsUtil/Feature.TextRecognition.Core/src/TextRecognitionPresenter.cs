@@ -7,8 +7,10 @@ namespace EsUtil.Feature.TextRecognition;
 /// <remarks>
 /// <b>画像の表示矩形を受け取り、表示座標（DIP）の矩形へ写す</b>: 倍率と位置の解決を 1 か所へ集約し、
 /// 4 つの UI で同じ位置に重なるようにする。<br/>
-/// <b>コントロール化を前提としない</b>: 入力の受付・再描画の予約・要素の配置は UI が行う。<br/>
-/// <b>選択も同じ写像で解決する</b>: 文字の位置と選択の矩形が同じ倍率・同じずれで動くため、拡大しても選択の枠がずれない。
+/// <b>文字の位置は UI の実測から決める</b>: 文字の字幅は UI のフォントで決まるため、文字の実寸は
+/// <see cref="ITextRecognitionTextMeasurer"/> から受け取る。 描き始めの位置・選択の矩形・押した位置の判定は
+/// すべて同じ実測を使う（測った位置と描いた位置がずれると、重ねた文字と選択の範囲が一致しない。 実測 2026-12-03）。<br/>
+/// <b>コントロール化を前提としない</b>: 入力の受付・再描画の予約・要素の配置は UI が行う。
 /// </remarks>
 public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearance = null)
 {
@@ -32,6 +34,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     /// <param name="document">表示する結果。</param>
     /// <param name="imageDisplayRect">画像の表示矩形（プレビューの座標・DIP）。</param>
     /// <param name="selection">選択の範囲。 選択が無い場合は null。</param>
+    /// <param name="measurer">文字の実寸を測る仕組み（UI が渡す）。 null の場合は文字数で按分する。</param>
     /// <returns>描画計画。 結果が空・表示矩形が不正な場合は <see cref="TextRecognitionDrawPlan.Empty"/>。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="document"/> が null の場合。</exception>
     /// <remarks>
@@ -42,27 +45,143 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     public TextRecognitionDrawPlan ResolveDrawPlan(
         TextRecognitionDocument document,
         EsRect imageDisplayRect,
-        TextRecognitionTextRange? selection = null)
+        TextRecognitionTextRange? selection = null,
+        ITextRecognitionTextMeasurer? measurer = null)
     {
         ArgumentNullException.ThrowIfNull(document);
 
+        var layouts = ResolveLineLayouts(document, imageDisplayRect, measurer, Appearance);
+        if (layouts.IsDefaultOrEmpty)
+        {
+            return TextRecognitionDrawPlan.Empty;
+        }
+
+        var lines = ImmutableArray.CreateBuilder<TextRecognitionDrawLine>(layouts.Length);
+        foreach (var layout in layouts)
+        {
+            if (layout is not null)
+            {
+                lines.Add(new TextRecognitionDrawLine(
+                    layout.Rect,
+                    layout.Text,
+                    layout.FontSize,
+                    layout.TextX,
+                    layout.TextY));
+            }
+        }
+
+        if (lines.Count == 0)
+        {
+            return TextRecognitionDrawPlan.Empty;
+        }
+
+        return new TextRecognitionDrawPlan(
+            lines.ToImmutable(),
+            ResolveSelectionRects(document, imageDisplayRect, layouts, selection),
+            Appearance.BorderThickness);
+    }
+
+    /// <summary>表示座標の位置から、最も近い文字の間を求める。</summary>
+    /// <param name="document">対象の結果。</param>
+    /// <param name="imageDisplayRect">画像の表示矩形（プレビューの座標・DIP）。</param>
+    /// <param name="displayPoint">表示座標（DIP）の位置。</param>
+    /// <param name="measurer">文字の実寸を測る仕組み（UI が渡す）。 null の場合は認識した単語の矩形で近似する。</param>
+    /// <returns>その位置を指す文字の間。 結果が空・表示矩形が不正な場合は先頭。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="document"/> が null の場合。</exception>
+    /// <remarks><b>表示座標のまま判定する</b>（重ねて描いた文字と同じ実測を使うため、押した文字がそのまま選ばれる）。</remarks>
+    public static TextRecognitionTextPosition HitTest(
+        TextRecognitionDocument document,
+        EsRect imageDisplayRect,
+        EsPoint displayPoint,
+        ITextRecognitionTextMeasurer? measurer = null)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        if (measurer is not null)
+        {
+            var layouts = ResolveLineLayouts(document, imageDisplayRect, measurer, TextRecognitionAppearance.Default);
+            var layout = FindNearestLine(layouts, displayPoint);
+            return layout is null ? default : ResolvePosition(layout, displayPoint.X);
+        }
+
+        return HitTestBySource(document, imageDisplayRect, displayPoint);
+    }
+
+    /// <summary>表示座標の位置が認識した行の上かを判定し、指している文字の間を求める。</summary>
+    /// <param name="document">対象の結果。</param>
+    /// <param name="imageDisplayRect">画像の表示矩形（プレビューの座標・DIP）。</param>
+    /// <param name="displayPoint">表示座標（DIP）の位置。</param>
+    /// <param name="position">指している文字の間（行の上でない場合は既定値）。</param>
+    /// <param name="measurer">文字の実寸を測る仕組み（UI が渡す）。 null の場合は認識した単語の矩形で近似する。</param>
+    /// <returns>行の上を指している場合は <see langword="true"/>。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="document"/> が null の場合。</exception>
+    /// <remarks>
+    /// <b>行の矩形の内側だけを「文字の上」とする</b>（文字の無い余白を押したときは選択を始めない。 ホストは
+    /// 余白の操作（画像のパン等）をそのまま行える）。<br/>
+    /// <b>表示座標のまま判定する</b>（重ねて描いた文字と同じ実測を使うため、押した文字がそのまま選ばれる）。
+    /// </remarks>
+    public static bool TryHitTest(
+        TextRecognitionDocument document,
+        EsRect imageDisplayRect,
+        EsPoint displayPoint,
+        out TextRecognitionTextPosition position,
+        ITextRecognitionTextMeasurer? measurer = null)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        position = default;
+        if (measurer is null)
+        {
+            return TryHitTestBySource(document, imageDisplayRect, displayPoint, out position);
+        }
+
+        foreach (var layout in ResolveLineLayouts(document, imageDisplayRect, measurer, TextRecognitionAppearance.Default))
+        {
+            if (layout is null || !Contains(layout.Rect, displayPoint))
+            {
+                continue;
+            }
+
+            position = ResolvePosition(layout, displayPoint.X);
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>行ごとの描画の位置と実寸を解決する。</summary>
+    /// <param name="document">対象の結果。</param>
+    /// <param name="imageDisplayRect">画像の表示矩形。</param>
+    /// <param name="measurer">文字の実寸を測る仕組み。</param>
+    /// <param name="appearance">重ね表示の外観（余白と文字の比）。</param>
+    /// <returns>結果の行と同じ添字の配列（描かない行は null）。 描く行が無い場合は空。</returns>
+    private static ImmutableArray<LineLayout?> ResolveLineLayouts(
+        TextRecognitionDocument document,
+        EsRect imageDisplayRect,
+        ITextRecognitionTextMeasurer? measurer,
+        TextRecognitionAppearance appearance)
+    {
         if (document.ImageWidth <= 0
             || document.ImageHeight <= 0
             || !IsValid(imageDisplayRect)
             || document.Lines.IsDefaultOrEmpty)
         {
-            return TextRecognitionDrawPlan.Empty;
+            return [];
         }
 
         var scaleX = imageDisplayRect.Width / document.ImageWidth;
         var scaleY = imageDisplayRect.Height / document.ImageHeight;
-        var padding = Appearance.LinePadding;
+        var padding = appearance.LinePadding;
+        var fontScale = appearance.FontScale;
 
-        var lines = ImmutableArray.CreateBuilder<TextRecognitionDrawLine>(document.Lines.Length);
-        foreach (var line in document.Lines)
+        var layouts = ImmutableArray.CreateBuilder<LineLayout?>(document.Lines.Length);
+        var count = 0;
+        for (var index = 0; index < document.Lines.Length; index++)
         {
+            var line = document.Lines[index];
             if (line.Bounds.Width <= 0 || line.Bounds.Height <= 0)
             {
+                layouts.Add(null);
                 continue;
             }
 
@@ -75,144 +194,56 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
 
             if (rect.Width <= 0 || rect.Height <= 0)
             {
+                layouts.Add(null);
                 continue;
             }
 
-            lines.Add(new TextRecognitionDrawLine(
-                rect,
-                line.Text,
-                Math.Clamp(line.Bounds.Height * scaleY * Appearance.FontScale, MinFontSize, MaxFontSize)));
+            var fontSize = Math.Clamp(line.Bounds.Height * scaleY * fontScale, MinFontSize, MaxFontSize);
+            var metrics = measurer is null
+                ? TextRecognitionTextMetrics.Estimate(line.Text.Length, new EsSize(rect.Width, fontSize))
+                : Normalize(measurer.Measure(line.Text, fontSize), line.Text.Length, rect.Width);
+
+            var textY = rect.Y + Math.Max(0, (rect.Height - metrics.Size.Height) / 2);
+            layouts.Add(new LineLayout(index, rect, line.Text, fontSize, metrics, rect.X, textY));
+            count++;
         }
 
-        if (lines.Count == 0)
-        {
-            return TextRecognitionDrawPlan.Empty;
-        }
-
-        var selectionRects = ResolveSelectionRects(document, imageDisplayRect, selection);
-        return new TextRecognitionDrawPlan(lines.ToImmutable(), selectionRects, Appearance.BorderThickness);
-    }
-
-    /// <summary>表示座標の位置から、最も近い文字の間を求める。</summary>
-    /// <param name="document">対象の結果。</param>
-    /// <param name="imageDisplayRect">画像の表示矩形（プレビューの座標・DIP）。</param>
-    /// <param name="displayPoint">表示座標（DIP）の位置。</param>
-    /// <returns>その位置を指す文字の間。 結果が空・表示矩形が不正な場合は先頭。</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="document"/> が null の場合。</exception>
-    /// <remarks><b>表示座標から元画像の座標へ戻してから判定する</b>（拡大しても同じ文字を指す）。</remarks>
-    public static TextRecognitionTextPosition HitTest(
-        TextRecognitionDocument document,
-        EsRect imageDisplayRect,
-        EsPoint displayPoint)
-    {
-        ArgumentNullException.ThrowIfNull(document);
-
-        if (document.ImageWidth <= 0
-            || document.ImageHeight <= 0
-            || !IsValid(imageDisplayRect)
-            || document.Lines.IsDefaultOrEmpty)
-        {
-            return default;
-        }
-
-        var scaleX = document.ImageWidth / imageDisplayRect.Width;
-        var scaleY = document.ImageHeight / imageDisplayRect.Height;
-        var sourcePoint = new EsPointInt(
-            (int)Math.Round(imageDisplayRect.X >= displayPoint.X
-                ? 0
-                : (displayPoint.X - imageDisplayRect.X) * scaleX),
-            (int)Math.Round(imageDisplayRect.Y >= displayPoint.Y
-                ? 0
-                : (displayPoint.Y - imageDisplayRect.Y) * scaleY));
-
-        return new TextRecognitionTextMap(document).HitTest(sourcePoint);
-    }
-
-    /// <summary>表示座標の位置が認識した行の上かを判定し、指している文字の間を求める。</summary>
-    /// <param name="document">対象の結果。</param>
-    /// <param name="imageDisplayRect">画像の表示矩形（プレビューの座標・DIP）。</param>
-    /// <param name="displayPoint">表示座標（DIP）の位置。</param>
-    /// <param name="position">指している文字の間（行の上でない場合は既定値）。</param>
-    /// <returns>行の上を指している場合は <see langword="true"/>。</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="document"/> が null の場合。</exception>
-    /// <remarks>
-    /// <b>行の矩形の内側だけを「文字の上」とする</b>（文字の無い余白を押したときは選択を始めない。 ホストは
-    /// 余白の操作（画像のパン等）をそのまま行える）。<br/>
-    /// <b>表示座標から元画像の座標へ戻してから判定する</b>（拡大しても同じ文字を指す）。
-    /// </remarks>
-    public static bool TryHitTest(
-        TextRecognitionDocument document,
-        EsRect imageDisplayRect,
-        EsPoint displayPoint,
-        out TextRecognitionTextPosition position)
-    {
-        ArgumentNullException.ThrowIfNull(document);
-
-        position = default;
-        if (document.ImageWidth <= 0
-            || document.ImageHeight <= 0
-            || !IsValid(imageDisplayRect)
-            || document.Lines.IsDefaultOrEmpty
-            || displayPoint.X < imageDisplayRect.X
-            || displayPoint.Y < imageDisplayRect.Y
-            || displayPoint.X > imageDisplayRect.Right
-            || displayPoint.Y > imageDisplayRect.Bottom)
-        {
-            return false;
-        }
-
-        var sourceX = (int)Math.Round((displayPoint.X - imageDisplayRect.X) * document.ImageWidth / imageDisplayRect.Width);
-        var sourceY = (int)Math.Round((displayPoint.Y - imageDisplayRect.Y) * document.ImageHeight / imageDisplayRect.Height);
-        if (sourceX < 0 || sourceY < 0 || sourceX >= document.ImageWidth || sourceY >= document.ImageHeight)
-        {
-            return false;
-        }
-
-        foreach (var line in document.Lines)
-        {
-            var bounds = line.Bounds;
-            if (sourceX < bounds.X || sourceY < bounds.Y || sourceX >= bounds.Right || sourceY >= bounds.Bottom)
-            {
-                continue;
-            }
-
-            position = new TextRecognitionTextMap(document).HitTest(new EsPointInt(sourceX, sourceY));
-            return true;
-        }
-
-        return false;
+        return count == 0 ? [] : layouts.ToImmutable();
     }
 
     /// <summary>選択の矩形を表示座標で求める。</summary>
     /// <param name="document">対象の結果。</param>
-    /// <param name="imageDisplayRect">画像の表示矩形（プレビューの座標・DIP）。</param>
+    /// <param name="imageDisplayRect">画像の表示矩形。</param>
+    /// <param name="layouts">行ごとの描画の位置。</param>
     /// <param name="selection">選択の範囲。</param>
     /// <returns>行ごとの選択の矩形（表示座標）。</returns>
-    private ImmutableArray<EsRect> ResolveSelectionRects(
-        TextRecognitionDocument document, EsRect imageDisplayRect, TextRecognitionTextRange? selection)
+    private static ImmutableArray<EsRect> ResolveSelectionRects(
+        TextRecognitionDocument document,
+        EsRect imageDisplayRect,
+        ImmutableArray<LineLayout?> layouts,
+        TextRecognitionTextRange? selection)
     {
         if (selection is not { IsEmpty: false } range)
         {
             return [];
         }
 
-        var scaleX = imageDisplayRect.Width / document.ImageWidth;
-        var scaleY = imageDisplayRect.Height / document.ImageHeight;
-        var padding = Appearance.LinePadding;
-        var segments = new TextRecognitionTextMap(document).Resolve(range);
-        var rects = ImmutableArray.CreateBuilder<EsRect>(segments.Length);
-        foreach (var segment in segments)
+        var rects = ImmutableArray.CreateBuilder<EsRect>();
+        foreach (var segment in new TextRecognitionTextMap(document).Resolve(range))
         {
-            if (segment.Bounds.Width <= 0 || segment.Bounds.Height <= 0)
+            if (segment.Line < 0 || segment.Line >= layouts.Length || layouts[segment.Line] is not { } layout)
             {
                 continue;
             }
 
+            var left = layout.TextX + layout.Metrics.ResolveOffset(segment.Start);
+            var right = layout.TextX + layout.Metrics.ResolveOffset(segment.End);
             var rect = new EsRect(
-                    imageDisplayRect.X + (segment.Bounds.X - padding) * scaleX,
-                    imageDisplayRect.Y + (segment.Bounds.Y - padding) * scaleY,
-                    (segment.Bounds.Width + (padding * 2)) * scaleX,
-                    (segment.Bounds.Height + (padding * 2)) * scaleY)
+                    left,
+                    layout.TextY,
+                    Math.Max(0, right - left),
+                    layout.Metrics.Size.Height)
+                .Intersect(layout.Rect)
                 .Intersect(imageDisplayRect);
 
             if (rect.Width > 0 && rect.Height > 0)
@@ -224,6 +255,188 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
         return rects.ToImmutable();
     }
 
+    /// <summary>表示座標の X から、行の中の文字の間を求める。</summary>
+    /// <param name="layout">行の描画の位置。</param>
+    /// <param name="x">表示座標（DIP）の X。</param>
+    /// <returns>その位置を指す文字の間。</returns>
+    /// <remarks><b>文字の中央で前後に分ける</b>（押した位置に近い側の境界を選ぶ）。</remarks>
+    private static TextRecognitionTextPosition ResolvePosition(LineLayout layout, double x)
+    {
+        var length = layout.Metrics.Length;
+        if (length == 0)
+        {
+            return new TextRecognitionTextPosition(layout.Index, 0);
+        }
+
+        var local = x - layout.TextX;
+        if (local <= 0)
+        {
+            return new TextRecognitionTextPosition(layout.Index, 0);
+        }
+
+        for (var i = 0; i < length; i++)
+        {
+            var left = layout.Metrics.ResolveOffset(i);
+            var right = layout.Metrics.ResolveOffset(i + 1);
+            if (local < left)
+            {
+                return new TextRecognitionTextPosition(layout.Index, i);
+            }
+
+            if (local <= right)
+            {
+                return new TextRecognitionTextPosition(layout.Index, local < ((left + right) / 2) ? i : i + 1);
+            }
+        }
+
+        return new TextRecognitionTextPosition(layout.Index, length);
+    }
+
+    /// <summary>位置を含む行のうち最も近いものを求める。</summary>
+    /// <param name="layouts">行ごとの描画の位置。</param>
+    /// <param name="point">表示座標の位置。</param>
+    /// <returns>最も近い行（描く行が無い場合は null）。</returns>
+    private static LineLayout? FindNearestLine(ImmutableArray<LineLayout?> layouts, EsPoint point)
+    {
+        LineLayout? best = null;
+        var bestDistance = double.MaxValue;
+        foreach (var layout in layouts)
+        {
+            if (layout is null)
+            {
+                continue;
+            }
+
+            if (Contains(layout.Rect, point))
+            {
+                return layout;
+            }
+
+            var distance = point.Y < layout.Rect.Y
+                ? layout.Rect.Y - point.Y
+                : point.Y > layout.Rect.Bottom ? point.Y - layout.Rect.Bottom : 0;
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = layout;
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>測った実寸を文字数と表示の幅へ合わせる。</summary>
+    /// <param name="metrics">測った実寸。</param>
+    /// <param name="length">行の文字数。</param>
+    /// <param name="width">行の幅（表示座標）。</param>
+    /// <returns>文字数と幅を合わせた実寸。</returns>
+    /// <remarks>
+    /// <b>文字数が合わない場合は按分へ切り替える</b>（UI の実測が空・短い場合に、選択の矩形が行の外へ出ないようにする）。
+    /// </remarks>
+    private static TextRecognitionTextMetrics Normalize(TextRecognitionTextMetrics metrics, int length, double width)
+    {
+        if (length <= 0 || metrics.Offsets.IsDefaultOrEmpty || metrics.Length != length)
+        {
+            return TextRecognitionTextMetrics.Estimate(length, new EsSize(width, metrics.Size.Height));
+        }
+
+        return metrics;
+    }
+
+    /// <summary>表示座標の位置から、認識した単語の矩形で文字の間を求める（実測が無いときの近似）。</summary>
+    /// <param name="document">対象の結果。</param>
+    /// <param name="imageDisplayRect">画像の表示矩形。</param>
+    /// <param name="displayPoint">表示座標の位置。</param>
+    /// <returns>その位置を指す文字の間。</returns>
+    private static TextRecognitionTextPosition HitTestBySource(
+        TextRecognitionDocument document, EsRect imageDisplayRect, EsPoint displayPoint)
+    {
+        if (!CanMap(document, imageDisplayRect))
+        {
+            return default;
+        }
+
+        return new TextRecognitionTextMap(document).HitTest(ToSource(document, imageDisplayRect, displayPoint));
+    }
+
+    /// <summary>行の矩形の内側を指したときだけ、認識した単語の矩形で文字の間を求める（実測が無いときの近似）。</summary>
+    /// <param name="document">対象の結果。</param>
+    /// <param name="imageDisplayRect">画像の表示矩形。</param>
+    /// <param name="displayPoint">表示座標の位置。</param>
+    /// <param name="position">指している文字の間。</param>
+    /// <returns>行の上を指している場合は <see langword="true"/>。</returns>
+    private static bool TryHitTestBySource(
+        TextRecognitionDocument document,
+        EsRect imageDisplayRect,
+        EsPoint displayPoint,
+        out TextRecognitionTextPosition position)
+    {
+        position = default;
+        if (!CanMap(document, imageDisplayRect)
+            || displayPoint.X < imageDisplayRect.X
+            || displayPoint.Y < imageDisplayRect.Y
+            || displayPoint.X > imageDisplayRect.Right
+            || displayPoint.Y > imageDisplayRect.Bottom)
+        {
+            return false;
+        }
+
+        var source = ToSource(document, imageDisplayRect, displayPoint);
+        if (source.X < 0 || source.Y < 0 || source.X >= document.ImageWidth || source.Y >= document.ImageHeight)
+        {
+            return false;
+        }
+
+        foreach (var line in document.Lines)
+        {
+            var bounds = line.Bounds;
+            if (source.X < bounds.X || source.Y < bounds.Y || source.X >= bounds.Right || source.Y >= bounds.Bottom)
+            {
+                continue;
+            }
+
+            position = new TextRecognitionTextMap(document).HitTest(source);
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>表示座標と元画像の座標を相互に写せるかを返す。</summary>
+    /// <param name="document">対象の結果。</param>
+    /// <param name="imageDisplayRect">画像の表示矩形。</param>
+    /// <returns>写せる場合は <see langword="true"/>。</returns>
+    private static bool CanMap(TextRecognitionDocument document, EsRect imageDisplayRect)
+        => document.ImageWidth > 0
+            && document.ImageHeight > 0
+            && IsValid(imageDisplayRect)
+            && !document.Lines.IsDefaultOrEmpty;
+
+    /// <summary>表示座標の位置を元画像の座標へ戻す。</summary>
+    /// <param name="document">対象の結果。</param>
+    /// <param name="imageDisplayRect">画像の表示矩形。</param>
+    /// <param name="displayPoint">表示座標の位置。</param>
+    /// <returns>元画像ピクセルの位置。</returns>
+    private static EsPointInt ToSource(TextRecognitionDocument document, EsRect imageDisplayRect, EsPoint displayPoint)
+    {
+        var scaleX = document.ImageWidth / imageDisplayRect.Width;
+        var scaleY = document.ImageHeight / imageDisplayRect.Height;
+        return new EsPointInt(
+            (int)Math.Round(imageDisplayRect.X >= displayPoint.X
+                ? 0
+                : (displayPoint.X - imageDisplayRect.X) * scaleX),
+            (int)Math.Round(imageDisplayRect.Y >= displayPoint.Y
+                ? 0
+                : (displayPoint.Y - imageDisplayRect.Y) * scaleY));
+    }
+
+    /// <summary>位置が矩形の内側かを返す。</summary>
+    /// <param name="rect">判定する矩形。</param>
+    /// <param name="point">判定する位置。</param>
+    /// <returns>内側（辺を含む）の場合は <see langword="true"/>。</returns>
+    private static bool Contains(EsRect rect, EsPoint point)
+        => point.X >= rect.X && point.X <= rect.Right && point.Y >= rect.Y && point.Y <= rect.Bottom;
+
     /// <summary>矩形が表示に使える値かを返す。</summary>
     /// <param name="rect">判定する矩形。</param>
     /// <returns>有限で、幅と高さが正の場合 <see langword="true"/>。</returns>
@@ -234,4 +447,21 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
             && double.IsFinite(rect.Height)
             && rect.Width > 0
             && rect.Height > 0;
+
+    /// <summary>行の描画の位置と実寸（1 行分）。</summary>
+    /// <param name="Index">結果の行の添字。</param>
+    /// <param name="Rect">行の領域（表示座標）。</param>
+    /// <param name="Text">描く文字列。</param>
+    /// <param name="FontSize">文字の大きさ（DIP）。</param>
+    /// <param name="Metrics">文字の実寸と文字の境界の位置。</param>
+    /// <param name="TextX">文字を描き始める X 座標。</param>
+    /// <param name="TextY">文字を描き始める Y 座標。</param>
+    private sealed record LineLayout(
+        int Index,
+        EsRect Rect,
+        string Text,
+        double FontSize,
+        TextRecognitionTextMetrics Metrics,
+        double TextX,
+        double TextY);
 }

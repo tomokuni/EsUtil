@@ -13,8 +13,9 @@
   - [2.5 `TextRecognitionOptions` / `TextRecognitionMode`（調整値と取り出し方）](#25-textrecognitionoptions--textrecognitionmode調整値と取り出し方)
   - [2.6 `TextRecognitionAppearance`（外観）](#26-textrecognitionappearance外観)
   - [2.7 `TextRecognitionPresenter` / `TextRecognitionDrawPlan`（重ね表示）](#27-textrecognitionpresenter--textrecognitiondrawplan重ね表示)
-  - [2.8 `TextRecognitionTextMap` / `TextRecognitionTextRange`（文字の選択）](#28-textrecognitiontextmap--textrecognitiontextrange文字の選択)
-  - [2.9 `OcrEngineChain`（複数のエンジンを順に試す）](#29-ocrenginechain複数のエンジンを順に試す)
+  - [2.8 `ITextRecognitionTextMeasurer` / `TextRecognitionTextMetrics`（文字の実寸）](#28-itextrecognitiontextmeasurer--textrecognitiontextmetrics文字の実寸)
+  - [2.9 `TextRecognitionTextMap` / `TextRecognitionTextRange`（文字の選択）](#29-textrecognitiontextmap--textrecognitiontextrange文字の選択)
+  - [2.10 `OcrEngineChain`（複数のエンジンを順に試す）](#210-ocrenginechain複数のエンジンを順に試す)
 - [3. 契約（利用者が守る・受け取る値）](#3-契約利用者が守る受け取る値)
 - [4. 使用例](#4-使用例)
 - [5. 制限事項](#5-制限事項)
@@ -95,7 +96,7 @@
 
 ### 2.7 `TextRecognitionPresenter` / `TextRecognitionDrawPlan`（重ね表示）
 
-`ResolveDrawPlan(TextRecognitionDocument document, EsRect imageDisplayRect)` が表示座標（DIP）の計画を返します。
+`ResolveDrawPlan(TextRecognitionDocument document, EsRect imageDisplayRect, TextRecognitionTextRange? selection = null, ITextRecognitionTextMeasurer? measurer = null)` が表示座標（DIP）の計画を返します。
 
 | 計画のメンバー | 内容 |
 | --- | --- |
@@ -103,14 +104,28 @@
 | `SelectionRects` | 選択した文字を覆う矩形（表示座標）。 選択が無い場合は空。 |
 | `BorderThickness` | 枠線の太さ（DIP）。 0 の場合は描かない。 |
 
-`TextRecognitionDrawLine` は `Bounds`（表示座標の矩形）・`Text`（描く文字列）・`FontSize`（文字の大きさ。DIP）を持ちます。
+`TextRecognitionDrawLine` は `Bounds`（表示座標の矩形）・`Text`（描く文字列）・`FontSize`（文字の大きさ。DIP）・`TextX` / `TextY`（文字を描き始める位置。表示座標）を持ちます。
 文字の大きさは行の高さ（元画像ピクセル）× 表示倍率 × `FontScale` です（拡大しても行との比が保たれます）。
 
-**描く順序は外部仕様です**（UI が違っても同じ見た目にする）。 **行の下地 → 選択 → 枠線 → 文字** の順に描きます（選択は行の下地の上・文字の下。 枠線は行の矩形の外周）。 文字は行の矩形の内側で切り、行の高さの中央へ寄せます。
+**描く順序は外部仕様です**（UI が違っても同じ見た目にする）。 **行の下地 → 選択 → 枠線 → 文字** の順に描きます（選択は行の下地の上・文字の下。 枠線は行の矩形の外周）。 文字は行の矩形の内側で切り、**`TextX` / `TextY` をそのまま描き始めの位置にします**（UI が自分の実測で中央へ寄せると、選択の矩形とずれます。 実測 2026-12-03）。
 
-行が無い・表示矩形が不正な場合は `TextRecognitionDrawPlan.Empty` を返します。 **画像の位置以外を覆う矩形は返しません**（全面を半透明で覆うと画像が灰色になるため。 重ねるのは行の下地と文字だけです）。 選択を渡すと `SelectionRects` も解決します。 `HitTest(document, imageDisplayRect, displayPoint)` は表示座標から最も近い文字の間を求め、`TryHitTest(...)` は**行の矩形の内側を指したときだけ** `true` を返します（余白の操作をホストへ残すため）。
+**文字の実寸は UI から受け取ります**: `ITextRecognitionTextMeasurer` を渡すと、文字の実寸（`TextRecognitionTextMetrics`）から `TextX` / `TextY` と `SelectionRects` を解決します。 渡さない場合は文字数で按分した近似になります（選択の枠が字幅とわずかにずれます）。 **選択の矩形と押した位置の判定は、重ねて描く文字と同じ実測を使います**。
 
-### 2.8 `TextRecognitionTextMap` / `TextRecognitionTextRange`（文字の選択）
+行が無い・表示矩形が不正な場合は `TextRecognitionDrawPlan.Empty` を返します。 **画像の位置以外を覆う矩形は返しません**（全面を半透明で覆うと画像が灰色になるため。 重ねるのは行の下地と文字だけです）。 選択を渡すと `SelectionRects` も解決します。 `HitTest(document, imageDisplayRect, displayPoint, measurer = null)` は表示座標から最も近い文字の間を求め、`TryHitTest(document, imageDisplayRect, displayPoint, out position, measurer = null)` は**行の矩形の内側を指したときだけ** `true` を返します（余白の操作をホストへ残すため）。
+
+### 2.8 `ITextRecognitionTextMeasurer` / `TextRecognitionTextMetrics`（文字の実寸）
+
+| メンバー | 内容 |
+| --- | --- |
+| `Measure(text, fontSize)` | 1 行分の文字列の実寸と、文字の境界の位置を返します（**UI が実装する**）。 |
+| `TextRecognitionTextMetrics.Size` | 文字列の実寸（幅・高さ）。 |
+| `TextRecognitionTextMetrics.Offsets` | 文字の境界の位置（文字数 + 1 個。 先頭は 0、末尾は実寸の幅）。 |
+| `TextRecognitionTextMetrics.Estimate(length, size)` | 文字数で按分した近似（測る仕組みが無いときだけ使う）。 |
+| `ResolveOffset(index)` / `Length` | 境界の位置の取得（範囲外は端へ寄せる）と文字数。 |
+
+**各 UI のコントロール（`EsUtil.Ui.<UI>.TextRecognition` の `TextRecognitionOverlayControl`）が実装しています**（描画に使う文字の仕組みで測るため、測った位置と描いた位置が一致します）。
+
+### 2.9 `TextRecognitionTextMap` / `TextRecognitionTextRange`（文字の選択）
 
 | メンバー | 内容 |
 | --- | --- |
@@ -121,7 +136,7 @@
 | `TextRecognitionTextRange` | 選択の範囲（正規化済み。 空は選択なし）。 |
 | `TextRecognitionTextPosition` | 行と、その行の先頭からの文字数（文字の間）を表します。 |
 
-### 2.9 `OcrEngineChain`（複数のエンジンを順に試す）
+### 2.10 `OcrEngineChain`（複数のエンジンを順に試す）
 
 `new OcrEngineChain(IEnumerable<IOcrEngine> engines, ILogger? logger = null)` で作ります（先頭ほど優先）。 `TextRecognitionCore` には `ITextRecognizer` として渡せます。
 
@@ -158,10 +173,12 @@ if (document is null)
 core.SaveForImage(imagePath, document);
 
 var presenter = new TextRecognitionPresenter();
-var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, 800, 600));
+
+// 文字の実寸は UI のコントロール（描画に使う文字の仕組み）から受け取る
+var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, 800, 600), null, overlay);
 foreach (var line in plan.Lines)
 {
-    // 行の下地を塗り、line.Text を line.FontSize で描く（行の矩形の内側で切る）
+    // 行の下地を塗り、line.Text を line.FontSize で line.TextX / line.TextY から描く（行の矩形の内側で切る）
 }
 ```
 

@@ -32,7 +32,7 @@ public sealed class TextRecognitionOverlayControlTests
                 LineBackgroundColor = DrawingColor.FromArgb(255, 0, 255, 0),
             },
             Plan = new TextRecognitionDrawPlan(
-                [new TextRecognitionDrawLine(new EsRect(0, 30, 100, 20), "", 14)],
+                [new TextRecognitionDrawLine(new EsRect(0, 30, 100, 20), "", 14, 0, 30)],
                 [],
                 0),
         };
@@ -85,7 +85,8 @@ public sealed class TextRecognitionOverlayControlTests
             ]);
 
         var presenter = new TextRecognitionPresenter();
-        var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, displayWidth, displayHeight));
+        var measurer = new TextRecognitionOverlayControl();
+        var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, displayWidth, displayHeight), null, measurer);
         var overlay = new TextRecognitionOverlayControl
         {
             Width = displayWidth,
@@ -156,7 +157,7 @@ public sealed class TextRecognitionOverlayControlTests
                 SelectionColor = DrawingColor.FromArgb(255, 0, 255, 0),
             },
             Plan = new TextRecognitionDrawPlan(
-                [new TextRecognitionDrawLine(new EsRect(0, 0, width, height), "", 14)],
+                [new TextRecognitionDrawLine(new EsRect(0, 0, width, height), "", 14, 0, 0)],
                 [new EsRect(10, 0, 30, height)],
                 0),
         };
@@ -176,6 +177,91 @@ public sealed class TextRecognitionOverlayControlTests
             Assert.True(selected.Green > 200, $"selected pixel green={selected.Green}");
             var plain = ReadPixel(buffer, stride, 70, 20);
             Assert.True(plain.Red > 200 && plain.Green > 200, $"plain pixel={plain}");
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
+        }
+    }
+
+    /// <summary>選択の範囲（幅）が、実際に描いた文字の幅と一致することを確認する。</summary>
+    /// <remarks>
+    /// 文字の字幅は UI のフォントで決まるため、認識した矩形のまま選択を描くと文字と枠がずれる（実測 2026-12-03）。
+    /// 描いた文字の画素と選択の範囲が重なることで、実測から解決していることを確かめる。
+    /// </remarks>
+    [AvaloniaFact]
+    internal void 選択の範囲が描いた文字の幅と一致する()
+    {
+        const int width = 200;
+        const int height = 60;
+        const int stride = width * 4;
+
+        // 行の矩形（84 幅）より文字列（"abc"）の実寸が狭い状況を作る
+        var line = new TextRecognitionDocumentLine(
+            "abc",
+            new EsRectInt(10, 10, 80, 20),
+            [new EsUtil.Platform.Core.Ocr.TextRecognitionWord("abc", new EsRectInt(10, 10, 80, 20))]);
+        var document = new TextRecognitionDocument(width, height, "ja", "test", [line]);
+
+        var presenter = new TextRecognitionPresenter();
+        var measurer = new TextRecognitionOverlayControl
+        {
+            Appearance = presenter.Appearance with
+            {
+                LineBackgroundColor = DrawingColor.FromArgb(255, 255, 255, 255),
+                TextColor = DrawingColor.FromArgb(255, 0, 0, 0),
+            },
+        };
+
+        var empty = presenter.ResolveDrawPlan(document, new EsRect(0, 0, width, height), null, measurer);
+        var range = new TextRecognitionTextRange(
+            new TextRecognitionTextPosition(0, 0),
+            new TextRecognitionTextPosition(0, 3));
+        var selectedPlan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, width, height), range, measurer);
+
+        var drawn = Assert.Single(empty.Lines);
+        var selection = Assert.Single(selectedPlan.SelectionRects);
+
+        // 選択は文字列の実寸の幅（行の矩形の幅 84 ではない）
+        Assert.True(selection.Width < 40, $"selection width={selection.Width}");
+        Assert.True(selection.Width > 5, $"selection width={selection.Width}");
+
+        // 文字を描いて、選択の範囲の中に文字の画素があることを確かめる
+        measurer.Width = width;
+        measurer.Height = height;
+        measurer.Plan = selectedPlan;
+        measurer.Measure(new Size(width, height));
+        measurer.Arrange(new Rect(0, 0, width, height));
+
+        using var target = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
+        target.Render(measurer);
+        var buffer = Marshal.AllocHGlobal(stride * height);
+        try
+        {
+            target.CopyPixels(new PixelRect(0, 0, width, height), buffer, stride * height, stride);
+
+            var ink = 0;
+            var inkLeft = int.MaxValue;
+            var inkRight = int.MinValue;
+            for (var x = 0; x < width; x++)
+            {
+                for (var y = 0; y < height; y++)
+                {
+                    var pixel = ReadPixel(buffer, stride, x, y);
+                    if (pixel.Alpha > 0 && pixel.Red < 128 && pixel.Green < 128 && pixel.Blue < 128)
+                    {
+                        ink++;
+                        inkLeft = Math.Min(inkLeft, x);
+                        inkRight = Math.Max(inkRight, x);
+                    }
+                }
+            }
+
+            Assert.True(ink > 0, $"selection={selection} drawnTextX={drawn.TextX}");
+
+            // 選択の範囲が文字の描いた範囲と一致する（文字の外へ広がらない・文字を覆う）
+            Assert.True(Math.Abs(selection.X - inkLeft) <= 4, $"selection.X={selection.X} inkLeft={inkLeft}");
+            Assert.True(Math.Abs(selection.Right - (inkRight + 1)) <= 4, $"selection.Right={selection.Right} inkRight={inkRight}");
         }
         finally
         {

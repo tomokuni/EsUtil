@@ -15,7 +15,7 @@ public sealed class TextRecognitionShapePlanTests
     internal void 下地と選択と枠線と文字の順に並ぶ()
     {
         var plan = new TextRecognitionDrawPlan(
-            [new TextRecognitionDrawLine(new EsRect(0, 0, 100, 20), "文字", 14)],
+            [new TextRecognitionDrawLine(new EsRect(0, 0, 100, 20), "文字", 14, 0, 0)],
             [new EsRect(10, 0, 30, 20)],
             1);
 
@@ -38,7 +38,7 @@ public sealed class TextRecognitionShapePlanTests
     internal void 枠線の太さが0なら枠線を作らない()
     {
         var plan = new TextRecognitionDrawPlan(
-            [new TextRecognitionDrawLine(new EsRect(0, 0, 100, 20), "文字", 14)],
+            [new TextRecognitionDrawLine(new EsRect(0, 0, 100, 20), "文字", 14, 0, 0)],
             [],
             0);
 
@@ -52,7 +52,7 @@ public sealed class TextRecognitionShapePlanTests
     internal void 空の文字は要素を作らない()
     {
         var plan = new TextRecognitionDrawPlan(
-            [new TextRecognitionDrawLine(new EsRect(0, 0, 100, 20), "", 14)],
+            [new TextRecognitionDrawLine(new EsRect(0, 0, 100, 20), "", 14, 0, 0)],
             [],
             0);
 
@@ -69,17 +69,19 @@ public sealed class TextRecognitionShapePlanTests
         Assert.Empty(TextRecognitionShapePlan.Resolve(TextRecognitionDrawPlan.Empty));
     }
 
-    /// <summary>文字の要素は行の位置と大きさをそのまま持つことを確認する。</summary>
+    /// <summary>文字の要素は行の位置・大きさ・描き始めの位置をそのまま持つことを確認する。</summary>
     [Fact]
     internal void 文字の要素は行の位置と大きさを持つ()
     {
         var bounds = new EsRect(10, 20, 120, 18);
-        var plan = new TextRecognitionDrawPlan([new TextRecognitionDrawLine(bounds, "文字", 13)], [], 0);
+        var plan = new TextRecognitionDrawPlan([new TextRecognitionDrawLine(bounds, "文字", 13, 10, 22)], [], 0);
 
         var text = Assert.Single(TextRecognitionShapePlan.Resolve(plan), shape => shape.Kind == TextRecognitionShapeKind.Text);
 
         Assert.Equal(bounds, text.Bounds);
         Assert.Equal("文字", text.Text);
         Assert.Equal(13, text.FontSize);
+        Assert.Equal(10, text.TextX, 3);
+        Assert.Equal(22, text.TextY, 3);
     }
 }
