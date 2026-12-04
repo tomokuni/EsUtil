@@ -415,7 +415,7 @@ public class ColorSelectorControlTests
 
         // タブは 3 つ（代表色 / 色名 / ColorPicker）で、題名ごとの列幅に枠（入力欄）の幅を合わせる
         var width = control.ResolveFlyoutWidth(control.CreateTabs());
-        Assert.Equal(205d, width);
+        Assert.Equal(263d, width);
 
         Grid? slot = null;
         for (var i = 0; i < control.TabBody.Count; i++)
@@ -436,7 +436,7 @@ public class ColorSelectorControlTests
 
     /// <summary>タブの列幅を題名の実寸へ合わせることを検証する。</summary>
     [Fact]
-    internal void タブの列幅は題名ごとに決める()
+    internal void タブの列幅は最長の題名幅へ揃える()
     {
         var control = new ColorSelectorControl
         {
@@ -455,14 +455,19 @@ public class ColorSelectorControlTests
         var strip = control.TabStrip;
         Assert.Equal(4, strip.ColumnDefinitions.Count);
         Assert.All(strip.ColumnDefinitions, column => Assert.True(column.Width.Value > 0));
-        Assert.True(strip.ColumnDefinitions[0].Width.Value >= strip.ColumnDefinitions[1].Width.Value);
-        Assert.True(strip.ColumnDefinitions[3].Width.Value >= strip.ColumnDefinitions[2].Width.Value);
+
+        var columnWidth = strip.ColumnDefinitions.Max(column => column.Width.Value);
+        Assert.All(strip.ColumnDefinitions, column => Assert.Equal(columnWidth, column.Width.Value));
+        Assert.All(
+            strip.Children,
+            child => Assert.NotEqual(
+                TextTrimming.CharacterEllipsis,
+                Assert.IsType<TextBlock>(Assert.IsType<ToggleButton>(child).Content).TextTrimming));
     }
 
     /// <summary>タブが増えても横スクロールが出ないよう、タブの行を題名の実寸へ合わせることを検証する。</summary>
     /// <remarks>
-    /// 固定幅へ揃えると短い題名まで広がる。 題名ごとの実寸へ列幅を決め、狭い一覧では比率で縮める。<br/>
-    /// 文言が収まらない幅まで縮めたときは省略記号で切る。
+    /// 最長の題名幅へ全タブを揃える。 すべての題名を省略せず表示する。
     /// </remarks>
     [Fact]
     internal void タブの行は題名ごとの列へ並べる()
@@ -487,7 +492,7 @@ public class ColorSelectorControlTests
         var width = control.ResolveFlyoutWidth(control.CreateTabs());
         var strip = control.TabStrip;
 
-        // タブの行はポップアップの幅に揃え、題名ごとの固定幅へ並べる
+        // タブの行はポップアップの幅に揃え、全タブを最長の題名幅へ揃える
         Assert.Equal(width, strip.Width);
         Assert.Equal(4, strip.ColumnDefinitions.Count);
         Assert.All(strip.ColumnDefinitions, column => Assert.True(column.Width.Value > 0));
@@ -505,13 +510,10 @@ public class ColorSelectorControlTests
         Assert.True(total <= width + 0.001, $"タブの行 {total} が幅 {width} を超える");
     }
 
-    /// <summary>タブが多いときは使える幅を超えずに収めることを検証する。</summary>
-    /// <remarks>
-    /// 上限で切ると、タブが多いときに最後のタブが欠ける。<br/>
-    /// MewUI のポップアップは中身の幅で測って作業領域へ寄せるため、枠より広くても切れない。
-    /// </remarks>
+    /// <summary>タブが多いときは題名を省略せず最長幅へ広げることを検証する。</summary>
+    /// <remarks>使える幅より広くても題名の省略は許可しない。</remarks>
     [Fact]
-    internal void タブが多いときは最小の幅で並べた行まで広げる()
+    internal void タブが多いときは題名を省略せず最長幅へ広げる()
     {
         var control = new ColorSelectorControl
         {
@@ -532,16 +534,16 @@ public class ColorSelectorControlTests
         var tabs = control.CreateTabs();
         Assert.Equal(8, tabs.Count);
 
-        // 題名の行は使える幅（300）を超えない
+        // 題名と一覧の実寸を基準に、使える幅（300）より広げても題名を省略しない
         var width = ColorSelectorControl.ResolveFlyoutWidth(0, tabs, maxWidth: 300, showTabTitles: true);
 
-        Assert.Equal(300d, width);
+        Assert.True(width > 300);
     }
 
-    /// <summary>タブが多いときはポップアップに使える幅を超えないことを検証する。</summary>
-    /// <remarks>上限を超えるとポップアップが右へはみ出して切れる（MewUI は配置できる領域の幅で測る）。</remarks>
+    /// <summary>タブが多いときは題名を省略せず最長幅へ広げることを検証する。</summary>
+    /// <remarks>使える幅より広くても題名の省略は許可しない。</remarks>
     [Fact]
-    internal void 一覧の幅はポップアップに使える幅を超えない()
+    internal void 一覧の幅は題名を省略せず広げる()
     {
         var control = new ColorSelectorControl
         {
@@ -554,10 +556,10 @@ public class ColorSelectorControlTests
         var tabs = control.CreateTabs();
         Assert.Equal(3, tabs.Count);
 
-        // タブの行は題名の実寸で 205 DIP になり、使える幅（240）より広くならない
+        // 題名の実寸で 263 DIP になり、使える幅（240）より広くても省略しない
         var width = ColorSelectorControl.ResolveFlyoutWidth(0, tabs, maxWidth: 240, showTabTitles: true);
 
-        Assert.Equal(205d, width);
+        Assert.Equal(263d, width);
     }
 
     /// <summary>一覧のタブが分類（色名 / カスタム / ColorPicker）に分かれることを検証する。</summary>

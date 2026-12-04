@@ -292,7 +292,7 @@ public sealed class MainWindow : Window
     /// <summary>「代表色パレット」（■ を 8 列）と「代表色」（色名の一覧）のタブの定義。</summary>
     /// <remarks>
     /// <b>タブが多いときの見た目を確かめる</b>: 標準の 3 つ（テーマカラー・色名・ColorPicker）と合わせて
-    /// 5 つになる（題名ごとの列幅を比率で縮め、フライアウトからはみ出さないことを確かめられる）。
+    /// 5 つになる（全タブを最長の題名幅へ揃え、題名を省略せずに確認できる）。
     /// </remarks>
     private static readonly IReadOnlyList<ColorSelectorCustomTab> s_representativeTabs =
         (ColorSelectorCustomTab[])

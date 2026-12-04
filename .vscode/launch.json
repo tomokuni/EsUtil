@@ -39,7 +39,7 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（AvaloniaUI / ColorSelector）",
-            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ColorSelector/sample/bin/Debug/net10.0/EsUtil.Ui.AvaloniaUI.ColorSelector.Sample.exe",
+            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ColorSelector/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.ColorSelector.Sample.exe",
             "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ColorSelector/sample"
         },
         {
@@ -50,7 +50,7 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（AvaloniaUI / ColumnPacking）",
-            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ColumnPacking/sample/bin/Debug/net10.0/EsUtil.Ui.AvaloniaUI.ColumnPacking.Sample.exe",
+            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ColumnPacking/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.ColumnPacking.Sample.exe",
             "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ColumnPacking/sample"
         },
         {
@@ -61,7 +61,7 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（AvaloniaUI / Loupe）",
-            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Loupe/sample/bin/Debug/net10.0/EsUtil.Ui.AvaloniaUI.Loupe.Sample.exe",
+            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Loupe/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.Loupe.Sample.exe",
             "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Loupe/sample"
         },
         {
@@ -105,7 +105,7 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（AvaloniaUI / Thumbnail）",
-            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Thumbnail/sample/bin/Debug/net10.0/EsUtil.Ui.AvaloniaUI.Thumbnail.Sample.exe",
+            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Thumbnail/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.Thumbnail.Sample.exe",
             "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Thumbnail/sample"
         },
         // MewUI
@@ -215,7 +215,7 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / ColorSelector）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/ColorSelector/sample/bin/Debug/net10.0-windows10.0.22621.0/EsUtil.Ui.WinUI3.ColorSelector.Sample.exe",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/ColorSelector/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.ColorSelector.Sample.exe",
             "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/ColorSelector/sample"
         },
         {
@@ -226,7 +226,7 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / ColumnPacking）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/ColumnPacking/sample/bin/Debug/net10.0-windows10.0.22621.0/EsUtil.Ui.WinUI3.ColumnPacking.Sample.exe",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/ColumnPacking/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.ColumnPacking.Sample.exe",
             "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/ColumnPacking/sample"
         },
         {
@@ -237,7 +237,7 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / Loupe）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/Loupe/sample/bin/Debug/net10.0-windows10.0.22621.0/EsUtil.Ui.WinUI3.Loupe.Sample.exe",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/Loupe/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.Loupe.Sample.exe",
             "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/Loupe/sample"
         },
         {
@@ -248,7 +248,7 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / Marquee）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/Marquee/sample/bin/Debug/net10.0-windows10.0.22621.0/EsUtil.Ui.WinUI3.Marquee.Sample.exe",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/Marquee/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.Marquee.Sample.exe",
             "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/Marquee/sample"
         },
         {
@@ -281,7 +281,7 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / Thumbnail）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/Thumbnail/sample/bin/Debug/net10.0-windows10.0.22621.0/EsUtil.Ui.WinUI3.Thumbnail.Sample.exe",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/Thumbnail/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.Thumbnail.Sample.exe",
             "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/Thumbnail/sample"
         },
         // WinForms

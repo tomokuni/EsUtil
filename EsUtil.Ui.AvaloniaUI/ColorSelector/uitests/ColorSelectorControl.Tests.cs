@@ -297,6 +297,14 @@ public class ColorSelectorControlTests
         Assert.All(strip.ColumnDefinitions, column => Assert.Equal(GridUnitType.Pixel, column.Width.GridUnitType));
         Assert.All(strip.Children, child => Assert.Equal(double.NaN, Assert.IsType<ToggleButton>(child).Width));
 
+        var columnWidth = strip.ColumnDefinitions.Max(column => column.Width.Value);
+        Assert.All(strip.ColumnDefinitions, column => Assert.Equal(columnWidth, column.Width.Value));
+        Assert.All(
+            strip.Children,
+            child => Assert.NotEqual(
+                TextTrimming.CharacterEllipsis,
+                Assert.IsType<TextBlock>(Assert.IsType<ToggleButton>(child).Content).TextTrimming));
+
         Assert.True(strip.ColumnDefinitions.Sum(column => column.Width.Value) + ((tabs.Count - 1) * 4) <= width);
     }
 
@@ -325,7 +333,7 @@ public class ColorSelectorControlTests
         Assert.Equal(5, tabs.Count);
 
         var width = control.ResolveFlyoutWidth(tabs);
-        Assert.True(width <= ColorSelectorControl.ResolveMaxContentWidth(), $"中身の幅 {width} が上限を超える");
+        Assert.True(width >= 400, $"中身の幅 {width} が最長の題名幅へ広がっていない");
 
         // 中身には**確定した幅**を与える（確定していないとタブの行が自然幅まで広がる）
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
@@ -341,7 +349,7 @@ public class ColorSelectorControlTests
     /// <summary>カスタム タブの数が増えても一覧の幅がフライアウトの実寸に収まることを検証する。</summary>
     /// <remarks>
     /// カスタム タブは利用者が任意の数だけ足せる（固定ではない）。 数が増えても幅は上限で頭打ちになり、
-    /// 題名ごとの列幅を比率で縮める（フライアウト自身は横スクロールしない）。
+    /// すべてのタブを最長の題名幅へ揃え、題名を省略しない。
     /// </remarks>
     [AvaloniaFact]
     internal void カスタムタブが増えてもフライアウトの実寸に収まる()
@@ -364,7 +372,7 @@ public class ColorSelectorControlTests
         Assert.True(tabs.Count >= 10, $"タブが {tabs.Count} 個しかない");
 
         var width = control.ResolveFlyoutWidth(tabs);
-        Assert.True(width <= ColorSelectorControl.ResolveMaxContentWidth(), $"中身の幅 {width} が上限を超える");
+        Assert.True(width >= 400, $"中身の幅 {width} が題名の最長幅へ広がっていない");
 
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
         var root = Assert.IsType<StackPanel>(flyout.Content);
@@ -520,7 +528,7 @@ public class ColorSelectorControlTests
 
     /// <summary>タブの文言を取り出す。</summary>
     /// <param name="tab">タブ。</param>
-    /// <returns>文言（タブは省略記号付きの <see cref="TextBlock"/> を中身に持つ）。</returns>
+    /// <returns>文言（タブは <see cref="TextBlock"/> を中身に持つ）。</returns>
     private static string? TabText(Control tab)
         => Assert.IsType<TextBlock>(Assert.IsType<ToggleButton>(tab).Content).Text;
 
@@ -724,8 +732,8 @@ public class ColorSelectorControlTests
         var (_, body) = GetTabsAndBody(flyout);
         var list = GetVisibleView<ListBox>(body);
 
-        // 枠（入力欄）より内容もタブの行（3 つで 344）も狭いときは、一覧も枠と同じ幅になる
-        Assert.Equal(control.Bounds.Width, list.Width);
+        // 一覧は枠（入力欄）と内容の広い方、または最長の題名幅へ揃ったタブの行へ広がる
+        Assert.Equal(control.ResolveFlyoutWidth(control.CreateTabs()), list.Width);
         window.Close();
     }
 

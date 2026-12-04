@@ -37,7 +37,7 @@ namespace EsUtil.Ui.MewUI.ColorSelector;
 /// 題名の行を隠せる。 一覧を開いてもコントロールの幅は変えない（一覧だけを、枠・タブの行・項目の
 /// うち最も広い幅へ広げる）。 一覧はポップアップの幅いっぱいに置き、**スクロール バーを右端へ**そろえる。
 /// タブの行は**題名の実寸に合う列**へ並べるため、短い題名だけが無駄に広がらず、
-/// 狭い一覧では題名の幅へ比率で縮める。
+/// 狭い一覧では最長の題名幅へ全タブを揃え、題名を省略しない。
 /// </remarks>
 public sealed class ColorSelectorControl : Grid
 {
@@ -63,17 +63,11 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>テキスト入力の最小幅（DIP）。 指定した幅が小さいときは縮める（書式バーのように狭い欄でも収める）。</summary>
     private const double TextBoxMinWidth = 40.0;
 
-    /// <summary>タブ題名を測れない場合の幅（DIP）。</summary>
-    private const double CategoryTabWidth = 96.0;
-
     /// <summary>タブ題名の幅を推定するときに 1 文字へ与える幅（DIP）。</summary>
     private const double CategoryTabFallbackCharacterWidth = 7.0;
 
     /// <summary>タブ題名の左右の余白（DIP）。</summary>
     private const double CategoryTabHorizontalPadding = 8.0;
-
-    /// <summary>タブ 1 つの最小幅（DIP。 数を増やしても文言が読める下限）。</summary>
-    private const double MinCategoryTabWidth = 56.0;
 
     /// <summary>タブとタブの間の余白（DIP）。</summary>
     private const double TabSpacing = 4.0;
@@ -316,7 +310,7 @@ public sealed class ColorSelectorControl : Grid
 
         // 上部のタブは表示の設定と中身から作り直す（RefreshList が中身を入れ替える）。
         // 分類ごとに一覧を差し替える（テーマの色が多いため、1 つの一覧へ混ぜると色名を探しにくい）。
-        // タブは**題名の実寸へ合う列**へ並べる（短い題名は広げず、狭い一覧では比率で縮める）
+        // タブは**最長の題名幅へ揃えた列**へ並べる（題名を省略しない）
         _tabStrip = new Grid { Spacing = TabSpacing };
         _body = new Grid();
 
@@ -968,7 +962,7 @@ public sealed class ColorSelectorControl : Grid
         _listWidth = ResolveFlyoutWidth(tabs);
         _body.Width = tabs.Count == 0 ? double.NaN : _listWidth;
 
-        // タブは題名の実寸へ合う列へ並べる（固定幅へ揃えると短い題名まで広がる）。
+        // タブは最長の題名幅へ揃えた列へ並べる（題名を省略しない）。
         ConfigureTabStrip(tabs);
 
         for (var i = 0; i < tabs.Count; i++)
@@ -1009,11 +1003,11 @@ public sealed class ColorSelectorControl : Grid
         }
     }
 
-    /// <summary>タブの行を題名に合わせて作り直す。</summary>
+    /// <summary>タブの行を最長の題名に揃えて作り直す。</summary>
     /// <param name="tabs">並べるタブ。</param>
     /// <remarks>
-    /// <b>各タブは題名の実寸へ合わせる</b>: 固定幅へ揃えると、短い題名まで無駄に広がる。 狭い一覧では
-    /// 題名の幅へ比率で縮め、最小幅まで収まらなければ省略記号で切る。
+    /// <b>すべての列を最長の題名へ揃える</b>: 固定幅へ揃えると短い題名まで広がるため、
+    /// 題名の実寸だけを基準にし、どの題名も省略しない。
     /// </remarks>
     private void ConfigureTabStrip(IReadOnlyList<ColorSelectorTabSpec> tabs)
     {
@@ -1021,7 +1015,7 @@ public sealed class ColorSelectorControl : Grid
         _tabStrip.ColumnDefinitions.Clear();
         _tabStrip.Width = tabs.Count == 0 ? double.NaN : _listWidth;
 
-        var widths = ResolveTabColumnWidths(tabs, _listWidth);
+        var widths = ResolveTabColumnWidths(tabs);
         for (var i = 0; i < widths.Count; i++)
         {
             _tabStrip.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Pixels(widths[i]) });
@@ -1313,11 +1307,34 @@ public sealed class ColorSelectorControl : Grid
         // **一覧を閉じてからピッカーを開く**: 2 つのポップアップを重ねると、後から開いた側が
         // 入力を受け取れず**操作できなくなる**。 一覧は閉じ、ピッカーを閉じても一覧へ戻さない。
         _popup.Close();
-        _picker.IsDropDownOpen = true;
+        OpenPickerDeferred();
 
         // ピッカーを開いたことを残す（一覧を開いたログと対。 他 UI と同じ書式）
         _log.LogOpenPicker(_selectedColor);
 
+    }
+
+    /// <summary>一覧の閉鎖処理の後へピッカーのドロップダウンを回す。</summary>
+    private void OpenPickerDeferred()
+    {
+        if (Application.IsRunning
+            && Application.Current is { } app
+            && app.Dispatcher is { } dispatcher)
+        {
+            dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+            {
+                if (!_picker.IsDropDownOpen)
+                {
+                    _picker.IsDropDownOpen = true;
+                }
+            });
+            return;
+        }
+
+        if (!_picker.IsDropDownOpen)
+        {
+            _picker.IsDropDownOpen = true;
+        }
     }
     /// <summary>カラーピッカーの色が変わったときに色を反映する（確定操作を持たないため即時に反映する）。</summary>
     /// <param name="color">選ばれた色。</param>
@@ -1336,8 +1353,7 @@ public sealed class ColorSelectorControl : Grid
     /// <returns>タブ（<see cref="ToggleButton"/>）。</returns>
     /// <remarks>
     /// <b>幅は指定しない</b>: タブの行は題名の実寸へ合う列へ並べるため、幅は列が決める（幅を固定すると
-    /// 短い題名まで広がる）。 狭い一覧では列を比率で縮める。<br/>
-    /// <b>文言は省略記号で切る</b>: 詰めたときに文字が途中で切れて読めなくなるのを防ぐ。
+    /// 最長の題名幅へ全タブを揃える）。 題名を省略しない。
     /// MewUI の <see cref="TextBlock"/> は
     /// 折り返さない文字を実寸で測るため、**横いっぱいに広げて**切る幅を配置で決めさせ、文字は中央へ寄せる。
     /// </remarks>
@@ -1351,7 +1367,6 @@ public sealed class ColorSelectorControl : Grid
         FontSize = CategoryTabFontSize,
         HorizontalAlignment = HorizontalAlignment.Stretch,
         TextAlignment = TextAlignment.Center,
-        TextTrimming = TextTrimming.CharacterEllipsis,
     });
 
     /// <summary>タブの文言の文字サイズ（DIP。 5 つ並べても「ColorPicker」が収まる大きさ）。</summary>
@@ -1373,8 +1388,7 @@ public sealed class ColorSelectorControl : Grid
     /// <b>タブの行も幅に含める</b>: 含めないと、タブの行だけが広がって一覧（とスクロール バー）が
     /// ポップアップの途中で切れる。<br/>
     /// <b>カラーピッカーのタブは中身が自分の幅を持つため含めない</b>（開いたときに広がる）。<br/>
-    /// <b>題名の実寸へ幅を決める</b>: 固定幅へ揃えると短い題名まで広がる。<br/>
-    /// <b>使える幅を超えない</b>: 狭いウィンドウでは題名の列を縮め、省略記号で切る。<br/>
+    /// <b>題名の実寸へ幅を決める</b>: 最長の題名幅へ全タブを揃え、題名を省略しない。<br/>
     /// 測る処理は切り出し、ウィンドウを持たない単体テストでも計算を検証できるようにする。
     /// </remarks>
     internal static double ResolveFlyoutWidth(
@@ -1385,6 +1399,12 @@ public sealed class ColorSelectorControl : Grid
     {
         var showTabs = tabs.Count > 1 || showTabTitles;
         var width = frameWidth;
+        var tabWidth = 0.0;
+        if (showTabs)
+        {
+            tabWidth = ResolveTabStripWidth(tabs);
+            width = Math.Max(width, tabWidth);
+        }
 
         foreach (var tab in tabs)
         {
@@ -1398,9 +1418,9 @@ public sealed class ColorSelectorControl : Grid
                 : Math.Max(width, SwatchCellSize * tab.Columns);
         }
 
-        if (showTabs)
+        if (tabWidth > 0 && maxWidth > 0 && !double.IsInfinity(maxWidth) && tabWidth > maxWidth)
         {
-            width = Math.Max(width, ResolveTabStripWidth(tabs));
+            return width;
         }
 
         return maxWidth > 0 && !double.IsInfinity(maxWidth)
@@ -1419,39 +1439,22 @@ public sealed class ColorSelectorControl : Grid
             return 0;
         }
 
-        var total = tabs.Sum(tab => MeasureTabTitle(tab.Title));
-        return total + ((tabs.Count - 1) * TabSpacing);
+        var columnWidth = tabs.Max(tab => MeasureTabTitle(tab.Title));
+        return (tabs.Count * columnWidth) + ((tabs.Count - 1) * TabSpacing);
     }
 
     /// <summary>各タブの題名の実寸に合う列幅を求める。</summary>
     /// <param name="tabs">並べるタブ。</param>
-    /// <param name="availableWidth">タブの行に使える幅（DIP）。</param>
     /// <returns>タブごとの列幅（DIP）。</returns>
-    private static IReadOnlyList<double> ResolveTabColumnWidths(IReadOnlyList<ColorSelectorTabSpec> tabs, double availableWidth)
+    private static IReadOnlyList<double> ResolveTabColumnWidths(IReadOnlyList<ColorSelectorTabSpec> tabs)
     {
         if (tabs.Count == 0)
         {
             return [];
         }
 
-        double[] widths = [.. tabs.Select(tab => MeasureTabTitle(tab.Title))];
-        var total = widths.Sum() + ((tabs.Count - 1) * TabSpacing);
-        if (total <= availableWidth)
-        {
-            return widths;
-        }
-
-        var availableForTabs = Math.Max(0, availableWidth - ((tabs.Count - 1) * TabSpacing));
-        var scale = widths.Sum() > 0
-            ? availableForTabs / widths.Sum()
-            : 0;
-        double[] scaled = [.. widths.Select(width => Math.Max(MinCategoryTabWidth, width * scale))];
-        if (scaled.Sum() + ((tabs.Count - 1) * TabSpacing) <= availableWidth)
-        {
-            return scaled;
-        }
-
-        return [.. widths.Select(_ => Math.Max(1, availableForTabs / tabs.Count))];
+        var columnWidth = tabs.Max(tab => MeasureTabTitle(tab.Title));
+        return [.. Enumerable.Repeat(columnWidth, tabs.Count)];
     }
 
     /// <summary>タブの題名に必要な幅（DIP）を求める。</summary>
@@ -1471,10 +1474,7 @@ public sealed class ColorSelectorControl : Grid
             textWidth = probe.DesiredSize.Width;
         }
 
-        return Math.Clamp(
-            textWidth + CategoryTabHorizontalPadding,
-            MinCategoryTabWidth,
-            CategoryTabWidth);
+        return textWidth + CategoryTabHorizontalPadding;
     }
 
     /// <summary>一覧に並べたときの内容（行と余白）の幅を測る。</summary>

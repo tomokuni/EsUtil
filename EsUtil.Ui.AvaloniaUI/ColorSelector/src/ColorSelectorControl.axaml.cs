@@ -845,8 +845,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <remarks>
     /// 片方だけが選ばれるよう、切り替えは一覧を開く処理の <c>ApplyTab</c> が両方の状態を書く。<br/>
     /// <b>幅は指定しない</b>: タブの行は題名の実寸へ合う列へ並べるため、幅は列が決める（幅を固定すると
-    /// 短い題名まで広がる）。 狭い一覧では列を比率で縮める。<br/>
-    /// <b>文言は省略記号で切る</b>: 詰めたときに文字が途中で切れて読めなくなるのを防ぐ。
+    /// 最長の題名の実寸へ全タブを揃える）。 題名を省略しない。<br/>
     /// </remarks>
     private static ToggleButton CreateCategoryTab(string text) => new()
     {
@@ -855,7 +854,6 @@ public sealed partial class ColorSelectorControl : UserControl
             Text = text,
             FontSize = CategoryTabFontSize,
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis,
         },
         Padding = s_categoryTabPadding,
         HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
@@ -869,18 +867,17 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>タブの内側の余白（DIP。 詰めて文字の入る幅を稼ぐ）。</summary>
     private static readonly Thickness s_categoryTabPadding = new(4, 2);
 
-    /// <summary>タブの行を作る（題名の実寸に合う列へ並べる）。</summary>
+    /// <summary>タブの行を作る（最長の題名の実寸に全タブを揃える）。</summary>
     /// <param name="tabs">並べるタブ。</param>
-    /// <param name="availableWidth">タブの行に使える幅（DIP）。</param>
     /// <returns>タブの行。</returns>
     /// <remarks>
-    /// <b>各タブは題名の実寸へ合わせる</b>: 固定幅へ揃えると、短い題名まで無駄に広がる。
-    /// 狭い一覧では全体の幅へ比率で縮める。
+    /// <b>すべての列を最長の題名へ揃える</b>: 固定幅へ揃えると短い題名まで広がるため、
+    /// 題名の実寸だけを基準にし、どの題名も省略しない。
     /// </remarks>
-    private static Grid CreateTabStrip(IReadOnlyList<ColorSelectorTabSpec> tabs, double availableWidth)
+    private static Grid CreateTabStrip(IReadOnlyList<ColorSelectorTabSpec> tabs)
     {
         var strip = new Grid { ColumnSpacing = TabSpacing };
-        var widths = ResolveTabColumnWidths(tabs, availableWidth);
+        var widths = ResolveTabColumnWidths(tabs);
         for (var i = 0; i < widths.Count; i++)
         {
             strip.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(widths[i], GridUnitType.Pixel)));
@@ -913,7 +910,7 @@ public sealed partial class ColorSelectorControl : UserControl
         // 幅は**固定しない**: カスタム タブの数・題名・一覧の内容に応じて変わり、上限だけがフライアウトの実寸になる。
         var width = ResolveFlyoutWidth(tabs);
 
-        var tabStrip = CreateTabStrip(tabs, width);
+        var tabStrip = CreateTabStrip(tabs);
 
         // 中身へ**確定した幅**を与える（MinWidth では足りない）: フライアウトの外側の ScrollViewer は
         // 内容を横方向に無限幅で測るため、幅が確定していないとタブの行が自然幅まで広がり、
@@ -1041,46 +1038,31 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>幅（DIP）。</returns>
     /// <remarks>
     /// <b>題名の実寸から求める</b>: 固定値で見積もると、長い題名（「ColorPicker」）のタブが
-    /// 詰められて省略記号になり、何のタブか読めません。
+    /// 最長の題名幅へ全タブを揃え、何のタブか省略せず読めるようにする。
     /// </remarks>
     private static double ResolveTabStripWidth(IReadOnlyList<ColorSelectorTabSpec> tabs)
     {
-        var total = 0.0;
-        foreach (var tab in tabs)
+        if (tabs.Count == 0)
         {
-            total += MeasureTabTitle(tab.Title);
+            return 0;
         }
 
-        return total + ((tabs.Count - 1) * TabSpacing);
+        var columnWidth = tabs.Max(tab => MeasureTabTitle(tab.Title));
+        return (tabs.Count * columnWidth) + ((tabs.Count - 1) * TabSpacing);
     }
 
     /// <summary>各タブの題名の実寸に合う列幅を求める。</summary>
     /// <param name="tabs">並べるタブ。</param>
-    /// <param name="availableWidth">タブの行に使える幅（DIP）。</param>
     /// <returns>タブごとの列幅（DIP）。</returns>
-    private static IReadOnlyList<double> ResolveTabColumnWidths(IReadOnlyList<ColorSelectorTabSpec> tabs, double availableWidth)
+    private static IReadOnlyList<double> ResolveTabColumnWidths(IReadOnlyList<ColorSelectorTabSpec> tabs)
     {
         if (tabs.Count == 0)
         {
             return [];
         }
 
-        double[] widths = [.. tabs.Select(tab => MeasureTabTitle(tab.Title))];
-        var total = widths.Sum() + ((tabs.Count - 1) * TabSpacing);
-        if (total <= availableWidth)
-        {
-            return widths;
-        }
-
-        var availableForTabs = Math.Max(0, availableWidth - ((tabs.Count - 1) * TabSpacing));
-        var scale = availableForTabs / widths.Sum();
-        double[] scaled = [.. widths.Select(width => Math.Max(MinTabWidth, width * scale))];
-        if (scaled.Sum() + ((tabs.Count - 1) * TabSpacing) <= availableWidth)
-        {
-            return scaled;
-        }
-
-        return [.. widths.Select(_ => Math.Max(1, availableForTabs / tabs.Count))];
+        var columnWidth = tabs.Max(tab => MeasureTabTitle(tab.Title));
+        return [.. Enumerable.Repeat(columnWidth, tabs.Count)];
     }
 
     /// <summary>タブの題名に必要な幅（DIP）を求める。</summary>
@@ -1116,11 +1098,11 @@ public sealed partial class ColorSelectorControl : UserControl
     internal double ResolveFlyoutWidth(IReadOnlyList<ColorSelectorTabSpec> tabs)
     {
         var width = Bounds.Width;
+        var tabWidth = 0.0;
         if (tabs.Count > 1 || ShowTabTitles)
         {
-            // **題名の実寸で幅を決める**: 固定の 1 タブ幅で見積もると、題名が長いタブ
-            // （「ColorPicker」）が詰められて見切れる。
-            width = Math.Max(width, ResolveTabStripWidth(tabs));
+            tabWidth = ResolveTabStripWidth(tabs);
+            width = Math.Max(width, tabWidth);
         }
 
         foreach (var tab in tabs)
@@ -1135,7 +1117,13 @@ public sealed partial class ColorSelectorControl : UserControl
                 : Math.Max(width, SwatchCellSize * tab.Columns);
         }
 
-        return Math.Min(width, ResolveMaxContentWidth());
+        var maxWidth = ResolveMaxContentWidth();
+        if (tabWidth > maxWidth)
+        {
+            return width;
+        }
+
+        return Math.Min(width, maxWidth);
     }
 
     /// <summary>タブの中身を作る（一覧・格子・カラーピッカー）。</summary>
