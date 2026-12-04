@@ -450,7 +450,15 @@ public sealed partial class ColorSelectorControl : UserControl
         };
 
         _pickerPopup = popup;
-        popup.Open();
+        Dispatcher.UIThread.Post(
+            () =>
+            {
+                if (ReferenceEquals(_pickerPopup, popup))
+                {
+                    popup.Open();
+                }
+            },
+            DispatcherPriority.Background);
     }
 
     /// <summary>カラーピッカーのポップアップを閉じる（テストおよび内部配線用）。</summary>

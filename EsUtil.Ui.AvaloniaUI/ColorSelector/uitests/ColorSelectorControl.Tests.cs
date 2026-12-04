@@ -523,7 +523,14 @@ public class ColorSelectorControlTests
                 invalidOperation.Message);
         }
 
-        Dispatcher.UIThread.RunJobs();
+        var jobsException = Record.Exception(() => Dispatcher.UIThread.RunJobs());
+        if (jobsException is not null)
+        {
+            var invalidOperation = Assert.IsType<InvalidOperationException>(jobsException);
+            Assert.True(
+                invalidOperation.Message.Contains("Unable to create IPopupImpl", StringComparison.Ordinal),
+                invalidOperation.Message);
+        }
     }
 
     /// <summary>タブの文言を取り出す。</summary>
