@@ -136,30 +136,30 @@ internal static class MainWindow
                     loupe.IsVisible = true;
                 }
         )),
-            ColorChoice("十字線の色", 7, index =>
+            ColorChoice("十字線の色", ResolveColor(7, appearance.CrossColor), color =>
             {
                 appearance = appearance with
                 {
-                    CrossColor = ResolveColor(index, appearance.CrossColor),
-                    ShowCrosshair = s_colorChoices[index].Color is not null,
+                    CrossColor = color,
+                    ShowCrosshair = true,
                 };
                 loupe.Appearance = appearance;
             }),
-            ColorChoice("画像外の色", 6, index =>
+            ColorChoice("画像外の色", ResolveColor(6, appearance.PasteboardColor), color =>
             {
                 appearance = appearance with
                 {
-                    PasteboardColor = ResolveColor(index, appearance.PasteboardColor),
-                    ShowPasteboard = s_colorChoices[index].Color is not null,
+                    PasteboardColor = color,
+                    ShowPasteboard = true,
                 };
                 loupe.Appearance = appearance;
             }),
-            ColorChoice("枠線の色", 5, index =>
+            ColorChoice("枠線の色", ResolveColor(5, appearance.BorderColor), color =>
             {
                 appearance = appearance with
                 {
-                    BorderColor = ResolveColor(index, appearance.BorderColor),
-                    ShowBorder = s_colorChoices[index].Color is not null,
+                    BorderColor = color,
+                    ShowBorder = true,
                 };
                 loupe.Appearance = appearance;
             }),
@@ -173,14 +173,14 @@ internal static class MainWindow
                 appearance = appearance with { ShowCoordLabel = value };
                 loupe.Appearance = appearance;
             }),
-            ColorChoice("座標ラベルの色", 4, index =>
+            ColorChoice("座標ラベルの色", ResolveColor(4, appearance.CoordLabelColor), color =>
             {
-                appearance = appearance with { CoordLabelColor = ResolveColor(index, appearance.CoordLabelColor) };
+                appearance = appearance with { CoordLabelColor = color };
                 loupe.Appearance = appearance;
             }),
-            ColorChoice("座標ラベルの背景色", 8, index =>
+            ColorChoice("座標ラベルの背景色", ResolveColor(8, appearance.CoordLabelBackgroundColor), color =>
             {
-                appearance = appearance with { CoordLabelBackgroundColor = ResolveColor(index, appearance.CoordLabelBackgroundColor) };
+                appearance = appearance with { CoordLabelBackgroundColor = color };
                 loupe.Appearance = appearance;
             }),
             SampleSettings.Slider("座標ラベルの文字サイズ", 12, 6, 24, 1, true, value =>
@@ -236,11 +236,11 @@ internal static class MainWindow
 
     /// <summary>色の選択肢の行を作る。</summary>
     /// <param name="label">項目名。</param>
-    /// <param name="selectedIndex">初期の選択インデックス。</param>
-    /// <param name="apply">変更の反映先（選択インデックス）。</param>
-    /// <returns>項目名とコンボ ボックスを並べた行。</returns>
-    private static FrameworkElement ColorChoice(string label, int selectedIndex, Action<int> apply)
-        => SampleSettings.Choice(label, [.. s_colorChoices.Select(static choice => choice.Name)], selectedIndex, apply);
+    /// <param name="initial">初期色。</param>
+    /// <param name="apply">確定した色の反映先。</param>
+    /// <returns>項目名と <see cref="EsUtil.Ui.MewUI.ColorSelector.ColorSelectorControl"/> を並べた行。</returns>
+    private static FrameworkElement ColorChoice(string label, DrawingColor initial, Action<DrawingColor> apply)
+        => SampleSettings.ColorChoice(label, initial, apply);
 
     /// <summary>「なし」を除いた色の選択肢から色を解決する。</summary>
     /// <param name="index">選択されたインデックス。</param>

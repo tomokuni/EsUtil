@@ -24,6 +24,7 @@
 - 矢印キーによる nudge（対象 1Pixel 移動）を確認できます。
 - ダブルクリック検出（選択内=確定 / 外=キャンセル）を確認できます。
 - 公開イベント（`SelectionChanged` / `SelectionCompleted` / `SelectionCancelled` / `LoupePositionMoved` / `ConfirmRequested` / `CancelRequested`）の購読パターンを示します。
+- 色の設定は `ColorSelectorControl` を使います。
 - `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel` の API 呼び出しをボタンで確認できます。
 - `MarqueeControl.Logger` に `ILogger` を設定し、コントロール内部の操作ログを選択面の下のログ表示領域で確認できます。
 - 左側の設定パネルで、コントロールの外観・動作プロパティ（枠線・ハンドル・判定半径・最小サイズ）をリアルタイムに変更できます。

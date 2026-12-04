@@ -1212,6 +1212,20 @@ public sealed partial class ColorSelectorControl : UserControl
         return style;
     }
 
+    /// <summary>カラーピッカーのフライアウトを標準の枠線と地色で表示するスタイルを作る。</summary>
+    /// <returns>枠線・地色・余白を揃えたスタイル。</returns>
+    private static Style CreatePickerPresenterStyle()
+    {
+        var style = new Style(typeof(FlyoutPresenter));
+        style.Setters.Add(new Setter(Control.BackgroundProperty,
+            new SolidColorBrush(Windows.UI.Color.FromArgb(0xFF, 0xF3, 0xF3, 0xF3))));
+        style.Setters.Add(new Setter(Control.BorderBrushProperty,
+            new SolidColorBrush(Windows.UI.Color.FromArgb(0xFF, 0x68, 0x68, 0x68))));
+        style.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(1)));
+        style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(8)));
+        return style;
+    }
+
     // ====================================================================
     // 入力と状態の同期
     // ====================================================================
@@ -1261,7 +1275,7 @@ public sealed partial class ColorSelectorControl : UserControl
     }
 
     /// <summary>カラーピッカーを一覧とは別のフライアウトへ開く。</summary>
-    /// <remarks>一覧を閉じてから開き、フライアウトを閉じたら代表色のタブで一覧へ戻す。</remarks>
+    /// <remarks>一覧を閉じてから開き、外クリック・キャンセル・OKで閉じても一覧を再表示しない。</remarks>
     internal void OpenPicker()
     {
         if (_pickerFlyout is not null)
@@ -1275,6 +1289,7 @@ public sealed partial class ColorSelectorControl : UserControl
             Content = CreatePickerContent(),
             Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft,
             ShouldConstrainToRootBounds = false,
+            FlyoutPresenterStyle = CreatePickerPresenterStyle(),
         };
 
         picker.Closed += (_, _) =>
@@ -1282,16 +1297,6 @@ public sealed partial class ColorSelectorControl : UserControl
             if (ReferenceEquals(_pickerFlyout, picker))
             {
                 _pickerFlyout = null;
-            }
-
-            if (!CreateTabs().Any(static tab => !tab.IsPicker))
-            {
-                return;
-            }
-
-            if (_combo.DispatcherQueue?.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, ShowListFlyout) != true)
-            {
-                ShowListFlyout();
             }
         };
 

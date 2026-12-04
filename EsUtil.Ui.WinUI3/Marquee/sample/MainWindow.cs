@@ -190,32 +190,32 @@ public sealed class MainWindow : Window
                     ApplyZoom(value);
                 }),
                 SampleSettings.Check("ハンドルを表示", true, value => Apply(appearance with { ShowHandles = value })),
-                ColorChoice("ハンドルの色", 0, index => Apply(appearance with { HandleColor = ResolveColor(index) })),
-                ColorChoice("ハンドル枠の色", 4, index => Apply(appearance with { HandleBorderColor = ResolveColor(index) })),
+                ColorChoice("ハンドルの色", ResolveColor(0), color => Apply(appearance with { HandleColor = color })),
+                ColorChoice("ハンドル枠の色", ResolveColor(4), color => Apply(appearance with { HandleBorderColor = color })),
                 SampleSettings.Slider("ハンドル サイズ", 10, 2, 30, 1, true, value => _marquee.Options = _marquee.Options with { HandleSize = value }),
                 SampleSettings.Slider("ハンドル枠の太さ", 1.5, 0.5, 8, 0.5, false, value => _marquee.Options = _marquee.Options with { HandleBorderThickness = value }),
                 SampleSettings.Slider("ヒット半径", 12, 2, 40, 1, true, value => _marquee.Options = _marquee.Options with { HandleHitRadius = value }),
                 SampleSettings.Slider("最小選択サイズ", 6, 1, 40, 1, true, value => _marquee.Options = _marquee.Options with { MinSelectionSize = value }),
                 SampleSettings.Check("画像内にクリップ", true, value => _marquee.Options = _marquee.Options with { ClampToSourceBounds = value }),
                 SampleSettings.Check("枠線を表示", true, value => Apply(appearance with { ShowBorder = value })),
-                ColorChoice("枠線の色", 4, index => Apply(appearance with { BorderColor = ResolveColor(index) })),
+                ColorChoice("枠線の色", ResolveColor(4), color => Apply(appearance with { BorderColor = color })),
                 SampleSettings.Slider("枠線の太さ", 2, 0.5, 8, 0.5, false, value => Apply(appearance with { BorderThickness = value })),
                 SampleSettings.Check("内側マスクを表示", false, value => Apply(appearance with { ShowInnerMask = value })),
-                ColorChoice("内側マスクの色", 0, index => Apply(appearance with { InnerMaskColor = ResolveColor(index) })),
+                ColorChoice("内側マスクの色", ResolveColor(0), color => Apply(appearance with { InnerMaskColor = color })),
                 SampleSettings.Check("外側マスクを表示", true, value => Apply(appearance with { ShowOuterMask = value })),
-                ColorChoice("外側マスクの色", 5, index => Apply(appearance with { OuterMaskColor = ResolveColor(index) })),
+                ColorChoice("外側マスクの色", ResolveColor(5), color => Apply(appearance with { OuterMaskColor = color })),
                 SampleSettings.Check("マーカーを表示", true, value => Apply(appearance with { ShowMarker = value })),
-                ColorChoice("マーカーの色", 0, index => Apply(appearance with { MarkerColor = ResolveColor(index) })),
+                ColorChoice("マーカーの色", ResolveColor(0), color => Apply(appearance with { MarkerColor = color })),
                 SampleSettings.Slider("マーカーの太さ", 2, 0.5, 8, 0.5, false, value => Apply(appearance with { MarkerThickness = value })),
                 SampleSettings.Slider("マーカーの長さ", 16, 8, 40, 2, true, value => _marquee.Options = _marquee.Options with { MarkerLength = value }),
                 SampleSettings.Check("サイズ ラベルを表示", true, value => Apply(appearance with { ShowSizeLabel = value })),
-                ColorChoice("サイズ ラベルの色", 0, index => Apply(appearance with { SizeLabelColor = ResolveColor(index) })),
-                ColorChoice("サイズ ラベルの背景色", 6, index => Apply(appearance with { SizeLabelBackgroundColor = ResolveColor(index) })),
+                ColorChoice("サイズ ラベルの色", ResolveColor(0), color => Apply(appearance with { SizeLabelColor = color })),
+                ColorChoice("サイズ ラベルの背景色", ResolveColor(6), color => Apply(appearance with { SizeLabelBackgroundColor = color })),
                 SampleSettings.Slider("サイズ ラベルの文字サイズ", 14, 6, 24, 1, true, value => Apply(appearance with { SizeLabelFontSize = value })),
                 SampleSettings.Slider("サイズ ラベルの表示スケール", 0, 0, 2, 0.1, false, value => _marquee.DisplayScaleScaling = value),
                 SampleSettings.Check("座標ラベルを表示", true, value => Apply(appearance with { ShowCoordLabel = value })),
-                ColorChoice("座標ラベルの色", 0, index => Apply(appearance with { CoordLabelColor = ResolveColor(index) })),
-                ColorChoice("座標ラベルの背景色", 6, index => Apply(appearance with { CoordLabelBackgroundColor = ResolveColor(index) })),
+                ColorChoice("座標ラベルの色", ResolveColor(0), color => Apply(appearance with { CoordLabelColor = color })),
+                ColorChoice("座標ラベルの背景色", ResolveColor(6), color => Apply(appearance with { CoordLabelBackgroundColor = color })),
                 SampleSettings.Slider("座標ラベルの文字サイズ", 12, 6, 24, 1, true, value => Apply(appearance with { CoordLabelFontSize = value })),
                 SampleSettings.Slider("座標ラベルの間隔", 8, 0, 24, 1, true, value => Apply(appearance with { CoordLabelOffset = value })),
                 SampleSettings.Slider("ラベルの余白", 4, 0, 24, 1, true, value => Apply(appearance with { LabelPadding = value })),
@@ -347,11 +347,11 @@ public sealed class MainWindow : Window
 
     /// <summary>色の選択肢の行を作る。</summary>
     /// <param name="label">項目名。</param>
-    /// <param name="selectedIndex">初期の選択インデックス。</param>
-    /// <param name="apply">変更の反映先（選択インデックス）。</param>
-    /// <returns>項目名とコンボ ボックスを並べた行。</returns>
-    private static UIElement ColorChoice(string label, int selectedIndex, Action<int> apply)
-        => SampleSettings.Choice(label, [.. s_colorChoices.Select(static choice => choice.Name)], selectedIndex, apply);
+    /// <param name="initial">初期色。</param>
+    /// <param name="apply">確定した色の反映先。</param>
+    /// <returns>項目名と <see cref="EsUtil.Ui.WinUI3.ColorSelector.ColorSelectorControl"/> を並べた行。</returns>
+    private static UIElement ColorChoice(string label, DrawingColor initial, Action<DrawingColor> apply)
+        => SampleSettings.ColorChoice(label, initial, apply);
 
     /// <summary>色の選択肢から色を解決する。</summary>
     /// <param name="index">選択されたインデックス。</param>

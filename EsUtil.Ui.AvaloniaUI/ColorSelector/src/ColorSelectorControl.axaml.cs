@@ -25,7 +25,7 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 /// <see cref="EsUtil.Platform.Core.Palette"/>（<see cref="ColorString"/> / <see cref="ColorEntry"/> /
 /// <see cref="ColorValidation"/>）が単一所有する。 本クラスは要素の組み立てと、入力と状態の同期だけを行う。<br/>
 /// <b>ツールチップ</b>: 入力欄には「色名+不透明度」と「<c>#AARRGGBB</c>」の 2 行を出す。<br/>
-/// <b>カラーピッカー</b>は「ColorPicker」タブから別のウィンドウへ出す（一覧は閉じ、ピッカーを閉じると一覧へ戻る）。<br/>
+/// <b>カラーピッカー</b>は「ColorPicker」タブから標準ボーダーと背景を持つ別ウィンドウへ出す（一覧は閉じ、ウィンドウ外・キャンセル・OKで閉じても一覧を再表示しない）。<br/>
 /// <br/>
 /// **公開 API 一覧**:<br/>
 /// - コンストラクタ: <see cref="ColorSelectorControl()"/><br/>
@@ -397,7 +397,7 @@ public sealed partial class ColorSelectorControl : UserControl
     }
 
     /// <summary>カラーピッカーを一覧とは別のウィンドウへ開く。</summary>
-    /// <remarks>一覧を閉じてから開き、ウィンドウを閉じたら代表色のタブで一覧へ戻す。</remarks>
+    /// <remarks>一覧を閉じてから開き、ウィンドウを閉じても一覧を再表示しない。</remarks>
     internal void OpenPicker()
     {
         if (_pickerWindow is not null)
@@ -411,7 +411,7 @@ public sealed partial class ColorSelectorControl : UserControl
         var window = new Window
         {
             Title = "ColorPicker",
-            WindowDecorations = WindowDecorations.None,
+            WindowDecorations = WindowDecorations.Full,
             ShowInTaskbar = false,
             CanResize = false,
             Topmost = true,
@@ -432,25 +432,13 @@ public sealed partial class ColorSelectorControl : UserControl
                 ColorSelectorPickerFactory.ColorViewMinWidth),
         };
 
+        window.Deactivated += (_, _) => ClosePicker();
+
         window.Closed += (_, _) =>
         {
             if (ReferenceEquals(_pickerWindow, window))
             {
                 _pickerWindow = null;
-            }
-
-            if (!CreateTabs().Any(static tab => !tab.IsPicker))
-            {
-                return;
-            }
-
-            if (Dispatcher.UIThread.CheckAccess())
-            {
-                ShowListFlyout();
-            }
-            else
-            {
-                Dispatcher.UIThread.Post(ShowListFlyout);
             }
         };
 

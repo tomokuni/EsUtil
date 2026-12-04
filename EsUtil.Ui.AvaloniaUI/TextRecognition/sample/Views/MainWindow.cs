@@ -74,17 +74,17 @@ public sealed class MainWindow : Window
                         _control.Engine = (EsUtil.Feature.TextRecognition.TextRecognitionEngine)index;
                         logger.LogInformation("エンジンを変更しました。");
                     }),
-                ColorChoice("認識ハイライト色", 5, index => Apply(appearance with
+                ColorChoice("認識ハイライト色", ResolveColor(5, appearance.HighlightColor), color => Apply(appearance with
                 {
-                    HighlightColor = ResolveColor(index, appearance.HighlightColor),
+                    HighlightColor = color,
                 })),
-                ColorChoice("認識テキスト色", 7, index => Apply(appearance with
+                ColorChoice("認識テキスト色", ResolveColor(7, appearance.TextColor), color => Apply(appearance with
                 {
-                    TextColor = ResolveColor(index, appearance.TextColor),
+                    TextColor = color,
                 })),
-                ColorChoice("枠線色", 11, index => Apply(appearance with
+                ColorChoice("枠線色", ResolveColor(11, appearance.BorderColor), color => Apply(appearance with
                 {
-                    BorderColor = ResolveColor(index, appearance.BorderColor),
+                    BorderColor = color,
                 })),
                 SampleSettings.Slider("ハイライト余白", appearance.HighlightPadding, 0, 24, 1, true,
                     value => Apply(appearance with { HighlightPadding = value })),
@@ -192,11 +192,11 @@ public sealed class MainWindow : Window
 
     /// <summary>色の選択肢の行を作る。</summary>
     /// <param name="label">項目名。</param>
-    /// <param name="selectedIndex">初期の選択インデックス。</param>
-    /// <param name="apply">変更の反映先。</param>
-    /// <returns>項目名と選択肢を並べた行。</returns>
-    private static Avalonia.Controls.Control ColorChoice(string label, int selectedIndex, Action<int> apply)
-        => SampleSettings.Choice(label, [.. s_colorChoices.Select(static choice => choice.Name)], selectedIndex, apply);
+    /// <param name="initial">初期色。</param>
+    /// <param name="apply">確定した色の反映先。</param>
+    /// <returns>項目名と <see cref="EsUtil.Ui.AvaloniaUI.ColorSelector.ColorSelectorControl"/> を並べた行。</returns>
+    private static Avalonia.Controls.Control ColorChoice(string label, DrawingColor initial, Action<DrawingColor> apply)
+        => SampleSettings.ColorChoice(label, initial, apply);
 
     /// <summary>選択インデックスから色を解決する。</summary>
     /// <param name="index">選択インデックス。</param>

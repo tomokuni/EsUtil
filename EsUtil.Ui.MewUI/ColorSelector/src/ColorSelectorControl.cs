@@ -284,6 +284,10 @@ public sealed class ColorSelectorControl : Grid
             SelectedColor = MewColor.FromArgb(0xFF, 0xFF, 0xFF, 0xFF),
             Width = 1,
             Height = 1,
+            BorderBrush = MewColor.FromRgb(0x68, 0x68, 0x68),
+            BorderThickness = 1,
+            CornerRadius = 2,
+            Background = MewColor.FromRgb(0xF3, 0xF3, 0xF3),
             VerticalAlignment = VerticalAlignment.Bottom,
         };
         _picker.SelectedColorChanged += OnPickerColorChanged;
@@ -1287,7 +1291,7 @@ public sealed class ColorSelectorControl : Grid
         {
             var custom = _tabs.FindIndex(static tab => !tab.IsPicker);
             ApplyTab(custom >= 0 ? custom : index);
-            OpenPicker(index);
+            OpenPicker();
             return;
         }
 
@@ -1295,12 +1299,11 @@ public sealed class ColorSelectorControl : Grid
     }
 
     /// <summary>カラーピッカーのドロップダウンを開く（タブ付きの一覧は閉じる）。</summary>
-    /// <param name="pickerTabIndex">開いたカラーピッカーのタブの位置。</param>
     /// <remarks>
     /// <b>ドロップダウンを重ねない</b>: 一覧のポップアップを閉じてからピッカーのドロップダウンを開く。
     /// アンカーは 1×1 の入れ物（右下）であり、入力欄の下へ開く。
     /// </remarks>
-    private void OpenPicker(int pickerTabIndex)
+    private void OpenPicker()
     {
         if (FindVisualRoot() is not Window)
         {
@@ -1318,68 +1321,13 @@ public sealed class ColorSelectorControl : Grid
         }
 
         // **一覧を閉じてからピッカーを開く**: 2 つのポップアップを重ねると、後から開いた側が
-        // 入力を受け取れず**操作できなくなる**。 一覧は閉じ、ピッカーを
-        // 閉じたときに代表色のタブで開き直す（<see cref="WatchPickerClosed"/>）。
+        // 入力を受け取れず**操作できなくなる**。 一覧は閉じ、ピッカーを閉じても一覧へ戻さない。
         _popup.Close();
         _picker.IsDropDownOpen = true;
 
         // ピッカーを開いたことを残す（一覧を開いたログと対。 他 UI と同じ書式）
         _log.LogOpenPicker(_selectedColor);
 
-        WatchPickerClosed(pickerTabIndex);
-    }
-
-    /// <summary>ピッカーが閉きたかを見る間隔（画面のちらつきを抑える程度に粗くする）。</summary>
-    private static readonly TimeSpan s_pickerWatchInterval = TimeSpan.FromMilliseconds(200);
-
-    /// <summary>ピッカーが閉きたかを見るタイマー（開いている間だけ動かす）。</summary>
-    private DispatcherTimer? _pickerWatch;
-
-    /// <summary>ピッカーが閉じたら一覧を代表色のタブで開き直す（代表色を選べなくならないようにする）。</summary>
-    /// <param name="pickerTabIndex">開いたカラーピッカーのタブの位置。</param>
-    /// <remarks>
-    /// <b>一覧はピッカーの間だけ閉じる</b>: 2 つのポップアップを重ねると上のポップアップが入力を奪って
-    /// 操作できなくなるため、重ねない。 ピッカーを閉じたら代表色のタブで
-    /// 一覧を開き直すため、**代表色はいつでも選べます**。<br/>
-    /// <b>待つのはタイマーで行う</b>: 閉じた通知が無いため状態を見ますが、`BeginInvoke` の自己再投入で
-    /// 見ると UI スレッドが空かず**アプリが固まります**。
-    /// タイマーなら待っている間に描画と入力が回ります。
-    /// </remarks>
-    private void WatchPickerClosed(int pickerTabIndex)
-    {
-        StopPickerWatch();
-
-        var timer = new DispatcherTimer(s_pickerWatchInterval);
-        timer.Tick += () =>
-        {
-            if (_picker.IsDropDownOpen)
-            {
-                return;
-            }
-
-            StopPickerWatch();
-
-            // 代表色（ピッカー以外の先頭のタブ）へ戻してから一覧を開き直す
-            var custom = _tabs.FindIndex(static tab => !tab.IsPicker);
-            ApplyTab(custom >= 0 ? custom : pickerTabIndex);
-            ShowList();
-        };
-
-        _pickerWatch = timer;
-        timer.Start();
-    }
-
-    /// <summary>ピッカーの状態を見るタイマーを止める。</summary>
-    private void StopPickerWatch()
-    {
-        if (_pickerWatch is not { } timer)
-        {
-            return;
-        }
-
-        _pickerWatch = null;
-        timer.Stop();
-        timer.Dispose();
     }
     /// <summary>カラーピッカーの色が変わったときに色を反映する（確定操作を持たないため即時に反映する）。</summary>
     /// <param name="color">選ばれた色。</param>

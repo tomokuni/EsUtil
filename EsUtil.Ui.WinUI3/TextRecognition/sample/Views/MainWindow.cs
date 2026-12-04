@@ -70,17 +70,17 @@ public sealed class MainWindow : Window
                     ["自動", "OneOCR", "RapidOCR", "Windows の OCR"],
                     (int)_control.Engine,
                     index => _control.Engine = (TextRecognitionEngine)index),
-                ColorChoice("認識ハイライト色", 5, index => Apply(appearance with
+                ColorChoice("認識ハイライト色", ResolveColor(5, appearance.HighlightColor), color => Apply(appearance with
                 {
-                    HighlightColor = ResolveColor(index, appearance.HighlightColor),
+                    HighlightColor = color,
                 })),
-                ColorChoice("認識テキスト色", 7, index => Apply(appearance with
+                ColorChoice("認識テキスト色", ResolveColor(7, appearance.TextColor), color => Apply(appearance with
                 {
-                    TextColor = ResolveColor(index, appearance.TextColor),
+                    TextColor = color,
                 })),
-                ColorChoice("枠線色", 11, index => Apply(appearance with
+                ColorChoice("枠線色", ResolveColor(11, appearance.BorderColor), color => Apply(appearance with
                 {
-                    BorderColor = ResolveColor(index, appearance.BorderColor),
+                    BorderColor = color,
                 })),
                 SampleSettings.Slider("ハイライト余白", (int)appearance.HighlightPadding, 0, 24, 1, true,
                     value => Apply(appearance with { HighlightPadding = value })),
@@ -163,8 +163,8 @@ public sealed class MainWindow : Window
     }
 
     /// <summary>色の選択肢の行を作る。</summary>
-    private static UIElement ColorChoice(string label, int selectedIndex, Action<int> apply)
-        => SampleSettings.Choice(label, [.. s_colorChoices.Select(static choice => choice.Name)], selectedIndex, apply);
+    private static UIElement ColorChoice(string label, DrawingColor initial, Action<DrawingColor> apply)
+        => SampleSettings.ColorChoice(label, initial, apply);
 
     /// <summary>選択インデックスから色を解決する。</summary>
     private static DrawingColor ResolveColor(int index, DrawingColor fallback)

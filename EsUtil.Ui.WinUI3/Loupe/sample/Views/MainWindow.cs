@@ -194,25 +194,25 @@ public sealed class MainWindow : Window
                         _loupe.Visibility = Visibility.Visible;
                         UpdatePlacement();
                     })),
-                ColorChoice("十字線の色", 7, index => Apply(_appearance with
+                ColorChoice("十字線の色", ResolveColor(7, _appearance.CrossColor), color => Apply(_appearance with
                 {
-                    CrossColor = ResolveColor(index, _appearance.CrossColor),
-                    ShowCrosshair = s_colorChoices[index].Color is not null,
+                    CrossColor = color,
+                    ShowCrosshair = true,
                 })),
-                ColorChoice("画像外の色", 6, index => Apply(_appearance with
+                ColorChoice("画像外の色", ResolveColor(6, _appearance.PasteboardColor), color => Apply(_appearance with
                 {
-                    PasteboardColor = ResolveColor(index, _appearance.PasteboardColor),
-                    ShowPasteboard = s_colorChoices[index].Color is not null,
+                    PasteboardColor = color,
+                    ShowPasteboard = true,
                 })),
-                ColorChoice("枠線の色", 5, index => Apply(_appearance with
+                ColorChoice("枠線の色", ResolveColor(5, _appearance.BorderColor), color => Apply(_appearance with
                 {
-                    BorderColor = ResolveColor(index, _appearance.BorderColor),
-                    ShowBorder = s_colorChoices[index].Color is not null,
+                    BorderColor = color,
+                    ShowBorder = true,
                 })),
                 SampleSettings.Slider("枠線の太さ", 2, 1, 8, 1, true, value => Apply(_appearance with { BorderThickness = (int)value })),
                 SampleSettings.Check("座標ラベルを表示", true, value => Apply(_appearance with { ShowCoordLabel = value })),
-                ColorChoice("座標ラベルの色", 4, index => Apply(_appearance with { CoordLabelColor = ResolveColor(index, _appearance.CoordLabelColor) })),
-                ColorChoice("座標ラベルの背景色", 8, index => Apply(_appearance with { CoordLabelBackgroundColor = ResolveColor(index, _appearance.CoordLabelBackgroundColor) })),
+                ColorChoice("座標ラベルの色", ResolveColor(4, _appearance.CoordLabelColor), color => Apply(_appearance with { CoordLabelColor = color })),
+                ColorChoice("座標ラベルの背景色", ResolveColor(8, _appearance.CoordLabelBackgroundColor), color => Apply(_appearance with { CoordLabelBackgroundColor = color })),
                 SampleSettings.Slider("座標ラベルの文字サイズ", 12, 6, 24, 1, true, value => Apply(_appearance with { CoordLabelFontSize = value })),
                 SampleSettings.Slider("座標ラベルの角丸", 2, 0, 12, 1, true, value => Apply(_appearance with { CoordLabelCornerRadius = (int)value })),
                 SampleSettings.Slider("座標ラベルの間隔", 2, 0, 24, 1, true, value => Apply(_appearance with { CoordLabelOffset = value })),
@@ -332,11 +332,11 @@ public sealed class MainWindow : Window
 
     /// <summary>色の選択肢の行を作る。</summary>
     /// <param name="label">項目名。</param>
-    /// <param name="selectedIndex">初期の選択インデックス。</param>
-    /// <param name="apply">変更の反映先（選択インデックス）。</param>
-    /// <returns>項目名とコンボ ボックスを並べた行。</returns>
-    private static UIElement ColorChoice(string label, int selectedIndex, Action<int> apply)
-        => SampleSettings.Choice(label, [.. s_colorChoices.Select(static choice => choice.Name)], selectedIndex, apply);
+    /// <param name="initial">初期色。</param>
+    /// <param name="apply">確定した色の反映先。</param>
+    /// <returns>項目名と <see cref="EsUtil.Ui.WinUI3.ColorSelector.ColorSelectorControl"/> を並べた行。</returns>
+    private static UIElement ColorChoice(string label, DrawingColor initial, Action<DrawingColor> apply)
+        => SampleSettings.ColorChoice(label, initial, apply);
 
     /// <summary>「なし」を除いた色の選択肢から色を解決する。</summary>
     /// <param name="index">選択されたインデックス。</param>

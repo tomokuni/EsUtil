@@ -114,7 +114,7 @@ color.CustomTabs =
 
 ### 4.1 カラーピッカーの構成
 
-「ColorPicker」タブを選ぶと一覧を閉じ、WinUI 3 の `Microsoft.UI.Xaml.Controls.ColorPicker` と OK / キャンセルを別フライアウトへ表示します。 **ピッカーはタブを持ちません**（スペクトル・プレビュー・スライダー・RGB/HSV/16 進の入力・「More」ボタンを 1 画面に並べ、`IsColorSpectrumVisible` / `IsColorSliderVisible` / `IsColorChannelTextInputVisible` などで構成を選ぶ）。 宣言しているメンバーに `SelectedIndex` / `SelectedTab` のようなタブの選択は無いため、**カラーピッカーのタブの選択を覚える機能はありません**（AvaloniaUI 版の `ColorView` はタブを持つため覚えます）。 ピッカーを閉じると一覧へ戻り、覚えるのは一覧の外側のタブ（`_listTabKey`）だけです。
+「ColorPicker」タブを選ぶと一覧を閉じ、枠線と背景を持つ別フライアウトへ WinUI 3 の `Microsoft.UI.Xaml.Controls.ColorPicker` と OK / キャンセルを表示します。 フライアウト外をクリックするとキャンセル扱いで閉じ、キャンセル・OKのどちらでも一覧は再表示しません。 OKでは選択色を反映します。 **ピッカーはタブを持ちません**（スペクトル・プレビュー・スライダー・RGB/HSV/16 進の入力・「More」ボタンを 1 画面に並べ、`IsColorSpectrumVisible` / `IsColorSliderVisible` / `IsColorChannelTextInputVisible` などで構成を選ぶ）。 宣言しているメンバーに `SelectedIndex` / `SelectedTab` のようなタブの選択は無いため、**カラーピッカーのタブの選択を覚える機能はありません**。 覚えるのは一覧の外側のタブ（`_listTabKey`）だけです。
 
 ## 5. 制限事項
 

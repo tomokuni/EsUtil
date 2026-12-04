@@ -19,7 +19,7 @@
 - `LoupeControl`（`EsUtil.Ui.AvaloniaUI.Loupe`）を実際に配置して動作を確認できます。
 - テスト画像（グラデーション＋グリッド＋マーカー）を生成し、マウス追従で拡大表示します。
 - ルーペの拡大元は**コアの画像（`EsReadOnlyBitmap`）**として渡し、ホストが表示に使っている画像は**表示用の射影（`DisplaySource`）**として渡します（射影は省略可能。 寸法が一致するときだけ使われ、切り出しの複製を作りません）。
-- 外観設定（拡大率・サイズ・十字線・画像外の色・枠線・描画スケール）をスライダー/コンボボックスで変更できます。
+- 外観設定（拡大率・サイズ・十字線・画像外の色・枠線・描画スケール）をスライダー/`ColorSelectorControl`で変更できます。
 - `LoupeControl` をVisual Treeへ配置し、内部の `Image` 要素で表示します。
 - `IsVisible`（非表示）/ `RefreshPosition()` / `InvalidateRender()` / `LogPrefix` の API 呼び出しをボタンで確認できます。
 - `LoupeControl.Loggerger` に `ILogger` を設定し、設定の変更ログを画面（右下のログ欄）で確認できます。 ログは **Serilog** で非同期に出力します。

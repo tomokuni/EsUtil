@@ -129,7 +129,7 @@ flowchart TB
   - 一覧の幅の決定（`ApplyListWidth`。 **コントロールの幅は変えず**、一覧だけを枠と内容の広い方へ合わせる）
   - 入力欄の文字と保存値の同期（`OnTextValueChanged`。 プログラムからの `Text` 変更でも発火させるため、`Text` プロパティの変更を購読する）
   - 無効入力の最終有効値復帰（`OnTextLostFocus`）
-  - カラーピッカーの表示（「ColorPicker」タブ → 一覧を閉じ、`ColorSelectorPickerFactory.CreateContent` を別ウィンドウへ表示）
+  - カラーピッカーの表示（「ColorPicker」タブ → 一覧を閉じ、標準の Windows ボーダーと背景を持つ別ウィンドウへ `ColorSelectorPickerFactory.CreateContent` を表示。 ウィンドウ外・キャンセル・OKで閉じ、一覧は再表示しない）
   - 入力欄の余白調整（`ApplyComboLayout`。 左へ現在色の四角の分を確保する）
   - 入力欄の左の**現在色の四角**（`UpdateCurrentColorSwatch`。 無効な入力の間は隠す）
   - 入力欄のツールチップ（色名+不透明度 / `#AARRGGBB` の 2 行）

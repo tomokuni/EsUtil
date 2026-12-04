@@ -69,17 +69,17 @@ internal static class MainWindow
             ["自動", "OneOCR", "RapidOCR", "Windows の OCR"],
             (int)control.Engine,
             index => control.Engine = (TextRecognitionEngine)index));
-        properties.Add(ColorChoice("認識ハイライト色", 5, index => Apply(appearance with
+        properties.Add(ColorChoice("認識ハイライト色", ResolveColor(5, appearance.HighlightColor), color => Apply(appearance with
         {
-            HighlightColor = ResolveColor(index, appearance.HighlightColor),
+            HighlightColor = color,
         })));
-        properties.Add(ColorChoice("認識テキスト色", 7, index => Apply(appearance with
+        properties.Add(ColorChoice("認識テキスト色", ResolveColor(7, appearance.TextColor), color => Apply(appearance with
         {
-            TextColor = ResolveColor(index, appearance.TextColor),
+            TextColor = color,
         })));
-        properties.Add(ColorChoice("枠線色", 11, index => Apply(appearance with
+        properties.Add(ColorChoice("枠線色", ResolveColor(11, appearance.BorderColor), color => Apply(appearance with
         {
-            BorderColor = ResolveColor(index, appearance.BorderColor),
+            BorderColor = color,
         })));
         properties.Add(SampleSettings.Slider("ハイライト余白", (int)appearance.HighlightPadding, 0, 24, 1, true,
             value => Apply(appearance with { HighlightPadding = value })));
@@ -134,8 +134,8 @@ internal static class MainWindow
             control.Appearance = value;
         }
 
-        FrameworkElement ColorChoice(string label, int selectedIndex, Action<int> apply)
-            => SampleSettings.Choice(label, [.. s_colorChoices.Select(static choice => choice.Name)], selectedIndex, apply);
+        FrameworkElement ColorChoice(string label, DrawingColor initial, Action<DrawingColor> apply)
+            => SampleSettings.ColorChoice(label, initial, apply);
 
         DrawingColor ResolveColor(int index, DrawingColor fallback)
             => (uint)index < (uint)s_colorChoices.Length
