@@ -33,7 +33,7 @@
 
 - **画像の位置以外を覆いません**（全面を半透明で覆うと画像が灰色になるため。 重ねるのは行の下地と文字だけです）。
 - **エンジンの実装を作りません**（`Factory`（`ITextRecognizerFactory`）をホストが渡します。 実装は `EsUtil.Feature.TextRecognition.Engines` の `TextRecognizerFactory` です）。
-- **入力は受け取りません**（重ねた文字の選択・パンの操作はホストが行い、`BeginSelection` / `ExtendSelection` / `SelectWordAt` を呼びます）。
+- **マウスとキーをコントロールが受け取ります**（ドラッグとダブルクリックで文字を選び、Ctrl+Cで選択文字をコピーします）。 公開メソッド（`BeginSelection` / `ExtendSelection` / `SelectWordAt` / `CopySelectedTextAsync`）から操作することもできます。
 
 ---
 
@@ -42,6 +42,8 @@
 - **認識**: `Source`（認識する画像）と `ImageDisplayRect`（画像の表示矩形）を設定し、`RecognizeAsync` を呼びます。 結果は `Document` に入ります。
 - **描画計画の表示**: `Plan`（`TextRecognitionDrawPlan`）の行の下地・選択・枠線・文字を表示します（**並べる順序は描画計画が定めます**）。
 - **外観の指定**: `Appearance`（`TextRecognitionAppearance`）で色・枠線の太さを指定します（既定は `TextRecognitionAppearance.Default`）。
+- **角丸ハイライトと透明度**: 認識ハイライトを角丸で描き、ハイライト色・テキスト色のアルファ値で透明度を指定します。
+- **文字の選択とコピー**: マウスのドラッグとダブルクリックで選び、複数行の選択にも対応し、Ctrl+Cまたは`CopySelectedTextAsync`で選択文字をコピーします。
 - **文字を読める形で置く**: 行の領域の内側へ、計画の `TextX` / `TextY` から描きます（位置はコアが実測して決めるため、UI 側で中央へ寄せません）。 コントロール自身が `ITextRecognitionTextMeasurer` を実装します（描画と同じ仕組みで測るため、選択の範囲と文字が一致します）。
 - **選択と文字列**: `Selection` / `BeginSelection` / `ExtendSelection` / `SelectWordAt` / `SelectAll` / `ClearSelection` と `GetText`（選択が無ければ全体）を持ちます。
 - **保存と読み込み**: `SaveForImage` / `TryLoadForImage`（`<画像名>.ocr.json`）。

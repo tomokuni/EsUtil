@@ -7,6 +7,10 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
+using Microsoft.UI.Xaml.Input;
+using Windows.System;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace EsUtil.Ui.WinUI3.TextRecognition;
 
@@ -31,6 +35,9 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     private readonly SolidColorBrush _selectionBrush = new(Colors.Transparent);
     private readonly SolidColorBrush _textBrush = new(Colors.Transparent);
     private readonly SolidColorBrush _borderBrush = new(Colors.Transparent);
+    private bool _isSelectingText;
+    private ILogger _log = NullLogger.Instance;
+    private string? _logPrefix;
 
     /// <summary>文字認識のコントロールを初期化する（エンジンはホストが設定する）。</summary>
     public TextRecognitionControl()
@@ -42,11 +49,19 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     /// <param name="factory">エンジンを選ぶ仕組み（ホストが渡す）。 null の場合は認識できない。</param>
     public TextRecognitionControl(ITextRecognizerFactory? factory)
     {
-        IsHitTestVisible = false;
+        IsHitTestVisible = true;
+        Background = new SolidColorBrush(Colors.Transparent);
+        IsTabStop = true;
         _presentation = new TextRecognitionPresenter { Measurer = this };
         _presentation.Changed += OnPresentationChanged;
         Factory = factory;
         RebuildBrushes();
+        ActualThemeChanged += (_, _) => RebuildBrushes();
+        PointerPressed += OnPointerPressed;
+        PointerMoved += OnPointerMoved;
+        PointerReleased += OnPointerReleased;
+        DoubleTapped += OnDoubleTapped;
+        KeyDown += OnKeyDown;
     }
 
     /// <summary>結果・選択・計画が変わったときに発生する。</summary>
@@ -66,7 +81,43 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
             }
 
             _factory = value;
-            _core = value is null ? null : new TextRecognitionCore(value);
+            _core = value is null
+                ? null
+                : new TextRecognitionCore(value)
+                {
+                    Logger = _log,
+                    LogPrefix = _logPrefix,
+                };
+        }
+    }
+
+    /// <summary>ログの出力先を取得または設定する。</summary>
+    /// <value>ロガー。 null を設定すると <see cref="NullLogger"/> になる。</value>
+    public ILogger Logger
+    {
+        get => _log;
+        set
+        {
+            _log = value ?? NullLogger.Instance;
+            if (_core is not null)
+            {
+                _core.Logger = _log;
+            }
+        }
+    }
+
+    /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
+    /// <value>接頭辞。 null または空白を設定すると既定値へ戻す。</value>
+    public string? LogPrefix
+    {
+        get => _core?.LogPrefix ?? _logPrefix;
+        set
+        {
+            _logPrefix = value;
+            if (_core is not null)
+            {
+                _core.LogPrefix = value;
+            }
         }
     }
 
@@ -134,6 +185,9 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         set => _presentation.Selection = value;
     }
 
+    /// <summary>選択した文字があるかどうかを取得する。</summary>
+    public bool HasSelection => Selection is { IsEmpty: false };
+
     /// <summary>重ね表示の外観を取得または設定する。</summary>
     public TextRecognitionAppearance Appearance
     {
@@ -153,7 +207,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         {
             _plan = value ?? TextRecognitionDrawPlan.Empty;
             Rebuild();
-            Changed?.Invoke(this, EventArgs.Empty);
+            RaiseChanged();
         }
     }
 
@@ -215,6 +269,27 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     public string GetText(TextRecognitionMode mode, EsPointInt? clickPoint = null)
         => _presentation.GetText(mode, clickPoint);
 
+    /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
+    /// <returns>選択があり、クリップボードへ要求を出せた場合は <see langword="true"/>。</returns>
+    public Task<bool> CopySelectedTextAsync()
+    {
+        if (!HasSelection)
+        {
+            return Task.FromResult(false);
+        }
+
+        var text = GetText();
+        if (string.IsNullOrEmpty(text))
+        {
+            return Task.FromResult(false);
+        }
+
+        var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
+        package.SetText(text);
+        Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
+        return Task.FromResult(true);
+    }
+
     /// <summary>すべてを選択する。</summary>
     public void SelectAll() => _presentation.SelectAll();
 
@@ -256,18 +331,36 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     {
         _plan = _presentation.ResolveDrawPlan();
         Rebuild();
-        Changed?.Invoke(this, EventArgs.Empty);
+        RaiseChanged();
     }
 
     /// <summary>外観からブラシを作り直す。</summary>
     private void RebuildBrushes()
     {
         var appearance = _presentation.Appearance;
-        _lineBrush.Color = appearance.LineBackgroundColor.ToWinUIColor();
-        _selectionBrush.Color = appearance.SelectionColor.ToWinUIColor();
+        _lineBrush.Color = appearance.HighlightColor.ToWinUIColor();
+        _selectionBrush.Color = ResolveSelectionColor();
         _textBrush.Color = appearance.TextColor.ToWinUIColor();
         _borderBrush.Color = appearance.BorderColor.ToWinUIColor();
         Rebuild();
+    }
+
+    /// <summary>OS または UI の既定の選択色を解決する。</summary>
+    /// <returns>既定の選択色。</returns>
+    private static Windows.UI.Color ResolveSelectionColor()
+    {
+        if (Application.Current?.Resources["SystemControlHighlightListAccentLowBrush"] is SolidColorBrush brush)
+        {
+            return brush.Color;
+        }
+
+        if (Application.Current?.Resources["SystemAccentColor"] is Windows.UI.Color accent)
+        {
+            return accent;
+        }
+
+        return new Windows.UI.ViewManagement.UISettings()
+            .GetColorValue(Windows.UI.ViewManagement.UIColorType.Accent);
     }
 
     /// <summary>計画の要素を並べ直す。</summary>
@@ -279,9 +372,19 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         {
             Children.Add(shape.Kind switch
             {
-                TextRecognitionShapeKind.LineBackground => CreateRect(shape.Bounds, _lineBrush, stroke: null, 0),
+                TextRecognitionShapeKind.LineBackground => CreateRoundedRect(
+                    shape.Bounds,
+                    _lineBrush,
+                    stroke: null,
+                    0,
+                    _presentation.Appearance.HighlightCornerRadius),
                 TextRecognitionShapeKind.Selection => CreateRect(shape.Bounds, _selectionBrush, stroke: null, 0),
-                TextRecognitionShapeKind.Border => CreateRect(shape.Bounds, fill: null, _borderBrush, _plan.BorderThickness),
+                TextRecognitionShapeKind.Border => CreateRoundedRect(
+                    shape.Bounds,
+                    fill: null,
+                    _borderBrush,
+                    _plan.BorderThickness,
+                    _presentation.Appearance.HighlightCornerRadius),
                 _ => CreateText(shape, _textBrush),
             });
         }
@@ -299,8 +402,10 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
             FontSize = shape.FontSize,
             Foreground = foreground,
             TextWrapping = TextWrapping.NoWrap,
-            TextTrimming = TextTrimming.CharacterEllipsis,
+            TextTrimming = TextTrimming.None,
             Width = Math.Max(0, shape.Bounds.Width),
+            Height = Math.Max(0, shape.Bounds.Height),
+            TextAlignment = Microsoft.UI.Xaml.TextAlignment.Left,
         };
 
         SetLeft(text, shape.TextX);
@@ -328,5 +433,129 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         SetLeft(shape, rect.X);
         SetTop(shape, rect.Y);
         return shape;
+    }
+
+    /// <summary>角丸の矩形の図形を作る。</summary>
+    /// <param name="rect">配置する矩形（表示座標）。</param>
+    /// <param name="fill">塗るブラシ。</param>
+    /// <param name="stroke">枠線のブラシ。</param>
+    /// <param name="thickness">枠線の太さ。</param>
+    /// <param name="radius">角丸の半径（DIP）。</param>
+    /// <returns>角丸の矩形。</returns>
+    private static Rectangle CreateRoundedRect(
+        EsRect rect, Brush? fill, Brush? stroke, double thickness, double radius)
+    {
+        var resolvedRadius = Math.Max(0, radius);
+        var shape = new Rectangle
+        {
+            Width = Math.Max(0, rect.Width),
+            Height = Math.Max(0, rect.Height),
+            RadiusX = resolvedRadius,
+            RadiusY = resolvedRadius,
+            Fill = fill,
+            Stroke = stroke,
+            StrokeThickness = thickness,
+        };
+
+        SetLeft(shape, rect.X);
+        SetTop(shape, rect.Y);
+        return shape;
+    }
+
+    /// <summary>ポインターの押下から文字の選択を始める。</summary>
+    /// <param name="sender">送信元。</param>
+    /// <param name="e">ポインターの引数。</param>
+    private void OnPointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        _ = sender;
+        var point = e.GetCurrentPoint(this);
+        if (!point.Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        var position = point.Position;
+        var displayPoint = new EsPoint(position.X, position.Y);
+        if (!_presentation.BeginSelection(displayPoint))
+        {
+            return;
+        }
+
+        _isSelectingText = true;
+        Focus(FocusState.Programmatic);
+        CapturePointer(e.Pointer);
+        e.Handled = true;
+    }
+
+    /// <summary>ドラッグ中の位置まで文字の選択を広げる。</summary>
+    /// <param name="sender">送信元。</param>
+    /// <param name="e">ポインターの引数。</param>
+    private void OnPointerMoved(object sender, PointerRoutedEventArgs e)
+    {
+        _ = sender;
+        if (!_isSelectingText)
+        {
+            return;
+        }
+
+        var position = e.GetCurrentPoint(this).Position;
+        _presentation.ExtendSelection(new EsPoint(position.X, position.Y));
+        e.Handled = true;
+    }
+
+    /// <summary>ポインターの離上で文字の選択を終了する。</summary>
+    /// <param name="sender">送信元。</param>
+    /// <param name="e">ポインターの引数。</param>
+    private void OnPointerReleased(object sender, PointerRoutedEventArgs e)
+    {
+        _ = sender;
+        if (!_isSelectingText)
+        {
+            return;
+        }
+
+        _isSelectingText = false;
+        ReleasePointerCapture(e.Pointer);
+        e.Handled = true;
+    }
+
+    /// <summary>ダブルクリックした位置の語を選ぶ。</summary>
+    /// <param name="sender">送信元。</param>
+    /// <param name="e">ダブルクリックの引数。</param>
+    private void OnDoubleTapped(object sender, Microsoft.UI.Xaml.Input.DoubleTappedRoutedEventArgs e)
+    {
+        _ = sender;
+        var position = e.GetPosition(this);
+        if (_presentation.SelectWordAt(new EsPoint(position.X, position.Y)))
+        {
+            Focus(FocusState.Programmatic);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Ctrl+Cで選択した文字をクリップボードへコピーする。</summary>
+    /// <param name="sender">送信元。</param>
+    /// <param name="e">キーの引数。</param>
+    private void OnKeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
+    {
+        _ = sender;
+        var control = Microsoft.UI.Input.InputKeyboardSource
+            .GetKeyStateForCurrentThread(VirtualKey.Control);
+        if (e.Key == VirtualKey.C
+            && (control & Windows.UI.Core.CoreVirtualKeyStates.Down) != 0)
+        {
+            _ = CopySelectedTextAsync();
+            e.Handled = HasSelection;
+        }
+    }
+
+    /// <summary>結果の変更を購読者へ通知する。</summary>
+    private void RaiseChanged()
+    {
+        var handler = Changed;
+        if (handler is not null)
+        {
+            handler(this, EventArgs.Empty);
+        }
     }
 }

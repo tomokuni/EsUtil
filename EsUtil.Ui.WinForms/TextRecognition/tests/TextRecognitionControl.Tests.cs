@@ -83,7 +83,7 @@ public sealed class TextRecognitionControlTests
         {
             Appearance = TextRecognitionAppearance.Default with
             {
-                LineBackgroundColor = DrawingColor.FromArgb(255, 0, 255, 0),
+                HighlightColor = DrawingColor.FromArgb(255, 0, 255, 0),
                 TextColor = DrawingColor.FromArgb(255, 0, 0, 0),
             },
             BackgroundColor = s_background,

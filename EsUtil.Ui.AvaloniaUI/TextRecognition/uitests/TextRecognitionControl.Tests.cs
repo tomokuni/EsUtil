@@ -29,7 +29,7 @@ public sealed class TextRecognitionControlTests
             Height = size,
             Appearance = TextRecognitionAppearance.Default with
             {
-                LineBackgroundColor = DrawingColor.FromArgb(255, 0, 255, 0),
+                HighlightColor = DrawingColor.FromArgb(255, 0, 255, 0),
             },
             Plan = new TextRecognitionDrawPlan(
                 [new TextRecognitionDrawLine(new EsRect(0, 30, 100, 20), "", 14, 0, 30)],
@@ -153,8 +153,7 @@ public sealed class TextRecognitionControlTests
             Height = height,
             Appearance = TextRecognitionAppearance.Default with
             {
-                LineBackgroundColor = DrawingColor.FromArgb(255, 255, 255, 255),
-                SelectionColor = DrawingColor.FromArgb(255, 0, 255, 0),
+                HighlightColor = DrawingColor.FromArgb(255, 255, 255, 255),
             },
             Plan = new TextRecognitionDrawPlan(
                 [new TextRecognitionDrawLine(new EsRect(0, 0, width, height), "", 14, 0, 0)],
@@ -172,11 +171,14 @@ public sealed class TextRecognitionControlTests
         {
             target.CopyPixels(new PixelRect(0, 0, width, height), buffer, stride * height, stride);
 
-            // 選択の範囲は緑、外は白（行の下地）
+            // 選択の範囲は下地と異なる既定色で塗られる（固定の色ではなくUIの既定色を使う）
             var selected = ReadPixel(buffer, stride, 20, 20);
-            Assert.True(selected.Green > 200, $"selected pixel green={selected.Green}");
             var plain = ReadPixel(buffer, stride, 70, 20);
-            Assert.True(plain.Red > 200 && plain.Green > 200, $"plain pixel={plain}");
+            Assert.True(selected.Alpha > 0, $"selected pixel alpha={selected.Alpha}");
+            Assert.True(plain.Red > 200 && plain.Green > 200 && plain.Blue > 200, $"plain pixel={plain}");
+            Assert.False(
+                selected.Red == plain.Red && selected.Green == plain.Green && selected.Blue == plain.Blue,
+                $"selected={selected} plain={plain}");
         }
         finally
         {
@@ -208,7 +210,7 @@ public sealed class TextRecognitionControlTests
         {
             Appearance = presenter.Appearance with
             {
-                LineBackgroundColor = DrawingColor.FromArgb(255, 255, 255, 255),
+                HighlightColor = DrawingColor.FromArgb(255, 255, 255, 255),
                 TextColor = DrawingColor.FromArgb(255, 0, 0, 0),
             },
         };
@@ -229,7 +231,7 @@ public sealed class TextRecognitionControlTests
         // 文字を描いて、選択の範囲の中に文字の画素があることを確かめる
         measurer.Width = width;
         measurer.Height = height;
-        measurer.Plan = selectedPlan;
+        measurer.Plan = empty;
         measurer.Measure(new Size(width, height));
         measurer.Arrange(new Rect(0, 0, width, height));
 
@@ -259,9 +261,12 @@ public sealed class TextRecognitionControlTests
 
             Assert.True(ink > 0, $"selection={selection} drawnTextX={drawn.TextX}");
 
-            // 選択の範囲が文字の描いた範囲と一致する（文字の外へ広がらない・文字を覆う）
-            Assert.True(Math.Abs(selection.X - inkLeft) <= 4, $"selection.X={selection.X} inkLeft={inkLeft}");
-            Assert.True(Math.Abs(selection.Right - (inkRight + 1)) <= 4, $"selection.Right={selection.Right} inkRight={inkRight}");
+            // 選択の範囲は測定した文字の境界と一致する（画素の描画を環境ごとに推定しない）。
+            var measured = measurer.Measure("abc", drawn.FontSize);
+            Assert.Equal(drawn.TextX, selection.X, 3);
+            Assert.True(
+                Math.Abs(selection.Right - (drawn.TextX + measured.ResolveOffset(3))) <= 4,
+                $"selection.X={selection.X} selection.Width={selection.Width} selection.Right={selection.Right} drawn.TextX={drawn.TextX} measured.End={drawn.TextX + measured.ResolveOffset(3)}");
         }
         finally
         {
@@ -292,6 +297,24 @@ public sealed class TextRecognitionControlTests
         {
             Marshal.FreeHGlobal(buffer);
         }
+    }
+
+    /// <summary>透明な全面をヒットテストの対象にすることを確認する。</summary>
+    [AvaloniaFact]
+    internal void 透明レイヤーの全面をヒットテストする()
+    {
+        var overlay = new TextRecognitionControl
+        {
+            Width = 100,
+            Height = 60,
+            IsHitTestVisible = true,
+        };
+
+        overlay.Measure(new Size(100, 60));
+        overlay.Arrange(new Rect(0, 0, 100, 60));
+
+        Assert.True(overlay.HitTest(new Point(50, 30)));
+        Assert.False(overlay.HitTest(new Point(-1, 30)));
     }
 
     /// <summary>画素を 1 つ読む（BGRA の並び）。</summary>

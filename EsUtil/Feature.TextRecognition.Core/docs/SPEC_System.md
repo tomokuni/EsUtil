@@ -90,7 +90,7 @@ sequenceDiagram
     H->>P: ResolveDrawPlan(document, imageDisplayRect)
     P->>P: 行の外接矩形を表示座標へ写す（余白は元画像ピクセル）
     P->>P: 表示矩形の内側へ収める
-    P->>P: 行の高さから文字の大きさを決める（FontScale）
+    P->>P: 行の高さから元文字の大きさを決め、ハイライトへ収まらない場合だけ縮小する
     P->>P: 選択の範囲を行ごとの矩形へ分解する（TextRecognitionTextMap）
     P-->>H: TextRecognitionDrawPlan（Lines / SelectionRects / BorderThickness）
 ```

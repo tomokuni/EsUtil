@@ -2,6 +2,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.WinForms.SampleKit;
 using Microsoft.Extensions.Logging;
+using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Ui.WinForms.TextRecognition.Sample.Views;
 
@@ -13,6 +14,22 @@ namespace EsUtil.Ui.WinForms.TextRecognition.Sample.Views;
 /// </remarks>
 public sealed class MainForm : Form
 {
+    private static readonly (string Name, DrawingColor? Color)[] s_colorChoices =
+    [
+        ("なし", null),
+        ("透明", DrawingColor.Transparent),
+        ("赤", DrawingColor.FromArgb(255, 255, 0, 0)),
+        ("黄", DrawingColor.FromArgb(255, 255, 196, 0)),
+        ("緑", DrawingColor.FromArgb(255, 0, 200, 83)),
+        ("白", DrawingColor.White),
+        ("薄灰", DrawingColor.FromArgb(255, 0xD3, 0xD3, 0xD3)),
+        ("濃灰", DrawingColor.FromArgb(255, 0x1F, 0x1F, 0x1F)),
+        ("半透明の赤", DrawingColor.FromArgb(102, 255, 0, 0)),
+        ("黒 50%", DrawingColor.FromArgb(128, 0, 0, 0)),
+        ("黒", DrawingColor.Black),
+        ("既定の青", DrawingColor.FromArgb(255, 0x0F, 0x6C, 0xBD)),
+    ];
+
     private readonly SampleLogging _logging = new();
     private readonly TextRecognitionControl _control = new(new TextRecognizerFactory()) { Dock = DockStyle.Fill };
     private readonly Label _status = new() { Text = "文字認識を押してください。", AutoSize = true };
@@ -24,6 +41,7 @@ public sealed class MainForm : Form
     private MainForm(string? imagePath)
     {
         var logger = _logging.Logger;
+        _control.Logger = logger;
         logger.LogInformation("サンプルを起動しました。");
 
         _control.Changed += (_, _) =>
@@ -42,10 +60,22 @@ public sealed class MainForm : Form
             ["自動", "OneOCR", "RapidOCR", "Windows の OCR"],
             (int)_control.Engine,
             index => _control.Engine = (EsUtil.Feature.TextRecognition.TextRecognitionEngine)index));
-        properties.Controls.Add(SampleSettings.Slider("行の余白", (int)appearance.LinePadding, 0, 24, 1, true,
-            value => Apply(appearance with { LinePadding = value })));
-        properties.Controls.Add(SampleSettings.Slider("文字の比", (int)(appearance.FontScale * 100), 30, 120, 2, true,
-            value => Apply(appearance with { FontScale = value / 100.0 })));
+        properties.Controls.Add(ColorChoice("認識ハイライト色", 5, index => Apply(appearance with
+        {
+            HighlightColor = ResolveColor(index, appearance.HighlightColor),
+        })));
+        properties.Controls.Add(ColorChoice("認識テキスト色", 7, index => Apply(appearance with
+        {
+            TextColor = ResolveColor(index, appearance.TextColor),
+        })));
+        properties.Controls.Add(ColorChoice("枠線色", 11, index => Apply(appearance with
+        {
+            BorderColor = ResolveColor(index, appearance.BorderColor),
+        })));
+        properties.Controls.Add(SampleSettings.Slider("ハイライト余白", (int)appearance.HighlightPadding, 0, 24, 1, true,
+            value => Apply(appearance with { HighlightPadding = value })));
+        properties.Controls.Add(SampleSettings.Slider("ハイライト角丸", (int)appearance.HighlightCornerRadius, 0, 32, 1, true,
+            value => Apply(appearance with { HighlightCornerRadius = value })));
         properties.Controls.Add(SampleSettings.Slider("枠線の太さ", (int)(appearance.BorderThickness * 2), 0, 16, 1, true,
             value => Apply(appearance with { BorderThickness = value / 2.0 })));
 
@@ -55,6 +85,7 @@ public sealed class MainForm : Form
         methods.Controls.Add(SampleSettings.Buttons(
             ("選択解除", _control.ClearSelection),
             ("最初の語を選択", SelectFirstWord),
+            ("選択文字をコピー", () => _ = CopySelectionAsync()),
             ("1 行で取得", () => _text.Text = _control.GetText(EsUtil.Feature.TextRecognition.TextRecognitionMode.SingleLine))));
         methods.Controls.Add(SampleSettings.Buttons(
             ("結果を保存", SaveResult),
@@ -95,6 +126,29 @@ public sealed class MainForm : Form
             _control.Appearance = value;
         }
     }
+
+    /// <summary>選択した文字をクリップボードへコピーする。</summary>
+    private async Task CopySelectionAsync()
+    {
+        if (await _control.CopySelectedTextAsync())
+        {
+            _status.Text = "選択した文字をクリップボードへコピーしました。";
+        }
+        else
+        {
+            _status.Text = "選択した文字がありません。";
+        }
+    }
+
+    /// <summary>色の選択肢の行を作る。</summary>
+    private static Control ColorChoice(string label, int selectedIndex, Action<int> apply)
+        => SampleSettings.Choice(label, [.. s_colorChoices.Select(static choice => choice.Name)], selectedIndex, apply);
+
+    /// <summary>選択インデックスから色を解決する。</summary>
+    private static DrawingColor ResolveColor(int index, DrawingColor fallback)
+        => (uint)index < (uint)s_colorChoices.Length
+            ? s_colorChoices[index].Color ?? fallback
+            : fallback;
 
     /// <summary>フォームを作る。</summary>
     /// <param name="args">起動引数（先頭が画像のパス）。</param>

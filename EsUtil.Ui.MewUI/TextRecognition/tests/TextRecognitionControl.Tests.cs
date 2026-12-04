@@ -20,7 +20,7 @@ public sealed class TextRecognitionControlTests
         {
             Appearance = TextRecognitionAppearance.Default with
             {
-                LineBackgroundColor = DrawingColor.FromArgb(255, 0, 255, 0),
+                HighlightColor = DrawingColor.FromArgb(255, 0, 255, 0),
             },
             Plan = new TextRecognitionDrawPlan(
                 [new TextRecognitionDrawLine(new EsRect(0, 30, 100, 20), "", 14, 0, 30)],
@@ -46,8 +46,7 @@ public sealed class TextRecognitionControlTests
         {
             Appearance = TextRecognitionAppearance.Default with
             {
-                LineBackgroundColor = DrawingColor.FromArgb(255, 255, 255, 255),
-                SelectionColor = DrawingColor.FromArgb(255, 0, 255, 0),
+                HighlightColor = DrawingColor.FromArgb(255, 255, 255, 255),
             },
             Plan = new TextRecognitionDrawPlan(
                 [new TextRecognitionDrawLine(new EsRect(0, 0, width, height), "", 14, 0, 0)],
@@ -58,8 +57,11 @@ public sealed class TextRecognitionControlTests
         var pixels = TestCanvas.Render(width, height, overlay.PaintTo);
 
         Assert.True(pixels.IsValid, "画素を読み戻せない");
-        Assert.True(pixels.GetPixel(20, 20).G > 200, "選択の範囲が緑でない");
-        Assert.True(pixels.GetPixel(70, 20).R > 200 && pixels.GetPixel(70, 20).G > 200, "選択の外が白でない");
+        var selected = pixels.GetPixel(20, 20);
+        var plain = pixels.GetPixel(70, 20);
+        Assert.NotEqual(plain, selected);
+        Assert.True(pixels.IsOpaque(20, 20), "選択の範囲に不透明な色がない");
+        Assert.True(plain.R > 200 && plain.G > 200 && plain.B > 200, "選択の外が白でない");
     }
 
     /// <summary>計画が空の場合は何も描かないことを確認する。</summary>
@@ -84,7 +86,7 @@ public sealed class TextRecognitionControlTests
         {
             Appearance = TextRecognitionAppearance.Default with
             {
-                LineBackgroundColor = DrawingColor.FromArgb(255, 255, 255, 255),
+                HighlightColor = DrawingColor.FromArgb(255, 255, 255, 255),
                 TextColor = DrawingColor.FromArgb(255, 0, 0, 0),
             },
             Plan = new TextRecognitionDrawPlan(

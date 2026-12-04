@@ -6,6 +6,7 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.MewUI.Interop.Imaging;
 using EsUtil.Ui.MewUI.SampleKit;
 using Microsoft.Extensions.Logging;
+using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Ui.MewUI.TextRecognition.Sample.Views;
 
@@ -17,6 +18,22 @@ namespace EsUtil.Ui.MewUI.TextRecognition.Sample.Views;
 /// </remarks>
 internal static class MainWindow
 {
+    private static readonly (string Name, DrawingColor? Color)[] s_colorChoices =
+    [
+        ("なし", null),
+        ("透明", DrawingColor.Transparent),
+        ("赤", DrawingColor.FromArgb(255, 255, 0, 0)),
+        ("黄", DrawingColor.FromArgb(255, 255, 196, 0)),
+        ("緑", DrawingColor.FromArgb(255, 0, 200, 83)),
+        ("白", DrawingColor.White),
+        ("薄灰", DrawingColor.FromArgb(255, 0xD3, 0xD3, 0xD3)),
+        ("濃灰", DrawingColor.FromArgb(255, 0x1F, 0x1F, 0x1F)),
+        ("半透明の赤", DrawingColor.FromArgb(102, 255, 0, 0)),
+        ("黒 50%", DrawingColor.FromArgb(128, 0, 0, 0)),
+        ("黒", DrawingColor.Black),
+        ("既定の青", DrawingColor.FromArgb(255, 0x0F, 0x6C, 0xBD)),
+    ];
+
     /// <summary>ウィンドウを組み立てる。</summary>
     /// <param name="args">起動引数（先頭が画像のパス）。</param>
     /// <returns>生成したウィンドウ。</returns>
@@ -30,7 +47,10 @@ internal static class MainWindow
 
         var status = new TextBlock().Text("文字認識を押してください。").FontSize(11);
         var text = new TextBox { IsReadOnly = true, Height = 110 };
-        var control = new TextRecognitionControl(new TextRecognizerFactory());
+        var control = new TextRecognitionControl(new TextRecognizerFactory())
+        {
+            Logger = logger,
+        };
         var image = new Backdrop();
         var appearance = control.Appearance;
 
@@ -49,10 +69,22 @@ internal static class MainWindow
             ["自動", "OneOCR", "RapidOCR", "Windows の OCR"],
             (int)control.Engine,
             index => control.Engine = (TextRecognitionEngine)index));
-        properties.Add(SampleSettings.Slider("行の余白", (int)appearance.LinePadding, 0, 24, 1, true,
-            value => Apply(appearance with { LinePadding = value })));
-        properties.Add(SampleSettings.Slider("文字の比", (int)(appearance.FontScale * 100), 30, 120, 2, true,
-            value => Apply(appearance with { FontScale = value / 100.0 })));
+        properties.Add(ColorChoice("認識ハイライト色", 5, index => Apply(appearance with
+        {
+            HighlightColor = ResolveColor(index, appearance.HighlightColor),
+        })));
+        properties.Add(ColorChoice("認識テキスト色", 7, index => Apply(appearance with
+        {
+            TextColor = ResolveColor(index, appearance.TextColor),
+        })));
+        properties.Add(ColorChoice("枠線色", 11, index => Apply(appearance with
+        {
+            BorderColor = ResolveColor(index, appearance.BorderColor),
+        })));
+        properties.Add(SampleSettings.Slider("ハイライト余白", (int)appearance.HighlightPadding, 0, 24, 1, true,
+            value => Apply(appearance with { HighlightPadding = value })));
+        properties.Add(SampleSettings.Slider("ハイライト角丸", (int)appearance.HighlightCornerRadius, 0, 32, 1, true,
+            value => Apply(appearance with { HighlightCornerRadius = value })));
         properties.Add(SampleSettings.Slider("枠線の太さ", (int)(appearance.BorderThickness * 2), 0, 16, 1, true,
             value => Apply(appearance with { BorderThickness = value / 2.0 })));
 
@@ -64,6 +96,7 @@ internal static class MainWindow
         methods.Add(SampleSettings.Buttons(
             ("選択解除", () => control.ClearSelection()),
             ("最初の語を選択", () => SelectFirstWord()),
+            ("選択文字をコピー", () => _ = CopySelectionAsync()),
             ("1 行で取得", () => text.Text = control.GetText(TextRecognitionMode.SingleLine))));
         methods.Add(SampleSettings.Buttons(
             ("結果を保存", () => SaveResult()),
@@ -79,6 +112,7 @@ internal static class MainWindow
         // ── 画像と重ね表示（キャンバスへ重ねる） ──
         var canvas = new Canvas();
         canvas.Children(image, control);
+        control.IsHitTestVisible = true;
         var area = new StackPanel().Vertical().Spacing(6).Children(canvas, text);
 
         var window = SampleShell.Create(
@@ -98,6 +132,26 @@ internal static class MainWindow
         {
             appearance = value;
             control.Appearance = value;
+        }
+
+        FrameworkElement ColorChoice(string label, int selectedIndex, Action<int> apply)
+            => SampleSettings.Choice(label, [.. s_colorChoices.Select(static choice => choice.Name)], selectedIndex, apply);
+
+        DrawingColor ResolveColor(int index, DrawingColor fallback)
+            => (uint)index < (uint)s_colorChoices.Length
+                ? s_colorChoices[index].Color ?? fallback
+                : fallback;
+
+        async Task CopySelectionAsync()
+        {
+            if (await control.CopySelectedTextAsync())
+            {
+                status.Text = "選択した文字をクリップボードへコピーしました。";
+            }
+            else
+            {
+                status.Text = "選択した文字がありません。";
+            }
         }
 
         // 画像を読み込んでコントロールへ渡す

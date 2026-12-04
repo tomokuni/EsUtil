@@ -23,32 +23,43 @@ internal sealed class TextRecognitionTextMeasurer : ITextRecognitionTextMeasurer
     /// <summary>文字の範囲を測るための面の大きさ（折り返さないため十分に広く取る）。</summary>
     private const float MeasureExtent = 100000;
 
-    private readonly Func<double, DrawingFont> _resolveFont;
-    private readonly CapacityLimitedCache<(string Text, double FontSize, string Family, bool Bold, bool Italic), TextRecognitionTextMetrics> _cache;
+    private readonly Func<double, double, DrawingFont> _resolveFont;
+    private readonly CapacityLimitedCache<(string Text, double FontSize, double Scaling), TextRecognitionTextMetrics> _cache;
 
     private static readonly DrawingBitmap s_placeholder = new(1, 1);
 
     /// <summary>文字の実寸を測る仕組みを初期化する。</summary>
-    /// <param name="resolveFont">フォントサイズから描画に使うフォントを解決する処理。</param>
-    public TextRecognitionTextMeasurer(Func<double, DrawingFont> resolveFont)
+    /// <param name="resolveFont">フォントサイズとスケーリング係数から描画に使うフォントを解決する処理。</param>
+    public TextRecognitionTextMeasurer(Func<double, double, DrawingFont> resolveFont)
     {
         ArgumentNullException.ThrowIfNull(resolveFont);
         _resolveFont = resolveFont;
-        _cache = new CapacityLimitedCache<(string Text, double FontSize, string Family, bool Bold, bool Italic), TextRecognitionTextMetrics>(
-            key => MeasureCore(key.Text, _resolveFont(key.FontSize)));
+        _cache = new CapacityLimitedCache<(string Text, double FontSize, double Scaling), TextRecognitionTextMetrics>(
+            key =>
+            {
+                using var font = _resolveFont(key.FontSize, key.Scaling);
+                return MeasureCore(key.Text, font, key.Scaling);
+            });
     }
 
     /// <inheritdoc />
     public TextRecognitionTextMetrics Measure(string text, double fontSize)
+        => Measure(text, fontSize, 1);
+
+    /// <summary>DPI を含めて文字列を 1 行で組んだときの実寸と文字の境界を測る。</summary>
+    /// <param name="text">測る文字列。</param>
+    /// <param name="fontSize">フォントサイズ（DIP）。</param>
+    /// <param name="scaling">DIP から物理ピクセルへ写す倍率。</param>
+    /// <returns>実寸と文字の境界（DIP）。</returns>
+    public TextRecognitionTextMetrics Measure(string text, double fontSize, double scaling)
     {
         if (string.IsNullOrEmpty(text) || !(fontSize > 0))
         {
             return TextRecognitionTextMetrics.Empty;
         }
 
-        var font = _resolveFont(fontSize);
-        var key = (text, fontSize, font.FontFamily.Name, font.Bold, font.Italic);
-        return _cache.GetOrAdd(key);
+        var resolvedScaling = EsUtil.Platform.Core.Coord.DpiScaler.NormalizeScaling(scaling);
+        return _cache.GetOrAdd((text, fontSize, resolvedScaling));
     }
 
     /// <summary>描画と同じ書式を作る。</summary>
@@ -75,8 +86,9 @@ internal sealed class TextRecognitionTextMeasurer : ITextRecognitionTextMeasurer
     /// <summary>文字列を 1 行で組んだときの実寸と文字の境界の位置を測る。</summary>
     /// <param name="text">測る文字列。</param>
     /// <param name="font">文字のフォント。</param>
+    /// <param name="scaling">物理ピクセルへ写す倍率。</param>
     /// <returns>実寸と文字の境界の位置。</returns>
-    private static TextRecognitionTextMetrics MeasureCore(string text, DrawingFont font)
+    private static TextRecognitionTextMetrics MeasureCore(string text, DrawingFont font, double scaling)
     {
         using var graphics = Graphics.FromImage(s_placeholder);
         graphics.TextRenderingHint = TextRenderingHint.AntiAlias;
@@ -99,12 +111,16 @@ internal sealed class TextRecognitionTextMeasurer : ITextRecognitionTextMeasurer
                 text, font, new RectangleF(0, 0, MeasureExtent, MeasureExtent), format);
             for (var i = 0; i < count; i++)
             {
-                offsets.Add(regions[i].GetBounds(graphics).Left);
+                offsets.Add(regions[i].GetBounds(graphics).Left / scaling);
             }
         }
 
         // 末尾は文字列の実寸の幅にする（最後の文字の右側の送りを含める）
-        offsets[text.Length] = Math.Max(offsets[text.Length], size.Width);
-        return new TextRecognitionTextMetrics(new EsSize(size.Width, size.Height), offsets.ToImmutable());
+        var width = size.Width / scaling;
+        offsets[text.Length] = Math.Max(offsets[text.Length], width);
+
+        return new TextRecognitionTextMetrics(
+            new EsSize(width, size.Height / scaling),
+            offsets.ToImmutable());
     }
 }

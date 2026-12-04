@@ -7,6 +7,8 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
 using EsUtil.Ui.MewUI.Interop;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace EsUtil.Ui.MewUI.TextRecognition;
 
@@ -31,6 +33,10 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     private ITextRecognizerFactory? _factory;
     private TextRecognitionDrawPlan _plan = TextRecognitionDrawPlan.Empty;
     private EsReadOnlyBitmap? _source;
+    private bool _isSelectingText;
+    private ILogger _log = NullLogger.Instance;
+    private string? _logPrefix;
+    private uint _measuredDpi = 96;
 
     /// <summary>文字認識のコントロールを初期化する（エンジンはホストが設定する）。</summary>
     public TextRecognitionControl()
@@ -42,7 +48,9 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <param name="factory">エンジンを選ぶ仕組み（ホストが渡す）。 null の場合は認識できない。</param>
     public TextRecognitionControl(ITextRecognizerFactory? factory)
     {
-        IsHitTestVisible = false;
+        IsHitTestVisible = true;
+        Focusable = true;
+        IsTabStop = true;
         _presentation = new TextRecognitionPresenter { Measurer = this };
         _presentation.Changed += OnPresentationChanged;
         Factory = factory;
@@ -65,7 +73,43 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             }
 
             _factory = value;
-            _core = value is null ? null : new TextRecognitionCore(value);
+            _core = value is null
+                ? null
+                : new TextRecognitionCore(value)
+                {
+                    Logger = _log,
+                    LogPrefix = _logPrefix,
+                };
+        }
+    }
+
+    /// <summary>ログの出力先を取得または設定する。</summary>
+    /// <value>ロガー。 null を設定すると <see cref="NullLogger"/> になる。</value>
+    public ILogger Logger
+    {
+        get => _log;
+        set
+        {
+            _log = value ?? NullLogger.Instance;
+            if (_core is not null)
+            {
+                _core.Logger = _log;
+            }
+        }
+    }
+
+    /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
+    /// <value>接頭辞。 null または空白を設定すると既定値へ戻す。</value>
+    public string? LogPrefix
+    {
+        get => _core?.LogPrefix ?? _logPrefix;
+        set
+        {
+            _logPrefix = value;
+            if (_core is not null)
+            {
+                _core.LogPrefix = value;
+            }
         }
     }
 
@@ -133,6 +177,9 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         set => _presentation.Selection = value;
     }
 
+    /// <summary>選択した文字があるかどうかを取得する。</summary>
+    public bool HasSelection => Selection is { IsEmpty: false };
+
     /// <summary>重ね表示の外観を取得または設定する。</summary>
     public TextRecognitionAppearance Appearance
     {
@@ -148,7 +195,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         {
             _plan = value ?? TextRecognitionDrawPlan.Empty;
             InvalidateVisual();
-            Changed?.Invoke(this, EventArgs.Empty);
+            RaiseChanged();
         }
     }
 
@@ -209,6 +256,26 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <returns>取り出した文字列。</returns>
     public string GetText(TextRecognitionMode mode, EsPointInt? clickPoint = null)
         => _presentation.GetText(mode, clickPoint);
+
+    /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
+    /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
+    public Task<bool> CopySelectedTextAsync()
+    {
+        if (!HasSelection)
+        {
+            return Task.FromResult(false);
+        }
+
+        var text = GetText();
+        if (string.IsNullOrEmpty(text)
+            || !Application.IsRunning
+            || Application.Current.PlatformServices.Clipboard is not { } clipboard)
+        {
+            return Task.FromResult(false);
+        }
+
+        return Task.FromResult(clipboard.TrySetText(text));
+    }
 
     /// <summary>すべてを選択する。</summary>
     public void SelectAll() => _presentation.SelectAll();
@@ -279,18 +346,36 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
 
         // 実測と描画で同じ DPI を使う（文字の実寸は DPI で変わる）
-        TextRecognitionTextMeasurer.Dpi = (uint)Math.Round(context.DpiScale * 96);
+        var dpi = (uint)Math.Round(context.DpiScale * 96);
+        if (_measuredDpi != dpi)
+        {
+            _measuredDpi = dpi;
+            TextRecognitionTextMeasurer.Dpi = dpi;
+            RefreshPlan();
+            return;
+        }
+
+        TextRecognitionTextMeasurer.Dpi = dpi;
 
         // 行の下地 → 選択 → 枠線 → 文字（順序は TextRecognitionDrawPlan が定める外部仕様）
         var appearance = _presentation.Appearance;
-        var line = appearance.LineBackgroundColor.ToMewUIColor();
-        var selection = appearance.SelectionColor.ToMewUIColor();
+        var line = appearance.HighlightColor.ToMewUIColor();
+        var selection = ResolveSelectionColor();
         var border = appearance.BorderColor.ToMewUIColor();
         var text = appearance.TextColor.ToMewUIColor();
+        var radius = Math.Max(0, appearance.HighlightCornerRadius);
 
         foreach (var item in _plan.Lines)
         {
-            context.FillRectangle(item.Bounds.ToMewUIRect(), line);
+            var rect = item.Bounds.ToMewUIRect();
+            if (radius > 0)
+            {
+                context.FillRoundedRectangle(rect, radius, radius, line);
+            }
+            else
+            {
+                context.FillRectangle(rect, line);
+            }
         }
 
         foreach (var rect in _plan.SelectionRects)
@@ -302,7 +387,15 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         {
             foreach (var item in _plan.Lines)
             {
-                context.DrawRectangle(item.Bounds.ToMewUIRect(), border, _plan.BorderThickness);
+                var rect = item.Bounds.ToMewUIRect();
+                if (radius > 0)
+                {
+                    context.DrawRoundedRectangle(rect, radius, radius, border, _plan.BorderThickness);
+                }
+                else
+                {
+                    context.DrawRectangle(rect, border, _plan.BorderThickness);
+                }
             }
         }
 
@@ -364,7 +457,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     {
         _plan = _presentation.ResolveDrawPlan();
         InvalidateVisual();
-        Changed?.Invoke(this, EventArgs.Empty);
+        RaiseChanged();
     }
 
     /// <summary>文字列と大きさに対応するレイアウトを取得する（初回だけ生成する）。</summary>
@@ -377,5 +470,136 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     {
         var dpi = (uint)Math.Round(context.DpiScale * 96);
         return s_layouts.GetOrAdd((text, fontSize, dpi));
+    }
+
+    /// <summary>OS または UI の既定の選択色を解決する。</summary>
+    /// <returns>既定の選択色。</returns>
+    private static Color ResolveSelectionColor()
+    {
+        if (Application.IsRunning)
+        {
+            return Application.Current.Theme.Palette.SelectionBackground;
+        }
+
+        return Color.FromArgb(0x99, 0x33, 0x99, 0xFF);
+    }
+
+    /// <summary>Ctrl+C で選択した文字をクリップボードへコピーする。</summary>
+    /// <param name="e">キーの引数。</param>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Key == Key.C && e.ControlKey)
+        {
+            _ = CopySelectedTextAsync();
+            e.Handled = HasSelection;
+        }
+    }
+
+    /// <summary>ポインターの押下から文字の選択を始める。</summary>
+    /// <param name="e">ポインターの引数。</param>
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        if (!e.LeftButton)
+        {
+            return;
+        }
+
+        var position = e.GetPosition(this);
+        if (_presentation.BeginSelection(new EsPoint(position.X, position.Y)))
+        {
+            Focus();
+            _isSelectingText = true;
+            CapturePointer();
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>ドラッグ中の位置まで文字の選択を広げる。</summary>
+    /// <param name="e">ポインターの引数。</param>
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (!_isSelectingText)
+        {
+            return;
+        }
+
+        var position = e.GetPosition(this);
+        _presentation.ExtendSelection(new EsPoint(position.X, position.Y));
+        e.Handled = true;
+    }
+
+    /// <summary>ポインターの離上で文字の選択を終了する。</summary>
+    /// <param name="e">ポインターの引数。</param>
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        base.OnMouseUp(e);
+        if (_isSelectingText)
+        {
+            _isSelectingText = false;
+            ReleasePointer();
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>ダブルクリックした位置の語を選ぶ。</summary>
+    /// <param name="e">ポインターの引数。</param>
+    protected override void OnMouseDoubleClick(MouseEventArgs e)
+    {
+        base.OnMouseDoubleClick(e);
+        var position = e.GetPosition(this);
+        if (_presentation.SelectWordAt(new EsPoint(position.X, position.Y)))
+        {
+            Focus();
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>透明な全面をヒットテストの対象にする。</summary>
+    /// <param name="point">ウィンドウ座標の位置。</param>
+    /// <returns>コントロールの矩形内の場合はコントロール自身。</returns>
+    protected override UIElement OnHitTest(Point point)
+        => IsVisible && IsHitTestVisible && Bounds.Contains(point) ? this : null!;
+
+    /// <summary>DPI が変わったときに文字レイアウトを作り直す。</summary>
+    /// <param name="oldDpi">変更前の DPI。</param>
+    /// <param name="newDpi">変更後の DPI。</param>
+    protected override void OnDpiChanged(uint oldDpi, uint newDpi)
+    {
+        base.OnDpiChanged(oldDpi, newDpi);
+        _measuredDpi = newDpi;
+        TextRecognitionTextMeasurer.Dpi = newDpi;
+        RefreshPlan();
+        InvalidateVisual();
+    }
+
+    /// <summary>ポインターのキャプチャを取得する。</summary>
+    private void CapturePointer()
+    {
+        if (FindVisualRoot() is Window window)
+        {
+            window.CaptureMouse(this);
+        }
+    }
+
+    /// <summary>ポインターのキャプチャを解放する。</summary>
+    private void ReleasePointer()
+    {
+        if (FindVisualRoot() is Window window)
+        {
+            window.ReleaseMouseCapture();
+        }
+    }
+
+    /// <summary>結果の変更を購読者へ通知する。</summary>
+    private void RaiseChanged()
+    {
+        var handler = Changed;
+        if (handler is not null)
+        {
+            handler(this, EventArgs.Empty);
+        }
     }
 }

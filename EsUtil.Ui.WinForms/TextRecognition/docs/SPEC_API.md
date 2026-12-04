@@ -19,7 +19,7 @@
 
 | 型 | 種別 | 内容 |
 | --- | --- | --- |
-| `TextRecognitionControl` | クラス（公開） | 認識と結果の重ね表示・選択・文字列の取得を行う。 入力は受け取らない（選択は公開メソッドで行う）。 `ITextRecognitionTextMeasurer` も実装する。 |
+| `TextRecognitionControl` | クラス（公開） | 認識と結果の重ね表示・選択・文字列の取得を行う。 マウスのドラッグとダブルクリック、Ctrl+C を受け取り、公開メソッドでも選択を操作できる。 `ITextRecognitionTextMeasurer` も実装する。 |
 
 ## 3. TextRecognitionControl
 
@@ -34,13 +34,15 @@
 | `IsAvailable` | `bool` | `false` | 認識を実行できるかどうか（`Factory` が無い場合は `false`）。 |
 | `Document` / `HasDocument` | `TextRecognitionDocument?` / `bool` | `null` / `false` | 認識した結果。 |
 | `Selection` | `TextRecognitionTextRange?` | `null` | 選択の範囲。 |
-| `Appearance` | `TextRecognitionAppearance` | `TextRecognitionAppearance.Default` | 色・枠線の太さ。 |
+| `Appearance` | `TextRecognitionAppearance` | `TextRecognitionAppearance.Default` | 認識ハイライト・テキスト・枠線・余白・角丸。 選択色はOSまたはUIの既定色。 |
 | `Plan` | `TextRecognitionDrawPlan` | `TextRecognitionDrawPlan.Empty` | 表示する計画（状態が変わると自動で更新される。 明示的な差し替えもできる）。 |
 | `Changed` | `event EventHandler` | - | 結果・選択・計画が変わったときに発生する。 |
+| `Logger` / `LogPrefix` | `ILogger` / `string?` | NullLogger / null（既定の接頭辞） | 認識の記録先と接頭辞。 コアへ同じ設定を伝える。 |
 | `RecognizeAsync(cancellationToken)` | `Task<TextRecognitionDocument?>` | - | `Source` の画像を認識して表示する（`Source` か `Factory` が無い場合は `InvalidOperationException`）。 |
 | `TryLoadForImage(imagePath)` | `bool` | - | `<画像名>.ocr.json` を読み込む。 |
 | `SaveForImage(imagePath)` | `void` | - | `<画像名>.ocr.json` へ書き出す。 |
 | `GetText()` / `GetText(mode, clickPoint)` | `string` | - | 選択（無ければ全体）・指定した取り出し方の文字列。 |
+| `CopySelectedTextAsync()` | `Task<bool>` | - | 選択文字をクリップボードへコピーします。 選択が無い場合は false を返します。 |
 | `BeginSelection` / `ExtendSelection` / `SelectWordAt` / `SelectAll` / `ClearSelection` | - | - | 選択の開始・拡大・語・全選択・解除。 |
 | `RefreshAvailability()` | `TextRecognitionAvailability` | - | エンジンの可用性を測り直す。 |
 | `Measure(text, fontSize)` | `TextRecognitionTextMetrics` | - | `ITextRecognitionTextMeasurer` の実装。 描画と同じ仕組みで文字の実寸と文字の境界の位置を測る。 |
@@ -48,7 +50,7 @@
 | `BackgroundColor` | `Color` | `SystemColors.Control` | 画像の外側を埋める色。 |
 | `BaseFont` | `Font` | `Control.DefaultFont` | 文字の大きさの基準にするフォント。 |
 
-**描画の順序**は計画が定めます（行の下地 → 選択 → 枠線 → 文字）。 文字は計画の `TextX` / `TextY` から描きます（UI 側で中央へ寄せません）。 **画像の位置以外は覆いません**。
+**描画の順序**は計画が定めます（角丸ハイライト → 選択ハイライト → 枠線 → 文字）。 選択ハイライトは OS または UI の既定色を使います。 文字は基本の元文字サイズを基準にし、ハイライトへ収まらない場合だけ縮小します。 文字は計画の `TextX` / `TextY` から描きます（UI 側で中央へ寄せません）。 **画像の位置以外は覆いません**。
 
 ## 4. 使用例
 

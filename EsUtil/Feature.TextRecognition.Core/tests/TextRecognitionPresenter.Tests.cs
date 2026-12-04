@@ -55,6 +55,32 @@ public sealed class TextRecognitionPresenterTests
         Assert.Equal(14.4, Assert.Single(plan.Lines).FontSize, 3);
     }
 
+    /// <summary>文字がハイライト矩形へ収まらない場合だけ文字を縮小することを確認する。</summary>
+    [Fact]
+    internal void ResolveDrawPlan_shrinks_text_but_never_enlarges_it()
+    {
+        var presenter = new TextRecognitionPresenter();
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+
+        var fitted = presenter.ResolveDrawPlan(
+            document,
+            new EsRect(0, 0, 200, 200),
+            null,
+            new ScalableWideMeasurer());
+
+        var line = Assert.Single(fitted.Lines);
+        Assert.True(line.FontSize < 14.4);
+        Assert.True(line.FontSize >= 0.1);
+
+        var notFitted = presenter.ResolveDrawPlan(
+            document,
+            new EsRect(0, 0, 200, 200),
+            null,
+            new FixedWidthMeasurer());
+
+        Assert.Equal(14.4, Assert.Single(notFitted.Lines).FontSize, 3);
+    }
+
     /// <summary>画像の表示位置の分だけずらすことを確認する。</summary>
     [Fact]
     internal void ResolveDrawPlan_offsets_by_display_origin()
@@ -170,11 +196,16 @@ public sealed class TextRecognitionPresenterTests
     internal void Appearance_is_normalized()
     {
         var presenter = new TextRecognitionPresenter(
-            TextRecognitionAppearance.Default with { BorderThickness = 100, LinePadding = -5, FontScale = 5 });
+            TextRecognitionAppearance.Default with
+            {
+                BorderThickness = 100,
+                HighlightPadding = -5,
+                HighlightCornerRadius = 100,
+            });
 
         Assert.Equal(8, presenter.Appearance.BorderThickness, 3);
-        Assert.Equal(0, presenter.Appearance.LinePadding, 3);
-        Assert.Equal(1.2, presenter.Appearance.FontScale, 3);
+        Assert.Equal(0, presenter.Appearance.HighlightPadding, 3);
+        Assert.Equal(32, presenter.Appearance.HighlightCornerRadius, 3);
     }
 
     /// <summary>文字の実寸を測れたときは、描き始めの位置をコアが決めることを確認する。</summary>
@@ -188,7 +219,7 @@ public sealed class TextRecognitionPresenterTests
         var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, 200, 200), null, new FixedWidthMeasurer());
 
         var line = Assert.Single(plan.Lines);
-        Assert.Equal(16, line.TextX, 3);
+        Assert.Equal(20, line.TextX, 3);
         // 行の領域の高さ 28 の中央へ 14.4 の文字を寄せる
         Assert.Equal(42.8, line.TextY, 3);
     }
@@ -207,7 +238,7 @@ public sealed class TextRecognitionPresenterTests
         var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, 200, 200), range, new FixedWidthMeasurer());
 
         var selection = Assert.Single(plan.SelectionRects);
-        Assert.Equal(26, selection.X, 3);
+        Assert.Equal(30, selection.X, 3);
         Assert.Equal(20, selection.Width, 3);
         Assert.Equal(42.8, selection.Y, 3);
         Assert.Equal(14.4, selection.Height, 3);
@@ -220,14 +251,14 @@ public sealed class TextRecognitionPresenterTests
         var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
         var measurer = new FixedWidthMeasurer();
 
-        // 1 文字目（16〜26）の左寄りは手前
+        // 1 文字目（20〜30）の左寄りは手前
         Assert.True(TextRecognitionPresenter.TryHitTest(
-            document, new EsRect(0, 0, 200, 200), new EsPoint(20, 50), out var first, measurer));
+            document, new EsRect(0, 0, 200, 200), new EsPoint(21, 50), out var first, measurer));
         Assert.Equal(new TextRecognitionTextPosition(0, 0), first);
 
-        // 2 文字目（26〜36）の左寄りは 1
+        // 2 文字目（30〜40）の左寄りは 1
         Assert.True(TextRecognitionPresenter.TryHitTest(
-            document, new EsRect(0, 0, 200, 200), new EsPoint(27, 50), out var second, measurer));
+            document, new EsRect(0, 0, 200, 200), new EsPoint(31, 50), out var second, measurer));
         Assert.Equal(new TextRecognitionTextPosition(0, 1), second);
 
         // 行の右外は末尾
@@ -247,6 +278,45 @@ public sealed class TextRecognitionPresenterTests
 
         Assert.False(hit);
         Assert.Equal(default, position);
+    }
+
+    /// <summary>ハイライト余白を押したときは文字の選択を始めないことを確認する。</summary>
+    [Fact]
+    internal void TryHitTest_余白を文字として扱わない()
+    {
+        var presenter = new TextRecognitionPresenter(
+            TextRecognitionAppearance.Default with
+            {
+                HighlightPadding = 10,
+            });
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+        presenter.Measurer = new FixedWidthMeasurer();
+        presenter.SetDocument(document);
+        presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
+
+        // 表示矩形の外側（元の行の上20 DIP）は余白であり、文字の上ではない
+        Assert.False(presenter.TryHitTest(new EsPoint(50, 34), out _));
+    }
+
+    /// <summary>複数行の選択矩形を行ごとに解決することを確認する。</summary>
+    [Fact]
+    internal void ResolveDrawPlan_複数行の選択矩形を行ごとに作る()
+    {
+        var presenter = new TextRecognitionPresenter();
+        var document = CreateDocument(
+            new EsRectInt(10, 20, 30, 10),
+            new EsRectInt(10, 40, 30, 10));
+        var range = new TextRecognitionTextRange(
+            new TextRecognitionTextPosition(0, 1),
+            new TextRecognitionTextPosition(1, 3));
+
+        var plan = presenter.ResolveDrawPlan(
+            document,
+            new EsRect(0, 0, 200, 200),
+            range,
+            new FixedWidthMeasurer());
+
+        Assert.Equal(2, plan.SelectionRects.Length);
     }
 
     /// <summary>文字の実寸を文字数で按分することを確認する（測る仕組みが無いときの近似）。</summary>
@@ -278,6 +348,26 @@ public sealed class TextRecognitionPresenterTests
             }
 
             return new TextRecognitionTextMetrics(new EsSize(CharacterWidth * text.Length, fontSize), offsets.ToImmutable());
+        }
+    }
+
+    /// <summary>文字幅がハイライトより広い実測を作る偽の実測。</summary>
+    private sealed class ScalableWideMeasurer : ITextRecognitionTextMeasurer
+    {
+        /// <inheritdoc />
+        public TextRecognitionTextMetrics Measure(string text, double fontSize)
+        {
+            var scale = fontSize / 14.4;
+            var characterWidth = 100 * scale;
+            var offsets = ImmutableArray.CreateBuilder<double>(text.Length + 1);
+            for (var i = 0; i <= text.Length; i++)
+            {
+                offsets.Add(characterWidth * i);
+            }
+
+            return new TextRecognitionTextMetrics(
+                new EsSize(characterWidth * text.Length, fontSize),
+                offsets.ToImmutable());
         }
     }
 }

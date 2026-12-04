@@ -14,16 +14,19 @@ namespace EsUtil.Feature.TextRecognition;
 /// すべて同じ実測を使う（測った位置と描いた位置がずれると、重ねた文字と選択の範囲が一致しない。 実測 2026-12-03）。<br/>
 /// <b>コントロール化を前提としない</b>: 入力の受付・再描画の予約・要素の配置は UI が行う。<br/>
 /// <b>状態を持たない計算も公開する</b>: <see cref="ResolveDrawPlan(TextRecognitionDocument, EsRect, TextRecognitionTextRange?, ITextRecognitionTextMeasurer?)"/>
-/// と <see cref="TryHitTest(TextRecognitionDocument, EsRect, EsPoint, out TextRecognitionTextPosition, ITextRecognitionTextMeasurer?)"/> は
+/// と <see cref="TryHitTest(TextRecognitionDocument, EsRect, EsPoint, out TextRecognitionTextPosition, ITextRecognitionTextMeasurer?, TextRecognitionAppearance?)"/> は
 /// 任意の結果に対して解ける（ホストが保持していない結果を確かめるとき）。
 /// </remarks>
 public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearance = null)
 {
     /// <summary>文字の大きさの下限（DIP）。</summary>
-    private const double MinFontSize = 6;
+    private const double MinFontSize = 0.1;
 
     /// <summary>文字の大きさの上限（DIP）。</summary>
     private const double MaxFontSize = 512;
+
+    /// <summary>認識した行の高さを元文字の大きさへ写す比（拡大は行わず、はみ出す場合だけ縮小する）。</summary>
+    private const double TextFontScale = 0.72;
 
     private TextRecognitionAppearance _appearance = (appearance ?? TextRecognitionAppearance.Default).Normalize();
     private TextRecognitionDocument? _document;
@@ -183,6 +186,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     /// <param name="imageDisplayRect">画像の表示矩形（プレビューの座標・DIP）。</param>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <param name="measurer">文字の実寸を測る仕組み（UI が渡す）。 null の場合は認識した単語の矩形で近似する。</param>
+    /// <param name="appearance">ハイライト余白を含む外観。 null の場合は既定外観を使う。</param>
     /// <returns>その位置を指す文字の間。 結果が空・表示矩形が不正な場合は先頭。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="document"/> が null の場合。</exception>
     /// <remarks><b>表示座標のまま判定する</b>（重ねて描いた文字と同じ実測を使うため、押した文字がそのまま選ばれる）。</remarks>
@@ -190,13 +194,18 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
         TextRecognitionDocument document,
         EsRect imageDisplayRect,
         EsPoint displayPoint,
-        ITextRecognitionTextMeasurer? measurer = null)
+        ITextRecognitionTextMeasurer? measurer = null,
+        TextRecognitionAppearance? appearance = null)
     {
         ArgumentNullException.ThrowIfNull(document);
 
         if (measurer is not null)
         {
-            var layouts = ResolveLineLayouts(document, imageDisplayRect, measurer, TextRecognitionAppearance.Default);
+            var layouts = ResolveLineLayouts(
+                document,
+                imageDisplayRect,
+                measurer,
+                appearance ?? TextRecognitionAppearance.Default);
             var layout = FindNearestLine(layouts, displayPoint);
             return layout is null ? default : ResolvePosition(layout, displayPoint.X);
         }
@@ -210,6 +219,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <param name="position">指している文字の間（行の上でない場合は既定値）。</param>
     /// <param name="measurer">文字の実寸を測る仕組み（UI が渡す）。 null の場合は認識した単語の矩形で近似する。</param>
+    /// <param name="appearance">ハイライト余白を含む外観。 null の場合は既定外観を使う。</param>
     /// <returns>行の上を指している場合は <see langword="true"/>。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="document"/> が null の場合。</exception>
     /// <remarks>
@@ -222,7 +232,8 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
         EsRect imageDisplayRect,
         EsPoint displayPoint,
         out TextRecognitionTextPosition position,
-        ITextRecognitionTextMeasurer? measurer = null)
+        ITextRecognitionTextMeasurer? measurer = null,
+        TextRecognitionAppearance? appearance = null)
     {
         ArgumentNullException.ThrowIfNull(document);
 
@@ -232,9 +243,13 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
             return TryHitTestBySource(document, imageDisplayRect, displayPoint, out position);
         }
 
-        foreach (var layout in ResolveLineLayouts(document, imageDisplayRect, measurer, TextRecognitionAppearance.Default))
+        foreach (var layout in ResolveLineLayouts(
+                     document,
+                     imageDisplayRect,
+                     measurer,
+                     appearance ?? TextRecognitionAppearance.Default))
         {
-            if (layout is null || !Contains(layout.Rect, displayPoint))
+            if (layout is null || !Contains(layout.TextRect, displayPoint))
             {
                 continue;
             }
@@ -263,7 +278,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     {
         position = default;
         return _document is { } document
-            && TryHitTest(document, ImageDisplayRect, displayPoint, out position, Measurer);
+            && TryHitTest(document, ImageDisplayRect, displayPoint, out position, Measurer, Appearance);
     }
 
     /// <summary>押した位置から選択を始める。</summary>
@@ -384,7 +399,14 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
         => _map ??= new TextRecognitionTextMap(document);
 
     /// <summary>変化を通知する。</summary>
-    private void OnChanged() => Changed?.Invoke(this, EventArgs.Empty);
+    private void OnChanged()
+    {
+        var handler = Changed;
+        if (handler is not null)
+        {
+            handler(this, EventArgs.Empty);
+        }
+    }
 
     /// <summary>行ごとの描画の位置と実寸を解決する。</summary>
     /// <param name="document">対象の結果。</param>
@@ -408,8 +430,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
 
         var scaleX = imageDisplayRect.Width / document.ImageWidth;
         var scaleY = imageDisplayRect.Height / document.ImageHeight;
-        var padding = appearance.LinePadding;
-        var fontScale = appearance.FontScale;
+        var padding = appearance.HighlightPadding;
 
         var layouts = ImmutableArray.CreateBuilder<LineLayout?>(document.Lines.Length);
         var count = 0;
@@ -435,13 +456,35 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
                 continue;
             }
 
-            var fontSize = Math.Clamp(line.Bounds.Height * scaleY * fontScale, MinFontSize, MaxFontSize);
-            var metrics = measurer is null
-                ? TextRecognitionTextMetrics.Estimate(line.Text.Length, new EsSize(rect.Width, fontSize))
-                : Normalize(measurer.Measure(line.Text, fontSize), line.Text.Length, rect.Width);
+            var paddingX = padding * scaleX;
+            var paddingY = padding * scaleY;
+            var textRect = new EsRect(
+                rect.X + paddingX,
+                rect.Y + paddingY,
+                Math.Max(0, rect.Width - (paddingX * 2)),
+                Math.Max(0, rect.Height - (paddingY * 2)));
 
-            var textY = rect.Y + Math.Max(0, (rect.Height - metrics.Size.Height) / 2);
-            layouts.Add(new LineLayout(index, rect, line.Text, fontSize, metrics, rect.X, textY));
+            if (textRect.Width <= 0 || textRect.Height <= 0)
+            {
+                layouts.Add(null);
+                continue;
+            }
+
+            var fontSize = Math.Clamp(line.Bounds.Height * scaleY * TextFontScale, MinFontSize, MaxFontSize);
+            var metrics = measurer is null
+                ? TextRecognitionTextMetrics.Estimate(line.Text.Length, new EsSize(textRect.Width, fontSize))
+                : Normalize(measurer.Measure(line.Text, fontSize), line.Text.Length, textRect.Width);
+
+            (fontSize, metrics) = FitText(
+                measurer,
+                line.Text,
+                fontSize,
+                textRect.Width,
+                textRect.Height,
+                metrics);
+
+            var textY = textRect.Y + Math.Max(0, (textRect.Height - metrics.Size.Height) / 2);
+            layouts.Add(new LineLayout(index, rect, textRect, line.Text, fontSize, metrics, textRect.X, textY));
             count++;
         }
 
@@ -480,7 +523,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
                     layout.TextY,
                     Math.Max(0, right - left),
                     layout.Metrics.Size.Height)
-                .Intersect(layout.Rect)
+                .Intersect(layout.TextRect)
                 .Intersect(imageDisplayRect);
 
             if (rect.Width > 0 && rect.Height > 0)
@@ -544,14 +587,14 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
                 continue;
             }
 
-            if (Contains(layout.Rect, point))
+            if (Contains(layout.TextRect, point))
             {
                 return layout;
             }
 
-            var distance = point.Y < layout.Rect.Y
-                ? layout.Rect.Y - point.Y
-                : point.Y > layout.Rect.Bottom ? point.Y - layout.Rect.Bottom : 0;
+            var distance = point.Y < layout.TextRect.Y
+                ? layout.TextRect.Y - point.Y
+                : point.Y > layout.TextRect.Bottom ? point.Y - layout.TextRect.Bottom : 0;
             if (distance < bestDistance)
             {
                 bestDistance = distance;
@@ -578,6 +621,46 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
         }
 
         return metrics;
+    }
+
+    /// <summary>文字を拡大せず、ハイライト矩形へ収まる大きさへ縮小する。</summary>
+    /// <param name="measurer">文字の実寸を測る仕組み。</param>
+    /// <param name="text">表示する文字列。</param>
+    /// <param name="fontSize">元の文字の大きさ（DIP）。</param>
+    /// <param name="width">収める幅（DIP）。</param>
+    /// <param name="height">収める高さ（DIP）。</param>
+    /// <param name="metrics">最初に測った実寸。</param>
+    /// <returns>縮小後の文字の大きさと実寸。</returns>
+    private static (double FontSize, TextRecognitionTextMetrics Metrics) FitText(
+        ITextRecognitionTextMeasurer? measurer,
+        string text,
+        double fontSize,
+        double width,
+        double height,
+        TextRecognitionTextMetrics metrics)
+    {
+        var resolvedFontSize = fontSize;
+        var resolvedMetrics = metrics;
+
+        for (var i = 0; i < 12; i++)
+        {
+            var shrink = Math.Min(
+                1,
+                Math.Min(
+                    width / Math.Max(resolvedMetrics.Size.Width, 0.0001),
+                    height / Math.Max(resolvedMetrics.Size.Height, 0.0001)));
+            if (shrink >= 1)
+            {
+                break;
+            }
+
+            resolvedFontSize = Math.Max(MinFontSize, resolvedFontSize * shrink);
+            resolvedMetrics = measurer is null
+                ? TextRecognitionTextMetrics.Estimate(text.Length, new EsSize(width, resolvedFontSize))
+                : Normalize(measurer.Measure(text, resolvedFontSize), text.Length, width);
+        }
+
+        return (resolvedFontSize, resolvedMetrics);
     }
 
     /// <summary>表示座標の位置から、認識した単語の矩形で文字の間を求める（実測が無いときの近似）。</summary>
@@ -688,6 +771,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     /// <summary>行の描画の位置と実寸（1 行分）。</summary>
     /// <param name="Index">結果の行の添字。</param>
     /// <param name="Rect">行の領域（表示座標）。</param>
+    /// <param name="TextRect">文字を描く領域（表示座標）。</param>
     /// <param name="Text">描く文字列。</param>
     /// <param name="FontSize">文字の大きさ（DIP）。</param>
     /// <param name="Metrics">文字の実寸と文字の境界の位置。</param>
@@ -696,6 +780,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     private sealed record LineLayout(
         int Index,
         EsRect Rect,
+        EsRect TextRect,
         string Text,
         double FontSize,
         TextRecognitionTextMetrics Metrics,

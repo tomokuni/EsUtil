@@ -1,11 +1,15 @@
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
+using System.Runtime.InteropServices;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
 using EsUtil.Ui.WinForms.Interop;
 using EsUtil.Ui.WinForms.Interop.Imaging;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Drawing2D = System.Drawing.Drawing2D;
 using DrawingBitmap = System.Drawing.Bitmap;
 using DrawingBrush = System.Drawing.SolidBrush;
 using DrawingFont = System.Drawing.Font;
@@ -26,12 +30,6 @@ namespace EsUtil.Ui.WinForms.TextRecognition;
 /// </remarks>
 public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasurer
 {
-    /// <summary>マウス入力を下のコントロールへ通す拡張スタイル（<c>WS_EX_TRANSPARENT</c>）。</summary>
-    /// <remarks>
-    /// <see cref="Control.Enabled"/> = false だけでは入力が親へ渡り、下のコントロール（ズーム・パン）が操作できない。
-    /// </remarks>
-    private const int WsExTransparent = 0x20;
-
     /// <summary>文字の描画に使うフォントのキャッシュ（大きさごとに 1 つ）。</summary>
     private readonly Dictionary<double, DrawingFont> _fonts = [];
 
@@ -45,6 +43,11 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     private EsReadOnlyBitmap? _source;
     private DrawingBitmap? _image;
     private EsRect? _sourceBounds;
+    private bool _isSelectingText;
+    private double _clientToPixelScaling = DpiScaler.StandardScaling;
+    private ILogger _log = NullLogger.Instance;
+    private string? _logPrefix;
+    private DrawingFont _baseFont = DefaultFont;
 
     /// <summary>文字認識のコントロールを初期化する（エンジンはホストが設定する）。</summary>
     public TextRecognitionControl()
@@ -57,9 +60,10 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     public TextRecognitionControl(ITextRecognizerFactory? factory)
     {
         SetStyle(
-            ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer,
+            ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
+            | ControlStyles.SupportsTransparentBackColor | ControlStyles.ResizeRedraw | ControlStyles.Selectable,
             true);
-        Enabled = false;
+        TabStop = true;
         _presentation = new TextRecognitionPresenter { Measurer = this };
         _presentation.Changed += OnPresentationChanged;
         Factory = factory;
@@ -67,17 +71,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
     /// <summary>結果・選択・計画が変わったときに発生する。</summary>
     public event EventHandler? Changed;
-
-    /// <inheritdoc />
-    protected override CreateParams CreateParams
-    {
-        get
-        {
-            var parameters = base.CreateParams;
-            parameters.ExStyle |= WsExTransparent;
-            return parameters;
-        }
-    }
 
     /// <summary>エンジンを選ぶ仕組みを取得または設定する（ホストが渡す）。</summary>
     /// <value>null の場合は認識できない（表示だけを行う）。</value>
@@ -94,7 +87,47 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             }
 
             _factory = value;
-            _core = value is null ? null : new TextRecognitionCore(value);
+            _core = value is null
+                ? null
+                : new TextRecognitionCore(value)
+                {
+                    Logger = _log,
+                    LogPrefix = _logPrefix,
+                };
+        }
+    }
+
+    /// <summary>ログの出力先を取得または設定する。</summary>
+    /// <value>ロガー。 null を設定すると <see cref="NullLogger"/> になる。</value>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public ILogger Logger
+    {
+        get => _log;
+        set
+        {
+            _log = value ?? NullLogger.Instance;
+            if (_core is not null)
+            {
+                _core.Logger = _log;
+            }
+        }
+    }
+
+    /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
+    /// <value>接頭辞。 null または空白を設定すると既定値へ戻す。</value>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string? LogPrefix
+    {
+        get => _core?.LogPrefix ?? _logPrefix;
+        set
+        {
+            _logPrefix = value;
+            if (_core is not null)
+            {
+                _core.LogPrefix = value;
+            }
         }
     }
 
@@ -146,7 +179,28 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>文字の描画に使う基準のフォントを取得または設定する。</summary>
     /// <value>既定は <see cref="Control.DefaultFont"/>。 文字の大きさは行ごとにこのフォントから作る。</value>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public DrawingFont BaseFont { get; set; } = DefaultFont;
+    public DrawingFont BaseFont
+    {
+        get => _baseFont;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (ReferenceEquals(_baseFont, value))
+            {
+                return;
+            }
+
+            foreach (var font in _fonts.Values)
+            {
+                font.Dispose();
+            }
+
+            _fonts.Clear();
+            _measurer = null;
+            _baseFont = value;
+            RefreshPlan();
+        }
+    }
 
     /// <summary>指定するエンジンを取得または設定する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -186,6 +240,9 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         set => _presentation.Selection = value;
     }
 
+    /// <summary>選択した文字があるかどうかを取得する。</summary>
+    public bool HasSelection => Selection is { IsEmpty: false };
+
     /// <summary>重ね表示の外観を取得または設定する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public TextRecognitionAppearance Appearance
@@ -200,8 +257,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
     /// <summary>表示する計画を取得または設定する。</summary>
     /// <remarks>
-    /// <b>行が 1 つも無くても表示したままにする</b>: 本コントロールは画像も描くため、隠すと画像が消える
-    /// （入力は <c>WS_EX_TRANSPARENT</c> で下へ通すため、表示していても操作を妨げない）。
+    /// <b>行が 1 つも無くても表示したままにする</b>: 本コントロールは画像も描くため、隠すと画像が消える。
     /// </remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public TextRecognitionDrawPlan Plan
@@ -211,7 +267,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         {
             _plan = value ?? TextRecognitionDrawPlan.Empty;
             Invalidate();
-            Changed?.Invoke(this, EventArgs.Empty);
+            RaiseChanged();
         }
     }
 
@@ -272,6 +328,33 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     public string GetText(TextRecognitionMode mode, EsPointInt? clickPoint = null)
         => _presentation.GetText(mode, clickPoint);
 
+    /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
+    /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
+    public Task<bool> CopySelectedTextAsync()
+    {
+        if (!HasSelection)
+        {
+            return Task.FromResult(false);
+        }
+
+        var text = GetText();
+        if (string.IsNullOrEmpty(text))
+        {
+            return Task.FromResult(false);
+        }
+
+        try
+        {
+            Clipboard.SetText(text);
+            return Task.FromResult(true);
+        }
+        catch (ExternalException)
+        {
+            // クリップボードが占有されている場合はコピーできなかったと利用者へ返す（利用者へ再試行を促せる）。
+            return Task.FromResult(false);
+        }
+    }
+
     /// <summary>すべてを選択する。</summary>
     public void SelectAll() => _presentation.SelectAll();
 
@@ -295,8 +378,9 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <inheritdoc />
     public TextRecognitionTextMetrics Measure(string text, double fontSize)
     {
-        _measurer ??= new TextRecognitionTextMeasurer(GetFont);
-        return _measurer.Measure(text, fontSize);
+        _measurer ??= new TextRecognitionTextMeasurer((size, scaling) =>
+            new DrawingFont(BaseFont.FontFamily, (float)(size * scaling), BaseFont.Style, GraphicsUnit.Pixel));
+        return _measurer.Measure(text, fontSize, DpiScaler.NormalizeScaling(_clientToPixelScaling));
     }
 
     /// <inheritdoc />
@@ -370,7 +454,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     {
         _plan = _presentation.ResolveDrawPlan();
         Invalidate();
-        Changed?.Invoke(this, EventArgs.Empty);
+        RaiseChanged();
     }
 
     /// <summary>行の下地・選択・枠線・文字を描く。</summary>
@@ -385,15 +469,25 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         var appearance = _presentation.Appearance;
 
         // 行の下地 → 選択 → 枠線 → 文字（順序は TextRecognitionDrawPlan が定める外部仕様）
-        using (var line = new DrawingBrush(appearance.LineBackgroundColor))
+        using (var line = new DrawingBrush(appearance.HighlightColor))
         {
             foreach (var item in _plan.Lines)
             {
-                graphics.FillRectangle(line, item.Bounds.ToRectangleF());
+                var rect = item.Bounds.ToRectangleF();
+                var radius = (float)Math.Max(0, appearance.HighlightCornerRadius);
+                if (radius > 0)
+                {
+                    using var path = CreateRoundedRect(rect, radius);
+                    graphics.FillPath(line, path);
+                }
+                else
+                {
+                    graphics.FillRectangle(line, rect);
+                }
             }
         }
 
-        using (var selection = new DrawingBrush(appearance.SelectionColor))
+        using (var selection = new DrawingBrush(SystemColors.Highlight))
         {
             foreach (var rect in _plan.SelectionRects)
             {
@@ -406,7 +500,17 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             using var border = new Pen(appearance.BorderColor, (float)_plan.BorderThickness);
             foreach (var item in _plan.Lines)
             {
-                graphics.DrawRectangle(border, item.Bounds.ToRectangleF());
+                var rect = item.Bounds.ToRectangleF();
+                var radius = (float)Math.Max(0, appearance.HighlightCornerRadius);
+                if (radius > 0)
+                {
+                    using var path = CreateRoundedRect(rect, radius);
+                    graphics.DrawPath(border, path);
+                }
+                else
+                {
+                    graphics.DrawRectangle(border, rect);
+                }
             }
         }
 
@@ -452,11 +556,150 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
         var font = new DrawingFont(
             BaseFont.FontFamily,
-            Math.Max(1, (float)fontSize),
+            Math.Max(0.1f, (float)fontSize),
             BaseFont.Style,
             GraphicsUnit.Pixel);
         _fonts[fontSize] = font;
         return font;
+    }
+
+    /// <summary>角丸の矩形パスを作る。</summary>
+    /// <param name="bounds">矩形。</param>
+    /// <param name="radius">角丸の半径（物理ピクセル）。</param>
+    /// <returns>角丸のパス。</returns>
+    private static Drawing2D.GraphicsPath CreateRoundedRect(RectangleF bounds, float radius)
+    {
+        var resolved = Math.Min(Math.Max(0, radius), Math.Min(bounds.Width, bounds.Height) / 2);
+        var diameter = resolved * 2;
+        var path = new GraphicsPath();
+        if (diameter <= 0)
+        {
+            path.AddRectangle(bounds);
+            return path;
+        }
+
+        path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+        path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+        path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+        path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+        path.CloseFigure();
+        return path;
+    }
+
+    /// <summary>マウス押下から文字の選択を始める。</summary>
+    /// <param name="e">マウスの引数。</param>
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnMouseDown(e);
+        if ((e.Button & MouseButtons.Left) == 0)
+        {
+            return;
+        }
+
+        var point = ToLocalDip(e.Location);
+        if (_presentation.BeginSelection(point))
+        {
+            Focus();
+            _isSelectingText = true;
+            Capture = true;
+        }
+    }
+
+    /// <summary>ドラッグ中の位置まで文字の選択を広げる。</summary>
+    /// <param name="e">マウスの引数。</param>
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnMouseMove(e);
+        if (!_isSelectingText)
+        {
+            return;
+        }
+
+        _presentation.ExtendSelection(ToLocalDip(e.Location));
+    }
+
+    /// <summary>マウスの離上で文字の選択を終了する。</summary>
+    /// <param name="e">マウスの引数。</param>
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnMouseUp(e);
+        if (!_isSelectingText)
+        {
+            return;
+        }
+
+        _isSelectingText = false;
+        Capture = false;
+    }
+
+    /// <summary>ダブルクリックした位置の語を選ぶ。</summary>
+    /// <param name="e">マウスの引数。</param>
+    protected override void OnMouseDoubleClick(MouseEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnMouseDoubleClick(e);
+        if (_presentation.SelectWordAt(ToLocalDip(e.Location)))
+        {
+            Focus();
+        }
+    }
+
+    /// <summary>Ctrl+Cで選択した文字をクリップボードへコピーする。</summary>
+    /// <param name="e">キーの引数。</param>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnKeyDown(e);
+        if (e.Control && e.KeyCode == Keys.C)
+        {
+            _ = CopySelectedTextAsync();
+            e.Handled = HasSelection;
+            e.SuppressKeyPress = e.Handled;
+        }
+    }
+
+    /// <summary>クライアント座標を表示座標（DIP）へ変換する。</summary>
+    /// <param name="point">クライアント座標。</param>
+    /// <returns>表示座標（DIP）。</returns>
+    private EsPoint ToLocalDip(Point point)
+    {
+        var scaling = DpiScaler.NormalizeScaling(_clientToPixelScaling);
+        return new EsPoint(point.X / scaling, point.Y / scaling);
+    }
+
+    /// <summary>ハンドルの生成時に DPI のスケーリング係数を取り込む。</summary>
+    /// <param name="e">イベントの引数。</param>
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnHandleCreated(e);
+        _clientToPixelScaling = DpiScaler.NormalizeScaling(DpiScaler.ToScaling(DeviceDpi));
+        _measurer = null;
+        RefreshPlan();
+    }
+
+    /// <summary>DPI の変更時に描画と文字の実寸を作り直す。</summary>
+    /// <param name="deviceDpiOld">変更前の DPI。</param>
+    /// <param name="deviceDpiNew">変更後の DPI。</param>
+    protected override void RescaleConstantsForDpi(int deviceDpiOld, int deviceDpiNew)
+    {
+        base.RescaleConstantsForDpi(deviceDpiOld, deviceDpiNew);
+        _clientToPixelScaling = DpiScaler.NormalizeScaling(DpiScaler.ToScaling(deviceDpiNew));
+        _measurer = null;
+        RefreshPlan();
+    }
+
+    /// <summary>結果の変更を購読者へ通知する。</summary>
+    private void RaiseChanged()
+    {
+        var handler = Changed;
+        if (handler is not null)
+        {
+            handler(this, EventArgs.Empty);
+        }
     }
 
     /// <inheritdoc />
