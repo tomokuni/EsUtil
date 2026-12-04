@@ -246,7 +246,7 @@ dotnet run --project EsUtil.Ui.AvaloniaUI/Annotation/sample/EsUtil.Ui.AvaloniaUI
 | フォルダ | 内容 |
 | --- | --- |
 | `src/` | コントロール本体（`AnnotationLayerControl` / `AnnotationEditorPanel` / 書式バー / 描画） |
-| `tests/` | 単体テスト（コントロールの組立てと描画の写像） |
+| `uitests/` | UI 操作テスト（コントロールの組立てと描画の写像）と手動確認書 |
 | `sample/` | 動作を確認するサンプル アプリ |
 | `docs/` | API リファレンスとシステム仕様書 |
 
@@ -255,7 +255,7 @@ dotnet run --project EsUtil.Ui.AvaloniaUI/Annotation/sample/EsUtil.Ui.AvaloniaUI
 ## 18. テスト
 
 ```powershell
-dotnet test EsUtil.Ui.AvaloniaUI/Annotation/tests/EsUtil.Ui.AvaloniaUI.Annotation.Tests.csproj
+dotnet test EsUtil.Ui.AvaloniaUI/Annotation/uitests/EsUtil.Ui.AvaloniaUI.Annotation.UiTests.csproj
 ```
 
 判断（当たり判定・折り返し・JSON）のテストは [`EsUtil.Feature.Annotation.Core`](../../EsUtil/Feature.Annotation.Core/README.md) が持ちます。 手順と合否基準は [`.github/検証手順.md`](../../../.github/検証手順.md) が単一所有します。

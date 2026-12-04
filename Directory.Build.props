@@ -11,7 +11,7 @@
 
   <PropertyGroup>
     <!-- テスト・サンプルはパッケージを作らない（判別はプロジェクト名で行い、30 プロジェクト分の条件を書かない）。 -->
-    <_SeIsTestOrSample>$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '\.(Tests|Sample|SampleKit)$'))</_SeIsTestOrSample>
+    <_SeIsTestOrSample>$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '\.(Tests|UiTests|Sample|SampleKit)$'))</_SeIsTestOrSample>
   </PropertyGroup>
 
   <PropertyGroup>

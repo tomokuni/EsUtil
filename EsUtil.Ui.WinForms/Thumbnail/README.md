@@ -180,7 +180,8 @@ EsUtil.Ui.WinForms/Thumbnail/
 │   └── ThumbnailLogMessage.cs / ThumbnailActivatedEventArgs.cs
 ├── docs/                                          # SPEC_API.md / SPEC_System.md
 ├── sample/                                        # サンプルアプリ（sample/README.md 参照）
-└── tests/                                         # 単体テスト（GDI+ の画素を検査）
+├── tests/                                         # 単体テスト（GDI+ の画素を検査）
+└── uitests/                                      # 手動確認書（SPEC_ManualTest.md）
 ```
 
 ---

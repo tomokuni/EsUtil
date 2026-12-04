@@ -122,13 +122,13 @@ editor.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 | --- | --- |
 | `src/` | コントロール本体 |
 | `sample/` | 操作を確認できるサンプル |
-| `tests/` | 単体テスト（xUnit v3・Avalonia ヘッドレス） |
+| `uitests/` | UI 操作テスト（xUnit v3・Avalonia ヘッドレス）と手動確認書 |
 | `docs/` | API リファレンスとシステム仕様書 |
 
 ## 13. テスト
 
 ```powershell
-dotnet test EsUtil.Ui.AvaloniaUI/StyledText/tests/EsUtil.Ui.AvaloniaUI.StyledText.Tests.csproj
+dotnet test EsUtil.Ui.AvaloniaUI/StyledText/uitests/EsUtil.Ui.AvaloniaUI.StyledText.UiTests.csproj
 ```
 
 手順と合否基準は [`.github/検証手順.md`](../../../.github/検証手順.md) が単一所有します。

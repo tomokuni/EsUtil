@@ -23,4 +23,4 @@ dotnet run --project EsUtil.Ui.MewUI/TextRecognition/sample/EsUtil.Ui.MewUI.Text
 
 ## 3. 手動確認書
 
-確認の項目と手順は [`docs/SPEC_ManualTest.md`](../docs/SPEC_ManualTest.md) が所有します。
+確認の項目と手順は [`uitests/SPEC_ManualTest.md`](../uitests/SPEC_ManualTest.md) が所有します。

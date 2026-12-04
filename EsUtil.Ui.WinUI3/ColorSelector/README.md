@@ -179,7 +179,8 @@ EsUtil.Ui.WinUI3/ColorSelector/
 │   └── ColorSelectorLogMessage.cs            # ログ定義（LoggerMessage ソース生成）
 ├── docs/                                     # SPEC_API.md / SPEC_System.md
 ├── sample/                                   # サンプルアプリ（sample/README.md 参照）
-└── tests/                                    # 単体テスト（XAML ランタイム不要の範囲）
+├── tests/                                    # 単体テスト（XAML ランタイム不要の範囲）
+└── uitests/                                 # 手動確認書（SPEC_ManualTest.md）
 ```
 
 ---

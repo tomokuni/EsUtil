@@ -230,6 +230,7 @@ dotnet run --project EsUtil.Ui.MewUI/Annotation/sample/EsUtil.Ui.MewUI.Annotatio
 | --- | --- |
 | `src/` | コントロール本体（`AnnotationLayerControl` / `AnnotationEditorPanel` / 書式バー / 描画） |
 | `tests/` | 単体テスト |
+| `uitests/` | 手動確認書（`SPEC_ManualTest.md`） |
 | `sample/` | 動作を確認するサンプル アプリ |
 | `docs/` | API リファレンスとシステム仕様書 |
 

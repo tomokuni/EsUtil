@@ -58,6 +58,11 @@ function Invoke-NativeText([string]$Command, [string[]]$Arguments) {
 # **名前をパスから作らない**: 同じフォルダーがジャンクションで別のドライブからも見えるため、
 # パスが違うと同じ対象でも別の鍵になる（実測 2026-12-04）。 規則は .github/検証手順.md §14。
 function Enter-BuildLock([int]$TimeoutSeconds = 3600) {
+    # **祖先が既に取得している場合は取り直さない**（同じ鍵を子プロセスが待つと、祖先が子の終了を待って
+    # 互いに待ち続ける。 実測 2026-12-04: verify.ps1 → verifyPackaging.ps1 → pack.ps1 が 3600 秒待って止まった）。
+    # 取得したプロセスが環境変数を立て、子プロセスはそれを継承して素通りする。
+    if ($env:ESUTIL_BUILD_LOCK_HELD -eq '1') { return $null }
+
     $mutex = [Threading.Mutex]::new($false, 'EsUtilBuildLock')
     try {
         if (-not $mutex.WaitOne([TimeSpan]::FromSeconds($TimeoutSeconds))) {
@@ -69,6 +74,7 @@ function Enter-BuildLock([int]$TimeoutSeconds = 3600) {
         # 前のプロセスが解放せずに終わった（強制終了）。 取得できたものとして続ける
     }
 
+    $env:ESUTIL_BUILD_LOCK_HELD = '1'
     return $mutex
 }
 
@@ -84,6 +90,7 @@ function Exit-BuildLock([Threading.Mutex]$Mutex) {
     }
     finally {
         $Mutex.Dispose()
+        $env:ESUTIL_BUILD_LOCK_HELD = ''
     }
 }
 # ビルドの失敗が**ファイル ロック**（別のプロセスが同じ obj/ や bin/ を使用中）によるものかを判定する。

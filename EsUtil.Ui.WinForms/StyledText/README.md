@@ -123,6 +123,7 @@ editor.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 | `src/` | コントロール本体 |
 | `sample/` | 操作を確認できるサンプル |
 | `tests/` | 単体テスト（xUnit v3） |
+| `uitests/` | 手動確認書（`SPEC_ManualTest.md`） |
 | `docs/` | API リファレンスとシステム仕様書 |
 
 ## 13. テスト

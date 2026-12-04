@@ -106,14 +106,14 @@ dotnet test EsUtil.Ui.WinForms/TextRecognition/tests/EsUtil.Ui.WinForms.TextReco
 
 - [API リファレンス](docs/SPEC_API.md)
 - [システム仕様書](docs/SPEC_System.md)
-- [手動確認書](docs/SPEC_ManualTest.md)
+- [手動確認書](uitests/SPEC_ManualTest.md)
 - [文字認識の計算層と提示層](../../EsUtil/Feature.TextRecognition.Core/README.md)
 
 ---
 
 ## 7. サンプル
 
-動作確認用のサンプルは `sample/` にあります（サンプル共通の `SampleKit` を使う）。 確認の項目は [`docs/SPEC_ManualTest.md`](docs/SPEC_ManualTest.md) が所有します。
+動作確認用のサンプルは `sample/` にあります（サンプル共通の `SampleKit` を使う）。 確認の項目は [`uitests/SPEC_ManualTest.md`](uitests/SPEC_ManualTest.md) が所有します。
 
 ## 8. ライセンス
 

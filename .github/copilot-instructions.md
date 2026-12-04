@@ -36,6 +36,7 @@
 - **作業の前に、対象の規約（上表）を読む**。 規約と実装が食い違う場合は、**規約を先に更新してから**実装を直す。
 - **実測してから書く**（推測でドキュメント・規約を書かない）。
 - **検証は `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行する**（合否基準は [`検証手順.md`](検証手順.md) が所有する。 手順を手作業で書き起こさない）。
+- **UI 操作テスト（`uitests/`）は既定では実行しない**（UI を変更したとき・指示されたときだけ `pwsh -NoProfile -File .github/verify/verify.ps1 -UiTests` で実行する。 [`検証手順.md`](検証手順.md) §4）。
 - **パッケージへ影響する変更のあとは `pwsh -NoProfile -File .github/verify/verifyPackaging.ps1` を実行する**（パッケージ参照だけで復元・ビルド・起動できるかを確かめる。 合否基準は [`検証手順.md`](検証手順.md) §9）。 通常のビルドは `ProjectReference` のため pack は不要である（未公開の版を利用側のアプリで試すときだけ `pack.ps1` を使う。 判定だけ見るときは `-WhatIf`）。
 
 ## 4. このリポジトリ固有の事実

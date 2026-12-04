@@ -264,7 +264,7 @@ jobs:
           $issues = [System.Collections.Generic.List[string]]::new()
 
           $expected = @(git ls-files --cached --others --exclude-standard -- '*.csproj' |
-              Where-Object { $_ -notmatch '\.(Tests|Sample|SampleKit)\.csproj$' } |
+              Where-Object { $_ -notmatch '\.(Tests|UiTests|Sample|SampleKit)\.csproj$' } |
               ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_) } |
               Sort-Object -Unique)
           # **一覧が空なら止める**: `git ls-files` はチェックアウトが無いと空を返すため、

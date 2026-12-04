@@ -251,7 +251,7 @@ EsUtil.Ui.MewUI/Marquee/
 │   └── MarqueeLogMessage.cs
 ├── docs/                                    # SPEC_API.md / SPEC_System.md
 ├── sample/                                  # サンプルアプリ（sample/README.md 参照）
-└── tests/                                   # 単体テスト
+└── uitests/                                # UI 操作テストと手動確認書（SPEC_ManualTest.md）
 ```
 
 ---
@@ -259,7 +259,7 @@ EsUtil.Ui.MewUI/Marquee/
 ## 15. テスト
 
 ```powershell
-dotnet test EsUtil.Ui.MewUI/Marquee/tests/EsUtil.Ui.MewUI.Marquee.Tests.csproj
+dotnet test EsUtil.Ui.MewUI/Marquee/uitests/EsUtil.Ui.MewUI.Marquee.UiTests.csproj
 ```
 
 - 描画（ハンドル・十字マーカー・外側/内側の装飾）の画素検証は UI 非依存の提示層（`EsUtil.Feature.Marquee.Core`）のテストが担うため、本プロジェクトは描画のテストを持たない。

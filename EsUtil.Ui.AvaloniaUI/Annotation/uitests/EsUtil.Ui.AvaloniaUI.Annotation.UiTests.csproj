@@ -1,8 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- UI 操作テスト（UI フレームワークの実行時を必要とする）。 既定の検証では実行しない。 -->
+
   <PropertyGroup>
     <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
-    <RootNamespace>EsUtil.Ui.AvaloniaUI.StyledText.Tests</RootNamespace>
+    <RootNamespace>EsUtil.Ui.AvaloniaUI.Annotation.Tests</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
@@ -21,11 +23,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\src\EsUtil.Ui.AvaloniaUI.StyledText.csproj" />
+    <ProjectReference Include="..\src\EsUtil.Ui.AvaloniaUI.Annotation.csproj" />
   </ItemGroup>
 
   <!-- xUnit 並列化設定（Avalonia ヘッドレスアセンブリ間の静的競合を防ぐためアセンブリ間の並列を無効化） -->
   <ItemGroup>
     <None Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="EsUtil.Feature.Annotation" />
   </ItemGroup>
 </Project>

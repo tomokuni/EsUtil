@@ -70,7 +70,7 @@ $solutions = @(Get-ChildItem -Path $repoRoot -Directory | Where-Object { $_.Name
 $packages = @(Get-ChildItem -Path $repoRoot -Directory |
     Where-Object { $_.Name -like 'EsUtil*' } |
     ForEach-Object { Get-ChildItem -Path $_.FullName -Recurse -File -Filter '*.csproj' } |
-    Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' -and $_.Name -notmatch '\.(Tests|Sample|SampleKit)\.csproj$' } |
+    Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' -and $_.Name -notmatch '\.(Tests|UiTests|Sample|SampleKit)\.csproj$' } |
     ForEach-Object { [pscustomobject]@{ Name = $_.BaseName; Solution = (Get-SolutionName $_.BaseName) } } |
     Sort-Object Name)
 

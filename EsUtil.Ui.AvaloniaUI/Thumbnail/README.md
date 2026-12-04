@@ -192,7 +192,7 @@ EsUtil.Ui.AvaloniaUI/Thumbnail/
 │   └── ThumbnailLogMessage.cs / ThumbnailActivatedEventArgs.cs
 ├── docs/                                          # SPEC_API.md / SPEC_System.md
 ├── sample/                                        # サンプルアプリ（sample/README.md 参照）
-└── tests/                                         # 単体テスト（Avalonia ヘッドレス）
+└── uitests/                                      # UI 操作テストと手動確認書（SPEC_ManualTest.md）
 ```
 
 ---

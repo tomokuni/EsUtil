@@ -1,10 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- UI 操作テスト（UI フレームワークの実行時を必要とする）。 既定の検証では実行しない。 -->
+
   <PropertyGroup>
     <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
-    <RootNamespace>EsUtil.Ui.AvaloniaUI.TextRecognition.Tests</RootNamespace>
+    <RootNamespace>EsUtil.Ui.AvaloniaUI.Thumbnail.Tests</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
@@ -14,6 +17,7 @@
     <PackageReference Include="Avalonia.Headless" />
     <PackageReference Include="Avalonia.Headless.XUnit" />
     <PackageReference Include="Avalonia.Skia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="coverlet.collector">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -21,17 +25,18 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\src\EsUtil.Ui.AvaloniaUI.TextRecognition.csproj" />
+    <ProjectReference Include="..\src\EsUtil.Ui.AvaloniaUI.Thumbnail.csproj" />
   </ItemGroup>
 
+  <!-- xUnit 並列化設定（Avalonia ヘッドレスアセンブリ間の静的競合を防ぐためアセンブリ間の並列を無効化） -->
   <ItemGroup>
-    <!-- xUnit 並列化設定（Avalonia ヘッドレスアセンブリ間の静的競合を防ぐためアセンブリ間の並列を無効化） -->
     <None Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- 機能のルート名前空間（描画計画・外観の公開面）を取り込む。 -->
-    <Using Include="EsUtil.Feature.TextRecognition" />
+    <!-- 名前空間が EsUtil.Ui.<UI>.<機能> へ分かれたため、機能のルート名前空間（ファサードの公開面）を
+         グローバル using で取り込む。 -->
+    <Using Include="EsUtil.Feature.Thumbnail" />
   </ItemGroup>
 
 </Project>

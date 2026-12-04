@@ -201,7 +201,8 @@ EsUtil.Ui.AvaloniaUI/ColorSelector/
 │   ├── StringToBrushConverter.cs                  # 色文字列 → ブラシの変換
 │   └── Logging/                                   # ログ定義（LoggerMessage ソース生成）
 ├── sample/                                        # サンプルアプリ（sample/README.md 参照）
-└── tests/                                         # 単体テスト（Avalonia ヘッドレス）
+├── tests/                                         # 単体テスト（Avalonia ヘッドレス）
+└── uitests/                                      # UI 操作テストと手動確認書（SPEC_ManualTest.md）
 ```
 
 ## 13. テスト

@@ -279,7 +279,7 @@ EsUtil.Ui.AvaloniaUI/Loupe/
 │   ├── LoupeRenderedEventArgs.cs   # 描画完了の通知引数（UI 固有。中心座標ラベルはコントロールが表示する）
 │   └── （ラベル要素（`Border` + `TextBlock`）の配置は本コントロールが行う）
 ├── sample/                 # 独立サンプルアプリ（sample/README.md 参照）
-├── tests/                  # UI 依存の単体テスト（Avalonia ヘッドレス・直列）
+├── uitests/               # UI 操作テストと手動確認書（SPEC_ManualTest.md）
 └── docs/                   # SPEC_API.md（API リファレンス）/ SPEC_System.md（システム仕様書）
 
 EsUtil/Feature.Loupe.Core/       # UI フレームワーク非依存の設定・計算・寸法・判断・ログ定義（設定の単一値 / 寸法 / 数値補正 / 表示位置・サイズ / 切り出し領域と可否 / ラベル配置 / 区画数の切り上げ / 描画完了時の表示情報）
@@ -290,10 +290,10 @@ EsUtil/Feature.Loupe.Core/     # 描画計画と外観の単一所有（LoupePre
 
 ## 13. テスト
 
-`EsUtil.Ui.AvaloniaUI/Loupe/tests` が本プロジェクトのテストを持ちます（xUnit v3）。 実行手順と合否基準は [検証手順.md](../../.github/検証手順.md) が定めます。
+`EsUtil.Ui.AvaloniaUI/Loupe/uitests` が本プロジェクトの UI 操作テストを持ちます（xUnit v3・Avalonia ヘッドレス）。 既定の検証では実行しないため、UI を変更したときに実行します。 実行手順と合否基準は [検証手順.md](../../.github/検証手順.md) が定めます。
 
 ```powershell
-dotnet test EsUtil.Ui.AvaloniaUI/Loupe/tests/EsUtil.Ui.AvaloniaUI.Loupe.Tests.csproj
+dotnet test EsUtil.Ui.AvaloniaUI/Loupe/uitests/EsUtil.Ui.AvaloniaUI.Loupe.UiTests.csproj
 ```
 
 ---

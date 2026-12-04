@@ -207,7 +207,7 @@ EsUtil.Ui.WinUI3/Loupe/
 │   ├── LoupeRenderedEventArgs.cs   # 描画完了の通知（キャンバスと描画計画）
 │   ├── LoupeLogMessage.cs          # 画像の差し替え・描画例外のログ定義
 │   └── Internal/                   # 描画の補助（スケーリングの解決）
-└── tests/
+├── tests/
     ├── EsUtil.Ui.WinUI3.Loupe.Tests.csproj
     ├── TestHelper.cs                   # テスト共通（テスト画像の生成）
     ├── RecordingLogger.cs              # ログ収集（テスト用）
@@ -215,6 +215,8 @@ EsUtil.Ui.WinUI3/Loupe/
     ├── LoupeShapePlan.Tests.cs         # 矩形の並び（形状の計画）の検証
     ├── LoupeLogMessage.Tests.cs        # ログの出力書式
     └── LoupeRenderedEventArgs.Tests.cs # 描画完了通知の引数
+└── uitests/
+    └── SPEC_ManualTest.md              # 手動確認書
 ```
 
 ---

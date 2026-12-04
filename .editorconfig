@@ -376,7 +376,7 @@ dotnet_diagnostic.CA1069.severity = none
 # `CA1848`（LoggerMessage デリゲートの使用）と `RS0030`（禁止 API。 例: `Enum.HasFlag`）は
 # 製品コードの性能規則である。 テストは「NullLogger では何も起きない」ことの検証のために直接 ILogger を呼び、
 # サンプルは見た目の確認用であるため、どちらも対象外にする。
-[{**/tests/**,**/sample/**}]
+[{**/tests/**,**/uitests/**,**/sample/**}]
 dotnet_diagnostic.CA1848.severity = none
 dotnet_diagnostic.RS0030.severity = none
 

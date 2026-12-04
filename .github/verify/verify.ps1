@@ -71,6 +71,8 @@ param(
     [switch]$Fix,
     [switch]$SkipBuild,
     [switch]$SkipTests,
+    # UI 操作テスト（uitests/。 Category=UI）だけを実行する（既定では実行しない。 .github/検証手順.md §4）
+    [switch]$UiTests,
     [switch]$SkipFormat,
     [switch]$FullFormat,
     [switch]$SkipPackage,
@@ -281,7 +283,7 @@ if (-not $SkipRepoChecks) {
     $packableProjects = @(Get-ChildItem -Path $repoRoot -Directory |
             Where-Object { $_.Name -like 'EsUtil*' } |
             ForEach-Object { Get-ChildItem -Path $_.FullName -Recurse -File -Filter '*.csproj' } |
-            Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' -and $_.Name -notmatch '\.(Tests|Sample)\.csproj$' })
+            Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' -and $_.Name -notmatch '\.(Tests|UiTests|Sample)\.csproj$' })
     # 公開する版（VersionPrefix）が 3 桁の数値か（すべてのパッケージで 1 つ。 規則は
     # .github/ビルド設定規約.md §4。 各 .csproj は値を持たない）。
     if ($propsText -notmatch '<VersionPrefix>\d+\.\d+\.\d+</VersionPrefix>') {
@@ -381,7 +383,7 @@ if (-not $SkipRepoChecks) {
     #     --untracked: 新規ファイル（未コミット）も対象にする（無視対象の obj / bin は走査されない）。
     $callSiteGates = [System.Collections.Generic.List[string]]::new()
     foreach ($hit in @(git -c core.quotepath=false grep --untracked -n -E '\bIsEnabled\s*\(\s*LogLevel\.' -- 'EsUtil*' 2>$null)) {
-        if ($hit -match '\\tests\\' -or $hit -match '/(tests)/') { continue }
+        if ($hit -match '\\tests\\' -or $hit -match '\\uitests\\' -or $hit -match '/(tests|uitests)/') { continue }
         # ログ定義（*LogMessage.cs / AppLog.cs）と、記録用ロガーの実装は対象外
         if ($hit -match '(LogMessage|AppLog)\.cs:') { continue }
         $callSiteGates.Add($hit)
@@ -395,7 +397,7 @@ if (-not $SkipRepoChecks) {
     #     （規則の所有者は .github/ビルド設定規約.md §6.1）。
     $itemsSourceAssignments = [System.Collections.Generic.List[string]]::new()
     foreach ($hit in @(git -c core.quotepath=false grep --untracked -n -E '\.ItemsSource\s*=' -- 'EsUtil.Ui.WinUI3' 2>$null)) {
-        if ($hit -match '\\tests\\' -or $hit -match '/tests/') { continue }
+        if ($hit -match '\\tests\\' -or $hit -match '\\uitests\\' -or $hit -match '/(tests|uitests)/') { continue }
         $itemsSourceAssignments.Add($hit)
     }
     Add-Result 'WinUI 3 の AOT 制約' ($itemsSourceAssignments.Count -eq 0) "ItemsSource への代入 $($itemsSourceAssignments.Count) 件"
@@ -463,7 +465,7 @@ if (-not $SkipRepoChecks) {
     #     （規則の所有者は .github/ログ規約.md §2）。
     $creationLogViolations = [System.Collections.Generic.List[string]]::new()
     foreach ($logFile in @(Get-ChildItem -Path (Join-Path $repoRoot 'EsUtil*') -Recurse -Filter '*LogMessage.cs' -File -ErrorAction SilentlyContinue |
-                Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' -and $_.FullName -notmatch '\\tests\\' })) {
+                Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' -and $_.FullName -notmatch '\\(ui)?tests\\' })) {
         $logLines = [IO.File]::ReadAllLines($logFile.FullName, $enc)
         for ($i = 0; $i -lt $logLines.Count; $i++) {
             if ($logLines[$i] -notmatch '\[LoggerMessage\(') { continue }
@@ -568,10 +570,13 @@ else {
 
 # ============================================================
 # 3. テスト（全件合格。 -Coverage でカバレッジも集計する）
+#    既定は日常の UnitTest（uitests/ の Category=UI を除く）。 -UiTests は UI 操作テストだけを実行する。
 # ============================================================
 if (-not $SkipTests) {
     Write-Output '== 3. テスト =='
     $coverageDir = Join-Path ([IO.Path]::GetTempPath()) ("se_cov_" + [Guid]::NewGuid().ToString('N'))
+    $testFilter = if ($UiTests) { 'Category=UI' } else { 'Category!=UI' }
+    $testLabel = if ($UiTests) { 'UI 操作テスト' } else { 'テスト' }
     $passed = 0
     $failed = 0
     $projects = 0
@@ -581,7 +586,7 @@ if (-not $SkipTests) {
     # 内部で並列に走るため、重ねても短くならず、プロセス起動と CPU の取り合いで遅くなる（実測 2026-10-27:
     # 直列 14 秒 / 並列 17 秒）。 CI はソリューションごとにジョブを分けて並列にする（build.yml）。
     foreach ($sln in $Solution) {
-        $testArgs = @('test', $sln, '-c', $Configuration, '-tl:off', '--no-build')
+        $testArgs = @('test', $sln, '-c', $Configuration, '-tl:off', '--no-build', '--filter', $testFilter)
         if ($Coverage) { $testArgs += @('--collect:XPlat Code Coverage', "--results-directory:$coverageDir") }
         $test = Invoke-DotNet $testArgs
         $testText += $test.Text + "`n"
@@ -592,8 +597,8 @@ if (-not $SkipTests) {
         $projects += [regex]::Matches($test.Text, '\.dll \(net10\.0[^)]*\)').Count
         if ($test.ExitCode -ne 0) { $testExit = $test.ExitCode }
     }
-    Add-Result 'テスト' ($failed -eq 0 -and $passed -gt 0 -and $testExit -eq 0) "合格 $passed / 失敗 $failed / $projects プロジェクト / 終了コード $testExit"
-    Add-SectionTiming 'テスト'
+    Add-Result $testLabel ($failed -eq 0 -and $passed -gt 0 -and $testExit -eq 0) "合格 $passed / 失敗 $failed / $projects プロジェクト / 終了コード $testExit"
+    Add-SectionTiming $testLabel
     if ($failed -gt 0) {
         # 失敗したテスト名を出す（合計だけでは原因を特定できない）
         $testText -split "`r?`n" | Where-Object { $_ -match '^\s*(失敗|Failed)\s+\S' } | Select-Object -First 10 | ForEach-Object { "      $($_.Trim())" }

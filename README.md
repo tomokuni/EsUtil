@@ -186,7 +186,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 
 ## 6. テストまたは検証
 
-テストは **xUnit v3** で、対象プロジェクトごとの `*.Tests` に置いています。 **変更をコミットする前の検証は `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行**します（ビルド・テスト・文書・規約の走査を含みます）。 手順と合否基準は [`.github/検証手順.md`](.github/検証手順.md)、個別の実行方法は [`.github/開発手順.md`](.github/開発手順.md) が所有します。
+テストは **xUnit v3** で、対象プロジェクトごとの `*.Tests`（日常の単体テスト）と `*.UiTests`（UI 操作テスト。 `uitests/`。 既定の検証では実行しない）に置いています。 **変更をコミットする前の検証は `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行**します（ビルド・テスト・文書・規約の走査を含みます）。 手順と合否基準は [`.github/検証手順.md`](.github/検証手順.md)、個別の実行方法は [`.github/開発手順.md`](.github/開発手順.md) が所有します。
 
 ## 7. 問い合わせと貢献
 

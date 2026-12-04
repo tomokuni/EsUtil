@@ -43,6 +43,13 @@
       "problemMatcher": []
     },
     {
+      "label": "検証（UI 操作テスト）",
+      "detail": "UI を変更したとき・指示されたときだけ実行する（uitests/。 既定の検証は対象外）",
+      "type": "shell",
+      "command": "pwsh -NoProfile -File .github/verify/verify.ps1 -UiTests",
+      "problemMatcher": []
+    },
+    {
       "label": "検証（情報レベルの検出）",
       "type": "shell",
       "command": "pwsh -NoProfile -File .github/verify/verifyInfoStyle.ps1",

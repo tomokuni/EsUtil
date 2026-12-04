@@ -198,12 +198,14 @@ EsUtil.Ui.MewUI/Loupe/
 │   ├── LoupeControl.cs             # Panel 派生のコントロール（描画は LoupePainter へ委譲する）
 │   ├── LoupeRenderedEventArgs.cs   # 描画完了の通知（キャンバスと表示情報）
 │   ├── LoupePainter.cs             # 描画計画（LoupeDrawPlan）を IGraphicsContext へ写す描画実装
-└── tests/
+├── tests/
     ├── EsUtil.Ui.MewUI.Loupe.Tests.csproj
     ├── TestHelper.cs                   # テスト共通（描画先・画像生成）
     ├── RecordingLogger.cs              # ログ収集（テスト用）
     ├── LoupeControl.Tests.cs           # プロパティ補正・レイアウト
     └── LoupeRenderedEventArgs.Tests.cs # 描画完了通知の引数
+└── uitests/
+    └── SPEC_ManualTest.md              # 手動確認書
 ```
 
 ---
