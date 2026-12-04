@@ -4,7 +4,6 @@ using EsUtil.Feature.TextRecognition.Core.Imaging;
 using EsUtil.Feature.TextRecognition.Core.Language;
 using EsUtil.Feature.TextRecognition.Core.Logging;
 using EsUtil.Feature.TextRecognition.Core.Text;
-using EsUtil.Feature.TextRecognition.RapidOcr;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -23,6 +22,8 @@ namespace EsUtil.Feature.TextRecognition;
 /// <item><description>最小の辺が 64 ピクセル未満なら余白で埋める。</description></item>
 /// <item><description>認識し、位置を元画像ピクセルへ戻し、言語に応じて行の文字列を組み立てる。</description></item>
 /// </list>
+/// <b>エンジンの実装は知らない</b>: エンジンの生成は <see cref="ITextRecognizerFactory"/> の実装（ホストまたは
+/// 別アセンブリ）が行う（本層は OneOCR / RapidOCR の実装を参照しない）。<br/>
 /// <b>結果の JSON も本クラスが読み書きする</b>（パスは <see cref="TextRecognitionJson.GetDocumentPath"/> が決める）。<br/>
 /// <b>回復できる失敗は値で返す</b>（<see langword="null"/>。 例外は投げない）。 記録は本クラスが行う。
 /// </remarks>
@@ -31,19 +32,19 @@ public sealed class TextRecognitionCore
     /// <summary>エンジンを固定した場合の実装（テストや独自の実装向け）。</summary>
     private readonly ITextRecognizer? _fixedRecognizer;
 
-    /// <summary>エンジンを選ぶ仕組み（エンジンの指定と可用性を持つ）。</summary>
-    private readonly TextRecognizerFactory? _factory;
+    /// <summary>エンジンを選ぶ仕組み（生成と可用性は実装が持つ）。</summary>
+    private readonly ITextRecognizerFactory? _factory;
 
     private ILogger _logger;
     private readonly TextRecognitionOptions _options;
 
-    /// <summary>文字認識の窓口を初期化する（エンジンは <see cref="TextRecognizerFactory"/> が選ぶ）。</summary>
+    /// <summary>文字認識の窓口を初期化する（エンジンは <see cref="ITextRecognizerFactory"/> の実装が選ぶ）。</summary>
     /// <param name="factory">エンジンを選ぶ仕組み。</param>
     /// <param name="logger">ロガー。 null の場合は何も記録しない（後から <see cref="Logger"/> でも設定できる）。</param>
     /// <param name="options">調整値。 null の場合は <see cref="TextRecognitionOptions.Default"/>。</param>
     /// <exception cref="ArgumentNullException"><paramref name="factory"/> が null の場合。</exception>
     public TextRecognitionCore(
-        TextRecognizerFactory factory,
+        ITextRecognizerFactory factory,
         ILogger? logger = null,
         TextRecognitionOptions? options = null)
     {
@@ -51,7 +52,13 @@ public sealed class TextRecognitionCore
         _factory = factory;
         _logger = logger ?? NullLogger.Instance;
         _options = (options ?? TextRecognitionOptions.Default).Normalize();
-        _factory.Logger = _logger;
+
+        // ロガーの指定がある場合だけ実装へ渡す（null で上書きすると、ホストが実装へ設定した
+        // 出力先を消してしまう）。
+        if (logger is not null)
+        {
+            _factory.Logger = logger;
+        }
     }
 
     /// <summary>文字認識の窓口を初期化する（エンジンを固定する。 テストや独自の実装向け）。</summary>
@@ -108,22 +115,6 @@ public sealed class TextRecognitionCore
     /// <returns>測り直したあとの、実際に使うエンジンの可用性。</returns>
     public TextRecognitionAvailability RefreshAvailability()
         => _factory?.RefreshAvailability() ?? Recognizer.GetAvailability();
-
-    /// <summary>RapidOCR のモデルと DLL が揃っているかを取得する。</summary>
-    /// <returns>揃っているかと、置き場所。</returns>
-    public RapidOcrAssetStatus GetRapidOcrStatus()
-        => _factory?.GetRapidOcrStatus() ?? RapidOcrAssets.GetStatus(TextRecognizerFactory.DefaultRapidOcrOptions);
-
-    /// <summary>RapidOCR のモデルと DLL を取得する。</summary>
-    /// <param name="progress">取得の進み具合（不要な場合は null）。</param>
-    /// <param name="cancellationToken">処理の取り消し。</param>
-    /// <returns>取得後の状態。</returns>
-    public Task<RapidOcrAssetStatus> DownloadRapidOcrAsync(
-        IProgress<RapidOcrDownloadProgress>? progress = null,
-        CancellationToken cancellationToken = default)
-        => _factory is null
-            ? RapidOcrAssets.DownloadAsync(TextRecognizerFactory.DefaultRapidOcrOptions, progress, cancellationToken)
-            : _factory.DownloadRapidOcrAsync(progress, cancellationToken);
 
     /// <summary>実際に使う調整値を取得する。</summary>
     public TextRecognitionOptions Options => _options;

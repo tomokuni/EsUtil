@@ -17,7 +17,7 @@
 ## 1. 概要
 
 - **Windows の OCR 言語を使う**: 日本語・英語などの認識言語は Windows の言語オプションで入ります。 言語が無い環境でも例外にせず「利用できない」として扱います。
-- **エンジンを差し替えられる**: 認識は `EsUtil.Platform.Core.Ocr.IOcrEngine` の実装（Windows の OCR・OneOCR・RapidOCR）が担い、`OcrEngineChain` が**優先順に試します**（利用できない・文字が無い・失敗した場合は次へ進む）。 採用したエンジンの名前は結果（`.ocr.json`）へ残ります。 **利用できないエンジンは理由（不足しているファイル名・配置先）とともに `Information` で 1 回だけ記録**します（`RefreshAvailability` で測り直すと再び記録します）。
+- **エンジンを差し替えられる**: 認識は `EsUtil.Platform.Core.Ocr.IOcrEngine` の実装（Windows の OCR・OneOCR・RapidOCR）が担い、`OcrEngineChain` が**優先順に試します**（利用できない・文字が無い・失敗した場合は次へ進む）。 採用したエンジンの名前は結果（`.ocr.json`）へ残ります。 **利用できないエンジンは理由（不足しているファイル名・配置先）とともに `Debug` で 1 回だけ記録**します（`RefreshAvailability` で測り直すと再び記録します）。 **エンジンの生成は本層が行いません**（`ITextRecognizerFactory` の実装が行います。 実装は `EsUtil.Feature.TextRecognition.Engines` が持つ）。
 - **小さい文字のために拡大してから認識する**: 長辺の上限に収まるなら 1.5 倍へ拡大します（PowerToys の Text Extractor と同じ方針。 画面上の小さいフォントの認識率が上がります）。 収まらなければ等倍、それでも収まらなければ縮小します。 最小の辺が 64 ピクセル未満の画像は余白で埋めます。 **拡大したときはエンジンの好みに応じて輪郭を強調**します（`IOcrEngine.PreferredSharpenAmount`。 Windows の OCR は 0.6。 実測 2026/12/02: 13 ピクセルの文字で 76.5% → 82.6%）。
 - **言語ごとに行の文字列を選ぶ**: 日本語・中国語は単語を Unicode の文字種で詰めて連結し（「文 字 認 識」にしない）、それ以外は**エンジンが返した行の文字列をそのまま使います**（英語・コードの空白が正しく保たれる）。
 - **位置は元画像ピクセル**: 拡大・縮小・余白を戻して元画像の座標で返します。
@@ -32,8 +32,12 @@
 using EsUtil.Feature.TextRecognition;
 using EsUtil.Platform.Core.Native.Win;
 
-// 1. 認識の窓口を作る（実装は共通基盤の Windows OCR）
+// 1. 認識の窓口を作る（エンジンの実装は共通基盤の Windows OCR を固定で渡す）
 var core = new TextRecognitionCore(new WinOcrTextRecognizer(), logger);
+
+//    複数のエンジンから選ぶ場合は ITextRecognizerFactory の実装を渡す
+//    （実装は EsUtil.Feature.TextRecognition.Engines の TextRecognizerFactory）
+//    var core = new TextRecognitionCore(factory, logger);
 
 // 2. 画像を認識する（元画像は変更しない）
 var document = await core.RecognizeAsync(readOnlyBitmap, cancellationToken);
@@ -48,9 +52,16 @@ var text = document.Text;
 
 // 4. 画像へ重ねる描画計画（表示矩形はプレビュー内の画像の位置）
 //    文字の実寸は UI のコントロール（ITextRecognitionTextMeasurer の実装）から受け取る
-var presenter = new TextRecognitionPresenter();
-var plan = presenter.ResolveDrawPlan(document, imageDisplayRect, null, overlay);
+var presenter = new TextRecognitionPresenter { ImageDisplayRect = imageDisplayRect, Measurer = overlay };
+presenter.SetDocument(document);
+var plan = presenter.ResolveDrawPlan();
 // plan.Lines の行の下地を塗り、行の TextX / TextY から文字を描く（画像の位置以外は覆わない）
+
+// 5. 選択は提示層が持つ（押した位置・語・全選択・範囲の文字列）
+if (presenter.TryHitTest(displayPoint, out var position))
+{
+    var text = presenter.GetText();
+}
 ```
 
 ### 2.1 結果を保存する・読み込む
@@ -74,7 +85,7 @@ if (core.TryLoadForImage(imagePath, out var loaded))
 
 ## 3. 含まれるもの
 
-`TextRecognitionCore`（認識・保存・読み込みの窓口）・`TextRecognitionDocument` / `TextRecognitionDocumentLine`（結果と行）・`TextRecognitionJson`（JSON の書式とパス）・`TextRecognitionOptions`（調整値）・`TextRecognitionPresenter` / `TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance`（重ね表示の計画・行ごとの文字と大きさ・外観）・`ITextRecognitionTextMeasurer` / `TextRecognitionTextMetrics`（UI が実装する文字の実寸と文字の境界の位置）・`OcrEngineChain` / `OcrEngineAttempt` / `OcrEngineAttemptOutcome`（複数のエンジンを優先順に試した結果）。
+`TextRecognitionCore`（認識・保存・読み込み・書式の窓口）・`TextRecognitionPresenter`（結果・選択・表示矩形・実測を持ち、描画計画を解決する提示層の窓口）・`TextRecognitionDocument` / `TextRecognitionDocumentLine`（結果と行）・`TextRecognitionJson`（JSON の書式とパス）・`TextRecognitionOptions`（調整値）・`TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance`（重ね表示の計画・行ごとの文字と大きさ・外観）・`ITextRecognitionTextMeasurer` / `TextRecognitionTextMetrics`（UI が実装する文字の実寸と文字の境界の位置）・`ITextRecognizerFactory`（エンジンを選ぶ手段の契約）・`OcrEngineChain` / `OcrEngineAttempt` / `OcrEngineAttemptOutcome`（複数のエンジンを優先順に試した結果）。
 
 計画は**文字の位置と、その位置へ描く文字列・文字の大きさ・描き始めの位置**を持ちます（UI は矩形を塗って文字を描くだけで、Snipping Tool のように画像の上の同じ位置へ結果が重なります）。 **文字の実寸は UI が測ります**（`ITextRecognitionTextMeasurer`。 字幅は UI のフォントで決まるため、測った位置と描いた位置を一致させるには UI の実測が要ります）。
 
@@ -84,6 +95,8 @@ if (core.TryLoadForImage(imagePath, out var loaded))
 
 - `EsUtil.Platform.Core`（共通基盤。 画像・幾何・OCR の抽象と Windows の実装）
 - `Microsoft.Extensions.Logging.Abstractions`（ログの定義だけを持ち、出力先はホストが決める）
+
+**エンジンの実装は参照しません**（OneOCR / RapidOCR の実装を持つのは `EsUtil.Feature.TextRecognition.Engines` です。 エンジンの生成は `ITextRecognizerFactory` の実装が行います）。
 
 規則は [`.github/依存関係.md`](../../.github/依存関係.md)。
 

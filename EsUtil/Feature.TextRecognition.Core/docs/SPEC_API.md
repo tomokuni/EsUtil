@@ -7,15 +7,16 @@
 - [1. 前提条件](#1-前提条件)
 - [2. 公開 API](#2-公開-api)
   - [2.1 `TextRecognitionCore`（認識の窓口）](#21-textrecognitioncore認識の窓口)
-  - [2.2 `TextRecognitionDocument`（結果）](#22-textrecognitiondocument結果)
-  - [2.3 `TextRecognitionDocumentLine`（行）](#23-textrecognitiondocumentline行)
-  - [2.4 `TextRecognitionJson`（JSON の書式とパス）](#24-textrecognitionjsonjson-の書式とパス)
-  - [2.5 `TextRecognitionOptions` / `TextRecognitionMode`（調整値と取り出し方）](#25-textrecognitionoptions--textrecognitionmode調整値と取り出し方)
-  - [2.6 `TextRecognitionAppearance`（外観）](#26-textrecognitionappearance外観)
-  - [2.7 `TextRecognitionPresenter` / `TextRecognitionDrawPlan`（重ね表示）](#27-textrecognitionpresenter--textrecognitiondrawplan重ね表示)
-  - [2.8 `ITextRecognitionTextMeasurer` / `TextRecognitionTextMetrics`（文字の実寸）](#28-itextrecognitiontextmeasurer--textrecognitiontextmetrics文字の実寸)
-  - [2.9 `TextRecognitionTextMap` / `TextRecognitionTextRange`（文字の選択）](#29-textrecognitiontextmap--textrecognitiontextrange文字の選択)
-  - [2.10 `OcrEngineChain`（複数のエンジンを順に試す）](#210-ocrenginechain複数のエンジンを順に試す)
+  - [2.2 `ITextRecognizerFactory`（エンジンを選ぶ手段）](#22-itextrecognizerfactoryエンジンを選ぶ手段)
+  - [2.3 `TextRecognitionDocument`（結果）](#23-textrecognitiondocument結果)
+  - [2.4 `TextRecognitionDocumentLine`（行）](#24-textrecognitiondocumentline行)
+  - [2.5 `TextRecognitionJson`（JSON の書式とパス）](#25-textrecognitionjsonjson-の書式とパス)
+  - [2.6 `TextRecognitionOptions` / `TextRecognitionMode`（調整値と取り出し方）](#26-textrecognitionoptions--textrecognitionmode調整値と取り出し方)
+  - [2.7 `TextRecognitionAppearance`（外観）](#27-textrecognitionappearance外観)
+  - [2.8 `TextRecognitionPresenter` / `TextRecognitionDrawPlan`（重ね表示と選択）](#28-textrecognitionpresenter--textrecognitiondrawplan重ね表示と選択)
+  - [2.9 `ITextRecognitionTextMeasurer` / `TextRecognitionTextMetrics`（文字の実寸）](#29-itextrecognitiontextmeasurer--textrecognitiontextmetrics文字の実寸)
+  - [2.10 `TextRecognitionTextMap` / `TextRecognitionTextRange`（文字の選択）](#210-textrecognitiontextmap--textrecognitiontextrange文字の選択)
+  - [2.11 `OcrEngineChain`（複数のエンジンを順に試す）](#211-ocrenginechain複数のエンジンを順に試す)
 - [3. 契約（利用者が守る・受け取る値）](#3-契約利用者が守る受け取る値)
 - [4. 使用例](#4-使用例)
 - [5. 制限事項](#5-制限事項)
@@ -31,20 +32,40 @@
 
 ### 2.1 `TextRecognitionCore`（認識の窓口）
 
-`new TextRecognitionCore(ITextRecognizer recognizer, ILogger? logger = null, TextRecognitionOptions? options = null)` で作ります。 `recognizer` には `EsUtil.Platform.Core` の `WinOcrTextRecognizer` を渡します。
+`new TextRecognitionCore(ITextRecognizerFactory factory, ILogger? logger = null, TextRecognitionOptions? options = null)` で作ります。 `factory` にはエンジンの生成を担う実装（`EsUtil.Feature.TextRecognition.Engines` の `TextRecognizerFactory`、またはホストの実装）を渡します。 **エンジンを 1 つに固定する場合は `new TextRecognitionCore(ITextRecognizer recognizer, ...)`** も使えます（テストや独自の実装向け。 この場合 `Engine` は常に `Auto` です）。
+
+**本層はエンジンの実装を参照しません**（OneOCR / RapidOCR を参照するのは `EsUtil.Feature.TextRecognition.Engines` だけです）。
 
 | メンバー | 内容 |
 | --- | --- |
+| `TextRecognitionEngine Engine { get; set; }` | 指定するエンジン（既定 `Auto`）。 固定した認識器を渡した場合は常に `Auto`。 |
+| `TextRecognitionEngine ActiveEngine` | 実際に使うエンジン（`Auto` のときは最初に利用できるもの）。 |
+| `string ActiveEngineName` | 実際に使うエンジンの表示名。 |
 | `string EngineName` | 認識に使うエンジンの名前（例: `Windows.Media.Ocr`）。 保存する結果へ残します。 |
 | `TextRecognitionAvailability Availability` | 実行できるかどうか・使える言語・長辺の上限。 |
+| `TextRecognitionAvailability RefreshAvailability()` | すべてのエンジンの可用性を測り直します。 |
 | `Task<TextRecognitionDocument?> RecognizeAsync(EsReadOnlyBitmap image, TextRecognitionMode mode = TextRecognitionMode.Region, CancellationToken cancellationToken = default)` | 画像を認識します。 言語が無い・認識できない場合は `null`。 取り消しは `OperationCanceledException`。 |
 | `bool TryLoadForImage(string imagePath, out TextRecognitionDocument? document)` | `<画像名>.ocr.json` を読みます。 無い・読めない場合は `false`（例外は投げない）。 |
 | `void SaveForImage(string imagePath, TextRecognitionDocument document)` | `<画像名>.ocr.json` を書きます。 失敗は記録して再スローします。 |
 | `static string FormatText(TextRecognitionDocument document, TextRecognitionMode mode, EsPointInt? clickPoint = null)` | 結果から取り出す文字列を組み立てます（行・1 行・表・単語）。 |
-| `ILogger Logger { get; set; }` | ログの出力先（null は何も記録しない）。 他のファサードと同じく生成後にも設定できます。 |
+| `ILogger Logger { get; set; }` | ログの出力先（null は何も記録しない）。 設定するとエンジンの実装へも伝搬します。 |
 | `string? LogPrefix { get; set; }` | ログの接頭辞（既定 `[TextRecognition]`。 アセンブリ単位で 1 つ。 null・空白は既定値へ戻す）。 |
 
-### 2.2 `TextRecognitionDocument`（結果）
+### 2.2 `ITextRecognizerFactory`（エンジンを選ぶ手段）
+
+エンジンの生成を抽象化します（本層は実装を知りません）。
+
+| メンバー | 内容 |
+| --- | --- |
+| `TextRecognitionEngine Engine { get; set; }` | 指定するエンジン（`Auto` は優先順に試す）。 |
+| `TextRecognitionEngine ActiveEngine` / `string ActiveEngineName` | 実際に使うエンジンと表示名。 |
+| `ILogger Logger { get; set; }` | 試行の記録に使うロガー。 |
+| `TextRecognitionAvailability RefreshAvailability()` | 可用性を測り直します。 |
+| `IOcrEngine Create()` | 指定に応じたエンジンを作ります（`Auto` は優先順に試す `OcrEngineChain`）。 |
+
+実装は `EsUtil.Feature.TextRecognition.Engines` の `TextRecognizerFactory` です（RapidOCR の取得もこちらが持ちます）。
+
+### 2.3 `TextRecognitionDocument`（結果）
 
 | メンバー | 内容 |
 | --- | --- |
@@ -56,11 +77,11 @@
 | `EsSize ImageSize` | 画像の寸法。 JSON には書きません。 |
 | `string Text` | 行を改行（CRLF）で連結した文字列。 JSON には書きません。 |
 
-### 2.3 `TextRecognitionDocumentLine`（行）
+### 2.4 `TextRecognitionDocumentLine`（行）
 
 `Text`（組み立てた文字列）・`Bounds`（行の外接矩形。 元画像ピクセル）・`Words`（単語と位置）を持ちます。 単語は `EsUtil.Platform.Core.Ocr.TextRecognitionWord`（`Text` と `Bounds`）です。
 
-### 2.4 `TextRecognitionJson`（JSON の書式とパス）
+### 2.5 `TextRecognitionJson`（JSON の書式とパス）
 
 | メンバー | 内容 |
 | --- | --- |
@@ -70,7 +91,7 @@
 | `static string GetDocumentPath(string imagePath)` | `<画像名>.ocr.json` のパスを求めます（拡張子を置き換える）。 |
 | `static bool IsCompanionFile(string path)` | 付随ファイルかを名前の規則で判定します。 |
 
-### 2.5 `TextRecognitionOptions` / `TextRecognitionMode`（調整値と取り出し方）
+### 2.6 `TextRecognitionOptions` / `TextRecognitionMode`（調整値と取り出し方）
 
 | メンバー | 内容 |
 | --- | --- |
@@ -83,7 +104,7 @@
 
 `TextRecognitionMode` は取り出し方です（`Region` / `SingleLine` / `Table` / `Word`）。 `RecognizeAsync` の第 2 引数は拡大の可否（`Word` 以外は拡大する）に、`TextRecognitionCore.FormatText` は文字列の組み立てに使います。
 
-### 2.6 `TextRecognitionAppearance`（外観）
+### 2.7 `TextRecognitionAppearance`（外観）
 
 | メンバー | 内容 |
 | --- | --- |
@@ -94,7 +115,26 @@
 | `FontScale` | 行の高さに対する文字の大きさの比（既定 0.72）。 |
 | `static Default` / `Normalize()` | 既定値と安全域への補正。 |
 
-### 2.7 `TextRecognitionPresenter` / `TextRecognitionDrawPlan`（重ね表示）
+### 2.8 `TextRecognitionPresenter` / `TextRecognitionDrawPlan`（重ね表示と選択）
+
+**提示層の窓口**です。 結果・選択・表示矩形・実測を持ち、描画計画と押した位置の判定を解決します（認識・保存・読み込みは `TextRecognitionCore` が持ちます）。
+
+| メンバー | 内容 |
+| --- | --- |
+| `TextRecognitionAppearance Appearance { get; set; }` | 外観（設定した値は安全域へ補正）。 変更すると `Changed` を発火します。 |
+| `ITextRecognitionTextMeasurer? Measurer { get; set; }` | 文字の実寸を測る仕組み（UI が設定）。 null は文字数で按分した近似。 |
+| `EsRect ImageDisplayRect { get; set; }` | 画像の表示矩形（プレビューの座標・DIP）。 |
+| `TextRecognitionDocument? Document { get; }` / `bool HasDocument` | 表示する結果（未設定は null）。 |
+| `TextRecognitionTextRange? Selection { get; set; }` | 選択の範囲（無い場合は null）。 |
+| `event EventHandler? Changed` | 結果・選択・外観・表示矩形・実測が変わったときに発生します。 |
+| `void SetDocument(TextRecognitionDocument? document)` / `void Clear()` | 結果を設定します（画像を差し替えたら `Clear`）。 |
+| `TextRecognitionDrawPlan ResolveDrawPlan()` | 保持している結果から描画計画を解決します（無い場合は `Empty`）。 |
+| `bool TryHitTest(EsPoint displayPoint, out TextRecognitionTextPosition position)` | 行の矩形の内側を指したときだけ `true` を返します（余白の操作をホストへ残すため）。 |
+| `bool BeginSelection(EsPoint displayPoint)` / `void ExtendSelection(EsPoint displayPoint)` | 押した位置から選択を始め、ドラッグ中の位置まで広げます。 |
+| `bool SelectWordAt(EsPoint displayPoint)` / `void SelectAll()` / `void ClearSelection()` | 語の選択・全選択・解除。 |
+| `string GetText()` / `string GetText(TextRecognitionMode mode, EsPointInt? clickPoint = null)` | 選択（無ければ全体）・指定した取り出し方の文字列。 |
+
+状態を持たない計算も公開します（ホストが保持していない結果を確かめるとき）。
 
 `ResolveDrawPlan(TextRecognitionDocument document, EsRect imageDisplayRect, TextRecognitionTextRange? selection = null, ITextRecognitionTextMeasurer? measurer = null)` が表示座標（DIP）の計画を返します。
 
@@ -113,7 +153,7 @@
 
 行が無い・表示矩形が不正な場合は `TextRecognitionDrawPlan.Empty` を返します。 **画像の位置以外を覆う矩形は返しません**（全面を半透明で覆うと画像が灰色になるため。 重ねるのは行の下地と文字だけです）。 選択を渡すと `SelectionRects` も解決します。 `HitTest(document, imageDisplayRect, displayPoint, measurer = null)` は表示座標から最も近い文字の間を求め、`TryHitTest(document, imageDisplayRect, displayPoint, out position, measurer = null)` は**行の矩形の内側を指したときだけ** `true` を返します（余白の操作をホストへ残すため）。
 
-### 2.8 `ITextRecognitionTextMeasurer` / `TextRecognitionTextMetrics`（文字の実寸）
+### 2.9 `ITextRecognitionTextMeasurer` / `TextRecognitionTextMetrics`（文字の実寸）
 
 | メンバー | 内容 |
 | --- | --- |
@@ -123,9 +163,9 @@
 | `TextRecognitionTextMetrics.Estimate(length, size)` | 文字数で按分した近似（測る仕組みが無いときだけ使う）。 |
 | `ResolveOffset(index)` / `Length` | 境界の位置の取得（範囲外は端へ寄せる）と文字数。 |
 
-**各 UI のコントロール（`EsUtil.Ui.<UI>.TextRecognition` の `TextRecognitionOverlayControl`）が実装しています**（描画に使う文字の仕組みで測るため、測った位置と描いた位置が一致します）。
+**各 UI のコントロール（`EsUtil.Ui.<UI>.TextRecognition` の `TextRecognitionControl`）が実装しています**（描画に使う文字の仕組みで測るため、測った位置と描いた位置が一致します）。
 
-### 2.9 `TextRecognitionTextMap` / `TextRecognitionTextRange`（文字の選択）
+### 2.10 `TextRecognitionTextMap` / `TextRecognitionTextRange`（文字の選択）
 
 | メンバー | 内容 |
 | --- | --- |
@@ -136,7 +176,7 @@
 | `TextRecognitionTextRange` | 選択の範囲（正規化済み。 空は選択なし）。 |
 | `TextRecognitionTextPosition` | 行と、その行の先頭からの文字数（文字の間）を表します。 |
 
-### 2.10 `OcrEngineChain`（複数のエンジンを順に試す）
+### 2.11 `OcrEngineChain`（複数のエンジンを順に試す）
 
 `new OcrEngineChain(IEnumerable<IOcrEngine> engines, ILogger? logger = null)` で作ります（先頭ほど優先）。 `TextRecognitionCore` には `ITextRecognizer` として渡せます。
 

@@ -4,7 +4,7 @@ namespace EsUtil.Feature.TextRecognition;
 /// <remarks>
 /// <b>既定は自動</b>である（<see cref="TextRecognitionEngines.FallbackOrder"/> の順に、利用できるものを試す）。<br/>
 /// <b>指定したエンジンが使えない場合は次のエンジンへ進む</b>（利用者の操作を失敗させない）。
-/// 実際に使うエンジンは <see cref="TextRecognizerFactory.ActiveEngine"/> で確かめる。
+/// 実際に使うエンジンは <see cref="ITextRecognizerFactory.ActiveEngine"/> で確かめる。
 /// </remarks>
 public enum TextRecognitionEngine
 {

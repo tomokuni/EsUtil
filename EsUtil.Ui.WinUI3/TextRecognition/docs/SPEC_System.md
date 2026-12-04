@@ -31,18 +31,18 @@ flowchart LR
     CORE["EsUtil.Feature.TextRecognition.Core<br/>TextRecognitionPresenter / TextRecognitionDrawPlan / TextRecognitionAppearance"]
     UI["EsUtil.Ui.WinUI3.TextRecognition<br/>TextRecognitionControl"]
     HOST["ホスト（アプリ）"]
-    HOST -->|計画と外観を渡す| UI
-    CORE -->|計画を解決する| HOST
+    HOST -->|Factory・画像・表示矩形を渡す| UI
+    CORE -->|計画・選択を解決する| UI
 ```
 
-**描画計画の解決はホストが行います**: 画像の表示矩形はホスト（プレビューのコントロール）しかしらないためです。
-本コントロールは受け取った計画をそのまま写します。
+**認識と表示の判断は本コントロールが行います**: ホストは `Factory`（エンジンの生成）・画像・表示矩形を渡すだけです。
+エンジンの実装は本アセンブリが作らず（`ITextRecognizerFactory` をホストが渡す）、判断と計算は `EsUtil.Feature.TextRecognition.Core` が持ちます。
 
 ## 4. コンポーネント
 
 | 型 | 層 | 内容 |
 | --- | --- | --- |
-| `TextRecognitionControl` | UI | 計画の矩形・文字を描く。 入力を受け取らない。 `ITextRecognitionTextMeasurer` を実装する。 |
+| `TextRecognitionControl` | UI | 認識の指示（`RecognizeAsync`）と結果の表示・選択・文字列の取得をまとめる。 計画の矩形・文字を描き、入力は受け取らない（選択は公開メソッドで行う）。 `ITextRecognitionTextMeasurer` を実装する。 |
 | `TextRecognitionTextMeasurer` | UI（`internal`） | `TextBlock` の実測で文字ごとの幅を測り、合計を実寸の幅へ合わせる。 文字列と大きさごとに結果を覚える。 |
 | `TextRecognitionShapePlan` / `TextRecognitionShape` / `TextRecognitionShapeKind` | UI（`internal`） | 計画から XAML の要素の並びを解決する（行の下地 → 選択 → 枠線 → 文字）。 |
 
@@ -53,7 +53,7 @@ flowchart LR
 | 参照先 | 理由 |
 | --- | --- |
 | `EsUtil.Platform.Core` | 座標型（`EsRect`）と DPI の倍率。 |
-| `EsUtil.Feature.TextRecognition.Core` | 描画計画・外観（公開面に現れるため推移参照で解決する）。 |
+| `EsUtil.Feature.TextRecognition.Core` | 認識の窓口（`TextRecognitionCore`）・提示層（`TextRecognitionPresenter`）・描画計画・外観（公開面に現れるため推移参照で解決する）。 エンジンの実装は参照しない（`Factory` としてホストが渡す）。 |
 | `EsUtil.Ui.WinUI3.Interop` | 矩形・色の写像。 |
 
 **利用側のプラットフォーム層は参照しません**（独立したパッケージとして配布するため）。

@@ -23,6 +23,10 @@
     <Project Path="Feature.TextRecognition.Core/src/EsUtil.Feature.TextRecognition.Core.csproj" />
     <Project Path="Feature.TextRecognition.Core/tests/EsUtil.Feature.TextRecognition.Core.Tests.csproj" />
   </Folder>
+  <Folder Name="/Feature.TextRecognition.Engines/">
+    <Project Path="Feature.TextRecognition.Engines/src/EsUtil.Feature.TextRecognition.Engines.csproj" />
+    <Project Path="Feature.TextRecognition.Engines/tests/EsUtil.Feature.TextRecognition.Engines.Tests.csproj" />
+  </Folder>
   <Folder Name="/Feature.TextRecognition.OneOcr/">
     <Project Path="Feature.TextRecognition.OneOcr/src/EsUtil.Feature.TextRecognition.OneOcr.csproj" />
     <Project Path="Feature.TextRecognition.OneOcr/tests/EsUtil.Feature.TextRecognition.OneOcr.Tests.csproj" />

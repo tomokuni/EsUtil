@@ -16,6 +16,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\src\EsUtil.Ui.WinForms.TextRecognition.csproj" />
+    <!-- エンジンの実装（OneOCR / RapidOCR / Windows の OCR）を選ぶ仕組み -->
+    <ProjectReference Include="..\..\..\EsUtil\Feature.TextRecognition.Engines\src\EsUtil.Feature.TextRecognition.Engines.csproj" />
     <!-- サンプル共通のレイアウトとログ（Serilog） -->
     <ProjectReference Include="..\..\SampleKit\src\EsUtil.Ui.WinForms.SampleKit.csproj" />
   </ItemGroup>
@@ -28,6 +30,7 @@
   <ItemGroup>
     <!-- 機能のルート名前空間（エンジンの種類・外観・描画計画）を取り込む -->
     <Using Include="EsUtil.Feature.TextRecognition" />
+    <Using Include="EsUtil.Feature.TextRecognition.Engines" />
   </ItemGroup>
 
 </Project>

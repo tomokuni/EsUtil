@@ -12,9 +12,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Platform.Core\src\EsUtil.Platform.Core.csproj" />
-    <!-- エンジンの選択（優先順・指定）を本コアが単一所有するため、実装を直接参照する -->
-    <ProjectReference Include="..\..\Feature.TextRecognition.OneOcr\src\EsUtil.Feature.TextRecognition.OneOcr.csproj" />
-    <ProjectReference Include="..\..\Feature.TextRecognition.RapidOcr\src\EsUtil.Feature.TextRecognition.RapidOcr.csproj" />
+    <!-- エンジンの **実装** は参照しない（生成は ITextRecognizerFactory の実装が行う）。
+         OneOCR / RapidOCR の実装は EsUtil.Feature.TextRecognition.Engines が持つ。 -->
   </ItemGroup>
 
   <ItemGroup>

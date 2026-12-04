@@ -26,43 +26,69 @@
 
 ## 1. 概要
 
-文字認識（OCR）の結果を**画像の上の同じ位置へ重ねて表示**する MewUI 用のコントロールです。
-描画する内容（行の位置・文字の大きさ・選択の矩形・色）は `EsUtil.Feature.TextRecognition.Core` の描画計画と外観が単一所有し、
-本コントロールは**矩形を塗り・文字を描くだけ**です（判断・計算・文言を持ちません）。
+画像を**文字認識し、その結果を画像の上の同じ位置へ重ねて表示**する MewUI 用のコントロールです。
+**認識の手順**（言語の選択・拡大・行の組み立て）は `EsUtil.Feature.TextRecognition.Core` の `TextRecognitionCore` が、
+**選択の範囲・描画計画**は同じアセンブリの `TextRecognitionPresenter` が単一所有します。
+本コントロールは**描画 API への写像と入力の転送だけ**を行います（判断・計算・文言を持ちません）。
 
 - **画像の位置以外を覆いません**（全面を半透明で覆うと画像が灰色になるため。 重ねるのは行の下地と文字だけです）。
-- **入力を受け取りません**（重ねた文字の選択・パンの操作はホストが行います）。
+- **エンジンの実装を作りません**（`Factory`（`ITextRecognizerFactory`）をホストが渡します。 実装は `EsUtil.Feature.TextRecognition.Engines` の `TextRecognizerFactory` です）。
+- **入力は受け取りません**（重ねた文字の選択・パンの操作はホストが行い、`BeginSelection` / `ExtendSelection` / `SelectWordAt` を呼びます）。
 
 ---
 
 ## 2. 機能一覧
 
+- **認識**: `Source`（認識する画像）と `ImageDisplayRect`（画像の表示矩形）を設定し、`RecognizeAsync` を呼びます。 結果は `Document` に入ります。
 - **描画計画の表示**: `Plan`（`TextRecognitionDrawPlan`）の行の下地・選択・枠線・文字を表示します（**並べる順序は描画計画が定めます**）。
 - **外観の指定**: `Appearance`（`TextRecognitionAppearance`）で色・枠線の太さを指定します（既定は `TextRecognitionAppearance.Default`）。
 - **文字を読める形で置く**: 行の領域の内側へ、計画の `TextX` / `TextY` から描きます（位置はコアが実測して決めるため、UI 側で中央へ寄せません）。 コントロール自身が `ITextRecognitionTextMeasurer` を実装します（描画と同じ仕組みで測るため、選択の範囲と文字が一致します）。
+- **選択と文字列**: `Selection` / `BeginSelection` / `ExtendSelection` / `SelectWordAt` / `SelectAll` / `ClearSelection` と `GetText`（選択が無ければ全体）を持ちます。
+- **保存と読み込み**: `SaveForImage` / `TryLoadForImage`（`<画像名>.ocr.json`）。
 - **行が無ければ何もしない**: `Plan` が空の場合は描画しません。
 
 ---
 
 ## 3. 使い方
 
+エンジンの実装（`TextRecognizerFactory`）を作り、コントロールへ渡します。
+
 ```csharp
 using EsUtil.Feature.TextRecognition;
+using EsUtil.Feature.TextRecognition.Engines;
 using EsUtil.Ui.MewUI.TextRecognition;
 
-var presenter = new TextRecognitionPresenter();
-var overlay = new TextRecognitionOverlayControl { Appearance = presenter.Appearance };
-host.Children(overlay);
+// エンジンは 1 つだけ作って使い回す（優先順・フォールバックは EsUtil が持つ）
+var factory = new TextRecognizerFactory();
+var control = new TextRecognitionControl(factory);
+host.Children(control);   // 親の要素へ追加する
 
-// プレビュー内の画像の表示矩形と選択の範囲から計画を解決する（計画の計算は EsUtil が所有する）
-overlay.Plan = presenter.ResolveDrawPlan(document, imageDisplayRect, selection, overlay);
+// 画像と、プレビュー内の画像の表示矩形を設定して認識する
+control.Source = image;
+control.ImageDisplayRect = imageDisplayRect;
+var document = await control.RecognizeAsync(cancellationToken);
+
+// 選択は表示座標（DIP）で行う（文字の上を押したときだけ true）
+if (control.BeginSelection(pointerPoint))
+{
+    control.ExtendSelection(dragPoint);
+}
+var text = control.GetText();
+```
+
+`Plan` は状態が変わるたびにコントロールが作り直します（明示的に差し替えることもできます）。 計画だけを自分で解決する場合は、提示層を直接使えます。
+
+```csharp
+var presenter = new TextRecognitionPresenter { ImageDisplayRect = imageDisplayRect, Measurer = control };
+presenter.SetDocument(document);
+control.Plan = presenter.ResolveDrawPlan();
 ```
 
 ---
 
 ## 4. 他の UI 版との違い
 
-他の UI 版と同じ `Plan` と `Appearance` だけを持ちます（画像はホストが描きます）。
+4 つの UI 版で**同じ公開 API**（`Source` / `ImageDisplayRect` / `Engine` / `RecognizeAsync` / `Document` / `Selection` / `Plan` / `Appearance` / `GetText` ほか）を持ちます。 違いは描画 API と、画像を自分で描くか（WinForms は描く。 他はホストが描く）だけです。
 
 ---
 

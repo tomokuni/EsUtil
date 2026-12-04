@@ -3,14 +3,19 @@ using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Feature.TextRecognition;
 
-/// <summary>文字認識の結果を重ねて表示するための描画計画を解決する（提示層）。</summary>
+/// <summary>文字認識の結果の表示・選択と、重ねて表示するための描画計画を解決する（提示層の窓口）。</summary>
 /// <remarks>
 /// <b>画像の表示矩形を受け取り、表示座標（DIP）の矩形へ写す</b>: 倍率と位置の解決を 1 か所へ集約し、
 /// 4 つの UI で同じ位置に重なるようにする。<br/>
+/// <b>結果と選択を持つ</b>: 認識・読み込みの結果はホスト（UI・アプリ）が <see cref="SetDocument"/> で渡す
+/// （本クラスは認識しない。 認識は <see cref="TextRecognitionCore"/> が持つ）。<br/>
 /// <b>文字の位置は UI の実測から決める</b>: 文字の字幅は UI のフォントで決まるため、文字の実寸は
 /// <see cref="ITextRecognitionTextMeasurer"/> から受け取る。 描き始めの位置・選択の矩形・押した位置の判定は
 /// すべて同じ実測を使う（測った位置と描いた位置がずれると、重ねた文字と選択の範囲が一致しない。 実測 2026-12-03）。<br/>
-/// <b>コントロール化を前提としない</b>: 入力の受付・再描画の予約・要素の配置は UI が行う。
+/// <b>コントロール化を前提としない</b>: 入力の受付・再描画の予約・要素の配置は UI が行う。<br/>
+/// <b>状態を持たない計算も公開する</b>: <see cref="ResolveDrawPlan(TextRecognitionDocument, EsRect, TextRecognitionTextRange?, ITextRecognitionTextMeasurer?)"/>
+/// と <see cref="TryHitTest(TextRecognitionDocument, EsRect, EsPoint, out TextRecognitionTextPosition, ITextRecognitionTextMeasurer?)"/> は
+/// 任意の結果に対して解ける（ホストが保持していない結果を確かめるとき）。
 /// </remarks>
 public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearance = null)
 {
@@ -21,14 +26,106 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     private const double MaxFontSize = 512;
 
     private TextRecognitionAppearance _appearance = (appearance ?? TextRecognitionAppearance.Default).Normalize();
+    private TextRecognitionDocument? _document;
+    private TextRecognitionTextRange? _selection;
+    private TextRecognitionTextMap? _map;
+    private ITextRecognitionTextMeasurer? _measurer;
+    private EsRect _imageDisplayRect;
 
     /// <summary>重ね表示の外観を取得または設定する。</summary>
-    /// <value>設定した値は安全域へ補正して保持する。</value>
+    /// <value>設定した値は安全域へ補正して保持する。 変更すると <see cref="Changed"/> を発火する。</value>
     public TextRecognitionAppearance Appearance
     {
         get => _appearance;
-        set => _appearance = (value ?? TextRecognitionAppearance.Default).Normalize();
+        set
+        {
+            var normalized = (value ?? TextRecognitionAppearance.Default).Normalize();
+            if (_appearance == normalized)
+            {
+                return;
+            }
+
+            _appearance = normalized;
+            OnChanged();
+        }
     }
+
+    /// <summary>文字の実寸を測る仕組みを取得または設定する（UI が設定する）。</summary>
+    /// <value>null の場合は文字数で按分した近似を使う（選択の枠が字幅とわずかにずれる）。</value>
+    /// <remarks>描画に使う文字の仕組みで測らないと、重ねた文字と選択の範囲がずれる。</remarks>
+    public ITextRecognitionTextMeasurer? Measurer
+    {
+        get => _measurer;
+        set
+        {
+            if (ReferenceEquals(_measurer, value))
+            {
+                return;
+            }
+
+            _measurer = value;
+            OnChanged();
+        }
+    }
+
+    /// <summary>画像の表示矩形（プレビューの座標・DIP）を取得または設定する。</summary>
+    /// <value>既定は空（幅・高さが 0）。 表示できない場合は計画も空になる。</value>
+    public EsRect ImageDisplayRect
+    {
+        get => _imageDisplayRect;
+        set
+        {
+            if (_imageDisplayRect == value)
+            {
+                return;
+            }
+
+            _imageDisplayRect = value;
+            OnChanged();
+        }
+    }
+
+    /// <summary>認識した結果を取得する。</summary>
+    /// <value>未認識の場合は null。</value>
+    public TextRecognitionDocument? Document => _document;
+
+    /// <summary>結果を持っているかどうかを取得する。</summary>
+    public bool HasDocument => _document is not null;
+
+    /// <summary>選択の範囲を取得または設定する。</summary>
+    /// <value>選択が無い場合は null。</value>
+    public TextRecognitionTextRange? Selection
+    {
+        get => _selection;
+        set
+        {
+            if (_selection == value)
+            {
+                return;
+            }
+
+            _selection = value;
+            OnChanged();
+        }
+    }
+
+    /// <summary>結果・選択・計画が変わったときに発生する。</summary>
+    /// <remarks>UI は購読して再描画を予約する（本クラスは描画を知らない）。</remarks>
+    public event EventHandler? Changed;
+
+    /// <summary>表示する結果を設定する（認識・読み込みの結果をホストが渡す）。</summary>
+    /// <param name="document">設定する結果。 null の場合は結果を消す。</param>
+    /// <remarks><b>結果は画像に属する</b>: 画像を差し替えたら <see cref="Clear"/> を呼ぶ。</remarks>
+    public void SetDocument(TextRecognitionDocument? document)
+    {
+        _document = document;
+        _map = null;
+        _selection = null;
+        OnChanged();
+    }
+
+    /// <summary>結果と選択を捨てる（画像を差し替えたとき）。</summary>
+    public void Clear() => SetDocument(null);
 
     /// <summary>結果と画像の表示矩形から描画計画を解決する。</summary>
     /// <param name="document">表示する結果。</param>
@@ -148,6 +245,114 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
 
         return false;
     }
+
+    /// <summary>保持している結果から描画計画を解決する。</summary>
+    /// <returns>描画計画。 結果が無い・表示できない場合は <see cref="TextRecognitionDrawPlan.Empty"/>。</returns>
+    /// <remarks>毎回作り直す（計画はキャッシュしない）。</remarks>
+    public TextRecognitionDrawPlan ResolveDrawPlan()
+        => _document is { } document
+            ? ResolveDrawPlan(document, ImageDisplayRect, Selection, Measurer)
+            : TextRecognitionDrawPlan.Empty;
+
+    /// <summary>表示座標の位置が認識した文字の上かを判定し、指している文字の間を求める。</summary>
+    /// <param name="displayPoint">表示座標（DIP）の位置。</param>
+    /// <param name="position">指している文字の間（文字の上でない場合は既定値）。</param>
+    /// <returns>文字の上を指している場合は <see langword="true"/>。</returns>
+    /// <remarks><b>文字の無い余白を押したときは <see langword="false"/> を返す</b>（ホストは余白の操作（パン等）を行える）。</remarks>
+    public bool TryHitTest(EsPoint displayPoint, out TextRecognitionTextPosition position)
+    {
+        position = default;
+        return _document is { } document
+            && TryHitTest(document, ImageDisplayRect, displayPoint, out position, Measurer);
+    }
+
+    /// <summary>押した位置から選択を始める。</summary>
+    /// <param name="displayPoint">表示座標（DIP）の位置。</param>
+    /// <returns>文字の上だった場合は <see langword="true"/>（ホストはパンを行わない）。</returns>
+    public bool BeginSelection(EsPoint displayPoint)
+    {
+        if (TryHitTest(displayPoint, out var position))
+        {
+            _selection = new TextRecognitionTextRange(position, position);
+            OnChanged();
+            return true;
+        }
+
+        Selection = null;
+        return false;
+    }
+
+    /// <summary>ドラッグ中の位置まで選択を広げる。</summary>
+    /// <param name="displayPoint">表示座標（DIP）の位置。</param>
+    public void ExtendSelection(EsPoint displayPoint)
+    {
+        if (_selection is not { } current || !TryHitTest(displayPoint, out var position))
+        {
+            return;
+        }
+
+        _selection = new TextRecognitionTextRange(current.Start, position);
+        OnChanged();
+    }
+
+    /// <summary>押した位置の語を選ぶ（ダブルクリック相当）。</summary>
+    /// <param name="displayPoint">表示座標（DIP）の位置。</param>
+    /// <returns>語を選べた場合は <see langword="true"/>。</returns>
+    public bool SelectWordAt(EsPoint displayPoint)
+    {
+        if (_document is not { } document || !TryHitTest(displayPoint, out var position))
+        {
+            return false;
+        }
+
+        Selection = Map(document).SelectWord(position);
+        return true;
+    }
+
+    /// <summary>すべてを選択する。</summary>
+    public void SelectAll()
+    {
+        if (_document is { } document)
+        {
+            Selection = Map(document).SelectAll();
+        }
+    }
+
+    /// <summary>選択を解除する。</summary>
+    public void ClearSelection() => Selection = null;
+
+    /// <summary>コピーする文字列を求める（選択があればその範囲、無ければ全体）。</summary>
+    /// <returns>コピーする文字列。 結果が無い場合は空文字。</returns>
+    public string GetText()
+    {
+        if (_document is not { } document)
+        {
+            return string.Empty;
+        }
+
+        if (_selection is { IsEmpty: false } range)
+        {
+            return Map(document).GetText(range);
+        }
+
+        return TextRecognitionCore.FormatText(document, TextRecognitionMode.Region);
+    }
+
+    /// <summary>指定した取り出し方で文字列を求める。</summary>
+    /// <param name="mode">取り出し方（行・1 行・表・語）。</param>
+    /// <param name="clickPoint">語モードのときに対象の語を指す位置（元画像ピクセル）。</param>
+    /// <returns>取り出した文字列。 結果が無い場合は空文字。</returns>
+    public string GetText(TextRecognitionMode mode, EsPointInt? clickPoint = null)
+        => _document is { } document ? TextRecognitionCore.FormatText(document, mode, clickPoint) : string.Empty;
+
+    /// <summary>結果の文字の地図を取得する（初回だけ作る）。</summary>
+    /// <param name="document">対象の結果。</param>
+    /// <returns>文字の地図。</returns>
+    private TextRecognitionTextMap Map(TextRecognitionDocument document)
+        => _map ??= new TextRecognitionTextMap(document);
+
+    /// <summary>変化を通知する。</summary>
+    private void OnChanged() => Changed?.Invoke(this, EventArgs.Empty);
 
     /// <summary>行ごとの描画の位置と実寸を解決する。</summary>
     /// <param name="document">対象の結果。</param>

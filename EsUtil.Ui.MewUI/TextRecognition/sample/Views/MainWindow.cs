@@ -30,7 +30,7 @@ internal static class MainWindow
 
         var status = new TextBlock().Text("文字認識を押してください。").FontSize(11);
         var text = new TextBox { IsReadOnly = true, Height = 110 };
-        var control = new TextRecognitionControl();
+        var control = new TextRecognitionControl(new TextRecognizerFactory());
         var image = new Backdrop();
         var appearance = control.Appearance;
 

@@ -18,7 +18,7 @@ namespace EsUtil.Ui.WinUI3.TextRecognition.Sample.Views;
 public sealed class MainWindow : Window
 {
     private readonly SampleLogging _logging = new();
-    private readonly TextRecognitionControl _control = new();
+    private readonly TextRecognitionControl _control = new(new TextRecognizerFactory());
     private readonly Image _image = new();
     private readonly TextBlock _status = new() { Text = "文字認識を押してください。" };
     private readonly Canvas _canvas = new();

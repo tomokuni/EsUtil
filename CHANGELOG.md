@@ -36,6 +36,12 @@
 - **`TextRecognitionCore` へ `Logger` と `LogPrefix` を追加しました**（他のファサードと同じく、生成後にも出力先と接頭辞を設定できます）。 `LogPrefix` は `static` ではなくインスタンスのプロパティになりました。
 - **`OcrEngineChain` が試行の結果を記録するようにしました**（`ILogger` を渡した場合。 飛ばした・文字が無いエンジンは `Debug`、失敗は `Warning`）。 リリース後にログ レベルを上げれば、どのエンジンがなぜ使われなかったかを確認できます。
 - **`MarqueeControl.ClientToPixelScaling` を削除しました**（MewUI / WinUI 3 / WinForms。 WinForms は内部の実装詳細へ降格）。 Marquee の描画計画は DIP で完結し（`MarqueeDrawPlan` の矩形はすべて DIP）、入力も 3 UI は DIP、WinForms だけが物理ピクセルのため自前で換算します。 **値を使わないまま公開していた**ため、4 つの UI の公開面を `ClientToSourceScaling` / `DisplayScaleScaling` に揃えました。 **`LoupeControl.ClientToPixelScaling` は残します**（拡大画像を物理ピクセル解像度で切り出すために 4 つの UI すべてで必要です）。
+- **文字認識のファサードを 2 つに戻しました**（他機能と同じ形）。
+  - `TextRecognitionCore` … 認識・保存・読み込み・書式
+  - `TextRecognitionPresenter` … 結果・選択・表示矩形・実測を持ち、描画計画と押した位置の判定を解決する
+  - **`TextRecognitionSession` を廃止**しました（`Session.RecognizeAsync` と `Core.RecognizeAsync` の二重経路と、Marquee の内部状態機械との語の衝突を無くすため）。
+- **エンジンの生成を Core から外しました**。 優先順・フォールバックの規則は `EsUtil.Feature.TextRecognition.Core` が持ち、**エンジンの実装の生成は新しいアセンブリ `EsUtil.Feature.TextRecognition.Engines` の `TextRecognizerFactory`**（`ITextRecognizerFactory` の実装）が行います。 これにより **`EsUtil.Feature.TextRecognition.Core` だけを使う利用者へ ONNX Runtime（RapidOCR）が配布されなくなります**（旧: Core が OneOcr / RapidOcr を参照し、Windows の OCR だけを使う利用者にも ONNX が付いていた）。
+- **4 つの UI の `TextRecognitionControl` はエンジンの実装を作らなくなりました**（`Factory`（`ITextRecognizerFactory`）をホストが渡します。 コンストラクターでも設定できます）。 旧 `Session` プロパティと `GetRapidOcrStatus` / `DownloadRapidOcrAsync` は削除しました（RapidOCR の取得は `TextRecognizerFactory` が持ちます）。
 
 ### 修正
 

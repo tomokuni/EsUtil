@@ -2,7 +2,6 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
-using EsUtil.Feature.TextRecognition.RapidOcr;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
@@ -15,54 +14,64 @@ namespace EsUtil.Ui.AvaloniaUI.TextRecognition;
 /// <remarks>
 /// <b>認識も表示も本コントロールが行う</b>: ホストは画像（<see cref="Source"/>）と、画像の表示矩形
 /// （<see cref="ImageDisplayRect"/>）を設定し、<see cref="RecognizeAsync"/> を呼ぶだけでよい。<br/>
-/// <b>判断と計算はコアが持つ</b>: エンジンの選択・前処理・行の組み立て・選択の範囲・描画計画は
-/// <see cref="TextRecognitionSession"/>（`EsUtil.Feature.TextRecognition.Core`）が単一所有する。 本クラスは
+/// <b>判断と計算はコアが持つ</b>: エンジンの生成は <see cref="Factory"/>（<see cref="ITextRecognizerFactory"/>。
+/// ホストが渡す）、前処理・行の組み立ては <see cref="TextRecognitionCore"/>、選択の範囲と描画計画は
+/// <see cref="TextRecognitionPresenter"/>（`EsUtil.Feature.TextRecognition.Core`）が単一所有する。 本クラスは
 /// 描画 API への写像と、入力の転送だけを行う。<br/>
 /// <b>文字はコアが決めた位置（TextX / TextY）から描く</b>（UI 側で中央へ寄せると選択の矩形とずれる）。
 /// </remarks>
 public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasurer
 {
-    private TextRecognitionSession _session;
-    private TextRecognitionDrawPlan _plan = TextRecognitionDrawPlan.Empty;
+    private readonly TextRecognitionPresenter _presentation;
+    private TextRecognitionCore? _core;
+    private ITextRecognizerFactory? _factory;
     private EsReadOnlyBitmap? _source;
+    private TextRecognitionDrawPlan _plan = TextRecognitionDrawPlan.Empty;
     private IBrush? _lineBrush;
     private IBrush? _selectionBrush;
     private IBrush? _textBrush;
     private IBrush? _borderBrush;
 
-    /// <summary>文字認識のコントロールを初期化する。</summary>
+    /// <summary>文字認識のコントロールを初期化する（エンジンはホストが設定する）。</summary>
     public TextRecognitionControl()
+        : this(null)
+    {
+    }
+
+    /// <summary>文字認識のコントロールを初期化する。</summary>
+    /// <param name="factory">エンジンを選ぶ仕組み（ホストが渡す）。 null の場合は認識できない。</param>
+    public TextRecognitionControl(ITextRecognizerFactory? factory)
     {
         IsHitTestVisible = false;
-        _session = CreateSession();
+        _presentation = new TextRecognitionPresenter { Measurer = this };
+        _presentation.Changed += OnPresentationChanged;
+        Factory = factory;
         RebuildBrushes();
     }
 
     /// <summary>結果・選択・計画が変わったときに発生する。</summary>
     public event EventHandler? Changed;
 
-    /// <summary>認識と表示の状態を取得または設定する（ホストが共有する場合に差し替える）。</summary>
-    /// <value>既定は本コントロール専用の状態。</value>
-    /// <remarks><b>差し替えると購読を付け替える</b>（前の状態からの通知は受け取らない）。</remarks>
-    public TextRecognitionSession Session
+    /// <summary>エンジンを選ぶ仕組みを取得または設定する（ホストが渡す）。</summary>
+    /// <value>null の場合は認識できない（表示だけを行う）。</value>
+    /// <remarks><b>本コントロールはエンジンの実装を作らない</b>（OneOCR / RapidOCR の実装は EsUtil の Engines が持つ）。</remarks>
+    public ITextRecognizerFactory? Factory
     {
-        get => _session;
+        get => _factory;
         set
         {
-            ArgumentNullException.ThrowIfNull(value);
-            if (ReferenceEquals(_session, value))
+            if (ReferenceEquals(_factory, value))
             {
                 return;
             }
 
-            _session.Changed -= OnSessionChanged;
-            _session = value;
-            _session.Changed += OnSessionChanged;
-            _session.Measurer ??= this;
-            ApplyAppearance();
-            RefreshPlan();
+            _factory = value;
+            _core = value is null ? null : new TextRecognitionCore(value);
         }
     }
+
+    /// <summary>表示の状態（結果・選択・表示矩形・実測・描画計画）を取得する。</summary>
+    public TextRecognitionPresenter Presentation => _presentation;
 
     /// <summary>認識する画像を取得または設定する。</summary>
     /// <value>null の場合は認識しない。 破棄は設定した側が行う。</value>
@@ -78,7 +87,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             }
 
             _source = value;
-            _session.Clear();
+            _presentation.Clear();
         }
     }
 
@@ -86,49 +95,56 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <value>既定は空（計画も空になる）。</value>
     public EsRect ImageDisplayRect
     {
-        get => _session.ImageDisplayRect;
-        set => _session.ImageDisplayRect = value;
+        get => _presentation.ImageDisplayRect;
+        set => _presentation.ImageDisplayRect = value;
     }
 
     /// <summary>指定するエンジンを取得または設定する。</summary>
     /// <value>既定は <see cref="TextRecognitionEngine.Auto"/>（OneOCR → RapidOCR → Windows の OCR の順に試す）。</value>
     public TextRecognitionEngine Engine
     {
-        get => _session.Engine;
-        set => _session.Engine = value;
+        get => _core?.Engine ?? TextRecognitionEngine.Auto;
+        set
+        {
+            if (_core is not null)
+            {
+                _core.Engine = value;
+            }
+        }
     }
 
     /// <summary>実際に使うエンジンを取得する。</summary>
-    public TextRecognitionEngine ActiveEngine => _session.ActiveEngine;
+    public TextRecognitionEngine ActiveEngine => _core?.ActiveEngine ?? TextRecognitionEngine.Auto;
 
     /// <summary>実際に使うエンジンの表示名を取得する。</summary>
-    public string ActiveEngineName => _session.ActiveEngineName;
+    public string ActiveEngineName
+        => _core?.ActiveEngineName ?? TextRecognitionEngines.GetDisplayName(TextRecognitionEngine.Auto);
 
     /// <summary>認識を実行できるかどうかを取得する。</summary>
-    public bool IsAvailable => _session.IsAvailable;
+    public bool IsAvailable => _core?.Availability.IsAvailable ?? false;
 
     /// <summary>認識した結果を取得する。</summary>
     /// <value>未認識の場合は null。</value>
-    public TextRecognitionDocument? Document => _session.Document;
+    public TextRecognitionDocument? Document => _presentation.Document;
 
     /// <summary>認識した結果を持っているかどうかを取得する。</summary>
-    public bool HasDocument => _session.HasDocument;
+    public bool HasDocument => _presentation.HasDocument;
 
     /// <summary>選択の範囲を取得または設定する。</summary>
     public TextRecognitionTextRange? Selection
     {
-        get => _session.Selection;
-        set => _session.Selection = value;
+        get => _presentation.Selection;
+        set => _presentation.Selection = value;
     }
 
     /// <summary>重ね表示の外観を取得または設定する。</summary>
     /// <value>既定は <see cref="TextRecognitionAppearance.Default"/>。</value>
     public TextRecognitionAppearance Appearance
     {
-        get => _session.Appearance;
+        get => _presentation.Appearance;
         set
         {
-            _session.Appearance = value;
+            _presentation.Appearance = value;
             ApplyAppearance();
         }
     }
@@ -149,74 +165,85 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>画像を文字認識し、結果を重ねて表示する。</summary>
     /// <param name="cancellationToken">処理の取り消し。</param>
     /// <returns>認識結果。 実行できない・認識できなかった場合は null。</returns>
-    /// <exception cref="InvalidOperationException"><see cref="Source"/> が設定されていない場合。</exception>
-    public Task<TextRecognitionDocument?> RecognizeAsync(CancellationToken cancellationToken = default)
+    /// <exception cref="InvalidOperationException"><see cref="Source"/> または <see cref="Factory"/> が設定されていない場合。</exception>
+    public async Task<TextRecognitionDocument?> RecognizeAsync(CancellationToken cancellationToken = default)
     {
         if (_source is not { } image)
         {
             throw new InvalidOperationException("認識する画像（Source）が設定されていません。");
         }
 
-        return _session.RecognizeAsync(image, TextRecognitionMode.Region, cancellationToken);
+        var core = _core ?? throw new InvalidOperationException(
+            "エンジンを選ぶ仕組み（Factory）が設定されていません。");
+
+        var document = await core.RecognizeAsync(image, TextRecognitionMode.Region, cancellationToken)
+            .ConfigureAwait(true);
+        _presentation.SetDocument(document);
+        return document;
     }
 
     /// <summary>保存済みの結果を読み込む。</summary>
     /// <param name="imagePath">元画像のパス。</param>
     /// <returns>読み込めた場合は <see langword="true"/>。</returns>
-    public bool TryLoadForImage(string imagePath) => _session.TryLoadForImage(imagePath);
+    public bool TryLoadForImage(string imagePath)
+    {
+        if (_core is null || !_core.TryLoadForImage(imagePath, out var document))
+        {
+            return false;
+        }
+
+        _presentation.SetDocument(document);
+        return true;
+    }
 
     /// <summary>結果を保存する。</summary>
     /// <param name="imagePath">元画像のパス。</param>
+    /// <exception cref="InvalidOperationException">結果またはエンジンが設定されていない場合。</exception>
     /// <exception cref="IOException">ファイルへ書けない場合。</exception>
-    public void SaveForImage(string imagePath) => _session.SaveForImage(imagePath);
+    public void SaveForImage(string imagePath)
+    {
+        var core = _core ?? throw new InvalidOperationException(
+            "エンジンを選ぶ仕組み（Factory）が設定されていません。");
+        var document = _presentation.Document
+            ?? throw new InvalidOperationException("保存する結果がありません。");
+        core.SaveForImage(imagePath, document);
+    }
 
     /// <summary>コピーする文字列を求める（選択があればその範囲、無ければ全体）。</summary>
     /// <returns>コピーする文字列。 結果が無い場合は空文字。</returns>
-    public string GetText() => _session.GetText();
+    public string GetText() => _presentation.GetText();
 
     /// <summary>指定した取り出し方で文字列を求める。</summary>
     /// <param name="mode">取り出し方（行・1 行・表・語）。</param>
     /// <param name="clickPoint">語モードのときに対象の語を指す位置（元画像ピクセル）。</param>
     /// <returns>取り出した文字列。</returns>
     public string GetText(TextRecognitionMode mode, EsPointInt? clickPoint = null)
-        => _session.GetText(mode, clickPoint);
+        => _presentation.GetText(mode, clickPoint);
 
     /// <summary>すべてを選択する。</summary>
-    public void SelectAll() => _session.SelectAll();
+    public void SelectAll() => _presentation.SelectAll();
 
     /// <summary>選択を解除する。</summary>
-    public void ClearSelection() => _session.ClearSelection();
+    public void ClearSelection() => _presentation.ClearSelection();
 
     /// <summary>押した位置から文字の選択を始める。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <returns>文字の上だった場合は <see langword="true"/>（ホストはパンを行わない）。</returns>
-    public bool BeginSelection(EsPoint displayPoint) => _session.BeginSelection(displayPoint);
+    public bool BeginSelection(EsPoint displayPoint) => _presentation.BeginSelection(displayPoint);
 
     /// <summary>ドラッグ中の位置まで選択を広げる。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
-    public void ExtendSelection(EsPoint displayPoint) => _session.ExtendSelection(displayPoint);
+    public void ExtendSelection(EsPoint displayPoint) => _presentation.ExtendSelection(displayPoint);
 
     /// <summary>押した位置の語を選ぶ（ダブルクリック相当）。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <returns>語を選べた場合は <see langword="true"/>。</returns>
-    public bool SelectWordAt(EsPoint displayPoint) => _session.SelectWordAt(displayPoint);
-
-    /// <summary>RapidOCR のモデルと DLL が揃っているかを取得する。</summary>
-    /// <returns>揃っているかと、置き場所。</returns>
-    public RapidOcrAssetStatus GetRapidOcrStatus() => _session.GetRapidOcrStatus();
-
-    /// <summary>RapidOCR のモデルと DLL を取得する。</summary>
-    /// <param name="progress">取得の進み具合（不要な場合は null）。</param>
-    /// <param name="cancellationToken">処理の取り消し。</param>
-    /// <returns>取得後の状態。</returns>
-    public Task<RapidOcrAssetStatus> DownloadRapidOcrAsync(
-        IProgress<RapidOcrDownloadProgress>? progress = null,
-        CancellationToken cancellationToken = default)
-        => _session.DownloadRapidOcrAsync(progress, cancellationToken);
+    public bool SelectWordAt(EsPoint displayPoint) => _presentation.SelectWordAt(displayPoint);
 
     /// <summary>可用性を測り直す。</summary>
     /// <returns>測り直した可用性。</returns>
-    public TextRecognitionAvailability RefreshAvailability() => _session.RefreshAvailability();
+    public TextRecognitionAvailability RefreshAvailability()
+        => _core?.RefreshAvailability() ?? TextRecognitionAvailability.Unavailable();
 
     /// <inheritdoc />
     public TextRecognitionTextMetrics Measure(string text, double fontSize)
@@ -291,18 +318,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
     }
 
-    /// <summary>本コントロール専用の状態を作る。</summary>
-    /// <returns>文字認識の状態。</returns>
-    private TextRecognitionSession CreateSession()
-    {
-        var session = new TextRecognitionSession(new TextRecognitionCore(new TextRecognizerFactory()))
-        {
-            Measurer = this,
-        };
-        session.Changed += OnSessionChanged;
-        return session;
-    }
-
     /// <summary>状態の変化を計画へ反映する（UI スレッドへ移す）。</summary>
     /// <param name="sender">送信元。</param>
     /// <param name="e">イベントの引数。</param>
@@ -310,7 +325,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <b>認識は背景で終わる</b>: 結果の通知は認識したスレッドから来るため、UI の要素へ触る前に
     /// UI スレッドへ移す（移さないと「別のスレッドが所有している」例外になる。 実測 2026-12-03）。
     /// </remarks>
-    private void OnSessionChanged(object? sender, EventArgs e)
+    private void OnPresentationChanged(object? sender, EventArgs e)
     {
         if (Dispatcher.UIThread.CheckAccess())
         {
@@ -324,7 +339,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>計画を作り直して再描画を予約する。</summary>
     private void RefreshPlan()
     {
-        _plan = _session.ResolvePlan();
+        _plan = _presentation.ResolveDrawPlan();
         InvalidateVisual();
         Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -332,7 +347,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>外観からブラシを作り直す。</summary>
     private void ApplyAppearance()
     {
-        var appearance = _session.Appearance;
+        var appearance = _presentation.Appearance;
         _lineBrush = new SolidColorBrush(appearance.LineBackgroundColor.ToAvaloniaColor());
         _selectionBrush = new SolidColorBrush(appearance.SelectionColor.ToAvaloniaColor());
         _textBrush = new SolidColorBrush(appearance.TextColor.ToAvaloniaColor());

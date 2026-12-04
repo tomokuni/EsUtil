@@ -14,7 +14,7 @@ namespace EsUtil.Ui.WinForms.TextRecognition.Sample.Views;
 public sealed class MainForm : Form
 {
     private readonly SampleLogging _logging = new();
-    private readonly TextRecognitionControl _control = new() { Dock = DockStyle.Fill };
+    private readonly TextRecognitionControl _control = new(new TextRecognizerFactory()) { Dock = DockStyle.Fill };
     private readonly Label _status = new() { Text = "文字認識を押してください。", AutoSize = true };
     private readonly TextBox _text = new() { Multiline = true, ReadOnly = true, Height = 110, Dock = DockStyle.Bottom };
     private EsReadOnlyBitmap? _source;

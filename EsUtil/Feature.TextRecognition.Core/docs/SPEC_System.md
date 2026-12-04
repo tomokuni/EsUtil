@@ -99,7 +99,7 @@ sequenceDiagram
 
 | 型 | 層 | 内容 |
 | --- | --- | --- |
-| `TextRecognitionCore` | コア（公開面） | 認識・保存・読み込みの窓口。 言語の選択と縮小の手順を持つ。 |
+| `TextRecognitionCore` | コア（公開面） | 認識・保存・読み込み・書式の窓口。 言語の選択と縮小の手順を持つ（エンジンの生成は `ITextRecognizerFactory` の実装が行う）。 |
 | `OcrEngineChain` / `OcrEngineAttempt` / `OcrEngineAttemptOutcome` | コア（公開面） | 複数のエンジンを優先順に試し、試行の結果を残す。 |
 | `TextRecognitionDocument` / `TextRecognitionDocumentLine` | コア（公開面） | 結果と行（文字列・位置・単語）。 |
 | `TextRecognitionJson` | コア（公開面） | `<画像名>.ocr.json` の書式とパス。 |
@@ -109,7 +109,8 @@ sequenceDiagram
 | `OcrImagePreparation` / `OcrImageScaler` / `OcrPreparedImage` | コア（`src/Core/Imaging/`） | 小さい文字のための拡大・縮小・余白の計算と画像の生成（PowerToys と同じ方針）。 |
 | `OcrTextFormatter` | コア（`src/Core/Formatting/`） | 言語ごとの行の組み立て・1 行・表（TSV）。 |
 | `TextRecognitionJsonContext` | コア（`src/Core/Internal/`） | JSON のソース生成コンテキスト。 |
-| `TextRecognitionPresenter` / `TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance` | 提示層（公開面） | 描画計画（行ごとの文字と大きさ・選択の矩形を含む）と外観。 |
+| `TextRecognitionPresenter` / `TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance` | 提示層（公開面） | 結果・選択・表示矩形・実測を持ち、描画計画（行ごとの文字と大きさ・選択の矩形を含む）と外観を解決する。 |
+| `ITextRecognizerFactory` | コア（公開面） | エンジンを選び、生成する手段の契約（実装は `EsUtil.Feature.TextRecognition.Engines` またはホスト）。 |
 | `TextRecognitionTextMap` / `TextRecognitionTextRange` / `TextRecognitionTextPosition` | 提示層（公開面） | 文字ごとの位置と選択（押した位置・語・範囲の文字列）。 |
 | `TextRecognitionLogMessage` | ログ（`src/Logging/`） | 認識・保存・読み込み・エンジンの試行のログ定義。 |
 
@@ -118,6 +119,7 @@ sequenceDiagram
 ## 5. 依存関係
 
 - 参照してよいプロジェクトは `EsUtil.Platform.Core` だけです（[`.github/依存関係.md`](../../../.github/依存関係.md) §3・§5）。
+- **エンジンの実装（OneOCR / RapidOCR）は参照しません**（生成は `ITextRecognizerFactory` の実装が行い、実装は `EsUtil.Feature.TextRecognition.Engines` が持ちます）。 Windows の OCR だけを使う利用者へ ONNX Runtime を配布しないためです。
 - 本層から UI 層・利用側のアプリへは参照しません。
 - `Windows.Media.Ocr` を使うのは `EsUtil.Platform.Core` だけです（本層は `ITextRecognizer` の抽象だけを参照します）。
 

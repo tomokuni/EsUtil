@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\src\EsUtil.Ui.AvaloniaUI.TextRecognition.csproj" />
+    <!-- エンジンの実装（OneOCR / RapidOCR / Windows の OCR）を選ぶ仕組み -->
+    <ProjectReference Include="..\..\..\EsUtil\Feature.TextRecognition.Engines\src\EsUtil.Feature.TextRecognition.Engines.csproj" />
     <!-- コアの画像を表示境界（Avalonia）の画像として公開する -->
     <ProjectReference Include="..\..\Interop\src\EsUtil.Ui.AvaloniaUI.Interop.csproj" />
     <!-- サンプル共通のレイアウトとログ（Serilog） -->
@@ -35,6 +37,7 @@
   <ItemGroup>
     <!-- 機能のルート名前空間（エンジンの種類・外観・描画計画）を取り込む -->
     <Using Include="EsUtil.Feature.TextRecognition" />
+    <Using Include="EsUtil.Feature.TextRecognition.Engines" />
   </ItemGroup>
 
 </Project>

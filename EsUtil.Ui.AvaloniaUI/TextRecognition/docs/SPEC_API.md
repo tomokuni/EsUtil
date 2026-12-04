@@ -1,6 +1,6 @@
 # EsUtil.Ui.AvaloniaUI.TextRecognition API リファレンス
 
-文字認識（OCR）の結果を画像へ重ねるコントロールの公開 API です。
+画像を文字認識し、その結果を画像へ重ねて表示するコントロールの公開 API です。
 
 ## 目次 <!-- omit from toc -->
 
@@ -13,31 +13,56 @@
 
 ## 1. 概要
 
-`TextRecognitionControl` は `TextRecognitionDrawPlan`（描画計画）を表示するだけのコントロールです。
-位置・文字の大きさ・選択の矩形・色は `EsUtil.Feature.TextRecognition.Core` が単一所有し、本コントロールは計算・判断・文言を持ちません。
+`TextRecognitionControl` は**認識**（`EsUtil.Feature.TextRecognition.Core` の `TextRecognitionCore`）と**表示・選択**（同じアセンブリの `TextRecognitionPresenter`）をまとめたコントロールです。 エンジンの生成は本コントロールが行わず、`Factory`（`ITextRecognizerFactory`）としてホストが渡します（実装は `EsUtil.Feature.TextRecognition.Engines` の `TextRecognizerFactory`）。
 
 ## 2. 型一覧
 
 | 型 | 種別 | 内容 |
 | --- | --- | --- |
-| `TextRecognitionControl` | クラス（公開） | 描画計画を重ねて表示するコントロール。 入力は受け取らない。 `ITextRecognitionTextMeasurer` も実装する。 |
+| `TextRecognitionControl` | クラス（公開） | 認識と結果の重ね表示・選択・文字列の取得を行う。 入力は受け取らない（選択は公開メソッドで行う）。 `ITextRecognitionTextMeasurer` も実装する。 |
 
 ## 3. TextRecognitionControl
 
 | メンバー | 型 | 既定 | 内容 |
 | --- | --- | --- | --- |
-| `Plan` | `TextRecognitionDrawPlan` | `TextRecognitionDrawPlan.Empty` | 表示する計画。 null は空として扱う。 |
-| `Appearance` | `TextRecognitionAppearance` | `TextRecognitionAppearance.Default` | 色・枠線の太さ。 null は既定として扱う。 |
-| `Measure(text, fontSize)` | `TextRecognitionTextMetrics` | - | `ITextRecognitionTextMeasurer` の実装。 描画と同じ仕組みで文字の実寸と文字の境界の位置を測る（計画の解決へ渡す）。 |
+| `Factory` | `ITextRecognizerFactory?` | `null` | エンジンを選ぶ仕組み（ホストが渡す）。 null は認識できない（表示だけを行う）。 コンストラクターでも設定できる。 |
+| `Presentation` | `TextRecognitionPresenter` | 専用の 1 つ | 表示の状態（結果・選択・表示矩形・実測）。 |
+| `Source` | `EsReadOnlyBitmap?` | `null` | 認識する画像。 差し替えると結果と選択を捨てる。 |
+| `ImageDisplayRect` | `EsRect` | 空 | 画像の表示矩形（プレビューの座標・DIP）。 |
+| `Engine` | `TextRecognitionEngine` | `Auto` | 指定するエンジン（`Factory` の指定を委譲する）。 |
+| `ActiveEngine` / `ActiveEngineName` | `TextRecognitionEngine` / `string` | - | 実際に使うエンジンと表示名。 |
+| `IsAvailable` | `bool` | `false` | 認識を実行できるかどうか（`Factory` が無い場合は `false`）。 |
+| `Document` / `HasDocument` | `TextRecognitionDocument?` / `bool` | `null` / `false` | 認識した結果。 |
+| `Selection` | `TextRecognitionTextRange?` | `null` | 選択の範囲。 |
+| `Appearance` | `TextRecognitionAppearance` | `TextRecognitionAppearance.Default` | 色・枠線の太さ。 |
+| `Plan` | `TextRecognitionDrawPlan` | `TextRecognitionDrawPlan.Empty` | 表示する計画（状態が変わると自動で更新される。 明示的な差し替えもできる）。 |
+| `Changed` | `event EventHandler` | - | 結果・選択・計画が変わったときに発生する。 |
+| `RecognizeAsync(cancellationToken)` | `Task<TextRecognitionDocument?>` | - | `Source` の画像を認識して表示する（`Source` か `Factory` が無い場合は `InvalidOperationException`）。 |
+| `TryLoadForImage(imagePath)` | `bool` | - | `<画像名>.ocr.json` を読み込む。 |
+| `SaveForImage(imagePath)` | `void` | - | `<画像名>.ocr.json` へ書き出す。 |
+| `GetText()` / `GetText(mode, clickPoint)` | `string` | - | 選択（無ければ全体）・指定した取り出し方の文字列。 |
+| `BeginSelection` / `ExtendSelection` / `SelectWordAt` / `SelectAll` / `ClearSelection` | - | - | 選択の開始・拡大・語・全選択・解除。 |
+| `RefreshAvailability()` | `TextRecognitionAvailability` | - | エンジンの可用性を測り直す。 |
+| `Measure(text, fontSize)` | `TextRecognitionTextMetrics` | - | `ITextRecognitionTextMeasurer` の実装。 描画と同じ仕組みで文字の実寸と文字の境界の位置を測る。 |
 
-**描画の順序**は計画が定めます（行の下地 → 選択 → 枠線 → 文字）。 **画像の位置以外は覆いません**。
+**描画の順序**は計画が定めます（行の下地 → 選択 → 枠線 → 文字）。 文字は計画の `TextX` / `TextY` から描きます（UI 側で中央へ寄せません）。 **画像の位置以外は覆いません**。
 
 ## 4. 使用例
 
 ```csharp
 using EsUtil.Feature.TextRecognition;
+using EsUtil.Feature.TextRecognition.Engines;
+using EsUtil.Ui.AvaloniaUI.TextRecognition;
 
-var presenter = new TextRecognitionPresenter();
-overlay.Appearance = presenter.Appearance;
-overlay.Plan = presenter.ResolveDrawPlan(document, imageDisplayRect, selection, overlay);
+var control = new TextRecognitionControl(new TextRecognizerFactory());
+control.Source = image;
+control.ImageDisplayRect = imageDisplayRect;
+
+var document = await control.RecognizeAsync(cancellationToken);
+
+if (control.BeginSelection(pointerPoint))
+{
+    control.ExtendSelection(dragPoint);
+}
+var text = control.GetText();
 ```

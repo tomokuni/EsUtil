@@ -5,9 +5,9 @@ using EsUtil.Platform.Core.Ocr;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace EsUtil.Feature.TextRecognition;
+namespace EsUtil.Feature.TextRecognition.Engines;
 
-/// <summary>文字認識のエンジンを選び、指定に応じた実装を作る（単一所有）。</summary>
+/// <summary>文字認識のエンジンを選び、指定に応じた実装を作る（本アセンブリが単一所有する）。</summary>
 /// <remarks>
 /// <b>エンジンは 1 つずつ作り、使い回す</b>: 可用性の判定（Snipping Tool の照会・モデルの確認）と OneOCR の
 /// パイプラインの初期化は重いため、切り替えのたびに作り直さない。<br/>
@@ -17,7 +17,7 @@ namespace EsUtil.Feature.TextRecognition;
 /// <see cref="DownloadRapidOcrAsync"/> で取得する（取得先は <see cref="RapidOcrRoot"/> 配下）。<br/>
 /// <b>破棄はしない</b>（RapidOCR のネイティブ資源はプロセスの寿命に合わせる。 <see cref="IDisposable"/> は持たない）。
 /// </remarks>
-public sealed class TextRecognizerFactory
+public sealed class TextRecognizerFactory : ITextRecognizerFactory
 {
     /// <summary>RapidOCR のモデルと DLL を置くフォルダーの既定の位置を取得する。</summary>
     /// <value><c>%LOCALAPPDATA%\EsUtil\ocr\rapidocr</c>。</value>
