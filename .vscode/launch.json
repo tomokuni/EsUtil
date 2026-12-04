@@ -87,8 +87,19 @@
             "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/StyledText/sample"
         },
         {
-            "name": "AvaloniaUI / Thumbnail",
+            "name": "AvaloniaUI / TextRecognition",
             "presentation": { "group": "AvaloniaUI", "order": 6 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（AvaloniaUI / TextRecognition）",
+            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/TextRecognition/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.TextRecognition.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/TextRecognition/sample"
+        },
+        {
+            "name": "AvaloniaUI / Thumbnail",
+            "presentation": { "group": "AvaloniaUI", "order": 7 },
             "type": "coreclr",
             "request": "launch",
             "justMyCode": false,
@@ -164,8 +175,19 @@
             "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/StyledText/sample"
         },
         {
-            "name": "MewUI / Thumbnail",
+            "name": "MewUI / TextRecognition",
             "presentation": { "group": "MewUI", "order": 6 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（MewUI / TextRecognition）",
+            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/TextRecognition/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.TextRecognition.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/TextRecognition/sample"
+        },
+        {
+            "name": "MewUI / Thumbnail",
+            "presentation": { "group": "MewUI", "order": 7 },
             "type": "coreclr",
             "request": "launch",
             "justMyCode": false,
@@ -241,8 +263,19 @@
             "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/StyledText/sample"
         },
         {
-            "name": "WinUI3 / Thumbnail",
+            "name": "WinUI3 / TextRecognition",
             "presentation": { "group": "WinUI3", "order": 6 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinUI3 / TextRecognition）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/TextRecognition/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.TextRecognition.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/TextRecognition/sample"
+        },
+        {
+            "name": "WinUI3 / Thumbnail",
+            "presentation": { "group": "WinUI3", "order": 7 },
             "type": "coreclr",
             "request": "launch",
             "justMyCode": false,
@@ -264,7 +297,7 @@
             "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/Annotation/sample"
         },        {
             "name": "WinForms / Loupe",
-            "presentation": { "group": "WinForms", "order": 1 },
+            "presentation": { "group": "WinForms", "order": 3 },
             "type": "coreclr",
             "request": "launch",
             "justMyCode": false,
@@ -275,7 +308,7 @@
         },
         {
             "name": "WinForms / Marquee",
-            "presentation": { "group": "WinForms", "order": 2 },
+            "presentation": { "group": "WinForms", "order": 4 },
             "type": "coreclr",
             "request": "launch",
             "justMyCode": false,
@@ -296,8 +329,19 @@
             "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/StyledText/sample"
         },
         {
+            "name": "WinForms / TextRecognition",
+            "presentation": { "group": "WinForms", "order": 6 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinForms / TextRecognition）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/TextRecognition/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.TextRecognition.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/TextRecognition/sample"
+        },
+        {
             "name": "WinForms / Thumbnail",
-            "presentation": { "group": "WinForms", "order": 4 },
+            "presentation": { "group": "WinForms", "order": 7 },
             "type": "coreclr",
             "request": "launch",
             "justMyCode": false,
