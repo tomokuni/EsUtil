@@ -1323,10 +1323,13 @@ public sealed class ColorSelectorControl : Grid
         {
             dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
             {
-                if (!_picker.IsDropDownOpen)
+                dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
                 {
-                    _picker.IsDropDownOpen = true;
-                }
+                    if (!_picker.IsDropDownOpen)
+                    {
+                        _picker.IsDropDownOpen = true;
+                    }
+                });
             });
             return;
         }

@@ -50,16 +50,6 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>タブとタブの間の余白（DIP）。</summary>
     private const double TabSpacing = 4;
 
-    /// <summary>一覧の中身に使える幅の上限（DIP）。</summary>
-    /// <remarks>
-    /// <b>広げすぎないための上限</b>である（AvaloniaUI 版と同じ 440）。 長い色名やタブの数に合わせて
-    /// 一覧が画面いっぱいに広がるのを防ぐ。<br/>
-    /// WinUI のフライアウトの既定の最大幅（<c>FlyoutThemeMaxWidth</c> = 456）は、この幅に余白（24）を
-    /// 足すと超えて右端のタブが切れる。 <see cref="CreateListPresenterStyle"/> が
-    /// <see cref="FlyoutPresenter"/> の幅の上限を外し、この値で止める。
-    /// </remarks>
-    private const double FlyoutMaxContentWidth = 440;
-
     /// <summary>一覧の最大の高さ（DIP）。</summary>
     private const double ListMaxHeight = 360;
 
@@ -184,6 +174,9 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>開いているカラーピッカーのフライアウト。 一覧とは別に保持する。</summary>
     private Flyout? _pickerFlyout;
+
+    /// <summary>カラーピッカーの表示待ちかどうか（一覧の閉鎖と表示待ちが往復しないようにする）。</summary>
+    private bool _pickerPending;
 
     /// <summary>カラーピッカーのフライアウトが開いているかを取得する（テストおよび内部配線用）。</summary>
     internal bool IsPickerOpen => _pickerFlyout is not null;
@@ -549,19 +542,12 @@ public sealed partial class ColorSelectorControl : UserControl
         double contentWidth)
     {
         var width = Math.Max(frameWidth, contentWidth);
-        var tabWidth = 0.0;
         if (showTabStrip)
         {
-            tabWidth = ResolveTabStripWidth(tabs);
-            width = Math.Max(width, tabWidth);
+            width = Math.Max(width, ResolveTabStripWidth(tabs));
         }
 
-        if (tabWidth > FlyoutMaxContentWidth)
-        {
-            return width;
-        }
-
-        return Math.Min(width, FlyoutMaxContentWidth);
+        return width;
     }
 
     /// <summary>タブの題名の実寸に合う行幅を求める。</summary>
@@ -1208,9 +1194,8 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <b>横にもスクロールさせない</b>: タブは題名の実寸へ合う列へ並ぶため、横スクロールは要らない。
     /// 既定の <c>HorizontalScrollMode</c> = Auto のままだと、行がわずかでも超えたときに横スクロール バーが
     /// 出て高さを奪う。<br/>
-    /// <b>幅の上限も外す</b>: 既定の <c>FlyoutThemeMaxWidth</c>（456）は、決めた一覧の幅
-    /// （<see cref="FlyoutMaxContentWidth"/> = 440）にフライアウトの余白を足すと超えてタブが切れる。
-    /// 中身の幅は <see cref="ResolveFlyoutWidth"/> が決めるため、ここでは制限しない。
+    /// <b>幅の上限も外す</b>: 中身の幅は <see cref="ResolveFlyoutWidth"/> が「■」の列数または
+    /// リストの文言幅に合わせるため、<c>FlyoutThemeMaxWidth</c> を固定の一覧幅へ使わない。
     /// </remarks>
     private static Style CreateListPresenterStyle()
     {
@@ -1290,12 +1275,37 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <remarks>一覧を閉じてから開き、外クリック・キャンセル・OKで閉じても一覧を再表示しない。</remarks>
     internal void OpenPicker()
     {
-        if (_pickerFlyout is not null)
+        if (_pickerFlyout is not null || _pickerPending)
         {
             return;
         }
 
         _flyout?.Hide();
+        _pickerPending = true;
+        if (_combo.DispatcherQueue?.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, OpenPickerDeferredFirst) != true)
+        {
+            OpenPickerDeferred();
+        }
+    }
+
+    /// <summary>一覧の閉鎖処理が完了してからもう一度表示処理へ回す。</summary>
+    private void OpenPickerDeferredFirst()
+    {
+        if (_combo.DispatcherQueue?.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, OpenPickerDeferred) != true)
+        {
+            OpenPickerDeferred();
+        }
+    }
+
+    /// <summary>一覧の閉鎖処理の後へカラーピッカーを開く。</summary>
+    private void OpenPickerDeferred()
+    {
+        _pickerPending = false;
+        if (_pickerFlyout is not null)
+        {
+            return;
+        }
+
         var picker = new Flyout
         {
             Content = CreatePickerContent(),

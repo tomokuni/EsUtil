@@ -434,9 +434,9 @@ public class ColorSelectorControlTests
         const double frameWidth = 120;
 
         var width = ColorSelectorControl.ResolveFlyoutWidth(
-            frameWidth, showTabStrip: false, tabs: [], contentWidth: 400 + 28); // 一覧の余白 28 を足す
+            frameWidth, showTabStrip: false, tabs: [], contentWidth: 500 + 28); // 一覧の余白 28 を足す
 
-        Assert.True(width > frameWidth, "一覧が枠より狭い");
+        Assert.Equal(528, width);
         Assert.Equal(frameWidth, ColorSelectorControl.ResolveFlyoutWidth(
             frameWidth, showTabStrip: false, tabs: [], contentWidth: 0));
     }
@@ -463,7 +463,6 @@ public class ColorSelectorControlTests
             contentWidth: 0);
 
         Assert.True(width > 120);
-        Assert.True(width <= 440);
     }
 
     /// <summary>タブの列幅を題名ごとに決めることを検証する。</summary>
@@ -506,10 +505,10 @@ public class ColorSelectorControlTests
         }
     }
 
-    /// <summary>題名の幅がフライアウトの固定上限より広くても省略しないことを検証する。</summary>
+    /// <summary>題名の幅が広くても省略しないことを検証する。</summary>
     /// <remarks>固定上限で止めると題名の一部が省略されるため、題名行は実寸へ広げる。</remarks>
     [Fact]
-    internal void 一覧の幅はフライアウトの上限で止まる()
+    internal void 一覧の幅はフライアウトの上限で止まらない()
     {
         var tabs = (ColorSelectorTabSpec[])
         [
@@ -526,8 +525,8 @@ public class ColorSelectorControlTests
             contentWidth: 0);
         Assert.True(width > 440);
 
-        // 中身（長い色名）が上限を超えても止める
-        Assert.Equal(440, ColorSelectorControl.ResolveFlyoutWidth(
+        // 中身（長い色名）は実寸へ広げる
+        Assert.Equal(900, ColorSelectorControl.ResolveFlyoutWidth(
             frameWidth: 320, showTabStrip: false, tabs: [], contentWidth: 900));
     }
 

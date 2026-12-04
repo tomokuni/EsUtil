@@ -455,7 +455,15 @@ public sealed partial class ColorSelectorControl : UserControl
             {
                 if (ReferenceEquals(_pickerPopup, popup))
                 {
-                    popup.Open();
+                    Dispatcher.UIThread.Post(
+                        () =>
+                        {
+                            if (ReferenceEquals(_pickerPopup, popup))
+                            {
+                                popup.Open();
+                            }
+                        },
+                        DispatcherPriority.Background);
                 }
             },
             DispatcherPriority.Background);
