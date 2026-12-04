@@ -94,14 +94,14 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>開いている一覧（タブ付きのフライアウト）。 閉じるまで保持する。</summary>
     private Flyout? _flyout;
 
-    /// <summary>開いているカラーピッカーのポップアップ。 一覧とは別の上位面として保持する。</summary>
-    private Popup? _pickerPopup;
+    /// <summary>開いているカラーピッカーのフライアウト。 一覧とは別の上位面として保持する。</summary>
+    private Flyout? _pickerFlyout;
 
-    /// <summary>カラーピッカーのポップアップが開いているかを取得する（テストおよび内部配線用）。</summary>
-    internal bool IsPickerOpen => _pickerPopup?.IsOpen == true;
+    /// <summary>カラーピッカーのフライアウトが開いているかを取得する（テストおよび内部配線用）。</summary>
+    internal bool IsPickerOpen => _pickerFlyout?.IsOpen == true;
 
-    /// <summary>カラーピッカーのポップアップを取得する（テストおよび内部配線用）。</summary>
-    internal Popup? PickerPopup => _pickerPopup;
+    /// <summary>カラーピッカーのフライアウトを取得する（テストおよび内部配線用）。</summary>
+    internal Flyout? PickerPopup => _pickerFlyout;
 
     /// <summary>最後に有効だった色（無効な入力の復帰先）。</summary>
     private string? _lastValidColor;
@@ -400,7 +400,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <remarks>一覧を閉じてから開き、外クリック・キャンセル・OKで閉じても一覧を再表示しない。</remarks>
     internal void OpenPicker()
     {
-        if (_pickerPopup is not null)
+        if (_pickerFlyout is not null)
         {
             return;
         }
@@ -430,37 +430,35 @@ public sealed partial class ColorSelectorControl : UserControl
                 ColorSelectorPickerFactory.ColorViewMinWidth),
         };
 
-        var popup = new Popup
+        var flyout = new Flyout
         {
-            PlacementTarget = _combo,
-            Placement = PlacementMode.Bottom,
-            IsLightDismissEnabled = true,
-            OverlayDismissEventPassThrough = false,
-            WindowManagerAddShadowHint = true,
-            ShouldUseOverlayLayer = true,
-            Child = border,
+            Content = border,
+            Placement = PlacementMode.BottomEdgeAlignedLeft,
+            ShowMode = FlyoutShowMode.Standard,
         };
 
-        popup.Closed += (_, _) =>
+        flyout.PropertyChanged += (_, e) =>
         {
-            if (ReferenceEquals(_pickerPopup, popup))
+            if (e.Property == FlyoutBase.IsOpenProperty
+                && !flyout.IsOpen
+                && ReferenceEquals(_pickerFlyout, flyout))
             {
-                _pickerPopup = null;
+                _pickerFlyout = null;
             }
         };
 
-        _pickerPopup = popup;
+        _pickerFlyout = flyout;
         Dispatcher.UIThread.Post(
             () =>
             {
-                if (ReferenceEquals(_pickerPopup, popup))
+                if (ReferenceEquals(_pickerFlyout, flyout))
                 {
                     Dispatcher.UIThread.Post(
                         () =>
                         {
-                            if (ReferenceEquals(_pickerPopup, popup))
+                            if (ReferenceEquals(_pickerFlyout, flyout))
                             {
-                                popup.Open();
+                                flyout.ShowAt(_combo);
                             }
                         },
                         DispatcherPriority.Background);
@@ -472,13 +470,13 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>カラーピッカーのポップアップを閉じる（テストおよび内部配線用）。</summary>
     internal void ClosePicker()
     {
-        if (_pickerPopup is not { } popup)
+        if (_pickerFlyout is not { } flyout)
         {
             return;
         }
 
-        _pickerPopup = null;
-        popup.Close();
+        _pickerFlyout = null;
+        flyout.Hide();
     }
 
     /// <summary>入力欄（コンボボックス）の文字サイズを反映する。</summary>
@@ -921,7 +919,7 @@ public sealed partial class ColorSelectorControl : UserControl
             return null;
         }
 
-        // 一覧の幅は**開く前に決める**（タブの行・一覧の内容・枠のうち最も広いもの。 フライアウトが表示できる幅で頭打ち）。
+        // 一覧の幅は**開く前に決める**（タブの行・一覧の内容のうち最も広いもの。 コントロールの幅は含めない）。
         // 決めずに置くとタブの行だけが広がり、スクロール バーがフライアウトの途中に出る。
         // 幅は**固定しない**: カスタム タブの数・題名・一覧の内容に応じて変わり、上限だけがフライアウトの実寸になる。
         var width = ResolveFlyoutWidth(tabs);
@@ -1113,7 +1111,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// </remarks>
     internal double ResolveFlyoutWidth(IReadOnlyList<ColorSelectorTabSpec> tabs)
     {
-        var width = Bounds.Width;
+        var width = 0.0;
         var tabWidth = 0.0;
         if (tabs.Count > 1 || ShowTabTitles)
         {

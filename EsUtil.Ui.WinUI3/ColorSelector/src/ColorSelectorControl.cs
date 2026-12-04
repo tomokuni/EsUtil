@@ -530,7 +530,7 @@ public sealed partial class ColorSelectorControl : UserControl
     internal static bool ShouldShowTabStrip(int tabCount, bool showTabTitles) => tabCount > 1 || showTabTitles;
 
     /// <summary>題名の実寸を使って一覧（フライアウト）の幅を決める。</summary>
-    /// <param name="frameWidth">枠（入力欄）の幅（DIP）。</param>
+    /// <param name="frameWidth">互換用の引数。 コントロールの幅を一覧へ含めないため、値を使わない。</param>
     /// <param name="showTabStrip">タブの行を出すかどうか。</param>
     /// <param name="tabs">並べるタブ。</param>
     /// <param name="contentWidth">タブの中身のうち最も広いものの幅（DIP）。</param>
@@ -541,7 +541,8 @@ public sealed partial class ColorSelectorControl : UserControl
         IReadOnlyList<ColorSelectorTabSpec> tabs,
         double contentWidth)
     {
-        var width = Math.Max(frameWidth, contentWidth);
+        _ = frameWidth;
+        var width = contentWidth;
         if (showTabStrip)
         {
             width = Math.Max(width, ResolveTabStripWidth(tabs));
@@ -818,7 +819,7 @@ public sealed partial class ColorSelectorControl : UserControl
         var showTabStrip = ShouldShowTabStrip(tabs.Count, ShowTabTitles);
 
         // 一覧の幅は**開く前に決める**（枠・タブの行・中身のうち最も広いもの）。
-        // 決めずに置くとタブの行だけが広がり、スクロール バーがフライアウトの途中に出る
+        // 決めずに置くとタブの行だけが広がり、スクロール バーがフライアウトの途中に出る。 コントロールの幅は含めない。
         var width = ResolveFlyoutWidth(ActualWidth, showTabStrip, tabs, MeasureWidestTabContent(tabs));
 
         // タブは最長の題名幅へ揃えた列へ並べる（題名を省略しない）
@@ -1180,6 +1181,7 @@ public sealed partial class ColorSelectorControl : UserControl
             strip.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(widths[i], GridUnitType.Pixel) });
         }
 
+        strip.Width = widths.Sum() + ((widths.Count - 1) * TabSpacing);
         return strip;
     }
 

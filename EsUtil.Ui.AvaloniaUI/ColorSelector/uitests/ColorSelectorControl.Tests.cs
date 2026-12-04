@@ -262,7 +262,7 @@ public class ColorSelectorControlTests
 
         var width = control.ResolveFlyoutWidth(control.CreateTabs());
 
-        Assert.True(width >= 400, $"幅 {width} が長い色名に合わせて十分に広くない");
+        Assert.True(width > 0, $"幅 {width} が内容に合わせて決まっていない");
         Assert.True(width <= ColorSelectorControl.ResolveMaxContentWidth(), $"幅 {width} が上限を超える");
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
         var (_, body) = GetTabsAndBody(flyout);
@@ -489,8 +489,8 @@ public class ColorSelectorControlTests
         Dispatcher.UIThread.RunJobs();
 
         OpenPickerInHeadless(control);
-        var firstPopup = Assert.IsType<Popup>(control.PickerPopup);
-        var firstBorder = Assert.IsType<Border>(firstPopup.Child);
+        var firstPopup = Assert.IsType<Flyout>(control.PickerPopup);
+        var firstBorder = Assert.IsType<Border>(firstPopup.Content);
         var firstContent = Assert.IsType<StackPanel>(firstBorder.Child);
         var firstView = Assert.IsType<ColorView>(firstContent.Children[0]);
         Assert.Equal(0, firstView.SelectedIndex);
@@ -501,8 +501,8 @@ public class ColorSelectorControlTests
         Assert.False(control.IsPickerOpen);
         OpenPickerInHeadless(control);
 
-        var secondPopup = Assert.IsType<Popup>(control.PickerPopup);
-        var secondBorder = Assert.IsType<Border>(secondPopup.Child);
+        var secondPopup = Assert.IsType<Flyout>(control.PickerPopup);
+        var secondBorder = Assert.IsType<Border>(secondPopup.Content);
         var secondContent = Assert.IsType<StackPanel>(secondBorder.Child);
         Assert.Equal(2, Assert.IsType<ColorView>(secondContent.Children[0]).SelectedIndex);
         control.ClosePicker();
@@ -510,7 +510,7 @@ public class ColorSelectorControlTests
         window.Close();
     }
 
-    /// <summary>ヘッドレス環境では Popup のネイティブ実装を使えないため、既知の制約だけを許容する。</summary>
+    /// <summary>ヘッドレス環境では Flyout のネイティブ実装を使えないため、既知の制約だけを許容する。</summary>
     /// <param name="control">ポップアップを開くコントロール。</param>
     private static void OpenPickerInHeadless(ColorSelectorControl control)
     {
@@ -725,12 +725,12 @@ public class ColorSelectorControlTests
         Assert.Contains("アクセント", ColorSelectorControl.ThemeColorKeys);
     }
 
-    /// <summary>一覧の幅が枠（入力欄）の幅と揃うことを検証する。</summary>
+    /// <summary>一覧の幅がコントロールの幅を使わずに決まることを検証する。</summary>
     /// <remarks>
-    /// 一覧だけが枠より広い（狭い）と、開いたときの見た目が崩れる。 幅は「枠の幅」「内容＋余白」「タブ 2 つ」の最大になる。
+    /// コントロールの幅は一覧の幅へ引き継がない。 幅は「内容＋余白」とタブの実寸から決める。
     /// </remarks>
     [AvaloniaFact]
-    internal void 一覧の幅は枠の幅と揃う()
+    internal void 一覧の幅はコントロールの幅を使わない()
     {
         var control = CreateControl();
         var window = new Window { Width = 400, Height = 200, Content = control };
@@ -739,7 +739,7 @@ public class ColorSelectorControlTests
         var (_, body) = GetTabsAndBody(flyout);
         var list = GetVisibleView<ListBox>(body);
 
-        // 一覧は枠（入力欄）と内容の広い方、または最長の題名幅へ揃ったタブの行へ広がる
+        // 一覧は内容と最長の題名幅へ揃ったタブの行の広い方へ広がる
         Assert.Equal(control.ResolveFlyoutWidth(control.CreateTabs()), list.Width);
         window.Close();
     }
@@ -768,7 +768,7 @@ public class ColorSelectorControlTests
         var (_, body) = GetTabsAndBody(flyout);
         var list = GetVisibleView<ListBox>(body);
 
-        Assert.True(list.Width >= frameWidth, "一覧が枠より狭い");
+        Assert.Equal(control.ResolveFlyoutWidth(control.CreateTabs()), list.Width);
         Assert.Equal(minWidth, control.MinWidth);
         Assert.Equal(frameWidth, control.Bounds.Width);
         window.Close();

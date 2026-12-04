@@ -413,11 +413,11 @@ public class ColorSelectorControlTests
     // 一覧の幅
     // ====================================================================
 
-    /// <summary>一覧の幅が枠（入力欄）の幅と揃うことを検証する。</summary>
-    /// <remarks>一覧だけが枠より広い（狭い）と、開いたときの見た目が崩れる。</remarks>
+    /// <summary>一覧の幅にコントロールの幅を含めないことを検証する。</summary>
+    /// <remarks>コントロールが広くても一覧はタブと中身の実寸だけで決める。</remarks>
     [Fact]
-    internal void 一覧の幅は枠の幅と揃う()
-        => Assert.Equal(320, ColorSelectorControl.ResolveFlyoutWidth(
+    internal void 一覧の幅はコントロールの幅を使わない()
+        => Assert.Equal(0, ColorSelectorControl.ResolveFlyoutWidth(
             frameWidth: 320,
             showTabStrip: false,
             tabs: [],
@@ -437,7 +437,7 @@ public class ColorSelectorControlTests
             frameWidth, showTabStrip: false, tabs: [], contentWidth: 500 + 28); // 一覧の余白 28 を足す
 
         Assert.Equal(528, width);
-        Assert.Equal(frameWidth, ColorSelectorControl.ResolveFlyoutWidth(
+        Assert.Equal(0, ColorSelectorControl.ResolveFlyoutWidth(
             frameWidth, showTabStrip: false, tabs: [], contentWidth: 0));
     }
 
@@ -495,13 +495,18 @@ public class ColorSelectorControlTests
         foreach (var count in (int[])[2, 3, 4, 5, 6])
         {
             var repeated = Enumerable.Repeat(tabs, count).SelectMany(static list => list).Take(count).ToArray();
-            var width = ColorSelectorControl.ResolveFlyoutWidth(
+            var width320 = ColorSelectorControl.ResolveFlyoutWidth(
                 frameWidth: 320,
                 showTabStrip: true,
                 tabs: repeated,
                 contentWidth: 0);
+            var width120 = ColorSelectorControl.ResolveFlyoutWidth(
+                frameWidth: 120,
+                showTabStrip: true,
+                tabs: repeated,
+                contentWidth: 0);
 
-            Assert.True(width >= 320);
+            Assert.Equal(width320, width120);
         }
     }
 

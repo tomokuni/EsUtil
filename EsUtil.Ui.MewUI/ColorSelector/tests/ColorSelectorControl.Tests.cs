@@ -367,9 +367,10 @@ public class ColorSelectorControlTests
 
         control.RefreshList();
 
-        // 枠が広いときは一覧も枠に揃い、枠が狭いときは内容（ここでは測れないため 0）に揃う
-        Assert.Equal(400d, ColorSelectorControl.ResolveFlyoutWidth(400, tabs, double.PositiveInfinity, showTabTitles: false));
-        Assert.Equal(120d, ColorSelectorControl.ResolveFlyoutWidth(120, tabs, double.PositiveInfinity, showTabTitles: false));
+        // コントロールが広くても一覧はタブと中身の実寸だけで決める
+        var width400 = ColorSelectorControl.ResolveFlyoutWidth(400, tabs, double.PositiveInfinity, showTabTitles: false);
+        var width120 = ColorSelectorControl.ResolveFlyoutWidth(120, tabs, double.PositiveInfinity, showTabTitles: false);
+        Assert.Equal(width400, width120);
         Assert.Equal(minWidth, control.MinWidth);
     }
 
@@ -394,7 +395,7 @@ public class ColorSelectorControlTests
 
         var width = ColorSelectorControl.ResolveFlyoutWidth(120, tabs, double.PositiveInfinity, showTabTitles: true);
 
-        Assert.True(width >= 120);
+        Assert.True(width > 0);
         Assert.True(width <= 205);
     }
 
@@ -413,7 +414,7 @@ public class ColorSelectorControlTests
 
         control.RefreshList();
 
-        // タブは 3 つ（代表色 / 色名 / ColorPicker）で、題名ごとの列幅に枠（入力欄）の幅を合わせる
+        // タブは 3 つ（代表色 / 色名 / ColorPicker）で、題名ごとの列幅に一覧の幅を合わせる
         var width = control.ResolveFlyoutWidth(control.CreateTabs());
         Assert.Equal(263d, width);
 

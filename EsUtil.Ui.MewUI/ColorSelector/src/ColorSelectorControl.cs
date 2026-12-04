@@ -34,8 +34,8 @@ namespace EsUtil.Ui.MewUI.ColorSelector;
 /// <see cref="ShowNamedColorTab"/> / <see cref="ShowPickerTab"/>）と <see cref="CustomTabs"/> からタブを作り、
 /// 開くたびに作り直す（空のタブは作らない）。 **タブの中身は選んだものだけを作る**（開いていない
 /// カラーピッカーのタブを作らない）。 タブが 1 つだけのときは <see cref="ShowTabTitles"/> で
-/// 題名の行を隠せる。 一覧を開いてもコントロールの幅は変えない（一覧だけを、枠・タブの行・項目の
-/// うち最も広い幅へ広げる）。 一覧はポップアップの幅いっぱいに置き、**スクロール バーを右端へ**そろえる。
+/// 題名の行を隠せる。 一覧を開いてもコントロールの幅は変えない（一覧だけを、タブの行・項目の
+/// うち最も広い幅へ広げ、コントロールの幅は一覧へ引き継がない）。 一覧はポップアップの幅いっぱいに置き、**スクロール バーを右端へ**そろえる。
 /// タブの行は**題名の実寸に合う列**へ並べるため、短い題名だけが無駄に広がらず、
 /// 狭い一覧では最長の題名幅へ全タブを揃え、題名を省略しない。
 /// </remarks>
@@ -162,6 +162,9 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>入力欄の左に出す現在色の四角（「■ + 色名」に見せる）。</summary>
     private readonly Border _swatch;
 
+    /// <summary>標準のコンボボックスの右端に重ねる透明な展開操作領域。</summary>
+    private readonly Border _toggleArea;
+
     /// <summary>カラーピッカー（自身のドロップダウンを開くためのアンカーを兼ねる）。</summary>
     private readonly ColorPicker _picker;
 
@@ -248,7 +251,19 @@ public sealed class ColorSelectorControl : Grid
             ChangeOnWheel = false,
         };
         _combo.Focusable(false);
-        _combo.MouseDown += OnComboMouseDown;
+        _combo.IsHitTestVisible = false;
+
+        // 標準のコンボボックスは項目を持たないため、右端だけに透明な操作領域を重ねる。
+        // コンボボックス自身へ MouseDown を寄せる方式は、テキスト入力との重なりで
+        // 実クリックのときに届かないことがあるため、操作領域を最上位へ置く。
+        _toggleArea = new Border
+        {
+            Width = ToggleAreaWidth,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Stretch,
+            Background = MewColor.Transparent,
+        };
+        _toggleArea.MouseUp += OnToggleAreaMouseUp;
 
         // 入力欄は 1 つの行に見せる（枠はコンボボックス、文字はその内側へ重ねたテキスト入力）。
         // 現在色の四角は**最後に重ねる**（コンボボックスとテキスト入力より手前に描く）。
@@ -269,6 +284,7 @@ public sealed class ColorSelectorControl : Grid
         row.Add(_combo);
         row.Add(_text);
         row.Add(_swatch);
+        row.Add(_toggleArea);
         Add(row);
 
         // カラーピッカーは**自身のドロップダウン**を使う（内容を自前のポップアップへ入れると
@@ -829,7 +845,7 @@ public sealed class ColorSelectorControl : Grid
     // 一覧（タブ付きのポップアップ）
     // ====================================================================
 
-    /// <summary>コンボボックスの展開ボタン（右端）が押されたときに、タブ付きのポップアップを出す。</summary>
+    /// <summary>透明な展開操作領域（右端）が押されたときに、タブ付きのポップアップを出す。</summary>
     /// <param name="e">マウスのイベント引数。</param>
     /// <remarks>
     /// <b>標準の一覧を開かせない</b>: コンボボックスは入力を処理する前に <c>MouseDown</c> を通知するため、<br/>
@@ -838,15 +854,9 @@ public sealed class ColorSelectorControl : Grid
     /// <b>右端の展開ボタンの範囲だけを自前で扱う</b>: 文字を扱う左側は標準の入力のまま残す。<br/>
     /// <b>表示は入力の処理の後へ回す</b>: 押下の処理中に開くと、同じ押下で閉じ直されることがある。
     /// </remarks>
-    private void OnComboMouseDown(MouseEventArgs e)
+    private void OnToggleAreaMouseUp(MouseEventArgs e)
     {
         if (e.Button != MouseButton.Left)
-        {
-            return;
-        }
-
-        // 押下位置はコンボボックス自身の座標で受ける（右端 30 DIP が展開ボタン）
-        if (e.GetPosition(_combo).X < _combo.Bounds.Width - ToggleAreaWidth)
         {
             return;
         }
@@ -857,7 +867,7 @@ public sealed class ColorSelectorControl : Grid
 
     /// <summary>キーボードの展開操作（Alt+↓ / F4）でタブ付きのポップアップを出す。</summary>
     /// <param name="e">キーのイベント引数。</param>
-    /// <remarks>標準の一覧は開かせない（<see cref="OnComboMouseDown"/> と同じ一覧を出す）。</remarks>
+    /// <remarks>標準の一覧は開かせない（<see cref="OnToggleAreaMouseUp"/> と同じ一覧を出す）。</remarks>
     private void OnTextKeyDown(KeyEventArgs e)
     {
         var altDown = e.Key == Key.Down && e.AltKey;
@@ -882,7 +892,10 @@ public sealed class ColorSelectorControl : Grid
             && Application.Current is { } app
             && app.Dispatcher is { } dispatcher)
         {
-            dispatcher.BeginInvoke(DispatcherPriority.Background, ShowList);
+            dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+            {
+                dispatcher.BeginInvoke(DispatcherPriority.Background, ShowList);
+            });
             return;
         }
 
@@ -957,8 +970,8 @@ public sealed class ColorSelectorControl : Grid
         _tabStrip.Clear();
         _body.Clear();
 
-        // 幅は**タブと中身を作る前に決める**（枠・タブの行・一覧の内容のうち最も広いもの）。
-        // 決めずに置くとタブの行だけが広がり、スクロール バーがポップアップの途中に出る
+        // 幅は**タブと中身を作る前に決める**（タブの行・一覧の内容のうち最も広いもの。 コントロールの幅は含めない）。
+        // 決めずに置くとタブの行だけが広がり、スクロール バーがポップアップの途中に出る。 コントロールの幅は含めない。
         _listWidth = ResolveFlyoutWidth(tabs);
         _body.Width = tabs.Count == 0 ? double.NaN : _listWidth;
 
@@ -1382,7 +1395,7 @@ public sealed class ColorSelectorControl : Grid
         => ResolveFlyoutWidth(Bounds.Width, tabs, PopupMaxWidth, ShowTabTitles);
 
     /// <summary>一覧（ポップアップ）の幅を求める。</summary>
-    /// <param name="frameWidth">枠（入力欄）の幅（DIP）。</param>
+    /// <param name="frameWidth">互換用の引数。 コントロールの幅を一覧へ含めないため、値を使わない。</param>
     /// <param name="tabs">開くタブ。</param>
     /// <param name="maxWidth">ポップアップに使える幅の上限（DIP。 無い場合は <see cref="double.PositiveInfinity"/>）。</param>
     /// <param name="showTabTitles">タブが 1 つでも題名の行を出すかどうか。</param>
@@ -1400,8 +1413,9 @@ public sealed class ColorSelectorControl : Grid
         double maxWidth,
         bool showTabTitles)
     {
+        _ = frameWidth;
         var showTabs = tabs.Count > 1 || showTabTitles;
-        var width = frameWidth;
+        var width = 0.0;
         var tabWidth = 0.0;
         if (showTabs)
         {
