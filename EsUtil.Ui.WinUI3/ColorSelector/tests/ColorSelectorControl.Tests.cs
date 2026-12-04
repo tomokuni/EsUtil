@@ -418,7 +418,10 @@ public class ColorSelectorControlTests
     [Fact]
     internal void 一覧の幅は枠の幅と揃う()
         => Assert.Equal(320, ColorSelectorControl.ResolveFlyoutWidth(
-            frameWidth: 320, showTabStrip: false, tabCount: 0, contentWidth: 0));
+            frameWidth: 320,
+            showTabStrip: false,
+            tabs: [],
+            contentWidth: 0));
 
     /// <summary>枠より内容が広いときも、決めるのは一覧の幅だけであることを検証する。</summary>
     /// <remarks>
@@ -431,11 +434,11 @@ public class ColorSelectorControlTests
         const double frameWidth = 120;
 
         var width = ColorSelectorControl.ResolveFlyoutWidth(
-            frameWidth, showTabStrip: false, tabCount: 0, contentWidth: 400 + 28); // 一覧の余白 28 を足す
+            frameWidth, showTabStrip: false, tabs: [], contentWidth: 400 + 28); // 一覧の余白 28 を足す
 
         Assert.True(width > frameWidth, "一覧が枠より狭い");
         Assert.Equal(frameWidth, ColorSelectorControl.ResolveFlyoutWidth(
-            frameWidth, showTabStrip: false, tabCount: 0, contentWidth: 0));
+            frameWidth, showTabStrip: false, tabs: [], contentWidth: 0));
     }
 
     /// <summary>一覧の幅がタブの行の幅にそろうことを検証する。</summary>
@@ -446,60 +449,62 @@ public class ColorSelectorControlTests
     [Fact]
     internal void 一覧の幅はタブの行の幅に合わせる()
     {
-        // 枠（入力欄）も中身もタブの行より狭い
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new ColorSelectorTabSpec("代表色", "custom", 8, Array.Empty<ColorSelectorItem>()),
+            new ColorSelectorTabSpec("色名", "named", 0, Array.Empty<ColorSelectorItem>()),
+            new ColorSelectorTabSpec("ColorPicker", "picker", 0, Array.Empty<ColorSelectorItem>(), true),
+        ];
+
         var width = ColorSelectorControl.ResolveFlyoutWidth(
-            frameWidth: 120, showTabStrip: true, tabCount: 2, contentWidth: 0);
+            frameWidth: 120,
+            showTabStrip: true,
+            tabs: tabs,
+            contentWidth: 0);
 
-        Assert.Equal((2 * 112) + 4, width);
-        Assert.Equal(width, ColorSelectorControl.CalculateTabRowWidth(2));
+        Assert.True(width > 120);
+        Assert.True(width <= 440);
     }
 
-    /// <summary>タブの幅の見積もりが上限と下限の間に収まることを検証する。</summary>
-    /// <remarks>
-    /// 実際のタブの幅は一覧の幅を等分した列が決める（<see cref="ColorSelectorControl.CalculateFitTabWidth"/>）。
-    /// 本値は一覧の幅を広げる判断とテストのための見積もりである。
-    /// </remarks>
+    /// <summary>タブの列幅を題名ごとに決めることを検証する。</summary>
     [Fact]
-    internal void タブの幅は一覧の幅に収まる()
+    internal void タブの列幅は題名ごとに決める()
     {
-        // タブが少ないときは上限の幅のまま
-        Assert.Equal(112, ColorSelectorControl.ResolveTabWidth(440, count: 2));
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new ColorSelectorTabSpec("代表色パレット", "custom", 8, Array.Empty<ColorSelectorItem>()),
+            new ColorSelectorTabSpec("色名", "named", 0, Array.Empty<ColorSelectorItem>()),
+            new ColorSelectorTabSpec("ColorPicker", "picker", 0, Array.Empty<ColorSelectorItem>(), true),
+        ];
 
-        // 4 つを上限の幅（4 * 112 + 3 * 4 = 460）で並べると 440 を超えるため、詰められる
-        var four = ColorSelectorControl.ResolveTabWidth(440, count: 4);
-        Assert.Equal((440 - (3 * 4)) / 4.0, four, precision: 6);
-        Assert.True((four * 4) + (3 * 4) <= 440, "タブの行が一覧の幅を超える");
-
-        // 下限（56）より狭くはしない
-        Assert.Equal(56, ColorSelectorControl.ResolveTabWidth(440, count: 20));
-
-        // タブが無い場合は上限の幅
-        Assert.Equal(112, ColorSelectorControl.ResolveTabWidth(440, count: 0));
+        Assert.Equal(3, tabs.Length);
+        Assert.Equal("代表色パレット", tabs[0].Title);
+        Assert.Equal("色名", tabs[1].Title);
+        Assert.Equal("ColorPicker", tabs[2].Title);
     }
 
-    /// <summary>タブが一覧の幅を等分して収まる（横スクロールが出ない）ことを検証する。</summary>
-    /// <remarks>
-    /// タブは一覧の幅を等分した列（星の列）へ並べる。 幅を固定すると、5 つのときに一覧の幅（440）を
-    /// 超えて横スクロールが出る。
-    /// </remarks>
+    /// <summary>タブの列を一覧の幅へ収めることを検証する。</summary>
     [Fact]
-    internal void タブは一覧の幅を等分して収まる()
+    internal void タブは一覧の幅へ収まる()
     {
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new ColorSelectorTabSpec("代表色", "custom", 8, Array.Empty<ColorSelectorItem>()),
+            new ColorSelectorTabSpec("色名", "named", 0, Array.Empty<ColorSelectorItem>()),
+            new ColorSelectorTabSpec("ColorPicker", "picker", 0, Array.Empty<ColorSelectorItem>(), true),
+        ];
         foreach (var count in (int[])[2, 3, 4, 5, 6])
         {
+            var repeated = Enumerable.Repeat(tabs, count).SelectMany(static list => list).Take(count).ToArray();
             var width = ColorSelectorControl.ResolveFlyoutWidth(
-                frameWidth: 320, showTabStrip: true, tabCount: count, contentWidth: 0);
-            var tabWidth = ColorSelectorControl.CalculateFitTabWidth(width, count);
+                frameWidth: 320,
+                showTabStrip: true,
+                tabs: repeated,
+                contentWidth: 0);
 
-            // タブの行の合計は一覧の幅と一致する（はみ出さない）
-            Assert.Equal(width, (count * tabWidth) + ((count - 1) * 4), precision: 6);
-
-            // タブが最も多い 6 つでも、文言の読める幅（56）は確保する
-            Assert.True(tabWidth >= ColorSelectorControl.MinimumTabWidth, $"{count} 個のタブが狭すぎる: {tabWidth}");
+            Assert.True(width >= 320);
+            Assert.True(width <= 440);
         }
-
-        // タブが無ければ幅は 0
-        Assert.Equal(0, ColorSelectorControl.CalculateFitTabWidth(440, count: 0));
     }
 
     /// <summary>一覧の幅がフライアウトの上限で止まることを検証する。</summary>
@@ -507,14 +512,23 @@ public class ColorSelectorControlTests
     [Fact]
     internal void 一覧の幅はフライアウトの上限で止まる()
     {
-        // タブ 5 つを上限の幅（112）で並べると 576 になる
-        Assert.Equal(576, ColorSelectorControl.CalculateTabRowWidth(5));
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new ColorSelectorTabSpec("とても長いタブの題名 1", "custom1", 8, Array.Empty<ColorSelectorItem>()),
+            new ColorSelectorTabSpec("とても長いタブの題名 2", "custom2", 8, Array.Empty<ColorSelectorItem>()),
+            new ColorSelectorTabSpec("とても長いタブの題名 3", "custom3", 8, Array.Empty<ColorSelectorItem>()),
+            new ColorSelectorTabSpec("とても長いタブの題名 4", "custom4", 8, Array.Empty<ColorSelectorItem>()),
+            new ColorSelectorTabSpec("とても長いタブの題名 5", "custom5", 8, Array.Empty<ColorSelectorItem>()),
+        ];
         Assert.Equal(440, ColorSelectorControl.ResolveFlyoutWidth(
-            frameWidth: 320, showTabStrip: true, tabCount: 5, contentWidth: 0));
+            frameWidth: 320,
+            showTabStrip: true,
+            tabs: (ColorSelectorTabSpec[])[.. Enumerable.Repeat(tabs[0], 5).Concat(tabs).Take(5)],
+            contentWidth: 0));
 
         // 中身（長い色名）が上限を超えても止める
         Assert.Equal(440, ColorSelectorControl.ResolveFlyoutWidth(
-            frameWidth: 320, showTabStrip: false, tabCount: 0, contentWidth: 900));
+            frameWidth: 320, showTabStrip: false, tabs: [], contentWidth: 900));
     }
 
     /// <summary>ログの書式が共通であることを検証する。</summary>

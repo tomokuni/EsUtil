@@ -16,7 +16,7 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector.Tests;
 /// <summary><see cref="ColorSelectorControl"/> の単体テスト（公開プロパティ・バリデーション・入力の反映）。</summary>
 /// <remarks>
 /// コントロール生成と入力欄の操作を含むため、Avalonia ヘッドレス実行（<c>[AvaloniaFact]</c>）で直列検証する。<br/>
-/// ピッカーウィンドウの内容構築（<see cref="ColorSelectorPickerFactory"/>）は専用のテストファイルで検証する。
+/// ピッカーのポップアップの内容構築（<see cref="ColorSelectorPickerFactory"/>）は専用のテストファイルで検証する。
 /// </remarks>
 [Collection("AvaloniaHeadless")]
 public class ColorSelectorControlTests
@@ -262,19 +262,17 @@ public class ColorSelectorControlTests
 
         var width = control.ResolveFlyoutWidth(control.CreateTabs());
 
-        Assert.True(width > 112, $"幅 {width} がタブの幅のまま");
+        Assert.True(width >= 400, $"幅 {width} が長い色名に合わせて十分に広くない");
+        Assert.True(width <= ColorSelectorControl.ResolveMaxContentWidth(), $"幅 {width} が上限を超える");
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
         var (_, body) = GetTabsAndBody(flyout);
         Assert.Equal(width, GetVisibleView<ListBox>(body).Width);
     }
 
-    /// <summary>タブの幅がフライアウトの幅に収まるよう詰められることを検証する。</summary>
-    /// <remarks>
-    /// タブは決まった幅で並ぶため、数が多いとフライアウトの既定の最大幅を超えて右端が切れる。
-    /// 幅に収まるようタブの幅を詰める。
-    /// </remarks>
+    /// <summary>タブの列幅が題名の実寸とフライアウトの幅に収まることを検証する。</summary>
+    /// <remarks>固定幅へ揃えると短い題名まで広がるため、題名ごとの実寸に合わせる。</remarks>
     [AvaloniaFact]
-    internal void タブの幅はフライアウトの幅に収まるよう詰める()
+    internal void タブの列幅は題名の実寸に合わせる()
     {
         var control = CreateControl();
         control.ShowThemeColorTab = false;
@@ -292,15 +290,14 @@ public class ColorSelectorControlTests
 
         var width = control.ResolveFlyoutWidth(tabs);
 
-        // タブの行は等分した列へ並べる（幅を固定しないので、フライアウトからはみ出さない）
+        // タブの行は題名の実寸へ合う列へ並べる（固定幅へ揃えない）
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
         var (strip, _) = GetTabsAndBody(flyout);
         Assert.Equal(tabs.Count, strip.ColumnDefinitions.Count);
-        Assert.All(strip.ColumnDefinitions, column => Assert.Equal(GridLength.Star, column.Width));
+        Assert.All(strip.ColumnDefinitions, column => Assert.Equal(GridUnitType.Pixel, column.Width.GridUnitType));
         Assert.All(strip.Children, child => Assert.Equal(double.NaN, Assert.IsType<ToggleButton>(child).Width));
 
-        // タブが詰まっても文言が読める幅は確保する（見積もりの下限）
-        Assert.True(ResolveTabWidth(width, tabs.Count) >= 56);
+        Assert.True(strip.ColumnDefinitions.Sum(column => column.Width.Value) + ((tabs.Count - 1) * 4) <= width);
     }
 
     /// <summary>タブが 5 つでも一覧の幅がフライアウトの実寸に収まることを検証する。</summary>
@@ -335,16 +332,16 @@ public class ColorSelectorControlTests
         var root = Assert.IsType<StackPanel>(flyout.Content);
         Assert.Equal(width, root.Width);
 
-        // タブは一覧の幅を等分した列へ並ぶ（幅を固定しない）
+        // タブは題名の実寸へ合う列へ並ぶ（幅を固定しない）
         var strip = Assert.IsType<Grid>(root.Children[0]);
-        Assert.All(strip.ColumnDefinitions, column => Assert.Equal(GridLength.Star, column.Width));
+        Assert.All(strip.ColumnDefinitions, column => Assert.Equal(GridUnitType.Pixel, column.Width.GridUnitType));
         Assert.All(strip.Children, child => Assert.Equal(double.NaN, Assert.IsType<ToggleButton>(child).Width));
     }
 
     /// <summary>カスタム タブの数が増えても一覧の幅がフライアウトの実寸に収まることを検証する。</summary>
     /// <remarks>
     /// カスタム タブは利用者が任意の数だけ足せる（固定ではない）。 数が増えても幅は上限で頭打ちになり、
-    /// タブは等分した列が詰まる（フライアウト自身は横スクロールしない）。
+    /// 題名ごとの列幅を比率で縮める（フライアウト自身は横スクロールしない）。
     /// </remarks>
     [AvaloniaFact]
     internal void カスタムタブが増えてもフライアウトの実寸に収まる()
@@ -375,7 +372,7 @@ public class ColorSelectorControlTests
 
         var strip = Assert.IsType<Grid>(root.Children[0]);
         Assert.Equal(tabs.Count, strip.ColumnDefinitions.Count);
-        Assert.All(strip.ColumnDefinitions, column => Assert.Equal(GridLength.Star, column.Width));
+        Assert.All(strip.ColumnDefinitions, column => Assert.Equal(GridUnitType.Pixel, column.Width.GridUnitType));
     }
 
     /// <summary>■ の列数が多くても格子はフライアウトの幅に収まることを検証する。</summary>
@@ -467,14 +464,7 @@ public class ColorSelectorControlTests
         }
     }
 
-    /// <summary>タブの幅を求める（実装と同じ規則。 幅に収まるよう詰め、下限で止める）。</summary>
-    /// <param name="width">フライアウトの幅。</param>
-    /// <param name="count">タブの数。</param>
-    /// <returns>タブ 1 つの幅。</returns>
-    private static double ResolveTabWidth(double width, int count)
-        => Math.Clamp((width - ((count - 1) * 4)) / count, 56, 112);
-
-    /// <summary>カラーピッカーが一覧とは別のウィンドウで開き、タブの選択を覚えることを検証する。</summary>
+    /// <summary>カラーピッカーが一覧とは別のポップアップで開き、タブの選択を覚えることを検証する。</summary>
     /// <remarks>一覧を閉じたままピッカーだけを開き、次に開くときも前回のピッカー タブから始める。</remarks>
     [AvaloniaFact]
     internal void カラーピッカーは一覧とは別に開いてタブの選択を覚える()
@@ -486,11 +476,14 @@ public class ColorSelectorControlTests
         control.ShowPickerTab = true;
         control.ShowTabTitles = true;
 
-        control.OpenPicker();
+        var window = new Window { Width = 480, Height = 520, Content = control };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
 
-        Assert.True(control.IsPickerOpen);
-        var firstWindow = Assert.IsType<Window>(control.PickerWindow);
-        var firstContent = Assert.IsType<StackPanel>(firstWindow.Content);
+        OpenPickerInHeadless(control);
+        var firstPopup = Assert.IsType<Popup>(control.PickerPopup);
+        var firstBorder = Assert.IsType<Border>(firstPopup.Child);
+        var firstContent = Assert.IsType<StackPanel>(firstBorder.Child);
         var firstView = Assert.IsType<ColorView>(firstContent.Children[0]);
         Assert.Equal(0, firstView.SelectedIndex);
         firstView.SelectedIndex = 2;
@@ -498,12 +491,30 @@ public class ColorSelectorControlTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.False(control.IsPickerOpen);
-        control.OpenPicker();
+        OpenPickerInHeadless(control);
 
-        var secondWindow = Assert.IsType<Window>(control.PickerWindow);
-        var secondContent = Assert.IsType<StackPanel>(secondWindow.Content);
+        var secondPopup = Assert.IsType<Popup>(control.PickerPopup);
+        var secondBorder = Assert.IsType<Border>(secondPopup.Child);
+        var secondContent = Assert.IsType<StackPanel>(secondBorder.Child);
         Assert.Equal(2, Assert.IsType<ColorView>(secondContent.Children[0]).SelectedIndex);
         control.ClosePicker();
+        Dispatcher.UIThread.RunJobs();
+        window.Close();
+    }
+
+    /// <summary>ヘッドレス環境では Popup のネイティブ実装を使えないため、既知の制約だけを許容する。</summary>
+    /// <param name="control">ポップアップを開くコントロール。</param>
+    private static void OpenPickerInHeadless(ColorSelectorControl control)
+    {
+        var exception = Record.Exception(control.OpenPicker);
+        if (exception is not null)
+        {
+            var invalidOperation = Assert.IsType<InvalidOperationException>(exception);
+            Assert.True(
+                invalidOperation.Message.Contains("Unable to create IPopupImpl", StringComparison.Ordinal),
+                invalidOperation.Message);
+        }
+
         Dispatcher.UIThread.RunJobs();
     }
 

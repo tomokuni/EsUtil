@@ -25,7 +25,7 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 /// <see cref="EsUtil.Platform.Core.Palette"/>（<see cref="ColorString"/> / <see cref="ColorEntry"/> /
 /// <see cref="ColorValidation"/>）が単一所有する。 本クラスは要素の組み立てと、入力と状態の同期だけを行う。<br/>
 /// <b>ツールチップ</b>: 入力欄には「色名+不透明度」と「<c>#AARRGGBB</c>」の 2 行を出す。<br/>
-/// <b>カラーピッカー</b>は「ColorPicker」タブから標準ボーダーと背景を持つ別ウィンドウへ出す（一覧は閉じ、ウィンドウ外・キャンセル・OKで閉じても一覧を再表示しない）。<br/>
+/// <b>カラーピッカー</b>は「ColorPicker」タブから標準ボーダーと背景を持つ別ポップアップへ出す（一覧は閉じ、外側・キャンセル・OKで閉じても一覧を再表示しない）。<br/>
 /// <br/>
 /// **公開 API 一覧**:<br/>
 /// - コンストラクタ: <see cref="ColorSelectorControl()"/><br/>
@@ -94,14 +94,14 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>開いている一覧（タブ付きのフライアウト）。 閉じるまで保持する。</summary>
     private Flyout? _flyout;
 
-    /// <summary>開いているカラーピッカーのウィンドウ。 一覧とは別の上位面として保持する。</summary>
-    private Window? _pickerWindow;
+    /// <summary>開いているカラーピッカーのポップアップ。 一覧とは別の上位面として保持する。</summary>
+    private Popup? _pickerPopup;
 
-    /// <summary>カラーピッカーのウィンドウが開いているかを取得する（テストおよび内部配線用）。</summary>
-    internal bool IsPickerOpen => _pickerWindow?.IsVisible == true;
+    /// <summary>カラーピッカーのポップアップが開いているかを取得する（テストおよび内部配線用）。</summary>
+    internal bool IsPickerOpen => _pickerPopup?.IsOpen == true;
 
-    /// <summary>カラーピッカーのウィンドウを取得する（テストおよび内部配線用）。</summary>
-    internal Window? PickerWindow => _pickerWindow;
+    /// <summary>カラーピッカーのポップアップを取得する（テストおよび内部配線用）。</summary>
+    internal Popup? PickerPopup => _pickerPopup;
 
     /// <summary>最後に有効だった色（無効な入力の復帰先）。</summary>
     private string? _lastValidColor;
@@ -181,7 +181,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>一覧の「ColorPicker」タブを表示するかどうかを取得または設定する。</summary>
     /// <value>表示する場合は true（既定）。</value>
-    /// <remarks>タブを開くと一覧を閉じ、カラーピッカー（<c>ColorView</c>）を別のウィンドウへ表示する。</remarks>
+    /// <remarks>タブを開くと一覧を閉じ、カラーピッカー（<c>ColorView</c>）を別のポップアップへ表示する。</remarks>
     public bool ShowPickerTab { get; set; } = true;
 
     /// <summary>一覧の「テーマカラー」タブを表示するかどうかを取得または設定する。</summary>
@@ -396,11 +396,11 @@ public sealed partial class ColorSelectorControl : UserControl
         flyout.ShowAt(_combo);
     }
 
-    /// <summary>カラーピッカーを一覧とは別のウィンドウへ開く。</summary>
-    /// <remarks>一覧を閉じてから開き、ウィンドウを閉じても一覧を再表示しない。</remarks>
+    /// <summary>カラーピッカーを一覧とは別のポップアップへ開く。</summary>
+    /// <remarks>一覧を閉じてから開き、外クリック・キャンセル・OKで閉じても一覧を再表示しない。</remarks>
     internal void OpenPicker()
     {
-        if (_pickerWindow is not null)
+        if (_pickerPopup is not null)
         {
             return;
         }
@@ -408,16 +408,14 @@ public sealed partial class ColorSelectorControl : UserControl
         _flyout?.Hide();
         Logger.LogOpenPicker(SelectedColor);
 
-        var window = new Window
+        var border = new Border
         {
-            Title = "ColorPicker",
-            WindowDecorations = WindowDecorations.Full,
-            ShowInTaskbar = false,
-            CanResize = false,
-            Topmost = true,
-            SizeToContent = SizeToContent.WidthAndHeight,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Content = ColorSelectorPickerFactory.CreateContent(
+            Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF3, 0xF3)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0x68, 0x68, 0x68)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(8),
+            Child = ColorSelectorPickerFactory.CreateContent(
                 SelectedColor,
                 Logger,
                 value =>
@@ -432,37 +430,39 @@ public sealed partial class ColorSelectorControl : UserControl
                 ColorSelectorPickerFactory.ColorViewMinWidth),
         };
 
-        window.Deactivated += (_, _) => ClosePicker();
-
-        window.Closed += (_, _) =>
+        var popup = new Popup
         {
-            if (ReferenceEquals(_pickerWindow, window))
+            PlacementTarget = _combo,
+            Placement = PlacementMode.Bottom,
+            IsLightDismissEnabled = true,
+            OverlayDismissEventPassThrough = false,
+            WindowManagerAddShadowHint = true,
+            ShouldUseOverlayLayer = true,
+            Child = border,
+        };
+
+        popup.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_pickerPopup, popup))
             {
-                _pickerWindow = null;
+                _pickerPopup = null;
             }
         };
 
-        _pickerWindow = window;
-        if (TopLevel.GetTopLevel(this) is Window owner)
-        {
-            window.Show(owner);
-        }
-        else
-        {
-            window.Show();
-        }
+        _pickerPopup = popup;
+        popup.Open();
     }
 
-    /// <summary>カラーピッカーのウィンドウを閉じる（テストおよび内部配線用）。</summary>
+    /// <summary>カラーピッカーのポップアップを閉じる（テストおよび内部配線用）。</summary>
     internal void ClosePicker()
     {
-        if (_pickerWindow is not { } window)
+        if (_pickerPopup is not { } popup)
         {
             return;
         }
 
-        _pickerWindow = null;
-        window.Close();
+        _pickerPopup = null;
+        popup.Close();
     }
 
     /// <summary>入力欄（コンボボックス）の文字サイズを反映する。</summary>
@@ -827,9 +827,6 @@ public sealed partial class ColorSelectorControl : UserControl
         Logger.LogLostFocus(color, valid || hasLastValid);
     }
 
-    /// <summary>一覧の上部に置くタブの幅（DIP。 タブが少ないときに広げる上限）。</summary>
-    private const double CategoryTabWidth = 112;
-
     /// <summary>一覧の最大の高さ（DIP）。</summary>
     private const double ListMaxHeight = 360;
 
@@ -847,8 +844,8 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>タブ（<see cref="ToggleButton"/>）。</returns>
     /// <remarks>
     /// 片方だけが選ばれるよう、切り替えは一覧を開く処理の <c>ApplyTab</c> が両方の状態を書く。<br/>
-    /// <b>幅は指定しない</b>: タブの行は均等な列へ並べるため、幅は列が決める（幅を固定すると
-    /// タブが多いときにフライアウトからはみ出して横スクロールが出る）。<br/>
+    /// <b>幅は指定しない</b>: タブの行は題名の実寸へ合う列へ並べるため、幅は列が決める（幅を固定すると
+    /// 短い題名まで広がる）。 狭い一覧では列を比率で縮める。<br/>
     /// <b>文言は省略記号で切る</b>: 詰めたときに文字が途中で切れて読めなくなるのを防ぐ。
     /// </remarks>
     private static ToggleButton CreateCategoryTab(string text) => new()
@@ -872,19 +869,21 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>タブの内側の余白（DIP。 詰めて文字の入る幅を稼ぐ）。</summary>
     private static readonly Thickness s_categoryTabPadding = new(4, 2);
 
-    /// <summary>タブの行を作る（タブを均等な列へ並べる）。</summary>
-    /// <param name="count">タブの数。</param>
+    /// <summary>タブの行を作る（題名の実寸に合う列へ並べる）。</summary>
+    /// <param name="tabs">並べるタブ。</param>
+    /// <param name="availableWidth">タブの行に使える幅（DIP）。</param>
     /// <returns>タブの行。</returns>
     /// <remarks>
-    /// <b>幅は列に任せる</b>: 列を等分にすると、タブが増えても行の幅は変わらず、フライアウトからはみ出さない
-    /// （幅を固定すると横スクロールが出る）。
+    /// <b>各タブは題名の実寸へ合わせる</b>: 固定幅へ揃えると、短い題名まで無駄に広がる。
+    /// 狭い一覧では全体の幅へ比率で縮める。
     /// </remarks>
-    private static Grid CreateTabStrip(int count)
+    private static Grid CreateTabStrip(IReadOnlyList<ColorSelectorTabSpec> tabs, double availableWidth)
     {
         var strip = new Grid { ColumnSpacing = TabSpacing };
-        for (var i = 0; i < count; i++)
+        var widths = ResolveTabColumnWidths(tabs, availableWidth);
+        for (var i = 0; i < widths.Count; i++)
         {
-            strip.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            strip.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(widths[i], GridUnitType.Pixel)));
         }
 
         return strip;
@@ -914,7 +913,7 @@ public sealed partial class ColorSelectorControl : UserControl
         // 幅は**固定しない**: カスタム タブの数・題名・一覧の内容に応じて変わり、上限だけがフライアウトの実寸になる。
         var width = ResolveFlyoutWidth(tabs);
 
-        var tabStrip = CreateTabStrip(tabs.Count);
+        var tabStrip = CreateTabStrip(tabs, width);
 
         // 中身へ**確定した幅**を与える（MinWidth では足りない）: フライアウトの外側の ScrollViewer は
         // 内容を横方向に無限幅で測るため、幅が確定していないとタブの行が自然幅まで広がり、
@@ -1049,10 +1048,39 @@ public sealed partial class ColorSelectorControl : UserControl
         var total = 0.0;
         foreach (var tab in tabs)
         {
-            total += Math.Max(CategoryTabWidth, MeasureTabTitle(tab.Title));
+            total += MeasureTabTitle(tab.Title);
         }
 
         return total + ((tabs.Count - 1) * TabSpacing);
+    }
+
+    /// <summary>各タブの題名の実寸に合う列幅を求める。</summary>
+    /// <param name="tabs">並べるタブ。</param>
+    /// <param name="availableWidth">タブの行に使える幅（DIP）。</param>
+    /// <returns>タブごとの列幅（DIP）。</returns>
+    private static IReadOnlyList<double> ResolveTabColumnWidths(IReadOnlyList<ColorSelectorTabSpec> tabs, double availableWidth)
+    {
+        if (tabs.Count == 0)
+        {
+            return [];
+        }
+
+        double[] widths = [.. tabs.Select(tab => MeasureTabTitle(tab.Title))];
+        var total = widths.Sum() + ((tabs.Count - 1) * TabSpacing);
+        if (total <= availableWidth)
+        {
+            return widths;
+        }
+
+        var availableForTabs = Math.Max(0, availableWidth - ((tabs.Count - 1) * TabSpacing));
+        var scale = availableForTabs / widths.Sum();
+        double[] scaled = [.. widths.Select(width => Math.Max(MinTabWidth, width * scale))];
+        if (scaled.Sum() + ((tabs.Count - 1) * TabSpacing) <= availableWidth)
+        {
+            return scaled;
+        }
+
+        return [.. widths.Select(_ => Math.Max(1, availableForTabs / tabs.Count))];
     }
 
     /// <summary>タブの題名に必要な幅（DIP）を求める。</summary>
@@ -1075,25 +1103,6 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>タブの枠線と内側の余白の幅（DIP）。</summary>
     private const double TabChromeWidth = 8;
 
-    /// <summary>タブの幅を求める（数を増やすほど詰める）。</summary>
-    /// <param name="width">フライアウトの中身の幅。</param>
-    /// <param name="count">タブの数。</param>
-    /// <returns>タブ 1 つの幅（DIP）。</returns>
-    /// <remarks>
-    /// <b>幅は列が決める</b>ため、本値は幅の見積もり（テスト）にだけ使う。
-    /// タブの行は等分した列へ並べるので、実際の幅はこの値以上にも以下にもならない範囲で自動的に決まる。
-    /// </remarks>
-    internal static double ResolveTabWidth(double width, int count)
-    {
-        if (count <= 0)
-        {
-            return CategoryTabWidth;
-        }
-
-        var fitting = (width - ((count - 1) * TabSpacing)) / count;
-        return Math.Clamp(fitting, MinTabWidth, CategoryTabWidth);
-    }
-
     /// <summary>一覧（フライアウト）の幅を求める。</summary>
     /// <param name="tabs">開くタブ。</param>
     /// <returns>幅（DIP）。 枠（入力欄）・タブの行・一覧の内容のうち最も広いもの（カラーピッカー専用幅を含めない。 上限あり）。</returns>
@@ -1109,7 +1118,7 @@ public sealed partial class ColorSelectorControl : UserControl
         var width = Bounds.Width;
         if (tabs.Count > 1 || ShowTabTitles)
         {
-            // **題名の実寸で幅を決める**: 固定の 1 タブ幅（112 DIP）で見積もると、題名が長いタブ
+            // **題名の実寸で幅を決める**: 固定の 1 タブ幅で見積もると、題名が長いタブ
             // （「ColorPicker」）が詰められて見切れる。
             width = Math.Max(width, ResolveTabStripWidth(tabs));
         }

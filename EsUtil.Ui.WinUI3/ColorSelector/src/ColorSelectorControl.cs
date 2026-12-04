@@ -44,11 +44,14 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>色の四角の一辺（DIP。 格子のセル）。</summary>
     internal const double SwatchCellSize = 32;
 
-    /// <summary>タブの幅の上限（DIP。 タブが少ないときに広げる上限）。</summary>
+    /// <summary>タブの題名を含む列幅の上限（DIP）。</summary>
     private const double CategoryTabWidth = 112;
 
+    /// <summary>タブ題名の左右の余白（DIP）。</summary>
+    private const double CategoryTabHorizontalPadding = 8;
+
     /// <summary>タブ 1 つ分の最小幅（DIP。 文言が読める下限）。</summary>
-    internal const double MinimumTabWidth = 56;
+    private const double MinimumTabWidth = 56;
 
     /// <summary>タブとタブの間の余白（DIP）。</summary>
     private const double TabSpacing = 4;
@@ -539,73 +542,104 @@ public sealed partial class ColorSelectorControl : UserControl
     /// </remarks>
     internal static bool ShouldShowTabStrip(int tabCount, bool showTabTitles) => tabCount > 1 || showTabTitles;
 
-    /// <summary>一覧（フライアウト）の幅を決める（枠・タブの行・中身のうち最も広いもの。 上限あり）。</summary>
+    /// <summary>題名の実寸を使って一覧（フライアウト）の幅を決める。</summary>
     /// <param name="frameWidth">枠（入力欄）の幅（DIP）。</param>
     /// <param name="showTabStrip">タブの行を出すかどうか。</param>
-    /// <param name="tabCount">タブの数。</param>
-    /// <param name="contentWidth">タブの中身のうち最も広いものの幅（DIP。 余白を含む）。</param>
+    /// <param name="tabs">並べるタブ。</param>
+    /// <param name="contentWidth">タブの中身のうち最も広いものの幅（DIP）。</param>
     /// <returns>一覧の幅（DIP）。</returns>
-    /// <remarks>
-    /// <b>タブの行も幅に含める</b>: 含めないと、タブの行だけが広がって一覧（とスクロール バー）が
-    /// フライアウトの途中で切れる。<br/>
-    /// <b>枠の幅は変えない</b>: 一覧を開くたびに枠が広がると、開閉のたびに周りのレイアウトが動く。
-    /// 一覧（ポップアップ）だけを広げる（コントロールの幅・最小幅は触らない）。<br/>
-    /// <b>上限で止める</b>: フライアウトの既定の最大幅を超えると右端（タブ）が切れる。
-    /// 超えた分は等分した列が均等に詰めて収める（<see cref="FlyoutMaxContentWidth"/>）。
-    /// </remarks>
-    internal static double ResolveFlyoutWidth(double frameWidth, bool showTabStrip, int tabCount, double contentWidth)
+    internal static double ResolveFlyoutWidth(
+        double frameWidth,
+        bool showTabStrip,
+        IReadOnlyList<ColorSelectorTabSpec> tabs,
+        double contentWidth)
     {
         var width = Math.Max(frameWidth, contentWidth);
         if (showTabStrip)
         {
-            width = Math.Max(width, CalculateTabRowWidth(tabCount));
+            width = Math.Max(width, ResolveTabStripWidth(tabs));
         }
 
         return Math.Min(width, FlyoutMaxContentWidth);
     }
 
-    /// <summary>タブの行が望む幅を決める（タブを上限の幅で並べたときの幅）。</summary>
-    /// <param name="tabCount">タブの数。</param>
-    /// <returns>タブの行の幅（DIP）。 タブが無い場合は 0。</returns>
-    /// <remarks>
-    /// <b>一覧の幅を広げるために使う</b>: タブが多いときは、この幅まで一覧を広げて文言の入る幅を稼ぐ
-    /// （上限は <see cref="FlyoutMaxContentWidth"/>）。 実際のタブは一覧の幅を等分した列へ並ぶため、
-    /// この幅を超えることはない（横スクロールは出ない）。
-    /// </remarks>
-    internal static double CalculateTabRowWidth(int tabCount)
-        => tabCount <= 0 ? 0 : (tabCount * CategoryTabWidth) + ((tabCount - 1) * TabSpacing);
-
-    /// <summary>タブの幅を見積もる（数を増やすほど詰める）。</summary>
-    /// <param name="width">一覧の幅（DIP）。</param>
-    /// <param name="count">タブの数。</param>
-    /// <returns>タブ 1 つの幅（DIP。 下限 <see cref="MinimumTabWidth"/> から上限
-    /// <see cref="CategoryTabWidth"/> まで）。</returns>
-    /// <remarks>
-    /// <b>幅は列が決める</b>: タブの行は一覧の幅を等分した列へ並べるため、本値は幅の見積もり（テスト）に
-    /// だけ使う。 実際の幅は <see cref="CalculateFitTabWidth"/> が返す値になる。
-    /// </remarks>
-    internal static double ResolveTabWidth(double width, int count)
+    /// <summary>タブの題名の実寸に合う行幅を求める。</summary>
+    /// <param name="tabs">並べるタブ。</param>
+    /// <returns>題名と間隔を含む幅（DIP）。</returns>
+    private static double ResolveTabStripWidth(IReadOnlyList<ColorSelectorTabSpec> tabs)
     {
-        if (count <= 0)
+        if (tabs.Count == 0)
         {
-            return CategoryTabWidth;
+            return 0;
         }
 
-        var fitting = (width - ((count - 1) * TabSpacing)) / count;
-        return Math.Clamp(fitting, MinimumTabWidth, CategoryTabWidth);
+        var total = tabs.Sum(tab => MeasureTabTitle(tab.Title));
+        return total + ((tabs.Count - 1) * TabSpacing);
     }
 
-    /// <summary>タブの行が実際に割り当てる 1 つ分の幅を決める（一覧の幅を等分した列の幅）。</summary>
-    /// <param name="width">一覧の幅（DIP）。</param>
-    /// <param name="count">タブの数。</param>
-    /// <returns>タブ 1 つの幅（DIP）。 タブが無い場合は 0。</returns>
-    /// <remarks>
-    /// <b>タブは一覧の幅からはみ出さない</b>: 幅を指定せず、等分した列（星の列）へ並べるため、
-    /// <c>count × 本値 + 間隔 × (count - 1)</c> は一覧の幅と一致する（横スクロールは出ない。 幅を固定すると
-    /// 5 つのときに一覧の幅を超える）。 狭くなった分は文言を省略記号で切る。
-    /// </remarks>
-    internal static double CalculateFitTabWidth(double width, int count)
-        => count <= 0 ? 0 : (width - ((count - 1) * TabSpacing)) / count;
+    /// <summary>各タブの題名の実寸に合う列幅を求める。</summary>
+    /// <param name="tabs">並べるタブ。</param>
+    /// <param name="availableWidth">タブの行に使える幅（DIP）。</param>
+    /// <returns>タブごとの列幅（DIP）。</returns>
+    private static IReadOnlyList<double> ResolveTabColumnWidths(
+        IReadOnlyList<ColorSelectorTabSpec> tabs,
+        double availableWidth)
+    {
+        if (tabs.Count == 0)
+        {
+            return Array.Empty<double>();
+        }
+
+        double[] widths = [.. tabs.Select(tab => MeasureTabTitle(tab.Title))];
+        var total = widths.Sum() + ((tabs.Count - 1) * TabSpacing);
+        if (total <= availableWidth)
+        {
+            return widths;
+        }
+
+        var availableForTabs = Math.Max(0, availableWidth - ((tabs.Count - 1) * TabSpacing));
+        var scale = widths.Sum() > 0
+            ? availableForTabs / widths.Sum()
+            : 0;
+        double[] scaled = [.. widths.Select(width => Math.Max(MinimumTabWidth, width * scale))];
+        if (scaled.Sum() + ((tabs.Count - 1) * TabSpacing) <= availableWidth)
+        {
+            return scaled;
+        }
+
+        return (double[])[.. widths.Select(_ => Math.Max(1, availableForTabs / tabs.Count))];
+    }
+
+    /// <summary>タブの題名に必要な幅（DIP）を求める。</summary>
+    /// <param name="title">題名。</param>
+    /// <returns>幅（DIP。 余白と枠を含む）。</returns>
+    private static double MeasureTabTitle(string title)
+    {
+        var textWidth = title.Length * CategoryTabFontSize * 0.6;
+        try
+        {
+            var probe = new TextBlock
+            {
+                Text = title,
+                FontSize = CategoryTabFontSize,
+            };
+            probe.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            textWidth = probe.DesiredSize.Width;
+        }
+        catch (System.Runtime.InteropServices.COMException)
+        {
+            // テストや XAML ランタイムを使わない環境では近似幅を使う。
+        }
+        catch (InvalidOperationException)
+        {
+            // テストや XAML ランタイムを使わない環境では近似幅を使う。
+        }
+
+        return Math.Clamp(
+            textWidth + CategoryTabHorizontalPadding,
+            MinimumTabWidth,
+            CategoryTabWidth);
+    }
 
     /// <summary>一覧タブの中身のうち最も広いものの幅を測る（カラーピッカーの幅は含めない）。</summary>
     /// <param name="tabs">測るタブ。</param>
@@ -819,10 +853,10 @@ public sealed partial class ColorSelectorControl : UserControl
 
         // 一覧の幅は**開く前に決める**（枠・タブの行・中身のうち最も広いもの）。
         // 決めずに置くとタブの行だけが広がり、スクロール バーがフライアウトの途中に出る
-        var width = ResolveFlyoutWidth(ActualWidth, showTabStrip, tabs.Count, MeasureWidestTabContent(tabs));
+        var width = ResolveFlyoutWidth(ActualWidth, showTabStrip, tabs, MeasureWidestTabContent(tabs));
 
-        // タブは等分した列へ並べる（幅を固定すると、数が多いときに一覧の幅を超えて横スクロールが出る）
-        var tabStrip = CreateTabStrip(tabs.Count);
+        // タブは題名の実寸に合う列へ並べる（固定幅へ揃えると短い題名まで広がる）
+        var tabStrip = CreateTabStrip(tabs, width);
         var body = new Grid { MinWidth = width };
         var panel = new StackPanel { Spacing = 6 };
 
@@ -1149,8 +1183,8 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>タブ（<see cref="ToggleButton"/>）。</returns>
     /// <remarks>
     /// 片方だけが選ばれるよう、切り替えは一覧を開く処理の <c>ApplyTab</c> が両方の状態を書く。<br/>
-    /// <b>幅は指定しない</b>: タブの行は一覧の幅を等分した列へ並べるため、幅は列が決める（幅を固定すると
-    /// タブが多いときにフライアウトからはみ出して横スクロールが出る）。<br/>
+    /// <b>幅は指定しない</b>: タブの行は題名の実寸に合う列へ並べるため、幅は列が決める（幅を固定すると
+    /// 短い題名まで広がる）。 狭い一覧では列を比率で縮める。<br/>
     /// <b>文言は省略記号で切る</b>: 詰めたときに文字が途中で切れて読めなくなるのを防ぐ。 左右の余白を
     /// 小さくして、文字の入る幅を稼ぐ。
     /// </remarks>
@@ -1167,19 +1201,21 @@ public sealed partial class ColorSelectorControl : UserControl
         HorizontalContentAlignment = HorizontalAlignment.Center,
     };
 
-    /// <summary>タブの行を作る（タブを一覧の幅の等分した列へ並べる）。</summary>
-    /// <param name="count">タブの数。</param>
+    /// <summary>タブの行を作る（題名の実寸に合う列へ並べる）。</summary>
+    /// <param name="tabs">並べるタブ。</param>
+    /// <param name="availableWidth">タブの行に使える幅（DIP）。</param>
     /// <returns>タブの行。</returns>
     /// <remarks>
-    /// <b>幅は列に任せる</b>: 列を等分（星の列）にすると、タブが増えても行の幅は一覧の幅のままで、
-    /// 横スクロールが出ない。 幅を固定すると 5 つのときに一覧の幅を超える。<br/>
+    /// <b>幅は題名に任せる</b>: 題名ごとの実寸へ列幅を決める。 固定幅へ揃えると短い題名まで広がる。
+    /// 狭い一覧では列を比率で縮め、省略記号で読めない幅を防ぐ。<br/>
     /// </remarks>
-    private static Grid CreateTabStrip(int count)
+    private static Grid CreateTabStrip(IReadOnlyList<ColorSelectorTabSpec> tabs, double availableWidth)
     {
         var strip = new Grid { ColumnSpacing = TabSpacing };
-        for (var i = 0; i < count; i++)
+        var widths = ResolveTabColumnWidths(tabs, availableWidth);
+        for (var i = 0; i < widths.Count; i++)
         {
-            strip.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            strip.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(widths[i], GridUnitType.Pixel) });
         }
 
         return strip;
@@ -1193,7 +1229,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <remarks>
     /// <see cref="FlyoutPresenter"/> の既定スタイルは幅と高さを制限し、内容を <c>ScrollViewer</c> に入れる。
     /// 一覧は <see cref="ListMaxHeight"/> で自分がスクロールし、格子はスクロールしないため、外側のスクロールを切る。<br/>
-    /// <b>横にもスクロールさせない</b>: タブは一覧の幅を等分した列へ並ぶため、横スクロールは要らない。
+    /// <b>横にもスクロールさせない</b>: タブは題名の実寸へ合う列へ並ぶため、横スクロールは要らない。
     /// 既定の <c>HorizontalScrollMode</c> = Auto のままだと、行がわずかでも超えたときに横スクロール バーが
     /// 出て高さを奪う。<br/>
     /// <b>幅の上限も外す</b>: 既定の <c>FlyoutThemeMaxWidth</c>（456）は、決めた一覧の幅

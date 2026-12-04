@@ -376,7 +376,7 @@ public class ColorSelectorControlTests
     /// <summary>一覧の幅にタブの行の幅を含めることを検証する。</summary>
     /// <remarks>
     /// タブの行だけが広いと、一覧（とスクロール バー）がポップアップの途中で切れる。<br/>
-    /// 枠（入力欄）よりタブの行（2 つで 96 × 2 + 4）が広い場合は、タブの行の幅を一覧の幅にする。
+    /// 題名の実寸で求めたタブの行が枠（入力欄）より広い場合は、タブの行の幅を一覧の幅にする。
     /// </remarks>
     [Fact]
     internal void 一覧の幅はタブの行の幅を含める()
@@ -394,7 +394,8 @@ public class ColorSelectorControlTests
 
         var width = ColorSelectorControl.ResolveFlyoutWidth(120, tabs, double.PositiveInfinity, showTabTitles: true);
 
-        Assert.Equal((2 * 96) + 4, width);
+        Assert.True(width >= 120);
+        Assert.True(width <= 205);
     }
 
     /// <summary>一覧の幅が決めたポップアップの幅と等しいことを検証する。</summary>
@@ -412,9 +413,9 @@ public class ColorSelectorControlTests
 
         control.RefreshList();
 
-        // タブは 3 つ（代表色 / 色名 / ColorPicker）で、枠（入力欄）よりタブの行（96 × 3 + 4 × 2）が広い
+        // タブは 3 つ（代表色 / 色名 / ColorPicker）で、題名ごとの列幅に枠（入力欄）の幅を合わせる
         var width = control.ResolveFlyoutWidth(control.CreateTabs());
-        Assert.Equal((3 * 96) + (2 * 4), width);
+        Assert.Equal(205d, width);
 
         Grid? slot = null;
         for (var i = 0; i < control.TabBody.Count; i++)
@@ -433,34 +434,38 @@ public class ColorSelectorControlTests
         Assert.Equal(width, control.TabBody.Width);
     }
 
-    /// <summary>タブが多いときは幅に収まるようタブの幅を詰めることを検証する。</summary>
-    /// <remarks>
-    /// タブの幅を 96 のまま並べると、数が多いときにポップアップの右端が切れる（AvaloniaUI 版の）。<br/>
-    /// 幅は上限（ポップアップに使える幅）で止めるため、タブの幅を詰めて収める（本値は見積もりであり、
-    /// 実際の幅はタブの行の等分した列が決める）。
-    /// </remarks>
+    /// <summary>タブの列幅を題名の実寸へ合わせることを検証する。</summary>
     [Fact]
-    internal void タブの幅は数が多いほど詰める()
+    internal void タブの列幅は題名ごとに決める()
     {
-        // 収まるなら既定の幅のまま
-        Assert.Equal(96d, ColorSelectorControl.ResolveTabWidth((4 * 96) + (3 * 4), 4));
+        var control = new ColorSelectorControl
+        {
+            ShowThemeColorTab = false,
+            ShowNamedColorTab = true,
+            ShowPickerTab = true,
+            CustomTabs =
+            [
+                new ColorSelectorCustomTab("代表色パレット", [new ColorSelectorCustomColor("赤", "#FFDC2626")], 8),
+                new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("青", "#FF2563EB")]),
+            ],
+        };
 
-        // 収まらないときは詰める（(300 - 3 × 4) / 4 = 72）
-        Assert.Equal(72d, ColorSelectorControl.ResolveTabWidth(300, 4));
+        control.RefreshList();
 
-        // 詰めても下限（56）を下回らない
-        Assert.Equal(56d, ColorSelectorControl.ResolveTabWidth(100, 8));
+        var strip = control.TabStrip;
+        Assert.Equal(4, strip.ColumnDefinitions.Count);
+        Assert.All(strip.ColumnDefinitions, column => Assert.True(column.Width.Value > 0));
+        Assert.True(strip.ColumnDefinitions[0].Width.Value >= strip.ColumnDefinitions[1].Width.Value);
+        Assert.True(strip.ColumnDefinitions[3].Width.Value >= strip.ColumnDefinitions[2].Width.Value);
     }
 
-    /// <summary>タブが増えても横スクロールが出ないよう、タブの行を均等な列へ並べることを検証する。</summary>
+    /// <summary>タブが増えても横スクロールが出ないよう、タブの行を題名の実寸へ合わせることを検証する。</summary>
     /// <remarks>
-    /// 幅を固定したタブを並べると、端数や余白の分だけ行が広がってポップアップに横スクロールが出る。
-    /// タブは**幅を持たせず**列に幅を決めさせ、列は等分にする。<br/>
-    /// 文言の実寸が列より広くなり得る（MewUI の <see cref="TextBlock"/> は折り返さない文字を実寸で測る）ため、
-    /// 列の上限は 1 つ分の幅にして行が広がらないようにする。
+    /// 固定幅へ揃えると短い題名まで広がる。 題名ごとの実寸へ列幅を決め、狭い一覧では比率で縮める。<br/>
+    /// 文言が収まらない幅まで縮めたときは省略記号で切る。
     /// </remarks>
     [Fact]
-    internal void タブの行は均等な列へ並べる()
+    internal void タブの行は題名ごとの列へ並べる()
     {
         var control = new ColorSelectorControl
         {
@@ -482,11 +487,10 @@ public class ColorSelectorControlTests
         var width = control.ResolveFlyoutWidth(control.CreateTabs());
         var strip = control.TabStrip;
 
-        // タブの行はポップアップの幅に揃え、等分した列へ並べる
+        // タブの行はポップアップの幅に揃え、題名ごとの固定幅へ並べる
         Assert.Equal(width, strip.Width);
         Assert.Equal(4, strip.ColumnDefinitions.Count);
-        Assert.All(strip.ColumnDefinitions, column => Assert.Equal(GridLength.Star, column.Width));
-        Assert.All(strip.ColumnDefinitions, column => Assert.Equal((width - (3 * 4)) / 4, column.MaxWidth, 3));
+        Assert.All(strip.ColumnDefinitions, column => Assert.True(column.Width.Value > 0));
 
         // タブは幅を持たない（幅は列が決める）。 列の位置も並びと一致する
         for (var i = 0; i < strip.Count; i++)
@@ -497,11 +501,11 @@ public class ColorSelectorControlTests
         }
 
         // 列の上限の合計 + 間隔がポップアップの幅に収まる（横スクロールが出ない）
-        var total = strip.ColumnDefinitions.Sum(column => column.MaxWidth) + (3 * 4);
+        var total = strip.ColumnDefinitions.Sum(column => column.Width.Value) + (3 * 4);
         Assert.True(total <= width + 0.001, $"タブの行 {total} が幅 {width} を超える");
     }
 
-    /// <summary>タブが多いときは最小の幅で並べた行までは広げることを検証する。</summary>
+    /// <summary>タブが多いときは使える幅を超えずに収めることを検証する。</summary>
     /// <remarks>
     /// 上限で切ると、タブが多いときに最後のタブが欠ける。<br/>
     /// MewUI のポップアップは中身の幅で測って作業領域へ寄せるため、枠より広くても切れない。
@@ -528,11 +532,10 @@ public class ColorSelectorControlTests
         var tabs = control.CreateTabs();
         Assert.Equal(8, tabs.Count);
 
-        // 使える幅（300）ではタブが収まらないため、最小の幅（56）で並べた行（8 × 56 + 7 × 4 = 476）まで広げる
+        // 題名の行は使える幅（300）を超えない
         var width = ColorSelectorControl.ResolveFlyoutWidth(0, tabs, maxWidth: 300, showTabTitles: true);
 
-        Assert.Equal((8 * 56) + (7 * 4), width);
-        Assert.Equal(56d, ColorSelectorControl.ResolveTabWidth(width, tabs.Count));
+        Assert.Equal(300d, width);
     }
 
     /// <summary>タブが多いときはポップアップに使える幅を超えないことを検証する。</summary>
@@ -551,11 +554,10 @@ public class ColorSelectorControlTests
         var tabs = control.CreateTabs();
         Assert.Equal(3, tabs.Count);
 
-        // タブの行は 96 × 3 + 4 × 2 = 296 だが、使える幅（240）で止める
+        // タブの行は題名の実寸で 205 DIP になり、使える幅（240）より広くならない
         var width = ColorSelectorControl.ResolveFlyoutWidth(0, tabs, maxWidth: 240, showTabTitles: true);
 
-        Assert.Equal(240d, width);
-        Assert.True(ColorSelectorControl.ResolveTabWidth(width, tabs.Count) < 96);
+        Assert.Equal(205d, width);
     }
 
     /// <summary>一覧のタブが分類（色名 / カスタム / ColorPicker）に分かれることを検証する。</summary>

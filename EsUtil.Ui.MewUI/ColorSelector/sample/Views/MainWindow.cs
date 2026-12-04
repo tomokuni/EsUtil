@@ -301,7 +301,7 @@ internal static class MainWindow
     /// <summary>「代表色パレット」（■ を 8 列）と「代表色」（色名の一覧）のタブの定義。</summary>
     /// <remarks>
     /// <b>タブが多いときの見た目を確かめる</b>: 標準の 3 つ（テーマカラー・色名・ColorPicker）と合わせて
-    /// 5 つになる（タブの幅が均等に詰まり、ポップアップからはみ出さないことを確かめられる）。
+    /// 5 つになる（題名ごとの列幅を比率で縮め、ポップアップからはみ出さないことを確かめられる）。
     /// </remarks>
     private static readonly IReadOnlyList<ColorSelectorCustomTab> s_representativeTabs =
     [
