@@ -85,10 +85,19 @@ param(
 $ErrorActionPreference = 'Stop'
 $enc = [Text.UTF8Encoding]::new($false)
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+
+# MSBuild のノードを残さない（残したノードは obj/bin のファイルを 15 分開いたままにし、
+# 次のビルドが MSB3026 / CS2012（別のプロセスが使用中）で落ちる。 実測 2026-12-04）。
+# 共有コンパイル（VBCSCompiler）は切らない（コールド ビルドが 6 倍遅くなる。 同上）。
+# 規則は .github/検証手順.md §14。
+$env:MSBUILDDISABLENODEREUSE = '1'
 Set-Location $repoRoot
 
-
 . (Join-Path $PSScriptRoot 'VerifyCommon.ps1')
+
+# 同じソース（隣のリポジトリを含む）を 2 つのプロセスが同時にビルドしないよう、ビルドを直列化する。
+# 取得は VerifyCommon.ps1 の Enter-BuildLock（名前は固定。 リポジトリをまたいで同じ鍵になる）。 解放は要約の直前で行う。
+$buildLock = Enter-BuildLock
 
 # 対象のソリューション ファイルは release-config.json が単一所有する（CI は検証するソリューションを渡す）
 $repoConfig = Get-RepoConfig $repoRoot
@@ -220,6 +229,7 @@ if (-not $SkipBuild) {
     $buildErrors = 0
     $buildExit = 0
     $buildDetails = [System.Collections.Generic.List[string]]::new()
+    $retriedBuild = $false
     foreach ($sln in $Solution) {
         # 既定は増分ビルド（最新性チェックは .editorconfig / Directory.Build.props / 参照も入力に含む）。
         # 全プロジェクトを作り直すのは -FullBuild のときだけ（規則は .github/検証手順.md §3）。
@@ -230,13 +240,20 @@ if (-not $SkipBuild) {
         $buildArgs += '-p:RestoreLockedMode=true'
         $buildArgs += $restoreArgs
         $build = Invoke-DotNet $buildArgs
+        # ファイル ロック（リポジトリの外のプロセスが同じ出力を使用中）で落ちた場合だけ 1 回やり直す。
+        # 規則は .github/検証手順.md §14（やり直したことは合否の詳細へ残す）。
+        if ($build.ExitCode -ne 0 -and (Test-TransientFileLock ($build.Text + $build.ErrorText))) {
+            $build = Invoke-DotNet $buildArgs
+            $retriedBuild = $true
+        }
+
         $buildText = $build.Text
         $buildWarnings += ([regex]::Matches($buildText, 'warning ')).Count
         $buildErrors += ([regex]::Matches($buildText, ': error ')).Count
         if ($build.ExitCode -ne 0) { $buildExit = $build.ExitCode }
         foreach ($line in ($buildText -split "`r?`n" | Where-Object { $_ -match 'warning |: error ' })) { $buildDetails.Add($line.Trim()) }
     }
-    Add-Result 'ビルド' ($buildWarnings -eq 0 -and $buildErrors -eq 0 -and $buildExit -eq 0) "警告 $buildWarnings / エラー $buildErrors / 終了コード $buildExit"
+    Add-Result 'ビルド' ($buildWarnings -eq 0 -and $buildErrors -eq 0 -and $buildExit -eq 0) ("警告 $buildWarnings / エラー $buildErrors / 終了コード $buildExit" + $(if ($retriedBuild) { ' / ファイル ロックで 1 回やり直した' } else { '' }))
     $buildDetails | Select-Object -First 20 | ForEach-Object { "      $_" }
 }
 else {
@@ -760,6 +777,7 @@ else {
 # ============================================================
 # 要約
 # ============================================================
+Exit-BuildLock $buildLock
 $failed = @($script:Results | Where-Object { $_.Kind -eq 'Check' -and -not $_.Ok })
 Write-Output ''
 Write-Output '===== 検証の要約 ====='

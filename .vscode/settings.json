@@ -1,6 +1,11 @@
 {
     // PowerShell スクリプトの診断設定（リポジトリの方針と衝突する規則だけを理由付きで除外する）
     "powershell.scriptAnalysis.settingsPath": ".vscode/PSScriptAnalyzerSettings.psd1",
+    // Avalonia 拡張のプレビューアは**自動で開かない**。 プレビューアは開いている `.axaml` の
+    // プロジェクトを背後でビルドするため、サンプルの起動構成（launch.json の preLaunchTask）の
+    // ビルドと同時に走ると `obj/` を奪い合い、MSB3026 / CS2012 / GenerateAvaloniaResourcesTask で
+    // 落ちる（実測 2026-12-04）。 プレビューを見るときだけ手動で開く。 規則は .github/検証手順.md §14。
+    "avalonia.preview.autoOpen": false,
     // C# Dev Kit が読み込むソリューション。 **フォルダー単位の設定（本ファイル）へ置く**（複数ルートの
     // ワークスペースでは、`.code-workspace` の `settings` が**すべてのフォルダー**へ適用されるため、
     // リポジトリごとに名前の異なるソリューションを指定できない。 根拠は .github/検証手順.md §14）。
