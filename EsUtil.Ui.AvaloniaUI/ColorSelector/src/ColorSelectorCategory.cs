@@ -7,6 +7,9 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 /// </remarks>
 internal enum ColorSelectorCategory
 {
+    /// <summary>代表色（共通基盤が固定順と色を持つ）。</summary>
+    Representative,
+
     /// <summary>UI のテーマの色（明暗・アクセントの変更に追随する）。</summary>
     Theme,
 

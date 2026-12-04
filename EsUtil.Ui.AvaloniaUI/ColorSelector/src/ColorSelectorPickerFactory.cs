@@ -10,7 +10,7 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 
 /// <summary>カラーピッカー（ColorView）を格納するポップアップの内容を構築するファクトリ。</summary>
 /// <remarks>
-/// <see cref="ColorSelectorControl"/> の「ColorPicker」タブから呼び出され、OK / キャンセル ボタン付きの
+/// <see cref="ColorSelectorControl"/> の「Picker」タブから呼び出され、OK / キャンセル ボタン付きの
 /// ポップアップの内容を構築する。 構築とイベント配線を本クラスに分離することで、<see cref="ColorSelectorControl"/> の
 /// 単一責任（依存関係プロパティとイベント処理）を維持する。<br/>
 /// <br/>

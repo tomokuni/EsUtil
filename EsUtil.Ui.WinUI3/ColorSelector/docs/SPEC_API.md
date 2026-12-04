@@ -32,12 +32,15 @@
 | `ThemeColorKeys` | `IReadOnlyList<string>`（static・get） | UI ごとの一覧 | `SelectedThemeColor` へ設定できる識別子の一覧（並びは一覧と同じ）。 設定画面の選択肢と保存値の検証に使う |
 | `TryResolveThemeColor(string key, out string hex)` | method（public） | - | 識別子（`背景` など）から、そのときのテーマの色（`#AARRGGBB`）を解決する。 その UI に無い色は false（一覧と同じ解決を使う） |
 | `ColorSortMode` | `ColorSortMode`（コア） | `ByHue` | 一覧（タブ「色名」）の並び順（`ByName` / `ByHue`）。 テーマの色は意味の順で固定 |
-| 一覧のタブ | （UI の要素） | カスタム / テーマカラー / 色名 / ColorPicker | 標準のコンボボックスの展開で、標準の一覧の代わりに**タブ付きの一覧**を出す。 タブの並びは **カスタム → テーマカラー → 色名 → ColorPicker** で、`ShowCustomTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` で取捨する。 テーマの色は数が多いため、色名と同じ一覧へ混ぜない。 **一覧を開いても枠（入力欄）の幅は変えない**（一覧だけを、タブの行・内容のうち最も広い幅へ広げ、コントロールの幅は一覧へ引き継がない。 垂直スクロール バーを右端へそろえる）。 **タブの列幅は最長の題名幅へ揃え**、すべての題名を省略せず表示する。 前回選んだタブから開き、選べる項目が無いタブは開かない。 表示できるタブが 1 つも無ければ一覧を開かない。 **カラーピッカーのタブの選択は覚えない**（WinUI 3 の `ColorPicker` はタブを持たない。 下記「カラーピッカーの構成」） |
+| 一覧のタブ | （UI の要素） | 代表色 / 色名 / テーマカラー / Picker | 標準のコンボボックスの展開で、標準の一覧の代わりに**タブ付きの一覧**を出す。 標準タブは **代表色 → 色名 → テーマカラー → Picker**、カスタム タブは標準タブの後ろへ複数追加できる。 表示設定は `ShowRepresentativeTab` / `ShowNamedColorTab` / `ShowThemeColorTab` / `ShowPickerTab` / `ShowCustomTabs` と `CustomTabs` で決める。 テーマの色は数が多いため、色名と同じ一覧へ混ぜない。 **一覧を開いても枠（入力欄）の幅は変えない**（一覧だけを、タブの行・内容のうち最も広い幅へ広げ、コントロールの幅は一覧へ引き継がない。 垂直スクロール バーを右端へそろえる）。 **タブの列幅は最長の題名幅へ揃え**、すべての題名を省略せず表示する。 前回選んだタブから開き、選べる項目が無いタブは開かない。 表示できるタブが 1 つも無ければ一覧を開かない。 カラーピッカーのタブの選択は覚えない（WinUI 3 の `ColorPicker` はタブを持たない） |
 | `ShowThemeColors` | `bool` | `true`（取得または設定） | 一覧の先頭に **UI のテーマの色をすべて**並べる（共通の 20 色を「テーマ: 背景 / レイヤー / カード / コントロールの背景 / コントロールの枠線 / 区切り線 / 文字 / 副次テキスト / 無効の文字 / 無効の背景 / アクセント / アクセント（淡）/ アクセント（濃）/ アクセント文字 / アクセント上の文字 / 選択の背景 / ホバーの背景 / 押下の背景 / フォーカス / エラー」の順に並べ、その UI にしか無い色（三次テキスト・成功・注意・スクロール バーなど）を後ろへ足す）。 値は一覧を作り直すたびにテーマ資源と `SystemAccentColor` から解決する |
-| `ShowCustomTab` | `bool` | `true` | 一覧の「カスタム」タブを表示するか（`CustomTabs` が空のときは表示しない） |
+| `ShowCustomTabs` | `bool` | `true` | カスタム タブを表示するか（`CustomTabs` が空のときは表示しない） |
 | `ShowThemeColorTab` | `bool` | `true` | 一覧の「テーマカラー」タブを表示するか（中身が無いときは表示しない） |
 | `ShowNamedColorTab` | `bool` | `true` | 一覧の「色名」タブを表示するか |
-| `ShowPickerTab` | `bool` | `true` | 一覧の「ColorPicker」タブを表示するか（一覧を閉じ、カラーピッカーを別フライアウトへ表示する） |
+| `ShowPickerTab` | `bool` | `true` | 一覧の「Picker」タブを表示するか（一覧を閉じ、カラーピッカーを別フライアウトへ表示する） |
+| `ShowRepresentativeTab` | `bool` | `true` | 一覧の「代表色」タブを表示するか |
+| `RepresentativeViewMode` | `ColorSelectorViewMode` | `SwatchGrid` | 代表色タブを「リスト」または「■ の格子」で表示するか |
+| `NamedViewMode` | `ColorSelectorViewMode` | `List` | 色名タブを「リスト」または「■ の格子」で表示するか |
 | `ShowTabTitles` | `bool` | `true` | タブが **1 つだけ**のときに題名の行を出すか。 2 つ以上あるときは切り替えに必要なので常に出す |
 | `CustomTabs` | `IReadOnlyList<ColorSelectorCustomTab>` | 空 | 一覧へ追加する「カスタム」タブ（題名 + 色名/色コードの並び + ■ の列数）。 複数指定できる。 `Colors` が空のタブは表示しない。 **列数 0 は色名付きの一覧、1 以上は ■ だけをその列数で並べる格子** |
 | `TextFormat` | `ColorTextFormat`（コア） | `NameWithAlpha` | **入力欄**の表記（`NameWithAlpha` = `{色名}+{%}` / `HexCode` = `#AARRGGBB`）。 カスタム タブに登録した色名があるときは、その名前を優先する。 一覧の項目は常に色名、ツールチップは常に 2 行（色名+不透明度 / カラーコード）を出す。 テーマの色を選んでいる間は入力欄が `テーマ: <識別子>` になる |
@@ -114,7 +117,7 @@ color.CustomTabs =
 
 ### 4.1 カラーピッカーの構成
 
-「ColorPicker」タブを選ぶと一覧を閉じ、枠線と背景を持つ別フライアウトへ WinUI 3 の `Microsoft.UI.Xaml.Controls.ColorPicker` と OK / キャンセルを表示します。 フライアウト外をクリックするとキャンセル扱いで閉じ、キャンセル・OKのどちらでも一覧は再表示しません。 OKでは選択色を反映します。 **ピッカーはタブを持ちません**（スペクトル・プレビュー・スライダー・RGB/HSV/16 進の入力・「More」ボタンを 1 画面に並べ、`IsColorSpectrumVisible` / `IsColorSliderVisible` / `IsColorChannelTextInputVisible` などで構成を選ぶ）。 宣言しているメンバーに `SelectedIndex` / `SelectedTab` のようなタブの選択は無いため、**カラーピッカーのタブの選択を覚える機能はありません**。 覚えるのは一覧の外側のタブ（`_listTabKey`）だけです。
+「Picker」タブを選ぶと一覧を閉じ、枠線と背景を持つ別フライアウトへ WinUI 3 の `Microsoft.UI.Xaml.Controls.ColorPicker` と OK / キャンセルを表示します。 フライアウト外をクリックするとキャンセル扱いで閉じ、キャンセル・OKのどちらでも一覧は再表示しません。 OKでは選択色を反映します。 **ピッカーはタブを持ちません**（スペクトル・プレビュー・スライダー・RGB/HSV/16 進の入力・「More」ボタンを 1 画面に並べ、`IsColorSpectrumVisible` / `IsColorSliderVisible` / `IsColorChannelTextInputVisible` などで構成を選ぶ）。 宣言しているメンバーに `SelectedIndex` / `SelectedTab` のようなタブの選択は無いため、**カラーピッカーのタブの選択を覚える機能はありません**。 覚えるのは一覧の外側のタブ（`_listTabKey`）だけです。
 
 ## 5. 制限事項
 

@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Reactive;
 using Avalonia.Threading;
+using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.AvaloniaUI.ColorSelector.Logging;
 using Microsoft.Extensions.Logging;
@@ -25,13 +26,14 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 /// <see cref="EsUtil.Platform.Core.Palette"/>（<see cref="ColorString"/> / <see cref="ColorEntry"/> /
 /// <see cref="ColorValidation"/>）が単一所有する。 本クラスは要素の組み立てと、入力と状態の同期だけを行う。<br/>
 /// <b>ツールチップ</b>: 入力欄には「色名+不透明度」と「<c>#AARRGGBB</c>」の 2 行を出す。<br/>
-/// <b>カラーピッカー</b>は「ColorPicker」タブから標準ボーダーと背景を持つ別ポップアップへ出す（一覧は閉じ、外側・キャンセル・OKで閉じても一覧を再表示しない）。<br/>
+/// <b>カラーピッカー</b>は「Picker」タブから標準ボーダーと背景を持つ別ポップアップへ出す（一覧は閉じ、外側・キャンセル・OKで閉じても一覧を再表示しない）。<br/>
 /// <br/>
 /// **公開 API 一覧**:<br/>
 /// - コンストラクタ: <see cref="ColorSelectorControl()"/><br/>
 /// - 値: <see cref="SelectedColor"/> / <see cref="ColorSortMode"/> / <see cref="TextFormat"/> / <see cref="SelectedThemeColor"/><br/>
-/// - 一覧の構成: <see cref="ShowCustomTab"/> / <see cref="ShowThemeColorTab"/> / <see cref="ShowNamedColorTab"/> /
-///   <see cref="ShowPickerTab"/> / <see cref="ShowTabTitles"/> / <see cref="CustomTabs"/><br/>
+/// - 一覧の構成: <see cref="ShowRepresentativeTab"/> / <see cref="ShowNamedColorTab"/> / <see cref="ShowThemeColorTab"/> /
+///   <see cref="ShowPickerTab"/> / <see cref="ShowCustomTabs"/> / <see cref="RepresentativeViewMode"/> /
+///   <see cref="NamedViewMode"/> / <see cref="ShowTabTitles"/> / <see cref="CustomTabs"/><br/>
 /// - 検証: <see cref="HasValidationError"/> / <see cref="ValidationErrorMessage"/> / <see cref="HighlightBorderOnError"/><br/>
 /// - 外観（入力欄の文字サイズ）: <see cref="TextFontSize"/><br/>
 /// - イベント: <see cref="SelectedColorChanged"/>（同じ色では発生しない） / <see cref="ColorApplied"/>（同じ色を選び直したときも発生する）<br/>
@@ -106,6 +108,12 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>最後に有効だった色（無効な入力の復帰先）。</summary>
     private string? _lastValidColor;
 
+    /// <summary>代表色タブの表示モード。</summary>
+    private ColorSelectorViewMode _representativeViewMode = ColorSelectorViewMode.SwatchGrid;
+
+    /// <summary>色名タブの表示モード。</summary>
+    private ColorSelectorViewMode _namedViewMode = ColorSelectorViewMode.List;
+
     /// <summary>入力の反映中かどうか（入力と状態の往復でイベントが循環するのを防ぐ）。</summary>
     private bool _applying;
 
@@ -174,12 +182,50 @@ public sealed partial class ColorSelectorControl : UserControl
     /// </remarks>
     public bool ShowThemeColors { get; set; } = true;
 
-    /// <summary>一覧の「カスタム」タブを表示するかどうかを取得または設定する。</summary>
+    /// <summary>一覧のカスタム タブを表示するかどうかを取得または設定する。</summary>
     /// <value>表示する場合は true（既定）。</value>
     /// <remarks>中身（<see cref="CustomTabs"/>）が空のときは表示しない（タブだけが出て一覧が空になるのを防ぐ）。</remarks>
-    public bool ShowCustomTab { get; set; } = true;
+    public bool ShowCustomTabs { get; set; } = true;
 
-    /// <summary>一覧の「ColorPicker」タブを表示するかどうかを取得または設定する。</summary>
+    /// <summary>一覧の「代表色」タブを表示するかどうかを取得または設定する。</summary>
+    /// <value>表示する場合は true（既定）。</value>
+    public bool ShowRepresentativeTab { get; set; } = true;
+
+    /// <summary>代表色タブの表示モードを取得または設定する。</summary>
+    /// <value>リストまたは色の四角の格子（既定は色の四角の格子）。</value>
+    public ColorSelectorViewMode RepresentativeViewMode
+    {
+        get => _representativeViewMode;
+        set
+        {
+            if (_representativeViewMode == value)
+            {
+                return;
+            }
+
+            _representativeViewMode = value;
+            RefreshOpenList();
+        }
+    }
+
+    /// <summary>色名タブの表示モードを取得または設定する。</summary>
+    /// <value>リストまたは色の四角の格子（既定はリスト）。</value>
+    public ColorSelectorViewMode NamedViewMode
+    {
+        get => _namedViewMode;
+        set
+        {
+            if (_namedViewMode == value)
+            {
+                return;
+            }
+
+            _namedViewMode = value;
+            RefreshOpenList();
+        }
+    }
+
+    /// <summary>一覧の「Picker」タブを表示するかどうかを取得または設定する。</summary>
     /// <value>表示する場合は true（既定）。</value>
     /// <remarks>タブを開くと一覧を閉じ、カラーピッカー（<c>ColorView</c>）を別のポップアップへ表示する。</remarks>
     public bool ShowPickerTab { get; set; } = true;
@@ -396,6 +442,18 @@ public sealed partial class ColorSelectorControl : UserControl
         flyout.ShowAt(_combo);
     }
 
+    /// <summary>開いている一覧の表示モードを変えたときに、表示を作り直す。</summary>
+    private void RefreshOpenList()
+    {
+        if (_flyout is null)
+        {
+            return;
+        }
+
+        _flyout.Hide();
+        Dispatcher.UIThread.Post(ShowListFlyout, DispatcherPriority.Background);
+    }
+
     /// <summary>カラーピッカーを一覧とは別のポップアップへ開く。</summary>
     /// <remarks>一覧を閉じてから開き、外クリック・キャンセル・OKで閉じても一覧を再表示しない。</remarks>
     internal void OpenPicker()
@@ -411,9 +469,7 @@ public sealed partial class ColorSelectorControl : UserControl
         var border = new Border
         {
             Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF3, 0xF3)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0x68, 0x68, 0x68)),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
+            BorderThickness = new Thickness(0),
             Padding = new Thickness(8),
             Child = ColorSelectorPickerFactory.CreateContent(
                 SelectedColor,
@@ -875,7 +931,7 @@ public sealed partial class ColorSelectorControl : UserControl
         IsChecked = false,
     };
 
-    /// <summary>タブの文言の文字サイズ（DIP。 5 つ並べても「ColorPicker」が収まる大きさ）。</summary>
+    /// <summary>タブの文言の文字サイズ（DIP。 5 つ並べても「テーマカラー」が収まる大きさ）。</summary>
     private const double CategoryTabFontSize = 11;
 
     /// <summary>タブの内側の余白（DIP。 詰めて文字の入る幅を稼ぐ）。</summary>
@@ -900,14 +956,63 @@ public sealed partial class ColorSelectorControl : UserControl
         return strip;
     }
 
+    /// <summary>リストと色の四角の格子を切り替えるセグメントを作る。</summary>
+    /// <returns>切り替えセグメント。</returns>
+    private static Grid CreateViewModeSegment(out ToggleButton listButton, out ToggleButton swatchButton)
+    {
+        listButton = new ToggleButton
+        {
+            Content = new TextBlock
+            {
+                Text = "リスト",
+                FontSize = CategoryTabFontSize,
+                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+            },
+            Padding = s_categoryTabPadding,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+        };
+        swatchButton = new ToggleButton
+        {
+            Content = new TextBlock
+            {
+                Text = "■",
+                FontSize = CategoryTabFontSize,
+                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+            },
+            Padding = s_categoryTabPadding,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+        };
+
+        var segment = new Grid
+        {
+            ColumnSpacing = 2,
+            IsVisible = false,
+        };
+        segment.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
+        segment.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
+        Grid.SetColumn(listButton, 0);
+        Grid.SetColumn(swatchButton, 1);
+        segment.Children.Add(listButton);
+        segment.Children.Add(swatchButton);
+        return segment;
+    }
+
     /// <summary>色の四角の一辺（DIP。 格子のセル）。</summary>
     private const double SwatchCellSize = 32;
+
+    /// <summary>代表色の格子の列数。</summary>
+    private const int RepresentativeSwatchColumns = 8;
+
+    /// <summary>色名タブの格子の列数。</summary>
+    private const int NamedSwatchColumns = 8;
 
     /// <summary>一覧のポップアップ（タブ + 選んだタブの中身）を作る。</summary>
     /// <returns>作ったポップアップ。 表示できるタブが 1 つも無い場合は null。</returns>
     /// <remarks>
     /// <b>タブは分類だけを切り替える</b>: テーマの色が多いため、1 つの一覧へ混ぜると色名を探しにくい。<br/>
-    /// <b>タブの並びは「カスタム → テーマカラー → 色名 → ColorPicker」</b>である（利用者が用意した色を先に出す）。<br/>
+    /// <b>タブの並びは「代表色 → 色名 → テーマカラー → Picker」</b>で、カスタム タブは後ろへ足す。<br/>
     /// 前回選んだタブから開く（同じ用途で続けて選ぶときに切り替えの手間を省く）。<br/>
     /// <b>タブが 1 つなら題名を隠せる</b>（<see cref="ShowTabTitles"/>）。 切り替える相手が無いため、一覧を狭くできる。
     /// </remarks>
@@ -925,6 +1030,7 @@ public sealed partial class ColorSelectorControl : UserControl
         var width = ResolveFlyoutWidth(tabs);
 
         var tabStrip = CreateTabStrip(tabs);
+        var viewModeSegment = CreateViewModeSegment(out var listViewButton, out var swatchViewButton);
 
         // 中身へ**確定した幅**を与える（MinWidth では足りない）: フライアウトの外側の ScrollViewer は
         // 内容を横方向に無限幅で測るため、幅が確定していないとタブの行が自然幅まで広がり、
@@ -957,7 +1063,15 @@ public sealed partial class ColorSelectorControl : UserControl
             panel.Children.Add(tabStrip);
         }
 
+        if (tabs.Any(static tab => tab.Key is "representative" or "named"))
+        {
+            panel.Children.Add(viewModeSegment);
+        }
+
         panel.Children.Add(body);
+
+        listViewButton.Click += (_, _) => ApplyViewMode(ColorSelectorViewMode.List);
+        swatchViewButton.Click += (_, _) => ApplyViewMode(ColorSelectorViewMode.SwatchGrid);
 
         var lastIndex = tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
         ApplyTab(lastIndex >= 0 ? lastIndex : 0);
@@ -988,6 +1102,31 @@ public sealed partial class ColorSelectorControl : UserControl
             {
                 tabButtons[i].IsChecked = i == index;
                 slots[i].IsVisible = i == index;
+            }
+
+            var showViewModeSegment = tabs[index].Key is "representative" or "named";
+            viewModeSegment.IsVisible = showViewModeSegment;
+            if (showViewModeSegment)
+            {
+                var mode = string.Equals(tabs[index].Key, "representative", StringComparison.Ordinal)
+                    ? RepresentativeViewMode
+                    : NamedViewMode;
+                listViewButton.IsChecked = mode == ColorSelectorViewMode.List;
+                swatchViewButton.IsChecked = mode == ColorSelectorViewMode.SwatchGrid;
+            }
+        }
+
+        void ApplyViewMode(ColorSelectorViewMode mode)
+        {
+            if (string.Equals(_listTabKey, "representative", StringComparison.Ordinal))
+            {
+                RepresentativeViewMode = mode;
+                return;
+            }
+
+            if (string.Equals(_listTabKey, "named", StringComparison.Ordinal))
+            {
+                NamedViewMode = mode;
             }
         }
     }
@@ -1051,7 +1190,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <param name="tabs">開くタブ。</param>
     /// <returns>幅（DIP）。</returns>
     /// <remarks>
-    /// <b>題名の実寸から求める</b>: 固定値で見積もると、長い題名（「ColorPicker」）のタブが
+    /// <b>題名の実寸から求める</b>: 固定値で見積もると、長い題名（「テーマカラー」）のタブが
     /// 最長の題名幅へ全タブを揃え、何のタブか省略せず読めるようにする。
     /// </remarks>
     private static double ResolveTabStripWidth(IReadOnlyList<ColorSelectorTabSpec> tabs)
@@ -1271,13 +1410,53 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>表示するタブ。 中身の無いタブは含めない。</returns>
     /// <remarks>
     /// <b>表示の設定と中身を 1 か所で決める</b>: タブの有無と一覧の項目が食い違わない（空のタブを出さない）。<br/>
-    /// <b>並びは「カスタム → テーマカラー → 色名 → ColorPicker」</b>である（利用者が用意した色を先に出す）。
+    /// <b>並びは「代表色 → 色名 → テーマカラー → Picker」</b>で、カスタム タブは後ろへ足す。
     /// </remarks>
     internal List<ColorSelectorTabSpec> CreateTabs()
     {
         var tabs = new List<ColorSelectorTabSpec>();
 
-        if (ShowCustomTab)
+        if (ShowRepresentativeTab)
+        {
+            var representative = EsColor.GetRepresentativePalette()
+                .Select(entry => new ColorSelectorItem(
+                    entry.Name,
+                    ColorString.ToArgbHex(entry.Color),
+                    ColorSelectorCategory.Representative))
+                .ToList();
+            if (representative.Count > 0)
+            {
+                var columns = RepresentativeViewMode == ColorSelectorViewMode.SwatchGrid ? RepresentativeSwatchColumns : 0;
+                tabs.Add(new ColorSelectorTabSpec("代表色", "representative", columns, representative));
+            }
+        }
+
+        var items = CreateItems();
+        if (ShowNamedColorTab)
+        {
+            var named = items.Where(item => item.Category == ColorSelectorCategory.Named).ToList();
+            if (named.Count > 0)
+            {
+                var columns = NamedViewMode == ColorSelectorViewMode.SwatchGrid ? NamedSwatchColumns : 0;
+                tabs.Add(new ColorSelectorTabSpec("色名", "named", columns, named));
+            }
+        }
+
+        if (ShowThemeColorTab)
+        {
+            var theme = items.Where(item => item.Category == ColorSelectorCategory.Theme).ToList();
+            if (theme.Count > 0)
+            {
+                tabs.Add(new ColorSelectorTabSpec("テーマカラー", "theme", 0, theme));
+            }
+        }
+
+        if (ShowPickerTab)
+        {
+            tabs.Add(new ColorSelectorTabSpec("Picker", "picker", 0, [], IsPicker: true));
+        }
+
+        if (ShowCustomTabs)
         {
             foreach (var custom in CustomTabs)
             {
@@ -1295,30 +1474,6 @@ public sealed partial class ColorSelectorControl : UserControl
                     tabs.Add(new ColorSelectorTabSpec(custom.Title, "custom:" + custom.Title, custom.Columns, entries));
                 }
             }
-        }
-
-        var items = CreateItems();
-        if (ShowThemeColorTab)
-        {
-            var theme = items.Where(item => item.Category == ColorSelectorCategory.Theme).ToList();
-            if (theme.Count > 0)
-            {
-                tabs.Add(new ColorSelectorTabSpec("テーマカラー", "theme", 0, theme));
-            }
-        }
-
-        if (ShowNamedColorTab)
-        {
-            var named = items.Where(item => item.Category == ColorSelectorCategory.Named).ToList();
-            if (named.Count > 0)
-            {
-                tabs.Add(new ColorSelectorTabSpec("色名", "named", 0, named));
-            }
-        }
-
-        if (ShowPickerTab)
-        {
-            tabs.Add(new ColorSelectorTabSpec("ColorPicker", "picker", 0, [], IsPicker: true));
         }
 
         return tabs;

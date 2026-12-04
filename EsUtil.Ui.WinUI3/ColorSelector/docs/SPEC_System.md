@@ -70,12 +70,12 @@ graph TD
 
 ### 5.2 一覧のタブと幅
 
-- **タブは作り直す**: タブの数は `ShowCustomTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` / `CustomTabs` で変わるため、固定のタブを持たない。 一覧を開くたびに `CreateTabs`（表示の設定と中身から作る純粋関数）でタブを作り直す。 中身の無いタブは作らない。
-- **並びは「カスタム → テーマカラー → 色名 → ColorPicker」**: 利用者が用意した色を先に出す。
+- **タブは作り直す**: タブの数は `ShowCustomTabs` / `ShowRepresentativeTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` / `CustomTabs` で変わるため、固定のタブを持たない。 一覧を開くたびに `CreateTabs`（表示の設定と中身から作る純粋関数）でタブを作り直す。 中身の無いタブは作らない。
+- **並びは「代表色 → 色名 → テーマカラー → Picker」**: カスタム タブは標準タブの後ろへ複数追加する。
 - **同じタブから開く**: 直近に開いたタブの識別子を覚え、次に開くときはそのタブから始める（そのタブが無くなっていれば先頭）。
 - **タブの題名は 1 つのときだけ省ける**: タブが 2 つ以上あるときは切り替えに必要なので、`ShowTabTitles` に関わらずタブの行を出す。 表示できるタブが 1 つも無ければ一覧を開かない。
 - **一覧と格子**: 一覧のタブは「色の四角 + 色名」で、最大の高さ 360 の範囲で自分がスクロールする。 格子のタブは色の四角だけを `Columns` の列数（セル 32。 `Columns` が 1 未満なら 1 列）に並べ、**スクロールしない**（16 色なら 6 列 × 3 行、40 色なら 8 列 × 5 行）。 並べ方は `IsList`（`Columns <= 0`）で決める。
-- **カラーピッカーは一覧とは別のフライアウト**: 「ColorPicker」タブを選ぶと一覧を閉じ、枠線と背景を持つ別フライアウトへ `ColorPicker` と OK / キャンセルを表示する。 フライアウト外のクリック・キャンセルは破棄して閉じ、OKでは選択色を反映して閉じる。 ピッカーを閉じても一覧は再表示しない。 **WinUI 3 の `ColorPicker` はタブを持たない**ため、カラーピッカー自身のタブの選択は覚えない（スペクトル・プレビュー・スライダー・RGB/HSV/16 進の入力・「More」ボタンを 1 画面に並べ、`IsColorSpectrumVisible` / `IsColorSliderVisible` / `IsColorChannelTextInputVisible` などで構成を選ぶ。 タブの選択に当たる `SelectedIndex` などのメンバーが無い。 AvaloniaUI 版の `ColorView` はタブを持つため覚える）。 覚えるのは一覧の外側のタブ（`_listTabKey`）だけである。
+- **カラーピッカーは一覧とは別のフライアウト**: 「Picker」タブを選ぶと一覧を閉じ、枠線と背景を持つ別フライアウトへ `ColorPicker` と OK / キャンセルを表示する。 フライアウト外のクリック・キャンセルは破棄して閉じ、OKでは選択色を反映して閉じる。 ピッカーを閉じても一覧は再表示しない。 **WinUI 3 の `ColorPicker` はタブを持たない**ため、カラーピッカー自身のタブの選択は覚えない（スペクトル・プレビュー・スライダー・RGB/HSV/16 進の入力・「More」ボタンを 1 画面に並べ、`IsColorSpectrumVisible` / `IsColorSliderVisible` / `IsColorChannelTextInputVisible` などで構成を選ぶ。 タブの選択に当たる `SelectedIndex` などのメンバーが無い。 AvaloniaUI 版の `ColorView` はタブを持つため覚える）。 覚えるのは一覧の外側のタブ（`_listTabKey`）だけである。
 - **タブの中身は開いたときに作る**: 開いていないタブ（特に ColorPicker）の要素を先に生成しない。 入れ物だけを置き、そのタブを初めて開いたときに中身を作る（ログもそのときに出す）。
 - **一覧の幅は枠の幅を変えない**: 一覧の幅だけを `max(タブの行の幅, 内容の幅)` にする。 コントロールの幅・最小幅は変えない（開閉のたびに周りのレイアウトが動かないようにする）。 コントロールを広くしても一覧の幅へ引き継がない。 **タブの行の幅も含める**（含めないとタブの行だけが広がり、一覧とスクロール バーがフライアウトの途中で切れる）。 **カラーピッカーは別フライアウトで開くため、一覧の幅へピッカー専用幅を含めない**（「■」の列数または色名付きリストの実測文言幅へ合わせる）。 一覧（`ListView`）は幅いっぱいに置くため、垂直スクロール バーは右端に来る。
 - **タブの列幅は最長の題名幅へ揃える**: タブの行は `Grid` の同幅の列へ並べる（`CreateTabStrip`）。 題名の幅はテキスト要素で測り、左右の余白を足した最長の幅を全タブへ使う（`MeasureTabTitle` / `ResolveTabColumnWidths`）。 題名を省略せず、必要な幅へ一覧を広げる。 ボタンは幅を指定せず（`HorizontalAlignment` = `Stretch`）、文言は中央そろえ・文字サイズ 11・左右の余白 4にする（`CreateCategoryTab`）。 外側の `FlyoutPresenter` も横スクロールを切る（`HorizontalScrollMode` / `HorizontalScrollBarVisibility` = `Disabled`）。

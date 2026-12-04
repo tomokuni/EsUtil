@@ -124,18 +124,18 @@ flowchart TB
   - **標準のコンボボックス**の入力を扱い、展開ボタンの押下を自前で受けて標準の一覧を出さず、タブ付きのフライアウトを出す
   - 一覧のポップアップの構築と並び順切替（`ColorSortMode`）
   - 一覧のタブの構成（`CreateTabs`。 既存タブの表示設定と `CustomTabs` から作り、空のタブは作らない）
-  - タブの表示切替（`ShowCustomTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab`）
+  - タブの表示切替（`ShowCustomTabs` / `ShowRepresentativeTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab`）
   - **カスタム タブの色名を入力欄へ出す**（`FormatDisplayText` / `ResolveCustomName`。 値は色として比べる）。 不透明度は `ColorString.FormatWithName` が決める（`+{n}%` があればその値、無ければアルファ）。
   - 一覧の幅の決定（`ResolveFlyoutWidth`。 **コントロールの幅は一覧へ引き継がず**、一覧だけをタブの行と内容の広い方へ合わせる）
   - 入力欄の文字と保存値の同期（`OnTextValueChanged`。 プログラムからの `Text` 変更でも発火させるため、`Text` プロパティの変更を購読する）
   - 無効入力の最終有効値復帰（`OnTextLostFocus`）
-  - カラーピッカーの表示（「ColorPicker」タブ → 一覧を閉じ、標準ボーダーと背景を持つ別ポップアップへ `ColorSelectorPickerFactory.CreateContent` を表示。 ポップアップ外・キャンセル・OKで閉じ、一覧は再表示しない）
+  - カラーピッカーの表示（「Picker」タブ → 一覧を閉じ、標準ボーダーと背景を持つ別ポップアップへ `ColorSelectorPickerFactory.CreateContent` を表示。 ポップアップ外・キャンセル・OKで閉じ、一覧は再表示しない）
   - 入力欄の余白調整（`ApplyComboLayout`。 左へ現在色の四角の分を確保する）
   - 入力欄の左の**現在色の四角**（`UpdateCurrentColorSwatch`。 無効な入力の間は隠す）
   - 入力欄のツールチップ（色名+不透明度 / `#AARRGGBB` の 2 行）
   - **色を確定したときの通知**（`ColorApplied`。 同じ色を選び直したときも発生させる）
   - バリデーション失敗時の枠線強調（`UpdateBorderValidationVisual`）
-- **公開API**: `SelectedColor` / `ColorSortMode` / `TextFormat` / `HighlightBorderOnError` / `HasValidationError` / `ValidationErrorMessage` / `TextFontSize` / `ShowCustomTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` / `ShowTabTitles` / `CustomTabs` / `ColorApplied` / `Logger` / `LogPrefix`（StyledProperty も同ファイルに定義）
+- **公開API**: `SelectedColor` / `ColorSortMode` / `TextFormat` / `HighlightBorderOnError` / `HasValidationError` / `ValidationErrorMessage` / `TextFontSize` / `ShowCustomTabs` / `ShowRepresentativeTab` / `RepresentativeViewMode` / `NamedViewMode` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` / `ShowTabTitles` / `CustomTabs` / `ColorApplied` / `Logger` / `LogPrefix`（StyledProperty も同ファイルに定義）
 - **構成**: 公開 API（StyledProperty・公開プロパティ）とイベント処理・バリデーション状態を保持し、関心事ごとに専用クラスへ委譲（単一責任・疎結合）
 - **内部メソッド（internal）**: `UpdateValidationStatus`（テストからの検証用に公開）
 - **依存**: ColorSelectorPickerFactory / ColorValidator / ColorEntry / ColorSortMode / ColorString / ColorTextFormat

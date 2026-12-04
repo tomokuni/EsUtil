@@ -39,7 +39,7 @@ public static class AnnotationPalette
     {
         ArgumentNullException.ThrowIfNull(selector);
 
-        selector.ShowCustomTab = true;
+        selector.ShowCustomTabs = true;
         selector.CustomTabs = [CreatePaletteTab(columns)];
         selector.ShowThemeColorTab = false;
         selector.ShowNamedColorTab = false;
@@ -53,7 +53,7 @@ public static class AnnotationPalette
     {
         ArgumentNullException.ThrowIfNull(selector);
 
-        selector.ShowCustomTab = true;
+        selector.ShowCustomTabs = true;
         selector.CustomTabs = [CreatePaletteTab(columns)];
         selector.ShowThemeColorTab = true;
         selector.ShowNamedColorTab = true;

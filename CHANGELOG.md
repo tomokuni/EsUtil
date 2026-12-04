@@ -30,6 +30,9 @@
 
 ### 変更
 
+- **ColorSelector の標準タブを「代表色 / 色名 / テーマカラー / Picker」に統一しました**（AvaloniaUI / MewUI / WinUI 3）。 カスタム タブは標準タブの後ろへ複数表示でき、代表色・色名はリスト / ■ の切り替えに対応します。 `ShowCustomTab` は `ShowCustomTabs`へ改名しました（破壊的変更）。
+- **AvaloniaUI の ColorPicker を余計な枠のない別ポップアップへしました**。 外側・キャンセル・OKで閉じても一覧は再表示せず、OKの値を `SelectedColor`へ反映します。
+- **MewUI と WinUI 3 の ColorSelector 一覧幅をタブ名・リスト文言・■ の列数へ合わせました**。 コントロールの幅やカラーピッカーの幅を一覧の幅へ含めません。
 - **ロガーを保持するプロパティの名前を `Log` から `Logger` へ統一しました**（すべてのファサードと UI コントロール。 例: `MarqueeCore.Logger` / `LoupeControl.Logger`）。 `Log` は「記録そのもの」を表す名詞であり、書き込む主体（`ILogger`）を表さないためです。 接頭辞は従来どおり `LogPrefix` です。
 - **選択の解除を `ClearSelection()` に統一しました**（`MarqueeCore` / `MarqueePresenter` / 4 つの UI 版の `MarqueeControl`。 旧 `ResetSelection()`）。 「選んでいない状態にする」操作は .NET の `Clear` の語彙に合わせます。 通知やイベントの名前は変わりません。
 - **文字認識の結果の読み込みを `Try` パターンにしました**（`TextRecognitionCore.TryLoadForImage(imagePath, out document)`。 旧: `null` を返す）。 成否を `bool` で返し、結果を出力引数で受け取ります（.NET の `TryParse` と同じ形）。

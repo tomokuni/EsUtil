@@ -138,25 +138,26 @@ public class ColorSelectorControlTests
     internal void 一覧はテーマカラーと色名のタブに分かれる()
     {
         var control = CreateControl();
+        control.ShowRepresentativeTab = false;
         control.ShowPickerTab = false;
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
 
         var (tabs, body) = GetTabsAndBody(flyout);
         Assert.Equal(2, tabs.Children.Count);
-        Assert.Equal("テーマカラー", TabText(tabs.Children[0]));
-        Assert.Equal("色名", TabText(tabs.Children[1]));
+        Assert.Equal("色名", TabText(tabs.Children[0]));
+        Assert.Equal("テーマカラー", TabText(tabs.Children[1]));
 
-        // 開いた直後はテーマカラー（テーマの色だけが並ぶ）
-        var themeItems = Assert.IsAssignableFrom<IEnumerable<ColorSelectorItem>>(GetVisibleView<ListBox>(body).ItemsSource).ToArray();
-        Assert.NotEmpty(themeItems);
-        Assert.All(themeItems, item => Assert.Equal(ColorSelectorCategory.Theme, item.Category));
-
-        // 色名のタブへ切り替えると色名だけが並ぶ
-        Assert.IsType<ToggleButton>(tabs.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        // 開いた直後は色名（色名だけが並ぶ）
         var namedItems = Assert.IsAssignableFrom<IEnumerable<ColorSelectorItem>>(GetVisibleView<ListBox>(body).ItemsSource).ToArray();
         Assert.NotEmpty(namedItems);
         Assert.All(namedItems, item => Assert.Equal(ColorSelectorCategory.Named, item.Category));
         Assert.Contains(namedItems, item => item.Value == "Red");
+
+        // テーマカラーのタブへ切り替えるとテーマの色だけが並ぶ
+        Assert.IsType<ToggleButton>(tabs.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        var themeItems = Assert.IsAssignableFrom<IEnumerable<ColorSelectorItem>>(GetVisibleView<ListBox>(body).ItemsSource).ToArray();
+        Assert.NotEmpty(themeItems);
+        Assert.All(themeItems, item => Assert.Equal(ColorSelectorCategory.Theme, item.Category));
     }
 
     /// <summary>カスタム タブは格子（色の四角を 6 列）でも並べられることを検証する。</summary>
@@ -165,6 +166,10 @@ public class ColorSelectorControlTests
     internal void カスタムタブは色の四角を6列に並べられる()
     {
         var control = CreateControl();
+        control.ShowRepresentativeTab = false;
+        control.ShowNamedColorTab = false;
+        control.ShowThemeColorTab = false;
+        control.ShowPickerTab = false;
         var colors = new List<ColorSelectorCustomColor>();
         for (var i = 0; i < 16; i++)
         {
@@ -189,6 +194,10 @@ public class ColorSelectorControlTests
     internal void カスタムタブの列数を指定できる()
     {
         var control = CreateControl();
+        control.ShowRepresentativeTab = false;
+        control.ShowNamedColorTab = false;
+        control.ShowThemeColorTab = false;
+        control.ShowPickerTab = false;
         var colors = new List<ColorSelectorCustomColor>();
         for (var i = 0; i < 40; i++)
         {
@@ -222,7 +231,8 @@ public class ColorSelectorControlTests
     internal void 一覧の幅はタブの行の幅にそろえる()
     {
         var control = CreateControl();
-        control.ShowCustomTab = false;
+        control.ShowRepresentativeTab = false;
+        control.ShowCustomTabs = false;
         control.ShowThemeColorTab = false;
         control.ShowNamedColorTab = true;
         control.ShowPickerTab = true;
@@ -246,6 +256,8 @@ public class ColorSelectorControlTests
     internal void 一覧の幅は長い色名に合わせて広がる()
     {
         var control = CreateControl();
+        control.ShowRepresentativeTab = false;
+        control.ShowPickerTab = false;
         var window = new Window { Width = 480, Height = 200, Content = control };
         window.Styles.Add(new FluentTheme());
         window.Show();
@@ -286,7 +298,7 @@ public class ColorSelectorControlTests
         ];
 
         var tabs = control.CreateTabs();
-        Assert.Equal(5, tabs.Count);
+        Assert.Equal(6, tabs.Count);
 
         var width = control.ResolveFlyoutWidth(tabs);
 
@@ -330,7 +342,7 @@ public class ColorSelectorControlTests
         ];
 
         var tabs = control.CreateTabs();
-        Assert.Equal(5, tabs.Count);
+        Assert.Equal(6, tabs.Count);
 
         var width = control.ResolveFlyoutWidth(tabs);
         Assert.True(width >= 400, $"中身の幅 {width} が最長の題名幅へ広がっていない");
@@ -368,7 +380,7 @@ public class ColorSelectorControlTests
 
         var tabs = control.CreateTabs();
 
-        // ヘッドレスではテーマの色を解決できないため、テーマカラーのタブは並ばない（カスタム 8 + 色名 + ColorPicker）
+        // ヘッドレスではテーマの色を解決できないため、テーマカラーのタブは並ばない（カスタム 8 + 色名 + Picker）
         Assert.True(tabs.Count >= 10, $"タブが {tabs.Count} 個しかない");
 
         var width = control.ResolveFlyoutWidth(tabs);
@@ -392,6 +404,7 @@ public class ColorSelectorControlTests
     internal void 格子の列数が多くてもフライアウトの幅に収まる()
     {
         var control = CreateControl();
+        control.ShowRepresentativeTab = false;
         control.ShowThemeColorTab = false;
         control.ShowNamedColorTab = false;
         control.ShowPickerTab = false;
@@ -480,7 +493,7 @@ public class ColorSelectorControlTests
         var control = CreateControl();
         control.ShowThemeColorTab = false;
         control.ShowNamedColorTab = false;
-        control.ShowCustomTab = false;
+        control.ShowCustomTabs = false;
         control.ShowPickerTab = true;
         control.ShowTabTitles = true;
 
@@ -603,6 +616,7 @@ public class ColorSelectorControlTests
     internal void 同じ色を選び直しても適用の通知が来る()
     {
         var control = CreateControl();
+        control.ShowRepresentativeTab = false;
         control.ShowThemeColorTab = false;
         control.ShowNamedColorTab = false;
         control.ShowPickerTab = false;
@@ -733,6 +747,7 @@ public class ColorSelectorControlTests
     internal void 一覧の幅はコントロールの幅を使わない()
     {
         var control = CreateControl();
+        control.ShowRepresentativeTab = false;
         var window = new Window { Width = 400, Height = 200, Content = control };
         window.Show();
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
@@ -752,8 +767,10 @@ public class ColorSelectorControlTests
     internal void 内容が広いときも枠の幅は変わらない()
     {
         var control = CreateControl();
+        control.ShowRepresentativeTab = false;
         control.ShowThemeColorTab = false;
         control.ShowNamedColorTab = false;
+        control.ShowPickerTab = false;
         control.CustomTabs =
         [
             new ColorSelectorCustomTab("長い名前のタブ", [
@@ -774,20 +791,21 @@ public class ColorSelectorControlTests
         window.Close();
     }
 
-    /// <summary>「カスタム」と「ColorPicker」のタブを個別に隠せることを検証する。</summary>
+    /// <summary>カスタム タブと「Picker」タブを個別に隠せることを検証する。</summary>
     /// <remarks>色名の入力とテーマ・色名の一覧だけを使う場面では、余分なタブを出さない。</remarks>
     [AvaloniaFact]
-    internal void カスタムとColorPickerのタブは個別に隠せる()
+    internal void カスタムとPickerのタブは個別に隠せる()
     {
         var control = CreateControl();
-        control.CustomTabs = [new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("赤", "#FFDC2626")])];
+        control.ShowRepresentativeTab = false;
+        control.CustomTabs = [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("赤", "#FFDC2626")])];
 
         control.ShowPickerTab = false;
         Assert.DoesNotContain(control.CreateTabs(), tab => tab.IsPicker);
-        Assert.Contains(control.CreateTabs(), tab => tab.Title == "代表色");
+        Assert.Contains(control.CreateTabs(), tab => tab.Title == "枠線");
 
-        control.ShowCustomTab = false;
-        Assert.DoesNotContain(control.CreateTabs(), tab => tab.Title == "代表色");
+        control.ShowCustomTabs = false;
+        Assert.DoesNotContain(control.CreateTabs(), tab => tab.Title == "枠線");
     }
 
     /// <summary>テーマの色と色名のタブを隠すと、カスタム タブだけになることを検証する。</summary>
@@ -795,6 +813,7 @@ public class ColorSelectorControlTests
     internal void 既存のタブは隠せる()
     {
         var control = CreateControl();
+        control.ShowRepresentativeTab = false;
         control.ShowThemeColorTab = false;
         control.ShowNamedColorTab = false;
         control.ShowPickerTab = false;
@@ -826,9 +845,25 @@ public class ColorSelectorControlTests
 
         var tabs = control.CreateTabs();
 
-        // 並びは「カスタム → テーマカラー → 色名 → ColorPicker」（利用者が用意した色を先に出す）
-        Assert.Equal(5, tabs.Count);
-        Assert.Equal(["枠線", "内側", "テーマカラー", "色名", "ColorPicker"], tabs.Select(tab => tab.Title));
+        // 並びは「代表色 → 色名 → テーマカラー → Picker」（カスタム タブは後ろへ足す）
+        Assert.Equal(6, tabs.Count);
+        Assert.Equal(["代表色", "色名", "テーマカラー", "Picker", "枠線", "内側"], tabs.Select(tab => tab.Title));
+    }
+
+    /// <summary>代表色と色名の表示モードがタブの並べ方へ反映されることを検証する。</summary>
+    [AvaloniaFact]
+    internal void 代表色と色名の表示モードを切り替えられる()
+    {
+        var control = CreateControl();
+        control.RepresentativeViewMode = ColorSelectorViewMode.List;
+        control.NamedViewMode = ColorSelectorViewMode.SwatchGrid;
+
+        var tabs = control.CreateTabs();
+        var representative = Assert.Single(tabs, tab => tab.Key == "representative");
+        var named = Assert.Single(tabs, tab => tab.Key == "named");
+
+        Assert.Equal(0, representative.Columns);
+        Assert.True(named.Columns >= 1);
     }
 
     /// <summary>中身の無いカスタム タブは表示しないことを検証する。</summary>
@@ -846,6 +881,7 @@ public class ColorSelectorControlTests
     internal void タブが1つなら題名を隠せる()
     {
         var control = CreateControl();
+        control.ShowRepresentativeTab = false;
         control.ShowThemeColorTab = false;
         control.ShowNamedColorTab = false;
         control.CustomTabs = [new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("赤", "#FFDC2626")])];
@@ -872,7 +908,7 @@ public class ColorSelectorControlTests
 
         // 1 段目がタブ、2 段目が中身
         Assert.IsType<Grid>(root.Children[0]);
-        Assert.IsType<Panel>(root.Children[1]);
+        Assert.Contains(root.Children, child => child is Panel);
     }
 
     /// <summary>表示できるタブが 1 つも無ければ一覧を開かないことを検証する。</summary>
@@ -880,6 +916,7 @@ public class ColorSelectorControlTests
     internal void タブが1つも無ければ一覧を開かない()
     {
         var control = CreateControl();
+        control.ShowRepresentativeTab = false;
         control.ShowThemeColors = false;
         control.ShowNamedColorTab = false;
         control.ShowPickerTab = false;
@@ -893,7 +930,10 @@ public class ColorSelectorControlTests
     private static (Grid Tabs, Panel Body) GetTabsAndBody(Flyout flyout)
     {
         var root = Assert.IsType<StackPanel>(flyout.Content);
-        return (Assert.IsType<Grid>(root.Children[0]), Assert.IsType<Panel>(root.Children[1]));
+        var tabs = Assert.IsType<Grid>(root.Children.First(child =>
+            child is Grid grid && grid.Children.Any(grand => grand is ToggleButton)));
+        var body = Assert.IsType<Panel>(root.Children.First(child => child is Panel && child is not Grid));
+        return (tabs, body);
     }
 
     /// <summary>表示中のタブの中身を取り出す。</summary>

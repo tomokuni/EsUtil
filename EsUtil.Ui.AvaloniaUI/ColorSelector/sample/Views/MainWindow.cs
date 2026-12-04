@@ -167,12 +167,25 @@ public sealed class MainWindow : Window
                         control.ShowThemeColors = value;
                     }
                 }),
-                SampleSettings.Check("「カスタム」タブを出す", true, value => SetAll(control => control.ShowCustomTab = value)),
+                SampleSettings.Check("カスタムタブを出す", true, value => SetAll(control => control.ShowCustomTabs = value)),
+                SampleSettings.Check("代表色のタブを出す", true, value => SetAll(control => control.ShowRepresentativeTab = value)),
                 SampleSettings.Check("テーマカラーのタブを出す", true, value => SetAll(control => control.ShowThemeColorTab = value)),
                 SampleSettings.Check("色名のタブを出す", true, value => SetAll(control => control.ShowNamedColorTab = value)),
-                SampleSettings.Check("ColorPicker のタブを出す", true, value => SetAll(control => control.ShowPickerTab = value)),
+                SampleSettings.Check("Picker のタブを出す", true, value => SetAll(control => control.ShowPickerTab = value)),
+                SampleSettings.Choice(
+                    "代表色の表示",
+                    ["リスト", "■"],
+                    1,
+                    index => SetAll(control => control.RepresentativeViewMode =
+                        index == 0 ? ColorSelectorViewMode.List : ColorSelectorViewMode.SwatchGrid)),
+                SampleSettings.Choice(
+                    "色名の表示",
+                    ["リスト", "■"],
+                    0,
+                    index => SetAll(control => control.NamedViewMode =
+                        index == 0 ? ColorSelectorViewMode.List : ColorSelectorViewMode.SwatchGrid)),
                 SampleSettings.Check("タブの題名を出す", true, value => SetAll(control => control.ShowTabTitles = value)),
-                SampleSettings.Check("「代表色パレット」「代表色」タブを追加", false, value => SetAll(control => control.CustomTabs = value ? s_representativeTabs : [])),
+                SampleSettings.Check("カスタムタブを追加", false, value => SetAll(control => control.CustomTabs = value ? s_customTabs : [])),
                 SampleSettings.Slider("文字サイズ", 12, 8, 24, 1, true, value =>
                 {
                     foreach (var control in _controls)
@@ -308,14 +321,11 @@ public sealed class MainWindow : Window
         }
     }
 
-    /// <summary>「代表色パレット」（■ を 8 列）と「代表色」（色名の一覧）のタブの定義。</summary>
-    /// <remarks>
-    /// <b>タブが多いときの見た目を確かめる</b>: 標準の 3 つ（テーマカラー・色名・ColorPicker）と合わせて
-    /// 5 つになる（全タブを最長の題名幅へ揃え、題名を省略せずに確認できる）。
-    /// </remarks>
-    private static IReadOnlyList<ColorSelectorCustomTab> s_representativeTabs { get; } =
+    /// <summary>カスタム タブの定義。</summary>
+    /// <remarks>複数のカスタム タブを同時に表示できることを確認する。</remarks>
+    private static IReadOnlyList<ColorSelectorCustomTab> s_customTabs { get; } =
     [
-        new ColorSelectorCustomTab("代表色パレット", [
+        new ColorSelectorCustomTab("枠線", [
             new ColorSelectorCustomColor("黒", "#FF000000"),
             new ColorSelectorCustomColor("濃い灰色", "#FF404040"),
             new ColorSelectorCustomColor("灰色", "#FF808080"),
@@ -333,7 +343,7 @@ public sealed class MainWindow : Window
             new ColorSelectorCustomColor("桃", "#FFDB2777"),
             new ColorSelectorCustomColor("茶", "#FF92400E"),
         ], 8),
-        new ColorSelectorCustomTab("代表色", [
+        new ColorSelectorCustomTab("内側", [
             new ColorSelectorCustomColor("黒", "#FF000000"),
             new ColorSelectorCustomColor("赤", "#FFDC2626"),
             new ColorSelectorCustomColor("青", "#FF2563EB"),
