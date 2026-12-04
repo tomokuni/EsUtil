@@ -248,7 +248,7 @@ internal static class MainWindow
             };
         }
 
-        // 色の選択を ColorSelector で行う（代表色と「ColorPicker」のタブを出す）
+        // 色の選択を ColorSelector で行う（代表色と「Picker」のタブを出す）
         Element SelectionColorRow()
         {
             var selector = new ColorSelectorControl

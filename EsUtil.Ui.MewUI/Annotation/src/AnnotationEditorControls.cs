@@ -87,7 +87,7 @@ internal static class AnnotationEditorControls
         return row;
     }
 
-    /// <summary>注釈向けの構成にした色の選択を作る（「代表色」と「ColorPicker」のタブを出す）。</summary>
+    /// <summary>注釈向けの構成にした色の選択を作る（「代表色」と「Picker」のタブを出す）。</summary>
     /// <param name="initial">現在の色。</param>
     /// <param name="columns">代表色（■ の格子）の列数。</param>
     /// <param name="allPalettes">標準のタブも出すかどうか（設定画面向け）。</param>

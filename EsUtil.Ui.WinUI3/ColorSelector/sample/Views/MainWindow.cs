@@ -145,31 +145,31 @@ public sealed class MainWindow : Window
                         control.TextFormat = format;
                     }
                 }),
-                SampleSettings.Check("テーマの色を並べる", true, value =>
+                SampleSettings.Check("テーマの色を一覧に並べる", true, value =>
                 {
                     foreach (var control in _controls)
                     {
                         control.ShowThemeColors = value;
                     }
                 }),
-                SampleSettings.Check("カスタムタブを出す", true, value => SetAll(control => control.ShowCustomTabs = value)),
-                SampleSettings.Check("代表色のタブを出す", true, value => SetAll(control => control.ShowRepresentativeTab = value)),
-                SampleSettings.Check("テーマカラーのタブを出す", true, value => SetAll(control => control.ShowThemeColorTab = value)),
-                SampleSettings.Check("色名のタブを出す", true, value => SetAll(control => control.ShowNamedColorTab = value)),
-                SampleSettings.Check("Picker のタブを出す", true, value => SetAll(control => control.ShowPickerTab = value)),
+                SampleSettings.Check("カスタムタブを表示", true, value => SetAll(control => control.ShowCustomTabs = value)),
+                SampleSettings.Check("代表色タブを表示", true, value => SetAll(control => control.ShowRepresentativeTab = value)),
+                SampleSettings.Check("テーマカラータブを表示", true, value => SetAll(control => control.ShowThemeColorTab = value)),
+                SampleSettings.Check("色名タブを表示", true, value => SetAll(control => control.ShowNamedColorTab = value)),
+                SampleSettings.Check("Picker タブを表示", true, value => SetAll(control => control.ShowPickerTab = value)),
                 SampleSettings.Choice(
                     "代表色の表示",
-                    ["リスト", "■"],
+                    ["リスト表示", "タイル表示"],
                     1,
                     index => SetAll(control => control.RepresentativeViewMode =
                         index == 0 ? ColorSelectorViewMode.List : ColorSelectorViewMode.SwatchGrid)),
                 SampleSettings.Choice(
                     "色名の表示",
-                    ["リスト", "■"],
+                    ["リスト表示", "タイル表示"],
                     0,
                     index => SetAll(control => control.NamedViewMode =
                         index == 0 ? ColorSelectorViewMode.List : ColorSelectorViewMode.SwatchGrid)),
-                SampleSettings.Check("タブの題名を出す", true, value => SetAll(control => control.ShowTabTitles = value)),
+                SampleSettings.Check("タブバーを表示", true, value => SetAll(control => control.ShowTabTitles = value)),
                 SampleSettings.Check("カスタムタブを追加", false, value => SetAll(control => control.CustomTabs = value ? s_customTabs : [])),
                 SampleSettings.Slider("文字サイズ", 12, 8, 24, 1, true, value =>
                 {

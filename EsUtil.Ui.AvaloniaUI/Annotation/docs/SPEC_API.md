@@ -139,11 +139,11 @@
 | `DefaultPaletteColumns` | const | 代表色の既定の列数（8。 40 色なら 8 列 × 5 行） |
 | `PaletteTabTitle` | const | タブの題名（`代表色`） |
 | `CreatePaletteTab(columns)` | method | ■ だけを指定した列数で並べるタブの定義を作る |
-| `ConfigureAll(selector, columns)` | method | 色の選択を「代表色 + テーマカラー・色名・ColorPicker」の構成にする（設定画面向け） |
-| `Configure(selector, columns, showPicker)` | method | 色の選択を「代表色（+ ColorPicker）」の構成にする（注釈の画面向け） |
+| `ConfigureAll(selector, columns)` | method | 色の選択を「代表色 + テーマカラー・色名・Picker」の構成にする（設定画面向け） |
+| `Configure(selector, columns, showPicker)` | method | 色の選択を「代表色（+ Picker）」の構成にする（注釈の画面向け） |
 
 - **書式バー・右クリックのフライアウト・設定ペインが同じ並びを使います**（画面ごとに色が違わない）。
 - 色の選択の入力欄は**「■ + 色名」**（現在色の四角 + 色名）で表示します。
-- タブは**「代表色」（■ の格子）と「ColorPicker」の 2 つ**を出し、テーマ・色名のタブは隠します。 設定ペインはテーマカラー・色名のタブも出します。
+- タブは**「代表色」（■ の格子）と「Picker」の 2 つ**を出し、テーマ・色名のタブは隠します。 設定ペインはテーマカラー・色名のタブも出します。
 - 代表色の列数は既定 8 列です（`AnnotationPalette.DefaultPaletteColumns`。 40 色なら 8 列 × 5 行）。
 - 16 進や色名を直接打ち込む入力欄は残します（代表色に無い色を指定できる）。

@@ -281,10 +281,10 @@ public class ColorSelectorControlTests
         Assert.Equal(width, GetVisibleView<ListBox>(body).Width);
     }
 
-    /// <summary>タブの列幅が題名の実寸とフライアウトの幅に収まることを検証する。</summary>
-    /// <remarks>固定幅へ揃えると短い題名まで広がるため、題名ごとの実寸に合わせる。</remarks>
+    /// <summary>タブの列幅がフライアウトの幅へ均等に収まることを検証する。</summary>
+    /// <remarks>表示中のタブへ一覧の幅を均等割りし、題名を省略しない。</remarks>
     [AvaloniaFact]
-    internal void タブの列幅は題名の実寸に合わせる()
+    internal void タブの列幅は一覧の幅へ均等割りする()
     {
         var control = CreateControl();
         control.ShowThemeColorTab = false;
@@ -302,9 +302,10 @@ public class ColorSelectorControlTests
 
         var width = control.ResolveFlyoutWidth(tabs);
 
-        // タブの行は題名の実寸へ合う列へ並べる（固定幅へ揃えない）
+        // タブの行は表示幅へ均等割りする
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
         var (strip, _) = GetTabsAndBody(flyout);
+        Assert.Equal(width, strip.Width);
         Assert.Equal(tabs.Count, strip.ColumnDefinitions.Count);
         Assert.All(strip.ColumnDefinitions, column => Assert.Equal(GridUnitType.Pixel, column.Width.GridUnitType));
         Assert.All(strip.Children, child => Assert.Equal(double.NaN, Assert.IsType<ToggleButton>(child).Width));
@@ -345,7 +346,7 @@ public class ColorSelectorControlTests
         Assert.Equal(6, tabs.Count);
 
         var width = control.ResolveFlyoutWidth(tabs);
-        Assert.True(width >= 400, $"中身の幅 {width} が最長の題名幅へ広がっていない");
+        Assert.True(width >= 400, $"中身の幅 {width} が一覧の最小幅へ広がっていない");
 
         // 中身には**確定した幅**を与える（確定していないとタブの行が自然幅まで広がる）
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
@@ -361,7 +362,7 @@ public class ColorSelectorControlTests
     /// <summary>カスタム タブの数が増えても一覧の幅がフライアウトの実寸に収まることを検証する。</summary>
     /// <remarks>
     /// カスタム タブは利用者が任意の数だけ足せる（固定ではない）。 数が増えても幅は上限で頭打ちになり、
-    /// すべてのタブを最長の題名幅へ揃え、題名を省略しない。
+    /// 表示中のタブへ一覧の幅を均等割りする。
     /// </remarks>
     [AvaloniaFact]
     internal void カスタムタブが増えてもフライアウトの実寸に収まる()
@@ -754,7 +755,7 @@ public class ColorSelectorControlTests
         var (_, body) = GetTabsAndBody(flyout);
         var list = GetVisibleView<ListBox>(body);
 
-        // 一覧は内容と最長の題名幅へ揃ったタブの行の広い方へ広がる
+        // 一覧は内容とタブ行の広い方へ広がる
         Assert.Equal(control.ResolveFlyoutWidth(control.CreateTabs()), list.Width);
         window.Close();
     }

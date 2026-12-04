@@ -323,7 +323,7 @@ public sealed partial class ColorSelectorControl : UserControl
     public bool ShowRepresentativeTab { get; set; } = true;
 
     /// <summary>代表色タブの表示モードを取得または設定する。</summary>
-    /// <value>リストまたは色の四角の格子（既定は色の四角の格子）。</value>
+    /// <value>リスト表示またはタイル表示（既定はタイル表示）。</value>
     public ColorSelectorViewMode RepresentativeViewMode
     {
         get => _representativeViewMode;
@@ -340,7 +340,7 @@ public sealed partial class ColorSelectorControl : UserControl
     }
 
     /// <summary>色名タブの表示モードを取得または設定する。</summary>
-    /// <value>リストまたは色の四角の格子（既定はリスト）。</value>
+    /// <value>リスト表示またはタイル表示（既定はリスト表示）。</value>
     public ColorSelectorViewMode NamedViewMode
     {
         get => _namedViewMode;
@@ -655,18 +655,20 @@ public sealed partial class ColorSelectorControl : UserControl
         return (tabs.Count * columnWidth) + ((tabs.Count - 1) * TabSpacing);
     }
 
-    /// <summary>各タブの題名の実寸に合う列幅を求める。</summary>
+    /// <summary>表示中のタブへ一覧の幅を均等割りする。</summary>
     /// <param name="tabs">並べるタブ。</param>
+    /// <param name="width">一覧の幅（DIP）。</param>
     /// <returns>タブごとの列幅（DIP）。</returns>
-    private static IReadOnlyList<double> ResolveTabColumnWidths(
-        IReadOnlyList<ColorSelectorTabSpec> tabs)
+    internal static IReadOnlyList<double> ResolveTabColumnWidths(
+        IReadOnlyList<ColorSelectorTabSpec> tabs,
+        double width)
     {
         if (tabs.Count == 0)
         {
             return Array.Empty<double>();
         }
 
-        var columnWidth = tabs.Max(tab => MeasureTabTitle(tab.Title));
+        var columnWidth = Math.Max(1, (width - ((tabs.Count - 1) * TabSpacing)) / tabs.Count);
         return (double[])[.. Enumerable.Repeat(columnWidth, tabs.Count)];
     }
 
@@ -907,7 +909,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// 前回選んだタブから開く（同じ用途で続けて選ぶときに切り替えの手間を省く）。<br/>
     /// <b>タブが 1 つなら題名を隠せる</b>（<see cref="ShowTabTitles"/>）。 切り替える相手が無いため、一覧を狭くできる。
     /// </remarks>
-    private Flyout? CreateListFlyout()
+    private Flyout? CreateListFlyout(Flyout? hostFlyout = null)
     {
         var tabs = CreateTabs();
         if (tabs.Count == 0)
@@ -921,8 +923,8 @@ public sealed partial class ColorSelectorControl : UserControl
         // 決めずに置くとタブの行だけが広がり、スクロール バーがフライアウトの途中に出る。 コントロールの幅は含めない。
         var width = ResolveFlyoutWidth(ActualWidth, showTabStrip, tabs, MeasureWidestTabContent(tabs));
 
-        // タブは最長の題名幅へ揃えた列へ並べる（題名を省略しない）
-        var tabStrip = CreateTabStrip(tabs);
+        // 表示中のタブへ一覧の幅を均等割りする
+        var tabStrip = CreateTabStrip(tabs, width);
         var viewModeSegment = CreateViewModeSegment(out var listViewButton, out var swatchViewButton);
         var body = new Grid { MinWidth = width };
         var panel = new StackPanel { Spacing = 6 };
@@ -939,6 +941,7 @@ public sealed partial class ColorSelectorControl : UserControl
             // 一覧（ListView）は自分の高さでスクロールし、格子はスクロールしない
             FlyoutPresenterStyle = CreateListPresenterStyle(),
         };
+        var targetFlyout = hostFlyout ?? flyout;
 
         var tabButtons = new List<ToggleButton>(tabs.Count);
         var slots = new List<Grid>(tabs.Count);
@@ -987,7 +990,7 @@ public sealed partial class ColorSelectorControl : UserControl
                     ApplyTab(representative);
                 }
 
-                flyout.Hide();
+                targetFlyout.Hide();
                 OpenPicker();
                 return;
             }
@@ -997,7 +1000,7 @@ public sealed partial class ColorSelectorControl : UserControl
             // 初めて開いたタブだけ中身を作る（2 回目以降は作り直さない）
             if (slots[index].Children.Count == 0)
             {
-                slots[index].Children.Add(CreateTabView(tabs[index], flyout, width));
+                slots[index].Children.Add(CreateTabView(tabs[index], targetFlyout, width));
             }
 
             for (var i = 0; i < tabButtons.Count; i++)
@@ -1031,12 +1034,6 @@ public sealed partial class ColorSelectorControl : UserControl
             else
             {
                 return;
-            }
-
-            flyout.Hide();
-            if (_combo.DispatcherQueue?.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, ShowListFlyout) != true)
-            {
-                ShowListFlyout();
             }
         }
     }
@@ -1291,8 +1288,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>タブ（<see cref="ToggleButton"/>）。</returns>
     /// <remarks>
     /// 片方だけが選ばれるよう、切り替えは一覧を開く処理の <c>ApplyTab</c> が両方の状態を書く。<br/>
-    /// <b>幅は指定しない</b>: タブの行は題名の実寸に合う列へ並べるため、幅は列が決める（幅を固定すると
-    /// 最長の題名幅へ全タブを揃える）。 題名を省略しない。
+    /// <b>幅は指定しない</b>: 表示中のタブへ一覧の幅を均等割りするため、ボタンごとの幅は残りの一覧幅から決まる。
     /// </remarks>
     private static ToggleButton CreateCategoryTab(string text) => new()
     {
@@ -1306,23 +1302,25 @@ public sealed partial class ColorSelectorControl : UserControl
         HorizontalContentAlignment = HorizontalAlignment.Center,
     };
 
-    /// <summary>タブの行を作る（題名の実寸に合う列へ並べる）。</summary>
+    /// <summary>タブの行を作る（表示幅へ均等割りする）。</summary>
     /// <param name="tabs">並べるタブ。</param>
+    /// <param name="width">一覧の幅（DIP）。</param>
     /// <returns>タブの行。</returns>
     /// <remarks>
-    /// <b>幅は最長の題名に任せる</b>: 題名ごとの実寸から最長の幅を求め、全タブを同じ幅へ揃える。
-    /// 題名を省略しない。<br/>
+    /// <b>表示中のタブだけを均等割りする</b>: 非表示タブを含めず、残りの幅へ配分する。
     /// </remarks>
-    private static Grid CreateTabStrip(IReadOnlyList<ColorSelectorTabSpec> tabs)
+    private static Grid CreateTabStrip(IReadOnlyList<ColorSelectorTabSpec> tabs, double width)
     {
-        var strip = new Grid { ColumnSpacing = TabSpacing };
-        var widths = ResolveTabColumnWidths(tabs);
+        var strip = new Grid
+        {
+            ColumnSpacing = TabSpacing,
+            Width = width,
+        };
+        var widths = ResolveTabColumnWidths(tabs, width);
         for (var i = 0; i < widths.Count; i++)
         {
             strip.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(widths[i], GridUnitType.Pixel) });
         }
-
-        strip.Width = widths.Sum() + ((widths.Count - 1) * TabSpacing);
         return strip;
     }
 
@@ -1333,7 +1331,7 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             Content = new TextBlock
             {
-                Text = "リスト",
+                Text = "リスト表示",
                 FontSize = CategoryTabFontSize,
                 HorizontalAlignment = HorizontalAlignment.Center,
             },
@@ -1344,7 +1342,7 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             Content = new TextBlock
             {
-                Text = "■",
+                Text = "タイル表示",
                 FontSize = CategoryTabFontSize,
                 HorizontalAlignment = HorizontalAlignment.Center,
             },
@@ -1384,6 +1382,10 @@ public sealed partial class ColorSelectorControl : UserControl
         var style = new Style(typeof(FlyoutPresenter));
         style.Setters.Add(new Setter(FrameworkElement.MaxWidthProperty, double.PositiveInfinity));
         style.Setters.Add(new Setter(FrameworkElement.MaxHeightProperty, double.PositiveInfinity));
+        style.Setters.Add(new Setter(Control.BorderBrushProperty,
+            new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0))));
+        style.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0)));
+        style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(0)));
         style.Setters.Add(new Setter(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Disabled));
         style.Setters.Add(new Setter(ScrollViewer.HorizontalScrollModeProperty, ScrollMode.Disabled));
         style.Setters.Add(new Setter(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Disabled));
@@ -1445,7 +1447,7 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         _showPending = true;
-        if (_combo.DispatcherQueue?.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, ShowListFlyout) != true)
+        if (_combo.DispatcherQueue?.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Normal, ShowListFlyout) != true)
         {
             // 予約できない場合（スレッドに DispatcherQueue が無い等）は、閉じたあとに直接出す
             _showPending = false;
@@ -1464,16 +1466,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
         _flyout?.Hide();
         _pickerPending = true;
-        if (_combo.DispatcherQueue?.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, OpenPickerDeferredFirst) != true)
-        {
-            OpenPickerDeferred();
-        }
-    }
-
-    /// <summary>一覧の閉鎖処理が完了してからもう一度表示処理へ回す。</summary>
-    private void OpenPickerDeferredFirst()
-    {
-        if (_combo.DispatcherQueue?.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, OpenPickerDeferred) != true)
+        if (_combo.DispatcherQueue?.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Normal, OpenPickerDeferred) != true)
         {
             OpenPickerDeferred();
         }
@@ -1530,16 +1523,18 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>開いている一覧の表示モードを変えたときに、表示を作り直す。</summary>
     private void RefreshOpenList()
     {
-        if (_flyout is null)
+        if (_flyout is null || !_flyout.IsOpen)
         {
             return;
         }
 
-        _flyout.Hide();
-        if (_combo.DispatcherQueue?.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, ShowListFlyout) != true)
+        if (CreateListFlyout(_flyout) is not { } replacement)
         {
-            ShowListFlyout();
+            _flyout.Hide();
+            return;
         }
+
+        _flyout.Content = replacement.Content;
     }
 
     /// <summary>コンボボックスの編集欄（内部の <see cref="TextBox"/>）へ入力の通知を繋ぐ。</summary>

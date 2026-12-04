@@ -7,7 +7,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Reactive;
-using Avalonia.Threading;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.AvaloniaUI.ColorSelector.Logging;
@@ -192,7 +191,7 @@ public sealed partial class ColorSelectorControl : UserControl
     public bool ShowRepresentativeTab { get; set; } = true;
 
     /// <summary>代表色タブの表示モードを取得または設定する。</summary>
-    /// <value>リストまたは色の四角の格子（既定は色の四角の格子）。</value>
+    /// <value>リスト表示またはタイル表示（既定はタイル表示）。</value>
     public ColorSelectorViewMode RepresentativeViewMode
     {
         get => _representativeViewMode;
@@ -209,7 +208,7 @@ public sealed partial class ColorSelectorControl : UserControl
     }
 
     /// <summary>色名タブの表示モードを取得または設定する。</summary>
-    /// <value>リストまたは色の四角の格子（既定はリスト）。</value>
+    /// <value>リスト表示またはタイル表示（既定はリスト表示）。</value>
     public ColorSelectorViewMode NamedViewMode
     {
         get => _namedViewMode;
@@ -410,7 +409,7 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         e.Handled = true;
-        Dispatcher.UIThread.Post(ShowListFlyout, DispatcherPriority.Background);
+        ShowListFlyout();
     }
 
     /// <summary>キーボードの展開操作（Alt+↓ / F4）でタブ付きのフライアウトを出す。</summary>
@@ -425,7 +424,7 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         e.Handled = true;
-        Dispatcher.UIThread.Post(ShowListFlyout, DispatcherPriority.Background);
+        ShowListFlyout();
     }
 
     /// <summary>タブ付きの一覧を出す。</summary>
@@ -445,13 +444,18 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>開いている一覧の表示モードを変えたときに、表示を作り直す。</summary>
     private void RefreshOpenList()
     {
-        if (_flyout is null)
+        if (_flyout is null || !_flyout.IsOpen)
         {
             return;
         }
 
-        _flyout.Hide();
-        Dispatcher.UIThread.Post(ShowListFlyout, DispatcherPriority.Background);
+        if (CreateListFlyout(_flyout) is not { } replacement)
+        {
+            _flyout.Hide();
+            return;
+        }
+
+        _flyout.Content = replacement.Content;
     }
 
     /// <summary>カラーピッカーを一覧とは別のポップアップへ開く。</summary>
@@ -491,6 +495,7 @@ public sealed partial class ColorSelectorControl : UserControl
             Content = border,
             Placement = PlacementMode.BottomEdgeAlignedLeft,
             ShowMode = FlyoutShowMode.Standard,
+            FlyoutPresenterTheme = CreateBorderlessFlyoutPresenterTheme(),
         };
 
         flyout.PropertyChanged += (_, e) =>
@@ -504,23 +509,10 @@ public sealed partial class ColorSelectorControl : UserControl
         };
 
         _pickerFlyout = flyout;
-        Dispatcher.UIThread.Post(
-            () =>
-            {
-                if (ReferenceEquals(_pickerFlyout, flyout))
-                {
-                    Dispatcher.UIThread.Post(
-                        () =>
-                        {
-                            if (ReferenceEquals(_pickerFlyout, flyout))
-                            {
-                                flyout.ShowAt(_combo);
-                            }
-                        },
-                        DispatcherPriority.Background);
-                }
-            },
-            DispatcherPriority.Background);
+        if (ReferenceEquals(_pickerFlyout, flyout))
+        {
+            flyout.ShowAt(_combo);
+        }
     }
 
     /// <summary>カラーピッカーのポップアップを閉じる（テストおよび内部配線用）。</summary>
@@ -914,8 +906,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>タブ（<see cref="ToggleButton"/>）。</returns>
     /// <remarks>
     /// 片方だけが選ばれるよう、切り替えは一覧を開く処理の <c>ApplyTab</c> が両方の状態を書く。<br/>
-    /// <b>幅は指定しない</b>: タブの行は題名の実寸へ合う列へ並べるため、幅は列が決める（幅を固定すると
-    /// 最長の題名の実寸へ全タブを揃える）。 題名を省略しない。<br/>
+    /// <b>幅は指定しない</b>: 表示中のタブへ一覧の幅を均等割りするため、ボタンごとの幅は残りの一覧幅から決まる。
     /// </remarks>
     private static ToggleButton CreateCategoryTab(string text) => new()
     {
@@ -937,23 +928,41 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>タブの内側の余白（DIP。 詰めて文字の入る幅を稼ぐ）。</summary>
     private static readonly Thickness s_categoryTabPadding = new(4, 2);
 
-    /// <summary>タブの行を作る（最長の題名の実寸に全タブを揃える）。</summary>
+    /// <summary>タブの行を作る（表示幅を表示タブへ均等割りする）。</summary>
     /// <param name="tabs">並べるタブ。</param>
+    /// <param name="width">一覧の幅（DIP）。</param>
     /// <returns>タブの行。</returns>
     /// <remarks>
-    /// <b>すべての列を最長の題名へ揃える</b>: 固定幅へ揃えると短い題名まで広がるため、
-    /// 題名の実寸だけを基準にし、どの題名も省略しない。
+    /// <b>表示中のタブだけを均等割りする</b>: 非表示タブを含めず、余った幅を残りのタブへ配分する。
     /// </remarks>
-    private static Grid CreateTabStrip(IReadOnlyList<ColorSelectorTabSpec> tabs)
+    private static Grid CreateTabStrip(IReadOnlyList<ColorSelectorTabSpec> tabs, double width)
     {
-        var strip = new Grid { ColumnSpacing = TabSpacing };
-        var widths = ResolveTabColumnWidths(tabs);
+        var strip = new Grid
+        {
+            ColumnSpacing = TabSpacing,
+            Width = width,
+        };
+        var widths = ResolveTabColumnWidths(tabs, width);
         for (var i = 0; i < widths.Count; i++)
         {
             strip.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(widths[i], GridUnitType.Pixel)));
         }
 
         return strip;
+    }
+
+    /// <summary>余計な枠線と余白を持たないフライアウトの表示テーマを作る。</summary>
+    /// <returns>枠線と余白を除いた FlyoutPresenter のテーマ。</returns>
+    private static Avalonia.Styling.ControlTheme CreateBorderlessFlyoutPresenterTheme()
+    {
+        var theme = new Avalonia.Styling.ControlTheme(typeof(FlyoutPresenter));
+        theme.Setters.Add(new Avalonia.Styling.Setter(
+            TemplatedControl.BorderThicknessProperty,
+            new Thickness(0)));
+        theme.Setters.Add(new Avalonia.Styling.Setter(
+            TemplatedControl.PaddingProperty,
+            new Thickness(0)));
+        return theme;
     }
 
     /// <summary>リストと色の四角の格子を切り替えるセグメントを作る。</summary>
@@ -964,7 +973,7 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             Content = new TextBlock
             {
-                Text = "リスト",
+                Text = "リスト表示",
                 FontSize = CategoryTabFontSize,
                 HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
             },
@@ -976,7 +985,7 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             Content = new TextBlock
             {
-                Text = "■",
+                Text = "タイル表示",
                 FontSize = CategoryTabFontSize,
                 HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
             },
@@ -1016,7 +1025,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// 前回選んだタブから開く（同じ用途で続けて選ぶときに切り替えの手間を省く）。<br/>
     /// <b>タブが 1 つなら題名を隠せる</b>（<see cref="ShowTabTitles"/>）。 切り替える相手が無いため、一覧を狭くできる。
     /// </remarks>
-    internal Flyout? CreateListFlyout()
+    internal Flyout? CreateListFlyout(Flyout? hostFlyout = null)
     {
         var tabs = CreateTabs();
         if (tabs.Count == 0)
@@ -1029,7 +1038,7 @@ public sealed partial class ColorSelectorControl : UserControl
         // 幅は**固定しない**: カスタム タブの数・題名・一覧の内容に応じて変わり、上限だけがフライアウトの実寸になる。
         var width = ResolveFlyoutWidth(tabs);
 
-        var tabStrip = CreateTabStrip(tabs);
+        var tabStrip = CreateTabStrip(tabs, width);
         var viewModeSegment = CreateViewModeSegment(out var listViewButton, out var swatchViewButton);
 
         // 中身へ**確定した幅**を与える（MinWidth では足りない）: フライアウトの外側の ScrollViewer は
@@ -1039,7 +1048,13 @@ public sealed partial class ColorSelectorControl : UserControl
         var panel = new StackPanel { Spacing = 6, Width = width };
 
         // ▼ はコンボボックスの右端にあるため、左端を揃えて開く（右端を揃えると一覧が左へ大きくずれる）
-        var flyout = new Flyout { Content = panel, Placement = PlacementMode.BottomEdgeAlignedLeft };
+        var flyout = new Flyout
+        {
+            Content = panel,
+            Placement = PlacementMode.BottomEdgeAlignedLeft,
+            FlyoutPresenterTheme = CreateBorderlessFlyoutPresenterTheme(),
+        };
+        var targetFlyout = hostFlyout ?? flyout;
 
         var tabButtons = new List<ToggleButton>(tabs.Count);
         var slots = new List<Panel>(tabs.Count);
@@ -1087,7 +1102,7 @@ public sealed partial class ColorSelectorControl : UserControl
                     ApplyTab(representative);
                 }
 
-                flyout.Hide();
+                targetFlyout.Hide();
                 OpenPicker();
                 return;
             }
@@ -1095,7 +1110,7 @@ public sealed partial class ColorSelectorControl : UserControl
             _listTabKey = tabs[index].Key;
             if (slots[index].Children.Count == 0)
             {
-                slots[index].Children.Add(CreateTabView(tabs[index], flyout, width));
+                slots[index].Children.Add(CreateTabView(tabs[index], targetFlyout, width));
             }
 
             for (var i = 0; i < tabButtons.Count; i++)
@@ -1186,12 +1201,11 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>タブ 1 つ分の最小幅（DIP。 文言が読める下限）。</summary>
     internal const double MinTabWidth = 56;
 
-    /// <summary>タブの行の幅（DIP）を求める（題名の実寸と余白の合計）。</summary>
+    /// <summary>タブの行の幅（DIP）を求める（表示中のタブと余白の合計）。</summary>
     /// <param name="tabs">開くタブ。</param>
     /// <returns>幅（DIP）。</returns>
     /// <remarks>
-    /// <b>題名の実寸から求める</b>: 固定値で見積もると、長い題名（「テーマカラー」）のタブが
-    /// 最長の題名幅へ全タブを揃え、何のタブか省略せず読めるようにする。
+    /// <b>題名の実寸と中身の幅のうち広い方から求める</b>: 題名が省略されない最小幅を確保し、表示中のタブへ均等割りする。
     /// </remarks>
     private static double ResolveTabStripWidth(IReadOnlyList<ColorSelectorTabSpec> tabs)
     {
@@ -1204,17 +1218,18 @@ public sealed partial class ColorSelectorControl : UserControl
         return (tabs.Count * columnWidth) + ((tabs.Count - 1) * TabSpacing);
     }
 
-    /// <summary>各タブの題名の実寸に合う列幅を求める。</summary>
+    /// <summary>表示中のタブへ一覧の幅を均等割りする。</summary>
     /// <param name="tabs">並べるタブ。</param>
+    /// <param name="width">一覧の幅（DIP）。</param>
     /// <returns>タブごとの列幅（DIP）。</returns>
-    private static IReadOnlyList<double> ResolveTabColumnWidths(IReadOnlyList<ColorSelectorTabSpec> tabs)
+    internal static IReadOnlyList<double> ResolveTabColumnWidths(IReadOnlyList<ColorSelectorTabSpec> tabs, double width)
     {
         if (tabs.Count == 0)
         {
             return [];
         }
 
-        var columnWidth = tabs.Max(tab => MeasureTabTitle(tab.Title));
+        var columnWidth = Math.Max(1, (width - ((tabs.Count - 1) * TabSpacing)) / tabs.Count);
         return [.. Enumerable.Repeat(columnWidth, tabs.Count)];
     }
 

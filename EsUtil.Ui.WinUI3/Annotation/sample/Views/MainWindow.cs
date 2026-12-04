@@ -267,7 +267,7 @@ public sealed class MainWindow : Window
             };
         }
 
-        // 色の選択を ColorSelector で行う（代表色と「ColorPicker」のタブを出す）
+        // 色の選択を ColorSelector で行う（代表色と「Picker」のタブを出す）
         UIElement SelectionColorRow()
         {
             var selector = new ColorSelectorControl

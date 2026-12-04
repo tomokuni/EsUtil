@@ -490,9 +490,9 @@ public class ColorSelectorControlTests
         Assert.True(width > 120);
     }
 
-    /// <summary>タブの列幅を題名ごとに決めることを検証する。</summary>
+    /// <summary>タブの列幅を表示幅へ均等割りすることを検証する。</summary>
     [Fact]
-    internal void タブの列幅は最長の題名幅へ揃える()
+    internal void タブの列幅は表示幅へ均等割りする()
     {
         var tabs = (ColorSelectorTabSpec[])
         [
@@ -505,6 +505,11 @@ public class ColorSelectorControlTests
         Assert.Equal("代表色パレット", tabs[0].Title);
         Assert.Equal("色名", tabs[1].Title);
         Assert.Equal("Picker", tabs[2].Title);
+
+        var widths = ColorSelectorControl.ResolveTabColumnWidths(tabs, 300);
+        Assert.Equal(3, widths.Count);
+        Assert.All(widths, width => Assert.True(width > 0));
+        Assert.All(widths, width => Assert.Equal(widths[0], width));
     }
 
     /// <summary>タブの列を一覧の幅へ収めることを検証する。</summary>

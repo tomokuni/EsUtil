@@ -130,42 +130,42 @@ internal static class MainWindow
                         control.TextFormat = format;
                     }
                 }),
-            SampleSettings.Check("テーマの色を並べる", true, value =>
+            SampleSettings.Check("テーマの色を一覧に並べる", true, value =>
             {
                 foreach (var control in controls)
                 {
                     control.ShowThemeColors = value;
                 }
             }),
-            SampleSettings.Check("カスタムタブを出す", true, value =>
+            SampleSettings.Check("カスタムタブを表示", true, value =>
             {
                 foreach (var control in controls)
                 {
                     control.ShowCustomTabs = value;
                 }
             }),
-            SampleSettings.Check("代表色のタブを出す", true, value =>
+            SampleSettings.Check("代表色タブを表示", true, value =>
             {
                 foreach (var control in controls)
                 {
                     control.ShowRepresentativeTab = value;
                 }
             }),
-            SampleSettings.Check("テーマカラーのタブを出す", true, value =>
+            SampleSettings.Check("テーマカラータブを表示", true, value =>
             {
                 foreach (var control in controls)
                 {
                     control.ShowThemeColorTab = value;
                 }
             }),
-            SampleSettings.Check("色名のタブを出す", true, value =>
+            SampleSettings.Check("色名タブを表示", true, value =>
             {
                 foreach (var control in controls)
                 {
                     control.ShowNamedColorTab = value;
                 }
             }),
-            SampleSettings.Check("Picker のタブを出す", true, value =>
+            SampleSettings.Check("Picker タブを表示", true, value =>
             {
                 foreach (var control in controls)
                 {
@@ -174,7 +174,7 @@ internal static class MainWindow
             }),
             SampleSettings.Choice(
                 "代表色の表示",
-                ["リスト", "■"],
+                ["リスト表示", "タイル表示"],
                 1,
                 index =>
                 {
@@ -186,7 +186,7 @@ internal static class MainWindow
                 }),
             SampleSettings.Choice(
                 "色名の表示",
-                ["リスト", "■"],
+                ["リスト表示", "タイル表示"],
                 0,
                 index =>
                 {
@@ -196,7 +196,7 @@ internal static class MainWindow
                         control.NamedViewMode = mode;
                     }
                 }),
-            SampleSettings.Check("タブの題名を出す", true, value =>
+            SampleSettings.Check("タブバーを表示", true, value =>
             {
                 foreach (var control in controls)
                 {

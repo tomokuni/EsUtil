@@ -443,9 +443,9 @@ public class ColorSelectorControlTests
         Assert.Equal(width, control.TabBody.Width);
     }
 
-    /// <summary>タブの列幅を題名の実寸へ合わせることを検証する。</summary>
+    /// <summary>タブの列幅を表示幅へ均等割りすることを検証する。</summary>
     [Fact]
-    internal void タブの列幅は最長の題名幅へ揃える()
+    internal void タブの列幅は表示幅へ均等割りする()
     {
         var control = new ColorSelectorControl
         {
@@ -467,6 +467,10 @@ public class ColorSelectorControlTests
 
         var columnWidth = strip.ColumnDefinitions.Max(column => column.Width.Value);
         Assert.All(strip.ColumnDefinitions, column => Assert.Equal(columnWidth, column.Width.Value));
+        Assert.Equal(
+            strip.Width,
+            strip.ColumnDefinitions.Sum(column => column.Width.Value) + ((strip.ColumnDefinitions.Count - 1) * 4),
+            precision: 6);
         Assert.All(
             strip.Children,
             child => Assert.NotEqual(
@@ -474,9 +478,9 @@ public class ColorSelectorControlTests
                 Assert.IsType<TextBlock>(Assert.IsType<ToggleButton>(child).Content).TextTrimming));
     }
 
-    /// <summary>タブが増えても横スクロールが出ないよう、タブの行を題名の実寸へ合わせることを検証する。</summary>
+    /// <summary>タブが増えても横スクロールが出ないよう、タブの行を表示幅へ均等割りすることを検証する。</summary>
     /// <remarks>
-    /// 最長の題名幅へ全タブを揃える。 すべての題名を省略せず表示する。
+    /// 表示中のタブへ一覧の幅を均等割りし、すべての題名を省略せず表示する。
     /// </remarks>
     [Fact]
     internal void タブの行は題名ごとの列へ並べる()
@@ -501,7 +505,7 @@ public class ColorSelectorControlTests
         var width = control.ResolveFlyoutWidth(control.CreateTabs());
         var strip = control.TabStrip;
 
-        // タブの行はポップアップの幅に揃え、全タブを最長の題名幅へ揃える
+        // タブの行はポップアップの幅へ均等割りする
         Assert.Equal(width, strip.Width);
         Assert.Equal(5, strip.ColumnDefinitions.Count);
         Assert.All(strip.ColumnDefinitions, column => Assert.True(column.Width.Value > 0));

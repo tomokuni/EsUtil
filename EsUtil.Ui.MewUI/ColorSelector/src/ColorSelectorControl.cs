@@ -39,8 +39,7 @@ namespace EsUtil.Ui.MewUI.ColorSelector;
 /// カラーピッカーのタブを作らない）。 タブが 1 つだけのときは <see cref="ShowTabTitles"/> で
 /// 題名の行を隠せる。 一覧を開いてもコントロールの幅は変えない（一覧だけを、タブの行・項目の
 /// うち最も広い幅へ広げ、コントロールの幅は一覧へ引き継がない）。 一覧はポップアップの幅いっぱいに置き、**スクロール バーを右端へ**そろえる。
-/// タブの行は**題名の実寸に合う列**へ並べるため、短い題名だけが無駄に広がらず、
-/// 狭い一覧では最長の題名幅へ全タブを揃え、題名を省略しない。
+/// タブの行は**表示中のタブへ一覧の幅を均等割り**するため、非表示タブを残りへ配分しない。
 /// </remarks>
 public sealed class ColorSelectorControl : Grid
 {
@@ -125,7 +124,7 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>一覧の選択をプログラムから書いている間かどうか（利用者の選択として扱わない）。</summary>
     private bool _selecting;
 
-    /// <summary>一覧の上部のタブの入れ物（開くたびに中身を作り直す。 タブは題名の実寸へ合う列へ並べる）。</summary>
+    /// <summary>一覧の上部のタブの入れ物（開くたびに中身を作り直す。 タブへ幅を均等割りする）。</summary>
     private readonly Grid _tabStrip;
 
     /// <summary>一覧の上部のタブのボタン（<see cref="_tabStrip"/> の中身と同じ並び）。</summary>
@@ -353,11 +352,11 @@ public sealed class ColorSelectorControl : Grid
 
         // 上部のタブは表示の設定と中身から作り直す（RefreshList が中身を入れ替える）。
         // 分類ごとに一覧を差し替える（テーマの色が多いため、1 つの一覧へ混ぜると色名を探しにくい）。
-        // タブは**最長の題名幅へ揃えた列**へ並べる（題名を省略しない）
+        // 表示中のタブへ一覧の幅を均等割りする
         _tabStrip = new Grid { Spacing = TabSpacing };
         _body = new Grid();
-        _listViewButton = CreateViewModeButton("リスト");
-        _swatchViewButton = CreateViewModeButton("■");
+        _listViewButton = CreateViewModeButton("リスト表示");
+        _swatchViewButton = CreateViewModeButton("タイル表示");
         _listViewButton.OnCheckedChanged(_ =>
         {
             if (!_switchingViewModes)
@@ -451,7 +450,7 @@ public sealed class ColorSelectorControl : Grid
     public bool ShowRepresentativeTab { get; set; } = true;
 
     /// <summary>代表色タブの表示モードを取得または設定する。</summary>
-    /// <value>リストまたは色の四角の格子（既定は色の四角の格子）。</value>
+    /// <value>リスト表示またはタイル表示（既定はタイル表示）。</value>
     public ColorSelectorViewMode RepresentativeViewMode
     {
         get => _representativeViewMode;
@@ -468,7 +467,7 @@ public sealed class ColorSelectorControl : Grid
     }
 
     /// <summary>色名タブの表示モードを取得または設定する。</summary>
-    /// <value>リストまたは色の四角の格子（既定はリスト）。</value>
+    /// <value>リスト表示またはタイル表示（既定はリスト表示）。</value>
     public ColorSelectorViewMode NamedViewMode
     {
         get => _namedViewMode;
@@ -945,7 +944,7 @@ public sealed class ColorSelectorControl : Grid
         }
 
         e.Handled = true;
-        ShowListDeferred();
+        ShowList();
     }
 
     /// <summary>キーボードの展開操作（Alt+↓ / F4）でタブ付きのポップアップを出す。</summary>
@@ -960,28 +959,6 @@ public sealed class ColorSelectorControl : Grid
         }
 
         e.Handled = true;
-        ShowListDeferred();
-    }
-
-    /// <summary>一覧の表示を入力の処理の後（次の描画の前）へ回す。</summary>
-    /// <remarks>
-    /// <b>押下の処理中に開かない</b>: 押下の処理の途中でポップアップを開くと、同じ押下を「外側の押下」として
-    /// 拾って閉じ直すことがある（AvaloniaUI 版と同じく、入力の処理の後へ回す）。<br/>
-    /// アプリ実行前（単体テスト）はそのまま表示する。
-    /// </remarks>
-    private void ShowListDeferred()
-    {
-        if (Application.IsRunning
-            && Application.Current is { } app
-            && app.Dispatcher is { } dispatcher)
-        {
-            dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
-            {
-                dispatcher.BeginInvoke(DispatcherPriority.Background, ShowList);
-            });
-            return;
-        }
-
         ShowList();
     }
 
@@ -1050,30 +1027,13 @@ public sealed class ColorSelectorControl : Grid
         {
             return;
         }
-
-        RefreshOpenList();
     }
 
-    /// <summary>開いている一覧の表示モードを変えたときに、表示を作り直す。</summary>
+    /// <summary>開いている一覧の表示モードを変えたときに、中身だけを作り直す。</summary>
     private void RefreshOpenList()
     {
-        if (_popup.IsOpen)
+        if (!_popup.IsOpen)
         {
-            _popup.Close();
-        }
-
-        if (Application.IsRunning
-            && Application.Current is { } app
-            && app.Dispatcher is { } dispatcher)
-        {
-            dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
-            {
-                dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
-                {
-                    RefreshList();
-                    ShowList();
-                });
-            });
             return;
         }
 
@@ -1104,7 +1064,7 @@ public sealed class ColorSelectorControl : Grid
         _listWidth = ResolveFlyoutWidth(tabs);
         _body.Width = tabs.Count == 0 ? double.NaN : _listWidth;
 
-        // タブは最長の題名幅へ揃えた列へ並べる（題名を省略しない）。
+        // 表示中のタブへ一覧の幅を均等割りする
         ConfigureTabStrip(tabs);
 
         for (var i = 0; i < tabs.Count; i++)
@@ -1145,11 +1105,10 @@ public sealed class ColorSelectorControl : Grid
         }
     }
 
-    /// <summary>タブの行を最長の題名に揃えて作り直す。</summary>
+    /// <summary>表示中のタブへ一覧の幅を均等割りして作り直す。</summary>
     /// <param name="tabs">並べるタブ。</param>
     /// <remarks>
-    /// <b>すべての列を最長の題名へ揃える</b>: 固定幅へ揃えると短い題名まで広がるため、
-    /// 題名の実寸だけを基準にし、どの題名も省略しない。
+    /// <b>表示中のタブだけを均等割りする</b>: 非表示タブを含めず、残りの幅へ配分する。
     /// </remarks>
     private void ConfigureTabStrip(IReadOnlyList<ColorSelectorTabSpec> tabs)
     {
@@ -1157,7 +1116,7 @@ public sealed class ColorSelectorControl : Grid
         _tabStrip.ColumnDefinitions.Clear();
         _tabStrip.Width = tabs.Count == 0 ? double.NaN : _listWidth;
 
-        var widths = ResolveTabColumnWidths(tabs);
+        var widths = ResolveTabColumnWidths(tabs, _listWidth);
         for (var i = 0; i < widths.Count; i++)
         {
             _tabStrip.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Pixels(widths[i]) });
@@ -1533,8 +1492,7 @@ public sealed class ColorSelectorControl : Grid
     /// <param name="text">タブの文言。</param>
     /// <returns>タブ（<see cref="ToggleButton"/>）。</returns>
     /// <remarks>
-    /// <b>幅は指定しない</b>: タブの行は題名の実寸へ合う列へ並べるため、幅は列が決める（幅を固定すると
-    /// 最長の題名幅へ全タブを揃える）。 題名を省略しない。
+    /// <b>幅は指定しない</b>: 表示中のタブへ一覧の幅を均等割りするため、ボタンごとの幅は残りの一覧幅から決まる。
     /// MewUI の <see cref="TextBlock"/> は
     /// 折り返さない文字を実寸で測るため、**横いっぱいに広げて**切る幅を配置で決めさせ、文字は中央へ寄せる。
     /// </remarks>
@@ -1583,7 +1541,7 @@ public sealed class ColorSelectorControl : Grid
     /// <b>タブの行も幅に含める</b>: 含めないと、タブの行だけが広がって一覧（とスクロール バー）が
     /// ポップアップの途中で切れる。<br/>
     /// <b>カラーピッカーのタブは中身が自分の幅を持つため含めない</b>（開いたときに広がる）。<br/>
-    /// <b>題名の実寸へ幅を決める</b>: 最長の題名幅へ全タブを揃え、題名を省略しない。<br/>
+    /// <b>表示中のタブへ幅を均等割りする</b>: 非表示タブを含めず、残りの幅へ配分する。<br/>
     /// 測る処理は切り出し、ウィンドウを持たない単体テストでも計算を検証できるようにする。
     /// </remarks>
     internal static double ResolveFlyoutWidth(
@@ -1639,17 +1597,18 @@ public sealed class ColorSelectorControl : Grid
         return (tabs.Count * columnWidth) + ((tabs.Count - 1) * TabSpacing);
     }
 
-    /// <summary>各タブの題名の実寸に合う列幅を求める。</summary>
+    /// <summary>表示中のタブへ一覧の幅を均等割りする。</summary>
     /// <param name="tabs">並べるタブ。</param>
+    /// <param name="width">一覧の幅（DIP）。</param>
     /// <returns>タブごとの列幅（DIP）。</returns>
-    private static IReadOnlyList<double> ResolveTabColumnWidths(IReadOnlyList<ColorSelectorTabSpec> tabs)
+    internal static IReadOnlyList<double> ResolveTabColumnWidths(IReadOnlyList<ColorSelectorTabSpec> tabs, double width)
     {
         if (tabs.Count == 0)
         {
             return [];
         }
 
-        var columnWidth = tabs.Max(tab => MeasureTabTitle(tab.Title));
+        var columnWidth = Math.Max(1, (width - ((tabs.Count - 1) * TabSpacing)) / tabs.Count);
         return [.. Enumerable.Repeat(columnWidth, tabs.Count)];
     }
 
