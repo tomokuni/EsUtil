@@ -273,8 +273,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     {
         if (TryHitTest(displayPoint, out var position))
         {
-            _selection = new TextRecognitionTextRange(position, position);
-            OnChanged();
+            BeginSelection(position);
             return true;
         }
 
@@ -282,11 +281,31 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
         return false;
     }
 
+    /// <summary>文字の位置から選択を始める。</summary>
+    /// <param name="position">選択を始める文字の間。</param>
+    public void BeginSelection(TextRecognitionTextPosition position)
+    {
+        _selection = new TextRecognitionTextRange(position, position);
+        OnChanged();
+    }
+
     /// <summary>ドラッグ中の位置まで選択を広げる。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     public void ExtendSelection(EsPoint displayPoint)
     {
-        if (_selection is not { } current || !TryHitTest(displayPoint, out var position))
+        if (_selection is null || !TryHitTest(displayPoint, out var position))
+        {
+            return;
+        }
+
+        ExtendSelection(position);
+    }
+
+    /// <summary>ドラッグ中の文字の位置まで選択を広げる。</summary>
+    /// <param name="position">選択の終点になる文字の間。</param>
+    public void ExtendSelection(TextRecognitionTextPosition position)
+    {
+        if (_selection is not { } current)
         {
             return;
         }
@@ -300,7 +319,20 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     /// <returns>語を選べた場合は <see langword="true"/>。</returns>
     public bool SelectWordAt(EsPoint displayPoint)
     {
-        if (_document is not { } document || !TryHitTest(displayPoint, out var position))
+        if (_document is null || !TryHitTest(displayPoint, out var position))
+        {
+            return false;
+        }
+
+        return SelectWord(position);
+    }
+
+    /// <summary>指定した文字の位置の語を選ぶ。</summary>
+    /// <param name="position">選ぶ語を表す文字の間。</param>
+    /// <returns>語を選べた場合は <see langword="true"/>。</returns>
+    public bool SelectWord(TextRecognitionTextPosition position)
+    {
+        if (_document is not { } document)
         {
             return false;
         }

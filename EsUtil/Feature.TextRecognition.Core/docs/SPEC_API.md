@@ -130,8 +130,10 @@
 | `void SetDocument(TextRecognitionDocument? document)` / `void Clear()` | 結果を設定します（画像を差し替えたら `Clear`）。 |
 | `TextRecognitionDrawPlan ResolveDrawPlan()` | 保持している結果から描画計画を解決します（無い場合は `Empty`）。 |
 | `bool TryHitTest(EsPoint displayPoint, out TextRecognitionTextPosition position)` | 行の矩形の内側を指したときだけ `true` を返します（余白の操作をホストへ残すため）。 |
-| `bool BeginSelection(EsPoint displayPoint)` / `void ExtendSelection(EsPoint displayPoint)` | 押した位置から選択を始め、ドラッグ中の位置まで広げます。 |
-| `bool SelectWordAt(EsPoint displayPoint)` / `void SelectAll()` / `void ClearSelection()` | 語の選択・全選択・解除。 |
+| `bool BeginSelection(EsPoint displayPoint)` / `void BeginSelection(TextRecognitionTextPosition position)` | 表示座標または文字の位置から選択を始めます。 |
+| `void ExtendSelection(EsPoint displayPoint)` / `void ExtendSelection(TextRecognitionTextPosition position)` | ドラッグ中の表示座標または文字の位置まで選択を広げます。 |
+| `bool SelectWordAt(EsPoint displayPoint)` / `bool SelectWord(TextRecognitionTextPosition position)` | 表示座標または文字の位置の語を選びます。 |
+| `void SelectAll()` / `void ClearSelection()` | 全選択・解除。 |
 | `string GetText()` / `string GetText(TextRecognitionMode mode, EsPointInt? clickPoint = null)` | 選択（無ければ全体）・指定した取り出し方の文字列。 |
 
 状態を持たない計算も公開します（ホストが保持していない結果を確かめるとき）。

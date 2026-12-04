@@ -142,7 +142,7 @@ public partial class ColumnPacker
     /// </remarks>
     /// <param name="widthLimit">幅の上限</param>
     /// <returns>最大幅 > widthLimit の場合 true</returns>
-    public bool IsValidWidth(double widthLimit)
+    internal bool IsValidWidth(double widthLimit)
     {
         // 最大幅（キャッシュ済み）と比較して結果を返却する
         return ItemsMaxWidth > widthLimit;
@@ -163,7 +163,7 @@ public partial class ColumnPacker
     /// • "width limit exceeded: {widthLimit} &lt; {UsedWidth}"<br/>
     /// • "minHeight exceeds single column height: {MinHeight} &gt; {singleColHeight}"
     /// </exception>
-    public void VerifyLayoutResult(double widthLimit)
+    internal void VerifyLayoutResult(double widthLimit)
     {
         // 検証 1：使用幅が制限を超えないか
         if (_lastSolveResult.UsedWidth > widthLimit)

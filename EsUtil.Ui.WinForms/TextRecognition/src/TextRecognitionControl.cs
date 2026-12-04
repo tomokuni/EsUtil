@@ -15,7 +15,7 @@ namespace EsUtil.Ui.WinForms.TextRecognition;
 /// <summary>画像を文字認識し、その結果を画像の上へ重ねて表示するコントロール（WinForms 版）。</summary>
 /// <remarks>
 /// <b>認識も表示も本コントロールが行う</b>: ホストは画像（<see cref="Source"/>）と、画像の表示矩形
-/// （<see cref="SourceBounds"/>）を設定し、<see cref="RecognizeAsync"/> を呼ぶだけでよい。<br/>
+/// （<see cref="ImageDisplayRect"/>）を設定し、<see cref="RecognizeAsync"/> を呼ぶだけでよい。<br/>
 /// <b>画像も自分で描く</b>: WinForms のコントロールは下の兄弟コントロールと合成できないため、
 /// 画像の上へ重ねるには自分の面へ画像を描いてから塗る（<see cref="Source"/> を設定した場合だけ）。<br/>
 /// <b>判断と計算はコアが持つ</b>: エンジンの生成は <see cref="Factory"/>（<see cref="ITextRecognizerFactory"/>。
@@ -123,20 +123,16 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
     }
 
-    /// <summary>画像の表示矩形（DIP）を取得または設定する。</summary>
-    /// <value>null の場合は画像を描かない。</value>
+    /// <summary>画像の表示矩形（プレビューの座標・DIP）を取得または設定する。</summary>
+    /// <value>空の場合は画像を描かない。</value>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public EsRect? SourceBounds
+    public EsRect ImageDisplayRect
     {
-        get => _sourceBounds;
+        get => _presentation.ImageDisplayRect;
         set
         {
-            _sourceBounds = value;
-            if (value is { } rect)
-            {
-                _presentation.ImageDisplayRect = rect;
-            }
-
+            _sourceBounds = value.IsEmpty ? null : value;
+            _presentation.ImageDisplayRect = value;
             Invalidate();
         }
     }

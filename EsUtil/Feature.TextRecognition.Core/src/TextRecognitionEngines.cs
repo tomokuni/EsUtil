@@ -47,20 +47,23 @@ public static class TextRecognitionEngines
         _ => "自動（利用できるエンジンを順に試す）",
     };
 
-    /// <summary>識別子からエンジンを求める。</summary>
+    /// <summary>識別子からエンジンを解決する。</summary>
     /// <param name="id">識別子（<see cref="GetId"/> の値）。</param>
-    /// <returns>識別子に対応するエンジン。 一致しない場合は <see cref="TextRecognitionEngine.Auto"/>。</returns>
-    public static TextRecognitionEngine Parse(string? id)
+    /// <param name="engine">解決したエンジン。一致しない場合は <see cref="TextRecognitionEngine.Auto"/>。</param>
+    /// <returns>識別子が定義済みのエンジンへ一致した場合は <see langword="true"/>。</returns>
+    public static bool TryParse(string? id, out TextRecognitionEngine engine)
     {
-        foreach (var engine in All)
+        foreach (var candidate in All)
         {
-            if (string.Equals(GetId(engine), id, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(GetId(candidate), id, StringComparison.OrdinalIgnoreCase))
             {
-                return engine;
+                engine = candidate;
+                return true;
             }
         }
 
-        return TextRecognitionEngine.Auto;
+        engine = TextRecognitionEngine.Auto;
+        return false;
     }
 
     /// <summary>エンジンの識別子の一覧を取得する（設定の保存形式の検証に使う）。</summary>

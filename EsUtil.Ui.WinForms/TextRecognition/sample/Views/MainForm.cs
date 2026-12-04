@@ -115,7 +115,7 @@ public sealed class MainForm : Form
         _source?.Dispose();
         _source = EsReadOnlyBitmap.Load(path);
         _control.Source = _source;
-        _control.SourceBounds = new EsRect(0, 0, _source.Width, _source.Height);
+        _control.ImageDisplayRect = new EsRect(0, 0, _source.Width, _source.Height);
         _control.Width = _source.Width;
         _control.Height = _source.Height;
         _status.Text = $"画像: {Path.GetFileName(path)}（{_source.Width}x{_source.Height}） / 実際のエンジン: {_control.ActiveEngineName}";

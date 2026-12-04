@@ -217,7 +217,7 @@ public sealed class TextRecognitionCore
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            _logger.LogFailed(ex);
+            _logger.LogFailed(ex, recognizer.EngineName, image.Width, image.Height);
             return null;
         }
         finally

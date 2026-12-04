@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using EsUtil.Platform.Core.Logging;
 
 namespace EsUtil.Feature.TextRecognition.Core.Logging;
 
@@ -81,18 +82,26 @@ internal static partial class TextRecognitionLogMessage
     internal static void LogNotRecognized(this ILogger logger) => logger.LogNotRecognizedCore(Prefix);
 
     /// <summary>文字認識に失敗したことを記録する（生成メソッド。 例外はスタックトレース込みで出る）。</summary>
-    /// <remarks>LogLevel: Error<br/>出力書式: <c>[TextRecognition] 文字認識に失敗しました</c></remarks>
+    /// <remarks>LogLevel: Error<br/>出力書式: <c>[TextRecognition] 文字認識に失敗しました (engine=…, image=…x…)</c></remarks>
     /// <param name="logger">ロガー。</param>
     /// <param name="prefix">接頭辞。</param>
     /// <param name="exception">捕捉した例外。</param>
-    [LoggerMessage(LogLevel.Error, "{Prefix:l} 文字認識に失敗しました")]
-    private static partial void LogFailedCore(this ILogger logger, string prefix, Exception exception);
+    /// <param name="engineName">失敗したエンジンの名前。</param>
+    /// <param name="width">元画像の幅（ピクセル）。</param>
+    /// <param name="height">元画像の高さ（ピクセル）。</param>
+    [LoggerMessage(LogLevel.Error, "{Prefix:l} 文字認識に失敗しました (engine={EngineName:l}, image={Width}x{Height})")]
+    private static partial void LogFailedCore(
+        this ILogger logger, string prefix, Exception exception, string engineName, int width, int height);
 
     /// <summary>文字認識に失敗したことを記録する。</summary>
     /// <param name="logger">ロガー。</param>
     /// <param name="exception">捕捉した例外。</param>
-    internal static void LogFailed(this ILogger logger, Exception exception)
-        => logger.LogFailedCore(Prefix, exception);
+    /// <param name="engineName">失敗したエンジンの名前。</param>
+    /// <param name="width">元画像の幅（ピクセル）。</param>
+    /// <param name="height">元画像の高さ（ピクセル）。</param>
+    internal static void LogFailed(
+        this ILogger logger, Exception exception, string engineName, int width, int height)
+        => logger.LogFailedCore(Prefix, exception, engineName, width, height);
 
     /// <summary>エンジンが利用できずに飛ばしたことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[TextRecognition] エンジンを飛ばしました (engine=…)</c></remarks>
@@ -169,7 +178,14 @@ internal static partial class TextRecognitionLogMessage
     /// <param name="exception">捕捉した例外。</param>
     /// <param name="path">読み込もうとしたパス。</param>
     internal static void LogLoadFailed(this ILogger logger, Exception exception, string path)
-        => logger.LogLoadFailedCore(Prefix, exception, path);
+    {
+        if (!logger.IsEnabled(LogLevel.Warning))
+        {
+            return;
+        }
+
+        logger.LogLoadFailedCore(Prefix, exception, LogText.ToPreview(path));
+    }
 
     /// <summary>認識結果の保存に失敗したことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Warning<br/>出力書式: <c>[TextRecognition] 文字認識の結果を保存できませんでした: {Path}</c></remarks>
@@ -185,7 +201,14 @@ internal static partial class TextRecognitionLogMessage
     /// <param name="exception">捕捉した例外。</param>
     /// <param name="path">書き込もうとしたパス。</param>
     internal static void LogSaveFailed(this ILogger logger, Exception exception, string path)
-        => logger.LogSaveFailedCore(Prefix, exception, path);
+    {
+        if (!logger.IsEnabled(LogLevel.Warning))
+        {
+            return;
+        }
+
+        logger.LogSaveFailedCore(Prefix, exception, LogText.ToPreview(path));
+    }
 
     /// <summary>認識結果を保存したことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[TextRecognition] 文字認識の結果を保存しました: {Path}</c></remarks>
@@ -198,5 +221,13 @@ internal static partial class TextRecognitionLogMessage
     /// <summary>認識結果を保存したことを記録する。</summary>
     /// <param name="logger">ロガー。</param>
     /// <param name="path">書き込んだパス。</param>
-    internal static void LogSaved(this ILogger logger, string path) => logger.LogSavedCore(Prefix, path);
+    internal static void LogSaved(this ILogger logger, string path)
+    {
+        if (!logger.IsEnabled(LogLevel.Debug))
+        {
+            return;
+        }
+
+        logger.LogSavedCore(Prefix, LogText.ToPreview(path));
+    }
 }

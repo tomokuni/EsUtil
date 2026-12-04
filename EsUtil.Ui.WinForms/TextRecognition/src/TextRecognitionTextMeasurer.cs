@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Drawing.Text;
+using EsUtil.Platform.Core.Caching;
 using EsUtil.Platform.Core.Geometry;
 using DrawingBitmap = System.Drawing.Bitmap;
 using DrawingFont = System.Drawing.Font;
@@ -14,22 +15,28 @@ namespace EsUtil.Ui.WinForms.TextRecognition;
 /// （<c>Graphics.MeasureCharacterRanges</c> は描画に使うフォントと書式の文字の位置を返す）。<br/>
 /// <b>結果は文字列と大きさごとに覚える</b>（選択のドラッグ中に同じ行を何度も測らない）。
 /// </remarks>
-internal sealed class TextRecognitionTextMeasurer(Func<double, DrawingFont> resolveFont) : ITextRecognitionTextMeasurer
+internal sealed class TextRecognitionTextMeasurer : ITextRecognitionTextMeasurer
 {
     /// <summary>1 回の測定で指定できる文字の範囲の上限（GDI+ の制限）。</summary>
     private const int MaxRangesPerCall = 32;
 
-    /// <summary>覚えておく実測の上限。</summary>
-    private const int CacheLimit = 256;
-
     /// <summary>文字の範囲を測るための面の大きさ（折り返さないため十分に広く取る）。</summary>
     private const float MeasureExtent = 100000;
 
-    private static readonly Dictionary<(string Text, double FontSize, string Family, bool Bold, bool Italic), TextRecognitionTextMetrics> s_cache = [];
-
-    private static readonly Lock s_gate = new();
+    private readonly Func<double, DrawingFont> _resolveFont;
+    private readonly CapacityLimitedCache<(string Text, double FontSize, string Family, bool Bold, bool Italic), TextRecognitionTextMetrics> _cache;
 
     private static readonly DrawingBitmap s_placeholder = new(1, 1);
+
+    /// <summary>文字の実寸を測る仕組みを初期化する。</summary>
+    /// <param name="resolveFont">フォントサイズから描画に使うフォントを解決する処理。</param>
+    public TextRecognitionTextMeasurer(Func<double, DrawingFont> resolveFont)
+    {
+        ArgumentNullException.ThrowIfNull(resolveFont);
+        _resolveFont = resolveFont;
+        _cache = new CapacityLimitedCache<(string Text, double FontSize, string Family, bool Bold, bool Italic), TextRecognitionTextMetrics>(
+            key => MeasureCore(key.Text, _resolveFont(key.FontSize)));
+    }
 
     /// <inheritdoc />
     public TextRecognitionTextMetrics Measure(string text, double fontSize)
@@ -39,28 +46,9 @@ internal sealed class TextRecognitionTextMeasurer(Func<double, DrawingFont> reso
             return TextRecognitionTextMetrics.Empty;
         }
 
-        var font = resolveFont(fontSize);
+        var font = _resolveFont(fontSize);
         var key = (text, fontSize, font.FontFamily.Name, font.Bold, font.Italic);
-        lock (s_gate)
-        {
-            if (s_cache.TryGetValue(key, out var cached))
-            {
-                return cached;
-            }
-        }
-
-        var metrics = MeasureCore(text, font);
-        lock (s_gate)
-        {
-            if (s_cache.Count >= CacheLimit)
-            {
-                s_cache.Clear();
-            }
-
-            s_cache[key] = metrics;
-        }
-
-        return metrics;
+        return _cache.GetOrAdd(key);
     }
 
     /// <summary>描画と同じ書式を作る。</summary>

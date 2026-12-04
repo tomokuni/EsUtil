@@ -2,6 +2,7 @@ using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using Aprillz.MewUI.Rendering;
 using Aprillz.MewUI.Text;
+using EsUtil.Platform.Core.Caching;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
@@ -21,11 +22,9 @@ namespace EsUtil.Ui.MewUI.TextRecognition;
 /// </remarks>
 public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasurer
 {
-    /// <summary>レイアウトのキャッシュ（文字列・大きさ・DPI ごとに 1 つ）。</summary>
-    private static readonly Dictionary<(string Text, double FontSize, uint Dpi), ITextLayout> s_layouts = [];
-
-    /// <summary>キャッシュに保持するレイアウトの上限。</summary>
-    private const int CacheLimit = 128;
+    /// <summary>レイアウトの容量制限付きキャッシュ（文字列・大きさ・DPI ごとに 1 つ）。</summary>
+    private static readonly CapacityLimitedCache<(string Text, double FontSize, uint Dpi), ITextLayout> s_layouts =
+        new(static key => TextRecognitionTextMeasurer.CreateLayout(key.Text, key.FontSize, key.Dpi), 128);
 
     private readonly TextRecognitionPresenter _presentation;
     private TextRecognitionCore? _core;
@@ -377,19 +376,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     private static ITextLayout ResolveLayout(IGraphicsContext context, string text, double fontSize)
     {
         var dpi = (uint)Math.Round(context.DpiScale * 96);
-        var key = (text, fontSize, dpi);
-        if (s_layouts.TryGetValue(key, out var cached))
-        {
-            return cached;
-        }
-
-        if (s_layouts.Count >= CacheLimit)
-        {
-            s_layouts.Clear();
-        }
-
-        var layout = TextRecognitionTextMeasurer.CreateLayout(text, fontSize, dpi);
-        s_layouts[key] = layout;
-        return layout;
+        return s_layouts.GetOrAdd((text, fontSize, dpi));
     }
 }

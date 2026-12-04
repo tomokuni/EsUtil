@@ -44,7 +44,7 @@
 | `BeginSelection` / `ExtendSelection` / `SelectWordAt` / `SelectAll` / `ClearSelection` | - | - | 選択の開始・拡大・語・全選択・解除。 |
 | `RefreshAvailability()` | `TextRecognitionAvailability` | - | エンジンの可用性を測り直す。 |
 | `Measure(text, fontSize)` | `TextRecognitionTextMetrics` | - | `ITextRecognitionTextMeasurer` の実装。 描画と同じ仕組みで文字の実寸と文字の境界の位置を測る。 |
-| `SourceBounds` | `EsRect?` | `null` | 画像の表示矩形（DIP）。 `Source` と組で使う。 |
+| `ImageDisplayRect` | `EsRect` | `空` | 画像の表示矩形（DIP）。 `Source` と組で使う。 |
 | `BackgroundColor` | `Color` | `SystemColors.Control` | 画像の外側を埋める色。 |
 | `BaseFont` | `Font` | `Control.DefaultFont` | 文字の大きさの基準にするフォント。 |
 

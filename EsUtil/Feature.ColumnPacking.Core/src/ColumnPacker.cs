@@ -107,7 +107,7 @@ public partial class ColumnPacker
     /// 特に、複数の戦略が利用可能または実行時に設定可能な場合に有効です。<br/>
     /// </remarks>
     /// <returns>現在の戦略の型名を含む文字列。値は、戦略の実装で定義された名称になります。</returns>
-    public string GetCurrentStrategyName()
+    internal string GetCurrentStrategyName()
     {
         var strategy = StrategyFactory.GetStrategy();
         return strategy.GetType().Name;
@@ -124,7 +124,7 @@ public partial class ColumnPacker
     /// Strategy が未生成、または BinarySearch 以外の場合、null を返します。<br/>
     /// </remarks>
     /// <returns>最後の BinarySearch 実行時の反復回数</returns>
-    public int? GetBinarySearchIterationCount()
+    internal int? GetBinarySearchIterationCount()
     {
         // C# 14 の null 条件付き代入：_strategyFactory が null の場合、代入自体が実行されない
         _strategyFactory?.CurrentMethod = Method.BinarySearch;

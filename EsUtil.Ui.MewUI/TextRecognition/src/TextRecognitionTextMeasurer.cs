@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Aprillz.MewUI;
 using Aprillz.MewUI.Text;
+using EsUtil.Platform.Core.Caching;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Ui.MewUI.TextRecognition;
@@ -13,15 +14,11 @@ namespace EsUtil.Ui.MewUI.TextRecognition;
 /// </remarks>
 internal sealed class TextRecognitionTextMeasurer : ITextRecognitionTextMeasurer
 {
-    /// <summary>覚えておく実測の上限。</summary>
-    private const int CacheLimit = 128;
-
     /// <summary>描画に使うフォントの名前。</summary>
     private const string FontFamilyName = "Segoe UI";
 
-    private static readonly Dictionary<(string Text, double FontSize, uint Dpi), TextRecognitionTextMetrics> s_cache = [];
-
-    private static readonly Lock s_gate = new();
+    private static readonly CapacityLimitedCache<(string Text, double FontSize, uint Dpi), TextRecognitionTextMetrics> s_cache =
+        new(static key => MeasureCore(key.Text, key.FontSize, key.Dpi));
 
     /// <summary>共有の実測を取得する。</summary>
     internal static TextRecognitionTextMeasurer Instance { get; } = new();
@@ -39,27 +36,7 @@ internal sealed class TextRecognitionTextMeasurer : ITextRecognitionTextMeasurer
             return TextRecognitionTextMetrics.Empty;
         }
 
-        var key = (text, fontSize, Dpi);
-        lock (s_gate)
-        {
-            if (s_cache.TryGetValue(key, out var cached))
-            {
-                return cached;
-            }
-        }
-
-        var metrics = MeasureCore(text, fontSize, Dpi);
-        lock (s_gate)
-        {
-            if (s_cache.Count >= CacheLimit)
-            {
-                s_cache.Clear();
-            }
-
-            s_cache[key] = metrics;
-        }
-
-        return metrics;
+        return s_cache.GetOrAdd((text, fontSize, Dpi));
     }
 
     /// <summary>文字列を 1 行で組んだレイアウトを作る（描画と実測で同じものを使う）。</summary>

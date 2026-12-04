@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
+using EsUtil.Platform.Core.Caching;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Ui.AvaloniaUI.TextRecognition;
@@ -13,15 +14,11 @@ namespace EsUtil.Ui.AvaloniaUI.TextRecognition;
 /// </remarks>
 internal sealed class TextRecognitionTextMeasurer : ITextRecognitionTextMeasurer
 {
-    /// <summary>覚えておく実測の上限。</summary>
-    private const int CacheLimit = 256;
-
     /// <summary>描画と実測で共通に使う書体（UI の既定のフォント）。</summary>
     internal static Typeface Typeface { get; } = new(FontFamily.Default);
 
-    private static readonly Dictionary<(string Text, double FontSize), TextRecognitionTextMetrics> s_cache = [];
-
-    private static readonly Lock s_gate = new();
+    private static readonly CapacityLimitedCache<(string Text, double FontSize), TextRecognitionTextMetrics> s_cache =
+        new(static key => MeasureCore(key.Text, key.FontSize));
 
     /// <summary>共有の実測を取得する。</summary>
     internal static TextRecognitionTextMeasurer Instance { get; } = new();
@@ -34,27 +31,7 @@ internal sealed class TextRecognitionTextMeasurer : ITextRecognitionTextMeasurer
             return TextRecognitionTextMetrics.Empty;
         }
 
-        var key = (text, fontSize);
-        lock (s_gate)
-        {
-            if (s_cache.TryGetValue(key, out var cached))
-            {
-                return cached;
-            }
-        }
-
-        var metrics = MeasureCore(text, fontSize);
-        lock (s_gate)
-        {
-            if (s_cache.Count >= CacheLimit)
-            {
-                s_cache.Clear();
-            }
-
-            s_cache[key] = metrics;
-        }
-
-        return metrics;
+        return s_cache.GetOrAdd((text, fontSize));
     }
 
     /// <summary>文字列を 1 行で組んだときの実寸と文字の境界の位置を測る。</summary>
