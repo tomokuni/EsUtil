@@ -281,6 +281,32 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
             && TryHitTest(document, ImageDisplayRect, displayPoint, out position, Measurer, Appearance);
     }
 
+    /// <summary>表示座標の位置が選択ハイライトの矩形の内側かを判定する。</summary>
+    /// <param name="displayPoint">表示座標（DIP）の位置。</param>
+    /// <returns>選択ハイライトの内側を指している場合は <see langword="true"/>。</returns>
+    /// <remarks>
+    /// 選択ハイライトは描画計画の選択矩形で表し、右クリックのメニュー表示にも同じ矩形を使う。
+    /// 選択が無い場合は矩形を作らない。
+    /// </remarks>
+    public bool ContainsSelectionPoint(EsPoint displayPoint)
+    {
+        if (Selection is null)
+        {
+            return false;
+        }
+
+        var plan = ResolveDrawPlan();
+        foreach (var rect in plan.SelectionRects)
+        {
+            if (rect.Contains(displayPoint))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>押した位置から選択を始める。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <returns>文字の上だった場合は <see langword="true"/>（ホストはパンを行わない）。</returns>

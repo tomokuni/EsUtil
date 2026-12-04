@@ -9,20 +9,20 @@ using Xunit;
 
 namespace EsUtil.Ui.AvaloniaUI.ColorSelector.Tests;
 
-/// <summary><see cref="ColorSelectorFlyoutFactory"/> の単体テスト（OK / キャンセル動作・初期色）。</summary>
+/// <summary><see cref="ColorSelectorPickerFactory"/> の単体テスト（OK / キャンセル動作・初期色）。</summary>
 /// <remarks>
 /// ColorView の生成を含むため、<br/>
 /// Avalonia ヘッドレス実行（<c>[AvaloniaFact]</c>）で直列検証する。<br/>
 /// OK 確定時の色反映はファクトリへ渡したコールバック（applyColor）の呼び出しで検証する。
 /// </remarks>
 [Collection("AvaloniaHeadless")]
-public class ColorSelectorFlyoutFactoryTests
+public class ColorSelectorPickerFactoryTests
 {
     [AvaloniaFact]
     internal void CreateContent_OKボタンで色が16進に変換されて反映される()
     {
         string? applied = null;
-        var content = ColorSelectorFlyoutFactory.CreateContent("#FF8800", NullLogger.Instance, c => applied = c, () => { });
+        var content = ColorSelectorPickerFactory.CreateContent("#FF8800", NullLogger.Instance, c => applied = c, () => { });
         var okButton = FindButtonByContent(content, "OK");
         Assert.NotNull(okButton);
 
@@ -47,7 +47,7 @@ public class ColorSelectorFlyoutFactoryTests
     internal void CreateContent_アルファ付き色は8桁の16進に変換される()
     {
         string? applied = null;
-        var content = ColorSelectorFlyoutFactory.CreateContent("White", NullLogger.Instance, c => applied = c, () => { });
+        var content = ColorSelectorPickerFactory.CreateContent("White", NullLogger.Instance, c => applied = c, () => { });
         var okButton = FindButtonByContent(content, "OK");
         var colorView = FindColorView(content);
         Assert.NotNull(colorView);
@@ -72,7 +72,7 @@ public class ColorSelectorFlyoutFactoryTests
     internal void CreateContent_キャンセルボタンでは色が変わらない()
     {
         string? applied = null;
-        var content = ColorSelectorFlyoutFactory.CreateContent("#FFFF0000", NullLogger.Instance, c => applied = c, () => { });
+        var content = ColorSelectorPickerFactory.CreateContent("#FFFF0000", NullLogger.Instance, c => applied = c, () => { });
         var cancelButton = FindButtonByContent(content, "キャンセル");
         Assert.NotNull(cancelButton);
 
@@ -86,7 +86,7 @@ public class ColorSelectorFlyoutFactoryTests
     [AvaloniaFact]
     internal void CreateContent_SelectedColorが空でも初期色が白になる()
     {
-        var content = ColorSelectorFlyoutFactory.CreateContent("", NullLogger.Instance, _ => { }, () => { });
+        var content = ColorSelectorPickerFactory.CreateContent("", NullLogger.Instance, _ => { }, () => { });
         var colorView = FindColorView(content);
 
         Assert.NotNull(colorView);
@@ -96,7 +96,7 @@ public class ColorSelectorFlyoutFactoryTests
     [AvaloniaFact]
     internal void CreateContent_SelectedColorが無効な場合は初期色が白になる()
     {
-        var content = ColorSelectorFlyoutFactory.CreateContent("NotAColor", NullLogger.Instance, _ => { }, () => { });
+        var content = ColorSelectorPickerFactory.CreateContent("NotAColor", NullLogger.Instance, _ => { }, () => { });
         var colorView = FindColorView(content);
 
         Assert.NotNull(colorView);
@@ -107,7 +107,7 @@ public class ColorSelectorFlyoutFactoryTests
     internal void CreateContent_SelectedColorが非空で解析不能な場合も白になる()
     {
         // 非空だが Color.TryParse に失敗する値（!IsNullOrWhiteSpace=true && TryParse=false の分岐）
-        var content = ColorSelectorFlyoutFactory.CreateContent("#GGGGGG", NullLogger.Instance, _ => { }, () => { });
+        var content = ColorSelectorPickerFactory.CreateContent("#GGGGGG", NullLogger.Instance, _ => { }, () => { });
         var colorView = FindColorView(content);
 
         Assert.NotNull(colorView);

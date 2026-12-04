@@ -48,6 +48,8 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     private ILogger _log = NullLogger.Instance;
     private string? _logPrefix;
     private DrawingFont _baseFont = DefaultFont;
+    private readonly ContextMenuStrip _selectionContextMenu;
+    private readonly ToolStripMenuItem _copyMenuItem;
 
     /// <summary>文字認識のコントロールを初期化する（エンジンはホストが設定する）。</summary>
     public TextRecognitionControl()
@@ -67,6 +69,10 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         _presentation = new TextRecognitionPresenter { Measurer = this };
         _presentation.Changed += OnPresentationChanged;
         Factory = factory;
+        _copyMenuItem = new ToolStripMenuItem("コピー");
+        _copyMenuItem.Click += (_, _) => _ = CopySelectedTextAsync();
+        _selectionContextMenu = new ContextMenuStrip { ShowImageMargin = false };
+        _selectionContextMenu.Items.Add(_copyMenuItem);
     }
 
     /// <summary>結果・選択・計画が変わったときに発生する。</summary>
@@ -592,6 +598,18 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseDown(e);
+        if ((e.Button & MouseButtons.Right) != 0)
+        {
+            var rightPoint = ToLocalDip(e.Location);
+            if (_presentation.ContainsSelectionPoint(rightPoint))
+            {
+                _copyMenuItem.Enabled = HasSelection;
+                _selectionContextMenu.Show(this, e.Location);
+            }
+
+            return;
+        }
+
         if ((e.Button & MouseButtons.Left) == 0)
         {
             return;

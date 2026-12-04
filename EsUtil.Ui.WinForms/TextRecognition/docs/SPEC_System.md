@@ -42,7 +42,7 @@ flowchart LR
 
 | 型 | 層 | 内容 |
 | --- | --- | --- |
-| `TextRecognitionControl` | UI | 認識の指示（`RecognizeAsync`）と結果の表示・選択・文字列の取得をまとめる。 計画の矩形・文字を描き、マウスのドラッグ・ダブルクリック・Ctrl+C を受けて提示層へ選択操作を委譲する。 `ITextRecognitionTextMeasurer` を実装する。 |
+| `TextRecognitionControl` | UI | 認識の指示（`RecognizeAsync`）と結果の表示・選択・文字列の取得をまとめる。 計画の矩形・文字を描き、マウスのドラッグ・ダブルクリック・右クリック・Ctrl+C を受けて提示層へ選択操作を委譲し、右クリックは選択ハイライトの矩形だけでメニューを開く。 `ITextRecognitionTextMeasurer` を実装する。 |
 | `TextRecognitionTextMeasurer` | UI（`internal`） | GDI+ の `MeasureCharacterRanges` で文字ごとの位置を測る（描画と同じ書式）。 文字列と大きさごとに結果を覚える。 |
 | `PaintTo`（`internal`） | UI | 描画だけを切り出す（ウィンドウを作らずに画素を検証する）。 |
 

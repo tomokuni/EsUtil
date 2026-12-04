@@ -23,7 +23,7 @@ namespace EsUtil.Ui.WinUI3.ColorSelector;
 /// <b>Native AOT の制約</b>: 一覧へは <c>Items.Add</c> で 1 件ずつ渡す（<c>ItemsSource</c> へ managed コレクションを
 /// 渡すと AOT で <c>E_INVALIDARG</c> になる）。<br/>
 /// <b>一覧はタブで切り替える</b>: 並びは「カスタム → テーマカラー → 色名 → ColorPicker」で、カスタム タブは
-/// 色名付きの一覧と、列数を指定した格子（■ だけ）を選べる。 カラーピッカーはタブの中へ直接置く（別のフライアウトを重ねない）。<br/>
+/// 色名付きの一覧と、列数を指定した格子（■ だけ）を選べる。 カラーピッカーは一覧とは別のフライアウトへ表示する。<br/>
 /// <br/>
 /// **公開 API 一覧**:<br/>
 /// - 値: <see cref="SelectedColor"/> / <see cref="ColorSortMode"/> / <see cref="TextFormat"/> /
@@ -185,6 +185,12 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>開いている一覧（タブ付きのフライアウト）。 閉じるまで保持する。</summary>
     private Flyout? _flyout;
 
+    /// <summary>開いているカラーピッカーのフライアウト。 一覧とは別に保持する。</summary>
+    private Flyout? _pickerFlyout;
+
+    /// <summary>カラーピッカーのフライアウトが開いているかを取得する（テストおよび内部配線用）。</summary>
+    internal bool IsPickerOpen => _pickerFlyout is not null;
+
     /// <summary>コンボボックスの内部の入力欄（編集中の文字を受け取る）。</summary>
     private TextBox? _editableBox;
 
@@ -319,7 +325,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>一覧の「ColorPicker」タブを表示するかどうかを取得または設定する。</summary>
     /// <value>表示する場合は true（既定）。</value>
-    /// <remarks>タブを開くとカラーピッカー（<see cref="ColorPicker"/>）を一覧の中へ直接表示する（別のフライアウトを重ねない）。</remarks>
+    /// <remarks>タブを開くと一覧を閉じ、カラーピッカー（<see cref="ColorPicker"/>）を別のフライアウトへ表示する。</remarks>
     public bool ShowPickerTab { get; set; } = true;
 
     /// <summary>一覧のタブの題名を表示するかどうかを取得または設定する。</summary>
@@ -601,13 +607,11 @@ public sealed partial class ColorSelectorControl : UserControl
     internal static double CalculateFitTabWidth(double width, int count)
         => count <= 0 ? 0 : (width - ((count - 1) * TabSpacing)) / count;
 
-    /// <summary>タブの中身のうち最も広いものの幅を測る（カラーピッカーのタブは固定の幅で数える）。</summary>
+    /// <summary>一覧タブの中身のうち最も広いものの幅を測る（カラーピッカーの幅は含めない）。</summary>
     /// <param name="tabs">測るタブ。</param>
     /// <returns>最も広い中身の幅（DIP。 一覧は余白を含む）。</returns>
     /// <remarks>
-    /// カラーピッカーのタブは固定の幅（<see cref="PickerWidth"/>）を持つため、その幅で数える
-    /// （除くと、フライアウトを開いたままタブを切り替えたときに中身が一覧の幅を超える）。
-    /// 外側を横スクロールさせないため、開く前に幅を決めておく。<br/>
+    /// カラーピッカーは一覧とは別のフライアウトへ開くため、一覧の幅へピッカー専用幅を含めない。<br/>
     /// 格子は列数とセルの大きさで決まるため、行を作らずに求める。
     /// </remarks>
     private static double MeasureWidestTabContent(IReadOnlyList<ColorSelectorTabSpec> tabs)
@@ -617,7 +621,6 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             if (tab.IsPicker)
             {
-                widest = Math.Max(widest, PickerWidth);
                 continue;
             }
 
@@ -867,6 +870,19 @@ public sealed partial class ColorSelectorControl : UserControl
 
         void ApplyTab(int index)
         {
+            if (tabs[index].IsPicker)
+            {
+                var representative = tabs.FindIndex(static tab => !tab.IsPicker);
+                if (representative >= 0)
+                {
+                    ApplyTab(representative);
+                }
+
+                flyout.Hide();
+                OpenPicker();
+                return;
+            }
+
             _listTabKey = tabs[index].Key;
 
             // 初めて開いたタブだけ中身を作る（2 回目以降は作り直さない）
@@ -890,7 +906,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>タブの中身。</returns>
     private FrameworkElement CreateTabView(ColorSelectorTabSpec tab, Flyout flyout, double width)
         => tab.IsPicker
-            ? CreatePickerContent(flyout)
+            ? new Grid()
             : tab.IsList
                 ? CreateColorList(tab, flyout, width)
                 : CreateSwatchGrid(tab, flyout);
@@ -1065,14 +1081,13 @@ public sealed partial class ColorSelectorControl : UserControl
     internal static ColorApplyPlan PlanPickerSelection(string? value)
         => new(value, ThemeKey: null, RaiseApplied: true);
 
-    /// <summary>カラーピッカー（OK / キャンセル付き）をタブの中身として作る。</summary>
-    /// <param name="flyout">閉じる対象のポップアップ。</param>
+    /// <summary>カラーピッカー（OK / キャンセル付き）を別フライアウトの中身として作る。</summary>
     /// <returns>カラーピッカーと操作ボタン。</returns>
     /// <remarks>
-    /// <b>別のフライアウトを重ねない</b>: ピッカーは一覧のタブの中へ直接置く（外側のフライアウトだけが閉じる）。<br/>
+    /// <b>一覧とは別のフライアウトで開く</b>: タブを選ぶと一覧を閉じ、ピッカーだけを別のフライアウトへ表示する。<br/>
     /// タブを作り直すたびに新しい <see cref="ColorPicker"/> を作る（要素を別の親へ移せないため）。
     /// </remarks>
-    private FrameworkElement CreatePickerContent(Flyout flyout)
+    private FrameworkElement CreatePickerContent()
     {
         _log.LogOpenPicker(_selectedColor);
 
@@ -1094,11 +1109,11 @@ public sealed partial class ColorSelectorControl : UserControl
             var selected = picker.Color;
             ApplyPlan(PlanPickerSelection(
                 ColorString.ToArgbHex(DrawingColor.FromArgb(selected.A, selected.R, selected.G, selected.B))));
-            flyout.Hide();
+            _pickerFlyout?.Hide();
         };
 
         var cancel = CreateActionButton("キャンセル");
-        cancel.Click += (_, _) => flyout.Hide();
+        cancel.Click += (_, _) => _pickerFlyout?.Hide();
 
         var buttons = new StackPanel
         {
@@ -1243,6 +1258,45 @@ public sealed partial class ColorSelectorControl : UserControl
             _showPending = false;
             ShowListFlyout();
         }
+    }
+
+    /// <summary>カラーピッカーを一覧とは別のフライアウトへ開く。</summary>
+    /// <remarks>一覧を閉じてから開き、フライアウトを閉じたら代表色のタブで一覧へ戻す。</remarks>
+    internal void OpenPicker()
+    {
+        if (_pickerFlyout is not null)
+        {
+            return;
+        }
+
+        _flyout?.Hide();
+        var picker = new Flyout
+        {
+            Content = CreatePickerContent(),
+            Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft,
+            ShouldConstrainToRootBounds = false,
+        };
+
+        picker.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_pickerFlyout, picker))
+            {
+                _pickerFlyout = null;
+            }
+
+            if (!CreateTabs().Any(static tab => !tab.IsPicker))
+            {
+                return;
+            }
+
+            if (_combo.DispatcherQueue?.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, ShowListFlyout) != true)
+            {
+                ShowListFlyout();
+            }
+        };
+
+        _pickerFlyout = picker;
+        picker.ShowAt(_combo);
     }
 
     /// <summary>タブ付きの一覧を出す。</summary>

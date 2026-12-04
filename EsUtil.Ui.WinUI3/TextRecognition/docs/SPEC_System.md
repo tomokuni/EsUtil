@@ -42,7 +42,7 @@ flowchart LR
 
 | 型 | 層 | 内容 |
 | --- | --- | --- |
-| `TextRecognitionControl` | UI | 認識の指示（`RecognizeAsync`）と結果の表示・選択・文字列の取得をまとめる。 計画の矩形・文字を描き、マウスのドラッグ・ダブルクリック・Ctrl+C を受けて提示層へ選択操作を委譲する。 `ITextRecognitionTextMeasurer` を実装する。 |
+| `TextRecognitionControl` | UI | 認識の指示（`RecognizeAsync`）と結果の表示・選択・文字列の取得をまとめる。 計画の矩形・文字を描き、マウスのドラッグ・ダブルクリック・右クリック・Ctrl+C を受けて提示層へ選択操作を委譲し、右クリックは選択ハイライトの矩形だけでメニューを開く。 `ITextRecognitionTextMeasurer` を実装する。 |
 | `TextRecognitionTextMeasurer` | UI（`internal`） | `TextBlock` の実測で文字ごとの幅を測り、合計を実寸の幅へ合わせる。 文字列と大きさごとに結果を覚える。 |
 | `TextRecognitionShapePlan` / `TextRecognitionShape` / `TextRecognitionShapeKind` | UI（`internal`） | 計画から XAML の要素の並びを解決する（行の下地 → 選択 → 枠線 → 文字）。 |
 

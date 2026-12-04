@@ -19,7 +19,7 @@
 
 | 型 | 種別 | 内容 |
 | --- | --- | --- |
-| `TextRecognitionControl` | クラス（公開） | 認識と結果の重ね表示・選択・文字列の取得を行う。 マウスのドラッグとダブルクリック、Ctrl+C を受け取り、公開メソッドでも選択を操作できる。 `ITextRecognitionTextMeasurer` も実装する。 |
+| `TextRecognitionControl` | クラス（公開） | 認識と結果の重ね表示・選択・文字列の取得を行う。 マウスのドラッグ、ダブルクリック、右クリック、Ctrl+C を受け取り、右クリックは選択ハイライト上だけでメニューを開く。 公開メソッドでも選択を操作できる。 `ITextRecognitionTextMeasurer` も実装する。 |
 
 ## 3. TextRecognitionControl
 
@@ -42,7 +42,7 @@
 | `TryLoadForImage(imagePath)` | `bool` | - | `<画像名>.ocr.json` を読み込む。 |
 | `SaveForImage(imagePath)` | `void` | - | `<画像名>.ocr.json` へ書き出す。 |
 | `GetText()` / `GetText(mode, clickPoint)` | `string` | - | 選択（無ければ全体）・指定した取り出し方の文字列。 |
-| `CopySelectedTextAsync()` | `Task<bool>` | - | 選択文字をクリップボードへコピーします。 選択が無い場合は false を返します。 |
+| `CopySelectedTextAsync()` | `Task<bool>` | - | 選択文字をクリップボードへコピーします。 選択ハイライト上の右クリックメニューの「コピー」と Ctrl+C は本メソッドへ委譲します。 選択が無い場合は false を返します。 |
 | `BeginSelection` / `ExtendSelection` / `SelectWordAt` / `SelectAll` / `ClearSelection` | - | - | 選択の開始・拡大・語・全選択・解除。 |
 | `RefreshAvailability()` | `TextRecognitionAvailability` | - | エンジンの可用性を測り直す。 |
 | `Measure(text, fontSize)` | `TextRecognitionTextMetrics` | - | `ITextRecognitionTextMeasurer` の実装。 描画と同じ仕組みで文字の実寸と文字の境界の位置を測る。 |

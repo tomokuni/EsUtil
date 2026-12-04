@@ -8,10 +8,10 @@ using Microsoft.Extensions.Logging;
 
 namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 
-/// <summary>カラーピッカー（ColorView）を格納した Flyout を構築するファクトリ。</summary>
+/// <summary>カラーピッカー（ColorView）を格納したウィンドウの内容を構築するファクトリ。</summary>
 /// <remarks>
-/// <see cref="ColorSelectorControl"/> の「…」ボタン押下時に呼び出され、OK / キャンセル ボタン付きの
-/// Flyout を構築する。 構築とイベント配線を本クラスに分離することで、<see cref="ColorSelectorControl"/> の
+/// <see cref="ColorSelectorControl"/> の「ColorPicker」タブから呼び出され、OK / キャンセル ボタン付きの
+/// ウィンドウ内容を構築する。 構築とイベント配線を本クラスに分離することで、<see cref="ColorSelectorControl"/> の
 /// 単一責任（依存関係プロパティとイベント処理）を維持する。<br/>
 /// <br/>
 /// **適用パターン**: Simple Factory（シンプルファクトリ）— 生成ロジックを静的なファクトリメソッドへ集約。<br/>
@@ -24,17 +24,17 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 /// - ログ出力は <c>ColorPickerLog</c> の LoggerMessage 定義を使用する。<br/>
 /// <br/>
 /// <b>ColorView テーマはホストが取り込む</b>: <c>ColorView</c> は独自のテーマ（Avalonia.Controls.ColorPicker の
-/// <c>Fluent.xaml</c>）を必要とする。 Flyout はオーバーレイ レイヤーへ表示されるためコントロールのローカル Styles では
+/// <c>Fluent.xaml</c>）を必要とする。 ウィンドウはコントロールのローカル Styles とは別の上位面へ表示されるため
 /// 伝播せず、アプリの <c>Application.Styles</c> へ <c>StyleInclude</c> で取り込む必要がある
 /// （実行時の XAML 解決はトリミング / Native AOT で失敗するため、本クラスは自動適用しない）。
 /// </remarks>
-internal static class ColorSelectorFlyoutFactory
+internal static class ColorSelectorPickerFactory
 {
     /// <summary>カラーピッカーの中身（OK / キャンセル付き）を構築する。</summary>
     /// <param name="currentColor">現在の選択色（保存値。 例: "#80FF0000"）。 解析失敗時は初期色が白になる。</param>
     /// <param name="log">ログ出力先。 null は許可しない（呼び出し側が <see cref="ColorSelectorControl.Logger"/> を渡す）。</param>
     /// <param name="applyColor">OK 確定時に選択色（#AARRGGBB）を反映するコールバック。</param>
-    /// <param name="close">OK / キャンセルの後に一覧を閉じる処理。</param>
+    /// <param name="close">OK / キャンセルの後にピッカーのウィンドウを閉じる処理。</param>
     /// <param name="initialTabIndex">最初に選ぶカラーピッカーのタブ（前回選んだタブ。 範囲外は先頭）。</param>
     /// <param name="onTabChanged">カラーピッカーのタブが変わったときに、その索引を知らせる処理。</param>
     /// <param name="availableWidth">一覧の中身に使える幅（DIP。 0 以下は既定の最小幅）。</param>
@@ -43,7 +43,7 @@ internal static class ColorSelectorFlyoutFactory
     /// 処理フロー:<br/>
     /// 1. 初期色を解析して ColorView を構築する（固定サイズは設定しない。 タブを収めるためテーマの自然なサイズに任せる）。<br/>
     /// 2. OK / キャンセル ボタンを構築し、クリックイベントを配線する。<br/>
-    /// 3. 要素を返す（一覧のタブの中へ直接置く。 別のフライアウトを重ねない）。<br/>
+    /// 3. 要素を返し、別ウィンドウへ載せる（一覧のポップアップとは重ねない）。<br/>
     /// <b>タブの選択を覚える</b>: カラーピッカー自身のタブ（スペクトル / パレット / 成分）も前回の位置から開く
     /// （開くたびに先頭へ戻ると、続けて同じタブを使うときに切り替えの手間がかかる）。
     /// </remarks>
@@ -144,7 +144,7 @@ internal static class ColorSelectorFlyoutFactory
         return content;
     }
 
-    /// <summary>Flyout の操作ボタン（OK / キャンセル）を生成する。</summary>
+    /// <summary>ピッカーウィンドウの操作ボタン（OK / キャンセル）を生成する。</summary>
     /// <param name="content">ボタンの表示テキスト。</param>
     /// <returns>共通の外観設定（幅・マージン・中央揃え）が適用された Button。</returns>
     /// <remarks>

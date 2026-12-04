@@ -149,8 +149,9 @@ public sealed class TextRecognitionPresenterTests
 
         var plan = presenter.ResolveDrawPlan(document, new EsRect(0, 0, 200, 200), range);
 
+        var line = Assert.Single(plan.Lines);
         var selection = Assert.Single(plan.SelectionRects);
-        Assert.Equal(16, selection.X, 3);
+        Assert.Equal(line.TextX, selection.X, 3);
         Assert.True(selection.Width > 0);
     }
 
@@ -176,6 +177,26 @@ public sealed class TextRecognitionPresenterTests
 
         Assert.True(hit);
         Assert.Equal(0, position.Line);
+    }
+
+    /// <summary>選択ハイライトの内側だけを右クリックの対象にすることを確認する。</summary>
+    [Fact]
+    internal void ContainsSelectionPoint_returns_true_only_inside_selection_rect()
+    {
+        var presenter = new TextRecognitionPresenter();
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+        presenter.SetDocument(document);
+        presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
+        presenter.Selection = new TextRecognitionTextRange(
+            new TextRecognitionTextPosition(0, 0),
+            new TextRecognitionTextPosition(0, 4));
+
+        var plan = presenter.ResolveDrawPlan();
+        var selection = Assert.Single(plan.SelectionRects);
+        var inside = new EsPoint(selection.Center.X, selection.Center.Y);
+
+        Assert.True(presenter.ContainsSelectionPoint(inside));
+        Assert.False(presenter.ContainsSelectionPoint(new EsPoint(selection.Right + 100, selection.Bottom + 100)));
     }
 
     /// <summary>文字の無い余白を指したときは false を返すことを確認する。</summary>

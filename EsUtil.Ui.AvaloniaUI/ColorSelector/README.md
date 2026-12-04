@@ -46,7 +46,7 @@ Avalonia UI 用の色選択コントロールです。 **標準のコンボボ�
 - 一覧はタブで切り替える（**カスタム / テーマカラー / 色名 / ColorPicker**。 色名は色相順 / 色名順）
 - **カスタム タブ**（`CustomTabs`。 題名と色名/色コードを動的に指定。 複数可。 **一覧**と**■ だけを指定した列数で並べた格子**を選べる（列数 0 = 一覧 / 1 以上 = 格子））
 - **カスタム タブの色名を入力欄に表示**（色コードが一致したときに日本語の名前を出す）
-- ColorPicker タブでカラーピッカー（`ColorView`）を一覧の中へ直接表示
+- ColorPicker タブでカラーピッカー（`ColorView`）を一覧とは別のウィンドウへ表示し、閉じたら一覧へ戻る
 - テーマの色の選択と、テーマの変更への追随（選んだテーマの色は明暗・アクセントの変更に追随）
 - **色を確定したときの通知**（`ColorApplied`。 一覧・カラーピッカーで**同じ色を選び直したときも**発生する）
 - 入力バリデーション（無効な色はエラー通知・最終有効値への自動復帰）
@@ -130,7 +130,7 @@ panel.Children.Add(colorPicker);
 - **テキスト入力**: 色名または16進コードを直接入力できます（表示中の表記と異なる形でも受理します）。
 - **一覧**: 展開ボタン（右端）を押すとタブ付きの一覧が開きます（`Alt+↓` / `F4` でも開きます）。 選ぶと入力欄と現在色の四角が更新されます。 一覧の上部のタブで「カスタム」「テーマカラー」「色名」「ColorPicker」を切り替えます（前回のタブから開きます）。
 - **無効な入力**: フォーカス喪失時に最終有効値へ自動復帰します（無効な間は現在色の四角を隠します）。
-- **カラーピッカー**: 「ColorPicker」タブを開くと `ColorView` が一覧の中へ出ます。 OK で適用、キャンセルで破棄。
+- **カラーピッカー**: 「ColorPicker」タブを開くと一覧を閉じ、`ColorView` を別ウィンドウへ出します。 OK で適用、キャンセルで破棄し、終了後は代表色のタブで一覧へ戻ります。
 - **ツールチップ**: 入力欄に「色名 + 不透明度」と「`#AARRGGBB`」を 2 行で表示します。
 - **同じ色を選び直したとき**: `SelectedColor` は変わらないため変更イベントは出ません。 確定を伝える必要がある場合は `ColorApplied`（一覧・カラーピッカーで色を確定するたびに発生）を使ってください。
 
@@ -181,7 +181,7 @@ dotnet run --project sample/EsUtil.Ui.AvaloniaUI.ColorSelector.Sample.csproj
 
 - `ColorSelectorControl.axaml.cs`: 公開 API（StyledProperty・公開プロパティ・イベント）＋ イベント処理 ＋ バリデーション状態
 - `ColorSelectorControl.axaml`: UI レイアウト（標準のコンボボックス + 現在色の四角）
-- `ColorSelectorFlyoutFactory.cs`: カラーピッカー Flyout の構築（Simple Factory パターン）
+- [`src/ColorSelectorPickerFactory.cs`](src/ColorSelectorPickerFactory.cs): カラーピッカーウィンドウの内容構築（Simple Factory パターン）
 - `ColorValidator.cs`: 色文字列の妥当性検証
 - `ColorSortMode.cs`: 公開 enum（並び順）
 - `StringToBrushConverter.cs`: 公開コンバーター（色 → Brush）
@@ -197,7 +197,7 @@ EsUtil.Ui.AvaloniaUI/ColorSelector/
 │   ├── EsUtil.Ui.AvaloniaUI.ColorSelector.csproj  # 独立プロジェクト（Platform.Core を参照）
 │   ├── ColorSelectorControl.axaml                 # 見た目（標準のコンボボックス + 現在色の四角）
 │   ├── ColorSelectorControl.axaml.cs              # 公開 API（StyledProperty・イベント・検証状態）
-│   ├── ColorSelectorFlyoutFactory.cs              # カラーピッカー（ColorView）の Flyout 構築
+│   ├── （カラーピッカーウィンドウの内容は上記ファイルへ）
 │   ├── StringToBrushConverter.cs                  # 色文字列 → ブラシの変換
 │   └── Logging/                                   # ログ定義（LoggerMessage ソース生成）
 ├── sample/                                        # サンプルアプリ（sample/README.md 参照）

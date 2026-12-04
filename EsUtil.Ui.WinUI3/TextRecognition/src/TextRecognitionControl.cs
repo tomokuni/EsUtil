@@ -38,6 +38,8 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     private bool _isSelectingText;
     private ILogger _log = NullLogger.Instance;
     private string? _logPrefix;
+    private readonly MenuFlyout _selectionContextMenu;
+    private readonly MenuFlyoutItem _copyMenuItem;
 
     /// <summary>文字認識のコントロールを初期化する（エンジンはホストが設定する）。</summary>
     public TextRecognitionControl()
@@ -62,6 +64,10 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         PointerReleased += OnPointerReleased;
         DoubleTapped += OnDoubleTapped;
         KeyDown += OnKeyDown;
+        _copyMenuItem = new MenuFlyoutItem { Text = "コピー" };
+        _copyMenuItem.Click += (_, _) => _ = CopySelectedTextAsync();
+        _selectionContextMenu = new MenuFlyout();
+        _selectionContextMenu.Items.Add(_copyMenuItem);
     }
 
     /// <summary>結果・選択・計画が変わったときに発生する。</summary>
@@ -469,6 +475,19 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     {
         _ = sender;
         var point = e.GetCurrentPoint(this);
+        if (point.Properties.IsRightButtonPressed)
+        {
+            var rightPosition = point.Position;
+            if (_presentation.ContainsSelectionPoint(new EsPoint(rightPosition.X, rightPosition.Y)))
+            {
+                _copyMenuItem.IsEnabled = HasSelection;
+                _selectionContextMenu.ShowAt(this, rightPosition);
+                e.Handled = true;
+            }
+
+            return;
+        }
+
         if (!point.Properties.IsLeftButtonPressed)
         {
             return;

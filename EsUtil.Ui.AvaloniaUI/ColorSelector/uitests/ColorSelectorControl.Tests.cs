@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Themes.Fluent;
+using Avalonia.Threading;
 using EsUtil.Platform.Core.Palette;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -15,7 +16,7 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector.Tests;
 /// <summary><see cref="ColorSelectorControl"/> の単体テスト（公開プロパティ・バリデーション・入力の反映）。</summary>
 /// <remarks>
 /// コントロール生成と入力欄の操作を含むため、Avalonia ヘッドレス実行（<c>[AvaloniaFact]</c>）で直列検証する。<br/>
-/// Flyout の構築（<see cref="ColorSelectorFlyoutFactory"/>）は専用のテストファイルで検証する。
+/// ピッカーウィンドウの内容構築（<see cref="ColorSelectorPickerFactory"/>）は専用のテストファイルで検証する。
 /// </remarks>
 [Collection("AvaloniaHeadless")]
 public class ColorSelectorControlTests
@@ -227,12 +228,12 @@ public class ColorSelectorControlTests
         control.ShowPickerTab = true;
         control.ShowTabTitles = true;
 
-        // 色名の一覧の内容より、カラーピッカーの最小幅（成分の入力欄とスライダーが収まる幅）が下限になる
+        // カラーピッカーの幅を一覧へ含めず、タブの題名または色名の一覧の幅だけで決める
         var tabs = control.CreateTabs();
         Assert.Equal(2, tabs.Count);
 
         var width = control.ResolveFlyoutWidth(tabs);
-        Assert.Equal(ColorSelectorFlyoutFactory.ColorViewMinWidth, width);
+        Assert.True(width < ColorSelectorPickerFactory.ColorViewMinWidth);
 
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
         var (_, body) = GetTabsAndBody(flyout);
@@ -473,13 +474,10 @@ public class ColorSelectorControlTests
     private static double ResolveTabWidth(double width, int count)
         => Math.Clamp((width - ((count - 1) * 4)) / count, 56, 112);
 
-    /// <summary>カラーピッカーのタブの選択を覚えて、次に開いたときも同じタブから始めることを検証する。</summary>
-    /// <remarks>
-    /// 開くたびに先頭（スペクトル）へ戻ると、続けて同じタブ（例: 成分）を使うときに切り替えの手間がかかる。
-    /// 記憶はコントロール単位（永続化しない）。
-    /// </remarks>
+    /// <summary>カラーピッカーが一覧とは別のウィンドウで開き、タブの選択を覚えることを検証する。</summary>
+    /// <remarks>一覧を閉じたままピッカーだけを開き、次に開くときも前回のピッカー タブから始める。</remarks>
     [AvaloniaFact]
-    internal void カラーピッカーのタブの選択を覚える()
+    internal void カラーピッカーは一覧とは別に開いてタブの選択を覚える()
     {
         var control = CreateControl();
         control.ShowThemeColorTab = false;
@@ -488,21 +486,25 @@ public class ColorSelectorControlTests
         control.ShowPickerTab = true;
         control.ShowTabTitles = true;
 
-        // 1 回目にカラーピッカーのタブを開き、タブを「成分」へ変える
-        var first = Assert.IsType<Flyout>(control.CreateListFlyout());
-        var (_, body) = GetTabsAndBody(first);
-        var slot = Assert.IsType<Panel>(body.Children.First(child => child.IsVisible));
-        var content = Assert.IsType<StackPanel>(Assert.Single(slot.Children));
-        var view = Assert.IsType<ColorView>(content.Children[0]);
-        Assert.Equal(0, view.SelectedIndex);
-        view.SelectedIndex = 2;
+        control.OpenPicker();
 
-        // 2 回目は同じタブ（成分）から開く
-        var second = Assert.IsType<Flyout>(control.CreateListFlyout());
-        var (_, body2) = GetTabsAndBody(second);
-        var slot2 = Assert.IsType<Panel>(body2.Children.First(child => child.IsVisible));
-        var content2 = Assert.IsType<StackPanel>(Assert.Single(slot2.Children));
-        Assert.Equal(2, Assert.IsType<ColorView>(content2.Children[0]).SelectedIndex);
+        Assert.True(control.IsPickerOpen);
+        var firstWindow = Assert.IsType<Window>(control.PickerWindow);
+        var firstContent = Assert.IsType<StackPanel>(firstWindow.Content);
+        var firstView = Assert.IsType<ColorView>(firstContent.Children[0]);
+        Assert.Equal(0, firstView.SelectedIndex);
+        firstView.SelectedIndex = 2;
+        control.ClosePicker();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(control.IsPickerOpen);
+        control.OpenPicker();
+
+        var secondWindow = Assert.IsType<Window>(control.PickerWindow);
+        var secondContent = Assert.IsType<StackPanel>(secondWindow.Content);
+        Assert.Equal(2, Assert.IsType<ColorView>(secondContent.Children[0]).SelectedIndex);
+        control.ClosePicker();
+        Dispatcher.UIThread.RunJobs();
     }
 
     /// <summary>タブの文言を取り出す。</summary>

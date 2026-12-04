@@ -22,7 +22,7 @@
   - [6.8 入力欄の表記（`TextFormat`）](#68-入力欄の表記textformat)
   - [6.9 ColorValidator](#69-colorvalidator)
   - [6.10 入力欄（標準のコンボボックス + 現在色の四角）の構成](#610-入力欄標準のコンボボックス--現在色の四角の構成)
-  - [6.11 ColorSelectorFlyoutFactory](#611-colorselectorflyoutfactory)
+  - [6.11 ColorSelectorPickerFactory](#611-colorselectorpickerfactory)
 - [7. 依存ルール](#7-依存ルール)
 - [8. バリデーション状態遷移](#8-バリデーション状態遷移)
 - [9. ライフサイクル](#9-ライフサイクル)
@@ -59,7 +59,7 @@ Avalonia UI の色選択コントロールです（.NET 10.0 / C# 14 / MVVM）�
 
 ```text
 公開コントロール（ColorSelectorControl: ColorSelectorControl.axaml.cs）
-  → 生成（ColorSelectorFlyoutFactory）
+  → 生成（ColorSelectorPickerFactory）
   → 検証（ColorValidator）
   → 対象（ColorEntry / ColorSortMode / ColorString / ColorTextFormat）
   → コンバーター（StringToBrushConverter）
@@ -70,7 +70,7 @@ Avalonia UI の色選択コントロールです（.NET 10.0 / C# 14 / MVVM）�
 - 依存は**一方向の階層構造**（XAML → コントロール → 生成/検証 → 対象 / コンバーター）。
 - 公開 API（StyledProperty・公開プロパティ）は `ColorSelectorControl.axaml.cs` に集約する。
 - 関心事ごとに専用クラスへ委譲し、単一責任（SRP）と疎結合を維持する:
-  - Flyout 構築: `ColorSelectorFlyoutFactory`（Simple Factory）
+  - カラーピッカーウィンドウの内容構築: `ColorSelectorPickerFactory`（Simple Factory）
   - 色の妥当性検証: `ColorValidator`
 - 状態管理はすべて StyledProperty（Avalonia プロパティシステム）に集約する。
 - 対象ロジック（`ColorString` / `ColorEntry`）は UI 非依存（Avalonia.Media のみ）。
@@ -101,7 +101,7 @@ flowchart TB
         direction TB
         Ctl["ColorSelectorControl<br/>public sealed partial : UserControl<br/>（公開 API ＋ イベント処理 ＋ バリデーション状態）"]
         Xaml["ColorSelectorControl.axaml<br/>標準のコンボボックス + 現在色の四角"]
-        Fac["ColorSelectorFlyoutFactory<br/>Simple Factory（カラーピッカー構築）"]
+        Fac["ColorSelectorPickerFactory<br/>Simple Factory（カラーピッカー内容構築）"]
         Impl["内部実装<br/>ColorValidator / ColorEntry / ColorString / ColorTextFormat<br/>StringToBrushConverter / ColorSortMode"]
     end
     AP -->|"SelectedColor (TwoWay)"| Ctl
@@ -129,7 +129,7 @@ flowchart TB
   - 一覧の幅の決定（`ApplyListWidth`。 **コントロールの幅は変えず**、一覧だけを枠と内容の広い方へ合わせる）
   - 入力欄の文字と保存値の同期（`OnTextValueChanged`。 プログラムからの `Text` 変更でも発火させるため、`Text` プロパティの変更を購読する）
   - 無効入力の最終有効値復帰（`OnTextLostFocus`）
-  - カラーピッカーの表示（「ColorPicker」タブ → `ColorSelectorFlyoutFactory.CreateContent`）
+  - カラーピッカーの表示（「ColorPicker」タブ → 一覧を閉じ、`ColorSelectorPickerFactory.CreateContent` を別ウィンドウへ表示）
   - 入力欄の余白調整（`ApplyComboLayout`。 左へ現在色の四角の分を確保する）
   - 入力欄の左の**現在色の四角**（`UpdateCurrentColorSwatch`。 無効な入力の間は隠す）
   - 入力欄のツールチップ（色名+不透明度 / `#AARRGGBB` の 2 行）
@@ -138,7 +138,7 @@ flowchart TB
 - **公開API**: `SelectedColor` / `ColorSortMode` / `TextFormat` / `HighlightBorderOnError` / `HasValidationError` / `ValidationErrorMessage` / `TextFontSize` / `ShowCustomTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` / `ShowTabTitles` / `CustomTabs` / `ColorApplied` / `Logger` / `LogPrefix`（StyledProperty も同ファイルに定義）
 - **構成**: 公開 API（StyledProperty・公開プロパティ）とイベント処理・バリデーション状態を保持し、関心事ごとに専用クラスへ委譲（単一責任・疎結合）
 - **内部メソッド（internal）**: `UpdateValidationStatus`（テストからの検証用に公開）
-- **依存**: ColorSelectorFlyoutFactory / ColorValidator / ColorEntry / ColorSortMode / ColorString / ColorTextFormat
+- **依存**: ColorSelectorPickerFactory / ColorValidator / ColorEntry / ColorSortMode / ColorString / ColorTextFormat
 
 ### 6.2 ColorSelectorControl.axaml
 
@@ -217,7 +217,7 @@ flowchart TB
 - **特徴**: 枠・文字・展開ボタンは**コンボボックスのテンプレートが描く**（似せて作り直さない）。 四角は重ねた `Border`（`IsHitTestVisible="False"`）で、入力欄の文字は**コンボボックスの左の余白**（`ApplyComboLayout`）で四角の右から始める。 文字は上下の中央にそろえる（テーマの既定は上寄せで、四角と高さがずれて見える。 XAML のスタイルで内側の `TextBox` の `VerticalContentAlignment` を `Center` にする）
 - **依存**: ColorSelectorControl.axaml.cs
 
-### 6.11 ColorSelectorFlyoutFactory
+### 6.11 ColorSelectorPickerFactory
 
 - **分類**: 内部静的ファクトリ（`internal static class`。 Simple Factory パターン）
 - **責務**: カラーピッカー（ColorView）を格納した Flyout の構築（`Create`）と OK / キャンセルイベントの配線

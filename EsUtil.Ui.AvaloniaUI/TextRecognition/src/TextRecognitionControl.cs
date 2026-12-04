@@ -41,6 +41,8 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     private ILogger _log = NullLogger.Instance;
     private string? _logPrefix;
     private bool _isSelectingText;
+    private readonly ContextMenu _selectionContextMenu;
+    private readonly MenuItem _copyMenuItem;
 
     /// <summary>文字認識のコントロールを初期化する（エンジンはホストが設定する）。</summary>
     public TextRecognitionControl()
@@ -63,6 +65,10 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         RebuildBrushes();
         ActualThemeVariantChanged += (_, _) => ApplyAppearance();
         DoubleTapped += OnControlDoubleTapped;
+        _copyMenuItem = new MenuItem { Header = "コピー" };
+        _copyMenuItem.Click += (_, _) => _ = CopySelectedTextAsync();
+        _selectionContextMenu = new ContextMenu();
+        _selectionContextMenu.Items.Add(_copyMenuItem);
     }
 
     /// <summary>結果・選択・計画が変わったときに発生する。</summary>
@@ -524,7 +530,21 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        var point = e.GetCurrentPoint(this);
+        if (point.Properties.IsRightButtonPressed)
+        {
+            var position = e.GetPosition(this);
+            if (_presentation.ContainsSelectionPoint(new EsPoint(position.X, position.Y)))
+            {
+                _copyMenuItem.IsEnabled = HasSelection;
+                _selectionContextMenu.Open(this);
+                e.Handled = true;
+            }
+
+            return;
+        }
+
+        if (!point.Properties.IsLeftButtonPressed)
         {
             return;
         }

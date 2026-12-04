@@ -25,7 +25,7 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 /// <see cref="EsUtil.Platform.Core.Palette"/>（<see cref="ColorString"/> / <see cref="ColorEntry"/> /
 /// <see cref="ColorValidation"/>）が単一所有する。 本クラスは要素の組み立てと、入力と状態の同期だけを行う。<br/>
 /// <b>ツールチップ</b>: 入力欄には「色名+不透明度」と「<c>#AARRGGBB</c>」の 2 行を出す。<br/>
-/// <b>カラーピッカー</b>は「ColorPicker」タブの中へ直接出す（<see cref="ColorSelectorFlyoutFactory"/> が構築する）。<br/>
+/// <b>カラーピッカー</b>は「ColorPicker」タブから別のウィンドウへ出す（一覧は閉じ、ピッカーを閉じると一覧へ戻る）。<br/>
 /// <br/>
 /// **公開 API 一覧**:<br/>
 /// - コンストラクタ: <see cref="ColorSelectorControl()"/><br/>
@@ -93,6 +93,15 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>開いている一覧（タブ付きのフライアウト）。 閉じるまで保持する。</summary>
     private Flyout? _flyout;
+
+    /// <summary>開いているカラーピッカーのウィンドウ。 一覧とは別の上位面として保持する。</summary>
+    private Window? _pickerWindow;
+
+    /// <summary>カラーピッカーのウィンドウが開いているかを取得する（テストおよび内部配線用）。</summary>
+    internal bool IsPickerOpen => _pickerWindow?.IsVisible == true;
+
+    /// <summary>カラーピッカーのウィンドウを取得する（テストおよび内部配線用）。</summary>
+    internal Window? PickerWindow => _pickerWindow;
 
     /// <summary>最後に有効だった色（無効な入力の復帰先）。</summary>
     private string? _lastValidColor;
@@ -172,7 +181,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>一覧の「ColorPicker」タブを表示するかどうかを取得または設定する。</summary>
     /// <value>表示する場合は true（既定）。</value>
-    /// <remarks>タブを開くとカラーピッカー（<c>ColorView</c>）を一覧の中へ直接表示する（別のフライアウトを重ねない）。</remarks>
+    /// <remarks>タブを開くと一覧を閉じ、カラーピッカー（<c>ColorView</c>）を別のウィンドウへ表示する。</remarks>
     public bool ShowPickerTab { get; set; } = true;
 
     /// <summary>一覧の「テーマカラー」タブを表示するかどうかを取得または設定する。</summary>
@@ -385,6 +394,87 @@ public sealed partial class ColorSelectorControl : UserControl
         _flyout = flyout;
         Logger.LogOpenList(SelectedColor);
         flyout.ShowAt(_combo);
+    }
+
+    /// <summary>カラーピッカーを一覧とは別のウィンドウへ開く。</summary>
+    /// <remarks>一覧を閉じてから開き、ウィンドウを閉じたら代表色のタブで一覧へ戻す。</remarks>
+    internal void OpenPicker()
+    {
+        if (_pickerWindow is not null)
+        {
+            return;
+        }
+
+        _flyout?.Hide();
+        Logger.LogOpenPicker(SelectedColor);
+
+        var window = new Window
+        {
+            Title = "ColorPicker",
+            WindowDecorations = WindowDecorations.None,
+            ShowInTaskbar = false,
+            CanResize = false,
+            Topmost = true,
+            SizeToContent = SizeToContent.WidthAndHeight,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = ColorSelectorPickerFactory.CreateContent(
+                SelectedColor,
+                Logger,
+                value =>
+                {
+                    SelectedColor = value;
+                    UpdateTextAndToolTip(SelectedColor);
+                    RaiseColorApplied();
+                },
+                ClosePicker,
+                _pickerTabIndex,
+                index => _pickerTabIndex = index,
+                ColorSelectorPickerFactory.ColorViewMinWidth),
+        };
+
+        window.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_pickerWindow, window))
+            {
+                _pickerWindow = null;
+            }
+
+            if (!CreateTabs().Any(static tab => !tab.IsPicker))
+            {
+                return;
+            }
+
+            if (Dispatcher.UIThread.CheckAccess())
+            {
+                ShowListFlyout();
+            }
+            else
+            {
+                Dispatcher.UIThread.Post(ShowListFlyout);
+            }
+        };
+
+        _pickerWindow = window;
+        if (TopLevel.GetTopLevel(this) is Window owner)
+        {
+            window.Show(owner);
+        }
+        else
+        {
+            window.Show();
+        }
+    }
+
+    /// <summary>カラーピッカーのウィンドウを閉じる（テストおよび内部配線用）。</summary>
+    internal void ClosePicker()
+    {
+        if (_pickerWindow is not { } window)
+        {
+            return;
+        }
+
+        _pickerWindow = null;
+        window.Close();
     }
 
     /// <summary>入力欄（コンボボックス）の文字サイズを反映する。</summary>
@@ -877,6 +967,19 @@ public sealed partial class ColorSelectorControl : UserControl
 
         void ApplyTab(int index)
         {
+            if (tabs[index].IsPicker)
+            {
+                var representative = tabs.FindIndex(static tab => !tab.IsPicker);
+                if (representative >= 0)
+                {
+                    ApplyTab(representative);
+                }
+
+                flyout.Hide();
+                OpenPicker();
+                return;
+            }
+
             _listTabKey = tabs[index].Key;
             if (slots[index].Children.Count == 0)
             {
@@ -1005,7 +1108,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>一覧（フライアウト）の幅を求める。</summary>
     /// <param name="tabs">開くタブ。</param>
-    /// <returns>幅（DIP）。 枠（入力欄）・タブの行・一覧の内容・カラーピッカーの最小幅のうち最も広いもの（上限あり）。</returns>
+    /// <returns>幅（DIP）。 枠（入力欄）・タブの行・一覧の内容のうち最も広いもの（カラーピッカー専用幅を含めない。 上限あり）。</returns>
     /// <remarks>
     /// <b>タブの行も幅に含める</b>: 含めないと、タブの行だけが広がって一覧（とスクロール バー）が
     /// 途中で切れる。<br/>
@@ -1027,8 +1130,6 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             if (tab.IsPicker)
             {
-                // カラーピッカーは自分の最小幅を持つ（一覧の幅がそれより狭いと中身がはみ出して横スクロールになる）
-                width = Math.Max(width, ColorSelectorFlyoutFactory.ColorViewMinWidth);
                 continue;
             }
 
@@ -1049,21 +1150,7 @@ public sealed partial class ColorSelectorControl : UserControl
     {
         if (tab.IsPicker)
         {
-            Logger.LogOpenPicker(SelectedColor);
-            return ColorSelectorFlyoutFactory.CreateContent(
-                SelectedColor,
-                Logger,
-                value =>
-                {
-                    SelectedColor = value;
-                    UpdateTextAndToolTip(SelectedColor);
-                    flyout.Hide();
-                    RaiseColorApplied();
-                },
-                flyout.Hide,
-                _pickerTabIndex,
-                index => _pickerTabIndex = index,
-                width);
+            return new Panel();
         }
 
         return tab.IsList

@@ -37,6 +37,9 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     private ILogger _log = NullLogger.Instance;
     private string? _logPrefix;
     private uint _measuredDpi = 96;
+    private readonly ContextMenu _selectionContextMenu;
+    private readonly Command _copyCommand;
+    private readonly CommandScope _copyCommandScope;
 
     /// <summary>文字認識のコントロールを初期化する（エンジンはホストが設定する）。</summary>
     public TextRecognitionControl()
@@ -54,6 +57,16 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         _presentation = new TextRecognitionPresenter { Measurer = this };
         _presentation.Changed += OnPresentationChanged;
         Factory = factory;
+        _copyCommand = new Command("text-recognition.copy", "コピー", null);
+        _copyCommandScope = new CommandScope(null!);
+        _copyCommandScope.Register(
+            _copyCommand,
+            this,
+            static control => _ = control.CopySelectedTextAsync(),
+            static control => control.HasSelection);
+        _selectionContextMenu = new ContextMenu();
+        _selectionContextMenu.SetCommandTarget(CommandTarget.From(_copyCommandScope));
+        _selectionContextMenu.AddItem("コピー", _copyCommand, null);
     }
 
     /// <summary>結果・選択・計画が変わったときに発生する。</summary>
@@ -501,6 +514,19 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
+        if (e.RightButton)
+        {
+            var rightPosition = e.GetPosition(this);
+            if (_presentation.ContainsSelectionPoint(new EsPoint(rightPosition.X, rightPosition.Y)))
+            {
+                Focus();
+                _selectionContextMenu.Show(this);
+                e.Handled = true;
+            }
+
+            return;
+        }
+
         if (!e.LeftButton)
         {
             return;
