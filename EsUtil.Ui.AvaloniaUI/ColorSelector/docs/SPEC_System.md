@@ -129,7 +129,7 @@ flowchart TB
   - 一覧の幅の決定（`ResolveFlyoutWidth`。 **コントロールの幅は一覧へ引き継がず**、一覧だけをタブの行と内容の広い方へ合わせる）
   - 入力欄の文字と保存値の同期（`OnTextValueChanged`。 プログラムからの `Text` 変更でも発火させるため、`Text` プロパティの変更を購読する）
   - 無効入力の最終有効値復帰（`OnTextLostFocus`）
-  - カラーピッカーの表示（「Picker」タブ → 一覧を閉じ、標準ボーダーと背景を持つ別ポップアップへ `ColorSelectorPickerFactory.CreateContent` を表示。 ポップアップ外・キャンセル・OKで閉じ、一覧は再表示しない）
+  - カラーピッカーの表示（「Picker」タブ → 一覧を閉じ、標準ボーダーと背景を持つ別ポップアップへ `ColorSelectorPickerFactory.CreateContent` を表示。 色の変更をリアルタイム反映し、ポップアップ外で閉じても一覧は再表示しない。 OK / キャンセルは表示しない）
   - 入力欄の余白調整（`ApplyComboLayout`。 左へ現在色の四角の分を確保する）
   - 入力欄の左の**現在色の四角**（`UpdateCurrentColorSwatch`。 無効な入力の間は隠す）
   - 入力欄のツールチップ（色名+不透明度 / `#AARRGGBB` の 2 行）
@@ -220,8 +220,8 @@ flowchart TB
 ### 6.11 ColorSelectorPickerFactory
 
 - **分類**: 内部静的ファクトリ（`internal static class`。 Simple Factory パターン）
-- **責務**: カラーピッカー（ColorView）を格納した Flyout の構築（`Create`）と OK / キャンセルイベントの配線
-- **特徴**: 初期色は `SelectedColor` を `ColorString.TryParse` で解析（失敗時は白）。 OK は `ColorString.ToArgbHex` で `#AARRGGBB` へ変換し、コールバック（`Action<string>`）経由で `SelectedColor` へ反映。 OK / キャンセルボタンの共通外観は生成ヘルパー（`CreateActionButton`）に集約し、重複を排除
+- **責務**: カラーピッカー（ColorView）を格納した Flyout の構築と、色変更のリアルタイム反映
+- **特徴**: 初期色は `SelectedColor` を `ColorString.TryParse` で解析（失敗時は白）。 `ColorView.ColorChanged` で `ColorString.ToArgbHex` に変換し、コールバック（`Action<string>`）経由で `SelectedColor`へ即時反映する。 OK / キャンセルは表示しない
 - **依存**: ColorString / ColorPickerLog / Avalonia.Controls.ColorPicker（ColorView）
 
 ## 7. 依存ルール
@@ -271,8 +271,8 @@ sequenceDiagram
     Ctl->>Ctl: バリデーション・復帰処理
 
     VM->>Ctl: カラーピッカー起動
-    Ctl->>Fly: ShowAt（OK / キャンセル）
-    Fly-->>Ctl: OK → SelectedColor 反映
+    Ctl->>Fly: ShowAt（リアルタイム反映）
+    Fly-->>Ctl: ColorChanged → SelectedColor 反映
     Ctl-->>VM: SelectedColor 更新（TwoWay）
 ```
 
@@ -309,8 +309,6 @@ sequenceDiagram
 | --- | --- | --- |
 | `Debug` | `ColorSelectorLogMessage.LogSelectedColorChanged` | 選択色変更（変更前後） |
 | `Debug` | `ColorSelectorLogMessage.LogOpenFlyout` | カラーピッカー Flyout を開く（現在の選択色） |
-| `Debug` | `ColorSelectorLogMessage.LogFlyoutOk` | Flyout の OK で色確定 |
-| `Debug` | `ColorSelectorLogMessage.LogFlyoutCancel` | Flyout のキャンセル（キャンセルした時点の色） |
 | `Trace` | `ColorSelectorLogMessage.LogLostFocus` | フォーカス喪失（色と有効性） |
 
 ## 11. テスト

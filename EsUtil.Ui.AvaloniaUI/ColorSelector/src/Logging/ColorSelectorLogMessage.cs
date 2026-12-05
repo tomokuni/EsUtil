@@ -66,34 +66,6 @@ internal static partial class ColorSelectorLogMessage
     internal static void LogOpenPicker(this ILogger logger, string color)
         => logger.LogOpenPickerCore(Prefix, color);
 
-    /// <summary>Flyout の OK ボタンで色が確定されたログ。</summary>
-    /// <remarks>
-    /// LogLevel: Debug <br/>
-    /// 出力書式: <c>[ColorSelector] ポップアップ: 決定: 色={Color:l}</c>
-    /// </remarks>
-    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
-    /// <param name="color">確定された色。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix:l} ポップアップ: 決定: 色={Color:l}")]
-    private static partial void LogFlyoutOkCore(this ILogger logger, string prefix, string color);
-
-    public static void LogFlyoutOk(this ILogger logger, string color)
-        => logger.LogFlyoutOkCore(Prefix, color);
-
-    /// <summary>Flyout のキャンセルボタンでキャンセルされたログ。</summary>
-    /// <remarks>
-    /// LogLevel: Debug <br/>
-    /// 出力書式: <c>[ColorSelector] ポップアップ: キャンセル: 色={Color}</c>
-    /// </remarks>
-    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
-    /// <param name="color">キャンセルした時点の色（整形済み）。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix:l} ポップアップ: キャンセル: 色={Color:l}")]
-    private static partial void LogFlyoutCancelCore(this ILogger logger, string prefix, string color);
-
-    public static void LogFlyoutCancel(this ILogger logger, string color)
-        => logger.LogFlyoutCancelCore(Prefix, color);
-
     /// <summary>フォーカス喪失時のログ（無効色の復帰等）。</summary>
     /// <remarks>
     /// LogLevel: Trace <br/>

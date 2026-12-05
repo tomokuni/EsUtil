@@ -77,13 +77,6 @@ public sealed partial class ColorSelectorControl : UserControl
     /// </remarks>
     private const double PickerWidth = 312;
 
-    /// <summary>操作ボタン（OK / キャンセル）の最小幅（DIP）。</summary>
-    /// <remarks>
-    /// <b>幅を固定しない</b>: 固定すると「キャンセル」の文字が切れる。
-    /// 最小幅だけを決め、文言が長ければボタンが広がるようにします。
-    /// </remarks>
-    private const double ActionButtonMinWidth = 70;
-
     /// <summary>テーマの色の表示名の接頭辞。</summary>
     private const string ThemeLabelPrefix = "テーマ: ";
 
@@ -1273,8 +1266,14 @@ public sealed partial class ColorSelectorControl : UserControl
     internal static ColorApplyPlan PlanPickerSelection(string? value)
         => new(value, ThemeKey: null, RaiseApplied: true);
 
-    /// <summary>カラーピッカー（OK / キャンセル付き）を別フライアウトの中身として作る。</summary>
-    /// <returns>カラーピッカーと操作ボタン。</returns>
+    /// <summary>カラーピッカーのリアルタイム変更に対する適用計画を作る。</summary>
+    /// <param name="value">変更された色（<c>#AARRGGBB</c>）。</param>
+    /// <returns>確定通知を出さず、選択値だけを反映する計画。</returns>
+    internal static ColorApplyPlan PlanPickerRealtimeSelection(string? value)
+        => new(value, ThemeKey: null, RaiseApplied: false);
+
+    /// <summary>カラーピッカーをリアルタイム反映で別フライアウトの中身として作る。</summary>
+    /// <returns>カラーピッカー。</returns>
     /// <remarks>
     /// <b>一覧とは別のフライアウトで開く</b>: タブを選ぶと一覧を閉じ、ピッカーだけを別のフライアウトへ表示する。<br/>
     /// タブを作り直すたびに新しい <see cref="ColorPicker"/> を作る（要素を別の親へ移せないため）。
@@ -1295,46 +1294,18 @@ public sealed partial class ColorSelectorControl : UserControl
             picker.Color = ToWinUIColor(color);
         }
 
-        var ok = CreateActionButton("OK");
-        ok.Click += (_, _) =>
+        picker.ColorChanged += (_, _) =>
         {
             var selected = picker.Color;
-            ApplyPlan(PlanPickerSelection(
+            ApplyPlan(PlanPickerRealtimeSelection(
                 ColorString.ToArgbHex(DrawingColor.FromArgb(selected.A, selected.R, selected.G, selected.B))));
-            _pickerFlyout?.Hide();
         };
-
-        var cancel = CreateActionButton("キャンセル");
-        cancel.Click += (_, _) => _pickerFlyout?.Hide();
-
-        var buttons = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
-            HorizontalAlignment = HorizontalAlignment.Right,
-        };
-        buttons.Children.Add(ok);
-        buttons.Children.Add(cancel);
 
         var body = new StackPanel { Spacing = 8, Width = PickerWidth };
         body.Children.Add(picker);
-        body.Children.Add(buttons);
         return body;
     }
 
-    /// <summary>Flyout の操作ボタン（OK / キャンセル）を作る。</summary>
-    /// <param name="text">ボタンの表示テキスト。</param>
-    /// <returns>最小幅と中央揃えを揃えたボタン。</returns>
-    /// <remarks>
-    /// <b>幅を固定しない</b>: 固定すると「キャンセル」の文字が切れる。
-    /// 最小幅だけを決め、文字が収まる幅はボタン自身に決めさせます。
-    /// </remarks>
-    private static Button CreateActionButton(string text) => new()
-    {
-        Content = text,
-        MinWidth = ActionButtonMinWidth,
-        HorizontalContentAlignment = HorizontalAlignment.Center,
-    };
 
     /// <summary>一覧のタブを切り替えるタブを作る。</summary>
     /// <param name="text">タブの文言。</param>
@@ -1449,8 +1420,8 @@ public sealed partial class ColorSelectorControl : UserControl
         background ??= new SolidColorBrush(Windows.UI.Color.FromArgb(255, 243, 243, 243));
         style.Setters.Add(new Setter(Control.BackgroundProperty, background));
         style.Setters.Add(new Setter(Control.BorderBrushProperty,
-            new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0))));
-        style.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0)));
+            new SolidColorBrush(Windows.UI.Color.FromArgb(255, 104, 104, 104))));
+        style.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(1)));
         style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(0)));
         style.Setters.Add(new Setter(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Disabled));
         style.Setters.Add(new Setter(ScrollViewer.HorizontalScrollModeProperty, ScrollMode.Disabled));
@@ -1550,7 +1521,7 @@ public sealed partial class ColorSelectorControl : UserControl
     }
 
     /// <summary>カラーピッカーを一覧とは別のフライアウトへ開く。</summary>
-    /// <remarks>一覧を閉じてから開き、外クリック・キャンセル・OKで閉じても一覧を再表示しない。</remarks>
+    /// <remarks>一覧を閉じてから開き、リアルタイム反映する。 ピッカーを閉じても一覧は再表示しない。</remarks>
     internal void OpenPicker()
     {
         if (_pickerFlyout is not null || _pickerPending)
@@ -1608,7 +1579,6 @@ public sealed partial class ColorSelectorControl : UserControl
             return;
         }
 
-        _flyout?.Hide();
         if (_flyout is not null)
         {
             _flyout.ShowAt(_combo);

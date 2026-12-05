@@ -188,8 +188,8 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>一覧ウィンドウの根。 中身の下地を持つ。</summary>
     private readonly Border _listRoot = new()
     {
-        BorderThickness = 0,
-        BorderBrush = MewColor.Transparent,
+        BorderThickness = 1,
+        BorderBrush = MewColor.FromRgb(0x80, 0x80, 0x80),
         ClipToBounds = false,
     };
 
@@ -1069,8 +1069,8 @@ public sealed class ColorSelectorControl : Grid
         _listWindow = new Window
         {
             Borderless = true,
-            BorderThickness = 0,
-            BorderBrush = MewColor.Transparent,
+            BorderThickness = 1,
+            BorderBrush = MewColor.FromRgb(0x80, 0x80, 0x80),
             Padding = Thickness.Zero,
             ShowInTaskbar = false,
             Title = "色選択一覧",

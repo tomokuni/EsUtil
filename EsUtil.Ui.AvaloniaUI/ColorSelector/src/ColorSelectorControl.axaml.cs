@@ -26,7 +26,7 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 /// <see cref="EsUtil.Platform.Core.Palette"/>（<see cref="ColorString"/> / <see cref="ColorEntry"/> /
 /// <see cref="ColorValidation"/>）が単一所有する。 本クラスは要素の組み立てと、入力と状態の同期だけを行う。<br/>
 /// <b>ツールチップ</b>: 入力欄には「色名+不透明度」と「<c>#AARRGGBB</c>」の 2 行を出す。<br/>
-/// <b>カラーピッカー</b>は「Picker」タブから標準ボーダーと背景を持つ別ポップアップへ出す（一覧は閉じ、外側・キャンセル・OKで閉じても一覧を再表示しない）。<br/>
+/// <b>カラーピッカー</b>は「Picker」タブから枠線と背景を持つ別ポップアップへ出す（色の変更をリアルタイム反映し、OK / キャンセルは表示しない）。<br/>
 /// <br/>
 /// **公開 API 一覧**:<br/>
 /// - コンストラクタ: <see cref="ColorSelectorControl()"/><br/>
@@ -534,7 +534,7 @@ public sealed partial class ColorSelectorControl : UserControl
     }
 
     /// <summary>カラーピッカーを一覧とは別のポップアップへ開く。</summary>
-    /// <remarks>一覧を閉じてから開き、外クリック・キャンセル・OKで閉じても一覧を再表示しない。</remarks>
+    /// <remarks>一覧を閉じてから開き、色の変更をリアルタイム反映する。 外クリックで閉じても一覧は再表示しない。</remarks>
     internal void OpenPicker()
     {
         if (_pickerFlyout is not null)
@@ -548,18 +548,17 @@ public sealed partial class ColorSelectorControl : UserControl
         var border = new Border
         {
             Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF3, 0xF3)),
-            BorderThickness = new Thickness(0),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0x68, 0x68, 0x68)),
+            BorderThickness = new Thickness(1),
             Padding = new Thickness(8),
             Child = ColorSelectorPickerFactory.CreateContent(
                 SelectedColor,
-                Logger,
                 value =>
                 {
                     SelectedColor = value;
                     UpdateTextAndToolTip(SelectedColor);
                     RaiseColorApplied();
                 },
-                ClosePicker,
                 _pickerTabIndex,
                 index => _pickerTabIndex = index,
                 ColorSelectorPickerFactory.ColorViewMinWidth),
@@ -570,7 +569,7 @@ public sealed partial class ColorSelectorControl : UserControl
             Content = border,
             Placement = PlacementMode.BottomEdgeAlignedLeft,
             ShowMode = FlyoutShowMode.Standard,
-            FlyoutPresenterTheme = CreateBorderlessFlyoutPresenterTheme(),
+            FlyoutPresenterTheme = CreateFlyoutPresenterTheme(),
         };
 
         flyout.PropertyChanged += (_, e) =>
@@ -1026,14 +1025,17 @@ public sealed partial class ColorSelectorControl : UserControl
         return strip;
     }
 
-    /// <summary>余計な枠線と余白を持たないフライアウトの表示テーマを作る。</summary>
-    /// <returns>枠線と余白を除いた FlyoutPresenter のテーマ。</returns>
-    private static Avalonia.Styling.ControlTheme CreateBorderlessFlyoutPresenterTheme()
+    /// <summary>枠線と余白を揃えたフライアウトの表示テーマを作る。</summary>
+    /// <returns>1 DIP の枠線と余白なしの FlyoutPresenter のテーマ。</returns>
+    private static Avalonia.Styling.ControlTheme CreateFlyoutPresenterTheme()
     {
         var theme = new Avalonia.Styling.ControlTheme(typeof(FlyoutPresenter));
         theme.Setters.Add(new Avalonia.Styling.Setter(
+            TemplatedControl.BorderBrushProperty,
+            new SolidColorBrush(Avalonia.Media.Color.FromRgb(0x68, 0x68, 0x68))));
+        theme.Setters.Add(new Avalonia.Styling.Setter(
             TemplatedControl.BorderThicknessProperty,
-            new Thickness(0)));
+            new Thickness(1)));
         theme.Setters.Add(new Avalonia.Styling.Setter(
             TemplatedControl.PaddingProperty,
             new Thickness(0)));
@@ -1135,7 +1137,7 @@ public sealed partial class ColorSelectorControl : UserControl
             Content = panel,
             Placement = PlacementMode.BottomEdgeAlignedLeft,
             ShowMode = FlyoutShowMode.Standard,
-            FlyoutPresenterTheme = CreateBorderlessFlyoutPresenterTheme(),
+            FlyoutPresenterTheme = CreateFlyoutPresenterTheme(),
         };
         var targetFlyout = hostFlyout ?? flyout;
 
