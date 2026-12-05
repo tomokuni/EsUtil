@@ -179,14 +179,20 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>カラーピッカー（自身のドロップダウンを開くためのアンカーを兼ねる）。</summary>
     private readonly ColorPicker _picker;
 
-    /// <summary>タブ付きの一覧のポップアップ。</summary>
-    private readonly Popup _popup;
-
     /// <summary>ポップアップの下地（テーマの面の色と枠線を開くたびに与える）。</summary>
     private readonly Border _popupBackground;
 
     /// <summary>ポップアップの中身（タブの行 + 選択中のタブの中身）。</summary>
     private readonly StackPanel _listPanel;
+
+    /// <summary>コントロール直下へ重ねるボーダーレスな一覧オーバーレイ。</summary>
+    private readonly Border _listOverlay = new()
+    {
+        BorderThickness = 0,
+        BorderBrush = MewColor.Transparent,
+        HorizontalAlignment = HorizontalAlignment.Left,
+        VerticalAlignment = VerticalAlignment.Top,
+    };
 
     /// <summary>リストと色の四角の格子を切り替えるセグメント。</summary>
     private readonly StackPanel _viewModeSegment;
@@ -379,12 +385,13 @@ public sealed class ColorSelectorControl : Grid
         _listPanel = new StackPanel().Vertical().Spacing(6).Children(_tabStrip, _viewModeSegment, _body);
         _listPanel.Margin = new Thickness(PopupSidePadding, PopupEdgePadding, PopupSidePadding, PopupEdgePadding);
 
-        _popup = new Popup();
-
         // 一覧の下地を塗る（透明のままだと、代表色パレットの ■ の間から背後の画面が透ける）。
         // 色はテーマから取るため、開くたびに設定する（テーマ変更へ追随する）
         _popupBackground = new Border { Child = _listPanel };
-        _popup.Content(_popupBackground);
+        _listOverlay.Child(_popupBackground);
+        _listOverlay.IsVisible(false);
+        ClipToBounds = false;
+        Add(_listOverlay);
 
         RefreshList();
         ApplyColor(_selectedColor, raiseChanged: false);
@@ -647,7 +654,7 @@ public sealed class ColorSelectorControl : Grid
 
     /// <summary>一覧のポップアップが開いているかを取得する（テストからの検証用）。</summary>
     /// <value>開いている場合 true。</value>
-    internal bool IsListOpen => _popup.IsOpen;
+    internal bool IsListOpen => _listOverlay.IsVisible;
 
     /// <summary>一覧のタブの行が見えているかを取得する（テストからの検証用）。</summary>
     /// <value>タブが 2 つ以上、または <see cref="ShowTabTitles"/> が true の場合 true。</value>
@@ -969,9 +976,9 @@ public sealed class ColorSelectorControl : Grid
     /// </remarks>
     internal void ToggleList()
     {
-        if (_popup.IsOpen)
+        if (_listOverlay.IsVisible)
         {
-            _popup.Close();
+            _listOverlay.IsVisible(false);
             return;
         }
 
@@ -1004,11 +1011,13 @@ public sealed class ColorSelectorControl : Grid
         _popupBackground.Width = double.NaN;
         _popupBackground.Height = double.NaN;
 
-        _popup.ShowAt(this, _combo.Bounds, PopupAnchorSide.Below);
-        if (_popup.IsOpen)
-        {
-            _log.LogOpenList(_selectedColor);
-        }
+        _listOverlay.Margin = new Thickness(
+            _combo.Bounds.X,
+            _combo.Bounds.Y + _combo.Bounds.Height,
+            0,
+            0);
+        _listOverlay.IsVisible(true);
+        _log.LogOpenList(_selectedColor);
     }
 
     /// <summary>表示モードを切り替える（代表色または色名タブだけが対象）。</summary>
@@ -1032,7 +1041,7 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>開いている一覧の表示モードを変えたときに、中身だけを作り直す。</summary>
     private void RefreshOpenList()
     {
-        if (!_popup.IsOpen)
+        if (!_listOverlay.IsVisible)
         {
             return;
         }
@@ -1308,7 +1317,7 @@ public sealed class ColorSelectorControl : Grid
         ApplyColor(item.Value, raiseChanged: true);
 
         // 選んだら一覧を閉じる（開いたままにすると、選んだ色が一覧の裏に隠れて確認できない。 他 UI も選ぶと閉じる）
-        _popup.Close();
+        _listOverlay.IsVisible(false);
 
         // 同じ色を選び直したときも通知する（値の変更だけでは足りない用途がある）
         RaiseColorApplied();
@@ -1443,7 +1452,7 @@ public sealed class ColorSelectorControl : Grid
 
         // **一覧を閉じてからピッカーを開く**: 2 つのポップアップを重ねると、後から開いた側が
         // 入力を受け取れず**操作できなくなる**。 一覧は閉じ、ピッカーを閉じても一覧へ戻さない。
-        _popup.Close();
+        _listOverlay.IsVisible(false);
         OpenPickerDeferred();
 
         // ピッカーを開いたことを残す（一覧を開いたログと対。 他 UI と同じ書式）
@@ -1511,8 +1520,10 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>リストと色の四角の格子を切り替えるセグメント ボタンを作る。</summary>
     /// <param name="text">ボタンの文言。</param>
     /// <returns>セグメント ボタン。</returns>
-    private static ToggleButton CreateViewModeButton(string text) => new ToggleButton
+    internal static ToggleButton CreateViewModeButton(string text) => new ToggleButton
     {
+        Width = ViewModeButtonWidth,
+        MinWidth = ViewModeButtonWidth,
         Padding = new Thickness(6, 2),
         HorizontalAlignment = HorizontalAlignment.Stretch,
     }.Content(new TextBlock
@@ -1524,6 +1535,9 @@ public sealed class ColorSelectorControl : Grid
 
     /// <summary>タブの文言の文字サイズ（DIP。 5 つ並べても「テーマカラー」が収まる大きさ）。</summary>
     private const double CategoryTabFontSize = 11;
+
+    /// <summary>リスト表示とタイル表示の切替ボタンの幅（DIP）。</summary>
+    private const double ViewModeButtonWidth = 84;
 
     /// <summary>一覧（ポップアップ）の幅を求める。</summary>
     /// <param name="tabs">開くタブ。</param>

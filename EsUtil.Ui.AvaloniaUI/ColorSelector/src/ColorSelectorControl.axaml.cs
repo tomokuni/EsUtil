@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Reactive;
+using Avalonia.Threading;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.AvaloniaUI.ColorSelector.Logging;
@@ -94,6 +95,20 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>開いている一覧（タブ付きのフライアウト）。 閉じるまで保持する。</summary>
     private Flyout? _flyout;
+
+    /// <summary>コントロール直下へ重ねる一覧のオーバーレイ。</summary>
+    private readonly Border _listOverlay = new()
+    {
+        BorderThickness = new Thickness(0),
+        Padding = new Thickness(0),
+        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
+        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
+        IsVisible = false,
+        ZIndex = 10000,
+    };
+
+    /// <summary>展開ボタンの押下を受けて離すまで保持する。</summary>
+    private bool _togglePressed;
 
     /// <summary>開いているカラーピッカーのフライアウト。 一覧とは別の上位面として保持する。</summary>
     private Flyout? _pickerFlyout;
@@ -360,7 +375,15 @@ public sealed partial class ColorSelectorControl : UserControl
         // 展開ボタン（右端）の押下は自前で受ける。 標準の一覧を開かせず、タブ付きのフライアウトだけを出す
         // （標準の一覧を開いてから閉じる方式は、開閉が往復して一覧が出なかった）
         _combo.AddHandler(PointerPressedEvent, OnComboPointerPressed, RoutingStrategies.Tunnel);
+        _combo.AddHandler(PointerReleasedEvent, OnComboPointerReleased, RoutingStrategies.Tunnel);
         _combo.AddHandler(KeyDownEvent, OnComboKeyDown, RoutingStrategies.Tunnel);
+
+        if (_combo.Parent is Grid root)
+        {
+            root.Children.Add(_listOverlay);
+            root.Children.Add(_toggleArea);
+        }
+        _toggleArea.PointerReleased += OnToggleAreaPointerReleased;
 
         // 入力欄の左に現在色の四角を出すため、文字を四角の右から始める（内側の入力欄の余白を借りる）
         ApplyComboLayout();
@@ -382,6 +405,16 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>展開ボタンの幅（DIP。 コンボボックスの右端のこの範囲を自前で扱う）。</summary>
     private const double ToggleAreaWidth = 30;
+
+    /// <summary>コンボボックスの右端を自前で扱う透明な展開操作領域。</summary>
+    private readonly Border _toggleArea = new()
+    {
+        Width = ToggleAreaWidth,
+        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
+        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Stretch,
+        Background = Brushes.Transparent,
+        ZIndex = 10000,
+    };
 
     /// <summary>入力欄の左に出す現在色の四角の一辺（DIP）。</summary>
     private const double CurrentColorSwatchSize = 12;
@@ -409,7 +442,29 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         e.Handled = true;
-        ShowListFlyout();
+        _togglePressed = true;
+    }
+
+    /// <summary>展開ボタンを離したときにタブ付きのフライアウトを出す。</summary>
+    /// <param name="sender">イベント送信元。</param>
+    /// <param name="e">ポインターの引数。</param>
+    private void OnComboPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_togglePressed)
+        {
+            return;
+        }
+
+        _togglePressed = false;
+        e.Handled = true;
+        Dispatcher.UIThread.Post(ToggleList, DispatcherPriority.Background);
+    }
+
+    /// <summary>右端の展開操作領域を離したときにタブ付きの一覧を開閉する。</summary>
+    private void OnToggleAreaPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        e.Handled = true;
+        Dispatcher.UIThread.Post(ToggleList, DispatcherPriority.Background);
     }
 
     /// <summary>キーボードの展開操作（Alt+↓ / F4）でタブ付きのフライアウトを出す。</summary>
@@ -424,7 +479,7 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         e.Handled = true;
-        ShowListFlyout();
+        Dispatcher.UIThread.Post(ToggleList, DispatcherPriority.Background);
     }
 
     /// <summary>タブ付きの一覧を出す。</summary>
@@ -437,25 +492,56 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         _flyout = flyout;
+        var content = flyout.Content as Control
+            ?? throw new InvalidOperationException("一覧のポップアップの中身を Control として作れませんでした。");
+        _listOverlay.Child = content;
+        _listOverlay.Background = ResolveThemeBrush("SystemControlBackgroundChromeMediumLowBrush")
+            ?? ResolveThemeBrush("SystemControlBackgroundAltHighBrush")
+            ?? Brushes.White;
+        _listOverlay.Margin = new Thickness(
+            _combo.Bounds.X,
+            _combo.Bounds.Y + _combo.Bounds.Height,
+            0,
+            0);
+        _listOverlay.IsVisible = true;
+
         Logger.LogOpenList(SelectedColor);
-        flyout.ShowAt(_combo);
     }
+
+    /// <summary>タブ付きの一覧を開閉する（テストおよび内部配線用）。</summary>
+    /// <remarks>開いている場合は閉じ、閉じている場合は開く。</remarks>
+    internal void ToggleList()
+    {
+        if (_listOverlay.IsVisible)
+        {
+            _listOverlay.IsVisible = false;
+            _listOverlay.Child = null;
+            return;
+        }
+
+        ShowListFlyout();
+    }
+
+    /// <summary>タブ付きの一覧が開いているかを取得する（テストおよび内部配線用）。</summary>
+    internal bool IsListOpen => _listOverlay.IsVisible;
 
     /// <summary>開いている一覧の表示モードを変えたときに、表示を作り直す。</summary>
     private void RefreshOpenList()
     {
-        if (_flyout is null || !_flyout.IsOpen)
+        if (!_listOverlay.IsVisible)
         {
             return;
         }
 
         if (CreateListFlyout(_flyout) is not { } replacement)
         {
-            _flyout.Hide();
+            _listOverlay.IsVisible = false;
+            _listOverlay.Child = null;
             return;
         }
 
-        _flyout.Content = replacement.Content;
+        _listOverlay.Child = replacement.Content as Control
+            ?? throw new InvalidOperationException("一覧のポップアップの中身を Control として作れませんでした。");
     }
 
     /// <summary>カラーピッカーを一覧とは別のポップアップへ開く。</summary>
@@ -1052,6 +1138,7 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             Content = panel,
             Placement = PlacementMode.BottomEdgeAlignedLeft,
+            ShowMode = FlyoutShowMode.Standard,
             FlyoutPresenterTheme = CreateBorderlessFlyoutPresenterTheme(),
         };
         var targetFlyout = hostFlyout ?? flyout;
@@ -1103,6 +1190,8 @@ public sealed partial class ColorSelectorControl : UserControl
                 }
 
                 targetFlyout.Hide();
+                _listOverlay.IsVisible = false;
+                _listOverlay.Child = null;
                 OpenPicker();
                 return;
             }
@@ -1411,6 +1500,8 @@ public sealed partial class ColorSelectorControl : UserControl
         SetCurrentValue(SelectedThemeColorProperty, item.ThemeKey);
         SelectedColor = item.Value;
         UpdateTextAndToolTip(SelectedColor);
+        _listOverlay.IsVisible = false;
+        _listOverlay.Child = null;
         flyout.Hide();
         RaiseColorApplied();
     }

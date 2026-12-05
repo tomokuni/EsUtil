@@ -6,6 +6,7 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using DrawingColor = System.Drawing.Color;
 
@@ -99,6 +100,9 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <remarks>AvaloniaUI 版・MewUI 版と同じ値である（「■ + 色名」の見た目を 3 UI で揃える）。</remarks>
     internal const double TextLeftIndent = CurrentColorSwatchMargin + CurrentColorSwatchSize + CurrentColorSwatchGap;
 
+    /// <summary>右端の展開操作領域の幅（DIP）。</summary>
+    private const double ToggleAreaWidth = 30;
+
     /// <summary>色の四角の枠線の色（半透明の灰色。 明色・暗色のどちらのテーマでも見える）。</summary>
     private static readonly Windows.UI.Color s_swatchBorderColor =
         Windows.UI.Color.FromArgb(0x40, 0x80, 0x80, 0x80);
@@ -177,6 +181,24 @@ public sealed partial class ColorSelectorControl : UserControl
         Visibility = Visibility.Collapsed,
     };
 
+    /// <summary>コンボボックスの右端を自前で扱う透明な展開操作領域。</summary>
+    private readonly Border _toggleArea = new()
+    {
+        Width = ToggleAreaWidth,
+        HorizontalAlignment = HorizontalAlignment.Right,
+        VerticalAlignment = VerticalAlignment.Stretch,
+        Background = new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0)),
+    };
+
+    /// <summary>コントロール直下へ重ねるボーダーレスな一覧オーバーレイ。</summary>
+    private readonly Border _listOverlay = new()
+    {
+        HorizontalAlignment = HorizontalAlignment.Left,
+        VerticalAlignment = VerticalAlignment.Top,
+        BorderThickness = new Thickness(0),
+        Visibility = Visibility.Collapsed,
+    };
+
     /// <summary>開いている一覧（タブ付きのフライアウト）。 閉じるまで保持する。</summary>
     private Flyout? _flyout;
 
@@ -203,6 +225,9 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>タブ付きの一覧の表示待ちかどうか（同じ展開で二重に予約しない）。</summary>
     private bool _showPending;
+
+    /// <summary>一覧のオーバーレイが開いているかを取得する（テストおよび内部配線用）。</summary>
+    internal bool IsListOpen => _listOverlay.Visibility == Visibility.Visible;
 
     /// <summary>直近に開いた一覧のタブの識別子（次に開いたときに同じタブから始める）。</summary>
     private string? _listTabKey;
@@ -268,6 +293,10 @@ public sealed partial class ColorSelectorControl : UserControl
         var inputArea = new Grid();
         inputArea.Children.Add(_combo);
         inputArea.Children.Add(_currentColorSwatch);
+        inputArea.Children.Add(_toggleArea);
+        inputArea.Children.Add(_listOverlay);
+        Canvas.SetZIndex(_listOverlay, 10000);
+        _toggleArea.PointerReleased += OnToggleAreaPointerReleased;
         Content = inputArea;
 
         // 入力欄の文字を四角の右から始める（内側の入力欄は、テンプレートができた時点でもう一度空ける）
@@ -991,6 +1020,8 @@ public sealed partial class ColorSelectorControl : UserControl
                 }
 
                 targetFlyout.Hide();
+                _listOverlay.Visibility = Visibility.Collapsed;
+                _listOverlay.Child = null;
                 OpenPicker();
                 return;
             }
@@ -1192,6 +1223,8 @@ public sealed partial class ColorSelectorControl : UserControl
     private void ApplyItem(ColorSelectorItem item, Flyout flyout)
     {
         ApplyPlan(PlanItemSelection(item));
+        _listOverlay.Visibility = Visibility.Collapsed;
+        _listOverlay.Child = null;
         flyout.Hide();
     }
 
@@ -1325,10 +1358,12 @@ public sealed partial class ColorSelectorControl : UserControl
     }
 
     /// <summary>リストと色の四角の格子を切り替えるセグメントを作る。</summary>
-    private static StackPanel CreateViewModeSegment(out ToggleButton listButton, out ToggleButton swatchButton)
+    private static Grid CreateViewModeSegment(out ToggleButton listButton, out ToggleButton swatchButton)
     {
         listButton = new ToggleButton
         {
+            Width = ViewModeButtonWidth,
+            MinWidth = ViewModeButtonWidth,
             Content = new TextBlock
             {
                 Text = "リスト表示",
@@ -1340,6 +1375,8 @@ public sealed partial class ColorSelectorControl : UserControl
         };
         swatchButton = new ToggleButton
         {
+            Width = ViewModeButtonWidth,
+            MinWidth = ViewModeButtonWidth,
             Content = new TextBlock
             {
                 Text = "タイル表示",
@@ -1350,21 +1387,25 @@ public sealed partial class ColorSelectorControl : UserControl
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
 
-        return new StackPanel
+        var segment = new Grid
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = 2,
+            ColumnSpacing = 2,
             Visibility = Visibility.Collapsed,
-            Children =
-            {
-                listButton,
-                swatchButton,
-            },
         };
+        segment.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        segment.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        Grid.SetColumn(listButton, 0);
+        Grid.SetColumn(swatchButton, 1);
+        segment.Children.Add(listButton);
+        segment.Children.Add(swatchButton);
+        return segment;
     }
 
     /// <summary>タブの文言の文字サイズ（DIP。 5 つ並べても「テーマカラー」が収まる大きさ）。</summary>
     private const double CategoryTabFontSize = 11;
+
+    /// <summary>リスト表示とタイル表示の切替ボタンの幅（DIP）。</summary>
+    private const double ViewModeButtonWidth = 84;
 
     /// <summary>一覧のポップアップの表示スタイルを作る（幅・高さの上限を外し、スクロールさせない）。</summary>
     /// <returns>FlyoutPresenter のスタイル。</returns>
@@ -1410,6 +1451,35 @@ public sealed partial class ColorSelectorControl : UserControl
     // ====================================================================
     // 入力と状態の同期
     // ====================================================================
+
+    /// <summary>右端の展開操作領域を離したときにタブ付きのフライアウトを出す。</summary>
+    /// <param name="sender">イベント送信元。</param>
+    /// <param name="e">ポインターの引数。</param>
+    private void OnToggleAreaPointerReleased(object? sender, PointerRoutedEventArgs e)
+    {
+        e.Handled = true;
+        _combo.IsDropDownOpen = false;
+        if (_combo.DispatcherQueue?.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Normal, ToggleList) == true)
+        {
+            return;
+        }
+
+        ToggleList();
+    }
+
+    /// <summary>タブ付きの一覧を開閉する（テストおよび内部配線用）。</summary>
+    /// <remarks>開いている場合は閉じ、閉じている場合は開く。</remarks>
+    internal void ToggleList()
+    {
+        if (_listOverlay.Visibility == Visibility.Visible)
+        {
+            _listOverlay.Visibility = Visibility.Collapsed;
+            _listOverlay.Child = null;
+            return;
+        }
+
+        ShowListFlyout();
+    }
 
     /// <summary>コンボボックスを開いたときに、標準の一覧の代わりにタブ付きのフライアウトを出す。</summary>
     /// <param name="sender">イベント送信元。</param>
@@ -1514,27 +1584,28 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         _flyout = flyout;
-
-        // 一覧を開いたことを残す（ピッカーを開いたログと対。 他 UI と同じ書式）
+        _listOverlay.Child = flyout.Content;
+        _listOverlay.Margin = new Thickness(0, _combo.ActualHeight, 0, 0);
+        _listOverlay.Visibility = Visibility.Visible;
         _log.LogOpenList(_selectedColor);
-        flyout.ShowAt(_combo);
     }
 
     /// <summary>開いている一覧の表示モードを変えたときに、表示を作り直す。</summary>
     private void RefreshOpenList()
     {
-        if (_flyout is null || !_flyout.IsOpen)
+        if (_listOverlay.Visibility != Visibility.Visible)
         {
             return;
         }
 
         if (CreateListFlyout(_flyout) is not { } replacement)
         {
-            _flyout.Hide();
+            _listOverlay.Visibility = Visibility.Collapsed;
+            _listOverlay.Child = null;
             return;
         }
 
-        _flyout.Content = replacement.Content;
+        _listOverlay.Child = replacement.Content;
     }
 
     /// <summary>コンボボックスの編集欄（内部の <see cref="TextBox"/>）へ入力の通知を繋ぐ。</summary>

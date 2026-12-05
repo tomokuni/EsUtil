@@ -614,6 +614,17 @@ public class ColorSelectorControlTests
         Assert.True(named.Columns >= 1);
     }
 
+    /// <summary>リスト表示とタイル表示の切替ボタンが同じ幅になることを検証する。</summary>
+    [Fact]
+    internal void 表示モードのボタンは同じ幅()
+    {
+        var listButton = ColorSelectorControl.CreateViewModeButton("リスト表示");
+        var swatchButton = ColorSelectorControl.CreateViewModeButton("タイル表示");
+
+        Assert.True(listButton.Width > 0);
+        Assert.Equal(listButton.Width, swatchButton.Width);
+    }
+
     /// <summary>■ の列数を指定できることを検証する（0 は一覧、1 以上はその列数の格子）。</summary>
     /// <remarks>40 色を 8 列に並べると 5 行に収まり、スクロールせずに選べる。</remarks>
     [Fact]

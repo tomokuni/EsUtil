@@ -160,6 +160,12 @@ public sealed class MainWindow : Window
                             control.TextFormat = format;
                         }
                     }),
+                SampleSettings.Choice(
+                    "選択中のテーマ色",
+                    ["なし", "背景", "アクセント"],
+                    0,
+                    index => SetAll(control => control.SelectedThemeColor =
+                        index == 0 ? null : index == 1 ? "背景" : "アクセント")),
                 SampleSettings.Check("テーマの色を一覧に並べる", true, value =>
                 {
                     foreach (var control in _controls)
@@ -184,7 +190,7 @@ public sealed class MainWindow : Window
                     0,
                     index => SetAll(control => control.NamedViewMode =
                         index == 0 ? ColorSelectorViewMode.List : ColorSelectorViewMode.SwatchGrid)),
-                SampleSettings.Check("タブバーを表示", true, value => SetAll(control => control.ShowTabTitles = value)),
+                SampleSettings.Check("単独タブの題名を表示", true, value => SetAll(control => control.ShowTabTitles = value)),
                 SampleSettings.Check("カスタムタブを追加", false, value => SetAll(control => control.CustomTabs = value ? s_customTabs : [])),
                 SampleSettings.Slider("文字サイズ", 12, 8, 24, 1, true, value =>
                 {

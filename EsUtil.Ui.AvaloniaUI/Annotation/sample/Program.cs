@@ -16,5 +16,6 @@ internal static class Program
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<SampleApp>()
             .UsePlatformDetect()
+            .WithDeveloperTools()
             .LogToTrace();
 }

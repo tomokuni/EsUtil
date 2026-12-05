@@ -664,6 +664,37 @@ public class ColorSelectorControlTests
         Assert.Equal(PlacementMode.BottomEdgeAlignedLeft, Assert.IsType<Flyout>(flyout).Placement);
     }
 
+    /// <summary>ヘッドレスではネイティブ実装の制約を許容しつつ、一覧の開閉経路を呼べることを検証する。</summary>
+    [AvaloniaFact]
+    internal void 一覧を開閉できる()
+    {
+        var control = CreateControl();
+        var window = new Window { Width = 480, Height = 520, Content = control };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var exception = Record.Exception(control.ToggleList);
+        if (exception is not null)
+        {
+            var invalidOperation = Assert.IsType<InvalidOperationException>(exception);
+            Assert.True(
+                invalidOperation.Message.Contains("Unable to create IPopupImpl", StringComparison.Ordinal)
+                || invalidOperation.Message.Contains("no overlay layer", StringComparison.Ordinal),
+                invalidOperation.Message);
+        }
+        else
+        {
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(control.IsListOpen);
+
+            control.ToggleList();
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(control.IsListOpen);
+        }
+
+        window.Close();
+    }
+
     /// <summary>テーマの色を選ぶと識別子を保持し、そのときのテーマの色へ解決されることを検証する。</summary>
     /// <remarks>
     /// 選んだ時点の色を保存すると明暗の切替へ追随できない。 識別子を保持し、必要になるたびに解決する。

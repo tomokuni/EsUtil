@@ -130,6 +130,18 @@ internal static class MainWindow
                         control.TextFormat = format;
                     }
                 }),
+            SampleSettings.Choice(
+                "選択中のテーマ色",
+                ["なし", "背景", "アクセント"],
+                0,
+                index =>
+                {
+                    var key = index == 0 ? null : index == 1 ? "背景" : "アクセント";
+                    foreach (var control in controls)
+                    {
+                        control.SelectedThemeColor = key;
+                    }
+                }),
             SampleSettings.Check("テーマの色を一覧に並べる", true, value =>
             {
                 foreach (var control in controls)
@@ -196,7 +208,7 @@ internal static class MainWindow
                         control.NamedViewMode = mode;
                     }
                 }),
-            SampleSettings.Check("タブバーを表示", true, value =>
+            SampleSettings.Check("単独タブの題名を表示", true, value =>
             {
                 foreach (var control in controls)
                 {
