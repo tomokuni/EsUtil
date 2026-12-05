@@ -1113,7 +1113,14 @@ public sealed partial class ColorSelectorControl : UserControl
         // 内容を横方向に無限幅で測るため、幅が確定していないとタブの行が自然幅まで広がり、
         // フライアウト自身に横スクロール バーが出る。
         var body = new Panel { Width = width };
-        var panel = new StackPanel { Spacing = 6, Width = width };
+        var panel = new StackPanel
+        {
+            Spacing = 6,
+            Width = width,
+            Background = ResolveThemeBrush("SystemControlBackgroundChromeMediumLowBrush")
+                ?? ResolveThemeBrush("SystemControlBackgroundAltHighBrush")
+                ?? Brushes.White,
+        };
 
         // ▼ はコンボボックスの右端にあるため、左端を揃えて開く（右端を揃えると一覧が左へ大きくずれる）
         var flyout = new Flyout
@@ -1147,7 +1154,7 @@ public sealed partial class ColorSelectorControl : UserControl
             panel.Children.Add(tabStrip);
         }
 
-        if (tabs.Any(static tab => tab.Key is "representative" or "named"))
+        if (tabs.Any(static tab => tab.Key is "representative" or "named" || tab.Key.StartsWith("custom:", StringComparison.Ordinal)))
         {
             panel.Children.Add(viewModeSegment);
         }
@@ -1188,13 +1195,18 @@ public sealed partial class ColorSelectorControl : UserControl
                 slots[i].IsVisible = i == index;
             }
 
-            var showViewModeSegment = tabs[index].Key is "representative" or "named";
+            var showViewModeSegment = tabs[index].Key is "representative" or "named"
+                || tabs[index].Key.StartsWith("custom:", StringComparison.Ordinal);
             viewModeSegment.IsVisible = showViewModeSegment;
             if (showViewModeSegment)
             {
                 var mode = string.Equals(tabs[index].Key, "representative", StringComparison.Ordinal)
                     ? RepresentativeViewMode
-                    : NamedViewMode;
+                    : string.Equals(tabs[index].Key, "named", StringComparison.Ordinal)
+                        ? NamedViewMode
+                        : tabs[index].Columns > 0
+                            ? ColorSelectorViewMode.SwatchGrid
+                            : ColorSelectorViewMode.List;
                 listViewButton.IsChecked = mode == ColorSelectorViewMode.List;
                 swatchViewButton.IsChecked = mode == ColorSelectorViewMode.SwatchGrid;
             }
@@ -1209,6 +1221,22 @@ public sealed partial class ColorSelectorControl : UserControl
             else if (string.Equals(_listTabKey, "named", StringComparison.Ordinal))
             {
                 _namedViewMode = mode;
+            }
+            else if (_listTabKey?.StartsWith("custom:", StringComparison.Ordinal) == true)
+            {
+                var customIndex = tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
+                if (customIndex >= 0)
+                {
+                    var tab = tabs[customIndex];
+                    tabs[customIndex] = new ColorSelectorTabSpec(
+                        tab.Title,
+                        tab.Key,
+                        mode == ColorSelectorViewMode.SwatchGrid
+                            ? tab.Columns > 0 ? tab.Columns : 8
+                            : 0,
+                        tab.Items,
+                        tab.IsPicker);
+                }
             }
             else
             {
@@ -1511,6 +1539,26 @@ public sealed partial class ColorSelectorControl : UserControl
     {
         var tabs = new List<ColorSelectorTabSpec>();
 
+        if (ShowCustomTabs)
+        {
+            foreach (var custom in CustomTabs)
+            {
+                if (custom is null || custom.Colors.Count == 0)
+                {
+                    continue;
+                }
+
+                var entries = custom.Colors
+                    .Where(color => color is not null && !string.IsNullOrWhiteSpace(color.Value))
+                    .Select(color => new ColorSelectorItem(color.Name, color.Value, ColorSelectorCategory.Custom))
+                    .ToList();
+                if (entries.Count > 0)
+                {
+                    tabs.Add(new ColorSelectorTabSpec(custom.Title, "custom:" + custom.Title, custom.Columns, entries));
+                }
+            }
+        }
+
         if (ShowRepresentativeTab)
         {
             var representative = EsColor.GetRepresentativePalette()
@@ -1549,26 +1597,6 @@ public sealed partial class ColorSelectorControl : UserControl
         if (ShowPickerTab)
         {
             tabs.Add(new ColorSelectorTabSpec("Picker", "picker", 0, [], IsPicker: true));
-        }
-
-        if (ShowCustomTabs)
-        {
-            foreach (var custom in CustomTabs)
-            {
-                if (custom is null || custom.Colors.Count == 0)
-                {
-                    continue;
-                }
-
-                var entries = custom.Colors
-                    .Where(color => color is not null && !string.IsNullOrWhiteSpace(color.Value))
-                    .Select(color => new ColorSelectorItem(color.Name, color.Value, ColorSelectorCategory.Custom))
-                    .ToList();
-                if (entries.Count > 0)
-                {
-                    tabs.Add(new ColorSelectorTabSpec(custom.Title, "custom:" + custom.Title, custom.Columns, entries));
-                }
-            }
         }
 
         return tabs;

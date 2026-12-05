@@ -1139,6 +1139,22 @@ public sealed class ColorSelectorControl : Grid
         {
             _namedViewMode = mode;
         }
+        else if (_listTabKey?.StartsWith("custom:", StringComparison.Ordinal) == true)
+        {
+            var customIndex = _tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
+            if (customIndex >= 0)
+            {
+                var tab = _tabs[customIndex];
+                _tabs[customIndex] = new ColorSelectorTabSpec(
+                    tab.Title,
+                    tab.Key,
+                    mode == ColorSelectorViewMode.SwatchGrid
+                        ? tab.Columns > 0 ? tab.Columns : 8
+                        : 0,
+                    tab.Items,
+                    tab.IsPicker);
+            }
+        }
         else
         {
             return;
@@ -1258,6 +1274,26 @@ public sealed class ColorSelectorControl : Grid
     {
         var tabs = new List<ColorSelectorTabSpec>();
 
+        if (ShowCustomTabs)
+        {
+            foreach (var custom in CustomTabs)
+            {
+                if (custom is null || custom.Colors.Count == 0)
+                {
+                    continue;
+                }
+
+                var entries = custom.Colors
+                    .Where(color => color is not null && !string.IsNullOrWhiteSpace(color.Value))
+                    .Select(color => new ColorSelectorItem(color.Name, color.Value, ColorSelectorCategory.Custom))
+                    .ToList();
+                if (entries.Count > 0)
+                {
+                    tabs.Add(new ColorSelectorTabSpec(custom.Title, "custom:" + custom.Title, custom.Columns, entries));
+                }
+            }
+        }
+
         if (ShowRepresentativeTab)
         {
             var representative = EsColor.GetRepresentativePalette()
@@ -1296,26 +1332,6 @@ public sealed class ColorSelectorControl : Grid
         if (ShowPickerTab)
         {
             tabs.Add(new ColorSelectorTabSpec("Picker", "picker", 0, [], IsPicker: true));
-        }
-
-        if (ShowCustomTabs)
-        {
-            foreach (var custom in CustomTabs)
-            {
-                if (custom is null || custom.Colors.Count == 0)
-                {
-                    continue;
-                }
-
-                var entries = custom.Colors
-                    .Where(color => color is not null && !string.IsNullOrWhiteSpace(color.Value))
-                    .Select(color => new ColorSelectorItem(color.Name, color.Value, ColorSelectorCategory.Custom))
-                    .ToList();
-                if (entries.Count > 0)
-                {
-                    tabs.Add(new ColorSelectorTabSpec(custom.Title, "custom:" + custom.Title, custom.Columns, entries));
-                }
-            }
         }
 
         return tabs;
@@ -1491,13 +1507,18 @@ public sealed class ColorSelectorControl : Grid
             _tabSlots[i].IsVisible(i == index);
         }
 
-        var showViewModeSegment = tab.Key is "representative" or "named";
+        var showViewModeSegment = tab.Key is "representative" or "named"
+            || tab.Key.StartsWith("custom:", StringComparison.Ordinal);
         _viewModeSegment.IsVisible(showViewModeSegment);
         if (showViewModeSegment)
         {
             var mode = string.Equals(tab.Key, "representative", StringComparison.Ordinal)
                 ? RepresentativeViewMode
-                : NamedViewMode;
+                : string.Equals(tab.Key, "named", StringComparison.Ordinal)
+                    ? NamedViewMode
+                    : tab.Columns > 0
+                        ? ColorSelectorViewMode.SwatchGrid
+                        : ColorSelectorViewMode.List;
             _switchingViewModes = true;
             try
             {

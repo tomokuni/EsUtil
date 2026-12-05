@@ -50,7 +50,6 @@ dotnet run -c Release --project EsUtil.Ui.AvaloniaUI/ColorSelector/sample/EsUtil
 | バリデーション状態表示 | メインの ColorSelectorControl から `HasValidationError` / `ValidationErrorMessage` を読み取り表示 |
 | 設定パネル | `ColorSortMode` 切替 / `TextFormat` 切替 / `HighlightBorderOnError` ON/OFF / `TextMinWidth` スライダー / 現在値の表示 |
 | カスタムタブの表示と追加 | 「カスタムタブを表示」は `ShowCustomTabs` を切り替え、「カスタムタブを追加」は `CustomTabs` にタブ定義を設定する。 表示を OFF にしても追加済みの定義は残る |
-| テーマ色とテーマカラータブ | 「テーマの色を一覧に並べる」は `ShowThemeColors` を切り替え、「テーマカラータブを表示」は `ShowThemeColorTab` を切り替える。 一覧にテーマ色を並べる設定と、タブ自体の表示設定は別である |
 | 単独タブの題名 | 「単独タブの題名を表示」は `ShowTabTitles` を切り替える。 タブが 1 つだけのときだけ効き、タブが 2 つ以上なら切り替えに必要なので常に表示する |
 | カラーピッカーボタン | 各 ColorSelectorControl 右側の「…」ボタンから ColorView Flyout を起動 |
 | 「先頭をテーマ色へ（SelectedThemeColor）」/「テーマ色名を解決（TryResolveThemeColor）」/「テーマ色の一覧を状態へ（ThemeColorKeys）」ボタン | 先頭の行をテーマ色へ切り替え（`SelectedThemeColor`）、テーマ色名を色へ解決し（`TryResolveThemeColor`）、テーマ色の一覧（`ThemeColorKeys`）を状態の行へ出す |

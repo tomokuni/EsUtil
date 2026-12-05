@@ -877,9 +877,9 @@ public class ColorSelectorControlTests
 
         var tabs = control.CreateTabs();
 
-        // 並びは「代表色 → 色名 → テーマカラー → Picker」（カスタム タブは後ろへ足す）
+        // 並びは「カスタム → 代表色 → 色名 → テーマカラー → Picker」
         Assert.Equal(6, tabs.Count);
-        Assert.Equal(["代表色", "色名", "テーマカラー", "Picker", "枠線", "内側"], tabs.Select(tab => tab.Title));
+        Assert.Equal(["枠線", "内側", "代表色", "色名", "テーマカラー", "Picker"], tabs.Select(tab => tab.Title));
     }
 
     /// <summary>代表色と色名の表示モードがタブの並べ方へ反映されることを検証する。</summary>
@@ -925,7 +925,7 @@ public class ColorSelectorControlTests
 
         control.ShowTabTitles = false;
         var hidden = Assert.IsType<StackPanel>(Assert.IsType<Flyout>(control.CreateListFlyout()).Content);
-        Assert.IsType<Panel>(hidden.Children[0]);
+        Assert.IsType<Grid>(hidden.Children[0]);
     }
 
     /// <summary>タブが 2 つ以上なら題名の設定に関わらずタブを出すことを検証する。</summary>

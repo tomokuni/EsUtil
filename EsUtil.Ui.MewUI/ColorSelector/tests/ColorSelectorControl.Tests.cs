@@ -269,9 +269,9 @@ public class ColorSelectorControlTests
 
         var tabs = control.CreateTabs();
 
-        // 並びは「代表色 → 色名 → テーマカラー → Picker」（カスタム タブは後ろへ足す）。
+        // 並びは「カスタム → 代表色 → 色名 → テーマカラー → Picker」。
         // テーマの色はアプリ実行後にしか解決できないため、ここではテーマカラーのタブは無い
-        Assert.Equal(["代表色", "色名", "Picker", "枠線", "内側"], tabs.Select(tab => tab.Title));
+        Assert.Equal(["枠線", "内側", "代表色", "色名", "Picker"], tabs.Select(tab => tab.Title));
     }
 
     /// <summary>中身の無いカスタム タブは表示しないことを検証する。</summary>

@@ -64,8 +64,8 @@ public class ColorSelectorControlTests
         Assert.Contains(tabs[0].Items, item => item.Value == "Red");
     }
 
-    /// <summary>タブの並びが「代表色 → 色名 → テーマカラー → Picker」であることを検証する。</summary>
-    /// <remarks>カスタム タブは標準タブの後ろへ足す。</remarks>
+    /// <summary>タブの並びが「カスタム → 代表色 → 色名 → テーマカラー → Picker」であることを検証する。</summary>
+    /// <remarks>カスタム タブは標準タブの左側へ置く。</remarks>
     [Fact]
     internal void タブの並びは標準タブの後ろにカスタムタブを置く()
     {
@@ -84,7 +84,7 @@ public class ColorSelectorControlTests
             representativeViewMode: ColorSelectorViewMode.SwatchGrid,
             namedViewMode: ColorSelectorViewMode.List);
 
-        Assert.Equal((string[])["代表色", "色名", "テーマカラー", "Picker", "枠線", "内側"], tabs.Select(tab => tab.Title));
+        Assert.Equal((string[])["枠線", "内側", "代表色", "色名", "テーマカラー", "Picker"], tabs.Select(tab => tab.Title));
         var picker = Assert.Single(tabs, tab => tab.IsPicker);
         Assert.Equal("Picker", picker.Title);
         Assert.Empty(picker.Items);

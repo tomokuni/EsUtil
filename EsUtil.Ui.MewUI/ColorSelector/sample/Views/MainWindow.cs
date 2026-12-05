@@ -142,13 +142,6 @@ internal static class MainWindow
                         control.SelectedThemeColor = key;
                     }
                 }),
-            SampleSettings.Check("テーマの色を一覧に並べる", true, value =>
-            {
-                foreach (var control in controls)
-                {
-                    control.ShowThemeColors = value;
-                }
-            }),
             SampleSettings.Check("カスタムタブを表示", true, value =>
             {
                 foreach (var control in controls)
@@ -156,18 +149,11 @@ internal static class MainWindow
                     control.ShowCustomTabs = value;
                 }
             }),
-            SampleSettings.Check("代表色タブを表示", true, value =>
+            SampleSettings.Check("代表色を表示", true, value =>
             {
                 foreach (var control in controls)
                 {
                     control.ShowRepresentativeTab = value;
-                }
-            }),
-            SampleSettings.Check("テーマカラータブを表示", true, value =>
-            {
-                foreach (var control in controls)
-                {
-                    control.ShowThemeColorTab = value;
                 }
             }),
             SampleSettings.Check("色名タブを表示", true, value =>
@@ -175,6 +161,13 @@ internal static class MainWindow
                 foreach (var control in controls)
                 {
                     control.ShowNamedColorTab = value;
+                }
+            }),
+            SampleSettings.Check("テーマカラータブを表示", true, value =>
+            {
+                foreach (var control in controls)
+                {
+                    control.ShowThemeColorTab = value;
                 }
             }),
             SampleSettings.Check("Picker タブを表示", true, value =>

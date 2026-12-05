@@ -566,6 +566,26 @@ public sealed partial class ColorSelectorControl : UserControl
     {
         var tabs = new List<ColorSelectorTabSpec>();
 
+        if (showCustomTabs)
+        {
+            foreach (var custom in customTabs)
+            {
+                if (custom is null || custom.Colors.Count == 0)
+                {
+                    continue;
+                }
+
+                var entries = custom.Colors
+                    .Where(color => !string.IsNullOrWhiteSpace(color.Value))
+                    .Select(color => new ColorSelectorItem(color.Name, color.Value, ColorSelectorCategory.Custom))
+                    .ToList();
+                if (entries.Count > 0)
+                {
+                    tabs.Add(new ColorSelectorTabSpec(custom.Title, "custom:" + custom.Title, custom.Columns, entries));
+                }
+            }
+        }
+
         if (showRepresentativeTab)
         {
             var representative = EsColor.GetRepresentativePalette()
@@ -603,26 +623,6 @@ public sealed partial class ColorSelectorControl : UserControl
         if (showPickerTab)
         {
             tabs.Add(new ColorSelectorTabSpec("Picker", "picker", 0, [], IsPicker: true));
-        }
-
-        if (showCustomTabs)
-        {
-            foreach (var custom in customTabs)
-            {
-                if (custom is null || custom.Colors.Count == 0)
-                {
-                    continue;
-                }
-
-                var entries = custom.Colors
-                    .Where(color => !string.IsNullOrWhiteSpace(color.Value))
-                    .Select(color => new ColorSelectorItem(color.Name, color.Value, ColorSelectorCategory.Custom))
-                    .ToList();
-                if (entries.Count > 0)
-                {
-                    tabs.Add(new ColorSelectorTabSpec(custom.Title, "custom:" + custom.Title, custom.Columns, entries));
-                }
-            }
         }
 
         return tabs;
@@ -985,7 +985,8 @@ public sealed partial class ColorSelectorControl : UserControl
             panel.Children.Add(tabStrip);
         }
 
-        if (tabs.Any(static tab => tab.Key is "representative" or "named"))
+        if (tabs.Any(static tab => tab.Key is "representative" or "named"
+            || tab.Key.StartsWith("custom:", StringComparison.Ordinal)))
         {
             panel.Children.Add(viewModeSegment);
         }
@@ -1028,13 +1029,18 @@ public sealed partial class ColorSelectorControl : UserControl
                 slots[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
             }
 
-            var showViewModeSegment = tabs[index].Key is "representative" or "named";
+            var showViewModeSegment = tabs[index].Key is "representative" or "named"
+                || tabs[index].Key.StartsWith("custom:", StringComparison.Ordinal);
             viewModeSegment.Visibility = showViewModeSegment ? Visibility.Visible : Visibility.Collapsed;
             if (showViewModeSegment)
             {
                 var mode = string.Equals(tabs[index].Key, "representative", StringComparison.Ordinal)
                     ? RepresentativeViewMode
-                    : NamedViewMode;
+                    : string.Equals(tabs[index].Key, "named", StringComparison.Ordinal)
+                        ? NamedViewMode
+                        : tabs[index].Columns > 0
+                            ? ColorSelectorViewMode.SwatchGrid
+                            : ColorSelectorViewMode.List;
                 listViewButton.IsChecked = mode == ColorSelectorViewMode.List;
                 swatchViewButton.IsChecked = mode == ColorSelectorViewMode.SwatchGrid;
             }
@@ -1049,6 +1055,22 @@ public sealed partial class ColorSelectorControl : UserControl
             else if (string.Equals(_listTabKey, "named", StringComparison.Ordinal))
             {
                 _namedViewMode = mode;
+            }
+            else if (_listTabKey?.StartsWith("custom:", StringComparison.Ordinal) == true)
+            {
+                var customIndex = tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
+                if (customIndex >= 0)
+                {
+                    var tab = tabs[customIndex];
+                    tabs[customIndex] = new ColorSelectorTabSpec(
+                        tab.Title,
+                        tab.Key,
+                        mode == ColorSelectorViewMode.SwatchGrid
+                            ? tab.Columns > 0 ? tab.Columns : 8
+                            : 0,
+                        tab.Items,
+                        tab.IsPicker);
+                }
             }
             else
             {
@@ -1420,7 +1442,8 @@ public sealed partial class ColorSelectorControl : UserControl
         style.Setters.Add(new Setter(FrameworkElement.MaxHeightProperty, double.PositiveInfinity));
         var background = Application.Current.Resources.TryGetValue("SolidBackgroundFillColorBaseBrush", out var resource)
             ? resource as Brush
-            : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 243, 243, 243));
+            : null;
+        background ??= new SolidColorBrush(Windows.UI.Color.FromArgb(255, 243, 243, 243));
         style.Setters.Add(new Setter(Control.BackgroundProperty, background));
         style.Setters.Add(new Setter(Control.BorderBrushProperty,
             new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0))));
