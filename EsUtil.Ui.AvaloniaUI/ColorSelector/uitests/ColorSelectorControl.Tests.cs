@@ -882,6 +882,26 @@ public class ColorSelectorControlTests
         Assert.Equal(["枠線", "内側", "代表色", "色名", "テーマカラー", "Picker"], tabs.Select(tab => tab.Title));
     }
 
+    /// <summary>Picker タブだけのときは一覧ではなくピッカーを直接開くことを検証する。</summary>
+    [AvaloniaFact]
+    internal void Pickerだけなら一覧を開かずピッカーを直接開く()
+    {
+        var control = CreateControl();
+        control.ShowCustomTabs = false;
+        control.ShowRepresentativeTab = false;
+        control.ShowNamedColorTab = false;
+        control.ShowThemeColorTab = false;
+        control.ShowPickerTab = true;
+
+        var tab = Assert.Single(control.CreateTabs());
+        Assert.True(tab.IsPicker);
+
+        control.ToggleList();
+
+        Assert.False(control.IsListOpen);
+        Assert.True(control.IsPickerOpen);
+    }
+
     /// <summary>代表色と色名の表示モードがタブの並べ方へ反映されることを検証する。</summary>
     [AvaloniaFact]
     internal void 代表色と色名の表示モードを切り替えられる()

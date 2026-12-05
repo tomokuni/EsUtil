@@ -274,6 +274,25 @@ public class ColorSelectorControlTests
         Assert.Equal(["枠線", "内側", "代表色", "色名", "Picker"], tabs.Select(tab => tab.Title));
     }
 
+    /// <summary>Picker タブだけのときは一覧ではなくピッカーへ直接進むことを検証する。</summary>
+    [Fact]
+    internal void Pickerだけなら一覧タブを作らない()
+    {
+        var control = new ColorSelectorControl
+        {
+            ShowCustomTabs = false,
+            ShowRepresentativeTab = false,
+            ShowNamedColorTab = false,
+            ShowThemeColorTab = false,
+            ShowPickerTab = true,
+        };
+
+        var tab = Assert.Single(control.CreateTabs());
+
+        Assert.True(tab.IsPicker);
+        Assert.False(control.IsListOpen);
+    }
+
     /// <summary>中身の無いカスタム タブは表示しないことを検証する。</summary>
     [Fact]
     internal void 空のカスタムタブは表示しない()

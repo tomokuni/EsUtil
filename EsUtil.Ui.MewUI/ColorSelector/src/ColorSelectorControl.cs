@@ -1010,6 +1010,13 @@ public sealed class ColorSelectorControl : Grid
             return;
         }
 
+        if (_tabs.Count == 1 && _tabs[0].IsPicker)
+        {
+            HideList();
+            OpenPickerDeferred();
+            return;
+        }
+
         // アンカーは**ウィンドウ座標**である（MewUI の Bounds はウィンドウ基準）。 ▼ はコンボボックスの
         // 右端にあるため、左端を揃えて開く（右端を揃えると一覧が左へ大きくずれる）
         if (Application.IsRunning)
@@ -1083,10 +1090,12 @@ public sealed class ColorSelectorControl : Grid
         if (_listWindowOwner is { } previous)
         {
             previous.FrameRendered -= OnListWindowOwnerFrameRendered;
+            previous.MouseDown -= OnListWindowOwnerMouseDown;
         }
 
         _listWindowOwner = owner;
         owner.FrameRendered += OnListWindowOwnerFrameRendered;
+        owner.MouseDown += OnListWindowOwnerMouseDown;
     }
 
     /// <summary>所有ウィンドウが移動したら一覧ウィンドウを置き直す。</summary>
@@ -1095,6 +1104,15 @@ public sealed class ColorSelectorControl : Grid
         if (IsListOpen && _listWindowOwner is { } owner)
         {
             PlaceListWindow(owner);
+        }
+    }
+
+    /// <summary>ポップアップ外を所有ウィンドウで押したら一覧を閉じる。</summary>
+    private void OnListWindowOwnerMouseDown(MouseEventArgs e)
+    {
+        if (IsListOpen)
+        {
+            HideList();
         }
     }
 
@@ -1117,6 +1135,7 @@ public sealed class ColorSelectorControl : Grid
         if (_listWindowOwner is { } owner)
         {
             owner.FrameRendered -= OnListWindowOwnerFrameRendered;
+            owner.MouseDown -= OnListWindowOwnerMouseDown;
             _listWindowOwner = null;
         }
 
@@ -1158,6 +1177,17 @@ public sealed class ColorSelectorControl : Grid
         else
         {
             return;
+        }
+
+        _switchingViewModes = true;
+        try
+        {
+            _listViewButton.IsChecked(mode == ColorSelectorViewMode.List);
+            _swatchViewButton.IsChecked(mode == ColorSelectorViewMode.SwatchGrid);
+        }
+        finally
+        {
+            _switchingViewModes = false;
         }
 
         var index = _tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));

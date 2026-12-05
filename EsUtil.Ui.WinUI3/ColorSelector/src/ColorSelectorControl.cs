@@ -1077,6 +1077,9 @@ public sealed partial class ColorSelectorControl : UserControl
                 return;
             }
 
+            listViewButton.IsChecked = mode == ColorSelectorViewMode.List;
+            swatchViewButton.IsChecked = mode == ColorSelectorViewMode.SwatchGrid;
+
             var index = tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
             if (index < 0)
             {
@@ -1598,7 +1601,21 @@ public sealed partial class ColorSelectorControl : UserControl
     {
         _showPending = false;
 
+        var tabs = CreateTabs();
+        if (tabs.Count == 1 && tabs[0].IsPicker)
+        {
+            OpenPicker();
+            return;
+        }
+
         _flyout?.Hide();
+        if (_flyout is not null)
+        {
+            _flyout.ShowAt(_combo);
+            _log.LogOpenList(_selectedColor);
+            return;
+        }
+
         if (CreateListFlyout() is not { } flyout)
         {
             return;

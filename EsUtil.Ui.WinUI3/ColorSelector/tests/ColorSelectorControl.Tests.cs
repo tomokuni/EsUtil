@@ -90,6 +90,27 @@ public class ColorSelectorControlTests
         Assert.Empty(picker.Items);
     }
 
+    /// <summary>Picker タブだけなら一覧タブを作らず直接ピッカーへ進むことを検証する。</summary>
+    [Fact]
+    internal void Pickerだけなら一覧タブを作らない()
+    {
+        var tabs = ColorSelectorControl.CreateTabs(
+            showCustomTabs: false,
+            showThemeColorTab: false,
+            showNamedColorTab: false,
+            showPickerTab: true,
+            SampleItems(),
+            (ColorSelectorCustomTab[])[],
+            showRepresentativeTab: false,
+            representativeViewMode: ColorSelectorViewMode.SwatchGrid,
+            namedViewMode: ColorSelectorViewMode.List);
+
+        var tab = Assert.Single(tabs);
+
+        Assert.True(tab.IsPicker);
+        Assert.False(ColorSelectorControl.ShouldShowTabStrip(tabs.Count, showTabTitles: true));
+    }
+
     [Fact]
     internal void 代表色と色名の表示モードを切り替えられる()
     {

@@ -473,6 +473,13 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>タブ付きの一覧を出す。</summary>
     private void ShowListFlyout()
     {
+        var tabs = CreateTabs();
+        if (tabs.Count == 1 && tabs[0].IsPicker)
+        {
+            OpenPicker();
+            return;
+        }
+
         _flyout?.Hide();
         if (CreateListFlyout() is not { } flyout)
         {
@@ -1243,6 +1250,8 @@ public sealed partial class ColorSelectorControl : UserControl
                 return;
             }
 
+            listViewButton.IsChecked = mode == ColorSelectorViewMode.List;
+            swatchViewButton.IsChecked = mode == ColorSelectorViewMode.SwatchGrid;
             var index = tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
             if (index < 0)
             {
