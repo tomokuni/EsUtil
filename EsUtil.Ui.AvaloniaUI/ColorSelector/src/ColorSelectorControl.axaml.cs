@@ -96,17 +96,6 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>開いている一覧（タブ付きのフライアウト）。 閉じるまで保持する。</summary>
     private Flyout? _flyout;
 
-    /// <summary>コントロール直下へ重ねる一覧のオーバーレイ。</summary>
-    private readonly Border _listOverlay = new()
-    {
-        BorderThickness = new Thickness(0),
-        Padding = new Thickness(0),
-        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
-        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
-        IsVisible = false,
-        ZIndex = 10000,
-    };
-
     /// <summary>展開ボタンの押下を受けて離すまで保持する。</summary>
     private bool _togglePressed;
 
@@ -380,7 +369,6 @@ public sealed partial class ColorSelectorControl : UserControl
 
         if (_combo.Parent is Grid root)
         {
-            root.Children.Add(_listOverlay);
             root.Children.Add(_toggleArea);
         }
         _toggleArea.PointerReleased += OnToggleAreaPointerReleased;
@@ -492,18 +480,16 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         _flyout = flyout;
-        var content = flyout.Content as Control
-            ?? throw new InvalidOperationException("一覧のポップアップの中身を Control として作れませんでした。");
-        _listOverlay.Child = content;
-        _listOverlay.Background = ResolveThemeBrush("SystemControlBackgroundChromeMediumLowBrush")
-            ?? ResolveThemeBrush("SystemControlBackgroundAltHighBrush")
-            ?? Brushes.White;
-        _listOverlay.Margin = new Thickness(
-            _combo.Bounds.X,
-            _combo.Bounds.Y + _combo.Bounds.Height,
-            0,
-            0);
-        _listOverlay.IsVisible = true;
+        flyout.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == FlyoutBase.IsOpenProperty
+                && !flyout.IsOpen
+                && ReferenceEquals(_flyout, flyout))
+            {
+                _flyout = null;
+            }
+        };
+        flyout.ShowAt(_combo);
 
         Logger.LogOpenList(SelectedColor);
     }
@@ -512,10 +498,9 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <remarks>開いている場合は閉じ、閉じている場合は開く。</remarks>
     internal void ToggleList()
     {
-        if (_listOverlay.IsVisible)
+        if (_flyout?.IsOpen == true)
         {
-            _listOverlay.IsVisible = false;
-            _listOverlay.Child = null;
+            _flyout.Hide();
             return;
         }
 
@@ -523,25 +508,22 @@ public sealed partial class ColorSelectorControl : UserControl
     }
 
     /// <summary>タブ付きの一覧が開いているかを取得する（テストおよび内部配線用）。</summary>
-    internal bool IsListOpen => _listOverlay.IsVisible;
+    internal bool IsListOpen => _flyout?.IsOpen == true;
 
     /// <summary>開いている一覧の表示モードを変えたときに、表示を作り直す。</summary>
     private void RefreshOpenList()
     {
-        if (!_listOverlay.IsVisible)
+        if (_flyout?.IsOpen != true)
         {
             return;
         }
 
         if (CreateListFlyout(_flyout) is not { } replacement)
         {
-            _listOverlay.IsVisible = false;
-            _listOverlay.Child = null;
+            _flyout.Hide();
             return;
         }
-
-        _listOverlay.Child = replacement.Content as Control
-            ?? throw new InvalidOperationException("一覧のポップアップの中身を Control として作れませんでした。");
+        _flyout.Content = replacement.Content;
     }
 
     /// <summary>カラーピッカーを一覧とは別のポップアップへ開く。</summary>
@@ -1190,8 +1172,6 @@ public sealed partial class ColorSelectorControl : UserControl
                 }
 
                 targetFlyout.Hide();
-                _listOverlay.IsVisible = false;
-                _listOverlay.Child = null;
                 OpenPicker();
                 return;
             }
@@ -1224,14 +1204,25 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             if (string.Equals(_listTabKey, "representative", StringComparison.Ordinal))
             {
-                RepresentativeViewMode = mode;
+                _representativeViewMode = mode;
+            }
+            else if (string.Equals(_listTabKey, "named", StringComparison.Ordinal))
+            {
+                _namedViewMode = mode;
+            }
+            else
+            {
                 return;
             }
 
-            if (string.Equals(_listTabKey, "named", StringComparison.Ordinal))
+            var index = tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
+            if (index < 0)
             {
-                NamedViewMode = mode;
+                return;
             }
+
+            slots[index].Children.Clear();
+            slots[index].Children.Add(CreateTabView(tabs[index], targetFlyout, width));
         }
     }
 
@@ -1500,8 +1491,6 @@ public sealed partial class ColorSelectorControl : UserControl
         SetCurrentValue(SelectedThemeColorProperty, item.ThemeKey);
         SelectedColor = item.Value;
         UpdateTextAndToolTip(SelectedColor);
-        _listOverlay.IsVisible = false;
-        _listOverlay.Child = null;
         flyout.Hide();
         RaiseColorApplied();
     }

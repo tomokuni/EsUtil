@@ -185,14 +185,22 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>ポップアップの中身（タブの行 + 選択中のタブの中身）。</summary>
     private readonly StackPanel _listPanel;
 
-    /// <summary>コントロール直下へ重ねるボーダーレスな一覧オーバーレイ。</summary>
-    private readonly Border _listOverlay = new()
+    /// <summary>一覧ウィンドウの根。 中身の下地を持つ。</summary>
+    private readonly Border _listRoot = new()
     {
         BorderThickness = 0,
         BorderBrush = MewColor.Transparent,
-        HorizontalAlignment = HorizontalAlignment.Left,
-        VerticalAlignment = VerticalAlignment.Top,
+        ClipToBounds = false,
     };
+
+    /// <summary>一覧を載せる枠なしのポップアップ ウィンドウ。</summary>
+    private Window? _listWindow;
+
+    /// <summary>一覧ウィンドウを表示したかどうか。</summary>
+    private bool _listWindowShown;
+
+    /// <summary>一覧ウィンドウの位置追随先。</summary>
+    private Window? _listWindowOwner;
 
     /// <summary>リストと色の四角の格子を切り替えるセグメント。</summary>
     private readonly StackPanel _viewModeSegment;
@@ -295,7 +303,6 @@ public sealed class ColorSelectorControl : Grid
             VerticalAlignment = VerticalAlignment.Stretch,
             Background = MewColor.Transparent,
         };
-        _toggleArea.MouseUp += OnToggleAreaMouseUp;
 
         // 入力欄は 1 つの行に見せる（枠はコンボボックス、文字はその内側へ重ねたテキスト入力）。
         // 現在色の四角は**最後に重ねる**（コンボボックスとテキスト入力より手前に描く）。
@@ -388,10 +395,8 @@ public sealed class ColorSelectorControl : Grid
         // 一覧の下地を塗る（透明のままだと、代表色パレットの ■ の間から背後の画面が透ける）。
         // 色はテーマから取るため、開くたびに設定する（テーマ変更へ追随する）
         _popupBackground = new Border { Child = _listPanel };
-        _listOverlay.Child(_popupBackground);
-        _listOverlay.IsVisible(false);
+        _listRoot.Child = _popupBackground;
         ClipToBounds = false;
-        Add(_listOverlay);
 
         RefreshList();
         ApplyColor(_selectedColor, raiseChanged: false);
@@ -654,7 +659,7 @@ public sealed class ColorSelectorControl : Grid
 
     /// <summary>一覧のポップアップが開いているかを取得する（テストからの検証用）。</summary>
     /// <value>開いている場合 true。</value>
-    internal bool IsListOpen => _listOverlay.IsVisible;
+    internal bool IsListOpen => _listWindowShown && _listWindow is not null;
 
     /// <summary>一覧のタブの行が見えているかを取得する（テストからの検証用）。</summary>
     /// <value>タブが 2 つ以上、または <see cref="ShowTabTitles"/> が true の場合 true。</value>
@@ -943,9 +948,16 @@ public sealed class ColorSelectorControl : Grid
     /// <b>右端の展開ボタンの範囲だけを自前で扱う</b>: 文字を扱う左側は標準の入力のまま残す。<br/>
     /// <b>表示は入力の処理の後へ回す</b>: 押下の処理中に開くと、同じ押下で閉じ直されることがある。
     /// </remarks>
-    private void OnToggleAreaMouseUp(MouseEventArgs e)
+    protected override void OnMouseDown(MouseEventArgs e)
     {
+        base.OnMouseDown(e);
         if (e.Button != MouseButton.Left)
+        {
+            return;
+        }
+
+        var point = e.GetPosition(this);
+        if (point.X < Bounds.Width - ToggleAreaWidth)
         {
             return;
         }
@@ -956,7 +968,7 @@ public sealed class ColorSelectorControl : Grid
 
     /// <summary>キーボードの展開操作（Alt+↓ / F4）でタブ付きのポップアップを出す。</summary>
     /// <param name="e">キーのイベント引数。</param>
-    /// <remarks>標準の一覧は開かせない（<see cref="OnToggleAreaMouseUp"/> と同じ一覧を出す）。</remarks>
+    /// <remarks>標準の一覧は開かせない（<see cref="OnMouseDown"/> と同じ一覧を出す）。</remarks>
     private void OnTextKeyDown(KeyEventArgs e)
     {
         var altDown = e.Key == Key.Down && e.AltKey;
@@ -976,9 +988,9 @@ public sealed class ColorSelectorControl : Grid
     /// </remarks>
     internal void ToggleList()
     {
-        if (_listOverlay.IsVisible)
+        if (IsListOpen)
         {
-            _listOverlay.IsVisible(false);
+            HideList();
             return;
         }
 
@@ -1011,13 +1023,108 @@ public sealed class ColorSelectorControl : Grid
         _popupBackground.Width = double.NaN;
         _popupBackground.Height = double.NaN;
 
-        _listOverlay.Margin = new Thickness(
-            _combo.Bounds.X,
-            _combo.Bounds.Y + _combo.Bounds.Height,
-            0,
-            0);
-        _listOverlay.IsVisible(true);
+        ShowListWindow();
         _log.LogOpenList(_selectedColor);
+    }
+
+    /// <summary>一覧ウィンドウを表示する（コントロールの通常レイアウトへ加えない）。</summary>
+    private void ShowListWindow()
+    {
+        if (FindVisualRoot() is not Window owner)
+        {
+            return;
+        }
+
+        var window = EnsureListWindow();
+        _popupBackground.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var desired = _popupBackground.DesiredSize;
+        window.WindowSize = WindowSize.Fixed(
+            Math.Max(1.0, desired.Width),
+            Math.Max(1.0, desired.Height));
+        ObserveListWindowOwner(owner);
+        PlaceListWindow(owner);
+
+        if (!_listWindowShown)
+        {
+            window.Show(owner);
+            _listWindowShown = true;
+        }
+    }
+
+    /// <summary>一覧ウィンドウを用意する。</summary>
+    private Window EnsureListWindow()
+    {
+        if (_listWindow is { } existing)
+        {
+            return existing;
+        }
+
+        _listWindow = new Window
+        {
+            Borderless = true,
+            BorderThickness = 0,
+            BorderBrush = MewColor.Transparent,
+            Padding = Thickness.Zero,
+            ShowInTaskbar = false,
+            Title = "色選択一覧",
+            Content = _listRoot,
+        };
+        return _listWindow;
+    }
+
+    /// <summary>一覧ウィンドウの位置追随を登録する。</summary>
+    private void ObserveListWindowOwner(Window owner)
+    {
+        if (ReferenceEquals(_listWindowOwner, owner))
+        {
+            return;
+        }
+
+        if (_listWindowOwner is { } previous)
+        {
+            previous.FrameRendered -= OnListWindowOwnerFrameRendered;
+        }
+
+        _listWindowOwner = owner;
+        owner.FrameRendered += OnListWindowOwnerFrameRendered;
+    }
+
+    /// <summary>所有ウィンドウが移動したら一覧ウィンドウを置き直す。</summary>
+    private void OnListWindowOwnerFrameRendered()
+    {
+        if (IsListOpen && _listWindowOwner is { } owner)
+        {
+            PlaceListWindow(owner);
+        }
+    }
+
+    /// <summary>一覧ウィンドウをコンボボックスの直下へ置く。</summary>
+    private void PlaceListWindow(Window owner)
+    {
+        if (_listWindow is not { } window)
+        {
+            return;
+        }
+
+        var x = owner.Position.X + _combo.Bounds.X;
+        var y = owner.Position.Y + _combo.Bounds.Y + _combo.Bounds.Height;
+        window.MoveTo((int)Math.Round(x), (int)Math.Round(y));
+    }
+
+    /// <summary>一覧ウィンドウを閉じる。</summary>
+    private void HideList()
+    {
+        if (_listWindowOwner is { } owner)
+        {
+            owner.FrameRendered -= OnListWindowOwnerFrameRendered;
+            _listWindowOwner = null;
+        }
+
+        if (_listWindowShown)
+        {
+            _listWindow?.Hide();
+            _listWindowShown = false;
+        }
     }
 
     /// <summary>表示モードを切り替える（代表色または色名タブだけが対象）。</summary>
@@ -1026,22 +1133,31 @@ public sealed class ColorSelectorControl : Grid
     {
         if (string.Equals(_listTabKey, "representative", StringComparison.Ordinal))
         {
-            RepresentativeViewMode = mode;
+            _representativeViewMode = mode;
         }
         else if (string.Equals(_listTabKey, "named", StringComparison.Ordinal))
         {
-            NamedViewMode = mode;
+            _namedViewMode = mode;
         }
         else
         {
             return;
         }
+
+        var index = _tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
+        if (index < 0 || index >= _tabSlots.Count)
+        {
+            return;
+        }
+
+        _tabSlots[index].Clear();
+        _tabSlots[index].Add(CreateTabView(_tabs[index], _listWidth));
     }
 
     /// <summary>開いている一覧の表示モードを変えたときに、中身だけを作り直す。</summary>
     private void RefreshOpenList()
     {
-        if (!_listOverlay.IsVisible)
+        if (!IsListOpen)
         {
             return;
         }
@@ -1317,7 +1433,7 @@ public sealed class ColorSelectorControl : Grid
         ApplyColor(item.Value, raiseChanged: true);
 
         // 選んだら一覧を閉じる（開いたままにすると、選んだ色が一覧の裏に隠れて確認できない。 他 UI も選ぶと閉じる）
-        _listOverlay.IsVisible(false);
+        HideList();
 
         // 同じ色を選び直したときも通知する（値の変更だけでは足りない用途がある）
         RaiseColorApplied();
@@ -1452,7 +1568,7 @@ public sealed class ColorSelectorControl : Grid
 
         // **一覧を閉じてからピッカーを開く**: 2 つのポップアップを重ねると、後から開いた側が
         // 入力を受け取れず**操作できなくなる**。 一覧は閉じ、ピッカーを閉じても一覧へ戻さない。
-        _listOverlay.IsVisible(false);
+        HideList();
         OpenPickerDeferred();
 
         // ピッカーを開いたことを残す（一覧を開いたログと対。 他 UI と同じ書式）

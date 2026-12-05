@@ -190,14 +190,6 @@ public sealed partial class ColorSelectorControl : UserControl
         Background = new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0)),
     };
 
-    /// <summary>コントロール直下へ重ねるボーダーレスな一覧オーバーレイ。</summary>
-    private readonly Border _listOverlay = new()
-    {
-        HorizontalAlignment = HorizontalAlignment.Left,
-        VerticalAlignment = VerticalAlignment.Top,
-        BorderThickness = new Thickness(0),
-        Visibility = Visibility.Collapsed,
-    };
 
     /// <summary>開いている一覧（タブ付きのフライアウト）。 閉じるまで保持する。</summary>
     private Flyout? _flyout;
@@ -226,8 +218,8 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>タブ付きの一覧の表示待ちかどうか（同じ展開で二重に予約しない）。</summary>
     private bool _showPending;
 
-    /// <summary>一覧のオーバーレイが開いているかを取得する（テストおよび内部配線用）。</summary>
-    internal bool IsListOpen => _listOverlay.Visibility == Visibility.Visible;
+    /// <summary>一覧のフライアウトが開いているかを取得する（テストおよび内部配線用）。</summary>
+    internal bool IsListOpen => _flyout?.IsOpen == true;
 
     /// <summary>直近に開いた一覧のタブの識別子（次に開いたときに同じタブから始める）。</summary>
     private string? _listTabKey;
@@ -294,8 +286,6 @@ public sealed partial class ColorSelectorControl : UserControl
         inputArea.Children.Add(_combo);
         inputArea.Children.Add(_currentColorSwatch);
         inputArea.Children.Add(_toggleArea);
-        inputArea.Children.Add(_listOverlay);
-        Canvas.SetZIndex(_listOverlay, 10000);
         _toggleArea.PointerReleased += OnToggleAreaPointerReleased;
         Content = inputArea;
 
@@ -1020,8 +1010,6 @@ public sealed partial class ColorSelectorControl : UserControl
                 }
 
                 targetFlyout.Hide();
-                _listOverlay.Visibility = Visibility.Collapsed;
-                _listOverlay.Child = null;
                 OpenPicker();
                 return;
             }
@@ -1056,16 +1044,25 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             if (string.Equals(_listTabKey, "representative", StringComparison.Ordinal))
             {
-                RepresentativeViewMode = mode;
+                _representativeViewMode = mode;
             }
             else if (string.Equals(_listTabKey, "named", StringComparison.Ordinal))
             {
-                NamedViewMode = mode;
+                _namedViewMode = mode;
             }
             else
             {
                 return;
             }
+
+            var index = tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
+            if (index < 0)
+            {
+                return;
+            }
+
+            slots[index].Children.Clear();
+            slots[index].Children.Add(CreateTabView(tabs[index], targetFlyout, width));
         }
     }
 
@@ -1223,8 +1220,6 @@ public sealed partial class ColorSelectorControl : UserControl
     private void ApplyItem(ColorSelectorItem item, Flyout flyout)
     {
         ApplyPlan(PlanItemSelection(item));
-        _listOverlay.Visibility = Visibility.Collapsed;
-        _listOverlay.Child = null;
         flyout.Hide();
     }
 
@@ -1423,6 +1418,10 @@ public sealed partial class ColorSelectorControl : UserControl
         var style = new Style(typeof(FlyoutPresenter));
         style.Setters.Add(new Setter(FrameworkElement.MaxWidthProperty, double.PositiveInfinity));
         style.Setters.Add(new Setter(FrameworkElement.MaxHeightProperty, double.PositiveInfinity));
+        var background = Application.Current.Resources.TryGetValue("SolidBackgroundFillColorBaseBrush", out var resource)
+            ? resource as Brush
+            : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 243, 243, 243));
+        style.Setters.Add(new Setter(Control.BackgroundProperty, background));
         style.Setters.Add(new Setter(Control.BorderBrushProperty,
             new SolidColorBrush(Windows.UI.Color.FromArgb(0, 0, 0, 0))));
         style.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0)));
@@ -1471,10 +1470,9 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <remarks>開いている場合は閉じ、閉じている場合は開く。</remarks>
     internal void ToggleList()
     {
-        if (_listOverlay.Visibility == Visibility.Visible)
+        if (_flyout?.IsOpen == true)
         {
-            _listOverlay.Visibility = Visibility.Collapsed;
-            _listOverlay.Child = null;
+            _flyout.Hide();
             return;
         }
 
@@ -1584,28 +1582,25 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         _flyout = flyout;
-        _listOverlay.Child = flyout.Content;
-        _listOverlay.Margin = new Thickness(0, _combo.ActualHeight, 0, 0);
-        _listOverlay.Visibility = Visibility.Visible;
         _log.LogOpenList(_selectedColor);
+        flyout.ShowAt(_combo);
     }
 
     /// <summary>開いている一覧の表示モードを変えたときに、表示を作り直す。</summary>
     private void RefreshOpenList()
     {
-        if (_listOverlay.Visibility != Visibility.Visible)
+        if (_flyout?.IsOpen != true)
         {
             return;
         }
 
         if (CreateListFlyout(_flyout) is not { } replacement)
         {
-            _listOverlay.Visibility = Visibility.Collapsed;
-            _listOverlay.Child = null;
+            _flyout.Hide();
             return;
         }
 
-        _listOverlay.Child = replacement.Content;
+        _flyout.Content = replacement.Content;
     }
 
     /// <summary>コンボボックスの編集欄（内部の <see cref="TextBox"/>）へ入力の通知を繋ぐ。</summary>
