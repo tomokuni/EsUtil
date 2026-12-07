@@ -307,8 +307,9 @@ sequenceDiagram
 
 | レベル | メソッド | 出力内容 |
 | --- | --- | --- |
-| `Debug` | `ColorSelectorLogMessage.LogSelectedColorChanged` | 選択色変更（変更前後） |
-| `Debug` | `ColorSelectorLogMessage.LogOpenFlyout` | カラーピッカー Flyout を開く（現在の選択色） |
+| `Information` | `ColorSelectorLogMessage.LogSettingChanged` | 設定値の変更（変更前後。 `SelectedColor`） |
+| `Debug` | `ColorSelectorLogMessage.LogOpenList` | 一覧を開く（現在の選択色） |
+| `Debug` | `ColorSelectorLogMessage.LogOpenPicker` | カラーピッカーを開く（現在の選択色） |
 | `Trace` | `ColorSelectorLogMessage.LogLostFocus` | フォーカス喪失（色と有効性） |
 
 ## 11. テスト

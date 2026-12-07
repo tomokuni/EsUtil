@@ -52,7 +52,7 @@ graph TD
 | `ColorSelectorCategory` | 一覧の項目の分類（`Theme` / `Named` / `Custom`。 internal） |
 | `ColorSelectorItem` | 一覧の 1 件（表示名・適用値・分類・テーマの識別子。 internal） |
 | `ColorSelectorTabSpec` | 一覧の 1 タブ（題名・識別子・列数・項目・カラーピッカーか。 internal。 表示の設定と中身から作り、空のタブは作らない） |
-| `LogMessage` | 変更の記録（`設定: 選択色 <旧> → <新>`） |
+| `LogMessage` | 変更の記録（`設定: <設定名> <旧> → <新>`） |
 
 ## 6. 依存関係
 

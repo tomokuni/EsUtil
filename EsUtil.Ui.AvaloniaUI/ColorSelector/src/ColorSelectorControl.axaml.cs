@@ -708,7 +708,7 @@ public sealed partial class ColorSelectorControl : UserControl
     {
         if (_pickerLogStartColor is { } start)
         {
-            Logger.LogSelectedColorChanged(start, SelectedColor);
+            Logger.LogSettingChanged(nameof(SelectedColor), start, SelectedColor);
         }
 
         _pickerLogStartColor = null;
@@ -855,7 +855,7 @@ public sealed partial class ColorSelectorControl : UserControl
             // ピッカーの操作中は変更のたびに記録しない（閉じたときに 1 回だけ記録する）
             if (!_suppressColorLog)
             {
-                Logger.LogSelectedColorChanged((string)change.OldValue!, color);
+                Logger.LogSettingChanged(nameof(SelectedColor), (string)change.OldValue!, color);
             }
 
             RaiseSelectedColorChanged();

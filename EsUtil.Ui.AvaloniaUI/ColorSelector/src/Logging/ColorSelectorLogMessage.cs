@@ -33,20 +33,26 @@ internal static partial class ColorSelectorLogMessage
     internal static void LogOpenList(this ILogger logger, string color)
         => logger.LogOpenListCore(Prefix, color);
 
-    /// <summary>選択色変更のログ（変更前後）。</summary>
+    /// <summary>設定値の変更のログ（変更前後）。</summary>
     /// <remarks>
     /// LogLevel: Information <br/>
-    /// 出力書式: <c>[ColorSelector] 設定: 選択色 {OldValue} → {NewValue}</c>
+    /// 出力書式: <c>[ColorSelector] 設定: {Name} {OldValue} → {NewValue}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
-    /// <param name="oldValue">変更前の色。</param>
-    /// <param name="newValue">変更後の色。</param>
-    [LoggerMessage(LogLevel.Information, "{Prefix:l} 設定: 選択色 {OldValue} → {NewValue}")]
-    private static partial void LogSelectedColorChangedCore(this ILogger logger, string prefix, string oldValue, string newValue);
+    /// <param name="name">設定の名前（<c>nameof</c> で渡す）。</param>
+    /// <param name="oldValue">変更前の値。</param>
+    /// <param name="newValue">変更後の値。</param>
+    [LoggerMessage(LogLevel.Information, "{Prefix:l} 設定: {Name:l} {OldValue:l} → {NewValue:l}")]
+    private static partial void LogSettingChangedCore(this ILogger logger, string prefix, string name, string oldValue, string newValue);
 
-    public static void LogSelectedColorChanged(this ILogger logger, string oldValue, string newValue)
-        => logger.LogSelectedColorChangedCore(Prefix, oldValue, newValue);
+    /// <summary>設定値が変わったことを記録する。</summary>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="name">設定の名前（<c>nameof</c> で渡す）。</param>
+    /// <param name="oldValue">変更前の値。 null は <c>null</c> と記録する。</param>
+    /// <param name="newValue">変更後の値。 null は <c>null</c> と記録する。</param>
+    internal static void LogSettingChanged(this ILogger logger, string name, string? oldValue, string? newValue)
+        => logger.LogSettingChangedCore(Prefix, name, oldValue ?? "null", newValue ?? "null");
 
     /// <summary>カラーピッカー Flyout を開くボタンのクリックログ。</summary>
     /// <remarks>
@@ -78,6 +84,6 @@ internal static partial class ColorSelectorLogMessage
     [LoggerMessage(LogLevel.Trace, "{Prefix:l} フォーカスを失いました: 色={Color:l} 有効={Valid}")]
     private static partial void LogLostFocusCore(this ILogger logger, string prefix, string color, bool valid);
 
-    public static void LogLostFocus(this ILogger logger, string color, bool valid)
+    internal static void LogLostFocus(this ILogger logger, string color, bool valid)
         => logger.LogLostFocusCore(Prefix, color, valid);
 }

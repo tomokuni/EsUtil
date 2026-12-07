@@ -55,7 +55,7 @@ graph TD
 | `ColorSelectorItem` | 一覧の 1 件（表示名・適用値・分類・テーマの色の識別子） |
 | `ColorSelectorCategory` | 一覧の項目の分類（`Theme` / `Named` / `Custom`） |
 | `ColorSelectorTabSpec` | 一覧の 1 タブ（題名・識別子・■ の列数・項目・カラーピッカーかどうか。 `IsList` は `Columns <= 0`）。 表示の設定と中身から作り、空のタブは作らない |
-| `LogMessage` | 変更の記録（`設定: 選択色 <旧> → <新>`） |
+| `LogMessage` | 変更の記録（`設定: <設定名> <旧> → <新>`） |
 
 ### 5.1 入力欄（標準のコンボボックス + 現在色の四角）
 
