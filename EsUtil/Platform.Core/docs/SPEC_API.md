@@ -1007,7 +1007,7 @@ SVG アイコンの**読み込み元**を表し、解析結果を共有します
 | `EnumerateKeys()` | キーの一覧 |
 
 - **XML の解釈は `System.Xml.Linq.XDocument` を使います**（要素の入れ子・属性の順序・実体参照の扱いを自前で持たない）。 パス データ（`d` 属性）の解釈は `Svg.SvgPathParser` が担います。
-- **`SvgPathParser.Parse(string? data)`** は `SvgPathFigure` の列を返します（`M` / `L` / `H` / `V` / `C` / `Z` のみ。 未対応のコマンドは空の列）。
+- **`SvgPathParser.Parse(string? data)`** は `SvgPathFigure` の列を返します（直線 `M` / `L` / `H` / `V`、曲線 `C` / `S` / `Q` / `T`、閉じる `Z`。 **2 次ベジェ（`Q` / `T`）は等価な 3 次ベジェへ変換**して返し、未対応のコマンドは空の列）。
 - **`SvgPathRasterizer.Rasterize(IReadOnlyList<SvgPathFigure>, int size, uint argb)`** は図形を `size` × `size` の BGRA8888 画素へ展開します（図形の外接矩形を一辺いっぱいへ広げる）。
 - **解析結果を UI 非依存の形で返す理由**: 各 UI 版は自分の描画 API へ写すだけであり、解析を UI 版へ複製すると片方だけ直したときにアイコンの形がずれます。 **SVG のパス構文を解釈する .NET 標準の API は無い**ため、パス データの解析だけは自前で持ちます（`System.Drawing.Drawing2D` は外部パッケージかつ Windows 限定、WPF の `Geometry.Parse` は UI 依存）。
 

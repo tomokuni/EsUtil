@@ -7,7 +7,10 @@ namespace EsUtil.Platform.Core.Svg;
 /// <b>なぜ自前で解析するか</b>: Fluent System Icons の SVG は 4 つの UI 版が共有するが、WinUI 3 には<br/>
 /// SVG を読む API が無く、XAML の型変換（文字列 → <c>Geometry</c>）はリフレクション経路のため AOT で使えない。<br/>
 /// 本クラスは<b>共有する SVG ファイルを唯一の出所にする</b>ために最小限の部分集合だけを解析する<br/>
-/// （アイコンは <c>M</c> / <c>L</c> / <c>H</c> / <c>V</c> / <c>C</c> / <c>Z</c> だけで構成される）。<br/>
+/// （直線 <c>M</c> / <c>L</c> / <c>H</c> / <c>V</c>、曲線 <c>C</c> / <c>S</c> / <c>Q</c> / <c>T</c>、閉じる <c>Z</c>）。<br/>
+/// <br/>
+/// <b>2 次ベジェは 3 次へ変換する</b>: 図形は線分と 3 次ベジェだけで表すため、<c>Q</c> / <c>T</c> は<br/>
+/// 等価な 3 次ベジェ（制御点を 2/3 の位置へ置く）へ直してから返す。<br/>
 /// <br/>
 /// <b>UI に依存しない形で返す理由</b>: 画素への展開（<see cref="SvgPathRasterizer"/>）と WinUI 3 の<br/>
 /// 形状への変換（<see cref="SvgIconSource"/> と各 UI の <c>IconLoader</c>）が同じ解析結果を使う。 WinUI 3 の <c>PathGeometry</c> の<br/>
@@ -53,7 +56,13 @@ public static class SvgPathParser
         double x = 0, y = 0, startX = 0, startY = 0;
 
         // 直前の 3 次ベジェの第 2 制御点（S の第 1 制御点はこの点の反射）と、直前の 2 次ベジェの制御点
+        double cubicX = 0, cubicY = 0;
+        double quadX = 0, quadY = 0;
+
         SvgPathFigureBuilder? figure = null;
+
+        // 直前のコマンド（大文字）。 S / T の制御点を反射できるかを決める
+        var lastCommand = '\0';
 
         var index = 0;
         while (true)
@@ -151,8 +160,81 @@ public static class SvgPathParser
                         }
 
                         Require(figure).AddCubic(c1x, c1y, c2x, c2y, ex, ey);
+                        cubicX = c2x;
+                        cubicY = c2y;
                         x = ex;
                         y = ey;
+                    }
+
+                    break;
+
+                case 'S':
+                    while (TryReadPoint(data, ref index, out var s2x, out var s2y))
+                    {
+                        if (!TryReadPoint(data, ref index, out var sex, out var sey))
+                        {
+                            throw new FormatException("3 次ベジェの座標が不足しています。");
+                        }
+
+                        if (relative)
+                        {
+                            s2x += x; s2y += y;
+                            sex += x; sey += y;
+                        }
+
+                        // 第 1 制御点は直前の第 2 制御点の現在点に対する反射（直前が 3 次でなければ現在点）
+                        var hasReflection = lastCommand is 'C' or 'S';
+                        var s1x = hasReflection ? (2 * x) - cubicX : x;
+                        var s1y = hasReflection ? (2 * y) - cubicY : y;
+                        Require(figure).AddCubic(s1x, s1y, s2x, s2y, sex, sey);
+                        cubicX = s2x;
+                        cubicY = s2y;
+                        x = sex;
+                        y = sey;
+                    }
+
+                    break;
+
+                case 'Q':
+                    while (TryReadPoint(data, ref index, out var qx, out var qy))
+                    {
+                        if (!TryReadPoint(data, ref index, out var qex, out var qey))
+                        {
+                            throw new FormatException("2 次ベジェの座標が不足しています。");
+                        }
+
+                        if (relative)
+                        {
+                            qx += x; qy += y;
+                            qex += x; qey += y;
+                        }
+
+                        AddQuadratic(Require(figure), x, y, qx, qy, qex, qey);
+                        quadX = qx;
+                        quadY = qy;
+                        x = qex;
+                        y = qey;
+                    }
+
+                    break;
+
+                case 'T':
+                    while (TryReadPoint(data, ref index, out var tex, out var tey))
+                    {
+                        if (relative)
+                        {
+                            tex += x; tey += y;
+                        }
+
+                        // 制御点は直前の制御点の現在点に対する反射（直前が 2 次でなければ現在点）
+                        var hasReflection = lastCommand is 'Q' or 'T';
+                        var tx = hasReflection ? (2 * x) - quadX : x;
+                        var ty = hasReflection ? (2 * y) - quadY : y;
+                        AddQuadratic(Require(figure), x, y, tx, ty, tex, tey);
+                        quadX = tx;
+                        quadY = ty;
+                        x = tex;
+                        y = tey;
                     }
 
                     break;
@@ -166,6 +248,8 @@ public static class SvgPathParser
                 default:
                     throw new FormatException($"未対応のコマンドです: {command}");
             }
+
+            lastCommand = char.ToUpperInvariant(command);
         }
 
         if (figure is not null)
@@ -198,6 +282,28 @@ public static class SvgPathParser
     /// <exception cref="FormatException">先頭の <c>M</c> より前に描画コマンドが現れた場合。</exception>
     private static SvgPathFigureBuilder Require(SvgPathFigureBuilder? figure)
         => figure ?? throw new FormatException("M より前に描画コマンドがあります。");
+
+    /// <summary>2 次ベジェを等価な 3 次ベジェへ直して追加する。</summary>
+    /// <param name="figure">追加先の図形。</param>
+    /// <param name="x">始点の X 座標。</param>
+    /// <param name="y">始点の Y 座標。</param>
+    /// <param name="cx">制御点の X 座標。</param>
+    /// <param name="cy">制御点の Y 座標。</param>
+    /// <param name="ex">終点の X 座標。</param>
+    /// <param name="ey">終点の Y 座標。</param>
+    /// <remarks>
+    /// <b>図形は 3 次ベジェだけで表す</b>: 2 次ベジェを持たせると、画素への展開（<see cref="SvgPathRasterizer"/>）と<br/>
+    /// 各 UI の形状への変換が種別ごとの分岐を持つことになる。 制御点を両端から 2/3 の位置へ置くと形は変わらない。
+    /// </remarks>
+    private static void AddQuadratic(
+        SvgPathFigureBuilder figure, double x, double y, double cx, double cy, double ex, double ey)
+    {
+        var c1x = x + ((2.0 / 3.0) * (cx - x));
+        var c1y = y + ((2.0 / 3.0) * (cy - y));
+        var c2x = ex + ((2.0 / 3.0) * (cx - ex));
+        var c2y = ey + ((2.0 / 3.0) * (cy - ey));
+        figure.AddCubic(c1x, c1y, c2x, c2y, ex, ey);
+    }
 
     /// <summary>区切り文字（空白・カンマ）を読み飛ばす。</summary>
     /// <param name="data">パス データ。</param>
