@@ -6,6 +6,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
+using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
@@ -297,8 +298,16 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             return false;
         }
 
-        await clipboard.SetTextAsync(text).ConfigureAwait(true);
-        return true;
+        try
+        {
+            await clipboard.SetTextAsync(text).ConfigureAwait(true);
+            return true;
+        }
+        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+        {
+            // クリップボードが使用中の場合はコピーできなかったと返す（例外は利用者向けの結果にしない）。
+            return false;
+        }
     }
 
     /// <summary>すべてを選択する。</summary>

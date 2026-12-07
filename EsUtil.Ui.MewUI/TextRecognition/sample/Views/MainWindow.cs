@@ -97,7 +97,8 @@ internal static class MainWindow
             ("選択解除", () => control.ClearSelection()),
             ("最初の語を選択", () => SelectFirstWord()),
             ("選択文字をコピー", () => _ = CopySelectionAsync()),
-            ("1 行で取得", () => text.Text = control.GetText(TextRecognitionMode.SingleLine))));
+            ("1 行で取得", () => text.Text = control.GetText(TextRecognitionMode.SingleLine)),
+            ("表で取得", () => text.Text = control.GetText(TextRecognitionMode.Table))));
         methods.Add(SampleSettings.Buttons(
             ("結果を保存", () => SaveResult()),
             ("結果を読み込む", () => LoadResult()),

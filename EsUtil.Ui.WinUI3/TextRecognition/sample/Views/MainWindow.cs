@@ -104,7 +104,8 @@ public sealed class MainWindow : Window
                     ("選択解除", () => _control.ClearSelection()),
                     ("最初の語を選択", () => SelectFirstWord()),
                     ("選択文字をコピー", () => _ = CopySelectionAsync()),
-                    ("1 行で取得", () => _text.Text = _control.GetText(TextRecognitionMode.SingleLine))),
+                    ("1 行で取得", () => _text.Text = _control.GetText(TextRecognitionMode.SingleLine)),
+                    ("表で取得", () => _text.Text = _control.GetText(TextRecognitionMode.Table))),
                 SampleSettings.Buttons(
                     ("結果を保存", () => SaveResult()),
                     ("結果を読み込む", () => LoadResult()),

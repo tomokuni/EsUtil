@@ -1,3 +1,4 @@
+using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
@@ -276,7 +277,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         => _presentation.GetText(mode, clickPoint);
 
     /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
-    /// <returns>選択があり、クリップボードへ要求を出せた場合は <see langword="true"/>。</returns>
+    /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
     public Task<bool> CopySelectedTextAsync()
     {
         if (!HasSelection)
@@ -290,10 +291,18 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
             return Task.FromResult(false);
         }
 
-        var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
-        package.SetText(text);
-        Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
-        return Task.FromResult(true);
+        try
+        {
+            var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
+            package.SetText(text);
+            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
+            return Task.FromResult(true);
+        }
+        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+        {
+            // クリップボードが使用中の場合はコピーできなかったと返す（例外は利用者向けの結果にしない）。
+            return Task.FromResult(false);
+        }
     }
 
     /// <summary>すべてを選択する。</summary>
