@@ -1,6 +1,7 @@
 using Aprillz.MewUI;
 using Aprillz.MewUI.Rendering;
 using Aprillz.MewUI.Text;
+using EsUtil.Platform.Core.Coord;
 using EsUtil.Ui.MewUI.Interop;
 using EsUtil.Ui.MewUI.Interop.Imaging;
 using DrawingColor = System.Drawing.Color;
@@ -55,7 +56,7 @@ internal static class MewText
     /// <exception cref="InvalidOperationException">グラフィックス バックエンドが登録されていない場合。</exception>
     private static ITextLayout ResolveLayout(IGraphicsContext context, string text, double fontSize)
     {
-        var dpi = (uint)Math.Round(context.DpiScale * 96);
+        var dpi = (uint)Math.Round(DpiScaler.ToDpi(context.DpiScale));
         var key = (text, fontSize, dpi);
         if (s_layouts.TryGetValue(key, out var cached))
         {

@@ -3,6 +3,7 @@ using Aprillz.MewUI.Controls;
 using Aprillz.MewUI.Rendering;
 using Aprillz.MewUI.Text;
 using EsUtil.Platform.Core.Caching;
+using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
@@ -359,7 +360,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
 
         // 実測と描画で同じ DPI を使う（文字の実寸は DPI で変わる）
-        var dpi = (uint)Math.Round(context.DpiScale * 96);
+        var dpi = (uint)Math.Round(DpiScaler.ToDpi(context.DpiScale));
         if (_measuredDpi != dpi)
         {
             _measuredDpi = dpi;
@@ -481,7 +482,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <remarks><b>実測と同じ組版を使う</b>（<see cref="TextRecognitionTextMeasurer.CreateLayout"/> が唯一の入口）。</remarks>
     private static ITextLayout ResolveLayout(IGraphicsContext context, string text, double fontSize)
     {
-        var dpi = (uint)Math.Round(context.DpiScale * 96);
+        var dpi = (uint)Math.Round(DpiScaler.ToDpi(context.DpiScale));
         return s_layouts.GetOrAdd((text, fontSize, dpi));
     }
 
