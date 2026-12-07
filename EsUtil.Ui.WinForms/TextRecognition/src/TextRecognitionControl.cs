@@ -9,7 +9,6 @@ using EsUtil.Ui.WinForms.Interop;
 using EsUtil.Ui.WinForms.Interop.Imaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Drawing2D = System.Drawing.Drawing2D;
 using DrawingBitmap = System.Drawing.Bitmap;
 using DrawingBrush = System.Drawing.SolidBrush;
 using DrawingFont = System.Drawing.Font;
@@ -412,8 +411,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         ArgumentNullException.ThrowIfNull(graphics);
 
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
-        graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
         var state = graphics.Save();
         try
@@ -428,7 +425,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
             if (_image is { } image && _sourceBounds is { } area)
             {
-                graphics.DrawImage(image, area.ToRectangleF());
+                ImageRenderer.DrawScaled(graphics, image, area);
             }
 
             DrawPlan(graphics);
@@ -475,30 +472,15 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         var appearance = _presentation.Appearance;
 
         // 行の下地 → 選択 → 枠線 → 文字（順序は TextRecognitionDrawPlan が定める外部仕様）
-        using (var line = new DrawingBrush(appearance.HighlightColor))
+        var radius = appearance.HighlightCornerRadius;
+        foreach (var item in _plan.Lines)
         {
-            foreach (var item in _plan.Lines)
-            {
-                var rect = item.Bounds.ToRectangleF();
-                var radius = (float)Math.Max(0, appearance.HighlightCornerRadius);
-                if (radius > 0)
-                {
-                    using var path = CreateRoundedRect(rect, radius);
-                    graphics.FillPath(line, path);
-                }
-                else
-                {
-                    graphics.FillRectangle(line, rect);
-                }
-            }
+            GdiFill.RoundRect(graphics, item.Bounds, radius, appearance.HighlightColor);
         }
 
-        using (var selection = new DrawingBrush(SystemColors.Highlight))
+        foreach (var rect in _plan.SelectionRects)
         {
-            foreach (var rect in _plan.SelectionRects)
-            {
-                graphics.FillRectangle(selection, rect.ToRectangleF());
-            }
+            GdiFill.Rect(graphics, rect, SystemColors.Highlight);
         }
 
         if (_plan.BorderThickness > 0)
@@ -506,17 +488,8 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             using var border = new Pen(appearance.BorderColor, (float)_plan.BorderThickness);
             foreach (var item in _plan.Lines)
             {
-                var rect = item.Bounds.ToRectangleF();
-                var radius = (float)Math.Max(0, appearance.HighlightCornerRadius);
-                if (radius > 0)
-                {
-                    using var path = CreateRoundedRect(rect, radius);
-                    graphics.DrawPath(border, path);
-                }
-                else
-                {
-                    graphics.DrawRectangle(border, rect);
-                }
+                using var path = GdiFill.CreateRoundRect(item.Bounds, radius);
+                graphics.DrawPath(border, path);
             }
         }
 
@@ -567,29 +540,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             GraphicsUnit.Pixel);
         _fonts[fontSize] = font;
         return font;
-    }
-
-    /// <summary>角丸の矩形パスを作る。</summary>
-    /// <param name="bounds">矩形。</param>
-    /// <param name="radius">角丸の半径（物理ピクセル）。</param>
-    /// <returns>角丸のパス。</returns>
-    private static Drawing2D.GraphicsPath CreateRoundedRect(RectangleF bounds, float radius)
-    {
-        var resolved = Math.Min(Math.Max(0, radius), Math.Min(bounds.Width, bounds.Height) / 2);
-        var diameter = resolved * 2;
-        var path = new GraphicsPath();
-        if (diameter <= 0)
-        {
-            path.AddRectangle(bounds);
-            return path;
-        }
-
-        path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
-        path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
-        path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
-        path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
-        path.CloseFigure();
-        return path;
     }
 
     /// <summary>マウス押下から文字の選択を始める。</summary>

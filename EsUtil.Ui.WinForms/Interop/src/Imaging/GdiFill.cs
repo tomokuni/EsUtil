@@ -1,3 +1,4 @@
+using System.Drawing.Drawing2D;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Ui.WinForms.Interop.Imaging;
@@ -69,6 +70,7 @@ public static class GdiFill
             graphics.FillRectangle(brush, rect.ToRectangleF());
         }
     }
+
     /// <summary>角丸の矩形を塗る（角丸半径 0 以下は四角形）。</summary>
     /// <param name="graphics">描画先。 null 不可。</param>
     /// <param name="rect">塗る矩形（コア座標）。 幅・高さが 0 以下の場合は塗らない。</param>
@@ -91,15 +93,37 @@ public static class GdiFill
             return;
         }
 
-        var radius = (float)Math.Min(cornerRadius, Math.Min(rect.Width, rect.Height) / 2);
-        var bounds = rect.ToRectangleF();
-        using var path = new System.Drawing.Drawing2D.GraphicsPath();
-        path.AddArc(bounds.Left, bounds.Top, radius * 2, radius * 2, 180, 90);
-        path.AddArc(bounds.Right - (radius * 2), bounds.Top, radius * 2, radius * 2, 270, 90);
-        path.AddArc(bounds.Right - (radius * 2), bounds.Bottom - (radius * 2), radius * 2, radius * 2, 0, 90);
-        path.AddArc(bounds.Left, bounds.Bottom - (radius * 2), radius * 2, radius * 2, 90, 90);
-        path.CloseFigure();
+        using var path = CreateRoundRect(rect, cornerRadius);
         graphics.FillPath(ResolveFill(color), path);
+    }
+
+    /// <summary>角丸の矩形の輪郭を作る（枠線を描くときにも使う）。</summary>
+    /// <param name="rect">矩形（コア座標）。</param>
+    /// <param name="cornerRadius">角丸の半径（DIP）。 0 以下は四角形。</param>
+    /// <returns>輪郭。 破棄は呼び出し側。</returns>
+    /// <remarks>
+    /// <b>輪郭の作り方を 1 か所で決める</b>: 塗りと枠線で弧の置き方が食い違うと、塗った角と線の角がずれる。<br/>
+    /// 角丸の半径は矩形の短辺の半分へクランプする（半径が大きすぎると輪郭が矩形の外へ出る）。
+    /// </remarks>
+    public static GraphicsPath CreateRoundRect(EsRect rect, double cornerRadius)
+    {
+        var path = new GraphicsPath();
+
+        var radius = (float)Math.Min(Math.Max(0, cornerRadius), Math.Min(rect.Width, rect.Height) / 2);
+        if (radius <= 0 || rect.Width <= 0 || rect.Height <= 0)
+        {
+            path.AddRectangle(rect.ToRectangleF());
+            return path;
+        }
+
+        var bounds = rect.ToRectangleF();
+        var diameter = radius * 2;
+        path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+        path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+        path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+        path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+        path.CloseFigure();
+        return path;
     }
 
     /// <summary>塗りのブラシを取得する（色だけを書き換える）。</summary>

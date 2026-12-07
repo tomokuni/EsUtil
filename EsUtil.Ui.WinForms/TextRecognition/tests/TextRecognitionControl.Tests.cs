@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Imaging;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
 
@@ -72,6 +73,23 @@ public sealed class TextRecognitionControlTests
         using var bitmap = Paint(overlay);
 
         Assert.Equal(s_background.ToArgb(), bitmap.GetPixel(100, 100).ToArgb());
+    }
+
+    /// <summary>画像を表示矩形へ描くことを確認する。</summary>
+    [Fact]
+    internal void 画像を表示矩形へ描く()
+    {
+        using var source = EsBitmap.Create(1, 1, DrawingColor.FromArgb(255, 255, 0, 0));
+        source.SetReadOnly();
+        using var image = EsReadOnlyBitmap.FromBitmap(source);
+
+        using var overlay = CreateOverlay(TextRecognitionDrawPlan.Empty);
+        overlay.Source = image;
+        overlay.ImageDisplayRect = new EsRect(0, 0, 200, 200);
+
+        using var bitmap = Paint(overlay);
+
+        Assert.Equal(DrawingColor.FromArgb(255, 255, 0, 0).ToArgb(), bitmap.GetPixel(100, 100).ToArgb());
     }
 
     /// <summary>テスト用の重ね表示を作る（行の下地を緑・背景を暗い色にする）。</summary>

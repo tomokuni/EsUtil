@@ -3,7 +3,6 @@ using DrawingColor = System.Drawing.Color;
 using DrawingCompositingMode = System.Drawing.Drawing2D.CompositingMode;
 using DrawingGraphics = System.Drawing.Graphics;
 using DrawingInterpolationMode = System.Drawing.Drawing2D.InterpolationMode;
-using DrawingPath = System.Drawing.Drawing2D.GraphicsPath;
 using DrawingPixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode;
 using DrawingRectangleF = System.Drawing.RectangleF;
 using DrawingSmoothingMode = System.Drawing.Drawing2D.SmoothingMode;
@@ -280,33 +279,14 @@ internal static class LoupeGraphicsPainter
         using var brush = new DrawingBrush(color);
         if (cornerRadius > 0)
         {
-            using var path = CreateRoundRectPath(bounds, (float)cornerRadius);
+            using var path = GdiFill.CreateRoundRect(
+                new EsRect(bounds.X, bounds.Y, bounds.Width, bounds.Height),
+                cornerRadius);
             graphics.FillPath(brush, path);
             return;
         }
 
         graphics.FillRectangle(brush, bounds);
-    }
-
-    /// <summary>角丸矩形の輪郭を作る。</summary>
-    /// <param name="bounds">矩形（物理ピクセル）。</param>
-    /// <param name="radius">角の半径（物理ピクセル）。</param>
-    /// <returns>角丸矩形の輪郭。 呼び出し側が破棄する。</returns>
-    /// <remarks>
-    /// 半径は矩形の短辺の半分で頭打ちにする（半径が大きすぎると輪郭が矩形の外へ出るため）。
-    /// </remarks>
-    private static DrawingPath CreateRoundRectPath(DrawingRectangleF bounds, float radius)
-    {
-        var limited = Math.Min(radius, Math.Min(bounds.Width, bounds.Height) / 2f);
-        var diameter = limited * 2f;
-
-        var path = new DrawingPath();
-        path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
-        path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
-        path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
-        path.AddArc(bounds.X, bounds.Bottom - diameter, diameter, diameter, 90, 90);
-        path.CloseFigure();
-        return path;
     }
 
     /// <summary>DIP の矩形を物理ピクセルの矩形へ換算する。</summary>
