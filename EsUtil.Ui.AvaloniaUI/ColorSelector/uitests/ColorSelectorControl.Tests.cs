@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using EsUtil.Platform.Core.Palette;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -129,13 +130,13 @@ public class ColorSelectorControlTests
             item => Assert.Matches("^#[0-9A-F]{8}$", item.Value));
     }
 
-    /// <summary>一覧がテーマカラーと色名のタブに分かれることを検証する。</summary>
+    /// <summary>一覧がテーマと色名のタブに分かれることを検証する。</summary>
     /// <remarks>
     /// テーマの色は数が多いため、色名と同じ一覧へ混ぜると目的の色を探しにくい。<br/>
     /// タブで分類を切り替え、一覧はその分類の項目だけを持つ。
     /// </remarks>
     [AvaloniaFact]
-    internal void 一覧はテーマカラーと色名のタブに分かれる()
+    internal void 一覧はテーマと色名のタブに分かれる()
     {
         var control = CreateControl();
         control.ShowRepresentativeTab = false;
@@ -145,7 +146,7 @@ public class ColorSelectorControlTests
         var (tabs, body) = GetTabsAndBody(flyout);
         Assert.Equal(2, tabs.Children.Count);
         Assert.Equal("色名", TabText(tabs.Children[0]));
-        Assert.Equal("テーマカラー", TabText(tabs.Children[1]));
+        Assert.Equal("テーマ", TabText(tabs.Children[1]));
 
         // 開いた直後は色名（色名だけが並ぶ）
         var namedItems = Assert.IsAssignableFrom<IEnumerable<ColorSelectorItem>>(GetVisibleView<ListBox>(body).ItemsSource).ToArray();
@@ -153,7 +154,7 @@ public class ColorSelectorControlTests
         Assert.All(namedItems, item => Assert.Equal(ColorSelectorCategory.Named, item.Category));
         Assert.Contains(namedItems, item => item.Value == "Red");
 
-        // テーマカラーのタブへ切り替えるとテーマの色だけが並ぶ
+        // テーマのタブへ切り替えるとテーマの色だけが並ぶ
         Assert.IsType<ToggleButton>(tabs.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         var themeItems = Assert.IsAssignableFrom<IEnumerable<ColorSelectorItem>>(GetVisibleView<ListBox>(body).ItemsSource).ToArray();
         Assert.NotEmpty(themeItems);
@@ -281,10 +282,10 @@ public class ColorSelectorControlTests
         Assert.Equal(width, GetVisibleView<ListBox>(body).Width);
     }
 
-    /// <summary>タブの列幅がフライアウトの幅へ均等に収まることを検証する。</summary>
-    /// <remarks>表示中のタブへ一覧の幅を均等割りし、題名を省略しない。</remarks>
+    /// <summary>タブの列幅が標準タブの題名の最大幅を最低幅にし、長い題名は実寸へ広げることを検証する。</summary>
+    /// <remarks>最低幅より長いカスタム題名は省略せず、その題名の幅を使う。</remarks>
     [AvaloniaFact]
-    internal void タブの列幅は一覧の幅へ均等割りする()
+    internal void タブの列幅は標準タブの最大幅を最低幅にする()
     {
         var control = CreateControl();
         control.ShowThemeColorTab = false;
@@ -292,33 +293,36 @@ public class ColorSelectorControlTests
         control.ShowPickerTab = true;
         control.CustomTabs =
         [
-            new ColorSelectorCustomTab("代表色１", [new ColorSelectorCustomColor("赤", "#FFDC2626")]),
-            new ColorSelectorCustomTab("代表色２", [new ColorSelectorCustomColor("青", "#FF2563EB")]),
-            new ColorSelectorCustomTab("代表色３", [new ColorSelectorCustomColor("緑", "#FF16A34A")]),
+            new ColorSelectorCustomTab("代表色パレット", [new ColorSelectorCustomColor("赤", "#FFDC2626")]),
+            new ColorSelectorCustomTab("代表", [new ColorSelectorCustomColor("青", "#FF2563EB")]),
         ];
 
         var tabs = control.CreateTabs();
-        Assert.Equal(6, tabs.Count);
+        Assert.Equal(5, tabs.Count);
 
         var width = control.ResolveFlyoutWidth(tabs);
 
-        // タブの行は表示幅へ均等割りする
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
         var (strip, _) = GetTabsAndBody(flyout);
         Assert.Equal(width, strip.Width);
         Assert.Equal(tabs.Count, strip.ColumnDefinitions.Count);
         Assert.All(strip.ColumnDefinitions, column => Assert.Equal(GridUnitType.Pixel, column.Width.GridUnitType));
+        Assert.All(strip.ColumnDefinitions, column => Assert.True(column.Width.Value > 0));
         Assert.All(strip.Children, child => Assert.Equal(double.NaN, Assert.IsType<ToggleButton>(child).Width));
 
-        var columnWidth = strip.ColumnDefinitions.Max(column => column.Width.Value);
-        Assert.All(strip.ColumnDefinitions, column => Assert.Equal(columnWidth, column.Width.Value));
+        // 長いカスタム題名は最低幅より広く、最低幅のタブは同じ幅になる
+        var widths = strip.ColumnDefinitions.Select(column => column.Width.Value).ToArray();
+        Assert.True(widths[0] > widths[1], $"長い題名 {widths[0]} が最低幅 {widths[1]} を超えていない");
+        Assert.All(widths[1..], w => Assert.Equal(widths[1], w));
+
         Assert.All(
             strip.Children,
             child => Assert.NotEqual(
                 TextTrimming.CharacterEllipsis,
                 Assert.IsType<TextBlock>(Assert.IsType<ToggleButton>(child).Content).TextTrimming));
 
-        Assert.True(strip.ColumnDefinitions.Sum(column => column.Width.Value) + ((tabs.Count - 1) * 4) <= width);
+        var sum = strip.ColumnDefinitions.Sum(column => column.Width.Value);
+        Assert.True(sum + ((tabs.Count - 1) * 4) <= width, $"列の合計 {sum} + 間隔が幅 {width} を超える（列 {string.Join(", ", widths)}）");
     }
 
     /// <summary>タブが 5 つでも一覧の幅がフライアウトの実寸に収まることを検証する。</summary>
@@ -362,7 +366,7 @@ public class ColorSelectorControlTests
     /// <summary>カスタム タブの数が増えても一覧の幅がフライアウトの実寸に収まることを検証する。</summary>
     /// <remarks>
     /// カスタム タブは利用者が任意の数だけ足せる（固定ではない）。 数が増えても幅は上限で頭打ちになり、
-    /// 表示中のタブへ一覧の幅を均等割りする。
+    /// 各タブは標準タブの題名の最大幅を下回らない。
     /// </remarks>
     [AvaloniaFact]
     internal void カスタムタブが増えてもフライアウトの実寸に収まる()
@@ -381,7 +385,7 @@ public class ColorSelectorControlTests
 
         var tabs = control.CreateTabs();
 
-        // ヘッドレスではテーマの色を解決できないため、テーマカラーのタブは並ばない（カスタム 8 + 色名 + Picker）
+        // ヘッドレスではテーマの色を解決できないため、テーマのタブは並ばない（カスタム 8 + 色名 + Picker）
         Assert.True(tabs.Count >= 10, $"タブが {tabs.Count} 個しかない");
 
         var width = control.ResolveFlyoutWidth(tabs);
@@ -553,6 +557,35 @@ public class ColorSelectorControlTests
     private static string? TabText(Control tab)
         => Assert.IsType<TextBlock>(Assert.IsType<ToggleButton>(tab).Content).Text;
 
+    /// <summary>一覧の表示切替（リスト表示 / タイル表示）が中身へ反映されることを検証する。</summary>
+    /// <remarks>
+    /// 切替は表示中のタブの中身を作り直す。 タブ定義の列数を更新しないと、表示モードだけが変わって
+    /// 中身が元のまま残る。
+    /// </remarks>
+    [AvaloniaFact]
+    internal void 一覧の表示を切り替えられる()
+    {
+        var control = CreateControl();
+        var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
+        var root = Assert.IsType<StackPanel>(flyout.Content);
+        var (_, body) = GetTabsAndBody(flyout);
+
+        // 代表のタブはタイル表示（格子）
+        Assert.IsType<WrapPanel>(GetVisibleView<WrapPanel>(body));
+
+        var buttons = root.GetVisualDescendants().OfType<ToggleButton>().ToArray();
+
+        var listButton = buttons.First(button => TabText(button) == "リスト表示");
+        listButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.True(listButton.IsChecked);
+        Assert.IsType<ListBox>(GetVisibleView<ListBox>(body));
+
+        var swatchButton = buttons.First(button => TabText(button) == "タイル表示");
+        swatchButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.True(swatchButton.IsChecked);
+        Assert.IsType<WrapPanel>(GetVisibleView<WrapPanel>(body));
+    }
+
     /// <summary>カスタム タブの色名が入力欄（テキスト部）に出ることを検証する。</summary>
     /// <remarks>色コードだけを見比べなくても、意図した色かどうかが分かる。</remarks>
     [AvaloniaFact]
@@ -651,6 +684,113 @@ public class ColorSelectorControlTests
             var isThemeLabel = item.Label.StartsWith("テーマ:", StringComparison.Ordinal);
             Assert.Equal(isThemeLabel, item.Category == ColorSelectorCategory.Theme);
         }
+    }
+
+    /// <summary>一覧の枠線がコンボボックスのドロップダウンと同じ見た目になることを検証する。</summary>
+    /// <remarks>
+    /// 標準のフライアウトは独自の枠線色・地色を使うため、入力欄と並べると食い違う。
+    /// 標準のテンプレートを土台にし、枠線・地色・太さ・角の丸みをコンボボックス側の資源へそろえる。
+    /// </remarks>
+    [AvaloniaFact]
+    internal void 一覧の枠線はコンボボックスのドロップダウンへそろえる()
+    {
+        var control = CreateControl();
+        var window = new Window { Width = 480, Height = 520, Content = control };
+        window.Styles.Add(new FluentTheme());
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
+        var theme = Assert.IsType<Avalonia.Styling.ControlTheme>(flyout.FlyoutPresenterTheme);
+
+        // 標準の FlyoutPresenter のテンプレートを土台にしている
+        Assert.NotNull(theme.BasedOn);
+        Assert.Equal(typeof(FlyoutPresenter), theme.BasedOn!.TargetType);
+
+        var setters = theme.Setters.OfType<Avalonia.Styling.Setter>().ToArray();
+
+        // 枠線の太さと角の丸みは 0 ではない（枠線が描かれる）
+        var borderThickness = Assert.IsType<Thickness>(
+            setters.Single(setter => setter.Property == TemplatedControl.BorderThicknessProperty).Value);
+        Assert.True(borderThickness.Left > 0, "枠線の太さが 0 になっている");
+        var cornerRadius = Assert.IsType<CornerRadius>(
+            setters.Single(setter => setter.Property == TemplatedControl.CornerRadiusProperty).Value);
+        Assert.True(cornerRadius.TopLeft > 0, "角の丸みが 0 になっている");
+
+        // 枠線と地色はコンボボックスのドロップダウンの資源から取る
+        Assert.NotNull(setters.Single(setter => setter.Property == TemplatedControl.BorderBrushProperty).Value);
+        Assert.NotNull(setters.Single(setter => setter.Property == TemplatedControl.BackgroundProperty).Value);
+
+        // 中身の幅を確定させるため、余白だけは 0 にする
+        var padding = setters.Single(setter => setter.Property == TemplatedControl.PaddingProperty);
+        Assert.Equal(new Thickness(0), Assert.IsType<Thickness>(padding.Value));
+
+        window.Close();
+    }
+
+    /// <summary>表示モードの切替ボタンが幅を固定して区画の中央へ置かれることを検証する（WinUI 3 版と同じ）。</summary>
+    /// <remarks>横幅いっぱいへ引き伸ばすと、タブの行と見た目が揃わない。</remarks>
+    [AvaloniaFact]
+    internal void 表示モードのボタンは中央へ置く()
+    {
+        var control = CreateControl();
+        var window = new Window { Width = 480, Height = 520, Content = control };
+        window.Styles.Add(new FluentTheme());
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
+        var root = Assert.IsType<StackPanel>(flyout.Content);
+        var segment = root.Children.OfType<Grid>().First(
+            grid => grid.Children.OfType<ToggleButton>().Any(
+                button => TabText(button) is "リスト表示" or "タイル表示"));
+        var buttons = segment.Children.OfType<ToggleButton>().ToArray();
+        Assert.Equal(2, buttons.Length);
+        Assert.All(buttons, button =>
+        {
+            Assert.Equal(105, button.Width);
+            Assert.Equal(20, button.Height);
+            Assert.Equal(Avalonia.Layout.HorizontalAlignment.Center, button.HorizontalAlignment);
+        });
+
+        // 幅 400 DIP へ並べると、各ボタンは 2 等分した区画の中央（端に接しない）へ来る
+        segment.Measure(new Size(400, double.PositiveInfinity));
+        segment.Arrange(new Rect(0, 0, 400, segment.DesiredSize.Height));
+        Dispatcher.UIThread.RunJobs();
+
+        var list = buttons.First(button => TabText(button) == "リスト表示");
+        var swatch = buttons.First(button => TabText(button) == "タイル表示");
+        Assert.Equal(105, list.Bounds.Width);
+        Assert.Equal(20, list.Bounds.Height);
+        Assert.True(list.Bounds.X > 10, $"左端に接している（X={list.Bounds.X}）");
+        Assert.True(swatch.Bounds.Right < 390, $"右端に接している（Right={swatch.Bounds.Right}）");
+
+        window.Close();
+    }
+
+    /// <summary>タブの高さが WinUI 3 版と同じサイズ感（25 DIP）であることを検証する。</summary>
+    [AvaloniaFact]
+    internal void タブの高さはWinUI3と同じ()
+    {
+        var control = CreateControl();
+        var window = new Window { Width = 480, Height = 520, Content = control };
+        window.Styles.Add(new FluentTheme());
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
+        var (strip, _) = GetTabsAndBody(flyout);
+        strip.Measure(new Size(400, double.PositiveInfinity));
+        strip.Arrange(new Rect(0, 0, 400, strip.DesiredSize.Height));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.All(strip.Children, child =>
+        {
+            var tab = Assert.IsType<ToggleButton>(child);
+            Assert.Equal(22, tab.Bounds.Height);
+        });
+
+        window.Close();
     }
 
     /// <summary>一覧は入力欄（コンボボックス）の左端を揃えて開くことを検証する。</summary>
@@ -877,9 +1017,9 @@ public class ColorSelectorControlTests
 
         var tabs = control.CreateTabs();
 
-        // 並びは「カスタム → 代表色 → 色名 → テーマカラー → Picker」
+        // 並びは「カスタム → 代表 → 色名 → テーマ → Picker」
         Assert.Equal(6, tabs.Count);
-        Assert.Equal(["枠線", "内側", "代表色", "色名", "テーマカラー", "Picker"], tabs.Select(tab => tab.Title));
+        Assert.Equal(["枠線", "内側", "代表", "色名", "テーマ", "Picker"], tabs.Select(tab => tab.Title));
     }
 
     /// <summary>Picker タブだけのときは一覧ではなくピッカーを直接開くことを検証する。</summary>

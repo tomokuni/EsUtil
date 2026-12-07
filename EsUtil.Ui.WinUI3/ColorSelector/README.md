@@ -35,7 +35,7 @@
 
 `ColorSelectorControl` は 1 行の複合コントロールです（基底は `Microsoft.UI.Xaml.Controls.UserControl`）。 中身は標準の **コンボボックス（編集可）** と、その左へ重ねた**現在色の四角**（「■ + 色名」）です。 自前の枠・▼・… は作りません。
 
-- 展開ボタンを押すと、標準の一覧の代わりに**タブ付きの一覧**（`Flyout`）が出ます。 標準タブは **代表色 → 色名 → テーマカラー → Picker**、カスタム タブは標準タブの後ろへ複数追加できます。
+- 展開ボタンを押すと、標準の一覧の代わりに**タブ付きの一覧**（`Popup`）が出ます（開くのは展開ボタンと F4 / Alt+↓ だけです。 入力欄の本文を押しても開きません）。 標準タブは **代表 → 色名 → テーマ → Picker**、カスタム タブは標準タブの後ろへ複数追加できます。
 - **入力欄の文字は四角の右から始まり、四角と上下の中央でそろいます**（四角は 12 DIP・左の余白 7 DIP、文字は左から 24 DIP）。
 - **保存値**は `#AARRGGBB`（アルファが先頭）です。
 - **画面表示**は既定で `{色名または #RRGGBB}+{不透明度%}`（100% なら `+…` を省く）です。 `TextFormat` で `#AARRGGBB` へ切り替えられます。 カスタム タブに登録した色名があるときは、その名前を優先します。
@@ -47,10 +47,10 @@
 - 色名・16 進コードのテキスト入力（入力のたびに解析して反映）
 - **標準のコンボボックス**による入力欄と一覧の表示（自前の枠・▼・… を作らない）
 - **入力欄は「■ + 色名」で表示**（現在色の四角を入力欄の左に重ね、文字はその右から始める。 文字は上下の中央にそろえる）
-- 一覧はタブで切り替える（**代表色 / 色名 / テーマカラー / Picker**。 カスタム タブは標準タブの後ろへ複数追加できる。 色名は色相順 / 色名順）
+- 一覧はタブで切り替える（**代表 / 色名 / テーマ / Picker**。 カスタム タブは標準タブの後ろへ複数追加できる。 色名は色相順 / 色名順）
 - **カスタム タブ**（`CustomTabs`。 題名と色名/色コードを動的に指定。 複数可。 **一覧**と**■ だけを指定した列数で並べた格子**を選べる（列数 0 = 一覧 / 1 以上 = 格子））
 - **カスタム タブの色名を入力欄に表示**（色コードが一致したときに日本語の名前を出す）
-- Picker タブで一覧を閉じ、枠線と背景を持つ別フライアウトへカラーピッカー（`ColorPicker`）をリアルタイム反映で表示する。 OK / キャンセルは表示せず、ピッカーを閉じても一覧は再表示しない
+- Picker タブで一覧を閉じ、枠線と背景を持つ別ポップアップへカラーピッカー（`ColorPicker`）をリアルタイム反映で表示する。 OK / キャンセルは表示せず、ピッカーを閉じても一覧は再表示しない
 - テーマの色の選択と、テーマの変更への追随（選んだテーマの色は明暗・アクセントの変更に追随）
 - **色を確定したときの通知**（`ColorApplied`。 一覧・カラーピッカーで**同じ色を選び直したときも**発生する）
 - 入力の検証（無効な入力はエラー状態になり、フォーカスを外すと最後の有効値へ戻る。 無効な間は現在色の四角を隠す）
@@ -60,7 +60,7 @@
 - タブの表示切替（`ShowCustomTabs` / `ShowRepresentativeTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab`）
 - タブが 1 つだけのときの題名の表示切替（`ShowTabTitles`）
 - 一覧を開いても**コントロールの幅は変わらない**（一覧だけを、タブの行・項目のうち最も広い幅へ広げる。 コントロールの幅は一覧へ引き継がない。 一覧はその幅いっぱいに置くため、垂直スクロール バーは右端に来る）
-- **タブのボタンは表示中のタブへ一覧の幅を均等割りする**（非表示タブを含めず、残りの幅へ配分する）
+- **タブの幅は「代表 / 色名 / テーマ / Picker」の題名の最大幅を最低幅にする**（それを超えるカスタム題名は実寸へ広げ、余りは表示中のタブへ配分する。 非表示タブは含めない。 幅に収まらないときは按分して詰める）
 - **カラーピッカーのタブの選択は覚えない**（WinUI 3 の `ColorPicker` はタブを持たず、スペクトル・スライダー・数値入力を 1 画面に並べる。 覚えるのは一覧の外側のタブだけ）
 - `ILogger` による変更の記録（`Logger` / `LogPrefix`）
 
@@ -118,7 +118,7 @@ Host.Children.Add(color);
 | 色の一覧の並び順 | `ColorSortMode`（`ByName` / `ByHue`） |
 | 入力欄の表記 | `TextFormat`（`NameWithAlpha` / `HexCode`） |
 | 一覧に出す色 | コアの `ColorNames`（Windows 標準の色名。 システム色は含まない）と、UI が提供するテーマの色（`ShowThemeColors` で一覧から外せる） |
-| 一覧のタブ | 標準タブは「代表色 / 色名 / テーマカラー / Picker」。 `ShowRepresentativeTab` / `ShowNamedColorTab` / `ShowThemeColorTab` / `ShowPickerTab` / `ShowCustomTabs` で取捨でき、`CustomTabs`（`ColorSelectorCustomTab` の並び）で標準タブの後ろへ用途ごとのタブを複数足せる。 カスタム タブは `Columns` で色名付きの一覧（`0`）と ■ だけの格子（`1` 以上 = その列数）を選べる。 タブが 1 つだけなら `ShowTabTitles` で題名の行を省ける |
+| 一覧のタブ | 標準タブは「代表 / 色名 / テーマ / Picker」。 `ShowRepresentativeTab` / `ShowNamedColorTab` / `ShowThemeColorTab` / `ShowPickerTab` / `ShowCustomTabs` で取捨でき、`CustomTabs`（`ColorSelectorCustomTab` の並び）で標準タブの後ろへ用途ごとのタブを複数足せる。 カスタム タブは `Columns` で色名付きの一覧（`0`）と ■ だけの格子（`1` 以上 = その列数）を選べる。 タブが 1 つだけなら `ShowTabTitles` で題名の行を省ける |
 | ログの接頭辞 | `LogPrefix`（既定 `[ColorSelector]`） |
 
 一覧と色文字列の規則はコアが単一所有するため、**本コントロールに派生や差し替え点はありません**（3 つの UI で同じ結果にするため）。
@@ -191,7 +191,7 @@ EsUtil.Ui.WinUI3/ColorSelector/
 dotnet test EsUtil.Ui.WinUI3/ColorSelector/tests/EsUtil.Ui.WinUI3.ColorSelector.Tests.csproj
 ```
 
-WinUI のコントロールは XAML ランタイム（`Application`）を必要とするため、テストは**色文字列の規則がコアと一致すること**、**一覧のタブの決め方**（`CreateTabs` / `ShouldShowTabStrip`）、**格子の行数と幅**（`CalculateSwatchRows` / `CalculateSwatchGridWidth`）、**カスタム タブの色名の表示**（`FormatDisplayText` / `ResolveCustomName`）、**入力欄の左の四角の表示**（`TryResolveCurrentColorSwatch` / `TextLeftIndent`）、**確定の通知の扱い**（`PlanItemSelection` / `PlanPickerSelection`）、**一覧の幅と題名幅の決め方**（`ResolveFlyoutWidth` / `ResolveTabColumnWidths` / `MeasureTabTitle`）、**ログ定義**を対象にします。 入力と表示はサンプル アプリと利用側アプリで確認します。
+WinUI のコントロールは XAML ランタイム（`Application`）を必要とするため、テストは**色文字列の規則がコアと一致すること**、**一覧のタブの決め方**（`CreateTabs` / `ShouldShowTabStrip`）、**格子の行数と幅**（`CalculateSwatchRows` / `CalculateSwatchGridWidth`）、**カスタム タブの色名の表示**（`FormatDisplayText` / `ResolveCustomName`）、**入力欄の左の四角の表示**（`TryResolveCurrentColorSwatch` / `TextLeftIndent`）、**確定の通知の扱い**（`PlanItemSelection` / `PlanPickerSelection`）、**一覧の幅と題名幅の決め方**（`ResolvePopupWidth` / `ResolveTabColumnWidths` / `MeasureTabTitle`）、**ログ定義**を対象にします。 入力と表示はサンプル アプリと利用側アプリで確認します。
 
 ---
 

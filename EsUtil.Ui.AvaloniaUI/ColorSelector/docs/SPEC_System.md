@@ -129,7 +129,7 @@ flowchart TB
   - 一覧の幅の決定（`ResolveFlyoutWidth`。 **コントロールの幅は一覧へ引き継がず**、一覧だけをタブの行と内容の広い方へ合わせる）
   - 入力欄の文字と保存値の同期（`OnTextValueChanged`。 プログラムからの `Text` 変更でも発火させるため、`Text` プロパティの変更を購読する）
   - 無効入力の最終有効値復帰（`OnTextLostFocus`）
-  - カラーピッカーの表示（「Picker」タブ → 一覧を閉じ、標準ボーダーと背景を持つ別ポップアップへ `ColorSelectorPickerFactory.CreateContent` を表示。 色の変更をリアルタイム反映し、ポップアップ外で閉じても一覧は再表示しない。 OK / キャンセルは表示しない）
+  - カラーピッカーの表示（「Picker」タブ → 一覧を閉じ、コンボボックスのドロップダウンと同じ枠線と地色を持つ別ポップアップへ `ColorSelectorPickerFactory.CreateContent` を表示。 色の変更をリアルタイム反映し、ポップアップ外で閉じても一覧は再表示しない。 OK / キャンセルは表示しない）
   - 入力欄の余白調整（`ApplyComboLayout`。 左へ現在色の四角の分を確保する）
   - 入力欄の左の**現在色の四角**（`UpdateCurrentColorSwatch`。 無効な入力の間は隠す）
   - 入力欄のツールチップ（色名+不透明度 / `#AARRGGBB` の 2 行）

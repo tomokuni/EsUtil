@@ -84,11 +84,8 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>色の四角の一辺（DIP。 格子のセル）。</summary>
     private const double SwatchCellSize = 32.0;
 
-    /// <summary>代表色の格子の列数。</summary>
-    private const int RepresentativeSwatchColumns = 8;
-
-    /// <summary>色名タブの格子の列数。</summary>
-    private const int NamedSwatchColumns = 8;
+    /// <summary>タイル表示の格子の列数（ポップアップの幅もこの列数分にする）。</summary>
+    private const int TileSwatchColumns = 10;
 
     /// <summary>格子の中の色の四角の一辺（DIP）。</summary>
     private const double SwatchSize = 20.0;
@@ -179,31 +176,31 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>カラーピッカー（自身のドロップダウンを開くためのアンカーを兼ねる）。</summary>
     private readonly ColorPicker _picker;
 
-    /// <summary>ポップアップの下地（テーマの面の色と枠線を開くたびに与える）。</summary>
-    private readonly Border _popupBackground;
-
     /// <summary>ポップアップの中身（タブの行 + 選択中のタブの中身）。</summary>
     private readonly StackPanel _listPanel;
 
-    /// <summary>一覧ウィンドウの根。 中身の下地を持つ。</summary>
-    private readonly Border _listRoot = new()
+    /// <summary>一覧の枠（地色・枠線・角の丸みをコンボボックスと同じにする）。</summary>
+    private readonly Border _popupFrame;
+
+    /// <summary>一覧のポップアップ（MewUI のポップアップ）。</summary>
+    /// <remarks>
+    /// <b>内側の操作で閉じない</b>: <c>StaysOpen = false</c> にすると、ポップアップ内のボタンを押しただけで
+    /// フォーカスが動いて閉じてしまう（実測。 表示モードを切り替えられない）。 閉じる条件は
+    /// 所有ウィンドウの外側の押下と、所有ウィンドウの非アクティブ化で自前に行う。
+    /// </remarks>
+    private readonly Popup _listPopup = new()
     {
-        BorderThickness = 1,
-        BorderBrush = MewColor.FromRgb(0x80, 0x80, 0x80),
-        ClipToBounds = false,
+        StaysOpen = true,
     };
 
-    /// <summary>一覧を載せる枠なしのポップアップ ウィンドウ。</summary>
-    private Window? _listWindow;
+    /// <summary>一覧を閉じる条件を登録した所有ウィンドウ。</summary>
+    private Window? _dismissOwner;
 
-    /// <summary>一覧ウィンドウを表示したかどうか。</summary>
-    private bool _listWindowShown;
-
-    /// <summary>一覧ウィンドウの位置追随先。</summary>
-    private Window? _listWindowOwner;
+    /// <summary>次に届く所有ウィンドウの押下を「外側の押下」として扱わないかどうか（自分の展開ボタン用）。</summary>
+    private bool _suppressOwnerDismiss;
 
     /// <summary>リストと色の四角の格子を切り替えるセグメント。</summary>
-    private readonly StackPanel _viewModeSegment;
+    private readonly Grid _viewModeSegment;
 
     /// <summary>リスト表示のセグメント ボタン。</summary>
     private readonly ToggleButton _listViewButton;
@@ -213,6 +210,18 @@ public sealed class ColorSelectorControl : Grid
 
     /// <summary>入力の反映中かどうか（入力と状態の往復でイベントが循環するのを防ぐ）。</summary>
     private bool _applying;
+
+    /// <summary>色の変更ログを抑止している間かどうか（ピッカーの操作中）。</summary>
+    private bool _suppressColorLog;
+
+    /// <summary>ピッカーを開いた時点の色（閉じたときに 1 回だけ記録する）。</summary>
+    private string? _pickerLogStartColor;
+
+    /// <summary>ピッカーのドロップダウンが開いたことを観測したかどうか。</summary>
+    private bool _pickerOpenObserved;
+
+    /// <summary>ピッカーの開閉を観測している所有ウィンドウ。</summary>
+    private Window? _pickerObservedOwner;
 
     /// <summary>内部ロガー。</summary>
     private ILogger _log = NullLogger.Instance;
@@ -384,7 +393,14 @@ public sealed class ColorSelectorControl : Grid
                 ApplyViewMode(ColorSelectorViewMode.SwatchGrid);
             }
         });
-        _viewModeSegment = new StackPanel().Horizontal().Spacing(2).Children(_listViewButton, _swatchViewButton);
+        // 切替ボタンは 2 等分した区画の中央へ置く（WinUI 3 版と同じ。 横幅いっぱいへ引き伸ばさない）
+        _viewModeSegment = new Grid { Spacing = 2 };
+        _viewModeSegment.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Star });
+        _viewModeSegment.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Star });
+        _viewModeSegment.Add(_listViewButton);
+        _viewModeSegment.Add(_swatchViewButton);
+        Grid.SetColumn(_listViewButton, 0);
+        Grid.SetColumn(_swatchViewButton, 1);
         _viewModeSegment.IsVisible(false);
 
         // 一覧の幅は**行の内容に合わせる**（既定のまま置くと、ポップアップが使える領域の幅いっぱいへ広がる）。
@@ -393,9 +409,9 @@ public sealed class ColorSelectorControl : Grid
         _listPanel.Margin = new Thickness(PopupSidePadding, PopupEdgePadding, PopupSidePadding, PopupEdgePadding);
 
         // 一覧の下地を塗る（透明のままだと、代表色パレットの ■ の間から背後の画面が透ける）。
-        // 色はテーマから取るため、開くたびに設定する（テーマ変更へ追随する）
-        _popupBackground = new Border { Child = _listPanel };
-        _listRoot.Child = _popupBackground;
+        // 地色・枠線・角の丸みは**コンボボックス（のドロップダウン）と同じ**値を開くたびに与える
+        _popupFrame = new Border { Child = _listPanel };
+        _listPopup.Content = _popupFrame;
         ClipToBounds = false;
 
         RefreshList();
@@ -659,7 +675,7 @@ public sealed class ColorSelectorControl : Grid
 
     /// <summary>一覧のポップアップが開いているかを取得する（テストからの検証用）。</summary>
     /// <value>開いている場合 true。</value>
-    internal bool IsListOpen => _listWindowShown && _listWindow is not null;
+    internal bool IsListOpen => _listPopup.IsOpen;
 
     /// <summary>一覧のタブの行が見えているかを取得する（テストからの検証用）。</summary>
     /// <value>タブが 2 つ以上、または <see cref="ShowTabTitles"/> が true の場合 true。</value>
@@ -730,7 +746,11 @@ public sealed class ColorSelectorControl : Grid
             _applying = false;
         }
 
-        _log.LogSettingChanged(nameof(SelectedColor), _selectedColor, normalized);
+        // ピッカーの操作中は変更のたびに記録しない（閉じたときに 1 回だけ記録する）
+        if (!_suppressColorLog)
+        {
+            _log.LogSettingChanged(nameof(SelectedColor), _selectedColor, normalized);
+        }
 
         // **無効な入力は保存値にしない**: 最後の有効値を残す（保存値まで無効な文字列にすると、
         // フォーカスを外したときに戻す先が無くなる。実測）。
@@ -963,7 +983,10 @@ public sealed class ColorSelectorControl : Grid
         }
 
         e.Handled = true;
-        ShowList();
+
+        // 自分の展開ボタンの押下は「外側の押下」として扱わない（閉じてすぐ開き直さない）
+        _suppressOwnerDismiss = true;
+        ToggleList();
     }
 
     /// <summary>キーボードの展開操作（Alt+↓ / F4）でタブ付きのポップアップを出す。</summary>
@@ -1000,7 +1023,9 @@ public sealed class ColorSelectorControl : Grid
     /// <remarks>
     /// <b>開くたびに作り直す</b>: テーマの色は <c>Application.Run</c> 後にしか解決できず、明暗やアクセント色の
     /// 変更にも追随させる必要があるため、構築時に作った一覧をそのまま使わない。<br/>
-    /// <b>タブの中身は選んだものだけを作る</b>: 開いていないタブ（カラーピッカーなど）の内容を作らない。
+    /// <b>タブの中身は選んだものだけを作る</b>: 開いていないタブ（カラーピッカーなど）の内容を作らない。<br/>
+    /// <b>MewUI のポップアップを使う</b>: 外側の押下とフォーカスの移動で閉じ、影も枠も標準の
+    /// ポップアップとして描かれる（自前のウィンドウではフォーカスの移動を検出できなかった）。
     /// </remarks>
     private void ShowList()
     {
@@ -1017,162 +1042,169 @@ public sealed class ColorSelectorControl : Grid
             return;
         }
 
-        // アンカーは**ウィンドウ座標**である（MewUI の Bounds はウィンドウ基準）。 ▼ はコンボボックスの
-        // 右端にあるため、左端を揃えて開く（右端を揃えると一覧が左へ大きくずれる）
-        if (Application.IsRunning)
-        {
-            _popupBackground.Background = Application.Current.Theme.Palette.ControlBackground;
-            _popupBackground.BorderBrush = MewColor.Transparent;
-            _popupBackground.BorderThickness = 0;
-        }
+        ApplyListPopupFrame();
 
         // 前回のタブで確定した大きさが残っていると、より小さいタブが切れるため戻す
-        _popupBackground.Width = double.NaN;
-        _popupBackground.Height = double.NaN;
+        _listPanel.Width = double.NaN;
+        _listPanel.Height = double.NaN;
 
-        ShowListWindow();
+        ShowListPopup();
+
         _log.LogOpenList(_selectedColor);
     }
 
-    /// <summary>一覧ウィンドウを表示する（コントロールの通常レイアウトへ加えない）。</summary>
-    private void ShowListWindow()
+    /// <summary>一覧の枠（地色・枠線・角の丸み）をコンボボックスと同じ値にする。</summary>
+    /// <remarks>
+    /// <b>標準の値を使う</b>: 地色と枠線はテーマのパレット、太さと角の丸みはテーマの寸法
+    /// （<c>ControlBorderThickness</c> / <c>ControlCornerRadius</c>）から取る。
+    /// 入力欄と同じ見た目にするため、独自の色や太さを置かない。
+    /// </remarks>
+    private void ApplyListPopupFrame()
     {
-        if (FindVisualRoot() is not Window owner)
+        if (!Application.IsRunning)
         {
             return;
         }
 
-        var window = EnsureListWindow();
-        _popupBackground.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        var desired = _popupBackground.DesiredSize;
-        window.WindowSize = WindowSize.Fixed(
-            Math.Max(1.0, desired.Width),
-            Math.Max(1.0, desired.Height));
-        ObserveListWindowOwner(owner);
-        PlaceListWindow(owner);
-
-        if (!_listWindowShown)
-        {
-            window.Show(owner);
-            _listWindowShown = true;
-        }
+        var palette = Application.Current.Theme.Palette;
+        var metrics = Application.Current.Theme.Metrics;
+        _popupFrame.Background = palette.ControlBackground;
+        _popupFrame.BorderBrush = palette.ControlBorder;
+        _popupFrame.BorderThickness = metrics.ControlBorderThickness;
+        _popupFrame.CornerRadius = metrics.ControlCornerRadius;
     }
 
-    /// <summary>一覧ウィンドウを用意する。</summary>
-    private Window EnsureListWindow()
+    /// <summary>一覧のポップアップをコンボボックスの直下へ開く。</summary>
+    private void ShowListPopup()
     {
-        if (_listWindow is { } existing)
+        if (_listPopup.IsOpen)
         {
-            return existing;
+            // 開いたまま中身が変わったときは、位置と大きさだけ測り直す
+            _listPopup.MoveTo(ResolveListAnchor(), PopupAnchorSide.Below);
+            return;
         }
 
-        _listWindow = new Window
-        {
-            Borderless = true,
-            BorderThickness = 1,
-            BorderBrush = MewColor.FromRgb(0x80, 0x80, 0x80),
-            Padding = Thickness.Zero,
-            ShowInTaskbar = false,
-            Title = "色選択一覧",
-            Content = _listRoot,
-        };
-        return _listWindow;
+        _listPopup.ShowAt(this, ResolveListAnchor(), PopupAnchorSide.Below);
+        ObserveOwnerForDismiss();
     }
 
-    /// <summary>一覧ウィンドウの位置追随を登録する。</summary>
-    private void ObserveListWindowOwner(Window owner)
+    /// <summary>一覧を閉じる条件（所有ウィンドウの外側の押下・非アクティブ化）を登録する。</summary>
+    /// <remarks>
+    /// <b>ポップアップ内の操作で閉じない</b>: ポップアップは別ウィンドウなので、内側の操作では
+    /// 所有ウィンドウの <c>MouseDown</c> が届かない。 外側の押下と、ウィンドウが非アクティブになったときだけ閉じる。
+    /// </remarks>
+    private void ObserveOwnerForDismiss()
     {
-        if (ReferenceEquals(_listWindowOwner, owner))
+        if (FindVisualRoot() is not Window owner || ReferenceEquals(_dismissOwner, owner))
         {
             return;
         }
 
-        if (_listWindowOwner is { } previous)
-        {
-            previous.FrameRendered -= OnListWindowOwnerFrameRendered;
-            previous.MouseDown -= OnListWindowOwnerMouseDown;
-        }
-
-        _listWindowOwner = owner;
-        owner.FrameRendered += OnListWindowOwnerFrameRendered;
-        owner.MouseDown += OnListWindowOwnerMouseDown;
+        ReleaseOwnerDismiss();
+        _dismissOwner = owner;
+        owner.MouseDown += OnOwnerMouseDown;
+        owner.Deactivated += OnOwnerDeactivated;
     }
 
-    /// <summary>所有ウィンドウが移動したら一覧ウィンドウを置き直す。</summary>
-    private void OnListWindowOwnerFrameRendered()
+    /// <summary>閉じる条件の登録を解除する。</summary>
+    private void ReleaseOwnerDismiss()
     {
-        if (IsListOpen && _listWindowOwner is { } owner)
+        if (_dismissOwner is not { } owner)
         {
-            PlaceListWindow(owner);
+            return;
         }
+
+        owner.MouseDown -= OnOwnerMouseDown;
+        owner.Deactivated -= OnOwnerDeactivated;
+        _dismissOwner = null;
     }
 
-    /// <summary>ポップアップ外を所有ウィンドウで押したら一覧を閉じる。</summary>
-    private void OnListWindowOwnerMouseDown(MouseEventArgs e)
+    /// <summary>所有ウィンドウの外側を押したら一覧を閉じる。</summary>
+    private void OnOwnerMouseDown(MouseEventArgs e)
     {
-        if (IsListOpen)
+        if (_suppressOwnerDismiss)
+        {
+            // 自分の展開ボタンの押下（閉じるか開くかは ToggleList が決める）
+            _suppressOwnerDismiss = false;
+            return;
+        }
+
+        if (_listPopup.IsOpen)
         {
             HideList();
         }
     }
 
-    /// <summary>一覧ウィンドウをコンボボックスの直下へ置く。</summary>
-    private void PlaceListWindow(Window owner)
+    /// <summary>所有ウィンドウが非アクティブになったら一覧を閉じる（別のアプリへ移ったとき）。</summary>
+    private void OnOwnerDeactivated()
     {
-        if (_listWindow is not { } window)
+        if (_listPopup.IsOpen)
+        {
+            HideList();
+        }
+    }
+
+    /// <summary>一覧を開く位置（コンボボックスの真下の線）をウィンドウ座標で求める。</summary>
+    /// <returns>アンカーの矩形。</returns>
+    private Rect ResolveListAnchor()
+    {
+        if (FindVisualRoot() is Window window)
+        {
+            var topLeft = _combo.TranslatePoint(new Point(0, 0), window);
+            return new Rect(
+                topLeft.X,
+                topLeft.Y + Math.Max(1.0, _combo.Bounds.Height),
+                Math.Max(1.0, _combo.Bounds.Width),
+                1);
+        }
+
+        return new Rect(0, Math.Max(1.0, Bounds.Y + Bounds.Height), Math.Max(1.0, Bounds.Width), 1);
+    }
+
+    /// <summary>一覧を閉じる。</summary>
+    private void HideList()
+    {
+        ReleaseOwnerDismiss();
+        if (_listPopup.IsOpen)
+        {
+            _listPopup.Close();
+        }
+    }
+
+    /// <summary>表示モードを切り替える（代表・色名・カスタム タブが対象）。</summary>
+    /// <param name="mode">リストまたは色の四角の格子。</param>
+    /// <remarks>
+    /// <b>タブ定義の列数も書き換える</b>: 中身はタブ定義の列数から作るため、表示モードだけを変えると
+    /// 切替が反映されない（タイル表示のまま残る）。
+    /// </remarks>
+    internal void ApplyViewMode(ColorSelectorViewMode mode)
+    {
+        var index = _tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
+        if (index < 0 || index >= _tabSlots.Count)
         {
             return;
         }
 
-        var x = owner.Position.X + _combo.Bounds.X;
-        var y = owner.Position.Y + _combo.Bounds.Y + _combo.Bounds.Height;
-        window.MoveTo((int)Math.Round(x), (int)Math.Round(y));
-    }
-
-    /// <summary>一覧ウィンドウを閉じる。</summary>
-    private void HideList()
-    {
-        if (_listWindowOwner is { } owner)
-        {
-            owner.FrameRendered -= OnListWindowOwnerFrameRendered;
-            owner.MouseDown -= OnListWindowOwnerMouseDown;
-            _listWindowOwner = null;
-        }
-
-        if (_listWindowShown)
-        {
-            _listWindow?.Hide();
-            _listWindowShown = false;
-        }
-    }
-
-    /// <summary>表示モードを切り替える（代表色または色名タブだけが対象）。</summary>
-    /// <param name="mode">リストまたは色の四角の格子。</param>
-    private void ApplyViewMode(ColorSelectorViewMode mode)
-    {
-        if (string.Equals(_listTabKey, "representative", StringComparison.Ordinal))
+        var tab = _tabs[index];
+        var isGrid = mode == ColorSelectorViewMode.SwatchGrid;
+        if (string.Equals(tab.Key, "representative", StringComparison.Ordinal))
         {
             _representativeViewMode = mode;
+            _tabs[index] = new ColorSelectorTabSpec(tab.Title, tab.Key, isGrid ? TileSwatchColumns : 0, tab.Items);
         }
-        else if (string.Equals(_listTabKey, "named", StringComparison.Ordinal))
+        else if (string.Equals(tab.Key, "named", StringComparison.Ordinal))
         {
             _namedViewMode = mode;
+            _tabs[index] = new ColorSelectorTabSpec(tab.Title, tab.Key, isGrid ? TileSwatchColumns : 0, tab.Items);
         }
-        else if (_listTabKey?.StartsWith("custom:", StringComparison.Ordinal) == true)
+        else if (tab.Key.StartsWith("custom:", StringComparison.Ordinal))
         {
-            var customIndex = _tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
-            if (customIndex >= 0)
-            {
-                var tab = _tabs[customIndex];
-                _tabs[customIndex] = new ColorSelectorTabSpec(
-                    tab.Title,
-                    tab.Key,
-                    mode == ColorSelectorViewMode.SwatchGrid
-                        ? tab.Columns > 0 ? tab.Columns : 8
-                        : 0,
-                    tab.Items,
-                    tab.IsPicker);
-            }
+            _tabs[index] = new ColorSelectorTabSpec(
+                tab.Title,
+                tab.Key,
+                isGrid ? tab.Columns > 0 ? tab.Columns : 8 : 0,
+                tab.Items,
+                tab.IsPicker);
         }
         else
         {
@@ -1182,22 +1214,42 @@ public sealed class ColorSelectorControl : Grid
         _switchingViewModes = true;
         try
         {
-            _listViewButton.IsChecked(mode == ColorSelectorViewMode.List);
-            _swatchViewButton.IsChecked(mode == ColorSelectorViewMode.SwatchGrid);
+            _listViewButton.IsChecked(!isGrid);
+            _swatchViewButton.IsChecked(isGrid);
         }
         finally
         {
             _switchingViewModes = false;
         }
 
-        var index = _tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
-        if (index < 0 || index >= _tabSlots.Count)
+        _tabSlots[index].Clear();
+        _tabSlots[index].Add(CreateTabView(_tabs[index], _listWidth));
+
+        RefreshOpenListLayout();
+    }
+
+    /// <summary>開いている一覧の中身の大きさが変わったときに、ポップアップの大きさを測り直す。</summary>
+    /// <remarks>
+    /// <b>測り直さないと下が切れる</b>: ポップアップは開いたときの大きさのままなので、より高いタブへ
+    /// 切り替えると下端が切れ、より低いタブへ切り替えると余白が残る（実測）。<br/>
+    /// <b>閉じて開き直さない</b>: 押下の処理の途中で閉じると一覧ごと消える（実測）。 開いたまま
+    /// <see cref="Popup.MoveTo"/> で測り直す。
+    /// </remarks>
+    private void RefreshOpenListLayout()
+    {
+        if (!_listPopup.IsOpen)
         {
             return;
         }
 
-        _tabSlots[index].Clear();
-        _tabSlots[index].Add(CreateTabView(_tabs[index], _listWidth));
+        // 前のタブで確定した大きさを戻してから測り直す（残っていると中身の実寸が使われない）
+        _listPanel.Width = double.NaN;
+        _listPanel.Height = double.NaN;
+        _tabStrip.InvalidateMeasure();
+        _body.InvalidateMeasure();
+        _listPanel.InvalidateMeasure();
+        _popupFrame.InvalidateMeasure();
+        _listPopup.MoveTo(ResolveListAnchor(), PopupAnchorSide.Below);
     }
 
     /// <summary>開いている一覧の表示モードを変えたときに、中身だけを作り直す。</summary>
@@ -1334,8 +1386,8 @@ public sealed class ColorSelectorControl : Grid
                 .ToList();
             if (representative.Count > 0)
             {
-                var columns = RepresentativeViewMode == ColorSelectorViewMode.SwatchGrid ? RepresentativeSwatchColumns : 0;
-                tabs.Add(new ColorSelectorTabSpec("代表色", "representative", columns, representative));
+                var columns = RepresentativeViewMode == ColorSelectorViewMode.SwatchGrid ? TileSwatchColumns : 0;
+                tabs.Add(new ColorSelectorTabSpec("代表", "representative", columns, representative));
             }
         }
 
@@ -1345,7 +1397,7 @@ public sealed class ColorSelectorControl : Grid
             var named = items.Where(item => item.Category == ColorSelectorCategory.Named).ToList();
             if (named.Count > 0)
             {
-                var columns = NamedViewMode == ColorSelectorViewMode.SwatchGrid ? NamedSwatchColumns : 0;
+                var columns = NamedViewMode == ColorSelectorViewMode.SwatchGrid ? TileSwatchColumns : 0;
                 tabs.Add(new ColorSelectorTabSpec("色名", "named", columns, named));
             }
         }
@@ -1355,7 +1407,7 @@ public sealed class ColorSelectorControl : Grid
             var theme = items.Where(item => item.Category == ColorSelectorCategory.Theme).ToList();
             if (theme.Count > 0)
             {
-                tabs.Add(new ColorSelectorTabSpec("テーマカラー", "theme", 0, theme));
+                tabs.Add(new ColorSelectorTabSpec("テーマ", "theme", 0, theme));
             }
         }
 
@@ -1401,6 +1453,10 @@ public sealed class ColorSelectorControl : Grid
             MaxHeight = ListMaxHeight,
             ItemTemplate = _itemTemplate,
             ItemsSource = ItemsView.Create(tab.Items),
+
+            // 横スクロールは使わない（縦のスクロール バーが出ると表示幅が縮み、
+            // わずかな差で横スクロール バーが現れて最後の行が隠れる。幅は行の実寸から決めている）
+            HorizontalScroll = ScrollMode.Disabled,
         };
         list.SelectionChanged += _ => ApplyListSelection(list);
         return list;
@@ -1505,6 +1561,7 @@ public sealed class ColorSelectorControl : Grid
                 hidden.IsVisible(false);
             }
 
+            RefreshOpenListLayout();
             return;
         }
 
@@ -1565,6 +1622,10 @@ public sealed class ColorSelectorControl : Grid
         {
             SelectCurrent(list, tab.Items);
         }
+
+        // タブごとに中身の高さが違うため、開いている一覧を測り直す
+        // （測り直さないと、より高いタブへ切り替えたときに下端が切れる。実測）
+        RefreshOpenListLayout();
     }
 
     /// <summary>タブが押されたときに切り替える（自分で書いた通知は無視する）。</summary>
@@ -1602,7 +1663,7 @@ public sealed class ColorSelectorControl : Grid
     /// </remarks>
     private void OpenPicker()
     {
-        if (FindVisualRoot() is not Window)
+        if (FindVisualRoot() is not Window owner)
         {
             return;
         }
@@ -1620,11 +1681,81 @@ public sealed class ColorSelectorControl : Grid
         // **一覧を閉じてからピッカーを開く**: 2 つのポップアップを重ねると、後から開いた側が
         // 入力を受け取れず**操作できなくなる**。 一覧は閉じ、ピッカーを閉じても一覧へ戻さない。
         HideList();
+        _pickerLogStartColor = _selectedColor;
+        _pickerOpenObserved = false;
+        ObservePickerClose(owner);
         OpenPickerDeferred();
 
         // ピッカーを開いたことを残す（一覧を開いたログと対。 他 UI と同じ書式）
         _log.LogOpenPicker(_selectedColor);
 
+    }
+
+    /// <summary>ピッカーのドロップダウンが閉じたことを観測する（所有者の描画ごとに状態を見る）。</summary>
+    /// <param name="owner">所有ウィンドウ。</param>
+    /// <remarks>
+    /// <b>開閉の通知が無い</b>: MewUI の <c>ColorPicker</c> は <c>IsDropDownOpen</c> の変化を通知しないため、
+    /// 所有者の描画（<see cref="Window.FrameRendered"/>）のたびに状態を見て、開いた後の閉じを 1 回だけ拾う。
+    /// </remarks>
+    private void ObservePickerClose(Window owner)
+    {
+        if (ReferenceEquals(_pickerObservedOwner, owner))
+        {
+            return;
+        }
+
+        if (_pickerObservedOwner is { } previous)
+        {
+            previous.FrameRendered -= OnPickerFrameRendered;
+        }
+
+        _pickerObservedOwner = owner;
+        owner.FrameRendered += OnPickerFrameRendered;
+    }
+
+    /// <summary>ピッカーの開閉を描画ごとに見て、閉じたときに 1 回だけ記録する。</summary>
+    private void OnPickerFrameRendered()
+    {
+        if (_pickerLogStartColor is null)
+        {
+            return;
+        }
+
+        if (_picker.IsDropDownOpen)
+        {
+            _pickerOpenObserved = true;
+            return;
+        }
+
+        // 開く前の描画で閉じているのを見ても、まだ操作は始まっていない
+        if (!_pickerOpenObserved)
+        {
+            return;
+        }
+
+        if (_pickerObservedOwner is { } owner)
+        {
+            owner.FrameRendered -= OnPickerFrameRendered;
+            _pickerObservedOwner = null;
+        }
+
+        LogPickerClosed();
+    }
+
+    /// <summary>ピッカーを閉じたときに、その操作での色の変更を 1 回だけ記録する。</summary>
+    /// <remarks>
+    /// <b>操作の単位で記録する</b>: ピッカーは色を動かすたびに値が変わるため、変更のたびに記録すると
+    /// ログが多すぎる。 開いた時点の色から閉じた時点の色への変化を 1 行で残す（変化が無ければ出さない）。
+    /// </remarks>
+    private void LogPickerClosed()
+    {
+        if (_pickerLogStartColor is { } start)
+        {
+            _log.LogSettingChanged(nameof(SelectedColor), start, _selectedColor);
+        }
+
+        _pickerLogStartColor = null;
+        _pickerOpenObserved = false;
     }
 
     /// <summary>一覧の閉鎖処理の後へピッカーのドロップダウンを回す。</summary>
@@ -1661,7 +1792,18 @@ public sealed class ColorSelectorControl : Grid
             return;
         }
 
-        ApplyColor(ColorString.ToArgbHex(DrawingColor.FromArgb(color.A, color.R, color.G, color.B)), raiseChanged: true);
+        // 変更のたびに記録すると多すぎるため、記録はピッカーを閉じたときの 1 回だけにする
+        _suppressColorLog = true;
+        try
+        {
+            ApplyColor(
+                ColorString.ToArgbHex(DrawingColor.FromArgb(color.A, color.R, color.G, color.B)),
+                raiseChanged: true);
+        }
+        finally
+        {
+            _suppressColorLog = false;
+        }
     }
 
     /// <summary>一覧のタブを作る。</summary>
@@ -1675,36 +1817,48 @@ public sealed class ColorSelectorControl : Grid
     private static ToggleButton CreateCategoryTab(string text) => new ToggleButton
     {
         Padding = new Thickness(4, 2),
+        Height = CategoryTabHeight,
+        MinHeight = CategoryTabHeight,
         HorizontalAlignment = HorizontalAlignment.Stretch,
     }.Content(new TextBlock
     {
         Text = text,
         FontSize = CategoryTabFontSize,
         HorizontalAlignment = HorizontalAlignment.Stretch,
+        VerticalAlignment = VerticalAlignment.Center,
         TextAlignment = TextAlignment.Center,
     });
 
-    /// <summary>リストと色の四角の格子を切り替えるセグメント ボタンを作る。</summary>
+    /// <summary>リストと色の四角の格子を切り替えるセグメント ボタンを作る（WinUI 3 版と同じ寸法）。</summary>
     /// <param name="text">ボタンの文言。</param>
     /// <returns>セグメント ボタン。</returns>
     internal static ToggleButton CreateViewModeButton(string text) => new ToggleButton
     {
         Width = ViewModeButtonWidth,
         MinWidth = ViewModeButtonWidth,
+        Height = ViewModeButtonHeight,
+        MinHeight = ViewModeButtonHeight,
         Padding = new Thickness(6, 2),
-        HorizontalAlignment = HorizontalAlignment.Stretch,
+        HorizontalAlignment = HorizontalAlignment.Center,
     }.Content(new TextBlock
     {
         Text = text,
         FontSize = CategoryTabFontSize,
         HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center,
     });
 
     /// <summary>タブの文言の文字サイズ（DIP。 5 つ並べても「テーマカラー」が収まる大きさ）。</summary>
     private const double CategoryTabFontSize = 11;
 
-    /// <summary>リスト表示とタイル表示の切替ボタンの幅（DIP）。</summary>
-    private const double ViewModeButtonWidth = 84;
+    /// <summary>タブの高さ（DIP。 WinUI 3 版と同じサイズ感にそろえる）。</summary>
+    private const double CategoryTabHeight = 22;
+
+    /// <summary>リスト表示とタイル表示の切替ボタンの幅（DIP。 WinUI 3 版と同じ）。</summary>
+    private const double ViewModeButtonWidth = 105;
+
+    /// <summary>リスト表示とタイル表示の切替ボタンの高さ（DIP。 WinUI 3 版と同じ）。</summary>
+    private const double ViewModeButtonHeight = 20;
 
     /// <summary>一覧（ポップアップ）の幅を求める。</summary>
     /// <param name="tabs">開くタブ。</param>
@@ -1741,6 +1895,10 @@ public sealed class ColorSelectorControl : Grid
             width = Math.Max(width, tabWidth);
         }
 
+        // **タイル表示の 10 列分を下限にする**: 表示モードを切り替えても一覧の幅が変わらない
+        // （リスト表示にすると幅が縮み、タブの題名が窮屈になる。実測）
+        width = Math.Max(width, SwatchCellSize * TileSwatchColumns);
+
         foreach (var tab in tabs)
         {
             if (tab.IsPicker)
@@ -1764,9 +1922,22 @@ public sealed class ColorSelectorControl : Grid
 
     }
 
+    /// <summary>タブ 1 つ分の最小幅（DIP。 文言が読める下限）。</summary>
+    internal const double MinTabWidth = 56;
+
+    /// <summary>標準タブの題名（タブの最低幅を決める）。</summary>
+    private static readonly string[] s_standardTabTitles = ["代表", "色名", "テーマ", "Picker"];
+
+    /// <summary>標準タブの題名のうち最も広い幅（すべてのタブの最低幅）。</summary>
+    private static readonly Lazy<double> s_standardTabMinWidth =
+        new(static () => s_standardTabTitles.Max(MeasureTabTitle));
+
     /// <summary>タブの題名の実寸に合う行幅を求める。</summary>
     /// <param name="tabs">並べるタブ。</param>
     /// <returns>題名と間隔を含む幅（DIP）。</returns>
+    /// <remarks>
+    /// <b>各タブは標準タブの題名の最大幅を下回らない</b>: それを超えるカスタム題名は実寸（Fit 幅）へ広げる。
+    /// </remarks>
     private static double ResolveTabStripWidth(IReadOnlyList<ColorSelectorTabSpec> tabs)
     {
         if (tabs.Count == 0)
@@ -1774,14 +1945,25 @@ public sealed class ColorSelectorControl : Grid
             return 0;
         }
 
-        var columnWidth = tabs.Max(tab => MeasureTabTitle(tab.Title));
-        return (tabs.Count * columnWidth) + ((tabs.Count - 1) * TabSpacing);
+        var minimum = s_standardTabMinWidth.Value;
+        var total = 0.0;
+        foreach (var tab in tabs)
+        {
+            total += Math.Max(minimum, MeasureTabTitle(tab.Title));
+        }
+
+        return total + ((tabs.Count - 1) * TabSpacing);
     }
 
-    /// <summary>表示中のタブへ一覧の幅を均等割りする。</summary>
+    /// <summary>タブごとの列幅を求める（最低幅を確保し、余りを均等に配る）。</summary>
     /// <param name="tabs">並べるタブ。</param>
     /// <param name="width">一覧の幅（DIP）。</param>
     /// <returns>タブごとの列幅（DIP）。</returns>
+    /// <remarks>
+    /// <b>標準タブの題名の最大幅を最低幅にする</b>: どのタブもその幅を下回らない。<br/>
+    /// <b>長いカスタム題名は実寸へ広げる</b>: 最低幅を超える題名は省略せず、その幅を使う。<br/>
+    /// <b>上限の幅に収まらないときは按分して詰める</b>: はみ出すとタブが一覧の外へ描かれる。
+    /// </remarks>
     internal static IReadOnlyList<double> ResolveTabColumnWidths(IReadOnlyList<ColorSelectorTabSpec> tabs, double width)
     {
         if (tabs.Count == 0)
@@ -1789,8 +1971,39 @@ public sealed class ColorSelectorControl : Grid
             return [];
         }
 
-        var columnWidth = Math.Max(1, (width - ((tabs.Count - 1) * TabSpacing)) / tabs.Count);
-        return [.. Enumerable.Repeat(columnWidth, tabs.Count)];
+        var minimum = s_standardTabMinWidth.Value;
+        var widths = new double[tabs.Count];
+        var total = 0.0;
+        for (var i = 0; i < tabs.Count; i++)
+        {
+            widths[i] = Math.Max(minimum, MeasureTabTitle(tabs[i].Title));
+            total += widths[i];
+        }
+
+        var remaining = width - total - ((tabs.Count - 1) * TabSpacing);
+        if (remaining > 0)
+        {
+            var share = remaining / tabs.Count;
+            for (var i = 0; i < widths.Length; i++)
+            {
+                widths[i] += share;
+            }
+        }
+        else if (remaining < 0)
+        {
+            // 上限の幅に収まらないときは按分して詰める（はみ出すとタブが一覧の外へ描かれる）
+            var available = width - ((tabs.Count - 1) * TabSpacing);
+            if (available > 0)
+            {
+                var factor = available / total;
+                for (var i = 0; i < widths.Length; i++)
+                {
+                    widths[i] *= factor;
+                }
+            }
+        }
+
+        return widths;
     }
 
     /// <summary>タブの題名に必要な幅（DIP）を求める。</summary>
