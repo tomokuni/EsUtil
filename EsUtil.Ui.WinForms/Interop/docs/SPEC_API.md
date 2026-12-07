@@ -29,6 +29,7 @@ Windows Forms と EsUtil の型の相互変換が提供する公開 API です�
 | `EsWindowStateInterop` | `EsWindowState` ↔ `FormWindowState` |
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ WinForms のウィンドウ ハンドル |
 | `MonitorDpi` | モニター単位の DPI（`GetDpiForMonitor`）。 照会先（`IMonitorDpi`）を差し替えられる |
+| `SvgPathInterop` | SVG の図形（コアの `SvgPathParser` の解析結果）→ `System.Drawing.Drawing2D.GraphicsPath`（塗りは `FillMode.Winding`） |
 | `EsWindowPlacementMath`（コア） | 設定の物理ピクセル ↔ WinForms の DIP の換算 |
 
 ### 2.2 部分名前空間

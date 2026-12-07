@@ -30,6 +30,7 @@ UI フレームワーク非依存の値型と抽象は `EsUtil.Platform.Core` �
 | `Imaging.ImageView` | 画像を描く表示ビュー（`Control` + `OnPaint`） |
 | `Imaging.ImageRenderer` | コアの画像を GDI+ で描く |
 | `Imaging.GdiFill` / `GdiText` / `GdiLabel` | GDI+ の塗り（角丸の輪郭を含む）・文字・ラベル |
+| `SvgPathInterop` | SVG の図形（コアの解析結果）→ `GraphicsPath` |
 | `EsImageDrawMath`（コア） | 配置の矩形の純粋計算 |
 | `EsImageDrawMode`（コア） | 配置の仕方（`Fill` / `Uniform`） |
 
