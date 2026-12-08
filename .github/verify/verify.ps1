@@ -600,8 +600,19 @@ if (-not $SkipTests) {
     Add-Result $testLabel ($failed -eq 0 -and $passed -gt 0 -and $testExit -eq 0) "合格 $passed / 失敗 $failed / $projects プロジェクト / 終了コード $testExit"
     Add-SectionTiming $testLabel
     if ($failed -gt 0) {
-        # 失敗したテスト名を出す（合計だけでは原因を特定できない）
-        $testText -split "`r?`n" | Where-Object { $_ -match '^\s*(失敗|Failed)\s+\S' } | Select-Object -First 10 | ForEach-Object { "      $($_.Trim())" }
+        # 失敗したテストの詳細を出す（名前だけでは原因を特定できない。 エラー メッセージとスタックを含める）。
+        # 出力が長くなりすぎないよう、先頭の 3 件までにする。
+        $lines = @($testText -split "`r?`n")
+        $shown = 0
+        for ($i = 0; $i -lt $lines.Count -and $shown -lt 3; $i++) {
+            if ($lines[$i] -notmatch '^\s*(失敗|Failed)\s+\S') { continue }
+            $shown++
+            $end = [Math]::Min($i + 12, $lines.Count - 1)
+            for ($j = $i; $j -le $end; $j++) {
+                if ($lines[$j].Trim()) { "      $($lines[$j].Trim())" }
+            }
+            $i = $end
+        }
     }
 
     if ($Coverage) {
