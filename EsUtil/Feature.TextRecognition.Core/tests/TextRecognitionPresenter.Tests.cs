@@ -340,6 +340,70 @@ public sealed class TextRecognitionPresenterTests
         Assert.Equal(2, plan.SelectionRects.Length);
     }
 
+    /// <summary>ドラッグ中に行の帯の外へ出ても、選択がポインターへ付いてくることを確認する。</summary>
+    /// <remarks>
+    /// 行の内側だけを対象にすると、斜めにドラッグしたときに選択が途中で止まり、
+    /// ポインターの位置と選択の範囲が食い違う（実測 2026-12-09: 行の高さ 14 DIP の帯を
+    /// 4 DIP 外れただけで選択が止まった）。
+    /// </remarks>
+    [Fact]
+    internal void ExtendSelection_follows_pointer_outside_line_band()
+    {
+        var presenter = new TextRecognitionPresenter();
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+        presenter.Measurer = new FixedWidthMeasurer();
+        presenter.SetDocument(document);
+        presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
+
+        // 行の内側（表示 X 20〜80・Y 40〜60 の中央）から選択を始める
+        Assert.True(presenter.BeginSelection(new EsPoint(25, 50)));
+
+        // 文字の帯（Y 40〜60）から下へ 20 DIP 外れた位置でも、近い行へ寄せて広げる
+        presenter.ExtendSelection(new EsPoint(65, 75));
+
+        Assert.Equal(new TextRecognitionTextPosition(0, 4), presenter.Selection.GetValueOrDefault().End);
+    }
+
+    /// <summary>ドラッグ中に行の左右の外へ出たときは、行の端へ丸めることを確認する。</summary>
+    [Fact]
+    internal void ExtendSelection_clamps_at_line_edges()
+    {
+        var presenter = new TextRecognitionPresenter();
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+        presenter.Measurer = new FixedWidthMeasurer();
+        presenter.SetDocument(document);
+        presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
+
+        Assert.True(presenter.BeginSelection(new EsPoint(25, 50)));
+
+        // 行の右外（表示 X 150）
+        presenter.ExtendSelection(new EsPoint(150, 50));
+        Assert.Equal(new TextRecognitionTextPosition(0, 4), presenter.Selection.GetValueOrDefault().End);
+
+        // 行の左外（表示 X 0）
+        presenter.ExtendSelection(new EsPoint(0, 50));
+        Assert.Equal(new TextRecognitionTextPosition(0, 0), presenter.Selection.GetValueOrDefault().Start);
+    }
+
+    /// <summary>画像の表示矩形の外へ出たときは選択を広げないことを確認する。</summary>
+    [Fact]
+    internal void ExtendSelection_keeps_range_outside_image()
+    {
+        var presenter = new TextRecognitionPresenter();
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+        presenter.Measurer = new FixedWidthMeasurer();
+        presenter.SetDocument(document);
+        presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
+
+        Assert.True(presenter.BeginSelection(new EsPoint(25, 50)));
+        presenter.ExtendSelection(new EsPoint(65, 50));
+        var before = presenter.Selection;
+
+        presenter.ExtendSelection(new EsPoint(65, 400));
+
+        Assert.Equal(before, presenter.Selection);
+    }
+
     /// <summary>文字の実寸を文字数で按分することを確認する（測る仕組みが無いときの近似）。</summary>
     [Fact]
     internal void Estimate_distributes_offsets_evenly()

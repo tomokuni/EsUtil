@@ -44,7 +44,7 @@
 - **外観の指定**: `Appearance`（`TextRecognitionAppearance`）で色・枠線の太さを指定します（既定は `TextRecognitionAppearance.Default`）。
 - **角丸ハイライトと透明度**: 認識ハイライトを角丸で描き、ハイライト色・テキスト色のアルファ値で透明度を指定します。
 - **文字の選択とコピー**: マウスのドラッグとダブルクリックで選び、複数行の選択にも対応し、Ctrl+Cまたは選択ハイライト上のコンテキストメニューの「コピー」で選択文字をコピーします。
-- **文字を読める形で置く**: 行の領域の内側へ、計画の `TextX` / `TextY` から描きます（位置はコアが実測して決めるため、UI 側で中央へ寄せません）。 コントロール自身が `ITextRecognitionTextMeasurer` を実装します（描画と同じ仕組みで測るため、選択の範囲と文字が一致します）。
+- **文字を読める形で置く**: 行の領域の内側へ、計画の `TextX` / `TextY` から描きます（位置はコアが実測して決めるため、UI 側で中央へ寄せません）。 コントロール自身が `ITextRecognitionTextMeasurer` を実装します（描画と同じ `TextBlock` で測るため、選択の範囲と文字が一致します）。 **文字の境界は「全体の幅 - 後ろ側の文字列の幅」で求めます**（1 文字ずつ測った幅の合計は、文字の間の詰め・空白の幅の差が積み上がり、選択の端が字の途中に落ちます。 実測 2026-12-09）。
 - **選択と文字列**: `Selection` / `BeginSelection` / `ExtendSelection` / `SelectWordAt` / `SelectAll` / `ClearSelection` と `GetText`（選択が無ければ全体）を持ちます。
 - **保存と読み込み**: `SaveForImage` / `TryLoadForImage`（`<画像名>.ocr.json`）。
 - **行が無ければ何もしない**: `Plan` が空の場合は描画しません。

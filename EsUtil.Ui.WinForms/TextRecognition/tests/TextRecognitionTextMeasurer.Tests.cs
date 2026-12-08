@@ -43,6 +43,37 @@ public sealed class TextRecognitionTextMeasurerTests
         using var overlay = new TextRecognitionControl();
         Assert.Equal(0, overlay.Measure("", 20).Length);
     }
+
+    /// <summary>文字の境界が「先頭からの幅」と一致することを確認する。</summary>
+    /// <remarks>
+    /// 文字 <c>i</c> の矩形の左端をそのまま境界 <c>i</c> にすると 1 文字ぶん手前になり、選択の端が 1 文字ずれる
+    /// （実測 2026-12-09）。 同じ書式で測った先頭からの幅と比べれば、そのずれは検出できる。
+    /// </remarks>
+    [Fact]
+    internal void Measure_offsets_match_prefix_widths()
+    {
+        using var overlay = new TextRecognitionControl();
+        const string text = "Avalonia の選択と文字";
+        const float fontSize = 16;
+
+        var metrics = overlay.Measure(text, fontSize);
+
+        using var bitmap = new System.Drawing.Bitmap(1, 1);
+        using var graphics = System.Drawing.Graphics.FromImage(bitmap);
+        using var font = new System.Drawing.Font(
+            "Segoe UI", fontSize, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+        using var format = TextRecognitionTextMeasurer.CreateFormat(measurable: true);
+
+        for (var i = 1; i < text.Length; i++)
+        {
+            var prefix = graphics.MeasureString(text[..i], font, new System.Drawing.PointF(0, 0), format).Width;
+
+            // GDI+ の文字の矩形は画素へ丸められるため 2 画素ほどずれる（1 文字ぶんのずれは 8 画素以上になる）
+            Assert.True(
+                Math.Abs(metrics.ResolveOffset(i) - prefix) <= 4,
+                $"i={i} offset={metrics.ResolveOffset(i)} prefix={prefix}");
+        }
+    }
     /// <summary>選択の範囲（幅）が、実際に描いた文字の幅と一致することを確認する。</summary>
     /// <remarks>
     /// 文字の字幅は UI のフォントで決まるため、認識した矩形のまま選択を描くと文字と枠がずれる（実測 2026-12-03）。
