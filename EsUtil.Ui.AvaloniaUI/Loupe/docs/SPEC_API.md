@@ -195,7 +195,7 @@ loupe.DisplaySource = displayBitmap;               // 表示用の射影（ホ�
 
 **拡大元の型はコアの具象型です**（MewUI 版 / WinUI3 版 / WinForms 版と同じ契約）。 表示境界の画像（`Bitmap` / `EsBitmapAvaloniaAdapter` 等）は**そのままでは設定できません**。 ホストがコアの画像へ変換してから設定します（`ToEsBitmap()` で複製し、`SetReadOnly()` の後に `EsReadOnlyBitmap.FromBitmap()` で読み取り専用の面へ渡します）。
 
-**所有権はホストにあります**: 本コントロールは設定された画像を破棄しません。 破棄済みの画像を設定した場合は、そのフレームは下地のみになります（例外は `LoupeControl.Loggerger` へ記録し、アプリを落としません）。
+**所有権はホストにあります**: 本コントロールは設定された画像を破棄しません。 破棄済みの画像を設定した場合は、そのフレームは下地のみになります（例外は `LoupeControl.Logger` へ記録し、アプリを落としません）。
 
 #### 5.1.2 DisplaySource
 
