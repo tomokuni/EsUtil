@@ -9,6 +9,7 @@ namespace EsUtil.Ui.MewUI.TextRecognition.Tests;
 /// <b>描画計画の幾何だけでは足りない</b>: 計画が正しくても UI が矩形を描かなければ利用者には見えない。
 /// GDI バックエンドのオフスクリーンへ描いて画素を読み、<b>行の位置だけが塗られ、それ以外は覆われない</b>ことを確かめる。
 /// </remarks>
+[Collection("MewUiControl")]
 public sealed class TextRecognitionControlTests
 {
     /// <summary>行の位置だけが下地で塗られ、それ以外は覆われないことを確認する。</summary>
@@ -90,9 +91,7 @@ public sealed class TextRecognitionControlTests
                 TextColor = DrawingColor.FromArgb(255, 0, 0, 0),
             },
             Plan = new TextRecognitionDrawPlan(
-                // **ASCII にする**: CI のランナーには日本語フォントが無いことがあり、
-                // 文字が描かれないと合否が環境で変わる（実測 2026-12-08）。
-                [new TextRecognitionDrawLine(new EsRect(0, 0, width, height), "OCR", 24, 0, 0)],
+                [new TextRecognitionDrawLine(new EsRect(0, 0, width, height), "文字認識", 24, 0, 0)],
                 [],
                 0),
         };
