@@ -5,7 +5,7 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
-## 0.11.0（未公開）
+## 0.11.0（2026-12-08）
 
 ### 追加
 
@@ -27,17 +27,17 @@
 - **`ICursorClipper` / `WinCursorClipper` を追加しました**（`ClipCursor`）。 選択中にポインターを指定した画面の範囲へ閉じ込め、破棄で解除します（マルチモニターで別のモニターへ出て誤操作するのを防ぐ。 PowerToys の `CursorClipper` と同じ対策）。
 - **`Ocr.TextRecognitionLine` に `Text`（エンジンが返した行の文字列）を追加しました**。 英語・コードの単語の区切りを保つため、行の文字列の組み立てを機能アセンブリが言語ごとに選べるようにしました（既定は空文字で、単語だけを使う既存の実装はそのまま動きます）。
 - **`EsUtil.Platform.Core` に文字認識の抽象と Windows 実装を追加しました**（`Ocr.*` / `Native.Win.WinOcrTextRecognizer`）。 位置は画像ピクセルで返し、失敗（言語が無い・結果が得られない）は例外にせず値で表します。
+- **SVG のパス解析の対応コマンドを広げ、WinForms の Interop に GDI+ のパスへの変換を追加しました**。 `Svg.SvgPathParser`（`EsUtil.Platform.Core`）が滑らかな 3 次ベジェ（`S`）と 2 次ベジェ（`Q` / `T`）を解釈します（2 次ベジェは等価な 3 次ベジェへ変換して返し、図形の種別は増やしません）。 `EsUtil.Ui.WinForms.Interop` の `SvgPathInterop` が解析結果を `GraphicsPath` へ写します（塗りは SVG の既定に合わせ `FillMode.Winding`。 解析できないデータは例外にせず空のパスを返します）。
+- **`Coord.DpiScaler.ToDpi(double scaling)` を追加しました**。 スケーリング係数を DPI へ戻す逆変換で、`ToScaling` と基準値の所有者を 1 か所にまとめます（無効な係数は基準 DPI へ正規化します）。
+- **WinForms の Interop に `Imaging.GdiFill.CreateRoundRect` を追加しました**。 角丸矩形の輪郭を作る処理で、塗りと枠線が同じ弧の置き方を使います（半径は短辺の半分へクランプします）。
 
-### 変更
+### 破壊的な変更
 
-- **ColorSelector の標準タブを「代表色 / 色名 / テーマカラー / Picker」に統一しました**（AvaloniaUI / MewUI / WinUI 3）。 カスタム タブは標準タブの後ろへ複数表示でき、代表色・色名はリスト / ■ の切り替えに対応します。 `ShowCustomTab` は `ShowCustomTabs`へ改名しました（破壊的変更）。
-- **AvaloniaUI の ColorPicker を余計な枠のない別ポップアップへしました**。 外側・キャンセル・OKで閉じても一覧は再表示せず、OKの値を `SelectedColor`へ反映します。
-- **MewUI と WinUI 3 の ColorSelector 一覧幅をタブ名・リスト文言・■ の列数へ合わせました**。 コントロールの幅やカラーピッカーの幅を一覧の幅へ含めません。
+- **ColorSelector の標準タブを「代表 / 色名 / テーマ / Picker」に統一し、`ShowCustomTab` を `ShowCustomTabs` へ改名しました**（AvaloniaUI / MewUI / WinUI 3）。 カスタム タブは標準タブの後ろへ複数表示できます。
 - **ロガーを保持するプロパティの名前を `Log` から `Logger` へ統一しました**（すべてのファサードと UI コントロール。 例: `MarqueeCore.Logger` / `LoupeControl.Logger`）。 `Log` は「記録そのもの」を表す名詞であり、書き込む主体（`ILogger`）を表さないためです。 接頭辞は従来どおり `LogPrefix` です。
 - **選択の解除を `ClearSelection()` に統一しました**（`MarqueeCore` / `MarqueePresenter` / 4 つの UI 版の `MarqueeControl`。 旧 `ResetSelection()`）。 「選んでいない状態にする」操作は .NET の `Clear` の語彙に合わせます。 通知やイベントの名前は変わりません。
 - **文字認識の結果の読み込みを `Try` パターンにしました**（`TextRecognitionCore.TryLoadForImage(imagePath, out document)`。 旧: `null` を返す）。 成否を `bool` で返し、結果を出力引数で受け取ります（.NET の `TryParse` と同じ形）。
 - **`TextRecognitionCore` へ `Logger` と `LogPrefix` を追加しました**（他のファサードと同じく、生成後にも出力先と接頭辞を設定できます）。 `LogPrefix` は `static` ではなくインスタンスのプロパティになりました。
-- **`OcrEngineChain` が試行の結果を記録するようにしました**（`ILogger` を渡した場合。 飛ばした・文字が無いエンジンは `Debug`、失敗は `Warning`）。 リリース後にログ レベルを上げれば、どのエンジンがなぜ使われなかったかを確認できます。
 - **`MarqueeControl.ClientToPixelScaling` を削除しました**（MewUI / WinUI 3 / WinForms。 WinForms は内部の実装詳細へ降格）。 Marquee の描画計画は DIP で完結し（`MarqueeDrawPlan` の矩形はすべて DIP）、入力も 3 UI は DIP、WinForms だけが物理ピクセルのため自前で換算します。 **値を使わないまま公開していた**ため、4 つの UI の公開面を `ClientToSourceScaling` / `DisplayScaleScaling` に揃えました。 **`LoupeControl.ClientToPixelScaling` は残します**（拡大画像を物理ピクセル解像度で切り出すために 4 つの UI すべてで必要です）。
 - **文字認識のファサードを 2 つに戻しました**（他機能と同じ形）。
   - `TextRecognitionCore` … 認識・保存・読み込み・書式
@@ -46,18 +46,24 @@
 - **エンジンの生成を Core から外しました**。 優先順・フォールバックの規則は `EsUtil.Feature.TextRecognition.Core` が持ち、**エンジンの実装の生成は新しいアセンブリ `EsUtil.Feature.TextRecognition.Engines` の `TextRecognizerFactory`**（`ITextRecognizerFactory` の実装）が行います。 これにより **`EsUtil.Feature.TextRecognition.Core` だけを使う利用者へ ONNX Runtime（RapidOCR）が配布されなくなります**（旧: Core が OneOcr / RapidOcr を参照し、Windows の OCR だけを使う利用者にも ONNX が付いていた）。
 - **4 つの UI の `TextRecognitionControl` はエンジンの実装を作らなくなりました**（`Factory`（`ITextRecognizerFactory`）をホストが渡します。 コンストラクターでも設定できます）。 旧 `Session` プロパティと `GetRapidOcrStatus` / `DownloadRapidOcrAsync` は削除しました（RapidOCR の取得は `TextRecognizerFactory` が持ちます）。
 
-### 修正
+### 変更
 
-- **文字認識の重ね表示を 4 UI で同じ外部仕様へ揃えました**。 認識ハイライトは角丸矩形・半透明色・テキスト色を指定でき、認識テキストはハイライト内に収まらない場合だけ縮小します。 マウスドラッグとダブルクリックで複数行を含む文字を選択し、Ctrl+Cまたは`CopySelectedTextAsync`でクリップボードへコピーできます。 選択ハイライトは OS または UI の既定色を使い、サンプルではハイライト・テキスト・枠線の色と透明度、余白、角丸、枠線の太さを確認できます。
-- **文字認識の重ね表示の外部仕様（描画順序と文字の配置）を明記しました**（`TextRecognitionDrawPlan`）。 UI が違っても同じ見た目になるよう、行の下地 → 選択 → 枠線 → 文字の順に描き、文字は行の矩形の内側で切って行の高さの中央へ寄せます。
-- **`EsUtil.slnx` の `Folder` の入れ子が壊れており、文字認識の OneOCR / RapidOCR がソリューションのビルドと pack の対象から外れていました**（`dotnet pack` がパッケージを作らない）。 フォルダの入れ子を直しました。
-
-### 開発（テストの構成）
-
+- **ColorSelector の一覧を整えました**（AvaloniaUI / MewUI / WinUI 3）。 代表色は 40 色・日本語名にし、代表色タブと色名タブはリスト表示とタイル表示（■）を排他的に切り替えられます（`RepresentativeViewMode` / `NamedViewMode`）。 **Picker タブだけを表示するときは一覧を経由せず、カラーピッカーを直接開きます**。
+- **ColorSelector のカラーピッカーを、選んだ色をその場で反映する別ポップアップにしました**（AvaloniaUI / MewUI / WinUI 3）。 枠線と背景を持ち、OK / キャンセルは表示しません。 ポップアップの外側をクリックして閉じても一覧は再表示しません。 ピッカーの変更ログは、開いた時点の色から閉じた時点の色への変化を 1 行にまとめます（変化が無ければ出しません）。 WinUI 3 の一覧は仮想化して表示を速くしました。
+- **MewUI と WinUI 3 の ColorSelector 一覧幅をタブ名・リスト文言・■ の列数へ合わせました**。 コントロールの幅やカラーピッカーの幅を一覧の幅へ含めません。
+- **ColorSelector の設定変更ログの書式を 3 UI で同じにしました**（`設定: <設定名> <旧> → <新>`）。 AvaloniaUI だけが固定の題名（`選択色`）で記録し、ほかの 2 UI と出力が食い違っていました。
+- **`OcrEngineChain` が試行の結果を記録するようにしました**（`ILogger` を渡した場合。 飛ばした・文字が無いエンジンは `Debug`、失敗は `Warning`）。 リリース後にログ レベルを上げれば、どのエンジンがなぜ使われなかったかを確認できます。
 - **UI 操作テストと手動確認書を `uitests/` へ分けました**（UI フレームワークの実行時を必要とするテストだけを移しました）。
   - プロジェクトは `<プロジェクト名>.UiTests` で、`[assembly: Trait("Category", "UI")]` を宣言します。 既定の検証は **`Category!=UI` でこれらを除き**、`verify.ps1 -UiTests` が UI 操作テストだけを実行します（UI を変えたとき・指示されたときだけ回します。 CI も UI のコードを変えたときだけ `uitests` ジョブを走らせます）。
   - **`SPEC_ManualTest.md` は `<プロジェクト>/uitests/` へ移しました**（`docs/` ではありません）。
   - `tests/` に日常の単体テストが 1 件も残らないプロジェクトは `tests/` を持ちません（Avalonia の `Annotation` / `Loupe` / `StyledText` / `TextRecognition` / `Thumbnail` と MewUI の `Marquee`）。
+
+### 修正
+
+- **文字認識の重ね表示を 4 UI で同じ外部仕様へ揃えました**。 認識ハイライトは角丸矩形・半透明色・テキスト色を指定でき、認識テキストはハイライト内に収まらない場合だけ縮小します。 マウスドラッグとダブルクリックで複数行を含む文字を選択し、Ctrl+Cまたは`CopySelectedTextAsync`でクリップボードへコピーできます。 選択ハイライトは OS または UI の既定色を使い、サンプルではハイライト・テキスト・枠線の色と透明度、余白、角丸、枠線の太さを確認できます。
+- **文字認識の重ね表示の外部仕様（描画順序と文字の配置）を明記しました**（`TextRecognitionDrawPlan`）。 UI が違っても同じ見た目になるよう、行の下地 → 選択 → 枠線 → 文字の順に描き、文字は行の矩形の内側で切って行の高さの中央へ寄せます。
+- **クリップボードが使用中のときのコピーの戻り値を 4 UI で `false` に揃えました**（AvaloniaUI / WinUI 3 は例外を投げていました）。 コピーできなかったことを値で返す契約にし、呼び出し側が例外処理を書かなくても扱えます。
+- **`EsUtil.slnx` の `Folder` の入れ子が壊れており、文字認識の OneOCR / RapidOCR がソリューションのビルドと pack の対象から外れていました**（`dotnet pack` がパッケージを作らない）。 フォルダの入れ子を直しました。
 - **検証のビルド直列化（`EsUtilBuildLock`）が子プロセスで止まる不具合を直しました**。 `verify.ps1` → `verifyPackaging.ps1` → `pack.ps1` が同じ鍵を待ち合い、3600 秒待って止まっていました。 取得したプロセスは環境変数 `ESUTIL_BUILD_LOCK_HELD` を立て、子プロセスは取り直しません。
 
 ## 0.10.0（2026-11-30）
