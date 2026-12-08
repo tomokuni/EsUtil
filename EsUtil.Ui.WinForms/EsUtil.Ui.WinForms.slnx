@@ -14,6 +14,11 @@
     <Project Path="Marquee/src/EsUtil.Ui.WinForms.Marquee.csproj" />
     <Project Path="Marquee/tests/EsUtil.Ui.WinForms.Marquee.Tests.csproj" />
   </Folder>
+  <Folder Name="/TextRecognition/">
+    <Project Path="TextRecognition/sample/EsUtil.Ui.WinForms.TextRecognition.Sample.csproj" />
+    <Project Path="TextRecognition/src/EsUtil.Ui.WinForms.TextRecognition.csproj" />
+    <Project Path="TextRecognition/tests/EsUtil.Ui.WinForms.TextRecognition.Tests.csproj" />
+  </Folder>
   <Folder Name="/Thumbnail/">
     <Project Path="Thumbnail/sample/EsUtil.Ui.WinForms.Thumbnail.Sample.csproj" />
     <Project Path="Thumbnail/src/EsUtil.Ui.WinForms.Thumbnail.csproj" />

@@ -99,7 +99,7 @@ editor.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 
 ## 8. ログ
 
-本コントロールは `Log` / `LogPrefix` を受け取り、コアの `TextLogMessage`（接頭辞 `[StyledText]`）で編集・選択・クリップボード操作を記録します。 生成と設定の変更はコントロールが記録します。 規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md)。
+本コントロールは `Logger` / `LogPrefix` を受け取り、コアの `TextLogMessage`（接頭辞 `[StyledText]`）で編集・選択・クリップボード操作を記録します。 生成と設定の変更はコントロールが記録します。 規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md)。
 
 ## 9. 未対応
 
@@ -126,7 +126,7 @@ editor.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 
 ## 13. テスト
 
-本プロジェクトは単体テストを持ちません（WinUI 3 のコントロールは XAML の実行環境を要するため、ヘッドレスで生成できません）。 編集の規則は `EsUtil.Feature.StyledText.Core` のテストが固定し、外観と入力は [docs/SPEC_ManualTest.md](../Annotation/docs/SPEC_ManualTest.md) で確認します。 手順と合否基準は [`.github/検証手順.md`](../../../.github/検証手順.md) が単一所有します。
+本プロジェクトは単体テストを持ちません（WinUI 3 のコントロールは XAML の実行環境を要するため、ヘッドレスで生成できません）。 編集の規則は `EsUtil.Feature.StyledText.Core` のテストが固定し、外観と入力は [uitests/SPEC_ManualTest.md](../Annotation/uitests/SPEC_ManualTest.md) で確認します。 手順と合否基準は [`.github/検証手順.md`](../../../.github/検証手順.md) が単一所有します。
 
 ## 14. ライセンス
 

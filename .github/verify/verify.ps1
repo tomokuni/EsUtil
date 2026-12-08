@@ -71,6 +71,8 @@ param(
     [switch]$Fix,
     [switch]$SkipBuild,
     [switch]$SkipTests,
+    # UI 操作テスト（uitests/。 Category=UI）だけを実行する（既定では実行しない。 .github/検証手順.md §4）
+    [switch]$UiTests,
     [switch]$SkipFormat,
     [switch]$FullFormat,
     [switch]$SkipPackage,
@@ -85,10 +87,19 @@ param(
 $ErrorActionPreference = 'Stop'
 $enc = [Text.UTF8Encoding]::new($false)
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+
+# MSBuild のノードを残さない（残したノードは obj/bin のファイルを 15 分開いたままにし、
+# 次のビルドが MSB3026 / CS2012（別のプロセスが使用中）で落ちる。 実測 2026-12-04）。
+# 共有コンパイル（VBCSCompiler）は切らない（コールド ビルドが 6 倍遅くなる。 同上）。
+# 規則は .github/検証手順.md §14。
+$env:MSBUILDDISABLENODEREUSE = '1'
 Set-Location $repoRoot
 
-
 . (Join-Path $PSScriptRoot 'VerifyCommon.ps1')
+
+# 同じソース（隣のリポジトリを含む）を 2 つのプロセスが同時にビルドしないよう、ビルドを直列化する。
+# 取得は VerifyCommon.ps1 の Enter-BuildLock（名前は固定。 リポジトリをまたいで同じ鍵になる）。 解放は要約の直前で行う。
+$buildLock = Enter-BuildLock
 
 # 対象のソリューション ファイルは release-config.json が単一所有する（CI は検証するソリューションを渡す）
 $repoConfig = Get-RepoConfig $repoRoot
@@ -220,6 +231,7 @@ if (-not $SkipBuild) {
     $buildErrors = 0
     $buildExit = 0
     $buildDetails = [System.Collections.Generic.List[string]]::new()
+    $retriedBuild = $false
     foreach ($sln in $Solution) {
         # 既定は増分ビルド（最新性チェックは .editorconfig / Directory.Build.props / 参照も入力に含む）。
         # 全プロジェクトを作り直すのは -FullBuild のときだけ（規則は .github/検証手順.md §3）。
@@ -230,13 +242,20 @@ if (-not $SkipBuild) {
         $buildArgs += '-p:RestoreLockedMode=true'
         $buildArgs += $restoreArgs
         $build = Invoke-DotNet $buildArgs
+        # ファイル ロック（リポジトリの外のプロセスが同じ出力を使用中）で落ちた場合だけ 1 回やり直す。
+        # 規則は .github/検証手順.md §14（やり直したことは合否の詳細へ残す）。
+        if ($build.ExitCode -ne 0 -and (Test-TransientFileLock ($build.Text + $build.ErrorText))) {
+            $build = Invoke-DotNet $buildArgs
+            $retriedBuild = $true
+        }
+
         $buildText = $build.Text
         $buildWarnings += ([regex]::Matches($buildText, 'warning ')).Count
         $buildErrors += ([regex]::Matches($buildText, ': error ')).Count
         if ($build.ExitCode -ne 0) { $buildExit = $build.ExitCode }
         foreach ($line in ($buildText -split "`r?`n" | Where-Object { $_ -match 'warning |: error ' })) { $buildDetails.Add($line.Trim()) }
     }
-    Add-Result 'ビルド' ($buildWarnings -eq 0 -and $buildErrors -eq 0 -and $buildExit -eq 0) "警告 $buildWarnings / エラー $buildErrors / 終了コード $buildExit"
+    Add-Result 'ビルド' ($buildWarnings -eq 0 -and $buildErrors -eq 0 -and $buildExit -eq 0) ("警告 $buildWarnings / エラー $buildErrors / 終了コード $buildExit" + $(if ($retriedBuild) { ' / ファイル ロックで 1 回やり直した' } else { '' }))
     $buildDetails | Select-Object -First 20 | ForEach-Object { "      $_" }
 }
 else {
@@ -264,7 +283,7 @@ if (-not $SkipRepoChecks) {
     $packableProjects = @(Get-ChildItem -Path $repoRoot -Directory |
             Where-Object { $_.Name -like 'EsUtil*' } |
             ForEach-Object { Get-ChildItem -Path $_.FullName -Recurse -File -Filter '*.csproj' } |
-            Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' -and $_.Name -notmatch '\.(Tests|Sample)\.csproj$' })
+            Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' -and $_.Name -notmatch '\.(Tests|UiTests|Sample)\.csproj$' })
     # 公開する版（VersionPrefix）が 3 桁の数値か（すべてのパッケージで 1 つ。 規則は
     # .github/ビルド設定規約.md §4。 各 .csproj は値を持たない）。
     if ($propsText -notmatch '<VersionPrefix>\d+\.\d+\.\d+</VersionPrefix>') {
@@ -364,7 +383,7 @@ if (-not $SkipRepoChecks) {
     #     --untracked: 新規ファイル（未コミット）も対象にする（無視対象の obj / bin は走査されない）。
     $callSiteGates = [System.Collections.Generic.List[string]]::new()
     foreach ($hit in @(git -c core.quotepath=false grep --untracked -n -E '\bIsEnabled\s*\(\s*LogLevel\.' -- 'EsUtil*' 2>$null)) {
-        if ($hit -match '\\tests\\' -or $hit -match '/(tests)/') { continue }
+        if ($hit -match '\\tests\\' -or $hit -match '\\uitests\\' -or $hit -match '/(tests|uitests)/') { continue }
         # ログ定義（*LogMessage.cs / AppLog.cs）と、記録用ロガーの実装は対象外
         if ($hit -match '(LogMessage|AppLog)\.cs:') { continue }
         $callSiteGates.Add($hit)
@@ -378,7 +397,7 @@ if (-not $SkipRepoChecks) {
     #     （規則の所有者は .github/ビルド設定規約.md §6.1）。
     $itemsSourceAssignments = [System.Collections.Generic.List[string]]::new()
     foreach ($hit in @(git -c core.quotepath=false grep --untracked -n -E '\.ItemsSource\s*=' -- 'EsUtil.Ui.WinUI3' 2>$null)) {
-        if ($hit -match '\\tests\\' -or $hit -match '/tests/') { continue }
+        if ($hit -match '\\tests\\' -or $hit -match '\\uitests\\' -or $hit -match '/(tests|uitests)/') { continue }
         $itemsSourceAssignments.Add($hit)
     }
     Add-Result 'WinUI 3 の AOT 制約' ($itemsSourceAssignments.Count -eq 0) "ItemsSource への代入 $($itemsSourceAssignments.Count) 件"
@@ -446,7 +465,7 @@ if (-not $SkipRepoChecks) {
     #     （規則の所有者は .github/ログ規約.md §2）。
     $creationLogViolations = [System.Collections.Generic.List[string]]::new()
     foreach ($logFile in @(Get-ChildItem -Path (Join-Path $repoRoot 'EsUtil*') -Recurse -Filter '*LogMessage.cs' -File -ErrorAction SilentlyContinue |
-                Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' -and $_.FullName -notmatch '\\tests\\' })) {
+                Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' -and $_.FullName -notmatch '\\(ui)?tests\\' })) {
         $logLines = [IO.File]::ReadAllLines($logFile.FullName, $enc)
         for ($i = 0; $i -lt $logLines.Count; $i++) {
             if ($logLines[$i] -notmatch '\[LoggerMessage\(') { continue }
@@ -551,10 +570,13 @@ else {
 
 # ============================================================
 # 3. テスト（全件合格。 -Coverage でカバレッジも集計する）
+#    既定は日常の UnitTest（uitests/ の Category=UI を除く）。 -UiTests は UI 操作テストだけを実行する。
 # ============================================================
 if (-not $SkipTests) {
     Write-Output '== 3. テスト =='
     $coverageDir = Join-Path ([IO.Path]::GetTempPath()) ("se_cov_" + [Guid]::NewGuid().ToString('N'))
+    $testFilter = if ($UiTests) { 'Category=UI' } else { 'Category!=UI' }
+    $testLabel = if ($UiTests) { 'UI 操作テスト' } else { 'テスト' }
     $passed = 0
     $failed = 0
     $projects = 0
@@ -564,7 +586,7 @@ if (-not $SkipTests) {
     # 内部で並列に走るため、重ねても短くならず、プロセス起動と CPU の取り合いで遅くなる（実測 2026-10-27:
     # 直列 14 秒 / 並列 17 秒）。 CI はソリューションごとにジョブを分けて並列にする（build.yml）。
     foreach ($sln in $Solution) {
-        $testArgs = @('test', $sln, '-c', $Configuration, '-tl:off', '--no-build')
+        $testArgs = @('test', $sln, '-c', $Configuration, '-tl:off', '--no-build', '--filter', $testFilter)
         if ($Coverage) { $testArgs += @('--collect:XPlat Code Coverage', "--results-directory:$coverageDir") }
         $test = Invoke-DotNet $testArgs
         $testText += $test.Text + "`n"
@@ -575,11 +597,22 @@ if (-not $SkipTests) {
         $projects += [regex]::Matches($test.Text, '\.dll \(net10\.0[^)]*\)').Count
         if ($test.ExitCode -ne 0) { $testExit = $test.ExitCode }
     }
-    Add-Result 'テスト' ($failed -eq 0 -and $passed -gt 0 -and $testExit -eq 0) "合格 $passed / 失敗 $failed / $projects プロジェクト / 終了コード $testExit"
-    Add-SectionTiming 'テスト'
+    Add-Result $testLabel ($failed -eq 0 -and $passed -gt 0 -and $testExit -eq 0) "合格 $passed / 失敗 $failed / $projects プロジェクト / 終了コード $testExit"
+    Add-SectionTiming $testLabel
     if ($failed -gt 0) {
-        # 失敗したテスト名を出す（合計だけでは原因を特定できない）
-        $testText -split "`r?`n" | Where-Object { $_ -match '^\s*(失敗|Failed)\s+\S' } | Select-Object -First 10 | ForEach-Object { "      $($_.Trim())" }
+        # 失敗したテストの詳細を出す（名前だけでは原因を特定できない。 エラー メッセージとスタックを含める）。
+        # 出力が長くなりすぎないよう、先頭の 3 件までにする。
+        $lines = @($testText -split "`r?`n")
+        $shown = 0
+        for ($i = 0; $i -lt $lines.Count -and $shown -lt 3; $i++) {
+            if ($lines[$i] -notmatch '^\s*(失敗|Failed)\s+\S') { continue }
+            $shown++
+            $end = [Math]::Min($i + 12, $lines.Count - 1)
+            for ($j = $i; $j -le $end; $j++) {
+                if ($lines[$j].Trim()) { "      $($lines[$j].Trim())" }
+            }
+            $i = $end
+        }
     }
 
     if ($Coverage) {
@@ -760,6 +793,7 @@ else {
 # ============================================================
 # 要約
 # ============================================================
+Exit-BuildLock $buildLock
 $failed = @($script:Results | Where-Object { $_.Kind -eq 'Check' -and -not $_.Ok })
 Write-Output ''
 Write-Output '===== 検証の要約 ====='

@@ -59,12 +59,12 @@ public sealed partial class LoupeCore
 
     /// <summary>ファサードを初期化する。</summary>
     /// <param name="options">初期設定。 null 可（null の場合は <see cref="LoupeOptions.Default"/>）。</param>
-    /// <param name="logger">ロガー。 null 可（null の場合は出力なし。 後から <see cref="Log"/> でも設定できる）。</param>
+    /// <param name="logger">ロガー。 null 可（null の場合は出力なし。 後から <see cref="Logger"/> でも設定できる）。</param>
     /// <remarks>
     /// 初期値は本フィールドへ直接保持する（変更ログの経路を通さない）。<br/>
     /// <b>ロガーを注入した場合は、その場で生成の記録を出力する</b>（コンストラクター呼び出しの記録と、
     /// 生成時の設定を 1 度だけ出力する規則を兼ねる）。 注入しない場合は出力先が未設定のため、
-    /// <see cref="Log"/> が初めて設定された時点で生成の記録を出力する（<see cref="LogCreatedOnce"/>）。
+    /// <see cref="Logger"/> が初めて設定された時点で生成の記録を出力する（<see cref="LogCreatedOnce"/>）。
     /// </remarks>
     public LoupeCore(LoupeOptions? options = null, ILogger? logger = null)
     {
@@ -73,7 +73,7 @@ public sealed partial class LoupeCore
         if (logger is not null)
         {
             // コンストラクタ由来の注入（生成の記録を今すぐ出力する）
-            Log = logger;
+            Logger = logger;
         }
     }
 
@@ -85,14 +85,14 @@ public sealed partial class LoupeCore
     /// <b>生成の記録</b>: 生成時にロガーが注入されていない場合、本プロパティの <b>初回の設定時</b>に生成時の設定を
     /// 1 度だけ出力する（生成時は出力先が未設定のため、その場では記録できない。 2 回目以降の設定では繰り返さない）。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
         get => field ?? NullLogger.Instance;
         set
         {
             field = value ?? NullLogger.Instance;
             LogCreatedOnce();
-            Log.LogLoggerAttached();
+            Logger.LogLoggerAttached();
         }
     }
 
@@ -132,7 +132,7 @@ public sealed partial class LoupeCore
 
             if (ChangeTracking.SetIfChanged(ref _options, value, out var previous))
             {
-                Log.LogOptionsChanged(previous, value);
+                Logger.LogOptionsChanged(previous, value);
             }
         }
     }
@@ -151,7 +151,7 @@ public sealed partial class LoupeCore
         {
             if (ChangeTracking.SetIfChanged(ref _dipToDeviceScaling, CoerceClientToPixelScaling(value), out var previous))
             {
-                Log.LogSettingChanged(nameof(ClientToPixelScaling), previous, _dipToDeviceScaling);
+                Logger.LogSettingChanged(nameof(ClientToPixelScaling), previous, _dipToDeviceScaling);
             }
         }
     }
@@ -171,7 +171,7 @@ public sealed partial class LoupeCore
         {
             if (ChangeTracking.SetIfChanged(ref _centerPoint, value, out var previous))
             {
-                Log.LogCenterPointChanged(previous, value);
+                Logger.LogCenterPointChanged(previous, value);
             }
         }
     }
@@ -189,7 +189,7 @@ public sealed partial class LoupeCore
         {
             if (ChangeTracking.SetIfChanged(ref _positionOffset, value, out var previous))
             {
-                Log.LogSettingChanged(nameof(PositionOffset), previous, _positionOffset);
+                Logger.LogSettingChanged(nameof(PositionOffset), previous, _positionOffset);
             }
         }
     }
@@ -207,12 +207,12 @@ public sealed partial class LoupeCore
         {
             var previous = _coordPort;
             _coordPort = port;
-            Log.LogCoordTransformChanged(previous, port);
+            Logger.LogCoordTransformChanged(previous, port);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform));
             throw;
         }
     }
@@ -223,7 +223,7 @@ public sealed partial class LoupeCore
 
     /// <summary>生成時の設定を 1 度だけ記録する（既に記録済みの場合は何もしない）。</summary>
     /// <remarks>
-    /// 生成時にロガーが注入されていない場合、出力先（<see cref="Log"/>）が未設定のためその場では記録できず、<br/>
+    /// 生成時にロガーが注入されていない場合、出力先（<see cref="Logger"/>）が未設定のためその場では記録できず、<br/>
     /// ロガーが設定された時点で生成時の設定を出力する（「どの設定で生成されたファサードからのログか」を追えるようにする。 記録は 1 回だけとする）。<br/>
     /// コンストラクターから注入された場合はその時点で既に記録済みであるため、本メソッドは何もしない。
     /// </remarks>
@@ -235,7 +235,7 @@ public sealed partial class LoupeCore
         }
 
         _createdLogged = true;
-        Log.LogFacadeCreated(_options.RequestedSize, _options.ZoomLevel);
+        Logger.LogFacadeCreated(_options.RequestedSize, _options.ZoomLevel);
     }
 
 

@@ -89,7 +89,6 @@ public class MarqueeControlTests
         Assert.True(options.ClampToSourceBounds);
         Assert.Equal(16.0, options.MarkerLength);
         Assert.True(control.Appearance.ShowCoordLabel);
-        Assert.Equal(1.0, control.ClientToPixelScaling);
 
         // 設定を指定しない場合の既定値はコアの MarqueeOptions.Default と一致する
         Assert.Equal(MarqueeOptions.Default, new MarqueeControl().Options);
@@ -190,7 +189,7 @@ public class MarqueeControlTests
     }
 
     // ====================================================================
-    // SetSelection / ResetSelection / 境界クリップ
+    // SetSelection / ClearSelection / 境界クリップ
     // ====================================================================
 
     [Fact]
@@ -260,12 +259,12 @@ public class MarqueeControlTests
     }
 
     [Fact]
-    internal void ResetSelection_選択状態を初期化する()
+    internal void ClearSelection_選択状態を初期化する()
     {
         var control = CreateControl(new CursorServiceSpy());
         control.SetSelection(new EsRect(10, 10, 50, 40));
 
-        control.ResetSelection();
+        control.ClearSelection();
 
         Assert.False(control.CurrentSnapshot.HasSelection);
         Assert.Equal(MarqueeInteractionState.NoSelection, control.CurrentSnapshot.State);
@@ -349,7 +348,7 @@ public class MarqueeControlTests
     {
         var control = CreateControl(new CursorServiceSpy());
 
-        control.Log = null!;
+        control.Logger = null!;
         control.RequestCancel();
     }
 
@@ -358,7 +357,7 @@ public class MarqueeControlTests
     {
         var control = CreateControl(new CursorServiceSpy());
         var logger = new RecordingLogger();
-        control.Log = logger;
+        control.Logger = logger;
         logger.Messages.Clear();
         logger.Levels.Clear();
 
@@ -377,7 +376,7 @@ public class MarqueeControlTests
     {
         var control = CreateControl(new CursorServiceSpy());
         var logger = new RecordingLogger();
-        control.Log = logger;
+        control.Logger = logger;
         logger.Messages.Clear();
 
         // 既定値（true）と同じ値を設定してもログは流れない（外観設定の再適用でログが溢れない）
@@ -391,7 +390,7 @@ public class MarqueeControlTests
     {
         var control = CreateControl(new CursorServiceSpy());
         var logger = new RecordingLogger();
-        control.Log = logger;
+        control.Logger = logger;
         logger.Messages.Clear();
 
         // 外観を保持するのは提示層であり、変更の記録も提示層が行う（コアは外観を知らない）。
@@ -408,7 +407,7 @@ public class MarqueeControlTests
     {
         var control = CreateControl(new CursorServiceSpy());
         var logger = new RecordingLogger();
-        control.Log = logger;
+        control.Logger = logger;
         logger.Messages.Clear();
 
         control.Appearance = control.Appearance with { };
@@ -421,7 +420,7 @@ public class MarqueeControlTests
     {
         var control = CreateControl(new CursorServiceSpy());
         var logger = new RecordingLogger();
-        control.Log = logger;
+        control.Logger = logger;
         control.SetSelection(new EsRect(10, 10, 50, 40));
 
         control.RequestConfirm();

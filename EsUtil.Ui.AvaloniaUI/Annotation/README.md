@@ -49,7 +49,7 @@
 **書式（文字単位）は選択範囲への適用**で変わり、**適用するとその場で反映**されます（右クリックのフライアウト、`AnnotationEditorPanel` が出す書式バー）。
 描画は run ごとの書式（太字・斜体・下線・取り消し線・色・大きさ・フォント）に対応しています。
 
-**色の選択は `EsUtil.Ui.AvaloniaUI.ColorSelector` を使います**（自前の色入力を作らない）。 代表色は 40 色で、書式バーと右クリックのフライアウトは「代表色」と「ColorPicker」のタブを出します。 テーマ・色名のタブは隠します。
+**色の選択は `EsUtil.Ui.AvaloniaUI.ColorSelector` を使います**（自前の色入力を作らない）。 代表色は 40 色で、書式バーと右クリックのフライアウトは「代表色」と「Picker」のタブを出します。 テーマ・色名のタブは隠します。
 
 ---
 
@@ -174,7 +174,7 @@ composed.Save(AnnotationJson.GetComposedPath(imagePath)); // PNG
 | 項目 | 本 UI 版 |
 | --- | --- |
 | 本文の編集 | 入力欄を重ねず、表示中のレイアウトのままキャレットと選択範囲を描く（IME 対応） |
-| 色の選択 | `ColorSelectorControl` を使う（代表色 40 色 + ColorPicker） |
+| 色の選択 | `ColorSelectorControl` を使う（代表色 40 色 + Picker） |
 | 斜体 | 行の高さとベースラインを変えない |
 
 ---
@@ -198,7 +198,7 @@ composed.Save(AnnotationJson.GetComposedPath(imagePath)); // PNG
 
 ## 13. ログ
 
-`Log`（`ILogger`）と `LogPrefix` で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 記録する内容とレベルは頻度で決めます（規則は [`ログ規約.md`](../../../.github/ログ規約.md) §2・§6）。
+`Logger`（`ILogger`）と `LogPrefix` で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 記録する内容とレベルは頻度で決めます（規則は [`ログ規約.md`](../../../.github/ログ規約.md) §2・§6）。
 
 | レベル | 記録する内容 |
 | --- | --- |
@@ -246,7 +246,7 @@ dotnet run --project EsUtil.Ui.AvaloniaUI/Annotation/sample/EsUtil.Ui.AvaloniaUI
 | フォルダ | 内容 |
 | --- | --- |
 | `src/` | コントロール本体（`AnnotationLayerControl` / `AnnotationEditorPanel` / 書式バー / 描画） |
-| `tests/` | 単体テスト（コントロールの組立てと描画の写像） |
+| `uitests/` | UI 操作テスト（コントロールの組立てと描画の写像）と手動確認書 |
 | `sample/` | 動作を確認するサンプル アプリ |
 | `docs/` | API リファレンスとシステム仕様書 |
 
@@ -255,7 +255,7 @@ dotnet run --project EsUtil.Ui.AvaloniaUI/Annotation/sample/EsUtil.Ui.AvaloniaUI
 ## 18. テスト
 
 ```powershell
-dotnet test EsUtil.Ui.AvaloniaUI/Annotation/tests/EsUtil.Ui.AvaloniaUI.Annotation.Tests.csproj
+dotnet test EsUtil.Ui.AvaloniaUI/Annotation/uitests/EsUtil.Ui.AvaloniaUI.Annotation.UiTests.csproj
 ```
 
 判断（当たり判定・折り返し・JSON）のテストは [`EsUtil.Feature.Annotation.Core`](../../EsUtil/Feature.Annotation.Core/README.md) が持ちます。 手順と合否基準は [`.github/検証手順.md`](../../../.github/検証手順.md) が単一所有します。

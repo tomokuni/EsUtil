@@ -38,7 +38,7 @@ internal static class MainWindow
         var thumbnails = new ThumbnailControl
         {
             ImageWidth = 160,
-            Log = logger,
+            Logger = logger,
             LogPrefix = "[Thumbnail]",
         };
 

@@ -211,7 +211,7 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     /// 項目ごとの座標は <c>Trace</c> で出力する（<c>.github/ログ規約.md</c> §2）。<br/>
     /// 初回の設定時に生成（初期設定の値）を 1 度だけ記録する。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
         get => _log;
         set

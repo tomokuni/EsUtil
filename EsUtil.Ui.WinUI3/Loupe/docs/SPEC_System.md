@@ -82,7 +82,7 @@ UI 層（WinUI 3 の実装）
 | 状況 | 挙動 |
 | --- | --- |
 | 表示中に拡大元が破棄された（`ObjectDisposedException`） | 拡大画像を表示せずに戻る（取得の判定が吸収する。 [例外処理規約.md](../../../.github/例外処理規約.md) §4） |
-| 描画中のその他の例外 | 記録して再送出しない（`Log` へ Error を記録し、そのフレームの描画を中断する。 アプリは継続する） |
+| 描画中のその他の例外 | 記録して再送出しない（`Logger` へ Error を記録し、そのフレームの描画を中断する。 アプリは継続する） |
 | 公開 API（`SetCoordTransform`）の例外 | 記録して再送出する（呼び出し側が対処できるようにする） |
 
 共通方針（送出・捕捉・翻訳）は [例外処理規約.md](../../../.github/例外処理規約.md) §2・§3 に従います。
@@ -120,7 +120,7 @@ classDiagram
         +double ClientToPixelScaling
         +double PositionOffset
         +Func~LoupeDrawPlan,LoupeDrawPlan~? DrawPlanResolver
-        +ILogger Log
+        +ILogger Logger
         +string? LogPrefix
         +LoupeLayout ResolveLayout(parentSize)
         +SetCoordTransform(port) void
@@ -209,7 +209,7 @@ sequenceDiagram
     Control->>Control: DrawPlanResolver を適用（差し替えがある場合）
     Control->>Painter: Paint(canvas, Source, plan)
     Painter->>Painter: 層の順に描く（画像外 → 拡大画像 → 十字線 → 枠線 → ラベル）
-    Painter-->>Control: 描画完了（例外は Log へ記録する）
+    Painter-->>Control: 描画完了（例外は Logger へ記録する）
     Control->>Host: Rendered（キャンバスと計画を渡す）
     Host->>Host: キャンバスへオーバーレイを追加描画する
 ```

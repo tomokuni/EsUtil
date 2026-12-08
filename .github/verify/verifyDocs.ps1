@@ -292,7 +292,7 @@ foreach ($f in (Get-GitList @('ls-files'))) {
 }
 $projectNames = @(Get-ChildItem -Path $rootPaths -Directory | Select-Object -ExpandProperty Name)
 # プロジェクト内のフォルダ（部分的な構成図のルートとして許可する）
-$intraFolders = @('src', 'tests', 'sample', 'docs')
+$intraFolders = @('src', 'tests', 'uitests', 'sample', 'docs')
 
 # 8a) 文書の裸の相対パス（プロジェクト名から始まっていないもの）
 $rxQuotedPath = [regex]'(?<![\w./\\-])((?:[A-Za-z0-9_.\-]+[\\/])+[A-Za-z0-9_.\-]+\.(?:csproj|axaml|props|slnx|json|yaml|yml|ps1|bat|cs))(?![\w])'
@@ -317,7 +317,7 @@ foreach ($f in ($docs + $scriptDocs)) {
             $cands = @()
             foreach ($root in $rootNames) {
                 foreach ($p in $projectNames) {
-                    foreach ($pre in @('', 'src/', 'tests/', 'sample/')) {
+                    foreach ($pre in @('', 'src/', 'tests/', 'uitests/', 'sample/')) {
                         if ($tracked.ContainsKey("$root/$p/$pre$norm")) { $cands += "$root/$p/$pre$norm" }
                     }
                 }
@@ -620,12 +620,12 @@ $styleIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 #     リポジトリ ルートのフォルダ（`publish/` / `.work/` 等）、リンクの表示文、コードフェンス内は対象外にする。
 $innerFolders = [System.Collections.Generic.HashSet[string]]::new()
 foreach ($root in $rootNames) {
-    foreach ($p in (Get-GitList @('ls-files', "$root/*/src/*", "$root/*/tests/*", "$root/*/sample/*"))) {
+    foreach ($p in (Get-GitList @('ls-files', "$root/*/src/*", "$root/*/tests/*", "$root/*/uitests/*", "$root/*/sample/*"))) {
         $segments = $p.Split('/')
         if ($segments.Count -ge 5) { [void]$innerFolders.Add($segments[3]) }
     }
 }
-$rxAllowedRoot = [regex]("^(?:$rootRx|tests|sample|docs|buildScript|publish|artifacts|\.github|\.work|\.vscode|obj|bin)/")
+$rxAllowedRoot = [regex]("^(?:$rootRx|tests|uitests|sample|docs|buildScript|publish|artifacts|\.github|\.work|\.vscode|obj|bin)/")
 $rxPathLike = [regex]'^[A-Za-z][\w.\-]*/[\w.\-]+$'
 $rxBacktick = [regex]'`([^`]+)`'
 $pathNotation = [System.Collections.Generic.List[string]]::new()
@@ -720,7 +720,7 @@ $boolIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 #     - 可搬な層のカテゴリ フォルダは単数形（命名規約）
 #     - `async void` はイベント ハンドラーだけ（コーディング規約 §7）
 $codeIssues = [System.Collections.Generic.List[string]]::new()
-foreach ($f in @($allCs | Where-Object { $_.FullName -match '[\\/]tests[\\/]' })) {
+foreach ($f in @($allCs | Where-Object { $_.FullName -match '[\\/](tests|uitests)[\\/]' })) {
     $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
     $lines = Get-Lines $f.FullName
     # インターフェースを実装するクラスの行範囲（モック・スパイの public 実装を許すため）
@@ -748,7 +748,7 @@ foreach ($f in @($allCs | Where-Object { $_.FullName -match '[\\/]tests[\\/]' })
         }
     }
 }
-foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](tests|sample)[\\/]' })) {
+foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](tests|uitests|sample)[\\/]' })) {
     $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
     $lines = Get-Lines $f.FullName
     for ($i = 0; $i -lt $lines.Count; $i++) {
@@ -832,7 +832,7 @@ $namingIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 #     テストとサンプルは対象外（テスト メソッド名は日本語のタイトルを使う。 [テスト規約]）。
 $asciiIssues = [System.Collections.Generic.List[string]]::new()
 foreach ($f in $allCs) {
-    if ($f.FullName -match '[\\/](tests|sample)[\\/]') { continue }
+    if ($f.FullName -match '[\\/](tests|uitests|sample)[\\/]') { continue }
     if ($f.Name -match '\.g\.cs$|AssemblyInfo\.cs$') { continue }
     $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
     $s = Get-Text $f.FullName
@@ -934,7 +934,7 @@ $invokeIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8l) ログ定義のドキュメントコメントへレベルと出力書式を書く（ログ規約 §5）
 $logDocIssues = [System.Collections.Generic.List[string]]::new()
-foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|sample)[\\/]' })) {
+foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|uitests|sample)[\\/]' })) {
     $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
     $lines = Get-Lines $f.FullName
     for ($i = 0; $i -lt $lines.Count; $i++) {
@@ -1196,7 +1196,7 @@ foreach ($projDir in (Get-ChildItem -Path $rootPaths -Directory)) {
             [void]$srcNames.Add($m.Groups[1].Value)
         }
     }
-    foreach ($t in (Get-ChildItem -Path (Join-Path $projDir.FullName 'tests') -Recurse -File -Filter '*.Tests.cs' -ErrorAction SilentlyContinue |
+    foreach ($t in (Get-ChildItem -Path @((Join-Path $projDir.FullName 'tests'), (Join-Path $projDir.FullName 'uitests')) -Recurse -File -Filter '*.Tests.cs' -ErrorAction SilentlyContinue |
             Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })) {
         $rel = $t.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
         $m = $rxTestFileName.Match($t.Name)
@@ -1266,7 +1266,7 @@ $workflowIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8w) GUI を持つプロジェクトの手動確認書（ドキュメント規約 §12）
 #     `EsUtil.Ui.<UI>.<機能>` のうち、変換だけの `Interop` とサンプル共通の `SampleKit` を除く
-#     プロジェクトは GUI（コントロール）を持つため、`docs/SPEC_ManualTest.md` を必ず置く。
+#    プロジェクトは GUI（コントロール）を持つため、`uitests/SPEC_ManualTest.md` を必ず置く。
 #     H1 は `<プロジェクト名> 手動確認書` にする（体裁は 8f、H1 の形式は 8n が見る）。
 $manualIssues = [System.Collections.Generic.List[string]]::new()
 $manualChecked = 0
@@ -1277,7 +1277,7 @@ foreach ($f in @($allCsproj)) {
     if ($feature -in @('Interop', 'SampleKit')) { continue }
     $manualChecked++
     $project = [IO.Path]::GetFileNameWithoutExtension($f.Name)
-    $docPath = Join-Path (Split-Path (Split-Path $f.FullName -Parent) -Parent) 'docs/SPEC_ManualTest.md'
+    $docPath = Join-Path (Split-Path (Split-Path $f.FullName -Parent) -Parent) 'uitests/SPEC_ManualTest.md'
     $rel = $docPath.Substring($repoRoot.Length + 1).Replace('\', '/')
     if (-not (Test-Path -LiteralPath $docPath)) { $manualIssues.Add(("{0}  GUI を持つが手動確認書が無い（{1}）" -f $rel, $project)); continue }
     $docHeadings = Get-MdHeadings $docPath
@@ -1401,7 +1401,7 @@ $solutionMissing | Select-Object -First 10 | ForEach-Object { "      $_（.slnx 
 #      作った `{対象}Tests.cs` は、ファイル名とクラス名の対応が崩れる（実測: 17 ファイルを統一した）
 $testNameIssues = [System.Collections.Generic.List[string]]::new()
 foreach ($f in (Get-GitList @('-c', 'core.quotepath=false', 'ls-files'))) {
-    if ($f -notmatch '/tests/' -or $f -notmatch '\.cs$') { continue }
+    if ($f -notmatch '/(tests|uitests)/' -or $f -notmatch '\.cs$') { continue }
     $name = [IO.Path]::GetFileName($f)
     if (-not $name.EndsWith('Tests.cs')) { continue }
     if ($name.EndsWith('.Tests.cs')) { continue }
@@ -1446,15 +1446,19 @@ $testPairs = 0
 $testTotal = 0
 foreach ($proj in (Get-ChildItem -Path $rootPaths -Directory)) {
     $srcDir = Join-Path $proj.FullName 'src'
-    $testDir = Join-Path $proj.FullName 'tests'
-    if (-not (Test-Path -LiteralPath $srcDir) -or -not (Test-Path -LiteralPath $testDir)) { continue }
+    $testDirs = @((Join-Path $proj.FullName 'tests'), (Join-Path $proj.FullName 'uitests')) | Where-Object { Test-Path -LiteralPath $_ }
+    if (-not (Test-Path -LiteralPath $srcDir) -or $testDirs.Count -eq 0) { continue }
     foreach ($f in (Get-ChildItem -Path $srcDir -Recurse -File -Filter '*.cs' | Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })) {
         $testTotal++
         $rel = $f.FullName.Substring($srcDir.Length + 1)
         $fileName = [IO.Path]::GetFileNameWithoutExtension($rel) + '.Tests.cs'
         $dir = [IO.Path]::GetDirectoryName($rel)
-        $expected = if ([string]::IsNullOrEmpty($dir)) { Join-Path $testDir $fileName } else { Join-Path (Join-Path $testDir $dir) $fileName }
-        if (Test-Path -LiteralPath $expected) { $testPairs++ }
+        $found = $false
+        foreach ($testDir in $testDirs) {
+            $expected = if ([string]::IsNullOrEmpty($dir)) { Join-Path $testDir $fileName } else { Join-Path (Join-Path $testDir $dir) $fileName }
+            if (Test-Path -LiteralPath $expected) { $found = $true; break }
+        }
+        if ($found) { $testPairs++ }
     }
 }
 Add-Info 'ソースとテストの対応' "専用ファイルあり $testPairs / ソース $testTotal（参考値。 公開 API 経由で検証する型は専用ファイルを持たない）"

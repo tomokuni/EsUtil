@@ -222,7 +222,7 @@ MarqueeControl は 3 つの座標系を使い分けます。
 
 ## 10. ログ
 
-`Log` へ `ILogger` を設定すると、コントロールが委譲した操作の例外を出力します（`Error`。 既定は出力なし）。
+`Logger` へ `ILogger` を設定すると、コントロールが委譲した操作の例外を出力します（`Error`。 既定は出力なし）。
 
 | レベル | 出力例 |
 | --- | --- |
@@ -273,7 +273,8 @@ EsUtil.Ui.AvaloniaUI/Marquee/
 │   └── SelectionRectEventArgs.cs / MarqueePointEventArgs.cs / MarqueeRenderedEventArgs.cs  # 公開イベント引数
 ├── docs/                                    # SPEC_API.md（API リファレンス）/ SPEC_System.md（システム仕様書）
 ├── sample/                                  # サンプルアプリ（sample/README.md 参照）
-└── tests/                                   # 単体テスト（公開 API 経由）
+├── tests/                                   # 単体テスト（公開 API 経由）
+└── uitests/                                # UI 操作テストと手動確認書（SPEC_ManualTest.md）
 ```
 
 ### 14.1 共有機能アセンブリ（`EsUtil.Feature.Marquee.Core`。 コアと提示層）

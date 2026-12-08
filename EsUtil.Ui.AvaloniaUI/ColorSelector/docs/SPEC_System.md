@@ -22,7 +22,7 @@
   - [6.8 入力欄の表記（`TextFormat`）](#68-入力欄の表記textformat)
   - [6.9 ColorValidator](#69-colorvalidator)
   - [6.10 入力欄（標準のコンボボックス + 現在色の四角）の構成](#610-入力欄標準のコンボボックス--現在色の四角の構成)
-  - [6.11 ColorSelectorFlyoutFactory](#611-colorselectorflyoutfactory)
+  - [6.11 ColorSelectorPickerFactory](#611-colorselectorpickerfactory)
 - [7. 依存ルール](#7-依存ルール)
 - [8. バリデーション状態遷移](#8-バリデーション状態遷移)
 - [9. ライフサイクル](#9-ライフサイクル)
@@ -59,7 +59,7 @@ Avalonia UI の色選択コントロールです（.NET 10.0 / C# 14 / MVVM）�
 
 ```text
 公開コントロール（ColorSelectorControl: ColorSelectorControl.axaml.cs）
-  → 生成（ColorSelectorFlyoutFactory）
+  → 生成（ColorSelectorPickerFactory）
   → 検証（ColorValidator）
   → 対象（ColorEntry / ColorSortMode / ColorString / ColorTextFormat）
   → コンバーター（StringToBrushConverter）
@@ -70,7 +70,7 @@ Avalonia UI の色選択コントロールです（.NET 10.0 / C# 14 / MVVM）�
 - 依存は**一方向の階層構造**（XAML → コントロール → 生成/検証 → 対象 / コンバーター）。
 - 公開 API（StyledProperty・公開プロパティ）は `ColorSelectorControl.axaml.cs` に集約する。
 - 関心事ごとに専用クラスへ委譲し、単一責任（SRP）と疎結合を維持する:
-  - Flyout 構築: `ColorSelectorFlyoutFactory`（Simple Factory）
+  - カラーピッカーのポップアップ内容構築: `ColorSelectorPickerFactory`（Simple Factory）
   - 色の妥当性検証: `ColorValidator`
 - 状態管理はすべて StyledProperty（Avalonia プロパティシステム）に集約する。
 - 対象ロジック（`ColorString` / `ColorEntry`）は UI 非依存（Avalonia.Media のみ）。
@@ -101,7 +101,7 @@ flowchart TB
         direction TB
         Ctl["ColorSelectorControl<br/>public sealed partial : UserControl<br/>（公開 API ＋ イベント処理 ＋ バリデーション状態）"]
         Xaml["ColorSelectorControl.axaml<br/>標準のコンボボックス + 現在色の四角"]
-        Fac["ColorSelectorFlyoutFactory<br/>Simple Factory（カラーピッカー構築）"]
+        Fac["ColorSelectorPickerFactory<br/>Simple Factory（カラーピッカー内容構築）"]
         Impl["内部実装<br/>ColorValidator / ColorEntry / ColorString / ColorTextFormat<br/>StringToBrushConverter / ColorSortMode"]
     end
     AP -->|"SelectedColor (TwoWay)"| Ctl
@@ -124,21 +124,21 @@ flowchart TB
   - **標準のコンボボックス**の入力を扱い、展開ボタンの押下を自前で受けて標準の一覧を出さず、タブ付きのフライアウトを出す
   - 一覧のポップアップの構築と並び順切替（`ColorSortMode`）
   - 一覧のタブの構成（`CreateTabs`。 既存タブの表示設定と `CustomTabs` から作り、空のタブは作らない）
-  - タブの表示切替（`ShowCustomTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab`）
+  - タブの表示切替（`ShowCustomTabs` / `ShowRepresentativeTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab`）
   - **カスタム タブの色名を入力欄へ出す**（`FormatDisplayText` / `ResolveCustomName`。 値は色として比べる）。 不透明度は `ColorString.FormatWithName` が決める（`+{n}%` があればその値、無ければアルファ）。
-  - 一覧の幅の決定（`ApplyListWidth`。 **コントロールの幅は変えず**、一覧だけを枠と内容の広い方へ合わせる）
+  - 一覧の幅の決定（`ResolveFlyoutWidth`。 **コントロールの幅は一覧へ引き継がず**、一覧だけをタブの行と内容の広い方へ合わせる）
   - 入力欄の文字と保存値の同期（`OnTextValueChanged`。 プログラムからの `Text` 変更でも発火させるため、`Text` プロパティの変更を購読する）
   - 無効入力の最終有効値復帰（`OnTextLostFocus`）
-  - カラーピッカーの表示（「ColorPicker」タブ → `ColorSelectorFlyoutFactory.CreateContent`）
+  - カラーピッカーの表示（「Picker」タブ → 一覧を閉じ、コンボボックスのドロップダウンと同じ枠線と地色を持つ別ポップアップへ `ColorSelectorPickerFactory.CreateContent` を表示。 色の変更をリアルタイム反映し、ポップアップ外で閉じても一覧は再表示しない。 OK / キャンセルは表示しない）
   - 入力欄の余白調整（`ApplyComboLayout`。 左へ現在色の四角の分を確保する）
   - 入力欄の左の**現在色の四角**（`UpdateCurrentColorSwatch`。 無効な入力の間は隠す）
   - 入力欄のツールチップ（色名+不透明度 / `#AARRGGBB` の 2 行）
   - **色を確定したときの通知**（`ColorApplied`。 同じ色を選び直したときも発生させる）
   - バリデーション失敗時の枠線強調（`UpdateBorderValidationVisual`）
-- **公開API**: `SelectedColor` / `ColorSortMode` / `TextFormat` / `HighlightBorderOnError` / `HasValidationError` / `ValidationErrorMessage` / `TextFontSize` / `ShowCustomTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` / `ShowTabTitles` / `CustomTabs` / `ColorApplied` / `Log` / `LogPrefix`（StyledProperty も同ファイルに定義）
+- **公開API**: `SelectedColor` / `ColorSortMode` / `TextFormat` / `HighlightBorderOnError` / `HasValidationError` / `ValidationErrorMessage` / `TextFontSize` / `ShowCustomTabs` / `ShowRepresentativeTab` / `RepresentativeViewMode` / `NamedViewMode` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` / `ShowTabTitles` / `CustomTabs` / `ColorApplied` / `Logger` / `LogPrefix`（StyledProperty も同ファイルに定義）
 - **構成**: 公開 API（StyledProperty・公開プロパティ）とイベント処理・バリデーション状態を保持し、関心事ごとに専用クラスへ委譲（単一責任・疎結合）
 - **内部メソッド（internal）**: `UpdateValidationStatus`（テストからの検証用に公開）
-- **依存**: ColorSelectorFlyoutFactory / ColorValidator / ColorEntry / ColorSortMode / ColorString / ColorTextFormat
+- **依存**: ColorSelectorPickerFactory / ColorValidator / ColorEntry / ColorSortMode / ColorString / ColorTextFormat
 
 ### 6.2 ColorSelectorControl.axaml
 
@@ -217,11 +217,11 @@ flowchart TB
 - **特徴**: 枠・文字・展開ボタンは**コンボボックスのテンプレートが描く**（似せて作り直さない）。 四角は重ねた `Border`（`IsHitTestVisible="False"`）で、入力欄の文字は**コンボボックスの左の余白**（`ApplyComboLayout`）で四角の右から始める。 文字は上下の中央にそろえる（テーマの既定は上寄せで、四角と高さがずれて見える。 XAML のスタイルで内側の `TextBox` の `VerticalContentAlignment` を `Center` にする）
 - **依存**: ColorSelectorControl.axaml.cs
 
-### 6.11 ColorSelectorFlyoutFactory
+### 6.11 ColorSelectorPickerFactory
 
 - **分類**: 内部静的ファクトリ（`internal static class`。 Simple Factory パターン）
-- **責務**: カラーピッカー（ColorView）を格納した Flyout の構築（`Create`）と OK / キャンセルイベントの配線
-- **特徴**: 初期色は `SelectedColor` を `ColorString.TryParse` で解析（失敗時は白）。 OK は `ColorString.ToArgbHex` で `#AARRGGBB` へ変換し、コールバック（`Action<string>`）経由で `SelectedColor` へ反映。 OK / キャンセルボタンの共通外観は生成ヘルパー（`CreateActionButton`）に集約し、重複を排除
+- **責務**: カラーピッカー（ColorView）を格納した Flyout の構築と、色変更のリアルタイム反映
+- **特徴**: 初期色は `SelectedColor` を `ColorString.TryParse` で解析（失敗時は白）。 `ColorView.ColorChanged` で `ColorString.ToArgbHex` に変換し、コールバック（`Action<string>`）経由で `SelectedColor`へ即時反映する。 OK / キャンセルは表示しない
 - **依存**: ColorString / ColorPickerLog / Avalonia.Controls.ColorPicker（ColorView）
 
 ## 7. 依存ルール
@@ -271,8 +271,8 @@ sequenceDiagram
     Ctl->>Ctl: バリデーション・復帰処理
 
     VM->>Ctl: カラーピッカー起動
-    Ctl->>Fly: ShowAt（OK / キャンセル）
-    Fly-->>Ctl: OK → SelectedColor 反映
+    Ctl->>Fly: ShowAt（リアルタイム反映）
+    Fly-->>Ctl: ColorChanged → SelectedColor 反映
     Ctl-->>VM: SelectedColor 更新（TwoWay）
 ```
 
@@ -280,7 +280,7 @@ sequenceDiagram
 
 ログ定義は `EsUtil.Ui.AvaloniaUI/ColorSelector/src/Logging/ColorSelectorLogMessage.cs`（internal・LoggerMessage ソース生成）に集約し、`ILogger` の拡張メソッドとして定義する。
 各メソッドは `this ILogger` 第一引数で定義し、呼び出し側では logger 引数を省略する（例: `_log.LogSelectedColorChanged(old, new)`）。
-ログ出力先の `ILogger` は公開プロパティ `Log` で注入する（未設定時は `NullLogger` のため出力なし）。
+ログ出力先の `ILogger` は公開プロパティ `Logger` で注入する（未設定時は `NullLogger` のため出力なし）。
 出力先・レベル制御はホストアプリケーションが所有する（本クラスは定義のみ）。
 
 ### 10.1 LogLevel 設定ポリシー
@@ -307,10 +307,9 @@ sequenceDiagram
 
 | レベル | メソッド | 出力内容 |
 | --- | --- | --- |
-| `Debug` | `ColorSelectorLogMessage.LogSelectedColorChanged` | 選択色変更（変更前後） |
-| `Debug` | `ColorSelectorLogMessage.LogOpenFlyout` | カラーピッカー Flyout を開く（現在の選択色） |
-| `Debug` | `ColorSelectorLogMessage.LogFlyoutOk` | Flyout の OK で色確定 |
-| `Debug` | `ColorSelectorLogMessage.LogFlyoutCancel` | Flyout のキャンセル（キャンセルした時点の色） |
+| `Information` | `ColorSelectorLogMessage.LogSettingChanged` | 設定値の変更（変更前後。 `SelectedColor`） |
+| `Debug` | `ColorSelectorLogMessage.LogOpenList` | 一覧を開く（現在の選択色） |
+| `Debug` | `ColorSelectorLogMessage.LogOpenPicker` | カラーピッカーを開く（現在の選択色） |
 | `Trace` | `ColorSelectorLogMessage.LogLostFocus` | フォーカス喪失（色と有効性） |
 
 ## 11. テスト

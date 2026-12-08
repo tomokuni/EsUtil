@@ -110,7 +110,7 @@
 | `HasSelection` | property | 選択があるかどうか |
 | `Select(int index, int count)` | method | 選択を設定する。 負の値と範囲外の添字は**選択の解除**として扱う。 選択が変わった場合は true |
 | `Clear()` | method | 選択を解除する。 選択が変わった場合は true |
-| `Log` | property | ログの出力先（null は `NullLogger`）。 選択の変更を本クラスが記録する |
+| `Logger` | property | ログの出力先（null は `NullLogger`）。 選択の変更を本クラスが記録する |
 | `LogPrefix` | property | ログの接頭辞（null または空白は既定値 `[Thumbnail]` へ戻す） |
 
 ### 2.6 `ThumbnailRange`（項目の範囲）

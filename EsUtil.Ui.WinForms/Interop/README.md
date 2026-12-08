@@ -29,7 +29,8 @@ UI フレームワーク非依存の値型と抽象は `EsUtil.Platform.Core` �
 | `Imaging.EsBitmapDrawingInterop` | コアの画像 ↔ `System.Drawing.Bitmap` |
 | `Imaging.ImageView` | 画像を描く表示ビュー（`Control` + `OnPaint`） |
 | `Imaging.ImageRenderer` | コアの画像を GDI+ で描く |
-| `Imaging.GdiFill` / `GdiText` / `GdiLabel` | GDI+ の塗り・文字・ラベル |
+| `Imaging.GdiFill` / `GdiText` / `GdiLabel` | GDI+ の塗り（角丸の輪郭を含む）・文字・ラベル |
+| `SvgPathInterop` | SVG の図形（コアの解析結果）→ `GraphicsPath` |
 | `EsImageDrawMath`（コア） | 配置の矩形の純粋計算 |
 | `EsImageDrawMode`（コア） | 配置の仕方（`Fill` / `Uniform`） |
 
@@ -49,7 +50,7 @@ var key = System.Windows.Forms.Keys.A.ToEsKey();
 
 ## 5. テスト
 
-`tests/`（xUnit v3）。 変換の往復・未定義値の扱い・配置の計算・描画の計画を検証します。
+`tests/`（xUnit v3）。 変換の往復・未定義値の扱い・配置の計算・描画の計画を検証します。 手動確認の項目は `uitests/SPEC_ManualTest.md` が持ちます。
 検証の手順は [`.github/検証手順.md`](../../.github/検証手順.md)。
 
 ## 6. ドキュメント

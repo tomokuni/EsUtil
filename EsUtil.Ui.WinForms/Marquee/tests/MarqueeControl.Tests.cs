@@ -37,7 +37,6 @@ public sealed class MarqueeControlTests
         Assert.Equal(MarqueeAppearance.Default.ShowHandles, control.Appearance.ShowHandles);
         Assert.Null(control.HighlightSourceRect);
         Assert.Equal(1.0, control.ClientToSourceScaling, 6);
-        Assert.Equal(1.0, control.ClientToPixelScaling, 6);
         Assert.Equal(1.0, control.DisplayScaleScaling, 6);
         Assert.Null(control.LogPrefix);
         Assert.Null(control.DrawPlanResolver);
@@ -176,17 +175,6 @@ public sealed class MarqueeControlTests
         Assert.Same(resolver, control.DrawPlanResolver);
     }
 
-    /// <summary>表示スケーリング係数（物理ピクセルへの換算）が保持されることを検証する。</summary>
-    [Fact]
-    internal void 設定_表示ピクセル倍率を設定できる()
-    {
-        using var control = new MarqueeControl();
-
-        control.ClientToPixelScaling = 1.5;
-
-        Assert.Equal(1.5, control.ClientToPixelScaling, 6);
-    }
-
     // ====================================================================
     // 選択の操作
     // ====================================================================
@@ -201,7 +189,7 @@ public sealed class MarqueeControlTests
         Assert.True(control.HasSelection);
         Assert.Equal(new EsRect(10, 20, 30, 40), control.SelectionSourceRect);
 
-        control.ResetSelection();
+        control.ClearSelection();
         Assert.False(control.HasSelection);
         Assert.Equal(new EsRect(0, 0, 0, 0), control.SelectionSourceRect);
     }
@@ -394,12 +382,12 @@ public sealed class MarqueeControlTests
         var logger = new RecordingLogger();
         using var control = new MarqueeControl();
 
-        control.Log = logger;
-        Assert.Same(logger, control.Log);
+        control.Logger = logger;
+        Assert.Same(logger, control.Logger);
 
-        control.Log = null!;
-        Assert.NotNull(control.Log);
-        Assert.False(control.Log.IsEnabled(LogLevel.Error));
+        control.Logger = null!;
+        Assert.NotNull(control.Logger);
+        Assert.False(control.Logger.IsEnabled(LogLevel.Error));
     }
 
     /// <summary>接頭辞を設定すると定義クラスへ反映され、空白で既定値へ戻ることを検証する。</summary>

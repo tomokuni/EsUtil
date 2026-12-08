@@ -117,7 +117,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
     /// <b>生成の記録</b>: 本プロパティの<b>初回の設定時</b>に本層の生成を 1 度だけ記録する<br/>
     /// （生成時は出力先が未設定のため、その場では記録できない。 2 回目以降の設定では繰り返さない）。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
         get => _log;
         set

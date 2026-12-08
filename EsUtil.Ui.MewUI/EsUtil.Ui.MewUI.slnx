@@ -24,6 +24,11 @@
     <Project Path="Marquee/src/EsUtil.Ui.MewUI.Marquee.csproj" />
     <Project Path="Marquee/tests/EsUtil.Ui.MewUI.Marquee.Tests.csproj" />
   </Folder>
+  <Folder Name="/TextRecognition/">
+    <Project Path="TextRecognition/sample/EsUtil.Ui.MewUI.TextRecognition.Sample.csproj" />
+    <Project Path="TextRecognition/src/EsUtil.Ui.MewUI.TextRecognition.csproj" />
+    <Project Path="TextRecognition/tests/EsUtil.Ui.MewUI.TextRecognition.Tests.csproj" />
+  </Folder>
   <Folder Name="/Thumbnail/">
     <Project Path="Thumbnail/sample/EsUtil.Ui.MewUI.Thumbnail.Sample.csproj" />
     <Project Path="Thumbnail/src/EsUtil.Ui.MewUI.Thumbnail.csproj" />

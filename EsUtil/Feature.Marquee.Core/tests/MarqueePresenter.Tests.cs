@@ -22,7 +22,7 @@ public class MarqueePresenterTests
         out EffectsSpy effects, MarqueeOptions? options = null, MarqueeAppearance? appearance = null)
     {
         effects = new EffectsSpy();
-        var presenter = new MarqueePresenter(effects, options) { Log = NullLogger.Instance };
+        var presenter = new MarqueePresenter(effects, options) { Logger = NullLogger.Instance };
 
         if (appearance is not null)
         {
@@ -88,7 +88,7 @@ public class MarqueePresenterTests
     private static RecordingLogger AttachLogger(MarqueePresenter presenter)
     {
         var logger = new RecordingLogger();
-        presenter.Log = logger;
+        presenter.Logger = logger;
         logger.Messages.Clear();
         logger.Levels.Clear();
         return logger;
@@ -102,8 +102,8 @@ public class MarqueePresenterTests
         var presenter = new MarqueePresenter(effects);
         var logger = new RecordingLogger();
 
-        presenter.Log = logger;
-        presenter.Log = logger;   // 再設定（生成の記録は繰り返さない）
+        presenter.Logger = logger;
+        presenter.Logger = logger;   // 再設定（生成の記録は繰り返さない）
 
         Assert.Equal(
             [
@@ -133,7 +133,7 @@ public class MarqueePresenterTests
             logger.Messages);
 
         // 注入後に同じロガーを設定し直しても生成の記録は繰り返さない（ロガーを接続しました だけが増える）
-        presenter.Log = logger;
+        presenter.Logger = logger;
 
         Assert.Equal(4, logger.Messages.Count);
     }
@@ -164,7 +164,7 @@ public class MarqueePresenterTests
     {
         var presenter = CreatePresenter(out _);
         var logger = new RecordingLogger();
-        presenter.Log = logger;
+        presenter.Logger = logger;
         logger.Messages.Clear();
         logger.Levels.Clear();
 
@@ -179,7 +179,7 @@ public class MarqueePresenterTests
     {
         var presenter = CreatePresenter(out _);
         var logger = new RecordingLogger();
-        presenter.Log = logger;
+        presenter.Logger = logger;
         logger.Messages.Clear();
 
         presenter.DisplayScaleScaling = 1.25;

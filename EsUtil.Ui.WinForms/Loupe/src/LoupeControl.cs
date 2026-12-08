@@ -80,7 +80,7 @@ public sealed class LoupeControl : Control
             true);
 
         // 提示層（描画計画の窓口）を生成する（以降のプロパティ設定で参照されるため）
-        // ロガーは Log プロパティの setter が提示層へ伝搬する（生成時点では未設定のため引き継がない）
+        // ロガーは Logger プロパティの setter が提示層へ伝搬する（生成時点では未設定のため引き継がない）
         _presenter = new LoupePresenter();
     }
 
@@ -98,7 +98,7 @@ public sealed class LoupeControl : Control
     /// <remarks>
     /// <b>画像の所有権はホストにある</b>（本コントロールは破棄しない）: ホストが画像を破棄した後に描画した場合は<br/>
     /// 画像の層を描かずに継続する（下地のみが残る）。<br/>
-    /// 設定すると再描画され、変更は <see cref="Log"/> へ記録される（同値の再設定では記録しない）。
+    /// 設定すると再描画され、変更は <see cref="Logger"/> へ記録される（同値の再設定では記録しない）。
     /// </remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public EsReadOnlyBitmap? Source
@@ -113,7 +113,7 @@ public sealed class LoupeControl : Control
 
             var previous = field;
             field = value;
-            Log.LogSourceChanged(previous, value);
+            Logger.LogSourceChanged(previous, value);
             Invalidate();
         }
     }
@@ -244,13 +244,13 @@ public sealed class LoupeControl : Control
     /// 設定・環境値・拡大中心の変更ログはコアが出力するため、同じロガーをコアへも渡す。
     /// </remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public ILogger Log
+    public ILogger Logger
     {
         get => field ?? NullLogger.Instance;
         set
         {
             field = value ?? NullLogger.Instance;
-            _presenter.Log = field;
+            _presenter.Logger = field;
         }
     }
 
@@ -309,7 +309,7 @@ public sealed class LoupeControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform));
             throw;
         }
     }
@@ -450,7 +450,7 @@ public sealed class LoupeControl : Control
         // 割り当て（DIP）と面（物理ピクセル）の対応を、他 UI と同じ書式で 1 行だけ残す
         var dipSize = DpiScaler.ToDip(
             new EsSize(ClientSize.Width, ClientSize.Height), plan.ClientToPixelScaling);
-        Log.LogGeometry(dipSize.Width, dipSize.Height, plan.ClientPixelSize, plan.ClientToPixelScaling);
+        Logger.LogGeometry(dipSize.Width, dipSize.Height, plan.ClientPixelSize, plan.ClientToPixelScaling);
         try
         {
             // 描画の手順（層の順序と描画 API への写し）は LoupeGraphicsPainter が単一所有する
@@ -459,7 +459,7 @@ public sealed class LoupeControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 描画の例外はアプリを落とさずログへ記録する（描画面は中途半端な状態になりうるが、次の描画で復帰する）
-            Log.LogUpdateError(ex);
+            Logger.LogUpdateError(ex);
             return;
         }
 

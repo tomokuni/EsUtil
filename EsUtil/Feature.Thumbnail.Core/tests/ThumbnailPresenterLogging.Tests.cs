@@ -15,9 +15,9 @@ public class ThumbnailPresenterLoggingTests
     internal void Log_生成は初回の設定時に1度だけ記録する()
     {
         var logger = new RecordingLogger();
-        var presenter = new ThumbnailPresenter { Log = logger };
+        var presenter = new ThumbnailPresenter { Logger = logger };
 
-        presenter.Log = logger;
+        presenter.Logger = logger;
 
         Assert.Equal(LogLevel.Debug, logger.Levels[0]);
         Assert.Equal("[Thumbnail] 提示層を作成しました: 間隔=(8, 8) 影=True ホバー=True 選択=True", logger.Messages[0]);
@@ -31,11 +31,11 @@ public class ThumbnailPresenterLoggingTests
     {
         var presenter = new ThumbnailPresenter
         {
-            Log = null!,
+            Logger = null!,
             Options = ThumbnailOptions.Default with { RowSpace = 1 },
         };
 
-        Assert.NotNull(presenter.Log);
+        Assert.NotNull(presenter.Logger);
         Assert.Equal(1, presenter.Options.RowSpace);
     }
 
@@ -45,7 +45,7 @@ public class ThumbnailPresenterLoggingTests
     {
         var original = ThumbnailLogMessage.Prefix;
         var logger = new RecordingLogger();
-        var presenter = new ThumbnailPresenter { Log = logger };
+        var presenter = new ThumbnailPresenter { Logger = logger };
 
         try
         {
@@ -67,7 +67,7 @@ public class ThumbnailPresenterLoggingTests
     internal void Options_同じインスタンスでは記録しない()
     {
         var logger = new RecordingLogger();
-        var presenter = new ThumbnailPresenter { Log = logger };
+        var presenter = new ThumbnailPresenter { Logger = logger };
         var options = presenter.Options;
         logger.Messages.Clear();
 
@@ -81,7 +81,7 @@ public class ThumbnailPresenterLoggingTests
     internal void Appearance_変更を記録する()
     {
         var logger = new RecordingLogger();
-        var presenter = new ThumbnailPresenter { Log = logger };
+        var presenter = new ThumbnailPresenter { Logger = logger };
         logger.Messages.Clear();
 
         presenter.Appearance = presenter.Appearance with { ShowHoverBackground = false };

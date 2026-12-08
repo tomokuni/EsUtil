@@ -5,9 +5,75 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 0.11.0（2026-12-08）
+
+### 追加
+
+- **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
+
+- **文字認識の認識率を上げる前処理を実測にもとづいて強化しました**。
+  - **RapidOCR の検出の入力の上限を 960 から 1280 へ**上げました（4K の画面で 88〜89% → 95%。 1080p・1440p では差なし。 4K で推論が約 0.3 秒増えます）。
+  - **拡大したあとの輪郭の強調（アンシャープ マスク）を追加しました**（`TextRecognitionOptions.SharpenAmount`）。 **エンジンごとに効き方が違う**ため、エンジンが `IOcrEngine.PreferredSharpenAmount` で宣言します（Windows の OCR は 0.6。 13 ピクセルの文字で 76.5% → 82.6% に改善し、OneOCR と RapidOCR は変わらないため 0）。 等倍のときは行いません。
+  - **コントラストの補正は入れていません**（実測で 3 エンジンとも結果が変わらなかったため）。
+- **文字認識のエンジンを差し替えられるようにしました**（`EsUtil.Platform.Core.Ocr.IOcrEngine`）。 共通の入力（画像と言語）と出力（行・単語・位置）を使い、エンジンごとに型を変えません。 **可用性の判定はキャッシュ**し（`OcrAvailabilityCache`）、`RefreshAvailability()` が呼ばれたときだけ測り直します。 `EsUtil.Feature.TextRecognition.Core` の **`OcrEngineChain` が複数のエンジンを優先順に試し**、文字が取れた最初の結果を採用します（利用できない・文字が無い・失敗した場合は次へ進み、取り消しは伝えます）。
+- **OneOCR（Snipping Tool の `oneocr.dll`）の実装を追加しました**（`EsUtil.Feature.TextRecognition.OneOcr`）。 Windows 11 の Snipping Tool が同梱するネイティブ ライブラリとモデルをそのまま使い、**追加の配布物なし**で動きます。 可用性は動的に判定してキャッシュします。 **実測では WindowsApps の DLL を直接読み込めない**（`E_ACCESSDENIED`）ため、DLL だけを `%LOCALAPPDATA%\EsUtil\ocr\oneocr\<版>` へ 1 回コピーして読み込みます（モデルはコピーしません）。
+- **文字認識（RapidOCR / ONNX Runtime）の実装を追加しました**（`EsUtil.Feature.TextRecognition.RapidOcr`）。 `EsUtil.Feature.TextRecognition.Core` の `ITextRecognizer` を差し替えられる実装で、**PP-OCRv5 の ONNX モデルだけで日本語・英語・中国語を読みます**（OS の OCR 言語に依存しません）。 検出の入力は長辺 1280 ピクセルへ縮め、DB の事後処理（`unclip_ratio` 1.5）で領域を広げてから行ごとに認識します（PaddleOCR と同じ手順）。 **モデルは同梱しません**: `RapidOcrOptions.ModelDirectory`（既定はアプリのフォルダー配下の `models/rapidocr`）に置かれた ONNX と辞書を読み、無い場合は例外にせず「利用できない」として扱います。 Native AOT で動作することを実測しています。
+- **文字認識（OCR）の層を追加しました**（`EsUtil.Feature.TextRecognition.Core`）。 PowerToys の Text Extractor と同じ方針へ作り直しました:
+  - **小さい文字のために 1.5 倍へ拡大してから認識**します（長辺の上限に収まる場合）。 最小の辺が 64 ピクセル未満の画像は余白で埋めます。 位置は拡大率と余白を戻して元画像の座標で返します。
+  - **言語ごとに行の文字列を選びます**: 日本語・中国語は単語を Unicode の文字種で詰めて連結し、それ以外はエンジンの行の文字列をそのまま使います（英語・コードの空白が崩れません）。
+  - **取り出し方を 4 種持ちます**（領域・1 行・表（タブ区切り）・単語）。
+  - **文字を選べます**（`TextRecognitionTextMap`）: 押した位置の文字・語の選択・複数行にまたがる範囲の文字列と、選択の矩形（描画計画の `SelectionRects`）を返します。
+  - 結果の JSON（`<画像名>.ocr.json`）と重ね表示の描画計画（マスク・行ごとの文字と大きさ・選択）を持ちます。 OS の呼び出しは `EsUtil.Platform.Core` の `Ocr.ITextRecognizer` / `Native.Win.WinOcrTextRecognizer`（`Windows.Media.Ocr`）が担い、**追加のモデル・ネイティブ DLL を持たずローカルで動きます**（Native AOT で動作することを実測）。
+- **`ICursorClipper` / `WinCursorClipper` を追加しました**（`ClipCursor`）。 選択中にポインターを指定した画面の範囲へ閉じ込め、破棄で解除します（マルチモニターで別のモニターへ出て誤操作するのを防ぐ。 PowerToys の `CursorClipper` と同じ対策）。
+- **`Ocr.TextRecognitionLine` に `Text`（エンジンが返した行の文字列）を追加しました**。 英語・コードの単語の区切りを保つため、行の文字列の組み立てを機能アセンブリが言語ごとに選べるようにしました（既定は空文字で、単語だけを使う既存の実装はそのまま動きます）。
+- **`EsUtil.Platform.Core` に文字認識の抽象と Windows 実装を追加しました**（`Ocr.*` / `Native.Win.WinOcrTextRecognizer`）。 位置は画像ピクセルで返し、失敗（言語が無い・結果が得られない）は例外にせず値で表します。
+- **SVG のパス解析の対応コマンドを広げ、WinForms の Interop に GDI+ のパスへの変換を追加しました**。 `Svg.SvgPathParser`（`EsUtil.Platform.Core`）が滑らかな 3 次ベジェ（`S`）と 2 次ベジェ（`Q` / `T`）を解釈します（2 次ベジェは等価な 3 次ベジェへ変換して返し、図形の種別は増やしません）。 `EsUtil.Ui.WinForms.Interop` の `SvgPathInterop` が解析結果を `GraphicsPath` へ写します（塗りは SVG の既定に合わせ `FillMode.Winding`。 解析できないデータは例外にせず空のパスを返します）。
+- **`Coord.DpiScaler.ToDpi(double scaling)` を追加しました**。 スケーリング係数を DPI へ戻す逆変換で、`ToScaling` と基準値の所有者を 1 か所にまとめます（無効な係数は基準 DPI へ正規化します）。
+- **WinForms の Interop に `Imaging.GdiFill.CreateRoundRect` を追加しました**。 角丸矩形の輪郭を作る処理で、塗りと枠線が同じ弧の置き方を使います（半径は短辺の半分へクランプします）。
+
+### 破壊的な変更
+
+- **ColorSelector の標準タブを「代表 / 色名 / テーマ / Picker」に統一し、`ShowCustomTab` を `ShowCustomTabs` へ改名しました**（AvaloniaUI / MewUI / WinUI 3）。 カスタム タブは標準タブの後ろへ複数表示できます。
+- **ロガーを保持するプロパティの名前を `Log` から `Logger` へ統一しました**（すべてのファサードと UI コントロール。 例: `MarqueeCore.Logger` / `LoupeControl.Logger`）。 `Log` は「記録そのもの」を表す名詞であり、書き込む主体（`ILogger`）を表さないためです。 接頭辞は従来どおり `LogPrefix` です。
+- **選択の解除を `ClearSelection()` に統一しました**（`MarqueeCore` / `MarqueePresenter` / 4 つの UI 版の `MarqueeControl`。 旧 `ResetSelection()`）。 「選んでいない状態にする」操作は .NET の `Clear` の語彙に合わせます。 通知やイベントの名前は変わりません。
+- **文字認識の結果の読み込みを `Try` パターンにしました**（`TextRecognitionCore.TryLoadForImage(imagePath, out document)`。 旧: `null` を返す）。 成否を `bool` で返し、結果を出力引数で受け取ります（.NET の `TryParse` と同じ形）。
+- **`TextRecognitionCore` へ `Logger` と `LogPrefix` を追加しました**（他のファサードと同じく、生成後にも出力先と接頭辞を設定できます）。 `LogPrefix` は `static` ではなくインスタンスのプロパティになりました。
+- **`MarqueeControl.ClientToPixelScaling` を削除しました**（MewUI / WinUI 3 / WinForms。 WinForms は内部の実装詳細へ降格）。 Marquee の描画計画は DIP で完結し（`MarqueeDrawPlan` の矩形はすべて DIP）、入力も 3 UI は DIP、WinForms だけが物理ピクセルのため自前で換算します。 **値を使わないまま公開していた**ため、4 つの UI の公開面を `ClientToSourceScaling` / `DisplayScaleScaling` に揃えました。 **`LoupeControl.ClientToPixelScaling` は残します**（拡大画像を物理ピクセル解像度で切り出すために 4 つの UI すべてで必要です）。
+- **文字認識のファサードを 2 つに戻しました**（他機能と同じ形）。
+  - `TextRecognitionCore` … 認識・保存・読み込み・書式
+  - `TextRecognitionPresenter` … 結果・選択・表示矩形・実測を持ち、描画計画と押した位置の判定を解決する
+  - **`TextRecognitionSession` を廃止**しました（`Session.RecognizeAsync` と `Core.RecognizeAsync` の二重経路と、Marquee の内部状態機械との語の衝突を無くすため）。
+- **エンジンの生成を Core から外しました**。 優先順・フォールバックの規則は `EsUtil.Feature.TextRecognition.Core` が持ち、**エンジンの実装の生成は新しいアセンブリ `EsUtil.Feature.TextRecognition.Engines` の `TextRecognizerFactory`**（`ITextRecognizerFactory` の実装）が行います。 これにより **`EsUtil.Feature.TextRecognition.Core` だけを使う利用者へ ONNX Runtime（RapidOCR）が配布されなくなります**（旧: Core が OneOcr / RapidOcr を参照し、Windows の OCR だけを使う利用者にも ONNX が付いていた）。
+- **4 つの UI の `TextRecognitionControl` はエンジンの実装を作らなくなりました**（`Factory`（`ITextRecognizerFactory`）をホストが渡します。 コンストラクターでも設定できます）。 旧 `Session` プロパティと `GetRapidOcrStatus` / `DownloadRapidOcrAsync` は削除しました（RapidOCR の取得は `TextRecognizerFactory` が持ちます）。
+
+### 変更
+
+- **ColorSelector の一覧を整えました**（AvaloniaUI / MewUI / WinUI 3）。 代表色は 40 色・日本語名にし、代表色タブと色名タブはリスト表示とタイル表示（■）を排他的に切り替えられます（`RepresentativeViewMode` / `NamedViewMode`）。 **Picker タブだけを表示するときは一覧を経由せず、カラーピッカーを直接開きます**。
+- **ColorSelector のカラーピッカーを、選んだ色をその場で反映する別ポップアップにしました**（AvaloniaUI / MewUI / WinUI 3）。 枠線と背景を持ち、OK / キャンセルは表示しません。 ポップアップの外側をクリックして閉じても一覧は再表示しません。 ピッカーの変更ログは、開いた時点の色から閉じた時点の色への変化を 1 行にまとめます（変化が無ければ出しません）。 WinUI 3 の一覧は仮想化して表示を速くしました。
+- **MewUI と WinUI 3 の ColorSelector 一覧幅をタブ名・リスト文言・■ の列数へ合わせました**。 コントロールの幅やカラーピッカーの幅を一覧の幅へ含めません。
+- **ColorSelector の設定変更ログの書式を 3 UI で同じにしました**（`設定: <設定名> <旧> → <新>`）。 AvaloniaUI だけが固定の題名（`選択色`）で記録し、ほかの 2 UI と出力が食い違っていました。
+- **`OcrEngineChain` が試行の結果を記録するようにしました**（`ILogger` を渡した場合。 飛ばした・文字が無いエンジンは `Debug`、失敗は `Warning`）。 リリース後にログ レベルを上げれば、どのエンジンがなぜ使われなかったかを確認できます。
+- **エンジンの指定と可用性の扱いを契約に合わせました**（`TextRecognizerFactory` / `OcrEngineChain`）。 指定したエンジンが使えないときも優先順の残りへ進み、`ActiveEngine` は実際に使うエンジンと一致します。 `Create()` は同じ指定の間は同じ実装を返し、利用できないエンジンの記録が認識のたびに繰り返されません。 どれも使えない場合の `GetAvailability()` は各エンジンの理由をまとめて返します。
+- **UI 操作テストと手動確認書を `uitests/` へ分けました**（UI フレームワークの実行時を必要とするテストだけを移しました）。
+  - プロジェクトは `<プロジェクト名>.UiTests` で、`[assembly: Trait("Category", "UI")]` を宣言します。 既定の検証は **`Category!=UI` でこれらを除き**、`verify.ps1 -UiTests` が UI 操作テストだけを実行します（UI を変えたとき・指示されたときだけ回します。 CI も UI のコードを変えたときだけ `uitests` ジョブを走らせます）。
+  - **`SPEC_ManualTest.md` は `<プロジェクト>/uitests/` へ移しました**（`docs/` ではありません）。
+  - `tests/` に日常の単体テストが 1 件も残らないプロジェクトは `tests/` を持ちません（Avalonia の `Annotation` / `Loupe` / `StyledText` / `TextRecognition` / `Thumbnail`）。
+
+### 修正
+
+- **文字認識の重ね表示を 4 UI で同じ外部仕様へ揃えました**。 認識ハイライトは角丸矩形・半透明色・テキスト色を指定でき、認識テキストはハイライト内に収まらない場合だけ縮小します。 マウスドラッグとダブルクリックで複数行を含む文字を選択し、Ctrl+Cまたは`CopySelectedTextAsync`でクリップボードへコピーできます。 選択ハイライトは OS または UI の既定色を使い、サンプルではハイライト・テキスト・枠線の色と透明度、余白、角丸、枠線の太さを確認できます。
+- **文字認識の重ね表示の外部仕様（描画順序と文字の配置）を明記しました**（`TextRecognitionDrawPlan`）。 UI が違っても同じ見た目になるよう、行の下地 → 選択 → 枠線 → 文字の順に描き、文字は行の矩形の内側で切って行の高さの中央へ寄せます。
+- **クリップボードが使用中のときのコピーの戻り値を 4 UI で `false` に揃えました**（AvaloniaUI / WinUI 3 は例外を投げていました）。 コピーできなかったことを値で返す契約にし、呼び出し側が例外処理を書かなくても扱えます。
+- **`EsUtil.slnx` の `Folder` の入れ子が壊れており、文字認識の OneOCR / RapidOCR がソリューションのビルドと pack の対象から外れていました**（`dotnet pack` がパッケージを作らない）。 フォルダの入れ子を直しました。
+- **検証のビルド直列化（`EsUtilBuildLock`）が子プロセスで止まる不具合を直しました**。 `verify.ps1` → `verifyPackaging.ps1` → `pack.ps1` が同じ鍵を待ち合い、3600 秒待って止まっていました。 取得したプロセスは環境変数 `ESUTIL_BUILD_LOCK_HELD` を立て、子プロセスは取り直しません。
+- **RapidOCR が ONNX Runtime の DLL 無しで使われた場合に例外を漏らさないようにしました**。 `RecognizeAsync` は利用できないとき `null` を返し、`GetAvailability()` が理由を返します。 `runtimes` フォルダーの存在だけで DLL があると判定せず、実際に `onnxruntime.dll` があることを確かめます。
+- **OneOCR の置き場所の走査で、列挙順ではなく最も新しい版を選ぶようにしました**（パッケージの照会が使えない環境のフォールバック）。
+
 ## 0.10.0（2026-11-30）
 
 ### 追加
+
+- **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **しっぽの辺へ `BubbleEdge.Auto` を追加し、新規作成時の既定を自動にしました**（`AnnotationDefaults.TailEdgeDefault` / `AnnotationDraftDefaults` / `AnnotationDraftDefaultsFactory`）。 自動は**先端のある方向の辺**（本体の中心から見た先端の向きを幅・高さで正規化して比べる）を選び、付け根は先端を辺へ射影した位置に置きます（`BaseOffset` は使いません）。 外観パネルの選択肢は「自動 / 上 / 右 / 下 / 左」になりました（`AnnotationBubbleEdgeCatalog.ToEdge` / `ToIndex`。 保存値の数値は互換のため変えていません）。
 - **選択枠の外観を設定できるようにしました**（4 つの UI 版の `AnnotationLayerControl`）。 `SelectionAppearance`（`MarqueeAppearance`。 枠線とハンドルの色・枠線の太さ）と `HandleBorderThickness`（ハンドルの枠線の太さ）を追加しました。 既定は `MarqueeAppearance.OutlineOnly` で、**暗転・ラベル・始点マーカーは常に出しません**（`MarqueeAppearance.AsOutlineOnly()` を追加）。
@@ -38,7 +104,7 @@
 - **注釈の外観・しっぽの変更を `TransformSelectedAppearance` / `TransformSelectedTail` に改名しました**（`AnnotationEditSession` と 4 つの UI 版の `AnnotationLayerControl`）。 関数を受け取って新しい値を返す操作は `TransformStyle` と同じ語に揃えます（同じ役割に同じ名前を使う）。
 - **`AnnotationLayerControl.SetPreviewImageRect(rect)` を削除し、`PreviewImageRect` を取得または設定できるプロパティにしました**（4 つの UI 版）。 同じ値を取得するプロパティと設定するメソッドを並べないためです。
 - **AvaloniaUI の `AnnotationLayerControl.Source` を `EsReadOnlyBitmap?` にしました**（従来は `IImage?`）。 拡大元・切り出し元の画像を 4 つの UI 版で同じ契約にするためです（`EsUtil/README.md` §5）。 表示境界の画像しか持たないホストは、コアの画像へ変換してから設定します。
-- **書式付き文字列の編集操作をログへ記録するようにしました**（`TextLogMessage`。 4 つの UI 版の `StyledTextControl` に `Log` / `LogPrefix` を追加）。 定義はコアが単一所有し、接頭辞は `[StyledText]` です。 本文は先頭 100 文字へ切り詰めて記録します。
+- **書式付き文字列の編集操作をログへ記録するようにしました**（`TextLogMessage`。 4 つの UI 版の `StyledTextControl` に `Logger` / `LogPrefix` を追加）。 定義はコアが単一所有し、接頭辞は `[StyledText]` です。 本文は先頭 100 文字へ切り詰めて記録します。
 - **`PasteAsync` が貼り付けた文字列を返すようにしました**（`Task<string?>`。 貼り付ける文字列が無い場合は `null`）。 呼び出し側の `_ = PasteAsync()` はそのまま使えます。
 - **WinUI 3 の `AnnotationLayerControl.MeasureText` を削除しました**（本文の実寸は描画に使うテキスト エンジンが決めるため、ホストが差し替える入口を置きません）。
 - **`StyledTextControl.EditState` を `Editor` に置き換えました**（4 つの UI 版）。 状態だけでなく本文も含めて 1 つの `TextEditor` を共有するためです（別の実体を持つと本文とキャレットが食い違います）。 状態だけを差し替えていたホストは `Editor` へ `TextEditor` を渡します。
@@ -100,6 +166,8 @@
 
 ### 追加
 
+- **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
+
 - **`ColumnPackingPanel.LayoutResultChanged` イベントを追加しました**（AvaloniaUI / MewUI / WinUI 3）。 レイアウト結果（使用幅・最小高さ・列数・列の区切り）が変わったことをホストへ知らせます。 列の上限・間隔・配置の方法を変えるとサイズを変えずに再レイアウトされるため、イベントが無いと状態を出すホストは古い値を出し続けます。
 - **文字の描画で使う外観の値（`TextDrawingAppearance`）を追加しました**（`EsUtil.Feature.StyledText.Presenter.Drawing`）。 行の実寸を測る代表の文字列と下線・取り消し線の太さの比率を単一所有し、4 つの UI 版が同じ値を使います（各 UI に同じ定数を書き写さない）。
 - **書式バーに出す項目を選べるようにしました**（4 つの UI 版。 `TextFormatBarItemVisibility`）。 太字・斜体・下線・取り消し線・色・フォントの大きさ・フォント名のそれぞれを表示するか決められます（`StyledTextControl.FormatBarItems` / `AnnotationEditorPanel.FormatBarItems` / `StyledTextFormatBarOptions.Items`）。 **出さない項目は場所ごと詰めて並べ**、バーの幅も出す項目だけで決まります（空の枠を残しません）。 **すべて出さない場合は書式バー自体を表示しません**。
@@ -136,7 +204,7 @@
 - **注釈の編集状態の入口を `AnnotationEditSession` に集約しました**。 本文の編集状態は `EsUtil.Feature.StyledText.Core` の `TextEditState` へ移し、文書も注釈の識別子も知らない状態機械にしました（文書への書き戻しは編集セッションが担います）。 キーの割り当て（`Control` + B / I / U、`Alt` + `Shift` + 5 の取り消し線、`Escape` と `Control` + `Enter` の終了、矢印と `Shift` の選択の拡張など）も同層の `TextEditKeyMap` が単一所有し、4 つの UI 版は自分のキーの型を写すだけにしました（割り当てを UI ごとに書かないため、UI 版で操作が食い違いません）。 文字の書式の適用は 1 経路になり、文書を受け取る `AnnotationSelectionPresenter.ApplyStyle` / `ResolveTextStyle` は削除しました（書式は `AnnotationEditSession.ApplyStyle` / `TransformStyle` で変えます）。
 - **注釈（枠線・吹き出し）のコントロールを追加しました**。 `EsUtil.Feature.Annotation.Core`（Core / Presenter）と 4 つの UI 版（`EsUtil.Ui.AvaloniaUI.Annotation` / `EsUtil.Ui.MewUI.Annotation` / `EsUtil.Ui.WinUI3.Annotation` / `EsUtil.Ui.WinForms.Annotation`）です。 注釈は画像へ焼き込まず `*.annotations.json` として保存でき、保存時に `*.annotated.*`（合成画像）を書き出せます。 選択枠とハンドルは Marquee の提示層を、色の選択は ColorSelector を再利用します。
   - **ファサード**: `AnnotationCore` が文書と注釈の生成・JSON の読み書き・ログを集約し、`AnnotationPresenter` を共有します。 公開面は `EsUtil.Feature.Annotation`（`src/` 直下）です。
-  - **ログ**: `Log` / `LogPrefix` で出力先と接頭辞（既定 `[Annotation]`）を設定します。 ファサードの生成・注釈ファイルの読み書きと付随ファイルの削除（`Information`）・注釈の追加（`Debug`）を記録します。
+  - **ログ**: `Logger` / `LogPrefix` で出力先と接頭辞（既定 `[Annotation]`）を設定します。 ファサードの生成・注釈ファイルの読み書きと付随ファイルの削除（`Information`）・注釈の追加（`Debug`）を記録します。
   - **保存の入口**: `SaveDocument(imagePath, document)` と `RemoveCompanionFiles(imagePath)` を追加しました。 注釈ファイルのパス・書式・文字コード・削除はコアが単一所有し、ホストは合成画像の描画だけを持ちます（ホストごとに保存の作法がずれません）。 `AnnotationJson.IsCompanionFile` は付随ファイルかどうかの判定です（保存フォルダーの一覧から合成画像を除く用途）。
   - **変更の単位**: `AnnotationHistory.BeginChange` / `CommitChange` で 1 操作 = 1 手を型で表します（変更が無い操作は積みません。 UI は押下から解放までを囲むだけです）。
   - **共有する値**: `AnnotationDraftDefaultsFactory`（設定の値 → 新規作成時の既定値）と `AnnotationEditorAppearance`（キャレットと選択範囲の色・太さ）を追加しました。 4 つの UI 版が同じ値を使います。
@@ -254,6 +322,8 @@
 
 ### 追加
 
+- **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
+
 - **ColorSelector の入力欄を「■ + 色名」で表示するようにしました**（AvaloniaUI / MewUI / WinUI 3 の 3 UI）。 現在色の四角を入力欄の左に重ね、文字はその右から始めます（標準の入力欄は文字しか出せないため、四角を重ねて表します）。 無効な入力の間は四角を隠します。
 - **`ColorApplied` イベントを追加しました**（3 UI 共通）。 一覧・カラーピッカーで色を確定するたびに発生します。 **同じ色を選び直したときも発生**するため、`SelectedColor` の変更（同じ値では通知されない）だけでは足りない用途（文字単位で色が混ざった範囲を一律にそろえる等）に使えます。 入力欄へ打ち込んだ場合は発生しません。
 
@@ -278,6 +348,8 @@
 
 ### 追加
 
+- **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
+
 - **一覧のタブ**は「カスタム → テーマカラー → 色名 → ColorPicker」の順です（`ShowCustomTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` で表示を選べます）。
 - **カスタム タブの並べ方**を選べるようにしました（`ColorSelectorCustomTab.Layout`。 `List` = 色名付きの一覧 / `Grid` = 色の四角だけを **6 列**に並べる。 16 色なら 3 行に収まり、スクロールせずに選べます）。
 - **カスタム タブの色名を入力欄へ表示**するようにしました（選んだ色がカスタム タブの色と一致したとき。 色コードを見比べなくても意図した色か分かります）。
@@ -285,6 +357,8 @@
 ## 0.7.9（2026-11-16）
 
 ### 追加
+
+- **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **ColorSelector に表示とタブの構成を選ぶ設定を追加しました**（AvaloniaUI / MewUI / WinUI 3 の 3 UI で共通）。
   - **一覧ボタン（▼）とカラーピッカー ボタン（…）の表示切替**（`ShowListButton` / `ShowPickerButton`。 既定はどちらも表示。 隠すときは隣の区切りの線も一緒に隠れます）。 狭い場所では入力欄とスウォッチだけを見せられます。
@@ -319,6 +393,8 @@
 ## 0.7.6（2026-11-15）
 
 ### 追加
+
+- **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **Windows.Graphics.Capture の撮影で、カーソルを含めるかと枠を消すかを設定できるようになりました**（Windows 10 バージョン 2004（ビルド 19041）以降 / Windows 11（ビルド 22000）以降。 判定は `WindowsGraphicsCaptureSupport.IsCursorCaptureSupported` / `IsBorderControlSupported`）。 これらの API は**パッケージの射影（17763）にメンバーが無い**ため、内部インターフェース（`IGraphicsCaptureSession2` / `IGraphicsCaptureSession3`）を COM の IID で問い合わせて設定します。 **パッケージの対象フレームワークは 17763 のまま**で、利用側のプロジェクトも上げる必要はありません。
 
@@ -374,6 +450,8 @@
 
 ### 追加
 
+- **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
+
 - **Windows.Graphics.Capture で撮影できるようにしました**（`CaptureMethod` で GDI と切り替え。 既定は GDI。 使えない環境は自動で GDI へ退避し、`WindowsGraphicsCaptureSupport` が実行中の環境で使えるかを返します。 カーソル制御は 1903 以降、枠の制御は Windows 11 以降でのみ有効です）。
 
 ### 変更
@@ -407,6 +485,8 @@
 
 ### 追加
 
+- **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
+
 - **`WindowsAppRuntimeBootstrap.IsRequiredVersionSpecified`**: アプリが `RequiredVersion` を指定したかを返します。 **未指定は本アセンブリの下限へフォールバック**するため、アプリはこれで検出して `[WRN]` を記録できます（ライブラリはロガーを持たないため、記録はアプリが行います）。
 - **`WindowsAppRuntimeInventory.TryGetLoadedVersion`**: このプロセスが**実際に読み込んでいる**ランタイムの版を返します（読み込まれた `Microsoft.UI.Xaml.dll` のパスから解決）。 `GetInstalledVersions`（インストール済みの一覧）とは別であり、**両者が要求版と食い違うと描画の不具合になる**ため、アプリは環境ログへ出します。
 
@@ -428,6 +508,8 @@
 - **`MarqueePresenter` / `MarqueeCore` から `cursor` 引数を削除しました**。 カーソル操作は効果（`IMarqueeEffects` の `TryMoveCursor` / `ShowCursor`）越しに要求します（UI 層のコントロールのコンストラクターは `ICursorService` を受け取る形のままです）。 `TryMoveCursor` の戻り値は `bool?` で、**カーソルを操作しない実装は `null`**（未対応。 移動の失敗 `false` と区別します）。
 
 ### 追加
+
+- **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **`EsUtil.Platform.Core` に OS 機能を追加しました**（いずれも Windows 専用。 本リポジトリ内に利用者が居ない機能も、利用側のアプリで必要になるため公開します）。
   - `Native.IDialogService` / `Native.Win.WinDialogService`（タスク ダイアログとメッセージ ボックスを 1 つの入口にまとめた抽象） / `Native.Win.WinTaskDialog`（ComCtl32 v6 のタスク ダイアログ。 使えない環境では `false` を返す）/ `Native.EsDialogButton`
@@ -458,6 +540,8 @@
 ## 0.5.2（2026-11-05）
 
 ### 追加
+
+- **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **`EsUtil.Ui.WinUI3.Interop` に `Bootstrapping.WindowsAppRuntimeBootstrap` を追加しました**。 Windows App Runtime が無い PC でも起動できるよう、Bootstrapper API（`MddBootstrapInitialize2`）で初期化し、見つからない場合は公式インストーラーを取得して黙って導入します。 導入の方法は `WindowsAppRuntimeBootstrapOptions.InstallMode`（`Download`（既定）/ `BootstrapUi` / `None`）で選べます。 初期化に使う版は参照している `Microsoft.WindowsAppSDK` のパッケージが決めます（ライブラリ側に版を書きません）。 自己完結の配置と MSIX では初期化しません。
 - **`EsUtil.Ui.WinUI3.Interop` に `Bootstrapping.WindowsAppRuntimeInventory` を追加しました**。 インストール済みの Windows App Runtime の版（`GetInstalledVersions`。 このプロセスのアーキテクチャのみ、新しい順）と、EsUtil の WinUI 3 版が必要とする版（`RequiredVersion`）を返し、`IsRequiredVersionInstalled` で導入の有無を判定します。 **利用者へ確認してから導入する**場合は、この判定が false のときだけ `TryInstall` / `TryInstallAsync` を呼びます（新しく公開しました）。
@@ -509,6 +593,8 @@
 
 ### 追加
 
+- **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
+
 - **`ColorSelector` に `SelectedThemeColor` と `ThemeColorKeys` を追加しました**（AvaloniaUI / MewUI / WinUI 3）。 一覧で選んだテーマの色を**識別子（例: `背景`）で保持**し、`SelectedColor` をそのときのテーマの色へ解決し直します。 明暗の切替・アクセント色の変更に追随し、入力欄には `テーマ: 背景` と表示します（色名・カラーコードを選ぶと `null` に戻ります）。 利用側は本値を保存すればテーマに追随します（**利用側のアプリでも同じ公開 API で指定できます**。 `ThemeColorKeys` が設定できる識別子の一覧です）。
 - **`ColorSelector`（AvaloniaUI / MewUI / WinUI 3）の一覧を「テーマカラー」と「色名」のタブに分けました**。 テーマの色が 26〜33 色あり、色名と同じ一覧へ混ぜると目的の色を探しにくいためです（▼ の上部で切り替えます。 前回のタブから開き、選べる色が無いタブは開きません。 タブ名は **テーマカラー / 色名**）。 **一覧の幅は枠（入力欄）の幅と揃えます**（内容のほうが広い場合は枠の最小幅を広げます。 長い名前も切れません）。 **`TryResolveThemeColor` を公開しました**（識別子から、そのときのテーマの色を解決する）。 並び順（`ColorSortMode`）はタブ「色名」の中だけで効きます。
 - **`ColorSelector`（AvaloniaUI / MewUI / WinUI 3）の一覧の先頭に UI のテーマの色をすべて並べました**（共通の 20 色を同じ名前・同じ順で並べ、その UI にしか無い色を後ろへ足します。 AvaloniaUI 26 色 / MewUI 26 色 / WinUI 3 33 色）。 値はコアの色名の表ではなく**その UI のテーマから解決**するため、明暗の切替とアクセント色の変更に追随します（`ShowThemeColors` で無効化できます）。
@@ -545,6 +631,8 @@
 ## 0.2.0（2026-10-28）
 
 ### 追加
+
+- **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **`EsUtil.Platform.Core.Imaging.EsImageFile` を追加しました**。 画像ファイルを 1 回だけ読み込み、寸法の取得（`GetSize`）と復号（`Decode`）を同じ内容から行います（パスの読み込みの単一所有者）。
 - **`EsUtil.Platform.Core.Native.Win.WinClipboard` にテキストの読み書きと変更の検出を追加しました**（`TryReadText` / `TryWriteText` / `SequenceNumber`）。 クリップボードの開閉・ロック・解放の順序と、書き込み用メモリの確保（`GMEM_MOVEABLE`）を 1 箇所に閉じます（利用側は書き込みの可否だけを見ればよい）。

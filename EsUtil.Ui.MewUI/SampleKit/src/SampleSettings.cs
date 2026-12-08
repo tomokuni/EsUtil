@@ -1,6 +1,9 @@
 using System.Globalization;
 using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
+using EsUtil.Platform.Core.Palette;
+using EsUtil.Ui.MewUI.ColorSelector;
+using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Ui.MewUI.SampleKit;
 
@@ -172,6 +175,33 @@ public static class SampleSettings
     /// <returns>項目名とコンボ ボックスを並べた行。</returns>
     public static FrameworkElement Choice(string label, string[] choices, int selectedIndex, Action<int> apply)
         => ChoiceRow(label, choices, selectedIndex, apply).Element;
+
+    /// <summary>色を選ぶ行を作る。</summary>
+    /// <param name="label">項目名。</param>
+    /// <param name="initial">初期色。</param>
+    /// <param name="apply">確定した色の反映先。</param>
+    /// <returns>項目名と <see cref="ColorSelectorControl"/> を並べた行。</returns>
+    public static FrameworkElement ColorChoice(string label, DrawingColor initial, Action<DrawingColor> apply)
+    {
+        var selector = new ColorSelectorControl
+        {
+            Width = EditorWidth,
+            TextFontSize = FontSize,
+            SelectedColor = ColorString.ToArgbHex(initial),
+        };
+
+        void ApplySelectedColor()
+        {
+            if (ColorString.TryParse(selector.SelectedColor, out var color, out _))
+            {
+                apply(DrawingColor.FromArgb(color.A, color.R, color.G, color.B));
+            }
+        }
+
+        selector.SelectedColorChanged += (_, _) => ApplySelectedColor();
+        selector.ColorApplied += (_, _) => ApplySelectedColor();
+        return Row(label, selector);
+    }
 
     /// <summary>選択肢の行を作る（外から値を更新できる）。</summary>
     /// <param name="label">項目名。</param>

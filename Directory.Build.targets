@@ -15,11 +15,12 @@
        版を固定しないと packages.lock.json の要求範囲が SDK の版で変わり、SDK の版が違う環境で NU1004 になる
        （実測: SDK 10.0.403 で [10.0.14, )、ランナー イメージの SDK で [10.0.13, )）。
        プロジェクトの値（IsAotCompatible）で条件を付けるため、.csproj より後に評価されるこのファイルに置く。
-       **AOT で発行するプロジェクト（`PublishAot` / `PublishTrimmed`。 サンプル等）も対象にする**:
+       **AOT・トリム・単一ファイルで発行するプロジェクト（`PublishAot` / `PublishTrimmed` / `PublishSingleFile`。 サンプル等）も対象にする**:
        暗黙の参照が加わるのに版だけが PackageVersion にあると、中央パッケージ管理が NU1009 で復元を止める
-       （実測 2026-11-05: サンプルを `-p:PublishAot=true` で発行すると NU1009）。
+       （実測 2026-11-05: サンプルを `-p:PublishAot=true` で発行すると NU1009。 実測 2026-11-30: 利用側アプリの
+       単一ファイル公開でも同じ）。
        規則は .github/ビルド設定規約.md §8。 -->
-  <ItemGroup Condition="'$(IsAotCompatible)' == 'true' Or '$(PublishAot)' == 'true' Or '$(PublishTrimmed)' == 'true'">
+  <ItemGroup Condition="'$(IsAotCompatible)' == 'true' Or '$(PublishAot)' == 'true' Or '$(PublishTrimmed)' == 'true' Or '$(PublishSingleFile)' == 'true'">
     <PackageReference Include="Microsoft.NET.ILLink.Tasks" PrivateAssets="all" />
   </ItemGroup>
 
@@ -70,8 +71,8 @@
     </ItemGroup>
 
     <PropertyGroup>
-      <_SeIsTestOrSample>$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '\.(Tests|Sample|SampleKit)$'))</_SeIsTestOrSample>
-      <_SeIsTestProject>$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '\.Tests$'))</_SeIsTestProject>
+      <_SeIsTestOrSample>$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '\.(Tests|UiTests|Sample|SampleKit)$'))</_SeIsTestOrSample>
+      <_SeIsTestProject>$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '\.(Tests|UiTests)$'))</_SeIsTestProject>
       <_SeTestRootNamespaceOk>$([System.Text.RegularExpressions.Regex]::IsMatch('$(RootNamespace)', '\.Tests$'))</_SeTestRootNamespaceOk>
 
       <!-- 層の判定（プロジェクト名から導出する。 規則の表は .github/依存関係.md §2・§3） -->
@@ -105,7 +106,8 @@
            Code="DEP0002"
            Text="依存関係違反: EsUtil.Platform.Core.Windows は EsUtil.Platform.Core だけを参照できます（違反: @(_SeBad2->'%(Name)', ', ')）。 規則は .github/依存関係.md §3。" />
 
-    <!-- R3: 機能アセンブリは EsUtil.Platform.Core と、再利用可能な文字の計算層（EsUtil.Feature.StyledText.Core）だけを参照する -->
+    <!-- R3: 機能アセンブリは EsUtil.Platform.Core と、再利用可能な文字の計算層（EsUtil.Feature.StyledText.Core）だけを参照する。
+         文字認識のコアはエンジンの **実装** を参照しない（生成は EsUtil.Feature.TextRecognition.Engines が持つ）。 -->
     <ItemGroup Condition="'$(_SeIsTestOrSample)' != 'true' And '$(_SeIsFeatureCore)' == 'true'">
       <_SeBad3 Include="@(_SeRef)"
                Exclude="@(_SeRef->WithMetadataValue('Name', 'EsUtil.Platform.Core'));@(_SeRef->WithMetadataValue('Name', 'EsUtil.Feature.StyledText.Core'))" />
@@ -113,6 +115,16 @@
     <Error Condition="'@(_SeBad3)' != ''"
            Code="DEP0003"
            Text="依存関係違反: 機能アセンブリ（EsUtil.Feature.*.Core）は EsUtil.Platform.Core と EsUtil.Feature.StyledText.Core だけを参照できます（違反: @(_SeBad3->'%(Name)', ', ')）。 規則は .github/依存関係.md §3。" />
+
+    <!-- R3b: 文字認識のエンジンの実装（EsUtil.Feature.TextRecognition.Engines）は、共通基盤・文字認識のコア・
+         エンジンの実装（OneOcr / RapidOcr）だけを参照する（エンジンの生成を単一所有するため）。 -->
+    <ItemGroup Condition="'$(_SeIsTestOrSample)' != 'true' And '$(MSBuildProjectName)' == 'EsUtil.Feature.TextRecognition.Engines'">
+      <_SeBad3b Include="@(_SeRef)"
+                Exclude="@(_SeRef->WithMetadataValue('Name', 'EsUtil.Platform.Core'));@(_SeRef->WithMetadataValue('Name', 'EsUtil.Feature.TextRecognition.Core'));@(_SeRef->WithMetadataValue('Name', 'EsUtil.Feature.TextRecognition.OneOcr'));@(_SeRef->WithMetadataValue('Name', 'EsUtil.Feature.TextRecognition.RapidOcr'))" />
+    </ItemGroup>
+    <Error Condition="'@(_SeBad3b)' != ''"
+           Code="DEP0007"
+           Text="依存関係違反: EsUtil.Feature.TextRecognition.Engines は EsUtil.Platform.Core・EsUtil.Feature.TextRecognition.Core・EsUtil.Feature.TextRecognition.OneOcr・EsUtil.Feature.TextRecognition.RapidOcr だけを参照できます（違反: @(_SeBad3b->'%(Name)', ', ')）。 規則は .github/依存関係.md §3。" />
 
     <!-- DEP0004 は廃止（欠番）: 提示層のプロジェクトを機能アセンブリへ統合したため対象が無い。
          Core → Presenter の参照は verify.ps1 の層検査が拒否する（.github/依存関係.md §5・§8）。 -->
@@ -151,9 +163,9 @@
   <Target Name="ValidateProjectSettings" BeforeTargets="Build" Condition="'$(MSBuildProjectName)' != ''">
 
     <PropertyGroup>
-      <_SeIsTestOrSample>$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '\.(Tests|Sample|SampleKit)$'))</_SeIsTestOrSample>
+      <_SeIsTestOrSample>$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '\.(Tests|UiTests|Sample|SampleKit)$'))</_SeIsTestOrSample>
       <!-- テスト プロジェクトの RootNamespace が `.Tests` で終わるか（`Condition` へ否定を直接書けないため事前計算する） -->
-      <_SeIsTestProject>$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '\.Tests$'))</_SeIsTestProject>
+      <_SeIsTestProject>$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '\.(Tests|UiTests)$'))</_SeIsTestProject>
       <_SeTestRootNamespaceOk>$([System.Text.RegularExpressions.Regex]::IsMatch('$(RootNamespace)', '\.Tests$'))</_SeTestRootNamespaceOk>
     </PropertyGroup>
 

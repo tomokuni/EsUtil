@@ -49,7 +49,7 @@
 
 | メンバー | 説明 |
 | --- | --- |
-| `MarqueePresenter(IMarqueeEffects effects, MarqueeOptions? options = null, ILogger? logger = null)` | コアのファサードを内部に生成する。 `effects` は null 不可（null なら `ArgumentNullException`。 カーソル操作も効果が担う）。 `logger` は null 可（**注入するとその場で本層とコアの生成を記録する**。 後から `Log` でも設定できる） |
+| `MarqueePresenter(IMarqueeEffects effects, MarqueeOptions? options = null, ILogger? logger = null)` | コアのファサードを内部に生成する。 `effects` は null 不可（null なら `ArgumentNullException`。 カーソル操作も効果が担う）。 `logger` は null 可（**注入するとその場で本層とコアの生成を記録する**。 後から `Logger` でも設定できる） |
 | `Appearance` | 外観（`MarqueeAppearance`）。 既定は `MarqueeAppearance.Default`。 設定すると次の描画から反映される（`set`） |
 | `ResolveDrawPlan(EsSize clientSize, Func<string, double, EsSize> measureText, bool pointerOver = true)` | 1 フレーム分の描画計画を解決する。 処理は「幾何の解決 → 装飾矩形の導出 → ラベルの文言と配置 → 層の順序」の順。 `measureText` が null なら `ArgumentNullException`。 `pointerOver` はポインターが描画領域の上にあるかどうか（座標ラベルを描くかの判断に使う） |
 | `DisplayScaleScaling` | サイズラベルの DisplayScale 表示に使う係数（0 以下は `ClientToSourceScaling` と同値） |
@@ -57,12 +57,12 @@
 | `SizeLabelDisplayScalingProvider` | 表示スケールを矩形ごとに解決するプロバイダ（null の場合は `DisplayScaleScaling`） |
 | `Options` | 選択の設定（寸法・対話パラメータ）。 コアへ委譲する |
 | `ClientToSourceScaling` / `HighlightSourceRect` | 環境値・ホストが与える実行時状態。 コアへ委譲する |
-| `Log` | ロガー。 null は `NullLogger` へ吸収される。 **コンストラクターで未注入の場合は初回の設定時に本層とコアの生成を 1 度だけ記録する** |
+| `Logger` | ロガー。 null は `NullLogger` へ吸収される。 **コンストラクターで未注入の場合は初回の設定時に本層とコアの生成を 1 度だけ記録する** |
 | `Subscribe` | 通知（`MarqueeNotice`）の購読（`IDisposable`。 解除は `Dispose`）。 UI 層は自 UI の公開イベントへ転送する |
 | `HasSelection` / `SelectionSourceRect` / `CreateSnapshot(EsPoint?)` | 状態の読み取り |
 | `SetCoordTransform(ICoordTransform?)` / `ToSource(EsPoint)` / `ToDip(EsPoint)` | 座標変換（コアへ委譲） |
 | `Press(EsPoint, int)` / `Move(EsPoint)` / `Release(EsPoint)` / `HandleKeyDown(EsKey, EsPoint?)` / `EndNudge()` | 入力の転送（コアへ委譲） |
-| `SetSelection(EsRect)` / `ResetSelection()` / `RequestConfirm()` / `RequestCancel()` | 外部操作の転送（コアへ委譲） |
+| `SetSelection(EsRect)` / `ClearSelection()` / `RequestConfirm()` / `RequestCancel()` | 外部操作の転送（コアへ委譲） |
 
 ### 2.3 `MarqueeDrawPlan` のメンバー
 

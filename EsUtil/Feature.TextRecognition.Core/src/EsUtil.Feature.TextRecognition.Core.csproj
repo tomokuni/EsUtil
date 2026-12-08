@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <RootNamespace>EsUtil.Feature.TextRecognition</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Native AOT 互換を宣言する（トリム/AOT の警告をビルドで検出する）。 -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>文字認識（Windows OCR）の UI 非依存の計算層と提示層（外観・描画計画）。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Platform.Core\src\EsUtil.Platform.Core.csproj" />
+    <!-- エンジンの **実装** は参照しない（生成は ITextRecognizerFactory の実装が行う）。
+         OneOCR / RapidOCR の実装は EsUtil.Feature.TextRecognition.Engines が持つ。 -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 認識・読み書きのログ定義（LoggerMessage ソース生成）を本コアが所有する -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 内部手順（言語の選択・行の連結・位置の写像・マスクの分解・JSON 変換）は単体テストからのみ参照する -->
+    <InternalsVisibleTo Include="EsUtil.Feature.TextRecognition.Core.Tests" />
+  </ItemGroup>
+
+</Project>

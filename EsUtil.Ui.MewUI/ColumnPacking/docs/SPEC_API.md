@@ -39,7 +39,7 @@
 | `double? LayoutMinHeight { get; }` | 直前の配置の最大列高さ（最小化された値）。 未計算の間は null。 |
 | `int? LayoutColumnCount { get; }` | 直前の配置の列数。 未計算の間は null。 |
 | `string? LayoutColumnSegments { get; }` | 直前の配置の列の区切り（`[3,6,9]` 形式）。 未計算の間は null。 |
-| `ILogger Log { get; set; }` | ログの出力先（null は出力なし）。 |
+| `ILogger Logger { get; set; }` | ログの出力先（null は出力なし）。 |
 | `string? LogPrefix { get; set; }` | ログの接頭辞（null または空白は既定値 `[ColumnPacking]` へ戻す）。 |
 | `protected ColumnPacker? Layout { get; set; }` | 直前の配置に使った計算のインスタンス（派生クラス向け）。 |
 | `protected override Size MeasureContent(Size availableSize)` | 幅の上限から配置を計算します。 |

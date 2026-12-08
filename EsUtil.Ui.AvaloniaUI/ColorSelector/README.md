@@ -43,10 +43,10 @@ Avalonia UI 用の色選択コントロールです。 **標準のコンボボ�
 - 色名（英名）または16進カラーコードのテキスト入力
 - **標準のコンボボックス**による入力欄と一覧の表示（自前の枠・▼・… を作らない。 展開ボタンの押下は自前で受け、タブ付きの一覧を出す）
 - **入力欄は「■ + 色名」で表示**（現在色の四角を入力欄の左に重ね、文字はその右から始める。 文字は上下の中央にそろえる）
-- 一覧はタブで切り替える（**カスタム / テーマカラー / 色名 / ColorPicker**。 色名は色相順 / 色名順）
+- 一覧はタブで切り替える（**代表 / 色名 / テーマ / Picker**。 カスタム タブは標準タブの後ろへ複数追加できる。 色名は色相順 / 色名順）
 - **カスタム タブ**（`CustomTabs`。 題名と色名/色コードを動的に指定。 複数可。 **一覧**と**■ だけを指定した列数で並べた格子**を選べる（列数 0 = 一覧 / 1 以上 = 格子））
 - **カスタム タブの色名を入力欄に表示**（色コードが一致したときに日本語の名前を出す）
-- ColorPicker タブでカラーピッカー（`ColorView`）を一覧の中へ直接表示
+- Picker タブで一覧を閉じ、枠線と背景を持つ別ポップアップへカラーピッカー（`ColorView`）をリアルタイム反映で表示する。 OK / キャンセルは表示せず、ポップアップ外のクリックで閉じても一覧は再表示しない
 - テーマの色の選択と、テーマの変更への追随（選んだテーマの色は明暗・アクセントの変更に追随）
 - **色を確定したときの通知**（`ColorApplied`。 一覧・カラーピッカーで**同じ色を選び直したときも**発生する）
 - 入力バリデーション（無効な色はエラー通知・最終有効値への自動復帰）
@@ -55,11 +55,11 @@ Avalonia UI 用の色選択コントロールです。 **標準のコンボボ�
 - 入力欄の表記を切替可能（色名 + 不透明度 / `#AARRGGBB`）
 - スウォッチと入力欄のツールチップ（色名 + 不透明度 / `#AARRGGBB` の 2 行）
 - 入力欄のサイズ・パディング・マージンを外部制御可能
-- タブの表示切替（`ShowCustomTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab`）
+- タブの表示切替（`ShowCustomTabs` / `ShowRepresentativeTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab`）
 - タブが 1 つだけのときの題名の表示切替（`ShowTabTitles`）
-- 一覧を開いても**コントロールの幅は変わらない**（一覧だけが**枠・タブの行・内容のうち最も広い幅**へ広がる。 一覧はその幅いっぱいに置くため、**スクロール バーは右端**に出る）
-- **タブの行は均等な列**へ並べる（タブが増えてもフライアウトの幅は変わらず、**横スクロールは出ない**）
-- **一覧の幅は固定しない**（枠・タブの行・一覧の内容のうち最も広い幅へ合わせる）。 上限だけを**テーマの資源から実行時に求める**（`FlyoutThemeMaxWidth` − 左右の余白 − 枠線）。 中身には**確定した幅**を与えるため、カスタム タブの数・題名・一覧の内容が変わっても**フライアウト自身は横スクロールしない**
+- 一覧を開いても**コントロールの幅は変わらない**（一覧だけが**タブの行・内容のうち最も広い幅**へ広がる。 コントロールの幅は一覧へ引き継がない。 一覧はその幅いっぱいに置くため、**スクロール バーは右端**に出る）
+- **タブの幅は「代表 / 色名 / テーマ / Picker」の題名の最大幅を最低幅にする**（それを超えるカスタム題名は実寸へ広げ、余りは表示中のタブへ配分する。 非表示タブは含めない。 幅に収まらないときは按分して詰める）
+- **一覧の枠線・地色はコンボボックスのドロップダウンと同じ**（`ComboBoxDropDownBorderBrush` / `ComboBoxDropDownBackground` / `ComboBoxDropdownBorderThickness` / `OverlayCornerRadius` を使い、標準の FlyoutPresenter のテンプレートを土台にする）\r\n- **一覧の幅は固定しない**（タブの行・一覧の内容のうち最も広い幅へ合わせる）。 コントロールの幅は含めない。 上限だけを**テーマの資源から実行時に求める**（`FlyoutThemeMaxWidth` − 左右の余白 − 枠線）。 中身には**確定した幅**を与えるため、カスタム タブの数・題名・一覧の内容が変わっても**フライアウト自身は横スクロールしない**
 - **カラーピッカーのタブの選択も覚える**（スペクトル / パレット / 成分。 コントロール単位の記憶で、永続化はしない）
 
 ## 3. システム要件
@@ -128,9 +128,9 @@ panel.Children.Add(colorPicker);
 ## 6. 入力動作
 
 - **テキスト入力**: 色名または16進コードを直接入力できます（表示中の表記と異なる形でも受理します）。
-- **一覧**: 展開ボタン（右端）を押すとタブ付きの一覧が開きます（`Alt+↓` / `F4` でも開きます）。 選ぶと入力欄と現在色の四角が更新されます。 一覧の上部のタブで「カスタム」「テーマカラー」「色名」「ColorPicker」を切り替えます（前回のタブから開きます）。
+- **一覧**: 展開ボタン（右端）を押すとタブ付きの一覧が開きます（`Alt+↓` / `F4` でも開きます）。 選ぶと入力欄と現在色の四角が更新されます。 一覧の上部のタブで「代表」「色名」「テーマ」「Picker」を切り替えます。 カスタム タブは標準タブの後ろへ複数追加できます（前回のタブから開きます）。
 - **無効な入力**: フォーカス喪失時に最終有効値へ自動復帰します（無効な間は現在色の四角を隠します）。
-- **カラーピッカー**: 「ColorPicker」タブを開くと `ColorView` が一覧の中へ出ます。 OK で適用、キャンセルで破棄。
+- **カラーピッカー**: 「Picker」タブを開くと一覧を閉じ、枠線と背景を持つ別ポップアップへ `ColorView` をリアルタイム反映で出します。 OK / キャンセルは表示せず、ポップアップ外をクリックして閉じても一覧は再表示しません。
 - **ツールチップ**: 入力欄に「色名 + 不透明度」と「`#AARRGGBB`」を 2 行で表示します。
 - **同じ色を選び直したとき**: `SelectedColor` は変わらないため変更イベントは出ません。 確定を伝える必要がある場合は `ColorApplied`（一覧・カラーピッカーで色を確定するたびに発生）を使ってください。
 
@@ -163,7 +163,7 @@ panel.Children.Add(colorPicker);
 - バリデーション状態（`HasValidationError` / `ValidationErrorMessage`）のライブ表示
 - 入力欄のサイズと文字サイズ（`TextFontSize` / `TextMinWidth` / `TextMaxWidth` / `TextWidth`）
 - 入力欄の表記（`TextFormat`）の切替
-- カラーピッカー（「ColorPicker」タブ）の表示
+- カラーピッカー（「Picker」タブ）の表示
 
 ```bash
 dotnet run --project sample/EsUtil.Ui.AvaloniaUI.ColorSelector.Sample.csproj
@@ -181,7 +181,7 @@ dotnet run --project sample/EsUtil.Ui.AvaloniaUI.ColorSelector.Sample.csproj
 
 - `ColorSelectorControl.axaml.cs`: 公開 API（StyledProperty・公開プロパティ・イベント）＋ イベント処理 ＋ バリデーション状態
 - `ColorSelectorControl.axaml`: UI レイアウト（標準のコンボボックス + 現在色の四角）
-- `ColorSelectorFlyoutFactory.cs`: カラーピッカー Flyout の構築（Simple Factory パターン）
+- [`src/ColorSelectorPickerFactory.cs`](src/ColorSelectorPickerFactory.cs): カラーピッカーのポップアップ内容の構築（Simple Factory パターン）
 - `ColorValidator.cs`: 色文字列の妥当性検証
 - `ColorSortMode.cs`: 公開 enum（並び順）
 - `StringToBrushConverter.cs`: 公開コンバーター（色 → Brush）
@@ -197,11 +197,12 @@ EsUtil.Ui.AvaloniaUI/ColorSelector/
 │   ├── EsUtil.Ui.AvaloniaUI.ColorSelector.csproj  # 独立プロジェクト（Platform.Core を参照）
 │   ├── ColorSelectorControl.axaml                 # 見た目（標準のコンボボックス + 現在色の四角）
 │   ├── ColorSelectorControl.axaml.cs              # 公開 API（StyledProperty・イベント・検証状態）
-│   ├── ColorSelectorFlyoutFactory.cs              # カラーピッカー（ColorView）の Flyout 構築
+│   ├── （カラーピッカーのポップアップ内容は上記ファイルへ）
 │   ├── StringToBrushConverter.cs                  # 色文字列 → ブラシの変換
 │   └── Logging/                                   # ログ定義（LoggerMessage ソース生成）
 ├── sample/                                        # サンプルアプリ（sample/README.md 参照）
-└── tests/                                         # 単体テスト（Avalonia ヘッドレス）
+├── tests/                                         # 単体テスト（Avalonia ヘッドレス）
+└── uitests/                                      # UI 操作テストと手動確認書（SPEC_ManualTest.md）
 ```
 
 ## 13. テスト

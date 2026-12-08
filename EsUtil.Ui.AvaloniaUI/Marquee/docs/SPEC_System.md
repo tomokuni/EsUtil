@@ -171,8 +171,8 @@ flowchart TB
 - **公開API**:
 - イベント 8 種: `SelectionStarted` / `SelectionChanged` / `SelectionCompleted` / `SelectionCancelled` / `LoupePositionMoved` / `ConfirmRequested` / `CancelRequested` / `Rendered`（描画完了。 描画コンテキストと描画内容を渡し、ホストは付加情報（操作・情報ラベル）を描ける。 サイズ・座標ラベルはコントロールがテキスト要素として表示する）。 **生のポインター入力（Mouse 系）は公開しない**（ホストは自 UI の入力イベントを使う。 押下状態は `CurrentSnapshot.IsMouseDown`）
   - StyledProperty 4 種: `Options`（不変の設定値 `MarqueeOptions`。 寸法・対話パラメータを内包） / `Appearance`（外観の単一値 `MarqueeAppearance`） / `ClientToSourceScaling` / `DisplayScaleScaling`（環境値。 XAML のバインディング・スタイルで設定できるよう依存関係プロパティとして公開する）。 設定はコア（ファサード）または提示層（外観）へ委譲する（MewUI 版と同じ形）
-  - プロパティ: `Log`（保持・`NullLogger` へのフォールバックはコアが単一所有） / `SizeLabelOverrideProvider`（外側の装飾のラベル文言。 デリゲートのため設定値に含めない） / `HasSelection` / `SelectionSourceRect` / `CurrentSnapshot`
-  - メソッド: `SetCoordTransform(ICoordTransform?)` / `SetSelection` / `ResetSelection` / `RequestCancel` / `RequestConfirm` / **`InvalidateRender()`**（描画に関わる変更の唯一の入口。 図形の層・ラベル・配置をまとめて無効化する）/ `TryGetCurrentLoupePosition(out EsPoint)`（追従位置を実カーソルから取り直す。 **ポインター移動イベントの座標は入力へ積まれた分だけ古い**ため、イベント処理の直後に取り直すとルーペ中心がカーソルへ一致する。 取り直しの可否はコアの状態（ドラッグ中・nudge 中でないか）と `IsPointerOver` が決め、本メソッドは状態を変えない）
+  - プロパティ: `Logger`（保持・`NullLogger` へのフォールバックはコアが単一所有） / `SizeLabelOverrideProvider`（外側の装飾のラベル文言。 デリゲートのため設定値に含めない） / `HasSelection` / `SelectionSourceRect` / `CurrentSnapshot`
+  - メソッド: `SetCoordTransform(ICoordTransform?)` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm` / **`InvalidateRender()`**（描画に関わる変更の唯一の入口。 図形の層・ラベル・配置をまとめて無効化する）/ `TryGetCurrentLoupePosition(out EsPoint)`（追従位置を実カーソルから取り直す。 **ポインター移動イベントの座標は入力へ積まれた分だけ古い**ため、イベント処理の直後に取り直すとルーペ中心がカーソルへ一致する。 取り直しの可否はコアの状態（ドラッグ中・nudge 中でないか）と `IsPointerOver` が決め、本メソッドは状態を変えない）
 - **構成（薄い層）**: 公開 API・入力の受付・効果の適用・通知の転送・描画の起動のみを集約し、判断（状態遷移・確定/キャンセル・スナップ・クリック検出・装飾の描画内容）と描画の手順はコアと描画層へ委譲する
 - **依存**: MarqueeCore（公開ファサード）/ IMarqueeEffects / MarqueeSession（間接） / MarqueeOptions / MarqueeNotice / MarqueeGeometry（EsUtil.Feature.Marquee.Core）/ MarqueePresenter（描画計画と配置の写像）/ MarqueeAppearance / MarqueeDrawPlan（EsUtil.Feature.Marquee.Core）/ ICoordTransform（EsUtil.Platform.Core）/ ICursorService（EsUtil.Platform.Core の `Native`）/ ScreenConverter（`Internal/`）
 
@@ -180,8 +180,8 @@ flowchart TB
 
 - **分類**: ファサードクラス（`public sealed class`・コア提供。 適用パターン: Facade）
 - **責務**: Marquee の**操作の唯一の窓口**。 UI 層とホストは本型だけを参照する
-  - 操作の提供: `Press` / `Move` / `Release` / `HandleKeyDown` / `EndNudge` / `SetSelection` / `ResetSelection` / `RequestConfirm` / `RequestCancel` / `ResolveDrawPlan`
-  - 設定・環境値の保持: `Options` / `Appearance` / `ClientToSourceScaling` / `DisplayScaleScaling` / `SizeLabelOverrideProvider` / `Log` / `SetCoordTransform`
+  - 操作の提供: `Press` / `Move` / `Release` / `HandleKeyDown` / `EndNudge` / `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel` / `ResolveDrawPlan`
+  - 設定・環境値の保持: `Options` / `Appearance` / `ClientToSourceScaling` / `DisplayScaleScaling` / `SizeLabelOverrideProvider` / `Logger` / `SetCoordTransform`
   - 効果の適用: `IMarqueeEffects`（UI が実装）へフォーカス・再描画・カーソル形状・ポインターキャプチャ・座標変換を要求する（適用順の単一所有）
   - ホイール操作はホストが行う（本コントロールは通知も要求も持たない。 コントロール化を前提とした処理は UI 層の責務である）
   - 通知: `Subscribe(Action<MarqueeNotice>)`（状態機械の通知をそのまま転送する。 解除は戻り値の `Dispose`）
@@ -326,9 +326,9 @@ sequenceDiagram
 
 ### 8.1 状態の初期化と破棄（所有権）
 
-- コントロール自身が保持する状態（選択矩形・nudge 状態）は `ResetSelection()` で初期化します（上位 AP は状態をポーリングせず、イベントで把握）。
+- コントロール自身が保持する状態（選択矩形・nudge 状態）は `ClearSelection()` で初期化します（上位 AP は状態をポーリングせず、イベントで把握）。
 - 上位 AP はコントロールを Visual Tree から除去するだけで破棄できます（所有権は上位 AP にあり、明示的な解放 API は不要）。
-- ビジュアルツリー切断時（`OnDetachedFromVisualTree`）は TopLevel キー購読・ScrollViewer 購読を解除し、コア（`MarqueeCore.ResetSelection`）へ対話状態の初期化を要求します（nudge 中ならポインターを再表示して選択状態を初期化。 「切断」自体は UI のライフサイクルであるため、コアに専用 API は持ちません）。
+- ビジュアルツリー切断時（`OnDetachedFromVisualTree`）は TopLevel キー購読・ScrollViewer 購読を解除し、コア（`MarqueeCore.ClearSelection`）へ対話状態の初期化を要求します（nudge 中ならポインターを再表示して選択状態を初期化。 「切断」自体は UI のライフサイクルであるため、コアに専用 API は持ちません）。
 
 ## 9. ログ
 
@@ -360,4 +360,4 @@ sequenceDiagram
 
 | レベル | メソッド | 出力内容 |
 | --- | --- | --- |
-| `Error` | `MarqueeLogMessage.LogOperationError` | 公開操作（`SetCoordTransform` / `SetSelection` / `ResetSelection` / `RequestCancel` / `RequestConfirm`）を委譲した際の例外（スタックトレース付きで再スローする） |
+| `Error` | `MarqueeLogMessage.LogOperationError` | 公開操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm`）を委譲した際の例外（スタックトレース付きで再スローする） |

@@ -54,7 +54,7 @@ var brush = SolidColorBrushCache.GetOrCreate(System.Drawing.Color.Red);
 
 ## 5. テスト
 
-`tests/`（xUnit v3）。 変換の往復・未定義値の扱い・配置の計算・描画の計画を検証します。
+`tests/`（xUnit v3）は、変換の往復・未定義値の扱い・配置の計算を検証します。 `uitests/` は Avalonia のヘッドレス実行と実際の描画を要する変換（ビットマップ・画面の位置）を検証します。
 検証の手順は [`.github/検証手順.md`](../../.github/検証手順.md)。
 
 ## 6. ドキュメント

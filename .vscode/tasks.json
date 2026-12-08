@@ -43,6 +43,13 @@
       "problemMatcher": []
     },
     {
+      "label": "検証（UI 操作テスト）",
+      "detail": "UI を変更したとき・指示されたときだけ実行する（uitests/。 既定の検証は対象外）",
+      "type": "shell",
+      "command": "pwsh -NoProfile -File .github/verify/verify.ps1 -UiTests",
+      "problemMatcher": []
+    },
+    {
       "label": "検証（情報レベルの検出）",
       "type": "shell",
       "command": "pwsh -NoProfile -File .github/verify/verifyInfoStyle.ps1",
@@ -64,49 +71,56 @@
       "label": "ビルド（AvaloniaUI / ColorSelector）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.AvaloniaUI/ColorSelector/sample/EsUtil.Ui.AvaloniaUI.ColorSelector.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.AvaloniaUI/ColorSelector/sample/EsUtil.Ui.AvaloniaUI.ColorSelector.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（AvaloniaUI / ColumnPacking）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.AvaloniaUI/ColumnPacking/sample/EsUtil.Ui.AvaloniaUI.ColumnPacking.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.AvaloniaUI/ColumnPacking/sample/EsUtil.Ui.AvaloniaUI.ColumnPacking.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（AvaloniaUI / Loupe）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.AvaloniaUI/Loupe/sample/EsUtil.Ui.AvaloniaUI.Loupe.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.AvaloniaUI/Loupe/sample/EsUtil.Ui.AvaloniaUI.Loupe.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（AvaloniaUI / Annotation）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.AvaloniaUI/Annotation/sample/EsUtil.Ui.AvaloniaUI.Annotation.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.AvaloniaUI/Annotation/sample/EsUtil.Ui.AvaloniaUI.Annotation.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（AvaloniaUI / Marquee）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.AvaloniaUI/Marquee/sample/EsUtil.Ui.AvaloniaUI.Marquee.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.AvaloniaUI/Marquee/sample/EsUtil.Ui.AvaloniaUI.Marquee.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（AvaloniaUI / StyledText）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.AvaloniaUI/StyledText/sample/EsUtil.Ui.AvaloniaUI.StyledText.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.AvaloniaUI/StyledText/sample/EsUtil.Ui.AvaloniaUI.StyledText.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（AvaloniaUI / TextRecognition）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.AvaloniaUI/TextRecognition/sample/EsUtil.Ui.AvaloniaUI.TextRecognition.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（AvaloniaUI / Thumbnail）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.AvaloniaUI/Thumbnail/sample/EsUtil.Ui.AvaloniaUI.Thumbnail.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.AvaloniaUI/Thumbnail/sample/EsUtil.Ui.AvaloniaUI.Thumbnail.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
 
@@ -114,48 +128,55 @@
       "label": "ビルド（MewUI / Annotation）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.MewUI/Annotation/sample/EsUtil.Ui.MewUI.Annotation.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.MewUI/Annotation/sample/EsUtil.Ui.MewUI.Annotation.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },    {
       "label": "ビルド（MewUI / ColorSelector）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.MewUI/ColorSelector/sample/EsUtil.Ui.MewUI.ColorSelector.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.MewUI/ColorSelector/sample/EsUtil.Ui.MewUI.ColorSelector.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（MewUI / ColumnPacking）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.MewUI/ColumnPacking/sample/EsUtil.Ui.MewUI.ColumnPacking.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.MewUI/ColumnPacking/sample/EsUtil.Ui.MewUI.ColumnPacking.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（MewUI / Loupe）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.MewUI/Loupe/sample/EsUtil.Ui.MewUI.Loupe.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.MewUI/Loupe/sample/EsUtil.Ui.MewUI.Loupe.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（MewUI / Marquee）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.MewUI/Marquee/sample/EsUtil.Ui.MewUI.Marquee.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.MewUI/Marquee/sample/EsUtil.Ui.MewUI.Marquee.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（MewUI / StyledText）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.MewUI/StyledText/sample/EsUtil.Ui.MewUI.StyledText.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.MewUI/StyledText/sample/EsUtil.Ui.MewUI.StyledText.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（MewUI / TextRecognition）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.MewUI/TextRecognition/sample/EsUtil.Ui.MewUI.TextRecognition.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（MewUI / Thumbnail）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.MewUI/Thumbnail/sample/EsUtil.Ui.MewUI.Thumbnail.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.MewUI/Thumbnail/sample/EsUtil.Ui.MewUI.Thumbnail.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
 
@@ -163,48 +184,55 @@
       "label": "ビルド（WinUI3 / Annotation）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.WinUI3/Annotation/sample/EsUtil.Ui.WinUI3.Annotation.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.WinUI3/Annotation/sample/EsUtil.Ui.WinUI3.Annotation.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },    {
       "label": "ビルド（WinUI3 / ColorSelector）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.WinUI3/ColorSelector/sample/EsUtil.Ui.WinUI3.ColorSelector.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.WinUI3/ColorSelector/sample/EsUtil.Ui.WinUI3.ColorSelector.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（WinUI3 / ColumnPacking）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.WinUI3/ColumnPacking/sample/EsUtil.Ui.WinUI3.ColumnPacking.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.WinUI3/ColumnPacking/sample/EsUtil.Ui.WinUI3.ColumnPacking.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（WinUI3 / Loupe）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.WinUI3/Loupe/sample/EsUtil.Ui.WinUI3.Loupe.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.WinUI3/Loupe/sample/EsUtil.Ui.WinUI3.Loupe.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（WinUI3 / Marquee）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.WinUI3/Marquee/sample/EsUtil.Ui.WinUI3.Marquee.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.WinUI3/Marquee/sample/EsUtil.Ui.WinUI3.Marquee.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（WinUI3 / StyledText）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.WinUI3/StyledText/sample/EsUtil.Ui.WinUI3.StyledText.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.WinUI3/StyledText/sample/EsUtil.Ui.WinUI3.StyledText.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（WinUI3 / TextRecognition）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.WinUI3/TextRecognition/sample/EsUtil.Ui.WinUI3.TextRecognition.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（WinUI3 / Thumbnail）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.WinUI3/Thumbnail/sample/EsUtil.Ui.WinUI3.Thumbnail.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.WinUI3/Thumbnail/sample/EsUtil.Ui.WinUI3.Thumbnail.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
 
@@ -212,34 +240,41 @@
       "label": "ビルド（WinForms / Annotation）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.WinForms/Annotation/sample/EsUtil.Ui.WinForms.Annotation.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.WinForms/Annotation/sample/EsUtil.Ui.WinForms.Annotation.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },    {
       "label": "ビルド（WinForms / Loupe）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.WinForms/Loupe/sample/EsUtil.Ui.WinForms.Loupe.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.WinForms/Loupe/sample/EsUtil.Ui.WinForms.Loupe.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（WinForms / Marquee）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.WinForms/Marquee/sample/EsUtil.Ui.WinForms.Marquee.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.WinForms/Marquee/sample/EsUtil.Ui.WinForms.Marquee.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（WinForms / StyledText）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.WinForms/StyledText/sample/EsUtil.Ui.WinForms.StyledText.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.WinForms/StyledText/sample/EsUtil.Ui.WinForms.StyledText.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（WinForms / TextRecognition）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.WinForms/TextRecognition/sample/EsUtil.Ui.WinForms.TextRecognition.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
     {
       "label": "ビルド（WinForms / Thumbnail）",
       "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
       "type": "shell",
-      "command": "dotnet build EsUtil.Ui.WinForms/Thumbnail/sample/EsUtil.Ui.WinForms.Thumbnail.Sample.csproj --nologo",
+      "command": "dotnet build EsUtil.Ui.WinForms/Thumbnail/sample/EsUtil.Ui.WinForms.Thumbnail.Sample.csproj --nologo -nodeReuse:false",
       "problemMatcher": "$msCompile"
     },
 

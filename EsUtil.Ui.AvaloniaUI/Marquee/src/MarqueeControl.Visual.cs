@@ -73,7 +73,7 @@ public partial class MarqueeControl
         }
         // ビジュアルツリーからの切断は UI のライフサイクルであるため、コアへは「対話状態の初期化」だけを要求する
         // （選択の破棄と、nudge 中だった場合のカーソル再表示はセッションが単一所有する）。
-        _marquee.ResetSelection();
+        _marquee.ClearSelection();
     }
 
     /// <summary>ウィンドウが非アクティブ化されたときに nudge を終了する。</summary>

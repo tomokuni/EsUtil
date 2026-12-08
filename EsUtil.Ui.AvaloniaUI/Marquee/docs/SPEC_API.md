@@ -194,7 +194,7 @@ control.SetCoordTransform(null);
 
 ```csharp
 control.SetSelection(rect);         // 外部からの復元
-control.ResetSelection();           // 状態と nudge の初期化
+control.ClearSelection();           // 状態と nudge の初期化
 ```
 
 外部復元した矩形（`SetSelection`）は、**`Options.ClampToSourceBounds` が有効な場合は画像外にはみ出す矩形を境界内にクリップしてから設定**します（「画像外の選択を禁止」を外部復元でも尊重）。 また、`Options.ClampToSourceBounds` が ON に切り替わった瞬間にも、既存の選択矩形は境界内へ即時クリップされます（ドラッグ開始を待たない）。 継続的なクリップは座標ポートの `Bounds` + `Options.ClampToSourceBounds` が担います。
@@ -267,10 +267,10 @@ control.ResetSelection();           // 状態と nudge の初期化
 
 | プロパティ | 型 | 説明 |
 | --- | --- | --- |
-| `Log` | `ILogger` | 操作ログ用ロガー（既定は `NullLogger`。 出力先・レベル制御はホストアプリケーションが所有） |
+| `Logger` | `ILogger` | 操作ログ用ロガー（既定は `NullLogger`。 出力先・レベル制御はホストアプリケーションが所有） |
 | `LogPrefix` | `string?` | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値 `[Marquee]` へ戻す。 コアと提示層のログの両方に適用する） |
 
-操作ログの書式・レベルは MewUI 版と同一です。 ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Log`）が保持します。 Debug で操作（マウス押下 / マウス解放 / ダブルクリック / ドラッグ開始 / キー押下 / 確定が要求されました / キャンセルが要求されました）を、Information で**設定の変更**（`[Marquee] 設定: {名前} {前} → {後}`。 変化した項目だけ）を、Trace で位置の記録を出力します。 本プロジェクト自身は、公開操作を提示層へ委譲した際の例外（`MarqueeLogMessage.LogOperationError`。 Error）だけを定義します。
+操作ログの書式・レベルは MewUI 版と同一です。 ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Logger`）が保持します。 Debug で操作（マウス押下 / マウス解放 / ダブルクリック / ドラッグ開始 / キー押下 / 確定が要求されました / キャンセルが要求されました）を、Information で**設定の変更**（`[Marquee] 設定: {名前} {前} → {後}`。 変化した項目だけ）を、Trace で位置の記録を出力します。 本プロジェクト自身は、公開操作を提示層へ委譲した際の例外（`MarqueeLogMessage.LogOperationError`。 Error）だけを定義します。
 
 #### 5.1.4 描画
 
@@ -290,7 +290,7 @@ marquee.Appearance = MarqueeAppearance.Default with { BorderColor = Colors.White
 | メソッド | 説明 |
 | --- | --- |
 | `SetSelection(EsRect)` | 選択矩形を対象座標で復元する（`SelectionChanged` で通知。 `Options.ClampToSourceBounds` 有効時は境界内へクリップ） |
-| `ResetSelection()` | 選択状態と nudge 状態を初期化する |
+| `ClearSelection()` | 選択状態と nudge 状態を初期化する |
 | `SetCoordTransform(ICoordTransform?)` | 対象↔DIP 座標変換ポートを設定する（null = 等価変換） |
 | `InvalidateRender()` | 表示（パン・ズーム・表示サイズ）の変化へ追従する（再描画とルーペ位置の再計算を要求。 選択の状態は変更しない） |
 | `InvalidateRender()` | 描画内容の再解決と、図形・ラベルの再描画を要求する（**描画に関わる変更の唯一の入口**。 図形は子の描画層が描くため、親の無効化だけでは更新されない） |
@@ -459,10 +459,10 @@ nudge 中は OS カーソルを非表示にし、十字マーカーを追従位�
 | --- | --- |
 | 左ボタン解放 | ドラッグの終了（nudge 位置へカーソルを戻して再表示する） |
 | 左ボタン押下・Escape・Enter | 次の操作の開始（押下位置・キャンセル・確定を優先する） |
-| `SetSelection` / `ResetSelection` | 外部からの状態の復元・初期化 |
+| `SetSelection` / `ClearSelection` | 外部からの状態の復元・初期化 |
 | フォーカス喪失 | 別のコントロールへフォーカスが移った（nudge を継続できない文脈でカーソルを隠したままにしない） |
 | ウィンドウの非アクティブ化 | Alt+Tab 等（キー入力を継続できない。 Win32 の `WM_KILLFOCUS` に相当） |
-| ビジュアルツリーからの切断 | ウィンドウクローズ・Crop 終了等（`ResetSelection` を呼ぶ） |
+| ビジュアルツリーからの切断 | ウィンドウクローズ・Crop 終了等（`ClearSelection` を呼ぶ） |
 
 判断（nudge を終了するか・どの位置へ戻すか）はコアが単一所有し、本コントロールは契機を通知するだけです。
 
@@ -471,7 +471,7 @@ nudge 中は OS カーソルを非表示にし、十字マーカーを追従位�
 - 左ボタン押下: 新規選択・ハンドルドラッグ・移動ドラッグの開始（クリック回数 2 以上はダブルクリック検出）
 - 左ボタン移動: ドラッグ中の選択矩形更新
 - 左ボタン解放: 選択確定（最小サイズ未満はキャンセル）
-- ダブルクリック（矩形内）: `ConfirmRequested` を発火し、確定後に選択状態をクリア（`ResetSelection`。 確定後も選択矩形が残るのを防ぐ）
+- ダブルクリック（矩形内）: `ConfirmRequested` を発火し、確定後に選択状態をクリア（`ClearSelection`。 確定後も選択矩形が残るのを防ぐ）
 - マウスホイール: **本コントロールは扱いません**（`e.Handled` を立てずに素通しし、上位の Canvas や祖先 `ScrollViewer` へ届きます）。 ズーム・パンの解釈と実処理は**ホスト**が行います（例: ホストが `PointerWheelChanged` を購読し、Ctrl 併用はズーム、それ以外はパンの API を呼ぶ）
 
 ## 9. 制約事項

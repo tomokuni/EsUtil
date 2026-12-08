@@ -64,18 +64,18 @@ public sealed partial class LoupePresenter
     private static readonly IReadOnlyList<LoupeDrawLayer>[] s_layers = CreateLayers();
 
     /// <summary><see cref="LoupePresenter"/> の新しいインスタンスを初期化します。</summary>
-    /// <param name="logger">ロガー。 null 可（null の場合は出力なし。 後から <see cref="Log"/> でも設定できる）。</param>
+    /// <param name="logger">ロガー。 null 可（null の場合は出力なし。 後から <see cref="Logger"/> でも設定できる）。</param>
     /// <remarks>
     /// <b>ロガーを注入した場合は、その場で生成の記録を出力する</b>（コンストラクター呼び出しの記録と、
     /// 生成を 1 度だけ出力する規則を兼ねる）。 注入しない場合は出力先が未設定のため、
-    /// <see cref="Log"/> が初めて設定された時点で生成の記録を出力する。
+    /// <see cref="Logger"/> が初めて設定された時点で生成の記録を出力する。
     /// </remarks>
     public LoupePresenter(ILogger? logger = null)
     {
         if (logger is not null)
         {
             // コンストラクタ由来の注入（本層とコアの生成の記録を今すぐ出力する）
-            Log = logger;
+            Logger = logger;
         }
     }
 
@@ -124,12 +124,12 @@ public sealed partial class LoupePresenter
     /// <b>生成の記録</b>: コンストラクターでロガーが注入されていない場合、本プロパティの <b>初回の設定時</b>に
     /// 本層とコアの生成を 1 度だけ記録する（生成時は出力先が未設定のため、その場では記録できない）。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
-        get => _core.Log;
+        get => _core.Logger;
         set
         {
-            _core.Log = value;
+            _core.Logger = value;
             LogPresenterCreatedOnce();
         }
     }
@@ -165,7 +165,7 @@ public sealed partial class LoupePresenter
         {
             if (ChangeTracking.SetIfChanged(ref _appearance, value, out var previous))
             {
-                Log.LogAppearanceChanged(previous, value);
+                Logger.LogAppearanceChanged(previous, value);
             }
         }
     }
@@ -182,7 +182,7 @@ public sealed partial class LoupePresenter
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform));
             throw;
         }
     }
@@ -249,7 +249,7 @@ public sealed partial class LoupePresenter
 
     /// <summary>本層の生成を 1 度だけ記録する（既に記録済みの場合は何もしない）。</summary>
     /// <remarks>
-    /// 生成時点では出力先（<see cref="Log"/>）が未設定のため、ロガーが設定された時点で記録する<br/>
+    /// 生成時点では出力先（<see cref="Logger"/>）が未設定のため、ロガーが設定された時点で記録する<br/>
     /// （コアの生成の記録と合わせて、どの設定で生成されたファサードからのログかを追えるようにする）。
     /// </remarks>
     private void LogPresenterCreatedOnce()
@@ -260,7 +260,7 @@ public sealed partial class LoupePresenter
         }
 
         _createdLogged = true;
-        _core.Log.LogPresenterCreated(Appearance);
+        _core.Logger.LogPresenterCreated(Appearance);
     }
 
     /// <summary>描く層だけを描画順に並べる。</summary>

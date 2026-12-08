@@ -81,7 +81,7 @@ flowchart TD
 - **描画は `Graphics` だけを要求する**: 描画実装（`MarqueeGraphicsPainter`）は `Graphics` と `MarqueeDrawPlan` だけを受け取ります。 これにより、ウィンドウを持たない単体テストでも `Bitmap` 上の実寸の画素を検査できます（見た目の検証可能性を最優先した判断です）。
 - **背景を透明にする**: 下の画像を透かすため、背景を透明にして親の描画を自分の背景として使います。 透明のコントロールは**親の描画**だけを使うため、利用側は画像を持つコントロールの子として重ねます。
 - **文字は本コントロールが描く**: 他の UI 版はテキスト要素を子に置きますが、WinForms の子コントロールは透過の合成が親の描画に依存するため、文字も同じ描画面へ描きます。 実寸の測定（`Internal.GraphicsText`）と描画が同じ API になり、測定と描画の不一致が起きません。
-- **DPI の倍率は描画面の DPI から解決する**: DPI の通知はハンドル生成より前に届かず、オフスクリーンの描画面は基準 DPI を報告します。 描画面の DPI を実測として使い、`ClientToPixelScaling`（通知から保持した値）を代替値にします。
+- **DPI の倍率は描画面の DPI から解決する**: DPI の通知はハンドル生成より前に届かず、オフスクリーンの描画面は基準 DPI を報告します。 描画面の DPI を実測として使い、DPI の通知から保持した係数を代替値にします。
 - **矢印キーを入力キーにする**: WinForms は矢印キーをダイアログ キー（フォーカス移動）として扱うため、`IsInputKey` を上書きして nudge が届くようにします。
 - **マウス キャプチャを使う**: ドラッグ中にポインターがコントロールの外へ出ても移動を受け取るため、押下時に `Control.Capture` を設定します（コアが要求する効果として適用します）。
 - **公開プロパティはデザイナーの対象外**: 設定・外観・座標変換ポート・ログは実行時にコードで与える値であるため、`DesignerSerializationVisibility.Hidden` を付けます。
@@ -134,13 +134,12 @@ classDiagram
         +MarqueeAppearance Appearance
         +EsRect? HighlightSourceRect
         +double ClientToSourceScaling
-        +double ClientToPixelScaling
-        +ILogger Log
+        +ILogger Logger
         +bool HasSelection
         +MarqueeSnapshot CurrentSnapshot
         +SetCoordTransform(ICoordTransform)
         +SetSelection(EsRect)
-        +ResetSelection()
+        +ClearSelection()
         +RequestConfirm()
         +RequestCancel()
         +InvalidateRender()
@@ -263,7 +262,7 @@ stateDiagram-v2
     Nudging --> Selected : nudge の終了・フォーカス喪失
     Selected --> Idle : Escape / RequestCancel
     Selected --> Idle : Enter / RequestConfirm
-    Selected --> Idle : ResetSelection()
+    Selected --> Idle : ClearSelection()
 ```
 
 状態の判断はコアが単一所有します。 本コントロールは状態を保持せず、`CurrentSnapshot`（`MarqueeSnapshot.State`）から同じ真実を読み取れます。
@@ -294,7 +293,7 @@ flowchart TD
 
 | 状況 | 挙動 |
 | --- | --- |
-| 公開操作（`SetCoordTransform` / `SetSelection` / `ResetSelection` / `RequestConfirm` / `RequestCancel`）でコアが例外を送出した場合 | 境界として捕捉し、`MarqueeLogMessage.LogOperationError` で `Error` を記録してから呼び出し側へ再送出する。 |
+| 公開操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel`）でコアが例外を送出した場合 | 境界として捕捉し、`MarqueeLogMessage.LogOperationError` で `Error` を記録してから呼び出し側へ再送出する。 |
 | カーソル位置の取得に失敗した場合 | 例外にせず `false` を返す（追従位置の取り直しを諦め、nudge の基点を記録しない）。 |
 | 画面座標への変換を要求されたがハンドルが未生成の場合 | 例外にせず既定値を返す（`PointToScreen` は例外を送出するため、呼ぶ前に判定する）。 |
 | 設定値が安全域を外れている場合 | 例外にせずコアの安全域へ補正する。 |

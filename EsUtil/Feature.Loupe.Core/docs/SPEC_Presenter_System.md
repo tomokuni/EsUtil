@@ -127,12 +127,12 @@ dotnet test EsUtil/Feature.Loupe.Core/tests/EsUtil.Feature.Loupe.Core.Tests.cspr
 
 | 契機 | 出力 | レベル |
 | --- | --- | --- |
-| 生成（コンストラクター注入時、または `Log` の初回設定時） | `提示層を作成しました: 枠線={BorderThickness} 十字線={ShowCrosshair} 枠={ShowBorder} 座標={ShowCoordLabel}` | Debug |
-| `Log` の set | `ロガーを接続しました: 接頭辞={AttachedPrefix}`（初回のみ） | Debug |
+| 生成（コンストラクター注入時、または `Logger` の初回設定時） | `提示層を作成しました: 枠線={BorderThickness} 十字線={ShowCrosshair} 枠={ShowBorder} 座標={ShowCoordLabel}` | Debug |
+| `Logger` の set | `ロガーを接続しました: 接頭辞={AttachedPrefix}`（初回のみ） | Debug |
 | `Appearance` の set | 変化した項目だけ（`LogAppearanceChanged`。 書式 `Setting: {Name} {OldValue} → {NewValue}`） | Information |
 | `Options` / `ClientToPixelScaling` / `CenterPoint` / `PositionOffset` / `SetCoordTransform` | コアが記録する（本層は何も出力しない） | — |
 | `ResolveLayout` / `ResolveDrawPlan` | 出力しない（毎フレーム呼ばれる） | — |
 
-**生成の記録は、ロガーが注入された時点（コンストラクターまたは初回の `Log` 設定）に行います**（構築時点では出力先が未設定であり、その場で出力しても記録が残らないため。 コアも同じ規則で生成を記録します）。
+**生成の記録は、ロガーが注入された時点（コンストラクターまたは初回の `Logger` 設定）に行います**（構築時点では出力先が未設定であり、その場で出力しても記録が残らないため。 コアも同じ規則で生成を記録します）。
 
 **UI が出力するログ（拡大元画像の変更・描画の例外）の定義と書式は各 UI が所有します**（接頭辞だけを `[Loupe]` に揃える）。 **UI 固有の処理に対応するログも各 UI 実装が所有します**（中間ビットマップを生成する描画パイプライン固有のログ等）。

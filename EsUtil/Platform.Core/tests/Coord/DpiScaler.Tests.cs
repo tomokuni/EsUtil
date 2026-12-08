@@ -76,6 +76,26 @@ public class DpiScalerTests
     }
 
     [Theory]
+    [InlineData(0.5, 48.0)]
+    [InlineData(1.0, 96.0)]
+    [InlineData(1.25, 120.0)]
+    [InlineData(2.0, 192.0)]
+    internal void ToDpi_スケーリング係数をDPIへ戻す(double scaling, double expected)
+    {
+        Assert.Equal(expected, DpiScaler.ToDpi(scaling));
+        Assert.Equal(scaling, DpiScaler.ToScaling(expected));
+    }
+
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(-1.0)]
+    [InlineData(double.NaN)]
+    internal void ToDpi_無効な係数は基準値へ寄せる(double scaling)
+    {
+        Assert.Equal(DpiScaler.StandardDpi, DpiScaler.ToDpi(scaling));
+    }
+
+    [Theory]
     [InlineData(0.5, true)]
     [InlineData(1.0, true)]
     [InlineData(2.0, true)]

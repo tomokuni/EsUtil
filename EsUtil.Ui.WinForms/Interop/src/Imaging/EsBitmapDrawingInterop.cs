@@ -136,4 +136,81 @@ public static class EsBitmapDrawingInterop
             Marshal.Copy(row, 0, nint.Add(data.Scan0, offset * data.Stride), rowBytes);
         }
     }
+
+    /// <summary>GDI+ のビットマップから読み取り専用の画像を生成する。</summary>
+    /// <param name="bitmap">変換元のビットマップ（読み取りのみ。 破棄しない）。 null 不可。</param>
+    /// <returns>生成した画像（読み取り専用）。 所有権は呼び出し側へ移る。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="bitmap"/> が null の場合。</exception>
+    /// <remarks>
+    /// <b>書き換えが要る場合</b>は <see cref="ToEsBitmap"/> を使う（読み取り専用の画像は書き換えられない）。<br/>
+    /// 画素は <c>Format32bppPArgb</c> として読み取る（コアの画像と同じ並び・同じアルファ乗算）。
+    /// </remarks>
+    public static EsReadOnlyBitmap ToEsReadOnlyBitmap(DrawingBitmap bitmap)
+    {
+        ArgumentNullException.ThrowIfNull(bitmap);
+
+        var height = bitmap.Height;
+        return EsReadOnlyBitmap.CreateFilled(
+            bitmap.Width, height, destination => CopyRowsToSpan(bitmap, destination, height));
+    }
+
+    /// <summary>GDI+ のビットマップから書き換え可能な画像を生成する。</summary>
+    /// <param name="bitmap">変換元のビットマップ（読み取りのみ。 破棄しない）。 null 不可。</param>
+    /// <returns>生成した画像（書き換え可能）。 所有権は呼び出し側へ移る。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="bitmap"/> が null の場合。</exception>
+    /// <remarks><b>貼り付けのように書き換える可能性がある</b>画像に使う。</remarks>
+    public static EsBitmap ToEsBitmap(DrawingBitmap bitmap)
+    {
+        ArgumentNullException.ThrowIfNull(bitmap);
+
+        var height = bitmap.Height;
+        return EsBitmap.CreateFilled(
+            bitmap.Width, height, destination => CopyRowsToSpan(bitmap, destination, height));
+    }
+
+    /// <summary>ビットマップの全行を、コアの画像のバッファへコピーする。</summary>
+    /// <param name="bitmap">変換元のビットマップ（未ロック）。</param>
+    /// <param name="destination">コピー先（<c>行幅 × 高さ</c> バイト以上）。</param>
+    /// <param name="height">コピーする行数。</param>
+    /// <remarks>
+    /// <b>上書きされない右端を透明にする</b>: 元の行幅がコピー先より小さい場合は、行ごとに不足する分を 0 にする<br/>
+    /// （GDI+ の行幅は 4 バイト境界へ切り上げられるため、行単位のコピーでは覆われない領域が残りうる）。
+    /// </remarks>
+    private static void CopyRowsToSpan(DrawingBitmap bitmap, Span<byte> destination, int height)
+    {
+        if (height <= 0)
+        {
+            return;
+        }
+
+        var destinationStride = destination.Length / height;
+        var data = bitmap.LockBits(
+            new DrawingRectangle(0, 0, bitmap.Width, bitmap.Height),
+            DrawingImageLockMode.ReadOnly,
+            DrawingPixelFormat.Format32bppPArgb);
+        try
+        {
+            var rowBytes = Math.Min(destinationStride, data.Stride);
+            if (rowBytes <= 0)
+            {
+                return;
+            }
+
+            if (data.Stride < destinationStride)
+            {
+                destination.Clear();
+            }
+
+            var row = new byte[rowBytes];
+            for (var y = 0; y < height; y++)
+            {
+                Marshal.Copy(nint.Add(data.Scan0, y * data.Stride), row, 0, rowBytes);
+                row.CopyTo(destination.Slice(y * destinationStride, rowBytes));
+            }
+        }
+        finally
+        {
+            bitmap.UnlockBits(data);
+        }
+    }
 }

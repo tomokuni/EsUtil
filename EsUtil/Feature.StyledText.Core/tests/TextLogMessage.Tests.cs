@@ -32,7 +32,7 @@ public sealed class TextLogMessageTests
         var logger = new RecordingLogger();
         var editor = new TextEditor
         {
-            Log = logger,
+            Logger = logger,
             Text = RichText.Create("abc", TextDefaults.DefaultStyle),
         };
 
@@ -49,7 +49,7 @@ public sealed class TextLogMessageTests
         var logger = new RecordingLogger();
         var editor = new TextEditor
         {
-            Log = logger,
+            Logger = logger,
             Text = RichText.Create("abcd", TextDefaults.DefaultStyle),
         };
 

@@ -50,8 +50,8 @@ public class MarqueeLogMessageTests
         var logger = new RecordingLogger();
 
         MarqueeLogMessage.Prefix = MarqueeLogMessage.DefaultPrefix;
-        logger.LogOperationError(new InvalidOperationException("失敗"), "ResetSelection");
+        logger.LogOperationError(new InvalidOperationException("失敗"), "ClearSelection");
 
-        Assert.Equal("[Marquee] ResetSelection で例外が発生", Assert.Single(logger.Messages));
+        Assert.Equal("[Marquee] ClearSelection で例外が発生", Assert.Single(logger.Messages));
     }
 }

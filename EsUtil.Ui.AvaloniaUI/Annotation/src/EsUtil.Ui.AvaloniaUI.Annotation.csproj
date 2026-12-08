@@ -32,7 +32,7 @@
 
   <ItemGroup>
     <!-- 単体テスト（tests/）からのみ internal 型へアクセスできるようにする -->
-    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.Annotation.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.Annotation.UiTests" />
   </ItemGroup>
 
   <ItemGroup>

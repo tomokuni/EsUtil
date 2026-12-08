@@ -46,7 +46,7 @@
 - **選択枠の色・ハンドルの色と太さ・枠線の太さは `SelectionAppearance`（`MarqueeAppearance`）で変えられます**（既定は `MarqueeAppearance.OutlineOnly`。 暗転・ラベル・始点マーカーは常に出しません）。
 - **本文はその場で編集します**（表示中のレイアウトのままキャレットを描く）。 日本語入力（IME）は `CoreTextEditContext` を本文へ繋ぎ、変換中の文字列は文書へ入れずキャレットの位置へ下線付きで描きます。
 
-**色の選択は `EsUtil.Ui.WinUI3.ColorSelector` を使います**（自前の色入力を作らない）。 書式バーと右クリックのフライアウトは「代表色」と「ColorPicker」のタブを出します。
+**色の選択は `EsUtil.Ui.WinUI3.ColorSelector` を使います**（自前の色入力を作らない）。 書式バーと右クリックのフライアウトは「代表色」と「Picker」のタブを出します。
 
 ---
 
@@ -179,7 +179,7 @@ composed.Save(AnnotationJson.GetComposedPath(imagePath)); // PNG
 
 ## 13. ログ
 
-`Log`（`ILogger`）と `LogPrefix` で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 記録する内容とレベルは頻度で決めます（規則は [`ログ規約.md`](../../../.github/ログ規約.md) §2・§6）。
+`Logger`（`ILogger`）と `LogPrefix` で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 記録する内容とレベルは頻度で決めます（規則は [`ログ規約.md`](../../../.github/ログ規約.md) §2・§6）。
 
 | レベル | 記録する内容 |
 | --- | --- |
@@ -228,6 +228,7 @@ dotnet run --project EsUtil.Ui.WinUI3/Annotation/sample/EsUtil.Ui.WinUI3.Annotat
 | --- | --- |
 | `src/` | コントロール本体（`AnnotationLayerControl` / `AnnotationEditorPanel` / 書式バー / 描画） |
 | `tests/` | 単体テスト（色・フォント・実寸の近似） |
+| `uitests/` | 手動確認書（`SPEC_ManualTest.md`） |
 | `sample/` | 動作を確認するサンプル アプリ |
 | `docs/` | API リファレンスとシステム仕様書 |
 

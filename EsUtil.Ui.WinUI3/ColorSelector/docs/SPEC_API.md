@@ -32,12 +32,15 @@
 | `ThemeColorKeys` | `IReadOnlyList<string>`（static・get） | UI ごとの一覧 | `SelectedThemeColor` へ設定できる識別子の一覧（並びは一覧と同じ）。 設定画面の選択肢と保存値の検証に使う |
 | `TryResolveThemeColor(string key, out string hex)` | method（public） | - | 識別子（`背景` など）から、そのときのテーマの色（`#AARRGGBB`）を解決する。 その UI に無い色は false（一覧と同じ解決を使う） |
 | `ColorSortMode` | `ColorSortMode`（コア） | `ByHue` | 一覧（タブ「色名」）の並び順（`ByName` / `ByHue`）。 テーマの色は意味の順で固定 |
-| 一覧のタブ | （UI の要素） | カスタム / テーマカラー / 色名 / ColorPicker | 標準のコンボボックスの展開で、標準の一覧の代わりに**タブ付きの一覧**を出す。 タブの並びは **カスタム → テーマカラー → 色名 → ColorPicker** で、`ShowCustomTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` で取捨する。 テーマの色は数が多いため、色名と同じ一覧へ混ぜない。 **一覧を開いても枠（入力欄）の幅は変えない**（一覧だけを、枠・タブの行・内容のうち最も広い幅へ広げ、垂直スクロール バーを右端へそろえる）。 **タブは一覧の幅を等分した列へ並べる**ため、数が増えても幅は変わらない（横スクロールは出ない。 狭くなった文言は省略記号で切る）。 前回選んだタブから開き、選べる項目が無いタブは開かない。 表示できるタブが 1 つも無ければ一覧を開かない。 **カラーピッカーのタブの選択は覚えない**（WinUI 3 の `ColorPicker` はタブを持たない。 下記「カラーピッカーの構成」） |
+| 一覧のタブ | （UI の要素） | 代表 / 色名 / テーマ / Picker | 標準のコンボボックスの展開（展開ボタン、または F4 / Alt+↓）で、標準の一覧の代わりに**タブ付きの一覧**を出す（展開ボタンは開閉、入力欄は開くだけで閉じない）。 標準タブは **代表 → 色名 → テーマ → Picker**、カスタム タブは標準タブの後ろへ複数追加できる。 表示設定は `ShowRepresentativeTab` / `ShowNamedColorTab` / `ShowThemeColorTab` / `ShowPickerTab` / `ShowCustomTabs` と `CustomTabs` で決める。 テーマの色は数が多いため、色名と同じ一覧へ混ぜない。 代表色・色名・Picker はコントロール間で項目とタブ定義を共有し、カスタム タブだけをコントロールごとの設定から作る。 一覧を開いても枠（入力欄）の幅は変えない（一覧だけを、タブの行・内容のうち最も広い幅へ広げ、コントロールの幅は一覧へ引き継がない。 垂直スクロール バーを右端へそろえる）。 各タブは「代表 / 色名 / テーマ / Picker」の題名の最大幅を最低幅とし、それを超えるカスタム題名は実寸へ広げる（非表示タブは含めず、余りは表示中のタブへ配る。 幅に収まらないときは按分して詰める）。 前回選んだタブから開き、選べる項目が無いタブは開かない。 表示できるタブが 1 つも無ければ一覧を開かない。 一覧の幅はタイル表示の 10 列分（10 × 32 DIP）を下回らず、各タブの幅は「代表 / 色名 / テーマ / Picker」の題名の最大幅を最低幅とし、それを超えるカスタム題名は実寸へ広げる。 カラーピッカーのタブの選択は覚えない（WinUI 3 の `ColorPicker` はタブを持たない） |
 | `ShowThemeColors` | `bool` | `true`（取得または設定） | 一覧の先頭に **UI のテーマの色をすべて**並べる（共通の 20 色を「テーマ: 背景 / レイヤー / カード / コントロールの背景 / コントロールの枠線 / 区切り線 / 文字 / 副次テキスト / 無効の文字 / 無効の背景 / アクセント / アクセント（淡）/ アクセント（濃）/ アクセント文字 / アクセント上の文字 / 選択の背景 / ホバーの背景 / 押下の背景 / フォーカス / エラー」の順に並べ、その UI にしか無い色（三次テキスト・成功・注意・スクロール バーなど）を後ろへ足す）。 値は一覧を作り直すたびにテーマ資源と `SystemAccentColor` から解決する |
-| `ShowCustomTab` | `bool` | `true` | 一覧の「カスタム」タブを表示するか（`CustomTabs` が空のときは表示しない） |
+| `ShowCustomTabs` | `bool` | `true` | カスタム タブを表示するか（`CustomTabs` が空のときは表示しない） |
 | `ShowThemeColorTab` | `bool` | `true` | 一覧の「テーマカラー」タブを表示するか（中身が無いときは表示しない） |
 | `ShowNamedColorTab` | `bool` | `true` | 一覧の「色名」タブを表示するか |
-| `ShowPickerTab` | `bool` | `true` | 一覧の「ColorPicker」タブを表示するか（タブの中でカラーピッカーを直接表示する） |
+| `ShowPickerTab` | `bool` | `true` | 一覧の「Picker」タブを表示するか（一覧を閉じ、カラーピッカーを別ポップアップへ表示する） |
+| `ShowRepresentativeTab` | `bool` | `true` | 一覧の「代表色」タブを表示するか |
+| `RepresentativeViewMode` | `ColorSelectorViewMode` | `SwatchGrid` | 代表色タブを「リスト表示」または「タイル表示」で表示するか |
+| `NamedViewMode` | `ColorSelectorViewMode` | `List` | 色名タブを「リスト表示」または「タイル表示」で表示するか |
 | `ShowTabTitles` | `bool` | `true` | タブが **1 つだけ**のときに題名の行を出すか。 2 つ以上あるときは切り替えに必要なので常に出す |
 | `CustomTabs` | `IReadOnlyList<ColorSelectorCustomTab>` | 空 | 一覧へ追加する「カスタム」タブ（題名 + 色名/色コードの並び + ■ の列数）。 複数指定できる。 `Colors` が空のタブは表示しない。 **列数 0 は色名付きの一覧、1 以上は ■ だけをその列数で並べる格子** |
 | `TextFormat` | `ColorTextFormat`（コア） | `NameWithAlpha` | **入力欄**の表記（`NameWithAlpha` = `{色名}+{%}` / `HexCode` = `#AARRGGBB`）。 カスタム タブに登録した色名があるときは、その名前を優先する。 一覧の項目は常に色名、ツールチップは常に 2 行（色名+不透明度 / カラーコード）を出す。 テーマの色を選んでいる間は入力欄が `テーマ: <識別子>` になる |
@@ -45,7 +48,7 @@
 | `HighlightBorderOnError` | `bool` | `false` | 現在の入力が無効な間、外周の枠線を赤にする（既定は無効） |
 | `HasValidationError` | `bool`（取得のみ） | `false` | 現在の入力が無効か |
 | `ValidationErrorMessage` | `string?`（取得のみ） | `null` | 無効な場合の理由 |
-| `Log` | `ILogger` | `NullLogger` | 変更の記録先 |
+| `Logger` | `ILogger` | `NullLogger` | 変更の記録先 |
 | `LogPrefix` | `string?` | `null` | ログの接頭辞（null は `[ColorSelector]`） |
 | `SelectedColorChanged` | `event EventHandler?` | — | 保存値が変わったときに発火する |
 | `ColorApplied` | `event EventHandler?` | — | 一覧・カラーピッカーで色を確定したときに発火する（**同じ色を選び直したときも発火**。 `SelectedColor` は変わらないため `SelectedColorChanged` では足りない用途向け）。 入力欄へ打ち込んだ場合は発火しない（確定はフォーカスを外したとき） |
@@ -84,7 +87,7 @@ var color = new ColorSelectorControl
     SelectedColor = EsColor.ToArgbHex("Red"),
     ColorSortMode = ColorSortMode.ByName,
     TextFormat = ColorTextFormat.HexCode,               // 入力欄を #AARRGGBB で表示する
-    Log = loggerFactory.CreateLogger("ColorSelector"),
+    Logger = loggerFactory.CreateLogger("ColorSelector"),
 };
 color.SelectedColorChanged += (_, _) => settings.CaptureBorderColor = color.SelectedColor;
 
@@ -97,7 +100,7 @@ color.CustomTabs =
         new ColorSelectorCustomColor("枠線の青", "#FF2563EB"),
     ]),
 
-    // ■ を 8 列に並べる（40 色なら 5 行に収まり、スクロールせずに選べる）
+    // ■ を 10 列に並べる（タイル表示の既定の列数）
     new ColorSelectorCustomTab("代表色", [
         new ColorSelectorCustomColor("黒", "#FF000000"),
         new ColorSelectorCustomColor("赤", "#FFDC2626"),
@@ -108,13 +111,13 @@ color.CustomTabs =
 
 ## 4. 座標系と単位
 
-寸法はすべて DIP です（一覧のタブの幅の上限 112・最小 56・間隔 4、一覧の最大の高さ 360、格子のセル 32、色の四角 20、ピッカーの幅 320、操作ボタンの幅 70、入力欄の左の現在色の四角 12・左の余白 7・文字の開始位置 24）。 入力欄と展開ボタンは標準の `ComboBox` が持つ寸法に従います。 Flyout（一覧）の配置は WinUI が決めます。 一覧の Flyout は `ShouldConstrainToRootBounds = false` でウィンドウの外へ出られるようにし、外側をスクロールさせません（一覧は自分の高さでスクロールし、格子はスクロールしません。 横スクロールも切り、タブは列が詰めて収めます）。
+寸法はすべて DIP です（タブの間隔 4、一覧の最大の高さ 360、格子のセル 32、色の四角 20、ピッカーの幅 312、入力欄の左の現在色の四角 12・左の余白 7・文字の開始位置 24、リスト表示の行の左余白 8）。 入力欄と展開ボタンは標準の `ComboBox` が持つ寸法に従います。 一覧は軽量な `Popup` で表示し、標準のコンボボックスのドロップダウンと同じ枠線・地色・角の丸み・影・表示アニメーションへそろえます（標準のテンプレートの資源から取ります）。 リスト表示の行は左右に余白を取り、色の四角と色名が一覧の端へ詰まらないようにします。 「リスト表示」「タイル表示」を切り替えると、表示中のタブの列数を組み直して中身を作り直します。
 
-一覧の幅は `max(枠の幅, タブの行の幅, 内容の幅)` を **440**（フライアウトの既定の最大幅 456 から余白を引いた値）で止めた値です（内容のほうが広い場合は一覧だけが広がり、**コントロールの幅と最小幅は変わりません**）。 一覧を開くたびに枠が広がると、開閉のたびに周りのレイアウトが動くためです。 タブの行が望む幅は `数 × 112 + (数 - 1) × 4` で、**これを含めないと一覧（と垂直スクロール バー）がフライアウトの途中で切れます**。 実際のタブはボタンに幅を指定せず、`Grid` の等分した列（星の列・`ColumnSpacing` = 4）へ並べるため、**タブの行の合計は一覧の幅と一致**し、数が多くても右端は切れません（横スクロールは出ません）。 等分した幅（`CalculateFitTabWidth`）が 56 を下回るときは、文言を省略記号で切ります。 `ResolveTabWidth`（112〜56）は幅の見積もりで、一覧の幅を広げる判断とテストにだけ使います。 カラーピッカーのタブは固定の幅（320）で数えます（開いたまま切り替えたときに中身が一覧の幅を超えないようにするため）。 一覧（`ListView`）はその幅いっぱいに置くため、**垂直スクロール バーはフライアウトの右端**に来ます。 幅の上限は `FlyoutPresenter` の `MaxWidth` でも外します（既定の `FlyoutThemeMaxWidth` = 456 は、決めた幅にフライアウトの余白を足すと超えてタブが切れるため）。
+一覧の幅は `max(タイル表示の 10 列分の幅, タブの行の幅, 内容の幅)` です（コントロールの幅は一覧へ引き継がず、**コントロールの幅と最小幅は変わりません**）。 タブの列は「代表 / 色名 / テーマ / Picker」の題名の最大幅を最低幅とし、それを超えるカスタム題名は実寸へ広げます（余りは表示中のタブへ均等に配り、幅に収まらないときは按分して詰めます）。 カラーピッカーは一覧とは別ポップアップへ開くため、一覧の幅へピッカー専用幅を含めません。 一覧はその幅いっぱいに置くため、**垂直スクロール バーはポップアップの右端**に来ます。
 
 ### 4.1 カラーピッカーの構成
 
-「ColorPicker」タブの中身は WinUI 3 の `Microsoft.UI.Xaml.Controls.ColorPicker` です。 **このコントロールはタブを持ちません**（スペクトル・プレビュー・スライダー・RGB/HSV/16 進の入力・「More」ボタンを 1 画面に並べ、`IsColorSpectrumVisible` / `IsColorSliderVisible` / `IsColorChannelTextInputVisible` などで構成を選ぶ）。 宣言しているメンバーに `SelectedIndex` / `SelectedTab` のようなタブの選択は無いため、**カラーピッカーのタブの選択を覚える機能はありません**（AvaloniaUI 版の `ColorView` はタブを持つため覚えます）。 覚えるのは一覧の外側のタブ（`_listTabKey`）だけです。
+「Picker」タブを選ぶと一覧を閉じ、枠線と背景を持つ別ポップアップへリアルタイム反映の WinUI 3 の `Microsoft.UI.Xaml.Controls.ColorPicker` を表示します。 OK / キャンセルは表示しません。 ピッカーを閉じても一覧は再表示しません。 **ピッカーはタブを持ちません**（スペクトル・プレビュー・スライダー・RGB/HSV/16 進の入力・「More」ボタンを 1 画面に並べ、`IsColorSpectrumVisible` / `IsColorSliderVisible` / `IsColorChannelTextInputVisible` などで構成を選ぶ）。 宣言しているメンバーに `SelectedIndex` / `SelectedTab` のようなタブの選択は無いため、**カラーピッカーのタブの選択を覚える機能はありません**。 覚えるのは一覧の外側のタブ（`_listTabKey`）だけです。
 
 ## 5. 制限事項
 

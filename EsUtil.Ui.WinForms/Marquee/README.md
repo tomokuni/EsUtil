@@ -197,7 +197,7 @@ MarqueeControl は 3 つの座標系を使い分けます。
 ## 10. ログ
 
 ```csharp
-marquee.Log = loggerFactory.CreateLogger("Marquee");
+marquee.Logger = loggerFactory.CreateLogger("Marquee");
 marquee.LogPrefix = "[MyApp]";
 ```
 
@@ -246,7 +246,8 @@ EsUtil.Ui.WinForms/Marquee/
 │   └── MarqueeLogMessage.cs
 ├── docs/                                     # SPEC_API.md / SPEC_System.md
 ├── sample/                                   # サンプルアプリ（sample/README.md 参照）
-└── tests/                                    # 単体テスト（GDI+ の画素を検査）
+├── tests/                                    # 単体テスト（GDI+ の画素を検査）
+└── uitests/                                 # 手動確認書（SPEC_ManualTest.md）
 ```
 
 ---

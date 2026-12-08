@@ -68,6 +68,8 @@ graph LR
 | `EsUtil/Platform.Core/src/Native/ICursorOverrideGuard.cs` | カーソル上書き抑止の抽象 |
 | `EsUtil/Platform.Core/src/Native/IGlobalHotKeyService.cs` | グローバルホットキー管理の抽象 |
 | `EsUtil/Platform.Core/src/Native/IClipboardService.cs` | クリップボードの読み書きの抽象 |
+| `EsUtil/Platform.Core/src/Ocr/ITextRecognizer.cs` | 文字認識の抽象（利用できる言語・長辺の上限・結果の単語と位置） |
+| `EsUtil/Platform.Core/src/Native/Win/WinOcrTextRecognizer.cs` | `ITextRecognizer` の Windows 実装（`Windows.Media.Ocr`。 追加のモデル・ネイティブ DLL を持たずローカルで動く） |
 | `EsUtil/Platform.Core/src/Native/IMonitorDpi.cs` | 指定位置のモニターの実効 DPI 照会の抽象 |
 | `EsUtil/Platform.Core/src/Native/IWindowFrameMetrics.cs` | ウィンドウの枠の太さの計測の抽象 |
 | `EsUtil/Platform.Core/src/Native/IDialogService.cs` | OS のダイアログ（タスク ダイアログ・メッセージ ボックス）の抽象 |

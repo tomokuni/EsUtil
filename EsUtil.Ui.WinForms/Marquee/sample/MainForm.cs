@@ -72,7 +72,7 @@ internal static class MainForm
             Dock = DockStyle.Fill,
             Options = MarqueeOptions.Default,
             Appearance = appearance,
-            Log = logger,
+            Logger = logger,
             LogPrefix = "[Marquee]",
         };
 
@@ -172,7 +172,7 @@ internal static class MainForm
         // ── API操作（対象コントロールのメソッド実行） ──
         var methods = Column(
             SampleSettings.Buttons(
-                ("選択をクリア", () => marquee.ResetSelection()),
+                ("選択をクリア", () => marquee.ClearSelection()),
                 ("矩形を設定", () => marquee.SetSelection(new EsRect(250, 180, 300, 200))),
                 ("確定を要求", () => marquee.RequestConfirm()),
                 ("キャンセルを要求", () => marquee.RequestCancel())),

@@ -110,7 +110,7 @@ public sealed class StyledTextControl : Control
             }
 
             _editor = value;
-            _editor.Log = _log;
+            _editor.Logger = _log;
             Invalidate();
         }
     }
@@ -120,13 +120,13 @@ public sealed class StyledTextControl : Control
     /// <remarks>定義はコアの <see cref="TextLogMessage"/> が単一所有する。 設定すると現在の設定値を 1 行記録する。</remarks>
     [System.ComponentModel.Browsable(false)]
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
-    public ILogger Log
+    public ILogger Logger
     {
         get => _log;
         set
         {
             _log = value ?? NullLogger.Instance;
-            _editor.Log = _log;
+            _editor.Logger = _log;
             _log.LogControlCreated(SourceToClientScaling, LineHeightFactor, FormatBarHosting);
         }
     }

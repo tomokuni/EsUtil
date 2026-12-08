@@ -27,7 +27,7 @@ using EsUtil.Feature.Annotation;
 
 // 0. ファサードを用意する（ロガーを渡すと生成・読み書き・追加を記録する）
 var core = new AnnotationCore { LogPrefix = "[Annotation]" };
-core.Log = logger;
+core.Logger = logger;
 
 // 1. 文書を作る（画像の大きさを覚える）
 var document = core.CreateDocument(1920, 1080, "shot.png");

@@ -70,6 +70,8 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
   - [2.62 `Native.Win.CaptureServiceFactory`（static class）](#262-nativewincaptureservicefactorystatic-class)
   - [2.63 `Native.Win.WinMonitorWorkArea`（static class）](#263-nativewinwinmonitorworkareastatic-class)
   - [2.64 `Input.DoubleClickTracker`（sealed class）](#264-inputdoubleclicktrackersealed-class)
+  - [2.65 `Ocr.*`（文字認識の抽象）](#265-ocr文字認識の抽象)
+  - [2.66 `Native.Win.WinOcrTextRecognizer`（sealed class : `ITextRecognizer`）](#266-nativewinwinocrtextrecognizersealed-class--itextrecognizer)
 - [3. 使用例](#3-使用例)
   - [3.1 幾何と座標変換](#31-幾何と座標変換)
   - [3.2 OS サービスの注入（上位のアプリ）](#32-os-サービスの注入上位のアプリ)
@@ -90,10 +92,12 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
 | `.Coord` | `ICoordTransform` / `CoordTransform` / `ScrollMath` / `DpiScaler` / `CoordTransformExtensions` | 座標系の変換ポートとスクロール・DPI・ポイント換算の純粋計算（OS を呼ばない） |
 | `.Imaging` | `EsReadOnlyBitmap` / `EsBitmap` / `EsPixmap` / `DrawingColorExtensions` / `EsImageSaveOptions` / `EsImageFileFormat` / `EsImageScalingMode` / `EsDitherMode` / `EsImageFileExtensions` | 読み取り専用・書き換え可能な画像と 0 コピーのビュー、保存の指定、縮小と減色の品質、描画色の判定、一覧に並べる画像の拡張子の判定 |
 | `.Palette` | `ColorNames` / `ColorEntry` / `ColorString` / `ColorValidation` / `ColorValidationState` / `ColorSortMode` / `ColorTextFormat` | 色名（Windows 標準）の表と色名 ⇔ 色の相互参照、色文字列（色名・16 進・不透明度 %）の解析と整形、入力の妥当性、一覧の並び順、入力欄の表記 |
+| `.Ocr` | `ITextRecognizer` / `TextRecognitionAvailability` / `TextRecognitionLanguage` / `TextRecognitionResult` / `TextRecognitionLine` / `TextRecognitionWord` | 文字認識の抽象（利用できる言語・長辺の上限・結果の単語と位置）。 位置は画像ピクセル |
+| `.Native`（`ICursorClipper`） | `Clip(EsRectInt)` が返すスコープを破棄すると解除する（選択中にポインターを範囲へ閉じ込める） | 実装は `Native.Win.WinCursorClipper`（`ClipCursor`）。 空の範囲では何もしない |
 | `.Caching` | `CapacityLimitedCache<TKey, TValue>` | 生成にコストがかかる値をキー単位で共有する容量制限付きのキャッシュ（汎用の単一所有者。 UI コントロールは複製せず本型を使う） |
 | `.Svg` | `SvgIconSource` / `SvgIcon` / `SvgPathParser` / `SvgPathFigure` / `SvgPathSegment` / `SvgPathRasterizer` | SVG アイコンの読み込み元・解析結果・パス データの解析・図形の画素への展開 |
 | `.Native.Win.Wic` | `WinWicFactory`（COM の生成・解放・画素の入出力）/ `WinWicFormats`（OS のエンコーダーから作る形式の一覧）/ `WinWicImageCodec`（符号化・復号） | WIC（windowscodecs）の実装 |
-| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
+| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
 
 可視性は public のみを記載します（`internal` は [`SPEC_System.md`](SPEC_System.md) の可視性ポリシーを参照）。
 
@@ -186,6 +190,7 @@ public sealed record HotKeySetting(HotKeyModifiers Modifiers, EsKey Key)
 - `StandardDpi`: DIP（デバイス非依存ピクセル）の基準 DPI（`96.0` = 1 ピクセル = 1 DIP）。 スケーリング係数の算出と、DIP を 1:1 で描く描画先の DPI が共用する。
 - `StandardScaling`: スケーリング係数の基準値（`1.0` = DIP と物理ピクセルが 1:1）。 係数が未確定のときに使う値。
 - `ToScaling(double dpi)`: DPI をスケーリング係数（表示 DIP → 物理ピクセル）へ換算する（`StandardDpi` を 1.0 とする倍率）。
+- `ToDpi(double scaling)`: スケーリング係数を DPI へ戻す（`ToScaling` の逆変換。 無効な係数は `StandardDpi`）。 描画先から得た係数を文字の組み立てへ渡す DPI にする場面で共用する。
 - `IsValidScaling(double scaling)`: スケーリング係数が有効（描画・変換に使える）かどうかを判定する。 **有限の正の値のみ有効**とし、0 以下と非数（NaN / 無限大）は無効とする（乗算で座標が整数の上限へ溢れてウィンドウが壊れるのを防ぐ）。
 - `NormalizeScaling(double scaling)`: スケーリング係数を有効値へ正規化する（無効な値は `StandardScaling`）。
 - `ScaleToPixel(int/double dipValue, double scaling)`: DIP 値を物理ピクセルへ変換（切り上げ・最低 1。 浮動小数誤差を吸収）。
@@ -1002,7 +1007,7 @@ SVG アイコンの**読み込み元**を表し、解析結果を共有します
 | `EnumerateKeys()` | キーの一覧 |
 
 - **XML の解釈は `System.Xml.Linq.XDocument` を使います**（要素の入れ子・属性の順序・実体参照の扱いを自前で持たない）。 パス データ（`d` 属性）の解釈は `Svg.SvgPathParser` が担います。
-- **`SvgPathParser.Parse(string? data)`** は `SvgPathFigure` の列を返します（`M` / `L` / `H` / `V` / `C` / `Z` のみ。 未対応のコマンドは空の列）。
+- **`SvgPathParser.Parse(string? data)`** は `SvgPathFigure` の列を返します（直線 `M` / `L` / `H` / `V`、曲線 `C` / `S` / `Q` / `T`、閉じる `Z`。 **2 次ベジェ（`Q` / `T`）は等価な 3 次ベジェへ変換**して返し、未対応のコマンドは空の列）。
 - **`SvgPathRasterizer.Rasterize(IReadOnlyList<SvgPathFigure>, int size, uint argb)`** は図形を `size` × `size` の BGRA8888 画素へ展開します（図形の外接矩形を一辺いっぱいへ広げる）。
 - **解析結果を UI 非依存の形で返す理由**: 各 UI 版は自分の描画 API へ写すだけであり、解析を UI 版へ複製すると片方だけ直したときにアイコンの形がずれます。 **SVG のパス構文を解釈する .NET 標準の API は無い**ため、パス データの解析だけは自前で持ちます（`System.Drawing.Drawing2D` は外部パッケージかつ Windows 限定、WPF の `Geometry.Parse` は UI 依存）。
 
@@ -1285,6 +1290,34 @@ var doubleClick = new DoubleClickTracker();
 var first = doubleClick.Press(new EsPoint(10, 10), DateTimeOffset.UtcNow);   // false
 var second = doubleClick.Press(new EsPoint(12, 11), DateTimeOffset.UtcNow);  // true（間隔・距離の内側）
 ```
+
+### 2.65 `Ocr.*`（文字認識の抽象）
+
+画像から文字を取り出す手段の抽象です（実装は `Native.Win.WinOcrTextRecognizer`）。 **位置は画像ピクセル**であり、表示座標への変換は呼び出し側が行います。 失敗（言語が無い・結果が得られない）は例外にせず値で表します。
+
+| 型 | 内容 |
+| --- | --- |
+| `ITextRecognizer`（interface） | `EngineName`（保存する結果へ残す識別子）/ `MaxImageDimension`（長辺の上限。 0 は上限なし）/ `GetAvailability()` / `RecognizeAsync(EsReadOnlyBitmap, TextRecognitionLanguage, CancellationToken)` |
+| `TextRecognitionAvailability`（record） | `IsAvailable` / `Languages` / `MaxImageDimension` / `UnavailableReason`（利用できない理由。 利用者へそのまま案内できる文言）。 `Unavailable(maxImageDimension, reason)` は利用できない状態 |
+| `TextRecognitionLanguage`（record） | `LanguageTag`（`ja-JP` 等）/ `DisplayName` |
+| `TextRecognitionResult`（record） | 実際に使われた `LanguageTag` と `Lines`（認識した順） |
+| `TextRecognitionLine`（record） | `Words`（認識した順）・`Bounds`（単語の外接矩形の和）・`Text`（**エンジンが返した行の文字列**。 英語・コードの区切りを保つために残す。 日本語の連結の規則は機能アセンブリが単一所有する） |
+| `TextRecognitionWord`（record） | `Text` と `Bounds`（画像ピクセル） |
+
+**認識できる画像は長辺 10000 ピクセルまで**です（`OcrEngine.MaxImageDimension`）。 超える画像は呼び出し側が縮小してから渡します。
+
+### 2.66 `Native.Win.WinOcrTextRecognizer`（sealed class : `ITextRecognizer`）
+
+Windows の OCR（`Windows.Media.Ocr`）の実装です。 追加のモデル・ネイティブ DLL を持たず、完全にローカルで動きます。 認識できる言語は Windows の言語オプション（光学式文字認識）で入ります。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `EngineName` | `string`（取得のみ） | `Windows.Media.Ocr` |
+| `MaxImageDimension` | `int`（取得のみ） | `OcrEngine.MaxImageDimension`（実測 10000） |
+| `GetAvailability` | `TextRecognitionAvailability GetAvailability()` | 使える言語と上限。 **OCR の機能が無い環境でも例外にせず「利用できない」を返す** |
+| `RecognizeAsync` | `Task<TextRecognitionResult?> RecognizeAsync(EsReadOnlyBitmap image, TextRecognitionLanguage language, CancellationToken cancellationToken = default)` | 認識する。 言語を解決できない場合は `null`。 取り消しは `OperationCanceledException` |
+
+**日本語のエンジンでも英数字を認識できます**（実測 2026-11-30）。 日本語の行は単語が 1 文字ずつ返ることがあり、行の文字列の組み立ては機能アセンブリ（`EsUtil.Feature.TextRecognition.Core`）が行います。
 
 ## 3. 使用例
 

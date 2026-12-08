@@ -186,14 +186,14 @@ MarqueeControl は 3 つの座標系を使い分けます。
 
 ## 10. ログ
 
-`Log` プロパティへ `ILogger` を設定すると、操作ログを出力します（既定は出力なし）。 書式・レベルは Avalonia 版と同一です。  
-ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Log`）が保持します。 本プロジェクトは、公開操作を委譲した際の例外（`EsUtil.Ui.MewUI.Marquee.MarqueeLogMessage.LogOperationError`。 Error）のみを定義します。
+`Logger` プロパティへ `ILogger` を設定すると、操作ログを出力します（既定は出力なし）。 書式・レベルは Avalonia 版と同一です。  
+ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Logger`）が保持します。 本プロジェクトは、公開操作を委譲した際の例外（`EsUtil.Ui.MewUI.Marquee.MarqueeLogMessage.LogOperationError`。 Error）のみを定義します。
 
 | レベル | 出力内容 |
 | --- | --- |
 | Debug | マウス押下 / マウス解放 / ダブルクリック / ドラッグ開始 / キー押下 / 確定が要求されました / キャンセルが要求されました |
 | Trace | MouseDown 直前の位置 / MouseUp 直後の位置 |
-| Error | 公開操作（`SetCoordTransform` / `SetSelection` / `ResetSelection` / `RequestCancel` / `RequestConfirm`）を委譲した際の例外（本プロジェクト） |
+| Error | 公開操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm`）を委譲した際の例外（本プロジェクト） |
 
 定義は機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）、本プロジェクト（`EsUtil.Ui.MewUI.Marquee.MarqueeLogMessage`。 公開操作の例外のみ）が持ちます。
 
@@ -222,8 +222,8 @@ dotnet run --project EsUtil.Ui.MewUI/Marquee/sample/EsUtil.Ui.MewUI.Marquee.Samp
 - ズーム（1〜4 倍）と座標変換ポート（`SetCoordTransform`）
 - 画像内へのクリップ（`Options.ClampToSourceBounds`）
 - 外観（枠線・ハンドル・マーカー・外側マスク）と寸法・対話パラメータの変更
-- `SetSelection` / `ResetSelection` / `RequestConfirm` / `RequestCancel`
-- 選択・確定・キャンセルのイベントと `Log`（操作ログの出力先 ILogger 設定例）
+- `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel`
+- 選択・確定・キャンセルのイベントと `Logger`（操作ログの出力先 ILogger 設定例）
 - 外観と描画計画の差し替え（見本。 `Appearance` と `DrawPlanResolver`）
 
 詳細は [sample/README.md](sample/README.md) を参照してください。
@@ -251,7 +251,8 @@ EsUtil.Ui.MewUI/Marquee/
 │   └── MarqueeLogMessage.cs
 ├── docs/                                    # SPEC_API.md / SPEC_System.md
 ├── sample/                                  # サンプルアプリ（sample/README.md 参照）
-└── tests/                                   # 単体テスト
+├── tests/                                   # コントロールの状態・ログ・描画計画のテスト
+└── uitests/                                 # 手動確認書（SPEC_ManualTest.md）
 ```
 
 ---
@@ -264,7 +265,7 @@ dotnet test EsUtil.Ui.MewUI/Marquee/tests/EsUtil.Ui.MewUI.Marquee.Tests.csproj
 
 - 描画（ハンドル・十字マーカー・外側/内側の装飾）の画素検証は UI 非依存の提示層（`EsUtil.Feature.Marquee.Core`）のテストが担うため、本プロジェクトは描画のテストを持たない。
 - ラベル要素の配置（実寸 → 配置矩形）の検証は描画層の `MarqueePresenter.LabelPlan.Tests.cs` が担う。 UI 層の要素配置は `MarqueeControl.Tests.cs` が検証する。
-- `MarqueeControl.Tests.cs`: 依存プロパティの既定値・補正、`CurrentSnapshot`、選択の復元・境界クリップ、確定・キャンセル、`Log` のフォールバックと設定変更ログ。
+- `MarqueeControl.Tests.cs`: 依存プロパティの既定値・補正、`CurrentSnapshot`、選択の復元・境界クリップ、確定・キャンセル、`Logger` のフォールバックと設定変更ログ。
 - ログの定義（操作ログ・設定変更）はコアの `MarqueeLogMessage` にあり、その検証はコアのテストが行います（設定（外観・表示スケーリング係数）の変更ログは提示層の `MarqueeLogMessage` が所有し、`EsUtil.Feature.Marquee.Core.Tests` が検証します）。 本プロジェクトの `MarqueeLogMessage` は公開操作の例外だけを定義します（記録は `MarqueeControl` の委譲の catch が行います）。
 
 入力の解釈（nudge セッション・確定/キャンセル・スナップ・クリック検出・最小サイズ判定）はコアが担うため、その検証は `EsUtil.Feature.Marquee.Core.Tests` が行います。

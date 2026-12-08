@@ -5,7 +5,7 @@ namespace EsUtil.Ui.WinForms.Loupe.Sample.Logging;
 /// <summary>サンプル画面のログ表示領域へ出力する <see cref="ILogger"/> 実装。</summary>
 /// <remarks>
 /// アプリ本体のファイル ログの代わりに、画面上のログ表示へ渡すためのメモリ内ロガーである。<br/>
-/// <c>LoupeControl.Log</c> へ設定すると、コントロール内部の設定・環境値・拡大中心の変更ログを画面で確認できる。<br/>
+/// <c>LoupeControl.Logger</c> へ設定すると、コントロール内部の設定・環境値・拡大中心の変更ログを画面で確認できる。<br/>
 /// ログは UI スレッド（プロパティ変更・描画）から出力されるため、出力先の更新もそのまま行える。
 /// </remarks>
 /// <param name="onLog">整形済みの 1 行を受け取る出力先。</param>

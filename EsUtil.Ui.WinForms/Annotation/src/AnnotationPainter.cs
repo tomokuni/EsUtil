@@ -1,5 +1,6 @@
 using System.Drawing.Drawing2D;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Ui.WinForms.Interop.Imaging;
 
 namespace EsUtil.Ui.WinForms.Annotation;
 
@@ -81,9 +82,7 @@ internal static class AnnotationPainter
             graphics.DrawPath(border, tail);
         }
 
-        var bounds = new RectangleF(
-            (float)shape.Bounds.X, (float)shape.Bounds.Y, (float)shape.Bounds.Width, (float)shape.Bounds.Height);
-        using var body = CreateRoundedRect(bounds, (float)shape.CornerRadius);
+        using var body = GdiFill.CreateRoundRect(shape.Bounds, shape.CornerRadius);
         if (fill is not null)
         {
             graphics.FillPath(fill, body);
@@ -102,28 +101,6 @@ internal static class AnnotationPainter
         {
             StyledText.RichTextPainter.DrawLine(graphics, line);
         }
-    }
-
-    /// <summary>角丸の矩形のパスを作る。</summary>
-    /// <param name="bounds">矩形。</param>
-    /// <param name="radius">角の半径（0 は角を丸めない）。</param>
-    /// <returns>パス。 破棄は呼び出し側。</returns>
-    private static GraphicsPath CreateRoundedRect(RectangleF bounds, float radius)
-    {
-        var path = new GraphicsPath();
-        if (radius <= 0 || bounds.Width <= 0 || bounds.Height <= 0)
-        {
-            path.AddRectangle(bounds);
-            return path;
-        }
-
-        var diameter = Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height));
-        path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
-        path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
-        path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
-        path.AddArc(bounds.X, bounds.Bottom - diameter, diameter, diameter, 90, 90);
-        path.CloseFigure();
-        return path;
     }
 
     /// <summary>選択枠（枠とハンドル）を描く。</summary>

@@ -50,7 +50,7 @@
 - 末尾へのスクロール（`ScrollToIndex`）と配置のやり直し（`Refresh`）
 - 画像の幅（`ImageWidth`）・配置（`Options`）・外観（`Appearance`）の変更
 - 描画計画の差し替え（`DrawPlanResolver`）
-- `ILogger` によるログ（`Log` / `LogPrefix`）
+- `ILogger` によるログ（`Logger` / `LogPrefix`）
 
 ---
 
@@ -138,7 +138,7 @@ list.SetImage(index, bitmap);
 | Information | `[Thumbnail] 設定: IsDarkTheme False → True` / `[Thumbnail] 設定: ItemCount 12 → 0`（クリア） |
 | Trace | `[Thumbnail] 設定: ImageWidth 160 → 110` / `[Thumbnail] 設定: Image[0] null → 96x64`（画像の差し替え） / `[Thumbnail] 設定: ItemCount 0 → 1`（1 件ずつの追加） |
 
-`Log` へ `ILogger` を設定します（null は `NullLogger`）。 接頭辞は `LogPrefix` で設定し、コアと提示層のログの両方に適用します（既定 `[Thumbnail]`）。 設定・外観の変更は提示層、選択の変更はコアが記録します。
+`Logger` へ `ILogger` を設定します（null は `NullLogger`）。 接頭辞は `LogPrefix` で設定し、コアと提示層のログの両方に適用します（既定 `[Thumbnail]`）。 設定・外観の変更は提示層、選択の変更はコアが記録します。
 
 ---
 
@@ -180,7 +180,8 @@ EsUtil.Ui.WinForms/Thumbnail/
 │   └── ThumbnailLogMessage.cs / ThumbnailActivatedEventArgs.cs
 ├── docs/                                          # SPEC_API.md / SPEC_System.md
 ├── sample/                                        # サンプルアプリ（sample/README.md 参照）
-└── tests/                                         # 単体テスト（GDI+ の画素を検査）
+├── tests/                                         # 単体テスト（GDI+ の画素を検査）
+└── uitests/                                      # 手動確認書（SPEC_ManualTest.md）
 ```
 
 ---

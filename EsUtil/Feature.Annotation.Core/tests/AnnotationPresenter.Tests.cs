@@ -181,9 +181,9 @@ public class AnnotationPresenterTests
     internal void 行間の倍率_変更を設定のログへ記録する()
     {
         var logger = new RecordingLogger();
-        _ = new AnnotationPresenter { Log = logger, LineHeightFactor = 1.5 };
+        _ = new AnnotationPresenter { Logger = logger, LineHeightFactor = 1.5 };
 
-        // Log の設定でも 1 件（提示層の生成）が出るため、設定変更の行だけを見る
+        // Logger の設定でも 1 件（提示層の生成）が出るため、設定変更の行だけを見る
         var settings = logger.Messages.Where(m => m.Contains("設定:", StringComparison.Ordinal)).ToArray();
         Assert.Single(settings);
         Assert.Equal("[Annotation] 設定: LineHeightFactor 1.25 → 1.5", settings[0]);
@@ -199,7 +199,7 @@ public class AnnotationPresenterTests
         var logger = new RecordingLogger();
         _ = new AnnotationPresenter
         {
-            Log = logger,
+            Logger = logger,
             LineHeightFactor = AnnotationPresenter.LineHeightFactorDefault,
         };
 

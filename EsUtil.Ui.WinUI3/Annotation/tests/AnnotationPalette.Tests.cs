@@ -9,7 +9,7 @@ namespace EsUtil.Ui.WinUI3.Annotation.Tests;
 /// </remarks>
 public class AnnotationPaletteTests
 {
-    /// <summary>代表色は 40 色あり、「代表色」のタブを 1 つ作る（ColorPicker は別のフラグで出す）。</summary>
+    /// <summary>代表色は 40 色あり、「代表色」のタブを 1 つ作る（Picker は別のフラグで出す）。</summary>
     [Fact]
     internal void 代表色は40色でタブは代表色の1つ()
     {

@@ -56,16 +56,16 @@
 
 | メンバー | 種別 | 説明 |
 | --- | --- | --- |
-| `LoupePresenter(ILogger? logger = null)` | ctor | 生成。 **ロガーを注入した場合は、その場で本層とコアの生成の記録を出力する**（注入しない場合は `Log` の初回設定時に出力する） |
+| `LoupePresenter(ILogger? logger = null)` | ctor | 生成。 **ロガーを注入した場合は、その場で本層とコアの生成の記録を出力する**（注入しない場合は `Logger` の初回設定時に出力する） |
 | `Options` | property | コアの設定（計算に必要な値）を転送する（保持と変更の記録はコアが行う） |
 | `ClientToPixelScaling` / `CenterPoint` / `PositionOffset` | property | コアの環境値・拡大中心・オフセットを転送する（保持と変更の記録はコアが行う） |
-| `Log` | property | コアのロガーを転送する。 **コンストラクターで注入されていない場合、初回の設定時に本層の生成を 1 度だけ記録する** |
+| `Logger` | property | コアのロガーを転送する。 **コンストラクターで注入されていない場合、初回の設定時に本層の生成を 1 度だけ記録する** |
 | `Appearance` | property | 外観（本層が単一所有する）。 **変化したときだけ**変更ログ（Information）を出力する |
 | `SetCoordTransform(ICoordTransform?)` | method | コアへ委譲する（保持と変更の記録はコアが行う） |
 | `ResolveLayout(EsSize)` | method | コアへ委譲する（表示サイズ + 位置。 毎フレーム呼ばれるためログは出力しない） |
 | `ResolveDrawPlan(double displaySize, Func<string, double, EsSize> measureText)` | method | 描画計画（`LoupeDrawPlan`）を解決する。 `measureText` が null なら `ArgumentNullException`。 毎フレーム呼ばれるためログは出力しない |
 
-**ログの出力方針**: 提示層の生成（コンストラクター注入時、または `Log` の初回設定時に 1 度だけ。 **Debug**）と、本層が単一所有する外観の変更（Information）を出力します。 コアの生成（ファサード）も Debug です。 値の保持と変更の記録はコアが行います（詳細は [`SPEC_System.md`](SPEC_System.md) の「ログ」を参照）。
+**ログの出力方針**: 提示層の生成（コンストラクター注入時、または `Logger` の初回設定時に 1 度だけ。 **Debug**）と、本層が単一所有する外観の変更（Information）を出力します。 コアの生成（ファサード）も Debug です。 値の保持と変更の記録はコアが行います（詳細は [`SPEC_System.md`](SPEC_System.md) の「ログ」を参照）。
 
 ### 2.3 `LoupeAppearance` のメンバー
 

@@ -52,7 +52,7 @@ internal static class MainWindow
             RowSpace = 8,
             ColumnSpace = 8,
             ItemTemplate = s_itemTemplate,
-            Log = logger,
+            Logger = logger,
             LogPrefix = "[ColumnPacking]",
         };
 

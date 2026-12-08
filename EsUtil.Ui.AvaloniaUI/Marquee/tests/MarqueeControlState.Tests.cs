@@ -8,7 +8,7 @@ namespace EsUtil.Ui.AvaloniaUI.Marquee.Tests;
 
 /// <summary><see cref="MarqueeControl"/> のヘッドレス不要テスト（状態・設定・イベント通知の純粋 API 検証）。</summary>
 /// <remarks>
-/// コントロール生成・プロパティ設定・<see cref="MarqueeControl.SetSelection"/> / <see cref="MarqueeControl.ResetSelection"/> /
+/// コントロール生成・プロパティ設定・<see cref="MarqueeControl.SetSelection"/> / <see cref="MarqueeControl.ClearSelection"/> /
 /// <see cref="MarqueeControl.RequestConfirm"/> / <see cref="MarqueeControl.RequestCancel"/> のみを検証するため、
 /// Avalonia ヘッドレス実行（Dispatcher / ウィンドウ表示）を必要としない。<br/>
 /// 並列実行を妨げないよう <c>[Fact]</c> で検証する（ヘッドレス必須のポインター・キーイベントテストは
@@ -44,7 +44,7 @@ public class MarqueeControlStateTests
         Assert.True(options.ClampToSourceBounds);
         Assert.Equal(16.0, options.MarkerLength);
         Assert.True(control.Appearance.ShowCoordLabel);
-        Assert.NotNull(control.Log);
+        Assert.NotNull(control.Logger);
 
         // 設定を指定しない場合の既定値はコアの MarqueeOptions.Default と一致する
         Assert.Equal(MarqueeOptions.Default, new MarqueeControl().Options);
@@ -133,7 +133,7 @@ public class MarqueeControlStateTests
     }
 
     // ====================================================================
-    // Log（NullLogger フォールバック）
+    // Logger（NullLogger フォールバック）
     // ====================================================================
 
     [Fact]
@@ -142,9 +142,9 @@ public class MarqueeControlStateTests
         var control = CreateControl();
         var logger = NullLogger.Instance;
 
-        control.Log = logger;
+        control.Logger = logger;
 
-        Assert.Same(logger, control.Log);
+        Assert.Same(logger, control.Logger);
     }
 
     [Fact]
@@ -152,10 +152,10 @@ public class MarqueeControlStateTests
     {
         var control = CreateControl();
 
-        control.Log = null!;
+        control.Logger = null!;
 
         // null 設定時は NullLogger にフォールバックし、例外なくログ出力できる
-        Assert.NotNull(control.Log);
+        Assert.NotNull(control.Logger);
     }
 
     // ====================================================================
@@ -181,7 +181,7 @@ public class MarqueeControlStateTests
     }
 
     // ====================================================================
-    // SetSelection / ResetSelection / RequestConfirm / RequestCancel
+    // SetSelection / ClearSelection / RequestConfirm / RequestCancel
     // ====================================================================
 
     [Fact]
@@ -273,15 +273,15 @@ public class MarqueeControlStateTests
     }
 
     [Fact]
-    internal void ResetSelection_選択状態を初期化する()
+    internal void ClearSelection_選択状態を初期化する()
     {
         var control = CreateControl();
         control.SetSelection(new EsRect(10, 10, 50, 40));
 
-        control.ResetSelection();
+        control.ClearSelection();
 
         // 状態はイベント Snapshot で把握する（ポーリング不可）
-        Assert.NotNull(control.Log);
+        Assert.NotNull(control.Logger);
     }
 
     [Fact]

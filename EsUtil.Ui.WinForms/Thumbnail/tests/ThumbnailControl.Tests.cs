@@ -99,7 +99,7 @@ public class ThumbnailControlTests
 
         try
         {
-            using var control = new ThumbnailControl { Log = logger, LogPrefix = "[Test]" };
+            using var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Test]" };
             logger.Messages.Clear();
             logger.Levels.Clear();
             control.Add(null, "a");
@@ -131,7 +131,7 @@ public class ThumbnailControlTests
 
         try
         {
-            using var control = new ThumbnailControl { Log = logger, LogPrefix = "[Test]" };
+            using var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Test]" };
             control.Add(null, "a");
             logger.Messages.Clear();
 
@@ -152,7 +152,7 @@ public class ThumbnailControlTests
     [Fact]
     internal void Log_nullを設定しても例外にしない()
     {
-        using var control = new ThumbnailControl { Log = null! };
+        using var control = new ThumbnailControl { Logger = null! };
 
         control.Add(null, "a");
 

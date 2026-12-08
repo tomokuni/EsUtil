@@ -137,7 +137,7 @@ if (layout.Position is { } position)
 
 ## 7. ログ
 
-`Log` プロパティへ `ILogger` を設定すると、設定変更と描画の例外を出力します（既定は出力なし）。
+`Logger` プロパティへ `ILogger` を設定すると、設定変更と描画の例外を出力します（既定は出力なし）。
 
 | レベル | 出力例 |
 | --- | --- |
@@ -173,7 +173,7 @@ dotnet run --project EsUtil.Ui.WinUI3/Loupe/sample/EsUtil.Ui.WinUI3.Loupe.Sample
 - 拡大率・サイズ・描画スケールの変更
 - 十字線・枠線・座標ラベルの変更（「なし」で非表示）
 - `Source` の解除（未設定時の下地）と再設定
-- `Log`（設定変更ログの出力先 `ILogger` の設定例）
+- `Logger`（設定変更ログの出力先 `ILogger` の設定例）
 - 外観と描画計画の差し替え（見本。 `Appearance` と `DrawPlanResolver`）
 - 選択矩形の破線オーバーレイ（`Rendered` へ追加描画する例）
 
@@ -207,7 +207,7 @@ EsUtil.Ui.WinUI3/Loupe/
 │   ├── LoupeRenderedEventArgs.cs   # 描画完了の通知（キャンバスと描画計画）
 │   ├── LoupeLogMessage.cs          # 画像の差し替え・描画例外のログ定義
 │   └── Internal/                   # 描画の補助（スケーリングの解決）
-└── tests/
+├── tests/
     ├── EsUtil.Ui.WinUI3.Loupe.Tests.csproj
     ├── TestHelper.cs                   # テスト共通（テスト画像の生成）
     ├── RecordingLogger.cs              # ログ収集（テスト用）
@@ -215,6 +215,8 @@ EsUtil.Ui.WinUI3/Loupe/
     ├── LoupeShapePlan.Tests.cs         # 矩形の並び（形状の計画）の検証
     ├── LoupeLogMessage.Tests.cs        # ログの出力書式
     └── LoupeRenderedEventArgs.Tests.cs # 描画完了通知の引数
+└── uitests/
+    └── SPEC_ManualTest.md              # 手動確認書
 ```
 
 ---

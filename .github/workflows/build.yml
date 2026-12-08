@@ -66,6 +66,12 @@ jobs:
       solutions: ${{ steps.plan.outputs.solutions }}
       # **パッケージへ影響する変更か**（配布物を作るか。 release.yml の `pack` はこの結果に依存する）
       packaging: ${{ steps.plan.outputs.packaging }}
+      # **UI 操作テスト（uitests/）を走らせるか**（UI のコードを変えたときだけ true。 実測: 日常の検証から
+      # 外しているため、UI の変更でだけ回す。 .github/検証手順.md §4）
+      ui: ${{ steps.plan.outputs.ui }}
+      # **UI 操作テストを持つソリューション**（`*.UiTests.csproj` を含むものだけ。 持たないソリューションで
+      # `-UiTests` を回すと 0 プロジェクトになり不合格になる。 実測 2026-12-08）
+      uitestSolutions: ${{ steps.plan.outputs.uitestSolutions }}
     steps:
       - name: チェックアウト
         uses: actions/checkout@v7
@@ -139,6 +145,24 @@ jobs:
           $json = if ($targets.Count -eq 0) { '[]' } else { $targets | ConvertTo-Json -Compress -AsArray }
           "solutions=$json" >> $env:GITHUB_OUTPUT
 
+          # **UI 操作テストを走らせるか**（`uitests/` は UI フレームワークの実行時を必要とするため、既定の
+          # 検証から外している。 UI のコードを変えたときだけ回す）。 判定できないときは回す（安全側）。
+          $ui = $true
+          if ($script:diffAvailable -and -not $repoWide) {
+            $ui = (@($code | Where-Object { $_ -match '^EsUtil\.Ui\.' }).Count -gt 0)
+          }
+          "ui=$($ui.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+
+          # **UI 操作テストを持つソリューションだけ**を `uitests` の対象にする（`uitests/` の
+          # `*.UiTests.csproj` をソリューションが含むかで判定する）。 持たないソリューションで
+          # `-UiTests` を回すと 0 プロジェクトになり、不合格になる（実測 2026-12-08）。
+          # 空の配列は `[]` と書く（空文字は下流の if が「対象あり」と誤判定する）。
+          $uitestTargets = @($targets | Where-Object {
+              (Get-Content -LiteralPath $_ -Raw) -match 'UiTests\.csproj'
+            })
+          $uitestJson = if ($uitestTargets.Count -eq 0) { '[]' } else { $uitestTargets | ConvertTo-Json -Compress -AsArray }
+          "uitestSolutions=$uitestJson" >> $env:GITHUB_OUTPUT
+
           # **パッケージへ影響する変更があるか**（配布物を作るか）。 判定できないときは作る（安全側）。
           # 配布物の中身を変えうるファイルだけを見る（workflow や `.editorconfig` の変更では作らない）。
           # **SBOM の生成に使うツールの版**（`.config/dotnet-tools.json`）と、**配布する単位**
@@ -155,6 +179,7 @@ jobs:
 
           Write-Host "対象のソリューション: $($targets -join ', ')"
           Write-Host "パッケージへ影響する変更: $packaging"
+          Write-Host "UI 操作テストを実行: $ui"
 
   # ────────────────────────────────────────────────────────────
   # 2. 検証（verify.ps1 が単一所有する）
@@ -258,7 +283,51 @@ jobs:
           overwrite: true
 
   # ────────────────────────────────────────────────────────────
-  # 2a. 配布物の検証と SBOM（再利用可能ワークフロー `pack.yml` が単一所有する）
+  # 2a. UI 操作テスト（uitests/。 UI のコードを変えたときだけ回す）
+  # ────────────────────────────────────────────────────────────
+  # 日常の検証（`verify`）は `Category!=UI` で UI 操作テストを除く（.github/検証手順.md §4）。
+  # UI フレームワークの実行時を必要とし、環境と時間に依存するため、**UI を変えたときだけ**別ジョブで回す。
+  # 合否は `verify` と同じ（全件合格）。
+  uitests:
+    needs: changes
+    if: needs.changes.outputs.ui == 'true' && needs.changes.outputs.uitestSolutions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        solution: ${{ fromJSON(needs.changes.outputs.uitestSolutions) }}
+    runs-on: windows-latest
+    timeout-minutes: 60
+    name: uitests (${{ matrix.solution }})
+    steps:
+      - name: チェックアウト
+        uses: actions/checkout@v7
+
+      - name: .NET SDK を導入
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: .NET 10 SDK を導入（net10 の apphost）
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: NuGet をキャッシュ
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles(matrix.solution) }}-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ hashFiles(matrix.solution) }}-
+
+      - name: UI 操作テスト（Release）
+        shell: pwsh
+        run: |
+          & './.github/verify/verify.ps1' -Configuration Release -Solution '${{ matrix.solution }}' -UiTests -SkipDocs -SkipPackaging -SkipPackage -SkipRepoChecks -FullBuild
+          if ($LASTEXITCODE -ne 0) { throw "UI 操作テストが失敗しました（exit $LASTEXITCODE）" }
+
+  # ────────────────────────────────────────────────────────────
+  # 2b. 配布物の検証と SBOM（再利用可能ワークフロー `pack.yml` が単一所有する）
   # ────────────────────────────────────────────────────────────
   # **同じツリーを 2 回ビルドしない**: パッケージは `verify` が Release ビルドの出力から作り
   # （`dotnet pack --no-build`）、`pack.yml` は集めて検証するだけである。 変更の無かった
@@ -278,7 +347,7 @@ jobs:
       built-solutions: ${{ needs.changes.outputs.solutions }}
 
   # ────────────────────────────────────────────────────────────
-  # 2b. リポジトリ全体の検査と NuGet の監査（ソリューションに依存しない。 verify と同時に走らせる）
+  # 2c. リポジトリ全体の検査と NuGet の監査（ソリューションに依存しない。 verify と同時に走らせる）
   # ────────────────────────────────────────────────────────────
   # 5 本の verify ジョブで同じ検査を繰り返さないよう、ここで 1 回だけ実行する（-SkipRepoChecks で
   # matrix 側は省略している）。 ビルドとテストは要らないが、**NuGet の監査が復元（Windows 向けの
@@ -322,7 +391,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "リポジトリ全体の検査が失敗しました（exit $LASTEXITCODE）" }
 
   # ────────────────────────────────────────────────────────────
-  # 2c. 文書とコードの走査（ビルドも復元も要らない。 verify と同時に走らせる）
+  # 2d. 文書とコードの走査（ビルドも復元も要らない。 verify と同時に走らせる）
   # ────────────────────────────────────────────────────────────
   docs:
     runs-on: ubuntu-latest
@@ -373,7 +442,7 @@ jobs:
   # **`package`（配布物の検証と SBOM）はここに入れない**。 必須チェックを遅らせないためである
   # （ruleset が要求するのは `ci` だけ。 パッケージングの失敗はワークフローの失敗として見える）。
   ci:
-    needs: [changes, verify, repo, docs]
+    needs: [changes, verify, uitests, repo, docs]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -383,12 +452,14 @@ jobs:
         env:
           CHANGES: ${{ needs.changes.result }}
           VERIFY: ${{ needs.verify.result }}
+          UITESTS: ${{ needs.uitests.result }}
           REPO: ${{ needs.repo.result }}
           DOCS: ${{ needs.docs.result }}
         run: |
-          echo "changes=$CHANGES verify=$VERIFY repo=$REPO docs=$DOCS"
-          # スキップは「対象が無い」だけなので合格にする（verify は対象のソリューションが無い）
-          for result in "$VERIFY" "$REPO" "$DOCS"; do
+          echo "changes=$CHANGES verify=$VERIFY uitests=$UITESTS repo=$REPO docs=$DOCS"
+          # スキップは「対象が無い」だけなので合格にする（verify は対象のソリューションが無い、
+          # uitests は UI を変えていない）
+          for result in "$VERIFY" "$UITESTS" "$REPO" "$DOCS"; do
             if [[ "$result" != "success" && "$result" != "skipped" ]]; then
               echo "::error::検証が失敗しました（$result）"; exit 1
             fi

@@ -46,7 +46,7 @@
 - **選択枠の色・ハンドルの色と太さ・枠線の太さは `SelectionAppearance`（`MarqueeAppearance`）で変えられます**（既定は `MarqueeAppearance.OutlineOnly`。 暗転・ラベル・始点マーカーは常に出しません）。
 - **本文はその場で編集します**（表示中のレイアウトのままキャレットを立ち、入力できます）。 IME（日本語入力）にも対応します。
 
-**色の選択は `EsUtil.Ui.MewUI.ColorSelector` を使います**（自前の色入力を作らない）。 書式バーと右クリックのフライアウトは「代表色」と「ColorPicker」のタブを出し、テーマ・色名のタブは隠します（`AnnotationPalette.Configure`）。 任意の色を選ばせたいときは `AnnotationPalette.ConfigureAll` を使います。
+**色の選択は `EsUtil.Ui.MewUI.ColorSelector` を使います**（自前の色入力を作らない）。 書式バーと右クリックのフライアウトは「代表色」と「Picker」のタブを出し、テーマ・色名のタブは隠します（`AnnotationPalette.Configure`）。 任意の色を選ばせたいときは `AnnotationPalette.ConfigureAll` を使います。
 
 **書式（文字単位）は選択範囲への適用**で変わり、**適用するとその場で反映**されます。 描画は run ごとの書式（太字・斜体・下線・色・大きさ・フォント）に対応しています。 **斜体は行の高さとベースラインを変えません**（幅は指定どおりの書式で測り、行の高さは斜体を外した書式で測る）。
 
@@ -157,7 +157,7 @@ composed.Save(AnnotationJson.GetComposedPath(imagePath)); // PNG
 | 項目 | 本 UI 版 |
 | --- | --- |
 | 本文の編集 | 入力欄を重ねず、表示中のレイアウトのままキャレットを描く（IME 対応） |
-| 色の選択 | `ColorSelectorControl` を使う（代表色 40 色 + ColorPicker） |
+| 色の選択 | `ColorSelectorControl` を使う（代表色 40 色 + Picker） |
 | 下線・取り消し線 | MewUI のテキスト描画 API に無いため区間の罫線として自前で引く（4 つの UI 版で同じ見た目にする） |
 
 ---
@@ -174,14 +174,14 @@ composed.Save(AnnotationJson.GetComposedPath(imagePath)); // PNG
 
 - **色の表記**: `AnnotationEditorPanel.ColorTextFormat`（色名 + 不透明度 / カラーコード）。
 - **新規作成時の既定値**: `AnnotationLayerControl.DraftDefaults`。
-- **代表色のタブ**: `AnnotationPalette.Configure`（代表色 + ColorPicker）と `AnnotationPalette.ConfigureAll`（標準のタブも出す）。
+- **代表色のタブ**: `AnnotationPalette.Configure`（代表色 + Picker）と `AnnotationPalette.ConfigureAll`（標準のタブも出す）。
 - **編集 UI の部品**: `AnnotationEditorControls` はフライアウトとホストの設定ペインが共有します。
 
 ---
 
 ## 13. ログ
 
-`Log`（`ILogger`）と `LogPrefix` で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 記録する内容とレベルは頻度で決めます（規則は [`ログ規約.md`](../../../.github/ログ規約.md) §2・§6）。
+`Logger`（`ILogger`）と `LogPrefix` で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 記録する内容とレベルは頻度で決めます（規則は [`ログ規約.md`](../../../.github/ログ規約.md) §2・§6）。
 
 | レベル | 記録する内容 |
 | --- | --- |
@@ -230,6 +230,7 @@ dotnet run --project EsUtil.Ui.MewUI/Annotation/sample/EsUtil.Ui.MewUI.Annotatio
 | --- | --- |
 | `src/` | コントロール本体（`AnnotationLayerControl` / `AnnotationEditorPanel` / 書式バー / 描画） |
 | `tests/` | 単体テスト |
+| `uitests/` | 手動確認書（`SPEC_ManualTest.md`） |
 | `sample/` | 動作を確認するサンプル アプリ |
 | `docs/` | API リファレンスとシステム仕様書 |
 

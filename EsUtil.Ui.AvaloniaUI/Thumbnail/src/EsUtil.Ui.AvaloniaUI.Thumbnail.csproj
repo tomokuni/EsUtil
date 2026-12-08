@@ -26,7 +26,7 @@
 
   <ItemGroup>
     <!-- 単体テスト（tests/）からのみ internal 型へアクセスできるようにする -->
-    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.Thumbnail.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.Thumbnail.UiTests" />
   </ItemGroup>
 
   <ItemGroup>

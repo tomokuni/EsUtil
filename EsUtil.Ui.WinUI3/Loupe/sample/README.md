@@ -19,10 +19,10 @@
 
 - `LoupeControl`（`EsUtil.Ui.WinUI3.Loupe`）をウィンドウへ配置して動作を確認できます（構成は XAML、結線はコードビハインド）。
 - テスト画像（グラデーション＋グリッド＋円マーカー。 800×600）を生成し、マウス追従で拡大表示します。
-- 外観（拡大率・サイズ・描画スケール・十字線・画像外の色・枠線・枠線の太さ・座標ラベル）をスライダー/コンボ ボックス/チェック ボックスで変更できます。
+- 外観（拡大率・サイズ・描画スケール・十字線・画像外の色・枠線・枠線の太さ・座標ラベル）をスライダー/`ColorSelectorControl`/チェック ボックスで変更できます。
 - 見本として、外観と描画計画を差し替えたルーペ（十字線の色＋四隅の鉤）を同時に表示します。
 - 選択矩形の破線を、テスト画像の上とルーペ画像の中の両方に表示します（ルーペ内は `Rendered` のキャンバスへ描きます）。
-- `LoupeControl.Log` に `ILogger` を設定し、コントロール内部の設定変更ログを画面で確認できます。
+- `LoupeControl.Logger` に `ILogger` を設定し、コントロール内部の設定変更ログを画面で確認できます。
 
 ## 2. 実行方法
 
@@ -110,7 +110,7 @@ EsUtil.Ui.WinUI3/Loupe/sample/
 4. **画像の切り替え**: 「非表示にして解放」で下地（画像外の色のみ）を確認し、「ソースを再設定」で元へ戻せます。
 5. **選択矩形**: 選択矩形の X / Y / W / H を変えると、テスト画像側の破線枠とルーペ内の破線が連動します（ルーペ内の破線は `Rendered` が描いています）。
 6. **見本**: 「十字線の色と四隅の鉤を描く見本を表示」で、外観と描画計画を差し替えたルーペを確認できます。
-7. **ログ**: 左側のログ欄に、`LoupeControl.Log` へ設定したロガーの出力（接頭辞・レベル・メッセージ）が表示されます。
+7. **ログ**: 左側のログ欄に、`LoupeControl.Logger` へ設定したロガーの出力（接頭辞・レベル・メッセージ）が表示されます。
 
 ## 7. 拡張例（計画の差し替え）
 
@@ -133,5 +133,5 @@ Preview.DrawPlanResolver = static plan => GridLoupePlan.Resolve(in plan);
 - **実行形式**: **アンパッケージ**（`WindowsPackageType=None`）で実行します。 プロジェクトは **AnyCPU** で、通常のビルドはインストール済みの Windows App SDK ランタイムを使います。 Windows App SDK を同封する（`WindowsAppSDKSelfContained`。 自己完結）のは `-r` を渡したときだけです（RID の無い AnyCPU では自己完結にできないため、`Condition="'$(RuntimeIdentifier)' != ''"` にしてあります）。
 - **サンプルが確認する項目**: [`3. 操作方法`](#3-操作方法)と[`4. 検証項目（動作確認チェックリスト）`](#4-検証項目動作確認チェックリスト)のとおりです（マウス追従・外観・計画の差し替え・描画完了イベント）。
 - **プロジェクト参照**: サンプルは本体（`EsUtil.Ui.WinUI3/Loupe/src/EsUtil.Ui.WinUI3.Loupe.csproj`）を `ProjectReference` で参照します。 コアと提示層は本体のパッケージ参照を通して解決されます。
-- **公開 API と実装の境界**: サンプルが使う本体の公開 API は `LoupeControl`（`Source` / `CenterPoint` / `Options` / `Appearance` / `ClientToPixelScaling` / `Log` / `LogPrefix` / `DrawPlanResolver` / `Rendered` / `ResolveLayout`）です。 本体の `internal`（描画実装と Internal のヘルパー）は参照できないため、**サンプル固有の装飾だけを `sample/Presentation/` に置いています**（`Rendered` へ渡る矩形の並びは、サンプル自身の `EsUtil.Ui.WinUI3/Loupe/sample/Presentation/GridLoupePlan.cs` が組み立てます）。
+- **公開 API と実装の境界**: サンプルが使う本体の公開 API は `LoupeControl`（`Source` / `CenterPoint` / `Options` / `Appearance` / `ClientToPixelScaling` / `Logger` / `LogPrefix` / `DrawPlanResolver` / `Rendered` / `ResolveLayout`）です。 本体の `internal`（描画実装と Internal のヘルパー）は参照できないため、**サンプル固有の装飾だけを `sample/Presentation/` に置いています**（`Rendered` へ渡る矩形の並びは、サンプル自身の `EsUtil.Ui.WinUI3/Loupe/sample/Presentation/GridLoupePlan.cs` が組み立てます）。
 - **コントロール本体の動作（プロパティの補正・変更ログ・DPI 追従）**は、XAML 型がヘッドレス環境で生成できないため自動テストの対象外です（理由は [`../docs/SPEC_System.md`](../docs/SPEC_System.md) のテスト方針を参照）。 本サンプルがその確認の場になります。

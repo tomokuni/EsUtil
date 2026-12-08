@@ -42,7 +42,7 @@ internal static partial class ColorSelectorLogMessage
 
         logger.LogSettingChangedCore(Prefix, name, oldValue ?? "null", newValue ?? "null");
     }
-    /// <summary>一覧の Flyout を開いたことを記録する。</summary>
+    /// <summary>一覧のポップアップを開いたことを記録する。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[ColorSelector] 一覧を開きました: 色={Color:l}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
@@ -50,7 +50,7 @@ internal static partial class ColorSelectorLogMessage
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} 一覧を開きました: 色={Color:l}")]
     private static partial void LogOpenListCore(this ILogger logger, string prefix, string color);
 
-    /// <summary>一覧の Flyout を開いたことを記録する（接頭辞を付ける）。</summary>
+    /// <summary>一覧のポップアップを開いたことを記録する（接頭辞を付ける）。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="color">現在の選択色。</param>
     internal static void LogOpenList(this ILogger logger, string color)

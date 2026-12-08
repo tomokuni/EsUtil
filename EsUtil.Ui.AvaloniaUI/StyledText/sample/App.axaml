@@ -3,5 +3,7 @@
              x:Class="EsUtil.Ui.AvaloniaUI.StyledText.Sample.App">
     <Application.Styles>
         <FluentTheme />
+        <!-- ColorSelectorControl の ColorView テーマ。ホストへ取り込まないとピッカーが描画されない -->
+        <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
     </Application.Styles>
 </Application>

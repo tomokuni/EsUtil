@@ -148,12 +148,11 @@ classDiagram
         +Appearance
         +HighlightSourceRect
         +ClientToSourceScaling
-        +ClientToPixelScaling
         +DrawPlanResolver
-        +Log
+        +Logger
         +SetCoordTransform()
         +SetSelection()
-        +ResetSelection()
+        +ClearSelection()
         +RequestConfirm()
         +RequestCancel()
         +InvalidateRender()
@@ -181,7 +180,7 @@ classDiagram
     class MarqueeLogMessage {
         <<internal>>
         +Prefix
-        +LogOperationError()
+        +LoggerOperationError()
     }
     class MarqueePresenter {
         +ResolveDrawPlan()
@@ -317,7 +316,7 @@ flowchart TB
 
 | 状況 | 扱い |
 | --- | --- |
-| 公開ファサードの操作（`SetCoordTransform` / `SetSelection` / `ResetSelection` / `RequestCancel` / `RequestConfirm`）で下位の層が例外を投げた | `BoundaryCatch.IsRecoverable` で判定して `MarqueeLogMessage.LogOperationError` へ記録し、`throw` で呼び出し側へ伝搬します（スタックトレースは `throw;` で保つ） |
+| 公開ファサードの操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm`）で下位の層が例外を投げた | `BoundaryCatch.IsRecoverable` で判定して `MarqueeLogMessage.LogOperationError` へ記録し、`throw` で呼び出し側へ伝搬します（スタックトレースは `throw;` で保つ） |
 | 画面座標の変換に失敗した（ウィンドウ未特定・`ScreenToClient` の失敗） | 例外にせず、等価変換（入力をそのまま使う）か `false` を返します |
 | カーソル位置を取得できない | `TryGetCurrentLoupePosition` が `false` を返し、nudge の基点を記録しません |
 | 倍率が未確定（非数・`0` 以下） | `DpiScaler.NormalizeScaling` で基準値へ寄せます（描画は続行します） |

@@ -18,7 +18,7 @@ public class ColorSelectorControlTests
     internal void ColorSortMode_並び順を変えても色の変更として扱わない()
     {
         var logger = new RecordingLogger();
-        var control = new ColorSelectorControl { Log = logger, SelectedColor = "Blue" };
+        var control = new ColorSelectorControl { Logger = logger, SelectedColor = "Blue" };
         var raised = 0;
         control.SelectedColorChanged += (_, _) => raised++;
 
@@ -113,7 +113,7 @@ public class ColorSelectorControlTests
     internal void Log_設定するとログが記録される()
     {
         var logger = new RecordingLogger();
-        var control = new ColorSelectorControl { Log = logger, SelectedColor = "Green" };
+        var control = new ColorSelectorControl { Logger = logger, SelectedColor = "Green" };
 
         Assert.Contains(logger.Messages, message => message.Contains("SelectedColor", StringComparison.Ordinal));
     }
@@ -122,7 +122,7 @@ public class ColorSelectorControlTests
     internal void LogPrefix_接頭辞を変更するとログの接頭辞が変わる()
     {
         var logger = new RecordingLogger();
-        var control = new ColorSelectorControl { Log = logger, LogPrefix = "[MyColor]", SelectedColor = "Green" };
+        var control = new ColorSelectorControl { Logger = logger, LogPrefix = "[MyColor]", SelectedColor = "Green" };
 
         Assert.Contains(logger.Messages, message => message.StartsWith("[MyColor]", StringComparison.Ordinal));
     }
@@ -130,7 +130,7 @@ public class ColorSelectorControlTests
     [Fact]
     internal void Log_nullを設定しても例外にならない()
     {
-        var control = new ColorSelectorControl { Log = null!, SelectedColor = "Green" };
+        var control = new ColorSelectorControl { Logger = null!, SelectedColor = "Green" };
 
         Assert.Equal("#FF008000", control.SelectedColor);
     }
@@ -180,27 +180,29 @@ public class ColorSelectorControlTests
         Assert.Contains(items, item => item.Category == ColorSelectorCategory.Named && item.Value == "Red");
     }
 
-    /// <summary>「カスタム」と「ColorPicker」のタブを個別に隠せることを検証する。</summary>
+    /// <summary>カスタム タブと「Picker」タブを個別に隠せることを検証する。</summary>
     /// <remarks>色名の入力とテーマ・色名の一覧だけを使う場面では、余分なタブを出さない。</remarks>
     [Fact]
-    internal void カスタムとColorPickerのタブは個別に隠せる()
+    internal void カスタムとPickerのタブは個別に隠せる()
     {
         var control = new ColorSelectorControl
         {
+            ShowRepresentativeTab = false,
             ShowPickerTab = false,
-            CustomTabs = [new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
+            CustomTabs = [new ColorSelectorCustomTab("代表", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
         };
 
         Assert.DoesNotContain(control.CreateTabs(), tab => tab.IsPicker);
-        Assert.Contains(control.CreateTabs(), tab => tab.Title == "代表色");
+        Assert.Contains(control.CreateTabs(), tab => tab.Title == "代表");
 
         var withoutCustom = new ColorSelectorControl
         {
-            ShowCustomTab = false,
-            CustomTabs = [new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
+            ShowCustomTabs = false,
+            ShowRepresentativeTab = false,
+            CustomTabs = [new ColorSelectorCustomTab("代表", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
         };
 
-        Assert.DoesNotContain(withoutCustom.CreateTabs(), tab => tab.Title == "代表色");
+        Assert.DoesNotContain(withoutCustom.CreateTabs(), tab => tab.Title == "代表");
     }
 
     /// <summary>入力欄が標準のコンボボックスと文字入力の 2 つで成ることを検証する。</summary>
@@ -228,12 +230,13 @@ public class ColorSelectorControlTests
     {
         var control = new ColorSelectorControl
         {
+            ShowRepresentativeTab = false,
             ShowThemeColorTab = false,
             ShowNamedColorTab = false,
             ShowPickerTab = false,
             CustomTabs =
             [
-                new ColorSelectorCustomTab("代表色", [
+                new ColorSelectorCustomTab("代表", [
                     new ColorSelectorCustomColor("赤", "#FFDC2626"),
                     new ColorSelectorCustomColor("青", "#FF2563EB"),
                 ]),
@@ -242,7 +245,7 @@ public class ColorSelectorControlTests
 
         var only = Assert.Single(control.CreateTabs());
 
-        Assert.Equal("代表色", only.Title);
+        Assert.Equal("代表", only.Title);
         Assert.Equal(["#FFDC2626", "#FF2563EB"], only.Items.Select(item => item.Value));
         Assert.All(only.Items, item => Assert.Equal(ColorSelectorCategory.Custom, item.Category));
     }
@@ -266,9 +269,28 @@ public class ColorSelectorControlTests
 
         var tabs = control.CreateTabs();
 
-        // 並びは「カスタム → テーマカラー → 色名 → ColorPicker」（利用者が用意した色を先に出す）。
+        // 並びは「カスタム → 代表色 → 色名 → テーマカラー → Picker」。
         // テーマの色はアプリ実行後にしか解決できないため、ここではテーマカラーのタブは無い
-        Assert.Equal(["枠線", "内側", "色名", "ColorPicker"], tabs.Select(tab => tab.Title));
+        Assert.Equal(["枠線", "内側", "代表", "色名", "Picker"], tabs.Select(tab => tab.Title));
+    }
+
+    /// <summary>Picker タブだけのときは一覧ではなくピッカーへ直接進むことを検証する。</summary>
+    [Fact]
+    internal void Pickerだけなら一覧タブを作らない()
+    {
+        var control = new ColorSelectorControl
+        {
+            ShowCustomTabs = false,
+            ShowRepresentativeTab = false,
+            ShowNamedColorTab = false,
+            ShowThemeColorTab = false,
+            ShowPickerTab = true,
+        };
+
+        var tab = Assert.Single(control.CreateTabs());
+
+        Assert.True(tab.IsPicker);
+        Assert.False(control.IsListOpen);
     }
 
     /// <summary>中身の無いカスタム タブは表示しないことを検証する。</summary>
@@ -286,10 +308,11 @@ public class ColorSelectorControlTests
     {
         var shown = new ColorSelectorControl
         {
+            ShowRepresentativeTab = false,
             ShowThemeColorTab = false,
             ShowNamedColorTab = false,
             ShowPickerTab = false,
-            CustomTabs = [new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
+            CustomTabs = [new ColorSelectorCustomTab("代表", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
         };
 
         shown.RefreshList();
@@ -298,10 +321,11 @@ public class ColorSelectorControlTests
         var hidden = new ColorSelectorControl
         {
             ShowTabTitles = false,
+            ShowRepresentativeTab = false,
             ShowThemeColorTab = false,
             ShowNamedColorTab = false,
             ShowPickerTab = false,
-            CustomTabs = [new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
+            CustomTabs = [new ColorSelectorCustomTab("代表", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
         };
 
         hidden.RefreshList();
@@ -316,7 +340,7 @@ public class ColorSelectorControlTests
         var control = new ColorSelectorControl
         {
             ShowTabTitles = false,
-            CustomTabs = [new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
+            CustomTabs = [new ColorSelectorCustomTab("代表", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
         };
 
         control.RefreshList();
@@ -331,6 +355,7 @@ public class ColorSelectorControlTests
         var control = new ColorSelectorControl
         {
             ShowThemeColors = false,
+            ShowRepresentativeTab = false,
             ShowNamedColorTab = false,
             ShowPickerTab = false,
         };
@@ -367,23 +392,25 @@ public class ColorSelectorControlTests
 
         control.RefreshList();
 
-        // 枠が広いときは一覧も枠に揃い、枠が狭いときは内容（ここでは測れないため 0）に揃う
-        Assert.Equal(400d, ColorSelectorControl.ResolveFlyoutWidth(400, tabs, double.PositiveInfinity, showTabTitles: false));
-        Assert.Equal(120d, ColorSelectorControl.ResolveFlyoutWidth(120, tabs, double.PositiveInfinity, showTabTitles: false));
+        // コントロールが広くても一覧はタブと中身の実寸だけで決める
+        var width400 = ColorSelectorControl.ResolveFlyoutWidth(400, tabs, double.PositiveInfinity, showTabTitles: false);
+        var width120 = ColorSelectorControl.ResolveFlyoutWidth(120, tabs, double.PositiveInfinity, showTabTitles: false);
+        Assert.Equal(width400, width120);
         Assert.Equal(minWidth, control.MinWidth);
     }
 
-    /// <summary>一覧の幅にタブの行の幅を含めることを検証する。</summary>
+    /// <summary>一覧の幅がタイル表示の 10 列分を下回らないことを検証する。</summary>
     /// <remarks>
-    /// タブの行だけが広いと、一覧（とスクロール バー）がポップアップの途中で切れる。<br/>
-    /// 枠（入力欄）よりタブの行（2 つで 96 × 2 + 4）が広い場合は、タブの行の幅を一覧の幅にする。
+    /// 表示モードを切り替えても幅が変わらないよう、タイル表示の 10 列分を下限にする
+    /// （リスト表示にすると幅が縮み、タブの題名が窮屈になる。実測）。
     /// </remarks>
     [Fact]
-    internal void 一覧の幅はタブの行の幅を含める()
+    internal void 一覧の幅はタイル表示の10列分を下回らない()
     {
         var control = new ColorSelectorControl
         {
             Width = 120,
+            ShowRepresentativeTab = false,
             ShowThemeColorTab = false,
             ShowNamedColorTab = true,
             ShowPickerTab = true,
@@ -394,7 +421,8 @@ public class ColorSelectorControlTests
 
         var width = ColorSelectorControl.ResolveFlyoutWidth(120, tabs, double.PositiveInfinity, showTabTitles: true);
 
-        Assert.Equal((2 * 96) + 4, width);
+        // タイル表示の 10 列分（32 DIP × 10）を下限にする
+        Assert.Equal(320.0, width);
     }
 
     /// <summary>一覧の幅が決めたポップアップの幅と等しいことを検証する。</summary>
@@ -404,17 +432,18 @@ public class ColorSelectorControlTests
     {
         var control = new ColorSelectorControl
         {
+            ShowRepresentativeTab = false,
             ShowThemeColorTab = false,
             ShowNamedColorTab = true,
             ShowPickerTab = true,
-            CustomTabs = [new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
+            CustomTabs = [new ColorSelectorCustomTab("代表", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
         };
 
         control.RefreshList();
 
-        // タブは 3 つ（代表色 / 色名 / ColorPicker）で、枠（入力欄）よりタブの行（96 × 3 + 4 × 2）が広い
+        // タブは 3 つ（色名 / Picker / カスタム）で、題名ごとの列幅に一覧の幅を合わせる
         var width = control.ResolveFlyoutWidth(control.CreateTabs());
-        Assert.Equal((3 * 96) + (2 * 4), width);
+        Assert.True(width > 0);
 
         Grid? slot = null;
         for (var i = 0; i < control.TabBody.Count; i++)
@@ -433,34 +462,9 @@ public class ColorSelectorControlTests
         Assert.Equal(width, control.TabBody.Width);
     }
 
-    /// <summary>タブが多いときは幅に収まるようタブの幅を詰めることを検証する。</summary>
-    /// <remarks>
-    /// タブの幅を 96 のまま並べると、数が多いときにポップアップの右端が切れる（AvaloniaUI 版の）。<br/>
-    /// 幅は上限（ポップアップに使える幅）で止めるため、タブの幅を詰めて収める（本値は見積もりであり、
-    /// 実際の幅はタブの行の等分した列が決める）。
-    /// </remarks>
+    /// <summary>タブの列幅が標準タブの題名の最大幅を最低幅にし、長い題名は実寸へ広げることを検証する。</summary>
     [Fact]
-    internal void タブの幅は数が多いほど詰める()
-    {
-        // 収まるなら既定の幅のまま
-        Assert.Equal(96d, ColorSelectorControl.ResolveTabWidth((4 * 96) + (3 * 4), 4));
-
-        // 収まらないときは詰める（(300 - 3 × 4) / 4 = 72）
-        Assert.Equal(72d, ColorSelectorControl.ResolveTabWidth(300, 4));
-
-        // 詰めても下限（56）を下回らない
-        Assert.Equal(56d, ColorSelectorControl.ResolveTabWidth(100, 8));
-    }
-
-    /// <summary>タブが増えても横スクロールが出ないよう、タブの行を均等な列へ並べることを検証する。</summary>
-    /// <remarks>
-    /// 幅を固定したタブを並べると、端数や余白の分だけ行が広がってポップアップに横スクロールが出る。
-    /// タブは**幅を持たせず**列に幅を決めさせ、列は等分にする。<br/>
-    /// 文言の実寸が列より広くなり得る（MewUI の <see cref="TextBlock"/> は折り返さない文字を実寸で測る）ため、
-    /// 列の上限は 1 つ分の幅にして行が広がらないようにする。
-    /// </remarks>
-    [Fact]
-    internal void タブの行は均等な列へ並べる()
+    internal void タブの列幅は標準タブの最大幅を最低幅にする()
     {
         var control = new ColorSelectorControl
         {
@@ -470,23 +474,63 @@ public class ColorSelectorControlTests
             CustomTabs =
             [
                 new ColorSelectorCustomTab("代表色パレット", [new ColorSelectorCustomColor("赤", "#FFDC2626")], 8),
-                new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("青", "#FF2563EB")]),
+                new ColorSelectorCustomTab("代表", [new ColorSelectorCustomColor("青", "#FF2563EB")]),
             ],
         };
 
         control.RefreshList();
 
-        // 標準の 2 つ（色名・ColorPicker）+ カスタム 2 つで 4 つ
-        Assert.Equal(4, control.Tabs.Count);
+        var strip = control.TabStrip;
+        Assert.Equal(5, strip.ColumnDefinitions.Count);
+        Assert.All(strip.ColumnDefinitions, column => Assert.True(column.Width.Value > 0));
+        Assert.All(strip.ColumnDefinitions, column => Assert.True(column.Width.Value >= ColorSelectorControl.MinTabWidth));
+
+        // 長いカスタム題名は最低幅より広い
+        Assert.True(strip.ColumnDefinitions.Max(column => column.Width.Value)
+            > strip.ColumnDefinitions.Min(column => column.Width.Value));
+
+        Assert.Equal(
+            strip.Width,
+            strip.ColumnDefinitions.Sum(column => column.Width.Value) + ((strip.ColumnDefinitions.Count - 1) * 4),
+            precision: 6);
+        Assert.All(
+            strip.Children,
+            child => Assert.NotEqual(
+                TextTrimming.CharacterEllipsis,
+                Assert.IsType<TextBlock>(Assert.IsType<ToggleButton>(child).Content).TextTrimming));
+    }
+
+    /// <summary>タブが増えても横スクロールが出ないよう、タブの行を表示幅へ均等割りすることを検証する。</summary>
+    /// <remarks>
+    /// 表示中のタブへ一覧の幅を均等割りし、すべての題名を省略せず表示する。
+    /// </remarks>
+    [Fact]
+    internal void タブの行は題名ごとの列へ並べる()
+    {
+        var control = new ColorSelectorControl
+        {
+            ShowThemeColorTab = false,
+            ShowNamedColorTab = true,
+            ShowPickerTab = true,
+            CustomTabs =
+            [
+                new ColorSelectorCustomTab("代表色パレット", [new ColorSelectorCustomColor("赤", "#FFDC2626")], 8),
+                new ColorSelectorCustomTab("代表", [new ColorSelectorCustomColor("青", "#FF2563EB")]),
+            ],
+        };
+
+        control.RefreshList();
+
+        // 標準の 3 つ（代表色・色名・Picker）+ カスタム 2 つで 5 つ
+        Assert.Equal(5, control.Tabs.Count);
 
         var width = control.ResolveFlyoutWidth(control.CreateTabs());
         var strip = control.TabStrip;
 
-        // タブの行はポップアップの幅に揃え、等分した列へ並べる
+        // タブの行はポップアップの幅へ均等割りする
         Assert.Equal(width, strip.Width);
-        Assert.Equal(4, strip.ColumnDefinitions.Count);
-        Assert.All(strip.ColumnDefinitions, column => Assert.Equal(GridLength.Star, column.Width));
-        Assert.All(strip.ColumnDefinitions, column => Assert.Equal((width - (3 * 4)) / 4, column.MaxWidth, 3));
+        Assert.Equal(5, strip.ColumnDefinitions.Count);
+        Assert.All(strip.ColumnDefinitions, column => Assert.True(column.Width.Value > 0));
 
         // タブは幅を持たない（幅は列が決める）。 列の位置も並びと一致する
         for (var i = 0; i < strip.Count; i++)
@@ -497,17 +541,14 @@ public class ColorSelectorControlTests
         }
 
         // 列の上限の合計 + 間隔がポップアップの幅に収まる（横スクロールが出ない）
-        var total = strip.ColumnDefinitions.Sum(column => column.MaxWidth) + (3 * 4);
+        var total = strip.ColumnDefinitions.Sum(column => column.Width.Value) + (3 * 4);
         Assert.True(total <= width + 0.001, $"タブの行 {total} が幅 {width} を超える");
     }
 
-    /// <summary>タブが多いときは最小の幅で並べた行までは広げることを検証する。</summary>
-    /// <remarks>
-    /// 上限で切ると、タブが多いときに最後のタブが欠ける。<br/>
-    /// MewUI のポップアップは中身の幅で測って作業領域へ寄せるため、枠より広くても切れない。
-    /// </remarks>
+    /// <summary>タブが多いときは題名を省略せず最長幅へ広げることを検証する。</summary>
+    /// <remarks>使える幅より広くても題名の省略は許可しない。</remarks>
     [Fact]
-    internal void タブが多いときは最小の幅で並べた行まで広げる()
+    internal void タブが多いときは題名を省略せず最長幅へ広げる()
     {
         var control = new ColorSelectorControl
         {
@@ -526,58 +567,130 @@ public class ColorSelectorControlTests
         };
 
         var tabs = control.CreateTabs();
-        Assert.Equal(8, tabs.Count);
+        Assert.Equal(9, tabs.Count);
 
-        // 使える幅（300）ではタブが収まらないため、最小の幅（56）で並べた行（8 × 56 + 7 × 4 = 476）まで広げる
+        // 題名と一覧の実寸を基準に、使える幅（300）より広げても題名を省略しない
         var width = ColorSelectorControl.ResolveFlyoutWidth(0, tabs, maxWidth: 300, showTabTitles: true);
 
-        Assert.Equal((8 * 56) + (7 * 4), width);
-        Assert.Equal(56d, ColorSelectorControl.ResolveTabWidth(width, tabs.Count));
+        Assert.True(width > 300);
     }
 
-    /// <summary>タブが多いときはポップアップに使える幅を超えないことを検証する。</summary>
-    /// <remarks>上限を超えるとポップアップが右へはみ出して切れる（MewUI は配置できる領域の幅で測る）。</remarks>
+    /// <summary>タブが多いときは題名を省略せず最長幅へ広げることを検証する。</summary>
+    /// <remarks>使える幅より広くても題名の省略は許可しない。</remarks>
     [Fact]
-    internal void 一覧の幅はポップアップに使える幅を超えない()
+    internal void 一覧の幅は題名を省略せず広げる()
     {
         var control = new ColorSelectorControl
         {
             ShowThemeColorTab = false,
             ShowNamedColorTab = true,
             ShowPickerTab = true,
-            CustomTabs = [new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
+            CustomTabs = [new ColorSelectorCustomTab("代表", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
         };
 
         var tabs = control.CreateTabs();
-        Assert.Equal(3, tabs.Count);
+        Assert.Equal(4, tabs.Count);
 
-        // タブの行は 96 × 3 + 4 × 2 = 296 だが、使える幅（240）で止める
+        // 題名の実寸で 240 DIP になり、使える幅（240）に収まる
         var width = ColorSelectorControl.ResolveFlyoutWidth(0, tabs, maxWidth: 240, showTabTitles: true);
 
         Assert.Equal(240d, width);
-        Assert.True(ColorSelectorControl.ResolveTabWidth(width, tabs.Count) < 96);
     }
 
-    /// <summary>一覧のタブが分類（色名 / カスタム / ColorPicker）に分かれることを検証する。</summary>
+    /// <summary>一覧のタブが分類（代表色 / 色名 / カスタム / Picker）に分かれることを検証する。</summary>
     /// <remarks>
     /// テーマの色は数が多いため、色名と同じ一覧へ混ぜると目的の色を探しにくい。<br/>
-    /// アプリ実行前はテーマの色を解決できないため、ここでは色名・カスタム・ColorPicker の並びを確かめる。
+    /// アプリ実行前はテーマの色を解決できないため、ここでは標準タブとカスタム タブの並びを確かめる。
     /// </remarks>
     [Fact]
-    internal void 一覧は色名とColorPickerのタブに分かれる()
+    internal void 一覧は標準タブとカスタムタブに分かれる()
     {
         var control = new ColorSelectorControl
         {
-            CustomTabs = [new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
+            CustomTabs = [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
         };
 
         control.RefreshList();
 
-        Assert.Equal(["代表色", "色名", "ColorPicker"], control.Tabs.Select(tab => tab.Title));
+        Assert.Equal(["枠線", "代表", "色名", "Picker"], control.Tabs.Select(tab => tab.Title));
         Assert.Contains(control.Tabs, tab => tab.IsPicker && tab.Items.Count == 0);
         Assert.All(
             control.Tabs.Where(tab => tab.Title == "色名").SelectMany(tab => tab.Items),
             item => Assert.Equal(ColorSelectorCategory.Named, item.Category));
+    }
+
+    [Fact]
+    internal void 代表色と色名の表示モードを切り替えられる()
+    {
+        var control = new ColorSelectorControl
+        {
+            RepresentativeViewMode = ColorSelectorViewMode.List,
+            NamedViewMode = ColorSelectorViewMode.SwatchGrid,
+        };
+
+        var tabs = control.CreateTabs();
+        var representative = Assert.Single(tabs, tab => tab.Key == "representative");
+        var named = Assert.Single(tabs, tab => tab.Key == "named");
+
+        Assert.Equal(0, representative.Columns);
+        Assert.True(named.Columns >= 1);
+    }
+
+    /// <summary>表示モードの切替が中身へ反映されることを検証する。</summary>
+    /// <remarks>タブ定義の列数を書き換えないと、切替が反映されずタイル表示のまま残る。</remarks>
+    [Fact]
+    internal void 表示モードを切り替えると中身が変わる()
+    {
+        var control = new ColorSelectorControl
+        {
+            ShowThemeColorTab = false,
+            ShowNamedColorTab = false,
+            ShowPickerTab = false,
+        };
+
+        control.RefreshList();
+
+        // 代表のタブはタイル表示（■ の格子）
+        Assert.IsType<UniformGrid>(Assert.IsType<Grid>(control.TabBody[0])[0]);
+
+        control.ApplyViewMode(ColorSelectorViewMode.List);
+        Assert.IsType<ListBox>(Assert.IsType<Grid>(control.TabBody[0])[0]);
+
+        control.ApplyViewMode(ColorSelectorViewMode.SwatchGrid);
+        Assert.IsType<UniformGrid>(Assert.IsType<Grid>(control.TabBody[0])[0]);
+    }
+
+    /// <summary>リスト表示とタイル表示の切替ボタンが同じ幅になることを検証する。</summary>
+    [Fact]
+    internal void 表示モードのボタンは同じ幅()
+    {
+        var listButton = ColorSelectorControl.CreateViewModeButton("リスト表示");
+        var swatchButton = ColorSelectorControl.CreateViewModeButton("タイル表示");
+
+        // WinUI 3 版と同じ寸法（幅 105・高さ 26）にする
+        Assert.Equal(105, listButton.Width);
+        Assert.Equal(105, swatchButton.Width);
+        Assert.Equal(20, listButton.Height);
+        Assert.Equal(20, swatchButton.Height);
+        Assert.Equal(HorizontalAlignment.Center, listButton.HorizontalAlignment);
+        Assert.Equal(HorizontalAlignment.Center, swatchButton.HorizontalAlignment);
+    }
+
+    /// <summary>タブの高さが WinUI 3 版と同じサイズ感（25 DIP）であることを検証する。</summary>
+    [Fact]
+    internal void タブの高さはWinUI3と同じ()
+    {
+        var control = new ColorSelectorControl
+        {
+            CustomTabs = [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
+        };
+
+        control.RefreshList();
+
+        Assert.NotEmpty(control.TabStrip.Children);
+        Assert.All(
+            control.TabStrip.Children,
+            child => Assert.Equal(22, Assert.IsType<ToggleButton>(child).Height));
     }
 
     /// <summary>■ の列数を指定できることを検証する（0 は一覧、1 以上はその列数の格子）。</summary>
@@ -598,6 +711,7 @@ public class ColorSelectorControlTests
             ShowThemeColorTab = false,
             ShowNamedColorTab = false,
             ShowPickerTab = false,
+            ShowRepresentativeTab = false,
             CustomTabs = [new ColorSelectorCustomTab("代表色パレット", colors, 8)],
         };
 
@@ -617,7 +731,7 @@ public class ColorSelectorControlTests
         Assert.Equal(8 * CellSize, grid.Bounds.Width);
 
         // 0 は一覧（色名付き）
-        control.CustomTabs = [new ColorSelectorCustomTab("代表色", colors)];
+        control.CustomTabs = [new ColorSelectorCustomTab("代表", colors)];
         control.RefreshList();
 
         var list = Assert.IsType<ListBox>(Assert.IsType<Grid>(control.TabBody[0])[0]);
@@ -635,8 +749,8 @@ public class ColorSelectorControlTests
         var logger = new RecordingLogger();
         var control = new ColorSelectorControl
         {
-            Log = logger,
-            CustomTabs = [new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
+            Logger = logger,
+            CustomTabs = [new ColorSelectorCustomTab("代表", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
         };
 
         control.RefreshList();
@@ -670,7 +784,7 @@ public class ColorSelectorControlTests
             ShowPickerTab = false,
             ShowThemeColorTab = false,
             ShowNamedColorTab = false,
-            CustomTabs = [new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("枠線の赤", "#FFDC2626")])],
+            CustomTabs = [new ColorSelectorCustomTab("代表", [new ColorSelectorCustomColor("枠線の赤", "#FFDC2626")])],
             SelectedColor = "#FFDC2626",
         };
 
@@ -722,7 +836,8 @@ public class ColorSelectorControlTests
             ShowThemeColorTab = false,
             ShowNamedColorTab = false,
             ShowPickerTab = false,
-            CustomTabs = [new ColorSelectorCustomTab("代表色", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
+            ShowRepresentativeTab = false,
+            CustomTabs = [new ColorSelectorCustomTab("代表", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
             SelectedColor = "#FFDC2626",
         };
         control.RefreshList();

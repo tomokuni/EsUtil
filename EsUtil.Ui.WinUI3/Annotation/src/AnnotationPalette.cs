@@ -29,7 +29,7 @@ public static class AnnotationPalette
             (ColorSelectorCustomColor[])[.. RepresentativeColors.Select(color => new ColorSelectorCustomColor(color.Name, color.Value))],
             Math.Max(1, columns));
 
-    /// <summary>色の選択を注釈向けの構成にする（「代表色」と「ColorPicker」のタブだけを出す）。</summary>
+    /// <summary>色の選択を注釈向けの構成にする（「代表色」と「Picker」のタブだけを出す）。</summary>
     /// <param name="selector">構成する色の選択。</param>
     /// <param name="columns">■ の格子の列数。</param>
     /// <param name="showPicker">カラーピッカーのタブも出すかどうか。</param>
@@ -38,7 +38,7 @@ public static class AnnotationPalette
     {
         ArgumentNullException.ThrowIfNull(selector);
 
-        selector.ShowCustomTab = true;
+        selector.ShowCustomTabs = true;
         selector.CustomTabs = new ColorSelectorCustomTab[] { CreatePaletteTab(columns) };
         selector.ShowThemeColorTab = false;
         selector.ShowNamedColorTab = false;
@@ -52,7 +52,7 @@ public static class AnnotationPalette
     {
         ArgumentNullException.ThrowIfNull(selector);
 
-        selector.ShowCustomTab = true;
+        selector.ShowCustomTabs = true;
         selector.CustomTabs = new ColorSelectorCustomTab[] { CreatePaletteTab(columns) };
         selector.ShowThemeColorTab = true;
         selector.ShowNamedColorTab = true;

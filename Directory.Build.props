@@ -6,12 +6,12 @@
 
          ローカル フィードへ出すときだけ buildScript/pack.ps1 が VersionSuffix=local.<n> を付ける
          （公開する版には含めない。 ローカル フィード専用の識別子である）。 -->
-    <VersionPrefix>0.10.0</VersionPrefix>
+    <VersionPrefix>0.11.0</VersionPrefix>
   </PropertyGroup>
 
   <PropertyGroup>
     <!-- テスト・サンプルはパッケージを作らない（判別はプロジェクト名で行い、30 プロジェクト分の条件を書かない）。 -->
-    <_SeIsTestOrSample>$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '\.(Tests|Sample|SampleKit)$'))</_SeIsTestOrSample>
+    <_SeIsTestOrSample>$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '\.(Tests|UiTests|Sample|SampleKit)$'))</_SeIsTestOrSample>
   </PropertyGroup>
 
   <PropertyGroup>

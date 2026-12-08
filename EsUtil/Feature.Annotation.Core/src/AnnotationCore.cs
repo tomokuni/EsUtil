@@ -46,13 +46,13 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
     /// （生成時は出力先が未設定のため、その場では記録できない。 2 回目以降の設定では繰り返さない）。<br/>
     /// 同じロガーを提示層（<see cref="Presenter"/>）へ渡す（コアと提示層は 1 つの定義を共有する）。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
         get => _log;
         set
         {
             _log = value ?? NullLogger.Instance;
-            Presenter.Log = _log;
+            Presenter.Logger = _log;
             LogFacadeCreatedOnce();
             _log.LogLoggerAttached();
         }

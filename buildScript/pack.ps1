@@ -57,10 +57,19 @@ param(
 $ErrorActionPreference = 'Stop'
 $enc = [Text.UTF8Encoding]::new($false)
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+
+# MSBuild のノードを残さない（残したノードは obj/bin のファイルを 15 分開いたままにし、
+# 次のビルドが MSB3026 / CS2012（別のプロセスが使用中）で落ちる。 実測 2026-12-04）。
+# 規則は .github/検証手順.md §14。
+$env:MSBUILDDISABLENODEREUSE = '1'
 Set-Location $repoRoot
 
 # ネイティブ コマンド（dotnet）の出力を UTF-8 として読む（規則の所有者は .github/検証手順.md §15）
 . (Join-Path $PSScriptRoot '..\.github\verify\VerifyCommon.ps1')
+
+# 同じソースを 2 つのプロセスが同時にビルドしないよう、ビルドを直列化する（検証と同じ名前の Mutex。
+# 解放は最後の出力の直前）。 規則は .github/検証手順.md §14。
+$buildLock = Enter-BuildLock
 
 # ============================================================
 # ソリューション（規則の所有者は .github/ビルド設定規約.md §4）
@@ -98,7 +107,7 @@ function Get-PackageProjects {
     $all = @(Get-ChildItem -Path $repoRoot -Directory |
         Where-Object { $_.Name -like 'EsUtil*' } |
         ForEach-Object { Get-ChildItem -Path $_.FullName -Recurse -File -Filter '*.csproj' } |
-        Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' -and $_.Name -notmatch '\.(Tests|Sample|SampleKit)\.csproj$' })
+        Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' -and $_.Name -notmatch '\.(Tests|UiTests|Sample|SampleKit)\.csproj$' })
 
     # 各プロジェクトが参照する同一リポジトリのプロジェクト（ファイル名 = プロジェクト名）
     $deps = @{}
@@ -337,6 +346,7 @@ $json = ((ConvertTo-Json -InputObject ([ordered]@{ suffix = $suffix; fingerprint
 [IO.File]::WriteAllText($recordPath, $json + "`r`n", $enc)
 
 Write-Output ''
+Exit-BuildLock $buildLock
 if ($failedNames.Count -gt 0) {
     Write-Output ("失敗 {0} 件: {1}" -f $failedNames.Count, (@($failedNames) -join ', '))
     exit 1

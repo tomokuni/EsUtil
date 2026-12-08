@@ -34,7 +34,7 @@ namespace EsUtil.Ui.WinForms.Marquee;
 /// - <c>ScrollViewer</c> に相当する自動連携は行わない。 ビューポートの変化はホストが検知して再描画を要求する。<br/>
 /// - 矢印キーの nudge はフォーカスを必要とする（押下時にフォーカスを取得する）。<br/>
 /// - ドラッグ中はマウス キャプチャを行う（コントロール外への移動でもイベントを受け取る）。<br/>
-/// - ログ出力は <see cref="Log"/> プロパティで注入する（既定は <see cref="NullLogger"/>。 他の UI 版と同一の書式）。<br/>
+/// - ログ出力は <see cref="Logger"/> プロパティで注入する（既定は <see cref="NullLogger"/>。 他の UI 版と同一の書式）。<br/>
 /// <br/>
 /// <b>見た目のカスタマイズ</b>: 色・太さ・表示可否は <see cref="Appearance"/> で、<br/>
 /// 矩形の並びで表せる装飾とラベルの文言・位置は <see cref="DrawPlanResolver"/> で差し替えられる。<br/>
@@ -82,8 +82,11 @@ public sealed class MarqueeControl : Control
     /// <summary>ポインターが本コントロールの上にあるかどうか。</summary>
     private bool _isPointerOver;
 
-    /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数（<see cref="ClientToPixelScaling"/> の保持先）。</summary>
-    /// <remarks>DPI の通知（<see cref="Control.RescaleConstantsForDpi"/>）が更新する。</remarks>
+    /// <summary>入力座標（物理ピクセル）と描画の倍率に使う、DIP → 物理ピクセルのスケーリング係数。</summary>
+    /// <remarks>
+    /// DPI の通知（<see cref="Control.RescaleConstantsForDpi"/>）が更新する。 公開はしない（入力の換算と
+    /// 描画面の DPI を解決できない場合の代替値という実装の都合であり、ホストが設定する値ではない）。
+    /// </remarks>
     private double _clientToPixelScaling = DpiScaler.StandardScaling;
 
     /// <summary>描画計画を差し替える関数（<see cref="DrawPlanResolver"/> の保持先）。</summary>
@@ -275,19 +278,6 @@ public sealed class MarqueeControl : Control
         }
     }
 
-    /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数を取得または設定する。</summary>
-    /// <value>スケーリング係数。 DPI 変更時に自動更新される（描画面の DPI を解決できない場合の代替値）。</value>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public double ClientToPixelScaling
-    {
-        get => _clientToPixelScaling;
-        set
-        {
-            _clientToPixelScaling = value;
-            InvalidateRender();
-        }
-    }
-
     /// <summary>描画計画を差し替える関数を取得または設定する。</summary>
     /// <value>計画（幾何・外観・層の順序・ラベル配置）を受け取り、差し替えた計画を返す関数。 null の場合は既定の計画をそのまま使う。</value>
     /// <remarks>
@@ -311,14 +301,14 @@ public sealed class MarqueeControl : Control
     /// <summary>操作ログの出力先を取得または設定する。</summary>
     /// <value>ロガー。 null を設定した場合は <see cref="NullLogger"/> へフォールバックする（出力なし）。</value>
     /// <remarks>
-    /// 保持とフォールバック、ファサードへの伝搬は提示層（<see cref="MarqueePresenter.Log"/>）が単一所有する（本層は委譲するだけ）。<br/>
+    /// 保持とフォールバック、ファサードへの伝搬は提示層（<see cref="MarqueePresenter.Logger"/>）が単一所有する（本層は委譲するだけ）。<br/>
     /// 入力の判断に伴うログはコアが同じロガーで出力する。
     /// </remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public ILogger Log
+    public ILogger Logger
     {
-        get => _marquee.Log;
-        set => _marquee.Log = value;
+        get => _marquee.Logger;
+        set => _marquee.Logger = value;
     }
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
@@ -410,7 +400,7 @@ public sealed class MarqueeControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform));
             throw;
         }
     }
@@ -429,22 +419,22 @@ public sealed class MarqueeControl : Control
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(SetSelection));
+            Logger.LogOperationError(ex, nameof(SetSelection));
             throw;
         }
     }
 
     /// <summary>選択状態と nudge 状態を初期化する。</summary>
     /// <remarks>nudge 中だった場合はカーソルを再表示する（非表示残留の防止。 状態の初期化はコアが担う）。</remarks>
-    public void ResetSelection()
+    public void ClearSelection()
     {
         try
         {
-            _marquee.ResetSelection();
+            _marquee.ClearSelection();
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(ResetSelection));
+            Logger.LogOperationError(ex, nameof(ClearSelection));
             throw;
         }
     }
@@ -462,7 +452,7 @@ public sealed class MarqueeControl : Control
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(RequestCancel));
+            Logger.LogOperationError(ex, nameof(RequestCancel));
             throw;
         }
     }
@@ -480,7 +470,7 @@ public sealed class MarqueeControl : Control
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(RequestConfirm));
+            Logger.LogOperationError(ex, nameof(RequestConfirm));
             throw;
         }
     }
@@ -670,7 +660,7 @@ public sealed class MarqueeControl : Control
         ArgumentNullException.ThrowIfNull(e);
         base.OnHandleCreated(e);
 
-        ClientToPixelScaling = DpiScaler.ToScaling(DeviceDpi);
+        _clientToPixelScaling = DpiScaler.ToScaling(DeviceDpi);
         InvalidateRender();
     }
 
@@ -682,7 +672,7 @@ public sealed class MarqueeControl : Control
     {
         base.RescaleConstantsForDpi(deviceDpiOld, deviceDpiNew);
 
-        ClientToPixelScaling = DpiScaler.ToScaling(deviceDpiNew);
+        _clientToPixelScaling = DpiScaler.ToScaling(deviceDpiNew);
         InvalidateRender();
     }
 
@@ -700,7 +690,7 @@ public sealed class MarqueeControl : Control
         return DpiScaler.ResolveClientScale(
             ClientSize.Width,
             DpiScaler.ToDip(ClientSize.Width, paintScaling),
-            ClientToPixelScaling);
+            _clientToPixelScaling);
     }
 
     /// <summary>1 フレーム分の描画計画を解決して保持する（同じ基準サイズでは再解決しない）。</summary>
@@ -747,7 +737,7 @@ public sealed class MarqueeControl : Control
     /// <remarks>倍率は DPI の通知（<see cref="Control.OnHandleCreated"/> / <see cref="Control.RescaleConstantsForDpi"/>）が保つ値を使う。</remarks>
     private EsPoint ToLocalDip(Point clientPixels)
     {
-        var scaling = DpiScaler.NormalizeScaling(ClientToPixelScaling);
+        var scaling = DpiScaler.NormalizeScaling(_clientToPixelScaling);
         return new EsPoint(
             DpiScaler.ToDip(clientPixels.X, scaling),
             DpiScaler.ToDip(clientPixels.Y, scaling));
@@ -768,7 +758,7 @@ public sealed class MarqueeControl : Control
             return default;
         }
 
-        var scaling = DpiScaler.NormalizeScaling(ClientToPixelScaling);
+        var scaling = DpiScaler.NormalizeScaling(_clientToPixelScaling);
         var localDip = _marquee.ToDip(sourcePos);
         var localPixels = new Point(
             DpiScaler.ScaleToPixel(localDip.X, scaling),

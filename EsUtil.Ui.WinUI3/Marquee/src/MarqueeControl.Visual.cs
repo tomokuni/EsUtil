@@ -1,4 +1,3 @@
-using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core;
 using EsUtil.Ui.WinUI3.Interop.Drawing;
@@ -73,7 +72,7 @@ public sealed partial class MarqueeControl
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 表示の例外はアプリを落とさずログへ記録する（要素は中途半端な状態になりうるが、次の更新で復帰する）
-            Log.LogOperationError(ex, nameof(ApplyVisual));
+            Logger.LogOperationError(ex, nameof(ApplyVisual));
         }
     }
 
@@ -132,7 +131,7 @@ public sealed partial class MarqueeControl
             root.Changed += OnXamlRootChanged;
         }
 
-        UpdateDeviceScaling();
+        RefreshVisual();
 
         // レイアウトで大きさが決まった時点で描き直す（レイアウト前の計画は幅・高さが 0 のため）
         SizeChanged -= OnControlSizeChanged;
@@ -158,16 +157,12 @@ public sealed partial class MarqueeControl
     /// <summary>XAML のルートの変化（表示倍率・サイズ）に追従する。</summary>
     /// <param name="sender">変化した XAML のルート。</param>
     /// <param name="args">変更内容。</param>
-    private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => UpdateDeviceScaling();
+    private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => RefreshVisual();
 
-    /// <summary>表示倍率（DIP → 物理ピクセル）を現在の値へ合わせる。</summary>
+    /// <summary>XAML のルートの変化（表示倍率・サイズ）に追従して要素を組み直す。</summary>
     /// <remarks>
-    /// モニター間の移動で倍率が変わっても、枠線・ハンドル・マーカーの画面上の大きさを保つ。<br/>
-    /// 未確定（非数・0 以下）の値は基準値へ寄せる（規則は <see cref="DpiScaler.NormalizeScaling"/> が単一所有する）。
+    /// 描画は DIP で行うため倍率を保持しないが、文字は XAML が DPI に応じて描くため、要素を組み直して<br/>
+    /// 最新の状態を反映する（モニター間の移動で表示が古いまま残らない）。
     /// </remarks>
-    private void UpdateDeviceScaling()
-    {
-        ClientToPixelScaling = DpiScaler.NormalizeScaling(XamlRoot?.RasterizationScale ?? ClientToPixelScaling);
-        ApplyVisual();
-    }
+    private void RefreshVisual() => ApplyVisual();
 }

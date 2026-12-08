@@ -131,7 +131,7 @@ var panel = new ColumnPackingPanel { ColumnLimit = 4, Method = ColumnPacker.Meth
 
 ## 9. ログ
 
-`Log` へ `ILogger` を設定すると、次の内容を出力します（既定は出力なし）。 接頭辞は `LogPrefix` で設定します（既定 `[ColumnPacking]`）。
+`Logger` へ `ILogger` を設定すると、次の内容を出力します（既定は出力なし）。 接頭辞は `LogPrefix` で設定します（既定 `[ColumnPacking]`）。
 
 | レベル | 内容 | 出力例 |
 | --- | --- | --- |
@@ -165,7 +165,8 @@ EsUtil.Ui.WinUI3/ColumnPacking/
 ├── docs/
 ├── sample/
 ├── src/
-└── tests/
+├── tests/
+└── uitests/
 ```
 
 ## 14. テスト

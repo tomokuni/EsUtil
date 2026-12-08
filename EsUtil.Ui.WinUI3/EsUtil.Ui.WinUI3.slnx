@@ -24,6 +24,11 @@
     <Project Path="ColumnPacking/src/EsUtil.Ui.WinUI3.ColumnPacking.csproj" />
     <Project Path="ColumnPacking/tests/EsUtil.Ui.WinUI3.ColumnPacking.Tests.csproj" />
   </Folder>
+  <Folder Name="/TextRecognition/">
+    <Project Path="TextRecognition/sample/EsUtil.Ui.WinUI3.TextRecognition.Sample.csproj" />
+    <Project Path="TextRecognition/src/EsUtil.Ui.WinUI3.TextRecognition.csproj" />
+    <Project Path="TextRecognition/tests/EsUtil.Ui.WinUI3.TextRecognition.Tests.csproj" />
+  </Folder>
   <Folder Name="/Thumbnail/">
     <Project Path="Thumbnail/sample/EsUtil.Ui.WinUI3.Thumbnail.Sample.csproj" />
     <Project Path="Thumbnail/src/EsUtil.Ui.WinUI3.Thumbnail.csproj" />

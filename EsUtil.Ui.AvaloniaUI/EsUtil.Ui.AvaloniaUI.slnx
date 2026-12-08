@@ -2,12 +2,13 @@
   <Folder Name="/Annotation/">
     <Project Path="Annotation/sample/EsUtil.Ui.AvaloniaUI.Annotation.Sample.csproj" />
     <Project Path="Annotation/src/EsUtil.Ui.AvaloniaUI.Annotation.csproj" />
-    <Project Path="Annotation/tests/EsUtil.Ui.AvaloniaUI.Annotation.Tests.csproj" />
+    <Project Path="Annotation/uitests/EsUtil.Ui.AvaloniaUI.Annotation.UiTests.csproj" />
   </Folder>
   <Folder Name="/ColorSelector/">
     <Project Path="ColorSelector/sample/EsUtil.Ui.AvaloniaUI.ColorSelector.Sample.csproj" />
     <Project Path="ColorSelector/src/EsUtil.Ui.AvaloniaUI.ColorSelector.csproj" />
     <Project Path="ColorSelector/tests/EsUtil.Ui.AvaloniaUI.ColorSelector.Tests.csproj" />
+    <Project Path="ColorSelector/uitests/EsUtil.Ui.AvaloniaUI.ColorSelector.UiTests.csproj" />
   </Folder>
   <Folder Name="/ColumnPacking/">
     <Project Path="ColumnPacking/sample/EsUtil.Ui.AvaloniaUI.ColumnPacking.Sample.csproj" />
@@ -17,22 +18,28 @@
   <Folder Name="/Loupe/">
     <Project Path="Loupe/sample/EsUtil.Ui.AvaloniaUI.Loupe.Sample.csproj" />
     <Project Path="Loupe/src/EsUtil.Ui.AvaloniaUI.Loupe.csproj" />
-    <Project Path="Loupe/tests/EsUtil.Ui.AvaloniaUI.Loupe.Tests.csproj" />
+    <Project Path="Loupe/uitests/EsUtil.Ui.AvaloniaUI.Loupe.UiTests.csproj" />
   </Folder>
   <Folder Name="/Marquee/">
     <Project Path="Marquee/sample/EsUtil.Ui.AvaloniaUI.Marquee.Sample.csproj" />
     <Project Path="Marquee/src/EsUtil.Ui.AvaloniaUI.Marquee.csproj" />
     <Project Path="Marquee/tests/EsUtil.Ui.AvaloniaUI.Marquee.Tests.csproj" />
+    <Project Path="Marquee/uitests/EsUtil.Ui.AvaloniaUI.Marquee.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/TextRecognition/">
+    <Project Path="TextRecognition/sample/EsUtil.Ui.AvaloniaUI.TextRecognition.Sample.csproj" />
+    <Project Path="TextRecognition/src/EsUtil.Ui.AvaloniaUI.TextRecognition.csproj" />
+    <Project Path="TextRecognition/uitests/EsUtil.Ui.AvaloniaUI.TextRecognition.UiTests.csproj" />
   </Folder>
   <Folder Name="/Thumbnail/">
     <Project Path="Thumbnail/sample/EsUtil.Ui.AvaloniaUI.Thumbnail.Sample.csproj" />
     <Project Path="Thumbnail/src/EsUtil.Ui.AvaloniaUI.Thumbnail.csproj" />
-    <Project Path="Thumbnail/tests/EsUtil.Ui.AvaloniaUI.Thumbnail.Tests.csproj" />
+    <Project Path="Thumbnail/uitests/EsUtil.Ui.AvaloniaUI.Thumbnail.UiTests.csproj" />
   </Folder>
   <Folder Name="/StyledText/">
     <Project Path="StyledText/sample/EsUtil.Ui.AvaloniaUI.StyledText.Sample.csproj" />
     <Project Path="StyledText/src/EsUtil.Ui.AvaloniaUI.StyledText.csproj" />
-    <Project Path="StyledText/tests/EsUtil.Ui.AvaloniaUI.StyledText.Tests.csproj" />
+    <Project Path="StyledText/uitests/EsUtil.Ui.AvaloniaUI.StyledText.UiTests.csproj" />
   </Folder>
   <Folder Name="/SampleKit/">
     <Project Path="SampleKit/src/EsUtil.Ui.AvaloniaUI.SampleKit.csproj" />
@@ -40,5 +47,6 @@
   <Folder Name="/Interop/">
     <Project Path="Interop/src/EsUtil.Ui.AvaloniaUI.Interop.csproj" />
     <Project Path="Interop/tests/EsUtil.Ui.AvaloniaUI.Interop.Tests.csproj" />
+    <Project Path="Interop/uitests/EsUtil.Ui.AvaloniaUI.Interop.UiTests.csproj" />
   </Folder>
 </Solution>

@@ -82,7 +82,7 @@
 
 - 拡大元（`Source`）の型は型で保証されるため、未対応型の判定を行わない（実行時の型チェックも反射も持たない）。
 - 破棄済みの拡大元・破棄済みの表示用の射影は描画の実装が吸収する（描かない。 拡大元から描ける場合はそこから描く）。
-- 描画の経路の例外（ホストが付加情報を描くハンドラーの例外等）は `Log` へ記録され、呼び出し元へは伝播しない（開始側が例外を観測する）。
+- 描画の経路の例外（ホストが付加情報を描くハンドラーの例外等）は `Logger` へ記録され、呼び出し元へは伝播しない（開始側が例外を観測する）。
 - 自動再描画の場合は例外を観測済みとして処理し、UI スレッドを未処理例外で終了させない。
 - 非同期生成は世代番号で古い結果を破棄し、解放後の破棄を防止する。
 
@@ -159,7 +159,7 @@ flowchart TB
     - 表示サイズ・位置: `UpdatePosition` がコアのファサード `LoupeCore.ResolveLayout` を呼び、返された `LoupeLayout`（表示サイズと表示位置）を要素（`Width` / `Height`）と `RenderTransform` へ写すだけである（表示サイズの決定・オフセット加算・親領域内への位置の補正はコアが単一所有し、`UpdatePosition` は表示サイズの唯一の反映元になる）
     - 座標単位: `Options.RequestedSize` は DIP、描画計画へ渡す表示サイズと枠線の太さも DIP（物理ピクセルへの換算は提示層が `DpiScaler.ScaleToPixel` へ委譲する）
   - 値の補正: コアの設定値（`LoupeOptions`）は型の生成時に補正される（UI は関与しない）。 環境値の `ClientToPixelScaling` のみ `coerce` コールバックで矯正する
-- **公開API**: 入力（`Source: EsReadOnlyBitmap?`（拡大元のコア画像） / `DisplaySource: IImage?`（表示用の射影。 省略可） / `CenterPoint`）/ 設定（`Options`（コアの `LoupeOptions` が単一所有する基本サイズ・拡大率。 UI は設定値を保持しない）/ 外観（`Appearance`（`LoupeAppearance`。 `System.Drawing.Color` で受け取り描画時にブラシへ変換する）））/ 環境（`ClientToPixelScaling`）/ ログ（`Log`）/ イベント（`Rendered`・`LoupeRenderedEventArgs` で**描画先の `DrawingContext`** と描画計画（切り出し左上・拡大率・描画面のサイズ）を通知。 ホストが付加情報（線分・選択枠等）を描画 API で描ける）/ 操作（`Clear` / `InvalidateRender` / `SetCoordTransform` / `PositionOffset` / `RefreshPosition`）
+- **公開API**: 入力（`Source: EsReadOnlyBitmap?`（拡大元のコア画像） / `DisplaySource: IImage?`（表示用の射影。 省略可） / `CenterPoint`）/ 設定（`Options`（コアの `LoupeOptions` が単一所有する基本サイズ・拡大率。 UI は設定値を保持しない）/ 外観（`Appearance`（`LoupeAppearance`。 `System.Drawing.Color` で受け取り描画時にブラシへ変換する）））/ 環境（`ClientToPixelScaling`）/ ログ（`Logger`）/ イベント（`Rendered`・`LoupeRenderedEventArgs` で**描画先の `DrawingContext`** と描画計画（切り出し左上・拡大率・描画面のサイズ）を通知。 ホストが付加情報（線分・選択枠等）を描画 API で描ける）/ 操作（`Clear` / `InvalidateRender` / `SetCoordTransform` / `PositionOffset` / `RefreshPosition`）
 - **依存**: LoupePresenter（描画計画と配置の写像）/ LoupeAppearance（`EsUtil.Feature.Loupe.Core`） / LoupeLogMessage（本プロジェクト） / LoupeContextPainter（本プロジェクト） / LoupeOptions / Loupe（`EsUtil.Feature.Loupe.Core`） / EsReadOnlyBitmap（`EsUtil.Platform.Core`） / DrawingContext（Avalonia） / Avalonia / ILogger
 
 ### 6.2 LoupeContextPainter（描画実装）

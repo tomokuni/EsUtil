@@ -41,7 +41,7 @@
 | メンバー | 説明 |
 | --- | --- |
 | `Presenter` | 描画計画を解決する提示層（アセンブリに 1 つ。 UI と共有する） |
-| `Log` / `LogPrefix` | ログの出力先と接頭辞（コアと提示層で共有する。 既定 `[Annotation]`） |
+| `Logger` / `LogPrefix` | ログの出力先と接頭辞（コアと提示層で共有する。 既定 `[Annotation]`） |
 | `CreateDocument(width, height, fileName)` | 注釈を持たない文書を作る |
 | `CreateFrame(document, bounds, defaults)` | 枠線の注釈を作る（文書へは追加しない。 矩形は画像の内側へ収める） |
 | `CreateBubble(document, bounds, text, defaults, tail)` | 吹き出しの注釈を作る（文書へは追加しない。 矩形としっぽを画像の内側へ収める） |

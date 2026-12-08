@@ -52,6 +52,56 @@ function Invoke-NativeText([string]$Command, [string[]]$Arguments) {
     }
 }
 
+# 同じビルド対象（隣のリポジトリのソースを含む）を 2 つのプロセスが同時にビルドすると、obj/ と bin/ を
+# 奪い合って MSB3026 / CS2012 / GenerateAvaloniaResourcesTask で落ちる（実測 2026-12-04: 検証を 2 本
+# 同時に走らせたときに再現）。 リポジトリをまたいで**同じ名前**の Mutex を使い、ビルドを伴う処理を直列化する。
+# **名前をパスから作らない**: 同じフォルダーがジャンクションで別のドライブからも見えるため、
+# パスが違うと同じ対象でも別の鍵になる（実測 2026-12-04）。 規則は .github/検証手順.md §14。
+function Enter-BuildLock([int]$TimeoutSeconds = 3600) {
+    # **祖先が既に取得している場合は取り直さない**（同じ鍵を子プロセスが待つと、祖先が子の終了を待って
+    # 互いに待ち続ける。 実測 2026-12-04: verify.ps1 → verifyPackaging.ps1 → pack.ps1 が 3600 秒待って止まった）。
+    # 取得したプロセスが環境変数を立て、子プロセスはそれを継承して素通りする。
+    if ($env:ESUTIL_BUILD_LOCK_HELD -eq '1') { return $null }
+
+    $mutex = [Threading.Mutex]::new($false, 'EsUtilBuildLock')
+    try {
+        if (-not $mutex.WaitOne([TimeSpan]::FromSeconds($TimeoutSeconds))) {
+            $mutex.Dispose()
+            throw ("別のビルドが実行中です（{0} 秒待っても終わりませんでした）。 検証とサンプルの起動を重ねないでください。" -f $TimeoutSeconds)
+        }
+    }
+    catch [Threading.AbandonedMutexException] {
+        # 前のプロセスが解放せずに終わった（強制終了）。 取得できたものとして続ける
+    }
+
+    $env:ESUTIL_BUILD_LOCK_HELD = '1'
+    return $mutex
+}
+
+# ビルドの直列化を解除する（取得していない場合は何もしない）。
+function Exit-BuildLock([Threading.Mutex]$Mutex) {
+    if ($null -eq $Mutex) { return }
+
+    try {
+        $Mutex.ReleaseMutex()
+    }
+    catch [Threading.ApplicationException] {
+        # 別のスレッドが取得した・既に解放済み（解放しないまま終わるより安全側に倒す）
+    }
+    finally {
+        $Mutex.Dispose()
+        $env:ESUTIL_BUILD_LOCK_HELD = ''
+    }
+}
+# ビルドの失敗が**ファイル ロック**（別のプロセスが同じ obj/ や bin/ を使用中）によるものかを判定する。
+# リポジトリの外のプロセス（エディターの拡張のデザインタイム ビルド等）が同じ出力を触ると、
+# MSB3026 / MSB3101 / CS2012 / APPX0002 / GenerateAvaloniaResourcesTask で落ちる（実測 2026-12-04）。
+# これらの失敗は**待てば直る**ため、呼び出し側は 1 回だけやり直す（やり直したことは出力へ残す）。
+function Test-TransientFileLock([string]$Text) {
+    if ([string]::IsNullOrEmpty($Text)) { return $false }
+
+    return $Text -match 'MSB3026|MSB3101|CS2012|APPX0002|being used by another process|別のプロセスが使用中|使用中です'
+}
 function Add-Result([string]$Name, [bool]$Ok, [string]$Detail) {
     $script:Results.Add([pscustomobject]@{ Name = $Name; Ok = $Ok; Kind = 'Check'; Detail = $Detail })
     $mark = if ($Ok) { 'OK  ' } else { 'FAIL' }

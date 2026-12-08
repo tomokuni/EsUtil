@@ -72,6 +72,11 @@ public static class EsColor
     public static IReadOnlyList<ColorEntry> GetPalette(ColorSortMode mode = ColorSortMode.ByHue)
         => ColorEntry.GetSorted(mode);
 
+    /// <summary>代表色の一覧を取得する。</summary>
+    /// <returns>代表色の一覧（固定の色と順序）。</returns>
+    public static IReadOnlyList<ColorEntry> GetRepresentativePalette()
+        => RepresentativeColorPalette.All;
+
     /// <summary>色文字列が有効かを調べる。</summary>
     /// <param name="text">対象の文字列。 null 可。</param>
     /// <returns>有効な場合は <see langword="true"/>。</returns>

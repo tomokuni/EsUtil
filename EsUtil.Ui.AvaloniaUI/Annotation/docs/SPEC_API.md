@@ -20,7 +20,7 @@
 | `FormatBarItems` | property | 書式バーに出す項目（太字・斜体・下線・取り消し線・色・大きさ・フォント名）の組み合わせ。 非表示の項目は詰めて並べ、すべて非表示のときはバー自体を出さない（表示中でも差し替えられ、作り直して出し直す） |
 | `IsFormatBarOpen` | property | 書式バーを表示中かどうか（編集中で 1 文字以上を選んでいる間だけ `true`） |
 | `ColorTextFormat` | property | 書式バーと右クリックのフライアウトの色の表記（色名 + 不透明度 / カラーコード）。 カラーコードは `#AARRGGBB`。 値は `AnnotationLayerControl.ColorTextFormat` が単一所有する（バーを作り直しても失われない） |
-| `Log` / `LogPrefix` | property | ログの出力先と接頭辞（コアと提示層で共有する。 既定 `[Annotation]`） |
+| `Logger` / `LogPrefix` | property | ログの出力先と接頭辞（コアと提示層で共有する。 既定 `[Annotation]`） |
 | `CopyTextSelection()` / `CutTextSelection()` / `PasteText()` | method | 本文の選択範囲をクリップボードとやり取りする（キーの割り当てと同じ処理） |
 | `FormatBarFactory` / `FormatBarOptions` | property | 書式バーの生成（`IStyledTextFormatBarFactory`）と構成（フォント・色・表記）。 生成は表示中でも差し替えられる（作り直して出し直す） |
 | `ShowStylePanel(x, y)` / `CloseStylePanel()` / `IsStylePanelOpen` | method / property | 外観・重なり順の編集パネルの表示・終了・表示状態 |
@@ -49,7 +49,7 @@
 | `SelectedId` / `Selected` | property | 選択中の注釈（識別子・実体） |
 | `DraftDefaults` | property | 新規作成時の既定値（`AnnotationDraftDefaults`。 既存の注釈は変わらない） |
 | `ColorTextFormat` | property | 色の入力欄へ出す表記（色名 + 不透明度 / カラーコード）。 `AnnotationEditorPanel.ColorTextFormat` が同じ値を写す |
-| `Log` / `LogPrefix` | property | ログの出力先と接頭辞（コアと提示層で共有する） |
+| `Logger` / `LogPrefix` | property | ログの出力先と接頭辞（コアと提示層で共有する） |
 | `Presenter` | property | 描画計画を解決する提示層（ログと接頭辞を共有する） |
 | `Core` | property | 文書・保存形式・ログの入口（ファサード。 アプリは `Core.Load` / `Core.Save` を使う） |
 | `LineHeightFactor` | property | 行間の倍率（既定 1.25） |
@@ -139,11 +139,11 @@
 | `DefaultPaletteColumns` | const | 代表色の既定の列数（8。 40 色なら 8 列 × 5 行） |
 | `PaletteTabTitle` | const | タブの題名（`代表色`） |
 | `CreatePaletteTab(columns)` | method | ■ だけを指定した列数で並べるタブの定義を作る |
-| `ConfigureAll(selector, columns)` | method | 色の選択を「代表色 + テーマカラー・色名・ColorPicker」の構成にする（設定画面向け） |
-| `Configure(selector, columns, showPicker)` | method | 色の選択を「代表色（+ ColorPicker）」の構成にする（注釈の画面向け） |
+| `ConfigureAll(selector, columns)` | method | 色の選択を「代表色 + テーマカラー・色名・Picker」の構成にする（設定画面向け） |
+| `Configure(selector, columns, showPicker)` | method | 色の選択を「代表色（+ Picker）」の構成にする（注釈の画面向け） |
 
 - **書式バー・右クリックのフライアウト・設定ペインが同じ並びを使います**（画面ごとに色が違わない）。
 - 色の選択の入力欄は**「■ + 色名」**（現在色の四角 + 色名）で表示します。
-- タブは**「代表色」（■ の格子）と「ColorPicker」の 2 つ**を出し、テーマ・色名のタブは隠します。 設定ペインはテーマカラー・色名のタブも出します。
+- タブは**「代表色」（■ の格子）と「Picker」の 2 つ**を出し、テーマ・色名のタブは隠します。 設定ペインはテーマカラー・色名のタブも出します。
 - 代表色の列数は既定 8 列です（`AnnotationPalette.DefaultPaletteColumns`。 40 色なら 8 列 × 5 行）。
 - 16 進や色名を直接打ち込む入力欄は残します（代表色に無い色を指定できる）。

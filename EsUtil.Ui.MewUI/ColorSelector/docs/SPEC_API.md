@@ -36,12 +36,15 @@
 | `ThemeColorKeys` | `IReadOnlyList<string>`（static・get） | UI ごとの一覧 | `SelectedThemeColor` へ設定できる識別子の一覧（並びは一覧と同じ）。 設定画面の選択肢と保存値の検証に使う |
 | `TryResolveThemeColor(string key, out string hex)` | method（public） | - | 識別子（`背景` など）から、そのときのテーマの色（`#AARRGGBB`）を解決する。 その UI に無い色は false（一覧と同じ解決を使う） |
 | `ColorSortMode` | `ColorSortMode`（コア） | `ByHue` | 一覧（タブ「色名」）の並び順（`ByName` / `ByHue`）。 テーマの色は意味の順で固定 |
-| 一覧のタブ | （UI の要素） | 色名 / ColorPicker | 展開ボタン（右端 30 DIP）の押下、または Alt+↓ / F4 でタブ付きの一覧を出す（標準の一覧は開かせない）。 並びは **カスタム → テーマカラー → 色名 → ColorPicker**（`ShowCustomTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` で取捨、`CustomTabs` で追加、1 つだけなら `ShowTabTitles` で題名を隠せる）。 テーマの色は数が多いため、色名と同じ一覧へ混ぜない。 **一覧を開いても枠（入力欄）の幅は変えない**（一覧だけを、枠・タブの行・内容のうち最も広い幅へ広げ、スクロール バーを右端へそろえる）。 **タブは均等な列へ並べる**ため、数が増えても幅は変わらない（横スクロールは出ない。 文言は詰めた幅で省略記号に切る）。 前回選んだタブから開く。 タブの中身は選んだものだけを作る（開いていないカラーピッカーのタブを作らない）。 **カラーピッカーにはタブが無い**（`Kind` は `Wheel` / `Panel` / `Both` の構成だけ）ため、カラーピッカーのタブの選択は覚えない |
+| 一覧のタブ | （UI の要素） | 代表 / 色名 / テーマ / Picker | 展開ボタン（右端 30 DIP）の押下、または Alt+↓ / F4 でタブ付きの一覧を出す（標準の一覧は開かせない）。 標準タブは **代表 → 色名 → テーマ → Picker**、カスタム タブは標準タブの後ろへ複数追加する（`ShowRepresentativeTab` / `ShowNamedColorTab` / `ShowThemeColorTab` / `ShowPickerTab` / `ShowCustomTabs` で取捨し、`CustomTabs` と表示モードで構成する）。 テーマの色は数が多いため、色名と同じ一覧へ混ぜない。 **一覧を開いても枠（入力欄）の幅は変えない**（一覧だけを、タブの行・内容のうち最も広い幅へ広げ、コントロールの幅は一覧へ引き継がない。スクロール バーを右端へそろえる）。 **各タブは「代表 / 色名 / テーマ / Picker」の題名の最大幅を最低幅とし**、それを超えるカスタム題名は実寸（Fit 幅）へ広げ、余りは表示中のタブへ配分する（非表示タブを含めない）。 幅に収まらないときは按分して詰め、はみ出さない。 前回選んだタブから開く。 タブの中身は選んだものだけを作る（開いていないカラーピッカーのタブを作らない）。 カラーピッカーにはタブが無いため、カラーピッカーのタブの選択は覚えない |
 | `ShowThemeColors` | `bool` | `true`（取得または設定） | 一覧の先頭に **UI のテーマの色をすべて**並べる（共通の 20 色を「テーマ: 背景 / レイヤー / カード / コントロールの背景 / コントロールの枠線 / 区切り線 / 文字 / 副次テキスト / 無効の文字 / 無効の背景 / アクセント / アクセント（淡）/ アクセント（濃）/ アクセント文字 / アクセント上の文字 / 選択の背景 / ホバーの背景 / 押下の背景 / フォーカス / エラー」の順に並べ、その UI にしか無い色（選択の文字・無効のアクセント・スクロール バーなど）を後ろへ足す）。 値は一覧を作り直すたびにテーマ（MewUI はパレット、WinUI 3 はテーマ資源と `SystemAccentColor`）から解決する |
-| `ShowCustomTab` | `bool` | `true` | 一覧の「カスタム」タブを表示するか（`CustomTabs` が空のときは表示しない） |
-| `ShowThemeColorTab` | `bool` | `true` | 一覧の「テーマカラー」タブを表示するか（中身が無いときは表示しない） |
+| `ShowCustomTabs` | `bool` | `true` | カスタム タブを表示するか（`CustomTabs` が空のときは表示しない） |
+| `ShowThemeColorTab` | `bool` | `true` | 一覧の「テーマ」タブを表示するか（中身が無いときは表示しない） |
 | `ShowNamedColorTab` | `bool` | `true` | 一覧の「色名」タブを表示するか |
-| `ShowPickerTab` | `bool` | `true` | 一覧の「ColorPicker」タブを表示するか。 タブを選ぶと一覧を閉じてカラーピッカーのドロップダウンを開く（MewUI の `ColorPicker` はインライン表示できない） |
+| `ShowPickerTab` | `bool` | `true` | 一覧の「Picker」タブを表示するか。 タブを選ぶと一覧を閉じてカラーピッカーのドロップダウンを開く（MewUI の `ColorPicker` はインライン表示できない） |
+| `ShowRepresentativeTab` | `bool` | `true` | 一覧の「代表」タブを表示するか |
+| `RepresentativeViewMode` | `ColorSelectorViewMode` | `SwatchGrid` | 代表色タブを「リスト表示」または「タイル表示」で表示するか |
+| `NamedViewMode` | `ColorSelectorViewMode` | `List` | 色名タブを「リスト表示」または「タイル表示」で表示するか |
 | `ShowTabTitles` | `bool` | `true` | タブが **1 つだけ**のときに題名の行を出すか。 2 つ以上あるときは切り替えに必要なので常に出す |
 | `CustomTabs` | `IReadOnlyList<ColorSelectorCustomTab>` | 空 | 一覧へ追加する「カスタム」タブ（題名 + 色名/色コードの並び + ■ の列数）。 複数指定できる。 `Colors` が空のタブは表示しない。 **列数 0 は色名付きの一覧、1 以上は ■ だけの格子（その列数）** |
 | `TextFormat` | `ColorTextFormat`（コア） | `NameWithAlpha` | **入力欄**の表記（`NameWithAlpha` = `{色名}+{%}` / `HexCode` = `#AARRGGBB`）。 一覧の項目は常に色名、ツールチップは常に 2 行（色名+不透明度 / カラーコード）を出す。 テーマの色を選んでいる間は入力欄が `テーマ: <識別子>` になる。 **カスタム タブの色名が一致するときはその名前**（不透明度があるときは `+{n}%`） |
@@ -49,7 +52,7 @@
 | `HighlightBorderOnError` | `bool` | `false` | 現在の入力が無効な間、入力欄（コンボボックス）の枠線を赤にする（既定は無効） |
 | `HasValidationError` | `bool`（取得のみ） | `false` | 現在の入力が無効か |
 | `ValidationErrorMessage` | `string?`（取得のみ） | `null` | 無効な場合の理由（`無効な色コードです。`） |
-| `Log` | `ILogger` | `NullLogger` | 変更の記録先（null は `NullLogger` へ） |
+| `Logger` | `ILogger` | `NullLogger` | 変更の記録先（null は `NullLogger` へ） |
 | `LogPrefix` | `string?` | `null` | ログの接頭辞（null は `[ColorSelector]`） |
 | `SelectedColorChanged` | `event EventHandler?` | — | 保存値が変わったときに発火する（同じ値では発火しない） |
 | `ColorApplied` | `event EventHandler?` | — | 一覧・カラーピッカーで色を確定したときに発火する（**同じ色を選び直したときも発火**。 `SelectedColorChanged` は値が変わらないと発火しないため、確定の通知が要る用途で使う）。 入力欄へ打ち込んだ場合は発火しない（確定はフォーカスを外したとき） |
@@ -105,7 +108,7 @@ var color = new ColorSelectorControl
     SelectedColor = EsColor.ToArgbHex("Red"),          // "#FFFF0000"
     ColorSortMode = ColorSortMode.ByName,
     TextFormat = ColorTextFormat.HexCode,               // 入力欄を #AARRGGBB で表示する
-    Log = loggerFactory.CreateLogger("ColorSelector"),
+    Logger = loggerFactory.CreateLogger("ColorSelector"),
 };
 color.SelectedColorChanged += (_, _) => settings.CaptureBorderColor = color.SelectedColor;
 color.ColorApplied += (_, _) => ApplyToSelection(color.SelectedColor);   // 同じ色を選び直したときも届く
@@ -113,14 +116,14 @@ color.ColorApplied += (_, _) => ApplyToSelection(color.SelectedColor);   // 同�
 
 ## 4. 座標系と単位
 
-寸法はすべて DIP です（入力欄の最小幅 120、現在色の四角 12・左の余白 7・四角と文字の間 5（文字は 24 から始まる）、一覧のタブの幅 96・最小 56・間隔 4、格子のセル 32・色の四角 20・列数はタブごとの指定（`Columns`。 既定 0 = 一覧）、一覧の最大の高さ 360）。 一覧のポップアップはコンボボックスの実寸（`Bounds`。 MewUI はウィンドウ基準）を基準に、左端を揃えて置きます。 一覧の幅は**枠の幅・タブの行の幅・内容の幅のうち最も広いもの**（上限はウィンドウのクライアント領域から影の 16 を引いた値。 ただしタブを最小幅で並べた行までは広げる）であり、枠（コントロール）の幅は変えません。 **タブは幅を指定せず**、一覧の幅を等分した `Grid` の列（`GridLength.Star`）へ並べるため、数が多くても右端が切れません（横スクロールは出ない）。 列の上限は `(幅 - 間隔 × (数 - 1)) / 数` にして、文言の実寸で列が広がらないようにします（同じ式の 96 と 56 の間へ収めた値を `ResolveTabWidth` が見積もりとして返します）。 一覧（`ListBox`）はその幅いっぱいに置くため、**スクロール バーはポップアップの右端**に来ます。
+寸法はすべて DIP です（入力欄の最小幅 120、現在色の四角 12・左の余白 7・四角と文字の間 5（文字は 24 から始まる）、間隔 4、格子のセル 32・色の四角 20・列数はタブごとの指定（`Columns`。 既定 0 = 一覧。 タイル表示は 10 列）、一覧の最大の高さ 360）。 一覧のポップアップはコンボボックスの左端を基準に置きます。 一覧の幅は**タブの行の幅・内容の幅のうち最も広いもの**（上限はポップアップに使える幅）であり、コントロールの幅は一覧へ引き継ぎません。 **各タブは「代表 / 色名 / テーマ / Picker」の題名の最大幅を最低幅とし**、それを超えるカスタム題名は実寸（Fit 幅）へ広げ、余りは表示中のタブへ配分します（非表示タブは含めません）。 幅に収まらないときは按分して詰め、はみ出しません。 題名を省略せず、水平スクロールを使わない一覧幅へ広げます。 一覧（`ListBox`）はその幅いっぱいに置くため、**スクロール バーはポップアップの右端**に来ます。 一覧は MewUI の `Popup` で出し（標準の影が付き、**所有ウィンドウの外側の押下と、所有ウィンドウの非アクティブ化で閉じます**。 ポップアップの内側の操作では閉じません）、枠の地色・枠線色・太さ・角の丸みはテーマの値（`ControlBackground` / `ControlBorder` / `ControlBorderThickness` / `ControlCornerRadius`）を使います。 リスト表示は横スクロールを使いません（縦のスクロール バーで幅が縮んでも、横スクロール バーを出して最後の行を隠さない）。 **表示モードやタブを切り替えたらポップアップの大きさを測り直す**ため、タイル表示からリスト表示へ切り替えても下が切れません。 タブの高さは 22 DIP、表示モードの切替ボタンは 105×20 DIP（3 UI 共通の寸法）で、2 等分した区画の中央へ置きます。
 
 ## 5. 制限事項
 
 - **色名は Windows 標準**（`System.Drawing.KnownColor`。 システム色は除く）であり、追加・変更はできません（コアの `ColorNames` が所有します）。
-- **テーマの色はアプリ実行後に並びます**（`Application.Run` 前はパレットが無いため、一覧に並ばず「テーマカラー」タブも作りません）。 一覧は開くたびに作り直すため、起動後の一覧には並びます。
+- **テーマの色はアプリ実行後に並びます**（`Application.Run` 前はパレットが無いため、一覧に並ばず「テーマ」タブも作りません）。 一覧は開くたびに作り直すため、起動後の一覧には並びます。
 - **ComboBox に編集可はありません**（MewUI 0.22.1）。 文字の編集と表示は、コンボボックスの文字の位置へ重ねたテキスト入力が担います。
-- **カラーピッカーは一覧の中へ埋め込めません**（MewUI の `ColorPicker` はドロップダウンです）。 「ColorPicker」タブを選ぶと一覧を閉じてからピッカーのドロップダウンを開きます（2 つのドロップダウンを重ねません）。
+- **カラーピッカーは一覧の中へ埋め込めません**（MewUI の `ColorPicker` はドロップダウンです）。 「Picker」タブを選ぶと一覧を閉じてから **入力欄（コンボボックス）と同じ枠線**を持つピッカーのドロップダウンを開きます（2 つのドロップダウンを重ねません）。 ドロップダウン外をクリックして閉じても一覧は再表示しません。 **色の変更ログはピッカーを閉じたときの 1 回だけ**出します（変更のたびには出しません）。
 - **カラーピッカーのタブの選択は覚えません**（MewUI の `ColorPicker` にタブがありません。 公開 API は `SelectedColor` / `Kind` / `ShowAlpha` だけで、`Kind` は `Wheel` / `Panel` / `Both` の構成を選ぶ値であり、利用者が切り替えるタブではありません。 ポップアップの中身も色相環・アルファ スライダー・数値入力だけで、タブの切り替えを持ちません）。 一覧（外側）のタブの選択は覚えます。
 - **ピッカーの折り畳み時の見出しは表示しません**（1×1 の入れ物で切り取り、行の上へ「︿」が出ないようにしています）。
 - **文字サイズは継承されません**（MewUI の要素は自分の値だけを使います）。 周囲の入力欄と揃える場合は `TextFontSize` を設定してください。

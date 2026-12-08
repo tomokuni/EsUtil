@@ -45,7 +45,7 @@ public sealed partial class StyledTextControl
             }
 
             _editor = value;
-            _editor.Log = _log;
+            _editor.Logger = _log;
 
             // **本文のプロパティも共有した実体へ揃える**: 表示は本文のプロパティから読むため、
             // 揃えないと編集器の本文と画面の本文が食い違う。
@@ -57,13 +57,13 @@ public sealed partial class StyledTextControl
     /// <summary>ログの出力先を取得または設定する。</summary>
     /// <value>ロガー。 null を設定すると出力しない。</value>
     /// <remarks>定義はコアの <see cref="TextLogMessage"/> が単一所有する。 設定すると現在の設定値を 1 行記録する。</remarks>
-    public ILogger Log
+    public ILogger Logger
     {
         get => _log;
         set
         {
             _log = value ?? NullLogger.Instance;
-            _editor.Log = _log;
+            _editor.Logger = _log;
             _log.LogControlCreated(SourceToClientScaling, LineHeightFactor, FormatBarHosting);
         }
     }

@@ -44,6 +44,15 @@ public static class DpiScaler
     /// <remarks>DPI の変化（モニター間の移動）を <see cref="ScaleToPixel(int, double)"/> へ渡す倍率へ変換する規則を単一所有する。</remarks>
     public static double ToScaling(double dpi) => dpi / StandardDpi;
 
+    /// <summary>スケーリング係数を DPI へ換算する。</summary>
+    /// <param name="scaling">スケーリング係数（表示 DIP → 物理ピクセル）。</param>
+    /// <returns>DPI（<see cref="StandardDpi"/> を 1.0 とする倍率から戻した値）。</returns>
+    /// <remarks>
+    /// <b>無効な値は基準値へ寄せる</b>: 描画先の取得に失敗した係数をそのまま掛けると DPI が 0 や無限大になる
+    /// （文字の組み立てが失敗する）。 換算の逆方向も本クラスが単一所有する。
+    /// </remarks>
+    public static double ToDpi(double scaling) => NormalizeScaling(scaling) * StandardDpi;
+
     /// <summary>DIP 値をスケーリング係数で物理ピクセルへ変換する（切り上げ・最低 1）。</summary>
     /// <param name="dipValue">変換する DIP 値。</param>
     /// <param name="scaling">スケーリング係数（表示 DIP → 物理ピクセル）。</param>

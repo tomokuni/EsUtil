@@ -38,7 +38,7 @@ public static class MainWindow
                     Color = System.Drawing.Color.FromArgb(255, 200, 0, 0),
                 }),
             LineHeightFactor = 1.2,
-            Log = logger,
+            Logger = logger,
         };
 
         // 書式バーを載せる場所（表示すべき間だけ見せる）

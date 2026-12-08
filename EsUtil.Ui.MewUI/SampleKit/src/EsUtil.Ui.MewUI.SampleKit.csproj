@@ -16,4 +16,8 @@
     <PackageReference Include="Serilog.Extensions.Logging" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\ColorSelector\src\EsUtil.Ui.MewUI.ColorSelector.csproj" />
+  </ItemGroup>
+
 </Project>

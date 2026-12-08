@@ -2,6 +2,9 @@ using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using EsUtil.Platform.Core.Palette;
+using EsUtil.Ui.WinUI3.ColorSelector;
+using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Ui.WinUI3.SampleKit;
 
@@ -201,6 +204,33 @@ public static class SampleSettings
         // 初期値を対象へ反映する（対象の既定値と選択肢の初期値が違う場合に表示と状態がずれないようにする）
         apply(selectedIndex);
         return Row(label, combo);
+    }
+
+    /// <summary>色を選ぶ行を作る。</summary>
+    /// <param name="label">項目名。</param>
+    /// <param name="initial">初期色。</param>
+    /// <param name="apply">確定した色の反映先。</param>
+    /// <returns>項目名と <see cref="ColorSelectorControl"/> を並べた行。</returns>
+    public static UIElement ColorChoice(string label, DrawingColor initial, Action<DrawingColor> apply)
+    {
+        var selector = new ColorSelectorControl
+        {
+            Width = EditorWidth,
+            TextFontSize = FontSize,
+            SelectedColor = ColorString.ToArgbHex(initial),
+        };
+
+        void ApplySelectedColor()
+        {
+            if (ColorString.TryParse(selector.SelectedColor, out var color, out _))
+            {
+                apply(DrawingColor.FromArgb(color.A, color.R, color.G, color.B));
+            }
+        }
+
+        selector.SelectedColorChanged += (_, _) => ApplySelectedColor();
+        selector.ColorApplied += (_, _) => ApplySelectedColor();
+        return Row(label, selector);
     }
 
     /// <summary>文字入力の行を作る。</summary>

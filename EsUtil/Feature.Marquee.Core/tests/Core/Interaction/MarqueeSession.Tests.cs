@@ -19,7 +19,7 @@ public class MarqueeSessionTests
     /// <returns>セッションと収集した通知のリスト。</returns>
     private static MarqueeSession CreateSession(out List<MarqueeNotice> notices)
     {
-        var session = new MarqueeSession { Log = NullLogger.Instance };
+        var session = new MarqueeSession { Logger = NullLogger.Instance };
         var collected = new List<MarqueeNotice>();
         session.Subscribe(notice => collected.Add(notice));
         notices = collected;
@@ -686,7 +686,7 @@ public class MarqueeSessionTests
     {
         var session = CreateSession(out var notices);
         var logger = new RecordingLogger();
-        session.Log = logger;
+        session.Logger = logger;
 
         var feedback = session.ApplyOptions(session.Options);
 
@@ -701,7 +701,7 @@ public class MarqueeSessionTests
     {
         var session = CreateSession(out _);
         var logger = new RecordingLogger();
-        session.Log = logger;
+        session.Logger = logger;
 
         // 設定は 1 つの値であるため、外観だけの変更も変化した項目として記録する
         session.ApplyOptions(session.Options with
@@ -724,7 +724,7 @@ public class MarqueeSessionTests
     {
         var session = CreateSession(out _);
         var logger = new RecordingLogger();
-        session.Log = logger;
+        session.Logger = logger;
 
         // 同値の再適用では何も出力しない
         session.ApplyOptions(session.Options);
@@ -742,7 +742,7 @@ public class MarqueeSessionTests
     {
         var session = CreateBoundedSession(out var notices);
         var logger = new RecordingLogger();
-        session.Log = logger;
+        session.Logger = logger;
         // 境界外の選択を作るため、いったんクリップを無効にする
         session.ApplyOptions(session.Options with { ClampToSourceBounds = false });
         session.SetSelection(new EsRect(150, 150, 100, 100));
@@ -763,7 +763,7 @@ public class MarqueeSessionTests
         var session = new MarqueeSession(
             new MarqueeOptions { MinSelectionSize = 25.0, HandleHitRadius = 40.0, ClampToSourceBounds = false })
         {
-            Log = NullLogger.Instance,
+            Logger = NullLogger.Instance,
         };
 
         Assert.Equal(25.0, session.Options.MinSelectionSize);
@@ -774,7 +774,7 @@ public class MarqueeSessionTests
     [Fact]
     internal void ApplyOptions_設定を省略すると既定値を使用する()
     {
-        var session = new MarqueeSession(null) { Log = NullLogger.Instance };
+        var session = new MarqueeSession(null) { Logger = NullLogger.Instance };
 
         Assert.Equal(MarqueeOptions.Default, session.Options);
         Assert.Equal(6.0, session.Options.MinSelectionSize);

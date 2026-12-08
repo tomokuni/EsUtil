@@ -103,7 +103,7 @@ classDiagram
         +LoupeAppearance Appearance
         +double ClientToPixelScaling
         +double PositionOffset
-        +ILogger Log
+        +ILogger Logger
         +string LogPrefix
         +SetCoordTransform(port)
         +ResolveLayout(parentSize) LoupeLayout

@@ -38,7 +38,7 @@ namespace EsUtil.Ui.MewUI.Marquee;
 /// - <c>ScrollViewer</c> の自動連携は行わない。 ビューポートの変化はホストが検知して再描画を要求する。<br/>
 /// - 矢印キーの nudge はフォーカスを必要とする（Avalonia 版の TopLevel 購読によるフォーカス非依存とは異なる）。<br/>
 /// - ドラッグ中はマウスキャプチャを行う（コントロール外への移動でもイベントを受け取る）。<br/>
-/// - ログ出力は <see cref="Log"/> プロパティで注入する（デフォルトは <see cref="NullLogger"/>。 Avalonia 版と同一の書式）。<br/>
+/// - ログ出力は <see cref="Logger"/> プロパティで注入する（デフォルトは <see cref="NullLogger"/>。 Avalonia 版と同一の書式）。<br/>
 /// <br/>
 /// <b>見た目のカスタマイズ</b>: 色・太さ・表示可否は <see cref="Appearance"/> で、<br/>
 /// 矩形の並びで表せる装飾とラベルの文言・位置は <see cref="DrawPlanResolver"/> で差し替えられる。<br/>
@@ -88,10 +88,6 @@ public sealed class MarqueeControl : Panel
                 owner._marquee.HighlightSourceRect = newValue;
                 owner.InvalidateRender();
             });
-
-    /// <summary><see cref="ClientToPixelScaling"/> プロパティ（DIP → 物理ピクセルのスケーリング係数）。</summary>
-    public static readonly MewProperty<double> ClientToPixelScalingProperty =
-        MewProperty<double>.Register<MarqueeControl>(nameof(ClientToPixelScaling), DpiScaler.StandardScaling, MewPropertyOptions.AffectsRender);
 
     /// <summary><see cref="ClientToSourceScaling"/> プロパティ（座標変換ポートへ適用する倍率）。</summary>
     /// <remarks>
@@ -338,14 +334,6 @@ public sealed class MarqueeControl : Panel
         }
     }
 
-    /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数を取得または設定する。</summary>
-    /// <value>スケーリング係数。 DPI 変更時に自動更新される。</value>
-    public double ClientToPixelScaling
-    {
-        get => GetValue(ClientToPixelScalingProperty);
-        set => SetValue(ClientToPixelScalingProperty, value);
-    }
-
     /// <summary>現在の選択状態のスナップショットを取得する（ポーリング不要の完全状態）。</summary>
     /// <value>State / SelectionSourceRect / ActiveTarget / MousePosition / IsMouseDown / IsNudgeActive / HasSelection を含むスナップショット。</value>
     public MarqueeSnapshot CurrentSnapshot => _marquee.CreateSnapshot();
@@ -394,13 +382,13 @@ public sealed class MarqueeControl : Panel
     /// <summary>操作ログの出力先を取得または設定する。</summary>
     /// <value>ロガー。 null を設定した場合は <see cref="NullLogger"/> へフォールバックする（出力なし）。</value>
     /// <remarks>
-    /// 保持とフォールバック、ファサードへの伝搬はコア（<see cref="MarqueePresenter.Log"/>）が単一所有する（本層は委譲するだけ）。<br/>
+    /// 保持とフォールバック、ファサードへの伝搬はコア（<see cref="MarqueePresenter.Logger"/>）が単一所有する（本層は委譲するだけ）。<br/>
     /// 入力の判断に伴うログはコアが同じロガーで出力する。
     /// </remarks>
-    public ILogger Log
+    public ILogger Logger
     {
-        get => _marquee.Log;
-        set => _marquee.Log = value;
+        get => _marquee.Logger;
+        set => _marquee.Logger = value;
     }
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
@@ -436,7 +424,7 @@ public sealed class MarqueeControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Log.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform));
             throw;
         }
     }
@@ -455,22 +443,22 @@ public sealed class MarqueeControl : Panel
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(SetSelection));
+            Logger.LogOperationError(ex, nameof(SetSelection));
             throw;
         }
     }
 
     /// <summary>選択状態と nudge 状態を初期化する。</summary>
     /// <remarks>nudge 中だった場合はカーソルを再表示する（非表示残留の防止。 状態の初期化はコアが担う）。</remarks>
-    public void ResetSelection()
+    public void ClearSelection()
     {
         try
         {
-            _marquee.ResetSelection();
+            _marquee.ClearSelection();
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(ResetSelection));
+            Logger.LogOperationError(ex, nameof(ClearSelection));
             throw;
         }
     }
@@ -488,7 +476,7 @@ public sealed class MarqueeControl : Panel
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(RequestCancel));
+            Logger.LogOperationError(ex, nameof(RequestCancel));
             throw;
         }
     }
@@ -506,7 +494,7 @@ public sealed class MarqueeControl : Panel
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Log.LogOperationError(ex, nameof(RequestConfirm));
+            Logger.LogOperationError(ex, nameof(RequestConfirm));
             throw;
         }
     }
@@ -714,14 +702,17 @@ public sealed class MarqueeControl : Panel
         }
     }
 
-    /// <summary>DPI の変更時に表示スケーリング係数を追従させる。</summary>
+    /// <summary>DPI が変わったときに描き直す。</summary>
     /// <param name="oldDpi">変更前の DPI。</param>
     /// <param name="newDpi">変更後の DPI。</param>
-    /// <remarks>モニター間の移動で DPI が変わっても、枠線・ハンドル・マーカーの画面上の大きさを保つ。</remarks>
+    /// <remarks>
+    /// 描画は DIP で行うため倍率を保持しないが、文字のレイアウトは DPI ごとに作り直す必要がある<br/>
+    /// （モニター間の移動で文字の解像度が変わる）。
+    /// </remarks>
     protected override void OnDpiChanged(uint oldDpi, uint newDpi)
     {
         base.OnDpiChanged(oldDpi, newDpi);
-        ClientToPixelScaling = DpiScaler.ToScaling(newDpi);
+        InvalidateVisual();
     }
 
     /// <summary>左ボタン押下時にドラッグを開始する。</summary>
@@ -1011,14 +1002,11 @@ public sealed class MarqueeControl : Panel
     /// </remarks>
     private void Paint(IGraphicsContext context)
     {
-        var scaling = DpiScaler.NormalizeScaling(context.DpiScale);
-
         // 前フレームの描画は残らない（MewUI はフレームごとに要素を描き直す）。
         // Clear は描画面全体（ウィンドウ）を消すため使わない（兄弟の要素まで消える）。
 
         // 描画計画は配置フェーズ（ArrangeContent）が解決した値を共有する（未解決の場合のみ本メソッドが解決する）
         var plan = CurrentFrame(new EsSize(Bounds.Width > 0 ? Bounds.Width : RenderSize.Width, Bounds.Height > 0 ? Bounds.Height : RenderSize.Height));
-        _ = scaling;
 
         MarqueePainter.Paint(context, in plan);
 
