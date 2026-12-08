@@ -69,6 +69,9 @@ jobs:
       # **UI 操作テスト（uitests/）を走らせるか**（UI のコードを変えたときだけ true。 実測: 日常の検証から
       # 外しているため、UI の変更でだけ回す。 .github/検証手順.md §4）
       ui: ${{ steps.plan.outputs.ui }}
+      # **UI 操作テストを持つソリューション**（`*.UiTests.csproj` を含むものだけ。 持たないソリューションで
+      # `-UiTests` を回すと 0 プロジェクトになり不合格になる。 実測 2026-12-08）
+      uitestSolutions: ${{ steps.plan.outputs.uitestSolutions }}
     steps:
       - name: チェックアウト
         uses: actions/checkout@v7
@@ -149,6 +152,16 @@ jobs:
             $ui = (@($code | Where-Object { $_ -match '^EsUtil\.Ui\.' }).Count -gt 0)
           }
           "ui=$($ui.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+
+          # **UI 操作テストを持つソリューションだけ**を `uitests` の対象にする（`uitests/` の
+          # `*.UiTests.csproj` をソリューションが含むかで判定する）。 持たないソリューションで
+          # `-UiTests` を回すと 0 プロジェクトになり、不合格になる（実測 2026-12-08）。
+          # 空の配列は `[]` と書く（空文字は下流の if が「対象あり」と誤判定する）。
+          $uitestTargets = @($targets | Where-Object {
+              (Get-Content -LiteralPath $_ -Raw) -match 'UiTests\.csproj'
+            })
+          $uitestJson = if ($uitestTargets.Count -eq 0) { '[]' } else { $uitestTargets | ConvertTo-Json -Compress -AsArray }
+          "uitestSolutions=$uitestJson" >> $env:GITHUB_OUTPUT
 
           # **パッケージへ影響する変更があるか**（配布物を作るか）。 判定できないときは作る（安全側）。
           # 配布物の中身を変えうるファイルだけを見る（workflow や `.editorconfig` の変更では作らない）。
@@ -277,11 +290,11 @@ jobs:
   # 合否は `verify` と同じ（全件合格）。
   uitests:
     needs: changes
-    if: needs.changes.outputs.ui == 'true' && needs.changes.outputs.solutions != '[]'
+    if: needs.changes.outputs.ui == 'true' && needs.changes.outputs.uitestSolutions != '[]'
     strategy:
       fail-fast: false
       matrix:
-        solution: ${{ fromJSON(needs.changes.outputs.solutions) }}
+        solution: ${{ fromJSON(needs.changes.outputs.uitestSolutions) }}
     runs-on: windows-latest
     timeout-minutes: 60
     name: uitests (${{ matrix.solution }})
