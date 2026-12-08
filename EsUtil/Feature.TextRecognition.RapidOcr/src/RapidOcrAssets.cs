@@ -75,14 +75,28 @@ public static class RapidOcrAssets
     /// <summary>ONNX Runtime のネイティブ DLL が見つかるかを返す。</summary>
     /// <param name="options">調整値（補正済みであること）。</param>
     /// <returns>見つかる場合は <see langword="true"/>。</returns>
-    /// <remarks>取得した DLL を先に探し、無ければアプリのフォルダー（同梱されたもの）を探す。</remarks>
+    /// <remarks>
+    /// 取得した DLL を先に探し、無ければアプリのフォルダー（同梱されたもの）を探す。
+    /// <b>フォルダーの存在だけでは判定しない</b>: <c>runtimes</c> には別のパッケージのフォルダーもあるため、
+    /// 実際に <c>onnxruntime.dll</c> があることを確かめる（実測 2026-12-08）。
+    /// </remarks>
     public static bool IsRuntimeAvailable(RapidOcrOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
 
         return File.Exists(Path.Combine(options.RuntimeDirectory, "onnxruntime.dll"))
             || File.Exists(Path.Combine(AppContext.BaseDirectory, "onnxruntime.dll"))
-            || Directory.Exists(Path.Combine(AppContext.BaseDirectory, "runtimes"));
+            || HasBundledRuntime();
+    }
+
+    /// <summary>アプリのフォルダーに同梱されたネイティブ DLL が見つかるかを返す。</summary>
+    /// <returns>見つかる場合は <see langword="true"/>。</returns>
+    /// <remarks><c>runtimes/&lt;RID&gt;/native/onnxruntime.dll</c> の配置を探す（RID は問わない）。</remarks>
+    private static bool HasBundledRuntime()
+    {
+        var root = Path.Combine(AppContext.BaseDirectory, "runtimes");
+        return Directory.Exists(root)
+            && Directory.EnumerateFiles(root, "onnxruntime.dll", SearchOption.AllDirectories).Any();
     }
 
     /// <summary>取得したネイティブ DLL を読み込む（無い場合は何もしない）。</summary>

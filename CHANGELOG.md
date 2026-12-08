@@ -17,7 +17,7 @@
   - **コントラストの補正は入れていません**（実測で 3 エンジンとも結果が変わらなかったため）。
 - **文字認識のエンジンを差し替えられるようにしました**（`EsUtil.Platform.Core.Ocr.IOcrEngine`）。 共通の入力（画像と言語）と出力（行・単語・位置）を使い、エンジンごとに型を変えません。 **可用性の判定はキャッシュ**し（`OcrAvailabilityCache`）、`RefreshAvailability()` が呼ばれたときだけ測り直します。 `EsUtil.Feature.TextRecognition.Core` の **`OcrEngineChain` が複数のエンジンを優先順に試し**、文字が取れた最初の結果を採用します（利用できない・文字が無い・失敗した場合は次へ進み、取り消しは伝えます）。
 - **OneOCR（Snipping Tool の `oneocr.dll`）の実装を追加しました**（`EsUtil.Feature.TextRecognition.OneOcr`）。 Windows 11 の Snipping Tool が同梱するネイティブ ライブラリとモデルをそのまま使い、**追加の配布物なし**で動きます。 可用性は動的に判定してキャッシュします。 **実測では WindowsApps の DLL を直接読み込めない**（`E_ACCESSDENIED`）ため、DLL だけを `%LOCALAPPDATA%\EsUtil\ocr\oneocr\<版>` へ 1 回コピーして読み込みます（モデルはコピーしません）。
-- **文字認識（RapidOCR / ONNX Runtime）の実装を追加しました**（`EsUtil.Feature.TextRecognition.RapidOcr`）。 `EsUtil.Feature.TextRecognition.Core` の `ITextRecognizer` を差し替えられる実装で、**PP-OCRv5 の ONNX モデルだけで日本語・英語・中国語を読みます**（OS の OCR 言語に依存しません）。 検出の入力は長辺 960 ピクセルへ縮め、DB の事後処理（`unclip_ratio` 1.5）で領域を広げてから行ごとに認識します（PaddleOCR と同じ手順）。 **モデルは同梱しません**: `RapidOcrOptions.ModelDirectory`（既定はアプリのフォルダー配下の `models/rapidocr`）に置かれた ONNX と辞書を読み、無い場合は例外にせず「利用できない」として扱います。 Native AOT で動作することを実測しています。
+- **文字認識（RapidOCR / ONNX Runtime）の実装を追加しました**（`EsUtil.Feature.TextRecognition.RapidOcr`）。 `EsUtil.Feature.TextRecognition.Core` の `ITextRecognizer` を差し替えられる実装で、**PP-OCRv5 の ONNX モデルだけで日本語・英語・中国語を読みます**（OS の OCR 言語に依存しません）。 検出の入力は長辺 1280 ピクセルへ縮め、DB の事後処理（`unclip_ratio` 1.5）で領域を広げてから行ごとに認識します（PaddleOCR と同じ手順）。 **モデルは同梱しません**: `RapidOcrOptions.ModelDirectory`（既定はアプリのフォルダー配下の `models/rapidocr`）に置かれた ONNX と辞書を読み、無い場合は例外にせず「利用できない」として扱います。 Native AOT で動作することを実測しています。
 - **文字認識（OCR）の層を追加しました**（`EsUtil.Feature.TextRecognition.Core`）。 PowerToys の Text Extractor と同じ方針へ作り直しました:
   - **小さい文字のために 1.5 倍へ拡大してから認識**します（長辺の上限に収まる場合）。 最小の辺が 64 ピクセル未満の画像は余白で埋めます。 位置は拡大率と余白を戻して元画像の座標で返します。
   - **言語ごとに行の文字列を選びます**: 日本語・中国語は単語を Unicode の文字種で詰めて連結し、それ以外はエンジンの行の文字列をそのまま使います（英語・コードの空白が崩れません）。
@@ -53,6 +53,7 @@
 - **MewUI と WinUI 3 の ColorSelector 一覧幅をタブ名・リスト文言・■ の列数へ合わせました**。 コントロールの幅やカラーピッカーの幅を一覧の幅へ含めません。
 - **ColorSelector の設定変更ログの書式を 3 UI で同じにしました**（`設定: <設定名> <旧> → <新>`）。 AvaloniaUI だけが固定の題名（`選択色`）で記録し、ほかの 2 UI と出力が食い違っていました。
 - **`OcrEngineChain` が試行の結果を記録するようにしました**（`ILogger` を渡した場合。 飛ばした・文字が無いエンジンは `Debug`、失敗は `Warning`）。 リリース後にログ レベルを上げれば、どのエンジンがなぜ使われなかったかを確認できます。
+- **エンジンの指定と可用性の扱いを契約に合わせました**（`TextRecognizerFactory` / `OcrEngineChain`）。 指定したエンジンが使えないときも優先順の残りへ進み、`ActiveEngine` は実際に使うエンジンと一致します。 `Create()` は同じ指定の間は同じ実装を返し、利用できないエンジンの記録が認識のたびに繰り返されません。 どれも使えない場合の `GetAvailability()` は各エンジンの理由をまとめて返します。
 - **UI 操作テストと手動確認書を `uitests/` へ分けました**（UI フレームワークの実行時を必要とするテストだけを移しました）。
   - プロジェクトは `<プロジェクト名>.UiTests` で、`[assembly: Trait("Category", "UI")]` を宣言します。 既定の検証は **`Category!=UI` でこれらを除き**、`verify.ps1 -UiTests` が UI 操作テストだけを実行します（UI を変えたとき・指示されたときだけ回します。 CI も UI のコードを変えたときだけ `uitests` ジョブを走らせます）。
   - **`SPEC_ManualTest.md` は `<プロジェクト>/uitests/` へ移しました**（`docs/` ではありません）。
@@ -65,6 +66,8 @@
 - **クリップボードが使用中のときのコピーの戻り値を 4 UI で `false` に揃えました**（AvaloniaUI / WinUI 3 は例外を投げていました）。 コピーできなかったことを値で返す契約にし、呼び出し側が例外処理を書かなくても扱えます。
 - **`EsUtil.slnx` の `Folder` の入れ子が壊れており、文字認識の OneOCR / RapidOCR がソリューションのビルドと pack の対象から外れていました**（`dotnet pack` がパッケージを作らない）。 フォルダの入れ子を直しました。
 - **検証のビルド直列化（`EsUtilBuildLock`）が子プロセスで止まる不具合を直しました**。 `verify.ps1` → `verifyPackaging.ps1` → `pack.ps1` が同じ鍵を待ち合い、3600 秒待って止まっていました。 取得したプロセスは環境変数 `ESUTIL_BUILD_LOCK_HELD` を立て、子プロセスは取り直しません。
+- **RapidOCR が ONNX Runtime の DLL 無しで使われた場合に例外を漏らさないようにしました**。 `RecognizeAsync` は利用できないとき `null` を返し、`GetAvailability()` が理由を返します。 `runtimes` フォルダーの存在だけで DLL があると判定せず、実際に `onnxruntime.dll` があることを確かめます。
+- **OneOCR の置き場所の走査で、列挙順ではなく最も新しい版を選ぶようにしました**（パッケージの照会が使えない環境のフォールバック）。
 
 ## 0.10.0（2026-11-30）
 

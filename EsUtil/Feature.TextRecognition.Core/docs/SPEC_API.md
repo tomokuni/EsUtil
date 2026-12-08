@@ -39,7 +39,7 @@
 | メンバー | 内容 |
 | --- | --- |
 | `TextRecognitionEngine Engine { get; set; }` | 指定するエンジン（既定 `Auto`）。 固定した認識器を渡した場合は常に `Auto`。 |
-| `TextRecognitionEngine ActiveEngine` | 実際に使うエンジン（`Auto` のときは最初に利用できるもの）。 |
+| `TextRecognitionEngine ActiveEngine` | 実際に使うエンジン（`Auto` のときは最初に利用できるもの。 指定したときは指定したもの。 指定が使えなければ最初に利用できるもの）。 |
 | `string ActiveEngineName` | 実際に使うエンジンの表示名。 |
 | `string EngineName` | 認識に使うエンジンの名前（例: `Windows.Media.Ocr`）。 保存する結果へ残します。 |
 | `TextRecognitionAvailability Availability` | 実行できるかどうか・使える言語・長辺の上限。 |
@@ -61,7 +61,7 @@
 | `TextRecognitionEngine ActiveEngine` / `string ActiveEngineName` | 実際に使うエンジンと表示名。 |
 | `ILogger Logger { get; set; }` | 試行の記録に使うロガー。 |
 | `TextRecognitionAvailability RefreshAvailability()` | 可用性を測り直します。 |
-| `IOcrEngine Create()` | 指定に応じたエンジンを作ります（`Auto` は優先順に試す `OcrEngineChain`）。 |
+| `IOcrEngine Create()` | 指定に応じたエンジンを作ります（`Auto` は優先順に、指定したときは指定を先頭にした `OcrEngineChain`。 同じ指定の間は同じ実装を返します）。 |
 
 実装は `EsUtil.Feature.TextRecognition.Engines` の `TextRecognizerFactory` です（RapidOCR の取得もこちらが持ちます）。
 
@@ -187,7 +187,7 @@
 | `IReadOnlyList<IOcrEngine> Engines` | 優先順に並べたエンジン。 |
 | `IReadOnlyList<OcrEngineAttempt> LastAttempts` | 最後の認識で試したエンジンと結果（`Recognized` / `Skipped` / `NoText` / `Failed`）。 認識する前は空。 |
 | `IOcrEngine? Resolve()` | 最初に利用できるエンジン。 どれも使えない場合は `null`。 |
-| `RecognizeAsync` / `GetAvailability` / `RefreshAvailability` | `IOcrEngine` として振る舞います（利用できない・文字が無い・失敗した場合は次のエンジンへ進みます）。 |
+| `RecognizeAsync` / `GetAvailability` / `RefreshAvailability` | `IOcrEngine` として振る舞います（利用できない・文字が無い・失敗した場合は次のエンジンへ進みます）。 どれも利用できない場合の `GetAvailability` は、各エンジンが返した理由をまとめて返します。 |
 
 **試行の結果はログにも残ります**（第 2 引数の `ILogger` を渡した場合。 `Debug` は飛ばした・文字が無い、`Warning` は失敗。 失敗は例外込み）。 採用したエンジンの名前は結果（`TextRecognitionDocument.Engine`）に残ります。
 

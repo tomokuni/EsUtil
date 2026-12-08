@@ -44,6 +44,9 @@ public sealed class TextRecognizerFactory : ITextRecognizerFactory
     private readonly Lazy<IOcrEngine> _windowsOcr = new(() => new WinOcrTextRecognizer());
     private ILogger _logger;
     private TextRecognitionEngine _engine;
+    private OcrEngineChain? _chain;
+    private TextRecognitionEngine _chainEngine;
+    private ILogger? _chainLogger;
 
     /// <summary>エンジンを選ぶ仕組みを初期化する。</summary>
     /// <param name="logger">試行の記録に使うロガー。 null の場合は何も記録しない。</param>
@@ -73,7 +76,10 @@ public sealed class TextRecognizerFactory : ITextRecognizerFactory
     }
 
     /// <summary>実際に使うエンジンを取得する。</summary>
-    /// <value>指定が自動の場合は最初に利用できるエンジン（どれも使えない場合は <see cref="TextRecognitionEngine.Auto"/>）。</value>
+    /// <value>
+    /// 指定が自動の場合は最初に利用できるエンジン（どれも使えない場合は <see cref="TextRecognitionEngine.Auto"/>）。
+    /// 指定の場合は指定したエンジン（利用できない場合は優先順で最初に利用できるエンジン。 どれも使えない場合は指定したエンジン）。
+    /// </value>
     /// <remarks><b>可用性の判定はキャッシュを使う</b>（測り直す場合は <see cref="RefreshAvailability"/> を呼ぶ）。</remarks>
     public TextRecognitionEngine ActiveEngine => ResolveActiveEngine();
 
@@ -111,15 +117,15 @@ public sealed class TextRecognizerFactory : ITextRecognizerFactory
         return GetAvailability();
     }
 
-    /// <summary>指定に応じたエンジンを作る（自動の場合は優先順に試す実装）。</summary>
+    /// <summary>指定に応じたエンジンを作る（指定したエンジンを先頭にした試行の並び）。</summary>
     /// <returns>認識に使うエンジン。</returns>
-    public IOcrEngine Create() => _engine switch
-    {
-        TextRecognitionEngine.OneOcr => _oneOcr.Value,
-        TextRecognitionEngine.RapidOcr => _rapidOcr.Value,
-        TextRecognitionEngine.WindowsOcr => _windowsOcr.Value,
-        _ => CreateAuto(),
-    };
+    /// <remarks>
+    /// <b>同じ実装を返し続ける</b>: 呼ぶたびに作り直すと、利用できないエンジンを「1 回だけ」記録する状態が
+    /// 失われ、認識のたびに同じログが出る（実測 2026-12-08）。<br/>
+    /// <b>指定したエンジンが使えなくても例外にしない</b>: 指定を先頭にし、後ろへ優先順の残りを並べる。
+    /// 認識のときに先頭が使えなければ次のエンジンへ進む（<see cref="OcrEngineChain"/>）。
+    /// </remarks>
+    public IOcrEngine Create() => GetChain();
 
     /// <summary>RapidOCR のモデルと DLL が揃っているかを取得する。</summary>
     /// <returns>揃っているかと、置き場所。</returns>
@@ -150,13 +156,27 @@ public sealed class TextRecognizerFactory : ITextRecognizerFactory
     /// 自動の場合は優先順のすべて（利用できないものは認識のときに飛ばす）。
     /// 指定の場合はそのエンジンを先頭にし、後ろへ優先順の残りを並べたもの（使えないときの受け皿）。
     /// </returns>
-    private OcrEngineChain CreateAuto()
-    {
-        var order = _engine == TextRecognitionEngine.Auto
+    private IReadOnlyList<TextRecognitionEngine> ResolveOrder()
+        => _engine == TextRecognitionEngine.Auto
             ? TextRecognitionEngines.FallbackOrder
             : [.. new[] { _engine }.Concat(TextRecognitionEngines.FallbackOrder.Where(e => e != _engine))];
 
-        return new OcrEngineChain(order.Select(CreateSingle), _logger);
+    /// <summary>エンジンの指定に応じた試行の並びを取得する（同じ指定の間は使い回す）。</summary>
+    /// <returns>試行の並び。</returns>
+    /// <remarks>
+    /// <b>作り直さない</b>: 呼ぶたびに作り直すと、利用できないエンジンを「1 回だけ」記録する状態が失われ、
+    /// 認識のたびに同じログが出る。 指定またはロガーが変わったときだけ作り直す。
+    /// </remarks>
+    private OcrEngineChain GetChain()
+    {
+        if (_chain is null || _chainEngine != _engine || !ReferenceEquals(_chainLogger, _logger))
+        {
+            _chain = new OcrEngineChain(ResolveOrder().Select(CreateSingle), _logger);
+            _chainEngine = _engine;
+            _chainLogger = _logger;
+        }
+
+        return _chain;
     }
 
     /// <summary>指定した 1 つのエンジンの実装を作る。</summary>
@@ -170,15 +190,10 @@ public sealed class TextRecognizerFactory : ITextRecognizerFactory
     };
 
     /// <summary>実際に使うエンジンを解決する。</summary>
-    /// <returns>最初に利用できるエンジン（どれも使えない場合は指定のエンジン）。</returns>
+    /// <returns>最初に利用できるエンジン（どれも使えない場合は自動なら Auto、指定なら指定したエンジン）。</returns>
     private TextRecognitionEngine ResolveActiveEngine()
     {
-        if (_engine != TextRecognitionEngine.Auto)
-        {
-            return _engine;
-        }
-
-        foreach (var engine in TextRecognitionEngines.FallbackOrder)
+        foreach (var engine in ResolveOrder())
         {
             if (CreateSingle(engine).GetAvailability().IsAvailable)
             {
@@ -186,6 +201,6 @@ public sealed class TextRecognizerFactory : ITextRecognizerFactory
             }
         }
 
-        return TextRecognitionEngine.Auto;
+        return _engine == TextRecognitionEngine.Auto ? TextRecognitionEngine.Auto : _engine;
     }
 }

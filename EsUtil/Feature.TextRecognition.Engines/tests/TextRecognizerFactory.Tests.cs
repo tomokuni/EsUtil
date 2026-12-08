@@ -48,4 +48,25 @@ public sealed class TextRecognizerFactoryTests
     {
         Assert.IsAssignableFrom<ITextRecognizerFactory>(new TextRecognizerFactory());
     }
+
+    /// <summary>指定したエンジンでも、使えないときに次のエンジンへ進める並びを返すことを確認する。</summary>
+    [Fact]
+    internal void Create_returns_chain_starting_with_specified_engine()
+    {
+        var factory = new TextRecognizerFactory { Engine = TextRecognitionEngine.WindowsOcr };
+
+        var engine = Assert.IsType<OcrEngineChain>(factory.Create());
+
+        Assert.Equal("windows-ocr", engine.Engines[0].EngineId);
+        Assert.Equal(TextRecognitionEngines.FallbackOrder.Count, engine.Engines.Count);
+    }
+
+    /// <summary>同じ指定の間は同じ実装を返し、利用できないエンジンの記録を失わないことを確認する。</summary>
+    [Fact]
+    internal void Create_reuses_chain_for_same_selection()
+    {
+        var factory = new TextRecognizerFactory();
+
+        Assert.Same(factory.Create(), factory.Create());
+    }
 }

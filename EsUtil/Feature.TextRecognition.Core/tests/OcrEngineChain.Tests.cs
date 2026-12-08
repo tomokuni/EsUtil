@@ -103,6 +103,26 @@ public sealed class OcrEngineChainTests
         Assert.Equal("rapidocr", chain.Resolve()?.EngineId);
     }
 
+    /// <summary>どれも使えない場合は各エンジンの理由をまとめて返すことを確認する。</summary>
+    [Fact]
+    internal void Availability_reports_reasons_when_no_engine_is_available()
+    {
+        var chain = new OcrEngineChain(
+        [
+            new FakeEngine("oneocr", available: false, maxImageDimension: 4096, unavailableReason: "oneocr.dll がありません"),
+            new FakeEngine("rapidocr", available: false, unavailableReason: "必要なファイルがありません"),
+        ]);
+
+        var availability = chain.GetAvailability();
+
+        Assert.False(availability.IsAvailable);
+        Assert.Equal(4096, availability.MaxImageDimension);
+        Assert.Contains("oneocr:", availability.UnavailableReason, StringComparison.Ordinal);
+        Assert.Contains("oneocr.dll がありません", availability.UnavailableReason, StringComparison.Ordinal);
+        Assert.Contains("rapidocr:", availability.UnavailableReason, StringComparison.Ordinal);
+        Assert.Contains("必要なファイルがありません", availability.UnavailableReason, StringComparison.Ordinal);
+    }
+
     /// <summary>測り直しはすべてのエンジンへ指示することを確認する。</summary>
     [Fact]
     internal void Refresh_refreshes_every_engine()

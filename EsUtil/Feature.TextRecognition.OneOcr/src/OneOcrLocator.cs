@@ -91,12 +91,21 @@ public static class OneOcrLocator
             }
 
             OneOcrFiles? found = null;
+            Version? foundVersion = null;
             foreach (var directory in Directory.EnumerateDirectories(root, "Microsoft.ScreenSketch_*"))
             {
                 var files = OneOcrFiles.FromDirectory(Path.Combine(directory, OneOcrFiles.FolderName));
-                if (files.Exists())
+                if (!files.Exists())
+                {
+                    continue;
+                }
+
+                // 列挙順は保証されないため、フォルダー名の版を比べて新しいものを選ぶ
+                var version = ParseVersion(Path.GetFileName(directory));
+                if (found is null || (version is not null && (foundVersion is null || version > foundVersion)))
                 {
                     found = files;
+                    foundVersion = version;
                 }
             }
 
@@ -107,6 +116,16 @@ public static class OneOcrLocator
             // WindowsApps は通常の利用者から読めない（Snipping Tool が無いものとして扱う）
             return null;
         }
+    }
+
+    /// <summary>パッケージのフォルダー名から版を取り出す。</summary>
+    /// <param name="directoryName">フォルダー名（例: <c>Microsoft.ScreenSketch_11.2508.30.0_x64__8wekyb3d8bbwe</c>）。</param>
+    /// <returns>取り出した版。 取り出せない場合は <see langword="null"/>。</returns>
+    /// <remarks><b>列挙順に頼らない</b>ために使う（複数の版がある環境では最も新しい版を選ぶ）。</remarks>
+    internal static Version? ParseVersion(string directoryName)
+    {
+        var parts = directoryName.Split('_');
+        return parts.Length > 1 && Version.TryParse(parts[1], out var version) ? version : null;
     }
 
     /// <summary>パッケージの版を比べる。</summary>

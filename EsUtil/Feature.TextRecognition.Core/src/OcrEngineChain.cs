@@ -99,9 +99,15 @@ public sealed class OcrEngineChain : IOcrEngine
     }
 
     /// <inheritdoc />
-    /// <returns>最初に利用できるエンジンの可用性。 どれも使えない場合は「利用できない」。</returns>
+    /// <returns>最初に利用できるエンジンの可用性。 どれも使えない場合は、各エンジンが返した理由をまとめた「利用できない」。</returns>
+    /// <remarks>
+    /// <b>理由を落とさない</b>: どれも使えないときに理由の無い値へ置き換えると、呼び出し側が「モデルが無い」
+    /// 「DLL が無い」といった対処を案内できない（各エンジンの理由は利用者へそのまま見せられる文言である）。
+    /// </remarks>
     public TextRecognitionAvailability GetAvailability()
     {
+        var reasons = new List<string>(_engines.Length);
+        var maxImageDimension = 0;
         foreach (var engine in _engines)
         {
             var availability = engine.GetAvailability();
@@ -109,9 +115,17 @@ public sealed class OcrEngineChain : IOcrEngine
             {
                 return availability;
             }
+
+            maxImageDimension = Math.Max(maxImageDimension, availability.MaxImageDimension);
+            if (!string.IsNullOrWhiteSpace(availability.UnavailableReason))
+            {
+                reasons.Add($"{engine.DisplayName}: {availability.UnavailableReason}");
+            }
         }
 
-        return TextRecognitionAvailability.Unavailable();
+        return TextRecognitionAvailability.Unavailable(
+            maxImageDimension,
+            reasons.Count > 0 ? string.Join(" / ", reasons) : null);
     }
 
     /// <summary>エンジンを利用できないことを、エンジンごとに 1 回だけ Information で記録する。</summary>

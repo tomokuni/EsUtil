@@ -20,7 +20,7 @@
 
 - **1 つのモデルで日本語・英語・中国語を読む**: PP-OCRv5 の検出（DB）と認識（CTC）の 2 つの ONNX を使います。 OS の OCR 言語に依存しません。
 - **小さい文字に強い**: 検出の入力の長辺を 1280 ピクセルへ縮め、検出した領域を `unclip_ratio`（1.5）で広げてから行ごとに認識します（PaddleOCR と同じ手順。 入力の上限は 4K の画面で認識率が上がるため 960 から 1280 へ上げてある）。
-- **モデルは同梱しない**: `RapidOcrOptions.ModelDirectory`（既定はアプリのフォルダー配下の `models/rapidocr`）へ置かれた ONNX と辞書を読みます。 **無い場合は例外にせず「利用できない」として扱います**（`GetAvailability()`）。 **利用者の指示で取得できます**（`RapidOcrAssets.DownloadAsync`。 モデル 3 つと ONNX Runtime のネイティブ DLL を取得し、揃っているものは取得しません）。
+- **モデルは同梱しない**: `RapidOcrOptions.ModelDirectory`（既定はアプリのフォルダー配下の `models/rapidocr`）へ置かれた ONNX と辞書を読みます。 **モデルか ONNX Runtime のネイティブ DLL が無い場合は例外にせず「利用できない」として扱い、認識は `null` を返します**（`GetAvailability()`）。 **利用者の指示で取得できます**（`RapidOcrAssets.DownloadAsync`。 モデル 3 つと ONNX Runtime のネイティブ DLL を取得し、揃っているものは取得しません）。
 - **完全にローカル**: 推論は ONNX Runtime だけで完結し、外部へ送信・ダウンロードしません。
 - **Native AOT で動く**: `IsAotCompatible` を宣言し、`dotnet publish -p:PublishAot=true` で動作を確認しています。
 - **位置は画像ピクセル**: 検出の倍率を戻した座標で返すため、呼び出し側は元画像の座標として重ね表示できます。

@@ -85,6 +85,12 @@ public sealed class RapidOcrTextRecognizer : IOcrEngine, IDisposable
         ArgumentNullException.ThrowIfNull(image);
         ArgumentNullException.ThrowIfNull(language);
 
+        // ネイティブ DLL が無い環境で DllNotFoundException を公開 API へ漏らさない（契約は null を返す）
+        if (!GetAvailability().IsAvailable)
+        {
+            return null;
+        }
+
         if (_engine.Value is not { } engine)
         {
             return null;
@@ -145,7 +151,7 @@ public sealed class RapidOcrTextRecognizer : IOcrEngine, IDisposable
     /// </remarks>
     private RapidOcrEngine? CreateEngine()
     {
-        if (!_files.Exists())
+        if (!_files.Exists() || !RapidOcrAssets.IsRuntimeAvailable(_options))
         {
             return null;
         }
