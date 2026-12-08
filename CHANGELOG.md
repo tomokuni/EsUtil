@@ -57,7 +57,7 @@
 - **UI 操作テストと手動確認書を `uitests/` へ分けました**（UI フレームワークの実行時を必要とするテストだけを移しました）。
   - プロジェクトは `<プロジェクト名>.UiTests` で、`[assembly: Trait("Category", "UI")]` を宣言します。 既定の検証は **`Category!=UI` でこれらを除き**、`verify.ps1 -UiTests` が UI 操作テストだけを実行します（UI を変えたとき・指示されたときだけ回します。 CI も UI のコードを変えたときだけ `uitests` ジョブを走らせます）。
   - **`SPEC_ManualTest.md` は `<プロジェクト>/uitests/` へ移しました**（`docs/` ではありません）。
-  - `tests/` に日常の単体テストが 1 件も残らないプロジェクトは `tests/` を持ちません（Avalonia の `Annotation` / `Loupe` / `StyledText` / `TextRecognition` / `Thumbnail` と MewUI の `Marquee`）。
+  - `tests/` に日常の単体テストが 1 件も残らないプロジェクトは `tests/` を持ちません（Avalonia の `Annotation` / `Loupe` / `StyledText` / `TextRecognition` / `Thumbnail`）。
 
 ### 修正
 

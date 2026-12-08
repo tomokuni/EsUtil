@@ -22,7 +22,7 @@
   <Folder Name="/Marquee/">
     <Project Path="Marquee/sample/EsUtil.Ui.MewUI.Marquee.Sample.csproj" />
     <Project Path="Marquee/src/EsUtil.Ui.MewUI.Marquee.csproj" />
-    <Project Path="Marquee/uitests/EsUtil.Ui.MewUI.Marquee.UiTests.csproj" />
+    <Project Path="Marquee/tests/EsUtil.Ui.MewUI.Marquee.Tests.csproj" />
   </Folder>
   <Folder Name="/TextRecognition/">
     <Project Path="TextRecognition/sample/EsUtil.Ui.MewUI.TextRecognition.Sample.csproj" />

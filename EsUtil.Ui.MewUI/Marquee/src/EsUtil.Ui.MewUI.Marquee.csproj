@@ -30,7 +30,7 @@
 
   <ItemGroup>
     <!-- 単体テスト（tests/）からのみ internal 型へアクセスできるようにする -->
-    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.Marquee.UiTests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.Marquee.Tests" />
   </ItemGroup>
 
   <ItemGroup>
