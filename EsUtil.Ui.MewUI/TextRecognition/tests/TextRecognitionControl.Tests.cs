@@ -90,7 +90,9 @@ public sealed class TextRecognitionControlTests
                 TextColor = DrawingColor.FromArgb(255, 0, 0, 0),
             },
             Plan = new TextRecognitionDrawPlan(
-                [new TextRecognitionDrawLine(new EsRect(0, 0, width, height), "文字認識", 24, 0, 0)],
+                // **ASCII にする**: CI のランナーには日本語フォントが無いことがあり、
+                // 文字が描かれないと合否が環境で変わる（実測 2026-12-08）。
+                [new TextRecognitionDrawLine(new EsRect(0, 0, width, height), "OCR", 24, 0, 0)],
                 [],
                 0),
         };
