@@ -12,6 +12,7 @@ using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Coord;
+using EsUtil.Ui.AvaloniaUI.Marquee.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -889,4 +890,3 @@ public sealed partial class MarqueeControl : Panel
     /// <remarks>コントロールローカル DIP で取得した座標を、ファサードの座標変換ポートで変換する（境界の 1 行変換）。</remarks>
     private EsPoint ToSource(PointerEventArgs e) => _marquee.ToSource(e.GetPosition(this).ToEsPoint());
 }
-

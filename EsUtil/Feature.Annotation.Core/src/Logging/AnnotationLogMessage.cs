@@ -440,14 +440,14 @@ public static partial class AnnotationLogMessage
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
     /// <param name="operation">操作名（<c>nameof(操作)</c>）。</param>
     [LoggerMessage(LogLevel.Error, "{Prefix:l} {Operation:l} で例外が発生")]
-    private static partial void LogOperationErrorCore(this ILogger logger, Exception exception, string prefix, string operation);
+    private static partial void LogOperationErrorCore(this ILogger logger, string prefix, Exception exception, string operation);
 
     /// <summary>公開ファサードの操作で例外が発生したことを記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="exception">発生した例外。</param>
     /// <param name="operation">操作名（<c>nameof(操作)</c>）。</param>
     public static void LogOperationError(this ILogger logger, Exception exception, string operation)
-        => logger.LogOperationErrorCore(exception, Prefix, operation);
+        => logger.LogOperationErrorCore(Prefix, exception, operation);
     /// <summary>注釈の選択の変更を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Annotation] 選択: 種別={Kind} 識別子={Id}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>

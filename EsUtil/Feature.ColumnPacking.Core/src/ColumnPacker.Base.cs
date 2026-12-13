@@ -112,7 +112,7 @@ public partial class ColumnPacker
 
         // 【ステップ 2】最大アイテム幅チェック（フォールバック判定）
         // 最大アイテム幅が widthLimit を超える場合、複数列分割は不可能
-        if (IsValidWidth(widthLimit))
+        if (ExceedsWidthLimit(widthLimit))
             return SolveSingleColumnLayout();
 
         // 【ステップ 3】空リスト判定
@@ -142,7 +142,7 @@ public partial class ColumnPacker
     /// </remarks>
     /// <param name="widthLimit">幅の上限</param>
     /// <returns>最大幅 > widthLimit の場合 true</returns>
-    internal bool IsValidWidth(double widthLimit)
+    internal bool ExceedsWidthLimit(double widthLimit)
     {
         // 最大幅（キャッシュ済み）と比較して結果を返却する
         return ItemsMaxWidth > widthLimit;

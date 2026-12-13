@@ -100,9 +100,9 @@ public class HelperTests
     }
 
 
-    /// <summary>IsValidWidth_幅制限内_false</summary>
+    /// <summary>ExceedsWidthLimit_幅制限内_false</summary>
     [Fact]
-    internal void IsValidWidth_幅制限内_false()
+    internal void ExceedsWidthLimit_幅制限内_false()
     {
         // Arrange
         var items = TestHelper.GetSingleItem();  // 幅 50
@@ -110,15 +110,15 @@ public class HelperTests
         const double widthLimit = 100.0;
 
         // Act
-        bool result = layout.IsValidWidth(widthLimit);
+        bool result = layout.ExceedsWidthLimit(widthLimit);
 
         // Assert
         Assert.False(result);  // 50 < 100 → false
     }
 
-    /// <summary>IsValidWidth_幅制限超過_true</summary>
+    /// <summary>ExceedsWidthLimit_幅制限超過_true</summary>
     [Fact]
-    internal void IsValidWidth_幅制限超過_true()
+    internal void ExceedsWidthLimit_幅制限超過_true()
     {
         // Arrange
         var items = TestHelper.GetSingleItem();  // 幅 50
@@ -126,15 +126,15 @@ public class HelperTests
         const double widthLimit = 40.0;
 
         // Act
-        bool result = layout.IsValidWidth(widthLimit);
+        bool result = layout.ExceedsWidthLimit(widthLimit);
 
         // Assert
         Assert.True(result);  // 50 > 40 → true
     }
 
-    /// <summary>IsValidWidth_複数アイテムの最大値_チェック</summary>
+    /// <summary>ExceedsWidthLimit_複数アイテムの最大値_チェック</summary>
     [Fact]
-    internal void IsValidWidth_複数アイテムの最大値_チェック()
+    internal void ExceedsWidthLimit_複数アイテムの最大値_チェック()
     {
         // Arrange
         var items = TestHelper.GetStandardTestItems();  // 幅: 40, 50, 60
@@ -142,23 +142,23 @@ public class HelperTests
         const double widthLimit = 59.0;
 
         // Act
-        bool result = layout.IsValidWidth(widthLimit);
+        bool result = layout.ExceedsWidthLimit(widthLimit);
 
         // Assert
         Assert.True(result);  // max(40, 50, 60) = 60 > 59 → true
     }
 
-    /// <summary>IsValidWidth_キャッシング動作テスト</summary>
+    /// <summary>ExceedsWidthLimit_キャッシング動作テスト</summary>
     [Fact]
-    internal void IsValidWidth_キャッシング動作テスト()
+    internal void ExceedsWidthLimit_キャッシング動作テスト()
     {
         // Arrange
         var items = TestHelper.GetSingleItem();
         var layout = new ColumnPacker(items, (0.0, 0.0), 10);
 
         // Act
-        bool result1 = layout.IsValidWidth(100.0);
-        bool result2 = layout.IsValidWidth(100.0);  // 2回目はキャッシュから
+        bool result1 = layout.ExceedsWidthLimit(100.0);
+        bool result2 = layout.ExceedsWidthLimit(100.0);  // 2回目はキャッシュから
 
         // Assert
         Assert.Equal(result1, result2);  // 結果は同じ

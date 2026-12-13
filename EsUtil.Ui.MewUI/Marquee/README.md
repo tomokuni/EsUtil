@@ -187,7 +187,7 @@ MarqueeControl は 3 つの座標系を使い分けます。
 ## 10. ログ
 
 `Logger` プロパティへ `ILogger` を設定すると、操作ログを出力します（既定は出力なし）。 書式・レベルは Avalonia 版と同一です。  
-ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Logger`）が保持します。 本プロジェクトは、公開操作を委譲した際の例外（`EsUtil.Ui.MewUI.Marquee.MarqueeLogMessage.LogOperationError`。 Error）のみを定義します。
+ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Logger`）が保持します。 本プロジェクトは、公開操作を委譲した際の例外（`EsUtil.Ui.MewUI.Marquee.Logging.MarqueeLogMessage.LogOperationError`。 Error）のみを定義します。
 
 | レベル | 出力内容 |
 | --- | --- |
@@ -195,7 +195,7 @@ MarqueeControl は 3 つの座標系を使い分けます。
 | Trace | MouseDown 直前の位置 / MouseUp 直後の位置 |
 | Error | 公開操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm`）を委譲した際の例外（本プロジェクト） |
 
-定義は機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）、本プロジェクト（`EsUtil.Ui.MewUI.Marquee.MarqueeLogMessage`。 公開操作の例外のみ）が持ちます。
+定義は機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）、本プロジェクト（`EsUtil.Ui.MewUI.Marquee.Logging.MarqueeLogMessage`。 公開操作の例外のみ）が持ちます。
 
 ---
 
@@ -248,7 +248,7 @@ EsUtil.Ui.MewUI/Marquee/
 │   ├── MarqueePainter.cs                    # 描画計画を MewUI の描画面へ写す
 │   ├── Internal/                            # 画像の結び付け・塗り・文字の測定
 │   ├── MarqueePointEventArgs.cs / SelectionRectEventArgs.cs / MarqueeRenderedEventArgs.cs
-│   └── MarqueeLogMessage.cs
+│   └── Logging/MarqueeLogMessage.cs
 ├── docs/                                    # SPEC_API.md / SPEC_System.md
 ├── sample/                                  # サンプルアプリ（sample/README.md 参照）
 ├── tests/                                   # コントロールの状態・ログ・描画計画のテスト

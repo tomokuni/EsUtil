@@ -87,7 +87,7 @@ internal sealed partial class MarqueeShapeLayer : Canvas
 
             // 色は ARGB ごとに 1 つだけ作る（毎フレーム作ると WinRT の割り当てが積み上がり、
             // ドラッグ中の描画が重くなる）
-            var brush = SolidBrushCache.Get(item.Color);
+            var brush = SolidColorBrushCache.GetOrCreate(item.Color);
             if (!ReferenceEquals(rectangle.Fill, brush))
             {
                 rectangle.Fill = brush;

@@ -1,3 +1,4 @@
+using EsUtil.Ui.WinUI3.ColorSelector.Logging;
 using Microsoft.Extensions.Logging;
 using Xunit;
 

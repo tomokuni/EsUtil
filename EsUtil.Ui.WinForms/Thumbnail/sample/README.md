@@ -47,7 +47,7 @@ dotnet run -c Release --project EsUtil.Ui.WinForms/Thumbnail/sample/EsUtil.Ui.Wi
 | 「先頭の矩形を状態へ（SlotBounds）」ボタン | SlotBounds(0)（項目の外枠の矩形）を状態の行へ出す |
 | 「可視範囲を状態へ（VisibleRange）」ボタン | VisibleRange（見えている項目の範囲）を状態の行へ出す |
 | 「提示層の状態を出す（Presentation）」ボタン | Presentation（設定と外観）の値を状態の行へ出す |
-| 「暗色テーマ」チェック（プロパティ設定） | `IsDarkTheme` ＋ `Refresh()`（WinForms はテーマを持たないため、明暗はホストが指定する） |
+| 「暗色テーマ」チェック（プロパティ設定） | `IsDarkTheme` ＋ `RefreshLayout()`（WinForms はテーマを持たないため、明暗はホストが指定する） |
 | 「暗色テーマか（IsDarkTheme）」ボタン | `IsDarkTheme` の現在値を状態の行へ出す |
 | 項目を 1 回押す | 選択（`SelectedIndex` と `SelectionChanged`） |
 | 項目を 2 回押す | 確定（`ItemActivated`。 状態表示に添字を出す） |
@@ -86,7 +86,7 @@ EsUtil.Ui.WinForms/Thumbnail/sample/
 2. **画像の用意**: 画像は `EsUtil.Ui.WinForms/Thumbnail/sample/Imaging/TestImageFactory.cs` がコアの `EsBitmap` として生成します。 `ThumbnailControl.Add` は GDI+ の `Bitmap` を受け取るため、`EsUtil.Ui.WinForms.Interop.Imaging` の `EsBitmapDrawingInterop.ToDrawingBitmap` で写しています。
 3. **項目の追加**: `Add(画像, 名前, ツールチップ, tag)` で追加します。 生成に時間がかかる場合は、先に `null` で追加しておき、生成後に `SetImage(添字, 画像)` で差し替えます。
 4. **見えている項目だけを作る**: `VisibleRange`（可視範囲）と `SlotBounds(添字)`（項目の矩形）を使うと、可視範囲の画像だけを遅延生成できます。
-5. **外観**: `Options` / `Appearance` / `ImageWidth` は設定すると自動で反映されます（`IsDarkTheme` だけは `Refresh()` を呼びます）。
+5. **外観**: `Options` / `Appearance` / `ImageWidth` は設定すると自動で反映されます（`IsDarkTheme` だけは `RefreshLayout()` を呼びます）。
 
 ## 7. 拡張例（描画計画の差し替え）
 

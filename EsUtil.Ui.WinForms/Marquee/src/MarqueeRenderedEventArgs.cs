@@ -10,8 +10,8 @@ namespace EsUtil.Ui.WinForms.Marquee;
 /// ラベル（文字）は計画の末尾の層として描かれた後（＝最上位）に本イベントが発火する。<br/>
 /// すなわちホストが描いた内容はラベルより前面に置かれる。<br/>
 /// <br/>
-/// <b>描画面の有効期間</b>: <see cref="Graphics"/> は描画中のみ有効である（保持しない）。<br/>
-/// <b>座標系</b>: <see cref="Graphics"/> には DPI の拡大が適用済みのため、ホストは DIP 座標で描ける。
+/// <b>描画面の有効期間</b>: <see cref="Context"/> は描画中のみ有効である（保持しない）。<br/>
+/// <b>座標系</b>: <see cref="Context"/> には DPI の拡大が適用済みのため、ホストは DIP 座標で描ける。
 /// </remarks>
 /// <param name="graphics">描画先（DPI の拡大が適用済み）。</param>
 /// <param name="content">1 フレーム分の描画内容。</param>
@@ -19,7 +19,7 @@ public sealed class MarqueeRenderedEventArgs(Graphics graphics, MarqueeDrawPlan 
 {
     /// <summary>描画先の描画面（DPI の拡大が適用済み・描画中のみ有効）を取得する。</summary>
     /// <value>コントロールの描画面。 ホストはここへ付加情報を描く。</value>
-    public Graphics Graphics { get; } = graphics;
+    public Graphics Context { get; } = graphics;
 
     /// <summary>1 フレーム分の描画内容（装飾・ハンドル・始点マーカー・ラベル・層の順序）を取得する。</summary>
     /// <value>コントロールが実際に描画に使った値（描くものが無い項目は空・null）。</value>

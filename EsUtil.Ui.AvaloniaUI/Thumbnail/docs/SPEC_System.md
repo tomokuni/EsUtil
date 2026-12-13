@@ -74,7 +74,7 @@ flowchart TD
 - **影は要素に任せる（既定の算法だけ）**: 既定の `ThumbnailShadowPlan` は Avalonia の `BoxShadow` の実測値から作られており、`BoxShadow` に描かせれば 4 辺・4 隅がそのまま正しく出ます。
 - **差し替えた算法は帯を塗る**: `BoxShadow` は計画の値（色・ぼかし）しか受け取れないため、別の算法の帯は `ThumbnailShadowBandsView` が 1 画素の帯として塗ります（全 UI で同じ結果にするため）。
 - **要素は計算を持たない**: `ThumbnailTile` は計画の矩形をそのまま写します。 計算を要素へ置くと、UI ごとに並びがずれる原因になります。
-- **配置は計測のたびに解く**: `MeasureOverride` が `ResolveLayout` を呼ぶため、幅が確定した後の呼び直しは不要です（`Refresh()` は計測を伴わない変更に使います）。
+- **配置は計測のたびに解く**: `MeasureOverride` が `ResolveLayout` を呼ぶため、幅が確定した後の呼び直しは不要です（`RefreshLayout()` は計測を伴わない変更に使います）。
 
 ## 4. コンポーネント構成
 
@@ -120,7 +120,7 @@ classDiagram
         +SetImage(index, image)
         +SetCaption(index, caption)
         +ScrollToIndex(index)
-        +Refresh()
+        +RefreshLayout()
     }
     class ThumbnailPanel {
         +Layout ThumbnailLayoutResult
@@ -152,7 +152,7 @@ sequenceDiagram
     participant Presenter as ThumbnailPresenter
 
     Host->>Control: Add(image, caption, ...)
-    Host->>Control: Refresh()
+    Host->>Control: RefreshLayout()
     Control->>Presenter: ResolveLayout(幅, 画像の幅, 高さ)
     Control->>Panel: Layout = 結果
     Panel->>Panel: 子（ThumbnailTile）の矩形を割り当てる
@@ -163,7 +163,7 @@ sequenceDiagram
     Panel->>Panel: 各項目へ計画を適用（背景・影・画像・名前）
 ```
 
-1. `Refresh()` が配置を解き、`ThumbnailPanel` が子の矩形を割り当てます。
+1. `RefreshLayout()` が配置を解き、`ThumbnailPanel` が子の矩形を割り当てます。
 2. ポインターの移動は位置から添字へ変換し、ホバーの項目を切り替えます。
 3. 押下は選択、2 回押しは `ItemActivated` の通知になります。
 4. 各項目は自分の計画（背景・影・画像・名前）を適用します。
@@ -190,5 +190,5 @@ sequenceDiagram
 - **計画は 1 フレーム 1 回だけ解決する**: 描画のたびに解くと、状態の変化と表示がずれます。
 - **要素をヒット テストの対象にしない**: 影と画像の要素は `IsHitTestVisible` を false にし、入力はパネルが受けます。
 - **見た目の適用は計測フェーズで行う**: 配置フェーズで子の計測を無効化するとレイアウト サイクルになります。 項目の見た目は `ThumbnailPanel.MeasureOverride` で計測の前に適用します。
-- **明暗はフレームワークのテーマから読む**: `ActualThemeVariant` を描画のたびに読みます（ホストの指定は不要）。 `ActualThemeVariantChanged` で `Refresh()` を呼び、明暗で変わる色（ホバー・選択の背景）を選び直します。
+- **明暗はフレームワークのテーマから読む**: `ActualThemeVariant` を描画のたびに読みます（ホストの指定は不要）。 `ActualThemeVariantChanged` で `RefreshLayout()` を呼び、明暗で変わる色（ホバー・選択の背景）を選び直します。
 - **ログ**: 画像と項目数の変更は本コントロールが記録します（`Logger` / `LogPrefix`。 設定・外観の変更は提示層、選択の変更はコアが記録するため、本コントロールは重複して出力しません）。

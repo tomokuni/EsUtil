@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
+using EsUtil.Ui.WinForms.Thumbnail.Logging;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Logging;
@@ -238,7 +239,7 @@ public sealed class ThumbnailControl : ScrollableControl
             var previous = field;
             field = value;
             _log.LogSettingChangedTrace(nameof(ImageWidth), previous.ToString(System.Globalization.CultureInfo.InvariantCulture), value.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            Refresh();
+            RefreshLayout();
         }
     } = 96;
 
@@ -435,9 +436,8 @@ public sealed class ThumbnailControl : ScrollableControl
         }
     }
 
-    /// <summary>配置を解決し直す。</summary>
-    /// <summary>配置と見た目を解決し直す（基底の <see cref="Control.Refresh"/> は再描画だけのため、配置の解決も行う本メソッドで隠す）。</summary>
-    public new void Refresh() => InvalidateLayout();
+    /// <summary>配置と見た目を解決し直す（基底の <see cref="Control.Refresh"/> は再描画だけのため、配置も解き直す）。</summary>
+    public void RefreshLayout() => InvalidateLayout();
 
     /// <summary>項目を描画する。</summary>
     /// <param name="e">描画のイベント引数。</param>

@@ -54,7 +54,7 @@ WinForms 版のサムネイル一覧コントロールが提供する公開 API 
 | `SetImage(int index, EsReadOnlyBitmap? image)` | method | 項目の画像を差し替える（null は画像を消す）。 範囲外は何もしない |
 | `SetCaption(int index, string caption)` | method | 項目の名前を差し替える |
 | `ScrollToIndex(int index)` | method | 項目を表示領域へスクロールする |
-| `Refresh()` | method | 配置と見た目を解き直して描き直す（基底の `Control.Refresh` を隠し、配置の解決も行う） |
+| `RefreshLayout()` | method | 配置と見た目を解き直して描き直す（基底の `Control.Refresh` は再描画だけのため、配置も解き直す） |
 | `Logger` | property | ログの出力先（null は `NullLogger`）。 画像と項目数の変更を本コントロールが記録する。 同じロガーを提示層・コアへ渡す |
 | `LogPrefix` | property | ログの接頭辞（null または空白は既定値 `[Thumbnail]` へ戻す）。 コアと提示層のログの両方に適用する |
 
@@ -109,4 +109,4 @@ list.SetImage(index, image);
 - **画像の所有権はコントロールへ移ります**（渡した画像をホストが解放しないでください。 二重解放になります）。
 - **単体テストは `tests/` にあります**（検証の範囲と手順は [`../../.github/検証手順.md`](../../../.github/検証手順.md) を参照）。
 - **複数選択は提供しません**（単一選択だけです）。
-- **`Options` / `Appearance` の変更は自動で配置を解き直します**（`ImageWidth` も同じ）。 明示的に解き直したいときは `Refresh()` を呼びます。
+- **`Options` / `Appearance` の変更は自動で配置を解き直します**（`ImageWidth` も同じ）。 明示的に解き直したいときは `RefreshLayout()` を呼びます。

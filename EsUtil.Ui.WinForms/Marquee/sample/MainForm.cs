@@ -125,7 +125,7 @@ internal static class MainForm
 
             // 下地は敷かない（他 UI と同じ見た目にする。 文字だけを左上へ置く）
             var origin = new PointF((float)content.ClientRect.X + 12.0f, (float)content.ClientRect.Y + 12.0f);
-            e.Graphics.DrawString(text, overlayFont, Brushes.White, origin);
+            e.Context.DrawString(text, overlayFont, Brushes.White, origin);
         };
 
         // ── プロパティ設定（対象コントロールの公開プロパティ。 並びは他 UI と共通） ──

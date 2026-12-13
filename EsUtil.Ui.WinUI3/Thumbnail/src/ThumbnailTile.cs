@@ -141,7 +141,7 @@ internal sealed partial class ThumbnailTile : Grid
         else
         {
             // 文字色は有限（テーマの前色・強調色）であるため、同じ色のブラシを使い回す
-            _label.Foreground = SolidBrushCache.Get(plan.Label.ForegroundArgb);
+            _label.Foreground = SolidColorBrushCache.GetOrCreate(plan.Label.ForegroundArgb);
         }
     }
 

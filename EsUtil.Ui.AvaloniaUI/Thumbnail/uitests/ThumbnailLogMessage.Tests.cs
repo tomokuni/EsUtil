@@ -1,5 +1,6 @@
 using EsUtil.Platform.Core.Imaging;
 using Avalonia.Headless.XUnit;
+using EsUtil.Ui.AvaloniaUI.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
 using Xunit;
 

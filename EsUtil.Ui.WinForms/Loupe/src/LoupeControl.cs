@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using EsUtil.Ui.WinForms.Loupe.Logging;
 using static EsUtil.Feature.Loupe.LoupeCore.Limits;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
@@ -86,7 +87,7 @@ public sealed class LoupeControl : Control
 
     /// <summary>ルーペの描画完了を通知するイベント（描画面と描画計画を渡す）。</summary>
     /// <remarks>
-    /// 拡大画像の描画結果（<see cref="LoupeRenderedEventArgs.Graphics"/>）と描画計画を通知する。<br/>
+    /// 拡大画像の描画結果（<see cref="LoupeRenderedEventArgs.Context"/>）と描画計画を通知する。<br/>
     /// イベントは本コントロールの描画直後（同一フレーム内）に発火するため、ホスト側は<br/>
     /// イベント ハンドラー内で描画面へオーバーレイ（選択矩形の破線等）を追加描画できる。<br/>
     /// 描画位置の計算は <see cref="LoupeDrawPlan.CaptureTopLeft"/> と <see cref="LoupeDrawPlan.ZoomLevel"/> から求める。

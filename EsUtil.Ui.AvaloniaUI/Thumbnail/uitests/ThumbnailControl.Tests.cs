@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using EsUtil.Platform.Core.Imaging;
 using Avalonia.Themes.Fluent;
+using EsUtil.Ui.AvaloniaUI.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
 using Xunit;
 

@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
 
-namespace EsUtil.Ui.AvaloniaUI.Marquee;
+namespace EsUtil.Ui.MewUI.Marquee.Logging;
 
-/// <summary>選択矩形コントロール（Avalonia 版）が出力する LoggerMessage 定義（ソース生成ログ）。</summary>
+/// <summary>選択矩形コントロール（MewUI 版）が出力する LoggerMessage 定義（ソース生成ログ）。</summary>
 /// <remarks>
 /// 本コントロールは公開操作を提示層へ委譲するため、記録するのは<b>委譲した操作の例外</b>だけである<br/>
 /// （設定・入力・描画の記録はコア・提示層が単一所有する。 ログ規約 §6）。<br/>
@@ -24,7 +24,7 @@ internal static partial class MarqueeLogMessage
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
     /// <param name="operation">操作名（<c>nameof(操作)</c>）。</param>
     [LoggerMessage(LogLevel.Error, "{Prefix:l} {Operation:l} で例外が発生")]
-    private static partial void LogOperationErrorCore(this ILogger logger, Exception exception, string prefix, string operation);
+    private static partial void LogOperationErrorCore(this ILogger logger, string prefix, Exception exception, string operation);
 
     /// <summary>公開ファサードの操作で例外が発生したことを記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
@@ -32,5 +32,5 @@ internal static partial class MarqueeLogMessage
     /// <param name="operation">操作名（<c>nameof(操作)</c>）。</param>
     /// <remarks>公開ファサードが例外を集約して記録し、上位へ伝搬するために使う（[`例外処理規約.md`] §4）。</remarks>
     internal static void LogOperationError(this ILogger logger, Exception exception, string operation)
-        => logger.LogOperationErrorCore(exception, Prefix, operation);
+        => logger.LogOperationErrorCore(Prefix, exception, operation);
 }

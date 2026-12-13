@@ -1,6 +1,5 @@
 using EsUtil.Platform.Core.Geometry;
 using System.Numerics;
-using WinUIColor = Windows.UI.Color;
 using WinUIPoint = Windows.Foundation.Point;
 using WinUIRect = Windows.Foundation.Rect;
 using WinUISize = Windows.Foundation.Size;
@@ -21,7 +20,7 @@ namespace EsUtil.Ui.WinUI3.Interop;
 /// そのため本クラスは負のサイズを <b>0 へクランプ</b>する（座標 X / Y は保持される）。<br/>
 /// <br/>
 /// <b>XAML の値型は使わない</b>: 本クラスは WinRT の投影型（<c>Windows.Foundation</c>）だけを扱う<br/>
-/// （色は <see cref="WinUIColor"/>。 XAML のブラシは作らない）。
+/// （XAML のブラシは作らない）。
 /// </remarks>
 public static class EsGeometryInterop
 {
@@ -83,16 +82,4 @@ public static class EsGeometryInterop
     /// <param name="rect">変換元の矩形。</param>
     /// <returns>コアの矩形。</returns>
     public static EsRect ToEsRect(this WinUIRect rect) => new(rect.X, rect.Y, rect.Width, rect.Height);
-
-    /// <summary>コア色型を WinUI 3 の色型へ変換する。</summary>
-    /// <param name="color">変換元の色。</param>
-    /// <returns>WinUI 3 の色（ARGB はそのまま保持される）。</returns>
-    public static WinUIColor ToWinUIColor(this System.Drawing.Color color)
-        => WinUIColor.FromArgb(color.A, color.R, color.G, color.B);
-
-    /// <summary>WinUI 3 の色型をコア色型へ変換する。</summary>
-    /// <param name="color">変換元の色。</param>
-    /// <returns>コアの色（ARGB はそのまま保持される）。</returns>
-    public static System.Drawing.Color ToDrawingColor(this WinUIColor color)
-        => System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B);
 }

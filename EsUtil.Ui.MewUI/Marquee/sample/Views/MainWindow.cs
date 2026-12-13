@@ -150,7 +150,7 @@ internal static class MainWindow
             var text = content.FocusDipRect is { } focus
                 ? $"選択 {focus.Width:0} x {focus.Height:0}"
                 : "ドラッグで範囲を選択してください";
-            e.DrawText(text, content.ClientRect.X + 12, content.ClientRect.Y + 12, 14, 0xFFFFFFFF);
+            e.AddText(content.ClientRect.X + 12, content.ClientRect.Y + 12, text, 14, 0xFFFFFFFF);
         };
 
         // 矢印キーの nudge はフォーカスを必要とするため、クリックでフォーカスを与える

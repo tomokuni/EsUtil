@@ -125,7 +125,7 @@ loupe.Rendered += (_, e) =>
 {
     var content = e.Content;                       // 実際に使われた描画計画
     var plan = content;                            // in 引数へ渡すためローカルへ写す
-    MyOverlayPainter.Paint(e.Graphics, in plan);   // 描画面は物理ピクセル（1 ピクセル = ルーペ画像の 1 ピクセル）
+    MyOverlayPainter.Paint(e.Context, in plan);   // 描画面は物理ピクセル（1 ピクセル = ルーペ画像の 1 ピクセル）
 };
 ```
 
@@ -210,7 +210,7 @@ dotnet run --project EsUtil.Ui.WinForms/Loupe/sample/EsUtil.Ui.WinForms.Loupe.Sa
 | `EsUtil.Ui.WinForms/Loupe/src/LoupeControl.cs` | コントロール（プロパティ・描画の入口・DPI 追従） |
 | `EsUtil.Ui.WinForms/Loupe/src/LoupeGraphicsPainter.cs` | 描画計画を GDI+ へ写す描画実装 |
 | `EsUtil.Ui.WinForms/Loupe/src/LoupeRenderedEventArgs.cs` | 描画完了の通知 |
-| `EsUtil.Ui.WinForms/Loupe/src/LoupeLogMessage.cs` | ログ定義（本プロジェクトが所有する拡大元画像の変更・描画の例外） |
+| `EsUtil.Ui.WinForms/Loupe/src/Logging/LoupeLogMessage.cs` | ログ定義（本プロジェクトが所有する拡大元画像の変更・描画の例外） |
 | `EsUtil.Ui.WinForms/Loupe/src/Internal/` | 複製した内部ヘルパー（DPI の換算・画像変換・幾何変換・ラベルの文字） |
 | `EsUtil.Ui.WinForms/Loupe/tests/EsUtil.Ui.WinForms.Loupe.Tests.csproj` | 単体テスト |
 | `EsUtil.Ui.WinForms/Loupe/uitests/` | 手動確認書（`SPEC_ManualTest.md`） |

@@ -189,7 +189,7 @@ EsUtil.Ui.MewUI/Thumbnail/
 │   ├── ThumbnailViewport.cs                       # 可視範囲とスクロール
 │   ├── ThumbnailTile.cs                           # 項目の要素（内部型）
 │   ├── Internal/                                  # 画像の結び付けと塗り（MewUI の型への写し）
-│   └── ThumbnailLogMessage.cs / ThumbnailActivatedEventArgs.cs
+│   └── Logging/ThumbnailLogMessage.cs / ThumbnailActivatedEventArgs.cs
 ├── docs/                                          # SPEC_API.md / SPEC_System.md
 ├── sample/                                        # サンプルアプリ（sample/README.md 参照）
 ├── tests/                                         # 単体テスト

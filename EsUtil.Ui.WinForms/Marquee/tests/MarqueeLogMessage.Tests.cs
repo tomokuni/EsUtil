@@ -1,3 +1,4 @@
+using EsUtil.Ui.WinForms.Marquee.Logging;
 using Microsoft.Extensions.Logging;
 using Xunit;
 

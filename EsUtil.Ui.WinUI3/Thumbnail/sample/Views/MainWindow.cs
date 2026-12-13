@@ -98,7 +98,7 @@ public sealed class MainWindow : Window
                     ("先頭の画像を差し替える", () => _thumbnails.SetImage(0, EsReadOnlyBitmap.FromBitmap(_images[0]))),
                     ("先頭の画像を消す（SetImage(null)）", () => _thumbnails.SetImage(0, null)),
                     ("0 件にする（ClearItems）", ClearAllItems),
-                    ("解決し直す（Refresh）", () => _thumbnails.Refresh()),
+                    ("解決し直す（RefreshLayout）", () => _thumbnails.RefreshLayout()),
                     ("先頭の矩形を状態へ（SlotBounds）", ShowSlotBounds),
                     ("可視範囲を状態へ（VisibleRange）", ShowVisibleRange),
                     ("提示層の状態を出す（Presentation）", ShowPresentation)),
@@ -164,7 +164,7 @@ public sealed class MainWindow : Window
         {
             appearance = value;
             _thumbnails.Appearance = value;
-            _thumbnails.Refresh();
+            _thumbnails.RefreshLayout();
         }
     }
 

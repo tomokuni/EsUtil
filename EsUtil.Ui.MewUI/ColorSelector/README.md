@@ -182,7 +182,7 @@ EsUtil.Ui.MewUI/ColorSelector/
 │   ├── ColorSelectorTabSpec.cs                     # 一覧の 1 タブ（題名・識別子・列数・項目。 internal）
 │   ├── ColorSelectorCustomTab.cs                   # 利用者が追加するタブ
 │   ├── ColorSelectorCustomColor.cs                 # カスタム タブの 1 色
-│   └── ColorSelectorLogMessage.cs                  # ログ定義（LoggerMessage ソース生成）
+│   └── Logging/ColorSelectorLogMessage.cs          # ログ定義（LoggerMessage ソース生成）
 ├── docs/                                          # SPEC_API.md / SPEC_System.md
 ├── sample/                                        # サンプルアプリ（sample/README.md 参照）
 ├── tests/                                         # 単体テスト（ウィンドウ不要の範囲）

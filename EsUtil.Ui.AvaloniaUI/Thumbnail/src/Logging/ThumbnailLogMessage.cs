@@ -1,10 +1,10 @@
-using EsUtil.Platform.Core.Imaging;
 using System.Globalization;
+using EsUtil.Platform.Core.Imaging;
 using Microsoft.Extensions.Logging;
 
-namespace EsUtil.Ui.WinUI3.Thumbnail;
+namespace EsUtil.Ui.AvaloniaUI.Thumbnail.Logging;
 
-/// <summary>サムネイル一覧（WinUI 3 版）が出力する LoggerMessage 定義（ソース生成ログ）。</summary>
+/// <summary>サムネイル一覧（Avalonia 版）が出力する LoggerMessage 定義（ソース生成ログ）。</summary>
 /// <remarks>
 /// <b>本アセンブリが単一所有する値</b>: 一覧へ渡された画像（<see cref="ThumbnailControl.SetImage"/>）と項目数は<br/>
 /// コントロール固有の概念であり、「差し替わった」ことを知っているのは本層だけである（記録も同じ層が担う。 ログ規約 §6）。<br/>
@@ -64,11 +64,7 @@ internal static partial class ThumbnailLogMessage
     /// <param name="name">設定名（項目の位置を含む名前）。</param>
     /// <param name="oldValue">変更前の画像（未設定は null）。</param>
     /// <param name="newValue">変更後の画像（未設定は null）。</param>
-    /// <remarks>
-    /// LogLevel: Trace（一覧の項目ごとに繰り返されるため。 規則の所有者は <c>.github/ログ規約.md</c> §2）。<br/>
-    /// 「別のインスタンスに差し替わったか」の判断（参照の同一性）を本メソッドが単一所有する。<br/>
-    /// 寸法はコアの画像（<see cref="EsReadOnlyBitmap"/>）が破棄済みでも取得できる（幾何は破棄で失われない）。
-    /// </remarks>
+    /// <remarks>LogLevel: Trace（一覧の項目ごとに繰り返されるため。 規則の所有者は <c>.github/ログ規約.md</c> §2）。<br/>「別のインスタンスに差し替わったか」の判断（参照の同一性）を本メソッドが単一所有する。</remarks>
     internal static void LogImageChanged(this ILogger logger, string name, EsReadOnlyBitmap? oldValue, EsReadOnlyBitmap? newValue)
     {
         if (ReferenceEquals(oldValue, newValue) || !logger.IsEnabled(LogLevel.Trace))

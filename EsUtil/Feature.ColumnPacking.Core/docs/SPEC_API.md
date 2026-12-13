@@ -34,7 +34,7 @@
 | --- | --- |
 | `ColumnPacker(IReadOnlyList<(double Width, double Height)> items, (double Row, double Column) space, int columnLimit)` | アイテム・行間と列間の余白・列数の上限を渡して生成します。 |
 | `(double UsedWidth, double MinHeight) Solve(double widthLimit)` | 幅の上限を渡して解きます。 `UsedWidth` は実際に使った幅、`MinHeight` は最小化された最大列高さです。 |
-| `bool IsValidWidth(double widthLimit)` | 幅の上限が「最も広いアイテム + 余白」を下回るか（＝1 列でしか並べられないか）を返します。 |
+| `bool ExceedsWidthLimit(double widthLimit)` | 幅の上限が最も広いアイテムの幅を下回るか（＝1 列でしか並べられないか）を返します。 |
 | `(double UsedWidth, double MinHeight) SolveSingleColumnLayout()` | 1 列で並べたときの結果を返します。 |
 | `void VerifyLayoutResult(double widthLimit)` | 直前の結果が幅の上限と単列配置の条件を満たすか検証します。 満たさない場合は例外を送出します。 |
 | `(double UsedWidth, double MinHeight) GetLastResult()` | 直前の結果を返します。 |
@@ -64,7 +64,7 @@
 | `BinarySearchOptions(double Epsilon = 1e-3, int MaxIterations = 100, double LowerBoundRatio = 0.95)` | 収束の許容誤差・最大反復回数・下限の比率を指定します。 |
 | `Default` | 既定値（`1e-3` / `100` / `0.95`）の共有インスタンスです。 |
 | `Epsilon` / `MaxIterations` / `LowerBoundRatio` | 各値です。 |
-| `void IsValid()` | 値が範囲内か検証します（範囲外は `ArgumentOutOfRangeException`）。 |
+| `void Validate()` | 値が範囲内か検証します（範囲外は `ArgumentOutOfRangeException`）。 |
 
 ### 2.4 `ColumnPacker.MetadataKey`
 

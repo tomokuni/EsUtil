@@ -80,7 +80,7 @@ internal sealed class LayoutStrategyFactory(
         {
             // 新しいオプションを設定し、BinarySearch Strategy をリセットする
             _bSearchOptions = value;
-            value.IsValid();
+            value.Validate();
 
             // BinarySearchLayoutStrategy をリセット（新しい Options を反映させる）
             _binarySearchStrategy = null;

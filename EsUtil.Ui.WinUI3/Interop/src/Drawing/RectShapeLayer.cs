@@ -62,7 +62,7 @@ public sealed partial class RectShapeLayer : Canvas
             rectangle.Height = item.Bounds.Height;
 
             // 色は有限（枠・ハンドル・暗転）であるため、同じ色のブラシを使い回す
-            rectangle.Fill = SolidBrushCache.Get(item.Color);
+            rectangle.Fill = SolidColorBrushCache.GetOrCreate(item.Color);
             rectangle.Visibility = Visibility.Visible;
         }
     }
@@ -87,7 +87,7 @@ public sealed partial class RectShapeLayer : Canvas
             border.Width = item.Bounds.Width;
             border.Height = item.Bounds.Height;
             border.CornerRadius = new CornerRadius(Math.Max(0, item.CornerRadius));
-            border.Background = SolidBrushCache.Get(item.Color);
+            border.Background = SolidColorBrushCache.GetOrCreate(item.Color);
             border.Visibility = Visibility.Visible;
         }
     }

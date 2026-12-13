@@ -116,8 +116,8 @@ marquee.LoupePositionMoved += (_, e) => Console.WriteLine($"追従位置: {e.Poi
 // 5. 描画完了イベントで付加情報（操作ラベル等）を描く
 marquee.Rendered += (_, e) =>
 {
-    // e.Graphics は DPI の拡大が適用済みのため、DIP 座標で描ける
-    e.Graphics.DrawString("ドラッグで範囲を選択", Font, Brushes.White, 12f, 12f);
+    // e.Context は DPI の拡大が適用済みのため、DIP 座標で描ける
+    e.Context.DrawString("ドラッグで範囲を選択", Font, Brushes.White, 12f, 12f);
 };
 
 // 6. 外部状態から選択を復元する（境界外は自動でクリップされる）
@@ -243,7 +243,7 @@ EsUtil.Ui.WinForms/Marquee/
 │   ├── MarqueeControl.cs                     # 公開 API・入力の受付・描画の起動
 │   ├── MarqueeGraphicsPainter.cs             # 描画計画を GDI+ の描画面へ写す
 │   ├── MarqueePointEventArgs.cs / SelectionRectEventArgs.cs / MarqueeRenderedEventArgs.cs
-│   └── MarqueeLogMessage.cs
+│   └── Logging/MarqueeLogMessage.cs
 ├── docs/                                     # SPEC_API.md / SPEC_System.md
 ├── sample/                                   # サンプルアプリ（sample/README.md 参照）
 ├── tests/                                    # 単体テスト（GDI+ の画素を検査）

@@ -30,7 +30,7 @@
 - [9. ログ](#9-ログ)
   - [9.1 ログ定義一覧](#91-ログ定義一覧)
     - [9.1.1 機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`）](#911-機能アセンブリesutilfeaturemarqueeloggingmarqueelogmessage)
-    - [9.1.2 本 UI 層（`EsUtil.Ui.AvaloniaUI.Marquee.MarqueeLogMessage`）](#912-本-ui-層esutiluiavaloniauimarqueemarqueelogmessage)
+    - [9.1.2 本 UI 層（`EsUtil.Ui.AvaloniaUI.Marquee.Logging.MarqueeLogMessage`）](#912-本-ui-層esutiluiavaloniauimarqueeloggingmarqueelogmessage)
 
 ---
 
@@ -332,7 +332,7 @@ sequenceDiagram
 
 ## 9. ログ
 
-ログ定義は機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`、`EsUtil/Feature.Marquee.Core/src/Logging/MarqueeLogMessage.cs`。 コアと提示層で共有）と、本 UI 層（`EsUtil.Ui.AvaloniaUI.Marquee.MarqueeLogMessage`）が持つ
+ログ定義は機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`、`EsUtil/Feature.Marquee.Core/src/Logging/MarqueeLogMessage.cs`。 コアと提示層で共有）と、本 UI 層（`EsUtil.Ui.AvaloniaUI.Marquee.Logging.MarqueeLogMessage`）が持つ
 （入力の判断に伴うログは UI から出せず、後から出すと行の順序が変わるため）。 本 UI 層の定義は**本コントロールの公開操作を委譲した際の例外の記録（`LogOperationError`）だけ**である
 （通常ホイールのスクロールは、スクロールの実行をホスト（連携 `ScrollViewer` 等）へ委ねるため、本コントロールは記録しない）。
 各メソッドは `this ILogger` 第一引数で定義し、呼び出し側では logger 引数を省略する。 未設定（null）の場合は `NullLogger` で無出力。
@@ -356,7 +356,7 @@ sequenceDiagram
 | `Information` | `MarqueeLogMessage.LogSettingChanged` | 設定値の変更（変更前後。 変化した項目だけ） |
 | `Information` | `MarqueeLogMessage.LogAppearanceChanged` | 外観（色・フォントサイズ・枠線の太さ・表示可否）の変更（変化した項目だけ） |
 
-#### 9.1.2 本 UI 層（`EsUtil.Ui.AvaloniaUI.Marquee.MarqueeLogMessage`）
+#### 9.1.2 本 UI 層（`EsUtil.Ui.AvaloniaUI.Marquee.Logging.MarqueeLogMessage`）
 
 | レベル | メソッド | 出力内容 |
 | --- | --- | --- |

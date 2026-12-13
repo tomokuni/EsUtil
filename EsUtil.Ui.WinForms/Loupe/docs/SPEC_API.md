@@ -146,7 +146,7 @@ if (layout.Position is { } position)
 loupe.Rendered += (_, e) =>
 {
     var plan = e.Content;
-    PaintOverlay(e.Graphics, in plan);
+    PaintOverlay(e.Context, in plan);
 };
 
 // 描画計画を差し替える（矩形の並びで表せる装飾とラベルの文言・位置）
@@ -162,7 +162,7 @@ loupe.DrawPlanResolver = static plan => plan with { CrosshairPixelRects = [new E
 | `ResolveLayout` の引数と戻り値 | DIP | 親領域のサイズと表示レイアウト（配置はホストが `ToClientPixel` で換算します） |
 | `LoupeDrawPlan.ClientPixelRect` / `CrosshairPixelRects` / `BorderPixelRects` | 物理ピクセル | 描画面の座標（`ScaleDipToPixel` で DIP から換算できます） |
 | `LoupeDrawPlan.Label` の `DipRect` | DIP | 描画層が物理ピクセルへ換算して描きます（`ClientToPixelScaling`） |
-| `LoupeRenderedEventArgs.Graphics` | 物理ピクセル | 描き込み先の描画面（`1` ピクセル = ルーペ画像の `1` ピクセル） |
+| `LoupeRenderedEventArgs.Context` | 物理ピクセル | 描き込み先の描画面（`1` ピクセル = ルーペ画像の `1` ピクセル） |
 
 ## 7. 制限事項
 

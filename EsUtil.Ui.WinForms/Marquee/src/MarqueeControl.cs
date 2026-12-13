@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using EsUtil.Ui.WinForms.Marquee.Logging;
 using EsUtil.Feature.Marquee.Core.Contract;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
@@ -339,6 +340,14 @@ public sealed class MarqueeControl : Control
     /// <value>選択矩形（対象座標）。 未選択時は 0x0 の空矩形。</value>
     /// <remarks>描画のたびに参照されるため、スナップショットの生成を伴わない軽量なプロパティとする。</remarks>
     public EsRect SelectionSourceRect => _marquee.SelectionSourceRect;
+
+    /// <summary>ポインターが本コントロールの上にあるかどうかを取得する。</summary>
+    /// <value>ポインターが上にある場合は true。</value>
+    /// <remarks>
+    /// WinForms の <see cref="Control"/> は同じ状態を持たないため、ポインターの進入・退出から保持する。<br/>
+    /// 他の UI 版ではフレームワークが持つ同じ意味の値（<c>IsPointerOver</c> / <c>IsMouseOver</c>）を使う。
+    /// </remarks>
+    public bool IsPointerOver => _isPointerOver;
 
     /// <summary>描画計画を GDI+ の描画面へ描く（計画どおりに描く）。</summary>
     /// <param name="graphics">描画先（計画と同じ座標系であること）。 null 不可。</param>

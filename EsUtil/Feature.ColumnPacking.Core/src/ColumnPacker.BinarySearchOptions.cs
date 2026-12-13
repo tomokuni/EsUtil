@@ -46,23 +46,23 @@ public partial class ColumnPacker
         /// <summary><b>オプション設定の妥当性を検証します</b></summary>
         /// <remarks>
         /// 【処理フロー】<br/>
-        /// 1. Epsilon が正の値かチェック<br/>
+        /// 1. Epsilon が正の有限値かチェック<br/>
         /// 2. MaxIterations が正の値かチェック<br/>
-        /// 3. LowerBoundRatio が正の値かチェック<br/>
+        /// 3. LowerBoundRatio が正の有限値かチェック<br/>
         /// <br/>
         /// 【注意点】<br/>
-        /// 無効な場合、ArgumentException をスロー。<br/>
+        /// 無効な場合、ArgumentOutOfRangeException をスロー。<br/>
         /// </remarks>
-        /// <exception cref="ArgumentException">オプションが無効な場合</exception>
-        public void IsValid()
+        /// <exception cref="ArgumentOutOfRangeException">オプションが正の有限値でない場合</exception>
+        public void Validate()
         {
             // オプション設定の妥当性
             if (!Helper.IsPositiveFinite(Epsilon))
-                throw new ArgumentException("CurrentBinarySearchOptions.Epsilon must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(Epsilon), Epsilon, "CurrentBinarySearchOptions.Epsilon must be positive.");
             if (!Helper.IsPositiveFinite(MaxIterations))
-                throw new ArgumentException("CurrentBinarySearchOptions.MaxIterations must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(MaxIterations), MaxIterations, "CurrentBinarySearchOptions.MaxIterations must be positive.");
             if (!Helper.IsPositiveFinite(LowerBoundRatio))
-                throw new ArgumentException("CurrentBinarySearchOptions.LowerBoundRatio must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(LowerBoundRatio), LowerBoundRatio, "CurrentBinarySearchOptions.LowerBoundRatio must be positive.");
         }
 
     }

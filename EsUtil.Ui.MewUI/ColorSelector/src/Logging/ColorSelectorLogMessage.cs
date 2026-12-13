@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace EsUtil.Ui.MewUI.ColorSelector;
+namespace EsUtil.Ui.MewUI.ColorSelector.Logging;
 
 /// <summary>色選択コントロール（MewUI 版）が出力する LoggerMessage 定義（ソース生成ログ）。</summary>
 /// <remarks>

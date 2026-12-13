@@ -189,7 +189,7 @@ EsUtil.Ui.AvaloniaUI/Thumbnail/
 │   ├── ThumbnailControl.cs                        # 公開 API（ScrollViewer 派生）と描画計画の解決
 │   ├── ThumbnailTile.cs                           # 項目の要素（内部型）
 │   ├── ThumbnailShadowBandsView.cs                # 差し替えた影の計画を帯として塗る要素
-│   └── ThumbnailLogMessage.cs / ThumbnailActivatedEventArgs.cs
+│   └── Logging/ThumbnailLogMessage.cs / ThumbnailActivatedEventArgs.cs
 ├── docs/                                          # SPEC_API.md / SPEC_System.md
 ├── sample/                                        # サンプルアプリ（sample/README.md 参照）
 └── uitests/                                      # UI 操作テストと手動確認書（SPEC_ManualTest.md）

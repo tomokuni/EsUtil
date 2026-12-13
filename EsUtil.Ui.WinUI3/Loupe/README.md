@@ -205,7 +205,7 @@ EsUtil.Ui.WinUI3/Loupe/
 │   ├── EsUtil.Ui.WinUI3.Loupe.csproj  # net10.0-windows10.0.17763.0 / WinUI 3
 │   ├── LoupeControl.cs             # Canvas 派生のコントロール（計画を要素と画像へ写す）
 │   ├── LoupeRenderedEventArgs.cs   # 描画完了の通知（キャンバスと描画計画）
-│   ├── LoupeLogMessage.cs          # 画像の差し替え・描画例外のログ定義
+│   ├── Logging/LoupeLogMessage.cs  # 画像の差し替え・描画例外のログ定義
 │   └── Internal/                   # 描画の補助（スケーリングの解決）
 ├── tests/
     ├── EsUtil.Ui.WinUI3.Loupe.Tests.csproj
