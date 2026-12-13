@@ -10,21 +10,25 @@
 
 ## 2. 規約の一覧（主題ごとの所有者）
 
+**汎用の規則（複数のリポジトリで同じ内容を使う規範）は `.github/standards/` が所有者であり、正本は本リポジトリである**（他リポジトリへは `.github/verify/syncStandards.ps1 -Target` で配る。 規則は [`standards/README.md`](standards/README.md)）。 次の表の 5 文書は、**汎用部分を `standards/` へ委ね、このリポジトリ固有の差分だけを持つ**。
+
 | 主題 | 所有者 |
 | --- | --- |
-| コーディング（設計原則・記述スタイル・型設計・性能・非同期/UI・コメント・文章作法） | [`コーディング規約.md`](コーディング規約.md) |
+| コーディング（設計原則・記述スタイル・型設計・性能・非同期/UI・コメント・文章作法） | 汎用: [`standards/coding.md`](standards/coding.md) / 固有: [`コーディング規約.md`](コーディング規約.md) |
 | 命名（名前空間・フォルダ・ファイル・型・メンバー・ログ名・テスト名・用語） | [`命名規約.md`](命名規約.md) |
-| テスト（xUnit v3・構造・網羅・ヘルパー・実行） | [`テスト規約.md`](テスト規約.md) |
+| テスト（xUnit v3・構造・網羅・ヘルパー・実行） | 汎用: [`standards/testing.md`](standards/testing.md) / 固有: [`テスト規約.md`](テスト規約.md) |
 | ログ（レベル・接頭辞・所有者・書式・定義） | [`ログ規約.md`](ログ規約.md) |
-| ドキュメント（README / SPEC_API / SPEC_System の役割・配置・更新・記載範囲） | [`ドキュメント規約.md`](ドキュメント規約.md) |
+| ドキュメント（README / SPEC_API / SPEC_System の役割・配置・更新・記載範囲） | 汎用: [`standards/documentation.md`](standards/documentation.md) / 固有: [`ドキュメント規約.md`](ドキュメント規約.md) |
 | 依存関係（パッケージ参照の許可範囲・層構造） | [`依存関係.md`](依存関係.md) |
 | ビルド設定（MSBuild プロパティ・TFM・パッケージ出力） | [`ビルド設定規約.md`](ビルド設定規約.md) |
-| 例外処理（送出・捕捉・翻訳） | [`例外処理規約.md`](例外処理規約.md) |
+| 例外処理（送出・捕捉・翻訳） | 汎用: [`standards/exceptions.md`](standards/exceptions.md) / 固有: [`例外処理規約.md`](例外処理規約.md) |
 | コミット（メッセージ・ブランチ・タグ・版の上げ方） | [`コミット規約.md`](コミット規約.md) |
-| リファクタリングの指針（よくある指摘） | [`リファクタリング指針.md`](リファクタリング指針.md) |
+| リファクタリングの指針（よくある指摘） | 汎用: [`standards/refactoring.md`](standards/refactoring.md) / 固有: [`リファクタリング指針.md`](リファクタリング指針.md) |
 | 検証（ビルド・テスト・走査の手順と合否基準） | [`検証手順.md`](検証手順.md) |
 | 開発の進め方（前提・ビルド・変更の種類ごとの手順） | [`開発手順.md`](開発手順.md) |
 | 層の帰属（Core / Presenter / UI のどれに置くか） | [`../EsUtil/README.md`](../EsUtil/README.md) |
+
+**スキル（手順だけを持つ。 規則は上表が持つ）**: `.github/skills/dotnet-library-add-control` / `.github/skills/dotnet-library-layer-placement` / `.github/skills/dotnet-library-verify`。
 
 ## 3. GitHub Copilot の動作に関する指示
 
