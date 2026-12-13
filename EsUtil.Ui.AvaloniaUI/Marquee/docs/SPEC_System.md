@@ -296,7 +296,7 @@ sequenceDiagram
     Ses->>Stt: Port 設定
 
     AP->>Ctl: マウス押下（PointerPressed）
-    Ctl->>Fac: Press(対象座標, clickCount)
+    Ctl->>Fac: HandlePointerPressed(対象座標, clickCount)
     Fac->>Ses: Press
     Ses->>Stt: HitTest / StartNewSelection / StartDrag
     Fac-->>Ctl: 効果（フォーカス・キャンセル・再描画）を IMarqueeEffects 経由で適用
@@ -304,13 +304,13 @@ sequenceDiagram
     Ctl-->>AP: SelectionStarted / SelectionChanged
 
     AP->>Ctl: マウス移動（PointerMoved）
-    Ctl->>Fac: Move(対象座標)
+    Ctl->>Fac: HandlePointerMoved(対象座標)
     Fac->>Ses: Move
     Ses->>Stt: UpdateDrag
     Ctl-->>AP: SelectionChanged / LoupePositionMoved
 
     AP->>Ctl: マウス解放（PointerReleased）
-    Ctl->>Fac: Release(対象座標)
+    Ctl->>Fac: HandlePointerReleased(対象座標)
     Fac->>Ses: Release
     Ses->>Stt: EndDrag（確定 or キャンセル判定）
     Ctl-->>AP: SelectionCompleted / SelectionCancelled

@@ -196,22 +196,22 @@ sequenceDiagram
 
     User->>C: 左ボタン押下
     C->>C: クライアント座標を対象座標へ変換する
-    C->>P: Press(対象座標, クリック数)
-    P->>Core: Press(対象座標, クリック数)
+    C->>P: HandlePointerPressed(対象座標, クリック数)
+    P->>Core: HandlePointerPressed(対象座標, クリック数)
     Core-->>C: 効果（フォーカス・キャプチャ・カーソル・再描画）
     Core-->>C: 通知（SelectionStarted）
     C-->>User: SelectionStarted イベント
 
     User->>C: マウス移動
-    C->>P: Move(対象座標)
-    P->>Core: Move(対象座標)
+    C->>P: HandlePointerMoved(対象座標)
+    P->>Core: HandlePointerMoved(対象座標)
     Core-->>C: 効果（再描画）
     Core-->>C: 通知（SelectionChanged）
     C-->>User: SelectionChanged イベント
 
     User->>C: 左ボタン解放
-    C->>P: Release(対象座標)
-    P->>Core: Release(対象座標)
+    C->>P: HandlePointerReleased(対象座標)
+    P->>Core: HandlePointerReleased(対象座標)
     Core-->>C: 効果（キャプチャ解放・カーソル・再描画）
     Core-->>C: 通知（SelectionCompleted）
     C-->>User: SelectionCompleted イベント

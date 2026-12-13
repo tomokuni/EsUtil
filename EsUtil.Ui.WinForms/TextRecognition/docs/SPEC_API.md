@@ -47,8 +47,8 @@
 | `RefreshAvailability()` | `TextRecognitionAvailability` | - | エンジンの可用性を測り直す。 |
 | `Measure(text, fontSize)` | `TextRecognitionTextMetrics` | - | `ITextRecognitionTextMeasurer` の実装。 描画と同じ仕組みで文字の実寸と文字の境界の位置を測る。 |
 | `ImageDisplayRect` | `EsRect` | `空` | 画像の表示矩形（DIP）。 `Source` と組で使う。 |
-| `BackgroundColor` | `Color` | `SystemColors.Control` | 画像の外側を埋める色。 |
-| `BaseFont` | `Font` | `Control.DefaultFont` | 文字の大きさの基準にするフォント。 |
+| `BackColor` | `Color` | `SystemColors.Control` | 画像の外側を埋める色（基底の `Control.BackColor`）。 |
+| `Font` | `Font` | `Control.DefaultFont` | 文字の大きさの基準にするフォント（基底の `Control.Font`。 変えると行ごとのフォントを作り直す）。 |
 
 **描画の順序**は計画が定めます（角丸ハイライト → 選択ハイライト → 枠線 → 文字）。 選択ハイライトは OS または UI の既定色を使います。 文字は基本の元文字サイズを基準にし、ハイライトへ収まらない場合だけ縮小します。 文字は計画の `TextX` / `TextY` から描きます（UI 側で中央へ寄せません）。 **画像の位置以外は覆いません**。
 
