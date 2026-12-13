@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Ui.WinForms.Thumbnail.Logging;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
 using Xunit;

@@ -189,7 +189,7 @@ EsUtil.Ui.WinUI3/Thumbnail/
 │   ├── ThumbnailControl.cs                        # 公開 API（Grid 派生）と描画計画の解決
 │   ├── ThumbnailTile.cs                           # 項目の要素（内部型）
 │   ├── Internal/                                  # 描画層（ThumbnailVisualLayer）と画像のキャッシュ
-│   └── ThumbnailLogMessage.cs / ThumbnailActivatedEventArgs.cs
+│   └── Logging/ThumbnailLogMessage.cs / ThumbnailActivatedEventArgs.cs
 ├── docs/                                          # SPEC_API.md / SPEC_System.md
 ├── sample/                                        # サンプルアプリ（sample/README.md 参照）
 ├── tests/                                         # 単体テスト

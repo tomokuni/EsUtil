@@ -23,6 +23,7 @@ UI フレームワーク非依存の値型と抽象は `EsUtil.Platform.Core` �
 | --- | --- |
 | `EsKeyInterop` | `EsKey` ↔ `Aprillz.MewUI.Key`（名前で解決し、未定義値は `None`） |
 | `EsGeometryInterop` | `EsPoint` / `EsSize` / `EsRect` と整数版 ↔ MewUI の幾何型 |
+| `ColorInterop` | `System.Drawing.Color` ↔ MewUI の色型 |
 | `EsWindowStateInterop` | `EsWindowState` ↔ MewUI のウィンドウ状態 |
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ MewUI のウィンドウ ハンドル |
 | `EsWindowPlacementMath`（コア） | 設定の物理ピクセル ↔ MewUI の DIP の換算 |

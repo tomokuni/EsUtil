@@ -24,6 +24,7 @@ UI フレームワーク非依存の値型と抽象は `EsUtil.Platform.Core` �
 | --- | --- |
 | `EsKeyInterop` | `EsKey` ↔ `Windows.System.VirtualKey`（名前で解決し、未定義値は `None`） |
 | `EsGeometryInterop` | `EsPoint` / `EsSize` / `EsRect` と整数版 ↔ WinRT の幾何型 |
+| `ColorInterop` | `System.Drawing.Color` ↔ WinRT の色型 |
 | `EsWindowStateInterop` | `EsWindowState` ↔ WinUI 3 のウィンドウ状態 |
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ WinUI 3 のウィンドウ ハンドル |
 | `OverlayWindowPlacer` | 撮影用オーバーレイ ウィンドウを対象の矩形へ配置する |

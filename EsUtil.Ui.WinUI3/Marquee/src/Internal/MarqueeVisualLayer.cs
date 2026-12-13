@@ -135,7 +135,7 @@ internal sealed partial class MarqueeVisualLayer : Canvas
                 element.FontSize = overlay.FontSize;
             }
 
-            var foreground = SolidBrushCache.Get(MarqueeShapePlan.ToArgb(overlay.Color));
+            var foreground = SolidColorBrushCache.GetOrCreate(MarqueeShapePlan.ToArgb(overlay.Color));
             if (!ReferenceEquals(element.Foreground, foreground))
             {
                 element.Foreground = foreground;
@@ -194,7 +194,7 @@ internal sealed partial class MarqueeVisualLayer : Canvas
                 border.Height = label.DipRect.Height;
             }
 
-            var background = SolidBrushCache.Get(MarqueeShapePlan.ToArgb(label.BackgroundColor));
+            var background = SolidColorBrushCache.GetOrCreate(MarqueeShapePlan.ToArgb(label.BackgroundColor));
             if (!ReferenceEquals(border.Background, background))
             {
                 border.Background = background;
@@ -210,7 +210,7 @@ internal sealed partial class MarqueeVisualLayer : Canvas
                 text.FontSize = label.FontSize;
             }
 
-            var foreground = SolidBrushCache.Get(MarqueeShapePlan.ToArgb(label.TextColor));
+            var foreground = SolidColorBrushCache.GetOrCreate(MarqueeShapePlan.ToArgb(label.TextColor));
             if (!ReferenceEquals(text.Foreground, foreground))
             {
                 text.Foreground = foreground;

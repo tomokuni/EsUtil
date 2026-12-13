@@ -51,7 +51,7 @@ public class ThumbnailPaintTests
         control.Add(null, "a");
         using var image = EsReadOnlyBitmap.Create(64, 48, Color.FromArgb(255, 255, 0, 0));
         control.SetImage(0, image);
-        control.Refresh();
+        control.RefreshLayout();
 
         var red = CountPixels(control, 400, 300, static pixel => pixel.R > 200 && pixel.G < 60 && pixel.B < 60);
 
@@ -66,7 +66,7 @@ public class ThumbnailPaintTests
     {
         using var control = new ThumbnailControl { ImageWidth = 96, Width = 400, Height = 300 };
         control.Add(null, "a");
-        control.Refresh();
+        control.RefreshLayout();
 
         // 画像の所有権は移動しない（一覧は表示用の複製を持つ）
         using var red = EsReadOnlyBitmap.Create(64, 48, Color.FromArgb(255, 255, 0, 0));

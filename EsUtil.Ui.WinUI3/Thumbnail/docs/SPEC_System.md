@@ -125,7 +125,7 @@ classDiagram
         +SetImage(index, image)
         +SetCaption(index, caption)
         +ScrollToIndex(index)
-        +Refresh()
+        +RefreshLayout()
     }
     class ThumbnailTile {
         +Caption string
@@ -153,7 +153,7 @@ sequenceDiagram
     participant Panel as ThumbnailCanvas
 
     Host->>Control: Add(image, caption, ...)
-    Host->>Control: Refresh()
+    Host->>Control: RefreshLayout()
     Control->>Presenter: ResolveLayout(幅, 画像の幅, 高さ)
     Control->>Panel: 寸法 = 内容の寸法（計測で返す）
     Control->>Panel: 各項目の矩形を割り当てる
@@ -162,7 +162,7 @@ sequenceDiagram
     Control->>Panel: 項目へ計画を適用（再描画）
 ```
 
-1. `Refresh()` が配置を解き直し、内側のパネルが内容の寸法と各項目の矩形を決めます。
+1. `RefreshLayout()` が配置を解き直し、内側のパネルが内容の寸法と各項目の矩形を決めます。
 2. ポインターの移動は位置から添字へ変換し、ホバーを切り替えます。
 3. 押下は選択、2 回押しは `ItemActivated` の通知になります。
 4. スクロールは内側の `ScrollViewer` が行い、`ViewChanged` を `ScrollChanged` として通知します。
@@ -184,6 +184,6 @@ sequenceDiagram
 - **コアの画像を保持しない**: コントロールは画像の所有権を持ちません（`ClearItems` でも解放しません）。
 - **子の座標はそのまま使う**: 折り返し・行の高さはコアが決めます（XAML のレイアウトに任せません）。
 - **見た目の適用は計測フェーズで行う**: 配置フェーズで子の計測を無効化すると `LayoutCycleException` になります。 `ApplyState` は `ThumbnailCanvas.MeasureOverride` で計測の前に呼びます。
-- **`ImageWidth` の変更は `Refresh()` を呼ぶ**: `Options` / `Appearance` は setter が配置を解き直すため自動で反映されます。
-- **明暗はフレームワークのテーマから読む**: `ActualTheme` を描画のたびに読み、`ActualThemeChanged` で `Refresh()` を呼びます（ホストの指定は不要）。
+- **`ImageWidth` の変更は `RefreshLayout()` を呼ぶ**: `Options` / `Appearance` は setter が配置を解き直すため自動で反映されます。
+- **明暗はフレームワークのテーマから読む**: `ActualTheme` を描画のたびに読み、`ActualThemeChanged` で `RefreshLayout()` を呼びます（ホストの指定は不要）。
 - **ログ**: 画像と項目数の変更は本コントロールが記録します（`Logger` / `LogPrefix`。 設定・外観の変更は提示層、選択の変更はコアが記録するため、本コントロールは重複して出力しません）。

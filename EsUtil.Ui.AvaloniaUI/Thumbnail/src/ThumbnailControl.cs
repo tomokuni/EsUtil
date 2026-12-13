@@ -8,6 +8,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Logging;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
+using EsUtil.Ui.AvaloniaUI.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -127,14 +128,14 @@ public sealed class ThumbnailControl : ScrollViewer
 
     /// <summary>計算に必要な設定を取得または設定する。</summary>
     /// <value>設定。 既定は <see cref="ThumbnailOptions.Default"/>。</value>
-    /// <remarks>変更後は配置を解決し直す（<see cref="Refresh"/>）。</remarks>
+    /// <remarks>変更後は配置を解決し直す（<see cref="RefreshLayout"/>）。</remarks>
     public ThumbnailOptions Options
     {
         get => Presentation.Options;
         set
         {
             Presentation.Options = value;
-            Refresh();
+            RefreshLayout();
         }
     }
 
@@ -146,7 +147,7 @@ public sealed class ThumbnailControl : ScrollViewer
         set
         {
             Presentation.Appearance = value;
-            Refresh();
+            RefreshLayout();
         }
     }
 
@@ -166,7 +167,7 @@ public sealed class ThumbnailControl : ScrollViewer
         set
         {
             _drawPlanResolver = value;
-            Refresh();
+            RefreshLayout();
         }
     }
 
@@ -178,13 +179,13 @@ public sealed class ThumbnailControl : ScrollViewer
     /// <remarks>
     /// <b>テーマはフレームワークが決める</b>: <see cref="StyledElement.ActualThemeVariant"/> をそのまま読む<br/>
     /// （ホストが明暗を指定する必要はない）。 テーマが切り替わると <c>ActualThemeVariantChanged</c> が届き、<br/>
-    /// 本コントロールが自動で見た目を解決し直す（<see cref="Refresh"/>）。
+    /// 本コントロールが自動で見た目を解決し直す（<see cref="RefreshLayout"/>）。
     /// </remarks>
     private bool IsDarkTheme => ThemeVariant.Dark.Equals(ActualThemeVariant);
 
     /// <summary>画像の幅（DIP）を取得または設定する。</summary>
     /// <value>表示モードの一辺。 0 以下の指定は既定の下限へ引き上げる。</value>
-    /// <remarks>この値は全項目に共通である（表示モードで切り替える）。 変更後は <see cref="Refresh"/> を呼ぶ。</remarks>
+    /// <remarks>この値は全項目に共通である（表示モードで切り替える）。 変更後は <see cref="RefreshLayout"/> を呼ぶ。</remarks>
     public double ImageWidth
     {
         get => _panel.ImageWidth;
@@ -311,7 +312,7 @@ public sealed class ThumbnailControl : ScrollViewer
 
     /// <summary>配置と見た目を解決し直す。</summary>
     /// <remarks>設定・外観・表示モードを変えた後に呼ぶ。</remarks>
-    public void Refresh()
+    public void RefreshLayout()
     {
         _panel.InvalidateMeasure();
         foreach (var tile in _panel.Items)
@@ -459,7 +460,7 @@ public sealed class ThumbnailControl : ScrollViewer
     private void OnThemeChanged()
     {
         _log.LogThemeChanged(IsDarkTheme);
-        Refresh();
+        RefreshLayout();
     }
 
     /// <summary>項目を並べるパネル（配置はコアの計算に従う）。</summary>

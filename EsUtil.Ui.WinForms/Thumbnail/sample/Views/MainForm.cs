@@ -66,7 +66,7 @@ internal static class MainForm
             SampleSettings.Check("暗色テーマ（WinForms はテーマを持たないため個別に指定）", false, value =>
             {
                 thumbnails.IsDarkTheme = value;
-                thumbnails.Refresh();
+                thumbnails.RefreshLayout();
             }),
             SampleSettings.Text("ログ接頭辞", "[Thumbnail]", value => thumbnails.LogPrefix = value),
             SampleSettings.Check("描画計画を差し替える（ホバーも選択の帯）", false, value =>
@@ -83,7 +83,7 @@ internal static class MainForm
                 ("先頭の画像を差し替える", () => thumbnails.SetImage(0, EsReadOnlyBitmap.FromBitmap(images[0]))),
                 ("先頭の画像を消す（SetImage(null)）", () => thumbnails.SetImage(0, null)),
                 ("0 件にする（ClearItems）", ClearAll),
-                ("解決し直す（Refresh）", () => thumbnails.Refresh()),
+                ("解決し直す（RefreshLayout）", () => thumbnails.RefreshLayout()),
                 ("先頭の矩形を状態へ（SlotBounds）", ShowSlotBounds),
                 ("可視範囲を状態へ（VisibleRange）", ShowVisibleRange),
                 ("提示層の状態を出す（Presentation）", ShowPresentation),
@@ -181,7 +181,7 @@ internal static class MainForm
         {
             appearance = value;
             thumbnails.Appearance = value;
-            thumbnails.Refresh();
+            thumbnails.RefreshLayout();
         }
     }
 

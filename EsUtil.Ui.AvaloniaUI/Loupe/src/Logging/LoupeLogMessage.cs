@@ -30,14 +30,14 @@ internal static partial class LoupeLogMessage
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
     /// <param name="operation">操作名（<c>nameof(操作)</c>）。</param>
     [LoggerMessage(LogLevel.Error, "{Prefix:l} {Operation:l} で例外が発生")]
-    private static partial void LogOperationErrorCore(this ILogger logger, Exception exception, string prefix, string operation);
+    private static partial void LogOperationErrorCore(this ILogger logger, string prefix, Exception exception, string operation);
 
     /// <summary>公開ファサードの操作で例外が発生したことを記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="exception">発生した例外。</param>
     /// <param name="operation">操作名（<c>nameof(操作)</c>）。</param>
     internal static void LogOperationError(this ILogger logger, Exception exception, string operation)
-        => logger.LogOperationErrorCore(exception, Prefix, operation);
+        => logger.LogOperationErrorCore(Prefix, exception, operation);
 
     // ====================================================================
     // 拡大元画像（UI が単一所有する値）
@@ -120,14 +120,14 @@ internal static partial class LoupeLogMessage
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
     /// <param name="exception">発生した例外。</param>
     [LoggerMessage(LogLevel.Error, "{Prefix:l} 描画の更新で例外が発生")]
-    private static partial void LogUpdateErrorCore(this ILogger logger, Exception exception, string prefix);
+    private static partial void LogUpdateErrorCore(this ILogger logger, string prefix, Exception exception);
 
     /// <summary>ルーペ描画の例外エラーログ。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="exception">発生した例外。</param>
     /// <remarks>例外の記録は描画を実行する UI が行う（コアは描画 API を持たず例外を検知しない）。</remarks>
     internal static void LogUpdateError(this ILogger logger, Exception exception)
-        => logger.LogUpdateErrorCore(exception, Prefix);
+        => logger.LogUpdateErrorCore(Prefix, exception);
 
     /// <summary>ソース画像の寸法をログ用の文字列（<c>幅x高さ</c>）へ整形する。</summary>
     /// <param name="source">対象のソース画像。 null は「画像なし」。</param>

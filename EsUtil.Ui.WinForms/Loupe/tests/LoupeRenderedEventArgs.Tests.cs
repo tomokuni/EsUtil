@@ -21,7 +21,7 @@ public class LoupeRenderedEventArgsTests
 
         var args = new LoupeRenderedEventArgs(graphics, plan);
 
-        Assert.Same(graphics, args.Graphics);
+        Assert.Same(graphics, args.Context);
 
         // 描画計画は値で比較できる（切り出し左上・拡大率・描画面のサイズを単一所有する）
         Assert.Equal(plan, args.Content);

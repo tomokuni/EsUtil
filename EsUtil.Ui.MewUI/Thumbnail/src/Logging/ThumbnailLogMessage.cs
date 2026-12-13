@@ -2,7 +2,7 @@ using EsUtil.Platform.Core.Imaging;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
 
-namespace EsUtil.Ui.MewUI.Thumbnail;
+namespace EsUtil.Ui.MewUI.Thumbnail.Logging;
 
 /// <summary>サムネイル一覧（MewUI 版）が出力する LoggerMessage 定義（ソース生成ログ）。</summary>
 /// <remarks>

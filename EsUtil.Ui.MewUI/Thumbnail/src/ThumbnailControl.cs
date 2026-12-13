@@ -4,6 +4,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Logging;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.MewUI.Interop.Imaging;
+using EsUtil.Ui.MewUI.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -123,7 +124,7 @@ public sealed class ThumbnailControl : Panel
         set
         {
             Presentation.Options = value;
-            Refresh();
+            RefreshLayout();
         }
     }
 
@@ -135,7 +136,7 @@ public sealed class ThumbnailControl : Panel
         set
         {
             Presentation.Appearance = value;
-            Refresh();
+            RefreshLayout();
         }
     }
 
@@ -155,7 +156,7 @@ public sealed class ThumbnailControl : Panel
         set
         {
             _drawPlanResolver = value;
-            Refresh();
+            RefreshLayout();
         }
     }
 
@@ -192,7 +193,7 @@ public sealed class ThumbnailControl : Panel
             var previous = field;
             field = value;
             _log.LogSettingChangedTrace(nameof(ImageWidth), previous.ToString(System.Globalization.CultureInfo.InvariantCulture), value.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            Refresh();
+            RefreshLayout();
         }
     } = 96;
 
@@ -320,7 +321,7 @@ public sealed class ThumbnailControl : Panel
     }
 
     /// <summary>配置と見た目を解決し直す。</summary>
-    public void Refresh()
+    public void RefreshLayout()
     {
         _content.InvalidateMeasure();
         foreach (var tile in _items)

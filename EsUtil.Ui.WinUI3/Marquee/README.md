@@ -252,7 +252,7 @@ EsUtil.Ui.WinUI3/Marquee/
 │   ├── MarqueeControl.Visual.cs              # 描画計画の解決と描画層への反映
 │   ├── Internal/                             # 描画層・ダブルクリック判定・Win32 照会
 │   ├── MarqueePointEventArgs.cs / SelectionRectEventArgs.cs / MarqueeRenderedEventArgs.cs
-│   └── MarqueeLogMessage.cs
+│   └── Logging/MarqueeLogMessage.cs
 ├── docs/                                     # SPEC_API.md / SPEC_System.md
 ├── sample/                                   # サンプルアプリ（sample/README.md 参照）
 ├── tests/                                    # 単体テスト

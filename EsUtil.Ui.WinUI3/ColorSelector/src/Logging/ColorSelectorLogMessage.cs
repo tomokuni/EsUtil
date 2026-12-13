@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace EsUtil.Ui.WinUI3.ColorSelector;
+namespace EsUtil.Ui.WinUI3.ColorSelector.Logging;
 
 /// <summary>色選択コントロール（WinUI 3 版）が出力する LoggerMessage 定義（ソース生成ログ）。</summary>
 /// <remarks>

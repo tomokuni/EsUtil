@@ -104,7 +104,7 @@ EsUtil.Ui.WinForms/Marquee/
 | --- | --- | --- |
 | コントロール | `EsUtil.Ui.WinForms/Marquee/src/MarqueeControl.cs` | 公開面（設定・操作・イベント）。 入力の受付・効果の適用・通知の転送・描画の起動。 |
 | 描画実装 | `EsUtil.Ui.WinForms/Marquee/src/MarqueeGraphicsPainter.cs` | 描画計画を GDI+ へ写す（内部）。 |
-| ログ定義 | `EsUtil.Ui.WinForms/Marquee/src/MarqueeLogMessage.cs` | 接頭辞と書式（内部）。 |
+| ログ定義 | `EsUtil.Ui.WinForms/Marquee/src/Logging/MarqueeLogMessage.cs` | 接頭辞と書式（内部）。 |
 | イベント引数 | `EsUtil.Ui.WinForms/Marquee/src/MarqueePointEventArgs.cs` | 座標の通知（公開）。 |
 | イベント引数 | `EsUtil.Ui.WinForms/Marquee/src/SelectionRectEventArgs.cs` | 選択矩形の通知（公開）。 |
 | イベント引数 | `EsUtil.Ui.WinForms/Marquee/src/MarqueeRenderedEventArgs.cs` | 描画完了の通知（公開）。 |

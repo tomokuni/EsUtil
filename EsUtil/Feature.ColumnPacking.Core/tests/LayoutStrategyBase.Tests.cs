@@ -364,31 +364,31 @@ public class LayoutStrategyBaseTests
         Assert.True(minHeight > 0.0);
     }
 
-    /// <summary>IsValidWidth_有効_テスト</summary>
+    /// <summary>ExceedsWidthLimit_有効_テスト</summary>
     [Fact]
-    internal void IsValidWidth_有効_テスト()
+    internal void ExceedsWidthLimit_有効_テスト()
     {
         // Arrange
         var items = TestHelper.GetSingleItem();
         var layout = new ColumnPacker(items, (0.0, 0.0), columnLimit: 10);
 
         // Act
-        var isValid = layout.IsValidWidth(100.0);
+        var isValid = layout.ExceedsWidthLimit(100.0);
 
         // Assert
         Assert.False(isValid);  // 最大幅 50 < 100 なので false
     }
 
-    /// <summary>IsValidWidth_無効_テスト</summary>
+    /// <summary>ExceedsWidthLimit_無効_テスト</summary>
     [Fact]
-    internal void IsValidWidth_無効_テスト()
+    internal void ExceedsWidthLimit_無効_テスト()
     {
         // Arrange
         var items = TestHelper.GetSingleItem();
         var layout = new ColumnPacker(items, (0.0, 0.0), columnLimit: 10);
 
         // Act
-        var isValid = layout.IsValidWidth(30.0);
+        var isValid = layout.ExceedsWidthLimit(30.0);
 
         // Assert
         Assert.True(isValid);  // 最大幅 50 > 30 なので true

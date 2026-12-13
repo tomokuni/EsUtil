@@ -9,6 +9,7 @@ using EsUtil.Platform.Core;
 using EsUtil.Ui.MewUI.Interop;
 using EsUtil.Ui.MewUI.Interop.Imaging;
 using EsUtil.Ui.MewUI.Loupe.Internal;
+using EsUtil.Ui.MewUI.Loupe.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 

@@ -3,6 +3,7 @@ using EsUtil.Platform.Core;
 using EsUtil.Ui.WinUI3.Interop.Drawing;
 using EsUtil.Ui.WinUI3.Interop.Imaging;
 using EsUtil.Ui.WinUI3.Marquee.Internal;
+using EsUtil.Ui.WinUI3.Marquee.Logging;
 using Microsoft.UI.Xaml;
 
 namespace EsUtil.Ui.WinUI3.Marquee;

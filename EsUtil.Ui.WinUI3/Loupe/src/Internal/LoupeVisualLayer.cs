@@ -146,11 +146,11 @@ internal sealed partial class LoupeVisualLayer : Canvas
         border.Width = label.DipRect.Width;
         border.Height = label.DipRect.Height;
         border.CornerRadius = new CornerRadius(Math.Max(0, label.CornerRadius));
-        border.Background = SolidBrushCache.Get(LoupeShapePlan.ToArgb(label.BackgroundColor));
+        border.Background = SolidColorBrushCache.GetOrCreate(LoupeShapePlan.ToArgb(label.BackgroundColor));
 
         text.Text = label.Text;
         text.FontSize = label.FontSize;
-        text.Foreground = SolidBrushCache.Get(LoupeShapePlan.ToArgb(label.TextColor));
+        text.Foreground = SolidColorBrushCache.GetOrCreate(LoupeShapePlan.ToArgb(label.TextColor));
         text.Padding = new Thickness(label.PaddingX, label.PaddingY, label.PaddingX, label.PaddingY);
 
         border.Visibility = Visibility.Visible;

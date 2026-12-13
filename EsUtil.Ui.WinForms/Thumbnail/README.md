@@ -47,7 +47,7 @@
 - ホバー帯・選択の強調（`IsDarkTheme` で明暗を切り替える）
 - 1 回押しの選択（`SelectionChanged`）と 2 回押しの通知（`ItemActivated`）
 - 可視範囲（`VisibleRange`）と項目の矩形（`SlotBounds`）の公開（見えている項目だけを先に作れる）
-- 末尾へのスクロール（`ScrollToIndex`）と配置のやり直し（`Refresh`）
+- 末尾へのスクロール（`ScrollToIndex`）と配置のやり直し（`RefreshLayout`）
 - 画像の幅（`ImageWidth`）・配置（`Options`）・外観（`Appearance`）の変更
 - 描画計画の差し替え（`DrawPlanResolver`）
 - `ILogger` によるログ（`Logger` / `LogPrefix`）
@@ -177,7 +177,7 @@ EsUtil.Ui.WinForms/Thumbnail/
 ├── src/                                          # UI 層（GDI+ による表示と入力）
 │   ├── EsUtil.Ui.WinForms.Thumbnail.csproj        # 独立プロジェクト（Presenter + Platform.Core を参照）
 │   ├── ThumbnailControl.cs                        # 公開 API（ScrollableControl 派生）と描画計画の解決
-│   └── ThumbnailLogMessage.cs / ThumbnailActivatedEventArgs.cs
+│   └── Logging/ThumbnailLogMessage.cs / ThumbnailActivatedEventArgs.cs
 ├── docs/                                          # SPEC_API.md / SPEC_System.md
 ├── sample/                                        # サンプルアプリ（sample/README.md 参照）
 ├── tests/                                         # 単体テスト（GDI+ の画素を検査）

@@ -73,7 +73,7 @@ internal sealed partial class ThumbnailVisualLayer : Canvas
         _background.Height = plan.Slot.Height;
         _background.Fill = plan.Highlight == ThumbnailHighlightKind.None || highlightArgb == 0
             ? null
-            : SolidBrushCache.Get(highlightArgb);
+            : SolidColorBrushCache.GetOrCreate(highlightArgb);
 
         // 画像の矩形は項目の原点（Slot）からの相対位置で置く
         var imageRect = new Rect(

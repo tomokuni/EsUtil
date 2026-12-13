@@ -86,6 +86,7 @@
 | `HasSelection` | `bool` | false | 選択矩形があるかどうか（取得のみ）。 スナップショットの生成を伴わない。 |
 | `SelectionSourceRect` | `EsRect` | 0x0 | 現在の選択矩形（対象座標。 取得のみ）。 未選択時は空の矩形。 |
 | `CurrentSnapshot` | `MarqueeSnapshot` | — | 現在の状態のスナップショット（取得のみ）。 状態・選択矩形・アクティブ ハンドル・マウス位置・操作フラグを含む。 |
+| `IsPointerOver` | `bool` | false | ポインターが本コントロールの上にあるかどうか（取得のみ）。 他の UI 版はフレームワークの `IsPointerOver` / `IsMouseOver` を使う。 |
 
 - **設定は不変の値**です。 一部の項目だけを変える場合は `MarqueeOptions.Default with { ... }` / `MarqueeAppearance.Default with { ... }` の形で指定します。
 - `Options` の `ClampToSourceBounds`（既定 true）が有効な場合、選択矩形は座標変換ポートの境界（`ICoordTransform.SourceArea`）内へクリップされます。
@@ -158,7 +159,7 @@
 
 | メンバー | 型 | 説明 |
 | --- | --- | --- |
-| `Graphics` | `Graphics` | 描画先（DPI の拡大が適用済み・描画中のみ有効）。 ホストはここへ付加情報を描く。 |
+| `Context` | `Graphics` | 描画先（DPI の拡大が適用済み・描画中のみ有効）。 ホストはここへ付加情報を描く。 |
 | `Content` | `MarqueeDrawPlan` | 1 フレーム分の描画内容（装飾・ハンドル・始点マーカー・ラベル・層の順序）。 文字の有無は `HasText` で判定できる。 |
 
 ## 6. 内部型（本アセンブリの実装）
@@ -283,7 +284,7 @@ marquee.DrawPlanResolver = plan => plan with
 - **1 つの対象に対して 1 つのコントロール**を想定します（同じ対象へ重ねる用途は想定していません）。
 - **矢印キーの nudge はフォーカスを必要とします**。 フォーカスを失うと nudge を終了し、カーソルを再表示します。
 - **文字の実寸は GDI+ のテキスト レイアウトで測ります**。 字形の送りは他の描画エンジンと一致しないため、`DrawPlanResolver` でラベルの矩形を差し替える場合は実寸を再測定してください。
-- **`Rendered` の `Graphics` は描画中のみ有効**です（保持しないでください）。
+- **`Rendered` の `Context` は描画中のみ有効**です（保持しないでください）。
 - **デザイナーによる設定の保存は行いません**（公開プロパティは実行時にコードで与えます）。
 
 ## 9. エラー・例外

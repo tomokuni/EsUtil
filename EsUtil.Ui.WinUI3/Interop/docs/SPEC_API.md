@@ -26,6 +26,7 @@ WinUI 3 と EsUtil の型の相互変換が提供する公開 API です。 使�
 | --- | --- |
 | `EsKeyInterop` | `EsKey` ↔ `Windows.System.VirtualKey` |
 | `EsGeometryInterop` | `EsPoint` / `EsSize` / `EsRect` と整数版 ↔ WinRT の幾何型 |
+| `ColorInterop` | `System.Drawing.Color` ↔ WinRT の色型 |
 | `EsWindowStateInterop` | `EsWindowState` ↔ WinUI 3 のウィンドウ状態 |
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ WinUI 3 のウィンドウ ハンドル |
 | `OverlayWindowPlacer` | オーバーレイ ウィンドウを対象の矩形へ配置する（枠の計測先 `IWindowFrameMetrics` を差し替えられる） |
@@ -36,7 +37,7 @@ WinUI 3 と EsUtil の型の相互変換が提供する公開 API です。 使�
 | 型 | 内容 |
 | --- | --- |
 | `Imaging.TextMeasure` | 文字列の実寸（WinUI 3 のテキスト計測） |
-| `Drawing.SolidBrushCache` | ARGB ごとに `SolidColorBrush` を使い回す（図形の層が毎フレーム数十個の矩形へ色を設定するため。 UI スレッド専用） |
+| `Drawing.SolidColorBrushCache` | ARGB ごとに `SolidColorBrush` を使い回す容量制限付きのキャッシュ（図形の層が毎フレーム数十個の矩形へ色を設定するため。 UI スレッド専用） |
 | `Drawing.CompositionImageView` | コアの画像を Composition で描く表示ビュー。 `WaitForSourceReadyAsync()` は**サーフェスの読み込み完了**を待つ（`LoadedImageSurface` は段階的に復号するため、完了前に表示すると縮小された内容が見える） |
 | `Drawing.RectShapeLayer` | 矩形（角丸を含む）を Composition の図形として描く |
 | `Drawing.DrawList` / `DrawRect` / `DrawRoundRect` | 描く図形の一覧（UI 非依存の値） |

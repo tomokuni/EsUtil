@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Palette;
+using EsUtil.Ui.WinUI3.ColorSelector.Logging;
 using Xunit;
 
 namespace EsUtil.Ui.WinUI3.ColorSelector.Tests;

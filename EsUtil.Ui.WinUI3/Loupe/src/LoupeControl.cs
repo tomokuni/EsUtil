@@ -6,6 +6,7 @@ using EsUtil.Platform.Core;
 using EsUtil.Ui.WinUI3.Interop.Drawing;
 using EsUtil.Ui.WinUI3.Interop.Imaging;
 using EsUtil.Ui.WinUI3.Loupe.Internal;
+using EsUtil.Ui.WinUI3.Loupe.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.UI.Xaml;
@@ -420,7 +421,7 @@ public sealed partial class LoupeControl : Canvas
 
             // 層の順序と描画内容は LoupeVisualLayer が計画に従って写す。
             // 下地の色はテーマで決まり有限であるため、同じ色のブラシを使い回す（更新のたびに作らない）
-            Background = SolidBrushCache.Get(plan.Appearance.ResolvePasteboardColor());
+            Background = SolidColorBrushCache.GetOrCreate(plan.Appearance.ResolvePasteboardColor());
             _visual.Image.SetSource(Source);
             _visual.Apply(plan, 1 / scaling);
 

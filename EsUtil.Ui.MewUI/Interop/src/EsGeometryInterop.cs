@@ -1,5 +1,4 @@
 using EsUtil.Platform.Core.Geometry;
-using MewUIColor = Aprillz.MewUI.Color;
 using MewUIPoint = Aprillz.MewUI.Point;
 using MewUIRect = Aprillz.MewUI.Rect;
 using MewUISize = Aprillz.MewUI.Size;
@@ -69,16 +68,4 @@ public static class EsGeometryInterop
     /// <param name="rect">変換元の矩形。</param>
     /// <returns>コアの矩形。</returns>
     public static EsRect ToEsRect(this MewUIRect rect) => new(rect.X, rect.Y, rect.Width, rect.Height);
-
-    /// <summary>コア色型を MewUI の色型へ変換する。</summary>
-    /// <param name="color">変換元の色。</param>
-    /// <returns>MewUI の色（ARGB はそのまま保持される）。</returns>
-    public static MewUIColor ToMewUIColor(this System.Drawing.Color color)
-        => MewUIColor.FromArgb(color.A, color.R, color.G, color.B);
-
-    /// <summary>MewUI の色型をコア色型へ変換する。</summary>
-    /// <param name="color">変換元の色。</param>
-    /// <returns>コアの色（ARGB はそのまま保持される）。</returns>
-    public static System.Drawing.Color ToDrawingColor(this MewUIColor color)
-        => System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B);
 }

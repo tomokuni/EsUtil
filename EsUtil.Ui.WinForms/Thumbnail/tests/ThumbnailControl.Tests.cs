@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Ui.WinForms.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
 using Xunit;
 
@@ -82,7 +83,7 @@ public class ThumbnailControlTests
         using var control = new ThumbnailControl { Width = 400, Height = 300 };
         control.Add(null, "a");
 
-        control.Refresh();
+        control.RefreshLayout();
 
         var bounds = control.SlotBounds(0);
         Assert.True(bounds.Width > 0);

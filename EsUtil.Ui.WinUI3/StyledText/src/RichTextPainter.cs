@@ -44,7 +44,7 @@ internal static class RichTextPainter
     /// WinRT オブジェクトの割り当てが積み上がる。 同じ色は同じ実体を共有する。
     /// </remarks>
     internal static SolidColorBrush ToBrush(System.Drawing.Color color)
-        => EsUtil.Ui.WinUI3.Interop.Drawing.SolidBrushCache.Get(color);
+        => EsUtil.Ui.WinUI3.Interop.Drawing.SolidColorBrushCache.GetOrCreate(color);
 
     /// <summary>区間の文字を置く要素を作る。</summary>
     /// <param name="segment">区間。</param>

@@ -127,7 +127,7 @@ classDiagram
         +SetImage(index, image)
         +SetCaption(index, caption)
         +ScrollToIndex(index)
-        +Refresh()
+        +RefreshLayout()
     }
     class ThumbnailContent {
         +Layout ThumbnailLayoutResult
@@ -154,7 +154,7 @@ sequenceDiagram
     participant Presenter as ThumbnailPresenter
 
     Host->>Control: Add(image, caption, ...)
-    Host->>Control: Refresh()
+    Host->>Control: RefreshLayout()
     Control->>Presenter: ResolveLayout(幅, 画像の幅, 高さ)
     Control->>Content: Layout = 結果
     Content->>Content: 子（ThumbnailTile）の矩形を割り当てる
@@ -164,7 +164,7 @@ sequenceDiagram
     Content->>Content: 各項目へ計画を適用し再描画する
 ```
 
-1. `Refresh()` が配置を解き、`ThumbnailContent` が子の矩形を割り当てます。
+1. `RefreshLayout()` が配置を解き、`ThumbnailContent` が子の矩形を割り当てます。
 2. ポインターの移動は位置から添字へ変換し、ホバーを切り替えます。
 3. 押下は選択、2 回押しは `ItemActivated` の通知になります。
 4. スクロールは内側の `ScrollViewer` が行い、変化は `ScrollChanged` で通知します。
@@ -186,7 +186,7 @@ sequenceDiagram
 
 - **コアの画像を保持しない**: コントロールは画像の所有権を持ちません（`ClearItems` でも解放しません）。
 - **描画のたびに計画を解き直さない**: 状態が変わったときだけ解決し、項目へ適用します。
-- **`Refresh()` は明示的な解き直しに使う**: 各 setter が配置を解き直すため、通常は呼ぶ必要がありません（同じ値を入れ直したときなどに使います）。
+- **`RefreshLayout()` は明示的な解き直しに使う**: 各 setter が配置を解き直すため、通常は呼ぶ必要がありません（同じ値を入れ直したときなどに使います）。
 - **子は自分で計測・配置する**: MewUI の `Panel` は子のレイアウトを持たないため、`MeasureContent` / `ArrangeContent` を上書きしないと子は大きさ 0 のまま描かれません（実測: スクロールは表示されたが中身が空だった）。
 - **子へ渡す矩形はウィンドウ絶対座標**: MewUI の `Arrange` は絶対座標を受け取ります。 内容の座標に親の絶対座標を加算しないと、項目が画面の左上へ寄ります。
 - **見た目の適用は計測フェーズで行う**: 配置フェーズで子の計測を無効化するとレイアウト サイクルになります。 `ApplyState` は `MeasureContent` で計測の前に呼びます。

@@ -562,6 +562,13 @@ if (-not $SkipRepoChecks) {
     }
     Add-Result '実行ファイルのアーキテクチャ' ($archIssues.Count -eq 0) "対象 $archChecked 件 / 固定 $($archIssues.Count) 件"
     $archIssues | Select-Object -First 8 | ForEach-Object { "      $_" }
+
+    # 2h) 汎用規約の同期（.github/standards のコピーが正本と一致しているか）
+    #     規則は .github/standards/README.md。 指紋（standards.lock.json）と実ファイルを突き合わせる。
+    $sync = Invoke-NativeText 'pwsh' @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'syncStandards.ps1'), '-Check')
+    $syncIssues = @($sync.Text -split "`r?`n" | Where-Object { $_ -match '^\s+(不足|不一致|余分|コピー先)' })
+    Add-Result '汎用規約の同期' ($sync.ExitCode -eq 0) $(if ($sync.ExitCode -eq 0) { 'standards は正本と一致' } else { "ドリフト $($syncIssues.Count) 件" })
+    $syncIssues | Select-Object -First 8 | ForEach-Object { "      $_" }
 }
 else {
     Add-Info 'リポジトリ全体の検査' '省略（-SkipRepoChecks。 CI の repo ジョブが代表して実行する）'

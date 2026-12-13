@@ -5,6 +5,31 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 0.12.0（2026-12-13）
+
+### 追加
+
+- **WinForms の `MarqueeControl` に `IsPointerOver` を追加しました**。 他の UI 版がフレームワーク（`IsPointerOver` / `IsMouseOver`）で持つ「ポインターが上にあるか」を WinForms でも公開し、ホストの判定を 4 UI で同じ形にしました。
+- **MewUI と WinUI 3 の `Interop` に `ColorInterop` を追加しました**（コア色型 `System.Drawing.Color` ↔ UI の色型）。 色の変換が幾何の変換（`EsGeometryInterop`）に混ざっていたため、概念ごとの所有者へ分けました（AvaloniaUI の `ColorInterop` と同じ形）。
+
+### 破壊的な変更
+
+- **`ThumbnailControl.Refresh()` を `RefreshLayout()` へ改名しました**（AvaloniaUI / MewUI / WinUI 3 / WinForms）。 WinForms だけが基底の `Control.Refresh()` を `new` で隠しており、同じ名前で意味が違う状態でした（基底は再描画だけ、本メソッドは配置の解決も行う）。 名前を分けて 4 UI の意味を揃えました。
+- **`ColumnPacker.BinarySearchOptions.IsValid()` を `Validate()` へ改名しました**。 `Is*` は真偽値を返す述語にだけ使い、検証（失敗は例外）は動詞 `Validate` にしました。 あわせて例外を `ArgumentException` から `ArgumentOutOfRangeException`（パラメーター名と実際の値を持つ）へ変え、ドキュメントの記載と一致させました。
+- **`MarqueeRenderedEventArgs.Graphics` / `LoupeRenderedEventArgs.Graphics`（WinForms）を `Context` へ改名しました**。 同じ役割のメンバーを 4 UI で同じ名前にするためです（型は `System.Drawing.Graphics` のまま）。
+- **`MarqueeRenderedEventArgs.DrawText(text, x, y, ...)`**（MewUI） を **`AddText(x, y, text, ...)`** へ改名しました。 WinUI 3 と同じ名前・同じ引数の順にし、付加情報を置く手段を 4 UI で読み替え不要にしました。
+- **MewUI と WinUI 3 の `Interop` で色の変換を `EsGeometryInterop` から `ColorInterop` へ移しました**（`EsGeometryInterop.ToMewUIColor` / `ToDrawingColor`（MewUI）、`EsGeometryInterop.ToWinUIColor` / `ToDrawingColor`（WinUI 3））。 拡張メソッドとして呼ぶ利用者は `using EsUtil.Ui.<UI>.Interop;` のままで動きます。 **型名を書いて静的に呼ぶ利用者**は `ColorInterop` へ呼び先を変えてください（幾何の変換と色の変換を概念ごとに分けたため。 AvaloniaUI の `ColorInterop` と同じ形）。
+- **WinUI 3 の `Interop.Drawing.SolidBrushCache` を `SolidColorBrushCache` へ改名し、`Get` を `GetOrCreate` へ統一しました**。 ブラシのキャッシュの名前は 4 UI で 1 つ（`SolidColorBrushCache`）とし、容量制限付きの `CapacityLimitedCache` を使うようにしました（旧実装は無制限の辞書でした）。
+
+### 変更
+
+- **UI 層のログ定義を `src/Logging/` へ移し、名前空間を `EsUtil.Ui.<UI>.<機能>.Logging` に揃えました**（Marquee / Thumbnail / Loupe / ColorSelector）。 `src/` 直下は公開面（ファサードとそのメンバーの型）だけを置く規則に合わせています。 ログの接頭辞と書式は変わりません。
+- **`LogOperationErrorCore` の引数順を `prefix` → `Exception` に統一しました**（`this ILogger` の直後に `prefix` を置く規則に合わせる）。 ログの出力内容は変わりません。
+- **規約を「汎用」と「このリポジトリ固有」に分けました**（`.github/standards/` と `.github/*.md`）。 汎用（コーディング・例外処理・リファクタリング・テスト・文書）は複数のリポジトリで同じ内容を使い、`syncStandards.ps1` で配布してドリフトを検出します（`verify.ps1` の「汎用規約の同期」）。 **利用者に見える API の変化はありません**。
+- **スキルを `dotnet-library-*` へ改名しました**（`.github/skills/`）。 製品名を含めず、別のライブラリ リポジトリへコピーして使えるようにしました。
+- **Pull Request レビューに使うモデルを `MAI Code 2 Flash` と定めました**（[`リファクタリング指針.md`](.github/リファクタリング指針.md) §3）。
+- **ドキュメントを実装に合わせて更新しました**（`ThumbnailControl.RefreshLayout` / `Validate` / `Context` / `AddText` / `SolidColorBrushCache` / `Logging/` の配置）。
+
 ## 0.11.0（2026-12-08）
 
 ### 追加

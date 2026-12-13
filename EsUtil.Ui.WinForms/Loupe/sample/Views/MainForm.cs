@@ -119,7 +119,7 @@ internal static class MainForm
         loupe.Rendered += (_, e) =>
         {
             var content = e.Content;
-            LoupeSelectionPainter.Paint(e.Graphics, in content, selection);
+            LoupeSelectionPainter.Paint(e.Context, in content, selection);
         };
 
         // ── プロパティ設定（対象コントロールの公開プロパティ。 並びは他 UI と共通） ──

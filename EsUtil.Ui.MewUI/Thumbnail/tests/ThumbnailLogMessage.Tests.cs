@@ -1,3 +1,4 @@
+using EsUtil.Ui.MewUI.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
 using Xunit;
 

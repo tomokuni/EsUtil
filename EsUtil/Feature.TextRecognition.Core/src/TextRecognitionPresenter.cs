@@ -261,6 +261,71 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
         return false;
     }
 
+    /// <summary>ドラッグ中の位置から、選択を広げる文字の間を求める（行の外へ出ても続ける）。</summary>
+    /// <param name="document">対象の結果。</param>
+    /// <param name="imageDisplayRect">画像の表示矩形（プレビューの座標・DIP）。</param>
+    /// <param name="displayPoint">表示座標（DIP）の位置。</param>
+    /// <param name="position">広げる先の文字の間。</param>
+    /// <param name="measurer">文字の実寸を測る仕組み（UI が渡す）。 null の場合は認識した単語の矩形で近似する。</param>
+    /// <param name="appearance">ハイライト余白を含む外観。 null の場合は既定外観を使う。</param>
+    /// <returns>位置が求まった場合は <see langword="true"/>。</returns>
+    /// <remarks>
+    /// <b>最も近い行へ寄せ、X は行の端へ丸める</b>: ドラッグ中のポインターは行の帯から少し外れるため、
+    /// 文字の上だけを対象にすると選択が途中で止まり、ポインターの位置と選択の範囲が食い違う。
+    /// 画像の表示矩形の外（プレビューの外）へ出たときは広げない。
+    /// </remarks>
+    private static bool TryExtendHitTest(
+        TextRecognitionDocument document,
+        EsRect imageDisplayRect,
+        EsPoint displayPoint,
+        out TextRecognitionTextPosition position,
+        ITextRecognitionTextMeasurer? measurer,
+        TextRecognitionAppearance? appearance)
+    {
+        position = default;
+        if (!CanMap(document, imageDisplayRect)
+            || displayPoint.X < imageDisplayRect.X
+            || displayPoint.Y < imageDisplayRect.Y
+            || displayPoint.X > imageDisplayRect.Right
+            || displayPoint.Y > imageDisplayRect.Bottom)
+        {
+            return false;
+        }
+
+        if (measurer is null)
+        {
+            // 実測が無い場合も最寄り行へ寄せる（ドラッグの仕様を実測ありと同じにする）。
+            // 近似の行の高さで配置を解くため、X の丸めだけが実測ありと変わる。
+            var estimated = ResolveLineLayouts(
+                document,
+                imageDisplayRect,
+                measurer: null,
+                appearance ?? TextRecognitionAppearance.Default);
+            var estimatedLayout = FindNearestLine(estimated, displayPoint);
+            if (estimatedLayout is null)
+            {
+                return false;
+            }
+
+            position = ResolvePosition(estimatedLayout, displayPoint.X);
+            return true;
+        }
+
+        var layouts = ResolveLineLayouts(
+            document,
+            imageDisplayRect,
+            measurer,
+            appearance ?? TextRecognitionAppearance.Default);
+        var layout = FindNearestLine(layouts, displayPoint);
+        if (layout is null)
+        {
+            return false;
+        }
+
+        position = ResolvePosition(layout, displayPoint.X);
+        return true;
+    }
+
     /// <summary>保持している結果から描画計画を解決する。</summary>
     /// <returns>描画計画。 結果が無い・表示できない場合は <see cref="TextRecognitionDrawPlan.Empty"/>。</returns>
     /// <remarks>毎回作り直す（計画はキャッシュしない）。</remarks>
@@ -332,14 +397,23 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
 
     /// <summary>ドラッグ中の位置まで選択を広げる。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
+    /// <remarks>
+    /// <b>行の外や文字の無い余白へ動いても選択を続ける</b>: ドラッグ中のポインターは行の帯から少し外れる
+    /// （斜めに動く・行と行の間を通る）ため、文字の上だけを対象にすると選択が途中で止まり、
+    /// ポインターの位置と選択の範囲が食い違う。 最も近い行へ寄せ、行の外へ出た X は端へ丸める。
+    /// </remarks>
     public void ExtendSelection(EsPoint displayPoint)
     {
-        if (_selection is null || !TryHitTest(displayPoint, out var position))
+        if (_selection is null)
         {
             return;
         }
 
-        ExtendSelection(position);
+        if (_document is { } document
+            && TryExtendHitTest(document, ImageDisplayRect, displayPoint, out var position, Measurer, Appearance))
+        {
+            ExtendSelection(position);
+        }
     }
 
     /// <summary>ドラッグ中の文字の位置まで選択を広げる。</summary>

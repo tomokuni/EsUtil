@@ -2,6 +2,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Logging;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.WinUI3.Interop.Imaging;
+using EsUtil.Ui.WinUI3.Thumbnail.Logging;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -142,7 +143,7 @@ public sealed partial class ThumbnailControl : Grid
         set
         {
             Presentation.Options = value;
-            Refresh();
+            RefreshLayout();
         }
     }
 
@@ -154,7 +155,7 @@ public sealed partial class ThumbnailControl : Grid
         set
         {
             Presentation.Appearance = value;
-            Refresh();
+            RefreshLayout();
         }
     }
 
@@ -174,7 +175,7 @@ public sealed partial class ThumbnailControl : Grid
         set
         {
             _drawPlanResolver = value;
-            Refresh();
+            RefreshLayout();
         }
     }
 
@@ -185,7 +186,7 @@ public sealed partial class ThumbnailControl : Grid
     /// <remarks>
     /// <b>テーマはフレームワークが決める</b>: <see cref="FrameworkElement.ActualTheme"/> をそのまま読む<br/>
     /// （ホストが明暗を指定する必要はない）。 テーマが切り替わると <c>ActualThemeChanged</c> が届き、<br/>
-    /// 本コントロールが自動で見た目を解決し直す（<see cref="Refresh"/>）。
+    /// 本コントロールが自動で見た目を解決し直す（<see cref="RefreshLayout"/>）。
     /// </remarks>
     private bool IsDarkTheme => ActualTheme == ElementTheme.Dark;
 
@@ -223,7 +224,7 @@ public sealed partial class ThumbnailControl : Grid
             field = value;
             _log.LogSettingChangedTrace(nameof(ImageWidth), previous.ToString(System.Globalization.CultureInfo.InvariantCulture), value.ToString(System.Globalization.CultureInfo.InvariantCulture));
             InvalidateMeasure();
-            Refresh();
+            RefreshLayout();
         }
     }
 
@@ -334,7 +335,7 @@ public sealed partial class ThumbnailControl : Grid
     }
 
     /// <summary>配置と見た目を解決し直す。</summary>
-    public void Refresh() => _canvas.Invalidate();
+    public void RefreshLayout() => _canvas.Invalidate();
 
     /// <summary>ポインターが移動したときにホバーを切り替える。</summary>
     /// <param name="sender">イベントの発生元。</param>
@@ -436,7 +437,7 @@ public sealed partial class ThumbnailControl : Grid
     private void OnThemeChanged()
     {
         _log.LogThemeChanged(IsDarkTheme);
-        Refresh();
+        RefreshLayout();
     }
 
     /// <summary>項目を置く面（配置はコアの計算に従う）。</summary>

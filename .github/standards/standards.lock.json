@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "generator": "syncStandards.ps1",
+  "files": {
+    "coding.md": "0c1851ab460589c6f76560fa1b8fa1952e09b8c9af1167912342281e5777496c",
+    "documentation.md": "2d28299e05f784a91c9be76cf98519703f79efd7dd65c62d8b7f34cf7059b1ad",
+    "exceptions.md": "49bb6d68d2f7a109ce71f3053134d494f8cda027a49ff23a1c5d01de8fe1b40c",
+    "README.md": "3f44f427e3a1012fe58f1ebb122f6a0570ca14727332c16ac4f7ca0421db9838",
+    "refactoring.md": "2cb5d7313f6f3c0096b9e56f1a8d7afe5f0584f2fa3e6098dfde0bfc8b529140",
+    "testing.md": "e64dd1f3d27b739de66295f8bdf5daee9657ce9c6ede44d9cb89975f5c341eea"
+  }
+}

@@ -61,9 +61,9 @@ public class BinarySearchOptionsTests
         Assert.NotEqual(options1, options3);
     }
 
-    /// <summary>BinarySearchOptions_IsValid_有効な値_テスト</summary>
+    /// <summary>BinarySearchOptions_Validate_有効な値_テスト</summary>
     [Fact]
-    internal void BinarySearchOptions_IsValid_有効な値_テスト()
+    internal void BinarySearchOptions_Validate_有効な値_テスト()
     {
         // Arrange
         var options = new BinarySearchOptions(1e-3, 100, 0.95);
@@ -71,7 +71,7 @@ public class BinarySearchOptionsTests
         // Act
         try
         {
-            options.IsValid();
+            options.Validate();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -80,49 +80,49 @@ public class BinarySearchOptionsTests
         }
     }
 
-    /// <summary>BinarySearchOptions_IsValid_無効なEpsilon_例外</summary>
+    /// <summary>BinarySearchOptions_Validate_無効なEpsilon_例外</summary>
     [Theory]
     [InlineData(0.0)]
     [InlineData(-1.0)]
     [InlineData(double.NaN)]
     [InlineData(double.PositiveInfinity)]
-    internal void BinarySearchOptions_IsValid_無効なEpsilon_例外(double epsilon)
+    internal void BinarySearchOptions_Validate_無効なEpsilon_例外(double epsilon)
     {
         // Arrange
         var options = new BinarySearchOptions(epsilon, 100, 0.95);
 
         // Act & Assert
-        var ex = Assert.Throws<ArgumentException>(() => options.IsValid());
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => options.Validate());
         Assert.Contains("Epsilon", ex.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>BinarySearchOptions_IsValid_無効なMaxIterations_例外</summary>
+    /// <summary>BinarySearchOptions_Validate_無効なMaxIterations_例外</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    internal void BinarySearchOptions_IsValid_無効なMaxIterations_例外(int maxIterations)
+    internal void BinarySearchOptions_Validate_無効なMaxIterations_例外(int maxIterations)
     {
         // Arrange
         var options = new BinarySearchOptions(1e-3, maxIterations, 0.95);
 
         // Act & Assert
-        var ex = Assert.Throws<ArgumentException>(() => options.IsValid());
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => options.Validate());
         Assert.Contains("MaxIterations", ex.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>BinarySearchOptions_IsValid_無効なLowerBoundRatio_例外</summary>
+    /// <summary>BinarySearchOptions_Validate_無効なLowerBoundRatio_例外</summary>
     [Theory]
     [InlineData(0.0)]
     [InlineData(-1.0)]
     [InlineData(double.NaN)]
     [InlineData(double.PositiveInfinity)]
-    internal void BinarySearchOptions_IsValid_無効なLowerBoundRatio_例外(double lowerBoundRatio)
+    internal void BinarySearchOptions_Validate_無効なLowerBoundRatio_例外(double lowerBoundRatio)
     {
         // Arrange
         var options = new BinarySearchOptions(1e-3, 100, lowerBoundRatio);
 
         // Act & Assert
-        var ex = Assert.Throws<ArgumentException>(() => options.IsValid());
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => options.Validate());
         Assert.Contains("LowerBoundRatio", ex.Message, StringComparison.Ordinal);
     }
 
@@ -136,7 +136,7 @@ public class BinarySearchOptionsTests
         // Act
         try
         {
-            options.IsValid();
+            options.Validate();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

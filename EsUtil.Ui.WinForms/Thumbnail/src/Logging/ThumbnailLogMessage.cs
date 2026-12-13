@@ -2,7 +2,7 @@ using System.Globalization;
 using EsUtil.Platform.Core.Imaging;
 using Microsoft.Extensions.Logging;
 
-namespace EsUtil.Ui.WinForms.Thumbnail;
+namespace EsUtil.Ui.WinForms.Thumbnail.Logging;
 
 /// <summary>サムネイル一覧（WinForms 版）が出力する LoggerMessage 定義（ソース生成ログ）。</summary>
 /// <remarks>
