@@ -25,7 +25,7 @@ public static class DrawingColorExtensions
     /// UI の描画 API とイベント引数が色を <c>uint</c> で受け取るため、変換の手順を 1 か所に集約する<br/>
     /// （各 UI がビット演算を書き写すと、シフトの取り違えが UI ごとに生まれる）。
     /// </remarks>
-    public static uint ToArgb(this DrawingColor color)
+    public static uint ToPackedArgb(this DrawingColor color)
         => ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
 
     /// <summary>色を <c>#AARRGGBB</c> 形式の文字列へ整形する。</summary>
