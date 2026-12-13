@@ -559,7 +559,7 @@ public sealed class MarqueeControl : Control
             return;
         }
 
-        _marquee.Press(ToSource(e.Location), e.Clicks);
+        _marquee.HandlePointerPressed(ToSource(e.Location), e.Clicks);
     }
 
     /// <summary>ドラッグ中のマウス移動を処理する。</summary>
@@ -573,7 +573,7 @@ public sealed class MarqueeControl : Control
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseMove(e);
 
-        _marquee.Move(ToSource(e.Location));
+        _marquee.HandlePointerMoved(ToSource(e.Location));
     }
 
     /// <summary>左ボタン解放時にドラッグを終了する。</summary>
@@ -592,7 +592,7 @@ public sealed class MarqueeControl : Control
             return;
         }
 
-        _marquee.Release(ToSource(e.Location));
+        _marquee.HandlePointerReleased(ToSource(e.Location));
     }
 
     /// <summary>ポインターが本コントロールへ入ったことを記録する。</summary>
@@ -714,14 +714,14 @@ public sealed class MarqueeControl : Control
     private MarqueeDrawPlan ResolveFrame(EsSize clientSize)
     {
         // 押下中は領域の外へ出ても座標が要る（ドラッグの座標は外でも意味を持つ）
-        var pointerOver = _isPointerOver || CurrentSnapshot.IsMouseDown;
-        if (_frame is not { } cached || _frameSize != clientSize || _framePointerOver != pointerOver)
+        var isPointerOver = _isPointerOver || CurrentSnapshot.IsMouseDown;
+        if (_frame is not { } cached || _frameSize != clientSize || _framePointerOver != isPointerOver)
         {
-            cached = _marquee.ResolveDrawPlan(clientSize, GdiText.Measure, pointerOver);
+            cached = _marquee.ResolveDrawPlan(clientSize, GdiText.Measure, isPointerOver);
             cached = DrawPlanResolver?.Invoke(cached) ?? cached;
             _frame = cached;
             _frameSize = clientSize;
-            _framePointerOver = pointerOver;
+            _framePointerOver = isPointerOver;
         }
 
         return cached;

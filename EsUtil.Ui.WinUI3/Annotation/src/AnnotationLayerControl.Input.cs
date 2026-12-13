@@ -281,7 +281,7 @@ public sealed partial class AnnotationLayerControl
         if (AnnotationPointerPolicy.IsResize(kind))
         {
             CapturePointerHere(e);
-            _marquee.Press(source, 1);
+            _marquee.HandlePointerPressed(source, 1);
             e.Handled = true;
             return;
         }
@@ -313,7 +313,7 @@ public sealed partial class AnnotationLayerControl
         }
 
         CapturePointerHere(e);
-        _marquee.Press(source, 1);
+        _marquee.HandlePointerPressed(source, 1);
         e.Handled = true;
     }
 
@@ -374,12 +374,12 @@ public sealed partial class AnnotationLayerControl
 
         if (isPressed)
         {
-            _marquee.Move(source);
+            _marquee.HandlePointerMoved(source);
         }
         else if (_marquee.CreateSnapshot(source).State is MarqueeInteractionState.Dragging
             or MarqueeInteractionState.DraggingNudging)
         {
-            _marquee.Release(source);
+            _marquee.HandlePointerReleased(source);
         }
 
         // 注釈の上に無い間は、プレビューのホバー表示（座標・自動切り出しの強調）へ位置を渡す
@@ -429,7 +429,7 @@ public sealed partial class AnnotationLayerControl
         }
         else
         {
-            _marquee.Release(source);
+            _marquee.HandlePointerReleased(source);
         }
 
         if (_capturedPointer is { } captured)

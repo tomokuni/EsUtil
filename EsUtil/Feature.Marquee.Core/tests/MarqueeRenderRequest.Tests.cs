@@ -27,7 +27,7 @@ public class MarqueeRenderRequestTests
             MarqueeOptions.Default,
             new EsSize(300, 300),
             selection,
-            MarkerActive: false,
+            IsMarkerActive: false,
             MarkerPosition: default,
             MouseSourcePosition: default,
             port,
@@ -48,7 +48,7 @@ public class MarqueeRenderRequestTests
             options,
             new EsSize(640, 480),
             new EsRect(10, 20, 30, 40),
-            markerActive: true,
+            isMarkerActive: true,
             new EsPoint(50, 60),
             new EsPoint(70, 80),
             port,
@@ -58,7 +58,7 @@ public class MarqueeRenderRequestTests
         Assert.Equal(options, request.Options);
         Assert.Equal(new EsSize(640, 480), request.ClientSize);
         Assert.Equal(new EsRect(10, 20, 30, 40), request.SelectionSourceRect);
-        Assert.True(request.MarkerActive);
+        Assert.True(request.IsMarkerActive);
         Assert.Equal(new EsPoint(50, 60), request.MarkerPosition);
         Assert.Equal(new EsPoint(70, 80), request.MouseSourcePosition);
         Assert.Same(port, request.Port);
@@ -74,7 +74,7 @@ public class MarqueeRenderRequestTests
             MarqueeOptions.Default,
             new EsSize(100, 100),
             selectionSourceRect: null,
-            markerActive: false,
+            isMarkerActive: false,
             new EsPoint(0, 0),
             new EsPoint(0, 0),
             port: null,

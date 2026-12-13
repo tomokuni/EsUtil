@@ -348,7 +348,7 @@ public sealed partial class StyledTextControl : Panel
             return;
         }
 
-        _formatBar?.Refresh();
+        _formatBar?.RefreshState();
     }
 
 

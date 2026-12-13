@@ -104,7 +104,7 @@ public sealed class TextRecognitionControlTests
                 HighlightColor = DrawingColor.FromArgb(255, 0, 255, 0),
                 TextColor = DrawingColor.FromArgb(255, 0, 0, 0),
             },
-            BackgroundColor = s_background,
+            BackColor = s_background,
             Plan = plan,
         };
 

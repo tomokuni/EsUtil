@@ -268,7 +268,7 @@ public class MarqueePresenterTests
     internal void ResolveDrawPlan_座標ラベルはマウス位置から解決する()
     {
         var presenter = CreatePresenter(out _);
-        presenter.Move(new EsPoint(30, 40));
+        presenter.HandlePointerMoved(new EsPoint(30, 40));
 
         var plan = presenter.ResolveDrawPlan(new EsSize(200, 100), MeasureText);
 
@@ -301,7 +301,7 @@ public class MarqueePresenterTests
     internal void ResolveDrawPlan_選択矩形の大きさを座標ラベルのクランプへ渡す()
     {
         var presenter = CreatePresenter(out _);
-        presenter.Move(new EsPoint(190, 95));
+        presenter.HandlePointerMoved(new EsPoint(190, 95));
 
         var plan = presenter.ResolveDrawPlan(new EsSize(200, 100), MeasureText);
 
@@ -318,7 +318,7 @@ public class MarqueePresenterTests
     {
         var presenter = CreatePresenter(out _);
         presenter.SetSelection(new EsRect(10, 20, 100, 50, EsRectInterval.Closed));
-        presenter.Move(new EsPoint(30, 40));
+        presenter.HandlePointerMoved(new EsPoint(30, 40));
 
         var plan = presenter.ResolveDrawPlan(new EsSize(200, 100), MeasureText);
 
@@ -412,9 +412,9 @@ public class MarqueePresenterTests
     {
         var presenter = CreatePresenter(out var effects);
 
-        presenter.Press(new EsPoint(10, 10), clickCount: 1);
-        presenter.Move(new EsPoint(50, 40));
-        presenter.Release(new EsPoint(50, 40));
+        presenter.HandlePointerPressed(new EsPoint(10, 10), clickCount: 1);
+        presenter.HandlePointerMoved(new EsPoint(50, 40));
+        presenter.HandlePointerReleased(new EsPoint(50, 40));
 
         Assert.True(presenter.HasSelection);
         // ドラッグ由来の選択矩形は閉区間（始点・終点のピクセルを含む）

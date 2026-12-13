@@ -89,7 +89,7 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         }
 
         var bar = owner.FormatBar;
-        bar.Refresh();
+        bar.RefreshState();
 
         if (EnsureOverlay(root) is not { } overlay)
         {

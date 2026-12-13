@@ -7,10 +7,10 @@ namespace EsUtil.Feature.Marquee;
 /// <param name="Options">選択矩形の設定（ハンドルの寸法・十字マーカーの長さ・対話パラメータ）。</param>
 /// <param name="ClientSize">描画領域のサイズ（DIP。 原点は常に 0）。</param>
 /// <param name="SelectionSourceRect">選択矩形（対象座標）。 選択なしの場合は null（<b>null が「選択なし」を意味する</b>）。 区間の流儀は作成元が決める（ドラッグ由来は <see cref="EsRectInterval.Closed"/>）。</param>
-/// <param name="MarkerActive">始点マーカー（十字線）を描くかどうか（nudge 中かつ十字線が可視の場合に true）。</param>
+/// <param name="IsMarkerActive">始点マーカー（十字線）を描くかどうか（nudge 中かつ十字線が可視の場合に true）。</param>
 /// <param name="MarkerPosition">始点マーカーの中心（対象座標）。</param>
 /// <param name="MouseSourcePosition">直近のマウス位置（対象座標。 カーソル座標ラベルの文言の基準）。</param>
-/// <param name="PointerOver">ポインターが描画領域の上にあるかどうか（カーソル座標ラベルを描くかの判断に使う）。</param>
+/// <param name="IsPointerOver">ポインターが描画領域の上にあるかどうか（カーソル座標ラベルを描くかの判断に使う）。</param>
 /// <param name="Port">対象座標 ↔ ローカル DIP の座標変換ポート。 null の場合は <paramref name="ClientToSourceScaling"/> を倍率として適用する。</param>
 /// <param name="ClientToSourceScaling">ポート未指定の場合に適用する倍率（対象座標 / ローカル DIP。 0 以下・等倍は等価変換）。</param>
 /// <remarks>
@@ -25,12 +25,12 @@ public readonly record struct MarqueeRenderRequest(
     MarqueeOptions Options,
     EsSize ClientSize,
     EsRect? SelectionSourceRect,
-    bool MarkerActive,
+    bool IsMarkerActive,
     EsPoint MarkerPosition,
     EsPoint MouseSourcePosition,
     ICoordTransform? Port,
     double ClientToSourceScaling,
-    bool PointerOver = true)
+    bool IsPointerOver = true)
 {
     /// <summary>使用する座標変換ポートを取得する（ポート優先・未指定なら倍率から生成）。</summary>
     /// <value>使用する座標変換ポート。</value>
@@ -70,13 +70,13 @@ public readonly record struct MarqueeRenderRequest(
     /// <param name="options">選択矩形の設定。</param>
     /// <param name="clientSize">描画領域のサイズ（DIP。 原点は常に 0）。</param>
     /// <param name="selectionSourceRect">選択矩形（対象座標）。 選択なしの場合は null。</param>
-    /// <param name="markerActive">始点マーカー（十字線）を描くかどうか。</param>
+    /// <param name="isMarkerActive">始点マーカー（十字線）を描くかどうか。</param>
     /// <param name="markerPosition">始点マーカーの中心（対象座標）。</param>
     /// <param name="mouseSourcePosition">直近のマウス位置（対象座標）。</param>
     /// <param name="port">対象座標 ↔ ローカル DIP の座標変換ポート。 null の場合は倍率を使う。</param>
     /// <param name="dipToSourceScaling">ポート未指定の場合に適用する倍率（対象座標 / ローカル DIP）。</param>
     /// <param name="highlightSourceRect">ハイライト矩形（対象座標）。 null はハイライトなし。</param>
-    /// <param name="pointerOver">ポインターが描画領域の上にあるかどうか（省略時は true）。</param>
+    /// <param name="isPointerOver">ポインターが描画領域の上にあるかどうか（省略時は true）。</param>
     /// <returns>描画の入力。</returns>
     /// <remarks>
     /// セッションの状態を写す組み立て順は <see cref="MarqueeCore.CreateRequest"/> が単一所有し、<br/>
@@ -86,23 +86,23 @@ public readonly record struct MarqueeRenderRequest(
         MarqueeOptions options,
         EsSize clientSize,
         EsRect? selectionSourceRect,
-        bool markerActive,
+        bool isMarkerActive,
         EsPoint markerPosition,
         EsPoint mouseSourcePosition,
         ICoordTransform? port,
         double dipToSourceScaling,
         EsRect? highlightSourceRect = null,
-        bool pointerOver = true)
+        bool isPointerOver = true)
         => new(
             options,
             clientSize,
             selectionSourceRect,
-            markerActive,
+            isMarkerActive,
             markerPosition,
             mouseSourcePosition,
             port,
             dipToSourceScaling,
-            pointerOver)
+            isPointerOver)
         {
             HighlightSourceRect = highlightSourceRect,
         };

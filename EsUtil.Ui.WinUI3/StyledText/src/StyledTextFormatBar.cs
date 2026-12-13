@@ -221,7 +221,7 @@ public sealed partial class StyledTextFormatBar : ContentControl, IStyledTextFor
         // **キーはバーへ集める**: バーへフォーカスが移っても本文のキー操作（矢印・書式の切り替え）を保つ
         KeyDown += OnBarKeyDown;
 
-        Refresh();
+        RefreshState();
     }
 
     /// <summary>バーの画面要素を取得する（ホストはこれをパネルへ載せる）。</summary>
@@ -318,7 +318,7 @@ public sealed partial class StyledTextFormatBar : ContentControl, IStyledTextFor
     }
 
     /// <summary>現在の選択範囲の書式を各操作へ反映する。</summary>
-    public void Refresh()
+    public void RefreshState()
     {
         _refreshing = true;
         try
@@ -345,7 +345,7 @@ public sealed partial class StyledTextFormatBar : ContentControl, IStyledTextFor
     private void ApplyDecoration(Func<TextStyle, TextStyle> applyToModel)
     {
         _context.TransformStyle(applyToModel);
-        Refresh();
+        RefreshState();
 
         // バーの操作でフォーカスが移るため、本文へ戻して続けて入力できるようにする
         _requestFocus?.Invoke();
@@ -356,7 +356,7 @@ public sealed partial class StyledTextFormatBar : ContentControl, IStyledTextFor
     private void ApplyFull(Func<TextStyle, TextStyle> change)
     {
         _context.ApplyStyle(change(_context.SelectedTextStyle));
-        Refresh();
+        RefreshState();
 
         // バーの操作でフォーカスが移るため、本文へ戻して続けて入力できるようにする
         _requestFocus?.Invoke();

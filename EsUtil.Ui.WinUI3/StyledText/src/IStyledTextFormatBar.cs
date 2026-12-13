@@ -21,7 +21,7 @@ public interface IStyledTextFormatBar
     ColorTextFormat TextFormat { get; set; }
 
     /// <summary>現在の選択範囲の書式を表示へ反映する。</summary>
-    void Refresh();
+    void RefreshState();
 
     /// <summary>本文のキー操作を転送する処理を設定する。</summary>
     /// <param name="forward">転送する処理（キーの引数を受け取る。<see langword="null"/> は転送しない）。</param>

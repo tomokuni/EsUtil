@@ -79,13 +79,13 @@ public static class ZenHanConverterExtensions
 
         /// <summary>タブ文字を半角スペースへ置換します。</summary>
         /// <returns>タブを半角スペースへ置換した文字列</returns>
-        public string ConvertTabToSpace()
-            => ZenHanConverter.ConvertTabToSpace(text);
+        public string ToSpaceFromTab()
+            => ZenHanConverter.ToSpaceFromTab(text);
 
         /// <summary>バックスラッシュを半角円記号へ置換します。</summary>
         /// <returns>バックスラッシュを半角円記号へ置換した文字列</returns>
-        public string ConvertBackslashToHanYen()
-            => ZenHanConverter.ConvertBackslashToHanYen(text);
+        public string ToHanYenFromBackslash()
+            => ZenHanConverter.ToHanYenFromBackslash(text);
     }
 
     extension(IEnumerable<(string Source, string Target)> pairs)

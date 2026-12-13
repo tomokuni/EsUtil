@@ -38,6 +38,25 @@ public sealed class MarqueeRenderedEventArgs(IGraphicsContext context, MarqueeDr
     public void AddText(double x, double y, string text, double fontSize, uint argb)
         => Internal.MewText.Draw(Context, text, x, y, fontSize, System.Drawing.Color.FromArgb((int)argb));
 
+    /// <summary>コントロールの面へ矩形を追加する。</summary>
+    /// <param name="x">左端（DIP）。</param>
+    /// <param name="y">上端（DIP）。</param>
+    /// <param name="width">幅（DIP）。 0 以下の場合は追加しない。</param>
+    /// <param name="height">高さ（DIP）。 0 以下の場合は追加しない。</param>
+    /// <param name="argb">塗り色（<c>0xAARRGGBB</c>。 透過度はアルファ）。</param>
+    public void AddRect(double x, double y, double width, double height, uint argb)
+    {
+        if (width <= 0 || height <= 0)
+        {
+            return;
+        }
+
+        Internal.MewFill.Rect(
+            Context,
+            new EsUtil.Platform.Core.Geometry.EsRect(x, y, width, height),
+            System.Drawing.Color.FromArgb((int)argb));
+    }
+
     /// <summary>1 フレーム分の描画内容（装飾・ハンドル・始点マーカー・ラベル・層の順序）。</summary>
     /// <value>コントロールが実際に描画に使った値（描くものが無い項目は空・null）。</value>
     /// <remarks>

@@ -290,7 +290,7 @@ public sealed partial class AnnotationLayerControl
         if (AnnotationPointerPolicy.IsResize(kind))
         {
             CapturePointer();
-            _marquee.Press(source, e.ClickCount);
+            _marquee.HandlePointerPressed(source, e.ClickCount);
             InvalidateVisual();
             return;
         }
@@ -307,7 +307,7 @@ public sealed partial class AnnotationLayerControl
             // 選択のクリック）と近い位置での押下が 2 回と数えられ、**最初のドラッグが本文の編集に化けて
             // 未選択からの移動ができない**。
             CapturePointer();
-            _marquee.Press(source, 1);
+            _marquee.HandlePointerPressed(source, 1);
         }
         else
         {
@@ -406,12 +406,12 @@ public sealed partial class AnnotationLayerControl
             if (_marquee.CreateSnapshot(source).State is MarqueeInteractionState.Dragging
                 or MarqueeInteractionState.DraggingNudging)
             {
-                _marquee.Release(source);
+                _marquee.HandlePointerReleased(source);
             }
         }
         else
         {
-            _marquee.Move(source);
+            _marquee.HandlePointerMoved(source);
         }
 
         // 注釈の上に無い間は、プレビューのホバー表示（座標・自動切り出しの強調）へ位置を渡す
@@ -475,7 +475,7 @@ public sealed partial class AnnotationLayerControl
             return;
         }
 
-        _marquee.Release(ToSource(e.GetPosition(this)));
+        _marquee.HandlePointerReleased(ToSource(e.GetPosition(this)));
         ReleasePointer();
         InvalidateVisual();
     }

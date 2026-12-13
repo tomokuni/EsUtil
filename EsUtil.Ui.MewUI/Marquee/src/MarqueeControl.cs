@@ -548,14 +548,14 @@ public sealed class MarqueeControl : Panel
     private MarqueeDrawPlan ResolveFrame(EsSize clientSize)
     {
         // 押下中は領域の外へ出ても座標が要る（ドラッグの座標は外でも意味を持つ）
-        var pointerOver = IsMouseOver || CurrentSnapshot.IsMouseDown;
-        if (_frame is not { } cached || _frameSize != clientSize || _framePointerOver != pointerOver)
+        var isPointerOver = IsMouseOver || CurrentSnapshot.IsMouseDown;
+        if (_frame is not { } cached || _frameSize != clientSize || _framePointerOver != isPointerOver)
         {
-            cached = _marquee.ResolveDrawPlan(clientSize, TextMeasure.Measure, pointerOver);
+            cached = _marquee.ResolveDrawPlan(clientSize, TextMeasure.Measure, isPointerOver);
             cached = DrawPlanResolver?.Invoke(cached) ?? cached;
             _frame = cached;
             _frameSize = clientSize;
-            _framePointerOver = pointerOver;
+            _framePointerOver = isPointerOver;
         }
 
         return cached;
@@ -734,7 +734,7 @@ public sealed class MarqueeControl : Panel
 
         e.Handled = true;
         ObserveWindow();
-        _marquee.Press(ToSource(e.GetPosition(this)), e.ClickCount);
+        _marquee.HandlePointerPressed(ToSource(e.GetPosition(this)), e.ClickCount);
     }
 
     /// <summary>ウィンドウの非アクティブ化を購読する（nudge の終了漏れを防ぐ）。</summary>
@@ -784,7 +784,7 @@ public sealed class MarqueeControl : Panel
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        _marquee.Move(ToSource(e.GetPosition(this)));
+        _marquee.HandlePointerMoved(ToSource(e.GetPosition(this)));
     }
 
     /// <summary>左ボタン解放時にドラッグを終了する。</summary>
@@ -798,7 +798,7 @@ public sealed class MarqueeControl : Panel
         base.OnMouseUp(e);
 
         e.Handled = true;
-        _marquee.Release(ToSource(e.GetPosition(this)));
+        _marquee.HandlePointerReleased(ToSource(e.GetPosition(this)));
     }
 
     /// <summary>キーダウン処理（矢印キーの nudge・Escape のキャンセル・Enter の確定）。</summary>

@@ -46,7 +46,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     private double _clientToPixelScaling = DpiScaler.StandardScaling;
     private ILogger _log = NullLogger.Instance;
     private string? _logPrefix;
-    private DrawingFont _baseFont = DefaultFont;
     private readonly ContextMenuStrip _selectionContextMenu;
     private readonly ToolStripMenuItem _copyMenuItem;
 
@@ -175,37 +174,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
     }
 
-    /// <summary>画像の無い部分を埋める色を取得または設定する。</summary>
-    /// <value>既定は <see cref="SystemColors.Control"/>。</value>
-    /// <remarks>コントロールは透明にできないため、面全体をこの色で埋めてから画像と計画を描く。</remarks>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public Color BackgroundColor { get; set; } = SystemColors.Control;
-
-    /// <summary>文字の描画に使う基準のフォントを取得または設定する。</summary>
-    /// <value>既定は <see cref="Control.DefaultFont"/>。 文字の大きさは行ごとにこのフォントから作る。</value>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public DrawingFont BaseFont
-    {
-        get => _baseFont;
-        set
-        {
-            ArgumentNullException.ThrowIfNull(value);
-            if (ReferenceEquals(_baseFont, value))
-            {
-                return;
-            }
-
-            foreach (var font in _fonts.Values)
-            {
-                font.Dispose();
-            }
-
-            _fonts.Clear();
-            _measurer = null;
-            _baseFont = value;
-            RefreshPlan();
-        }
-    }
 
     /// <summary>指定するエンジンを取得または設定する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -384,10 +352,25 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     public TextRecognitionTextMetrics Measure(string text, double fontSize)
     {
         _measurer ??= new TextRecognitionTextMeasurer((size, scaling) =>
-            new DrawingFont(BaseFont.FontFamily, (float)(size * scaling), BaseFont.Style, GraphicsUnit.Pixel));
+            new DrawingFont(Font.FontFamily, (float)(size * scaling), Font.Style, GraphicsUnit.Pixel));
         return _measurer.Measure(text, fontSize, DpiScaler.NormalizeScaling(_clientToPixelScaling));
     }
 
+    /// <summary>使用するフォントが変わったときに、行ごとに作ったフォントと計画を作り直す。</summary>
+    /// <param name="e">イベントの引数。</param>
+    protected override void OnFontChanged(EventArgs e)
+    {
+        base.OnFontChanged(e);
+
+        foreach (var font in _fonts.Values)
+        {
+            font.Dispose();
+        }
+
+        _fonts.Clear();
+        _measurer = null;
+        RefreshPlan();
+    }
     /// <inheritdoc />
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -418,7 +401,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             graphics.ScaleTransform(scaling, scaling);
 
             // 面の下（画像の外側）を背景色で埋める（コントロールは透明にできない）
-            using (var background = new DrawingBrush(BackgroundColor))
+            using (var background = new DrawingBrush(BackColor))
             {
                 graphics.FillRectangle(background, 0, 0, clientSize.Width / scaling, clientSize.Height / scaling);
             }
@@ -534,9 +517,9 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
 
         var font = new DrawingFont(
-            BaseFont.FontFamily,
+            Font.FontFamily,
             Math.Max(0.1f, (float)fontSize),
-            BaseFont.Style,
+            Font.Style,
             GraphicsUnit.Pixel);
         _fonts[fontSize] = font;
         return font;

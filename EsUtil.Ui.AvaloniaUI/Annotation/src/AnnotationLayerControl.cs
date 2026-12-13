@@ -873,7 +873,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         if (AnnotationPointerPolicy.IsResize(kind))
         {
             CapturePointer(e);
-            _marquee.Press(source, e.ClickCount);
+            _marquee.HandlePointerPressed(source, e.ClickCount);
             InvalidateVisual();
             return;
         }
@@ -894,7 +894,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
             }
 
             CapturePointer(e);
-            _marquee.Press(source, e.ClickCount);
+            _marquee.HandlePointerPressed(source, e.ClickCount);
         }
         else
         {
@@ -964,12 +964,12 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
 
         if (isPressed)
         {
-            _marquee.Move(source);
+            _marquee.HandlePointerMoved(source);
         }
         else if (_marquee.CreateSnapshot(source).State is MarqueeInteractionState.Dragging
             or MarqueeInteractionState.DraggingNudging)
         {
-            _marquee.Release(source);
+            _marquee.HandlePointerReleased(source);
         }
 
         // **ポインターの形で「何ができるか」を示す**（規則はコアの AnnotationPointerPolicy が単一所有する）。
@@ -1029,7 +1029,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
             return;
         }
 
-        _marquee.Release(ToSource(e.GetPosition(this)));
+        _marquee.HandlePointerReleased(ToSource(e.GetPosition(this)));
         e.Pointer.Capture(null);
         InvalidateVisual();
     }

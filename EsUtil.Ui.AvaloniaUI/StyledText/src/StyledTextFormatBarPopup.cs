@@ -82,7 +82,7 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         }
 
         var bar = owner.FormatBar;
-        bar.Refresh();
+        bar.RefreshState();
 
         var window = EnsureWindow(main);
         SetBar(bar);

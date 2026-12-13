@@ -128,7 +128,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         {
             if (_formatBarPanel.IsOpen)
             {
-                _formatBar.Refresh();
+                _formatBar.RefreshState();
             }
         };
 
@@ -540,7 +540,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             return;
         }
 
-        _formatBar.Refresh();
+        _formatBar.RefreshState();
         ShowFormatBar();
     }
 

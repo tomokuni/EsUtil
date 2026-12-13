@@ -8,7 +8,7 @@ namespace EsUtil.Ui.AvaloniaUI.StyledText;
 /// <remarks>
 /// <b>ホストは独自のバーを差し替えられる</b>: 既定のバーを使わず、自分の GUI を載せたい場合は
 /// <see cref="IStyledTextFormatBarFactory"/> を実装してホストへ渡す。 ホストは <see cref="View"/> を
-/// パネルへ載せ、状態が変わったら <see cref="Refresh"/> を呼ぶだけでよい。
+/// パネルへ載せ、状態が変わったら <see cref="RefreshState"/> を呼ぶだけでよい。
 /// </remarks>
 public interface IStyledTextFormatBar
 {
@@ -22,7 +22,7 @@ public interface IStyledTextFormatBar
     ColorTextFormat TextFormat { get; set; }
 
     /// <summary>現在の選択範囲の書式を表示へ反映する。</summary>
-    void Refresh();
+    void RefreshState();
 
     /// <summary>本文のキー操作を転送する処理を設定する。</summary>
     /// <param name="forward">転送する処理（<see langword="null"/> は転送しない）。</param>

@@ -496,7 +496,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             return;
         }
 
-        _formatBar.Refresh();
+        _formatBar.RefreshState();
         ShowFormatBar();
     }
 

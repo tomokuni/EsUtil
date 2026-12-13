@@ -1,4 +1,6 @@
+using Avalonia;
 using Avalonia.Media;
+using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 
 namespace EsUtil.Ui.AvaloniaUI.Loupe;
 
@@ -29,4 +31,22 @@ public sealed class LoupeRenderedEventArgs(DrawingContext context, LoupeDrawPlan
     /// 中心未設定時は <see cref="LoupeDrawPlan.CaptureTopLeft"/> が null（付加情報の配置基準が無い）。
     /// </remarks>
     public LoupeDrawPlan Content { get; } = content;
+
+    /// <summary>ルーペの描画面へ矩形を追加する。</summary>
+    /// <param name="x">左端（ルーペ画像のピクセル）。</param>
+    /// <param name="y">上端（ルーペ画像のピクセル）。</param>
+    /// <param name="width">幅（ピクセル）。 0 以下の場合は追加しない。</param>
+    /// <param name="height">高さ（ピクセル）。 0 以下の場合は追加しない。</param>
+    /// <param name="argb">塗り色（<c>0xAARRGGBB</c>。 透過度はアルファ）。</param>
+    public void AddRect(double x, double y, double width, double height, uint argb)
+    {
+        if (width <= 0 || height <= 0)
+        {
+            return;
+        }
+
+        Context.FillRectangle(
+            SolidColorBrushCache.GetOrCreate(System.Drawing.Color.FromArgb((int)argb)),
+            new Rect(x, y, width, height));
+    }
 }

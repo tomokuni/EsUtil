@@ -41,7 +41,7 @@ public sealed partial class MarqueeCore
             ResolveMarker(request, port),
             request.MouseSourcePosition,
             port.ToDip(request.MouseSourcePosition),
-            request.PointerOver);
+            request.IsPointerOver);
     }
 
     /// <summary>ドラッグハンドルの幾何を解決する。</summary>
@@ -94,7 +94,7 @@ public sealed partial class MarqueeCore
     /// </remarks>
     private static MarqueeMarker? ResolveMarker(in MarqueeRenderRequest request, ICoordTransform port)
     {
-        if (!request.MarkerActive)
+        if (!request.IsMarkerActive)
         {
             return null;
         }

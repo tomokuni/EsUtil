@@ -90,14 +90,14 @@ public sealed partial class MarqueeControl
     private MarqueeDrawPlan ResolveFrame(EsSize clientSize)
     {
         // 押下中は領域の外へ出ても座標が要る（ドラッグの座標は外でも意味を持つ）
-        var pointerOver = _isPointerOver || CurrentSnapshot.IsMouseDown;
-        if (_frame is not { } cached || _frameSize != clientSize || _framePointerOver != pointerOver)
+        var isPointerOver = _isPointerOver || CurrentSnapshot.IsMouseDown;
+        if (_frame is not { } cached || _frameSize != clientSize || _framePointerOver != isPointerOver)
         {
-            cached = _marquee.ResolveDrawPlan(clientSize, TextMeasure.Measure, pointerOver);
+            cached = _marquee.ResolveDrawPlan(clientSize, TextMeasure.Measure, isPointerOver);
             cached = DrawPlanResolver?.Invoke(cached) ?? cached;
             _frame = cached;
             _frameSize = clientSize;
-            _framePointerOver = pointerOver;
+            _framePointerOver = isPointerOver;
         }
 
         return cached;

@@ -130,8 +130,8 @@ public class MarqueeDrawPlanTests
     internal void ResolveDrawPlan_層の順序は装飾ハンドルマーカーテキストの順になる()
     {
         var presenter = CreatePresenter();
-        presenter.Press(new EsPoint(10, 10), clickCount: 1);
-        presenter.Move(new EsPoint(50, 40));
+        presenter.HandlePointerPressed(new EsPoint(10, 10), clickCount: 1);
+        presenter.HandlePointerMoved(new EsPoint(50, 40));
         presenter.HandleKeyDown(EsKey.Right, cursorPosition: null);   // nudge 中（マーカー可視）
 
         var plan = presenter.ResolveDrawPlan(new EsSize(200, 100), MeasureText);

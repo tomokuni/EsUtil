@@ -103,7 +103,7 @@ public sealed partial class MarqueeControl
 
         e.Handled = true;
         _activePointer = e.Pointer;
-        _marquee.Press(ToSource(point.Position), ResolveClickCount(point.Position.ToEsPoint()));
+        _marquee.HandlePointerPressed(ToSource(point.Position), ResolveClickCount(point.Position.ToEsPoint()));
     }
 
     /// <summary>ドラッグ中のポインター移動を処理する。</summary>
@@ -114,7 +114,7 @@ public sealed partial class MarqueeControl
     /// ドラッグの適用・nudge 中のエコー移動の抑制・カーソル形状の決定はコアの判断に従う。
     /// </remarks>
     private void OnPointerMoved(object sender, PointerRoutedEventArgs e)
-        => _marquee.Move(ToSource(e.GetCurrentPoint(this).Position));
+        => _marquee.HandlePointerMoved(ToSource(e.GetCurrentPoint(this).Position));
 
     /// <summary>左ボタン解放時にドラッグを終了する。</summary>
     /// <param name="sender">イベント送信元（本コントロール）。</param>
@@ -126,7 +126,7 @@ public sealed partial class MarqueeControl
     private void OnPointerReleased(object sender, PointerRoutedEventArgs e)
     {
         e.Handled = true;
-        _marquee.Release(ToSource(e.GetCurrentPoint(this).Position));
+        _marquee.HandlePointerReleased(ToSource(e.GetCurrentPoint(this).Position));
     }
 
     /// <summary>キーダウン処理（矢印キーの nudge・Escape のキャンセル・Enter の確定）。</summary>

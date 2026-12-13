@@ -57,7 +57,7 @@ var all = Define.AllList;   // CSV から生成した全エントリ
 
 ## 3. 含まれるもの
 
-`ZenHanConverter`（変換メソッド）・`ConvertPairs`（変換ペアの集合）・`EntryRecord`（1 件分の定義）・`Define`（生成した定義の一覧）・`Helper`（Unicode 表記の復号）・`ZenHanConverterExtensions`（拡張メンバー）。
+`ZenHanConverter`（変換メソッド）・`ConvertPairs`（変換ペアの集合）・`EntryRecord`（1 件分の定義）・`Define`（生成した定義の一覧）・`ZenHanConverterExtensions`（拡張メンバー）。
 
 ## 4. 依存
 

@@ -269,15 +269,14 @@ public sealed partial class MarqueeControl : Panel
     private MarqueeDrawPlan ResolveFrame(EsSize clientSize)
     {
         // 押下中は領域の外へ出ても座標が要る（ドラッグの座標は外でも意味を持つ）
-        var pointerOver = IsPointerOver || CurrentSnapshot.IsMouseDown;
-        if (_frame is not { } cached || _frameSize != clientSize || _framePointerOver != pointerOver)
+        var isPointerOver = IsPointerOver || CurrentSnapshot.IsMouseDown;
+        if (_frame is not { } cached || _frameSize != clientSize || _framePointerOver != isPointerOver)
         {
-            cached = _marquee.ResolveDrawPlan(clientSize, MeasureText, pointerOver);
-            System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "marquee-diag.txt"), $"client={clientSize.Width}x{clientSize.Height} labelX={(cached.Labels.SizeLabel is { } sl ? sl.DipRect.X : -1)} labelW={(cached.Labels.SizeLabel is { } sw ? sw.DipRect.Width : -1)}\n");
+            cached = _marquee.ResolveDrawPlan(clientSize, MeasureText, isPointerOver);
             cached = DrawPlanResolver?.Invoke(cached) ?? cached;
             _frame = cached;
             _frameSize = clientSize;
-            _framePointerOver = pointerOver;
+            _framePointerOver = isPointerOver;
         }
 
         return cached;
@@ -836,7 +835,7 @@ public sealed partial class MarqueeControl : Panel
         }
 
         e.Handled = true;
-        _marquee.Press(ToSource(e), e.ClickCount);
+        _marquee.HandlePointerPressed(ToSource(e), e.ClickCount);
     }
 
     /// <summary>ポインターが本コントロールへ入ったときの処理。</summary>
@@ -869,7 +868,7 @@ public sealed partial class MarqueeControl : Panel
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        _marquee.Move(ToSource(e));
+        _marquee.HandlePointerMoved(ToSource(e));
     }
 
     /// <summary>ポインター解放時の処理。</summary>
@@ -881,7 +880,7 @@ public sealed partial class MarqueeControl : Panel
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        _marquee.Release(ToSource(e));
+        _marquee.HandlePointerReleased(ToSource(e));
     }
 
     /// <summary>ポインターイベントの座標を対象座標へ変換する。</summary>
