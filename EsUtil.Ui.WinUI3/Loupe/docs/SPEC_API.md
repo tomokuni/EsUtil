@@ -115,6 +115,8 @@ Loupe.Rendered += (_, e) =>
 | --- | --- | --- |
 | `Rendered` | `LoupeRenderedEventArgs` | 表示完了の通知。 `AddRect`（追加描画の入力先）と `Content`（実際に使われた描画計画）を渡す |
 
+**付加情報の描画は `AddRect(x, y, width, height, argb)` で行います**（4 UI 共通。 座標はルーペ画像のピクセル、色は `0xAARRGGBB`。 幅・高さが 0 以下の場合は何もしません）。
+
 ## 3. 描画仕様
 
 **描く層とその順序は提示層が単一所有します**（`LoupeDrawLayer`）。 描画計画（`LoupeDrawPlan`）が層の順序を解決し、表示の実装（`LoupeVisualLayer`。 内部）はその順に写すだけです。

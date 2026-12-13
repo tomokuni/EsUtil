@@ -10,7 +10,7 @@
 ### 追加
 
 - **付加情報の描画手段を 4 UI で同じ形にしました**。 `MarqueeRenderedEventArgs` に `AddRect(x, y, width, height, argb)` と `AddText(x, y, text, fontSize, argb)`、`LoupeRenderedEventArgs` に `AddRect(...)` を追加しました（AvaloniaUI / MewUI / WinUI 3 / WinForms）。 ホストは描画 API の型を書かずに付加情報（操作ラベル・情報ラベルの背景と文字、選択矩形の破線）を追加でき、UI ごとに描画コードを書き分けません（WinUI 3 だけが `AddRect` を持つ状態を解消）。
-- **`EsUtil.Platform.Core.Imaging.DrawingColorExtensions.ToPackedArgb()` を追加しました**。 色を `0xAARRGGBB` の 32 ビット値へ変換する手順（UI の描画 API とイベント引数が受け取る形式）を 1 か所に集約しました。
+- **色を `0xAARRGGBB` の 32 ビット値へ変換する `ToPackedArgb()` を追加しました**（`EsUtil.Platform.Core.Imaging.DrawingColorExtensions` と、各 UI の `Interop` の `ColorInterop`）。 UI の描画 API とイベント引数が受け取る形式への変換を 1 か所に集約し、各コントロールがビット演算を書き写さないようにしました（基底の `Color.ToArgb()` は `int` を返すため、名前を分けています）。
 - **WinForms の `ThumbnailControl` に `ScrollChanged` を追加しました**。 他の UI 版と同じ名前で表示位置の変化を通知します（基底の `ScrollableControl.Scroll` とは別名で、ホストが UI ごとに購読先を書き分けずに済みます）。
 
 ### 破壊的な変更

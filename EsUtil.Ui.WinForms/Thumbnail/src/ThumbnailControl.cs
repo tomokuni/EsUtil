@@ -610,7 +610,7 @@ public sealed class ThumbnailControl : ScrollableControl
     /// <summary>色を <c>0xAARRGGBB</c> にする。</summary>
     /// <param name="color">色。</param>
     /// <returns>色（<c>0xAARRGGBB</c>）。</returns>
-    private static uint ToArgb(Color color) => ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
+    private static uint ToArgb(Color color) => color.ToPackedArgb();
 
     /// <summary>折り返した名前の実寸を測る。</summary>
     /// <param name="text">測る文言。</param>

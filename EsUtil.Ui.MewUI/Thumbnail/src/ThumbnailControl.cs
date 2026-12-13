@@ -3,6 +3,7 @@ using Aprillz.MewUI.Controls;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Logging;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Ui.MewUI.Interop;
 using EsUtil.Ui.MewUI.Interop.Imaging;
 using EsUtil.Ui.MewUI.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
@@ -176,7 +177,7 @@ public sealed class ThumbnailControl : Panel
     /// <summary>MewUI の色を <c>0xAARRGGBB</c> にする。</summary>
     /// <param name="color">色。</param>
     /// <returns>色（<c>0xAARRGGBB</c>）。</returns>
-    private static uint ToArgb(Color color) => ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
+    private static uint ToArgb(Color color) => color.ToPackedArgb();
 
     /// <summary>画像の幅（DIP）を取得または設定する。</summary>
     /// <value>表示モードの一辺。 0 以下の指定は既定の下限へ引き上げる。</value>

@@ -34,6 +34,8 @@
 | 名前空間 | 型 |
 | --- | --- |
 | `EsUtil.Ui.WinForms.Marquee` | `MarqueeControl` / `MarqueePointEventArgs` / `SelectionRectEventArgs` / `MarqueeRenderedEventArgs` |
+
+**付加情報の描画は `AddRect(x, y, width, height, argb)` と `AddText(x, y, text, fontSize, argb)` で行います**（4 UI 共通。 座標は DIP、色は `0xAARRGGBB`。 幅・高さが 0 以下、文字列が空の場合は何もしません）。
 | `EsUtil.Ui.WinForms.Marquee.Internal` | 本アセンブリの実装（内部） |
 
 - **公開面はコントロールとイベント引数の 4 型**です。 幾何型（`EsPoint` / `EsRect` / `EsSize`）・状態（`MarqueeSnapshot`）・設定（`MarqueeOptions`）・外観（`MarqueeAppearance`）・描画計画（`MarqueeDrawPlan`）は、機能アセンブリ（`EsUtil.Feature.Marquee.Core`。 コアと提示層）の型をそのまま使います。

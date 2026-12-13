@@ -174,6 +174,8 @@ marquee.Rendered += (_, e) =>
 - 文字が無い場合（ラベルも座標ラベルも無い）は発火しません。
 - `MarqueeRenderedEventArgs` は**描画計画全体**（`Content` = `MarqueeDrawPlan`。 外観・注目矩形・装飾矩形・ハンドル・マーカー・層の順序・ラベル配置）を運びます。 ホストは付加情報（操作・情報ラベル）の描画に使えます（図形はコントロールが描き終えているため、描き直すと二重描画になります。 ラベルの有無は `Content.HasText` で判定できます）。
 
+**付加情報の描画は `AddRect(x, y, width, height, argb)` と `AddText(x, y, text, fontSize, argb)` で行います**（4 UI 共通。 座標は DIP、色は `0xAARRGGBB`。 幅・高さが 0 以下、文字列が空の場合は何もしません）。
+
 ### 4.3 座標ポートの設定
 
 選択状態と nudge は対象座標で動作し、マウス入力・描画はコントロールローカル DIP で動作します。 両者を変換する座標ポート（`ICoordTransform`）をホストが設定します。 軸は「対象座標 ↔ ローカル DIP」の 1 つだけで、ポートの生成は `EsUtil.Platform.Core`（`EsUtil.Platform.Core.Coord`）の `CoordTransform` ファクトリ（`Identity` / `CreateClientToSource`）やホスト固有の実装で行います。 座標はコア幾何型（`EsPoint` / `EsSize`）で扱うため、Avalonia 型を渡す場合は相互変換（`.ToEsSize()` 等）します。

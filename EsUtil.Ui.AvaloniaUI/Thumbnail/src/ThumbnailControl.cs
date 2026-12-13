@@ -7,6 +7,7 @@ using Avalonia.Styling;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Logging;
+using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using EsUtil.Ui.AvaloniaUI.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
@@ -424,7 +425,7 @@ public sealed class ThumbnailControl : ScrollViewer
     /// <param name="color">色。</param>
     /// <returns>色（<c>0xAARRGGBB</c>）。</returns>
     private static uint ToArgb(Color color)
-        => ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
+        => color.ToPackedArgb();
 
     /// <summary>ブラシの色を <c>0xAARRGGBB</c> にする。</summary>
     /// <param name="brush">ブラシ。</param>
@@ -432,7 +433,7 @@ public sealed class ThumbnailControl : ScrollViewer
     private static uint ToArgb(IBrush brush)
     {
         var color = brush is ISolidColorBrush solid ? solid.Color : Colors.Gray;
-        return ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
+        return color.ToPackedArgb();
     }
 
     /// <summary>折り返した名前の実寸を測る（測定の実装は <see cref="TextMeasure"/> が単一所有する）。</summary>

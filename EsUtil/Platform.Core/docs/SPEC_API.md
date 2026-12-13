@@ -226,6 +226,8 @@ public sealed record HotKeySetting(HotKeyModifiers Modifiers, EsKey Key)
 | 種別 | メンバー | シグネチャ | 説明 |
 | --- | --- | --- | --- |
 | 拡張メソッド | `IsVisible` | `static bool IsVisible(this DrawingColor color)` | アルファが 0 より大きい場合に true（**アルファ 0 は「描かない」**を意味する） |
+| 拡張メソッド | `ToPackedArgb` | `static uint ToPackedArgb(this DrawingColor color)` | `0xAARRGGBB` の 32 ビット値（UI の描画 API が受け取る形式。 基底の `Color.ToArgb()` は `int` を返すため名前を分ける） |
+| 拡張メソッド | `ToHexText` / `TryParseHexText` | `string ToHexText(this DrawingColor color)` / `bool TryParseHexText(string? text, out DrawingColor color)` | 設定へ保存する色文字列（`#AARRGGBB`）の整形と解釈 |
 
 ```csharp
 // ホストの色設定をコアの明示フラグへ写す（色を指定しない = 描かない）

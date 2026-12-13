@@ -431,6 +431,8 @@ static void DrawPlan(DrawingContext context, EsReadOnlyBitmap? source, in LoupeD
 
 ```csharp
 event EventHandler<LoupeRenderedEventArgs>? Rendered
+
+**付加情報の描画は `AddRect(x, y, width, height, argb)` で行います**（4 UI 共通。 座標はルーペ画像のピクセル、色は `0xAARRGGBB`。 幅・高さが 0 以下の場合は何もしません）。
 ```
 
 ルーペの描画完了（表示内容の反映）を通知します。 拡大画像が実際にコントロールへ反映された時点で発火します。

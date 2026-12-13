@@ -27,6 +27,21 @@ public class DrawingColorExtensionsTests
         => Assert.False(default(DrawingColor).IsVisible());
 
     // ====================================================================
+    // 32 ビット値（0xAARRGGBB）
+    // ====================================================================
+
+    [Fact]
+    internal void ToPackedArgb_アルファを最上位に置く()
+        => Assert.Equal(0x80FF0000u, DrawingColor.FromArgb(128, 255, 0, 0).ToPackedArgb());
+
+    [Theory]
+    [InlineData(0, 0, 0, 0, 0x00000000u)]
+    [InlineData(255, 255, 255, 255, 0xFFFFFFFFu)]
+    [InlineData(1, 2, 3, 4, 0x01020304u)]
+    [InlineData(18, 52, 86, 120, 0x12345678u)]
+    internal void ToPackedArgb_各成分を桁へ写す(byte alpha, byte r, byte g, byte b, uint expected)
+        => Assert.Equal(expected, DrawingColor.FromArgb(alpha, r, g, b).ToPackedArgb());
+    // ====================================================================
     // 文字列化（#AARRGGBB）
     // ====================================================================
 

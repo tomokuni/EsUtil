@@ -128,7 +128,7 @@ if (colorPicker.HasValidationError)
 ## 5. 公開API
 
 公開 API は「プロパティ / メソッド / イベント / 型」の 4 分類で構成されます。
-公開型は `ColorSelectorControl` / `ColorSortMode` / `ColorTextFormat` / `StringToBrushConverter` / `ColorString` です。
+公開型は `ColorSelectorControl` / `ColorSortMode` / `ColorTextFormat` / `ColorString` です（`StringToBrushConverter` はコントロールの XAML だけが使う内部の型です）。
 `ColorEntry` と `ColorSelectorControl` の非公開実装（private / internal メンバー）は非公開です。
 
 ### 5.1 プロパティ

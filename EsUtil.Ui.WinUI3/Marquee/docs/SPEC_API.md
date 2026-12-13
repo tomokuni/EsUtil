@@ -104,6 +104,8 @@
 | `CancelRequested` | `EventArgs` | キャンセル要求（Escape または選択矩形の外側のダブルクリック） |
 | `Rendered` | `MarqueeRenderedEventArgs` | コントロールが図形とラベルを描き終えたとき。 描画中のみ有効なキャンバス（表示倍率を適用済み）と描画内容を渡します |
 
+**付加情報の描画は `AddRect(x, y, width, height, argb)` と `AddText(x, y, text, fontSize, argb)` で行います**（4 UI 共通。 座標は DIP、色は `0xAARRGGBB`。 幅・高さが 0 以下、文字列が空の場合は何もしません）。
+
 - `MarqueePointEventArgs.Point` / `SelectionRectEventArgs.Rect` は **対象座標**です。
 - 両方のイベント引数は通知時点のスナップショット（`MarqueeSnapshot`）を持ちます。
 - `SelectionCancelled` / `CancelRequested` は `EventArgs` を使います（矩形が決まらない通知のため）。
