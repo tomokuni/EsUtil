@@ -11,7 +11,6 @@
   - [2.3 `ConvertPairs`（変換ペアの集合）](#23-convertpairs変換ペアの集合)
   - [2.4 `EntryRecord`（1 件分の定義）](#24-entryrecord1-件分の定義)
   - [2.5 `Define`（生成した定義の一覧）](#25-define生成した定義の一覧)
-  - [2.6 `Helper`](#26-helper)
 - [3. 契約（利用者が守る・受け取る値）](#3-契約利用者が守る受け取る値)
 - [4. 使用例](#4-使用例)
 - [5. 制限事項](#5-制限事項)
@@ -45,8 +44,8 @@
 | `ToZenHiraganaOnlyKana(string text)` | カナだけをひらがなへ統一します。 |
 | `ToUpperCase(string text)` | 英字を大文字へ統一します。 |
 | `ToLowerCase(string text)` | 英字を小文字へ統一します。 |
-| `ConvertTabToSpace(string text)` | タブを空白へ置き換えます。 |
-| `ConvertBackslashToHanYen(string text)` | バックスラッシュを半角の円記号（`¥`）へ置き換えます。 |
+| `ToSpaceFromTab(string text)` | タブを空白へ置き換えます。 |
+| `ToHanYenFromBackslash(string text)` | バックスラッシュを半角の円記号（`¥`）へ置き換えます。 |
 
 ### 2.2 `ZenHanConverterExtensions`（拡張メンバー）
 
@@ -91,12 +90,6 @@ CSV から生成した定義です（`Generated.cs`。 T4 で生成）。
 | --- | --- |
 | `Define.AllList` | CSV の全エントリ（`ImmutableList<EntryRecord>`）。 初回アクセス時に生成します。 |
 | `Define.GroupOf_*` | カテゴリ・グループごとの定義の集まり（例: `Define.GroupOf_Ascii_Alphabet_Large`）。 変換の対象を絞るときに使います。 |
-
-### 2.6 `Helper`
-
-| メンバー | 内容 |
-| --- | --- |
-| `DecodeUnicodeNotation(string s)` | `"U+3042"` 形式の表記を対応する文字へ復号します（CSV の定義で使う表記）。 |
 
 ## 3. 契約（利用者が守る・受け取る値）
 

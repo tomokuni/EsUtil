@@ -18,6 +18,16 @@ public static class DrawingColorExtensions
     /// <remarks>判定に使うのはアルファのみである（RGB は描画に現れないため見ない）。</remarks>
     public static bool IsVisible(this DrawingColor color) => color.A > 0;
 
+    /// <summary>色を <c>0xAARRGGBB</c> の 32 ビット値へ変換する。</summary>
+    /// <param name="color">変換する色。</param>
+    /// <returns><c>0xAARRGGBB</c> 形式の値。</returns>
+    /// <remarks>
+    /// UI の描画 API とイベント引数が色を <c>uint</c> で受け取るため、変換の手順を 1 か所に集約する<br/>
+    /// （各 UI がビット演算を書き写すと、シフトの取り違えが UI ごとに生まれる）。
+    /// </remarks>
+    public static uint ToPackedArgb(this DrawingColor color)
+        => ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
+
     /// <summary>色を <c>#AARRGGBB</c> 形式の文字列へ整形する。</summary>
     /// <param name="color">対象の色。</param>
     /// <returns><c>#AARRGGBB</c> 形式の文字列（例: <c>#80FF0000</c>）。</returns>

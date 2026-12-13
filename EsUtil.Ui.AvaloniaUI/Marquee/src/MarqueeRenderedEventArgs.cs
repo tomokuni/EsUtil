@@ -1,4 +1,7 @@
+using System.Globalization;
+using Avalonia;
 using Avalonia.Media;
+using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 
 namespace EsUtil.Ui.AvaloniaUI.Marquee;
 
@@ -31,4 +34,45 @@ public sealed class MarqueeRenderedEventArgs(DrawingContext context, MarqueeDraw
     /// 文字の有無は <see cref="MarqueeDrawPlan.HasText"/> で判定できる。
     /// </remarks>
     public MarqueeDrawPlan Content { get; } = content;
+
+    /// <summary>コントロールの面へ矩形を追加する。</summary>
+    /// <param name="x">左端（DIP）。</param>
+    /// <param name="y">上端（DIP）。</param>
+    /// <param name="width">幅（DIP）。 0 以下の場合は追加しない。</param>
+    /// <param name="height">高さ（DIP）。 0 以下の場合は追加しない。</param>
+    /// <param name="argb">塗り色（<c>0xAARRGGBB</c>。 透過度はアルファ）。</param>
+    public void AddRect(double x, double y, double width, double height, uint argb)
+    {
+        if (width <= 0 || height <= 0)
+        {
+            return;
+        }
+
+        Context.FillRectangle(
+            SolidColorBrushCache.GetOrCreate(System.Drawing.Color.FromArgb((int)argb)),
+            new Rect(x, y, width, height));
+    }
+
+    /// <summary>ホスト固有の文字をコントロールの面へ描く。</summary>
+    /// <param name="x">左端（DIP。 コントロールの左上が原点）。</param>
+    /// <param name="y">上端（DIP。 コントロールの左上が原点）。</param>
+    /// <param name="text">描く文字列。 空の場合は何もしない。</param>
+    /// <param name="fontSize">文字サイズ（DIP）。</param>
+    /// <param name="argb">文字色（<c>0xAARRGGBB</c>）。</param>
+    public void AddText(double x, double y, string text, double fontSize, uint argb)
+    {
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        var formatted = new FormattedText(
+            text,
+            CultureInfo.CurrentCulture,
+            FlowDirection.LeftToRight,
+            Typeface.Default,
+            fontSize,
+            SolidColorBrushCache.GetOrCreate(System.Drawing.Color.FromArgb((int)argb)));
+        Context.DrawText(formatted, new Point(x, y));
+    }
 }

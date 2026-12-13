@@ -278,7 +278,7 @@ public sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
     /// <b>文字を選んでいなくても操作できる</b>: 選択が無いときに選んだ書式は、以降の入力へ効く
     /// （無効にすると「書式を変えられない」と見える）
     /// </remarks>
-    public void Refresh()
+    public void RefreshState()
     {
         var style = _context.SelectedTextStyle;
 
@@ -434,7 +434,7 @@ public sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
     private void Apply(Func<TextStyle, TextStyle> change, bool restoreFocus = true)
     {
         _context.TransformStyle(change);
-        Refresh();
+        RefreshState();
 
         if (restoreFocus)
         {

@@ -26,7 +26,7 @@ MewUI と EsUtil の型の相互変換が提供する公開 API です。 使い
 | --- | --- |
 | `EsKeyInterop` | `EsKey` ↔ `Aprillz.MewUI.Key` |
 | `EsGeometryInterop` | `EsPoint` / `EsSize` / `EsRect` と整数版 ↔ MewUI の幾何型 |
-| `ColorInterop` | `System.Drawing.Color` ↔ MewUI の色型 |
+| `ColorInterop` | `System.Drawing.Color` ↔ MewUI の色型（`ToMewUIColor` / `ToDrawingColor` / `ToPackedArgb`） |
 | `EsWindowStateInterop` | `EsWindowState` ↔ MewUI のウィンドウ状態 |
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ MewUI のウィンドウ ハンドル |
 | `EsWindowPlacementMath`（コア） | 設定の物理ピクセル ↔ MewUI の DIP の換算 |

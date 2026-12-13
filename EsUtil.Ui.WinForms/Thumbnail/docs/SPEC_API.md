@@ -61,7 +61,7 @@ WinForms 版のサムネイル一覧コントロールが提供する公開 API 
 - **`SlotBounds` はコアの `EsRect`（DIP）を返します**（4 つの UI 版で同じ契約にするため）。 GDI+ へ渡すときの整数化はコントロールが行います。
 - **`Add` は項目を末尾へ追加します**（画像が null でも項目は作られ、画像の領域だけが空になります）。
 - **`Presentation` は取得だけを公開します**（提示層はコントロールが内部で保持し、設定と外観は `Options` / `Appearance` を通して同じ実体が保持します）。
-- **スクロールの通知はありません**（`AutoScroll` に任せ、必要なら `Scroll` イベントを使います）。
+- **表示位置の変化は `ScrollChanged` で通知します**（他の UI 版と同じ名前。 内部は `AutoScroll` に任せ、基底の `Scroll` を `ScrollChanged` へ中継します）。
 
 ### 2.3 `ThumbnailActivatedEventArgs`（2 回押しの通知）
 

@@ -127,15 +127,15 @@ public static partial class ZenHanConverter
     /// <summary>テキスト内のタブ文字を半角スペースに置換します。</summary>
     /// <param name="text">入力文字列。</param>
     /// <returns>タブがスペースに変換された文字列。</returns>
-    public static string ConvertTabToSpace(string text)
-        => ConvertPairs.FromFunc("ZenHanConverter.ConvertTabToSpace", () => GroupOf.Ascii.ToSpaceFromTabMap).Convert(text);
+    public static string ToSpaceFromTab(string text)
+        => ConvertPairs.FromFunc("ZenHanConverter.ToSpaceFromTab", () => GroupOf.Ascii.ToSpaceFromTabMap).Convert(text);
 
 
     /// <summary>日本語環境でバックスラッシュを半角円記号に変換します。</summary>
     /// <param name="text">入力文字列。</param>
     /// <returns>バックスラッシュが円記号に置換された文字列。</returns>
-    public static string ConvertBackslashToHanYen(string text)
-        => ConvertPairs.FromFunc("ZenHanConverter.ConvertBackslashToHanYen", () => GroupOf.Ascii.ToYenFromBslashMap).Convert(text);
+    public static string ToHanYenFromBackslash(string text)
+        => ConvertPairs.FromFunc("ZenHanConverter.ToHanYenFromBackslash", () => GroupOf.Ascii.ToYenFromBslashMap).Convert(text);
 
 }
 

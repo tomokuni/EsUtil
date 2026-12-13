@@ -34,10 +34,10 @@ marquee.Logger = logger;                                          // null は Nu
 marquee.SetCoordTransform(CoordTransform.Identity);            // 対象の境界（画像サイズ等）
 
 // 入力の通知（効果の適用までファサードが行う）
-marquee.Press(new EsPoint(100, 100), clickCount: 1);
-marquee.Move(new EsPoint(400, 300));
+marquee.HandlePointerPressed(new EsPoint(100, 100), clickCount: 1);
+marquee.HandlePointerMoved(new EsPoint(400, 300));
 var handled = marquee.HandleKeyDown(EsKey.Right, cursorPosition: null);   // nudge・Escape・Enter
-marquee.Release(new EsPoint(400, 300));
+marquee.HandlePointerReleased(new EsPoint(400, 300));
 
 // 1 フレーム分の幾何（描画領域のサイズを渡す。注目矩形・ハンドル・マーカー）
 var geometry = marquee.ResolveGeometry(marquee.CreateRequest(new EsSize(800, 600)));
@@ -69,7 +69,7 @@ marquee.Subscribe(notice => Raise(notice));
 var presenter = new MarqueePresenter(effects, cursorService, options, logger);
 presenter.Appearance = MarqueeAppearance.Default with { ShowHandles = true, BorderThickness = 1 };
 
-var plan = presenter.ResolveDrawPlan(clientSize, measureText, pointerOver: true);
+var plan = presenter.ResolveDrawPlan(clientSize, measureText, isPointerOver: true);
 ```
 
 - 外観（`MarqueeAppearance`）と描画計画（`MarqueeDrawPlan`）は提示層が単一所有します。

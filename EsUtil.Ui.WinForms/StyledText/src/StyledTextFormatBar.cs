@@ -216,7 +216,7 @@ public sealed class StyledTextFormatBar : Panel, IStyledTextFormatBar
     }
 
     /// <summary>現在の選択範囲の書式を各操作へ反映する。</summary>
-    internal void RefreshState()
+    public void RefreshState()
     {
         _refreshing = true;
         try

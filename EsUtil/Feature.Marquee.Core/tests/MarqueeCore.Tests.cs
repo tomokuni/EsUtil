@@ -62,19 +62,19 @@ public class MarqueeCoreTests
     {
         var marquee = new MarqueeCore(new NoOpEffects());
         marquee.SetSelection(new EsRect(10, 10, 100, 80));
-        marquee.Press(new EsPoint(50, 50), 1);
-        marquee.Move(new EsPoint(51, 51));
+        marquee.HandlePointerPressed(new EsPoint(50, 50), 1);
+        marquee.HandlePointerMoved(new EsPoint(51, 51));
 
         for (var i = 0; i < 100; i++)
         {
-            marquee.Move(new EsPoint(60 + i, 60));
+            marquee.HandlePointerMoved(new EsPoint(60 + i, 60));
         }
 
         GC.Collect();
         var before = GC.GetAllocatedBytesForCurrentThread();
         for (var i = 0; i < 1000; i++)
         {
-            marquee.Move(new EsPoint(60 + i, 60));
+            marquee.HandlePointerMoved(new EsPoint(60 + i, 60));
         }
 
         var perCall = (GC.GetAllocatedBytesForCurrentThread() - before) / 1000.0;
@@ -100,7 +100,7 @@ public class MarqueeCoreTests
     {
         var marquee = CreateMarquee(out var effects);
 
-        marquee.Press(new EsPoint(10, 10), clickCount: 1);
+        marquee.HandlePointerPressed(new EsPoint(10, 10), clickCount: 1);
 
         // 適用順は「フォーカス → カーソル形状 → 再描画」で、キャプチャは最後に取得する
         Assert.Equal(["focus", "redraw", "capture:True"], effects.Calls);
@@ -110,10 +110,10 @@ public class MarqueeCoreTests
     internal void Release_ポインターキャプチャを解放する()
     {
         var marquee = CreateMarquee(out var effects);
-        marquee.Press(new EsPoint(10, 10), clickCount: 1);
+        marquee.HandlePointerPressed(new EsPoint(10, 10), clickCount: 1);
         effects.Calls.Clear();
 
-        marquee.Release(new EsPoint(50, 40));
+        marquee.HandlePointerReleased(new EsPoint(50, 40));
 
         Assert.Contains("capture:False", effects.Calls);
         Assert.Equal("capture:False", effects.Calls[^1]);
@@ -126,7 +126,7 @@ public class MarqueeCoreTests
         marquee.SetSelection(new EsRect(50, 50, 100, 80));
 
         // 右下ハンドル（150, 130）付近を押下する → ハンドル点へスナップしてカーソルを移動する
-        marquee.Press(new EsPoint(148, 128), clickCount: 1);
+        marquee.HandlePointerPressed(new EsPoint(148, 128), clickCount: 1);
 
         // 画面物理座標は効果の座標変換（2 倍）で求まる
         Assert.Equal(new EsPointInt(300, 260), effects.MovedPoints[^1]);
@@ -139,7 +139,7 @@ public class MarqueeCoreTests
         marquee.SetSelection(new EsRect(50, 50, 100, 80));
         effects.Calls.Clear();
 
-        marquee.Move(new EsPoint(150, 90));
+        marquee.HandlePointerMoved(new EsPoint(150, 90));
 
         // 右辺中央（MiddleRight）は左右リサイズの形状になる（種別の判断はコアが単一所有する）
         Assert.Contains("cursor:Horizontal", effects.Calls);
@@ -326,9 +326,9 @@ public class MarqueeCoreTests
         marquee.HighlightSourceRect = new EsRect(1, 2, 3, 4);
         notices.Clear();
 
-        marquee.Press(new EsPoint(10, 20), clickCount: 1);
-        marquee.Move(new EsPoint(50, 60));
-        marquee.Release(new EsPoint(50, 60));
+        marquee.HandlePointerPressed(new EsPoint(10, 20), clickCount: 1);
+        marquee.HandlePointerMoved(new EsPoint(50, 60));
+        marquee.HandlePointerReleased(new EsPoint(50, 60));
         var handled = marquee.HandleKeyDown(EsKey.Right, cursorPosition: null);
 
         Assert.True(marquee.IsReadOnly);
@@ -345,9 +345,9 @@ public class MarqueeCoreTests
         marquee.HighlightSourceRect = new EsRect(1, 2, 3, 4);
         marquee.HighlightSourceRect = null;
 
-        marquee.Press(new EsPoint(10, 20), clickCount: 1);
-        marquee.Move(new EsPoint(50, 60));
-        marquee.Release(new EsPoint(50, 60));
+        marquee.HandlePointerPressed(new EsPoint(10, 20), clickCount: 1);
+        marquee.HandlePointerMoved(new EsPoint(50, 60));
+        marquee.HandlePointerReleased(new EsPoint(50, 60));
 
         Assert.False(marquee.IsReadOnly);
         Assert.True(marquee.HasSelection);

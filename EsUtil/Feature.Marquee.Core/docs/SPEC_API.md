@@ -69,7 +69,7 @@
 | `CreateSnapshot(EsPoint?)` | method | 状態スナップショットの生成 |
 | `SetCoordTransform(ICoordTransform?)` | method | 座標変換ポートの設定（null は等価変換） |
 | `ToSource(EsPoint)` / `ToDip(EsPoint)` | method | 座標変換 |
-| `Press(EsPoint, int)` / `Move(EsPoint)` / `Release(EsPoint)` | method | ポインター入力の通知（対象座標） |
+| `HandlePointerPressed(EsPoint, int)` / `HandlePointerMoved(EsPoint)` / `HandlePointerReleased(EsPoint)` | method | ポインター入力の通知（対象座標） |
 | `HandleKeyDown(EsKey, EsPoint?)` | method | キー入力の通知。 処理済みの真偽を返す（`Escape` / `Enter`（`Return` 含む）/ 矢印キー） |
 | `EndNudge()` | method | nudge の終了（フォーカス喪失で使用） |
 | `SetSelection(EsRect)` / `ClearSelection()` | method | 選択の復元・対話状態の初期化 |
@@ -155,7 +155,7 @@
 | `FocusSourceRect` | 注目矩形（対象座標。 選択した矩形をそのまま渡すため `Interval` も保持する）。 ホストが矩形ごとの表示スケールを解決するために使う |
 | `Handles` | ドラッグハンドルの幾何（`HandleDipRects` 8 方向・`BorderThickness`）。 選択が無い場合は null |
 | `Marker` | 始点マーカーの幾何（`Center` / `Size`＝半幅）。 nudge 中でない場合は null。 線の太さは描画層の外観（`MarkerThickness`）が持つ |
-| `PointerOver` | ポインターが描画領域の上にあり、位置を 1 度でも受けたか（カーソル座標ラベルを描くかの判断に使う） |
+| `IsPointerOver` | ポインターが描画領域の上にあり、位置を 1 度でも受けたか（カーソル座標ラベルを描くかの判断に使う） |
 | `MouseSourcePosition` | 直近のマウス位置（対象座標）。 カーソル座標ラベルの文言の基準 |
 | `MouseDipPosition` | 直近のマウス位置（DIP。 座標変換済み）。 カーソル座標ラベルの配置の基準 |
 
@@ -181,10 +181,10 @@ marquee.Logger = logger;                                          // null は Nu
 marquee.SetCoordTransform(CoordTransform.Identity);            // 対象の境界（画像サイズ等）
 
 // 入力の通知（効果の適用までファサードが行う）
-marquee.Press(new EsPoint(100, 100), clickCount: 1);
-marquee.Move(new EsPoint(400, 300));
+marquee.HandlePointerPressed(new EsPoint(100, 100), clickCount: 1);
+marquee.HandlePointerMoved(new EsPoint(400, 300));
 var handled = marquee.HandleKeyDown(EsKey.Right, cursorPosition: null);   // nudge・Escape・Enter
-marquee.Release(new EsPoint(400, 300));
+marquee.HandlePointerReleased(new EsPoint(400, 300));
 
 // 1 フレーム分の幾何（描画領域のサイズを渡す。注目矩形・ハンドル・マーカー）
 var geometry = marquee.ResolveGeometry(marquee.CreateRequest(new EsSize(800, 600)));

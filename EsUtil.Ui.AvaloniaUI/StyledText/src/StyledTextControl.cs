@@ -305,7 +305,7 @@ public sealed partial class StyledTextControl : Control, Avalonia.Rendering.ICus
             return;
         }
 
-        _formatBar?.Refresh();
+        _formatBar?.RefreshState();
     }
 
     /// <summary>ポップアップで出す書式バーを閉じる（要素から外れたとき）。</summary>

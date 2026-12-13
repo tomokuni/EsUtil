@@ -41,7 +41,6 @@
 | `TextRecognitionEngine Engine { get; set; }` | 指定するエンジン（既定 `Auto`）。 固定した認識器を渡した場合は常に `Auto`。 |
 | `TextRecognitionEngine ActiveEngine` | 実際に使うエンジン（`Auto` のときは最初に利用できるもの。 指定したときは指定したもの。 指定が使えなければ最初に利用できるもの）。 |
 | `string ActiveEngineName` | 実際に使うエンジンの表示名。 |
-| `string EngineName` | 認識に使うエンジンの名前（例: `Windows.Media.Ocr`）。 保存する結果へ残します。 |
 | `TextRecognitionAvailability Availability` | 実行できるかどうか・使える言語・長辺の上限。 |
 | `TextRecognitionAvailability RefreshAvailability()` | すべてのエンジンの可用性を測り直します。 |
 | `Task<TextRecognitionDocument?> RecognizeAsync(EsReadOnlyBitmap image, TextRecognitionMode mode = TextRecognitionMode.Region, CancellationToken cancellationToken = default)` | 画像を認識します。 言語が無い・認識できない場合は `null`。 取り消しは `OperationCanceledException`。 |

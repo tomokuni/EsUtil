@@ -184,7 +184,7 @@ classDiagram
     }
     class MarqueePresenter {
         +ResolveDrawPlan()
-        +Press()/Move()/Release()
+        +HandlePointerPressed()/HandlePointerMoved()/HandlePointerReleased()
         +HandleKeyDown()
         +Subscribe()
     }
@@ -246,18 +246,18 @@ sequenceDiagram
     UI->>Core: SetCoordTransform(port)
     Note over UI: ポインター押下（左ボタン）
     UI->>UI: クリック数を数える（OS の設定値と押下位置）
-    UI->>Core: Press(対象座標, クリック数)
+    UI->>Core: HandlePointerPressed(対象座標, クリック数)
     Core-->>UI: 効果（フォーカス・再描画・キャプチャ・カーソル）
     UI->>UI: Focus() / InvalidateRender() / CapturePointer()
     UI->>Presenter: ResolveDrawPlan(描画領域, 実寸測定)
     Presenter-->>UI: 描画計画（層・矩形・ラベル）
     UI->>UI: MarqueeVisualLayer.Apply（図形とラベル）
     Note over UI: ポインター移動（ドラッグ）
-    UI->>Core: Move(対象座標)
+    UI->>Core: HandlePointerMoved(対象座標)
     Core-->>UI: 効果（再描画）＋ 通知（SelectionChanged）
     UI-->>Host: SelectionChanged（対象座標の矩形）
     Note over UI: ポインター解放
-    UI->>Core: Release(対象座標)
+    UI->>Core: HandlePointerReleased(対象座標)
     Core-->>UI: 効果（再描画・キャプチャ解放）
     UI-->>Host: SelectionCompleted（対象座標の矩形）
 ```

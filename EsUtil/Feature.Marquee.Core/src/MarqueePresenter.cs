@@ -261,15 +261,15 @@ public sealed partial class MarqueePresenter
     /// <summary>ポインター押下（左ボタン）を通知する。</summary>
     /// <param name="position">押下位置（対象座標）。</param>
     /// <param name="clickCount">クリック数（2 以上 = ダブルクリック）。</param>
-    public void Press(EsPoint position, int clickCount) => _core.Press(position, clickCount);
+    public void HandlePointerPressed(EsPoint position, int clickCount) => _core.HandlePointerPressed(position, clickCount);
 
     /// <summary>ポインター移動を通知する。</summary>
     /// <param name="position">マウス位置（対象座標）。</param>
-    public void Move(EsPoint position) => _core.Move(position);
+    public void HandlePointerMoved(EsPoint position) => _core.HandlePointerMoved(position);
 
     /// <summary>ポインター解放（左ボタン）を通知する。</summary>
     /// <param name="position">解放位置（対象座標）。</param>
-    public void Release(EsPoint position) => _core.Release(position);
+    public void HandlePointerReleased(EsPoint position) => _core.HandlePointerReleased(position);
 
     /// <summary>キー入力を通知する。</summary>
     /// <param name="key">押下されたキー。</param>
@@ -300,7 +300,7 @@ public sealed partial class MarqueePresenter
     /// <summary>現在の状態から描画 1 フレーム分の計画を解決する。</summary>
     /// <param name="clientSize">描画領域のサイズ（DIP。 原点は常に 0）。</param>
     /// <param name="measureText">テキストの実寸を測る関数。 null 不可。</param>
-    /// <param name="pointerOver">ポインターが描画領域の上にあるかどうか（省略時は true）。</param>
+    /// <param name="isPointerOver">ポインターが描画領域の上にあるかどうか（省略時は true）。</param>
     /// <returns>描画計画（幾何・外観・層の順序・ラベル配置を解決済み）。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="measureText"/> が null の場合。</exception>
     /// <remarks>
@@ -319,12 +319,12 @@ public sealed partial class MarqueePresenter
     /// （配置の計算（クランプ）は <see cref="ResolveLabelPlacements"/> が単一所有する）。
     /// </remarks>
     public MarqueeDrawPlan ResolveDrawPlan(
-        EsSize clientSize, Func<string, double, EsSize> measureText, bool pointerOver = true)
+        EsSize clientSize, Func<string, double, EsSize> measureText, bool isPointerOver = true)
     {
         ArgumentNullException.ThrowIfNull(measureText);
 
         var appearance = Appearance;
-        var request = _core.CreateRequest(clientSize, pointerOver);
+        var request = _core.CreateRequest(clientSize, isPointerOver);
         var geometry = MarqueeCore.ResolveGeometry(in request);
         var surface = geometry.ClientRect;
         var focus = geometry.FocusDipRect;

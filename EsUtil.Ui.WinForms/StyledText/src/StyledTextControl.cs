@@ -362,7 +362,7 @@ public sealed class StyledTextControl : Control
             return;
         }
 
-        _formatBar?.Refresh();
+        _formatBar?.RefreshState();
     }
 
     /// <summary>ポップアップで出す書式バーを閉じる（コントロールの破棄時）。</summary>

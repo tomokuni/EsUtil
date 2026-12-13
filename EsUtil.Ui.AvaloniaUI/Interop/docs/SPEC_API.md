@@ -28,7 +28,7 @@ Avalonia UI と EsUtil の型の相互変換が提供する公開 API です。 
 | `EsGeometryInterop` | `EsPoint` / `EsSize` / `EsVector` / `EsRect` と整数版 ↔ Avalonia の幾何型 |
 | `EsWindowStateInterop` | `EsWindowState` ↔ `Avalonia.Controls.WindowState` |
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ Avalonia のプラットフォーム ハンドル |
-| `ColorInterop` | `System.Drawing.Color` ↔ `Avalonia.Media.Color`（`ToAvaloniaColor` / `ToDrawingColor`） |
+| `ColorInterop` | `System.Drawing.Color` ↔ `Avalonia.Media.Color`（`ToAvaloniaColor` / `ToDrawingColor` / `ToPackedArgb`） |
 | `ColorExtensions` | `Color.FromAColor(alpha, baseColor)`（C# 14 の静的拡張メンバー） |
 | `CursorOverrideGuardExtensions` | `Attach(this ICursorOverrideGuard, TopLevel)` |
 

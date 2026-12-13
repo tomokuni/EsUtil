@@ -1,3 +1,6 @@
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Ui.WinForms.Interop.Imaging;
+
 namespace EsUtil.Ui.WinForms.Loupe;
 
 /// <summary>ルーペの描画完了時に上位へ通知する描画先と描画計画。</summary>
@@ -34,4 +37,20 @@ public sealed class LoupeRenderedEventArgs(Graphics graphics, LoupeDrawPlan cont
     /// 中心未設定時は <see cref="LoupeDrawPlan.CaptureTopLeft"/> が null（オーバーレイ描画不可）。
     /// </remarks>
     public LoupeDrawPlan Content { get; } = content;
+
+    /// <summary>ルーペの描画面へ矩形を追加する。</summary>
+    /// <param name="x">左端（ルーペ画像のピクセル）。</param>
+    /// <param name="y">上端（ルーペ画像のピクセル）。</param>
+    /// <param name="width">幅（ピクセル）。 0 以下の場合は追加しない。</param>
+    /// <param name="height">高さ（ピクセル）。 0 以下の場合は追加しない。</param>
+    /// <param name="argb">塗り色（<c>0xAARRGGBB</c>。 透過度はアルファ）。</param>
+    public void AddRect(double x, double y, double width, double height, uint argb)
+    {
+        if (width <= 0 || height <= 0)
+        {
+            return;
+        }
+
+        GdiFill.Rect(Context, new EsRect(x, y, width, height), Color.FromArgb((int)argb));
+    }
 }

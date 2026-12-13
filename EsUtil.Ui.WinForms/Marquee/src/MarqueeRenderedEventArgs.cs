@@ -1,3 +1,6 @@
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Ui.WinForms.Interop.Imaging;
+
 namespace EsUtil.Ui.WinForms.Marquee;
 
 /// <summary>描画完了（コントロールが描画計画を描き終えたこと）を通知するイベント引数。</summary>
@@ -28,4 +31,29 @@ public sealed class MarqueeRenderedEventArgs(Graphics graphics, MarqueeDrawPlan 
     /// 文字の有無は <see cref="MarqueeDrawPlan.HasText"/> で判定できる。
     /// </remarks>
     public MarqueeDrawPlan Content { get; } = content;
+
+    /// <summary>コントロールの面へ矩形を追加する。</summary>
+    /// <param name="x">左端（DIP）。</param>
+    /// <param name="y">上端（DIP）。</param>
+    /// <param name="width">幅（DIP）。 0 以下の場合は追加しない。</param>
+    /// <param name="height">高さ（DIP）。 0 以下の場合は追加しない。</param>
+    /// <param name="argb">塗り色（<c>0xAARRGGBB</c>。 透過度はアルファ）。</param>
+    public void AddRect(double x, double y, double width, double height, uint argb)
+    {
+        if (width <= 0 || height <= 0)
+        {
+            return;
+        }
+
+        GdiFill.Rect(Context, new EsRect(x, y, width, height), Color.FromArgb((int)argb));
+    }
+
+    /// <summary>ホスト固有の文字をコントロールの面へ描く。</summary>
+    /// <param name="x">左端（DIP。 コントロールの左上が原点）。</param>
+    /// <param name="y">上端（DIP。 コントロールの左上が原点）。</param>
+    /// <param name="text">描く文字列。 空の場合は何もしない。</param>
+    /// <param name="fontSize">文字サイズ（DIP）。</param>
+    /// <param name="argb">文字色（<c>0xAARRGGBB</c>）。</param>
+    public void AddText(double x, double y, string text, double fontSize, uint argb)
+        => GdiText.Draw(Context, text, x, y, fontSize, Color.FromArgb((int)argb));
 }

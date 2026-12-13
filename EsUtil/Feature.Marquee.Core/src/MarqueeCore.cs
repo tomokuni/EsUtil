@@ -270,9 +270,9 @@ public sealed partial class MarqueeCore
     /// 入力の解釈（nudge の終了・ダブルクリックの確定/キャンセル・ハンドルのヒットテストとスナップ・新規選択の開始）は<br/>
     /// セッションが単一所有し、返された効果を本クラスが <see cref="IMarqueeEffects"/> 経由で UI へ適用する。
     /// </remarks>
-    public void Press(EsPoint position, int clickCount)
+    public void HandlePointerPressed(EsPoint position, int clickCount)
     {
-        if (IgnoreInputIfReadOnly(nameof(Press)))
+        if (IgnoreInputIfReadOnly(nameof(HandlePointerPressed)))
         {
             return;
         }
@@ -283,9 +283,9 @@ public sealed partial class MarqueeCore
     /// <summary>ポインター移動を通知する。</summary>
     /// <param name="position">マウス位置（対象座標）。</param>
     /// <remarks>ドラッグの適用・nudge 中のエコー移動の抑制・カーソル形状の決定はセッションが単一所有する。</remarks>
-    public void Move(EsPoint position)
+    public void HandlePointerMoved(EsPoint position)
     {
-        if (IgnoreInputIfReadOnly(nameof(Move)))
+        if (IgnoreInputIfReadOnly(nameof(HandlePointerMoved)))
         {
             return;
         }
@@ -299,9 +299,9 @@ public sealed partial class MarqueeCore
     /// 最小サイズによるキャンセル・確定・クリックの検出・nudge の終了はセッションが単一所有する。<br/>
     /// ドラッグの終了に伴うポインターキャプチャの解放もセッションが要求する（取得と解放が同じ経路になる）。
     /// </remarks>
-    public void Release(EsPoint position)
+    public void HandlePointerReleased(EsPoint position)
     {
-        if (IgnoreInputIfReadOnly(nameof(Release)))
+        if (IgnoreInputIfReadOnly(nameof(HandlePointerReleased)))
         {
             return;
         }
@@ -375,14 +375,14 @@ public sealed partial class MarqueeCore
 
     /// <summary>現在の状態から描画 1 フレーム分の入力を生成する。</summary>
     /// <param name="clientSize">描画領域のサイズ（DIP。 UI 実装の描画先のサイズ）。</param>
-    /// <param name="pointerOver">ポインターが描画領域の上にあるかどうか（省略時は true）。</param>
+    /// <param name="isPointerOver">ポインターが描画領域の上にあるかどうか（省略時は true）。</param>
     /// <returns>描画の入力（設定・状態と、描画時に決まる値を解決済み）。</returns>
     /// <remarks>
     /// 設定・状態の読み出し（選択矩形・マーカー位置・マウス位置・ハイライト矩形）は本メソッドが単一所有するため、<br/>
     /// UI 層は描画領域のサイズを渡すだけでよい（内部状態の組み立て順を持たない）。<br/>
     /// 描画の幾何の解決と描画計画の解決が同じ入力を使うため、UI 層は本メソッドの結果を <see cref="ResolveGeometry"/> へ渡す。
     /// </remarks>
-    public MarqueeRenderRequest CreateRequest(EsSize clientSize, bool pointerOver = true)
+    public MarqueeRenderRequest CreateRequest(EsSize clientSize, bool isPointerOver = true)
     {
         // 位置を受ける前の原点は「カーソルがそこにある」意味ではない（座標ラベルを描かない）
         return MarqueeRenderRequest.Create(
@@ -395,7 +395,7 @@ public sealed partial class MarqueeCore
             _coordPort,
             _dipToSourceScaling,
             HighlightSourceRect,
-            pointerOver && _session.HasMousePosition);
+            isPointerOver && _session.HasMousePosition);
     }
 
     // ====================================================================

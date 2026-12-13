@@ -122,6 +122,8 @@ Avalonia 版と同一の挙動になります。
 | `CancelRequested` | `EventArgs` | 矩形外ダブルクリック・Escape・`RequestCancel()` |
 | `Rendered` | `MarqueeRenderedEventArgs` | 描画完了の通知（描画のたびに発火）。 `Canvas`（DPI スケーリング済み・描画中のみ有効）と描画計画（`Content` = `MarqueeDrawPlan`）を渡す。 **サイズ・座標ラベルはコントロールがテキスト要素として表示する**ため、ホストは付加情報（操作・情報ラベル）の描画に使う |
 
+**付加情報の描画は `AddRect(x, y, width, height, argb)` と `AddText(x, y, text, fontSize, argb)` で行います**（4 UI 共通。 座標は DIP、色は `0xAARRGGBB`。 幅・高さが 0 以下、文字列が空の場合は何もしません）。
+
 座標系はすべて対象座標です。
 
 ### 7.1 ラベル（文字）の表示

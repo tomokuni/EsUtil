@@ -585,7 +585,7 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
             return;
         }
 
-        _formatBar.Refresh();
+        _formatBar.RefreshState();
         ShowFormatBar();
     }
 

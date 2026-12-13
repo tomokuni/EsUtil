@@ -157,7 +157,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         {
             if (_formatBarPanel.IsOpen)
             {
-                _formatBar.Refresh();
+                _formatBar.RefreshState();
             }
 
             SyncTextEditor();
@@ -576,7 +576,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             return;
         }
 
-        _formatBar.Refresh();
+        _formatBar.RefreshState();
         ShowFormatBar();
     }
 

@@ -21,8 +21,8 @@ public class ZenHanConverterExtensionsTests
     [InlineData("ToZenHiraganaOnlyKana", "カナ ｶﾅ", "かな かな")]
     [InlineData("ToUpperCase", "abc ａｂｃ", "ABC ＡＢＣ")]
     [InlineData("ToLowerCase", "ABC ＡＢＣ", "abc ａｂｃ")]
-    [InlineData("ConvertTabToSpace", "\tABC\t", " ABC ")]
-    [InlineData("ConvertBackslashToHanYen", "\\", "¥")]
+    [InlineData("ToSpaceFromTab", "\tABC\t", " ABC ")]
+    [InlineData("ToHanYenFromBackslash", "\\", "¥")]
     internal void 文字列拡張メソッド_静的APIと同じ結果(string name, string input, string expect)
     {
         var actual = name switch
@@ -40,8 +40,8 @@ public class ZenHanConverterExtensionsTests
             "ToZenHiraganaOnlyKana" => input.ToZenHiraganaOnlyKana(),
             "ToUpperCase" => input.ToUpperCase(),
             "ToLowerCase" => input.ToLowerCase(),
-            "ConvertTabToSpace" => input.ConvertTabToSpace(),
-            "ConvertBackslashToHanYen" => input.ConvertBackslashToHanYen(),
+            "ToSpaceFromTab" => input.ToSpaceFromTab(),
+            "ToHanYenFromBackslash" => input.ToHanYenFromBackslash(),
             _ => throw new Xunit.Sdk.XunitException($"未定義の拡張メソッド名です: {name}"),
         };
 

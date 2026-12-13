@@ -104,8 +104,8 @@ public sealed class TextRecognitionCore
         ? EngineName
         : TextRecognitionEngines.GetDisplayName(ActiveEngine);
 
-    /// <summary>認識に使うエンジンの名前を取得する。</summary>
-    public string EngineName => Recognizer.EngineName;
+    /// <summary>認識に使うエンジンの名前を取得する（保存する結果とログへ残す識別子）。</summary>
+    internal string EngineName => Recognizer.EngineName;
 
     /// <summary>認識を実行できるかどうかと、使える言語を取得する。</summary>
     /// <returns>利用可否・言語・長辺の上限。</returns>

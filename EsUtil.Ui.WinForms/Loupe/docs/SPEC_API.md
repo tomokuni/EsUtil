@@ -35,6 +35,8 @@
 | `LoupeControl` | `sealed class : Control` | ルーペ本体（設定・描画・DPI 追従・描画完了通知） |
 | `LoupeRenderedEventArgs` | `sealed class : EventArgs` | 描画完了通知の引数（描画面と描画計画） |
 
+**付加情報の描画は `AddRect(x, y, width, height, argb)` で行います**（4 UI 共通。 座標はルーペ画像のピクセル、色は `0xAARRGGBB`。 幅・高さが 0 以下の場合は何もしません）。
+
 `LoupeOptions` / `LoupeAppearance` / `LoupeDrawPlan` / `LoupeLayout` などの公開面は提示層（`EsUtil.Feature.Loupe.Core`）が所有します。
 
 ### 2.2 内部の型

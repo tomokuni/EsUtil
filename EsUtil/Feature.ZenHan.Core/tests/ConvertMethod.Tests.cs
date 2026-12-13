@@ -417,15 +417,15 @@ public class ConvertMethodTests
     [Theory]
     [InlineData("A\tB", "A B")]
     [InlineData("\tA\tB\t", " A B ")]
-    internal void MethodTest_ConvertTabToSpace(string input, string expect)
-        => Assert.Equal(expect, ConvertTabToSpace(input));
+    internal void MethodTest_ToSpaceFromTab(string input, string expect)
+        => Assert.Equal(expect, ToSpaceFromTab(input));
 
     [Theory]
     [InlineData("＼", "￥")]
     [InlineData("\\", "¥")]
     [InlineData("A＼B\\", "A￥B¥")]
-    internal void MethodTest_ConvertBackslashToHanYen(string input, string expect)
-        => Assert.Equal(expect, ConvertBackslashToHanYen(input));
+    internal void MethodTest_ToHanYenFromBackslash(string input, string expect)
+        => Assert.Equal(expect, ToHanYenFromBackslash(input));
 
 
 }

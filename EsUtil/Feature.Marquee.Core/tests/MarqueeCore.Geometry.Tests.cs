@@ -30,12 +30,12 @@ public class MarqueeCoreGeometryTests
     {
         var marquee = CreateMarquee();
 
-        Assert.False(marquee.CreateRequest(new EsSize(200, 100), pointerOver: true).PointerOver);
+        Assert.False(marquee.CreateRequest(new EsSize(200, 100), isPointerOver: true).IsPointerOver);
 
-        marquee.Move(new EsPoint(30, 40));
+        marquee.HandlePointerMoved(new EsPoint(30, 40));
 
-        Assert.True(marquee.CreateRequest(new EsSize(200, 100), pointerOver: true).PointerOver);
-        Assert.False(marquee.CreateRequest(new EsSize(200, 100), pointerOver: false).PointerOver);
+        Assert.True(marquee.CreateRequest(new EsSize(200, 100), isPointerOver: true).IsPointerOver);
+        Assert.False(marquee.CreateRequest(new EsSize(200, 100), isPointerOver: false).IsPointerOver);
     }
 
     /// <summary>選択なしの幾何を解決する。</summary>
@@ -121,8 +121,8 @@ public class MarqueeCoreGeometryTests
     internal void ResolveGeometry_nudge中はマーカーを返す()
     {
         var marquee = CreateMarquee();
-        marquee.Press(new EsPoint(10, 10), clickCount: 1);
-        marquee.Move(new EsPoint(50, 40));
+        marquee.HandlePointerPressed(new EsPoint(10, 10), clickCount: 1);
+        marquee.HandlePointerMoved(new EsPoint(50, 40));
 
         // ドラッグ中に矢印キーで矩形を動かす（nudge に入ると始点マーカーが可視になる）
         Assert.True(marquee.HandleKeyDown(EsKey.Right, cursorPosition: null));
@@ -172,7 +172,7 @@ public class MarqueeCoreGeometryTests
     internal void ResolveGeometry_マウス位置を対象座標とDIPで返す()
     {
         var marquee = CreateMarquee();
-        marquee.Move(new EsPoint(30, 40));
+        marquee.HandlePointerMoved(new EsPoint(30, 40));
 
         // 等価変換では両者が一致する
         var identity = MarqueeCore.ResolveGeometry(marquee.CreateRequest(new EsSize(200, 100)));

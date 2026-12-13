@@ -14,7 +14,7 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 /// <b>ブラシは入力文字列ごとに共有する</b>（容量管理は
 /// <see cref="CapacityLimitedCache{TKey, TValue}"/> が単一所有し、上限に達したら全体をクリアする）。
 /// </remarks>
-public sealed class StringToBrushConverter : IValueConverter
+internal sealed class StringToBrushConverter : IValueConverter
 {
     /// <summary>入力文字列 → ブラシ のキャッシュ。</summary>
     private static readonly CapacityLimitedCache<string, IBrush> s_brushCache =

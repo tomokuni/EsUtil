@@ -4,7 +4,7 @@ namespace EsUtil.Feature.ZenHan;
 
 
 /// <summary>ユーティリティ系の補助メソッドをまとめて提供する静的ユーティリティクラスです。</summary>
-public static partial class Helper
+internal static partial class Helper
 {
     /// <summary>"U+XXXX" 形式の文字列を対応する Unicode 文字列に変換します。</summary>
     /// <remarks>32 ビットのコードポイント範囲（0x0000～0x10FFFF）をサポートし、不正な定義はそのまま保持します。<br/></remarks>

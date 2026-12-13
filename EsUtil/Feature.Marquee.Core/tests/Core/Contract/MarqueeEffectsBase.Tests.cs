@@ -37,9 +37,9 @@ public class MarqueeEffectsBaseTests
         var redraws = 0;
         var marquee = new MarqueeCore(new RedrawOnly(() => redraws++));
 
-        marquee.Press(new EsPoint(10, 10), clickCount: 1);
-        marquee.Move(new EsPoint(60, 40));
-        marquee.Release(new EsPoint(60, 40));
+        marquee.HandlePointerPressed(new EsPoint(10, 10), clickCount: 1);
+        marquee.HandlePointerMoved(new EsPoint(60, 40));
+        marquee.HandlePointerReleased(new EsPoint(60, 40));
 
         // 入力のたびにコアが再描画を要求する（基底クラスが他の効果の実装を要求しない）
         Assert.True(redraws > 0, "再描画が要求されていない");

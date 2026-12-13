@@ -94,6 +94,13 @@ public sealed class ThumbnailControl : ScrollableControl
     /// <summary>項目が 2 回押されたときに発生する。</summary>
     public event EventHandler<ThumbnailActivatedEventArgs>? ItemActivated;
 
+    /// <summary>一覧の表示位置（スクロール）が変わったときに発生する。</summary>
+    /// <remarks>
+    /// 他の UI 版（<c>ScrollChanged</c>）と同じ名前で通知する（WinForms の基底の <see cref="ScrollableControl.Scroll"/> は<br/>
+    /// 名前が異なるため、ホストが UI ごとに購読先を書き分けずに済むようにする）。
+    /// </remarks>
+    public event EventHandler? ScrollChanged;
+
     /// <summary>ログの出力先を取得または設定する。</summary>
     /// <value>ロガー。 null を設定すると <see cref="NullLogger"/> になる。</value>
     /// <remarks>
@@ -603,7 +610,7 @@ public sealed class ThumbnailControl : ScrollableControl
     /// <summary>色を <c>0xAARRGGBB</c> にする。</summary>
     /// <param name="color">色。</param>
     /// <returns>色（<c>0xAARRGGBB</c>）。</returns>
-    private static uint ToArgb(Color color) => ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
+    private static uint ToArgb(Color color) => color.ToPackedArgb();
 
     /// <summary>折り返した名前の実寸を測る。</summary>
     /// <param name="text">測る文言。</param>
@@ -757,6 +764,14 @@ public sealed class ThumbnailControl : ScrollableControl
     {
         base.OnClientSizeChanged(e);
         InvalidateLayout();
+    }
+
+    /// <summary>表示位置が変わったことを通知する。</summary>
+    /// <param name="se">イベントの引数。</param>
+    protected override void OnScroll(ScrollEventArgs se)
+    {
+        base.OnScroll(se);
+        ScrollChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>保持している資源を解放する。</summary>

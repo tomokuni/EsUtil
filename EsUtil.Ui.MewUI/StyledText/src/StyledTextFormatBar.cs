@@ -316,7 +316,7 @@ public sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
     /// <b>文字を選んでいなくても操作できる</b>: 選択が無いときに選んだ書式は、以降の入力へ効く
     /// （無効にすると「書式を変えられない」と見える）
     /// </remarks>
-    public void Refresh()
+    public void RefreshState()
     {
         var style = _context.SelectedTextStyle;
 
@@ -446,7 +446,7 @@ public sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
     private void Apply(Func<TextStyle, TextStyle> change)
     {
         _context.TransformStyle(change);
-        Refresh();
+        RefreshState();
 
         // バーの操作でフォーカスが移るため、本文へ戻して続けて入力できるようにする
         _requestFocus?.Invoke();
@@ -485,7 +485,7 @@ public sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
         _suppressActivation = false;
 
         // 押された見た目を選択の状態へ戻す（再入は _isRefreshing が止める）
-        Refresh();
+        RefreshState();
         return true;
     }
 }

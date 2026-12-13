@@ -365,7 +365,7 @@ public sealed partial class StyledTextControl : Canvas
             return;
         }
 
-        _formatBar?.Refresh();
+        _formatBar?.RefreshState();
     }
 
 

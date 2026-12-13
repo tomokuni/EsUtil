@@ -139,9 +139,9 @@ classDiagram
     }
     class MarqueeCore {
         <<EsUtil.Feature.Marquee.Core / 公開ファサード>>
-        +Press(pos, clickCount) void
-        +Move(pos) void
-        +Release(pos) void
+        +HandlePointerPressed(pos, clickCount) void
+        +HandlePointerMoved(pos) void
+        +HandlePointerReleased(pos) void
         +HandleKeyDown(key, cursorPos) bool
         +EndNudge() void
         +SetSelection(rect) void
@@ -158,9 +158,9 @@ classDiagram
     }
     class MarqueeSession {
         <<internal / EsUtil.Feature.Marquee.Core>>
-        +Press(pos, clickCount) MarqueeFeedback
-        +Move(pos) MarqueeFeedback
-        +Release(pos) MarqueeFeedback
+        +HandlePointerPressed(pos, clickCount) MarqueeFeedback
+        +HandlePointerMoved(pos) MarqueeFeedback
+        +HandlePointerReleased(pos) MarqueeFeedback
         +HandleKeyDown(key, cursorPos) MarqueeFeedback
         +NudgeByKey(key, cursorPos) MarqueeFeedback
         +EndNudge() MarqueeFeedback
@@ -293,7 +293,7 @@ sequenceDiagram
     Fac->>Ses: SetPort(port)
     Note over Ctl: 左ボタン押下
     Ctl->>Ctl: ToSource(e.GetPosition)
-    Ctl->>Fac: Press(pos, clickCount)
+    Ctl->>Fac: HandlePointerPressed(pos, clickCount)
     Fac->>Ses: Press
     Ses->>St: HitTest / StartNewSelection / StartDrag
     alt ハンドルなし
@@ -305,13 +305,13 @@ sequenceDiagram
     end
     Fac-->>Ctl: 効果（Capture = MarqueeCaptureAction.Capture）→ SetPointerCapture(true)
     loop ドラッグ中
-        Ctl->>Fac: Move(pos)
+        Ctl->>Fac: HandlePointerMoved(pos)
         Fac->>Ses: Move
         Ses->>St: UpdateDrag(pos, Options.MinSelectionSize, Options.ClampToSourceBounds)
         Ctl->>Host: SelectionChanged / LoupePositionMoved
     end
     Note over Ctl: 左ボタン解放
-    Ctl->>Fac: Release(pos)
+    Ctl->>Fac: HandlePointerReleased(pos)
     Fac-->>Ctl: 効果（SetPointerCapture(false)）
     Fac->>Ses: Release
     alt 最小サイズ未満

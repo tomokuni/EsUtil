@@ -184,7 +184,7 @@ dotnet run --project sample/EsUtil.Ui.AvaloniaUI.ColorSelector.Sample.csproj
 - [`src/ColorSelectorPickerFactory.cs`](src/ColorSelectorPickerFactory.cs): カラーピッカーのポップアップ内容の構築（Simple Factory パターン）
 - `ColorValidator.cs`: 色文字列の妥当性検証
 - `ColorSortMode.cs`: 公開 enum（並び順）
-- `StringToBrushConverter.cs`: 公開コンバーター（色 → Brush）
+- `StringToBrushConverter.cs`: コンバーター（色 → Brush。 internal）
 - `ColorEntry.cs`: 色一覧データ（internal）
 
 依存方向は**一方向の階層構造**（コントロール → 生成/検証 → 対象（ColorString / ColorEntry / コンバーター））で、双方向依存・内部公開・具象依存を解消します。

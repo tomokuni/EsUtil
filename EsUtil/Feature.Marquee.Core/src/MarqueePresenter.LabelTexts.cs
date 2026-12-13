@@ -108,7 +108,7 @@ public sealed partial class MarqueePresenter
     {
         // ポインターが領域の外にあるときは描かない（最後に居た位置へ貼り付いたままになり、
         // カーソルの無い場所に座標が出る）
-        if (!geometry.PointerOver)
+        if (!geometry.IsPointerOver)
         {
             return null;
         }

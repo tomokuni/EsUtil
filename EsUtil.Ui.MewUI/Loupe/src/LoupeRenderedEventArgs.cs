@@ -1,4 +1,5 @@
 using Aprillz.MewUI.Rendering;
+using EsUtil.Ui.MewUI.Interop;
 
 namespace EsUtil.Ui.MewUI.Loupe;
 
@@ -33,4 +34,22 @@ public sealed class LoupeRenderedEventArgs(IGraphicsContext context, LoupeDrawPl
     /// 中心未設定時は <see cref="LoupeDrawPlan.CaptureTopLeft"/> が null（オーバーレイ描画不可）。
     /// </remarks>
     public LoupeDrawPlan Content { get; } = content;
+
+    /// <summary>ルーペの描画面へ矩形を追加する。</summary>
+    /// <param name="x">左端（ルーペ画像のピクセル）。</param>
+    /// <param name="y">上端（ルーペ画像のピクセル）。</param>
+    /// <param name="width">幅（ピクセル）。 0 以下の場合は追加しない。</param>
+    /// <param name="height">高さ（ピクセル）。 0 以下の場合は追加しない。</param>
+    /// <param name="argb">塗り色（<c>0xAARRGGBB</c>。 透過度はアルファ）。</param>
+    public void AddRect(double x, double y, double width, double height, uint argb)
+    {
+        if (width <= 0 || height <= 0)
+        {
+            return;
+        }
+
+        Context.FillRectangle(
+            new EsUtil.Platform.Core.Geometry.EsRect(x, y, width, height).ToMewUIRect(),
+            System.Drawing.Color.FromArgb((int)argb).ToMewUIColor());
+    }
 }

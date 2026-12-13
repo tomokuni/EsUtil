@@ -5,6 +5,30 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 0.13.0（2026-12-13）
+
+### 追加
+
+- **付加情報の描画手段を 4 UI で同じ形にしました**。 `MarqueeRenderedEventArgs` に `AddRect(x, y, width, height, argb)` と `AddText(x, y, text, fontSize, argb)`、`LoupeRenderedEventArgs` に `AddRect(...)` を追加しました（AvaloniaUI / MewUI / WinUI 3 / WinForms）。 ホストは描画 API の型を書かずに付加情報（操作ラベル・情報ラベルの背景と文字、選択矩形の破線）を追加でき、UI ごとに描画コードを書き分けません（WinUI 3 だけが `AddRect` を持つ状態を解消）。
+- **色を `0xAARRGGBB` の 32 ビット値へ変換する `ToPackedArgb()` を追加しました**（`EsUtil.Platform.Core.Imaging.DrawingColorExtensions` と、各 UI の `Interop` の `ColorInterop`）。 UI の描画 API とイベント引数が受け取る形式への変換を 1 か所に集約し、各コントロールがビット演算を書き写さないようにしました（基底の `Color.ToArgb()` は `int` を返すため、名前を分けています）。
+- **WinForms の `ThumbnailControl` に `ScrollChanged` を追加しました**。 他の UI 版と同じ名前で表示位置の変化を通知します（基底の `ScrollableControl.Scroll` とは別名で、ホストが UI ごとに購読先を書き分けずに済みます）。
+
+### 破壊的な変更
+
+- **Marquee の入力通知を `HandlePointerPressed` / `HandlePointerMoved` / `HandlePointerReleased` へ改名しました**（`MarqueeCore` / `MarqueePresenter` / 4 UI の `MarqueeControl`）。 旧 `Press` / `Move` / `Release` は「何を押したか」を名前から読めず、`Move` は選択の移動とも読めるため、.NET のイベント処理の語彙（`OnPointerPressed` 系）に合わせました。
+- **`MarqueeRenderRequest` / `MarqueeGeometry` / `CreateRequest` / `ResolveDrawPlan` の引数名 `pointerOver` を `isPointerOver`、`markerActive` を `isMarkerActive` へ改名しました**。 真偽値の引数は `is*` で始める規則（[`命名規約.md`](.github/命名規約.md)）に合わせました（位置引数で呼ぶ利用者は影響を受けません）。
+- **`IStyledTextFormatBar.Refresh()` を `RefreshState()` へ改名しました**（AvaloniaUI / MewUI / WinUI 3 / WinForms）。 WinForms だけが基底の `Control.Refresh()`（再描画）を隠しており、同じ名前で意味が違う状態でした。 名前を分けて 4 UI の意味を揃えました。
+- **WinForms の `TextRecognitionControl` から `BackgroundColor` と `BaseFont` を削除しました**。 同じ役割を基底の `BackColor` と `Font` が持つためです（同じ意味のプロパティを 2 つ持たない）。 `Font` を変えると行ごとのフォントと計画を作り直します。
+- **`TextRecognitionCore.EngineName` を公開 API から外しました**（internal）。 実際に使うエンジンは `ActiveEngine` / `ActiveEngineName` で分かり、認識したエンジンの名前は結果（`TextRecognitionDocument.Engine`）とログに残ります。
+- **AvaloniaUI の `StringToBrushConverter` を internal にしました**。 コントロールの XAML だけが使う変換であり、利用者へ公開する必要がないためです。
+- **`ZenHanConverter.ConvertTabToSpace()` を `ToSpaceFromTab()` へ、`ConvertBackslashToHanYen()` を `ToHanYenFromBackslash()` へ改名しました**（`ZenHanConverterExtensions` の同名メンバーも同じ）。 文字列を変換するほかのメソッド（`ToHan` / `ToZen...`）と同じ `To*` に揃え、変換の向きを名前から読めるようにしました。
+- **`Helper` を `internal` にしました**（`DecodeUnicodeNotation`）。 補助メソッドは公開面（ファサードとそのメンバーの型）ではないため、利用者へ公開しません。
+
+### 変更
+
+- **AvaloniaUI の `MarqueeControl` に残っていたデバッグ出力（一時ファイルへ描画情報を書く処理）を削除しました**。 配布物の動作には影響しません。
+- ドキュメント（`SPEC_API` / `README` / `SPEC_System`）を実装へ追随させました。
+
 ## 0.12.0（2026-12-13）
 
 ### 追加

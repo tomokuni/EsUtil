@@ -26,7 +26,7 @@ WinUI 3 と EsUtil の型の相互変換が提供する公開 API です。 使�
 | --- | --- |
 | `EsKeyInterop` | `EsKey` ↔ `Windows.System.VirtualKey` |
 | `EsGeometryInterop` | `EsPoint` / `EsSize` / `EsRect` と整数版 ↔ WinRT の幾何型 |
-| `ColorInterop` | `System.Drawing.Color` ↔ WinRT の色型 |
+| `ColorInterop` | `System.Drawing.Color` ↔ WinRT の色型（`ToWinUIColor` / `ToDrawingColor` / `ToPackedArgb`） |
 | `EsWindowStateInterop` | `EsWindowState` ↔ WinUI 3 のウィンドウ状態 |
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ WinUI 3 のウィンドウ ハンドル |
 | `OverlayWindowPlacer` | オーバーレイ ウィンドウを対象の矩形へ配置する（枠の計測先 `IWindowFrameMetrics` を差し替えられる） |
