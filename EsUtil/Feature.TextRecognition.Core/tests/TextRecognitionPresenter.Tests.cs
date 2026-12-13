@@ -364,6 +364,29 @@ public sealed class TextRecognitionPresenterTests
         Assert.Equal(new TextRecognitionTextPosition(0, 4), presenter.Selection.GetValueOrDefault().End);
     }
 
+    /// <summary>実測が無い場合も、ドラッグ中は行の帯の外で最寄り行へ寄せることを確認する。</summary>
+    /// <remarks>
+    /// 実測（<see cref="TextRecognitionPresenter.Measurer"/>）を設定しない利用者でも、行の帯を外れた時点で
+    /// 選択が止まらないようにする（実測ありのドラッグと同じ仕様へ揃える）。
+    /// </remarks>
+    [Fact]
+    internal void ExtendSelection_follows_pointer_outside_line_band_without_measurer()
+    {
+        var presenter = new TextRecognitionPresenter();
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+        presenter.SetDocument(document);
+        presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
+
+        Assert.True(presenter.BeginSelection(new EsPoint(25, 50)));
+
+        // 文字の帯（Y 40〜60）から下へ 20 DIP 外れた位置でも、近い行へ寄せて広げる
+        presenter.ExtendSelection(new EsPoint(65, 75));
+
+        var selection = presenter.Selection.GetValueOrDefault();
+        Assert.Equal(0, selection.End.Line);
+        Assert.True(selection.End.Offset > 0);
+    }
+
     /// <summary>ドラッグ中に行の左右の外へ出たときは、行の端へ丸めることを確認する。</summary>
     [Fact]
     internal void ExtendSelection_clamps_at_line_edges()

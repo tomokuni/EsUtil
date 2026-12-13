@@ -115,7 +115,7 @@
 | シグネチャ | 説明 |
 | --- | --- |
 | `LoupeRenderedEventArgs(Graphics graphics, LoupeDrawPlan content)` | 描画面と描画計画を保持します |
-| `Graphics Graphics { get; }` | ルーペを描画した描画面（描画済み。 座標系は物理ピクセル）。 描画の前に保存した状態へ復帰済みです |
+| `Graphics Context { get; }` | ルーペを描画した描画面（描画済み。 座標系は物理ピクセル）。 描画の前に保存した状態へ復帰済みです |
 | `LoupeDrawPlan Content { get; }` | 実際に使われた描画計画（切り出し領域の左上・拡大率・描画面のサイズ） |
 
 ## 5. 使用例

@@ -17,7 +17,8 @@
 - **`ThumbnailControl.Refresh()` を `RefreshLayout()` へ改名しました**（AvaloniaUI / MewUI / WinUI 3 / WinForms）。 WinForms だけが基底の `Control.Refresh()` を `new` で隠しており、同じ名前で意味が違う状態でした（基底は再描画だけ、本メソッドは配置の解決も行う）。 名前を分けて 4 UI の意味を揃えました。
 - **`ColumnPacker.BinarySearchOptions.IsValid()` を `Validate()` へ改名しました**。 `Is*` は真偽値を返す述語にだけ使い、検証（失敗は例外）は動詞 `Validate` にしました。 あわせて例外を `ArgumentException` から `ArgumentOutOfRangeException`（パラメーター名と実際の値を持つ）へ変え、ドキュメントの記載と一致させました。
 - **`MarqueeRenderedEventArgs.Graphics` / `LoupeRenderedEventArgs.Graphics`（WinForms）を `Context` へ改名しました**。 同じ役割のメンバーを 4 UI で同じ名前にするためです（型は `System.Drawing.Graphics` のまま）。
-- **MewUI の `MarqueeRenderedEventArgs.DrawText(text, x, y, ...)` を `AddText(x, y, text, ...)` へ改名しました**。 WinUI 3 と同じ名前・同じ引数の順にし、付加情報を置く手段を 4 UI で読み替え不要にしました。
+- **`MarqueeRenderedEventArgs.DrawText(text, x, y, ...)`**（MewUI） を **`AddText(x, y, text, ...)`** へ改名しました。 WinUI 3 と同じ名前・同じ引数の順にし、付加情報を置く手段を 4 UI で読み替え不要にしました。
+- **MewUI と WinUI 3 の `Interop` で色の変換を `EsGeometryInterop` から `ColorInterop` へ移しました**（`EsGeometryInterop.ToMewUIColor` / `ToDrawingColor`（MewUI）、`EsGeometryInterop.ToWinUIColor` / `ToDrawingColor`（WinUI 3））。 拡張メソッドとして呼ぶ利用者は `using EsUtil.Ui.<UI>.Interop;` のままで動きます。 **型名を書いて静的に呼ぶ利用者**は `ColorInterop` へ呼び先を変えてください（幾何の変換と色の変換を概念ごとに分けたため。 AvaloniaUI の `ColorInterop` と同じ形）。
 - **WinUI 3 の `Interop.Drawing.SolidBrushCache` を `SolidColorBrushCache` へ改名し、`Get` を `GetOrCreate` へ統一しました**。 ブラシのキャッシュの名前は 4 UI で 1 つ（`SolidColorBrushCache`）とし、容量制限付きの `CapacityLimitedCache` を使うようにしました（旧実装は無制限の辞書でした）。
 
 ### 変更

@@ -40,9 +40,11 @@ if (-not (Test-Path -LiteralPath $standardsDir)) {
 
 # フォルダ配下の Markdown の指紋（ファイル名順で安定させる）
 function Get-StandardsHashes([string]$Path) {
+    # 改行は LF へ正規化してから測る（作業ツリーの改行は OS と .gitattributes で変わるため、生のバイト列では環境ごとに指紋が変わる）
     $hashes = [ordered]@{}
     foreach ($file in (Get-ChildItem -LiteralPath $Path -File -Filter '*.md' | Sort-Object Name)) {
-        $hashes[$file.Name] = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+        $bytes = [Text.UTF8Encoding]::new($false).GetBytes(([IO.File]::ReadAllText($file.FullName, [Text.UTF8Encoding]::new($false))).Replace("`r`n", "`n").Replace("`r", "`n"))
+        $hashes[$file.Name] = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
     }
 
     return $hashes

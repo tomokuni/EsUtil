@@ -294,7 +294,21 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
 
         if (measurer is null)
         {
-            return TryHitTestBySource(document, imageDisplayRect, displayPoint, out position);
+            // 実測が無い場合も最寄り行へ寄せる（ドラッグの仕様を実測ありと同じにする）。
+            // 近似の行の高さで配置を解くため、X の丸めだけが実測ありと変わる。
+            var estimated = ResolveLineLayouts(
+                document,
+                imageDisplayRect,
+                measurer: null,
+                appearance ?? TextRecognitionAppearance.Default);
+            var estimatedLayout = FindNearestLine(estimated, displayPoint);
+            if (estimatedLayout is null)
+            {
+                return false;
+            }
+
+            position = ResolvePosition(estimatedLayout, displayPoint.X);
+            return true;
         }
 
         var layouts = ResolveLineLayouts(
