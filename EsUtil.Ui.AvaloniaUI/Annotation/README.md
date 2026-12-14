@@ -255,7 +255,7 @@ dotnet run --project EsUtil.Ui.AvaloniaUI/Annotation/sample/EsUtil.Ui.AvaloniaUI
 ## 18. テスト
 
 ```powershell
-dotnet test EsUtil.Ui.AvaloniaUI/Annotation/uitests/EsUtil.Ui.AvaloniaUI.Annotation.UiTests.csproj
+dotnet test --project EsUtil.Ui.AvaloniaUI/Annotation/uitests/EsUtil.Ui.AvaloniaUI.Annotation.UiTests.csproj
 ```
 
 判断（当たり判定・折り返し・JSON）のテストは [`EsUtil.Feature.Annotation.Core`](../../EsUtil/Feature.Annotation.Core/README.md) が持ちます。 手順と合否基準は [`.github/検証規約.md`](../../../.github/検証規約.md) が単一所有します。

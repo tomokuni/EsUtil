@@ -1081,14 +1081,14 @@ public sealed class ColorSelectorControl : Grid
         if (_listPopup.IsOpen)
         {
             // 開いたまま中身が変わったときは、位置と大きさだけ測り直す
-            _listPopup.PlacementTarget = this;
-            _listPopup.PlacementRect = ResolveListAnchor();
+            _listPopup.PlacementTarget = _combo;
+            _listPopup.PlacementRect = null;
             _listPopup.Placement = PopupAnchorSide.Below;
             return;
         }
 
-        _listPopup.PlacementTarget = this;
-        _listPopup.PlacementRect = ResolveListAnchor();
+        _listPopup.PlacementTarget = _combo;
+        _listPopup.PlacementRect = null;
         _listPopup.Placement = PopupAnchorSide.Below;
         _listPopup.IsOpen = true;
         ObserveOwnerForDismiss();
@@ -1148,23 +1148,6 @@ public sealed class ColorSelectorControl : Grid
         {
             HideList();
         }
-    }
-
-    /// <summary>一覧を開く位置（コンボボックスの真下の線）をウィンドウ座標で求める。</summary>
-    /// <returns>アンカーの矩形。</returns>
-    private Rect ResolveListAnchor()
-    {
-        if (FindVisualRoot() is Window window)
-        {
-            var topLeft = _combo.TranslatePoint(new Point(0, 0), window);
-            return new Rect(
-                topLeft.X,
-                topLeft.Y + Math.Max(1.0, _combo.Bounds.Height),
-                Math.Max(1.0, _combo.Bounds.Width),
-                1);
-        }
-
-        return new Rect(0, Math.Max(1.0, Bounds.Y + Bounds.Height), Math.Max(1.0, Bounds.Width), 1);
     }
 
     /// <summary>一覧を閉じる。</summary>
@@ -1239,7 +1222,7 @@ public sealed class ColorSelectorControl : Grid
     /// <b>測り直さないと下が切れる</b>: ポップアップは開いたときの大きさのままなので、より高いタブへ
     /// 切り替えると下端が切れ、より低いタブへ切り替えると余白が残る（実測）。<br/>
     /// <b>閉じて開き直さない</b>: 押下の処理の途中で閉じると一覧ごと消える（実測）。 開いたまま
-    /// <see cref="Popup.PlacementRect"/> で測り直す。
+    /// <see cref="Popup.PlacementTarget"/> とターゲットの実寸で測り直す。
     /// </remarks>
     private void RefreshOpenListLayout()
     {
@@ -1255,8 +1238,8 @@ public sealed class ColorSelectorControl : Grid
         _body.InvalidateMeasure();
         _listPanel.InvalidateMeasure();
         _popupFrame.InvalidateMeasure();
-        _listPopup.PlacementTarget = this;
-        _listPopup.PlacementRect = ResolveListAnchor();
+        _listPopup.PlacementTarget = _combo;
+        _listPopup.PlacementRect = null;
         _listPopup.Placement = PopupAnchorSide.Below;
     }
 

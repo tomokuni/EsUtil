@@ -255,7 +255,7 @@ EsUtil.Ui.WinForms/Marquee/
 ## 15. テスト
 
 ```powershell
-dotnet test EsUtil.Ui.WinForms/Marquee/tests/EsUtil.Ui.WinForms.Marquee.Tests.csproj
+dotnet test --project EsUtil.Ui.WinForms/Marquee/tests/EsUtil.Ui.WinForms.Marquee.Tests.csproj
 ```
 
 検証は**ハンドル（ウィンドウ）を作らない範囲**で行います。 描画は `Bitmap` 上の実寸の画素を検査し、内部型（キー変換・色・矩形塗り・テキスト測定）も併せて検証します。 ハンドルを要求する操作（実際の描画・マウス入力・フォーカス・追従位置の取り直し）は対象外です。

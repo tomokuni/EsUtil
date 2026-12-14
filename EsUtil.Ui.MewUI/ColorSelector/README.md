@@ -194,7 +194,7 @@ EsUtil.Ui.MewUI/ColorSelector/
 ## 12. テスト
 
 ```powershell
-dotnet test EsUtil.Ui.MewUI/ColorSelector/tests/EsUtil.Ui.MewUI.ColorSelector.Tests.csproj
+dotnet test --project EsUtil.Ui.MewUI/ColorSelector/tests/EsUtil.Ui.MewUI.ColorSelector.Tests.csproj
 ```
 
 ウィンドウを開かずに検証できる範囲（既定値・正規化・検証・イベント・ログ）を対象にします。 入力（クリック・キー）は利用側アプリで確認します。

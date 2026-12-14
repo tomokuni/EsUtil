@@ -99,7 +99,7 @@ control.Plan = presenter.ResolveDrawPlan();
 `tests/` の xUnit v4 + MTP で、実際に描いた画素を読み取って検証します（行の位置だけが塗られること・選択の色・文字が描かれること）。
 
 ```powershell
-dotnet test EsUtil.Ui.WinUI3/TextRecognition/tests/EsUtil.Ui.WinUI3.TextRecognition.Tests.csproj
+dotnet test --project EsUtil.Ui.WinUI3/TextRecognition/tests/EsUtil.Ui.WinUI3.TextRecognition.Tests.csproj
 ```
 
 ---

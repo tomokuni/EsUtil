@@ -237,7 +237,7 @@ dotnet run --project EsUtil.Ui.WinUI3/Annotation/sample/EsUtil.Ui.WinUI3.Annotat
 ## 18. テスト
 
 ```powershell
-dotnet test EsUtil.Ui.WinUI3/Annotation/tests/EsUtil.Ui.WinUI3.Annotation.Tests.csproj
+dotnet test --project EsUtil.Ui.WinUI3/Annotation/tests/EsUtil.Ui.WinUI3.Annotation.Tests.csproj
 ```
 
 判断（当たり判定・折り返し・JSON）のテストは [`EsUtil.Feature.Annotation.Core`](../../EsUtil/Feature.Annotation.Core/README.md) が持ちます。 手順と合否基準は [`.github/検証規約.md`](../../../.github/検証規約.md) が単一所有します。

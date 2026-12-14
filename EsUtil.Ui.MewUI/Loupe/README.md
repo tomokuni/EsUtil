@@ -214,7 +214,7 @@ EsUtil.Ui.MewUI/Loupe/
 
 ```powershell
 dotnet build EsUtil.Ui.MewUI/Loupe/src/EsUtil.Ui.MewUI.Loupe.csproj
-dotnet test EsUtil.Ui.MewUI/Loupe/tests/EsUtil.Ui.MewUI.Loupe.Tests.csproj
+dotnet test --project EsUtil.Ui.MewUI/Loupe/tests/EsUtil.Ui.MewUI.Loupe.Tests.csproj
 ```
 
 本プロジェクトは `GenerateDocumentationFile` を有効にし、**存在しないメンバーへの `<see cref>` をビルド警告（CS1574）で検出**します（XML は検証にのみ使い、配布物へは出しません）。

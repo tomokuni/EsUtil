@@ -225,7 +225,7 @@ EsUtil.Ui.WinUI3/Loupe/
 
 ```powershell
 dotnet build EsUtil.Ui.WinUI3/Loupe/src/EsUtil.Ui.WinUI3.Loupe.csproj
-dotnet test EsUtil.Ui.WinUI3/Loupe/tests/EsUtil.Ui.WinUI3.Loupe.Tests.csproj
+dotnet test --project EsUtil.Ui.WinUI3/Loupe/tests/EsUtil.Ui.WinUI3.Loupe.Tests.csproj
 ```
 
 本プロジェクトは `GenerateDocumentationFile` を有効にし、**存在しないメンバーへの `<see cref>` をビルド警告（CS1574）で検出**します。

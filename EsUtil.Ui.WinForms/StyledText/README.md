@@ -129,7 +129,7 @@ editor.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 ## 13. テスト
 
 ```powershell
-dotnet test EsUtil.Ui.WinForms/StyledText/tests/EsUtil.Ui.WinForms.StyledText.Tests.csproj
+dotnet test --project EsUtil.Ui.WinForms/StyledText/tests/EsUtil.Ui.WinForms.StyledText.Tests.csproj
 ```
 
 手順と合否基準は [`.github/検証規約.md`](../../../.github/検証規約.md) が単一所有します。

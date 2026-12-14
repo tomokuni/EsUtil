@@ -210,7 +210,7 @@ EsUtil.Ui.AvaloniaUI/ColorSelector/
 `tests/` が本プロジェクトのテストを持ちます（xUnit v4 + MTP）。 実行手順と合否基準は [検証規約.md](../../.github/検証規約.md) が定めます。
 
 ```powershell
-dotnet test EsUtil.Ui.AvaloniaUI/ColorSelector/tests/EsUtil.Ui.AvaloniaUI.ColorSelector.Tests.csproj
+dotnet test --project EsUtil.Ui.AvaloniaUI/ColorSelector/tests/EsUtil.Ui.AvaloniaUI.ColorSelector.Tests.csproj
 ```
 
 ## 14. ライセンス
