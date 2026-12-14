@@ -10,21 +10,22 @@
 
 ## 2. 規約の一覧（主題ごとの所有者）
 
-**汎用の規則（複数のリポジトリで同じ内容を使う規範）は `.github/standards/` が所有者であり、正本は本リポジトリである**（他リポジトリへは `.github/verify/syncStandards.ps1 -Target` で配る。 規則は [`standards/README.md`](standards/README.md)）。 次の表の 5 文書は、**汎用部分を `standards/` へ委ね、このリポジトリ固有の差分だけを持つ**。
+**汎用の規則（複数のリポジトリで同じ内容を使う規範）は `.github/standards/` が所有者であり、正本は本リポジトリである**（他リポジトリへは `.github/verify/syncStandards.ps1 -Target` で配る。 規則は [`standards/README.md`](standards/README.md)）。 次の表の各文書は、**汎用部分を `standards/` へ委ね、このリポジトリ固有の差分だけを持つ**。
 
 | 主題 | 所有者 |
 | --- | --- |
 | コーディング（設計原則・記述スタイル・型設計・性能・非同期/UI・コメント・文章作法） | 汎用: [`standards/coding.md`](standards/coding.md) / 固有: [`コーディング規約.md`](コーディング規約.md) |
-| 命名（名前空間・フォルダ・ファイル・型・メンバー・ログ名・テスト名・用語） | [`命名規約.md`](命名規約.md) |
-| テスト（xUnit v3・構造・網羅・ヘルパー・実行） | 汎用: [`standards/testing.md`](standards/testing.md) / 固有: [`テスト規約.md`](テスト規約.md) |
-| ログ（レベル・接頭辞・所有者・書式・定義） | [`ログ規約.md`](ログ規約.md) |
+| 命名（名前空間・フォルダ・ファイル・型・メンバー・ログ名・テスト名・用語） | 汎用: [`standards/naming.md`](standards/naming.md) / 固有: [`命名規約.md`](命名規約.md) |
+| テスト（xUnit v4・Microsoft Testing Platform・構造・網羅・ヘルパー・実行） | 汎用: [`standards/testing.md`](standards/testing.md) / 固有: [`テスト規約.md`](テスト規約.md) |
+| ログ（レベル・接頭辞・所有者・書式・定義） | 汎用: [`standards/logging.md`](standards/logging.md) / 固有: [`ログ規約.md`](ログ規約.md) |
 | ドキュメント（README / SPEC_API / SPEC_System の役割・配置・更新・記載範囲） | 汎用: [`standards/documentation.md`](standards/documentation.md) / 固有: [`ドキュメント規約.md`](ドキュメント規約.md) |
 | 依存関係（パッケージ参照の許可範囲・層構造） | [`依存関係.md`](依存関係.md) |
-| ビルド設定（MSBuild プロパティ・TFM・パッケージ出力） | [`ビルド設定規約.md`](ビルド設定規約.md) |
+| ビルド設定（MSBuild プロパティ・TFM・パッケージ出力） | 汎用: [`standards/build.md`](standards/build.md) / 固有: [`ビルド設定規約.md`](ビルド設定規約.md) |
 | 例外処理（送出・捕捉・翻訳） | 汎用: [`standards/exceptions.md`](standards/exceptions.md) / 固有: [`例外処理規約.md`](例外処理規約.md) |
-| コミット（メッセージ・ブランチ・タグ・版の上げ方） | [`コミット規約.md`](コミット規約.md) |
+| コミット（メッセージ・ブランチ・タグ・版の上げ方） | 汎用: [`standards/commits.md`](standards/commits.md) / 固有: [`コミット規約.md`](コミット規約.md) |
 | リファクタリングの指針（よくある指摘） | 汎用: [`standards/refactoring.md`](standards/refactoring.md) / 固有: [`リファクタリング指針.md`](リファクタリング指針.md) |
-| 検証（ビルド・テスト・走査の手順と合否基準） | [`検証手順.md`](検証手順.md) |
+| 検証（ビルド・テスト・走査の手順と合否基準） | 汎用: [`standards/verification.md`](standards/verification.md) / 固有: [`検証規約.md`](検証規約.md) |
+| リリース（公開・タグ・配布物・失敗時の復旧） | 汎用: [`standards/release.md`](standards/release.md) / 固有: [`リリース規約.md`](リリース規約.md) |
 | 開発の進め方（前提・ビルド・変更の種類ごとの手順） | [`開発手順.md`](開発手順.md) |
 | 層の帰属（Core / Presenter / UI のどれに置くか） | [`../EsUtil/README.md`](../EsUtil/README.md) |
 
@@ -39,9 +40,9 @@
 - **提案が複数ある場合は、おすすめ順で並べて提示する**。
 - **作業の前に、対象の規約（上表）を読む**。 規約と実装が食い違う場合は、**規約を先に更新してから**実装を直す。
 - **実測してから書く**（推測でドキュメント・規約を書かない）。
-- **検証は `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行する**（合否基準は [`検証手順.md`](検証手順.md) が所有する。 手順を手作業で書き起こさない）。
-- **UI 操作テスト（`uitests/`）は既定では実行しない**（UI を変更したとき・指示されたときだけ `pwsh -NoProfile -File .github/verify/verify.ps1 -UiTests` で実行する。 [`検証手順.md`](検証手順.md) §4）。
-- **パッケージへ影響する変更のあとは `pwsh -NoProfile -File .github/verify/verifyPackaging.ps1` を実行する**（パッケージ参照だけで復元・ビルド・起動できるかを確かめる。 合否基準は [`検証手順.md`](検証手順.md) §9）。 通常のビルドは `ProjectReference` のため pack は不要である（未公開の版を利用側のアプリで試すときだけ `pack.ps1` を使う。 判定だけ見るときは `-WhatIf`）。
+- **検証は `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行する**（合否基準は [`検証規約.md`](検証規約.md) が所有する。 手順を手作業で書き起こさない）。
+- **UI 操作テスト（`uitests/`）は既定では実行しない**（UI を変更したとき・指示されたときだけ `pwsh -NoProfile -File .github/verify/verify.ps1 -UiTests` で実行する。 [`検証規約.md`](検証規約.md) §4）。
+- **パッケージへ影響する変更のあとは `pwsh -NoProfile -File .github/verify/verifyPackaging.ps1` を実行する**（パッケージ参照だけで復元・ビルド・起動できるかを確かめる。 合否基準は [`検証規約.md`](検証規約.md) §9）。 通常のビルドは `ProjectReference` のため pack は不要である（未公開の版を利用側のアプリで試すときだけ `pack.ps1` を使う。 判定だけ見るときは `-WhatIf`）。
 - **GitHub の Pull Request レビューと、差分のコード レビューには `MAI Code 2 Flash` を使う**（[`リファクタリング指針.md`](リファクタリング指針.md) §3。 レビュー用のエージェント定義はリポジトリへ置かない）。
 
 ## 4. このリポジトリ固有の事実
@@ -85,5 +86,5 @@
 - **作業ツリーの改行コードは CRLF**（[`.editorconfig`](../.editorconfig) の `end_of_line = crlf`。 リポジトリのブロブは [`.gitattributes`](../.gitattributes) が LF へ正規化する）。
 - **生成した XML ドキュメントはパッケージへ同封する**（`CopyDocumentationFileToOutputDirectory` を `false` にすると `pack.ps1` が NU5026 で失敗する。 実測）。
 - **`EsUtil.Ui.*.*` は利用側のプラットフォーム層を参照しない**。 使う変換・描画ヘルパーだけを各プロジェクトの `Internal/` へ `internal` でコピーし、複製元を 1 行のコメントへ残す（[`依存関係.md`](依存関係.md) §4.1）。
-- **CI は 5 ソリューションの検証を paths フィルタで回す**（`.github/workflows/build.yml`。 変更のあったソリューションだけを実行し、共通基盤を変えたときは全部を実行する）。 **実行契機は `main` 向け Pull Request だけ**である（push では実行しない。 理由と一覧は [`RELEASE.md`](../.github/RELEASE.md) §4.1）。
+- **CI は 5 ソリューションの検証を paths フィルタで回す**（`.github/workflows/build.yml`。 変更のあったソリューションだけを実行し、共通基盤を変えたときは全部を実行する）。 **実行契機は `main` 向け Pull Request だけ**である（push では実行しない。 理由と一覧は [`リリース規約.md`](リリース規約.md)）。
 - **本リポジトリは利用側のデスクトップ アプリから使われる**（元は利用側アプリと同じリポジトリにあり、履歴を保ったまま切り出して作られた）。

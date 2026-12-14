@@ -110,7 +110,7 @@ for (var i = visible.First; i <= visible.Last; i++)
 ## 5. 制限事項
 
 - **画像は `EsReadOnlyBitmap` だけ**です（表示境界の `IImage` への変換は `EsBitmapAdapter` が行います）。
-- **単体テストは `tests/` にあります**（検証の範囲と手順は [`../../.github/検証手順.md`](../../../.github/検証手順.md) を参照）。
+- **単体テストは `tests/` にあります**（検証の範囲と手順は [`../../.github/検証規約.md`](../../../.github/検証規約.md) を参照）。
 - **複数選択は提供しません**（単一選択だけです）。
 - **項目の要素（`ThumbnailTile`）は内部型**です（ホストは `Add` / `SetImage` / `SetCaption` を使います）。
 - **`Options` / `Appearance` / `ImageWidth` の変更は自動で反映されます**（明暗はフレームワークのテーマから自動で読みます）。

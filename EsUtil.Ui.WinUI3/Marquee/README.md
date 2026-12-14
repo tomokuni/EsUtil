@@ -264,7 +264,7 @@ EsUtil.Ui.WinUI3/Marquee/
 ## 15. テスト
 
 ```powershell
-dotnet test EsUtil.Ui.WinUI3/Marquee/tests/EsUtil.Ui.WinUI3.Marquee.Tests.csproj
+dotnet test --project EsUtil.Ui.WinUI3/Marquee/tests/EsUtil.Ui.WinUI3.Marquee.Tests.csproj
 ```
 
 **検証する範囲**（XAML の初期化を必要としない範囲）:

@@ -12,7 +12,7 @@
 #
 # **変更のあったソリューションだけを検証する**（paths フィルタ）。
 # 共通基盤（`EsUtil/`）・ビルド設定・スクリプト・文書を変えたときは 5 本すべてを検証する。
-# 検証の中身は .github/verify/verify.ps1 が単一所有し、合否基準は .github/検証手順.md が定める。
+# 検証の中身は .github/verify/verify.ps1 が単一所有し、合否基準は .github/検証規約.md が定める。
 #
 # **ジョブは同時に走らせる**（直列だと 1 ジョブ 8 分だった。 実測 2026-10-26）。
 #   verify … ソリューションごとに 1 ジョブ（マトリクス）。 ビルドとテスト（走査とリポジトリ全体の検査は除く）
@@ -27,7 +27,7 @@
 # 以前は DryRun（release.yml）の `pack` ジョブが同じツリーを全 5 ソリューション分ビルドし直しており、
 # 二重のビルドになっていた（実測 2026-11-06: pack ジョブ 213 秒 = 復元 42 / 作成 114 / 検証 14 / SBOM 10）。
 # **パッケージへ影響しない変更（文書・workflow・テストだけ）では作らない**（`changes` の `packaging`）。
-# `package` ジョブは `ci` の needs に**入れない**（必須チェックを遅らせない。 扱いは .github/RELEASE.md §4.2）。
+# `package` ジョブは `ci` の needs に**入れない**（必須チェックを遅らせない。 扱いは .github/リリース規約.md §6）。
 #
 # .NET SDK のバージョンはリポジトリルートの global.json が単一所有する（ワークフローでは指定しない）。
 # .NET SDK のバージョンはリポジトリルートの global.json が単一所有する（ワークフローでは指定しない）。
@@ -67,7 +67,7 @@ jobs:
       # **パッケージへ影響する変更か**（配布物を作るか。 release.yml の `pack` はこの結果に依存する）
       packaging: ${{ steps.plan.outputs.packaging }}
       # **UI 操作テスト（uitests/）を走らせるか**（UI のコードを変えたときだけ true。 実測: 日常の検証から
-      # 外しているため、UI の変更でだけ回す。 .github/検証手順.md §4）
+      # 外しているため、UI の変更でだけ回す。 .github/検証規約.md §4）
       ui: ${{ steps.plan.outputs.ui }}
       # **UI 操作テストを持つソリューション**（`*.UiTests.csproj` を含むものだけ。 持たないソリューションで
       # `-UiTests` を回すと 0 プロジェクトになり不合格になる。 実測 2026-12-08）
@@ -235,7 +235,7 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-${{ hashFiles(matrix.solution) }}-
 
-      # 検証は .github/verify/verify.ps1 が単一所有する（合否基準は .github/検証手順.md が所有者）。
+      # 検証は .github/verify/verify.ps1 が単一所有する（合否基準は .github/検証規約.md が所有者）。
       # 走査（-SkipDocs）・パッケージング（-SkipPackaging）・リポジトリ全体の検査（-SkipRepoChecks）・
       # NuGet の監査（-SkipPackage）は別ジョブが代表して 1 回だけ実行する（5 ジョブで同じ検査を
       # 繰り返さない。 実測 2026-11-05: 1 ジョブあたり 10〜30 秒の重複があった）。
@@ -243,7 +243,7 @@ jobs:
         shell: pwsh
         run: |
           # -FullBuild: ゲートでは警告の取りこぼしを許さない（増分ビルドは前回の生成物を再利用するため、
-          # 該当プロジェクトがスキップされて警告が隠れることがある。 規則は .github/検証手順.md §3）
+          # 該当プロジェクトがスキップされて警告が隠れることがある。 規則は .github/検証規約.md §3）
           & './.github/verify/verify.ps1' -Configuration Release -Solution '${{ matrix.solution }}' -SkipDocs -SkipPackaging -SkipPackage -SkipRepoChecks -FullBuild
           if ($LASTEXITCODE -ne 0) { throw "検証が失敗しました（exit $LASTEXITCODE）" }
 
@@ -285,7 +285,7 @@ jobs:
   # ────────────────────────────────────────────────────────────
   # 2a. UI 操作テスト（uitests/。 UI のコードを変えたときだけ回す）
   # ────────────────────────────────────────────────────────────
-  # 日常の検証（`verify`）は `Category!=UI` で UI 操作テストを除く（.github/検証手順.md §4）。
+  # 日常の検証（`verify`）は `Category!=UI` で UI 操作テストを除く（.github/検証規約.md §4）。
   # UI フレームワークの実行時を必要とし、環境と時間に依存するため、**UI を変えたときだけ**別ジョブで回す。
   # 合否は `verify` と同じ（全件合格）。
   uitests:
@@ -337,7 +337,7 @@ jobs:
   # に任せると `package` もスキップされてしまう。 **「成功またはスキップ」を明示**し、失敗・キャンセルの
   # ときだけ止める。 スキップのときは `pack.yml` が**全ソリューションをこの実行で作る**。
   # **`ci` の needs には入れない**（必須チェックを遅らせない。 パッケージングの扱いは
-  # .github/RELEASE.md §4.2 が定める）。
+  # .github/リリース規約.md §6が定める）。
   package:
     needs: [changes, verify]
     if: "!cancelled() && needs.changes.result == 'success' && needs.changes.outputs.packaging == 'true' && (needs.verify.result == 'success' || needs.verify.result == 'skipped')"
@@ -383,7 +383,7 @@ jobs:
             nuget-${{ runner.os }}-repo-
             nuget-${{ runner.os }}-
 
-      # 合否基準は .github/検証手順.md（実装は .github/verify/verify.ps1 が単一所有する）
+      # 合否基準は .github/検証規約.md（実装は .github/verify/verify.ps1 が単一所有する）
       - name: 検査と監査
         shell: pwsh
         run: |
@@ -425,7 +425,7 @@ jobs:
           restore-keys: |
             npm-${{ runner.os }}-
 
-      # 合否基準は .github/検証手順.md（実装は .github/verify/verifyDocs.ps1 が単一所有する）
+      # 合否基準は .github/検証規約.md（実装は .github/verify/verifyDocs.ps1 が単一所有する）
       - name: 走査
         shell: pwsh
         run: |

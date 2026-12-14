@@ -105,7 +105,7 @@ dotnet build EsUtil/Platform.Core/src/EsUtil.Platform.Core.csproj
 ## 7. テスト
 
 ```powershell
-dotnet test EsUtil/Platform.Core/tests/EsUtil.Platform.Core.Tests.csproj
+dotnet test --project EsUtil/Platform.Core/tests/EsUtil.Platform.Core.Tests.csproj
 ```
 
 ## 8. ドキュメント

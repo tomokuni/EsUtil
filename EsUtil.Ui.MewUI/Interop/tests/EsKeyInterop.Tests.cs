@@ -118,22 +118,28 @@ public class EsKeyInteropTests
     // ====================================================================
 
     [Fact]
-    internal void 名前が一致しないMewUIのキーはBackspaceのみである()
+    internal void 名前が異なるMewUIのキーは別名表へ吸収される()
     {
-        // MewUI 側のキーは 1 件（Backspace）を除き、すべてコアと同名（別名表の追加漏れを検知する）
-        var esNames = Enum.GetNames<EsKey>().ToHashSet(StringComparer.Ordinal);
-        var mewuiOnly = Enum.GetNames<MewUIKey>()
-            .Where(static n => !string.Equals(n, nameof(MewUIKey.Backspace), StringComparison.Ordinal))
-            .Where(n => !esNames.Contains(n))
-            .ToList();
-
-        Assert.Empty(mewuiOnly);
+        Assert.Equal(MewUIKey.Backspace, EsKey.Back.ToMewUIKey());
+        Assert.Equal(MewUIKey.Backquote, EsKey.OemTilde.ToMewUIKey());
+        Assert.Equal(MewUIKey.Minus, EsKey.OemMinus.ToMewUIKey());
+        Assert.Equal(MewUIKey.Equal, EsKey.OemPlus.ToMewUIKey());
+        Assert.Equal(MewUIKey.BracketLeft, EsKey.OemOpenBrackets.ToMewUIKey());
+        Assert.Equal(MewUIKey.BracketRight, EsKey.OemCloseBrackets.ToMewUIKey());
+        Assert.Equal(MewUIKey.Backslash, EsKey.OemPipe.ToMewUIKey());
+        Assert.Equal(MewUIKey.Semicolon, EsKey.OemSemicolon.ToMewUIKey());
+        Assert.Equal(MewUIKey.Quote, EsKey.OemQuotes.ToMewUIKey());
+        Assert.Equal(MewUIKey.Comma, EsKey.OemComma.ToMewUIKey());
+        Assert.Equal(MewUIKey.Period, EsKey.OemPeriod.ToMewUIKey());
+        Assert.Equal(MewUIKey.Slash, EsKey.OemQuestion.ToMewUIKey());
+        Assert.Equal(MewUIKey.IntlBackslash, EsKey.OemBackslash.ToMewUIKey());
+        Assert.Equal(MewUIKey.ContextMenu, EsKey.Apps.ToMewUIKey());
     }
 
     [Fact]
-    internal void MewUIのキー数は91である()
+    internal void MewUIのキー数は104である()
     {
         // MewUI 側のキー集合が変わった場合は別名表・ドキュメントの見直しが必要（0.x の破壊的変更の検知）
-        Assert.Equal(91, Enum.GetNames<MewUIKey>().Length);
+        Assert.Equal(104, Enum.GetNames<MewUIKey>().Length);
     }
 }

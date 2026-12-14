@@ -77,10 +77,10 @@ var result = await engine.RecognizeAsync(image, availability.Languages[0], cance
 
 ## 6. テスト
 
-`tests/` の xUnit v3 で検証します。
+`tests/` の xUnit v4 + MTP で検証します。
 
 ```powershell
-dotnet test EsUtil/Feature.TextRecognition.OneOcr/tests/EsUtil.Feature.TextRecognition.OneOcr.Tests.csproj
+dotnet test --project EsUtil/Feature.TextRecognition.OneOcr/tests/EsUtil.Feature.TextRecognition.OneOcr.Tests.csproj
 ```
 
 - 置き場所の規則・可用性のキャッシュは、Snipping Tool が無い環境でも検証します。

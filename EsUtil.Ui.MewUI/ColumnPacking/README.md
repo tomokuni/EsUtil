@@ -60,7 +60,7 @@ flowchart LR
 | 項目 | 内容 |
 | --- | --- |
 | 対象フレームワーク | `net10.0-windows10.0.17763.0` |
-| UI フレームワーク | MewUI 0.22.1（パッケージ参照 `Aprillz.MewUI.Core`） |
+| UI フレームワーク | MewUI 0.23.0（パッケージ参照 `Aprillz.MewUI.Core`） |
 | 言語 | C# 14（.NET 10） |
 | Native AOT | 対応（解析警告 0 件をビルドで検査する） |
 
@@ -172,8 +172,8 @@ EsUtil.Ui.MewUI/ColumnPacking/
 
 ## 14. テスト
 
-`tests/`（xUnit v3）。 `DualSourceItemsManager` の状態（`ItemsSourceFirst`・保存の有無・リセット）と、`ItemsSource` からの要素生成（`ItemsSource` または `ItemTemplate` が null の場合は空）を検証します。
-パネル自身の配置は画面のランタイムを要するため、単体テストでは検証せず、サンプル アプリで確認します（手順は [`../../.github/検証手順.md`](../../.github/検証手順.md)）。
+`tests/`（xUnit v4 + MTP）。 `DualSourceItemsManager` の状態（`ItemsSourceFirst`・保存の有無・リセット）と、`ItemsSource` からの要素生成（`ItemsSource` または `ItemTemplate` が null の場合は空）を検証します。
+パネル自身の配置は画面のランタイムを要するため、単体テストでは検証せず、サンプル アプリで確認します（手順は [`../../.github/検証規約.md`](../../.github/検証規約.md)）。
 
 ## 15. ライセンス
 

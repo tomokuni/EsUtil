@@ -290,10 +290,10 @@ EsUtil/Feature.Loupe.Core/     # 描画計画と外観の単一所有（LoupePre
 
 ## 13. テスト
 
-`EsUtil.Ui.AvaloniaUI/Loupe/uitests` が本プロジェクトの UI 操作テストを持ちます（xUnit v3・Avalonia ヘッドレス）。 既定の検証では実行しないため、UI を変更したときに実行します。 実行手順と合否基準は [検証手順.md](../../.github/検証手順.md) が定めます。
+`EsUtil.Ui.AvaloniaUI/Loupe/uitests` が本プロジェクトの UI 操作テストを持ちます（xUnit v4 + MTP・Avalonia ヘッドレス）。 既定の検証では実行しないため、UI を変更したときに実行します。 実行手順と合否基準は [検証規約.md](../../.github/検証規約.md) が定めます。
 
 ```powershell
-dotnet test EsUtil.Ui.AvaloniaUI/Loupe/uitests/EsUtil.Ui.AvaloniaUI.Loupe.UiTests.csproj
+dotnet test --project EsUtil.Ui.AvaloniaUI/Loupe/uitests/EsUtil.Ui.AvaloniaUI.Loupe.UiTests.csproj
 ```
 
 ---

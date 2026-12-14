@@ -136,8 +136,8 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | 規約の索引と本リポジトリ固有の事実 | [`.github/copilot-instructions.md`](.github/copilot-instructions.md) |
 | 参照の許可範囲（層構造）と依存関係 | [`.github/依存関係.md`](.github/依存関係.md) |
 | ビルド・テスト・pack・検証の進め方 | [`.github/開発手順.md`](.github/開発手順.md) |
-| 検証の手順と合否基準 | [`.github/検証手順.md`](.github/検証手順.md) |
-| リリースの手順（公開・タグ・SBOM・失敗時の復旧） | [`.github/RELEASE.md`](.github/RELEASE.md) |
+| 検証の手順と合否基準 | 汎用: [`.github/standards/verification.md`](.github/standards/verification.md) / 固有: [`.github/検証規約.md`](.github/検証規約.md) |
+| リリースの手順（公開・タグ・SBOM・失敗時の復旧） | 汎用: [`.github/standards/release.md`](.github/standards/release.md) / 固有: [`.github/リリース規約.md`](.github/リリース規約.md) |
 | 変更履歴 | [`CHANGELOG.md`](CHANGELOG.md) |
 | 各プロジェクトの仕様 | `<ソリューション フォルダ>/<プロジェクト フォルダ>/docs/SPEC_API.md` / `SPEC_System.md`（例: `EsUtil.Ui.AvaloniaUI/Loupe/docs/SPEC_API.md`） |
 
@@ -186,7 +186,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 
 ## 6. テストまたは検証
 
-テストは **xUnit v3** で、対象プロジェクトごとの `*.Tests`（日常の単体テスト）と `*.UiTests`（UI 操作テスト。 `uitests/`。 既定の検証では実行しない）に置いています。 **変更をコミットする前の検証は `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行**します（ビルド・テスト・文書・規約の走査を含みます）。 手順と合否基準は [`.github/検証手順.md`](.github/検証手順.md)、個別の実行方法は [`.github/開発手順.md`](.github/開発手順.md) が所有します。
+テストは **xUnit v4 + Microsoft Testing Platform（MTP）** で、対象プロジェクトごとの `*.Tests`（日常の単体テスト）と `*.UiTests`（UI 操作テスト。 `uitests/`。 既定の検証では実行しない）に置いています。 **変更をコミットする前の検証は `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行**します（ビルド・テスト・文書・規約の走査を含みます）。 手順と合否基準は [`.github/検証規約.md`](.github/検証規約.md)、個別の実行方法は [`.github/開発手順.md`](.github/開発手順.md) が所有します。
 
 ## 7. 問い合わせと貢献
 
@@ -194,7 +194,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | --- | --- |
 | 不具合・要望 | [Issues](https://github.com/tomokuni/EsUtil/issues) |
 | 公開パッケージの利用方法 | 各パッケージの `README.md`（`<ソリューション フォルダ>/<プロジェクト フォルダ>/README.md`） |
-| 開発への参加 | [`.github/copilot-instructions.md`](.github/copilot-instructions.md)（規約の索引）・[`.github/開発手順.md`](.github/開発手順.md)・[`.github/検証手順.md`](.github/検証手順.md) |
+| 開発への参加 | [`.github/copilot-instructions.md`](.github/copilot-instructions.md)（規約の索引）・[`.github/開発手順.md`](.github/開発手順.md)・[`.github/検証規約.md`](.github/検証規約.md) |
 | ライセンス | MIT（[`LICENSE`](LICENSE)） |
 
 ## 8. ライセンス

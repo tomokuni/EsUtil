@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.VisualTree;
-using Avalonia.Headless.XUnit;
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
 
@@ -15,7 +14,7 @@ public class ThumbnailTileTests
 {
     /// <summary>描画計画を適用すると名前行の文言が計画の値になることを検証する。</summary>
     /// <remarks>2 行に収まらない名前は提示層が省略済みの文言を返すため、要素はその文言をそのまま表示する。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void Apply_名前行の文言を計画の値へ置き換える()
     {
         var tile = new ThumbnailTile(null, "capture-0123456789.png", null, null);
@@ -27,7 +26,7 @@ public class ThumbnailTileTests
     }
 
     /// <summary>ツールチップに省略していない名前が入ることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void ツールチップに省略していない名前を設定する()
     {
         var tile = new ThumbnailTile(null, "capture-0123456789.png", null, null);
@@ -39,7 +38,7 @@ public class ThumbnailTileTests
     }
 
     /// <summary>付加情報がある場合はツールチップへ併記することを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void ツールチップに付加情報を併記する()
     {
         var tile = new ThumbnailTile(null, "capture-0001.png", "生成した画像 1", null);

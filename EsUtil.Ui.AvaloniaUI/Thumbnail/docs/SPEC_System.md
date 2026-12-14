@@ -33,7 +33,7 @@ Avalonia UI 版のサムネイル一覧コントロールの構造・依存・�
 | 言語 / フレームワーク | C# / .NET 10（`net10.0-windows10.0.17763.0`） |
 | UI フレームワーク | Avalonia（`ScrollViewer` / `Panel` / `Border` / `TextBlock`） |
 | 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `Avalonia` |
-| テスト | xUnit v3 + Avalonia ヘッドレス（`EsUtil.Ui.AvaloniaUI.Thumbnail.Tests`。 公開 API とログを検証する） |
+| テスト | xUnit v4 + MTP + Avalonia ヘッドレス（`EsUtil.Ui.AvaloniaUI.Thumbnail.Tests`。 公開 API とログを検証する） |
 
 ## 3. アーキテクチャ
 

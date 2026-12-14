@@ -107,6 +107,6 @@ list.SetImage(index, image);
 
 - **画像は `EsReadOnlyBitmap` だけ**です（GDI+ の画像への変換は `EsBitmapDrawingInterop` が行います）。
 - **画像の所有権はコントロールへ移ります**（渡した画像をホストが解放しないでください。 二重解放になります）。
-- **単体テストは `tests/` にあります**（検証の範囲と手順は [`../../.github/検証手順.md`](../../../.github/検証手順.md) を参照）。
+- **単体テストは `tests/` にあります**（検証の範囲と手順は [`../../.github/検証規約.md`](../../../.github/検証規約.md) を参照）。
 - **複数選択は提供しません**（単一選択だけです）。
 - **`Options` / `Appearance` の変更は自動で配置を解き直します**（`ImageWidth` も同じ）。 明示的に解き直したいときは `RefreshLayout()` を呼びます。

@@ -60,15 +60,15 @@ $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 
 # MSBuild のノードを残さない（残したノードは obj/bin のファイルを 15 分開いたままにし、
 # 次のビルドが MSB3026 / CS2012（別のプロセスが使用中）で落ちる。 実測 2026-12-04）。
-# 規則は .github/検証手順.md §14。
+# 規則は .github/検証規約.md §14。
 $env:MSBUILDDISABLENODEREUSE = '1'
 Set-Location $repoRoot
 
-# ネイティブ コマンド（dotnet）の出力を UTF-8 として読む（規則の所有者は .github/検証手順.md §15）
+# ネイティブ コマンド（dotnet）の出力を UTF-8 として読む（規則の所有者は .github/検証規約.md §15）
 . (Join-Path $PSScriptRoot '..\.github\verify\VerifyCommon.ps1')
 
 # 同じソースを 2 つのプロセスが同時にビルドしないよう、ビルドを直列化する（検証と同じ名前の Mutex。
-# 解放は最後の出力の直前）。 規則は .github/検証手順.md §14。
+# 解放は最後の出力の直前）。 規則は .github/検証規約.md §14。
 $buildLock = Enter-BuildLock
 
 # ============================================================

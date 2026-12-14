@@ -1,5 +1,4 @@
 using Avalonia;
-using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
@@ -10,7 +9,7 @@ namespace EsUtil.Ui.AvaloniaUI.Interop.Tests;
 /// <summary><see cref="EsBitmapAdapter"/> の描画（<see cref="EsBitmapAdapter.Draw"/>）のテスト。</summary>
 /// <remarks>
 /// <see cref="EsBitmapAdapter.Draw"/> は <see cref="Avalonia.Media.Imaging.Bitmap"/> への射影（変換）を行い、
-/// その生成には Avalonia の描画バックエンド（<c>DrawingContext</c>）が必要なため、<c>[AvaloniaFact]</c> で検証する。<br/>
+/// その生成には Avalonia の描画バックエンド（<c>DrawingContext</c>）が必要なため、<c>[Fact]</c> で検証する。<br/>
 /// <see cref="EsBitmapAdapter"/> のそれ以外（取得・サイズ・破棄）は <see cref="EsBitmapAdapterTests"/> が検証する。<br/>
 /// 実 Skia の描画は共有状態を持つため <see cref="AvaloniaSkiaGroup"/> で直列化する。
 /// </remarks>
@@ -22,7 +21,7 @@ public class EsBitmapAdapterDrawTests
     /// アダプタは真実を所有しないため、真実がアダプタより先に破棄される経路がある（共有参照の破棄）。
     /// 破棄済みの真実では射影を生成しない（破棄済みピクセルへアクセスしない）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void Draw_真実が破棄されたらnoOpになり例外にならない()
     {
         using var bmp = EsBitmap.Create(8, 6, System.Drawing.Color.Red);
@@ -50,7 +49,7 @@ public class EsBitmapAdapterDrawTests
     /// 射影（<see cref="Bitmap"/> への変換）は初回の 1 回だけ行い、2 回目以降は再利用する。<br/>
     /// 再利用の正しさを、連続描画が例外にならないことで確認する。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void Draw_繰り返し描画しても例外にならない()
     {
         using var bmp = EsBitmap.Create(8, 6, System.Drawing.Color.Blue);

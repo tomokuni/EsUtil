@@ -1,4 +1,3 @@
-using Avalonia.Headless.XUnit;
 using Xunit;
 
 namespace EsUtil.Ui.AvaloniaUI.ColorSelector.Tests;
@@ -6,7 +5,7 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector.Tests;
 /// <summary><see cref="ColorSelectorControl"/> の非公開実装（Logic）の単体テスト（バリデーション状態）。</summary>
 /// <remarks>
 /// 対象: <c>ColorSelectorControl.axaml.cs</c> のバリデーション状態更新（<see cref="ColorSelectorControl.UpdateValidationStatus"/>）。<br/>
-/// コントロール生成を含むため、Avalonia ヘッドレス実行（<c>[AvaloniaFact]</c>）で直列検証する。<br/>
+/// コントロール生成を含むため、Avalonia ヘッドレス実行（<c>[Fact]</c>）で直列検証する。<br/>
 /// その他の内部実装（テーマ管理・テキスト選択解除・Flyout 構築）は各クラスのテストファイルで検証する。
 /// </remarks>
 [Collection("AvaloniaHeadless")]
@@ -16,7 +15,7 @@ public class ColorSelectorControlLogicTests
     // ColorSelectorControl.UpdateValidationStatus
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void UpdateValidationStatus_空文字はエラーにならない()
     {
         var control = new ColorSelectorControl();
@@ -27,7 +26,7 @@ public class ColorSelectorControlLogicTests
         Assert.Null(control.ValidationErrorMessage);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void UpdateValidationStatus_無効な値はエラーになる()
     {
         var control = new ColorSelectorControl();
@@ -38,7 +37,7 @@ public class ColorSelectorControlLogicTests
         Assert.Equal("無効な色コードです。", control.ValidationErrorMessage);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void UpdateValidationStatus_有効な値はエラーにならない()
     {
         var control = new ColorSelectorControl();

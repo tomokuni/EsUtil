@@ -129,7 +129,7 @@ public sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
         _fontCell.Add(_font);
         _fontCell.Add(_fontText);
 
-        _size = new NumericUpDown().Minimum(TextLimits.FontSizeMin).Maximum(TextLimits.FontSizeMax).Step(1);
+        _size = new NumericUpDown().Minimum(TextLimits.FontSizeMin).Maximum(TextLimits.FontSizeMax).SmallChange(1);
         _size.Width = SizeSelectorWidth;
         _size.Value = TextDefaults.FontSizeDefault;
         _size.OnValueChanged(_ => ApplySize());

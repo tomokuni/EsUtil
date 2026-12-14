@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
@@ -15,7 +14,7 @@ namespace EsUtil.Ui.AvaloniaUI.Loupe.Tests;
 public class LoupePlanCustomizationTests
 {
     /// <summary>描画計画の差し替えがラベル要素（配置）へ反映されることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 描画計画の差し替えがラベル要素へ反映される()
     {
         var control = new LoupeControl
@@ -44,7 +43,7 @@ public class LoupePlanCustomizationTests
     /// 装飾を止めてもペーストボードと拡大画像は描かれるため、描画結果は成立する（画像欠け・ゴーストが起きない）。<br/>
     /// 画素の検証は MewUI（Skia）が担う。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal async Task 外観で装飾を止めても描画が成立する()
     {
         var control = new LoupeControl
@@ -80,7 +79,7 @@ public class LoupePlanCustomizationTests
     /// 配置（<see cref="LoupeControl.ArrangeOverride"/> 相当）と描画（<c>Render</c>）はどちらも同じ表示サイズを渡すため、<br/>
     /// 2 回目の解決はキャッシュを返す（十字線・枠線の矩形とラベルの実寸測定をやり直さない）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal async Task 配置と描画で描画計画の解決は1回になる()
     {
         var calls = 0;
@@ -106,7 +105,7 @@ public class LoupePlanCustomizationTests
 
     /// <summary>状態の変更で描画計画が再解決されることを検証する。</summary>
     /// <remarks>計画に効く入力の変更は <see cref="LoupeControl.InvalidateRender"/> が保持中の計画を破棄する（描画経路が再解決する）。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal async Task 状態の変更で描画計画が再解決される()
     {
         var calls = 0;

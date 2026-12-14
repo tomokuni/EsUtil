@@ -109,11 +109,11 @@ if (request.Command == TextEditCommand.CaretLeft)
 ## 5. テスト
 
 ```powershell
-dotnet test EsUtil/Feature.StyledText.Core/tests/EsUtil.Feature.StyledText.Core.Tests.csproj
+dotnet test --project EsUtil/Feature.StyledText.Core/tests/EsUtil.Feature.StyledText.Core.Tests.csproj
 ```
 
 書式の適用範囲・書記素クラスタの境界・折り返しと行の配置・行と文字位置の対応を検証します。
-手順と合否基準は [`.github/検証手順.md`](../../.github/検証手順.md) が単一所有します。
+手順と合否基準は [`.github/検証規約.md`](../../.github/検証規約.md) が単一所有します。
 
 ## 6. ドキュメント
 

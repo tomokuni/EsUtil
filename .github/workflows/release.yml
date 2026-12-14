@@ -17,7 +17,7 @@
 #   - **版は人が Directory.Build.props の VersionPrefix へ書いてコミットしておく**（自動採番しない）。
 #     入力 `version` は確認用であり、ツリーの値と一致しなければ失敗する。
 #   - **CHANGELOG の見出しを公開前に確定させる**（`## 未リリース` が残っていれば失敗する。
-#     公開した版の変更が「未リリース」のまま残らないようにする。 手順は .github/RELEASE.md）。
+#     公開した版の変更が「未リリース」のまま残らないようにする。 手順は .github/リリース規約.md）。
 #   - **配布物は公開する実行の中で 1 回だけ作り、その場で検証したバイト列をそのまま公開する**
 #     （`pack.yml` を `workflow_call` で呼び、成果物は同じ実行の中だけで受け渡す）。
 #     **別の実行の成果物を探さない**: 以前は `build.yml` の実行を API で走査し、同じツリーの配布物を
@@ -43,8 +43,8 @@
 #   `publish` は `release` のときだけ、`tag` は `publish` の後に置く。
 #   **スキップされた `needs` を持つジョブは既定でスキップされる**ため、dry-run 系では公開もタグ付けも走らない。
 #
-# **手順の所有者は .github/RELEASE.md**（本ファイルはその実装）。 版の規則は .github/ビルド設定規約.md §4、
-# パッケージの合否基準は .github/検証手順.md §9 が持つ。
+# **手順の所有者は .github/リリース規約.md**（本ファイルはその実装）。 版の規則は .github/ビルド設定規約.md §4、
+# パッケージの合否基準は .github/検証規約.md §9 が持つ。
 name: Release
 
 # Pull Request では常に DryRun にする（`inputs.mode` は workflow_dispatch でしか入らない）
@@ -114,7 +114,7 @@ jobs:
           "mode=$mode" >> $env:GITHUB_OUTPUT
           Write-Host "実行モード: $mode（イベント: $($env:EVENT_NAME)）"
 
-      # 公開した版の変更が「未リリース」のまま残らないようにする（規則は .github/RELEASE.md）。
+      # 公開した版の変更が「未リリース」のまま残らないようにする（規則は .github/リリース規約.md）。
       - name: CHANGELOG の見出しを検証する
         shell: pwsh
         run: |
@@ -123,15 +123,27 @@ jobs:
 
           $unreleased = @($lines | Where-Object { $_ -match '^##\s+未リリース' })
           if ($unreleased.Count -gt 0) {
-            throw "CHANGELOG.md に「$($unreleased[0])」が残っています。 見出しを「## <版>（<公開日>）」へ確定してコミットしてください（手順は .github/RELEASE.md）。"
+            throw "CHANGELOG.md に「$($unreleased[0])」が残っています。 見出しを「## <版>（<公開日>）」へ確定してコミットしてください（手順は .github/リリース規約.md）。"
           }
 
-          # 版との一致は警告に留める（見出しの書き方は 1 つに決まらない）
+          # 公開する版と CHANGELOG の先頭見出しを厳密に照合する
           $first = @($lines | Where-Object { $_ -match '^## ' })[0]
           $props = [IO.File]::ReadAllText('Directory.Build.props', [Text.UTF8Encoding]::new($false))
           $version = [regex]::Match($props, '<VersionPrefix>([^<]+)</VersionPrefix>').Groups[1].Value.Trim()
-          if ($version -and -not $first.Contains($version)) {
-            Write-Host "::warning::CHANGELOG.md の先頭の見出し（$first）に版 $version が含まれていません。"
+          $heading = [regex]::Match($first, '^## (?<version>\d+\.\d+\.\d+)（(?<date>\d{4}-\d{2}-\d{2})）$')
+          if (-not $heading.Success) {
+            throw "CHANGELOG.md の先頭の見出しが「## <版>（<公開日>）」ではありません: $first"
+          }
+
+          $publishedVersion = $heading.Groups['version'].Value
+          if ($publishedVersion -ne $version) {
+            throw "CHANGELOG.md の先頭の版 $publishedVersion が VersionPrefix $version と一致しません"
+          }
+
+          $publishedDateText = $heading.Groups['date'].Value
+          $publishedDate = [datetime]::MinValue
+          if (-not [datetime]::TryParseExact($publishedDateText, 'yyyy-MM-dd', [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::None, [ref]$publishedDate)) {
+            throw "CHANGELOG.md の公開日が実在する日付ではありません: $publishedDateText"
           }
           Write-Host "CHANGELOG の見出し: $first"
 
@@ -191,13 +203,14 @@ jobs:
           # タグは 1 本（`v<版>`）。 前回のタグからの変更が無ければリリースしない。
           $tag = "v$version"
           $lastTag = @(git tag --list 'v*' --sort=-v:refname) | Select-Object -First 1
+          $exactTag = @(git tag --list "v$version") | Select-Object -First 1
 
           # 同じ版は再リリースできない（公開済みの版は不変）。 **dry-run 系では止めない**。
           # 版を上げていないだけの状態でも「それ以外の条件が通る」ことを確認できるようにする
           # （その確認が dry-run の役目。 公開（release）では失敗させる）。
           # 移行前の版グループ別タグ（`<グループ>/v<版>`）も「公開済み」と見なす（二重に公開しない）。
           $legacyTag = @(git tag --list "*/v$version") | Select-Object -First 1
-          $alreadyReleased = ($lastTag -eq $tag) -or [bool]$legacyTag
+          $alreadyReleased = [bool]$exactTag -or [bool]$legacyTag
           if ($alreadyReleased) {
             $reason = if ($legacyTag) { "タグ $legacyTag（移行前の版グループ別タグ）" } else { "タグ $tag" }
             if ($env:MODE -eq 'release') {
@@ -413,7 +426,7 @@ jobs:
           path: assets
 
       # **由来の証明**（どのワークフロー・どのコミットが作ったかを検証できるようにする）。
-      # 公開した版は取り消せないため、後から出所を確かめられる状態にする（規則は .github/RELEASE.md）。
+      # 公開した版は取り消せないため、後から出所を確かめられる状態にする（規則は .github/リリース規約.md）。
       - name: 由来を証明
         uses: actions/attest-build-provenance@v4
         with:
@@ -454,7 +467,7 @@ jobs:
   # 公開したコミットへ `dev` を進める（`dev` → `main` をマージコミットで入れたときの後始末）。
   # **fast-forward できるときだけ進める**: `dev` に `main` へ無いコミットがあるときは触らない
   # （強制 push をすると、まだマージしていない作業を消す）。 判定と実行は本ジョブが単一所有する
-  # （人が手で `dev` を進めない。 手順は .github/RELEASE.md §1.1 の 6）。
+  # （人が手で `dev` を進めない。 手順は .github/リリース規約.md §1の6）。
   sync-dev:
     needs: [verify, tag]
     runs-on: ubuntu-latest

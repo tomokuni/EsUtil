@@ -5,6 +5,14 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 0.13.2（2026-12-14）
+
+### 変更
+
+- **Aprillz.MewUI 系の依存パッケージを 0.23.0へ更新しました**。 `Aprillz.MewUI.Windows` / `Aprillz.MewUI.Core` / `Aprillz.MewUI.Backend.Gdi` を同じ版へ揃え、MewUI関連のロックと公開パッケージを再解決します。
+- **テスト基盤を xUnit v4 と Microsoft Testing Platformへ移行しました**。
+- **リポジトリ規約を汎用と EsUtil 固有へ分離し、リリースと検証の規約を独立させました**。
+
 ## 0.13.1（2026-12-14）
 
 ### 修正
@@ -586,7 +594,7 @@
 ### 変更
 
 - **パッケージの内容に変更はありません**（`0.5.2` と同じ実装です）。 版だけが変わります。
-  - CI とリリース手順を変更しました（配布物に含まれないため、パッケージ ID・公開 API・機能は `0.5.2` と同一です）。
+  - CI とリリース規約を変更しました（配布物に含まれないため、パッケージ ID・公開 API・機能は `0.5.2` と同一です）。
   - **配布物（パッケージ）と SBOM を `build.yml` で作るようにしました**。 検証で作った Release ビルドの出力を `dotnet pack --no-build` で使い、`package` ジョブが集めてパッケージングの検証と SBOM の作成を行います（同じツリーを 2 回ビルドしていました）。
   - **`dry-run` は版・タグ・ブランチの検証だけを行います**（配布物は `build.yml` が作る）。 パッケージへ影響しない変更（文書・workflow・テストだけ）では配布物を作らず、そのツリーを公開するときだけ `release` が 1 回作ります。
   - **`Locks` は lock が変わりうるファイルを触った Pull Request でだけ実行します**（文書・コードだけの変更では起動しません）。
@@ -617,7 +625,7 @@
 ### 変更
 
 - **パッケージの内容に変更はありません**（`0.5.0` と同じ実装です）。 版だけが変わります。
-  - 0.5.0 の公開後に、リポジトリの CI とリリース手順（Pull Request での dry-run 自動実行、`packages.lock.json` の自動更新、lock を持つ対象を `src` だけに限定）を変更しました。 これらは配布物に含まれないため、パッケージ ID・公開 API・機能は 0.5.0 と同一です。
+  - 0.5.0 の公開後に、リポジトリの CI とリリース規約（Pull Request での dry-run 自動実行、`packages.lock.json` の自動更新、lock を持つ対象を `src` だけに限定）を変更しました。 これらは配布物に含まれないため、パッケージ ID・公開 API・機能は 0.5.0 と同一です。
 
 ## 0.5.0（2026-11-03）
 
@@ -762,7 +770,7 @@
   - **`AOT` バッジ（`AOT-Ready`）を追加しました**。 対象はルート `README.md` と AOT に対応するパッケージで、**WinForms 層は除きます**（[`ビルド設定規約.md`](.github/ビルド設定規約.md) §6.1 と同じ判断）。
   - **nuget.org の版のバッジのラベルを `Release` から `NuGet` へ変えました**（`Release` は `release.yml` の状態を指すため、同じラベルで 2 つの意味を持たせない）。 併せて `release.yml` のバッジをパッケージの README にも置きました。
   - 並び順は NuGet → Release → Build → Platform → .NET → AOT → 対応 UI → License です。
-- **ルート `README.md` を再編しました**: プロジェクトの一覧を**ソリューションごと**に並べ（版は nuget.org のバッジ）、`使い方` / `検証` の節を外しました（使い方は各プロジェクトの `README.md`、手順は `.github/開発手順.md` / `.github/検証手順.md` が所有します）。 **`CONTRIBUTING.md` を削除**し、内容を `.github/開発手順.md` へ移しました。
+- **ルート `README.md` を再編しました**: プロジェクトの一覧を**ソリューションごと**に並べ（版は nuget.org のバッジ）、`使い方` / `検証` の節を外しました（使い方は各プロジェクトの `README.md`、手順は `.github/開発手順.md` / `.github/検証規約.md` が所有します）。 **`CONTRIBUTING.md` を削除**し、内容を `.github/開発手順.md` へ移しました。
 - **WIC の相互運用を CsWin32 の生成物へ移行しました**（`EsUtil.Platform.Core` の内部実装。 公開 API は変わりません）。 手書きの `[GeneratedComInterface]`（20 ファイル）を削除し、`wincodec.h` から生成した型を生ポインターで使います。 これにより **vtable の位置ずれによるアクセス違反（`0xC0000005`）が構造的に起きなくなります**（実測で 2 回踏んでいました）。 併せて `EsUtil/Platform.Core/src/NativeMethods.json` に `"allowMarshaling": false` を追加したため、Win32 の宣言から**実行時マーシャリングが無くなりました**（`string` の代わりに `PCWSTR` / `Span<char>`、デリゲートの代わりに `delegate* unmanaged` を使います）。
 - **減色の実装を WIC へ置き換えました**（`EsUtil.Platform.Core`）。 `EsReadOnlyBitmap.ReduceColors` / `EsBitmap.ReduceColors` / `EsPixmap.ReduceColors` は **WIC のパレット生成（中央値分割）と 8bpp インデックスへの変換**を使い、**自前の減色の計算（ヒストグラム・中央値分割・CIELAB の距離・ディザ）を削除しました**。 保存の `ColorCount` と同じパレットを使うため、**保存したファイルの画素と `ReduceColors` の結果が一致します**（テストが検証）。
 - **減色の API が変わりました（破壊的）**: 品質の指定を削除しました（WIC には品質の段階が無い）。 現在は `ReduceColors(int colorCount, EsDitherMode dither = None)` だけです。

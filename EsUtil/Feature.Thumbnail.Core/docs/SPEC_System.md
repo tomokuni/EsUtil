@@ -31,7 +31,7 @@
 | --- | --- |
 | 言語 / フレームワーク | C# / .NET 10（`net10.0-windows10.0.17763.0`） |
 | 参照パッケージ | `EsUtil.Platform.Core`（幾何型 `EsPoint` / `EsSize` / `EsRect`） |
-| テスト | xUnit v3（`EsUtil.Feature.Thumbnail.Core.Tests`。 配置・選択・選択のログを検証する。 `InternalsVisibleTo` で内部手順も検証する） |
+| テスト | xUnit v4 + MTP（`EsUtil.Feature.Thumbnail.Core.Tests`。 配置・選択・選択のログを検証する。 `InternalsVisibleTo` で内部手順も検証する） |
 
 ## 3. アーキテクチャ
 

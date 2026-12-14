@@ -47,15 +47,15 @@ var key = Aprillz.MewUI.Key.A.ToEsKey();
 
 ## 4. 依存
 
-`EsUtil.Platform.Core` と `Aprillz.MewUI.Core`（0.22.1 固定） を参照します。 規則は [`.github/依存関係.md`](../../.github/依存関係.md)。
+`EsUtil.Platform.Core` と `Aprillz.MewUI.Core`（0.23.0 固定） を参照します。 規則は [`.github/依存関係.md`](../../.github/依存関係.md)。
 
 - 描画バックエンド（Direct2D / GDI）はアプリが選びます。 本アセンブリは `IGraphicsContext` だけを使います。
 - テキスト計測はグラフィックス バックエンドの登録が前提です（未登録では例外）。 テストは GDI バックエンドを登録します。
 
 ## 5. テスト
 
-`tests/`（xUnit v3）。 変換の往復・未定義値の扱い・配置の計算・描画の計画を検証します。 手動確認の項目は `uitests/SPEC_ManualTest.md` が持ちます。
-検証の手順は [`.github/検証手順.md`](../../.github/検証手順.md)。
+`tests/`（xUnit v4 + MTP）。 変換の往復・未定義値の扱い・配置の計算・描画の計画を検証します。 手動確認の項目は `uitests/SPEC_ManualTest.md` が持ちます。
+検証の手順は [`.github/検証規約.md`](../../.github/検証規約.md)。
 
 ## 6. ドキュメント
 

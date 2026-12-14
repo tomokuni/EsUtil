@@ -2,7 +2,6 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
-using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Threading;
@@ -156,7 +155,7 @@ public class LoupeControlTests
     // 描画（窓の描画面へ直接描く）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task SourceとCenterPointを設定すると描画される()
     {
         var control = CreateControl();
@@ -171,7 +170,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 表示用の射影を渡すと表示用の画像から描画される()
     {
         // EsBitmapAdapter（コアの画像を IImage として公開するアダプタ）を DisplaySource へ渡した場合、
@@ -187,7 +186,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 表示用の射影が無くてもコア画像から描画される()
     {
         // 表示用の射影（DisplaySource）は省略可能である。 省略した場合は拡大元の画素（0 コピーのビュー）から描く。
@@ -201,7 +200,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 表示用の射影の有無で描画結果が同じになる()
     {
         // 描画の幾何は拡大元の寸法だけを基準にするため、射影の有無で結果が変わらない
@@ -228,7 +227,7 @@ public class LoupeControlTests
         secondWindow.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 寸法が一致しない表示用の射影は無視されコア画像から描画される()
     {
         // 描画 API は元矩形を画像の座標系で解釈するため、寸法が拡大元と違う射影は使わない（誤った切り出しを描かない）。
@@ -244,7 +243,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 破棄済みの表示用の射影は無視されコア画像から描画される()
     {
         // 破棄済みの射影は寸法を取得できないため「使えないヒント」として扱い、拡大元の画素から描く
@@ -262,7 +261,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 表示用の射影の変更で再描画される()
     {
         using var source = TestHelper.CreateSource(200, 200, DrawingColor.Blue);
@@ -280,7 +279,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 寸法が一致する表示用の射影が優先して使われる()
     {
         // 寸法が一致する射影は切り出しの複製を作らない経路で使われる（射影の色がそのまま出る）。
@@ -296,7 +295,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 表示用の射影だけでは描画されない()
     {
         // 拡大元（コア画像）が描画の真実である。 射影だけを渡しても切り出す元が無いため下地のみを描く。
@@ -311,7 +310,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 拡大元の範囲外は下地のみが描画される()
     {
         // 拡大元の外側は描かない（交差する部分だけを描く）ため、画像外の色（下地）が見える。
@@ -328,7 +327,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 拡大元を差し替えると新しい画像が描画される()
     {
         using var blue = TestHelper.CreateSource(200, 200, DrawingColor.Blue);
@@ -345,7 +344,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 破棄済みの拡大元を差し替えると描画が復帰する()
     {
         // 破棄済みの画像は下地のみになるが、新しい画像へ差し替えると描画が戻る（破棄済みを保持し続けない）。
@@ -364,7 +363,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 複数プロパティの連続変更は1フレーム1回の描画に結合される()
     {
         var control = CreatePlainControl();
@@ -386,7 +385,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task Source未設定でも下地のみ描画される()
     {
         var control = CreatePlainControl(centerPoint: new EsPoint(50, 50));
@@ -399,7 +398,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task Source設定_CenterPoint未設定でも下地のみ描画される()
     {
         var control = CreatePlainControl(
@@ -413,7 +412,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task CenterPoint変更で再描画される()
     {
         var control = CreatePlainControl(
@@ -432,7 +431,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task InvalidateRenderで再描画される()
     {
         var control = CreateControl();
@@ -451,7 +450,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 設定の変更で再描画される()
     {
         var control = CreateControl();
@@ -474,7 +473,7 @@ public class LoupeControlTests
     // 表示制御（表示状態と描画の分離）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task Clearで非表示になる()
     {
         var control = CreateControl();
@@ -494,7 +493,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task IsVisible_falseで描画されない()
     {
         var control = CreateControl();
@@ -514,7 +513,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 非表示中の再描画要求は描画しない()
     {
         var control = CreateControl();
@@ -534,7 +533,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task IsVisible_trueで表示して描画する()
     {
         var control = CreatePlainControl(
@@ -556,7 +555,7 @@ public class LoupeControlTests
     // 範囲検証（coercion）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void RequestedSize_範囲外は補正される()
     {
         var control = CreateControl();
@@ -568,7 +567,7 @@ public class LoupeControlTests
         Assert.Equal(4096, control.Options.RequestedSize);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ZoomLevel_範囲外は補正される()
     {
         var control = CreateControl();
@@ -580,7 +579,7 @@ public class LoupeControlTests
         Assert.Equal(64, control.Options.ZoomLevel);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void BorderThickness_範囲外は補正される()
     {
         var control = CreateControl();
@@ -594,7 +593,7 @@ public class LoupeControlTests
     // 既定の描画の提供（DrawPlan。 static。 ホストが任意の順序で描く入口）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task DrawPlan_コア画像を渡すと計画どおりに描画される()
     {
         // ホストは Rendered の Content（描画計画）をそのまま渡して既定の描画を行える。
@@ -617,7 +616,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task DrawPlan_表示用の射影を渡しても描画される()
     {
         // 省略可能な引数（表示用の射影）を渡す経路も描画が成立する（射影は切り出しの複製を省くヒントである）。
@@ -640,7 +639,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task DrawPlan_拡大元が無くても描画できる()
     {
         // 拡大元が null（画像なし）でも描画は成立する（下地のみを描く）。
@@ -661,7 +660,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void DrawPlan_コンテキストがnullの場合は例外になる()
     {
         // 描画先は必須である（描画できない呼び出しを早期に失敗させる）。
@@ -674,7 +673,7 @@ public class LoupeControlTests
     // 拡大中心の取り直し（描画の直前）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task CenterPointProvider_描画の直前に中心を取り直す()
     {
         var control = CreateControl();
@@ -698,7 +697,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task CenterPointProvider_nullを返す場合は中心を変えない()
     {
         var control = CreateControl();
@@ -717,7 +716,7 @@ public class LoupeControlTests
     // エラーハンドリング
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 描画経路の例外はログへ記録され描画を継続する()
     {
         var control = CreateControl();
@@ -737,7 +736,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task InvalidateRender_描画経路の例外もログへ記録される()
     {
         var control = CreateControl();
@@ -760,7 +759,7 @@ public class LoupeControlTests
     // 表示制御（非表示時の明示的操作）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 非表示にすると描画されない()
     {
         var control = CreateControl();
@@ -786,7 +785,7 @@ public class LoupeControlTests
     // 範囲検証（coercion）の追加分
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void ClientToPixelScaling_範囲外は補正される()
     {
         var control = CreateControl();
@@ -804,7 +803,7 @@ public class LoupeControlTests
         Assert.Equal(1.0, control.ClientToPixelScaling);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 設定の補正は値の生成時に適用される()
     {
         var control = CreateControl();
@@ -828,7 +827,7 @@ public class LoupeControlTests
     }
 
     /// <summary>寸法の設定値が保持されることを検証する（色は描画の設定が単一所有する）。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 外観の設定値が保持される()
     {
         var control = CreateControl();
@@ -847,7 +846,7 @@ public class LoupeControlTests
         Assert.Equal(DrawingColor.Green, control.Appearance.BorderColor);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 依存プロパティのデフォルト値が正しい()
     {
         var control = new LoupeControl();
@@ -869,7 +868,7 @@ public class LoupeControlTests
     // 中心座標ラベル（文言・配置はコアが決め、本コントロールがテキスト要素として表示する）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void 座標ラベルのデフォルト値が正しい()
     {
         var control = new LoupeControl();
@@ -881,7 +880,7 @@ public class LoupeControlTests
         Assert.Equal(12.0, control.Appearance.CoordLabelFontSize);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 座標ラベルを有効化してCenterPointを設定するとラベル要素が表示される()
     {
         var control = CreateControl();
@@ -894,7 +893,7 @@ public class LoupeControlTests
         Assert.Equal("(123, 456)", LabelText(control));
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 座標ラベル無効時はCenterPointがあっても要素を表示しない()
     {
         var control = CreateControl();
@@ -909,7 +908,7 @@ public class LoupeControlTests
         Assert.Equal("(123, 456)", LabelText(control));
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 座標ラベルはルーペ左上の内側に実測幅で配置される()
     {
         var control = CreateControl();
@@ -933,7 +932,7 @@ public class LoupeControlTests
         Assert.Equal(2.0, label.Margin.Top, 1);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 座標ラベルの外観が要素へ反映される()
     {
         var control = CreateControl();
@@ -961,7 +960,7 @@ public class LoupeControlTests
         Assert.Equal(background.ToAvaloniaColor(), ((SolidColorBrush)border.Background!).Color);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task CenterPointを変更するとラベル要素の文言が追従する()
     {
         // 配置の無効化（InvalidateArrange）が実際のレイアウト パスで反映されることを検証する
@@ -987,7 +986,7 @@ public class LoupeControlTests
     // 表示位置・サイズ（UpdatePosition）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void PositionOffsetを設定すると表示位置が更新される()
     {
         var control = CreateControl();
@@ -1009,7 +1008,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetCoordTransformを設定すると表示位置が更新される()
     {
         var control = CreateControl();
@@ -1029,7 +1028,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetCoordTransform_nullで等価変換にフォールバックする()
     {
         var control = CreateControl();
@@ -1046,7 +1045,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 親パネルサイズ0でも表示位置計算が動作する()
     {
         var control = CreateControl();
@@ -1062,7 +1061,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 親パネルより大きいRequestedSizeは縮小しない()
     {
         var control = CreateControl();
@@ -1087,7 +1086,7 @@ public class LoupeControlTests
     /// 表示サイズの決定（要求サイズの適用と、親未接続時の扱い）は 1 箇所で行う。<br/>
     /// 複数箇所で書き込むと、要求サイズの変更直後に古い値で描画される（表示サイズと切り出しの座標系が食い違う）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal async Task 親パネル接続後のRequestedSize変更でも表示サイズと描画サイズが一致する()
     {
         var control = new LoupeControl { Options = LoupeOptions.Default with { RequestedSize = 400, ZoomLevel = 2 }, IsVisible = true }; // パネル (300,300) より大きい
@@ -1112,7 +1111,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void RefreshPosition_最新のポートで表示位置が再計算される()
     {
         var control = CreateControl();
@@ -1143,7 +1142,7 @@ public class LoupeControlTests
     // 破棄済み Bitmap（ObjectDisposedException 分岐）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 破棄済みSourceは下地のみで描画される()
     {
         var bitmap = TestHelper.CreateSource(200, 200, DrawingColor.Blue);
@@ -1158,7 +1157,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 描画中にSourceが破棄されると下地のみで描画される()
     {
         var bitmap = TestHelper.CreateSource(200, 200, DrawingColor.Blue);
@@ -1174,7 +1173,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Sourceを再設定すると変更通知される()
     {
         var control = CreateControl();
@@ -1190,7 +1189,7 @@ public class LoupeControlTests
         Assert.NotNull(control.Source);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 実ロガー設定時に全ログメソッドが実行される()
     {
         var control = CreateControl();
@@ -1212,7 +1211,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void CoordLabelFontSize_NaNは12に補正される()
     {
         var control = new LoupeControl();
@@ -1222,7 +1221,7 @@ public class LoupeControlTests
         Assert.Equal(12.0, control.Appearance.CoordLabelFontSize);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 描画完了でRenderedイベントが発火し描画先と描画計画を通知する()
     {
         var control = CreateControl();
@@ -1245,7 +1244,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 描画完了通知のスケールはDisplayScalingに依存しない()
     {
         // 破線オーバーレイの位置が DPI でずれないことの回帰テスト。
@@ -1271,7 +1270,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 中心未設定でもRenderedイベントが発火しnullのCaptureTopLeftを通知する()
     {
         var control = CreateControl();
@@ -1288,7 +1287,7 @@ public class LoupeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal async Task 再描画のたびにRenderedイベントが発火する()
     {
         var control = CreateControl();
@@ -1311,7 +1310,7 @@ public class LoupeControlTests
     // 拡大元の型（コアの画像。 型で保証されるため実行時の判定は無い）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void 拡大元のプロパティの型はコアの画像である()
     {
         // 拡大元（Source）はコアの具象型であり、表示用の射影（DisplaySource）は UI の画像型である。

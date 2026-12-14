@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using Avalonia;
-using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
@@ -18,7 +17,7 @@ namespace EsUtil.Ui.AvaloniaUI.TextRecognition.Tests;
 public sealed class TextRecognitionControlTests
 {
     /// <summary>行の位置だけが下地で塗られ、それ以外は覆われないことを確認する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 行の位置だけを塗りそれ以外は覆わない()
     {
         const int size = 100;
@@ -63,7 +62,7 @@ public sealed class TextRecognitionControlTests
     }
 
     /// <summary>行の位置に認識した文字が描かれることを確認する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 行の位置に文字を描く()
     {
         const int imageWidth = 400;
@@ -141,7 +140,7 @@ public sealed class TextRecognitionControlTests
     }
 
     /// <summary>選択した文字の範囲が選択色で覆われることを確認する（文字の下へ描く）。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 選択の範囲を選択色で塗る()
     {
         const int width = 100;
@@ -191,7 +190,7 @@ public sealed class TextRecognitionControlTests
     /// 文字の字幅は UI のフォントで決まるため、認識した矩形のまま選択を描くと文字と枠がずれる（実測 2026-12-03）。
     /// 描いた文字の画素と選択の範囲が重なることで、実測から解決していることを確かめる。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 選択の範囲が描いた文字の幅と一致する()
     {
         const int width = 200;
@@ -275,7 +274,7 @@ public sealed class TextRecognitionControlTests
     }
 
     /// <summary>計画が空の場合は何も描かないことを確認する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 計画が空なら描かない()
     {
         const int size = 20;
@@ -300,7 +299,7 @@ public sealed class TextRecognitionControlTests
     }
 
     /// <summary>透明な全面をヒットテストの対象にすることを確認する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 透明レイヤーの全面をヒットテストする()
     {
         var overlay = new TextRecognitionControl

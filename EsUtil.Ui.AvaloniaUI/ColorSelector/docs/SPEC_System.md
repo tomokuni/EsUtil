@@ -50,7 +50,7 @@ Avalonia UI の色選択コントロールです（.NET 10.0 / C# 14 / MVVM）�
 | **ターゲットフレームワーク** | net10.0-windows10.0.17763.0 |
 | **ビルドツール** | MSBuild / .NET SDK 10.0 |
 | **ログ** | Microsoft.Extensions.Logging.Abstractions（LoggerMessage ソース生成） |
-| **テスト** | xUnit v3 / Avalonia.Headless.XUnit |
+| **テスト** | xUnit v4 + MTP / Avalonia ヘッドレス |
 | **依存プロジェクト** | なし（Avalonia.Controls.ColorPicker の ColorView を利用） |
 
 ## 3. アーキテクチャ
@@ -314,7 +314,7 @@ sequenceDiagram
 
 ## 11. テスト
 
-`tests/` プロジェクト（xUnit v3 + Avalonia.Headless）で検証しています。
+`tests/` プロジェクト（xUnit v4 + MTP + Avalonia.Headless）で検証しています。
 
 - 公開プロパティ・バリデーション・並び順切替
 - イベントハンドラ（SelectionChanged / LostFocus / カラーピッカー）

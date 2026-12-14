@@ -124,7 +124,7 @@ dotnet build EsUtil/Feature.Loupe.Core/src/EsUtil.Feature.Loupe.Core.csproj
 ## 8. テスト
 
 ```powershell
-dotnet test EsUtil/Feature.Loupe.Core/tests/EsUtil.Feature.Loupe.Core.Tests.csproj
+dotnet test --project EsUtil/Feature.Loupe.Core/tests/EsUtil.Feature.Loupe.Core.Tests.csproj
 ```
 
 `tests/` が単体テストを持ちます。  

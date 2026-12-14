@@ -1,7 +1,7 @@
 # SBOM（CycloneDX）を作る。
 #
 # 目的: 配布物（zip）からは「どの依存のどの版を使ったか」が分からないため、
-# リリースへ SBOM を添付して追跡できるようにする（規則の所有者は .github/RELEASE.md）。
+# リリースへ SBOM を添付して追跡できるようにする（規則の所有者は .github/リリース規約.md）。
 #
 # ツールの版は .config/dotnet-tools.json が単一所有する（`dotnet tool restore` で揃う。 CI とローカルで同じものを使う）。
 # 出力は `-Output` のフォルダへ `<Product>.<Version>.sbom.cdx.json` として置く（ファイル名で対象が分かる）。

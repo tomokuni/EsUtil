@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using EsUtil.Platform.Core.Imaging;
 using Avalonia.Themes.Fluent;
 using EsUtil.Ui.AvaloniaUI.Thumbnail.Logging;
@@ -24,7 +23,7 @@ public class ThumbnailControlTests
     private static EsReadOnlyBitmap CreateBitmap(int width, int height) => EsReadOnlyBitmap.Create(width, height);
 
     /// <summary>項目を末尾へ追加し、追加した添字を返すことを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void Add_項目を末尾へ追加する()
     {
         var control = new ThumbnailControl();
@@ -35,7 +34,7 @@ public class ThumbnailControlTests
     }
 
     /// <summary>選択の設定と範囲外の解除を検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void SelectedIndex_範囲外は選択を解除する()
     {
         var control = new ThumbnailControl();
@@ -53,7 +52,7 @@ public class ThumbnailControlTests
     }
 
     /// <summary>一覧を空にすると項目数が 0 になることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void ClearItems_項目を空にする()
     {
         var control = new ThumbnailControl();
@@ -66,7 +65,7 @@ public class ThumbnailControlTests
     }
 
     /// <summary>範囲外の添字では何もしないことを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void SetImage_範囲外の添字では何もしない()
     {
         var control = new ThumbnailControl();
@@ -80,7 +79,7 @@ public class ThumbnailControlTests
     }
 
     /// <summary>項目が無い場合の可視範囲が空になることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void VisibleRange_項目が無い場合は空になる()
     {
         var control = new ThumbnailControl();
@@ -90,7 +89,7 @@ public class ThumbnailControlTests
     }
 
     /// <summary>計測後の項目の矩形が内容の座標で返ることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void SlotBounds_計測後に矩形を返す()
     {
         var control = new ThumbnailControl();
@@ -110,7 +109,7 @@ public class ThumbnailControlTests
     }
 
     /// <summary>項目数の変更がログへ記録されることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void Add_と_ClearItems_は項目数を記録する()
     {
         var logger = new RecordingLogger();
@@ -142,7 +141,7 @@ public class ThumbnailControlTests
     }
 
     /// <summary>画像の差し替えがログへ記録されることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void SetImage_画像の差し替えを記録する()
     {
         var logger = new RecordingLogger();
@@ -173,7 +172,7 @@ public class ThumbnailControlTests
     /// <see cref="ScrollViewer"/> のテンプレートが見つからず、内容が表示されずスクロールもできない
     /// （<c>Extent</c> と <c>Viewport</c> が 0 のままになる）。 テーマを当てたうえで寸法を確かめる。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void テーマの適用で内容の寸法がスクロール範囲になる()
     {
         var application = Application.Current!;
@@ -200,7 +199,7 @@ public class ThumbnailControlTests
         window.Close();
     }
     /// <summary>null のロガーを設定しても例外にしないことを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void Log_nullを設定しても例外にしない()
     {
         var control = new ThumbnailControl { Logger = null! };

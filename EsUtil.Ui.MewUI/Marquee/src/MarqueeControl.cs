@@ -769,7 +769,7 @@ public sealed class MarqueeControl : Panel
     /// カーソル座標ラベルは領域の外では描かない（最後に居た位置へ貼り付くと、カーソルの無い場所に座標が出る）。<br/>
     /// 表示の切り替えは計画の再解決で行うため、出入りのたびに計画を破棄して描き直す。
     /// </remarks>
-    private void OnPointerPresenceChanged()
+    private void OnPointerPresenceChanged(MouseEventArgs _)
     {
         InvalidateFrame();
         InvalidateRender();

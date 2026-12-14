@@ -71,7 +71,7 @@
 | --- | --- |
 | OS | Windows 10 バージョン 1809（ビルド 17763）以降 |
 | .NET | .NET 10 |
-| UI | MewUI 0.22.1 |
+| UI | MewUI 0.23.0 |
 | 対象フレームワーク | `net10.0-windows10.0.17763.0` |
 | Native AOT | 対応 |
 
@@ -239,10 +239,10 @@ dotnet run --project EsUtil.Ui.MewUI/Annotation/sample/EsUtil.Ui.MewUI.Annotatio
 ## 18. テスト
 
 ```powershell
-dotnet test EsUtil.Ui.MewUI/Annotation/tests/EsUtil.Ui.MewUI.Annotation.Tests.csproj
+dotnet test --project EsUtil.Ui.MewUI/Annotation/tests/EsUtil.Ui.MewUI.Annotation.Tests.csproj
 ```
 
-判断（当たり判定・折り返し・JSON）のテストは [`EsUtil.Feature.Annotation.Core`](../../EsUtil/Feature.Annotation.Core/README.md) が持ちます。 手順と合否基準は [`.github/検証手順.md`](../../../.github/検証手順.md) が単一所有します。
+判断（当たり判定・折り返し・JSON）のテストは [`EsUtil.Feature.Annotation.Core`](../../EsUtil/Feature.Annotation.Core/README.md) が持ちます。 手順と合否基準は [`.github/検証規約.md`](../../../.github/検証規約.md) が単一所有します。
 
 ---
 

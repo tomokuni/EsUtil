@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>EsUtil.Ui.MewUI.TextRecognition.Sample</RootNamespace>
-    <MewUIVersion>0.22.1</MewUIVersion>
+    <MewUIVersion>0.23.0</MewUIVersion>
     <Description>文字認識コントロール（MewUI 版）の動作確認用サンプル アプリケーション。</Description>
   </PropertyGroup>
 

@@ -29,7 +29,7 @@
 | 言語 | C# 14（`extension` ブロック、`field` キーワード、コレクション式） |
 | 生成 | T4（`Generated.tt`）。 生成物 `Generated.cs` はコミットする |
 | データ | `ConvertDefine.csv`（UTF-8） |
-| テスト | xUnit v3（`tests/`） |
+| テスト | xUnit v4 + MTP（`tests/`） |
 | Native AOT | `IsAotCompatible=true`（解析警告 0 件をビルドで検査） |
 
 ## 3. アーキテクチャ

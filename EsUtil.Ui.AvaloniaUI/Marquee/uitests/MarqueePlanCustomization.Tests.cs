@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Headless;
-using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
@@ -16,7 +15,7 @@ namespace EsUtil.Ui.AvaloniaUI.Marquee.Tests;
 public class MarqueePlanCustomizationTests
 {
     /// <summary>描画計画の差し替えがラベル要素（配置）と描画の両方へ効くことを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 描画計画の差し替えがラベル要素へ反映される()
     {
         var control = new MarqueeControl
@@ -51,7 +50,7 @@ public class MarqueePlanCustomizationTests
     /// ヘッドレスでは画素を検証できないため、描画完了通知が渡す計画で確認する（画素の検証は MewUI が担う）。<br/>
     /// 外観の <c>Show*</c> が false の項目は、計画の値と層の両方から消える（描画実装は可否を判断しない）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 外観で装飾を止めると層から消えて描画が成立する()
     {
         var control = new MarqueeControl
@@ -92,7 +91,7 @@ public class MarqueePlanCustomizationTests
     /// ホストが描画を全面的に自前で行う場合の入口である（既定の描画を止めるのは <c>Layers</c> を空にすること）。<br/>
     /// 差し替えた計画は描画完了通知（<c>Content</c>）にもそのまま現れる（同じ計画が描画と配置に使われる）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void レイヤーを差し替えると既定の描画を止められる()
     {
         var control = new MarqueeControl
@@ -122,7 +121,7 @@ public class MarqueePlanCustomizationTests
     }
 
     /// <summary>差し替えと外観による停止が描画パスで併用できることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 差し替えと外観の停止を併用できる()
     {
         var resolverCalls = 0;

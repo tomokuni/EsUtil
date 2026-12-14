@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Xunit;
 using EsUtil.Feature.StyledText;
@@ -19,7 +18,7 @@ namespace EsUtil.Ui.AvaloniaUI.Annotation.Tests;
 public class AnnotationEditorPanelTests
 {
     /// <summary>吹き出しを選ぶと本文の描画が編集コントロールへ委譲されることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 吹き出しを選ぶと本文の描画を編集コントロールへ委ねる()
     {
         var window = CreateEditor(out var editor, out _, out var bubbleId);
@@ -36,7 +35,7 @@ public class AnnotationEditorPanelTests
     }
 
     /// <summary>選択を解除すると本文の描画をレイヤーへ戻すことを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 選択を解除するとレイヤーが本文を描く()
     {
         var window = CreateEditor(out var editor, out _, out var bubbleId);
@@ -56,7 +55,7 @@ public class AnnotationEditorPanelTests
     /// 本文の位置は折り返しの結果に依存するため、レイヤーが描いていたときと同じ位置に置く必要がある。
     /// 一致しないと、選択した瞬間に文字が動いて見える。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 編集コントロールの矩形が本文の矩形と一致する()
     {
         var window = CreateEditor(out var editor, out _, out var bubbleId);
@@ -88,7 +87,7 @@ public class AnnotationEditorPanelTests
     /// 適用先が決まらない状態でバーを出すと、押しても何も起きない操作が見えてしまう。
     /// 表示の条件は本文コントロール（<c>ShouldShowFormatBar</c>）が単一所有する。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 書式バーは選択がある間だけ出る()
     {
         var window = CreateEditor(out var editor, out _, out var bubbleId);
@@ -110,7 +109,7 @@ public class AnnotationEditorPanelTests
     }
 
     /// <summary>自動表示を無効にすると選択しても書式バーを出さないことを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 自動表示を無効にすると書式バーを出さない()
     {
         var window = CreateEditor(out var editor, out _, out var bubbleId);
@@ -127,7 +126,7 @@ public class AnnotationEditorPanelTests
 
     /// <summary>書式バーの項目をすべて出さない場合は、選択してもバーを出さないことを検証する。</summary>
     /// <remarks>操作できない枠だけが本文に重なるのを避ける（判定は <c>ShouldShowFormatBar</c> が単一所有する）。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 書式バーの項目をすべて出さない場合はバーを出さない()
     {
         var window = CreateEditor(out var editor, out _, out var bubbleId);
@@ -164,7 +163,7 @@ public class AnnotationEditorPanelTests
     /// ホストは設定の切り替えを「バーが出ているか」で分けられない（分けさせると、表示中に設定しただけで
     /// 落ちる）。 差し替えの判断は本パネルが単一所有する。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 表示中に書式バーの項目を差し替えてもバーを出したままにする()
     {
         var window = CreateEditor(out var editor, out _, out var bubbleId);

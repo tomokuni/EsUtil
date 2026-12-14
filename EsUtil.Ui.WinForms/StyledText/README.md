@@ -122,17 +122,17 @@ editor.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 | --- | --- |
 | `src/` | コントロール本体 |
 | `sample/` | 操作を確認できるサンプル |
-| `tests/` | 単体テスト（xUnit v3） |
+| `tests/` | 単体テスト（xUnit v4 + MTP） |
 | `uitests/` | 手動確認書（`SPEC_ManualTest.md`） |
 | `docs/` | API リファレンスとシステム仕様書 |
 
 ## 13. テスト
 
 ```powershell
-dotnet test EsUtil.Ui.WinForms/StyledText/tests/EsUtil.Ui.WinForms.StyledText.Tests.csproj
+dotnet test --project EsUtil.Ui.WinForms/StyledText/tests/EsUtil.Ui.WinForms.StyledText.Tests.csproj
 ```
 
-手順と合否基準は [`.github/検証手順.md`](../../../.github/検証手順.md) が単一所有します。
+手順と合否基準は [`.github/検証規約.md`](../../../.github/検証規約.md) が単一所有します。
 
 ## 14. ライセンス
 

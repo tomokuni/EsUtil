@@ -160,7 +160,7 @@ public sealed class MainWindow : Window
         Title = "StyledText サンプル (WinUI3)";
         Closed += (_, _) => _logging.Dispose();
 
-        // **動作確認用**: 起動しただけでポップアップの書式バーを出す（README の検証手順で使う）
+        // **動作確認用**: 起動しただけでポップアップの書式バーを出す（README の検証規約で使う）
         if (Environment.GetCommandLineArgs().Contains("--popup-format-bar", StringComparer.Ordinal))
         {
             // **読み込まれてから行う**: ウィンドウの Activated は中身が読み込まれる前に届き、

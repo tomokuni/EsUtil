@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>EsUtil.Ui.MewUI.Annotation.Sample</RootNamespace>
     <!-- テストと同じ値に固定する（MewUI は API が安定化中） -->
-    <MewUIVersion>0.22.1</MewUIVersion>
+    <MewUIVersion>0.23.0</MewUIVersion>
     <Description>注釈の MewUI 版コントロールの動作確認用サンプル アプリケーション。</Description>
   </PropertyGroup>
 

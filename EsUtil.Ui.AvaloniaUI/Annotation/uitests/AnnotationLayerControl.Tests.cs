@@ -1,4 +1,3 @@
-using Avalonia.Headless.XUnit;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using Xunit;
@@ -23,7 +22,7 @@ public class AnnotationLayerControlTests
     /// 注釈は画像の内側へ描かれ、元画像の外へは広がらない（合成画像の寸法は元画像と同じ）。
     /// 枠線を 1 つ描いたとき、背景と異なる画素ができることも確かめる（注釈が焼き込まれる）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 画像と注釈を元画像ピクセルで合成できる()
     {
         const int width = 64;
@@ -74,7 +73,7 @@ public class AnnotationLayerControlTests
 
     /// <summary>選択枠の外観を設定すると、装飾を出さない枠だけの外観になることを検証する。</summary>
     /// <remarks>画像の上へ重ねる選択枠では、対象を隠す暗転やラベルは用途に合わない（常に出さない）。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 選択枠の外観は枠だけに補正される()
     {
         var layer = CreateLayer(200, 120);
@@ -94,7 +93,7 @@ public class AnnotationLayerControlTests
     }
 
     /// <summary>追加した注釈を元に戻すと消え、やり直すと戻る。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 元に戻すとやり直しで文書が復元される()
     {
         var layer = CreateLayer(200, 120);
@@ -108,7 +107,7 @@ public class AnnotationLayerControlTests
     }
 
     /// <summary>選択中の注釈を削除でき、元に戻すと復元される。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 選択中の注釈を削除できる()
     {
         var layer = CreateLayer(200, 120);
@@ -123,7 +122,7 @@ public class AnnotationLayerControlTests
     }
 
     /// <summary>本文の余白は安全域へ補正される。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 本文の余白は安全域へ補正される()
     {
         var layer = CreateLayer(200, 120);
@@ -137,7 +136,7 @@ public class AnnotationLayerControlTests
     }
 
     /// <summary>外観は安全域へ補正される（外枠と角丸）。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 外観は安全域へ補正される()
     {
         var layer = CreateLayer(200, 120);
@@ -153,7 +152,7 @@ public class AnnotationLayerControlTests
     }
 
     /// <summary>しっぽの先端だけが動き、幅は安全域へ補正される。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void しっぽの先端だけが動く()
     {
         var layer = CreateLayer(200, 120);
@@ -169,7 +168,7 @@ public class AnnotationLayerControlTests
     }
 
     /// <summary>書式は選択した範囲だけに効く（キャレットだけの状態では変えない）。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 書式は選択した範囲だけに効く()
     {
         var layer = CreateLayer(200, 120);

@@ -65,7 +65,7 @@
 | --- | --- |
 | 対象フレームワーク | `net10.0-windows10.0.17763.0` |
 | 対応 OS | Windows 専用（`net10.0-windows10.0.17763.0`）。 Windows 10 バージョン 1809（ビルド 17763）以降。 |
-| UI フレームワーク | MewUI 0.22.1（`MewUIVersion` プロパティで固定） |
+| UI フレームワーク | MewUI 0.23.0（`MewUIVersion` プロパティで固定） |
 | 言語 | C# 14（.NET 10） |
 | Native AOT | 対応（`dotnet publish -p:PublishAot=true -r win-x64` で発行したサンプルが起動することを実測） |
 
@@ -200,7 +200,7 @@ EsUtil.Ui.MewUI/Thumbnail/
 
 ## 14. テスト
 
-`tests/`（xUnit v3）。 項目の追加・選択・クリア・範囲外の無視・可視範囲・ログ（画像と項目数）を検証します。
+`tests/`（xUnit v4 + MTP）。 項目の追加・選択・クリア・範囲外の無視・可視範囲・ログ（画像と項目数）を検証します。
 
 ---
 

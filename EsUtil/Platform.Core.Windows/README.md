@@ -69,7 +69,7 @@ using Bitmap back = editableImage.ToDrawingBitmap();
 ## 6. テスト
 
 ```powershell
-dotnet test EsUtil/Platform.Core.Windows/tests/EsUtil.Platform.Core.Windows.Tests.csproj
+dotnet test --project EsUtil/Platform.Core.Windows/tests/EsUtil.Platform.Core.Windows.Tests.csproj
 ```
 
 変換（ピクセルの一致・部分的なアルファの保持・複製であること）を検証します。

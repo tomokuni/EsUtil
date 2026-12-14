@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
-using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -98,7 +97,7 @@ public class MarqueeControlTests
         return window;
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void CurrentSnapshot_ドラッグ中はIsDraggingがtrueになる()
     {
         var control = CreateControl();
@@ -121,7 +120,7 @@ public class MarqueeControlTests
     // Snapshot（状態・選択矩形・アクティブハンドル・マウス位置・ボタン状態）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void ドラッグ中のスナップショットにドラッグ中の矩形とアクティブハンドルが含まれる()
     {
         var control = CreateControl();
@@ -149,7 +148,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void リサイズドラッグ中のスナップショットにアクティブハンドルが含まれる()
     {
         var control = CreateControl();
@@ -180,7 +179,7 @@ public class MarqueeControlTests
     // マウスドラッグによる新規選択
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void ドラッグで新規選択が作成されSelectionChangedで通知される()
     {
         var control = CreateControl();
@@ -200,7 +199,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 新規選択で画像外の始点が境界内にクリップされる()
     {
         var control = CreateControl();
@@ -223,7 +222,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 新規選択で画像外の終点が境界内にクリップされる()
     {
         var control = CreateControl();
@@ -246,7 +245,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ドラッグ完了でSelectionCompletedが発火する()
     {
         var control = CreateControl();
@@ -263,7 +262,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ドラッグ開始でSelectionStartedが発火する()
     {
         var control = CreateControl();
@@ -278,7 +277,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ホイールは処理しない_ホストが扱う()
     {
         var control = CreateControl();
@@ -303,7 +302,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 透明ハンドル色の描画が白にフォールバックされる()
     {
         var control = CreateControl();
@@ -318,7 +317,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 矢印以外のキーではnudgeされない()
     {
         var control = CreateControl();
@@ -339,7 +338,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 最小サイズ未満のドラッグはキャンセルされる()
     {
         var control = CreateControl();
@@ -357,7 +356,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ダブルクリックで確定要求が発火する()
     {
         var control = CreateControl();
@@ -374,7 +373,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ダブルクリック_矩形外はキャンセル要求が発火する()
     {
         var control = CreateControl();
@@ -395,7 +394,7 @@ public class MarqueeControlTests
     // 座標変換（SetCoordTransform）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetCoordTransform_カスタム変換で対象座標が変わる()
     {
         var control = CreateControl();
@@ -419,7 +418,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SetCoordTransform_nullで等価変換にフォールバックする()
     {
         var control = CreateControl();
@@ -440,7 +439,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void スケールが0の変換でもヒットテストが動作する()
     {
         var control = CreateControl();
@@ -462,7 +461,7 @@ public class MarqueeControlTests
     // ハンドルリサイズ
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void ハンドルドラッグでリサイズされる()
     {
         var control = CreateControl();
@@ -482,7 +481,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 枠内ドラッグで選択矩形が移動する()
     {
         var control = CreateControl();
@@ -502,7 +501,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ハンドルを反対側までドラッグすると矩形が反転される()
     {
         var control = CreateControl();
@@ -523,7 +522,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 枠内ホバーで移動カーソルが表示される()
     {
         var control = CreateControl();
@@ -540,7 +539,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 各ハンドル位置のホバーでカーソル形状が更新される()
     {
         var control = CreateControl();
@@ -571,7 +570,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void TopCenterハンドルで上下にリサイズされる()
     {
         var control = CreateControl();
@@ -591,7 +590,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void MiddleLeftハンドルで左右にリサイズされる()
     {
         var control = CreateControl();
@@ -611,7 +610,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void MiddleRightハンドルで左右にリサイズされる()
     {
         var control = CreateControl();
@@ -631,7 +630,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void TopRightハンドルでリサイズされる()
     {
         var control = CreateControl();
@@ -651,7 +650,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void BottomLeftハンドルでリサイズされる()
     {
         var control = CreateControl();
@@ -671,7 +670,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void BottomCenterハンドルで上下にリサイズされる()
     {
         var control = CreateControl();
@@ -691,7 +690,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 移動ドラッグで選択矩形が境界内にシフトされる()
     {
         var control = CreateControl();
@@ -717,7 +716,7 @@ public class MarqueeControlTests
     // nudge（矢印キー）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void 矢印キーで選択矩形が対象1Pixel移動する()
     {
         var control = CreateControl();
@@ -734,7 +733,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 全方向の矢印キーでnudgeが動作する()
     {
         var control = CreateControl();
@@ -757,7 +756,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void TopLevel経由の矢印キーでフォーカス非依存のnudgeが動作する()
     {
         var control = CreateControl();
@@ -777,7 +776,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Escapeキーでキャンセル要求が発火する()
     {
         var control = CreateControl();
@@ -791,7 +790,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 矢印キー1回のnudgeは1回だけ適用される()
     {
         var control = CreateControl();
@@ -813,7 +812,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Enterキーで確定要求が発火する()
     {
         var control = CreateControl();
@@ -829,7 +828,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void nudge中の押下で基点がnudge位置に置き換えられカーソルが再表示される()
     {
         var mock = new MockCursorService(default);
@@ -848,7 +847,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void フォーカス経由の矢印キーでも選択確定後はnudgeされない()
     {
         var control = CreateControl();
@@ -865,7 +864,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 選択確定後の矢印キーはnudgeされない()
     {
         var control = CreateControl();
@@ -881,7 +880,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void nudge中にSetSelectionするとカーソルが再表示される()
     {
         var mock = new MockCursorService(default);
@@ -900,7 +899,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void フォーカス喪失でnudgeが終了しカーソルが再表示される()
     {
         var mock = new MockCursorService(default);
@@ -924,7 +923,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void nudge中にウィンドウを閉じるとカーソルが再表示される()
     {
         var mock = new MockCursorService(default);
@@ -946,7 +945,7 @@ public class MarqueeControlTests
     // nudge 中の十字マーカー位置（LoupePositionMoved で検証）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void リサイズ中のnudgeで十字マーカーがアクティブハンドル位置を追従する()
     {
         var control = CreateControl();
@@ -968,7 +967,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 新規選択中のnudgeで十字マーカーが終点を追従する()
     {
         var control = CreateControl();
@@ -990,7 +989,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 矩形未作成のnudgeで十字マーカーがカーソル位置基準になり原点に飛ばない()
     {
         // モックを注入したコントロールを最初からウィンドウに表示する（レイアウト確定後にカーソル位置を設定）
@@ -1016,7 +1015,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void nudge終了後の次のセッションの最初のキー押下で基点がカーソル位置に同期される()
     {
         var mock = new MockCursorService(default);
@@ -1046,7 +1045,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void nudge中の2回目以降のキー押下で基点が再同期されずnudge位置から進む()
     {
         // モックの SetCursorScreenPoint は位置を更新しない（GetCursorScreenPoint は常に初期位置を返す）。
@@ -1075,7 +1074,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void nudge中にマウスを動かしても解放時のルーペ位置がnudge位置を維持する()
     {
         var control = CreateControl();
@@ -1102,7 +1101,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void nudge中にキャンセルするとカーソルが再表示される()
     {
         var mock = new MockCursorService(default);
@@ -1123,7 +1122,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void nudge後のハンドルホバーでカーソル形状がハンドルに応じて更新される()
     {
         var control = CreateControl();
@@ -1155,7 +1154,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void nudge中にマウスを動かしてから解放するとカーソルがnudge位置へ戻って表示される()
     {
         var mock = new MockCursorService(default);
@@ -1189,7 +1188,7 @@ public class MarqueeControlTests
     // ドラッグ中のルーペ位置（C案: ポインタをハンドル点へスナップ・ドラッグ中はハンドル点を追従）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void リサイズハンドルのDownでポインタがハンドル点へスナップされる()
     {
         var mock = new MockCursorService(default);
@@ -1209,7 +1208,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 移動ドラッグのDownではポインタがスナップされない()
     {
         var mock = new MockCursorService(default);
@@ -1225,7 +1224,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void リサイズハンドルドラッグ中にルーペ位置がハンドル点を追従する()
     {
         var control = CreateControl();
@@ -1249,7 +1248,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 移動ドラッグ中にルーペ位置がマウス位置を追従する()
     {
         var control = CreateControl();
@@ -1270,7 +1269,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 新規選択ドラッグ中にルーペ位置が終点を追従する()
     {
         var control = CreateControl();
@@ -1294,7 +1293,7 @@ public class MarqueeControlTests
 
     /// <summary>右端に寄せた選択のサイズラベルが描画領域の内側に収まることを検証する。</summary>
     /// <remarks>切れた文言は読めないため、ラベルの右端は描画領域の幅を超えない（クランプは提示層が単一所有する）。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 右端のサイズラベルは描画領域の内側に収まる()
     {
         var control = CreateControl();
@@ -1314,7 +1313,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void カーソル座標ラベル有効時の描画が例外なく実行される()
     {
         var control = CreateControl();
@@ -1338,7 +1337,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void カーソル座標ラベル無効時も描画が例外なく実行される()
     {
         var control = CreateControl();
@@ -1351,7 +1350,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 選択あり状態の描画が枠線と8方向ハンドルを含めて実行される()
     {
         var control = CreateControl();
@@ -1365,7 +1364,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void nudge中の描画が十字マーカーを含めて実行される()
     {
         var control = CreateControl();
@@ -1382,7 +1381,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void サイズ0のコントロールでも座標ラベル描画が実行される()
     {
         // クライアントサイズ 0 の描画（DrawCoordLabel のクランプ分岐: サイズ 0 はクランプしない）
@@ -1400,7 +1399,7 @@ public class MarqueeControlTests
         window.Close();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 描画_ブラシペンキャッシュ容量超過後も正しく描画される()
     {
         var control = CreateControl();
@@ -1461,7 +1460,7 @@ public class MarqueeControlTests
     /// 文言・配置はコアが決め、本コントロールは要素を置くだけである（実寸は自 UI で測ってコアへ渡す）。<br/>
     /// 配置は配置フェーズで書き換えるため、再描画要求と併せて配置も無効化される（要素が追従する）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal async Task 座標ラベル要素は選択操作に追従する()
     {
         var control = new MarqueeControl
@@ -1494,7 +1493,7 @@ public class MarqueeControlTests
     /// 位置を受ける前の既定値（原点）は「カーソルがそこにある」意味ではない。<br/>
     /// 描くと、カーソルの無い左上へ <c>(0, 0)</c> が出る。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal async Task 座標ラベルはポインターを受ける前は描かない()
     {
         var control = new MarqueeControl
@@ -1518,7 +1517,7 @@ public class MarqueeControlTests
     /// サイズラベルの文言プロバイダは <see cref="MarqueePresenter.ResolveDrawPlan"/> が 1 回だけ評価するため、<br/>
     /// その呼び出し回数が 1 フレームの解決回数になる（選択がありサイズラベルを表示する場合のみ評価される）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal async Task 描画内容は1フレームにつき1回だけ解決される()
     {
         var control = CreateControl();
@@ -1546,7 +1545,7 @@ public class MarqueeControlTests
     /// （背景を持たない <see cref="Panel"/> は描画内容が無く、押下を受け取れない）。<br/>
     /// 本テストは実入力の経路（ウィンドウ → ヒットテスト → コントロール）でドラッグする。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void ウィンドウ経由のドラッグで選択矩形が作成される()
     {
         var control = CreateControl();
@@ -1572,7 +1571,7 @@ public class MarqueeControlTests
     /// （寄せ幅の算出は提示層の <c>MarqueePresenter</c> が単一所有し、本コントロールは配置指示を要素へ写すだけである）。<br/>
     /// 枠線は矩形の内側へ描かれるため、線幅ぶんを寄せないとラベルが線の下に潜る。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal async Task サイズラベルの要素は枠線の幅だけ内側へ置かれる()
     {
         const double thickness = 6.0;
@@ -1626,7 +1625,7 @@ public class MarqueeControlTests
     /// ポインター移動イベントの座標は入力へ積まれた分だけ古いため、取り直しは実カーソル（<see cref="ICursorService"/>）から行う。<br/>
     /// イベントを発生させずに実カーソルだけを動かし、取り直しがイベントの座標に依存しないことを確かめる。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 実カーソルから取り直した追従位置を返す()
     {
         var mock = new MockCursorService(default);
@@ -1646,7 +1645,7 @@ public class MarqueeControlTests
 
     /// <summary>ポインターがコントロールの外にある場合は取り直さないことを検証する。</summary>
     /// <remarks>コントロールの外では追従位置を進めない（ルーペがポインターの外へ動き続けない）。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void ポインターがコントロールの外にある場合は取り直さない()
     {
         var mock = new MockCursorService(default);
@@ -1664,7 +1663,7 @@ public class MarqueeControlTests
 
     /// <summary>ドラッグ中は取り直さないことを検証する。</summary>
     /// <remarks>ドラッグ中の追従位置は「動いている側のハンドル」であり実カーソルを表さない（判断はコアが単一所有する）。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void ドラッグ中は取り直さない()
     {
         var mock = new MockCursorService(default);
@@ -1687,7 +1686,7 @@ public class MarqueeControlTests
 
     /// <summary>ポインターがコントロールの上に無い（ウィンドウ未接続）場合は取り直さないことを検証する。</summary>
     /// <remarks>カーソル位置の基点（TopLevel）が無い場合は取り直さない（失敗を原点で表さない）。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void ウィンドウ未接続では取り直さない()
     {
         var mock = new MockCursorService(default);

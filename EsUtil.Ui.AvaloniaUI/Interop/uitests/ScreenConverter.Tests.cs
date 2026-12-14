@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using EsUtil.Ui.AvaloniaUI.Interop.Coord;
 using Xunit;
 
@@ -8,13 +7,13 @@ namespace EsUtil.Ui.AvaloniaUI.Interop.Tests;
 
 /// <summary><see cref="ScreenConverter"/> の単体テスト（ローカル DIP ↔ 画面物理）。</summary>
 /// <remarks>
-/// <see cref="Window"/>（<c>TopLevel</c> 接続）を使うテストは <c>[AvaloniaFact]</c> で直列実行する。<br/>
+/// <see cref="Window"/>（<c>TopLevel</c> 接続）を使うテストは <c>[Fact]</c> で直列実行する。<br/>
 /// <see cref="Panel"/> の未接続（<c>TopLevel</c> 非接続）のテストは <c>[Fact]</c> で並列実行する。
 /// </remarks>
 [Collection("AvaloniaHeadless")]
 public class ScreenConverterTests
 {
-    [AvaloniaFact]
+    [Fact]
     internal void ScreenToLocalDip_ウィンドウ内のコントロールで逆変換できる()
     {
         var window = new Window { Width = 300, Height = 300 };

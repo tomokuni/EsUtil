@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Threading;
 using EsUtil.Ui.AvaloniaUI.Interop;
@@ -10,13 +9,13 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector.Tests;
 /// <summary><see cref="ColorSelectorPickerFactory"/> の単体テスト（リアルタイム反映・初期色）。</summary>
 /// <remarks>
 /// ColorView の生成を含むため、<br/>
-/// Avalonia ヘッドレス実行（<c>[AvaloniaFact]</c>）で直列検証する。<br/>
+/// Avalonia ヘッドレス実行（<c>[Fact]</c>）で直列検証する。<br/>
 /// 色変更時のリアルタイム反映はファクトリへ渡したコールバック（applyColor）の呼び出しで検証する。
 /// </remarks>
 [Collection("AvaloniaHeadless")]
 public class ColorSelectorPickerFactoryTests
 {
-    [AvaloniaFact]
+    [Fact]
     internal void CreateContent_色変更で16進に変換されてリアルタイム反映される()
     {
         string? applied = null;
@@ -36,7 +35,7 @@ public class ColorSelectorPickerFactoryTests
         Assert.Equal(expected, parsed);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void CreateContent_アルファ付き色は8桁の16進に変換される()
     {
         string? applied = null;
@@ -57,7 +56,7 @@ public class ColorSelectorPickerFactoryTests
         Assert.Equal(expected, parsed);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void CreateContent_OKキャンセルボタンは表示しない()
     {
         string? applied = null;
@@ -67,7 +66,7 @@ public class ColorSelectorPickerFactoryTests
         Assert.Null(FindButtonByContent(content, "キャンセル"));
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void CreateContent_SelectedColorが空でも初期色が白になる()
     {
         var content = ColorSelectorPickerFactory.CreateContent("", _ => { });
@@ -77,7 +76,7 @@ public class ColorSelectorPickerFactoryTests
         Assert.Equal(Colors.White, colorView!.Color);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void CreateContent_SelectedColorが無効な場合は初期色が白になる()
     {
         var content = ColorSelectorPickerFactory.CreateContent("NotAColor", _ => { });
@@ -87,7 +86,7 @@ public class ColorSelectorPickerFactoryTests
         Assert.Equal(Colors.White, colorView!.Color);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void CreateContent_SelectedColorが非空で解析不能な場合も白になる()
     {
         // 非空だが Color.TryParse に失敗する値（!IsNullOrWhiteSpace=true && TryParse=false の分岐）

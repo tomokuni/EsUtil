@@ -222,7 +222,7 @@ dotnet run --project EsUtil.Ui.WinForms/Loupe/sample/EsUtil.Ui.WinForms.Loupe.Sa
 
 ```powershell
 dotnet build EsUtil.Ui.WinForms/Loupe/src/EsUtil.Ui.WinForms.Loupe.csproj
-dotnet test EsUtil.Ui.WinForms/Loupe/tests/EsUtil.Ui.WinForms.Loupe.Tests.csproj
+dotnet test --project EsUtil.Ui.WinForms/Loupe/tests/EsUtil.Ui.WinForms.Loupe.Tests.csproj
 ```
 
 画素の検証（描画の正しさ）は `Bitmap` とその描画面で行うため、ウィンドウもメッセージ ループも不要です。 コントロールの検証は**ハンドルを生成しない範囲**（プロパティの補正・表示レイアウトの解決・描画計画の解決・ログ）に限ります。
