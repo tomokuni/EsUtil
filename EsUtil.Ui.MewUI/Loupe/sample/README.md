@@ -85,7 +85,7 @@ dotnet run -c Release --project EsUtil.Ui.MewUI/Loupe/sample/EsUtil.Ui.MewUI.Lou
 
 ```text
 EsUtil.Ui.MewUI/Loupe/sample/
-├── EsUtil.Ui.MewUI.Loupe.Sample.csproj  # サンプルアプリのプロジェクト（net10.0-windows10.0.17763.0 / MewUI 0.22.1）
+├── EsUtil.Ui.MewUI.Loupe.Sample.csproj  # サンプルアプリのプロジェクト（net10.0-windows10.0.17763.0 / MewUI 0.23.0）
 ├── Program.cs                   # エントリポイント（バックエンドとプラットフォーム ホストの登録）
 ├── Imaging/
 │   └── TestImageFactory.cs      # テスト画像生成（グラデーション＋グリッド＋マーカー）

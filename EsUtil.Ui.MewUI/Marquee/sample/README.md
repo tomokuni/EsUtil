@@ -81,7 +81,7 @@ dotnet run -c Release --project EsUtil.Ui.MewUI/Marquee/sample/EsUtil.Ui.MewUI.M
 
 ```text
 EsUtil.Ui.MewUI/Marquee/sample/
-├── EsUtil.Ui.MewUI.Marquee.Sample.csproj  # サンプルアプリのプロジェクト（net10.0-windows10.0.17763.0 / MewUI 0.22.1）
+├── EsUtil.Ui.MewUI.Marquee.Sample.csproj  # サンプルアプリのプロジェクト（net10.0-windows10.0.17763.0 / MewUI 0.23.0）
 ├── Program.cs                   # エントリポイント（バックエンドとプラットフォーム ホストの登録）
 ├── Imaging/
 │   └── TestImageFactory.cs      # 背景画像生成（グラデーション＋グリッド＋マーカー）

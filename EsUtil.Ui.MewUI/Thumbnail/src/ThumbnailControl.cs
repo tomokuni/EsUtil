@@ -252,8 +252,8 @@ public sealed class ThumbnailControl : Panel
     {
         var index = _items.Count;
         var tile = new ThumbnailTile(image, caption, toolTip, tag);
-        tile.MouseEnter += () => SetHovered(index);
-        tile.MouseLeave += () => SetHovered(-1);
+        tile.MouseEnter += _ => SetHovered(index);
+        tile.MouseLeave += _ => SetHovered(-1);
         tile.MouseDown += _ => _selection.Select(index, _items.Count);
         tile.MouseDoubleClick += _ =>
         {

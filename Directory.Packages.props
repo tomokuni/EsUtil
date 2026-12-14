@@ -39,9 +39,9 @@
 
   <ItemGroup Label="MewUI">
     <!-- API が安定化中（0.x）のため、版は固定して手動で更新する（Dependabot の ignore も同じ理由） -->
-    <PackageVersion Include="Aprillz.MewUI.Core" Version="0.22.1" />
-    <PackageVersion Include="Aprillz.MewUI.Backend.Gdi" Version="0.22.1" />
-    <PackageVersion Include="Aprillz.MewUI.Windows" Version="0.22.1" />
+    <PackageVersion Include="Aprillz.MewUI.Core" Version="0.23.0" />
+    <PackageVersion Include="Aprillz.MewUI.Backend.Gdi" Version="0.23.0" />
+    <PackageVersion Include="Aprillz.MewUI.Windows" Version="0.23.0" />
   </ItemGroup>
 
   <ItemGroup Label="WinUI 3（Windows App SDK）">

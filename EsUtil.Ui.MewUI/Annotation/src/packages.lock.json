@@ -4,9 +4,9 @@
     "net10.0-windows10.0.17763": {
       "Aprillz.MewUI.Core": {
         "type": "Direct",
-        "requested": "[0.22.1, )",
-        "resolved": "0.22.1",
-        "contentHash": "+X6xnOzVYtsbSd87Ekku9qphyFvZEcTsxbKQAlj+bseDAqOenbVe1/oOxaqkFzNxlnYO50R4+6+qhzv/tCyv+A=="
+        "requested": "[0.23.0, )",
+        "resolved": "0.23.0",
+        "contentHash": "urhh90nxfLmVzJESAt60MKBXFbbtTdqfQdqpyl+XLjBznzNDxaX18Dz9dnietviOvbNevra8lVF0GiXUYDmoBQ=="
       },
       "Meziantou.Analyzer": {
         "type": "Direct",
@@ -49,22 +49,22 @@
       "esutil.feature.annotation.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "[0.13.1, )",
-          "EsUtil.Platform.Core": "[0.13.1, )",
+          "EsUtil.Feature.StyledText.Core": "[0.13.2, )",
+          "EsUtil.Platform.Core": "[0.13.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.13.1, )",
+          "EsUtil.Platform.Core": "[0.13.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.styledtext.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.13.1, )",
+          "EsUtil.Platform.Core": "[0.13.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -74,18 +74,18 @@
       "esutil.ui.mewui.colorselector": {
         "type": "Project",
         "dependencies": {
-          "Aprillz.MewUI.Core": "[0.22.1, )",
-          "EsUtil.Platform.Core": "[0.13.1, )",
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Platform.Core": "[0.13.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.ui.mewui.styledtext": {
         "type": "Project",
         "dependencies": {
-          "Aprillz.MewUI.Core": "[0.22.1, )",
-          "EsUtil.Feature.StyledText.Core": "[0.13.1, )",
-          "EsUtil.Platform.Core": "[0.13.1, )",
-          "EsUtil.Ui.MewUI.ColorSelector": "[0.13.1, )"
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Feature.StyledText.Core": "[0.13.2, )",
+          "EsUtil.Platform.Core": "[0.13.2, )",
+          "EsUtil.Ui.MewUI.ColorSelector": "[0.13.2, )"
         }
       }
     }

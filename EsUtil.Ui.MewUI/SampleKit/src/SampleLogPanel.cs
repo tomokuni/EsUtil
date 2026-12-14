@@ -57,7 +57,7 @@ public sealed class SampleLogPanel : Grid
         _list.FontSize(SampleSettings.FontSize);
 
         // 行の高さは文字が切れない最小の高さにする（既定の行高は余白が大きく、1 画面に入る行数が減る）
-        _list.ItemHeight(SampleSettings.FontSize + 8);
+        _list.ItemsLayout = new RowsLayout { ItemHeight = SampleSettings.FontSize + 8 };
         _list.SelectionMode = ItemsSelectionMode.Multiple;
 
         // 選択した行は Ctrl+C でクリップボードへ写す（コピーのボタンは置かない）

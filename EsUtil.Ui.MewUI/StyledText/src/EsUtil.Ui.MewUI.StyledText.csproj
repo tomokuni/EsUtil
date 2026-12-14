@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- MewUI は API が安定化中（0.x）。破壊的変更を避けるためバージョンを固定する。 -->
-    <MewUIVersion>0.22.1</MewUIVersion>
+    <MewUIVersion>0.23.0</MewUIVersion>
     <!-- このライブラリは Windows 専用だが、Native AOT の解析（トリム/AOT 警告）は有効にする。 -->
     <IsAotCompatible>true</IsAotCompatible>
     <Description>書式付き文字列（run 単位の書式）を表示・編集する MewUI 版コントロール。</Description>

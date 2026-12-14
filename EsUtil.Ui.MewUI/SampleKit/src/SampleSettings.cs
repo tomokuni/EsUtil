@@ -134,7 +134,7 @@ public static class SampleSettings
         var input = new NumericUpDown()
             .Minimum(minimum)
             .Maximum(maximum)
-            .Step(step)
+            .SmallChange(step)
             .IsInteger(isInteger)
             .Width(EditorWidth);
         input.Value = initial;

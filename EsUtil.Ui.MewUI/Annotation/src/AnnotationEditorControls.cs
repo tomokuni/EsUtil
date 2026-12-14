@@ -159,7 +159,7 @@ internal static class AnnotationEditorControls
         var box = new NumericUpDown()
             .Minimum(minimum)
             .Maximum(maximum)
-            .Step(increment);
+            .SmallChange(increment);
         box.Value = initial;
         box.Format = "0.##";
         box.Width = FieldWidth;

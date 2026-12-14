@@ -1081,11 +1081,16 @@ public sealed class ColorSelectorControl : Grid
         if (_listPopup.IsOpen)
         {
             // 開いたまま中身が変わったときは、位置と大きさだけ測り直す
-            _listPopup.MoveTo(ResolveListAnchor(), PopupAnchorSide.Below);
+            _listPopup.PlacementTarget = this;
+            _listPopup.PlacementRect = ResolveListAnchor();
+            _listPopup.Placement = PopupAnchorSide.Below;
             return;
         }
 
-        _listPopup.ShowAt(this, ResolveListAnchor(), PopupAnchorSide.Below);
+        _listPopup.PlacementTarget = this;
+        _listPopup.PlacementRect = ResolveListAnchor();
+        _listPopup.Placement = PopupAnchorSide.Below;
+        _listPopup.IsOpen = true;
         ObserveOwnerForDismiss();
     }
 
@@ -1234,7 +1239,7 @@ public sealed class ColorSelectorControl : Grid
     /// <b>測り直さないと下が切れる</b>: ポップアップは開いたときの大きさのままなので、より高いタブへ
     /// 切り替えると下端が切れ、より低いタブへ切り替えると余白が残る（実測）。<br/>
     /// <b>閉じて開き直さない</b>: 押下の処理の途中で閉じると一覧ごと消える（実測）。 開いたまま
-    /// <see cref="Popup.MoveTo"/> で測り直す。
+    /// <see cref="Popup.PlacementRect"/> で測り直す。
     /// </remarks>
     private void RefreshOpenListLayout()
     {
@@ -1250,7 +1255,9 @@ public sealed class ColorSelectorControl : Grid
         _body.InvalidateMeasure();
         _listPanel.InvalidateMeasure();
         _popupFrame.InvalidateMeasure();
-        _listPopup.MoveTo(ResolveListAnchor(), PopupAnchorSide.Below);
+        _listPopup.PlacementTarget = this;
+        _listPopup.PlacementRect = ResolveListAnchor();
+        _listPopup.Placement = PopupAnchorSide.Below;
     }
 
     /// <summary>開いている一覧の表示モードを変えたときに、中身だけを作り直す。</summary>
