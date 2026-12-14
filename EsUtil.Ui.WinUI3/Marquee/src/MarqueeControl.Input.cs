@@ -51,6 +51,10 @@ public sealed partial class MarqueeControl
         PointerMoved += OnPointerMoved;
         PointerReleased -= OnPointerReleased;
         PointerReleased += OnPointerReleased;
+        PointerCaptureLost -= OnPointerCaptureLost;
+        PointerCaptureLost += OnPointerCaptureLost;
+        PointerCanceled -= OnPointerCanceled;
+        PointerCanceled += OnPointerCanceled;
         PointerEntered -= OnPointerEntered;
         PointerEntered += OnPointerEntered;
         PointerExited -= OnPointerExited;
@@ -126,6 +130,31 @@ public sealed partial class MarqueeControl
     private void OnPointerReleased(object sender, PointerRoutedEventArgs e)
     {
         e.Handled = true;
+        _marquee.HandlePointerReleased(ToSource(e.GetCurrentPoint(this).Position));
+        _activePointer = null;
+    }
+
+    /// <summary>ポインター キャプチャを失ったときにドラッグを終了する。</summary>
+    /// <param name="sender">イベント送信元（本コントロール）。</param>
+    /// <param name="e">ポインターの情報。</param>
+    /// <remarks>
+    /// キャプチャ喪失を解放イベントから受け取れない場合でもドラッグ状態を残留させない。
+    /// 通常の解放処理の直後に発火する場合は二重解放になるため、コアの状態遷移へ委譲して吸収する。
+    /// </remarks>
+    private void OnPointerCaptureLost(object sender, PointerRoutedEventArgs e)
+    {
+        _activePointer = null;
+        _marquee.HandlePointerReleased(ToSource(e.GetCurrentPoint(this).Position));
+    }
+
+    /// <summary>ポインター操作がキャンセルされたときにドラッグを終了する。</summary>
+    /// <param name="sender">イベント送信元（本コントロール）。</param>
+    /// <param name="e">ポインターの情報。</param>
+    /// <remarks>ウィンドウ切り替えや OS のキャンセルでも、選択ドラッグとポインター キャプチャを残留させない。</remarks>
+    private void OnPointerCanceled(object sender, PointerRoutedEventArgs e)
+    {
+        e.Handled = true;
+        _activePointer = null;
         _marquee.HandlePointerReleased(ToSource(e.GetCurrentPoint(this).Position));
     }
 
