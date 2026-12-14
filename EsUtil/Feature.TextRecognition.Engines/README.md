@@ -78,7 +78,7 @@ if (!factory.GetRapidOcrStatus().IsReady)
 
 `tests/`（xUnit v4 + MTP）。 エンジンの指定の正規化、契約の実装、RapidOCR の置き場所を検証します（OS の照会を伴う可用性の判定は、実際の環境に依存するため単体テストで固定しません）。
 
-手順は [`.github/検証手順.md`](../../.github/検証手順.md)。
+手順は [`.github/検証規約.md`](../../.github/検証規約.md)。
 
 ## 7. ドキュメント
 

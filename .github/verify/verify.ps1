@@ -3,7 +3,7 @@
 リポジトリの検証をすべて実行し、合否を要約する。
 
 .DESCRIPTION
-`.github/検証手順.md` が定める検証を順に実行し、各項目の合否と件数を表示する（不合格があれば終了コード 1）。
+`.github/検証規約.md` が定める検証を順に実行し、各項目の合否と件数を表示する（不合格があれば終了コード 1）。
 Copilot・CI・開発者が同じ手順を 1 コマンドで再現できるようにする（手作業の再実装をなくす）。
 
 .PARAMETER Solution
@@ -71,7 +71,7 @@ param(
     [switch]$Fix,
     [switch]$SkipBuild,
     [switch]$SkipTests,
-    # UI 操作テスト（uitests/。 Category=UI）だけを実行する（既定では実行しない。 .github/検証手順.md §4）
+    # UI 操作テスト（uitests/。 Category=UI）だけを実行する（既定では実行しない。 .github/検証規約.md §4）
     [switch]$UiTests,
     [switch]$SkipFormat,
     [switch]$FullFormat,
@@ -91,7 +91,7 @@ $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 # MSBuild のノードを残さない（残したノードは obj/bin のファイルを 15 分開いたままにし、
 # 次のビルドが MSB3026 / CS2012（別のプロセスが使用中）で落ちる。 実測 2026-12-04）。
 # 共有コンパイル（VBCSCompiler）は切らない（コールド ビルドが 6 倍遅くなる。 同上）。
-# 規則は .github/検証手順.md §14。
+# 規則は .github/検証規約.md §14。
 $env:MSBUILDDISABLENODEREUSE = '1'
 Set-Location $repoRoot
 
@@ -234,7 +234,7 @@ if (-not $SkipBuild) {
     $retriedBuild = $false
     foreach ($sln in $Solution) {
         # 既定は増分ビルド（最新性チェックは .editorconfig / Directory.Build.props / 参照も入力に含む）。
-        # 全プロジェクトを作り直すのは -FullBuild のときだけ（規則は .github/検証手順.md §3）。
+        # 全プロジェクトを作り直すのは -FullBuild のときだけ（規則は .github/検証規約.md §3）。
         $buildArgs = @('build', $sln, '-c', $Configuration, '-tl:off', '-v:q', '-p:EsUtilVersionCheck=false')
         if ($FullBuild) { $buildArgs += '--no-incremental' }
         # lock どおりに復元する（packages.lock.json と Directory.Packages.props が食い違えば NU1004 で失敗する）。
@@ -243,7 +243,7 @@ if (-not $SkipBuild) {
         $buildArgs += $restoreArgs
         $build = Invoke-DotNet $buildArgs
         # ファイル ロック（リポジトリの外のプロセスが同じ出力を使用中）で落ちた場合だけ 1 回やり直す。
-        # 規則は .github/検証手順.md §14（やり直したことは合否の詳細へ残す）。
+        # 規則は .github/検証規約.md §14（やり直したことは合否の詳細へ残す）。
         if ($build.ExitCode -ne 0 -and (Test-TransientFileLock ($build.Text + $build.ErrorText))) {
             $build = Invoke-DotNet $buildArgs
             $retriedBuild = $true
@@ -407,7 +407,7 @@ if (-not $SkipRepoChecks) {
     #     版は Central Package Management で 1 ファイルが持つため、依存の置き場所は 1 つである。
     #     プロジェクトのフォルダを列挙すると、Dependabot がフォルダごとに依存を解決して実行が長引き、
     #     時間切れで Pull Request が作られないことがある（実測 2026-11-02: 85 フォルダで 12〜56 分）。
-    #     規則の所有者は .github/検証手順.md §8。
+    #     規則の所有者は .github/検証規約.md §8。
     $dependabotPath = Join-Path $repoRoot '.github/dependabot.yml'
     $packagesPropsRelative = 'Directory.Packages.props'
     # 版のフォルダ（リポジトリ ルートなら '/'。 TrimEnd で '/' が空にならないよう長さで分ける）
@@ -490,7 +490,7 @@ if (-not $SkipRepoChecks) {
     # 2f) 層の参照（Core → Presenter の禁止）
     #     Core と Presenter は 1 つのアセンブリへ統合したため、コアから提示層への参照はビルドの DEP0003
     #     （ProjectReference の検査）では検出できない。 コア側のソースを走査し、提示層の名前空間・型名を
-    #     参照していれば不合格にする（規則は .github/依存関係.md §5・.github/検証手順.md §5.3）。
+    #     参照していれば不合格にする（規則は .github/依存関係.md §5・.github/検証規約.md §5.3）。
     $presenterTypes = @(
         'LoupePresenter', 'LoupeAppearance', 'LoupeDrawPlan', 'LoupeDrawLayer', 'LoupeLabelPlacement', 'LoupeTextPlacement',
         'LoupeCrosshairRects',
@@ -706,7 +706,7 @@ Add-SectionTiming 'NuGet の健全性'
 # 通常のビルドは ProjectReference のため、パッケージの誤りはビルドでは検出されない
 # （規則の所有者は .github/依存関係.md §1・§9）。 パッケージ参照だけの一時プロジェクトで
 # 復元・ビルド・起動できるかを .github/verify/verifyPackaging.ps1 が確かめる
-# （合否基準の所有者は .github/検証手順.md §9）。
+# （合否基準の所有者は .github/検証規約.md §9）。
 if ($SkipPackaging) {
     Add-Info 'パッケージング' '省略（-SkipPackaging）'
 }

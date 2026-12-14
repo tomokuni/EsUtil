@@ -200,7 +200,7 @@ EsUtil.Ui.AvaloniaUI/Thumbnail/
 ## 14. テスト
 
 `tests/`（xUnit v4 + MTP + Avalonia ヘッドレス）。 項目の追加・選択・クリア・範囲外の無視・計測後の項目の矩形・ログ（画像と項目数）を検証します。
-検証の手順は [`.github/検証手順.md`](../../.github/検証手順.md)。
+検証の手順は [`.github/検証規約.md`](../../.github/検証規約.md)。
 
 ---
 

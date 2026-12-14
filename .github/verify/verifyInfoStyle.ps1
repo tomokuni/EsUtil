@@ -5,7 +5,7 @@
 .DESCRIPTION
 `verify.ps1`（およびビルド）の合否は「**警告以上 0 件**」であり、規則は `.editorconfig` が単一所有する。
 本スクリプトはその**下の情報レベル（提案）**だけを対象にし、**採用するかどうかを判断するための一覧**を出す
-（合否ゲートではない。 `.github/検証手順.md` §4「情報レベルの提案」が定める）。
+（合否ゲートではない。 `.github/検証規約.md` §4「情報レベルの提案」が定める）。
 
 - 既定は**検出のみ**（`--verify-no-changes`）。 ファイルは変更しない。
 - **`-Fix` を付けると自動修正する**（`dotnet format` の修正を適用する）。
@@ -54,7 +54,7 @@ $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $repoRoot
 
 # `dotnet format` の出力もネイティブ コマンドの出力である（復号は Invoke-NativeText が単一所有する。
-# 文字化けの根拠は .github/検証手順.md §19）。
+# 文字化けの根拠は .github/検証規約.md §19）。
 . (Join-Path $PSScriptRoot '..\verify\VerifyCommon.ps1')
 
 # 対象のソリューション ファイルは release-config.json が単一所有する（`solutionFile` / `solutions` のどちらでもよい）
@@ -113,7 +113,7 @@ if ($Fix) { exit 0 }
 
 Write-Output ''
 Write-Output '===== 情報レベルの要約 ====='
-Write-Output ("情報レベルの改善提案 {0} 件（合否ゲートではない。 採用の判断は .github/検証手順.md §4「情報レベルの提案」）" -f $total)
+Write-Output ("情報レベルの改善提案 {0} 件（合否ゲートではない。 採用の判断は .github/検証規約.md §4「情報レベルの提案」）" -f $total)
 if ($total -eq 0) { exit 0 }
 # 提案が残っている場合は終了コード 1（呼び出し側が「検出あり」を判定できるようにする）
 exit 1

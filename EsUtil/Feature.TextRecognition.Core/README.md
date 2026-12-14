@@ -113,7 +113,7 @@ if (core.TryLoadForImage(imagePath, out var loaded))
 
 `tests/`（xUnit v4 + MTP）。 言語の選択・行の文字列の組み立て・位置の写像・エンジンの試行の順序・描画計画・JSON の往復とパス・結果の保存と読み込みを検証します。 OS の OCR を呼ぶ確認は `EsUtil.Platform.Core` のテストが行い、言語が無い環境は読み飛ばします。
 
-手順は [`.github/検証手順.md`](../../.github/検証手順.md)。
+手順は [`.github/検証規約.md`](../../.github/検証規約.md)。
 
 ## 7. ドキュメント
 

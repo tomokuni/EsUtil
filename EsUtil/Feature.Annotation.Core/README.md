@@ -104,7 +104,7 @@ dotnet test --project EsUtil/Feature.Annotation.Core/tests/EsUtil.Feature.Annota
 ```
 
 折り返し（幅・明示改行・行頭禁則）・しっぽの幾何・当たり判定・JSON の往復と保存形式を検証します。
-手順と合否基準は [`.github/検証手順.md`](../../../.github/検証手順.md) が単一所有します。
+手順と合否基準は [`.github/検証規約.md`](../../../.github/検証規約.md) が単一所有します。
 
 ## 5. ドキュメント
 

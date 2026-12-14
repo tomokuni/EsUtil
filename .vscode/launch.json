@@ -15,7 +15,7 @@
     // 毎回評価すると 4 秒前後かかる。 プロジェクト 1 つなら 2 秒弱。 実測 2026-10-31）。
     // 出力は `logging.moduleLoad: false` と `justMyCode: false` で抑える（最適化されたモジュールの
     // シンボル読み込みの案内は問題のない情報のため）。
-    // 根拠は .github/検証手順.md §14。
+    // 根拠は .github/検証規約.md §14。
     "version": "0.2.0",
     "configurations": [
 

@@ -103,7 +103,7 @@
 
     <!-- コード スタイルとドキュメントコメントの検証（全プロジェクト共通。 各 .csproj では指定しない）。
 
-         目的は「機械的に判定できる規約をビルドの警告にする」こと（0 件が合否。 .github/検証手順.md）。 -->
+         目的は「機械的に判定できる規約をビルドの警告にする」こと（0 件が合否。 .github/検証規約.md）。 -->
 
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
 

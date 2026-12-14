@@ -22,8 +22,8 @@ description: ライブラリに再利用可能な UI コントロール（また
 
 | 登録先 | 所有者 |
 | --- | --- |
-| すべての `.slnx` | `.github/検証手順.md`（ソリューションの網羅） |
-| `.vscode/tasks.json` / `.vscode/launch.json`（サンプル） | `.github/検証手順.md` |
+| すべての `.slnx` | `.github/検証規約.md`（ソリューションの網羅） |
+| `.vscode/tasks.json` / `.vscode/launch.json`（サンプル） | `.github/検証規約.md` |
 | リポジトリの `README.md` / 構成文書 / `copilot-instructions.md` | `.github/開発手順.md` |
 | プロジェクトの `README.md` / `docs/SPEC_API.md` / `docs/SPEC_System.md` | `.github/ドキュメント規約.md` |
 | テストとテスト プロジェクト | `.github/テスト規約.md` |

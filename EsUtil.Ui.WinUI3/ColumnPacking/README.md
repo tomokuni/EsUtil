@@ -172,7 +172,7 @@ EsUtil.Ui.WinUI3/ColumnPacking/
 ## 14. テスト
 
 `tests/`（xUnit v4 + MTP）。 `DualSourceItemsManager` の状態（`ItemsSourceFirst`・保存の有無・リセット）と、`ItemsSource` からの要素生成（`ItemsSource` または `ItemTemplate` が null の場合は空）を検証します。
-パネル自身の配置は XAML のランタイムを要するため、単体テストでは検証せず、サンプル アプリで確認します（手順は [`../../.github/検証手順.md`](../../.github/検証手順.md)）。
+パネル自身の配置は XAML のランタイムを要するため、単体テストでは検証せず、サンプル アプリで確認します（手順は [`../../.github/検証規約.md`](../../.github/検証規約.md)）。
 
 ## 15. ライセンス
 

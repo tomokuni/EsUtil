@@ -131,7 +131,7 @@ editor.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 dotnet test EsUtil.Ui.AvaloniaUI/StyledText/uitests/EsUtil.Ui.AvaloniaUI.StyledText.UiTests.csproj
 ```
 
-手順と合否基準は [`.github/検証手順.md`](../../../.github/検証手順.md) が単一所有します。
+手順と合否基準は [`.github/検証規約.md`](../../../.github/検証規約.md) が単一所有します。
 
 ## 14. ライセンス
 

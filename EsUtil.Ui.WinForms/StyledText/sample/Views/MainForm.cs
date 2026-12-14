@@ -145,7 +145,7 @@ public static class MainForm
         var form = SampleShell.Create(
             "StyledText サンプル (WinForms)", properties, methods, samples, content, log);
 
-        // **動作確認用**: 起動しただけでポップアップの書式バーを出す（README の検証手順で使う）
+        // **動作確認用**: 起動しただけでポップアップの書式バーを出す（README の検証規約で使う）
         if (Environment.GetCommandLineArgs().Contains("--popup-format-bar", StringComparer.Ordinal))
         {
             form.Shown += (_, _) =>

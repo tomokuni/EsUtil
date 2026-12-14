@@ -10,7 +10,7 @@
 #   Management で 1 ファイルが持つため、プロジェクトごとに列挙する必要はない。 列挙すると Dependabot が
 #   フォルダごとに依存を解決して実行が長引く（実測 2026-11-02: 85 フォルダで 12〜56 分。 時間切れで
 #   Pull Request が作られないことがあった）。 登録漏れは verify.ps1 §2e が不合格にする
-#   （規則の所有者は .github/検証手順.md §8）。
+#   （規則の所有者は .github/検証規約.md §8）。
 # - **lock（packages.lock.json）の更新は locks.yml が行う**（この Pull Request のブランチへ自動コミットする）。
 #   版を書き換えるのは Directory.Packages.props だけであり、lock はそれに追随して変わるため。
 # - NuGet のメジャー更新（xunit.v3 4 系など、テストの書き方と実行基盤が変わるもの）は自動では作成しない。
@@ -39,7 +39,7 @@ updates:
   # プロジェクトのフォルダを列挙すると、Dependabot がフォルダごとに依存を解決して実行が長引き、
   # 時間切れで Pull Request が作られないことがある（実測 2026-11-02: 85 フォルダで 12〜56 分。
   # 1 フォルダなら数分）。 版は 1 ファイルが持つため、得られる結果は同じである。
-  # 規則の所有者は .github/検証手順.md §8（検査は verify.ps1 §2e）。
+  # 規則の所有者は .github/検証規約.md §8（検査は verify.ps1 §2e）。
   - package-ecosystem: "nuget"
     directory: "/"
     schedule:

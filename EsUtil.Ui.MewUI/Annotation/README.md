@@ -242,7 +242,7 @@ dotnet run --project EsUtil.Ui.MewUI/Annotation/sample/EsUtil.Ui.MewUI.Annotatio
 dotnet test EsUtil.Ui.MewUI/Annotation/tests/EsUtil.Ui.MewUI.Annotation.Tests.csproj
 ```
 
-判断（当たり判定・折り返し・JSON）のテストは [`EsUtil.Feature.Annotation.Core`](../../EsUtil/Feature.Annotation.Core/README.md) が持ちます。 手順と合否基準は [`.github/検証手順.md`](../../../.github/検証手順.md) が単一所有します。
+判断（当たり判定・折り返し・JSON）のテストは [`EsUtil.Feature.Annotation.Core`](../../EsUtil/Feature.Annotation.Core/README.md) が持ちます。 手順と合否基準は [`.github/検証規約.md`](../../../.github/検証規約.md) が単一所有します。
 
 ---
 

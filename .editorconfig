@@ -9,7 +9,7 @@ charset = utf-8
 # バッチ ファイル（*.bat）は ASCII だけを書く。 `charset = utf-8` は ASCII を含むため、ここでは強制できない
 # （cmd.exe はバッチ ファイルをコンソールのコードページで復号し、読み取り位置を復号後の文字数で数えるため、
 # 非 ASCII 文字は出力の化けとコメント断片の実行を招く。 検査は `.github/verify/verifyDocs.ps1` の「バッチの
-# 文字コード」が行う。 根拠は `.github/検証手順.md` §15）。
+# 文字コード」が行う。 根拠は `.github/検証規約.md` §10）。
 # 作業ツリーの改行コードは CRLF（リポジトリへ格納するブロブは .gitattributes の `* text=auto` が LF へ正規化する）。
 # ここを `lf` にすると `dotnet format` やエディタが作業ツリーを LF へ書き換え、検証（改行コード）に違反する。
 end_of_line = crlf
@@ -59,9 +59,9 @@ indent_size = 4
 #       レビューと AI の調査を「機械が判定できない事項」に絞る。
 # 運用: 検出はビルド（全プロジェクトが EnforceCodeStyleInBuild を持つ）、
 #       修正は `dotnet format`（dotnet format whitespace / style / analyzers）。
-#       手順は .github/検証手順.md が定める。
+#       手順は .github/検証規約.md が定める。
 # 追加の指針: 規約を「人間と AI が読んで守る」ではなく「コンパイラが守らせる」形にする。
-#       有効化の候補は `dotnet build -p:AnalysisMode=All` で実測して選ぶ（実測手順は .github/検証手順.md）。
+#       有効化の候補は `dotnet build -p:AnalysisMode=All` で実測して選ぶ（実測手順は .github/検証規約.md）。
 
 # --- スタイル（IDE） ---
 

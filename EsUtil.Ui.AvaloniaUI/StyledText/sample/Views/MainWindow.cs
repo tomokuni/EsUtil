@@ -183,7 +183,7 @@ public sealed class MainWindow : Window
         UpdateStatus();
         Closed += (_, _) => _logging.Dispose();
 
-        // **動作確認用**: 起動しただけでポップアップの書式バーを出す（README の検証手順で使う）
+        // **動作確認用**: 起動しただけでポップアップの書式バーを出す（README の検証規約で使う）
         if (Environment.GetCommandLineArgs().Contains("--popup-format-bar", StringComparer.Ordinal))
         {
             Opened += (_, _) =>

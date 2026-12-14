@@ -157,7 +157,7 @@ if (!await WindowsAppRuntimeBootstrap.TryEnsureAvailableAsync(options))
 ## 5. テスト
 
 `tests/`（xUnit v4 + MTP）。 変換の往復・未定義値の扱い・配置の計算・描画の計画を検証します。 手動確認の項目は `uitests/SPEC_ManualTest.md` が持ちます。
-検証の手順は [`.github/検証手順.md`](../../.github/検証手順.md)。
+検証の手順は [`.github/検証規約.md`](../../.github/検証規約.md)。
 
 ## 6. ドキュメント
 
