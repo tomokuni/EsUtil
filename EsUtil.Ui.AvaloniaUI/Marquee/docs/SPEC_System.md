@@ -51,7 +51,7 @@
 | **ターゲットフレームワーク** | net10.0-windows10.0.17763.0 |
 | **ビルドツール** | MSBuild / .NET SDK 10.0 |
 | **ログ** | Microsoft.Extensions.Logging.Abstractions（LoggerMessage ソース生成） |
-| **テスト** | xUnit v3 / Avalonia.Headless.XUnit |
+| **テスト** | xUnit v4 + MTP / Avalonia ヘッドレス |
 | **依存プロジェクト** | EsUtil.Feature.Marquee.Core（公開ファサード・幾何）/ EsUtil.Feature.Marquee.Core（描画計画・外観・ラベル計画・組み込み規則）/ `Internal/`（複製した変換・測定ヘルパー）/ EsUtil.Platform.Core（`Native.ICursorService` / ICoordTransform / CoordTransform） |
 
 ## 3. アーキテクチャ

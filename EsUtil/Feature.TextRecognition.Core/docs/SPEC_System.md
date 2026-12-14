@@ -31,7 +31,7 @@
 | OCR | `Windows.Media.Ocr`（`EsUtil.Platform.Core.Native.Win.WinOcrTextRecognizer`） |
 | JSON | `System.Text.Json` のソース生成（Native AOT / トリミング対応） |
 | ログ | `Microsoft.Extensions.Logging.Abstractions`（定義だけを持つ） |
-| テスト | xUnit v3（`tests/`） |
+| テスト | xUnit v4 + MTP（`tests/`） |
 | Native AOT | `IsAotCompatible=true`（解析警告 0 件をビルドで検査） |
 
 ## 3. アーキテクチャ

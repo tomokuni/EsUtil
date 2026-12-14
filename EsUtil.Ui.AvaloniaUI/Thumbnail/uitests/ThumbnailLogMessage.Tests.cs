@@ -1,5 +1,4 @@
 using EsUtil.Platform.Core.Imaging;
-using Avalonia.Headless.XUnit;
 using EsUtil.Ui.AvaloniaUI.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
 using Xunit;
@@ -26,7 +25,7 @@ public class ThumbnailLogMessageTests
         => Assert.Equal("[Thumbnail]", ThumbnailLogMessage.DefaultPrefix);
 
     /// <summary>画像の差し替えが書式どおりに記録されることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void LogImageChanged_接頭辞と寸法を含むメッセージを出力する()
     {
         var logger = new RecordingLogger();
@@ -48,7 +47,7 @@ public class ThumbnailLogMessageTests
     }
 
     /// <summary>同じインスタンスの再設定では記録しないことを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void LogImageChanged_同じインスタンスでは記録しない()
     {
         var logger = new RecordingLogger();

@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Headless;
-using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Threading;
 using EsUtil.Platform.Core.Geometry;
@@ -53,7 +52,7 @@ public class MarqueeRenderTests
     /// 図形は子の描画層が持つ描画リストに描かれるため、変更時に子も無効化しないと再描画されない<br/>
     /// （再描画されないと選択矩形・暗転マスクが表示されたまま更新されない）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 選択の変更で図形が再描画される()
     {
         var control = new MarqueeControl { Width = 200, Height = 200 };
@@ -90,7 +89,7 @@ public class MarqueeRenderTests
     /// <remarks>
     /// 実寸を測らない（0 を返す）と、配置矩形が内側余白（4 DIP）だけの 8x8 になり、内側の文字が切り落とされる。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void ラベル要素の寸法が文字の実寸を反映する()
     {
         var control = new MarqueeControl

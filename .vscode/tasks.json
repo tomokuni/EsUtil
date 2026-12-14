@@ -281,14 +281,14 @@
     {
       "label": "テスト実行（全プロジェクト）",
       "type": "shell",
-      "command": "dotnet test EsUtil/EsUtil.slnx",
+      "command": "dotnet test --solution EsUtil/EsUtil.slnx -c Debug --no-build --filter-not-trait \"Category=UI\"",
       "group": "test",
       "problemMatcher": []
     },
     {
       "label": "テスト実行（フィルタ指定）",
       "type": "shell",
-      "command": "dotnet test EsUtil/EsUtil.slnx --filter ${input:testFilter}",
+      "command": "dotnet test --solution EsUtil/EsUtil.slnx -c Debug --no-build --filter-class \"${input:testFilter}\"",
       "group": "test",
       "problemMatcher": []
     }
@@ -297,8 +297,8 @@
     {
       "id": "testFilter",
       "type": "promptString",
-      "description": "テスト フィルタ（例: FullyQualifiedName~LoupeControlTests）",
-      "default": "FullyQualifiedName~LoupeControlTests"
+      "description": "xUnit v4 クラス フィルタ（例: EsUtil.Feature.Loupe.Tests.LoupePresenterTests）",
+      "default": "EsUtil.Feature.Loupe.Tests.LoupePresenterTests"
     }
   ]
 }

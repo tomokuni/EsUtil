@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Xunit;
 using EsUtil.Feature.Annotation.Core.Defaults;
@@ -19,7 +18,7 @@ namespace EsUtil.Ui.AvaloniaUI.Annotation.Tests;
 public class AnnotationEditorPanelSelectionTests
 {
     /// <summary>2 つの吹き出しを交互に選ぶと、本文コントロールが選んだ側の矩形へ移ることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 選択を変えると本文コントロールが選んだ側の矩形へ移る()
     {
         var window = CreateEditor(out var editor, out var document, out var first, out var second);
@@ -51,7 +50,7 @@ public class AnnotationEditorPanelSelectionTests
     /// 選択が変わらなくても本文の矩形は動く。 識別子だけで比べると置き直しが要求されず、動かした本文が
     /// 元の位置に取り残される（別の場所を押して再描画されるまで直らない）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 選択中の吹き出しを動かすと本文コントロールが追随する()
     {
         var window = CreateEditor(out var editor, out var document, out var first, out _);
@@ -77,7 +76,7 @@ public class AnnotationEditorPanelSelectionTests
     /// コントロールと二重に持ち、片方だけ直したときに食い違う。 編集を始めたらコントロールへ
     /// フォーカスを移し、入力と IME の宛先をコントロールにする。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 編集中は本文コントロールが入力を持つ()
     {
         var window = CreateEditor(out var editor, out _, out var first, out _);
@@ -106,7 +105,7 @@ public class AnnotationEditorPanelSelectionTests
     }
 
     /// <summary>選択を解除すると本文コントロールが隠れ、レイヤーが本文を描く状態へ戻ることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 選択を解除すると本文コントロールが隠れる()
     {
         var window = CreateEditor(out var editor, out _, out var first, out _);

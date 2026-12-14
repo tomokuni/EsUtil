@@ -1,4 +1,3 @@
-using Avalonia.Headless.XUnit;
 using Xunit;
 
 namespace EsUtil.Ui.AvaloniaUI.TextRecognition.Tests;
@@ -11,7 +10,7 @@ namespace EsUtil.Ui.AvaloniaUI.TextRecognition.Tests;
 public sealed class TextRecognitionTextMeasurerTests
 {
     /// <summary>文字の境界が文字数 + 1 個返り、右へ単調に進むことを確認する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void Measure_returns_monotonic_offsets()
     {
         var overlay = new TextRecognitionControl();
@@ -38,7 +37,7 @@ public sealed class TextRecognitionTextMeasurerTests
     }
 
     /// <summary>空の文字列は空の実測になることを確認する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void Measure_returns_empty_for_empty_text()
         => Assert.Equal(0, new TextRecognitionControl().Measure("", 20).Length);
 }

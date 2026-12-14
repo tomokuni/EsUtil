@@ -1,4 +1,3 @@
-using Avalonia.Headless.XUnit;
 using Xunit;
 using EsUtil.Feature.StyledText;
 using EsUtil.Feature.StyledText.Core.Text;
@@ -21,7 +20,7 @@ public class AnnotationPainterTests
     /// 幅（折り返しの判定）は指定どおりの書式で測るが、行の高さは斜体を外した書式で測る
     /// （<see cref="StyledText.RichTextPainter.CreateLineMetrics"/>）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 行の高さを測る書式から斜体が外れる()
     {
         var normal = TextDefaults.DefaultStyle;
@@ -39,7 +38,7 @@ public class AnnotationPainterTests
     /// ベースラインは行の中で最も大きい文字（斜体を外した実寸）から決まる。 斜体の区間を足しても
     /// 値が変わらなければ、斜体にした文字だけが上下へずれない。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 行のベースラインは斜体の区間があっても動かない()
     {
         var normal = TextDefaults.DefaultStyle;
@@ -67,7 +66,7 @@ public class AnnotationPainterTests
     /// 斜体と通常の区間で <c>FormattedText.Baseline</c> が違っても、同じベースラインへ載せれば
     /// 文字の下端（ベースライン）が一致する。 上端はベースラインから測るため、実寸の高さに依存しない。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 斜体と通常の区間でベースラインが揃う()
     {
         var normal = AnnotationPainter.CreateText("文字", TextDefaults.DefaultStyle);
@@ -89,7 +88,7 @@ public class AnnotationPainterTests
     /// 斜体は字を傾けるだけであり、行の間隔を変えてはいけない。 実寸の高さに斜体の字の高さを使うと、
     /// 斜体を設定した行だけ背が高くなり、行の間隔が変わる。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 斜体にしても行の高さが変わらない()
     {
         var normal = TextDefaults.DefaultStyle;

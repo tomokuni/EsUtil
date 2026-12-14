@@ -582,7 +582,6 @@ else {
 if (-not $SkipTests) {
     Write-Output '== 3. テスト =='
     $coverageDir = Join-Path ([IO.Path]::GetTempPath()) ("se_cov_" + [Guid]::NewGuid().ToString('N'))
-    $testFilter = if ($UiTests) { 'Category=UI' } else { 'Category!=UI' }
     $testLabel = if ($UiTests) { 'UI 操作テスト' } else { 'テスト' }
     $passed = 0
     $failed = 0
@@ -593,14 +592,17 @@ if (-not $SkipTests) {
     # 内部で並列に走るため、重ねても短くならず、プロセス起動と CPU の取り合いで遅くなる（実測 2026-10-27:
     # 直列 14 秒 / 並列 17 秒）。 CI はソリューションごとにジョブを分けて並列にする（build.yml）。
     foreach ($sln in $Solution) {
-        $testArgs = @('test', $sln, '-c', $Configuration, '-tl:off', '--no-build', '--filter', $testFilter)
-        if ($Coverage) { $testArgs += @('--collect:XPlat Code Coverage', "--results-directory:$coverageDir") }
+        $testArgs = @('test', '--solution', $sln, '-c', $Configuration, '--no-build')
+        $testArgs += if ($UiTests) { @('--filter-trait', 'Category=UI') } else { @('--filter-not-trait', 'Category=UI') }
+        if ($Coverage) {
+            $testArgs += @('--results-directory-layout', 'per-module', '--coverage', '--coverage-output-format', 'cobertura', '--coverage-output', 'coverage.cobertura.xml', '--results-directory', $coverageDir)
+        }
         $test = Invoke-DotNet $testArgs
         $testText += $test.Text + "`n"
         # 件数の見出しはランナーの言語で変わる（日本語の "合格:" と英語の "Passed:"）。
         # **どちらでも数える**（片方だけだと、英語のランナーで「0 件＝不合格」と誤判定する。 実測 2026-10-26）。
-        foreach ($m in [regex]::Matches($test.Text, '(?:合格|Passed):\s*(\d+)')) { $passed += [int]$m.Groups[1].Value }
-        foreach ($m in [regex]::Matches($test.Text, '(?:失敗|Failed):\s*(\d+)')) { $failed += [int]$m.Groups[1].Value }
+        foreach ($m in [regex]::Matches($test.Text, '(?:合格|Passed|成功|Succeeded):\s*(\d+)', 'IgnoreCase')) { $passed += [int]$m.Groups[1].Value }
+        foreach ($m in [regex]::Matches($test.Text, '(?:失敗|Failed):\s*(\d+)', 'IgnoreCase')) { $failed += [int]$m.Groups[1].Value }
         $projects += [regex]::Matches($test.Text, '\.dll \(net10\.0[^)]*\)').Count
         if ($test.ExitCode -ne 0) { $testExit = $test.ExitCode }
     }

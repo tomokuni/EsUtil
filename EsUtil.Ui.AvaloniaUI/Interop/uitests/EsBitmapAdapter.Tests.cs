@@ -1,5 +1,4 @@
 using Avalonia;
-using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -11,7 +10,7 @@ namespace EsUtil.Ui.AvaloniaUI.Interop.Tests;
 /// <summary><see cref="EsBitmapAdapter"/> のテスト（コアの画像を Avalonia の表示境界の画像として公開するアダプタ）。</summary>
 /// <remarks>
 /// <see cref="Bitmap"/> への射影（<c>ToAvaloniaBitmap</c>）が Avalonia の描画バックエンドを必要とするため、
-/// 本クラスは <c>[AvaloniaFact]</c> で検証する（<c>[Fact]</c> と混在させると並列実行で競合する）。<br/>
+/// 本クラスは <c>[Fact]</c> で検証する（<c>[Fact]</c> と混在させると並列実行で競合する）。<br/>
 /// 「真実は 1 つ・射影は初回のみ」という不変条件（同じインスタンスが返ること）を中心に検証する。<br/>
 /// 実 Skia の描画は共有状態を持つため <see cref="AvaloniaSkiaGroup"/> で直列化する。
 /// </remarks>
@@ -22,7 +21,7 @@ public class EsBitmapAdapterTests
     // EsReadOnlyBitmap を真実とした場合
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void 読み取り専用の画像を真実とするとGetEsBitmapは恒等で返す()
     {
         using var bmp = EsBitmap.Create(8, 6);
@@ -34,7 +33,7 @@ public class EsBitmapAdapterTests
         Assert.Same(read, adapter.GetEsBitmap());
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 読み取り専用の画像を真実とするとGetAvaloniaBitmapは初回のみ生成して以降は同じものを返す()
     {
         using var bmp = EsBitmap.Create(8, 6, System.Drawing.Color.Red);
@@ -51,7 +50,7 @@ public class EsBitmapAdapterTests
         Assert.Equal(6, first.PixelSize.Height);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 真実を所有しないためDisposeで真実を破棄しない()
     {
         var bmp = EsBitmap.Create(8, 6, System.Drawing.Color.Red);
@@ -73,7 +72,7 @@ public class EsBitmapAdapterTests
     // Avalonia の Bitmap を包む場合
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void AvaloniaのBitmapはコアへ変換してから包む()
     {
         using var bmp = EsBitmap.Create(8, 6, System.Drawing.Color.Blue);
@@ -98,7 +97,7 @@ public class EsBitmapAdapterTests
     // 共通（サイズ・破棄・未設定）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void サイズが真実の画像と一致する()
     {
         using var bmp = EsBitmap.Create(12, 7);
@@ -110,7 +109,7 @@ public class EsBitmapAdapterTests
         Assert.Equal(7, adapter.GetEsBitmap().Height);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Disposeを複数回呼んでも安全である()
     {
         using var bmp = EsBitmap.Create(8, 6, System.Drawing.Color.Red);
@@ -122,7 +121,7 @@ public class EsBitmapAdapterTests
         adapter.Dispose();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 幅と高さはGetEsBitmapから取得する()
     {
         using var bmp = EsBitmap.Create(12, 7);
@@ -134,7 +133,7 @@ public class EsBitmapAdapterTests
         Assert.Equal(7, adapter.GetEsBitmap().Height);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 真実が破棄済みの場合は取得で例外を投げる()
     {
         var bmp = EsBitmap.Create(8, 6, System.Drawing.Color.Red);
@@ -149,7 +148,7 @@ public class EsBitmapAdapterTests
         Assert.Throws<ObjectDisposedException>(() => adapter.GetAvaloniaBitmap());
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 真実が破棄済みの場合は寸法の取得でも例外を投げる()
     {
         var bmp = EsBitmap.Create(8, 6, System.Drawing.Color.Red);
@@ -163,7 +162,7 @@ public class EsBitmapAdapterTests
         Assert.Throws<ObjectDisposedException>(() => adapter.Size);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void IsDisposedは真実の破棄状態を返す()
     {
         var bmp = EsBitmap.Create(8, 6, System.Drawing.Color.Red);
@@ -182,7 +181,7 @@ public class EsBitmapAdapterTests
         adapter.Dispose();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void IsDisposedは本クラスのDisposeでは真にならない()
     {
         using var bmp = EsBitmap.Create(8, 6, System.Drawing.Color.Red);
@@ -198,7 +197,7 @@ public class EsBitmapAdapterTests
         Assert.Equal(8, truth.Width);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void GetEsBitmapはコアのGetPixelのオーバーロードを公開する()
     {
         using var bmp = EsBitmap.Create(4, 4, System.Drawing.Color.FromArgb(255, 30, 20, 10));
@@ -220,7 +219,7 @@ public class EsBitmapAdapterTests
     // 画像を所有する生成（Adopt）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void Adoptで生成すると渡した画像は解放される()
     {
         var bmp = EsBitmap.Create(8, 6, System.Drawing.Color.Red);
@@ -232,11 +231,11 @@ public class EsBitmapAdapterTests
         adapter.Dispose();
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Adoptの引数nullはArgumentNullExceptionを投げる()
         => Assert.Throws<ArgumentNullException>(() => EsBitmapAdapter.Adopt(null!));
 
-    [AvaloniaFact]
+    [Fact]
     internal void コンストラクタ_nullはArgumentNullExceptionを投げる()
         => Assert.Throws<ArgumentNullException>(() => new EsBitmapAdapter(null!));
 
@@ -244,7 +243,7 @@ public class EsBitmapAdapterTests
     // 表示サイズの上限（DisplayMaxSize）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void 表示上限を指定するとSizeは縮小後の寸法を返す()
     {
         using var bmp = EsBitmap.Create(200, 100);
@@ -260,7 +259,7 @@ public class EsBitmapAdapterTests
         Assert.Equal(new EsSizeInt(200, 100), adapter.GetEsBitmap().Size);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 表示上限を指定すると描画も縮小した射影を使う()
     {
         using var bmp = EsBitmap.Create(200, 100, System.Drawing.Color.Red);
@@ -279,7 +278,7 @@ public class EsBitmapAdapterTests
         Assert.Equal(50, adapter.Size.Width);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 表示上限は保存用の射影に影響しない()
     {
         using var bmp = EsBitmap.Create(200, 100);
@@ -293,7 +292,7 @@ public class EsBitmapAdapterTests
         Assert.Equal(100, full.PixelSize.Height);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 表示上限が負ならArgumentOutOfRangeExceptionを投げる()
     {
         using var bmp = EsBitmap.Create(4, 4);
@@ -303,7 +302,7 @@ public class EsBitmapAdapterTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new EsBitmapAdapter(read, displayMaxSize: -1));
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 表示上限が上限以内なら等倍で扱う()
     {
         using var bmp = EsBitmap.Create(40, 20, System.Drawing.Color.Red);
@@ -323,7 +322,7 @@ public class EsBitmapAdapterTests
         Assert.Equal(new Size(40, 20), adapter.Size);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 表示上限と長辺が等しい場合は縮小しない()
     {
         using var bmp = EsBitmap.Create(40, 20);

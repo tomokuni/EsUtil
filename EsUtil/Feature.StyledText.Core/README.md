@@ -109,7 +109,7 @@ if (request.Command == TextEditCommand.CaretLeft)
 ## 5. テスト
 
 ```powershell
-dotnet test EsUtil/Feature.StyledText.Core/tests/EsUtil.Feature.StyledText.Core.Tests.csproj
+dotnet test --project EsUtil/Feature.StyledText.Core/tests/EsUtil.Feature.StyledText.Core.Tests.csproj
 ```
 
 書式の適用範囲・書記素クラスタの境界・折り返しと行の配置・行と文字位置の対応を検証します。

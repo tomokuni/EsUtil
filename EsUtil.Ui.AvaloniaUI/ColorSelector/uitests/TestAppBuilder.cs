@@ -1,14 +1,17 @@
 using Avalonia;
 using Avalonia.Headless;
-using EsUtil.Ui.AvaloniaUI.ColorSelector.Tests;
 
-[assembly: AvaloniaTestApplication(typeof(TestAppBuilder))]
+
+
+[assembly: AvaloniaTestApplication(typeof(EsUtil.Ui.AvaloniaUI.ColorSelector.Tests.TestAppBuilder))]
+[assembly: AvaloniaTestIsolation(AvaloniaTestIsolationLevel.PerAssembly)]
+[assembly: Xunit.TestFramework(typeof(EsUtil.Ui.AvaloniaUI.ColorSelector.Tests.AvaloniaTestFramework))]
 
 namespace EsUtil.Ui.AvaloniaUI.ColorSelector.Tests;
 
 /// <summary>Avalonia ヘッドレステストのアプリケーションビルダー（アセンブリ属性方式）。</summary>
 /// <remarks>
-/// <c>[AvaloniaFact]</c> / <c>[AvaloniaTheory]</c> のテストは本クラスが提供する AppBuilder で
+/// <c>[Fact]</c> / <c>[Theory]</c> のテストは本クラスが提供する AppBuilder で
 /// Avalonia を初期化する（<see cref="Avalonia.Headless.AvaloniaTestApplicationAttribute"/> アセンブリ属性）。<br/>
 /// Skia を有効化することで WriteableBitmap のピクセル操作（書き込み・読み取り）が利用可能になる。<br/>
 /// テストは全て UI スレッドで実行されるため、コントロール生成やレイアウト操作が可能になる。<br/>

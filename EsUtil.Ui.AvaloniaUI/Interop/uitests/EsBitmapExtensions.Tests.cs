@@ -1,5 +1,4 @@
 using Avalonia;
-using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using EsUtil.Platform.Core.Imaging;
@@ -23,7 +22,7 @@ public class EsBitmapExtensionsTests
     private static WriteableBitmap CreateBitmap(int width, int height)
         => new(new PixelSize(width, height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque);
 
-    [AvaloniaFact]
+    [Fact]
     internal void ToAvaloniaWriteableBitmap_サイズが一致する()
     {
         using var bmp = EsBitmap.Create(8, 8);
@@ -35,7 +34,7 @@ public class EsBitmapExtensionsTests
         Assert.Equal(new PixelSize(8, 8), result.PixelSize);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ToEsBitmap_サイズが一致する()
     {
         var src = CreateBitmap(8, 8);
@@ -46,7 +45,7 @@ public class EsBitmapExtensionsTests
         Assert.Equal(8, bmp.Size.Height);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Avalonia_往復変換でサイズが一致する()
     {
         // Bitmap → EsReadOnlyBitmap → Bitmap の往復でサイズが保持される。
@@ -60,7 +59,7 @@ public class EsBitmapExtensionsTests
         Assert.Equal(src.PixelSize, back.PixelSize);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ToEsBitmap_元Bitmapは変更されない()
     {
         var src = CreateBitmap(8, 8);
@@ -71,7 +70,7 @@ public class EsBitmapExtensionsTests
         Assert.Equal(new PixelSize(8, 8), src.PixelSize);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ToEsBitmap_内部ストライドが幅4倍以上になる()
     {
         // Avalonia の WriteableBitmap.RowBytes はプラットフォーム依存で幅の4バイト以上になり得る。

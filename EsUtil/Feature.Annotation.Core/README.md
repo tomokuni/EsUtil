@@ -100,7 +100,7 @@ var composedPath = AnnotationJson.GetComposedPath(imagePath);   // <画像名>.a
 ## 4. テスト
 
 ```powershell
-dotnet test EsUtil/Feature.Annotation.Core/tests/EsUtil.Feature.Annotation.Core.Tests.csproj
+dotnet test --project EsUtil/Feature.Annotation.Core/tests/EsUtil.Feature.Annotation.Core.Tests.csproj
 ```
 
 折り返し（幅・明示改行・行頭禁則）・しっぽの幾何・当たり判定・JSON の往復と保存形式を検証します。

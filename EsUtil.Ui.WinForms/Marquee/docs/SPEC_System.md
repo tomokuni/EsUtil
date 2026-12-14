@@ -38,7 +38,7 @@ WinForms 版の選択矩形コントロールの構造・依存・設計判断�
 | UI フレームワーク | WinForms（`UseWindowsForms`。 `System.Windows.Forms.Control` を継承する） |
 | 描画 | GDI+（`System.Drawing.Graphics`。 `System.Drawing.Common` は WinForms と共に解決される） |
 | 参照パッケージ | `EsUtil.Feature.Marquee.Core` / `EsUtil.Platform.Core` / `Microsoft.Extensions.Logging.Abstractions` |
-| テスト | xUnit v3（`net10.0-windows10.0.17763.0`。 ウィンドウを作らず `Bitmap` 上で描画を検証する） |
+| テスト | xUnit v4 + MTP（`net10.0-windows10.0.17763.0`。 ウィンドウを作らず `Bitmap` 上で描画を検証する） |
 | サンプル | WinForms アプリケーション（`WinExe`） |
 
 ## 3. アーキテクチャ

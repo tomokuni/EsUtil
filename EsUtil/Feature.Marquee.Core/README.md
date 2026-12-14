@@ -121,7 +121,7 @@ dotnet build EsUtil/Feature.Marquee.Core/src/EsUtil.Feature.Marquee.Core.csproj
 ## 8. テスト
 
 ```powershell
-dotnet test EsUtil/Feature.Marquee.Core/tests/EsUtil.Feature.Marquee.Core.Tests.csproj
+dotnet test --project EsUtil/Feature.Marquee.Core/tests/EsUtil.Feature.Marquee.Core.Tests.csproj
 ```
 
 `tests/` が単体テストを持ちます。 UI 初期化が不要なため `[Fact]` / `[Theory]` で並列実行されます。

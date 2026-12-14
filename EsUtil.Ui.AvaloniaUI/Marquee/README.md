@@ -306,7 +306,7 @@ EsUtil/Feature.Marquee.Core/
 
 ## 15. テスト
 
-`EsUtil.Ui.AvaloniaUI/Marquee/tests` が本プロジェクトのテストを持ちます（xUnit v3）。 実行手順と合否基準は [検証手順.md](../../.github/検証手順.md) が定めます。
+`EsUtil.Ui.AvaloniaUI/Marquee/tests` が本プロジェクトのテストを持ちます（xUnit v4 + MTP）。 実行手順と合否基準は [検証手順.md](../../.github/検証手順.md) が定めます。
 
 ```powershell
 dotnet test EsUtil.Ui.AvaloniaUI/Marquee/tests/EsUtil.Ui.AvaloniaUI.Marquee.Tests.csproj

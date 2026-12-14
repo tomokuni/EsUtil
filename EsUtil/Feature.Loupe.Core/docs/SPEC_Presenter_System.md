@@ -33,7 +33,7 @@
 | 言語 | C# 14（`Nullable` 有効・`ImplicitUsings` 有効） |
 | ルート名前空間 | `EsUtil.Feature.Loupe`（**公開面はすべてここに属する**。 ファサードと、ファサードのメンバーの型（`LoupeDrawPlan` / `LoupeDrawLayer` / `LoupeAppearance` / `LoupeLabelPlacement`））。 `internal` の型だけが層フォルダ `src/Presenter/` の配下（`EsUtil.Feature.Loupe.Presenter.Drawing`）に残る（ログ定義は `src/Logging/` の `EsUtil.Feature.Loupe.Logging`） |
 | ドキュメント生成 | `GenerateDocumentationFile` 有効（生成した XML はパッケージへ同封する） |
-| テスト | xUnit v3（UI 初期化不要。 `InternalsVisibleTo` で `internal` を検証する） |
+| テスト | xUnit v4 + MTP（UI 初期化不要。 `InternalsVisibleTo` で `internal` を検証する） |
 | 依存 | 同一アセンブリのコアと `EsUtil.Platform.Core` のみ（UI フレームワークを参照しない） |
 
 ## 3. アーキテクチャ
@@ -105,7 +105,7 @@ sequenceDiagram
 | 画素の検証 | 描画 API を持つ UI 側のテストが担う（本層は描画 API を持たないため） |
 
 ```powershell
-dotnet test EsUtil/Feature.Loupe.Core/tests/EsUtil.Feature.Loupe.Core.Tests.csproj
+dotnet test --project EsUtil/Feature.Loupe.Core/tests/EsUtil.Feature.Loupe.Core.Tests.csproj
 ```
 
 ## 8. 設計判断（UI 非依存の境界と描画 API の抽象を持たない理由）

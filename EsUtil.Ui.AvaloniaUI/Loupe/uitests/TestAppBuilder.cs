@@ -1,14 +1,17 @@
 using Avalonia;
 using Avalonia.Headless;
-using EsUtil.Ui.AvaloniaUI.Loupe.Tests;
 
-[assembly: AvaloniaTestApplication(typeof(TestAppBuilder))]
+
+
+[assembly: AvaloniaTestApplication(typeof(EsUtil.Ui.AvaloniaUI.Loupe.Tests.TestAppBuilder))]
+[assembly: AvaloniaTestIsolation(AvaloniaTestIsolationLevel.PerAssembly)]
+[assembly: Xunit.TestFramework(typeof(EsUtil.Ui.AvaloniaUI.Loupe.Tests.AvaloniaTestFramework))]
 
 namespace EsUtil.Ui.AvaloniaUI.Loupe.Tests;
 
 /// <summary>Avalonia ヘッドレステストのアプリケーションビルダー（アセンブリ属性方式）。</summary>
 /// <remarks>
-/// <c>[AvaloniaFact]</c> / <c>[AvaloniaTheory]</c> のテストは本クラスが提供する AppBuilder で
+/// <c>[Fact]</c> / <c>[Theory]</c> のテストは本クラスが提供する AppBuilder で
 /// Avalonia を初期化する（<see cref="Avalonia.Headless.AvaloniaTestApplicationAttribute"/> アセンブリ属性）。<br/>
 /// Skia を有効化し、<b>ヘッドレス描画を無効化</b>（<c>UseHeadlessDrawing = false</c>）することで
 /// WriteableBitmap のピクセル操作（書き込み・読み取り）と実 Skia の描画（変換・エンコード）が動作する。<br/>

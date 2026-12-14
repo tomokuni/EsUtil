@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -16,7 +15,7 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector.Tests;
 
 /// <summary><see cref="ColorSelectorControl"/> の単体テスト（公開プロパティ・バリデーション・入力の反映）。</summary>
 /// <remarks>
-/// コントロール生成と入力欄の操作を含むため、Avalonia ヘッドレス実行（<c>[AvaloniaFact]</c>）で直列検証する。<br/>
+/// コントロール生成と入力欄の操作を含むため、Avalonia ヘッドレス実行（<c>[Fact]</c>）で直列検証する。<br/>
 /// ピッカーのポップアップの内容構築（<see cref="ColorSelectorPickerFactory"/>）は専用のテストファイルで検証する。
 /// </remarks>
 [Collection("AvaloniaHeadless")]
@@ -28,7 +27,7 @@ public class ColorSelectorControlTests
     /// 表示名（「テーマ: 背景」等）と適用値（そのときの色の <c>#AARRGGBB</c>）を分けて持つ。<br/>
     /// 並べる順序は UI 層が違っても同じ（背景 → 文字 → 副次テキスト → 枠線 → アクセント → 選択背景）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 一覧の先頭にテーマの色が並ぶ()
     {
         var control = CreateControl();
@@ -52,7 +51,7 @@ public class ColorSelectorControlTests
     /// （Fluent テーマ）を読み込まないため資源の大半は解決できず、実際にすべての色が並ぶことは
     /// サンプル アプリの実行で確かめる。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void テーマの色は決まった順に並ぶ()
     {
         var control = CreateControl();
@@ -93,7 +92,7 @@ public class ColorSelectorControlTests
 
     /// <summary>テーマの色を並べない設定にできることを検証する。</summary>
     /// <remarks>テーマの色を必要としない利用者（コアの色名だけを並べたい）のために、並べるかどうかを選べる。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void テーマの色を並べない設定にできる()
     {
         var control = CreateControl();
@@ -111,7 +110,7 @@ public class ColorSelectorControlTests
     /// 実際のアプリと同じ条件（Fluent テーマを読み込んだウィンドウの下）で、共通の色がすべて並ぶことを確かめる。<br/>
     /// 3 UI で共通の意味を持つ色は同じ名前で並ぶため、この一覧が 3 UI の下限になる。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void テーマを読み込むと共通の色がすべて並ぶ()
     {
         var control = CreateControl();
@@ -135,7 +134,7 @@ public class ColorSelectorControlTests
     /// テーマの色は数が多いため、色名と同じ一覧へ混ぜると目的の色を探しにくい。<br/>
     /// タブで分類を切り替え、一覧はその分類の項目だけを持つ。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 一覧はテーマと色名のタブに分かれる()
     {
         var control = CreateControl();
@@ -163,7 +162,7 @@ public class ColorSelectorControlTests
 
     /// <summary>カスタム タブは格子（色の四角を 6 列）でも並べられることを検証する。</summary>
     /// <remarks>16 色なら 6 列 × 3 行に収まり、スクロールせずに選べる。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void カスタムタブは色の四角を6列に並べられる()
     {
         var control = CreateControl();
@@ -191,7 +190,7 @@ public class ColorSelectorControlTests
 
     /// <summary>■ の列数を指定できることを検証する（0 は一覧、1 以上はその列数の格子）。</summary>
     /// <remarks>40 色を 8 列に並べると 5 行に収まり、スクロールせずに選べる。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void カスタムタブの列数を指定できる()
     {
         var control = CreateControl();
@@ -228,7 +227,7 @@ public class ColorSelectorControlTests
     /// タブの行だけが広いと、一覧（とスクロール バー）がフライアウトの途中で切れる。<br/>
     /// 一覧はフライアウトの幅いっぱいに置く。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 一覧の幅はタブの行の幅にそろえる()
     {
         var control = CreateControl();
@@ -253,7 +252,7 @@ public class ColorSelectorControlTests
     }
 
     /// <summary>一覧の幅が内容（長い色名）に合わせて広がることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 一覧の幅は長い色名に合わせて広がる()
     {
         var control = CreateControl();
@@ -284,7 +283,7 @@ public class ColorSelectorControlTests
 
     /// <summary>タブの列幅が標準タブの題名の最大幅を最低幅にし、長い題名は実寸へ広げることを検証する。</summary>
     /// <remarks>最低幅より長いカスタム題名は省略せず、その題名の幅を使う。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void タブの列幅は標準タブの最大幅を最低幅にする()
     {
         var control = CreateControl();
@@ -332,7 +331,7 @@ public class ColorSelectorControlTests
     /// <br/>
     /// <b>幅は固定しない</b>: 上限はテーマの資源から実行時に求め、実際の幅はタブ・一覧の内容に追随する。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 五つのタブでもフライアウトの実寸に収まる()
     {
         var control = CreateControl();
@@ -368,7 +367,7 @@ public class ColorSelectorControlTests
     /// カスタム タブは利用者が任意の数だけ足せる（固定ではない）。 数が増えても幅は上限で頭打ちになり、
     /// 各タブは標準タブの題名の最大幅を下回らない。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void カスタムタブが増えてもフライアウトの実寸に収まる()
     {
         var control = CreateControl();
@@ -405,7 +404,7 @@ public class ColorSelectorControlTests
     /// 列数は利用者が指定する目安であり、フライアウトの幅を超えるときは収まる列数へ詰める
     /// （格子が広がるとフライアウトに横スクロール バーが出る）。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 格子の列数が多くてもフライアウトの幅に収まる()
     {
         var control = CreateControl();
@@ -435,7 +434,7 @@ public class ColorSelectorControlTests
     /// 上限を固定値にすると、ホストがフライアウトの幅を変えたとき（<c>FlyoutThemeMaxWidth</c> の上書き）に
     /// 中身がはみ出して横スクロール バーが出る。 資源を実行時に読むことで、ホストの設定に追随する。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 中身の幅の上限はテーマの資源から求める()
     {
         const string key = "FlyoutThemeMaxWidth";
@@ -472,7 +471,7 @@ public class ColorSelectorControlTests
     /// ホストはテーマ（<c>FluentTheme</c> 等）を <c>Application.Styles</c> へ入れる。 資源はアプリの
     /// <c>Resources</c> だけでなくスタイル側にもあるため、どちらにある場合も上限が追随する必要がある。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 中身の幅の上限はテーマのスタイル資源でも解決できる()
     {
         var application = Application.Current;
@@ -492,7 +491,7 @@ public class ColorSelectorControlTests
 
     /// <summary>カラーピッカーが一覧とは別のポップアップで開き、タブの選択を覚えることを検証する。</summary>
     /// <remarks>一覧を閉じたままピッカーだけを開き、次に開くときも前回のピッカー タブから始める。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void カラーピッカーは一覧とは別に開いてタブの選択を覚える()
     {
         var control = CreateControl();
@@ -562,7 +561,7 @@ public class ColorSelectorControlTests
     /// 切替は表示中のタブの中身を作り直す。 タブ定義の列数を更新しないと、表示モードだけが変わって
     /// 中身が元のまま残る。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 一覧の表示を切り替えられる()
     {
         var control = CreateControl();
@@ -588,7 +587,7 @@ public class ColorSelectorControlTests
 
     /// <summary>カスタム タブの色名が入力欄（テキスト部）に出ることを検証する。</summary>
     /// <remarks>色コードだけを見比べなくても、意図した色かどうかが分かる。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void カスタムの色名は入力欄に出る()
     {
         var control = CreateControl();
@@ -610,7 +609,7 @@ public class ColorSelectorControlTests
     /// 標準のコンボボックスは文字しか出せないため、四角を重ねて「■ + 色名」に見せる。<br/>
     /// 文字が四角に重ならないよう、内側の入力欄の左の余白を空ける。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 入力欄の左に現在色の四角を出し文字を右へ寄せる()
     {
         var control = CreateControl();
@@ -627,7 +626,7 @@ public class ColorSelectorControlTests
 
     /// <summary>現在色の四角が選んだ色で塗られ、無効な入力の間は隠れることを検証する。</summary>
     /// <remarks>無効な入力の間も前の色を出すと、その色が選ばれていると誤解される。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 現在色の四角は選んだ色で塗る()
     {
         var control = CreateControl();
@@ -646,7 +645,7 @@ public class ColorSelectorControlTests
     /// <remarks>
     /// 文字単位で色が混ざった範囲を一律にそろえる用途では、値の変更（同じ値では通知されない）だけでは足りない。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 同じ色を選び直しても適用の通知が来る()
     {
         var control = CreateControl();
@@ -674,7 +673,7 @@ public class ColorSelectorControlTests
 
     /// <summary>項目の分類が名前と食い違わないことを検証する。</summary>
     /// <remarks>テーマの色だけが「テーマ:」で始まる（タブの分類と表示名が同じ出所から決まる）。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void テーマの色だけがテーマの接頭辞を持つ()
     {
         var control = CreateControl();
@@ -691,7 +690,7 @@ public class ColorSelectorControlTests
     /// 標準のフライアウトは独自の枠線色・地色を使うため、入力欄と並べると食い違う。
     /// 標準のテンプレートを土台にし、枠線・地色・太さ・角の丸みをコンボボックス側の資源へそろえる。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 一覧の枠線はコンボボックスのドロップダウンへそろえる()
     {
         var control = CreateControl();
@@ -730,7 +729,7 @@ public class ColorSelectorControlTests
 
     /// <summary>表示モードの切替ボタンが幅を固定して区画の中央へ置かれることを検証する（WinUI 3 版と同じ）。</summary>
     /// <remarks>横幅いっぱいへ引き伸ばすと、タブの行と見た目が揃わない。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 表示モードのボタンは中央へ置く()
     {
         var control = CreateControl();
@@ -769,7 +768,7 @@ public class ColorSelectorControlTests
     }
 
     /// <summary>タブの高さが WinUI 3 版と同じサイズ感（25 DIP）であることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void タブの高さはWinUI3と同じ()
     {
         var control = CreateControl();
@@ -795,7 +794,7 @@ public class ColorSelectorControlTests
 
     /// <summary>一覧は入力欄（コンボボックス）の左端を揃えて開くことを検証する。</summary>
     /// <remarks>右端を揃えると、幅の広い一覧が入力欄より左へ大きくずれて見える。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 一覧は左端を揃えて開く()
     {
         var control = CreateControl();
@@ -805,7 +804,7 @@ public class ColorSelectorControlTests
     }
 
     /// <summary>ヘッドレスではネイティブ実装の制約を許容しつつ、一覧の開閉経路を呼べることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 一覧を開閉できる()
     {
         var control = CreateControl();
@@ -839,7 +838,7 @@ public class ColorSelectorControlTests
     /// <remarks>
     /// 選んだ時点の色を保存すると明暗の切替へ追随できない。 識別子を保持し、必要になるたびに解決する。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void テーマの色の識別子はテーマの色へ解決される()
     {
         var control = CreateControl();
@@ -859,7 +858,7 @@ public class ColorSelectorControlTests
 
     /// <summary>色を直接設定したらテーマの識別子が外れることを検証する。</summary>
     /// <remarks>テーマの色を選んだあとに色名を選び直したら、テーマの追随をやめる（識別子が残ると上書きされる）。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 色を直接設定するとテーマの識別子が外れる()
     {
         var control = CreateControl();
@@ -873,7 +872,7 @@ public class ColorSelectorControlTests
 
     /// <summary>テーマの色の識別子から一覧と同じ色が解決されることを検証する。</summary>
     /// <remarks>一覧の表示と解決した色が同じ出所であること（別の表を持つと食い違う）。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void テーマの色の識別子は一覧と同じ色に解決される()
     {
         var control = CreateControl();
@@ -891,7 +890,7 @@ public class ColorSelectorControlTests
     /// 利用側は <see cref="ColorSelectorControl.ThemeColorKeys"/> を設定画面の選択肢や保存値の検証に使う。<br/>
     /// 一覧に並ぶ色と識別子の一覧が食い違うと、保存した識別子が解決できなくなる。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void テーマの色の識別子の一覧は一覧の項目と一致する()
     {
         var control = CreateControl();
@@ -915,7 +914,7 @@ public class ColorSelectorControlTests
     /// <remarks>
     /// コントロールの幅は一覧の幅へ引き継がない。 幅は「内容＋余白」とタブの実寸から決める。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 一覧の幅はコントロールの幅を使わない()
     {
         var control = CreateControl();
@@ -935,7 +934,7 @@ public class ColorSelectorControlTests
     /// <remarks>
     /// 一覧を開くたびに枠が広がると、開閉のたびに周りのレイアウトが動く。 一覧だけを内容に合わせて広げる。
     /// </remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void 内容が広いときも枠の幅は変わらない()
     {
         var control = CreateControl();
@@ -965,7 +964,7 @@ public class ColorSelectorControlTests
 
     /// <summary>カスタム タブと「Picker」タブを個別に隠せることを検証する。</summary>
     /// <remarks>色名の入力とテーマ・色名の一覧だけを使う場面では、余分なタブを出さない。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void カスタムとPickerのタブは個別に隠せる()
     {
         var control = CreateControl();
@@ -981,7 +980,7 @@ public class ColorSelectorControlTests
     }
 
     /// <summary>テーマの色と色名のタブを隠すと、カスタム タブだけになることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 既存のタブは隠せる()
     {
         var control = CreateControl();
@@ -1005,7 +1004,7 @@ public class ColorSelectorControlTests
     }
 
     /// <summary>カスタム タブを複数追加できることを検証する（題名と色を動的に決められる）。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void カスタムタブは複数追加できる()
     {
         var control = CreateControl();
@@ -1023,7 +1022,7 @@ public class ColorSelectorControlTests
     }
 
     /// <summary>Picker タブだけのときは一覧ではなくピッカーを直接開くことを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void Pickerだけなら一覧を開かずピッカーを直接開く()
     {
         var control = CreateControl();
@@ -1043,7 +1042,7 @@ public class ColorSelectorControlTests
     }
 
     /// <summary>代表色と色名の表示モードがタブの並べ方へ反映されることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 代表色と色名の表示モードを切り替えられる()
     {
         var control = CreateControl();
@@ -1059,7 +1058,7 @@ public class ColorSelectorControlTests
     }
 
     /// <summary>中身の無いカスタム タブは表示しないことを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void 空のカスタムタブは表示しない()
     {
         var control = CreateControl();
@@ -1069,7 +1068,7 @@ public class ColorSelectorControlTests
     }
 
     /// <summary>タブが 1 つだけなら題名を隠せることを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void タブが1つなら題名を隠せる()
     {
         var control = CreateControl();
@@ -1090,7 +1089,7 @@ public class ColorSelectorControlTests
 
     /// <summary>タブが 2 つ以上なら題名の設定に関わらずタブを出すことを検証する。</summary>
     /// <remarks>切り替える相手があるときはタブが要る（隠すと片方の一覧へ到達できない）。</remarks>
-    [AvaloniaFact]
+    [Fact]
     internal void タブが2つ以上なら題名を隠さない()
     {
         var control = CreateControl();
@@ -1104,7 +1103,7 @@ public class ColorSelectorControlTests
     }
 
     /// <summary>表示できるタブが 1 つも無ければ一覧を開かないことを検証する。</summary>
-    [AvaloniaFact]
+    [Fact]
     internal void タブが1つも無ければ一覧を開かない()
     {
         var control = CreateControl();
@@ -1159,7 +1158,7 @@ public class ColorSelectorControlTests
     // ログ（Logger プロパティ）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void Log_デフォルトはNullLoggerインスタンス()
     {
         var control = CreateControl();
@@ -1167,7 +1166,7 @@ public class ColorSelectorControlTests
         Assert.Same(NullLogger.Instance, control.Logger);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Log_設定したロガーを返す()
     {
         var control = CreateControl();
@@ -1178,7 +1177,7 @@ public class ColorSelectorControlTests
         Assert.Same(logger, control.Logger);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void Log_nullを設定するとNullLoggerにフォールバックする()
     {
         var control = CreateControl();
@@ -1188,7 +1187,7 @@ public class ColorSelectorControlTests
         Assert.Same(NullLogger.Instance, control.Logger);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void LogPrefix_nullは既定の接頭辞へ戻る()
     {
         var control = CreateControl();
@@ -1203,7 +1202,7 @@ public class ColorSelectorControlTests
     // 依存プロパティのデフォルト値
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void 依存プロパティのデフォルト値が正しい()
     {
         var control = CreateControl();
@@ -1220,7 +1219,7 @@ public class ColorSelectorControlTests
     // 1 つの入力欄としての構造
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void 構造_入力欄は編集できるコンボボックス()
     {
         var control = CreateControl();
@@ -1232,7 +1231,7 @@ public class ColorSelectorControlTests
         Assert.True(combo.IsEditable);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 構造_展開ボタン以外のボタンを持たない()
     {
         var control = CreateControl();
@@ -1246,7 +1245,7 @@ public class ColorSelectorControlTests
     // SelectedColor / バリデーション
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void SelectedColor_有効な色を設定するとエラーにならない()
     {
         var control = CreateControl();
@@ -1259,7 +1258,7 @@ public class ColorSelectorControlTests
         Assert.Null(control.ValidationErrorMessage);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SelectedColor_16進コードを設定するとエラーにならない()
     {
         var control = CreateControl();
@@ -1269,7 +1268,7 @@ public class ColorSelectorControlTests
         Assert.False(control.HasValidationError);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SelectedColor_無効な色を設定するとエラーになる()
     {
         var control = CreateControl();
@@ -1280,7 +1279,7 @@ public class ColorSelectorControlTests
         Assert.Equal("無効な色コードです。", control.ValidationErrorMessage);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SelectedColor_空文字を設定するとエラーにならない()
     {
         var control = CreateControl();
@@ -1291,7 +1290,7 @@ public class ColorSelectorControlTests
         Assert.Null(control.ValidationErrorMessage);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SelectedColor_無効後_有効な値を設定するとエラーが解除される()
     {
         var control = CreateControl();
@@ -1303,7 +1302,7 @@ public class ColorSelectorControlTests
         Assert.Null(control.ValidationErrorMessage);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void SelectedColor_nullを設定すると例外にならない()
     {
         var control = CreateControl();
@@ -1317,7 +1316,7 @@ public class ColorSelectorControlTests
     // 表記（TextFormat）
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void TextFormat_色名と不透明度で表示する()
     {
         var control = CreateControl();
@@ -1328,7 +1327,7 @@ public class ColorSelectorControlTests
         Assert.Equal("Red+50%", TextOf(control).Text);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void TextFormat_カラーコードで表示する()
     {
         var control = CreateControl();
@@ -1343,7 +1342,7 @@ public class ColorSelectorControlTests
     // ツールチップ
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void ツールチップ_色名とカラーコードの2行を出す()
     {
         var control = CreateControl();
@@ -1357,7 +1356,7 @@ public class ColorSelectorControlTests
         Assert.Equal("#80FF0000", lines[1]);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void ツールチップ_入力欄に色名とカラーコードを出す()
     {
         var control = CreateControl();
@@ -1374,7 +1373,7 @@ public class ColorSelectorControlTests
     // 入力欄の編集
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void 入力_有効な色を入力すると保存値へ反映する()
     {
         var control = CreateControl();
@@ -1385,7 +1384,7 @@ public class ColorSelectorControlTests
         Assert.Equal("#FF00FF00", control.SelectedColor);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void 入力_無効な色を入力するとエラーになる()
     {
         var control = CreateControl();
@@ -1395,7 +1394,7 @@ public class ColorSelectorControlTests
         Assert.True(control.HasValidationError);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void LostFocus_無効な色が最終有効値に戻る()
     {
         var control = CreateControl();
@@ -1410,7 +1409,7 @@ public class ColorSelectorControlTests
         Assert.False(control.HasValidationError);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void LostFocus_有効な色の場合はそのまま維持される()
     {
         var control = CreateControl();
@@ -1427,7 +1426,7 @@ public class ColorSelectorControlTests
     // バリデーションの強調
     // ====================================================================
 
-    [AvaloniaFact]
+    [Fact]
     internal void HighlightBorderOnError_エラー時にvalidationErrorクラスが設定される()
     {
         var control = CreateControl();
@@ -1438,7 +1437,7 @@ public class ColorSelectorControlTests
         Assert.Contains(":error", TextOf(control).Classes);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void HighlightBorderOnError_エラーでなければvalidationErrorクラスは設定されない()
     {
         var control = CreateControl();
@@ -1449,7 +1448,7 @@ public class ColorSelectorControlTests
         Assert.DoesNotContain(":error", TextOf(control).Classes);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void HighlightBorderOnError_falseではエラーでもvalidationErrorクラスは設定されない()
     {
         var control = CreateControl();
@@ -1461,7 +1460,7 @@ public class ColorSelectorControlTests
     }
 
 
-    [AvaloniaFact]
+    [Fact]
     internal void TextFontSize変更で入力欄の文字サイズが変わる()
     {
         var control = CreateControl();
@@ -1471,7 +1470,7 @@ public class ColorSelectorControlTests
         Assert.Equal(18d, TextOf(control).FontSize);
     }
 
-    [AvaloniaFact]
+    [Fact]
     internal void TextFontSize_NaNで親の文字サイズを継承する()
     {
         var control = CreateControl();
