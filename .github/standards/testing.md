@@ -5,7 +5,7 @@
 
 ## 1. フレームワークと構成
 
-- **xUnit v3 系**（`xunit.v3` + `xunit.runner.visualstudio` + `Microsoft.NET.Test.Sdk`）を使う。
+- **xUnit v4 + Microsoft Testing Platform（MTP）** を使う（`xunit.v3` パッケージの 4 系を使用する。 VSTest のアダプターと `Microsoft.NET.Test.Sdk` は使わない）。
 - **日常の UnitTest は `<ソリューション フォルダ>/<プロジェクト フォルダ>/tests/` に置き、`.csproj` は `<ソリューション フォルダ>/<プロジェクト フォルダ>/tests/<プロジェクト名>.Tests.csproj` とする**。
 - **UI 操作テストは `<ソリューション フォルダ>/<プロジェクト フォルダ>/uitests/` に置き、`.csproj` は `<プロジェクト名>.UiTests.csproj` とする**。 手動確認書（`SPEC_ManualTest.md`）も同じ `uitests/` に置く（[`documentation.md`](documentation.md)）。
 - **テスト プロジェクトは `InternalsVisibleTo` で `internal` 型を検証できるようにする**（対象アセンブリ側の `.csproj` に記載する）。
@@ -17,7 +17,7 @@
 
 `uitests/` へ置く判定（**1 つでも当てはまれば `uitests/`**）:
 
-- `[AvaloniaFact]` / `[AvaloniaTheory]` を使う（Avalonia のヘッドレス プラットフォームを起動する）。
+- `[Fact]` / `[Theory]` を使い、Avalonia のヘッドレス プラットフォームへテスト本体を送る（MTP 用のカスタムフレームワークが `Avalonia.Headless` のセッションへディスパッチする）。
 - コントロールを描画面へ描く、または画素を読む（`PaintTo` / `TestCanvas` / フレームバッファ）。
 - マウス・ポインタ・キーの入力を組み立てる、または模擬する（`Pointer*EventArgs` / `MouseEventArgs` / `KeyEventArgs` / `RaiseEvent`）。
 - UI フレームワークのメッセージ ループ・`Dispatcher`・ウィンドウ表示を必要とする。
@@ -37,7 +37,7 @@
 | 対象 | 可視性 | 理由 |
 | --- | --- | --- |
 | テスト クラス | **`public`** | xUnit の要件（`xUnit1000`。 `internal` にするとビルドが失敗する） |
-| **テスト メソッド** | **`internal`** | **テスト アセンブリの公開面を作らない**（xUnit v3 はテスト メソッドの `public` を要求しない。 `public` にすると CS1591（公開メンバーのドキュメントコメント未記載）がビルドで出るため、**`internal` が唯一の現実的な選択**になる） |
+| **テスト メソッド** | **`internal`** | **テスト アセンブリの公開面を作らない**（xUnit v4 はテスト メソッドの `public` を要求しない。 `public` にすると CS1591（公開メンバーのドキュメントコメント未記載）がビルドで出るため、**`internal` が唯一の現実的な選択**になる） |
 | テストのヘルパー型（`TestHelper` / スパイ / `IAsyncLifetime` の実装など） | 実装が要する最小の可視性 | インターフェース実装は `public` のままにする（テスト クラスが `public` のため） |
 
 - **テスト メソッドを `internal` にしても検出・実行される**（実測: `--list-tests` に現れ、実行件数も変わらない。 全件が合格）。 xUnit のアナライザーも公開を要求しない（クラスだけが対象。 `xUnit1013` は「テストでない公開メソッド」への指摘であり、`internal` 化はこれを増やさない）。
@@ -93,10 +93,10 @@
 **UI フレームワークの実行時を必要とするテストは `uitests/` へ置く**（§1）。 判定は「UI フレームワークの実行時を必要とするか」だけで行う（並列実行の都合で分けない）。
 
 - **UI 初期化が不要な層（コア・提示層）は `[Fact]` / `[Theory]` で並列実行する**（`tests/`）。 コントロールのロジックを UI の実行時から切り離し、**`internal static` の純粋関数として検証できる形にする**（テスト可能性のための構成変更は許容する。 §8）。
-- **UI を持つ層のテストはテスト フレームワークのヘッドレス機構を使う**（Avalonia は `Avalonia.Headless.XUnit` の `[AvaloniaFact]` / `[AvaloniaTheory]`）。 これらは `uitests/` に置く。
+- **UI を持つ層のテストはテスト フレームワークのヘッドレス機構を使う**（Avalonia は `Avalonia.Headless` のセッションへ `[Fact]` / `[Theory]` をディスパッチするカスタムフレームワークを使う）。 これらは `uitests/` に置く。
 - **ヘッドレスの制約を受け入れる**（描画結果のピクセルを読めない場合がある。 検証可能な範囲を明示し、代替の検証を選ぶ）。
 - 並列実行が競合する場合は `xunit.runner.json` をテスト プロジェクトへ置く（実測: 並列の競合を避ける 8 テスト プロジェクトが `parallelizeAssembly: false` / `parallelizeTestCollections: true` を指定している。 アセンブリ間は直列、同一アセンブリ内のコレクションは並列）。
-- **ヘッドレス（`[AvaloniaFact]`）を使うテストクラスはコレクションへ入れ、そのコレクションの並列実行を無効化する**（実測: `[CollectionDefinition("AvaloniaHeadless", DisableParallelization = true)]`）。 Avalonia ヘッドレスは `Dispatcher.UIThread` を共有するため、並列実行するとクリーンアップ時に競合する。 純粋なロジックのテストはコレクションに属させず並列実行を維持する（`tests/`）。
+- **ヘッドレスを使うテストクラスはコレクションへ入れ、そのコレクションの並列実行を無効化する**（実測: `[CollectionDefinition("AvaloniaHeadless", DisableParallelization = true)]`）。 Avalonia ヘッドレスは `Dispatcher.UIThread` を共有するため、並列実行するとクリーンアップ時に競合する。 純粋なロジックのテストはコレクションに属させず並列実行を維持する（`tests/`）。
 - **UI 操作テストは入力の模擬（`RaiseEvent` / `Pointer*EventArgs`）と描画面（`TestCanvas` / `PaintTo`）を使ってよい**（`uitests/` に限る）。 `tests/` では入力の模擬を使わない。
 
 ## 7. テストの書き方
@@ -115,9 +115,9 @@
 実行コマンドと合否基準は リポジトリの [`検証手順.md`](../検証手順.md) が定める（本ドキュメントは重複記載しない）。 集計時の注意だけを次に示す。
 
 - **件数の集計は `[regex]::Matches` で全行を合算する**（出力は折り返され、並列実行で複数プロジェクトの結果が 1 行に連結される）。
-- **プロジェクト単体の件数**は `dotnet test <csproj> --list-tests` をクラス別に集計する（`[Theory]` の展開数を含むケース数）。
+- **プロジェクト単体の件数**はテスト exe を `-list tests -noLogo -noColor` で実行し、クラス別に集計する（`[Theory]` の展開数を含むケース数）。
 - **アプリを実行したままテストを実行しない**（出力 DLL がロックされ、対象プロジェクトが静かにスキップされて件数が減る）。
-- **カバレッジは `.github/verify/verify.ps1 -Coverage` で取得する**（`dotnet test --coverage` は本リポジトリの VSTest 構成では使えない。 `--collect:"XPlat Code Coverage"`（coverlet）を使う）。 **カバレッジは合否に含めない**（参考値。 生成コードは集計から除く）。
+- **カバレッジは `.github/verify/verify.ps1 -Coverage` で取得する**（MTP の `--coverage` と `Microsoft.Testing.Extensions.CodeCoverage` を使う）。 **カバレッジは合否に含めない**（参考値。 生成コードは集計から除く）。
 - **Release 構成でも同じ件数で全件合格しなければならない**（`-Configuration Release`。 構成による差は「テストが静かにスキップされている」サインである）。
 
 ## 関連ドキュメント
