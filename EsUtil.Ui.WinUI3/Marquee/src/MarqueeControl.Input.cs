@@ -130,8 +130,8 @@ public sealed partial class MarqueeControl
     private void OnPointerReleased(object sender, PointerRoutedEventArgs e)
     {
         e.Handled = true;
-        _marquee.HandlePointerReleased(ToSource(e.GetCurrentPoint(this).Position));
         _activePointer = null;
+        _marquee.HandlePointerReleased(ToSource(e.GetCurrentPoint(this).Position));
     }
 
     /// <summary>ポインター キャプチャを失ったときにドラッグを終了する。</summary>
@@ -143,6 +143,11 @@ public sealed partial class MarqueeControl
     /// </remarks>
     private void OnPointerCaptureLost(object sender, PointerRoutedEventArgs e)
     {
+        if (_activePointer is null)
+        {
+            return;
+        }
+
         _activePointer = null;
         _marquee.HandlePointerReleased(ToSource(e.GetCurrentPoint(this).Position));
     }
@@ -154,6 +159,11 @@ public sealed partial class MarqueeControl
     private void OnPointerCanceled(object sender, PointerRoutedEventArgs e)
     {
         e.Handled = true;
+        if (_activePointer is null)
+        {
+            return;
+        }
+
         _activePointer = null;
         _marquee.HandlePointerReleased(ToSource(e.GetCurrentPoint(this).Position));
     }
