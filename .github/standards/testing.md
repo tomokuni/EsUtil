@@ -5,7 +5,7 @@
 
 ## 1. フレームワークと構成
 
-- **xUnit v4 + Microsoft Testing Platform（MTP）** を使う（`xunit.v3` パッケージの 4 系を使用する。 VSTest のアダプターと `Microsoft.NET.Test.Sdk` は使わない）。
+- **xUnit v3 の 4 系 + Microsoft Testing Platform（MTP）** を使う（`xunit.v3` パッケージを使用する。 VSTest のアダプターと `Microsoft.NET.Test.Sdk` は使わない）。
 - **日常の UnitTest は `<ソリューション フォルダ>/<プロジェクト フォルダ>/tests/` に置き、`.csproj` は `<ソリューション フォルダ>/<プロジェクト フォルダ>/tests/<プロジェクト名>.Tests.csproj` とする**。
 - **UI 操作テストは `<ソリューション フォルダ>/<プロジェクト フォルダ>/uitests/` に置き、`.csproj` は `<プロジェクト名>.UiTests.csproj` とする**。 手動確認書（`SPEC_ManualTest.md`）も同じ `uitests/` に置く（[`documentation.md`](documentation.md)）。
 - **テスト プロジェクトは `InternalsVisibleTo` で `internal` 型を検証できるようにする**（対象アセンブリ側の `.csproj` に記載する）。
@@ -37,7 +37,7 @@
 | 対象 | 可視性 | 理由 |
 | --- | --- | --- |
 | テスト クラス | **`public`** | xUnit の要件（`xUnit1000`。 `internal` にするとビルドが失敗する） |
-| **テスト メソッド** | **`internal`** | **テスト アセンブリの公開面を作らない**（xUnit v4 はテスト メソッドの `public` を要求しない。 `public` にすると CS1591（公開メンバーのドキュメントコメント未記載）がビルドで出るため、**`internal` が唯一の現実的な選択**になる） |
+| **テスト メソッド** | **`internal`** | **テスト アセンブリの公開面を作らない**（xUnit v3 はテスト メソッドの `public` を要求しない。 `public` にすると CS1591（公開メンバーのドキュメントコメント未記載）がビルドで出るため、**`internal` が唯一の現実的な選択**になる） |
 | テストのヘルパー型（`TestHelper` / スパイ / `IAsyncLifetime` の実装など） | 実装が要する最小の可視性 | インターフェース実装は `public` のままにする（テスト クラスが `public` のため） |
 
 - **テスト メソッドを `internal` にしても検出・実行される**（実測: `--list-tests` に現れ、実行件数も変わらない。 全件が合格）。 xUnit のアナライザーも公開を要求しない（クラスだけが対象。 `xUnit1013` は「テストでない公開メソッド」への指摘であり、`internal` 化はこれを増やさない）。
