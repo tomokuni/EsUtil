@@ -25,7 +25,7 @@
 | 対象フレームワーク | `net10.0-windows10.0.17763.0` |
 | 参照 | `EsUtil.Feature.StyledText.Core` / `EsUtil.Platform.Core` / 同一 UI の `Interop`（色の変換とブラシのキャッシュ） / `EsUtil.Ui.AvaloniaUI.ColorSelector`（書式バーの色の選択） |
 | 描画 | Avalonia の `DrawingContext`（`FormattedText`） |
-| テスト | xUnit v4 + MTP（Avalonia ヘッドレス） |
+| テスト | xUnit v3 + MTP（Avalonia ヘッドレス） |
 
 ## 3. アーキテクチャ
 

@@ -297,7 +297,7 @@
     {
       "id": "testFilter",
       "type": "promptString",
-      "description": "xUnit v4 クラス フィルタ（例: EsUtil.Feature.Loupe.Tests.LoupePresenterTests）",
+      "description": "xUnit v3 クラス フィルタ（例: EsUtil.Feature.Loupe.Tests.LoupePresenterTests）",
       "default": "EsUtil.Feature.Loupe.Tests.LoupePresenterTests"
     }
   ]

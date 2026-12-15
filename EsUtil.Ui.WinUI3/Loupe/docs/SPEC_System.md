@@ -44,7 +44,7 @@ WinUI 3 固有の実装は次の 3 点です。
 | 表示（拡大画像） | XAML の画像要素（`LoupeImageView`。 面の画素を `LoupeImageSampler` で最近傍のまま切り出し、`WriteableBitmap` へ書く） |
 | プロパティ | CLR プロパティ（依存関係プロパティではない。 §8 を参照） |
 | ログ | `Microsoft.Extensions.Logging.Abstractions`（`LoggerMessage` ソース生成） |
-| テスト | xUnit v4 + MTP（`dotnet test`。 実行可能なテスト プロジェクト） |
+| テスト | xUnit v3 + MTP（`dotnet test`。 実行可能なテスト プロジェクト） |
 
 ## 3. アーキテクチャ
 

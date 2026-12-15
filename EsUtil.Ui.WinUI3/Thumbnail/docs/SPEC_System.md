@@ -34,7 +34,7 @@ WinUI 3 版のサムネイル一覧コントロールの構造・依存・設計
 | UI フレームワーク | WinUI 3（Windows App SDK。 `Grid` / `ScrollViewer` / `Panel`） |
 | 表示 | XAML の要素（`Rectangle` / `Image`） |
 | 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `Microsoft.WindowsAppSDK` |
-| テスト | xUnit v4 + MTP（`EsUtil.Ui.WinUI3.Thumbnail.Tests`。 ログ定義と影の描画手順を検証する。 コントロールは XAML の初期化を必要とするため配布物の起動で確認する） |
+| テスト | xUnit v3 + MTP（`EsUtil.Ui.WinUI3.Thumbnail.Tests`。 ログ定義と影の描画手順を検証する。 コントロールは XAML の初期化を必要とするため配布物の起動で確認する） |
 
 ## 3. アーキテクチャ
 

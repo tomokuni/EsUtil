@@ -28,7 +28,7 @@ Avalonia UI のパネルとして、複数列の配置を要素へ反映する�
 | 対象フレームワーク | `net10.0-windows10.0.17763.0` |
 | UI フレームワーク | Avalonia UI 12.1.4 |
 | 配置の計算 | `EsUtil.Feature.ColumnPacking.Core`（プロジェクト参照） |
-| テスト | xUnit v4 + MTP（`tests/`）。 画面のランタイムを要する部分はサンプルで確認する |
+| テスト | xUnit v3 + MTP（`tests/`）。 画面のランタイムを要する部分はサンプルで確認する |
 | Native AOT | `IsAotCompatible=true`（解析警告 0 件をビルドで検査） |
 
 ## 3. アーキテクチャ

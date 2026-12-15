@@ -96,7 +96,7 @@ control.Plan = presenter.ResolveDrawPlan();
 
 ## 5. テスト
 
-`uitests/` の xUnit v4 + MTP で、実際に描いた画素を読み取って検証します（行の位置だけが塗られること・選択の色・文字が描かれること）。
+`uitests/` の xUnit v3 + MTP で、実際に描いた画素を読み取って検証します（行の位置だけが塗られること・選択の色・文字が描かれること）。
 
 ```powershell
 dotnet test --project EsUtil.Ui.AvaloniaUI/TextRecognition/uitests/EsUtil.Ui.AvaloniaUI.TextRecognition.UiTests.csproj

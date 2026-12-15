@@ -792,6 +792,10 @@ public class ColorSelectorControlTests
 
         control.SelectedColor = "#80DC2626";
         Assert.Equal("枠線の赤+50%", control.TextEditor.Text);
+
+        // 不透明度 100% の保存値では、色名だけを表示し「+100%」を付けない。
+        control.SelectedColor = "#FFDC2626";
+        Assert.Equal("枠線の赤", control.TextEditor.Text);
     }
 
     /// <summary>入力欄の左に現在色の四角を出し、文字をその右から始めることを検証する。</summary>

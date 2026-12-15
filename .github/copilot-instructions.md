@@ -16,7 +16,7 @@
 | --- | --- |
 | コーディング（設計原則・記述スタイル・型設計・性能・非同期/UI・コメント・文章作法） | 汎用: [`standards/coding.md`](standards/coding.md) / 固有: [`コーディング規約.md`](コーディング規約.md) |
 | 命名（名前空間・フォルダ・ファイル・型・メンバー・ログ名・テスト名・用語） | 汎用: [`standards/naming.md`](standards/naming.md) / 固有: [`命名規約.md`](命名規約.md) |
-| テスト（xUnit v4・Microsoft Testing Platform・構造・網羅・ヘルパー・実行） | 汎用: [`standards/testing.md`](standards/testing.md) / 固有: [`テスト規約.md`](テスト規約.md) |
+| テスト（xUnit v3 の 4 系・Microsoft Testing Platform・構造・網羅・ヘルパー・実行） | 汎用: [`standards/testing.md`](standards/testing.md) / 固有: [`テスト規約.md`](テスト規約.md) |
 | ログ（レベル・接頭辞・所有者・書式・定義） | 汎用: [`standards/logging.md`](standards/logging.md) / 固有: [`ログ規約.md`](ログ規約.md) |
 | ドキュメント（README / SPEC_API / SPEC_System の役割・配置・更新・記載範囲） | 汎用: [`standards/documentation.md`](standards/documentation.md) / 固有: [`ドキュメント規約.md`](ドキュメント規約.md) |
 | 依存関係（パッケージ参照の許可範囲・層構造） | [`依存関係.md`](依存関係.md) |
@@ -34,7 +34,7 @@
 ## 3. GitHub Copilot の動作に関する指示
 
 - 回答は日本語で行う。
-- GitHub に Pull Request は行わない。
+- GitHub 操作の許可範囲は [`コミット規約.md`](コミット規約.md) と [`リリース規約.md`](リリース規約.md) が所有する。
 - ファイルや出力を生成・編集する場合、文字コードは UTF-8（BOM なし）を使う。
 - C# / .NET の専門家の視点で回答する。
 - **提案が複数ある場合は、おすすめ順で並べて提示する**。

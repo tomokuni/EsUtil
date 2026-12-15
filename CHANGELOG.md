@@ -5,12 +5,19 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 0.13.3（2026-12-15）
+
+### 修正
+
+- **過去の障害を再発防止テストへ固定しました**。 MewUI の不透明度表示と複数列の項目再構築を回帰テストで検証し、手動確認項目を実画面・UnitTest・UIUnitTestへ再分類しました。
+- **テストとリリースの検証経路を揃えました**。 UnitTest と UIUnitTest の判定基準、検証スクリプト、リリース前の手順を規約へ反映しました。
+
 ## 0.13.2（2026-12-14）
 
 ### 変更
 
 - **Aprillz.MewUI 系の依存パッケージを 0.23.0へ更新しました**。 `Aprillz.MewUI.Windows` / `Aprillz.MewUI.Core` / `Aprillz.MewUI.Backend.Gdi` を同じ版へ揃え、MewUI関連のロックと公開パッケージを再解決します。
-- **テスト基盤を xUnit v4 と Microsoft Testing Platformへ移行しました**。
+- **テスト基盤を xUnit v3 と Microsoft Testing Platformへ移行しました**。
 - **リポジトリ規約を汎用と EsUtil 固有へ分離し、リリースと検証の規約を独立させました**。
 
 ## 0.13.1（2026-12-14）
