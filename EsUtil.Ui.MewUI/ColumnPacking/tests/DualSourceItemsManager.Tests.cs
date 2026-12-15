@@ -1,3 +1,4 @@
+using Aprillz.MewUI.Controls;
 using Xunit;
 
 namespace EsUtil.Ui.MewUI.ColumnPacking.Tests;
@@ -61,4 +62,53 @@ public class DualSourceItemsManagerTests
     [Fact]
     internal void GenerateElements_項目がnullなら空()
         => Assert.Empty(new DualSourceItemsManager().GenerateElements(null, null));
+
+    /// <summary>直接の子を保存した後に別の呼び出しで上書きしない。</summary>
+    [Fact]
+    internal void SaveDirectChildItems_最初の内容だけを保存する()
+    {
+        var manager = new DualSourceItemsManager();
+        var first = new Grid();
+        var second = new Grid();
+
+        manager.SaveDirectChildItems([first]);
+        manager.SaveDirectChildItems([second]);
+
+        var direct = Assert.Single(manager.DirectChildItems);
+        Assert.Same(first, direct);
+    }
+
+    /// <summary>ItemsSource を先に置く既定順序を固定する。</summary>
+    [Fact]
+    internal void RebuildChildren_ItemsSourceFirstがtrueならデータ要素を先に置く()
+    {
+        var manager = new DualSourceItemsManager();
+        var direct = new Grid();
+        var data = new Grid();
+        var target = new Grid();
+
+        manager.SaveDirectChildItems([direct]);
+        manager.RebuildChildren(target, [data]);
+
+        Assert.Equal(2, target.Count);
+        Assert.Same(data, target[0]);
+        Assert.Same(direct, target[1]);
+    }
+
+    /// <summary>直接の子を先に置く設定を固定する。</summary>
+    [Fact]
+    internal void RebuildChildren_ItemsSourceFirstがfalseなら直接の子を先に置く()
+    {
+        var manager = new DualSourceItemsManager { ItemsSourceFirst = false };
+        var direct = new Grid();
+        var data = new Grid();
+        var target = new Grid();
+
+        manager.SaveDirectChildItems([direct]);
+        manager.RebuildChildren(target, [data]);
+
+        Assert.Equal(2, target.Count);
+        Assert.Same(direct, target[0]);
+        Assert.Same(data, target[1]);
+    }
 }
