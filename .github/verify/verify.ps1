@@ -592,6 +592,13 @@ if (-not $SkipTests) {
     # 内部で並列に走るため、重ねても短くならず、プロセス起動と CPU の取り合いで遅くなる（実測 2026-10-27:
     # 直列 14 秒 / 並列 17 秒）。 CI はソリューションごとにジョブを分けて並列にする（build.yml）。
     foreach ($sln in $Solution) {
+        if ($UiTests) {
+            $solutionPath = Join-Path $repoRoot $sln
+            $solutionText = if (Test-Path -LiteralPath $solutionPath) { Get-Text $solutionPath } else { '' }
+            if ($solutionText -notmatch 'UiTests\.csproj') {
+                continue
+            }
+        }
         $testArgs = @('test', '--solution', $sln, '-c', $Configuration, '--no-build')
         $testArgs += if ($UiTests) { @('--filter-trait', 'Category=UI') } else { @('--filter-not-trait', 'Category=UI') }
         if ($Coverage) {
