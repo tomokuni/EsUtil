@@ -60,7 +60,7 @@ var plan = presenter.ResolveDrawPlan(layout, index, text, selectedIndex, hovered
 
 ## 5. テスト
 
-`tests/`（xUnit v4 + MTP）。 折り返しの列数・下端揃え・当たり判定・可視範囲・縦横比の高さと、単一選択の規則（範囲外は解除・同値は通知しない）・選択のログを検証します。
+`tests/`（xUnit v3 + MTP）。 折り返しの列数・下端揃え・当たり判定・可視範囲・縦横比の高さと、単一選択の規則（範囲外は解除・同値は通知しない）・選択のログを検証します。
 手順は [`.github/検証規約.md`](../../.github/検証規約.md)。
 
 ## 6. ログ

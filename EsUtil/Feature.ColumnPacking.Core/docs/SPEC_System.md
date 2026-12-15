@@ -27,7 +27,7 @@
 | --- | --- |
 | 対象フレームワーク | `net10.0-windows10.0.17763.0` |
 | 言語 | C# 14（拡張メンバー `extension` ブロック、`field` キーワード、コレクション式） |
-| テスト | xUnit v4 + MTP（`tests/`） |
+| テスト | xUnit v3 + MTP（`tests/`） |
 | ログ | なし（計算層のため。 呼び出し側が結果を記録する） |
 | Native AOT | `IsAotCompatible=true`（解析警告 0 件をビルドで検査） |
 

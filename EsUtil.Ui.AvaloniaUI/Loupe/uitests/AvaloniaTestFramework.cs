@@ -6,12 +6,12 @@ using Xunit.v3;
 
 namespace EsUtil.Ui.AvaloniaUI.Loupe.Tests;
 
-/// <summary>xUnit v4のテスト本体をAvaloniaヘッドレスのUIスレッドへ送るテストフレームワーク。</summary>
+/// <summary>xUnit v3のテスト本体をAvaloniaヘッドレスのUIスレッドへ送るテストフレームワーク。</summary>
 public sealed class AvaloniaTestFramework : XunitTestFramework
 {
     /// <summary>Avaloniaヘッドレス用のテストフレームワークを初期化する。</summary>
     public AvaloniaTestFramework()
-        : base("Avalonia Headless xUnit v4")
+        : base("Avalonia Headless xUnit v3")
     {
     }
 

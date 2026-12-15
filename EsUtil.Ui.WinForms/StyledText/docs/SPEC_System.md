@@ -25,7 +25,7 @@
 | 対象フレームワーク | `net10.0-windows10.0.17763.0` |
 | 参照 | `EsUtil.Feature.StyledText.Core` / `EsUtil.Platform.Core` |
 | 描画 | GDI+ |
-| テスト | xUnit v4 + MTP |
+| テスト | xUnit v3 + MTP |
 
 ## 3. アーキテクチャ
 

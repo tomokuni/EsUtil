@@ -44,7 +44,7 @@
 | **ターゲットフレームワーク** | net10.0-windows10.0.17763.0 |
 | **ビルドツール** | MSBuild / .NET SDK 10.0 |
 | **ログ** | Microsoft.Extensions.Logging（LoggerMessage ソース生成） |
-| **テスト** | xUnit v4 + MTP / Avalonia ヘッドレス |
+| **テスト** | xUnit v3 + MTP / Avalonia ヘッドレス |
 | **依存プロジェクト** | `EsUtil.Feature.Loupe.Core`（UI 非依存の計算ロジック）/ `EsUtil.Feature.Loupe.Core`（描画の手順・ラベル計画）/ `EsUtil.Platform.Core`（コア型）。 製品固有のプラットフォーム層（`Platform.*`）は参照せず、使う変換・描画ヘルパーを `src/Internal/` へ複製して持つ（[`.github/依存関係.md`](../../../.github/依存関係.md) §4.1） |
 
 ## 3. アーキテクチャ

@@ -100,7 +100,7 @@ var result = await recognizer.RecognizeAsync(image, availability.Languages[0], c
 
 ## 6. テスト
 
-`tests/` の xUnit v4 + MTP で検証します。
+`tests/` の xUnit v3 + MTP で検証します。
 
 ```powershell
 dotnet test --project EsUtil/Feature.TextRecognition.RapidOcr/tests/EsUtil.Feature.TextRecognition.RapidOcr.Tests.csproj

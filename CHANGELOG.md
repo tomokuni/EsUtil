@@ -17,7 +17,7 @@
 ### 変更
 
 - **Aprillz.MewUI 系の依存パッケージを 0.23.0へ更新しました**。 `Aprillz.MewUI.Windows` / `Aprillz.MewUI.Core` / `Aprillz.MewUI.Backend.Gdi` を同じ版へ揃え、MewUI関連のロックと公開パッケージを再解決します。
-- **テスト基盤を xUnit v4 と Microsoft Testing Platformへ移行しました**。
+- **テスト基盤を xUnit v3 と Microsoft Testing Platformへ移行しました**。
 - **リポジトリ規約を汎用と EsUtil 固有へ分離し、リリースと検証の規約を独立させました**。
 
 ## 0.13.1（2026-12-14）

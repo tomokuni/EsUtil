@@ -122,7 +122,7 @@ editor.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 | --- | --- |
 | `src/` | コントロール本体 |
 | `sample/` | 操作を確認できるサンプル |
-| `uitests/` | UI 操作テスト（xUnit v4 + MTP・Avalonia ヘッドレス）と手動確認書 |
+| `uitests/` | UI 操作テスト（xUnit v3 + MTP・Avalonia ヘッドレス）と手動確認書 |
 | `docs/` | API リファレンスとシステム仕様書 |
 
 ## 13. テスト

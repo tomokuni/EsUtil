@@ -27,7 +27,7 @@
 | 対象フレームワーク | `net10.0-windows10.0.17763.0` |
 | 参照 | `EsUtil.Platform.Core`（値型とエラー境界）と `EsUtil.Feature.StyledText.Core`（文字の書式と行の計算）。 UI フレームワークには依存しない |
 | シリアル化 | `System.Text.Json` のソース生成（Native AOT / トリミング対応）。 反射を使わない |
-| テスト | xUnit v4 + MTP（`EsUtil.Feature.Annotation.Core.Tests`） |
+| テスト | xUnit v3 + MTP（`EsUtil.Feature.Annotation.Core.Tests`） |
 
 ## 3. アーキテクチャ
 

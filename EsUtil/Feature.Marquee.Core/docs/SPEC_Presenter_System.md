@@ -35,7 +35,7 @@
 | 言語 | C# 14（`Nullable` 有効・`ImplicitUsings` 有効） |
 | ルート名前空間 | `EsUtil.Feature.Marquee`（**公開面はすべてここに属する**。 ファサードと、ファサードのメンバーの型（`MarqueeDrawPlan` / `MarqueeDrawLayer` / `MarqueeAppearance` / `MarqueeLabelPlacement`））。 `internal` の型だけが層フォルダ `src/Presenter/` の配下（`EsUtil.Feature.Marquee.Presenter.Drawing`）に残る（ログ定義は `src/Logging/` の `EsUtil.Feature.Marquee.Logging`） |
 | ドキュメント生成 | `GenerateDocumentationFile` 有効（生成した XML はパッケージへ同封する） |
-| テスト | xUnit v4 + MTP（UI 初期化不要。 `InternalsVisibleTo` で `internal` を検証する） |
+| テスト | xUnit v3 + MTP（UI 初期化不要。 `InternalsVisibleTo` で `internal` を検証する） |
 | 依存 | UI フレームワークを一切参照しない。 直接依存は同一アセンブリのコア・`EsUtil.Platform.Core`・`Microsoft.Extensions.Logging.Abstractions` |
 
 ## 3. アーキテクチャ

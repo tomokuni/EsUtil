@@ -28,7 +28,7 @@
 | 参照 | `EsUtil.Platform.Core` のみ（値型とエラー境界）。 UI フレームワークには依存しない |
 | 文字の実寸 | UI から `Func<string, TextStyle, EsSize>` として受け取る（本層は測り方を持たない） |
 | 書記素クラスタ | `System.Globalization.StringInfo`（サロゲート ペア・結合文字を 1 つの単位として扱う） |
-| テスト | xUnit v4 + MTP（`EsUtil.Feature.StyledText.Core.Tests`） |
+| テスト | xUnit v3 + MTP（`EsUtil.Feature.StyledText.Core.Tests`） |
 
 ## 3. アーキテクチャ
 

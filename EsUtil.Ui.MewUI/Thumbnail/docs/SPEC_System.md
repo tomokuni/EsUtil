@@ -34,7 +34,7 @@ MewUI 版のサムネイル一覧コントロールの構造・依存・設計�
 | UI フレームワーク | MewUI（`Panel` / `ScrollViewer` / `Control.OnRender`）。 **バージョンは固定**（API が安定化中（0.x）のため） |
 | 描画 | フレームワーク標準（`IGraphicsContext`。 `Aprillz.MewUI.Core`） |
 | 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `Aprillz.MewUI.Core` |
-| テスト | xUnit v4 + MTP（`EsUtil.Ui.MewUI.Thumbnail.Tests`。 公開 API とログを検証する） |
+| テスト | xUnit v3 + MTP（`EsUtil.Ui.MewUI.Thumbnail.Tests`。 公開 API とログを検証する） |
 
 ## 3. アーキテクチャ
 
