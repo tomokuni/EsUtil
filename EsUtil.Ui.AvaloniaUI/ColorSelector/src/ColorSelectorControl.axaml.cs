@@ -1408,7 +1408,13 @@ public sealed partial class ColorSelectorControl : UserControl
             if (string.Equals(tab.Key, "representative", StringComparison.Ordinal))
             {
                 _representativeViewMode = mode;
-                tabs[index] = new ColorSelectorTabSpec(tab.Title, tab.Key, isGrid ? TileSwatchColumns : 0, tab.Items);
+                tabs[index] = new ColorSelectorTabSpec(
+                    tab.Title,
+                    tab.Key,
+                    isGrid ? tab.HasRows ? tab.GridColumns : TileSwatchColumns : 0,
+                    tab.Items,
+                    tab.IsPicker,
+                    tab.Rows);
             }
             else if (string.Equals(tab.Key, "named", StringComparison.Ordinal))
             {
@@ -1420,9 +1426,10 @@ public sealed partial class ColorSelectorControl : UserControl
                 tabs[index] = new ColorSelectorTabSpec(
                     tab.Title,
                     tab.Key,
-                    isGrid ? tab.Columns > 0 ? tab.Columns : 8 : 0,
+                    isGrid ? tab.Columns > 0 ? tab.Columns : tab.HasRows ? tab.GridColumns : 8 : 0,
                     tab.Items,
-                    tab.IsPicker);
+                    tab.IsPicker,
+                    tab.Rows);
             }
             else
             {
@@ -1619,7 +1626,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
             width = tab.IsList
                 ? Math.Max(width, MeasureWidestRow(tab.Items) + ListChromeWidth)
-                : Math.Max(width, SwatchCellSize * tab.Columns);
+                : Math.Max(width, SwatchCellSize * tab.GridColumns);
         }
 
         var maxWidth = ResolveMaxContentWidth();
@@ -1684,12 +1691,35 @@ public sealed partial class ColorSelectorControl : UserControl
     /// </remarks>
     private Control CreateSwatchGrid(ColorSelectorTabSpec tab, Flyout flyout, double width)
     {
+        var columns = Math.Max(1, tab.GridColumns);
+        var gridWidth = Math.Min(SwatchCellSize * columns, width);
+        if (tab.HasRows)
+        {
+            var rows = new StackPanel
+            {
+                Orientation = Avalonia.Layout.Orientation.Vertical,
+                Width = gridWidth,
+            };
+            foreach (var rowItems in tab.GridRows)
+            {
+                var row = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal };
+                foreach (var item in rowItems)
+                {
+                    row.Children.Add(CreateSwatch(item, flyout));
+                }
+
+                rows.Children.Add(row);
+            }
+
+            return rows;
+        }
+
         var grid = new WrapPanel
         {
             Orientation = Avalonia.Layout.Orientation.Horizontal,
             ItemWidth = SwatchCellSize,
             ItemHeight = SwatchCellSize,
-            Width = Math.Min(SwatchCellSize * Math.Max(1, tab.Columns), width),
+            Width = gridWidth,
         };
 
         foreach (var item in tab.Items)
@@ -1767,7 +1797,46 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             foreach (var custom in CustomTabs)
             {
-                if (custom is null || custom.Colors.Count == 0)
+                if (custom is null)
+                {
+                    continue;
+                }
+
+                if (custom.Rows.Count > 0)
+                {
+                    var customRows = new List<IReadOnlyList<ColorSelectorItem>>();
+                    foreach (var row in custom.Rows)
+                    {
+                        if (row is null)
+                        {
+                            continue;
+                        }
+
+                        var rowItems = row
+                            .Where(color => color is not null && !string.IsNullOrWhiteSpace(color.Value))
+                            .Select(color => new ColorSelectorItem(color.Name, color.Value, ColorSelectorCategory.Custom))
+                            .ToList();
+                        if (rowItems.Count > 0)
+                        {
+                            customRows.Add(rowItems);
+                        }
+                    }
+
+                    if (customRows.Count > 0)
+                    {
+                        var flatItems = customRows.SelectMany(static row => row).ToList();
+                        tabs.Add(new ColorSelectorTabSpec(
+                            custom.Title,
+                            "custom:" + custom.Title,
+                            customRows.Max(static row => row.Count),
+                            flatItems,
+                            Rows: customRows));
+                    }
+
+                    continue;
+                }
+
+                if (custom.Colors.Count == 0)
                 {
                     continue;
                 }
@@ -1785,16 +1854,18 @@ public sealed partial class ColorSelectorControl : UserControl
 
         if (ShowRepresentativeTab)
         {
-            var representative = EsColor.GetRepresentativePalette()
-                .Select(entry => new ColorSelectorItem(
+            var representativeRows = EsColor.GetRepresentativeRows()
+                .Select(static row => (IReadOnlyList<ColorSelectorItem>)[.. row.Select(static entry => new ColorSelectorItem(
                     entry.Name,
                     ColorString.ToArgbHex(entry.Color),
-                    ColorSelectorCategory.Representative))
+                    ColorSelectorCategory.Representative))])
                 .ToList();
-            if (representative.Count > 0)
+            if (representativeRows.Count > 0)
             {
-                var columns = RepresentativeViewMode == ColorSelectorViewMode.SwatchGrid ? TileSwatchColumns : 0;
-                tabs.Add(new ColorSelectorTabSpec("代表", "representative", columns, representative));
+                var representative = representativeRows.SelectMany(static row => row).ToList();
+                var gridColumns = representativeRows.Max(static row => row.Count);
+                var columns = RepresentativeViewMode == ColorSelectorViewMode.SwatchGrid ? gridColumns : 0;
+                tabs.Add(new ColorSelectorTabSpec("代表", "representative", columns, representative, Rows: representativeRows));
             }
         }
 

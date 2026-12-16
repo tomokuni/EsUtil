@@ -28,11 +28,23 @@ public class ColorStringTests
     [InlineData("#336699+75%", 191, 0.75)]
     [InlineData("Red+0%", 0, 0.0)]
     [InlineData("Red+100%", 255, 1.0)]
+    [InlineData("赤+50%", 128, 0.5)]
+    [InlineData("赤+50％", 128, 0.5)]
+    [InlineData("赤＋50％", 128, 0.5)]
     internal void TryParse_不透明度をアルファへ合成する(string text, byte expectedAlpha, double expectedOpacity)
     {
         Assert.True(ColorString.TryParse(text, out var color, out var opacity));
         Assert.Equal(expectedAlpha, color.A);
         Assert.Equal(expectedOpacity, opacity, 6);
+    }
+
+    [Fact]
+    internal void TryParse_代表色の日本語名を受け付ける()
+    {
+        Assert.True(ColorString.TryParse("赤", out var color, out var opacity));
+        Assert.Equal(DrawingColor.FromArgb(255, 220, 38, 38), color);
+        Assert.Equal(1.0, opacity);
+        Assert.True(ColorString.IsDefinedColorName("赤"));
     }
 
     [Theory]
@@ -58,6 +70,8 @@ public class ColorStringTests
     {
         Assert.Equal("Red", ColorString.Format(DrawingColor.FromArgb(255, 255, 0, 0), 1.0));
         Assert.Equal("Red+50%", ColorString.Format(DrawingColor.FromArgb(255, 255, 0, 0), 0.5));
+        Assert.Equal("赤", ColorString.Format(DrawingColor.FromArgb(255, 220, 38, 38), 1.0));
+        Assert.Equal("赤+50%", ColorString.Format(DrawingColor.FromArgb(255, 220, 38, 38), 0.5));
     }
 
     [Theory]
@@ -75,6 +89,8 @@ public class ColorStringTests
     [InlineData("Red", "Red")]
     [InlineData("Red+50%", "Red+50%")]
     [InlineData("#336699+75%", "#BF336699")]
+    [InlineData("#FFDC2626", "赤")]
+    [InlineData("#80DC2626", "赤+50%")]
     internal void ToDisplayText_保存値を画面表示へ変換する(string text, string expected)
         => Assert.Equal(expected, ColorString.ToDisplayText(text));
 
@@ -131,6 +147,22 @@ public class ColorStringTests
     [Fact]
     internal void ToArgbHex_色をアルファ先頭の16進へ変換する()
         => Assert.Equal("#80FF0000", ColorString.ToArgbHex(DrawingColor.FromArgb(128, 255, 0, 0)));
+
+    [Theory]
+    [InlineData("枠線の赤", 128, 1.0, "#80FFFF00")]
+    [InlineData("枠線の赤+50%", 128, 0.5, "#80FFFF00")]
+    [InlineData("枠線の赤＋50％", 128, 0.5, "#80FFFF00")]
+    internal void TryParseWithAliases_別名に不透明度を付けて解析できる(
+        string text, byte expectedAlpha, double expectedOpacity, string expectedHex)
+    {
+        string? Resolve(string value)
+            => value.StartsWith("枠線の赤", StringComparison.Ordinal) ? "#80FFFF00" : null;
+
+        Assert.True(ColorString.TryParseWithAliases(text, Resolve, out var color, out var opacity));
+        Assert.Equal(expectedAlpha, color.A);
+        Assert.Equal(expectedOpacity, opacity, 6);
+        Assert.Equal(expectedHex, ColorString.ToArgbHex(text, Resolve));
+    }
 
     [Fact]
     internal void IsDefinedColorName_色名の定義を調べる()

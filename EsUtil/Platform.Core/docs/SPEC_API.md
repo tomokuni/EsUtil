@@ -1108,13 +1108,14 @@ SVG アイコンの**読み込み元**を表し、解析結果を共有します
 | 型 | 用途 |
 | --- | --- |
 | `ColorNames`（static class） | 色名（Windows 標準の `System.Drawing.KnownColor`。 システム色は除く）→ 色 の表と、色 → 色名 の逆引き（`TryGet` / `IsDefined` / `FindName` / `ByName`） |
+| `RepresentativeColorPalette`（static class） | 代表色 100 色の固定一覧（`All` は `Rows` を先頭から連結したもの。 `Rows` は色相の系統ごとの 12 行（無彩色 10 色、赤、橙（茶・ベージュを含む 10 色）、黄、黄緑、緑、青緑、水色、青、藍、紫、桃（各 8 色）。 同じ系統は濃い色から薄い色））と、代表色の日本語名 ⇔ 色の相互参照（`TryGet` / `IsDefined` / `FindName`） |
 | `ColorEntry`（record） | 一覧の 1 件（`Name` / `Color`）。 色名順（`All`）と色相順（`AllByHue`）を持ち、`GetSorted(ColorSortMode)` で選ぶ |
 | `ColorSortMode`（enum） | 並び順（`ByName` / `ByHue`） |
 | `ColorTextFormat`（enum） | 入力欄の表記（`NameWithAlpha` = 色名 + 不透明度 / `HexCode` = `#AARRGGBB`） |
 | `ColorString`（static class） | 色文字列の解析（`TryParse`）・整形（`Format`）・表示（`ToDisplayText` / `FormatWithName`）・保存値への正規化（`ToArgbHex`）・表記の切替（`ToText`） |
 | `ColorValidation`（static class） / `ColorValidationState`（record struct） | 入力の妥当性（`IsValid`）、エラー状態の決定（`Determine`）、フォーカスを失ったときの復帰判定（`ShouldRecover`） |
 
-**色名の出所は Windows 標準です**（`KnownColor` から作り、`ActiveBorder` などのシステム色は除く）。 UI フレームワークの色名の表を使わないため、4 つの UI 版で同じ名前・同じ並びになります。 リフレクションを使わないため Native AOT でもそのまま動きます。
+**色名の出所は Windows 標準です**（`KnownColor` から作り、`ActiveBorder` などのシステム色は除く）。 UI フレームワークの色名の表を使わないため、4 つの UI 版で同じ名前・同じ並びになります。 リフレクションを使わないため Native AOT でもそのまま動きます。 代表色には日本語名（`RepresentativeColorPalette`）があり、整形では代表色の日本語名を優先します。 解析は Windows 標準の色名・代表色の日本語名・カスタムの別名を受け付け、`+{0〜100}%` と全角の `＋` / `％` を扱えます。
 
 **色文字列の 2 形式**:
 

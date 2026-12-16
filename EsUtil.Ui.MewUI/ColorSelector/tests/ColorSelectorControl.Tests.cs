@@ -59,6 +59,18 @@ public class ColorSelectorControlTests
         Assert.Equal("#80FF0000", control.SelectedColor);
     }
 
+    [Theory]
+    [InlineData("赤+50%")]
+    [InlineData("赤+50％")]
+    [InlineData("赤＋50％")]
+    internal void SelectedColor_日本語の代表色名と全角記号の不透明度を受け付ける(string text)
+    {
+        var control = new ColorSelectorControl { SelectedColor = text };
+
+        Assert.Equal("#80DC2626", control.SelectedColor);
+        Assert.False(control.HasValidationError);
+    }
+
     [Fact]
     internal void SelectedColor_変更するとイベントが発火する()
     {
@@ -219,8 +231,8 @@ public class ColorSelectorControlTests
         Assert.NotNull(control.Combo);
         Assert.NotNull(control.TextEditor);
 
-        // 文字はテキスト入力が表示する（コンボボックスは項目を持たない）
-        Assert.Equal("White", control.TextEditor.Text);
+        // 文字はテキスト入力が表示する（コンボボックスは項目を持たない。 白は代表色の日本語名で出す）
+        Assert.Equal("白", control.TextEditor.Text);
         Assert.Equal(0, control.Combo.ItemsSource.Count);
     }
 
@@ -650,14 +662,16 @@ public class ColorSelectorControlTests
 
         control.RefreshList();
 
-        // 代表のタブはタイル表示（■ の格子）
-        Assert.IsType<UniformGrid>(Assert.IsType<Grid>(control.TabBody[0])[0]);
+        // 代表のタブは行ごとのタイル表示（■ の格子。 1 行が 1 つの色相の系統）
+        var rows = Assert.IsType<StackPanel>(Assert.IsType<Grid>(control.TabBody[0])[0]);
+        Assert.Equal(12, rows.Count);
 
         control.ApplyViewMode(ColorSelectorViewMode.List);
         Assert.IsType<ListBox>(Assert.IsType<Grid>(control.TabBody[0])[0]);
 
         control.ApplyViewMode(ColorSelectorViewMode.SwatchGrid);
-        Assert.IsType<UniformGrid>(Assert.IsType<Grid>(control.TabBody[0])[0]);
+        rows = Assert.IsType<StackPanel>(Assert.IsType<Grid>(control.TabBody[0])[0]);
+        Assert.Equal(12, rows.Count);
     }
 
     /// <summary>リスト表示とタイル表示の切替ボタンが同じ幅になることを検証する。</summary>
@@ -736,6 +750,42 @@ public class ColorSelectorControlTests
 
         var list = Assert.IsType<ListBox>(Assert.IsType<Grid>(control.TabBody[0])[0]);
         Assert.Equal(40, Assert.IsAssignableFrom<IItemsView>(list.ItemsSource).Count);
+    }
+
+    /// <summary>行ごとの指定（ジャグ配列）のカスタム タブは行ごとに改行して並べる。</summary>
+    [Fact]
+    internal void カスタムタブを行ごとに並べられる()
+    {
+        var control = new ColorSelectorControl
+        {
+            ShowThemeColorTab = false,
+            ShowNamedColorTab = false,
+            ShowPickerTab = false,
+            ShowRepresentativeTab = false,
+            CustomTabs =
+            [
+                new ColorSelectorCustomTab(
+                    "枠線",
+                    [
+                        [new ColorSelectorCustomColor("赤", "#FFFF0000"), new ColorSelectorCustomColor("緑", "#FF00FF00")],
+                        [new ColorSelectorCustomColor("青", "#FF0000FF")],
+                    ]),
+            ],
+        };
+
+        control.RefreshList();
+
+        var tab = Assert.Single(control.Tabs);
+        Assert.False(tab.IsList);
+        Assert.Equal(2, tab.Columns);
+        Assert.Equal(2, tab.GridRows.Count);
+
+        var slot = Assert.IsType<Grid>(control.TabBody[0]);
+        var rows = Assert.IsType<StackPanel>(slot[0]);
+        Assert.Equal(2, rows.Count);
+        Assert.Equal(2 * 32, rows.Width);
+        Assert.Equal(2, Assert.IsType<StackPanel>(rows[0]).Count);
+        Assert.Equal(1, Assert.IsType<StackPanel>(rows[1]).Count);
     }
 
     /// <summary>タブの中身を、開いたとき（表示するとき）にだけ作ることを検証する。</summary>

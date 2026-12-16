@@ -131,11 +131,16 @@ internal static class AnnotationEditorControls
     /// <param name="color">現在の色（<c>#AARRGGBB</c>）。</param>
     /// <param name="textFormat">入力欄の表記。</param>
     /// <param name="apply">色が変わったときに呼ぶ処理。</param>
+    /// <param name="configureColorSelector">色の選択のタブ構成を利用側アプリから設定する処理。</param>
     /// <returns>行の要素。</returns>
     internal static FrameworkElement ColorRow(
-        string label, string color, ColorTextFormat textFormat, Action<string> apply)
+        string label,
+        string color,
+        ColorTextFormat textFormat,
+        Action<string> apply,
+        Action<ColorSelectorControl>? configureColorSelector = null)
     {
-        var selector = CreateSelector(color, textFormat);
+        var selector = CreateSelector(color, textFormat, configureColorSelector);
         selector.SelectedColorChanged += (_, _) => apply(selector.SelectedColor);
         return BuildRow(label, selector);
     }
@@ -143,8 +148,10 @@ internal static class AnnotationEditorControls
     /// <summary>色の入力を作る（代表色のタブを出す）。</summary>
     /// <param name="color">現在の色（<c>#AARRGGBB</c>）。</param>
     /// <param name="textFormat">入力欄の表記。</param>
+    /// <param name="configureColorSelector">色の選択のタブ構成を利用側アプリから設定する処理。</param>
     /// <returns>色の入力。</returns>
-    internal static ColorSelectorControl CreateSelector(string color, ColorTextFormat textFormat)
+    internal static ColorSelectorControl CreateSelector(
+        string color, ColorTextFormat textFormat, Action<ColorSelectorControl>? configureColorSelector = null)
     {
         var selector = new ColorSelectorControl
         {
@@ -158,6 +165,7 @@ internal static class AnnotationEditorControls
         };
 
         AnnotationPalette.Configure(selector, showPicker: true);
+        configureColorSelector?.Invoke(selector);
         return selector;
     }
 

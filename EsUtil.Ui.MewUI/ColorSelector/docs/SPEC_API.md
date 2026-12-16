@@ -43,10 +43,10 @@
 | `ShowNamedColorTab` | `bool` | `true` | 一覧の「色名」タブを表示するか |
 | `ShowPickerTab` | `bool` | `true` | 一覧の「Picker」タブを表示するか。 タブを選ぶと一覧を閉じてカラーピッカーのドロップダウンを開く（MewUI の `ColorPicker` はインライン表示できない） |
 | `ShowRepresentativeTab` | `bool` | `true` | 一覧の「代表」タブを表示するか |
-| `RepresentativeViewMode` | `ColorSelectorViewMode` | `SwatchGrid` | 代表色タブを「リスト表示」または「タイル表示」で表示するか |
+| `RepresentativeViewMode` | `ColorSelectorViewMode` | `SwatchGrid` | 代表色タブを「リスト表示」または「タイル表示」で表示するか。 タイル表示は色相の系統ごとの行（無彩色 10 色、赤 → 橙 → 黄 → 黄緑 → 緑 → 青緑 → 水色 → 青 → 藍 → 紫 → 桃の 11 系統 × 8 色 + 茶・ベージュ）で改行し、列数は固定しない（行は `RepresentativeColorPalette.Rows` が単一所有する） |
 | `NamedViewMode` | `ColorSelectorViewMode` | `List` | 色名タブを「リスト表示」または「タイル表示」で表示するか |
 | `ShowTabTitles` | `bool` | `true` | タブが **1 つだけ**のときに題名の行を出すか。 2 つ以上あるときは切り替えに必要なので常に出す |
-| `CustomTabs` | `IReadOnlyList<ColorSelectorCustomTab>` | 空 | 一覧へ追加する「カスタム」タブ（題名 + 色名/色コードの並び + ■ の列数）。 複数指定できる。 `Colors` が空のタブは表示しない。 **列数 0 は色名付きの一覧、1 以上は ■ だけの格子（その列数）** |
+| `CustomTabs` | `IReadOnlyList<ColorSelectorCustomTab>` | 空 | 一覧へ追加する「カスタム」タブ（題名 + 色名/色コードの並び + ■ の列数）。 複数指定できる。 `Colors` が空のタブは表示しない。 **列数 0（`Rows` なし）は色名付きの一覧、1 以上は ■ だけの格子（その列数）、`Rows`（1 要素が 1 行のジャグ配列）があるときは行ごとに改行する格子（列数は最も長い行に合わせる）** |
 | `TextFormat` | `ColorTextFormat`（コア） | `NameWithAlpha` | **入力欄**の表記（`NameWithAlpha` = `{色名}+{%}` / `HexCode` = `#AARRGGBB`）。 一覧の項目は常に色名、ツールチップは常に 2 行（色名+不透明度 / カラーコード）を出す。 テーマの色を選んでいる間は入力欄が `テーマ: <識別子>` になる。 **カスタム タブの色名が一致するときはその名前**（不透明度があるときは `+{n}%`） |
 | `TextFontSize` | `double` | テーマの既定（`ThemeMetrics.FontSize`） | 入力欄の文字サイズ（DIP）。 **MewUI の文字サイズは継承されない**ため、周囲の入力欄と同じ大きさにする場合は明示する |
 | `HighlightBorderOnError` | `bool` | `false` | 現在の入力が無効な間、入力欄（コンボボックス）の枠線を赤にする（既定は無効） |
@@ -73,9 +73,10 @@
 
 | 型 | メンバー | 説明 |
 | --- | --- | --- |
-| `ColorSelectorCustomTab` | `Title` / `Colors` / `Columns` | タブの題名（1 つだけ表示するときの見出しにも使う）/ 並べる色（並びが一覧の順序）/ **■ の列数**（既定は 0 = 一覧） |
+| `ColorSelectorCustomTab` | `Title` / `Colors` / `Columns` / `Rows` | タブの題名（1 つだけ表示するときの見出しにも使う）/ 並べる色（並びが一覧の順序）/ **■ の列数**（既定は 0 = 一覧）/ 行ごとの色（ジャグ配列。 空でなければ行ごとに改行して格子で並べる） |
 | `ColorSelectorCustomColor` | `Name` / `Value` | 一覧に表示する名前 / 選んだときに適用する色（色名または `#AARRGGBB`） |
 | `ColorSelectorCustomTab.Columns` | `int` | **■ の列数**。 `0` は色名付きの一覧（スクロールする）、`1` 以上は ■ だけをその列数で並べる格子（名前はツールチップ。 スクロールしない） |
+| `ColorSelectorCustomTab.Rows` | `IReadOnlyList<IReadOnlyList<ColorSelectorCustomColor>>` | 行ごとの色（ジャグ配列。 1 要素が 1 行）。 空でなければ行ごとに改行して ■ の格子で並べる（列数は固定せず、最も長い行に合わせる） |
 
 ```csharp
 color.CustomTabs =
@@ -120,7 +121,7 @@ color.ColorApplied += (_, _) => ApplyToSelection(color.SelectedColor);   // 同�
 
 ## 5. 制限事項
 
-- **色名は Windows 標準**（`System.Drawing.KnownColor`。 システム色は除く）であり、追加・変更はできません（コアの `ColorNames` が所有します）。
+- **色名は Windows 標準**（`System.Drawing.KnownColor`。 システム色は除く）と代表色の日本語名であり、追加・変更はできません（コアの `ColorNames` / `RepresentativeColorPalette` が所有します）。 カスタム タブの色名は利用側が追加できます。
 - **テーマの色はアプリ実行後に並びます**（`Application.Run` 前はパレットが無いため、一覧に並ばず「テーマ」タブも作りません）。 一覧は開くたびに作り直すため、起動後の一覧には並びます。
 - **ComboBox に編集可はありません**（MewUI 0.23.0）。 文字の編集と表示は、コンボボックスの文字の位置へ重ねたテキスト入力が担います。
 - **カラーピッカーは一覧の中へ埋め込めません**（MewUI の `ColorPicker` はドロップダウンです）。 「Picker」タブを選ぶと一覧を閉じてから **入力欄（コンボボックス）と同じ枠線**を持つピッカーのドロップダウンを開きます（2 つのドロップダウンを重ねません）。 ドロップダウン外をクリックして閉じても一覧は再表示しません。 **色の変更ログはピッカーを閉じたときの 1 回だけ**出します（変更のたびには出しません）。

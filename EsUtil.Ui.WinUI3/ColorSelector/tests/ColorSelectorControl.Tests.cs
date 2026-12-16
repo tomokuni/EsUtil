@@ -387,6 +387,66 @@ public class ColorSelectorControlTests
         Assert.Equal(40, listTab.Colors.Count);
     }
 
+    /// <summary>行ごとの指定（ジャグ配列）でカスタム タブを作れることを検証する。</summary>
+    [Fact]
+    internal void カスタムタブを行ごとに指定できる()
+    {
+        var tab = new ColorSelectorCustomTab(
+            "枠線",
+            new ColorSelectorCustomColor[][]
+            {
+                [new ColorSelectorCustomColor("赤", "#FFFF0000"), new ColorSelectorCustomColor("緑", "#FF00FF00")],
+                [new ColorSelectorCustomColor("青", "#FF0000FF")],
+            });
+
+        Assert.False(tab.IsList);
+        Assert.Equal(2, tab.Rows.Count);
+        Assert.Equal(3, tab.Colors.Count);
+
+        var tabs = ColorSelectorControl.CreateTabs(
+            showCustomTabs: true,
+            showThemeColorTab: false,
+            showNamedColorTab: false,
+            showPickerTab: false,
+            SampleItems(),
+            (ColorSelectorCustomTab[])[tab]);
+
+        var spec = Assert.Single(tabs);
+        Assert.True(spec.HasRows);
+        Assert.Equal(2, spec.Columns);
+        Assert.Equal(2, spec.GridColumns);
+        Assert.Equal(2, spec.GridRows.Count);
+        Assert.Equal(2, spec.GridRows[0].Count);
+        Assert.Single(spec.GridRows[1]);
+        Assert.Equal(3, spec.Items.Count);
+    }
+
+    /// <summary>代表色の格子は色相の系統ごとの行で並べることを検証する。</summary>
+    [Fact]
+    internal void 代表色の格子は系統ごとの行で並べる()
+    {
+        var tabs = ColorSelectorControl.CreateTabs(
+            showCustomTabs: false,
+            showThemeColorTab: false,
+            showNamedColorTab: false,
+            showPickerTab: false,
+            SampleItems(),
+            (ColorSelectorCustomTab[])[],
+            showRepresentativeTab: true,
+            representativeViewMode: ColorSelectorViewMode.SwatchGrid,
+            namedViewMode: ColorSelectorViewMode.List);
+
+        var representative = Assert.Single(tabs, tab => tab.Key == "representative");
+
+        Assert.True(representative.HasRows);
+        Assert.Equal(12, representative.GridRows.Count);
+        Assert.Equal(10, representative.GridColumns);
+        Assert.Equal(100, representative.Items.Count);
+        Assert.Equal(10, representative.GridRows[0].Count);
+        Assert.Equal(10, representative.GridRows[2].Count);
+        Assert.Equal(8, representative.GridRows[1].Count);
+    }
+
     /// <summary>格子が指定した列数で折り返し、16 色なら 6 列で 3 行に収まることを検証する。</summary>
     /// <remarks>
     /// スクロールせずに選べることを、必要な行数として確かめる。<br/>
@@ -531,6 +591,18 @@ public class ColorSelectorControlTests
         => Assert.Equal(
             "#FFDC2626",
             ColorSelectorControl.FormatDisplayText("#FFDC2626", ColorTextFormat.HexCode, CustomTabs()));
+
+    /// <summary>標準の代表色は日本語名で入力欄へ表示されることを検証する。</summary>
+    [Fact]
+    internal void 標準の代表色は日本語名で表示する()
+    {
+        Assert.Equal(
+            "赤",
+            ColorSelectorControl.FormatDisplayText("#FFDC2626", ColorTextFormat.NameWithAlpha, []));
+        Assert.Equal(
+            "赤+50%",
+            ColorSelectorControl.FormatDisplayText("#80DC2626", ColorTextFormat.NameWithAlpha, []));
+    }
 
     /// <summary>色名は文字列ではなく色として比べることを検証する。</summary>
     /// <remarks>登録が色名（<c>Red</c>）でも、保存値（<c>#FFFF0000</c>）と同じ色なら一致させる。</remarks>

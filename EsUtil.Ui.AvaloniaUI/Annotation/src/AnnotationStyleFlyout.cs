@@ -3,6 +3,7 @@ using Avalonia.Layout;
 using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Feature.Annotation.Presenter.Editor;
 using EsUtil.Feature.Annotation.Presenter.Panel;
+using EsUtil.Ui.AvaloniaUI.ColorSelector;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation;
 
@@ -18,17 +19,21 @@ internal static class AnnotationStyleFlyout
     /// <summary>外観フライアウトの中身を組み立てる。</summary>
     /// <param name="owner">編集対象の注釈を持つコントロール。</param>
     /// <param name="appearance">パネルの外観（中身の幅と高さの上限を使う）。</param>
+    /// <param name="configureColorSelector">色の選択のタブ構成を利用側アプリから設定する処理。</param>
     /// <returns>表示用の内容（パネルはホストが置く）。</returns>
     /// <remarks>
     /// <b>位置と移動はホストが担う</b>: 表示位置（右クリックした位置）とドラッグでの移動は
     /// <c>AnnotationEditorPanel</c> が持つ。 本クラスは中身だけを返す。
     /// </remarks>
-    internal static Control BuildContent(AnnotationLayerControl owner, AnnotationPanelAppearance appearance)
+    internal static Control BuildContent(
+        AnnotationLayerControl owner,
+        AnnotationPanelAppearance appearance,
+        Action<ColorSelectorControl>? configureColorSelector = null)
     {
         ArgumentNullException.ThrowIfNull(appearance);
 
         var content = new StackPanel { Spacing = 8, Width = appearance.ContentWidth };
-        content.Children.Add(BuildAppearanceGroup(owner));
+        content.Children.Add(BuildAppearanceGroup(owner, configureColorSelector));
 
         if (owner.Selected is BubbleAnnotation)
         {
@@ -54,8 +59,10 @@ internal static class AnnotationStyleFlyout
 
     /// <summary>外観（枠線・内側・角丸）の編集を作る。</summary>
     /// <param name="owner">編集対象の注釈を持つコントロール。</param>
+    /// <param name="configureColorSelector">色の選択のタブ構成を利用側アプリから設定する処理。</param>
     /// <returns>外観の編集。</returns>
-    private static Control BuildAppearanceGroup(AnnotationLayerControl owner)
+    private static Control BuildAppearanceGroup(
+        AnnotationLayerControl owner, Action<ColorSelectorControl>? configureColorSelector)
     {
         var appearance = owner.Selected?.Appearance ?? AnnotationAppearance.Default;
         var panel = new StackPanel { Spacing = 6 };
@@ -65,7 +72,8 @@ internal static class AnnotationStyleFlyout
             AnnotationEditorText.BorderColor,
             appearance.Border,
             color => owner.TransformSelectedAppearance(a => a with { Border = color }),
-            owner.ColorTextFormat));
+            owner.ColorTextFormat,
+            configureColorSelector));
         panel.Children.Add(AnnotationEditorControls.NumberRow(
             AnnotationEditorText.BorderThickness,
             appearance.BorderThickness,
@@ -76,7 +84,8 @@ internal static class AnnotationStyleFlyout
             AnnotationEditorText.FillColor,
             appearance.Fill,
             color => owner.TransformSelectedAppearance(a => a with { Fill = color }),
-            owner.ColorTextFormat));
+            owner.ColorTextFormat,
+            configureColorSelector));
         panel.Children.Add(AnnotationEditorControls.NumberRow(
             AnnotationEditorText.CornerRadius,
             appearance.CornerRadius,

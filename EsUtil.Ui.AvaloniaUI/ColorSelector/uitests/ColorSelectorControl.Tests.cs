@@ -222,6 +222,35 @@ public class ColorSelectorControlTests
         Assert.Equal(40, Assert.IsAssignableFrom<IEnumerable<ColorSelectorItem>>(list.ItemsSource).Count());
     }
 
+    /// <summary>行ごとの指定（ジャグ配列）のカスタム タブは行ごとに改行して並べる。</summary>
+    [Fact]
+    internal void カスタムタブを行ごとに並べられる()
+    {
+        var control = CreateControl();
+        control.ShowRepresentativeTab = false;
+        control.ShowNamedColorTab = false;
+        control.ShowThemeColorTab = false;
+        control.ShowPickerTab = false;
+        control.CustomTabs =
+        [
+            new ColorSelectorCustomTab(
+                "枠線",
+                [
+                    [new ColorSelectorCustomColor("赤", "#FFFF0000"), new ColorSelectorCustomColor("緑", "#FF00FF00")],
+                    [new ColorSelectorCustomColor("青", "#FF0000FF")],
+                ]),
+        ];
+
+        var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
+        var (_, body) = GetTabsAndBody(flyout);
+        var rows = Assert.IsType<StackPanel>(GetVisibleView<StackPanel>(body));
+
+        Assert.Equal(2, rows.Children.Count);
+        Assert.Equal(32 * 2, rows.Width);
+        Assert.Equal(2, Assert.IsType<StackPanel>(rows.Children[0]).Children.Count);
+        Assert.Single(Assert.IsType<StackPanel>(rows.Children[1]).Children);
+    }
+
     /// <summary>一覧の幅がタブの行の幅以上になり、スクロール バーが右端へ来ることを検証する。</summary>
     /// <remarks>
     /// タブの行だけが広いと、一覧（とスクロール バー）がフライアウトの途中で切れる。<br/>
@@ -569,8 +598,9 @@ public class ColorSelectorControlTests
         var root = Assert.IsType<StackPanel>(flyout.Content);
         var (_, body) = GetTabsAndBody(flyout);
 
-        // 代表のタブはタイル表示（格子）
-        Assert.IsType<WrapPanel>(GetVisibleView<WrapPanel>(body));
+        // 代表のタブは行ごとのタイル表示（■ の格子。 1 行が 1 つの色相の系統）
+        var rows = Assert.IsType<StackPanel>(GetVisibleView<StackPanel>(body));
+        Assert.Equal(12, rows.Children.Count);
 
         var buttons = root.GetVisualDescendants().OfType<ToggleButton>().ToArray();
 
@@ -582,7 +612,8 @@ public class ColorSelectorControlTests
         var swatchButton = buttons.First(button => TabText(button) == "タイル表示");
         swatchButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert.True(swatchButton.IsChecked);
-        Assert.IsType<WrapPanel>(GetVisibleView<WrapPanel>(body));
+        rows = Assert.IsType<StackPanel>(GetVisibleView<StackPanel>(body));
+        Assert.Equal(12, rows.Children.Count);
     }
 
     /// <summary>カスタム タブの色名が入力欄（テキスト部）に出ることを検証する。</summary>

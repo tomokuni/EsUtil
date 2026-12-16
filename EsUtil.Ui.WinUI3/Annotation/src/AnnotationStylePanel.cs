@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using DrawingColor = System.Drawing.Color;
 using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Feature.Annotation.Presenter.Editor;
+using EsUtil.Ui.WinUI3.ColorSelector;
 
 namespace EsUtil.Ui.WinUI3.Annotation;
 
@@ -17,11 +18,17 @@ internal sealed partial class AnnotationStylePanel : ContentControl
     /// <summary>対象のレイヤー。</summary>
     private readonly AnnotationLayerControl _layer;
 
+    /// <summary>色の選択のタブ構成を利用側アプリから設定する処理。</summary>
+    private readonly Action<ColorSelectorControl>? _configureColorSelector;
+
     /// <summary>外観パネルを初期化する。</summary>
     /// <param name="layer">対象のレイヤー。</param>
-    internal AnnotationStylePanel(AnnotationLayerControl layer)
+    /// <param name="configureColorSelector">色の選択のタブ構成を利用側アプリから設定する処理。</param>
+    internal AnnotationStylePanel(
+        AnnotationLayerControl layer, Action<ColorSelectorControl>? configureColorSelector = null)
     {
         _layer = layer;
+        _configureColorSelector = configureColorSelector;
 
         // 枠・余白・幅はコアの外観（AnnotationPanelAppearance）が単一所有する。
         // ここで持つと、ウィンドウの枠と二重になって「余計な辺枠」に見える。
@@ -49,13 +56,15 @@ internal sealed partial class AnnotationStylePanel : ContentControl
         var appearance = item.Appearance;
         panel.Children.Add(AnnotationEditorControls.ColorRow(
             AnnotationEditorText.BorderColor, AnnotationEditorControls.ToHex(appearance.Border), _layer.ColorTextFormat,
-            value => _layer.TransformSelectedAppearance(current => current with { Border = ParseColor(value, current.Border) })));
+            value => _layer.TransformSelectedAppearance(current => current with { Border = ParseColor(value, current.Border) }),
+            _configureColorSelector));
         panel.Children.Add(AnnotationEditorControls.NumberRow(
             AnnotationEditorText.BorderThickness, appearance.BorderThickness, AnnotationLimits.BorderThicknessMin, AnnotationLimits.BorderThicknessMax,
             value => _layer.TransformSelectedAppearance(current => current with { BorderThickness = value })));
         panel.Children.Add(AnnotationEditorControls.ColorRow(
             AnnotationEditorText.FillColor, AnnotationEditorControls.ToHex(appearance.Fill), _layer.ColorTextFormat,
-            value => _layer.TransformSelectedAppearance(current => current with { Fill = ParseColor(value, current.Fill) })));
+            value => _layer.TransformSelectedAppearance(current => current with { Fill = ParseColor(value, current.Fill) }),
+            _configureColorSelector));
         panel.Children.Add(AnnotationEditorControls.NumberRow(
             AnnotationEditorText.CornerRadius, appearance.CornerRadius, 0, AnnotationLimits.CornerRadiusMax,
             value => _layer.TransformSelectedAppearance(current => current with { CornerRadius = value })));

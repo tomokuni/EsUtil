@@ -1,20 +1,63 @@
 namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 
-/// <summary>一覧の 1 タブ（題名・識別子・並べ方・並べる項目）。</summary>
+/// <summary>一覧の 1 タブ（題名・識別子・■ の列数・並べる項目・行ごとの並び）。</summary>
 /// <param name="Title">タブの題名（1 つだけ表示するときの見出しにも使う）。</param>
 /// <param name="Key">タブの識別子（次に開いたときに同じタブから始めるための目印）。</param>
-/// <param name="Columns">■ だけを並べる列数（0 は色名付きの一覧）。</param>
-/// <param name="Items">タブに並べる項目。</param>
+/// <param name="Columns">■ だけを並べる列数（0 は色名付きの一覧）。 行ごとの並びがあるときは最も長い行の列数。</param>
+/// <param name="Items">タブに並べる項目（一覧表示で使う。 行ごとの並びを先頭から順に連結したもの）。</param>
 /// <param name="IsPicker">カラーピッカーのタブかどうか（項目は持たない）。</param>
+/// <param name="Rows">行ごとの項目（■ の格子を行ごとに改行して並べる）。 無い場合は <paramref name="Columns"/> 列で折り返す。</param>
 /// <remarks>表示の設定と中身から作る（空のタブは作らない）。</remarks>
 internal sealed record ColorSelectorTabSpec(
     string Title,
     string Key,
     int Columns,
     IReadOnlyList<ColorSelectorItem> Items,
-    bool IsPicker = false)
+    bool IsPicker = false,
+    IReadOnlyList<IReadOnlyList<ColorSelectorItem>>? Rows = null)
 {
     /// <summary>色名付きの一覧（スクロールする）で並べるかどうかを取得する。</summary>
     /// <value>列数が 0 以下の場合は <see langword="true"/>。</value>
     public bool IsList => Columns <= 0;
+
+    /// <summary>行ごとの項目を持つかどうかを取得する。</summary>
+    /// <value>行ごとの並びが 1 行以上ある場合は <see langword="true"/>。</value>
+    public bool HasRows => Rows is { Count: > 0 };
+
+    /// <summary>格子の列数（行ごとの並びがあるときは最も長い行の数、無いときは <see cref="Columns"/>）を取得する。</summary>
+    public int GridColumns => HasRows ? Rows!.Max(static row => row.Count) : Math.Max(1, Columns);
+
+    /// <summary>格子の行ごとの項目を取得する。</summary>
+    /// <value>行ごとの項目（<see cref="Rows"/> が無い場合は <see cref="Items"/> を <see cref="GridColumns"/> 列で区切ったもの）。</value>
+    public IReadOnlyList<IReadOnlyList<ColorSelectorItem>> GridRows
+    {
+        get
+        {
+            if (HasRows)
+            {
+                return Rows!;
+            }
+
+            var columns = GridColumns;
+            if (Items.Count == 0)
+            {
+                return [];
+            }
+
+            var rows = new List<IReadOnlyList<ColorSelectorItem>>((Items.Count + columns - 1) / columns);
+            for (var i = 0; i < Items.Count; i += columns)
+            {
+                var count = Math.Min(columns, Items.Count - i);
+                var row = new ColorSelectorItem[count];
+                for (var j = 0; j < count; j++)
+                {
+                    row[j] = Items[i + j];
+                }
+
+                rows.Add(row);
+            }
+
+            return rows;
+        }
+    }
 }

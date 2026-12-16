@@ -105,8 +105,12 @@ public sealed partial class ColorSelectorControl : UserControl
     private static readonly Windows.UI.Color s_swatchBorderColor =
         Windows.UI.Color.FromArgb(0x40, 0x80, 0x80, 0x80);
 
-    /// <summary>代表色の項目（全コントロールで共有する）。</summary>
-    private static readonly IReadOnlyList<ColorSelectorItem> s_representativeItems =
+    /// <summary>代表色の行ごとの項目（全コントロールで共有する。 1 行が 1 つの色相の系統）。</summary>
+    private static readonly IReadOnlyList<IReadOnlyList<ColorSelectorItem>> s_representativeRows =
+        CreateRepresentativeRows();
+
+    /// <summary>代表色の項目（全コントロールで共有する。 行を先頭から順に連結したもの）。</summary>
+    private static readonly ColorSelectorItem[] s_representativeItems =
         CreateRepresentativeItems();
 
     /// <summary>色名順の項目（全コントロールで共有する）。</summary>
@@ -869,22 +873,49 @@ public sealed partial class ColorSelectorControl : UserControl
     // 一覧（タブの構成・ポップアップ）
     // ====================================================================
 
-    /// <summary>代表色の共有項目を作る。</summary>
-    /// <returns>代表色の共有項目。</returns>
-    private static IReadOnlyList<ColorSelectorItem> CreateRepresentativeItems()
+    /// <summary>代表色の行ごとの共有項目を作る（1 行が 1 つの色相の系統）。</summary>
+    /// <returns>代表色の行ごとの共有項目。</returns>
+    private static List<IReadOnlyList<ColorSelectorItem>> CreateRepresentativeRows()
     {
-        var entries = EsColor.GetRepresentativePalette();
-        var items = new ColorSelectorItem[entries.Count];
-        for (var i = 0; i < entries.Count; i++)
+        var rows = EsColor.GetRepresentativeRows();
+        var result = new List<IReadOnlyList<ColorSelectorItem>>(rows.Count);
+        for (var r = 0; r < rows.Count; r++)
         {
-            var entry = entries[i];
-            items[i] = new ColorSelectorItem(
-                entry.Name,
-                ColorString.ToArgbHex(entry.Color),
-                ColorSelectorCategory.Representative);
+            var entries = rows[r];
+            var items = new ColorSelectorItem[entries.Count];
+            for (var i = 0; i < entries.Count; i++)
+            {
+                var entry = entries[i];
+                items[i] = new ColorSelectorItem(
+                    entry.Name,
+                    ColorString.ToArgbHex(entry.Color),
+                    ColorSelectorCategory.Representative);
+            }
+
+            result.Add(items);
         }
 
-        return items;
+        return result;
+    }
+
+    /// <summary>代表色の共有項目を作る（行を先頭から順に連結したもの）。</summary>
+    /// <returns>代表色の共有項目。</returns>
+    private static ColorSelectorItem[] CreateRepresentativeItems()
+    {
+        var rows = EsColor.GetRepresentativeRows();
+        var items = new List<ColorSelectorItem>();
+        foreach (var row in rows)
+        {
+            foreach (var entry in row)
+            {
+                items.Add(new ColorSelectorItem(
+                    entry.Name,
+                    ColorString.ToArgbHex(entry.Color),
+                    ColorSelectorCategory.Representative));
+            }
+        }
+
+        return [.. items];
     }
 
     /// <summary>色名の共有項目を作る。</summary>
@@ -953,13 +984,52 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             foreach (var custom in customTabs)
             {
-                if (custom is null || custom.Colors.Count == 0)
+                if (custom is null)
+                {
+                    continue;
+                }
+
+                if (custom.Rows.Count > 0)
+                {
+                    var customRows = new List<IReadOnlyList<ColorSelectorItem>>();
+                    foreach (var row in custom.Rows)
+                    {
+                        if (row is null)
+                        {
+                            continue;
+                        }
+
+                        var rowItems = row
+                            .Where(color => color is not null && !string.IsNullOrWhiteSpace(color.Value))
+                            .Select(color => new ColorSelectorItem(color.Name, color.Value, ColorSelectorCategory.Custom))
+                            .ToList();
+                        if (rowItems.Count > 0)
+                        {
+                            customRows.Add(rowItems);
+                        }
+                    }
+
+                    if (customRows.Count > 0)
+                    {
+                        var flatItems = customRows.SelectMany(static row => row).ToList();
+                        tabs.Add(new ColorSelectorTabSpec(
+                            custom.Title,
+                            "custom:" + custom.Title,
+                            customRows.Max(static row => row.Count),
+                            flatItems,
+                            Rows: customRows));
+                    }
+
+                    continue;
+                }
+
+                if (custom.Colors.Count == 0)
                 {
                     continue;
                 }
 
                 var entries = custom.Colors
-                    .Where(color => !string.IsNullOrWhiteSpace(color.Value))
+                    .Where(color => color is not null && !string.IsNullOrWhiteSpace(color.Value))
                     .Select(color => new ColorSelectorItem(color.Name, color.Value, ColorSelectorCategory.Custom))
                     .ToList();
                 if (entries.Count > 0)
@@ -971,10 +1041,11 @@ public sealed partial class ColorSelectorControl : UserControl
 
         if (showRepresentativeTab)
         {
-            if (s_representativeItems.Count > 0)
+            if (s_representativeRows.Count > 0)
             {
-                var columns = representativeViewMode == ColorSelectorViewMode.SwatchGrid ? TileSwatchColumns : 0;
-                tabs.Add(new ColorSelectorTabSpec("代表", "representative", columns, s_representativeItems));
+                var gridColumns = s_representativeRows.Max(static row => row.Count);
+                var columns = representativeViewMode == ColorSelectorViewMode.SwatchGrid ? gridColumns : 0;
+                tabs.Add(new ColorSelectorTabSpec("代表", "representative", columns, s_representativeItems, Rows: s_representativeRows));
             }
         }
 
@@ -1082,8 +1153,10 @@ public sealed partial class ColorSelectorControl : UserControl
             ? 0
             : tab.Columns > 0
                 ? tab.Columns
-                : TileSwatchColumns;
-        return new ColorSelectorTabSpec(tab.Title, tab.Key, columns, tab.Items, tab.IsPicker);
+                : tab.HasRows
+                    ? tab.GridColumns
+                    : TileSwatchColumns;
+        return new ColorSelectorTabSpec(tab.Title, tab.Key, columns, tab.Items, tab.IsPicker, tab.Rows);
     }
 
     /// <summary>表示中のタブへ一覧の幅を配分する。</summary>
@@ -1191,7 +1264,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
             widest = Math.Max(
                 widest,
-                tab.IsList ? CalculateSwatchGridWidth(TileSwatchColumns) : CalculateSwatchGridWidth(tab.Columns));
+                tab.IsList ? CalculateSwatchGridWidth(TileSwatchColumns) : CalculateSwatchGridWidth(tab.GridColumns));
         }
 
         return widest;
@@ -1659,14 +1732,18 @@ public sealed partial class ColorSelectorControl : UserControl
         return row;
     }
 
-    /// <summary>色の四角だけを指定した列数に並べた格子を作る（スクロールせずに選べる）。</summary>
+    /// <summary>色の四角だけを並べた格子を作る（スクロールせずに選べる）。</summary>
     /// <param name="tab">タブの定義。</param>
     /// <param name="hostPopup">閉じる対象のポップアップ。</param>
     /// <returns>格子。</returns>
-    /// <remarks>列数が 1 未満の場合は 1 列に並べる（0 は格子にしないタブのため実際には通らない）。</remarks>
+    /// <remarks>
+    /// <b>行ごとに並べる</b>: 行ごとの指定があるとき（代表色・行指定のカスタム タブ）は、その行で改行し、
+    /// 幅は最も長い行に合わせる。 行ごとの指定が無いときは <see cref="ColorSelectorTabSpec.Columns"/> 列で折り返す。
+    /// 列数が 1 未満の場合は 1 列に並べる（0 は格子にしないタブのため実際には通らない）。
+    /// </remarks>
     private FrameworkElement CreateSwatchGrid(ColorSelectorTabSpec tab, PopupHost hostPopup)
     {
-        var columns = Math.Max(1, tab.Columns);
+        var columns = Math.Max(1, tab.GridColumns);
         var grid = new Grid
         {
             Width = CalculateSwatchGridWidth(columns),
@@ -1678,18 +1755,18 @@ public sealed partial class ColorSelectorControl : UserControl
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(SwatchCellSize) });
         }
 
-        var rows = CalculateSwatchRows(tab.Items.Count, columns);
-        for (var row = 0; row < rows; row++)
+        var rows = tab.GridRows;
+        for (var rowIndex = 0; rowIndex < rows.Count; rowIndex++)
         {
             grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(SwatchCellSize) });
-        }
-
-        for (var i = 0; i < tab.Items.Count; i++)
-        {
-            var button = CreateSwatch(tab.Items[i], hostPopup);
-            Grid.SetRow(button, i / columns);
-            Grid.SetColumn(button, i % columns);
-            grid.Children.Add(button);
+            var row = rows[rowIndex];
+            for (var column = 0; column < row.Count; column++)
+            {
+                var button = CreateSwatch(row[column], hostPopup);
+                Grid.SetRow(button, rowIndex);
+                Grid.SetColumn(button, column);
+                grid.Children.Add(button);
+            }
         }
 
         return grid;
@@ -2557,17 +2634,18 @@ public sealed partial class ColorSelectorControl : UserControl
                 var width = Border.DesiredSize.Width;
                 var height = Border.DesiredSize.Height;
 
-                var horizontalOffset = point.X;
-                if (horizontalOffset + width > root.Size.Width)
-                {
-                    horizontalOffset = Math.Max(0, root.Size.Width - width);
-                }
+                var horizontalOffset = Math.Clamp(
+                    point.X, 0, Math.Max(0, root.Size.Width - width));
 
-                var verticalOffset = point.Y + anchor.ActualHeight;
-                if (verticalOffset + height > root.Size.Height)
-                {
-                    verticalOffset = Math.Max(0, point.Y - height);
-                }
+                // アンカーの下へ出す。 下に収まらなければ上へ反転し、上にも収まらなければ
+                // アプリの画面（XamlRoot）の内側へ収まる位置まで移動する。
+                var below = point.Y + anchor.ActualHeight;
+                var verticalOffset = below + height > root.Size.Height
+                    ? point.Y - height >= 0
+                        ? point.Y - height
+                        : Math.Clamp(below, 0, Math.Max(0, root.Size.Height - height))
+                    : below;
+                verticalOffset = Math.Clamp(verticalOffset, 0, Math.Max(0, root.Size.Height - height));
 
                 Popup.HorizontalOffset = horizontalOffset;
                 Popup.VerticalOffset = verticalOffset;

@@ -155,10 +155,10 @@ if (colorPicker.HasValidationError)
 | `ShowNamedColorTab` | `bool` | `true` | 一覧の「色名」タブを表示するか |
 | `ShowPickerTab` | `bool` | `true` | 一覧の「Picker」タブを表示するか（一覧を閉じ、カラーピッカーを別ポップアップへ表示する） |
 | `ShowRepresentativeTab` | `bool` | `true` | 一覧の「代表」タブを表示するか |
-| `RepresentativeViewMode` | `ColorSelectorViewMode` | `SwatchGrid` | 代表色タブを「リスト表示」または「タイル表示」で表示するか |
+| `RepresentativeViewMode` | `ColorSelectorViewMode` | `SwatchGrid` | 代表色タブを「リスト表示」または「タイル表示」で表示するか。 タイル表示は色相の系統ごとの行（無彩色 10 色、赤 → 橙 → 黄 → 黄緑 → 緑 → 青緑 → 水色 → 青 → 藍 → 紫 → 桃の 11 系統 × 8 色 + 茶・ベージュ）で改行し、列数は固定しない（行は `RepresentativeColorPalette.Rows` が単一所有する） |
 | `NamedViewMode` | `ColorSelectorViewMode` | `List` | 色名タブを「リスト表示」または「タイル表示」で表示するか |
 | `ShowTabTitles` | `bool` | `true` | タブが **1 つだけ**のときに題名の行を出すか。 2 つ以上あるときは切り替えに必要なので常に出す |
-| `CustomTabs` | `IReadOnlyList<ColorSelectorCustomTab>` | 空 | 一覧へ追加する「カスタム」タブ（題名 + 色名/色コードの並び + ■ の列数）。 複数指定できる。 `Colors` が空のタブは表示しない。 **列数 0 は色名付きの一覧、1 以上は ■ だけをその列数で並べる格子** |
+| `CustomTabs` | `IReadOnlyList<ColorSelectorCustomTab>` | 空 | 一覧へ追加する「カスタム」タブ（題名 + 色名/色コードの並び + ■ の列数）。 複数指定できる。 `Colors` が空のタブは表示しない。 **列数 0（`Rows` なし）は色名付きの一覧、1 以上は ■ だけをその列数で並べる格子、`Rows`（1 要素が 1 行のジャグ配列）があるときは行ごとに改行する格子（列数は最も長い行に合わせる）**。 `Rows` は `Rows` プロパティ（または `new ColorSelectorCustomTab(title, rows)`）で渡す |
 | `TextFormat` | `ColorTextFormat` | `NameWithAlpha` | **入力欄**の表記（`NameWithAlpha` = 色名+不透明度 / `HexCode` = `#AARRGGBB`）。 一覧の項目は常に色名、ツールチップは常に 2 行（色名+不透明度 / カラーコード）を出す。 テーマの色を選んでいる間は入力欄が `テーマ: <識別子>` になる |
 | `HighlightBorderOnError` | `bool` | `false` | バリデーション失敗時に外周の枠線を赤くするか |
 | `Logger` | `ILogger` | `NullLogger` | 内部ロガー（null 設定時は `NullLogger` へフォールバック）。 診断ログの出力先 |
@@ -255,9 +255,10 @@ if (colorPicker.HasValidationError)
 
 | 型 | メンバー | 説明 |
 | --- | --- | --- |
-| `ColorSelectorCustomTab` | `Title` / `Colors` / `Layout` | タブの題名（1 つだけ表示するときの見出しにも使う）/ 並べる色（並びが一覧の順序）/ 並べ方（既定は `List`） |
+| `ColorSelectorCustomTab` | `Title` / `Colors` / `Columns` / `Rows` | タブの題名（1 つだけ表示するときの見出しにも使う）/ 並べる色（並びが一覧の順序）/ **■ の列数**（0 = 一覧）/ 行ごとの色（ジャグ配列。 空でなければ行ごとに改行して格子で並べる） |
 | `ColorSelectorCustomColor` | `Name` / `Value` | 一覧に表示する名前 / 選んだときに適用する色（色名または `#AARRGGBB`） |
 | `ColorSelectorCustomTab.Columns` | `int` | **■ の列数**。 `0` は色名付きの一覧（スクロールする）、`1` 以上は ■ だけをその列数で並べる格子（名前はツールチップ。 スクロールしない） |
+| `ColorSelectorCustomTab.Rows` | `IReadOnlyList<IReadOnlyList<ColorSelectorCustomColor>>` | 行ごとの色（ジャグ配列。 1 要素が 1 行）。 空でなければ行ごとに改行して ■ の格子で並べる（列数は固定せず、最も長い行に合わせる） |
 
 ```csharp
 control.CustomTabs =
@@ -267,7 +268,7 @@ control.CustomTabs =
         new ColorSelectorCustomColor("枠線の赤", "#FFDC2626"),
     ]),
 
-    // ■ を 10 列に並べる（40 色なら 5 行に収まり、スクロールせずに選べる）
+    // ■ を 8 列の格子に並べる（列数固定の指定）
     new ColorSelectorCustomTab("代表色", [
         new ColorSelectorCustomColor("黒", "#FF000000"),
         new ColorSelectorCustomColor("赤", "#FFDC2626"),
@@ -296,7 +297,7 @@ control.CustomTabs =
 
 - 入力欄と展開ボタンは**標準のコンボボックス**です（自前の枠・▼・… を作りません）。 展開ボタンを押すと、標準の一覧の代わりに**タブ付きのフライアウト**が出ます（`Alt+↓` / `F4` でも開きます）。
 - タブの並びは **代表 → 色名 → テーマ → Picker** です。 カスタム タブは標準タブの後ろへ複数追加できます（表示設定は `ShowRepresentativeTab` / `ShowNamedColorTab` / `ShowThemeColorTab` / `ShowPickerTab` / `ShowCustomTabs` と `CustomTabs` で決める）。 前回開いたタブから始まります。
-- 一覧のタブは「色スウォッチ + 色名」、格子のタブは**■ だけを指定した列数**で並べます（名前はツールチップ。 列数 0 は一覧）。
+- 一覧のタブは「色スウォッチ + 色名」、格子のタブは**■ だけ**を並べます（名前はツールチップ。 列数 0 は一覧）。 行ごとの指定（代表タブ・`Rows` 付きのカスタム タブ）があるときは行ごとに改行し、列数は固定しません（幅は最も長い行に合わせます）。
 - 「Picker」タブは一覧を閉じ、**コンボボックスのドロップダウンと同じ枠線と地色**を持つ別ポップアップへカラーピッカーを表示します。 色の変更はリアルタイムで保存値へ反映し、OK / キャンセルボタンは表示しません。 ピッカーを閉じても一覧は再表示しません。 **色の変更ログはピッカーを閉じたときの 1 回だけ**出します（変更のたびには出しません）。
 - タブが 1 つだけのときは `ShowTabTitles` で題名の行を隠せます（2 つ以上あるときは切り替えに必要なので常に表示）。
 - 一覧を開いても**コントロールの幅は変わりません**（一覧だけが**タブの行・内容のうち最も広い幅**へ広がります。 コントロールの幅は一覧へ引き継ぎません）。 一覧はその幅いっぱいに置くため、**一覧のスクロール バーは右端**に出ます。 **各タブは「代表 / 色名 / テーマ / Picker」の題名の最大幅を最低幅とし**、それを超えるカスタム題名は実寸（Fit 幅）へ広げ、余りは表示中のタブへ配分します（非表示タブは含めません）。 幅に収まらないときは按分して詰め、はみ出しません。

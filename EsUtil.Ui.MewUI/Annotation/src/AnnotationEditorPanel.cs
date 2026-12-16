@@ -11,6 +11,7 @@ using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Feature.StyledText;
 using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Ui.MewUI.StyledText;
+using EsUtil.Ui.MewUI.ColorSelector;
 
 namespace EsUtil.Ui.MewUI.Annotation;
 
@@ -74,6 +75,16 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     public AnnotationEditorPanel()
     {
         _layer = new AnnotationLayerControl();
+        FormatBarOptions = new()
+        {
+            // 色の選択は代表色のタブを持つ（構成は AnnotationEditorControls.CreateSelector が単一所有する）
+            CreateColorInput = (color, textFormat) => AnnotationEditorControls.CreateSelector(
+                EsUtil.Platform.Core.Imaging.DrawingColorExtensions.TryParseHexText(color, out var parsed)
+                    ? parsed
+                    : EsUtil.Feature.StyledText.Core.Defaults.TextDefaults.DefaultStyle.Color,
+                textFormat: textFormat,
+                configureColorSelector: _configureColorSelector),
+        };
 
         _formatBarPanel = new AnnotationPanelController(this, AnnotationPanelAppearance.FormatBar, () => _layer.Logger);
         _stylePanel = new AnnotationPanelController(this, AnnotationPanelAppearance.StyleEditor, () => _layer.Logger);
@@ -381,7 +392,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             {
                 Child = kind == AnnotationPanelKind.FormatBar
                     ? _formatBar.View
-                    : new AnnotationStylePanel(_layer, appearance),
+                    : new AnnotationStylePanel(_layer, appearance, _configureColorSelector),
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,
             };
@@ -395,7 +406,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         // 根を使い回したまま中身を差し替えないと、古いバーが出続ける。
         if (kind != AnnotationPanelKind.FormatBar)
         {
-            root.Child = new AnnotationStylePanel(_layer, appearance);
+            root.Child = new AnnotationStylePanel(_layer, appearance, _configureColorSelector);
         }
         else
         {
@@ -868,18 +879,40 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         }
     }
 
+    /// <summary>注釈の色選択（右クリックの外観と書式バー）のタブ構成を設定する処理を取得または設定する。</summary>
+    /// <value>注釈向けの既定構成へ追加で適用する処理。 <see langword="null"/> で既定の構成に戻す。</value>
+    /// <remarks>
+    /// <b>利用側アプリからタブの表示を選べる</b>: 標準の「代表」タブや「Picker」タブを出す場合に、
+    /// <see cref="EsUtil.Ui.MewUI.ColorSelector.ColorSelectorControl"/> のタブ設定をここで指定する。
+    /// 設定は右クリックの外観パネルと書式バーの両方へ適用する。
+    /// </remarks>
+    public Action<ColorSelectorControl>? ConfigureColorSelector
+    {
+        get => _configureColorSelector;
+        set
+        {
+            if (ReferenceEquals(_configureColorSelector, value))
+            {
+                return;
+            }
+
+            _layer.Logger.LogSettingChanged(
+                nameof(ConfigureColorSelector),
+                _configureColorSelector?.GetType().Name ?? "既定",
+                value?.GetType().Name ?? "既定");
+            _configureColorSelector = value;
+            _stylePanel.Close();
+            RebuildFormatBar();
+        }
+    }
+
+    /// <summary>色の選択のタブ構成を利用側アプリから設定する処理。</summary>
+    private Action<ColorSelectorControl>? _configureColorSelector;
+
     /// <summary>書式バーの構成（フォントの一覧・色のタブ）を取得する。</summary>
     /// <value>注釈の代表色を書式バーの色の選択へ渡す構成。</value>
     /// <remarks>出す項目は <see cref="FormatBarItems"/>、色の表記は <see cref="ColorTextFormat"/> が決める（本値の <c>Items</c> と <c>TextFormat</c> は使わない）。</remarks>
-    public StyledTextFormatBarOptions FormatBarOptions { get; } = new()
-    {
-        // 色の選択は代表色のタブを持つ（構成は AnnotationEditorControls.CreateSelector が単一所有する）
-        CreateColorInput = (color, textFormat) => AnnotationEditorControls.CreateSelector(
-            EsUtil.Platform.Core.Imaging.DrawingColorExtensions.TryParseHexText(color, out var parsed)
-                ? parsed
-                : EsUtil.Feature.StyledText.Core.Defaults.TextDefaults.DefaultStyle.Color,
-            textFormat: textFormat),
-    };
+    public StyledTextFormatBarOptions FormatBarOptions { get; }
 
     /// <summary>書式バーに出す項目の組み合わせを取得または設定する。</summary>
     /// <value>既定はすべての項目を出す（<see cref="TextFormatBarItemVisibility.Default"/>）。</value>

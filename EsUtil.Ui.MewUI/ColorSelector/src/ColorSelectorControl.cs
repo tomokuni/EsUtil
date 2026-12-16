@@ -699,7 +699,7 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>テキスト入力からフォーカスが外れたとき、無効な入力を最後の有効値へ戻す。</summary>
     private void OnTextLostFocus()
     {
-        var valid = ColorValidation.IsValid(_text.Text);
+        var valid = ColorValidation.IsValid(_text.Text, ResolveCustomNameValue);
         _log.LogLostFocus(_selectedColor, valid);
         if (!ColorValidation.ShouldRecover(valid, hasLastValid: true))
         {
@@ -1179,7 +1179,13 @@ public sealed class ColorSelectorControl : Grid
         if (string.Equals(tab.Key, "representative", StringComparison.Ordinal))
         {
             _representativeViewMode = mode;
-            _tabs[index] = new ColorSelectorTabSpec(tab.Title, tab.Key, isGrid ? TileSwatchColumns : 0, tab.Items);
+            _tabs[index] = new ColorSelectorTabSpec(
+                tab.Title,
+                tab.Key,
+                isGrid ? tab.HasRows ? tab.GridColumns : TileSwatchColumns : 0,
+                tab.Items,
+                tab.IsPicker,
+                tab.Rows);
         }
         else if (string.Equals(tab.Key, "named", StringComparison.Ordinal))
         {
@@ -1191,9 +1197,10 @@ public sealed class ColorSelectorControl : Grid
             _tabs[index] = new ColorSelectorTabSpec(
                 tab.Title,
                 tab.Key,
-                isGrid ? tab.Columns > 0 ? tab.Columns : 8 : 0,
+                isGrid ? tab.Columns > 0 ? tab.Columns : tab.HasRows ? tab.GridColumns : 8 : 0,
                 tab.Items,
-                tab.IsPicker);
+                tab.IsPicker,
+                tab.Rows);
         }
         else
         {
@@ -1351,7 +1358,46 @@ public sealed class ColorSelectorControl : Grid
         {
             foreach (var custom in CustomTabs)
             {
-                if (custom is null || custom.Colors.Count == 0)
+                if (custom is null)
+                {
+                    continue;
+                }
+
+                if (custom.Rows.Count > 0)
+                {
+                    var customRows = new List<IReadOnlyList<ColorSelectorItem>>();
+                    foreach (var row in custom.Rows)
+                    {
+                        if (row is null)
+                        {
+                            continue;
+                        }
+
+                        var rowItems = row
+                            .Where(color => color is not null && !string.IsNullOrWhiteSpace(color.Value))
+                            .Select(color => new ColorSelectorItem(color.Name, color.Value, ColorSelectorCategory.Custom))
+                            .ToList();
+                        if (rowItems.Count > 0)
+                        {
+                            customRows.Add(rowItems);
+                        }
+                    }
+
+                    if (customRows.Count > 0)
+                    {
+                        var flatItems = customRows.SelectMany(static row => row).ToList();
+                        tabs.Add(new ColorSelectorTabSpec(
+                            custom.Title,
+                            "custom:" + custom.Title,
+                            customRows.Max(static row => row.Count),
+                            flatItems,
+                            Rows: customRows));
+                    }
+
+                    continue;
+                }
+
+                if (custom.Colors.Count == 0)
                 {
                     continue;
                 }
@@ -1369,16 +1415,18 @@ public sealed class ColorSelectorControl : Grid
 
         if (ShowRepresentativeTab)
         {
-            var representative = EsColor.GetRepresentativePalette()
-                .Select(entry => new ColorSelectorItem(
+            var representativeRows = EsColor.GetRepresentativeRows()
+                .Select(static row => (IReadOnlyList<ColorSelectorItem>)[.. row.Select(static entry => new ColorSelectorItem(
                     entry.Name,
                     ColorString.ToArgbHex(entry.Color),
-                    ColorSelectorCategory.Representative))
+                    ColorSelectorCategory.Representative))])
                 .ToList();
-            if (representative.Count > 0)
+            if (representativeRows.Count > 0)
             {
-                var columns = RepresentativeViewMode == ColorSelectorViewMode.SwatchGrid ? TileSwatchColumns : 0;
-                tabs.Add(new ColorSelectorTabSpec("代表", "representative", columns, representative));
+                var representative = representativeRows.SelectMany(static row => row).ToList();
+                var gridColumns = representativeRows.Max(static row => row.Count);
+                var columns = RepresentativeViewMode == ColorSelectorViewMode.SwatchGrid ? gridColumns : 0;
+                tabs.Add(new ColorSelectorTabSpec("代表", "representative", columns, representative, Rows: representativeRows));
             }
         }
 
@@ -1453,12 +1501,34 @@ public sealed class ColorSelectorControl : Grid
         return list;
     }
 
-    /// <summary>色の四角だけを指定した列数に並べた格子を作る（スクロールせずに選べる）。</summary>
+    /// <summary>色の四角だけを並べた格子を作る（スクロールせずに選べる）。</summary>
     /// <param name="tab">タブの定義。</param>
     /// <returns>格子。</returns>
-    private UniformGrid CreateSwatchGrid(ColorSelectorTabSpec tab)
+    /// <remarks>
+    /// <b>行ごとに並べる</b>: 行ごとの指定があるとき（代表色・行指定のカスタム タブ）は、その行で改行した
+    /// 縦の並びを返す（幅は最も長い行に合わせる）。 行ごとの指定が無いときは <see cref="ColorSelectorTabSpec.Columns"/>
+    /// 列の均等な格子（<see cref="UniformGrid"/>）で折り返す。
+    /// </remarks>
+    private FrameworkElement CreateSwatchGrid(ColorSelectorTabSpec tab)
     {
-        var columns = Math.Max(1, tab.Columns);
+        var columns = Math.Max(1, tab.GridColumns);
+        if (tab.HasRows)
+        {
+            var rows = new StackPanel { Width = SwatchCellSize * columns };
+            foreach (var rowItems in tab.GridRows)
+            {
+                var row = new StackPanel { Orientation = Orientation.Horizontal };
+                foreach (var item in rowItems)
+                {
+                    row.Add(CreateSwatch(item));
+                }
+
+                rows.Add(row);
+            }
+
+            return rows;
+        }
+
         var grid = new UniformGrid().Columns(columns);
         grid.Width = SwatchCellSize * columns;
         foreach (var item in tab.Items)
@@ -1899,7 +1969,7 @@ public sealed class ColorSelectorControl : Grid
 
             width = tab.IsList
                 ? Math.Max(width, MeasureListContentWidth(tab.Items))
-                : Math.Max(width, SwatchCellSize * tab.Columns);
+                : Math.Max(width, SwatchCellSize * tab.GridColumns);
         }
 
         if (tabWidth > 0 && maxWidth > 0 && !double.IsInfinity(maxWidth) && tabWidth > maxWidth)

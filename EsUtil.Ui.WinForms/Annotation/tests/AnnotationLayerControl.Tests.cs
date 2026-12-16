@@ -235,11 +235,11 @@ public class AnnotationLayerControlTests
         Assert.True(CountPixels(composed, textColor) > 0, "編集中に本文が描かれていません。");
     }
 
-    /// <summary>代表色は 40 色ある。</summary>
+    /// <summary>代表色は 100 色ある。</summary>
     [Fact]
-    internal void 代表色は40色ある()
+    internal void 代表色は100色ある()
     {
-        Assert.Equal(40, AnnotationPalette.RepresentativeColors.Count);
+        Assert.Equal(100, AnnotationPalette.RepresentativeColors.Count);
     }
 
     /// <summary>クライアント座標（物理ピクセル）とローカル DIP の変換が DPI の倍率に従う。</summary>

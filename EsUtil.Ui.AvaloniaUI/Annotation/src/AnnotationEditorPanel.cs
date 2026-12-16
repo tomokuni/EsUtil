@@ -15,6 +15,7 @@ using EsUtil.Feature.Annotation.Presenter.Panel;
 using EsUtil.Feature.StyledText;
 using EsUtil.Ui.AvaloniaUI.StyledText;
 using EsUtil.Feature.StyledText.Presenter.Formatting;
+using EsUtil.Ui.AvaloniaUI.ColorSelector;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation;
 
@@ -96,6 +97,17 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     public AnnotationEditorPanel()
     {
         _layer = new AnnotationLayerControl();
+        FormatBarOptions = new()
+        {
+            // 色の選択は代表色のタブを持つ（構成は AnnotationEditorControls.CreateSelector が単一所有する）
+            CreateColorInput = (color, textFormat) => AnnotationEditorControls.CreateSelector(
+                EsUtil.Platform.Core.Imaging.DrawingColorExtensions.TryParseHexText(color, out var parsed)
+                    ? parsed
+                    : EsUtil.Feature.StyledText.Core.Defaults.TextDefaults.DefaultStyle.Color,
+                textFormat: textFormat,
+                configureColorSelector: _configureColorSelector),
+            MeasureText = AnnotationPainter.Measure,
+        };
 
         // 下地を持たないとパネルが入力の対象にならない（Avalonia は背景が無い面をヒットテストしない）
         Background = Brushes.Transparent;
@@ -309,19 +321,40 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         }
     }
 
+    /// <summary>注釈の色選択（右クリックの外観と書式バー）のタブ構成を設定する処理を取得または設定する。</summary>
+    /// <value>注釈向けの既定構成へ追加で適用する処理。 <see langword="null"/> で既定の構成に戻す。</value>
+    /// <remarks>
+    /// <b>利用側アプリからタブの表示を選べる</b>: 標準の「代表」タブや「Picker」タブを出す場合に、
+    /// <see cref="ColorSelectorControl"/> のタブ設定をここで指定する。
+    /// 設定は右クリックの外観パネルと書式バーの両方へ適用する。
+    /// </remarks>
+    public Action<ColorSelectorControl>? ConfigureColorSelector
+    {
+        get => _configureColorSelector;
+        set
+        {
+            if (ReferenceEquals(_configureColorSelector, value))
+            {
+                return;
+            }
+
+            _layer.Logger.LogSettingChanged(
+                nameof(ConfigureColorSelector),
+                _configureColorSelector?.GetType().Name ?? "既定",
+                value?.GetType().Name ?? "既定");
+            _configureColorSelector = value;
+            _stylePanel.Close();
+            RebuildFormatBar();
+        }
+    }
+
+    /// <summary>色の選択のタブ構成を利用側アプリから設定する処理。</summary>
+    private Action<ColorSelectorControl>? _configureColorSelector;
+
     /// <summary>書式バーの構成（フォントの一覧・色のタブ・色の表記）を取得する。</summary>
     /// <value>注釈の代表色を書式バーの色の選択へ渡す構成。</value>
     /// <remarks>出す項目は <see cref="FormatBarItems"/>、色の表記は <see cref="ColorTextFormat"/> が決める（本値の <c>Items</c> と <c>TextFormat</c> は使わない）。</remarks>
-    public StyledTextFormatBarOptions FormatBarOptions { get; } = new()
-    {
-        // 色の選択は代表色のタブを持つ（構成は AnnotationEditorControls.CreateSelector が単一所有する）
-        CreateColorInput = (color, textFormat) => AnnotationEditorControls.CreateSelector(
-            EsUtil.Platform.Core.Imaging.DrawingColorExtensions.TryParseHexText(color, out var parsed)
-                ? parsed
-                : EsUtil.Feature.StyledText.Core.Defaults.TextDefaults.DefaultStyle.Color,
-            textFormat: textFormat),
-        MeasureText = AnnotationPainter.Measure,
-    };
+    public StyledTextFormatBarOptions FormatBarOptions { get; }
 
     /// <summary>書式バーに出す項目の組み合わせを取得または設定する。</summary>
     /// <value>既定はすべての項目を出す（<see cref="TextFormatBarItemVisibility.Default"/>）。</value>
@@ -447,7 +480,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             {
                 Child = kind == AnnotationPanelKind.FormatBar
                     ? _formatBar.View
-                    : AnnotationStyleFlyout.BuildContent(_layer, appearance),
+                    : AnnotationStyleFlyout.BuildContent(_layer, appearance, _configureColorSelector),
             };
 
             _roots[kind] = root;
@@ -459,7 +492,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         // 根を使い回したまま中身を差し替えないと、古いバーが出続ける。
         if (kind != AnnotationPanelKind.FormatBar)
         {
-            root.Child = AnnotationStyleFlyout.BuildContent(_layer, appearance);
+            root.Child = AnnotationStyleFlyout.BuildContent(_layer, appearance, _configureColorSelector);
         }
         else
         {
