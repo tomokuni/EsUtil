@@ -28,7 +28,7 @@ public sealed record ColorSelectorCustomTab(
     /// <param name="title">タブの題名。</param>
     /// <param name="rows">行ごとの色（行の中の並び順がそのまま表示順になる）。</param>
     /// <remarks>
-    /// <b>列数は固定しない</b>: 行ごとに色の数が異なってよい（例: 代表色は無彩色 10 色、赤・黄・…は 8 色、橙は茶・ベージュを含む 10 色）。
+    /// <b>列数は固定しない</b>: 行ごとに色の数が異なってよい（例: 代表色は無彩色 8 色、赤・橙・…は 8 色）。
     /// 格子の幅は最も長い行に合わせ、各行は左詰めで並べる。
     /// </remarks>
     public ColorSelectorCustomTab(string title, IReadOnlyList<IReadOnlyList<ColorSelectorCustomColor>> rows)

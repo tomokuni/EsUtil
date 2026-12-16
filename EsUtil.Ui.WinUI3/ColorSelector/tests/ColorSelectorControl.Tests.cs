@@ -440,10 +440,10 @@ public class ColorSelectorControlTests
 
         Assert.True(representative.HasRows);
         Assert.Equal(12, representative.GridRows.Count);
-        Assert.Equal(10, representative.GridColumns);
-        Assert.Equal(100, representative.Items.Count);
-        Assert.Equal(10, representative.GridRows[0].Count);
-        Assert.Equal(10, representative.GridRows[2].Count);
+        Assert.Equal(8, representative.GridColumns);
+        Assert.Equal(96, representative.Items.Count);
+        Assert.Equal(8, representative.GridRows[0].Count);
+        Assert.Equal(8, representative.GridRows[2].Count);
         Assert.Equal(8, representative.GridRows[1].Count);
     }
 

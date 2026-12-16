@@ -1108,7 +1108,7 @@ SVG アイコンの**読み込み元**を表し、解析結果を共有します
 | 型 | 用途 |
 | --- | --- |
 | `ColorNames`（static class） | 色名（Windows 標準の `System.Drawing.KnownColor`。 システム色は除く）→ 色 の表と、色 → 色名 の逆引き（`TryGet` / `IsDefined` / `FindName` / `ByName`） |
-| `RepresentativeColorPalette`（static class） | 代表色 100 色の固定一覧（`All` は `Rows` を先頭から連結したもの。 `Rows` は色相の系統ごとの 12 行（無彩色 10 色、赤、橙（茶・ベージュを含む 10 色）、黄、黄緑、緑、青緑、水色、青、藍、紫、桃（各 8 色）。 同じ系統は濃い色から薄い色））と、代表色の日本語名 ⇔ 色の相互参照（`TryGet` / `IsDefined` / `FindName`） |
+| `RepresentativeColorPalette`（static class） | 代表色 96 色の固定一覧（`All` は `Rows` を先頭から連結したもの。 `Rows` は色相の系統ごとの 12 行（無彩色 8 色、赤、橙、黄、黄緑、緑、青緑、水色、青、藍、紫、桃（各 8 色）。 同じ系統は濃い色から薄い色））と、代表色の日本語名 ⇔ 色の相互参照（`TryGet` / `IsDefined` / `FindName`） |
 | `ColorEntry`（record） | 一覧の 1 件（`Name` / `Color`）。 色名順（`All`）と色相順（`AllByHue`）を持ち、`GetSorted(ColorSortMode)` で選ぶ |
 | `ColorSortMode`（enum） | 並び順（`ByName` / `ByHue`） |
 | `ColorTextFormat`（enum） | 入力欄の表記（`NameWithAlpha` = 色名 + 不透明度 / `HexCode` = `#AARRGGBB`） |

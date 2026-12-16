@@ -3,11 +3,11 @@ using EsUtil.Feature.Annotation.Presenter.Editor;
 
 namespace EsUtil.Ui.WinUI3.Annotation;
 
-/// <summary>注釈の色選択で使う代表色（100 色）と、色の選択をその構成にする処理（WinUI3 版）。</summary>
+/// <summary>注釈の色選択で使う代表色（96 色）と、色の選択をその構成にする処理（WinUI3 版）。</summary>
 /// <remarks>
 /// <b>並びは 4 つの UI 版で同じ</b>である（AvaloniaUI 版・MewUI 版・WinUI 3 版・WinForms 版で同じ色名・同じ値）。<br/>
 /// 色は保存値（<c>#AARRGGBB</c>）で持つ（入力欄・保存・描画が同じ文字列を扱う）。<br/>
-/// <b>行ごとに表示する</b>: 無彩色 → 赤 → 橙（茶・ベージュを含む）→ 黄 → 黄緑 → 緑 → 青緑 → 水色 → 青 → 藍 → 紫 → 桃の
+/// <b>行ごとに表示する</b>: 無彩色 → 赤 → 橙 → 黄 → 黄緑 → 緑 → 青緑 → 水色 → 青 → 藍 → 紫 → 桃の
 /// 系統ごとに行を分ける（列数は固定しない）。
 /// </remarks>
 public static class AnnotationPalette

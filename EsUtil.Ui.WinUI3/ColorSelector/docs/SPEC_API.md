@@ -39,7 +39,7 @@
 | `ShowNamedColorTab` | `bool` | `true` | 一覧の「色名」タブを表示するか |
 | `ShowPickerTab` | `bool` | `true` | 一覧の「Picker」タブを表示するか（一覧を閉じ、カラーピッカーを別ポップアップへ表示する） |
 | `ShowRepresentativeTab` | `bool` | `true` | 一覧の「代表色」タブを表示するか |
-| `RepresentativeViewMode` | `ColorSelectorViewMode` | `SwatchGrid` | 代表色タブを「リスト表示」または「タイル表示」で表示するか。 タイル表示は色相の系統ごとの行（無彩色 10 色、赤 → 橙 → 黄 → 黄緑 → 緑 → 青緑 → 水色 → 青 → 藍 → 紫 → 桃の 11 系統 × 8 色 + 茶・ベージュ）で改行し、列数は固定しない（行は `RepresentativeColorPalette.Rows` が単一所有する） |
+| `RepresentativeViewMode` | `ColorSelectorViewMode` | `SwatchGrid` | 代表色タブを「リスト表示」または「タイル表示」で表示するか。 タイル表示は色相の系統ごとの行（無彩色 8 色、赤 → 橙 → 黄 → 黄緑 → 緑 → 青緑 → 水色 → 青 → 藍 → 紫 → 桃の 11 系統 × 8 色）で改行し、列数は固定しない（行は `RepresentativeColorPalette.Rows` が単一所有する） |
 | `NamedViewMode` | `ColorSelectorViewMode` | `List` | 色名タブを「リスト表示」または「タイル表示」で表示するか |
 | `ShowTabTitles` | `bool` | `true` | タブが **1 つだけ**のときに題名の行を出すか。 2 つ以上あるときは切り替えに必要なので常に出す |
 | `CustomTabs` | `IReadOnlyList<ColorSelectorCustomTab>` | 空 | 一覧へ追加する「カスタム」タブ（題名 + 色名/色コードの並び + ■ の列数）。 複数指定できる。 `Colors` が空のタブは表示しない。 **列数 0（`Rows` なし）は色名付きの一覧、1 以上は ■ だけをその列数で並べる格子、`Rows`（1 要素が 1 行のジャグ配列）があるときは行ごとに改行する格子（列数は最も長い行に合わせる）**。 `Rows` は `Rows` プロパティ（または `new ColorSelectorCustomTab(title, rows)`）で渡す |

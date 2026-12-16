@@ -12,9 +12,9 @@ public class RepresentativeColorPaletteTests
         var names = RepresentativeColorPalette.All.Select(entry => entry.Name).ToArray();
 
         Assert.Equal(
-            ["黒", "炭黒", "濃灰色", "薄黒", "灰色", "銀灰色", "薄灰色", "明灰色", "薄白", "白",
+            ["黒", "炭黒", "濃灰色", "灰色", "薄灰色", "明灰色", "薄白", "白",
              "極濃赤", "濃赤", "赤", "灰赤", "明赤", "薄赤", "淡赤", "最薄赤",
-             "極濃橙", "茶", "濃橙", "橙", "灰橙", "明橙", "ベージュ", "薄橙", "淡橙", "最薄橙",
+             "極濃橙", "濃橙", "橙", "灰橙", "明橙", "薄橙", "淡橙", "最薄橙",
              "極濃黄", "濃黄", "黄", "灰黄", "明黄", "薄黄", "淡黄", "最薄黄",
              "極濃黄緑", "濃黄緑", "黄緑", "灰黄緑", "明黄緑", "薄黄緑", "淡黄緑", "最薄黄緑",
              "極濃緑", "濃緑", "緑", "灰緑", "明緑", "薄緑", "淡緑", "最薄緑",
@@ -28,11 +28,11 @@ public class RepresentativeColorPaletteTests
     }
 
     [Fact]
-    internal void All_代表色は100色で名前も値も重複しない()
+    internal void All_代表色は96色で名前も値も重複しない()
     {
-        Assert.Equal(100, RepresentativeColorPalette.All.Count);
-        Assert.Equal(100, RepresentativeColorPalette.All.Select(entry => entry.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.Equal(100, RepresentativeColorPalette.All.Select(entry => entry.Color.ToArgb()).Distinct().Count());
+        Assert.Equal(96, RepresentativeColorPalette.All.Count);
+        Assert.Equal(96, RepresentativeColorPalette.All.Select(entry => entry.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.Equal(96, RepresentativeColorPalette.All.Select(entry => entry.Color.ToArgb()).Distinct().Count());
     }
 
     [Fact]
@@ -55,8 +55,8 @@ public class RepresentativeColorPaletteTests
         var rows = RepresentativeColorPalette.Rows;
 
         Assert.Equal(12, rows.Count);
-        Assert.Equal([10, 8, 10, 8, 8, 8, 8, 8, 8, 8, 8, 8], rows.Select(static row => row.Count));
-        Assert.Equal(100, rows.Sum(static row => row.Count));
+        Assert.Equal([8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], rows.Select(static row => row.Count));
+        Assert.Equal(96, rows.Sum(static row => row.Count));
         Assert.Equal(RepresentativeColorPalette.All, rows.SelectMany(static row => row));
         Assert.All(rows[0], static entry => Assert.Equal(entry.Color.R, entry.Color.G));
         Assert.All(rows[0], static entry => Assert.Equal(entry.Color.G, entry.Color.B));

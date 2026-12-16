@@ -82,11 +82,11 @@ MewUI 版の注釈レイヤーが公開する API の一覧です。 操作と�
 
 ## 4. `AnnotationPalette`（静的クラス）
 
-代表色（100 色）と、色選択コントロールへ渡すタブを用意します。
+代表色（96 色）と、色選択コントロールへ渡すタブを用意します。
 
 | メンバー | 説明 |
 | --- | --- |
-| `RepresentativeColors` | 代表色（100 色。 `IReadOnlyList<AnnotationPaletteColor>`（色名と保存値 `#AARRGGBB`）） |
+| `RepresentativeColors` | 代表色（96 色。 `IReadOnlyList<AnnotationPaletteColor>`（色名と保存値 `#AARRGGBB`）） |
 | `CreatePaletteTab()` | ■ だけを系統ごとの行で並べた「代表色」のタブ |
 | `Configure(selector, ...)` / `ConfigureAll(selector, ...)` | 出すタブの選択（書式バーはテーマ・色名を出さず、設定画面はすべて出す） |
 
