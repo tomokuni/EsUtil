@@ -600,7 +600,7 @@ public class ColorSelectorControlTests
 
         // 代表のタブは行ごとのタイル表示（■ の格子。 1 行が 1 つの色相の系統）
         var rows = Assert.IsType<StackPanel>(GetVisibleView<StackPanel>(body));
-        Assert.Equal(12, rows.Children.Count);
+        Assert.Equal(14, rows.Children.Count);
 
         var buttons = root.GetVisualDescendants().OfType<ToggleButton>().ToArray();
 
@@ -613,7 +613,7 @@ public class ColorSelectorControlTests
         swatchButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert.True(swatchButton.IsChecked);
         rows = Assert.IsType<StackPanel>(GetVisibleView<StackPanel>(body));
-        Assert.Equal(12, rows.Children.Count);
+        Assert.Equal(14, rows.Children.Count);
     }
 
     /// <summary>カスタム タブの色名が入力欄（テキスト部）に出ることを検証する。</summary>
@@ -939,6 +939,30 @@ public class ColorSelectorControlTests
         Assert.Equal(ColorSelectorControl.ThemeColorKeys.Count, ColorSelectorControl.ThemeColorKeys.Distinct().Count());
         Assert.Contains("背景", ColorSelectorControl.ThemeColorKeys);
         Assert.Contains("アクセント", ColorSelectorControl.ThemeColorKeys);
+    }
+
+    /// <summary>一覧の幅は格子 8 列分（256 DIP）を下回らないことを検証する。</summary>
+    /// <remarks>
+    /// 代表色の格子は行ごとに色数が異なる（8 列の行だけ）ため、列数だけから幅を決めると縮む。
+    /// WinUI 3 版・MewUI 版と同じく 8 列分を下限にし、タブの題名や内容が広ければそちらに合わせて広がる。
+    /// </remarks>
+    [Fact]
+    internal void 一覧の幅は格子八列分を下回らない()
+    {
+        var control = CreateControl();
+        control.ShowCustomTabs = false;
+        control.ShowThemeColorTab = false;
+        control.ShowNamedColorTab = false;
+        control.ShowPickerTab = true;
+        control.ShowRepresentativeTab = true;
+
+        var tabs = control.CreateTabs();
+        Assert.Contains(tabs, static tab => tab.Key == "representative" && tab.GridColumns == 8);
+
+        var width = control.ResolveFlyoutWidth(tabs);
+
+        Assert.Equal(32 * 8, width);
+        Assert.True(width >= 32 * 8, $"幅 {width} が格子 8 列分（256 DIP）を下回っている");
     }
 
     /// <summary>一覧の幅がコントロールの幅を使わずに決まることを検証する。</summary>

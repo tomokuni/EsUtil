@@ -2,7 +2,7 @@ using EsUtil.Feature.Annotation.Presenter.Editor;
 
 namespace EsUtil.Ui.WinForms.Annotation;
 
-/// <summary>注釈の色選択で使う代表色（96 色。 WinForms 版）。</summary>
+/// <summary>注釈の色選択で使う代表色（112 色。 WinForms 版）。</summary>
 /// <remarks>
 /// <b>定義はコアが単一所有する</b>（`AnnotationPaletteCatalog`）。 WinForms には色選択コントロールが
 /// 無いため、代表色を<b>メニューに並べる</b>（任意の色は色ダイアログで選ぶ）。

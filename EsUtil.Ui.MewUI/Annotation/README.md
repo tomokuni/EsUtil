@@ -157,7 +157,7 @@ composed.Save(AnnotationJson.GetComposedPath(imagePath)); // PNG
 | 項目 | 本 UI 版 |
 | --- | --- |
 | 本文の編集 | 入力欄を重ねず、表示中のレイアウトのままキャレットを描く（IME 対応） |
-| 色の選択 | `ColorSelectorControl` を使う（代表色 96 色 + Picker） |
+| 色の選択 | `ColorSelectorControl` を使う（代表色 112 色 + Picker） |
 | 下線・取り消し線 | MewUI のテキスト描画 API に無いため区間の罫線として自前で引く（4 つの UI 版で同じ見た目にする） |
 
 ---

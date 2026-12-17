@@ -1265,8 +1265,11 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>色の四角の一辺（DIP。 格子のセル）。</summary>
     private const double SwatchCellSize = 32;
 
-    /// <summary>タイル表示の格子の列数（ポップアップの幅もこの列数分にする）。</summary>
+    /// <summary>タイル表示の格子の列数（色名タブをタイル表示にするときの既定の列数）。</summary>
     private const int TileSwatchColumns = 10;
+
+    /// <summary>一覧ポップアップの幅の下限となる列数（8 列 × 32 DIP = 256 DIP）。</summary>
+    private const int MinPopupSwatchColumns = 8;
 
     /// <summary>一覧のポップアップ（タブ + 選んだタブの中身）を作る。</summary>
     /// <returns>作ったポップアップ。 表示できるタブが 1 つも無い場合は null。</returns>
@@ -1605,13 +1608,15 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <remarks>
     /// <b>タブの行も幅に含める</b>: 含めないと、タブの行だけが広がって一覧（とスクロール バー）が
     /// 途中で切れる。<br/>
+    /// <b>格子 8 列分を下限にする</b>: WinUI 3 版・MewUI 版と同じ下限（<see cref="MinPopupSwatchColumns"/> ×
+    /// <see cref="SwatchCellSize"/> = 256 DIP）を下回らない（行ごとの並びが 8 列でも幅が縮まない）。<br/>
     /// <b>幅は固定しない</b>: タブの数・題名・一覧の内容に追随する。 上限だけを
     /// <see cref="ResolveMaxContentWidth"/>（テーマの資源から求める）で止める（超えるとフライアウト自身が
     /// 横スクロールするため）。
     /// </remarks>
     internal double ResolveFlyoutWidth(IReadOnlyList<ColorSelectorTabSpec> tabs)
     {
-        var width = 0.0;
+        var width = SwatchCellSize * MinPopupSwatchColumns;
         if (tabs.Count > 1 || ShowTabTitles)
         {
             width = Math.Max(width, ResolveTabStripWidth(tabs));

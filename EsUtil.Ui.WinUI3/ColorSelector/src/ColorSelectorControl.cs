@@ -49,8 +49,11 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>色の四角の一辺（DIP。 格子のセル）。</summary>
     internal const double SwatchCellSize = 32;
 
-    /// <summary>タイル表示の格子の列数（ポップアップの幅もこの列数分にする）。</summary>
+    /// <summary>タイル表示の格子の列数（色名タブをタイル表示にするときの既定の列数）。</summary>
     private const int TileSwatchColumns = 10;
+
+    /// <summary>一覧ポップアップの幅の下限となる列数（8 列 × 32 DIP = 256 DIP）。</summary>
+    private const int MinPopupSwatchColumns = 8;
 
     /// <summary>タブ題名の左右の余白（DIP）。</summary>
     private const double CategoryTabHorizontalPadding = 8;
@@ -1102,8 +1105,8 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <param name="contentWidth">タブの中身のうち最も広いものの幅（DIP）。</param>
     /// <returns>一覧の幅（DIP）。</returns>
     /// <remarks>
-    /// <b>タイル表示の幅を下限にする</b>: タイル表示は <see cref="TileSwatchColumns"/> 列で並べるため、
-    /// 一覧の幅はその列数分（<see cref="CalculateSwatchGridWidth"/>）を下回らない。
+    /// <b>格子 8 列分の幅を下限にする</b>: 一覧の幅は <see cref="MinPopupSwatchColumns"/> 列分
+    /// （256 DIP。 <see cref="CalculateSwatchGridWidth"/>）を下回らない。 内容やタブの行が広ければそちらに合わせる。
     /// </remarks>
     internal static double ResolvePopupWidth(
         double frameWidth,
@@ -1112,7 +1115,7 @@ public sealed partial class ColorSelectorControl : UserControl
         double contentWidth)
     {
         _ = frameWidth;
-        var width = Math.Max(contentWidth, CalculateSwatchGridWidth(TileSwatchColumns));
+        var width = Math.Max(contentWidth, CalculateSwatchGridWidth(MinPopupSwatchColumns));
         if (showTabStrip)
         {
             width = Math.Max(width, ResolveTabStripWidth(tabs));
@@ -1264,7 +1267,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
             widest = Math.Max(
                 widest,
-                tab.IsList ? CalculateSwatchGridWidth(TileSwatchColumns) : CalculateSwatchGridWidth(tab.GridColumns));
+                tab.IsList ? CalculateSwatchGridWidth(MinPopupSwatchColumns) : CalculateSwatchGridWidth(tab.GridColumns));
         }
 
         return widest;

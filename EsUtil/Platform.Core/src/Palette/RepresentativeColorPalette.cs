@@ -6,16 +6,16 @@ namespace EsUtil.Platform.Core.Palette;
 /// <summary>代表色の一覧。</summary>
 /// <remarks>
 /// 利用側と UI の違いによらず、代表色はここで同じ色・同じ順序を共有する。<br/>
-/// <b>96 色を色相順に並べる</b>: 無彩色 → 赤 → 橙 → 黄 → 黄緑 → 緑 → 青緑 → 水色 → 青 → 藍 → 紫 → 桃。
-/// 同じ系統の中は濃い色から薄い色の順に並べる。 色名はすべて 4 文字以内（入力欄の幅を抑えるため）。
+/// <b>112 色を色相順に並べる</b>: 無彩色 → 赤 → 橙 → 茶 → ベージュ → 黄 → 黄緑 → 緑 → 青緑 → 水色 → 青 → 藍 → 紫 → 桃。
+/// 同じ系統の中は濃い色から薄い色の順に並べる。 色名はベージュ系の修飾形（例: 最薄ベージュ）を除いて 4 文字以内。
 /// </remarks>
 public static class RepresentativeColorPalette
 {
-    /// <summary>色相の系統ごとの行（無彩色 8 色 + 11 系統 × 8 色の 12 行）。</summary>
+    /// <summary>色相の系統ごとの行（無彩色 8 色 + 13 系統 × 8 色の 14 行）。</summary>
     /// <remarks>
-    /// <b>1 行が 1 つの系統</b>: 無彩色（8 色）、赤、橙、黄、黄緑、緑、青緑、水色、青、藍、紫、桃（各 8 色）。<br/>
+    /// <b>1 行が 1 つの系統</b>: 無彩色（8 色）、赤、橙、茶、ベージュ、黄、黄緑、緑、青緑、水色、青、藍、紫、桃（各 8 色）。<br/>
     /// 色相の系統が分かるように、色選択の一覧でもこの行ごとに改行して表示する。<br/>
-    /// 同じ系統の中は濃い色から薄い色の順に並べる。 色名はすべて 4 文字以内（入力欄の幅を抑えるため）。
+    /// 同じ系統の中は濃い色から薄い色の順に並べる。
     /// </remarks>
     public static IReadOnlyList<IReadOnlyList<ColorEntry>> Rows { get; } =
     [
@@ -53,6 +53,30 @@ public static class RepresentativeColorPalette
             new("薄橙", DrawingColor.FromArgb(255, 254, 215, 170)),
             new("淡橙", DrawingColor.FromArgb(255, 255, 237, 213)),
             new("最薄橙", DrawingColor.FromArgb(255, 255, 247, 237)),
+        ],
+
+        // 茶系
+        [
+            new("極濃茶", DrawingColor.FromArgb(255, 71, 42, 21)),
+            new("濃茶", DrawingColor.FromArgb(255, 118, 64, 25)),
+            new("茶", DrawingColor.FromArgb(255, 179, 89, 25)),
+            new("灰茶", DrawingColor.FromArgb(255, 172, 135, 108)),
+            new("明茶", DrawingColor.FromArgb(255, 236, 145, 81)),
+            new("薄茶", DrawingColor.FromArgb(255, 244, 191, 154)),
+            new("淡茶", DrawingColor.FromArgb(255, 251, 226, 208)),
+            new("最薄茶", DrawingColor.FromArgb(255, 253, 243, 236)),
+        ],
+
+        // ベージュ系
+        [
+            new("極濃ベージュ", DrawingColor.FromArgb(255, 116, 89, 62)),
+            new("濃ベージュ", DrawingColor.FromArgb(255, 163, 122, 82)),
+            new("ベージュ", DrawingColor.FromArgb(255, 192, 158, 124)),
+            new("灰ベージュ", DrawingColor.FromArgb(255, 192, 178, 165)),
+            new("明ベージュ", DrawingColor.FromArgb(255, 227, 208, 181)),
+            new("薄ベージュ", DrawingColor.FromArgb(255, 238, 227, 211)),
+            new("淡ベージュ", DrawingColor.FromArgb(255, 247, 241, 232)),
+            new("最薄ベージュ", DrawingColor.FromArgb(255, 252, 248, 243)),
         ],
 
         // 黄系
@@ -165,7 +189,7 @@ public static class RepresentativeColorPalette
 
     ];
 
-    /// <summary>代表色の一覧（96 色。 色相順。 行を先頭から順に並べたもの）。</summary>
+    /// <summary>代表色の一覧（112 色。 色相順。 行を先頭から順に並べたもの）。</summary>
     public static IReadOnlyList<ColorEntry> All { get; } = [.. Rows.SelectMany(static row => row)];
 
     /// <summary>色名（大文字小文字を無視）→ 色 の表。</summary>

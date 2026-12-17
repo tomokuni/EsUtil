@@ -88,6 +88,9 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>タイル表示の格子の列数（ポップアップの幅もこの列数分にする）。</summary>
     private const int TileSwatchColumns = 10;
 
+    /// <summary>一覧ポップアップの幅の下限となる列数（8 列 × 32 DIP = 256 DIP）。</summary>
+    private const int MinPopupSwatchColumns = 8;
+
     /// <summary>格子の中の色の四角の一辺（DIP）。</summary>
     private const double SwatchSize = 20.0;
 
@@ -1956,9 +1959,8 @@ public sealed class ColorSelectorControl : Grid
             width = Math.Max(width, tabWidth);
         }
 
-        // **タイル表示の 10 列分を下限にする**: 表示モードを切り替えても一覧の幅が変わらない
-        // （リスト表示にすると幅が縮み、タブの題名が窮屈になる。実測）
-        width = Math.Max(width, SwatchCellSize * TileSwatchColumns);
+        // **格子 8 列分（256 DIP）を下限にする**: 代表色の行ごとの並び（最大 8 列）でも一覧が縮まない
+        width = Math.Max(width, SwatchCellSize * MinPopupSwatchColumns);
 
         foreach (var tab in tabs)
         {
@@ -2006,7 +2008,7 @@ public sealed class ColorSelectorControl : Grid
             return 0;
         }
 
-        var minimum = s_standardTabMinWidth.Value;
+        var minimum = Math.Max(MinTabWidth, s_standardTabMinWidth.Value);
         var total = 0.0;
         foreach (var tab in tabs)
         {
@@ -2032,7 +2034,7 @@ public sealed class ColorSelectorControl : Grid
             return [];
         }
 
-        var minimum = s_standardTabMinWidth.Value;
+        var minimum = Math.Max(MinTabWidth, s_standardTabMinWidth.Value);
         var widths = new double[tabs.Count];
         var total = 0.0;
         for (var i = 0; i < tabs.Count; i++)

@@ -411,13 +411,12 @@ public class ColorSelectorControlTests
         Assert.Equal(minWidth, control.MinWidth);
     }
 
-    /// <summary>一覧の幅がタイル表示の 10 列分を下回らないことを検証する。</summary>
+    /// <summary>一覧の幅が格子 8 列分（256 DIP）を下回らないことを検証する。</summary>
     /// <remarks>
-    /// 表示モードを切り替えても幅が変わらないよう、タイル表示の 10 列分を下限にする
-    /// （リスト表示にすると幅が縮み、タブの題名が窮屈になる。実測）。
+    /// 代表色の行ごとの並び（最大 8 列）でも一覧が縮まないよう、格子 8 列分を下限にする。
     /// </remarks>
     [Fact]
-    internal void 一覧の幅はタイル表示の10列分を下回らない()
+    internal void 一覧の幅は格子8列分を下回らない()
     {
         var control = new ColorSelectorControl
         {
@@ -433,8 +432,8 @@ public class ColorSelectorControlTests
 
         var width = ColorSelectorControl.ResolveFlyoutWidth(120, tabs, double.PositiveInfinity, showTabTitles: true);
 
-        // タイル表示の 10 列分（32 DIP × 10）を下限にする
-        Assert.Equal(320.0, width);
+        // 格子 8 列分（32 DIP × 8 = 256 DIP）を下限にする
+        Assert.Equal(256.0, width);
     }
 
     /// <summary>一覧の幅が決めたポップアップの幅と等しいことを検証する。</summary>
@@ -664,14 +663,14 @@ public class ColorSelectorControlTests
 
         // 代表のタブは行ごとのタイル表示（■ の格子。 1 行が 1 つの色相の系統）
         var rows = Assert.IsType<StackPanel>(Assert.IsType<Grid>(control.TabBody[0])[0]);
-        Assert.Equal(12, rows.Count);
+        Assert.Equal(14, rows.Count);
 
         control.ApplyViewMode(ColorSelectorViewMode.List);
         Assert.IsType<ListBox>(Assert.IsType<Grid>(control.TabBody[0])[0]);
 
         control.ApplyViewMode(ColorSelectorViewMode.SwatchGrid);
         rows = Assert.IsType<StackPanel>(Assert.IsType<Grid>(control.TabBody[0])[0]);
-        Assert.Equal(12, rows.Count);
+        Assert.Equal(14, rows.Count);
     }
 
     /// <summary>リスト表示とタイル表示の切替ボタンが同じ幅になることを検証する。</summary>

@@ -60,7 +60,7 @@ internal static class AnnotationEditorControls
     /// <returns>色の選択。</returns>
     /// <remarks>
     /// <b>他の項目と同じ横並びにする</b>: 項目名を上へ置くと 1 行を使い、選択の列が縦に間延びする。<br/>
-    /// <b>注釈向けの構成にする</b>: テーマの色・色名のタブと Picker タブを隠し、代表色 96 色のタブだけを出す
+    /// <b>注釈向けの構成にする</b>: テーマの色・色名のタブと Picker タブを隠し、代表色 112 色のタブだけを出す
     /// （<see cref="AnnotationPalette.Configure"/>）。
     /// </remarks>
     public static Control ColorRow(

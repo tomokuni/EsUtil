@@ -10,7 +10,7 @@ namespace EsUtil.Feature.Annotation.Presenter.Editor;
 /// 4 つの UI 版がそれぞれ色名と値を持つと、版ごとに色が違う危険がある。<br/>
 /// <b>UI はタブの見た目だけを作る</b>: 色選択コントロールの型は UI ごとに違うため、<br/>
 /// タブを組み立てるのは各 UI が行い、色名と値は本クラスから取る。<br/>
-/// <b>色と並びは共通基盤が単一所有する</b>: <see cref="RepresentativeColorPalette.All"/>（96 色・色相順）をそのまま使う。
+/// <b>色と並びは共通基盤が単一所有する</b>: <see cref="RepresentativeColorPalette.All"/>（112 色・色相順）をそのまま使う。
 /// </remarks>
 public static class AnnotationPaletteCatalog
 {
@@ -24,8 +24,8 @@ public static class AnnotationPaletteCatalog
 
     /// <summary>代表色の並び（色名と保存値 <c>#AARRGGBB</c>）。</summary>
     /// <remarks>
-    /// 共通基盤の <see cref="RepresentativeColorPalette.All"/> と同じ 96 色・同じ順序（色相順。 無彩色 → 赤 → 橙 → 黄 →
-    /// 黄緑 → 緑 → 青緑 → 水色 → 青 → 藍 → 紫 → 桃。 同じ系統は濃い色から薄い色）。 値は 96 色すべて異なる。
+    /// 共通基盤の <see cref="RepresentativeColorPalette.All"/> と同じ 112 色・同じ順序（色相順。 無彩色 → 赤 → 橙 → 黄 →
+    /// 黄緑 → 緑 → 青緑 → 水色 → 青 → 藍 → 紫 → 桃。 同じ系統は濃い色から薄い色）。 値は 112 色すべて異なる。
     /// </remarks>
     public static IReadOnlyList<AnnotationPaletteColor> RepresentativeColors { get; } =
         [.. RepresentativeColorPalette.All.Select(static entry => new AnnotationPaletteColor(entry.Name, entry.Color.ToHexText()))];

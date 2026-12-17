@@ -439,11 +439,13 @@ public class ColorSelectorControlTests
         var representative = Assert.Single(tabs, tab => tab.Key == "representative");
 
         Assert.True(representative.HasRows);
-        Assert.Equal(12, representative.GridRows.Count);
+        Assert.Equal(14, representative.GridRows.Count);
         Assert.Equal(8, representative.GridColumns);
-        Assert.Equal(96, representative.Items.Count);
+        Assert.Equal(112, representative.Items.Count);
         Assert.Equal(8, representative.GridRows[0].Count);
         Assert.Equal(8, representative.GridRows[2].Count);
+        Assert.Equal(8, representative.GridRows[3].Count);
+        Assert.Equal(8, representative.GridRows[4].Count);
         Assert.Equal(8, representative.GridRows[1].Count);
     }
 
@@ -625,12 +627,12 @@ public class ColorSelectorControlTests
     /// <summary>一覧の幅にコントロールの幅を含めないことを検証する。</summary>
     /// <remarks>
     /// コントロールが広くても一覧はタイル表示の列数分と中身の実寸だけで決める。
-    /// タイル表示は 10 列で並べるため、その幅（10 × 32 DIP）を下限にする。
+    /// 一覧の幅の下限は格子 8 列分（8 × 32 DIP = 256 DIP）。
     /// </remarks>
     [Fact]
     internal void 一覧の幅はコントロールの幅を使わない()
         => Assert.Equal(
-            ColorSelectorControl.CalculateSwatchGridWidth(10),
+            ColorSelectorControl.CalculateSwatchGridWidth(8),
             ColorSelectorControl.ResolvePopupWidth(
                 frameWidth: 320,
                 showTabStrip: false,
@@ -652,7 +654,7 @@ public class ColorSelectorControlTests
 
         Assert.Equal(528, width);
         Assert.Equal(
-            ColorSelectorControl.CalculateSwatchGridWidth(10),
+            ColorSelectorControl.CalculateSwatchGridWidth(8),
             ColorSelectorControl.ResolvePopupWidth(
                 frameWidth, showTabStrip: false, tabs: [], contentWidth: 0));
     }
