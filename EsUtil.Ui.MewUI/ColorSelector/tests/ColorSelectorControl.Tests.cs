@@ -406,8 +406,8 @@ public class ColorSelectorControlTests
         control.RefreshList();
 
         // コントロールが広くても一覧はタブと中身の実寸だけで決める
-        var width400 = ColorSelectorControl.ResolveFlyoutWidth(400, tabs, double.PositiveInfinity, showTabTitles: false);
-        var width120 = ColorSelectorControl.ResolveFlyoutWidth(120, tabs, double.PositiveInfinity, showTabTitles: false);
+        var width400 = ColorSelectorControl.ResolveFlyoutWidth(400, tabs, showTabTitles: false);
+        var width120 = ColorSelectorControl.ResolveFlyoutWidth(120, tabs, showTabTitles: false);
         Assert.Equal(width400, width120);
         Assert.Equal(minWidth, control.MinWidth);
     }
@@ -431,7 +431,7 @@ public class ColorSelectorControlTests
         var tabs = control.CreateTabs();
         Assert.Equal(2, tabs.Count);
 
-        var width = ColorSelectorControl.ResolveFlyoutWidth(120, tabs, double.PositiveInfinity, showTabTitles: true);
+        var width = ColorSelectorControl.ResolveFlyoutWidth(120, tabs, showTabTitles: true);
 
         // 格子 8 列分（32 DIP × 8 = 256 DIP）を下限にする
         Assert.Equal(256.0, width);
@@ -582,31 +582,31 @@ public class ColorSelectorControlTests
         Assert.Equal(9, tabs.Count);
 
         // 題名と一覧の実寸を基準に、使える幅（300）より広げても題名を省略しない
-        var width = ColorSelectorControl.ResolveFlyoutWidth(0, tabs, maxWidth: 300, showTabTitles: true);
+        var width = ColorSelectorControl.ResolveFlyoutWidth(0, tabs, showTabTitles: true);
 
-        Assert.True(width > 300);
+        // 親ウィンドウのクライアント幅やポップアップの旧上限（456 DIP）で止めず、題名の行の幅まで広げる
+        Assert.True(width > 456, $"幅 {width} がポップアップの旧上限を超えていない");
     }
 
-    /// <summary>タブが多いときは題名を省略せず最長幅へ広げることを検証する。</summary>
-    /// <remarks>使える幅より広くても題名の省略は許可しない。</remarks>
+    /// <summary>格子の列数が多くても一覧の幅は格子の幅まで広がることを検証する。</summary>
+    /// <remarks>親ウィンドウのクライアント領域やポップアップの旧上限（456 DIP）で頭打ちにしない。</remarks>
     [Fact]
-    internal void 一覧の幅は題名を省略せず広げる()
+    internal void 一覧の幅は格子の列数に合わせて広がる()
     {
+        const int columns = 20;
         var control = new ColorSelectorControl
         {
+            ShowRepresentativeTab = false,
             ShowThemeColorTab = false,
-            ShowNamedColorTab = true,
-            ShowPickerTab = true,
-            CustomTabs = [new ColorSelectorCustomTab("代表", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
+            ShowNamedColorTab = false,
+            ShowPickerTab = false,
+            CustomTabs = [new ColorSelectorCustomTab("大きい格子", [new ColorSelectorCustomColor("赤", "#FFDC2626")], columns)],
         };
 
-        var tabs = control.CreateTabs();
-        Assert.Equal(4, tabs.Count);
+        var width = ColorSelectorControl.ResolveFlyoutWidth(0, control.CreateTabs(), showTabTitles: true);
 
-        // 題名の実寸で 240 DIP になり、使える幅（240）に収まる
-        var width = ColorSelectorControl.ResolveFlyoutWidth(0, tabs, maxWidth: 240, showTabTitles: true);
-
-        Assert.Equal(240d, width);
+        Assert.Equal(columns * ColorSelectorMetrics.SwatchCellSize, width);
+        Assert.True(width > 456, $"幅 {width} がポップアップの旧上限を超えていない");
     }
 
     /// <summary>一覧のタブが分類（代表色 / 色名 / カスタム / Picker）に分かれることを検証する。</summary>

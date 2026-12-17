@@ -19,6 +19,8 @@
 ### 変更
 
 - **色選択コントロールの重複したロジックを削除しました**。 AvaloniaUI / MewUI / WinUI 3 は、タブ構成・表示テキスト・適用計画・レイアウト計算を `EsUtil.Feature.ColorSelector.Core` へ委譲し、フレームワーク固有の入力・描画・テーマ解決だけを持ちます。 テーマの色の並びは `ColorSelectorThemeColors.CommonKeys` を共通の並びとして、UI 固有の色を後ろへ足します。
+- **色選択の一覧（ポップアップ／フライアウト）が親ウィンドウの外へはみ出して表示できるようにしました**。 AvaloniaUI は `FlyoutPresenter` の `MaxWidth` を外し（`FlyoutThemeMaxWidth` による上限を撤廃）、MewUI はオーナー ウィンドウのクライアント幅に合わせる上限（`PopupMaxWidth`）を撤廃、WinUI 3 は `Popup.ShouldConstrainToRootBounds = false` で専用のトップレベル HWND に表示するようにしました（はみ出す場合も位置を切り詰めません）。
+- **色選択のテストを拡充しました**。 `EsUtil.Feature.ColorSelector.Core` の単体テストでタブ・表示テキスト・レイアウト計算の境界値と例外を網羅し、WinUI 3 はポップアップの位置計算（はみ出し・反転）を単体テストで検証、AvaloniaUI は狭いウィンドウでの一覧幅とログ（一覧表示・色確定・ピッカー閉鎖）をヘッドレス UI テストで検証します。 親ウィンドウの外へのはみ出し表示は 3 UI の手動確認書にも項目を追加しました。
 
 ## 0.13.3（2026-12-15）
 

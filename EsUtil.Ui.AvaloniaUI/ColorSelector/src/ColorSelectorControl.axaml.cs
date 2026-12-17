@@ -1100,6 +1100,11 @@ public sealed partial class ColorSelectorControl : UserControl
             TemplatedControl.PaddingProperty,
             new Thickness(0)));
 
+        // ウィンドウより大きい一覧を出せるよう、標準テーマの FlyoutThemeMaxWidth による上限を外す
+        theme.Setters.Add(new Avalonia.Styling.Setter(
+            Avalonia.Layout.Layoutable.MaxWidthProperty,
+            double.PositiveInfinity));
+
         AddDropdownResourceSetter(theme, "ComboBoxDropDownBackground", TemplatedControl.BackgroundProperty);
         AddDropdownResourceSetter(theme, "ComboBoxDropDownBorderBrush", TemplatedControl.BorderBrushProperty);
         AddDropdownResourceSetter(theme, "ComboBoxDropdownBorderThickness", TemplatedControl.BorderThicknessProperty);
@@ -1203,7 +1208,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
         // 一覧の幅は**開く前に決める**（タブの行・一覧の内容のうち最も広いもの。 コントロールの幅は含めない）。
         // 決めずに置くとタブの行だけが広がり、スクロール バーがフライアウトの途中に出る。
-        // 幅は**固定しない**: カスタム タブの数・題名・一覧の内容に応じて変わり、上限だけがフライアウトの実寸になる。
+        // 幅は**固定しない**: カスタム タブの数・題名・一覧の内容に応じて変わり、上限は設けない（親ウィンドウの外へはみ出してよい）。
         var width = ResolveFlyoutWidth(tabs);
 
         var tabStrip = CreateTabStrip(tabs, width);
@@ -1346,55 +1351,6 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>タブとタブの間の余白（DIP）。</summary>
     private const double TabSpacing = ColorSelectorMetrics.TabSpacing;
 
-    /// <summary>フライアウトが中身に使える幅の上限の既定値（DIP。 テーマの資源を解決できないとき）。</summary>
-    /// <remarks>
-    /// Avalonia 12.1.6 の Fluent テーマの実寸（<c>FlyoutThemeMaxWidth</c> 456 − 左右の余白 12 × 2 −
-    /// 枠線 1 × 2 = 430）から、端数の丸めで超えないよう 2 DIP を引いた値である。
-    /// </remarks>
-    private const double DefaultFlyoutMaxContentWidth = 428;
-
-    /// <summary>フライアウトの中身に使える幅の上限（DIP）を求める。</summary>
-    /// <returns>上限の幅（DIP）。</returns>
-    /// <remarks>
-    /// <b>値は固定しない</b>: <see cref="FlyoutPresenter"/> のテーマが使う資源（<c>FlyoutThemeMaxWidth</c> /
-    /// <c>FlyoutContentThemePadding</c> / <c>FlyoutBorderThemeThickness</c>）を実行時に読み、そこから求める。
-    /// ホストが <c>FlyoutThemeMaxWidth</c> を広げれば、そのぶん中身も広げられる。<br/>
-    /// <b>この上限を超えるとフライアウト自身に横スクロール バーが出る</b>（外側の <see cref="ScrollViewer"/> が
-    /// 内容を横方向に無限幅で測るため）ので、中身の幅は必ずこの値で頭打ちにする。
-    /// </remarks>
-    internal static double ResolveMaxContentWidth()
-    {
-        var maxWidth = TryFindDoubleResource("FlyoutThemeMaxWidth") ?? 456.0;
-        var padding = TryFindThicknessResource("FlyoutContentThemePadding") ?? new Thickness(12, 11, 12, 12);
-        var border = TryFindThicknessResource("FlyoutBorderThemeThickness") ?? new Thickness(1);
-
-        var available = maxWidth - padding.Left - padding.Right - border.Left - border.Right;
-
-        // 資源が無い・極端に小さい場合は既定値へ落とす（0 幅の一覧を作らない）
-        return available > MinTabWidth ? available : DefaultFlyoutMaxContentWidth;
-    }
-
-    /// <summary>アプリの資源から倍精度値を探す。</summary>
-    /// <param name="key">資源のキー。</param>
-    /// <returns>見つかった値。 無い場合は <see langword="null"/>。</returns>
-    private static double? TryFindDoubleResource(string key)
-        => Application.Current?.TryFindResource(key, out var value) == true
-            ? value switch
-            {
-                double number => number,
-                decimal number => (double)number,
-                _ => null,
-            }
-            : null;
-
-    /// <summary>アプリの資源から余白を探す。</summary>
-    /// <param name="key">資源のキー。</param>
-    /// <returns>見つかった値。 無い場合は <see langword="null"/>。</returns>
-    private static Thickness? TryFindThicknessResource(string key)
-        => Application.Current?.TryFindResource(key, out var value) == true && value is Thickness thickness
-            ? thickness
-            : null;
-
     /// <summary>タブ 1 つ分の最小幅（DIP。 文言が読める下限）。</summary>
     internal const double MinTabWidth = ColorSelectorMetrics.MinTabWidth;
 
@@ -1430,15 +1386,13 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>一覧（フライアウト）の幅を求める。</summary>
     /// <param name="tabs">開くタブ。</param>
-    /// <returns>幅（DIP）。 枠（入力欄）・タブの行・一覧の内容のうち最も広いもの（カラーピッカー専用幅を含めない。 上限あり）。</returns>
+    /// <returns>幅（DIP）。 枠（入力欄）・タブの行・一覧の内容のうち最も広いもの（カラーピッカー専用幅を含めない。 上限なし）。</returns>
     /// <remarks>
     /// <b>タブの行も幅に含める</b>: 含めないと、タブの行だけが広がって一覧（とスクロール バー）が
     /// 途中で切れる。<br/>
     /// <b>格子 8 列分を下限にする</b>: WinUI 3 版・MewUI 版と同じ下限（<see cref="ColorSelectorMetrics.MinPopupSwatchColumns"/> ×
     /// <see cref="SwatchCellSize"/> = 256 DIP）を下回らない（行ごとの並びが 8 列でも幅が縮まない）。<br/>
-    /// <b>幅は固定しない</b>: タブの数・題名・一覧の内容に追随する。 上限だけを
-    /// <see cref="ResolveMaxContentWidth"/>（テーマの資源から求める）で止める（超えるとフライアウト自身が
-    /// 横スクロールするため）。
+    /// <b>幅は固定しない</b>: タブの数・題名・一覧の内容に追随する。 親ウィンドウより大きい一覧も出せるよう、上限を設けない。
     /// </remarks>
     internal double ResolveFlyoutWidth(IReadOnlyList<ColorSelectorTabSpec> tabs)
     {
@@ -1460,8 +1414,7 @@ public sealed partial class ColorSelectorControl : UserControl
                 : Math.Max(width, ColorSelectorLayoutMath.CalculateSwatchGridWidth(tab.GridColumns));
         }
 
-        var maxWidth = ResolveMaxContentWidth();
-        return Math.Min(width, maxWidth);
+        return width;
     }
 
     /// <summary>タブの中身を作る（一覧・格子・カラーピッカー）。</summary>

@@ -75,13 +75,6 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>タブとタブの間の余白（DIP）。</summary>
     private const double TabSpacing = ColorSelectorMetrics.TabSpacing;
 
-    /// <summary>ポップアップの影が左右に取る幅（DIP）。</summary>
-    /// <remarks>
-    /// MewUI のポップアップは影のための余白（左右 8 DIP ずつ）を足して測る。 中身の幅をこの分だけ
-    /// 狭くしないと、ポップアップの全体がウィンドウのクライアント領域からはみ出す。
-    /// </remarks>
-    private const double PopupChromeWidth = 16.0;
-
     /// <summary>色の四角の一辺（DIP。 格子のセル）。</summary>
     private const double SwatchCellSize = ColorSelectorMetrics.SwatchCellSize;
 
@@ -1728,14 +1721,13 @@ public sealed class ColorSelectorControl : Grid
 
     /// <summary>一覧（ポップアップ）の幅を求める。</summary>
     /// <param name="tabs">開くタブ。</param>
-    /// <returns>幅（DIP）。 枠（入力欄）・タブの行・一覧の内容のうち最も広いもの（ポップアップが収まる幅が上限）。</returns>
+    /// <returns>幅（DIP）。 枠（入力欄）・タブの行・一覧の内容のうち最も広いもの（上限なし）。</returns>
     internal double ResolveFlyoutWidth(IReadOnlyList<ColorSelectorTabSpec> tabs)
-        => ResolveFlyoutWidth(Bounds.Width, tabs, PopupMaxWidth, ShowTabTitles);
+        => ResolveFlyoutWidth(Bounds.Width, tabs, ShowTabTitles);
 
     /// <summary>一覧（ポップアップ）の幅を求める。</summary>
     /// <param name="frameWidth">互換用の引数。 コントロールの幅を一覧へ含めないため、値を使わない。</param>
     /// <param name="tabs">開くタブ。</param>
-    /// <param name="maxWidth">ポップアップに使える幅の上限（DIP。 無い場合は <see cref="double.PositiveInfinity"/>）。</param>
     /// <param name="showTabTitles">タブが 1 つでも題名の行を出すかどうか。</param>
     /// <returns>幅（DIP）。</returns>
     /// <remarks>
@@ -1743,22 +1735,21 @@ public sealed class ColorSelectorControl : Grid
     /// ポップアップの途中で切れる。<br/>
     /// <b>カラーピッカーのタブは中身が自分の幅を持つため含めない</b>（開いたときに広がる）。<br/>
     /// <b>表示中のタブへ幅を均等割りする</b>: 非表示タブを含めず、残りの幅へ配分する。<br/>
+    /// <b>幅に上限を設けない</b>: 親ウィンドウより大きい一覧も出せる（配置は MewUI のネイティブ ポップアップが
+    /// モニターの作業領域で行う）。<br/>
     /// 測る処理は切り出し、ウィンドウを持たない単体テストでも計算を検証できるようにする。
     /// </remarks>
     internal static double ResolveFlyoutWidth(
         double frameWidth,
         IReadOnlyList<ColorSelectorTabSpec> tabs,
-        double maxWidth,
         bool showTabTitles)
     {
         _ = frameWidth;
         var showTabs = ColorSelectorLayoutMath.ShouldShowTabStrip(tabs.Count, showTabTitles);
         var width = 0.0;
-        var tabWidth = 0.0;
         if (showTabs)
         {
-            tabWidth = ColorSelectorLayoutMath.ResolveTabStripWidth(tabs, MeasureTabTitle, TabMinimumWidth, ColorSelectorMetrics.TabSpacing);
-            width = Math.Max(width, tabWidth);
+            width = Math.Max(width, ColorSelectorLayoutMath.ResolveTabStripWidth(tabs, MeasureTabTitle, TabMinimumWidth, ColorSelectorMetrics.TabSpacing));
         }
 
         // **格子 8 列分（256 DIP）を下限にする**: 代表色の行ごとの並び（最大 8 列）でも一覧が縮まない
@@ -1776,14 +1767,7 @@ public sealed class ColorSelectorControl : Grid
                 : Math.Max(width, ColorSelectorLayoutMath.CalculateSwatchGridWidth(tab.GridColumns));
         }
 
-        if (tabWidth > 0 && maxWidth > 0 && !double.IsInfinity(maxWidth) && tabWidth > maxWidth)
-        {
-            return width;
-        }
-
-        return maxWidth > 0 && !double.IsInfinity(maxWidth)
-            ? Math.Min(width, maxWidth)
-            : width;
+        return width;
     }
 
     /// <summary>タブ 1 つ分の最小幅（DIP。 文言が読める下限）。</summary>
@@ -1845,18 +1829,6 @@ public sealed class ColorSelectorControl : Grid
         var padding = Application.Current.Theme.Metrics.ItemPadding;
         return widest + padding.Left + padding.Right + ListWidthAllowance;
     }
-
-    /// <summary>ポップアップに使える中身の幅の上限（DIP）を取得する。</summary>
-    /// <value>ウィンドウのクライアント領域の幅から影の分を引いた値。 ウィンドウが無い場合は無制限。</value>
-    /// <remarks>
-    /// <b>MewUI のポップアップは配置できる領域の幅で測る</b>（クライアント領域。 <c>Popup.Place</c>）。
-    /// 上限が無いと、タブが多いときにポップアップが右へはみ出して切れる（AvaloniaUI のフライアウトは
-    /// 既定の最大幅 480 DIP で切れる）。
-    /// </remarks>
-    private double PopupMaxWidth
-        => FindVisualRoot() is Window window
-            ? Math.Max(0.0, window.ClientSize.Width - PopupChromeWidth)
-            : double.PositiveInfinity;
 
     /// <summary>一覧の選択を現在の色へ合わせる。</summary>
     /// <param name="list">対象の一覧。</param>

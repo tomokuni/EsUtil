@@ -2036,6 +2036,28 @@ public sealed partial class ColorSelectorControl : UserControl
         => Windows.UI.Color.FromArgb(color.A, color.R, color.G, color.B);
 
     /// <summary>ポップアップと枠線を一体として再利用するホスト。</summary>
+    /// <summary>ポップアップの表示位置（アンカーの左端からの相対オフセット）を求める。</summary>
+    /// <param name="anchorX">アンカーの左端の位置（ウィンドウ内 DIP）。</param>
+    /// <param name="anchorY">アンカーの上端の位置（ウィンドウ内 DIP）。</param>
+    /// <param name="anchorHeight">アンカーの高さ（DIP）。</param>
+    /// <param name="popupHeight">ポップアップの高さ（DIP）。</param>
+    /// <param name="rootHeight">親ウィンドウの高さ（DIP）。</param>
+    /// <returns>横と縦のオフセット（DIP）。 横はアンカーの左端にそろえ、はみ出しも切り詰めない。</returns>
+    /// <remarks>
+    /// <b>親ウィンドウの外へはみ出してよい</b>: 縦はアンカーの下へ出す。 下がウィンドウに収まらず
+    /// 上に収まる場合だけ上へ反転し、どちらにも収まらない場合も切り詰めずに下へ出す。
+    /// </remarks>
+    internal static (double HorizontalOffset, double VerticalOffset) ResolvePopupOffset(
+        double anchorX, double anchorY, double anchorHeight, double popupHeight, double rootHeight)
+    {
+        var below = anchorY + anchorHeight;
+        var above = anchorY - popupHeight;
+        var verticalOffset = below + popupHeight > rootHeight && above >= 0
+            ? above
+            : below;
+        return (anchorX, verticalOffset);
+    }
+
     private sealed class PopupHost
     {
         /// <summary>ポップアップへ中身を載せる。</summary>
@@ -2063,6 +2085,9 @@ public sealed partial class ColorSelectorControl : UserControl
                 {
                     new PopupThemeTransition(),
                 },
+                // 親ウィンドウより大きい一覧を出せるよう、XAML ルートの外へはみ出して表示する
+                // （Windows App SDK 1.4 以降は専用のトップレベル HWND で表示される）
+                ShouldConstrainToRootBounds = false,
             };
         }
 
@@ -2105,21 +2130,9 @@ public sealed partial class ColorSelectorControl : UserControl
 
                 var transform = anchor.TransformToVisual(root.Content);
                 var point = transform.TransformPoint(new Windows.Foundation.Point(0, 0));
-                var width = Border.DesiredSize.Width;
                 var height = Border.DesiredSize.Height;
-
-                var horizontalOffset = Math.Clamp(
-                    point.X, 0, Math.Max(0, root.Size.Width - width));
-
-                // アンカーの下へ出す。 下に収まらなければ上へ反転し、上にも収まらなければ
-                // アプリの画面（XamlRoot）の内側へ収まる位置まで移動する。
-                var below = point.Y + anchor.ActualHeight;
-                var verticalOffset = below + height > root.Size.Height
-                    ? point.Y - height >= 0
-                        ? point.Y - height
-                        : Math.Clamp(below, 0, Math.Max(0, root.Size.Height - height))
-                    : below;
-                verticalOffset = Math.Clamp(verticalOffset, 0, Math.Max(0, root.Size.Height - height));
+                var (horizontalOffset, verticalOffset) = ResolvePopupOffset(
+                    point.X, point.Y, anchor.ActualHeight, height, root.Size.Height);
 
                 Popup.HorizontalOffset = horizontalOffset;
                 Popup.VerticalOffset = verticalOffset;

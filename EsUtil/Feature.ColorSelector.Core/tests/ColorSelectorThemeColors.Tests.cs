@@ -45,4 +45,32 @@ public class ColorSelectorThemeColorsTests
         Assert.Equal(20, ColorSelectorThemeColors.CommonKeys.Count);
         Assert.Equal(ColorSelectorThemeColors.CommonKeys.Count, ColorSelectorThemeColors.CommonKeys.Distinct(StringComparer.Ordinal).Count());
     }
+
+    [Fact]
+    internal void GetLabel_接頭辞と識別子を連結する()
+        => Assert.Equal("テーマ: 背景", ColorSelectorThemeColors.GetLabel("背景"));
+
+    [Theory]
+    [InlineData(" ")]
+    [InlineData("\t")]
+    internal void CreateItem_識別子が空白の色は項目にしない(string key)
+        => Assert.Null(ColorSelectorThemeColors.CreateItem(new ColorSelectorThemeColor(key, "#FFF7F8FA")));
+
+    [Fact]
+    internal void CreateItem_識別子の前後の空白はそのまま保つ()
+    {
+        var item = ColorSelectorThemeColors.CreateItem(new ColorSelectorThemeColor(" 背景 ", "#FFF7F8FA"));
+
+        Assert.NotNull(item);
+        Assert.Equal("テーマ:  背景 ", item.Label);
+        Assert.Equal(" 背景 ", item.ThemeKey);
+    }
+
+    [Fact]
+    internal void CreateItems_nullの色の並びは例外を送出する()
+        => Assert.Throws<ArgumentNullException>(() => ColorSelectorThemeColors.CreateItems(null!));
+
+    [Fact]
+    internal void CreateItems_空の並びは空を返す()
+        => Assert.Empty(ColorSelectorThemeColors.CreateItems([]));
 }

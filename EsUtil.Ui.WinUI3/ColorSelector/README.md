@@ -40,7 +40,7 @@
 - **保存値**は `#AARRGGBB`（アルファが先頭）です。
 - **画面表示**は既定で `{色名または #RRGGBB}+{不透明度%}`（100% なら `+…` を省く）です。 `TextFormat` で `#AARRGGBB` へ切り替えられます。 カスタム タブに登録した色名があるときはその名前を優先し、標準の「代表」タブの色は日本語名（例: `赤`）で表示します。
 - 入力は色名 / `#RRGGBB` / `#AARRGGBB` / それらに `+{0〜100}%` を付けた形を受け付けます（代表色の日本語名、カスタムの色名、全角の `＋` / `％` も受け付けます）。
-- 一覧とカラーピッカーのポップアップはアプリの画面（`XamlRoot`）の内側へ収めます。 アンカーの下に収まらなければ上へ反転し、上下のどちらにも収まらない場合は画面内へ収まる位置まで移動します。
+- 一覧とカラーピッカーのポップアップは**親ウィンドウ（`XamlRoot`）の外へはみ出して表示できます**（`Popup.ShouldConstrainToRootBounds = false`。 Windows App SDK では専用のトップレベル HWND で表示されます）。 横はアンカーの左端にそろえます。 縦はアンカーの下へ出し、下に収まらず上に収まる場合は上へ反転します。 上下のどちらにも収まらない場合は切り詰めずに下へ出します（はみ出して表示します）。
 - 入力欄のツールチップ（`ToolTipService`）に「色名 + 不透明度」と「`#AARRGGBB`」を 2 行で表示します。
 
 ## 2. 機能一覧
@@ -171,12 +171,6 @@ EsUtil.Ui.WinUI3/ColorSelector/
 ├── src/                                      # UI 層（WinUI の要素の組み立てと同期）
 │   ├── EsUtil.Ui.WinUI3.ColorSelector.csproj # 独立プロジェクト（Feature.ColorSelector.Core と Platform.Core を参照）
 │   ├── ColorSelectorControl.cs               # 公開 API・入力と状態の同期・タブ付き一覧とピッカー
-│   ├── ColorApplyPlan.cs                     # 一覧・カラーピッカーで色を確定したときの適用の計画（内部）
-│   ├── ColorSelectorItem.cs                  # 一覧の 1 件（表示名と適用値）
-│   ├── ColorSelectorCategory.cs              # 一覧の項目の分類（テーマカラー / 色名 / カスタム）
-│   ├── ColorSelectorTabSpec.cs               # 一覧の 1 タブ（題名・識別子・■ の列数・項目）
-│   ├── ColorSelectorCustomTab.cs             # 利用者が追加するタブ（公開型）
-│   ├── ColorSelectorCustomColor.cs           # カスタム タブの 1 色（公開型）
 │   └── Logging/ColorSelectorLogMessage.cs    # ログ定義（LoggerMessage ソース生成）
 ├── docs/                                     # SPEC_API.md / SPEC_System.md
 ├── sample/                                   # サンプルアプリ（sample/README.md 参照）
@@ -192,7 +186,7 @@ EsUtil.Ui.WinUI3/ColorSelector/
 dotnet test --project EsUtil.Ui.WinUI3/ColorSelector/tests/EsUtil.Ui.WinUI3.ColorSelector.Tests.csproj
 ```
 
-WinUI のコントロールは XAML ランタイム（`Application`）を必要とするため、テストは**色文字列の規則がコアと一致すること**、**一覧のタブの決め方**（`CreateTabs` / `ShouldShowTabStrip`）、**格子の行数と幅**（`CalculateSwatchRows` / `CalculateSwatchGridWidth`）、**カスタム タブの色名の表示**（`FormatDisplayText` / `ResolveCustomName`）、**入力欄の左の四角の表示**（`TryResolveCurrentColorSwatch` / `TextLeftIndent`）、**確定の通知の扱い**（`PlanItemSelection` / `PlanPickerSelection`）、**一覧の幅と題名幅の決め方**（`ResolvePopupWidth` / `ResolveTabColumnWidths` / `MeasureTabTitle`）、**ログ定義**を対象にします。 入力と表示はサンプル アプリと利用側アプリで確認します。
+WinUI のコントロールは XAML ランタイム（`Application`）を必要とするため、テストは**ポップアップの位置計算**（`ResolvePopupOffset`。 親ウィンドウの外へはみ出してよい配置）、**入力欄の左の四角の表示**（`TryResolveCurrentColorSwatch` / `TextLeftIndent`）、**リスト表示の行の余白**、**ログ定義**を対象にします。 一覧のタブ・格子の行数と幅・カスタム タブの色名の表示・一覧の幅は `EsUtil.Feature.ColorSelector.Core` のテストが検証します。 実表示（親ウィンドウの外へのはみ出しを含む）はサンプル アプリと手動確認書（[`uitests/SPEC_ManualTest.md`](uitests/SPEC_ManualTest.md)）で確認します。
 
 ---
 

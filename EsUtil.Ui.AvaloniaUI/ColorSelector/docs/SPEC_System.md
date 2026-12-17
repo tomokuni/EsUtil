@@ -126,7 +126,7 @@ flowchart TB
   - 一覧のタブの構成（`CreateTabs`。 既存タブの表示設定と `CustomTabs` から作り、空のタブは作らない）
   - タブの表示切替（`ShowCustomTabs` / `ShowRepresentativeTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab`）
   - **カスタム タブの色名を入力欄へ出す**（`FormatDisplayText` / `ResolveCustomName`。 値は色として比べる）。 不透明度は `ColorString.FormatWithName` が決める（`+{n}%` があればその値、無ければアルファ）。
-  - 一覧の幅の決定（`ResolveFlyoutWidth`。 **コントロールの幅は一覧へ引き継がず**、一覧だけをタブの行と内容の広い方へ合わせる。 下限は格子 8 列分 = 256 DIP、上限はテーマの資源から求める）
+  - 一覧の幅の決定（`ResolveFlyoutWidth`。 **コントロールの幅は一覧へ引き継がず**、一覧だけをタブの行と内容の広い方へ合わせる。 下限は格子 8 列分 = 256 DIP、上限なし。 FlyoutPresenter のテーマで `MaxWidth` を `double.PositiveInfinity` にして標準テーマの `FlyoutThemeMaxWidth` を外す）
   - 入力欄の文字と保存値の同期（`OnTextValueChanged`。 プログラムからの `Text` 変更でも発火させるため、`Text` プロパティの変更を購読する）
   - 無効入力の最終有効値復帰（`OnTextLostFocus`）
   - カラーピッカーの表示（「Picker」タブ → 一覧を閉じ、コンボボックスのドロップダウンと同じ枠線と地色を持つ別ポップアップへ `ColorSelectorPickerFactory.CreateContent` を表示。 色の変更をリアルタイム反映し、ポップアップ外で閉じても一覧は再表示しない。 OK / キャンセルは表示しない）

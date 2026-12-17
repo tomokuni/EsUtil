@@ -9,6 +9,8 @@ using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EsUtil.Platform.Core.Palette;
+using EsUtil.Ui.AvaloniaUI.ColorSelector.Logging;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
@@ -305,7 +307,6 @@ public class ColorSelectorControlTests
         var width = control.ResolveFlyoutWidth(control.CreateTabs());
 
         Assert.True(width > 0, $"幅 {width} が内容に合わせて決まっていない");
-        Assert.True(width <= ColorSelectorControl.ResolveMaxContentWidth(), $"幅 {width} が上限を超える");
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
         var (_, body) = GetTabsAndBody(flyout);
         Assert.Equal(width, GetVisibleView<ListBox>(body).Width);
@@ -354,15 +355,15 @@ public class ColorSelectorControlTests
         Assert.True(sum + ((tabs.Count - 1) * 4) <= width, $"列の合計 {sum} + 間隔が幅 {width} を超える（列 {string.Join(", ", widths)}）");
     }
 
-    /// <summary>タブが 5 つでも一覧の幅がフライアウトの実寸に収まることを検証する。</summary>
+    /// <summary>タブが 5 つでも一覧の幅が題名の幅に合わせて確定し、横スクロールしないことを検証する。</summary>
     /// <remarks>
     /// フライアウトの外側の <see cref="ScrollViewer"/> は内容を横方向に無限幅で測るため、中身の幅が
     /// 確定していないとタブの行が自然幅まで広がり、フライアウト自身に横スクロール バーが出る。
     /// <br/>
-    /// <b>幅は固定しない</b>: 上限はテーマの資源から実行時に求め、実際の幅はタブ・一覧の内容に追随する。
+    /// <b>幅は固定しない</b>: 上限は設けず、実際の幅はタブ・一覧の内容に追随する。
     /// </remarks>
     [Fact]
-    internal void 五つのタブでもフライアウトの実寸に収まる()
+    internal void 五つのタブでも一覧の幅は題名の幅に合わせて確定する()
     {
         var control = CreateControl();
         control.ShowThemeColorTab = false;
@@ -392,13 +393,13 @@ public class ColorSelectorControlTests
         Assert.All(strip.Children, child => Assert.Equal(double.NaN, Assert.IsType<ToggleButton>(child).Width));
     }
 
-    /// <summary>カスタム タブの数が増えても一覧の幅がフライアウトの実寸に収まることを検証する。</summary>
+    /// <summary>カスタム タブの数が増えても一覧の幅が題名の幅に合わせて確定することを検証する。</summary>
     /// <remarks>
-    /// カスタム タブは利用者が任意の数だけ足せる（固定ではない）。 数が増えても幅は上限で頭打ちになり、
+    /// カスタム タブは利用者が任意の数だけ足せる（固定ではない）。 数が増えても上限で頭打ちにせず、
     /// 各タブは標準タブの題名の最大幅を下回らない。
     /// </remarks>
     [Fact]
-    internal void カスタムタブが増えてもフライアウトの実寸に収まる()
+    internal void カスタムタブが増えても一覧の幅は題名の幅に合わせて確定する()
     {
         var control = CreateControl();
         control.ShowThemeColorTab = true;
@@ -429,13 +430,13 @@ public class ColorSelectorControlTests
         Assert.All(strip.ColumnDefinitions, column => Assert.Equal(GridUnitType.Pixel, column.Width.GridUnitType));
     }
 
-    /// <summary>■ の列数が多くても格子はフライアウトの幅に収まることを検証する。</summary>
+    /// <summary>■ の列数が多くても一覧の幅が格子の幅に合うことを検証する。</summary>
     /// <remarks>
-    /// 列数は利用者が指定する目安であり、フライアウトの幅を超えるときは収まる列数へ詰める
-    /// （格子が広がるとフライアウトに横スクロール バーが出る）。
+    /// 列数は利用者が指定する目安であり、列数が多いときは一覧の幅も格子の幅（列数 × 32 DIP）へ広がる。
+    /// 上限を設けないため、格子は切り詰められない。
     /// </remarks>
     [Fact]
-    internal void 格子の列数が多くてもフライアウトの幅に収まる()
+    internal void 格子の列数が多くても一覧の幅は格子の幅に合う()
     {
         var control = CreateControl();
         control.ShowRepresentativeTab = false;
@@ -451,72 +452,95 @@ public class ColorSelectorControlTests
 
         var width = control.ResolveFlyoutWidth(control.CreateTabs());
 
+        Assert.Equal(40 * 32, width);
+
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
         var (_, body) = GetTabsAndBody(flyout);
         var grid = Assert.IsType<WrapPanel>(GetVisibleView<WrapPanel>(body));
 
-        Assert.True(grid.Width <= width, $"格子の幅 {grid.Width} が一覧の幅 {width} を超える");
-        Assert.True(grid.Width <= ColorSelectorControl.ResolveMaxContentWidth());
+        Assert.Equal(width, grid.Width);
+        Assert.True(grid.Width > 456, $"格子の幅 {grid.Width} がフライアウトの標準上限を超えていない");
     }
 
-    /// <summary>中身の幅の上限がテーマの資源から求まることを検証する。</summary>
+    /// <summary>幅の狭いウィンドウでも一覧の幅は格子の列数に合わせて広がることを検証する。</summary>
     /// <remarks>
-    /// 上限を固定値にすると、ホストがフライアウトの幅を変えたとき（<c>FlyoutThemeMaxWidth</c> の上書き）に
-    /// 中身がはみ出して横スクロール バーが出る。 資源を実行時に読むことで、ホストの設定に追随する。
+    /// 一覧は親ウィンドウの外へはみ出して表示できるため、親ウィンドウの幅で頭打ちにしない。
+    /// 中身の幅が確定していることで、格子の最後の列まで切れずに並ぶ。
     /// </remarks>
     [Fact]
-    internal void 中身の幅の上限はテーマの資源から求める()
+    internal void 狭いウィンドウでも一覧の幅は格子の列数に合わせて広がる()
     {
-        const string key = "FlyoutThemeMaxWidth";
-        var application = Application.Current;
-        Assert.NotNull(application);
+        var control = CreateControl();
+        control.ShowRepresentativeTab = false;
+        control.ShowThemeColorTab = false;
+        control.ShowNamedColorTab = false;
+        control.ShowPickerTab = false;
+        control.CustomTabs = [new ColorSelectorCustomTab("大きい格子", [new ColorSelectorCustomColor("赤", "#FFDC2626")], 20)];
 
-        var hadKey = application.Resources.TryGetResource(key, application.ActualThemeVariant, out var original);
-
+        var window = new Window { Width = 200, Height = 160, Content = control };
+        window.Styles.Add(new FluentTheme());
+        window.Show();
         try
         {
-            // Fluent テーマの既定（456 − 余白 12 × 2 − 枠線 1 × 2）
-            application.Resources[key] = 456.0;
-            Assert.Equal(456 - 24 - 2, ColorSelectorControl.ResolveMaxContentWidth());
+            Dispatcher.UIThread.RunJobs();
 
-            // ホストが広げれば、そのぶん中身も広げられる
-            application.Resources[key] = 640.0;
-            Assert.Equal(640 - 24 - 2, ColorSelectorControl.ResolveMaxContentWidth());
+            var width = control.ResolveFlyoutWidth(control.CreateTabs());
+            Assert.Equal(20 * 32, width);
+            Assert.True(width > 456, $"一覧の幅 {width} がフライアウトの標準上限を超えていない");
+
+            var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
+            var root = Assert.IsType<StackPanel>(flyout.Content);
+            Assert.Equal(width, root.Width);
+
+            var (_, body) = GetTabsAndBody(flyout);
+            var grid = Assert.IsType<WrapPanel>(GetVisibleView<WrapPanel>(body));
+            Assert.Equal(width, grid.Width);
+            Assert.Equal(width, grid.ItemWidth * 20);
         }
         finally
         {
-            if (hadKey)
-            {
-                application.Resources[key] = original;
-            }
-            else
-            {
-                application.Resources.Remove(key);
-            }
+            window.Close();
         }
     }
 
-    /// <summary>中身の幅の上限がテーマのスタイル資源でも解決できることを検証する。</summary>
+    /// <summary>一覧の幅がフライアウトの標準上限を超えて広がることを検証する。</summary>
     /// <remarks>
-    /// ホストはテーマ（<c>FluentTheme</c> 等）を <c>Application.Styles</c> へ入れる。 資源はアプリの
-    /// <c>Resources</c> だけでなくスタイル側にもあるため、どちらにある場合も上限が追随する必要がある。
+    /// 親ウィンドウより大きい一覧を出せるよう、フライアウトの中身の幅に上限を設けない。
     /// </remarks>
     [Fact]
-    internal void 中身の幅の上限はテーマのスタイル資源でも解決できる()
+    internal void 一覧の幅はフライアウトの標準上限を超えて広がる()
     {
-        var application = Application.Current;
-        Assert.NotNull(application);
+        var control = CreateControl();
+        control.ShowRepresentativeTab = false;
+        control.ShowThemeColorTab = false;
+        control.ShowNamedColorTab = false;
+        control.ShowPickerTab = false;
+        control.CustomTabs = [new ColorSelectorCustomTab("大きい格子", [new ColorSelectorCustomColor("赤", "#FFDC2626")], 20)];
 
-        application.Styles.Add(new FluentTheme());
-        try
-        {
-            // テーマの既定（456）を資源として読む（固定値へ落ちていないこと）
-            Assert.Equal(456 - 24 - 2, ColorSelectorControl.ResolveMaxContentWidth());
-        }
-        finally
-        {
-            application.Styles.RemoveAt(application.Styles.Count - 1);
-        }
+        var width = control.ResolveFlyoutWidth(control.CreateTabs());
+
+        Assert.True(width > 456, $"幅 {width} がフライアウトの標準上限 456 DIP を超えていない");
+    }
+
+    /// <summary>フライアウトのテーマが最大幅の上限を外すことを検証する。</summary>
+    [Fact]
+    internal void フライアウトのテーマは最大幅の上限を外す()
+    {
+        var control = CreateControl();
+        var window = new Window { Width = 480, Height = 200, Content = control };
+        window.Styles.Add(new FluentTheme());
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
+        var theme = Assert.IsType<Avalonia.Styling.ControlTheme>(flyout.FlyoutPresenterTheme);
+        var setters = theme.Setters.OfType<Avalonia.Styling.Setter>().ToArray();
+
+        var maxWidth = Assert.IsType<double>(
+            setters.Single(setter => setter.Property == Avalonia.Layout.Layoutable.MaxWidthProperty).Value);
+        Assert.Equal(double.PositiveInfinity, maxWidth);
+
+        window.Close();
     }
 
     /// <summary>カラーピッカーが一覧とは別のポップアップで開き、タブの選択を覚えることを検証する。</summary>
@@ -1252,6 +1276,265 @@ public class ColorSelectorControlTests
         control.LogPrefix = null;
 
         Assert.Null(control.LogPrefix);
+    }
+
+    /// <summary>色の変更が設定の変更として記録されることを検証する。</summary>
+    [Fact]
+    internal void Log_SelectedColorを変更すると設定が記録される()
+    {
+        var logger = new RecordingLogger();
+        var control = CreateControl();
+        control.Logger = logger;
+        logger.Messages.Clear();
+        logger.Levels.Clear();
+
+        control.SelectedColor = "#FFDC2626";
+
+        var message = Assert.Single(logger.Messages);
+        Assert.StartsWith("[ColorSelector] 設定: SelectedColor ", message, StringComparison.Ordinal);
+        Assert.EndsWith("→ #FFDC2626", message, StringComparison.Ordinal);
+        Assert.Equal(LogLevel.Information, Assert.Single(logger.Levels));
+    }
+
+    /// <summary>接頭辞を変えると設定の記録の接頭辞が変わることを検証する。</summary>
+    [Fact]
+    internal void Log_接頭辞を変えると設定の記録の接頭辞が変わる()
+    {
+        var logger = new RecordingLogger();
+        var control = CreateControl();
+        control.Logger = logger;
+        control.LogPrefix = "[TestColor]";
+        try
+        {
+            logger.Messages.Clear();
+            logger.Levels.Clear();
+
+            control.SelectedColor = "#FFDC2626";
+
+            var message = Assert.Single(logger.Messages);
+            Assert.StartsWith("[TestColor] 設定: SelectedColor ", message, StringComparison.Ordinal);
+            Assert.EndsWith("→ #FFDC2626", message, StringComparison.Ordinal);
+            Assert.Equal(LogLevel.Information, Assert.Single(logger.Levels));
+        }
+        finally
+        {
+            control.LogPrefix = null;
+        }
+    }
+
+    /// <summary>一覧を開いた記録の書式とレベルが他 UI と共通であることを検証する。</summary>
+    [Fact]
+    internal void Log_一覧を開いた記録の書式とレベルが共通である()
+    {
+        var logger = new RecordingLogger();
+        var prefix = ColorSelectorLogMessage.Prefix;
+        ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
+        try
+        {
+            logger.LogOpenList("#FFA9A9A9");
+
+            Assert.Equal("[ColorSelector] 一覧を開きました: 色=#FFA9A9A9", Assert.Single(logger.Messages));
+            Assert.Equal(LogLevel.Debug, Assert.Single(logger.Levels));
+        }
+        finally
+        {
+            ColorSelectorLogMessage.Prefix = prefix;
+        }
+    }
+
+    /// <summary>一覧を開いた操作がコントロールから記録されることを検証する。</summary>
+    [Fact]
+    internal void Log_一覧を開くと操作が記録される()
+    {
+        var logger = new RecordingLogger();
+        var control = CreateControl();
+        control.Logger = logger;
+        control.SelectedColor = "#FFDC2626";
+        control.ShowRepresentativeTab = false;
+        control.ShowThemeColorTab = false;
+        control.ShowPickerTab = false;
+        var window = new Window { Width = 480, Height = 520, Content = control };
+        window.Styles.Add(new FluentTheme());
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        logger.Messages.Clear();
+        logger.Levels.Clear();
+        try
+        {
+            var exception = Record.Exception(control.ToggleList);
+            if (exception is not null)
+            {
+                var invalidOperation = Assert.IsType<InvalidOperationException>(exception);
+                Assert.True(
+                    invalidOperation.Message.Contains("Unable to create IPopupImpl", StringComparison.Ordinal)
+                    || invalidOperation.Message.Contains("no overlay layer", StringComparison.Ordinal),
+                    invalidOperation.Message);
+            }
+            else
+            {
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.Contains(
+                    logger.Messages,
+                    message => message == "[ColorSelector] 一覧を開きました: 色=#FFDC2626");
+                Assert.Contains(LogLevel.Debug, logger.Levels);
+
+                if (control.IsListOpen)
+                {
+                    control.ToggleList();
+                    Dispatcher.UIThread.RunJobs();
+                }
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>ピッカーを開いた操作がコントロールから記録されることを検証する。</summary>
+    [Fact]
+    internal void Log_ピッカーを開くと操作が記録される()
+    {
+        var logger = new RecordingLogger();
+        var control = CreateControl();
+        control.Logger = logger;
+        control.SelectedColor = "#FFDC2626";
+        var window = new Window { Width = 480, Height = 520, Content = control };
+        window.Styles.Add(new FluentTheme());
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        logger.Messages.Clear();
+        logger.Levels.Clear();
+        try
+        {
+            OpenPickerInHeadless(control);
+
+            Assert.Equal("[ColorSelector] 色の選択を開きました: 色=#FFDC2626", Assert.Single(logger.Messages));
+            Assert.Equal(LogLevel.Debug, Assert.Single(logger.Levels));
+        }
+        finally
+        {
+            if (control.IsPickerOpen)
+            {
+                control.ClosePicker();
+            }
+
+            window.Close();
+        }
+    }
+
+    /// <summary>ピッカーを閉じると開始色からの変更が 1 回だけ記録されることを検証する。</summary>
+    [Fact]
+    internal void Log_ピッカーを閉じると開始色からの変更が記録される()
+    {
+        var logger = new RecordingLogger();
+        var control = CreateControl();
+        control.Logger = logger;
+        control.SelectedColor = "#FFDC2626";
+        var window = new Window { Width = 480, Height = 520, Content = control };
+        window.Styles.Add(new FluentTheme());
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        logger.Messages.Clear();
+        logger.Levels.Clear();
+        try
+        {
+            OpenPickerInHeadless(control);
+            var popup = Assert.IsType<Flyout>(control.PickerPopup);
+            var colorView = Assert.IsType<ColorView>(
+                Assert.IsType<StackPanel>(Assert.IsType<Border>(popup.Content).Child).Children[0]);
+            colorView.Color = Color.FromArgb(255, 0, 0, 255);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal("#FF0000FF", control.SelectedColor);
+            Assert.DoesNotContain(logger.Messages, message => message.Contains("設定:", StringComparison.Ordinal));
+
+            control.ClosePicker();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(
+                1,
+                logger.Messages.Count(message => message.Contains("設定: SelectedColor", StringComparison.Ordinal)));
+            Assert.Contains(
+                "[ColorSelector] 設定: SelectedColor #FFDC2626 → #FF0000FF",
+                logger.Messages);
+        }
+        finally
+        {
+            if (control.IsPickerOpen)
+            {
+                control.ClosePicker();
+            }
+
+            window.Close();
+        }
+    }
+
+    /// <summary>ピッカーを開いた記録の書式とレベルが他 UI と共通であることを検証する。</summary>
+    [Fact]
+    internal void Log_ピッカーを開いた記録の書式とレベルが共通である()
+    {
+        var logger = new RecordingLogger();
+        var prefix = ColorSelectorLogMessage.Prefix;
+        ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
+        try
+        {
+            logger.LogOpenPicker("#FFA9A9A9");
+
+            Assert.Equal("[ColorSelector] 色の選択を開きました: 色=#FFA9A9A9", Assert.Single(logger.Messages));
+            Assert.Equal(LogLevel.Debug, Assert.Single(logger.Levels));
+        }
+        finally
+        {
+            ColorSelectorLogMessage.Prefix = prefix;
+        }
+    }
+
+    /// <summary>ピッカーを閉じたときの記録（設定の変更）が null を文字列として扱うことを検証する。</summary>
+    [Fact]
+    internal void Log_設定の変更はnullを文字列として記録する()
+    {
+        var logger = new RecordingLogger();
+        var prefix = ColorSelectorLogMessage.Prefix;
+        ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
+        try
+        {
+            logger.LogSettingChanged("SelectedColor", "#FFA9A9A9", "#FFDC2626");
+            logger.LogSettingChanged("SelectedColor", null, "#FFDC2626");
+
+            Assert.Equal(
+                [
+                    "[ColorSelector] 設定: SelectedColor #FFA9A9A9 → #FFDC2626",
+                    "[ColorSelector] 設定: SelectedColor null → #FFDC2626",
+                ],
+                logger.Messages);
+            Assert.All(logger.Levels, level => Assert.Equal(LogLevel.Information, level));
+        }
+        finally
+        {
+            ColorSelectorLogMessage.Prefix = prefix;
+        }
+    }
+
+    /// <summary>フォーカス喪失の記録の書式とレベルが共通であることを検証する。</summary>
+    [Fact]
+    internal void Log_フォーカス喪失の記録の書式とレベルが共通である()
+    {
+        var logger = new RecordingLogger();
+        var prefix = ColorSelectorLogMessage.Prefix;
+        ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
+        try
+        {
+            logger.LogLostFocus("#FFA9A9A9", valid: false);
+
+            Assert.Equal("[ColorSelector] フォーカスを失いました: 色=#FFA9A9A9 有効=False", Assert.Single(logger.Messages));
+            Assert.Equal(LogLevel.Trace, Assert.Single(logger.Levels));
+        }
+        finally
+        {
+            ColorSelectorLogMessage.Prefix = prefix;
+        }
     }
 
     // ====================================================================

@@ -66,7 +66,7 @@
 - タブの表示切替（`ShowCustomTabs` / `ShowRepresentativeTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab`）
 - タブが 1 つだけのときの題名の表示切替（`ShowTabTitles`）
 - 一覧を開いても**コントロールの幅は変わらない**（一覧だけを、タブの行・項目のうち最も広い幅へ広げる。 下限は格子 8 列分 = 256 DIP。 コントロールの幅は一覧へ引き継がない。 一覧はその幅いっぱいに置くため、スクロール バーは右端に来る）
-- **一覧は MewUI のポップアップ（`Popup`）で出す**（標準の影が付き、**所有ウィンドウの外側の押下と非アクティブ化で閉じる（内側の操作では閉じない）**）。 枠の地色・枠線色・太さ・角の丸みは**テーマの値**（`ControlBackground` / `ControlBorder` / `ControlBorderThickness` / `ControlCornerRadius`）を使い、入力欄と同じ見た目にする。 **表示モードやタブを切り替えると一覧の大きさを測り直す**ため、タイル表示からリスト表示へ切り替えても下が切れない（リスト表示は横スクロールを使わない）
+- **一覧は MewUI のポップアップ（`Popup`）で出す**（標準の影が付き、**所有ウィンドウの外側の押下と非アクティブ化で閉じる（内側の操作では閉じない）**）。 **一覧の幅の上限は設けない**（MewUI のネイティブ ポップアップがモニターの作業領域で配置するため、親ウィンドウより大きい一覧も出せる）。 枠の地色・枠線色・太さ・角の丸みは**テーマの値**（`ControlBackground` / `ControlBorder` / `ControlBorderThickness` / `ControlCornerRadius`）を使い、入力欄と同じ見た目にする。 **表示モードやタブを切り替えると一覧の大きさを測り直す**ため、タイル表示からリスト表示へ切り替えても下が切れない（リスト表示は横スクロールを使わない）
 - **タブの幅は「代表 / 色名 / テーマ / Picker」の題名の最大幅を最低幅にする**（1 タブの下限は 56 DIP = `MinTabWidth`。 それを超えるカスタム題名は実寸へ広げ、余りは表示中のタブへ配分する。 非表示タブは含めない。 幅に収まらないときは按分して詰める）
 
 ## 3. システム要件
@@ -177,11 +177,6 @@ EsUtil.Ui.MewUI/ColorSelector/
 ├── src/                                           # UI 層（MewUI の要素の組み立てと同期）
 │   ├── EsUtil.Ui.MewUI.ColorSelector.csproj        # 独立プロジェクト（Feature.ColorSelector.Core と Platform.Core を参照）
 │   ├── ColorSelectorControl.cs                     # 公開 API・入力と状態の同期・一覧とピッカー
-│   ├── ColorSelectorCategory.cs                    # 一覧の項目の分類（internal）
-│   ├── ColorSelectorItem.cs                        # 一覧の 1 件（表示名と適用値。 internal）
-│   ├── ColorSelectorTabSpec.cs                     # 一覧の 1 タブ（題名・識別子・列数・項目。 internal）
-│   ├── ColorSelectorCustomTab.cs                   # 利用者が追加するタブ
-│   ├── ColorSelectorCustomColor.cs                 # カスタム タブの 1 色
 │   └── Logging/ColorSelectorLogMessage.cs          # ログ定義（LoggerMessage ソース生成）
 ├── docs/                                          # SPEC_API.md / SPEC_System.md
 ├── sample/                                        # サンプルアプリ（sample/README.md 参照）
