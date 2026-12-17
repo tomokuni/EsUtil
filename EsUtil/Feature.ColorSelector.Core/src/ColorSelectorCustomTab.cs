@@ -1,4 +1,4 @@
-namespace EsUtil.Ui.MewUI.ColorSelector;
+namespace EsUtil.Feature.ColorSelector;
 
 /// <summary>利用者が追加するタブ（「カスタム」タブ）。</summary>
 /// <param name="Title">タブの題名（1 つだけ表示するときに見出しとしても使う）。</param>
@@ -28,7 +28,7 @@ public sealed record ColorSelectorCustomTab(
     /// <param name="title">タブの題名。</param>
     /// <param name="rows">行ごとの色（行の中の並び順がそのまま表示順になる）。</param>
     /// <remarks>
-    /// <b>列数は固定しない</b>: 行ごとに色の数が異なってよい（例: 代表色は無彩色 8 色、赤・橙・…は 8 色）。
+    /// <b>列数は固定しない</b>: 行ごとに色の数が異なってよい（例: 代表色は無彩色 8 色、赤・橙・…は 8 色）。<br/>
     /// 格子の幅は最も長い行に合わせ、各行は左詰めで並べる。
     /// </remarks>
     public ColorSelectorCustomTab(string title, IReadOnlyList<IReadOnlyList<ColorSelectorCustomColor>> rows)

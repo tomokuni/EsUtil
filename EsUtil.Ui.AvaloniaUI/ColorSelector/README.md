@@ -195,7 +195,7 @@ dotnet run --project sample/EsUtil.Ui.AvaloniaUI.ColorSelector.Sample.csproj
 ```text
 EsUtil.Ui.AvaloniaUI/ColorSelector/
 ├── src/                                          # UI 層（Avalonia の要素と入出力の結び付け）
-│   ├── EsUtil.Ui.AvaloniaUI.ColorSelector.csproj  # 独立プロジェクト（Platform.Core を参照）
+│   ├── EsUtil.Ui.AvaloniaUI.ColorSelector.csproj  # 独立プロジェクト（Feature.ColorSelector.Core と Platform.Core を参照）
 │   ├── ColorSelectorControl.axaml                 # 見た目（標準のコンボボックス + 現在色の四角）
 │   ├── ColorSelectorControl.axaml.cs              # 公開 API（StyledProperty・イベント・検証状態）
 │   ├── （カラーピッカーのポップアップ内容は上記ファイルへ）

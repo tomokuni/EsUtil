@@ -54,6 +54,12 @@
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
+      "esutil.feature.colorselector.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.13.3, )"
+        }
+      },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
@@ -75,6 +81,7 @@
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Feature.ColorSelector.Core": "[0.13.3, )",
           "EsUtil.Platform.Core": "[0.13.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }

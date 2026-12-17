@@ -1,4 +1,4 @@
-namespace EsUtil.Ui.MewUI.ColorSelector;
+namespace EsUtil.Feature.ColorSelector;
 
 /// <summary>一覧の 1 件（表示する名前と、選んだときに適用する色の文字列）。</summary>
 /// <param name="Label">一覧に表示する名前。</param>
@@ -10,5 +10,5 @@ namespace EsUtil.Ui.MewUI.ColorSelector;
 /// 適用する値はそのときの色（<c>#AARRGGBB</c>）でなければならない（名前からは色を解決できない）。<br/>
 /// 色名の一覧（<see cref="EsUtil.Platform.Core.Palette.ColorEntry"/>）は名前と値が同じため、両方に名前を入れる。
 /// </remarks>
-internal sealed record ColorSelectorItem(
+public sealed record ColorSelectorItem(
     string Label, string Value, ColorSelectorCategory Category, string? ThemeKey = null);

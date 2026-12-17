@@ -8,7 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Reactive;
 using Avalonia.Threading;
-using EsUtil.Platform.Core;
+using EsUtil.Feature.ColorSelector;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.AvaloniaUI.ColorSelector.Logging;
 using Microsoft.Extensions.Logging;
@@ -923,7 +923,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
             // テーマの色を選んでいる間は識別子を出す（色を写すと、テーマに追随していることが分からない）
             _combo.Text = SelectedThemeColor is { } key
-                ? ThemeLabelPrefix + key
+                ? ColorSelectorThemeColors.LabelPrefix + key
                 : FormatDisplayText(normalized);
 
             var tooltip = string.Concat(
@@ -942,93 +942,13 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>表示する文字列。</returns>
     /// <remarks>不透明度があるときは色名へ <c>+{n}%</c> を足す（色名だけでは不透明度が伝わらない）。</remarks>
     private string FormatDisplayText(string normalized)
-    {
-        if (TextFormat == ColorTextFormat.NameWithAlpha && ResolveCustomName(normalized) is { } name)
-        {
-            // 不透明度は書かれた値とアルファの両方を見る（規則は ColorString が単一所有する）
-            return ColorString.FormatWithName(normalized, name);
-        }
-
-        return ColorString.ToText(normalized, TextFormat);
-    }
+        => ColorSelectorPresenter.FormatDisplayText(normalized, TextFormat, CustomTabs);
 
     /// <summary>利用者が付けた色名（カスタム タブの名前）を保存値へ解決する。</summary>
     /// <param name="text">入力された色名。</param>
     /// <returns>解決した保存値。 見つからない場合は <see langword="null"/>。</returns>
-    /// <remarks>
-    /// <b>名前の照合は大文字小文字を無視する</b>: 手で打ち直しても同じ色として扱います。
-    /// 値は登録された保存値をそのまま返し、解釈はコアへ任せます。
-    /// </remarks>
     private string? ResolveCustomNameValue(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return null;
-        }
-
-        var trimmed = text.Trim();
-        foreach (var tab in CustomTabs)
-        {
-            if (tab is null)
-            {
-                continue;
-            }
-
-            foreach (var entry in tab.Colors)
-            {
-                if (entry is null || string.IsNullOrWhiteSpace(entry.Value))
-                {
-                    continue;
-                }
-
-                if (string.Equals(entry.Name, trimmed, StringComparison.OrdinalIgnoreCase))
-                {
-                    return entry.Value;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>色に一致するカスタム タブの色名を探す。</summary>
-    /// <param name="normalized">保存値（<c>#AARRGGBB</c>）。</param>
-    /// <returns>見つかった色名。 無い場合は <see langword="null"/>。</returns>
-    /// <remarks>
-    /// <b>値は色として比べる</b>: 登録が色コードでも色名でも同じ色なら一致させる（文字列の一致では
-    /// <c>Red</c> と <c>#FFFF0000</c> が別物になる）。
-    /// </remarks>
-    private string? ResolveCustomName(string normalized)
-    {
-        if (!ColorString.TryParse(normalized, out var target, out _))
-        {
-            return null;
-        }
-
-        foreach (var tab in CustomTabs)
-        {
-            if (tab is null)
-            {
-                continue;
-            }
-
-            foreach (var entry in tab.Colors)
-            {
-                if (entry is null || string.IsNullOrWhiteSpace(entry.Value))
-                {
-                    continue;
-                }
-
-                if (ColorString.TryParse(entry.Value, out var candidate, out _)
-                    && candidate.R == target.R && candidate.G == target.G && candidate.B == target.B)
-                {
-                    return entry.Name;
-                }
-            }
-        }
-
-        return null;
-    }
+        => ColorSelectorPresenter.ResolveCustomNameValue(text, CustomTabs);
 
     /// <summary>入力欄の変更を <see cref="SelectedColor"/> へ反映する。</summary>
     /// <param name="text">入力欄の文字列。</param>
@@ -1120,7 +1040,7 @@ public sealed partial class ColorSelectorControl : UserControl
     private const double CategoryTabHeight = 22;
 
     /// <summary>タブの文言の文字サイズ（DIP。 5 つ並べても「テーマカラー」が収まる大きさ）。</summary>
-    private const double CategoryTabFontSize = 11;
+    private const double CategoryTabFontSize = ColorSelectorMetrics.CategoryTabFontSize;
 
     /// <summary>タブの内側の余白（DIP。 詰めて文字の入る幅を稼ぐ）。</summary>
     private static readonly Thickness s_categoryTabPadding = new(4, 2);
@@ -1142,7 +1062,7 @@ public sealed partial class ColorSelectorControl : UserControl
             ColumnSpacing = TabSpacing,
             Width = width,
         };
-        var widths = ResolveTabColumnWidths(tabs, width);
+        var widths = ColorSelectorLayoutMath.ResolveTabColumnWidths(tabs, width, MeasureTabTitle, TabMinimumWidth, ColorSelectorMetrics.TabSpacing);
         for (var i = 0; i < widths.Count; i++)
         {
             strip.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(widths[i], GridUnitType.Pixel)));
@@ -1263,13 +1183,7 @@ public sealed partial class ColorSelectorControl : UserControl
     private const double ViewModeButtonHeight = 20;
 
     /// <summary>色の四角の一辺（DIP。 格子のセル）。</summary>
-    private const double SwatchCellSize = 32;
-
-    /// <summary>タイル表示の格子の列数（色名タブをタイル表示にするときの既定の列数）。</summary>
-    private const int TileSwatchColumns = 10;
-
-    /// <summary>一覧ポップアップの幅の下限となる列数（8 列 × 32 DIP = 256 DIP）。</summary>
-    private const int MinPopupSwatchColumns = 8;
+    private const double SwatchCellSize = ColorSelectorMetrics.SwatchCellSize;
 
     /// <summary>一覧のポップアップ（タブ + 選んだタブの中身）を作る。</summary>
     /// <returns>作ったポップアップ。 表示できるタブが 1 つも無い場合は null。</returns>
@@ -1411,34 +1325,17 @@ public sealed partial class ColorSelectorControl : UserControl
             if (string.Equals(tab.Key, "representative", StringComparison.Ordinal))
             {
                 _representativeViewMode = mode;
-                tabs[index] = new ColorSelectorTabSpec(
-                    tab.Title,
-                    tab.Key,
-                    isGrid ? tab.HasRows ? tab.GridColumns : TileSwatchColumns : 0,
-                    tab.Items,
-                    tab.IsPicker,
-                    tab.Rows);
             }
             else if (string.Equals(tab.Key, "named", StringComparison.Ordinal))
             {
                 _namedViewMode = mode;
-                tabs[index] = new ColorSelectorTabSpec(tab.Title, tab.Key, isGrid ? TileSwatchColumns : 0, tab.Items);
             }
-            else if (tab.Key.StartsWith("custom:", StringComparison.Ordinal))
-            {
-                tabs[index] = new ColorSelectorTabSpec(
-                    tab.Title,
-                    tab.Key,
-                    isGrid ? tab.Columns > 0 ? tab.Columns : tab.HasRows ? tab.GridColumns : 8 : 0,
-                    tab.Items,
-                    tab.IsPicker,
-                    tab.Rows);
-            }
-            else
+            else if (!tab.Key.StartsWith("custom:", StringComparison.Ordinal))
             {
                 return;
             }
 
+            tabs[index] = ColorSelectorPresenter.ResolveTabForViewMode(tab, mode);
             listViewButton.IsChecked = !isGrid;
             swatchViewButton.IsChecked = isGrid;
             slots[index].Children.Clear();
@@ -1447,7 +1344,7 @@ public sealed partial class ColorSelectorControl : UserControl
     }
 
     /// <summary>タブとタブの間の余白（DIP）。</summary>
-    private const double TabSpacing = 4;
+    private const double TabSpacing = ColorSelectorMetrics.TabSpacing;
 
     /// <summary>フライアウトが中身に使える幅の上限の既定値（DIP。 テーマの資源を解決できないとき）。</summary>
     /// <remarks>
@@ -1499,7 +1396,7 @@ public sealed partial class ColorSelectorControl : UserControl
             : null;
 
     /// <summary>タブ 1 つ分の最小幅（DIP。 文言が読める下限）。</summary>
-    internal const double MinTabWidth = 56;
+    internal const double MinTabWidth = ColorSelectorMetrics.MinTabWidth;
 
     /// <summary>標準タブの題名（タブの最低幅を決める）。</summary>
     private static readonly string[] s_standardTabTitles = ["代表", "色名", "テーマ", "Picker"];
@@ -1508,79 +1405,8 @@ public sealed partial class ColorSelectorControl : UserControl
     private static readonly Lazy<double> s_standardTabMinWidth =
         new(static () => s_standardTabTitles.Max(MeasureTabTitle));
 
-    /// <summary>タブの行の幅（DIP）を求める（表示中のタブと余白の合計）。</summary>
-    /// <param name="tabs">開くタブ。</param>
-    /// <returns>幅（DIP）。</returns>
-    /// <remarks>
-    /// <b>各タブは標準タブの題名の最大幅を下回らない</b>: それを超えるカスタム題名は実寸（Fit 幅）へ広げる。
-    /// </remarks>
-    private static double ResolveTabStripWidth(IReadOnlyList<ColorSelectorTabSpec> tabs)
-    {
-        if (tabs.Count == 0)
-        {
-            return 0;
-        }
-
-        var minimum = s_standardTabMinWidth.Value;
-        var total = 0.0;
-        foreach (var tab in tabs)
-        {
-            total += Math.Max(minimum, MeasureTabTitle(tab.Title));
-        }
-
-        return total + ((tabs.Count - 1) * TabSpacing);
-    }
-
-    /// <summary>タブごとの列幅を求める（最低幅を確保し、余りを均等に配る）。</summary>
-    /// <param name="tabs">並べるタブ。</param>
-    /// <param name="width">一覧の幅（DIP）。</param>
-    /// <returns>タブごとの列幅（DIP）。</returns>
-    /// <remarks>
-    /// <b>標準タブの題名の最大幅を最低幅にする</b>: どのタブもその幅を下回らない。<br/>
-    /// <b>長いカスタム題名は実寸へ広げる</b>: 最低幅を超える題名は省略せず、その幅を使う。<br/>
-    /// <b>上限の幅に収まらないときは按分して詰める</b>: はみ出すとタブが一覧の外へ描かれる。
-    /// </remarks>
-    internal static IReadOnlyList<double> ResolveTabColumnWidths(IReadOnlyList<ColorSelectorTabSpec> tabs, double width)
-    {
-        if (tabs.Count == 0)
-        {
-            return [];
-        }
-
-        var minimum = s_standardTabMinWidth.Value;
-        var widths = new double[tabs.Count];
-        var total = 0.0;
-        for (var i = 0; i < tabs.Count; i++)
-        {
-            widths[i] = Math.Max(minimum, MeasureTabTitle(tabs[i].Title));
-            total += widths[i];
-        }
-
-        var remaining = width - total - ((tabs.Count - 1) * TabSpacing);
-        if (remaining > 0)
-        {
-            var share = remaining / tabs.Count;
-            for (var i = 0; i < widths.Length; i++)
-            {
-                widths[i] += share;
-            }
-        }
-        else if (remaining < 0)
-        {
-            // 上限の幅に収まらないときは按分して詰める（はみ出すとタブがフライアウトの外へ描かれる）
-            var available = width - ((tabs.Count - 1) * TabSpacing);
-            if (available > 0)
-            {
-                var factor = available / total;
-                for (var i = 0; i < widths.Length; i++)
-                {
-                    widths[i] *= factor;
-                }
-            }
-        }
-
-        return widths;
-    }
+    /// <summary>タブの最低幅（標準タブの最大幅と共通の下限の大きい方）を取得する。</summary>
+    private static double TabMinimumWidth => Math.Max(ColorSelectorMetrics.MinTabWidth, s_standardTabMinWidth.Value);
 
     /// <summary>タブの題名に必要な幅（DIP）を求める。</summary>
     /// <param name="title">題名。</param>
@@ -1608,7 +1434,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <remarks>
     /// <b>タブの行も幅に含める</b>: 含めないと、タブの行だけが広がって一覧（とスクロール バー）が
     /// 途中で切れる。<br/>
-    /// <b>格子 8 列分を下限にする</b>: WinUI 3 版・MewUI 版と同じ下限（<see cref="MinPopupSwatchColumns"/> ×
+    /// <b>格子 8 列分を下限にする</b>: WinUI 3 版・MewUI 版と同じ下限（<see cref="ColorSelectorMetrics.MinPopupSwatchColumns"/> ×
     /// <see cref="SwatchCellSize"/> = 256 DIP）を下回らない（行ごとの並びが 8 列でも幅が縮まない）。<br/>
     /// <b>幅は固定しない</b>: タブの数・題名・一覧の内容に追随する。 上限だけを
     /// <see cref="ResolveMaxContentWidth"/>（テーマの資源から求める）で止める（超えるとフライアウト自身が
@@ -1616,10 +1442,10 @@ public sealed partial class ColorSelectorControl : UserControl
     /// </remarks>
     internal double ResolveFlyoutWidth(IReadOnlyList<ColorSelectorTabSpec> tabs)
     {
-        var width = SwatchCellSize * MinPopupSwatchColumns;
-        if (tabs.Count > 1 || ShowTabTitles)
+        var width = ColorSelectorLayoutMath.CalculateSwatchGridWidth(ColorSelectorMetrics.MinPopupSwatchColumns);
+        if (ColorSelectorLayoutMath.ShouldShowTabStrip(tabs.Count, ShowTabTitles))
         {
-            width = Math.Max(width, ResolveTabStripWidth(tabs));
+            width = Math.Max(width, ColorSelectorLayoutMath.ResolveTabStripWidth(tabs, MeasureTabTitle, TabMinimumWidth, ColorSelectorMetrics.TabSpacing));
         }
 
         foreach (var tab in tabs)
@@ -1631,7 +1457,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
             width = tab.IsList
                 ? Math.Max(width, MeasureWidestRow(tab.Items) + ListChromeWidth)
-                : Math.Max(width, SwatchCellSize * tab.GridColumns);
+                : Math.Max(width, ColorSelectorLayoutMath.CalculateSwatchGridWidth(tab.GridColumns));
         }
 
         var maxWidth = ResolveMaxContentWidth();
@@ -1774,12 +1600,17 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <param name="flyout">閉じるポップアップ。</param>
     private void ApplyItem(ColorSelectorItem item, Flyout flyout)
     {
+        var plan = ColorSelectorPresenter.PlanItemSelection(item);
+
         // テーマの色は識別子を覚える（明暗・アクセントの変更へ追随させる）。 色名・カスタムは値だけを写す
-        SetCurrentValue(SelectedThemeColorProperty, item.ThemeKey);
-        SelectedColor = item.Value;
+        SetCurrentValue(SelectedThemeColorProperty, plan.ThemeKey);
+        SelectedColor = plan.Value ?? item.Value;
         UpdateTextAndToolTip(SelectedColor);
         flyout.Hide();
-        RaiseColorApplied();
+        if (plan.RaiseApplied)
+        {
+            RaiseColorApplied();
+        }
     }
 
     /// <summary><see cref="SelectedColorChanged"/> を発生させる。</summary>
@@ -1791,117 +1622,20 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>一覧に出すタブ（題名・識別子・並べ方・並べる項目）を作る。</summary>
     /// <returns>表示するタブ。 中身の無いタブは含めない。</returns>
     /// <remarks>
-    /// <b>表示の設定と中身を 1 か所で決める</b>: タブの有無と一覧の項目が食い違わない（空のタブを出さない）。<br/>
-    /// <b>並びは「代表色 → 色名 → テーマカラー → Picker」</b>で、カスタム タブは後ろへ足す。
+    /// <b>表示の設定と中身を 1 か所で決める</b>: タブの有無と一覧の項目が食い違わない（空のタブを出さない）。
     /// </remarks>
     internal List<ColorSelectorTabSpec> CreateTabs()
-    {
-        var tabs = new List<ColorSelectorTabSpec>();
-
-        if (ShowCustomTabs)
-        {
-            foreach (var custom in CustomTabs)
-            {
-                if (custom is null)
-                {
-                    continue;
-                }
-
-                if (custom.Rows.Count > 0)
-                {
-                    var customRows = new List<IReadOnlyList<ColorSelectorItem>>();
-                    foreach (var row in custom.Rows)
-                    {
-                        if (row is null)
-                        {
-                            continue;
-                        }
-
-                        var rowItems = row
-                            .Where(color => color is not null && !string.IsNullOrWhiteSpace(color.Value))
-                            .Select(color => new ColorSelectorItem(color.Name, color.Value, ColorSelectorCategory.Custom))
-                            .ToList();
-                        if (rowItems.Count > 0)
-                        {
-                            customRows.Add(rowItems);
-                        }
-                    }
-
-                    if (customRows.Count > 0)
-                    {
-                        var flatItems = customRows.SelectMany(static row => row).ToList();
-                        tabs.Add(new ColorSelectorTabSpec(
-                            custom.Title,
-                            "custom:" + custom.Title,
-                            customRows.Max(static row => row.Count),
-                            flatItems,
-                            Rows: customRows));
-                    }
-
-                    continue;
-                }
-
-                if (custom.Colors.Count == 0)
-                {
-                    continue;
-                }
-
-                var entries = custom.Colors
-                    .Where(color => color is not null && !string.IsNullOrWhiteSpace(color.Value))
-                    .Select(color => new ColorSelectorItem(color.Name, color.Value, ColorSelectorCategory.Custom))
-                    .ToList();
-                if (entries.Count > 0)
-                {
-                    tabs.Add(new ColorSelectorTabSpec(custom.Title, "custom:" + custom.Title, custom.Columns, entries));
-                }
-            }
-        }
-
-        if (ShowRepresentativeTab)
-        {
-            var representativeRows = EsColor.GetRepresentativeRows()
-                .Select(static row => (IReadOnlyList<ColorSelectorItem>)[.. row.Select(static entry => new ColorSelectorItem(
-                    entry.Name,
-                    ColorString.ToArgbHex(entry.Color),
-                    ColorSelectorCategory.Representative))])
-                .ToList();
-            if (representativeRows.Count > 0)
-            {
-                var representative = representativeRows.SelectMany(static row => row).ToList();
-                var gridColumns = representativeRows.Max(static row => row.Count);
-                var columns = RepresentativeViewMode == ColorSelectorViewMode.SwatchGrid ? gridColumns : 0;
-                tabs.Add(new ColorSelectorTabSpec("代表", "representative", columns, representative, Rows: representativeRows));
-            }
-        }
-
-        var items = CreateItems();
-        if (ShowNamedColorTab)
-        {
-            var named = items.Where(item => item.Category == ColorSelectorCategory.Named).ToList();
-            if (named.Count > 0)
-            {
-                var columns = NamedViewMode == ColorSelectorViewMode.SwatchGrid ? TileSwatchColumns : 0;
-                tabs.Add(new ColorSelectorTabSpec("色名", "named", columns, named));
-            }
-        }
-
-        if (ShowThemeColorTab)
-        {
-            var theme = items.Where(item => item.Category == ColorSelectorCategory.Theme).ToList();
-            if (theme.Count > 0)
-            {
-                tabs.Add(new ColorSelectorTabSpec("テーマ", "theme", 0, theme));
-            }
-        }
-
-        if (ShowPickerTab)
-        {
-            tabs.Add(new ColorSelectorTabSpec("Picker", "picker", 0, [], IsPicker: true));
-        }
-
-        return tabs;
-    }
-
+        => [.. ColorSelectorPresenter.CreateTabs(
+            ShowCustomTabs,
+            ShowThemeColorTab,
+            ShowNamedColorTab,
+            ShowPickerTab,
+            CreateItems(),
+            CustomTabs,
+            ShowRepresentativeTab,
+            RepresentativeViewMode,
+            NamedViewMode,
+            ColorSortMode)];
     /// <summary>行のうち最も広いものの幅（実寸）を測る。</summary>
     /// <param name="entries">測る項目。</param>
     /// <returns>最も広い行の幅（DIP）。 測れない場合は 0。</returns>
@@ -1936,49 +1670,21 @@ public sealed partial class ColorSelectorControl : UserControl
     /// </remarks>
     internal List<ColorSelectorItem> CreateItems()
     {
-        var items = new List<ColorSelectorItem>();
+        var themeItems = new List<ColorSelectorItem>();
         if (ShowThemeColors)
         {
-            AddThemeColors(this, items);
+            AddThemeColors(this, themeItems);
         }
 
-        foreach (var entry in ColorEntry.GetSorted(ColorSortMode))
-        {
-            items.Add(new ColorSelectorItem(entry.Name, entry.Name, ColorSelectorCategory.Named));
-        }
-
-        return items;
+        return [.. ColorSelectorPresenter.CreateItems(themeItems, ColorSortMode)];
     }
-
     /// <summary>テーマの色（識別子と、そのときの色を解決する関数）。 並び順がそのまま一覧の順序になる。</summary>
     /// <remarks>
     /// <b>識別子と解決を 1 箇所に置く</b>: 一覧の表示と <see cref="SelectedThemeColor"/> の解決が同じ出所になり、<br/>
     /// 表を 2 つ持って食い違うことがない（<see cref="ThemeColorKeys"/> も本表から作る）。
     /// </remarks>
-    private static readonly (string Key, Func<ColorSelectorControl, IBrush?> Resolve)[] s_themeColors =
+    private static readonly (string Key, Func<ColorSelectorControl, IBrush?> Resolve)[] s_extraThemeColors =
     [
-        // 3 UI で共通の意味を持つ色（同じ名前・同じ順）
-        ("背景", static control => TopLevel.GetTopLevel(control)?.Background),
-        ("レイヤー", static control => control.ResolveThemeBrush("SystemControlBackgroundAltHighBrush")),
-        ("カード", static control => control.ResolveThemeBrush("SystemControlBackgroundChromeMediumLowBrush")),
-        ("コントロールの背景", static control => control.ResolveThemeBrush("TextControlBackground")),
-        ("コントロールの枠線", static control => control.ResolveThemeBrush("TextControlBorderBrush")),
-        ("区切り線", static control => control.ResolveThemeBrush("SystemControlForegroundBaseLowBrush")),
-        ("文字", static control => control.ResolveThemeBrush("SystemControlForegroundBaseHighBrush") ?? control.Foreground),
-        ("副次テキスト", static control => control.ResolveThemeBrush("SystemControlForegroundBaseMediumBrush")),
-        ("無効の文字", static control => control.ResolveThemeBrush("SystemControlDisabledBaseMediumLowBrush")),
-        ("無効の背景", static control => control.ResolveThemeBrush("SystemControlBackgroundBaseLowBrush")),
-        ("アクセント", static _ => ResolveAccentBrush()),
-        ("アクセント（淡）", static control => control.ResolveThemeBrush("SystemAccentColorLight1")),
-        ("アクセント（濃）", static control => control.ResolveThemeBrush("SystemAccentColorDark1")),
-        ("アクセント文字", static control => control.ResolveThemeBrush("SystemControlForegroundAccentBrush")),
-        ("アクセント上の文字", static control => control.ResolveThemeBrush("SystemControlForegroundChromeWhiteBrush")),
-        ("選択の背景", static control => control.ResolveThemeBrush("SystemControlHighlightListAccentLowBrush")),
-        ("ホバーの背景", static control => control.ResolveThemeBrush("SystemControlBackgroundListLowBrush")),
-        ("押下の背景", static control => control.ResolveThemeBrush("SystemControlBackgroundListMediumBrush")),
-        ("フォーカス", static control => control.ResolveThemeBrush("TextControlBorderBrushFocused")),
-        ("エラー", static control => control.ResolveThemeBrush("SystemControlErrorTextForegroundBrush")),
-
         // AvaloniaUI にしか無い色
         ("三次テキスト", static control => control.ResolveThemeBrush("SystemControlForegroundBaseMediumLowBrush")),
         ("アクセント（より淡）", static control => control.ResolveThemeBrush("SystemAccentColorLight2")),
@@ -1996,7 +1702,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <b>利用側は本値を保存すればテーマに追随できる</b>: 色そのもの（<c>#AARRGGBB</c>）を保存すると明暗の切替に追随できない。<br/>
     /// 設定画面の選択肢を作るときにも使える（実際に並ぶのは解決できた色だけである）。
     /// </remarks>
-    public static IReadOnlyList<string> ThemeColorKeys { get; } = [.. s_themeColors.Select(static entry => entry.Key)];
+    public static IReadOnlyList<string> ThemeColorKeys { get; } = (string[])[.. ColorSelectorThemeColors.CommonKeys, .. s_extraThemeColors.Select(static entry => entry.Key)];
 
     /// <summary>一覧の先頭へ並べるテーマの色を追加する（AvaloniaUI のテーマの色をすべて並べる）。</summary>
     /// <param name="control">色を解決する対象（テーマの資源を自分のテーマで解決する）。</param>
@@ -2008,37 +1714,69 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <b>解決できない色は並べない</b>: Fluent テーマに無い資源や透過の色を空欄で出さない。
     /// </remarks>
     private static void AddThemeColors(ColorSelectorControl control, List<ColorSelectorItem> items)
+        => items.AddRange(ColorSelectorThemeColors.CreateItems(ResolveThemeColors(control)));
+
+    /// <summary>テーマから解決した色（共通の色 → AvaloniaUI にしか無い色）を取得する。</summary>
+    /// <param name="control">色を解決する対象（テーマの資源を自分のテーマで解決する）。</param>
+    /// <returns>解決できた色だけの並び。</returns>
+    private static IReadOnlyList<ColorSelectorThemeColor> ResolveThemeColors(ColorSelectorControl control)
     {
-        foreach (var (key, resolve) in s_themeColors)
+        var colors = new List<ColorSelectorThemeColor>();
+        foreach (var key in ColorSelectorThemeColors.CommonKeys)
         {
-            AddThemeColor(items, ThemeLabelPrefix + key, resolve(control));
+            if (ToHexOrNull(ResolveCommonThemeBrush(control, key)) is { } hex)
+            {
+                colors.Add(new ColorSelectorThemeColor(key, hex));
+            }
         }
+
+        foreach (var (key, resolve) in s_extraThemeColors)
+        {
+            if (ToHexOrNull(resolve(control)) is { } hex)
+            {
+                colors.Add(new ColorSelectorThemeColor(key, hex));
+            }
+        }
+
+        return colors;
     }
 
-    /// <summary>テーマの色を一覧へ追加する（解決できない場合は何もしない）。</summary>
-    /// <param name="items">追加先。</param>
-    /// <param name="label">表示する名前。</param>
+    /// <summary>3 UI で共通の意味を持つテーマの色を、Avalonia の資源から解決する。</summary>
+    /// <param name="control">色を解決する対象。</param>
+    /// <param name="key">テーマの色の識別子。</param>
+    /// <returns>テーマが決めたブラシ。 解決できない場合は null。</returns>
+    private static IBrush? ResolveCommonThemeBrush(ColorSelectorControl control, string key) => key switch
+    {
+        "背景" => TopLevel.GetTopLevel(control)?.Background,
+        "レイヤー" => control.ResolveThemeBrush("SystemControlBackgroundAltHighBrush"),
+        "カード" => control.ResolveThemeBrush("SystemControlBackgroundChromeMediumLowBrush"),
+        "コントロールの背景" => control.ResolveThemeBrush("TextControlBackground"),
+        "コントロールの枠線" => control.ResolveThemeBrush("TextControlBorderBrush"),
+        "区切り線" => control.ResolveThemeBrush("SystemControlForegroundBaseLowBrush"),
+        "文字" => control.ResolveThemeBrush("SystemControlForegroundBaseHighBrush") ?? control.Foreground,
+        "副次テキスト" => control.ResolveThemeBrush("SystemControlForegroundBaseMediumBrush"),
+        "無効の文字" => control.ResolveThemeBrush("SystemControlDisabledBaseMediumLowBrush"),
+        "無効の背景" => control.ResolveThemeBrush("SystemControlBackgroundBaseLowBrush"),
+        "アクセント" => ResolveAccentBrush(),
+        "アクセント（淡）" => control.ResolveThemeBrush("SystemAccentColorLight1"),
+        "アクセント（濃）" => control.ResolveThemeBrush("SystemAccentColorDark1"),
+        "アクセント文字" => control.ResolveThemeBrush("SystemControlForegroundAccentBrush"),
+        "アクセント上の文字" => control.ResolveThemeBrush("SystemControlForegroundChromeWhiteBrush"),
+        "選択の背景" => control.ResolveThemeBrush("SystemControlHighlightListAccentLowBrush"),
+        "ホバーの背景" => control.ResolveThemeBrush("SystemControlBackgroundListLowBrush"),
+        "押下の背景" => control.ResolveThemeBrush("SystemControlBackgroundListMediumBrush"),
+        "フォーカス" => control.ResolveThemeBrush("TextControlBorderBrushFocused"),
+        "エラー" => control.ResolveThemeBrush("SystemControlErrorTextForegroundBrush"),
+        _ => null,
+    };
+
+    /// <summary>ブラシを保存値（<c>#AARRGGBB</c>）にする（透過・NULL は項目にしない）。</summary>
     /// <param name="brush">テーマが決めたブラシ。</param>
-    private static void AddThemeColor(List<ColorSelectorItem> items, string label, IBrush? brush)
-    {
-        if (brush is not ISolidColorBrush { Color.A: > 0 } solid)
-        {
-            return;
-        }
-
-        var hex = ColorString.ToArgbHex(
-            System.Drawing.Color.FromArgb(solid.Color.A, solid.Color.R, solid.Color.G, solid.Color.B));
-
-        // 識別子は表示名から作る（「テーマ: 背景」→「背景」）。 色の識別子を 1 箇所で決める
-        var key = label.StartsWith(ThemeLabelPrefix, StringComparison.Ordinal)
-            ? label[ThemeLabelPrefix.Length..]
-            : label;
-        items.Add(new ColorSelectorItem(label, hex, ColorSelectorCategory.Theme, key));
-    }
-
-    /// <summary>テーマの色の表示名の接頭辞。</summary>
-    private const string ThemeLabelPrefix = "テーマ: ";
-
+    /// <returns><c>#AARRGGBB</c> 形式の文字列。 項目にできない場合は <see langword="null"/>。</returns>
+    private static string? ToHexOrNull(IBrush? brush)
+        => brush is ISolidColorBrush { Color.A: > 0 } solid
+            ? ColorString.ToArgbHex(System.Drawing.Color.FromArgb(solid.Color.A, solid.Color.R, solid.Color.G, solid.Color.B))
+            : null;
     /// <summary>テーマの資源をブラシとして取得する。</summary>
     /// <param name="key">資源のキー（Fluent テーマの色の資源）。</param>
     /// <returns>ブラシ。 取得できない場合は null。</returns>

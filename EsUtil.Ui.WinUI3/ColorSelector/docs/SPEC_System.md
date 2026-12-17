@@ -24,7 +24,7 @@ WinUI 3 の要素だけで色選択の UI を組み立て、**色名・色文字
 | 言語 | C# 14（.NET 10） |
 | UI | WinUI 3（`UserControl` / `ComboBox`（編集可） / `ListView` / `Grid` / `Border` / `Button` / `Popup` / `ColorPicker`） |
 | ログ | `Microsoft.Extensions.Logging.Abstractions`（`LoggerMessage` ソース生成） |
-| 色の規則 | `EsUtil.Platform.Core` の `Palette` |
+| 色の規則 | `EsUtil.Feature.ColorSelector.Core`（一覧の構成・計算）と `EsUtil.Platform.Core` の `Palette` |
 | AOT | `IsAotCompatible=true`。 一覧へは `Items.Add` で 1 件ずつ渡す |
 
 ## 3. アーキテクチャ

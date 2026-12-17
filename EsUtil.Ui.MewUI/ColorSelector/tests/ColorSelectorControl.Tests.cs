@@ -1,4 +1,5 @@
 using Aprillz.MewUI;
+using EsUtil.Feature.ColorSelector;
 using Aprillz.MewUI.Controls;
 using EsUtil.Platform.Core.Palette;
 using Xunit;

@@ -169,7 +169,7 @@ dotnet run --project EsUtil.Ui.WinUI3/ColorSelector/sample/EsUtil.Ui.WinUI3.Colo
 ```text
 EsUtil.Ui.WinUI3/ColorSelector/
 ├── src/                                      # UI 層（WinUI の要素の組み立てと同期）
-│   ├── EsUtil.Ui.WinUI3.ColorSelector.csproj # 独立プロジェクト（Platform.Core を参照）
+│   ├── EsUtil.Ui.WinUI3.ColorSelector.csproj # 独立プロジェクト（Feature.ColorSelector.Core と Platform.Core を参照）
 │   ├── ColorSelectorControl.cs               # 公開 API・入力と状態の同期・タブ付き一覧とピッカー
 │   ├── ColorApplyPlan.cs                     # 一覧・カラーピッカーで色を確定したときの適用の計画（内部）
 │   ├── ColorSelectorItem.cs                  # 一覧の 1 件（表示名と適用値）

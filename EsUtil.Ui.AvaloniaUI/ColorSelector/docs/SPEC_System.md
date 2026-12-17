@@ -51,7 +51,7 @@ Avalonia UI の色選択コントロールです（.NET 10.0 / C# 14 / MVVM）�
 | **ビルドツール** | MSBuild / .NET SDK 10.0 |
 | **ログ** | Microsoft.Extensions.Logging.Abstractions（LoggerMessage ソース生成） |
 | **テスト** | xUnit v3 + MTP / Avalonia ヘッドレス |
-| **依存プロジェクト** | なし（Avalonia.Controls.ColorPicker の ColorView を利用） |
+| **依存プロジェクト** | `EsUtil.Feature.ColorSelector.Core` / `EsUtil.Platform.Core`（Avalonia.Controls.ColorPicker の ColorView を利用） |
 
 ## 3. アーキテクチャ
 

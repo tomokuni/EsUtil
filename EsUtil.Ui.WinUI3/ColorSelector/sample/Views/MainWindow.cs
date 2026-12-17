@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Palette;
+using EsUtil.Feature.ColorSelector;
 using EsUtil.Ui.WinUI3.SampleKit;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;

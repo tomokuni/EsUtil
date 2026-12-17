@@ -1,4 +1,4 @@
-namespace EsUtil.Ui.WinUI3.ColorSelector;
+namespace EsUtil.Feature.ColorSelector;
 
 /// <summary>一覧の 1 タブ（題名・識別子・■ の列数・並べる項目・行ごとの並び）。</summary>
 /// <param name="Title">タブの題名（1 つだけ表示するときの見出しにも使う）。</param>
@@ -8,7 +8,7 @@ namespace EsUtil.Ui.WinUI3.ColorSelector;
 /// <param name="IsPicker">カラーピッカーのタブかどうか（項目は持たない）。</param>
 /// <param name="Rows">行ごとの項目（■ の格子を行ごとに改行して並べる）。 無い場合は <paramref name="Columns"/> 列で折り返す。</param>
 /// <remarks>表示の設定と中身から作る（空のタブは作らない）。</remarks>
-internal sealed record ColorSelectorTabSpec(
+public sealed record ColorSelectorTabSpec(
     string Title,
     string Key,
     int Columns,
@@ -60,4 +60,10 @@ internal sealed record ColorSelectorTabSpec(
             return rows;
         }
     }
+
+    /// <summary>格子の列数を指定して、表示モードを反映したタブ定義を返す。</summary>
+    /// <param name="columns">反映後の列数。</param>
+    /// <returns>列数だけを差し替えたタブ定義。</returns>
+    public ColorSelectorTabSpec WithColumns(int columns)
+        => Columns == columns ? this : new ColorSelectorTabSpec(Title, Key, columns, Items, IsPicker, Rows);
 }

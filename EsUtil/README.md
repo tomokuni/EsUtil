@@ -105,7 +105,7 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | `LoupeControl` | あり | あり（提示 + 外観） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `AnnotationLayerControl` / `AnnotationEditorPanel` | あり | あり（提示 + 外観） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `TextRecognitionControl` | あり（`EsUtil.Feature.TextRecognition.Core`。 認識・描画計画・選択・語） | あり（`TextRecognitionPresenter`（計画・選択）と `ITextRecognizerFactory`（エンジンの生成）。 実装は `EsUtil.Feature.TextRecognition.Engines`） | AvaloniaUI / MewUI / WinUI3 / WinForms |
-| `ColorSelectorControl` | なし（色名・色文字列の規則は共通基盤の `Palette` が持つ） | なし | AvaloniaUI / MewUI / WinUI3 |
+| `ColorSelectorControl` | `EsUtil.Feature.ColorSelector.Core`（一覧のタブ構成・表示テキスト・適用計画・レイアウト計算。 色名・色文字列の規則は `Platform.Core` の `Palette`） | あり（同アセンブリ。`ColorSelectorPresenter` がタブ・項目・表示テキスト・適用計画を解決する） | AvaloniaUI / MewUI / WinUI3 |
 | `StyledTextControl` | `EsUtil.Feature.StyledText.Core`（書式・折り返し・行対応・編集状態（同アセンブリの `.Core.Editing`）。 提示層は同アセンブリの `.Presenter.Drawing` / `.Presenter.Formatting`） | あり（提示は同アセンブリ） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 
 **Core と Presenter の両方を持つ機能でも、プロジェクト（アセンブリ）は 1 つ**です（`EsUtil.Feature.<機能>.Core`。 公開面は `src/` 直下、層の内部は `src/Core/` と `src/Presenter/` で分ける）。
@@ -129,6 +129,7 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | Loupe | [`EsUtil.Feature.Loupe.Core`](../EsUtil/Feature.Loupe.Core/README.md)（[Core API](../EsUtil/Feature.Loupe.Core/docs/SPEC_API.md) / [Presenter API](../EsUtil/Feature.Loupe.Core/docs/SPEC_Presenter_API.md)） |
 | Thumbnail | [`EsUtil.Feature.Thumbnail.Core`](../EsUtil/Feature.Thumbnail.Core/README.md)（[Core API](../EsUtil/Feature.Thumbnail.Core/docs/SPEC_API.md) / [Presenter API](../EsUtil/Feature.Thumbnail.Core/docs/SPEC_Presenter_API.md)） |
 | Annotation | [`EsUtil.Feature.Annotation.Core`](../EsUtil/Feature.Annotation.Core/README.md)（[API](../EsUtil/Feature.Annotation.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.Annotation.Core/docs/SPEC_System.md)） |
+| ColorSelector | [`EsUtil.Feature.ColorSelector.Core`](../EsUtil/Feature.ColorSelector.Core/README.md)（[API](../EsUtil/Feature.ColorSelector.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.ColorSelector.Core/docs/SPEC_System.md)） |
 | ColumnPacking | [`EsUtil.Feature.ColumnPacking.Core`](../EsUtil/Feature.ColumnPacking.Core/README.md)（Core のみ） |
 | ZenHan | [`EsUtil.Feature.ZenHan.Core`](../EsUtil/Feature.ZenHan.Core/README.md)（Core のみ） |
 | Text | [`EsUtil.Feature.StyledText.Core`](../EsUtil/Feature.StyledText.Core/README.md)（Core のみ） |

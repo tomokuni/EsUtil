@@ -56,4 +56,4 @@ graph TD
 
 ## 6. 依存関係
 
-`EsUtil.Platform.Core` と MewUI、ログ抽象だけを参照します（参照の許可範囲は [`依存関係.md`](../../../.github/依存関係.md)）。
+`EsUtil.Feature.ColorSelector.Core`・`EsUtil.Platform.Core` と MewUI、ログ抽象だけを参照します（参照の許可範囲は [`依存関係.md`](../../../.github/依存関係.md)）。

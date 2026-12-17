@@ -175,7 +175,7 @@ dotnet run --project EsUtil.Ui.MewUI/ColorSelector/sample/EsUtil.Ui.MewUI.ColorS
 ```text
 EsUtil.Ui.MewUI/ColorSelector/
 ├── src/                                           # UI 層（MewUI の要素の組み立てと同期）
-│   ├── EsUtil.Ui.MewUI.ColorSelector.csproj        # 独立プロジェクト（Platform.Core を参照）
+│   ├── EsUtil.Ui.MewUI.ColorSelector.csproj        # 独立プロジェクト（Feature.ColorSelector.Core と Platform.Core を参照）
 │   ├── ColorSelectorControl.cs                     # 公開 API・入力と状態の同期・一覧とピッカー
 │   ├── ColorSelectorCategory.cs                    # 一覧の項目の分類（internal）
 │   ├── ColorSelectorItem.cs                        # 一覧の 1 件（表示名と適用値。 internal）

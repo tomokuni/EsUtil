@@ -1,0 +1,86 @@
+# EsUtil.Feature.ColorSelector.Core
+
+![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.ColorSelector.Core.svg)
+![Release](https://github.com/tomokuni/EsUtil/actions/workflows/release.yml/badge.svg)
+![Build](https://github.com/tomokuni/EsUtil/actions/workflows/build.yml/badge.svg?branch=main)
+![Platform](https://img.shields.io/badge/Platform-Windows%2010%20(1809%2C%2017763)%2B-0078D6)
+![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)
+![AOT](https://img.shields.io/badge/AOT-Ready-00695C)
+![License](https://img.shields.io/badge/License-MIT-3DA639)
+
+**対応 OS**: Windows 専用（`net10.0-windows10.0.17763.0`）。 Windows 10 バージョン 1809（ビルド 17763）以降
+
+色選択コントロール（`ColorSelectorControl`）の **UI 非依存の提示層**です。
+一覧のタブ構成・色の項目・入力欄の表示テキスト・適用の計画・レイアウト計算を単一所有します。
+名前空間は `EsUtil.Feature.ColorSelector`、アセンブリ名は `EsUtil.Feature.ColorSelector.Core` です。
+
+## 1. 概要
+
+- **タブの構成**: 表示の設定（タブの有無・表示モード・並び順・カスタム タブ）と、UI が解決したテーマの色から、一覧のタブ定義（`ColorSelectorTabSpec`）を作ります。
+- **項目**: 代表色・色名・テーマの色・カスタム タブの色を、一覧の項目（`ColorSelectorItem`）へ変換します。
+- **表示テキスト**: カスタム タブの色名を含む入力欄の文字列を解決します（色名の解決は `Platform.Core` の `Palette` を利用します）。
+- **適用の計画**: 一覧・カラーピッカーで色を確定したときの適用内容（`ColorSelectorApplyPlan`）を単一所有します。
+- **レイアウト計算**: タブの幅の配分・格子の寸法・仮想化の表示範囲・展開ボタンの判定を行います（文字の実寸は UI が計測関数として渡します）。
+
+UI フレームワークには依存しません（描画 API もテーマ API も持ちません）。
+
+## 2. 使い方
+
+```csharp
+using EsUtil.Feature.ColorSelector;
+using EsUtil.Platform.Core.Palette;
+
+// テーマの色は UI が解決して渡す（Key は ColorSelectorThemeColors.CommonKeys の識別子）
+var themeItems = ColorSelectorThemeColors.CreateItems(
+    [new ColorSelectorThemeColor("背景", "#FFF7F8FA")]);
+
+// 一覧のタブを作る（カスタム タブは設定で追加した順に先頭へ並ぶ）
+var tabs = ColorSelectorPresenter.CreateTabs(
+    showCustomTabs: true,
+    showThemeColorTab: true,
+    showNamedColorTab: true,
+    showPickerTab: true,
+    themeItems,
+    customTabs: [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("枠線の赤", "#FFDC2626")])],
+    showRepresentativeTab: true,
+    representativeViewMode: ColorSelectorViewMode.SwatchGrid,
+    namedViewMode: ColorSelectorViewMode.List,
+    namedSortMode: ColorSortMode.ByHue);
+```
+
+## 3. 含まれるもの
+
+| 型 | 役割 |
+| --- | --- |
+| `ColorSelectorPresenter` | タブ・項目・表示テキスト・適用計画を解決する提示層のファサード |
+| `ColorSelectorLayoutMath` | タブの幅・格子の寸法・表示範囲・展開ボタンの純粋計算 |
+| `ColorSelectorThemeColors` | テーマの色の共通カタログ（並び）と項目化 |
+| `ColorSelectorMetrics` | 3 UI で共有する寸法の既定値 |
+| `ColorSelectorTabSpec` / `ColorSelectorItem` / `ColorSelectorCategory` | 一覧のタブと項目のデータ |
+| `ColorSelectorCustomTab` / `ColorSelectorCustomColor` | 利用者が追加するタブと色の入力型 |
+| `ColorSelectorThemeColor` | UI が解決したテーマの色（識別子と保存値） |
+| `ColorSelectorApplyPlan` | 色を確定したときの適用の計画 |
+
+## 4. 依存
+
+`EsUtil.Platform.Core` だけに依存します（色名・色文字列の規則は同プロジェクトの `Palette` が単一所有します）。
+
+## 5. 対応フレームワーク
+
+- .NET 10（`net10.0-windows10.0.17763.0`）
+- Native AOT 対応（`IsAotCompatible=true`）
+
+## 6. テスト
+
+```powershell
+dotnet test --project EsUtil/Feature.ColorSelector.Core/tests/EsUtil.Feature.ColorSelector.Core.Tests.csproj
+```
+
+## 7. ドキュメント
+
+- [API リファレンス](docs/SPEC_API.md)
+- [システム仕様書](docs/SPEC_System.md)
+
+## 8. ライセンス
+
+MIT ライセンスです。 詳細は [LICENSE](LICENSE) を参照してください。

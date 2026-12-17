@@ -5,6 +5,21 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 未リリース
+
+### 破壊的な変更
+
+- **色選択の共通化に伴い、公開型と名前空間を変更しました**。 `ColorSelectorCustomTab` / `ColorSelectorCustomColor` は `EsUtil.Feature.ColorSelector.Core` パッケージの `EsUtil.Feature.ColorSelector` 名前空間へ移りました。 利用側は `EsUtil.Feature.ColorSelector` の参照（`using`）が必要です。 `EsUtil.Ui.<UI>.ColorSelector` は `EsUtil.Feature.ColorSelector.Core` を参照するようになりました。
+- **色選択の内部型を共通コアへ移動しました**。 `ColorSelectorCategory` / `ColorSelectorItem` / `ColorSelectorTabSpec` は `EsUtil.Feature.ColorSelector` の公開型になり、WinUI 3 版の `ColorApplyPlan` は `ColorSelectorApplyPlan` に置き換わりました。
+
+### 追加
+
+- **`EsUtil.Feature.ColorSelector.Core` を追加しました**。 一覧のタブ構成・表示テキスト・適用計画・レイアウト計算・テーマの色の共通カタログを単一所有し、AvaloniaUI / MewUI / WinUI 3 の色選択コントロールが共有します。
+
+### 変更
+
+- **色選択コントロールの重複したロジックを削除しました**。 AvaloniaUI / MewUI / WinUI 3 は、タブ構成・表示テキスト・適用計画・レイアウト計算を `EsUtil.Feature.ColorSelector.Core` へ委譲し、フレームワーク固有の入力・描画・テーマ解決だけを持ちます。 テーマの色の並びは `ColorSelectorThemeColors.CommonKeys` を共通の並びとして、UI 固有の色を後ろへ足します。
+
 ## 0.13.3（2026-12-15）
 
 ### 修正

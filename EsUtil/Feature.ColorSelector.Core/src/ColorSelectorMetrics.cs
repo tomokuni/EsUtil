@@ -1,0 +1,30 @@
+namespace EsUtil.Feature.ColorSelector;
+
+/// <summary>色選択コントロールの 3 UI で共有する寸法の既定値（DIP・列数）。</summary>
+/// <remarks>
+/// <b>3 UI で同じ値を使う</b>: 表示の大きさが UI で変わらないよう、セル・タブの間隔・最低幅・格子の列数を
+/// ここで単一所有する（UI 固有のテーマ由来の値は UI が持つ）。
+/// </remarks>
+public static class ColorSelectorMetrics
+{
+    /// <summary>色の四角（■）1 マスの大きさ（DIP）。</summary>
+    public const double SwatchCellSize = 32;
+
+    /// <summary>■ だけの格子の既定の列数。</summary>
+    public const int TileSwatchColumns = 10;
+
+    /// <summary>一覧の幅の下限にする格子の列数（格子 8 列分 = 256 DIP）。</summary>
+    public const int MinPopupSwatchColumns = 8;
+
+    /// <summary>タブとタブの間の余白（DIP）。</summary>
+    public const double TabSpacing = 4;
+
+    /// <summary>タブ 1 つ分の最小幅（DIP。 文言が読める下限）。</summary>
+    public const double MinTabWidth = 56;
+
+    /// <summary>タブの題名の文字サイズ（DIP）。</summary>
+    public const double CategoryTabFontSize = 11;
+
+    /// <summary>タブの題名の左右の余白（DIP。 実寸を測れない環境の近似に使う）。</summary>
+    public const double CategoryTabHorizontalPadding = 8;
+}
