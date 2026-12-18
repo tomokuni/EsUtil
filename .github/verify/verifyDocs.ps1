@@ -1286,7 +1286,7 @@ foreach ($f in @($allCsproj)) {
         $manualIssues.Add(("{0}:1  H1 が「{1} 手動確認書」でない" -f $rel, $project))
     }
 
-    # AI が実施できる項目（画面キャプチャ）と、人が実施する項目（AI は実施できない）に分かれていること。
+    # AI が実施できる項目（画面キャプチャ。 AI モデルが実施する基本）と、人が実施する項目（AI は実施できない。 人が実施する場合がある）に分かれていること。
     # 分けていないと、AI が実施できる項目まで「手作業」として残る（規則はドキュメント規約 §12）。
     $h2 = @($docHeadings | Where-Object { $_.Level -eq 2 } | ForEach-Object { $_.Text })
     if (-not ($h2 -contains '1. AI が実施できる項目（画面キャプチャ）')) {
