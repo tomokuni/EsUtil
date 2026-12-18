@@ -734,10 +734,83 @@ public class ColorSelectorControlTests
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
         var (_, body) = GetTabsAndBody(flyout);
         var list = GetVisibleView<ListBox>(body);
-        list.SelectedItem = Assert.Single(Assert.IsAssignableFrom<IEnumerable<ColorSelectorItem>>(list.ItemsSource));
+        var item = Assert.Single(Assert.IsAssignableFrom<IEnumerable<ColorSelectorItem>>(list.ItemsSource));
+        Assert.Same(item, list.SelectedItem);
+
+        list.SelectedItem = null;
+        list.SelectedItem = item;
 
         Assert.Equal(1, applied);
         Assert.Equal("#FFDC2626", control.SelectedColor);
+    }
+
+    /// <summary>リスト表示で、現在の色と同じカラーコードの項目が選択状態になることを検証する。</summary>
+    /// <remarks>不透明度も含めて比べる（半透明の赤は不透明の赤と一致しない）。</remarks>
+    [Fact]
+    internal void リスト表示_現在の色と一致する項目を選択する()
+    {
+        var control = CreateControl();
+        control.ShowRepresentativeTab = false;
+        control.ShowThemeColorTab = false;
+        control.ShowNamedColorTab = false;
+        control.ShowPickerTab = false;
+        control.CustomTabs =
+        [
+            new ColorSelectorCustomTab("枠線", [
+                new ColorSelectorCustomColor("赤", "#FFDC2626"),
+                new ColorSelectorCustomColor("青", "#FF2563EB"),
+            ]),
+        ];
+        control.SelectedColor = "#FFDC2626";
+
+        var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
+        var (_, body) = GetTabsAndBody(flyout);
+        var list = GetVisibleView<ListBox>(body);
+        Assert.Equal("赤", Assert.IsType<ColorSelectorItem>(list.SelectedItem).Label);
+
+        control.SelectedColor = "#80DC2626";
+        var translucent = Assert.IsType<Flyout>(control.CreateListFlyout());
+        var translucentList = GetVisibleView<ListBox>(GetTabsAndBody(translucent).Body);
+        Assert.Null(translucentList.SelectedItem);
+
+        control.SelectedColor = "#FF2563EB";
+        var blue = Assert.IsType<Flyout>(control.CreateListFlyout());
+        var blueList = GetVisibleView<ListBox>(GetTabsAndBody(blue).Body);
+        Assert.Equal("青", Assert.IsType<ColorSelectorItem>(blueList.SelectedItem).Label);
+    }
+
+    /// <summary>タイル表示で、現在の色と同じカラーコードの色が選択状態の外観になり、各色にツールチップが出ることを検証する。</summary>
+    [Fact]
+    internal void タイル表示_現在の色と一致する色を選択状態の外観にしツールチップを出す()
+    {
+        var control = CreateControl();
+        control.ShowRepresentativeTab = false;
+        control.ShowThemeColorTab = false;
+        control.ShowNamedColorTab = false;
+        control.ShowPickerTab = false;
+        control.CustomTabs =
+        [
+            new ColorSelectorCustomTab("枠線", [
+                new ColorSelectorCustomColor("赤", "#FFDC2626"),
+                new ColorSelectorCustomColor("青", "#FF2563EB"),
+            ], 2),
+        ];
+        control.SelectedColor = "#FFDC2626";
+
+        var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
+        var grid = GetVisibleView<WrapPanel>(GetTabsAndBody(flyout).Body);
+        var buttons = grid.Children.OfType<Button>().ToArray();
+        Assert.Equal(2, buttons.Length);
+        Assert.Equal(new Thickness(2), buttons[0].BorderThickness);
+        Assert.Equal(new Thickness(0), buttons[1].BorderThickness);
+        Assert.Equal("#FFDC2626 （赤）", ToolTip.GetTip(buttons[0]));
+        Assert.Equal("#FF2563EB （青）", ToolTip.GetTip(buttons[1]));
+
+        control.SelectedColor = "#FF2563EB";
+        var blue = Assert.IsType<Flyout>(control.CreateListFlyout());
+        var blueButtons = GetVisibleView<WrapPanel>(GetTabsAndBody(blue).Body).Children.OfType<Button>().ToArray();
+        Assert.Equal(new Thickness(0), blueButtons[0].BorderThickness);
+        Assert.Equal(new Thickness(2), blueButtons[1].BorderThickness);
     }
 
     /// <summary>項目の分類が名前と食い違わないことを検証する。</summary>
@@ -2145,17 +2218,27 @@ public class ColorSelectorControlTests
     // ====================================================================
 
     [Fact]
-    internal void ツールチップ_色名とカラーコードの2行を出す()
+    internal void ツールチップ_カラーコードと色名を1行で出す()
     {
         var control = CreateControl();
 
         control.SelectedColor = "#80FF0000";
 
-        var text = ToolTip.GetTip(TextOf(control)) as string;
-        Assert.NotNull(text);
-        var lines = text.Split(Environment.NewLine);
-        Assert.Equal("Red+50%", lines[0]);
-        Assert.Equal("#80FF0000", lines[1]);
+        Assert.Equal("#80FF0000 （Red+50%）", ToolTip.GetTip(TextOf(control)));
+    }
+
+    [Fact]
+    internal void ツールチップ_一覧の各項目にカラーコードとタブの色名を出す()
+    {
+        var control = CreateControl();
+        Assert.True(control.TryFindResource("ColorEntryTemplate", out var resource));
+        var template = Assert.IsAssignableFrom<Avalonia.Controls.Templates.IDataTemplate>(resource);
+        var item = new ColorSelectorItem("枠線の赤", "#80FF0000", ColorSelectorCategory.Custom);
+
+        var view = Assert.IsAssignableFrom<Control>(template.Build(item));
+        view.DataContext = item;
+
+        Assert.Equal("#80FF0000 （枠線の赤+50%）", ToolTip.GetTip(view));
     }
 
     [Fact]

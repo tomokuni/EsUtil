@@ -242,6 +242,70 @@ public static class ColorSelectorPresenter
         return ColorString.ToText(normalized, format);
     }
 
+    /// <summary>2 つの色文字列が同じカラーコード（不透明度を含む）を表すかを調べる。</summary>
+    /// <param name="left">比較する色文字列（例: <c>Red</c> / <c>#80FF0000</c> / <c>Red+50%</c>）。 null 可。</param>
+    /// <param name="right">比較する色文字列。 null 可。</param>
+    /// <returns>どちらも解析でき、ARGB が一致する場合は <see langword="true"/>。</returns>
+    public static bool IsSameColor(string? left, string? right)
+    {
+        if (!ColorString.TryParse(left, out var a, out _) || !ColorString.TryParse(right, out var b, out _))
+        {
+            return false;
+        }
+
+        return a.A == b.A && a.R == b.R && a.G == b.G && a.B == b.B;
+    }
+
+    /// <summary>入力欄のツールチップに表示する文字列（<c>#AARRGGBB （表示色名+n%）</c>）を組み立てる。</summary>
+    /// <param name="color">現在の色（保存値）。 null 可。</param>
+    /// <param name="tabs">一覧のタブ定義（表示色名の出所）。</param>
+    /// <returns>
+    /// 不透明度も含むカラーコードと表示色名。 同じカラーコードを複数のタブが定義している場合は
+    /// 表示色名を「, 」区切りで列挙する。
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tabs"/> が null の場合。</exception>
+    /// <remarks>
+    /// <b>表示色名はタブの定義を優先する</b>: 利用者が付けた名前やテーマの名前をそのまま使う。<br/>
+    /// 同じ表示色名は重複して列挙しない。 どのタブにも無い色は
+    /// <see cref="ColorString.FormatWithName"/> の画面表示（色名またはカラーコード）を使う。
+    /// </remarks>
+    public static string FormatColorToolTip(string? color, IReadOnlyList<ColorSelectorTabSpec> tabs)
+    {
+        ArgumentNullException.ThrowIfNull(tabs);
+
+        var hex = ColorString.ToArgbHex(color);
+        var names = new List<string>();
+        foreach (var tab in tabs)
+        {
+            if (tab is null)
+            {
+                continue;
+            }
+
+            foreach (var item in tab.Items)
+            {
+                if (item is null || !IsSameColor(item.Value, hex))
+                {
+                    continue;
+                }
+
+                var name = ColorString.FormatWithName(hex, item.Label);
+                if (!names.Contains(name, StringComparer.Ordinal))
+                {
+                    names.Add(name);
+                }
+            }
+        }
+
+        if (names.Count > 0)
+        {
+            return $"{hex} （{string.Join(", ", names)}）";
+        }
+
+        var fallback = ColorString.FormatWithName(hex, null);
+        return string.Equals(fallback, hex, StringComparison.OrdinalIgnoreCase) ? hex : $"{hex} （{fallback}）";
+    }
+
     /// <summary>色に一致するカスタム タブの色名を探す。</summary>
     /// <param name="normalized">保存値（<c>#AARRGGBB</c>）。</param>
     /// <param name="customTabs">利用者が追加したタブ。</param>

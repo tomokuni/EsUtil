@@ -134,7 +134,8 @@ flowchart TB
   - カラーピッカーの表示（「Picker」タブ → 一覧を閉じ、コンボボックスのドロップダウンと同じ枠線と地色を持つ別ポップアップへ `ColorSelectorPickerFactory.CreateContent` を表示。 色の変更をリアルタイム反映し、ポップアップ外で閉じても一覧は再表示しない。 OK / キャンセルは表示しない）
   - 入力欄の余白調整（`ApplyComboLayout`。 左へ現在色の四角の分を確保する）
   - 入力欄の左の**現在色の四角**（`UpdateCurrentColorSwatch`。 無効な入力の間は隠す）
-  - 入力欄のツールチップ（色名+不透明度 / `#AARRGGBB` の 2 行）
+  - 入力欄と一覧・格子の色のツールチップ（`#AARRGGBB （表示色名+n%）`。 入力欄は一致する色を定義するタブの表示色名を 「, 」区切りで列挙）
+  - 一覧の選択状態（現在の色と同じカラーコード（不透明度を含む）の項目を選択状態の外観にする）
   - **色を確定したときの通知**（`ColorApplied`。 同じ色を選び直したときも発生させる）
   - バリデーション失敗時の枠線強調（`UpdateBorderValidationVisual`）
 - **公開API**: `SelectedColor` / `ColorSortMode` / `TextFormat` / `HighlightBorderOnError` / `HasValidationError` / `ValidationErrorMessage` / `TextFontSize` / `ShowCustomTabs` / `ShowRepresentativeTab` / `RepresentativeViewMode` / `NamedViewMode` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` / `ShowTabTitles` / `CustomTabs` / `ColorApplied` / `Logger` / `LogPrefix`（StyledProperty も同ファイルに定義）

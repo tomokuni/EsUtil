@@ -32,6 +32,8 @@
 | `CreateItems(themeItems, sortMode)` | テーマの色の項目と色名の項目を並べます。 |
 | `ResolveTabForViewMode(tab, mode)` | 表示モードを反映した列数のタブ定義を返します。 |
 | `FormatDisplayText(normalized, format, customTabs)` | 入力欄へ出す文字列（カスタム タブの色名を優先）を返します。 |
+| `IsSameColor(left, right)` | 2 つの色文字列が同じカラーコード（不透明度を含む ARGB）を表すかを調べます。 解析できない値は一致しません。 |
+| `FormatColorToolTip(color, tabs)` | 入力欄のツールチップ（`#AARRGGBB （表示色名+n%）`。 複数のタブが同じ色を定義する場合は表示色名を 「, 」区切りで列挙）を組み立てます。 不透明度 100% では `+n%` を省きます。 |
 | `ResolveCustomName(normalized, customTabs)` | 色に一致するカスタム タブの色名を返します（値は色として比較します）。 |
 | `ResolveCustomNameValue(text, customTabs)` | 入力された色名を保存値へ解決します（照合は大文字小文字を無視します）。 |
 | `PlanItemSelection(item)` | 一覧の項目を選んだときの適用の計画を返します。 |
@@ -85,7 +87,7 @@
 | 型 | 役割 |
 | --- | --- |
 | `ColorSelectorTabSpec` | 一覧の 1 タブ（題名・識別子・列数・項目・Picker か・行ごとの項目）。 `IsList` / `HasRows` / `GridColumns` / `GridRows` / `WithColumns` を持ちます。 |
-| `ColorSelectorItem` | 一覧の 1 件（表示名・適用値・分類・テーマの識別子）。 |
+| `ColorSelectorItem` | 一覧の 1 件（表示名・適用値・分類・テーマの識別子）。 `ToolTipText` は `#AARRGGBB （表示色名+n%）` のツールチップ表記を返します（不透明度 100% では `+n%` を省きます）。 |
 | `ColorSelectorCategory` | 項目の分類（`Representative` / `Theme` / `Named` / `Custom`）。 |
 | `ColorSelectorCustomTab` | 利用者が追加するタブ（題名・色の並び・列数、または行ごとの色）。 `IsList` を持ちます。 |
 | `ColorSelectorCustomColor` | カスタム タブの 1 色（表示名と適用値）。 |
@@ -127,6 +129,8 @@
 - **共有項目**: 代表色・色名・Picker の項目とタブ定義はプロセス内で共有されるため、戻り値のコレクションを書き換えないでください。
 - **テーマの色**: 並び順は `ColorSelectorThemeColors.CommonKeys` が単一所有します。 UI 固有の色は共通の色の後ろへ足してください。
 - **表示テキスト**: カスタム タブの色名との比較は色として行い、名前の照合は大文字小文字を無視します。
+- **選択状態の一致**: 現在の色と同じカラーコード（不透明度を含む ARGB）の項目を選択状態として扱います。 一致の判定は `IsSameColor` が単一所有します。
+- **ツールチップ**: 一覧・格子の各色は `#AARRGGBB （表示色名+n%）`（そのタブで定義されている色名）です。 入力欄のツールチップは同じ表記で、同じカラーコードを定義する複数のタブの表示色名を 「, 」区切りで列挙します（同じ表示色名は重複しません）。 不透明度が 100% のときは `+n%` を省きます。
 - **列幅**: `ResolveTabColumnWidths` は最低幅を確保し、右端のボタン（`trailingWidth`）の幅を除いた残りを配ります。 幅に収まらないときは按分して詰めます。
 - **利用者のタブ設定**: 並び順は非表示のタブを含む 1 つの並びで表し、表示するタブはその順序を保って抽出します。 色を選べるタブ（Picker 以外）が 1 つも表示されない状態にはできません（Picker だけになると一覧を開けず、設定タブへ戻れなくなるため）。 表示・非表示だけを切り替えた間は並び順が未設定のままなので、新しく加わったタブも利用可能なタブの並び（API の基準の並び順、未指定ならカスタム → 代表 → 色名 → テーマ → Picker）へ入ります。
 - **API の基準の並び順と利用者の並び**: API が指定する `baselineOrder` は利用者が並べ替えていないタブにだけ効きます。 利用者が並べ替えた後は利用者の並びを優先し、API の基準の並びは使いません。

@@ -157,6 +157,9 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>一覧の選択をプログラムから書いている間かどうか（利用者の選択として扱わない）。</summary>
     private bool _selecting;
 
+    /// <summary>タブの中身（リスト・格子）の選択状態を現在の色へ合わせる処理（タブの位置ごと）。</summary>
+    private readonly Dictionary<int, Action> _selectionUpdaters = new();
+
     /// <summary>一覧の上部のタブの入れ物（開くたびに中身を作り直す。 タブへ幅を均等割りする）。</summary>
     private readonly Grid _tabStrip;
 
@@ -857,11 +860,8 @@ public sealed class ColorSelectorControl : Grid
             // 入力欄の左の四角は入力のたびに追随させる（文字を打っている間も現在の色が分かる）
             UpdateCurrentColorSwatch(normalized);
 
-            // 入力欄のツールチップは 2 行（色名+不透明度 / カラーコード）を出す
-            var tooltip = string.Concat(
-                ColorString.ToDisplayText(normalized), Environment.NewLine, ColorString.ToArgbHex(normalized));
-            _text.ToolTip(tooltip);
-            _combo.ToolTip(tooltip);
+            // 入力欄のツールチップは「カラーコード （表示色名+n%）」を出す
+            UpdateColorToolTip(normalized);
 
             HasValidationError = state.HasError;
             ValidationErrorMessage = state.Message;
@@ -887,6 +887,9 @@ public sealed class ColorSelectorControl : Grid
 
         var changed = !string.Equals(_selectedColor, normalized, StringComparison.Ordinal);
         _selectedColor = normalized;
+
+        // 一覧の選択状態も現在の色（不透明度を含むカラーコード）へ合わせる
+        UpdateSelectionInViews();
         if (changed && raiseChanged)
         {
             SelectedColorChanged?.Invoke(this, EventArgs.Empty);
@@ -906,6 +909,16 @@ public sealed class ColorSelectorControl : Grid
         }
 
         _swatch.IsVisible = false;
+    }
+
+    /// <summary>入力欄のツールチップを現在の色へ合わせる。</summary>
+    /// <param name="color">表示する色（保存値）、または正規化前の値。</param>
+    private void UpdateColorToolTip(string? color)
+    {
+        var normalized = ColorString.ToArgbHex(color);
+        var tooltip = ColorSelectorPresenter.FormatColorToolTip(normalized, CreateAvailableTabs());
+        _text.ToolTip(tooltip);
+        _combo.ToolTip(tooltip);
     }
 
     /// <summary>入力欄へ出す文字列を決める（カスタム タブの色名を優先する）。</summary>
@@ -1249,7 +1262,7 @@ public sealed class ColorSelectorControl : Grid
         }
 
         _tabSlots[index].Clear();
-        _tabSlots[index].Add(CreateTabView(_tabs[index], _listWidth));
+        _tabSlots[index].Add(CreateTabView(_tabs[index], _listWidth, index));
 
         RefreshOpenListLayout();
     }
@@ -1398,6 +1411,7 @@ public sealed class ColorSelectorControl : Grid
         _tabs.AddRange(tabs);
         _tabButtons.Clear();
         _tabSlots.Clear();
+        _selectionUpdaters.Clear();
         _tabStrip.Clear();
         _body.Clear();
         _settingsPanel.Clear();
@@ -1462,6 +1476,8 @@ public sealed class ColorSelectorControl : Grid
         {
             _applying = false;
         }
+
+        UpdateColorToolTip(_selectedColor);
     }
 
     /// <summary>表示中のタブへ一覧の幅を均等割りして作り直す（右端に設定の歯車ボタンを置く）。</summary>
@@ -1521,6 +1537,7 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>タブの中身を作る（色名付きの一覧・色の四角の格子）。</summary>
     /// <param name="tab">タブの定義。</param>
     /// <param name="width">一覧の幅（DIP。 スクロール バーが右端へ来るようにそろえる）。</param>
+    /// <param name="tabIndex">タブの位置（選択状態の更新をタブへ結び付ける）。 負の場合は登録しない。</param>
     /// <returns>タブの中身。</returns>
     /// <remarks>
     /// <b>カラーピッカーのタブは中身を持たない</b>: MewUI の <see cref="ColorPicker"/> はドロップダウンであり、
@@ -1528,22 +1545,43 @@ public sealed class ColorSelectorControl : Grid
     /// ここでは空の入れ物だけを返す（開いていない間にピッカーのログを出さない）。
     /// <b>この処理はタブを最初に表示するときだけ呼ぶ</b>（全タブを先に作らない）。
     /// </remarks>
-    internal FrameworkElement CreateTabView(ColorSelectorTabSpec tab, double width)
+    internal FrameworkElement CreateTabView(ColorSelectorTabSpec tab, double width, int tabIndex = -1)
     {
         return tab.IsList
-            ? CreateColorList(tab, width)
-            : CreateSwatchGrid(tab);
+            ? CreateColorList(tab, width, tabIndex)
+            : CreateSwatchGrid(tab, tabIndex);
+    }
+
+    /// <summary>タブの中身の選択状態を現在の色へ合わせる処理を登録する。</summary>
+    /// <param name="tabIndex">タブの位置。</param>
+    /// <param name="update">選択状態を更新する処理。</param>
+    private void RegisterSelectionUpdater(int tabIndex, Action update)
+    {
+        if (tabIndex >= 0)
+        {
+            _selectionUpdaters[tabIndex] = update;
+        }
+    }
+
+    /// <summary>作成済みのタブの中身の選択状態を現在の色へ合わせる。</summary>
+    private void UpdateSelectionInViews()
+    {
+        foreach (var update in _selectionUpdaters.Values)
+        {
+            update();
+        }
     }
 
     /// <summary>色名付きの一覧（縦に並べてスクロールする）を作る。</summary>
     /// <param name="tab">タブの定義。</param>
     /// <param name="width">一覧の幅（DIP）。</param>
+    /// <param name="tabIndex">タブの位置（選択状態の更新をタブへ結び付ける）。</param>
     /// <returns>一覧。</returns>
     /// <remarks>
     /// <b>幅をそろえる</b>: 一覧を内容の幅のまま置くと、スクロール バーがポップアップの途中に出る
     /// （タブの行だけが広いとき）。 一覧はポップアップの幅いっぱいにする。
     /// </remarks>
-    private ListBox CreateColorList(ColorSelectorTabSpec tab, double width)
+    private ListBox CreateColorList(ColorSelectorTabSpec tab, double width, int tabIndex)
     {
         var list = new ListBox
         {
@@ -1558,20 +1596,25 @@ public sealed class ColorSelectorControl : Grid
             HorizontalScroll = ScrollMode.Disabled,
         };
         list.SelectionChanged += _ => ApplyListSelection(list);
+        RegisterSelectionUpdater(tabIndex, () => SelectCurrent(list, tab.Items));
+        SelectCurrent(list, tab.Items);
         return list;
     }
 
     /// <summary>色の四角だけを並べた格子を作る（スクロールせずに選べる）。</summary>
     /// <param name="tab">タブの定義。</param>
+    /// <param name="tabIndex">タブの位置（選択状態の更新をタブへ結び付ける）。</param>
     /// <returns>格子。</returns>
     /// <remarks>
     /// <b>行ごとに並べる</b>: 行ごとの指定があるとき（代表色・行指定のカスタム タブ）は、その行で改行した
     /// 縦の並びを返す（幅は最も長い行に合わせる）。 行ごとの指定が無いときは <see cref="ColorSelectorTabSpec.Columns"/>
     /// 列の均等な格子（<see cref="UniformGrid"/>）で折り返す。
     /// </remarks>
-    private FrameworkElement CreateSwatchGrid(ColorSelectorTabSpec tab)
+    private FrameworkElement CreateSwatchGrid(ColorSelectorTabSpec tab, int tabIndex)
     {
         var columns = Math.Max(1, tab.GridColumns);
+        var swatches = new List<(Button Button, ColorSelectorItem Item)>();
+        FrameworkElement view;
         if (tab.HasRows)
         {
             var rows = new StackPanel { Width = SwatchCellSize * columns };
@@ -1580,24 +1623,62 @@ public sealed class ColorSelectorControl : Grid
                 var row = new StackPanel { Orientation = Orientation.Horizontal };
                 foreach (var item in rowItems)
                 {
-                    row.Add(CreateSwatch(item));
+                    var button = CreateSwatch(item);
+                    swatches.Add((button, item));
+                    row.Add(button);
                 }
 
                 rows.Add(row);
             }
 
-            return rows;
+            view = rows;
         }
-
-        var grid = new UniformGrid().Columns(columns);
-        grid.Width = SwatchCellSize * columns;
-        foreach (var item in tab.Items)
+        else
         {
-            grid.Add(CreateSwatch(item));
+            var grid = new UniformGrid().Columns(columns);
+            grid.Width = SwatchCellSize * columns;
+            foreach (var item in tab.Items)
+            {
+                var button = CreateSwatch(item);
+                swatches.Add((button, item));
+                grid.Add(button);
+            }
+
+            view = grid;
         }
 
-        return grid;
+        RegisterSelectionUpdater(tabIndex, () =>
+        {
+            foreach (var (button, item) in swatches)
+            {
+                ApplySwatchSelection(button, item);
+            }
+        });
+        foreach (var (button, item) in swatches)
+        {
+            ApplySwatchSelection(button, item);
+        }
+
+        return view;
     }
+
+    /// <summary>格子の 1 マスを選択状態の外観にする。</summary>
+    /// <param name="button">対象のボタン。</param>
+    /// <param name="item">並べる色。</param>
+    /// <remarks>現在の色と同じカラーコード（不透明度を含む）のとき、アクセント色の太い枠で囲む。</remarks>
+    private void ApplySwatchSelection(Button button, ColorSelectorItem item)
+    {
+        var selected = ColorSelectorPresenter.IsSameColor(item.Value, _selectedColor);
+        button.BorderThickness = selected ? 2 : 0;
+        button.BorderBrush = selected ? ResolveSelectionColor() : MewColor.Transparent;
+    }
+
+    /// <summary>選択状態を示すアクセント色を取得する。</summary>
+    /// <returns>アクセント色。 テーマを解決できない場合は既定の青。</returns>
+    private static MewColor ResolveSelectionColor()
+        => Application.IsRunning
+            ? Application.Current.Theme.Palette.Accent
+            : MewColor.FromRgb(0x00, 0x78, 0xD7);
 
     /// <summary>格子の 1 マス（色の四角）を作る。</summary>
     /// <param name="item">並べる色。</param>
@@ -1626,7 +1707,7 @@ public sealed class ColorSelectorControl : Grid
             Background = MewColor.Transparent,
             BorderThickness = 0,
         }.Content(swatch);
-        button.ToolTip(item.Label);
+        button.ToolTip(item.ToolTipText);
         button.Click += () => ApplyItem(item);
         return button;
     }
@@ -1724,7 +1805,7 @@ public sealed class ColorSelectorControl : Grid
         var slot = _tabSlots[index];
         if (slot.Count == 0)
         {
-            slot.Add(CreateTabView(tab, _listWidth));
+            slot.Add(CreateTabView(tab, _listWidth, index));
         }
 
         for (var i = 0; i < _tabSlots.Count; i++)
@@ -1756,9 +1837,9 @@ public sealed class ColorSelectorControl : Grid
             }
         }
 
-        if (slot[0] is ListBox list)
+        if (_selectionUpdaters.TryGetValue(index, out var updateSelection))
         {
-            SelectCurrent(list, tab.Items);
+            updateSelection();
         }
 
         // タブごとに中身の高さが違うため、開いている一覧を測り直す
@@ -2459,18 +2540,12 @@ public sealed class ColorSelectorControl : Grid
     /// <remarks>選択の書き込みで通知が届いても、利用者の選択として扱わない（<see cref="_selecting"/>）。</remarks>
     private void SelectCurrent(ListBox list, IReadOnlyList<ColorSelectorItem> entries)
     {
-        if (!ColorString.TryParse(_selectedColor, out var color, out _))
-        {
-            return;
-        }
-
         _selecting = true;
         try
         {
             for (var i = 0; i < entries.Count; i++)
             {
-                if (ColorString.TryParse(entries[i].Value, out var candidate, out _)
-                    && candidate.R == color.R && candidate.G == color.G && candidate.B == color.B)
+                if (ColorSelectorPresenter.IsSameColor(entries[i].Value, _selectedColor))
                 {
                     list.SelectedIndex = i;
                     return;
@@ -2656,5 +2731,6 @@ public sealed class ColorSelectorControl : Grid
         swatch.Background = ColorString.TryParse(item.Value, out var color, out _)
             ? MewColor.FromArgb(color.A, color.R, color.G, color.B)
             : MewColor.Transparent;
+        view.ToolTip(item.ToolTipText);
     }
 }

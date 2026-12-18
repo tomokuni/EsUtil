@@ -44,7 +44,7 @@ dotnet run --project EsUtil.Ui.WinUI3/ColorSelector/sample/EsUtil.Ui.WinUI3.Colo
 | タブの構成（API） | 「設定タブ（歯車）を表示」は `ShowSettingsTab`、「設定タブの並び替えを許可」は `AllowTabReorder`、「タブの並び順（API）」は `TabOrder`（既定 / Picker 先頭 / 色名 先頭 / カスタム 先頭）をすべての行へ設定する。 API が非表示にしたタブは表示できず、利用者が並べ替えた後は利用者の並びが `TabOrder` より優先される |
 | ウィンドウの大きさと位置 | 「ウィンドウの大きさ」（既定 1400×900 / 狭い 600×520 / 低い 1400×520 DIP）と「ウィンドウの位置」（既定 / 画面の右下へ寄せる）で、サンプル ウィンドウの大きさと画面内の位置を変える（一覧の幅・はみ出し・反転を実画面で確かめるため）。 狭いときは右の内容を横スクロールして、入力欄の右端（展開ボタン）を見える位置へ寄せる |
 | 単独タブの題名 | 「単独タブの題名を表示」は `ShowTabTitles` を切り替える。 タブが 1 つだけのときだけ効き、タブが 2 つ以上なら切り替えに必要なので常に表示する |
-| ツールチップ | 入力欄に「色名 + 不透明度」と「#AARRGGBB」が 2 行で出る |
+| ツールチップ | 入力欄と一覧・格子の各色に「#AARRGGBB （表示色名+n%）」が出る（不透明度 100% では +n% を省略） |
 | フォーカスを外す | 無効な入力を最後の有効値へ戻す |
 | 「先頭をテーマ色へ（SelectedThemeColor）」/「テーマ色名を解決（TryResolveThemeColor）」/「テーマ色の一覧を状態へ（ThemeColorKeys）」ボタン | 先頭の行をテーマ色へ切り替え（`SelectedThemeColor`）、テーマ色名を色へ解決し（`TryResolveThemeColor`）、テーマ色の一覧（`ThemeColorKeys`）を状態の行へ出す |
 | 重複した API の確認 | 同じ色を選び直したときも `ColorApplied`、値が変わったときだけ `SelectedColorChanged` が発生する（状態の行で確認できる） |

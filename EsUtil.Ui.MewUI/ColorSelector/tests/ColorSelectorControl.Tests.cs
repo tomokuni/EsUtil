@@ -1350,6 +1350,100 @@ public class ColorSelectorControlTests
         Assert.True(tabButton.IsChecked);
     }
 
+    /// <summary>リスト表示で、現在の色と同じカラーコードの項目が選択状態になることを検証する。</summary>
+    [Fact]
+    internal void リスト表示_現在の色と一致する項目を選択する()
+    {
+        var control = new ColorSelectorControl
+        {
+            ShowThemeColorTab = false,
+            ShowNamedColorTab = false,
+            ShowPickerTab = false,
+            ShowRepresentativeTab = false,
+            CustomTabs =
+            [
+                new ColorSelectorCustomTab("枠線", [
+                    new ColorSelectorCustomColor("赤", "#FFDC2626"),
+                    new ColorSelectorCustomColor("青", "#FF2563EB"),
+                ]),
+            ],
+            SelectedColor = "#FFDC2626",
+        };
+        control.RefreshList();
+
+        var list = Assert.IsType<ListBox>(Assert.IsType<Grid>(control.TabBody[0])[0]);
+        Assert.Equal(0, list.SelectedIndex);
+
+        // 不透明度が違う色は一致しない
+        control.SelectedColor = "#80DC2626";
+        Assert.Equal(-1, list.SelectedIndex);
+
+        control.SelectedColor = "#FF2563EB";
+        Assert.Equal(1, list.SelectedIndex);
+    }
+
+    /// <summary>タイル表示で、現在の色と同じカラーコードの色が選択状態の外観になり、ツールチップが出ることを検証する。</summary>
+    [Fact]
+    internal void タイル表示_現在の色と一致する色を選択状態の外観にしツールチップを出す()
+    {
+        var control = new ColorSelectorControl
+        {
+            ShowThemeColorTab = false,
+            ShowNamedColorTab = false,
+            ShowPickerTab = false,
+            ShowRepresentativeTab = false,
+            CustomTabs =
+            [
+                new ColorSelectorCustomTab(
+                    "枠線",
+                    rows:
+                    [
+                        [new ColorSelectorCustomColor("赤", "#FFDC2626"), new ColorSelectorCustomColor("青", "#FF2563EB")],
+                    ]),
+            ],
+            SelectedColor = "#FFDC2626",
+        };
+        control.RefreshList();
+
+        var row = Assert.IsType<StackPanel>(Assert.IsType<StackPanel>(Assert.IsType<Grid>(control.TabBody[0])[0])[0]);
+        var red = Assert.IsType<Button>(row[0]);
+        var blue = Assert.IsType<Button>(row[1]);
+        Assert.Equal(2, red.BorderThickness);
+        Assert.Equal(0, blue.BorderThickness);
+        Assert.Equal("#FFDC2626 （赤）", Assert.IsType<TextBlock>(red.ToolTip).Text);
+        Assert.Equal("#FF2563EB （青）", Assert.IsType<TextBlock>(blue.ToolTip).Text);
+
+        control.SelectedColor = "#FF2563EB";
+        Assert.Equal(0, red.BorderThickness);
+        Assert.Equal(2, blue.BorderThickness);
+    }
+
+    /// <summary>入力欄のツールチップがカラーコードと、同じ色を定義する複数のタブの色名を並べることを検証する。</summary>
+    [Fact]
+    internal void ツールチップ_複数のタブの色名をカンマ区切りで列挙する()
+    {
+        var control = new ColorSelectorControl
+        {
+            ShowThemeColorTab = false,
+            ShowNamedColorTab = false,
+            ShowPickerTab = false,
+            ShowRepresentativeTab = false,
+            CustomTabs =
+            [
+                new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("枠線の赤", "#80FF0000")]),
+                new ColorSelectorCustomTab("内側", [new ColorSelectorCustomColor("内側の赤", "#80FF0000")]),
+            ],
+            SelectedColor = "#80FF0000",
+        };
+
+        Assert.Equal(
+            "#80FF0000 （枠線の赤+50%, 内側の赤+50%）",
+            Assert.IsType<TextBlock>(control.TextEditor.ToolTip).Text);
+        Assert.Equal(
+            "#80FF0000 （枠線の赤+50%, 内側の赤+50%）",
+            Assert.IsType<TextBlock>(control.Combo.ToolTip).Text);
+    }
+
     /// <summary>設定タブの行から、指定した位置のチェック ボックスを取得する。</summary>
     /// <param name="control">対象のコントロール。</param>
     /// <param name="index">行の位置。</param>

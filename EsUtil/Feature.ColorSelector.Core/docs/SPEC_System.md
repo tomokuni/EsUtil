@@ -38,7 +38,7 @@ flowchart LR
     CS --> PC["EsUtil.Platform.Core<br/>Palette（色名・色文字列・検証）"]
 ```
 
-- **Presenter（提示）**: 一覧のタブ・項目・表示テキスト・適用計画を組み立てる（`ColorSelectorPresenter`）。
+- **Presenter（提示）**: 一覧のタブ・項目・表示テキスト・ツールチップ・色の一致判定・適用計画を組み立てる（`ColorSelectorPresenter` / `ColorSelectorItem`）。
 - **Core（計算）**: 状態を持たないレイアウト計算（`ColorSelectorLayoutMath`）、タブの表示・並び順の利用者設定（`ColorSelectorTabSettings`）、`Tag` ごとの共有ストア（`ColorSelectorTabSettingsStore`）、テーマの色の共通カタログ（`ColorSelectorThemeColors`）。
 - **UI 層が持つもの**: テーマの色の解決（UI フレームワークのテーマ API）、文字の実寸計測、要素の組み立て・描画・入力処理（設定タブのチェック ボックスとドラッグの並び替えを含む）・公開イベント。
 
@@ -55,7 +55,7 @@ flowchart LR
 
 | 型 | 層 | 役割 |
 | --- | --- | --- |
-| `ColorSelectorPresenter` | Presenter | タブ・項目・表示テキスト・適用計画を解決するファサード |
+| `ColorSelectorPresenter` | Presenter | タブ・項目・表示テキスト・ツールチップ・色の一致判定・適用計画を解決するファサード |
 | `ColorSelectorLayoutMath` | Core | タブの幅・格子の寸法・表示範囲・展開ボタンの純粋計算 |
 | `ColorSelectorThemeColors` | Core | テーマの色の共通カタログと項目化 |
 | `ColorSelectorMetrics` | Presenter | 3 UI で共有する寸法の既定値 |
@@ -77,4 +77,4 @@ flowchart LR
 
 ## 7. テスト方針
 
-`tests/` の単体テストで、タブ構成・表示テキスト・適用計画・レイアウト計算・テーマの色の項目化を UI ランタイム無しで検証します。 UI 固有の要素・テーマの解決・イベントは各 UI の `tests/` / `uitests/` が検証します。
+`tests/` の単体テストで、タブ構成・表示テキスト・ツールチップ・色の一致判定・適用計画・レイアウト計算・テーマの色の項目化を UI ランタイム無しで検証します。 UI 固有の要素・テーマの解決・イベントは各 UI の `tests/` / `uitests/` が検証します。

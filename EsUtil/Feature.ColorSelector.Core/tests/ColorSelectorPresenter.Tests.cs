@@ -493,4 +493,70 @@ public class ColorSelectorPresenterTests
     [Fact]
     internal void PlanItemSelection_nullの項目は例外を送出する()
         => Assert.Throws<ArgumentNullException>(() => ColorSelectorPresenter.PlanItemSelection(null!));
+
+    [Theory]
+    [InlineData("Red", "#FFFF0000", true)]
+    [InlineData("Red+50%", "#80FF0000", true)]
+    [InlineData("#80FF0000", "#80FF0000", true)]
+    [InlineData("#80FF0000", "#FFFF0000", false)]
+    [InlineData("NotAColor", "NotAColor", false)]
+    [InlineData(null, "#FFFF0000", false)]
+    [InlineData("Red", null, false)]
+    internal void IsSameColor_不透明度を含むARGBで一致を判定する(string? left, string? right, bool expected)
+        => Assert.Equal(expected, ColorSelectorPresenter.IsSameColor(left, right));
+
+    [Fact]
+    internal void FormatColorToolTip_一致する色を定義するタブの色名を列挙する()
+    {
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new("枠線", "custom:枠線", 0,
+            [
+                new ColorSelectorItem("枠線の赤", "#FFDC2626", ColorSelectorCategory.Custom),
+                new ColorSelectorItem("枠線の半透明赤", "#80DC2626", ColorSelectorCategory.Custom),
+            ]),
+            new("代表", "representative", 0,
+            [
+                new ColorSelectorItem("赤", "#FFDC2626", ColorSelectorCategory.Representative),
+            ]),
+            new("色名", "named", 0,
+            [
+                new ColorSelectorItem("Red", "Red", ColorSelectorCategory.Named),
+            ]),
+        ];
+
+        Assert.Equal("#FFDC2626 （枠線の赤, 赤）", ColorSelectorPresenter.FormatColorToolTip("#FFDC2626", tabs));
+        Assert.Equal("#80DC2626 （枠線の半透明赤+50%）", ColorSelectorPresenter.FormatColorToolTip("#80DC2626", tabs));
+    }
+
+    [Fact]
+    internal void FormatColorToolTip_同じ表示色名は重複して列挙しない()
+    {
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new("枠線", "custom:枠線", 0,
+            [
+                new ColorSelectorItem("赤", "#FFFF0000", ColorSelectorCategory.Custom),
+            ]),
+            new("内側", "custom:内側", 0,
+            [
+                new ColorSelectorItem("赤", "Red", ColorSelectorCategory.Custom),
+            ]),
+        ];
+
+        Assert.Equal("#FFFF0000 （赤）", ColorSelectorPresenter.FormatColorToolTip("#FFFF0000", tabs));
+    }
+
+    [Fact]
+    internal void FormatColorToolTip_どのタブにも無い色は色名の表記に従う()
+    {
+        var tabs = (ColorSelectorTabSpec[])[new("枠線", "custom:枠線", 0, [])];
+
+        Assert.Equal("#FF123456", ColorSelectorPresenter.FormatColorToolTip("#FF123456", tabs));
+        Assert.Equal("#80FF0000 （Red+50%）", ColorSelectorPresenter.FormatColorToolTip("#80FF0000", tabs));
+    }
+
+    [Fact]
+    internal void FormatColorToolTip_nullのタブ一覧は例外を送出する()
+        => Assert.Throws<ArgumentNullException>(() => ColorSelectorPresenter.FormatColorToolTip("#FF0000", null!));
 }

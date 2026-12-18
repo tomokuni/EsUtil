@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Reactive;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using EsUtil.Feature.ColorSelector;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.AvaloniaUI.ColorSelector.Logging;
@@ -128,6 +129,9 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>保存値の正規化中かどうか（正規化の再入を防ぐ）。</summary>
     private bool _normalizing;
+
+    /// <summary>一覧の選択を現在の色へ合わせている間かどうか（利用者の選択として扱わない）。</summary>
+    private bool _suppressListSelection;
 
     /// <summary>テーマの色を解決して <see cref="SelectedColor"/> へ書いている間かどうか。</summary>
     /// <remarks>解決の書き込みで「利用者が色を選び直した」と解釈してテーマの識別子を消さないために持つ。</remarks>
@@ -671,6 +675,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>開いている一覧の表示モードを変えたときに、表示を作り直す。</summary>
     private void RefreshOpenList()
     {
+        UpdateColorToolTip(SelectedColor);
         if (_flyout?.IsOpen != true)
         {
             _flyout = null;
@@ -939,6 +944,9 @@ public sealed partial class ColorSelectorControl : UserControl
             // 入力欄の左の四角は入力のたびに追随させる（文字を打っている間も現在の色が分かる）
             UpdateCurrentColorSwatch(color);
 
+            // 開いている一覧の選択状態も現在の色へ追随させる
+            UpdateOpenListSelection(color);
+
             // 入力中の文字を打ち消さないよう、入力欄からの反映では書き戻さない
             if (!_applying)
             {
@@ -1052,7 +1060,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>入力欄へ色の表記とツールチップを反映する。</summary>
     /// <param name="color">表示する色（保存値）。</param>
     /// <remarks>
-    /// ツールチップは 2 行（色名+不透明度 / カラーコード）を出す。<br/>
+    /// ツールチップは「カラーコード （表示色名+n%）」の 1 行を出す（表示色名は一致する色を定義するタブから列挙する）。<br/>
     /// <b>カスタム タブの色名を優先する</b>: 利用者が付けた名前（例: 枠線の赤）で表示されるため、
     /// 色コードだけを見比べなくても意図した色かどうかが分かる。
     /// </remarks>
@@ -1068,15 +1076,21 @@ public sealed partial class ColorSelectorControl : UserControl
                 ? ColorSelectorThemeColors.LabelPrefix + key
                 : FormatDisplayText(normalized);
 
-            var tooltip = string.Concat(
-                ColorString.ToDisplayText(normalized), Environment.NewLine, ColorString.ToArgbHex(normalized));
-            ToolTip.SetTip(_combo, tooltip);
+            UpdateColorToolTip(normalized);
             UpdateCurrentColorSwatch(normalized);
         }
         finally
         {
             _applying = false;
         }
+    }
+
+    /// <summary>入力欄のツールチップを現在の色へ合わせる。</summary>
+    /// <param name="color">表示する色（保存値）、または正規化前の値。</param>
+    private void UpdateColorToolTip(string? color)
+    {
+        var normalized = ColorString.ToArgbHex(color);
+        ToolTip.SetTip(_combo, ColorSelectorPresenter.FormatColorToolTip(normalized, CreateAvailableTabs()));
     }
 
     /// <summary>入力欄へ出す文字列を決める（カスタム タブの色名を優先する）。</summary>
@@ -1994,13 +2008,72 @@ public sealed partial class ColorSelectorControl : UserControl
         };
         list.SelectionChanged += (_, _) =>
         {
+            if (_suppressListSelection)
+            {
+                return;
+            }
+
             if (list.SelectedItem is ColorSelectorItem item)
             {
                 ApplyItem(item, flyout);
             }
         };
+        SelectCurrent(list, tab.Items, SelectedColor);
 
         return list;
+    }
+
+    /// <summary>一覧の選択を現在の色（不透明度を含むカラーコード）へ合わせる。</summary>
+    /// <param name="list">対象の一覧。</param>
+    /// <param name="items">一覧に並べる項目。</param>
+    /// <param name="color">現在の色。</param>
+    /// <remarks>選択の書き込みで通知が届いても、利用者の選択として扱わない（<see cref="_suppressListSelection"/>）。</remarks>
+    private void SelectCurrent(ListBox list, IReadOnlyList<ColorSelectorItem> items, string? color)
+    {
+        _suppressListSelection = true;
+        try
+        {
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (ColorSelectorPresenter.IsSameColor(items[i].Value, color))
+                {
+                    list.SelectedIndex = i;
+                    return;
+                }
+            }
+
+            list.SelectedIndex = -1;
+        }
+        finally
+        {
+            _suppressListSelection = false;
+        }
+    }
+
+    /// <summary>開いている一覧の選択状態を現在の色へ合わせる。</summary>
+    /// <param name="color">現在の色。</param>
+    private void UpdateOpenListSelection(string? color)
+    {
+        if (_flyout?.Content is not Control root)
+        {
+            return;
+        }
+
+        foreach (var list in root.GetVisualDescendants().OfType<ListBox>())
+        {
+            if (list.ItemsSource is IReadOnlyList<ColorSelectorItem> items)
+            {
+                SelectCurrent(list, items, color);
+            }
+        }
+
+        foreach (var button in root.GetVisualDescendants().OfType<Button>())
+        {
+            if (button.Tag is ColorSelectorItem item)
+            {
+                ApplySwatchSelection(button, item, color);
+            }
+        }
     }
 
     /// <summary>色の四角だけを指定した列数に並べた格子を作る（スクロールせずに選べる）。</summary>
@@ -2082,9 +2155,25 @@ public sealed partial class ColorSelectorControl : UserControl
                 Background = brush,
             },
         };
-        ToolTip.SetTip(button, item.Label);
+        ToolTip.SetTip(button, item.ToolTipText);
+        button.Tag = item;
+        ApplySwatchSelection(button, item, SelectedColor);
         button.Click += (_, _) => ApplyItem(item, flyout);
         return button;
+    }
+
+    /// <summary>格子の 1 マスを選択状態の外観にする。</summary>
+    /// <param name="button">対象のボタン。</param>
+    /// <param name="item">並べる色。</param>
+    /// <param name="color">現在の色。</param>
+    /// <remarks>現在の色と同じカラーコード（不透明度を含む）のとき、アクセント色の太い枠で囲む。</remarks>
+    private static void ApplySwatchSelection(Button button, ColorSelectorItem item, string? color)
+    {
+        var selected = ColorSelectorPresenter.IsSameColor(item.Value, color);
+        button.BorderThickness = selected ? new Thickness(2) : new Thickness(0);
+        button.BorderBrush = selected
+            ? ResolveAccentBrush() ?? new SolidColorBrush(Color.FromRgb(0x00, 0x78, 0xD7))
+            : Brushes.Transparent;
     }
 
     /// <summary>選んだ色を反映して一覧を閉じる。</summary>

@@ -169,6 +169,9 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>色の変更ログを抑止している間かどうか（ピッカーの操作中）。</summary>
     private bool _suppressColorLog;
 
+    /// <summary>一覧の中身（リスト・格子）の選択状態を現在の色へ合わせる処理。</summary>
+    private readonly List<Action> _selectionUpdaters = new();
+
     /// <summary>ピッカーを開いた時点の保存値（閉じたときに 1 回だけ記録する）。</summary>
     private string? _pickerLogStartColor;
 
@@ -1088,6 +1091,8 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>一覧の中身。表示できるタブが無い場合は null。</returns>
     private FrameworkElement? CreateListPopupContent(PopupHost hostPopup)
     {
+        _selectionUpdaters.Clear();
+
         // 設定タブ（歯車ボタンから開くタブ）には非表示のタブも並べるため、利用可能なタブと表示するタブを分けて作る
         if (!_showSettingsTab)
         {
@@ -1355,6 +1360,8 @@ public sealed partial class ColorSelectorControl : UserControl
                 };
                 Canvas.SetLeft(row, 0);
                 Canvas.SetTop(row, index * ColorRowHeight);
+                ToolTipService.SetToolTip(row, item.ToolTipText);
+                ApplyRowSelection(row, item);
                 row.Click += (_, _) => ApplyItem(item, hostPopup);
                 canvas.Children.Add(row);
                 visibleRows[index] = row;
@@ -1364,6 +1371,13 @@ public sealed partial class ColorSelectorControl : UserControl
         scrollViewer.ViewChanged += (_, _) => UpdateVisibleRows();
         scrollViewer.Loaded += (_, _) => UpdateVisibleRows();
         UpdateVisibleRows();
+        _selectionUpdaters.Add(() =>
+        {
+            foreach (var (index, row) in visibleRows)
+            {
+                ApplyRowSelection(row, tab.Items[index]);
+            }
+        });
         return scrollViewer;
     }
 
@@ -1405,6 +1419,7 @@ public sealed partial class ColorSelectorControl : UserControl
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(SwatchCellSize) });
         }
 
+        var swatches = new List<(Button Button, ColorSelectorItem Item)>();
         var rows = tab.GridRows;
         for (var rowIndex = 0; rowIndex < rows.Count; rowIndex++)
         {
@@ -1412,13 +1427,22 @@ public sealed partial class ColorSelectorControl : UserControl
             var row = rows[rowIndex];
             for (var column = 0; column < row.Count; column++)
             {
-                var button = CreateSwatch(row[column], hostPopup);
+                var item = row[column];
+                var button = CreateSwatch(item, hostPopup);
+                swatches.Add((button, item));
                 Grid.SetRow(button, rowIndex);
                 Grid.SetColumn(button, column);
                 grid.Children.Add(button);
             }
         }
 
+        _selectionUpdaters.Add(() =>
+        {
+            foreach (var (button, item) in swatches)
+            {
+                ApplySwatchSelection(button, item);
+            }
+        });
         return grid;
     }
 
@@ -1439,7 +1463,8 @@ public sealed partial class ColorSelectorControl : UserControl
             VerticalContentAlignment = VerticalAlignment.Center,
             Content = CreateColorSquare(item, SwatchSize, new CornerRadius(3)),
         };
-        ToolTipService.SetToolTip(button, item.Label);
+        ToolTipService.SetToolTip(button, item.ToolTipText);
+        ApplySwatchSelection(button, item);
         button.Click += (_, _) => ApplyItem(item, hostPopup);
         return button;
     }
@@ -2075,6 +2100,7 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         PrepareListPopupContent();
+        UpdateSelectionInViews();
 
         _log.LogOpenList(_selectedColor);
         _listPopup.ShowAt(_combo);
@@ -2167,6 +2193,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// </remarks>
     private void RefreshOpenList()
     {
+        UpdateColorToolTip(_selectedColor);
         var wasOpen = _listPopup.IsOpen;
 
         // 設定タブの表示は作り直しの間も保つ（Closed が作り直しの後に遅れて届いても解除しない）
@@ -2317,10 +2344,8 @@ public sealed partial class ColorSelectorControl : UserControl
                 UpdateInputText(normalized);
             }
 
-            // 入力欄のツールチップは 2 行（色名+不透明度 / カラーコード）を出す
-            var tooltip = string.Concat(
-                ColorString.ToDisplayText(normalized), Environment.NewLine, ColorString.ToArgbHex(normalized));
-            ToolTipService.SetToolTip(_combo, tooltip);
+            // 入力欄のツールチップは「カラーコード （表示色名+n%）」を出す
+            UpdateColorToolTip(normalized);
 
             HasValidationError = state.HasError;
             ValidationErrorMessage = state.Message;
@@ -2347,11 +2372,81 @@ public sealed partial class ColorSelectorControl : UserControl
 
         var changed = !string.Equals(_selectedColor, normalized, StringComparison.Ordinal);
         _selectedColor = normalized;
+
+        // 一覧の選択状態も現在の色（不透明度を含むカラーコード）へ合わせる
+        UpdateSelectionInViews();
         if (changed && raiseChanged)
         {
             RaiseSelectedColorChanged();
         }
     }
+
+    /// <summary>入力欄のツールチップを現在の色へ合わせる。</summary>
+    /// <param name="color">表示する色（保存値）、または正規化前の値。</param>
+    private void UpdateColorToolTip(string? color)
+    {
+        var normalized = ColorString.ToArgbHex(color);
+        ToolTipService.SetToolTip(_combo, ColorSelectorPresenter.FormatColorToolTip(normalized, CreateAvailableTabs()));
+    }
+
+    /// <summary>作成済みの一覧（リスト・格子）の選択状態を現在の色へ合わせる。</summary>
+    private void UpdateSelectionInViews()
+    {
+        foreach (var update in _selectionUpdaters)
+        {
+            update();
+        }
+    }
+
+    /// <summary>格子の 1 マスを選択状態の外観にする。</summary>
+    /// <param name="button">対象のボタン。</param>
+    /// <param name="item">並べる色。</param>
+    /// <remarks>現在の色と同じカラーコード（不透明度を含む）のとき、アクセント色の太い枠と薄い地色で示す。</remarks>
+    private void ApplySwatchSelection(Button button, ColorSelectorItem item)
+    {
+        var selected = ColorSelectorPresenter.IsSameColor(item.Value, _selectedColor);
+        if (selected)
+        {
+            var accent = ResolveSelectionColor();
+            button.BorderThickness = new Thickness(2);
+            button.BorderBrush = new SolidColorBrush(accent);
+            button.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(0x24, accent.R, accent.G, accent.B));
+        }
+        else
+        {
+            button.BorderThickness = new Thickness(0);
+            button.BorderBrush = new SolidColorBrush(Colors.Transparent);
+            button.Background = new SolidColorBrush(Colors.Transparent);
+        }
+    }
+
+    /// <summary>一覧の 1 行を選択状態の外観にする。</summary>
+    /// <param name="row">対象の行。</param>
+    /// <param name="item">並べる色。</param>
+    private void ApplyRowSelection(Button row, ColorSelectorItem item)
+    {
+        var selected = ColorSelectorPresenter.IsSameColor(item.Value, _selectedColor);
+        if (selected)
+        {
+            var accent = ResolveSelectionColor();
+            row.BorderThickness = new Thickness(2);
+            row.BorderBrush = new SolidColorBrush(accent);
+            row.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(0x24, accent.R, accent.G, accent.B));
+        }
+        else
+        {
+            row.BorderThickness = new Thickness(0);
+            row.BorderBrush = new SolidColorBrush(Colors.Transparent);
+            row.Background = new SolidColorBrush(Colors.Transparent);
+        }
+    }
+
+    /// <summary>選択状態を示すアクセント色を取得する。</summary>
+    /// <returns>アクセント色。 資源を解決できない場合は既定の青。</returns>
+    private static Windows.UI.Color ResolveSelectionColor()
+        => Application.Current?.Resources["SystemAccentColor"] is Windows.UI.Color accent
+            ? accent
+            : Windows.UI.Color.FromArgb(0xFF, 0x00, 0x78, 0xD7);
 
     /// <summary><see cref="SelectedColorChanged"/> を発生させる。</summary>
     private void RaiseSelectedColorChanged() => SelectedColorChanged?.Invoke(this, EventArgs.Empty);

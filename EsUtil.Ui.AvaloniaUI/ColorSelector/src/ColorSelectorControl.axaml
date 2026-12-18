@@ -10,7 +10,7 @@
         <local:StringToBrushConverter x:Key="StringToBrushConverter"/>
         <!-- 一覧の 1 行（色の四角 + 色名） -->
         <DataTemplate x:Key="ColorEntryTemplate" x:DataType="core:ColorSelectorItem">
-            <StackPanel Orientation="Horizontal" Spacing="5">
+            <StackPanel Orientation="Horizontal" Spacing="5" ToolTip.Tip="{Binding ToolTipText}">
                 <Border Width="14" Height="14" CornerRadius="2"
                         BorderBrush="Gray" BorderThickness="1"
                         Background="{Binding Value, Converter={StaticResource StringToBrushConverter}}"/>
