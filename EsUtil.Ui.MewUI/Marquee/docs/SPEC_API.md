@@ -106,7 +106,7 @@ Avalonia 版と同一の挙動になります。
 
 | プロパティ | 型 | 説明 |
 | --- | --- | --- |
-| `CurrentSnapshot` | `MarqueeSnapshot` | 現在の状態（State / SelectionSourceRect / ActiveTarget / MousePosition / IsMouseDown / IsNudgeActive / HasSelection / `IsMarkerFollowingPointer`。 `readonly record struct`） |
+| `CurrentSnapshot` | `MarqueeSnapshot` | 現在の状態（State / SelectionSourceRect / ActiveTarget / MousePosition / IsMouseDown / IsNudgeActive / HasSelection / `IsAwaitingPointerMove` / `IsMarkerFollowingPointer`。 `readonly record struct`） |
 
 ## 7. イベント
 
@@ -168,6 +168,8 @@ marquee.Rendered += (_, e) =>
   （`SelectionCancelled` を発火して選択を破棄します）。
 - 矢印キーの nudge は本コントロールにフォーカスがある場合のみ動作します（マウス押下時に自動でフォーカスを取得します）。
   nudge 中は OS カーソルを非表示にし、終了時に nudge 位置へ戻して再表示します。 フォーカスを失った場合も nudge を終了します。
+- マウスダウン・マウスアップと、その位置のままのポインター移動では `LoupePositionMoved` を発火しません（始点の nudge 中のマウスダウン・終点の nudge 中のマウスアップ・リサイズハンドルの押下時のスナップ）。
+  マウスダウン・アップでルーペ中心を更新すると選択位置が飛んだように見えるためです。 マウスダウン・マウスアップの位置と同じ座標の移動は無視し、異なる座標の移動（実際に動いたとき）で通知します（矢印キーによる nudge 中の通知は従来どおりです）。
 
 ## 9. Avalonia 版との違い
 

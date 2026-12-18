@@ -82,6 +82,39 @@ internal sealed class MarqueeState
     /// <summary>nudge 終了（カーソル位置移動）直後のエコー移動イベントの抑制位置（対象座標）。 null は抑制なし。</summary>
     private EsPoint? _suppressEchoAt;
 
+    /// <summary>マウスダウン・マウスアップの位置（対象座標）。 ポインターがこの位置から動くまで同じ位置の移動を無視する。 null は待機していない。</summary>
+    private EsPoint? _stationaryPointerPosition;
+
+    /// <summary>マウスダウン・マウスアップの位置から、ポインターがまだ動いていないかどうか。</summary>
+    internal bool IsAwaitingPointerMove => _stationaryPointerPosition is not null;
+
+    /// <summary>マウスダウン・マウスアップの位置を記録し、同じ位置の移動を無視する。</summary>
+    /// <param name="position">押下・解放の位置（対象座標。 UI から渡された実際の位置）。</param>
+    /// <remarks>
+    /// OS・UI フレームワークは押下・解放の直後（または保持中）に同じ座標のポインター移動を通知することがある。 それをそのまま適用すると、<br/>
+    /// マウスダウン・マウスアップで追従位置（ルーペ中心）が実カーソルへ飛ぶ。 ポインターが実際に動く（異なる座標の移動が届く）まで無視する。
+    /// </remarks>
+    internal void IgnoreMoveAt(EsPoint position) => _stationaryPointerPosition = position;
+
+    /// <summary>移動がマウスダウン・マウスアップの位置のままだかどうかを判定し、実際に動いたら待機を解除する。</summary>
+    /// <param name="position">ポインター移動の位置（対象座標）。</param>
+    /// <returns>同じ位置のため無視する場合は true。 実際に動いた（または待機していない）場合は false。</returns>
+    internal bool ShouldIgnoreMove(EsPoint position)
+    {
+        if (_stationaryPointerPosition is not { } stationary)
+        {
+            return false;
+        }
+
+        if (Math.Abs(position.X - stationary.X) <= 1e-6 && Math.Abs(position.Y - stationary.Y) <= 1e-6)
+        {
+            return true;
+        }
+
+        _stationaryPointerPosition = null;
+        return false;
+    }
+
     /// <summary>座標変換ポートを設定する。</summary>
     /// <param name="port">座標変換ポート。 null 不可（null を等価変換へ置換する規則は呼び出し側が単一所有する）。</param>
     internal void SetPort(ICoordTransform port) => Port = port;
@@ -124,7 +157,10 @@ internal sealed class MarqueeState
             ActiveTarget,
             mousePosition ?? LastMousePosition,
             IsMouseDown,
-            IsNudgeActive);
+            IsNudgeActive)
+        {
+            IsAwaitingPointerMove = IsAwaitingPointerMove,
+        };
 
     /// <summary>選択状態と nudge 状態を初期化する。</summary>
     /// <remarks>nudge 中だった場合は nudge 状態を終了する（カーソルの再表示はセッションが効果として要求する）。</remarks>

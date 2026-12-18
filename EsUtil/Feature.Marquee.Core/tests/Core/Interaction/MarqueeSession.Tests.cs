@@ -74,6 +74,7 @@ public class MarqueeSessionTests
     {
         var session = CreateSession(out var notices);
         session.SetSelection(new EsRect(50, 50, 100, 80));
+        notices.Clear();
 
         // 右下ハンドル（150, 130）付近を押下する（ヒット半径内だが角とずれた位置）
         var feedback = session.Press(new EsPoint(148, 128), clickCount: 1);
@@ -82,12 +83,14 @@ public class MarqueeSessionTests
         Assert.Equal(new EsPoint(150, 130), session.LastMousePosition);
         Assert.True(feedback.Cursor.HasFlag(MarqueeCursorActions.MoveTo));
         Assert.Equal(new EsPoint(150, 130), feedback.CursorSourcePosition);
-        Assert.Equal(MarqueeNoticeKind.MarkerPositionMoved, notices[^1].Kind);
-        Assert.Equal(new EsPoint(150, 130), notices[^1].Position);
+        // マウスダウンではマーカー位置（ルーペ中心）を通知しない（次のポインター移動で通知する）
+        Assert.Empty(notices);
 
         // 基準点がハンドル点へ揃っているため、ハンドル点への移動では矩形が変わらない
         session.Move(new EsPoint(150, 130));
         Assert.Equal(new EsRect(50, 50, 100, 80), session.SelectionSourceRect);
+        var marker = Find(notices, MarqueeNoticeKind.MarkerPositionMoved);
+        Assert.Equal(new EsPoint(150, 130), marker.Position);
     }
 
     [Fact]
@@ -152,7 +155,33 @@ public class MarqueeSessionTests
 
         Assert.False(session.IsNudgeActive);
         Assert.True(feedback.Cursor.HasFlag(MarqueeCursorActions.Show));
-        Assert.Equal([MarqueeNoticeKind.MarkerPositionMoved, MarqueeNoticeKind.SelectionStarted], Kinds(notices));
+        // マウスダウンではマーカー位置（ルーペ中心）を通知しない（次のポインター移動で通知する）
+        Assert.Equal([MarqueeNoticeKind.SelectionStarted], Kinds(notices));
+    }
+
+    [Fact]
+    internal void Press_nudge中は次の移動でマーカー位置を通知する()
+    {
+        var session = CreateSession(out var notices);
+
+        // 未選択のまま右へ nudge（始点 (101, 100)。 実カーソルは (100, 100) のまま）
+        session.NudgeByKey(EsKey.Right, new EsPoint(100, 100));
+        notices.Clear();
+        session.Press(new EsPoint(100, 100), clickCount: 1);
+        Assert.Equal([MarqueeNoticeKind.SelectionStarted], Kinds(notices));
+        notices.Clear();
+
+        // 押下位置（実カーソル）と同じ座標のポインター移動では追従位置を更新しない
+        // （押下直後・保持中に同じ座標の移動が届いても、マウスダウンでルーペが飛ばないようにする）
+        session.Move(new EsPoint(100, 100));
+        Assert.Empty(notices);
+        Assert.Equal(new EsPoint(101, 100), session.State.StartPoint);
+
+        // ポインターが実際に動いたらドラッグの終点を通知する
+        session.Move(new EsPoint(120, 100));
+
+        var marker = Find(notices, MarqueeNoticeKind.MarkerPositionMoved);
+        Assert.Equal(new EsPoint(120, 100), marker.Position);
     }
 
     // ====================================================================
@@ -262,6 +291,34 @@ public class MarqueeSessionTests
             new EsRect(10, 10, 70, 70, EsRectInterval.Closed),
             Find(notices, MarqueeNoticeKind.SelectionCompleted).Snapshot.SelectionSourceRect);
         Assert.False(session.IsDragging);
+    }
+
+    [Fact]
+    internal void Release_nudge中はマーカー位置を通知せず次の移動で通知する()
+    {
+        var session = CreateSession(out var notices);
+        session.Press(new EsPoint(10, 10), clickCount: 1);
+        session.Move(new EsPoint(50, 50));
+        session.NudgeByKey(EsKey.Right, new EsPoint(50, 50));
+        notices.Clear();
+
+        // マウスアップではマーカー位置（ルーペ中心）を通知しない（実カーソル位置へ飛ばないようにする）
+        session.Release(new EsPoint(50, 50));
+        Assert.DoesNotContain(MarqueeNoticeKind.MarkerPositionMoved, Kinds(notices));
+        Assert.False(session.CreateSnapshot().IsMarkerFollowingPointer);
+
+        // 解放位置（実カーソル）と同じ座標のポインター移動では追従位置を更新しない
+        notices.Clear();
+        session.Move(new EsPoint(50, 50));
+        Assert.Empty(notices);
+        Assert.False(session.CreateSnapshot().IsMarkerFollowingPointer);
+
+        // ポインターが実際に動いたら（エコー抑制の範囲外）その位置を通知し、実カーソルの追従へ戻る
+        session.Move(new EsPoint(120, 120));
+
+        var marker = Find(notices, MarqueeNoticeKind.MarkerPositionMoved);
+        Assert.Equal(new EsPoint(120, 120), marker.Position);
+        Assert.True(session.CreateSnapshot().IsMarkerFollowingPointer);
     }
 
     [Fact]

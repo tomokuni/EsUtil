@@ -1016,6 +1016,39 @@ public class MarqueeControlTests
     }
 
     [Fact]
+    internal void 始点nudge後のマウスDownではルーペ位置を通知せず次の移動で通知する()
+    {
+        var mock = new MockCursorService(default);
+        var control = CreateControl(mock);
+        var window = new Window { Content = control };
+        window.Show();
+        var pointer = CreatePointer();
+        mock.Position = ScreenConverter.LocalDipToScreen(control, new Point(300, 200)).ToEsPointInt();
+        var positions = new List<EsPoint>();
+        control.LoupePositionMoved += (_, e) => positions.Add(e.Point);
+
+        // 矢印キーで始点を (301,200) へ nudge
+        window.RaiseEvent(new KeyEventArgs { Key = Key.Right, RoutedEvent = InputElement.KeyDownEvent });
+        Assert.NotEmpty(positions);
+        Assert.Equal(new EsPoint(301, 200), positions[^1]);
+        positions.Clear();
+
+        // マウス Down（始点を確定してドラッグ開始。 マーカー位置は通知しない）
+        control.RaiseEvent(new PointerPressedEventArgs(control, pointer, window, ToScreenPoint(control, new Point(300, 200)), 0UL, LeftPressed(), KeyModifiers.None, 1));
+        Assert.Empty(positions);
+
+        // 押下位置と同じ座標のポインター移動（OS が押下時に通知する同じ座標の移動）では通知しない
+        control.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, control, pointer, window, ToScreenPoint(control, new Point(300, 200)), 0UL, LeftPressed(), KeyModifiers.None));
+        Assert.Empty(positions);
+
+        // ポインターが実際に動いたら（異なる座標）終点を通知する
+        control.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, control, pointer, window, ToScreenPoint(control, new Point(320, 200)), 0UL, LeftPressed(), KeyModifiers.None));
+        Assert.NotEmpty(positions);
+        Assert.Equal(new EsPoint(320, 200), positions[^1]);
+        window.Close();
+    }
+
+    [Fact]
     internal void nudge終了後の次のセッションの最初のキー押下で基点がカーソル位置に同期される()
     {
         var mock = new MockCursorService(default);
@@ -1098,6 +1131,15 @@ public class MarqueeControlTests
 
         Assert.NotEmpty(positions);
         Assert.Equal(new EsPoint(51, 50), positions[^1]);
+
+        // 解放位置と同じ座標のポインター移動（解放直後に届く同じ座標の移動）では通知しない
+        var countAfterRelease = positions.Count;
+        control.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, control, pointer, window, ToScreenPoint(control, new Point(80, 80)), 0UL, LeftReleased(), KeyModifiers.None));
+        Assert.Equal(countAfterRelease, positions.Count);
+
+        // ポインターが実際に動いたら、その位置を通知する
+        control.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, control, pointer, window, ToScreenPoint(control, new Point(120, 120)), 0UL, LeftReleased(), KeyModifiers.None));
+        Assert.Equal(new EsPoint(120, 120), positions[^1]);
         window.Close();
     }
 
@@ -1205,6 +1247,31 @@ public class MarqueeControlTests
         var snapScreenPos = ScreenConverter.LocalDipToScreen(control, new Point(80, 80));
         Assert.NotNull(mock.LastSetPoint);
         Assert.Equal(snapScreenPos.ToEsPointInt(), mock.LastSetPoint!.Value);
+        window.Close();
+    }
+
+    [Fact]
+    internal void リサイズハンドルのDownではルーペ位置を通知せず次の移動で通知する()
+    {
+        var control = CreateControl();
+        var window = Show(control);
+        var pointer = CreatePointer();
+        control.SetSelection(new EsRect(20, 20, 60, 60));
+        var positions = new List<EsPoint>();
+        control.LoupePositionMoved += (_, e) => positions.Add(e.Point);
+
+        // 右下ハンドル中心 (80,80) からズレた位置 (85,90) で Down（ヒット半径 12 内）
+        control.RaiseEvent(new PointerPressedEventArgs(control, pointer, window, ToScreenPoint(control, new Point(85, 90)), 0UL, LeftPressed(), KeyModifiers.None, 1));
+        Assert.Empty(positions);
+
+        // 押下位置と同じ座標のポインター移動では通知しない
+        control.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, control, pointer, window, ToScreenPoint(control, new Point(85, 90)), 0UL, LeftPressed(), KeyModifiers.None));
+        Assert.Empty(positions);
+
+        // ポインターが実際に動いたら（ハンドル位置）通知する
+        control.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, control, pointer, window, ToScreenPoint(control, new Point(80, 80)), 0UL, LeftPressed(), KeyModifiers.None));
+        Assert.NotEmpty(positions);
+        Assert.Equal(new EsPoint(80, 80), positions[^1]);
         window.Close();
     }
 

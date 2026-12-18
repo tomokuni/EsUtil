@@ -260,7 +260,7 @@ control.ClearSelection();           // 状態と nudge の初期化
 
 | プロパティ | 型 | 既定値 | 説明 |
 | --- | --- | --- | --- |
-| `CurrentSnapshot` | `MarqueeSnapshot` | - | 現在の選択状態のスナップショット（**ポーリング不要の完全状態**。 `readonly record struct`）。 `State` / `SelectionSourceRect` / `ActiveTarget` / `MousePosition` / `IsMouseDown` / `IsNudgeActive` / `HasSelection` / `IsMarkerFollowingPointer` を公開。 イベント引数の Snapshot と同一形式。 選択状態の判定（確定・キャンセル等の操作分岐）は `CurrentSnapshot.HasSelection` を使用 |
+| `CurrentSnapshot` | `MarqueeSnapshot` | - | 現在の選択状態のスナップショット（**ポーリング不要の完全状態**。 `readonly record struct`）。 `State` / `SelectionSourceRect` / `ActiveTarget` / `MousePosition` / `IsMouseDown` / `IsNudgeActive` / `HasSelection` / `IsAwaitingPointerMove` / `IsMarkerFollowingPointer` を公開。 イベント引数の Snapshot と同一形式。 選択状態の判定（確定・キャンセル等の操作分岐）は `CurrentSnapshot.HasSelection` を使用 |
 | `HasSelection` | `bool` | `false` | 選択矩形があるかどうか（スナップショットの生成を伴わない軽量な読み取り。 描画のたびに参照する） |
 | `SelectionSourceRect` | `EsRect` | `0x0` | 現在の選択矩形（対象座標。 未選択時は 0x0） |
 | `TryGetCurrentLoupePosition(out EsPoint)` | `bool` | - | 追従位置（ルーペ中心。 対象座標）を**実カーソルから取り直す**。 取り直した場合は `true` と位置を返す。 追従していない場合（ドラッグ中・nudge 中。 判断はコアの `MarqueeSnapshot.IsMarkerFollowingPointer`）とポインターがコントロールの外にある場合（`InputElement.IsPointerOver`）とカーソル位置を取得できない場合は `false`（状態は変えない。 採用は呼び出し側が決める） |
@@ -468,6 +468,8 @@ nudge 中は OS カーソルを非表示にし、十字マーカーを追従位�
 
 判断（nudge を終了するか・どの位置へ戻すか）はコアが単一所有し、本コントロールは契機を通知するだけです。
 
+**マウスダウン・マウスアップと、その位置のままのポインター移動では `LoupePositionMoved` を発火しません**（始点の nudge 中のマウスダウン・終点の nudge 中のマウスアップ・リサイズハンドルの押下時のスナップ）。 マウスダウン・アップでルーペ中心を更新すると選択位置が飛んだように見えるためです。 マウスダウン・マウスアップの位置と同じ座標の移動は無視し、異なる座標の移動（実際に動いたとき）で通知します（矢印キーによる nudge 中の通知は従来どおりです）。
+
 ## 8. ポインター操作
 
 - 左ボタン押下: 新規選択・ハンドルドラッグ・移動ドラッグの開始（クリック回数 2 以上はダブルクリック検出）
@@ -482,5 +484,5 @@ nudge 中は OS カーソルを非表示にし、十字マーカーを追従位�
 - `Escape` / `Enter` はコントロールが自己処理し、`CancelRequested` / `ConfirmRequested` を発火します（上位はイベント購読で後始末を行う）。 プログラムからは `RequestCancel()` / `RequestConfirm()` で同一条件の要求を発行できます。
 - `Options.HandleHitRadius` の単位は **DIP 座標**、`Options.MinSelectionSize` の単位は対象座標です。
 - 既定のカーソルサービスは Windows 実装（`WinCursorService`）です。 他プラットフォームでは `ICursorService` を注入してください。
-- リサイズハンドル（8 方向）でマウス Down すると、ポインタ（OS カーソル）がハンドル点へスナップされます（ポインタ・矩形の角・ルーペを一体にするため）。 移動（Move）の Down ではスナップされません。
+- リサイズハンドル（8 方向）でマウス Down すると、ポインタ（OS カーソル）がハンドル点へスナップされます（ポインタと矩形の角を一体にするため）。 ルーペ中心はこのマウスダウンでは更新せず、次のポインター移動で通知します。 移動（Move）の Down ではスナップされません。
 - nudge 中のカーソル移動は OS カーソル位置を変更します。

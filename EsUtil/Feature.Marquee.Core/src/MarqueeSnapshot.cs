@@ -31,14 +31,24 @@ public readonly record struct MarqueeSnapshot(
     /// <remarks><see cref="SelectionSourceRect"/> から導出する（利便プロパティ。 コンストラクタ引数には含めない）。</remarks>
     public bool HasSelection => SelectionSourceRect.Width > 0 && SelectionSourceRect.Height > 0;
 
+    /// <summary>マウスダウン・マウスアップの位置から、ポインターがまだ動いていないかどうか。</summary>
+    /// <remarks>
+    /// マウスダウン・マウスアップでは追従位置（ルーペ中心）を通知せず、<b>次の実際のポインター移動</b>で通知する規則の判定である。<br/>
+    /// そのため、ポインターが動いていない間は追従位置が実カーソルを表さない（取り直さない）。<br/>
+    /// 導出プロパティ（<see cref="IsMarkerFollowingPointer"/>）の材料。 コンストラクタ引数には含めない（既定は false）。
+    /// </remarks>
+    public bool IsAwaitingPointerMove { get; init; }
+
     /// <summary>追従位置（<see cref="MarqueeNoticeKind.MarkerPositionMoved"/> が通知する位置）が実カーソルを表すかどうか。</summary>
     /// <remarks>
-    /// ドラッグ中は「動いている側のハンドル」、nudge 中は「nudge 位置」が追従位置であるため、実カーソルを表さない。<br/>
+    /// ドラッグ中は「動いている側のハンドル」、nudge 中は「nudge 位置」、マウスダウン・マウスアップの直後でポインターがまだ動いていない間（<see cref="IsAwaitingPointerMove"/>）は<br/>
+    /// 追従位置が実カーソルを表さない。<br/>
     /// ホストが実カーソルから追従位置を取り直してよいか（ルーペ中心を実カーソルへ合わせてよいか）の判断に使う<br/>
     /// （ポインター移動イベントの座標は入力に積まれた分だけ古い。 取り直しの是非はコアが単一所有する）。<br/>
-    /// <see cref="State"/> と <see cref="IsNudgeActive"/> から導出する（利便プロパティ。 コンストラクタ引数には含めない）。
+    /// <see cref="State"/> と <see cref="IsNudgeActive"/> と <see cref="IsAwaitingPointerMove"/> から導出する（利便プロパティ。 コンストラクタ引数には含めない）。
     /// </remarks>
     public bool IsMarkerFollowingPointer
         => State is not (MarqueeInteractionState.Dragging or MarqueeInteractionState.DraggingNudging)
-        && !IsNudgeActive;
+        && !IsNudgeActive
+        && !IsAwaitingPointerMove;
 }
