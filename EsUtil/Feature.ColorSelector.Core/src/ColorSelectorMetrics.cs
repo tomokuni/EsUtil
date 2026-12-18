@@ -27,4 +27,7 @@ public static class ColorSelectorMetrics
 
     /// <summary>タブの題名の左右の余白（DIP。 実寸を測れない環境の近似に使う）。</summary>
     public const double CategoryTabHorizontalPadding = 8;
+
+    /// <summary>タブの行の右端に置く設定（歯車）ボタンの幅（DIP。 タブの高さと同じ）。</summary>
+    public const double TabSettingsButtonWidth = 22;
 }

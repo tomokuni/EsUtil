@@ -1,8 +1,10 @@
 using Avalonia;
 using EsUtil.Feature.ColorSelector;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.AvaloniaUI.SampleKit;
 using Microsoft.Extensions.Logging;
@@ -24,6 +26,18 @@ public sealed class MainWindow : Window
     /// <summary>ラベルの幅（DIP）。</summary>
     private const double LabelWidth = 120;
 
+    /// <summary>ウィンドウの既定の幅（DIP）。</summary>
+    private const double DefaultWidth = 1400;
+
+    /// <summary>ウィンドウの既定の高さ（DIP）。</summary>
+    private const double DefaultHeight = 900;
+
+    /// <summary>狭いウィンドウの幅（DIP。 20 列の格子タブの一覧より狭くする）。</summary>
+    private const double NarrowWidth = 600;
+
+    /// <summary>狭いウィンドウの高さ（DIP）。</summary>
+    private const double NarrowHeight = 520;
+
     /// <summary>一覧に出す設定項目（ラベルと初期値）。</summary>
     private static readonly (string Label, string Initial)[] s_items =
     [
@@ -32,6 +46,12 @@ public sealed class MainWindow : Window
         ("テキストの色", "White"),
         ("強調の色", "Orange+75%"),
     ];
+
+    /// <summary>タブの設定を共有する Tag（先頭 2 行で共有する）。</summary>
+    private const string SharedTabTag = "sample-shared";
+
+    /// <summary>タブの設定を共有しない行の Tag（先頭 2 行とは別の Tag）。 4 行目は Tag を設定しない（null）。</summary>
+    private const string OtherTabTag = "sample-other";
 
     /// <summary>ログ（Serilog + 非同期表示）。</summary>
     private readonly SampleLogging _logging = new();
@@ -55,8 +75,8 @@ public sealed class MainWindow : Window
     public MainWindow()
     {
         Title = "ColorSelector サンプル (AvaloniaUI)";
-        Width = 1400;
-        Height = 900;
+        Width = DefaultWidth;
+        Height = DefaultHeight;
         MinWidth = 900;
         MinHeight = 600;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -69,17 +89,69 @@ public sealed class MainWindow : Window
         var applyingFromRow = false;
         SampleField? selectedColorRow = null;
 
+        // サンプル ウィンドウの操作（一覧の配置と幅を確かめるため、大きさと画面の位置を変えられるようにする）
+        ScrollViewer? contentScroll = null;
+        PixelPoint? initialWindowPosition = null;
+
+        void ApplyWindowSize(int index)
+        {
+            var narrow = index == 1;
+            var low = index == 2;
+            MinWidth = narrow ? 0 : 900;
+            MinHeight = narrow || low ? 0 : 600;
+            Width = narrow ? NarrowWidth : DefaultWidth;
+            Height = narrow || low ? NarrowHeight : DefaultHeight;
+            if (contentScroll is not { } scroll)
+            {
+                return;
+            }
+
+            // 狭いときは右の内容を横スクロールして、入力欄の右端（展開ボタン）を見える位置へ寄せる
+            Dispatcher.UIThread.Post(
+                () =>
+                {
+                    var max = Math.Max(0, scroll.Extent.Width - scroll.Viewport.Width);
+                    scroll.Offset = new Vector(narrow ? max : 0, scroll.Offset.Y);
+                },
+                DispatcherPriority.Background);
+        }
+
+        void ApplyWindowPosition(int index)
+        {
+            if (index == 1)
+            {
+                if (Screens.ScreenFromWindow(this) is not { } screen)
+                {
+                    return;
+                }
+
+                initialWindowPosition ??= Position;
+                var area = screen.WorkingArea;
+                var scale = RenderScaling > 0 ? RenderScaling : 1;
+                var frame = FrameSize ?? new Size(Width, Height);
+                var frameWidth = (int)Math.Round(frame.Width * scale);
+                var frameHeight = (int)Math.Round(frame.Height * scale);
+                Position = new PixelPoint(area.Right - frameWidth, area.Bottom - frameHeight);
+            }
+            else if (initialWindowPosition is { } initial)
+            {
+                Position = initial;
+            }
+        }
+
         var rows = new StackPanel { Spacing = 8 };
 
         for (var i = 0; i < s_items.Length; i++)
         {
             var (label, initial) = s_items[i];
+            object? tabTag = i < 2 ? SharedTabTag : i == 2 ? OtherTabTag : null;
             var control = new ColorSelectorControl
             {
                 SelectedColor = initial,
                 Width = RowWidth,
                 Logger = logger,
                 LogPrefix = "[ColorSelector]",
+                Tag = tabTag,
             };
             _controls[i] = control;
             var index = i;
@@ -130,6 +202,25 @@ public sealed class MainWindow : Window
                 applyingFromRow = false;
             }
         });
+        // カスタム タブは「通常の 2 つ」と「20 列の格子タブ」を独立に追加できる（20 列は一覧の幅の確認用）
+        var baseCustomTabs = false;
+        var wideGridTab = false;
+        void ApplyCustomTabs()
+        {
+            var tabs = new List<ColorSelectorCustomTab>();
+            if (baseCustomTabs)
+            {
+                tabs.AddRange(s_customTabs);
+            }
+
+            if (wideGridTab)
+            {
+                tabs.Add(s_wideGridTab);
+            }
+
+            SetAll(control => control.CustomTabs = tabs);
+        }
+
         // ── プロパティ設定（対象コントロールの公開プロパティ。 並びは他 UI と共通） ──
         var properties = new StackPanel
         {
@@ -185,7 +276,23 @@ public sealed class MainWindow : Window
                     index => SetAll(control => control.NamedViewMode =
                         index == 0 ? ColorSelectorViewMode.List : ColorSelectorViewMode.SwatchGrid)),
                 SampleSettings.Check("単独タブの題名を表示", true, value => SetAll(control => control.ShowTabTitles = value)),
-                SampleSettings.Check("カスタムタブを追加", false, value => SetAll(control => control.CustomTabs = value ? s_customTabs : [])),
+                SampleSettings.Check("カスタムタブを追加", false, value =>
+                {
+                    baseCustomTabs = value;
+                    ApplyCustomTabs();
+                }),
+                SampleSettings.Check("20 列の格子タブを追加", false, value =>
+                {
+                    wideGridTab = value;
+                    ApplyCustomTabs();
+                }),
+                SampleSettings.Check("設定タブ（歯車）を表示", true, value => SetAll(control => control.ShowSettingsTab = value)),
+                SampleSettings.Check("設定タブの並び替えを許可", true, value => SetAll(control => control.AllowTabReorder = value)),
+                SampleSettings.Choice(
+                    "タブの並び順（API）",
+                    ["既定", "Picker 先頭", "色名 先頭", "カスタム 先頭"],
+                    0,
+                    index => SetAll(control => control.TabOrder = ResolveTabOrder(index))),
                 SampleSettings.Slider("文字サイズ", 12, 8, 24, 1, true, value =>
                 {
                     foreach (var control in _controls)
@@ -217,6 +324,16 @@ public sealed class MainWindow : Window
             Children =
             {
                 SampleSettings.LogLevel(_logging),
+                SampleSettings.Choice(
+                    "ウィンドウの大きさ",
+                    ["既定（1400×900）", "狭い（600×520）", "低い（1400×520）"],
+                    0,
+                    ApplyWindowSize),
+                SampleSettings.Choice(
+                    "ウィンドウの位置",
+                    ["既定", "画面の右下へ寄せる"],
+                    0,
+                    ApplyWindowPosition),
                 SampleSettings.Buttons(("テスト ログを出力（非同期）", () => logger.LogInformation("テスト ログ（非同期）"))),
                 new TextBlock
                 {
@@ -225,6 +342,7 @@ public sealed class MainWindow : Window
                     TextWrapping = TextWrapping.Wrap,
                 },
                 SampleSettings.Buttons(("保存値を初期値へ戻す", ResetValues)),
+                SampleSettings.Buttons(("タブ設定を消去（Tag 共有を初期化）", ResetTabSettings)),
                 SampleSettings.Buttons(
                     ("先頭をテーマ色へ（SelectedThemeColor）", () => _controls[0].SelectedThemeColor = ColorSelectorControl.ThemeColorKeys[0]),
                     ("テーマ色名を解決（TryResolveThemeColor）", () =>
@@ -240,6 +358,8 @@ public sealed class MainWindow : Window
 
         var content = new ScrollViewer
         {
+            // 狭いウィンドウでも横スクロールで入力欄の右端（展開ボタン）へ届くようにする
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             Content = new StackPanel
             {
                 Spacing = 12,
@@ -259,6 +379,7 @@ public sealed class MainWindow : Window
             },
         };
 
+        contentScroll = content;
         var log = new SampleLogPanel(_logging.Buffer);
         Content = SampleShell.CreateContent(properties, methodSettings: null, samples, content, log);
         Closed += (_, _) => _logging.Dispose();
@@ -319,6 +440,76 @@ public sealed class MainWindow : Window
         {
             apply(control);
         }
+    }
+
+    /// <summary>Tag ごとの共有タブ設定を消去する（同じ Tag のコントロールは通知を受けて既定へ戻る）。</summary>
+    private void ResetTabSettings()
+    {
+        ColorSelectorTabSettingsStore.Clear();
+        _logging.Logger.LogInformation("タブ設定を消去しました。");
+    }
+
+    /// <summary>API のタブの基準の並び順の選択肢から <see cref="ColorSelectorControl.TabOrder"/> を返す。</summary>
+    /// <param name="index">選択肢の番号。</param>
+    /// <returns>基準の並び順（空は既定の並び順）。</returns>
+    private static string[] ResolveTabOrder(int index) => index switch
+    {
+        1 => [ColorSelectorTabKeys.Picker, ColorSelectorTabKeys.Representative, ColorSelectorTabKeys.Named, ColorSelectorTabKeys.Theme],
+        2 => [ColorSelectorTabKeys.Named, ColorSelectorTabKeys.Representative, ColorSelectorTabKeys.Theme, ColorSelectorTabKeys.Picker],
+        3 =>
+        [
+            ColorSelectorTabKeys.Custom("枠線"),
+            ColorSelectorTabKeys.Custom("内側"),
+            ColorSelectorTabKeys.Representative,
+            ColorSelectorTabKeys.Named,
+            ColorSelectorTabKeys.Theme,
+            ColorSelectorTabKeys.Picker,
+        ],
+        _ => [],
+    };
+
+    /// <summary>20 列の格子タブ（■ を 20 列 × 3 行に並べる。 一覧の幅が親ウィンドウより広がることを確かめる）。</summary>
+    private static ColorSelectorCustomTab s_wideGridTab { get; } = CreateWideGridTab();
+
+    /// <summary>20 列の格子タブを作る。</summary>
+    /// <returns>20 列 × 3 行（60 色）の格子タブ。</returns>
+    private static ColorSelectorCustomTab CreateWideGridTab()
+    {
+        const int ItemCount = 60;
+        var items = new ColorSelectorCustomColor[ItemCount];
+        for (var i = 0; i < items.Length; i++)
+        {
+            var color = FromHsv(i * 360.0 / ItemCount, 0.85, 0.95);
+            items[i] = new ColorSelectorCustomColor($"色 {i + 1}", ColorString.ToArgbHex(color));
+        }
+
+        return new ColorSelectorCustomTab("20 列", items, 20);
+    }
+
+    /// <summary>HSV から色を作る。</summary>
+    /// <param name="hue">色相（度。 0 以上 360 未満）。</param>
+    /// <param name="saturation">彩度（0 以上 1 以下）。</param>
+    /// <param name="value">明度（0 以上 1 以下）。</param>
+    /// <returns>RGB の色。</returns>
+    private static DrawingColor FromHsv(double hue, double saturation, double value)
+    {
+        var chroma = value * saturation;
+        var x = chroma * (1 - Math.Abs(((hue / 60) % 2) - 1));
+        var offset = value - chroma;
+        var (r, g, b) = (int)(hue / 60) switch
+        {
+            0 => (chroma, x, 0.0),
+            1 => (x, chroma, 0.0),
+            2 => (0.0, chroma, x),
+            3 => (0.0, x, chroma),
+            4 => (x, 0.0, chroma),
+            _ => (chroma, 0.0, x),
+        };
+        return DrawingColor.FromArgb(
+            255,
+            (int)Math.Round((r + offset) * 255),
+            (int)Math.Round((g + offset) * 255),
+            (int)Math.Round((b + offset) * 255));
     }
 
     /// <summary>カスタム タブの定義。</summary>

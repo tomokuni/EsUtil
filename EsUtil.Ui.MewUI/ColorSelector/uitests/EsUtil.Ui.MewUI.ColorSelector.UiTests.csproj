@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- UI 操作テスト（MewUI の実行時と入力の模擬を必要とする）。 既定の検証では実行しない。 -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <RootNamespace>EsUtil.Ui.MewUI.ColorSelector.Tests</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- テストが使うバックエンドのバージョン（本体と同じ値に固定する） -->
+    <MewUIVersion>0.23.0</MewUIVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- ウィンドウを表示して入力の模擬を行うため、Win32 プラットフォームと描画バックエンドを使う（サンプルと同じ構成） -->
+    <PackageReference Include="Aprillz.MewUI.Windows" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\src\EsUtil.Ui.MewUI.ColorSelector.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -23,22 +23,26 @@ public class ColorSelectorControlTests
     /// <param name="anchorY">アンカーの上端の位置（ウィンドウ内 DIP）。</param>
     /// <param name="anchorHeight">アンカーの高さ（DIP）。</param>
     /// <param name="popupHeight">ポップアップの高さ（DIP）。</param>
-    /// <param name="rootHeight">親ウィンドウの高さ（DIP）。</param>
+    /// <param name="visibleTop">画面の作業領域の上端（ウィンドウ内 DIP）。</param>
+    /// <param name="visibleBottom">画面の作業領域の下端（ウィンドウ内 DIP）。</param>
     /// <param name="expectedX">期待する横オフセット（DIP）。</param>
     /// <param name="expectedY">期待する縦オフセット（DIP）。</param>
     [Theory]
-    [InlineData(120, 100, 40, 200, 600, 120, 140)] // 下に収まるのでアンカーの下へ出す
-    [InlineData(120, 500, 40, 200, 600, 120, 300)] // 下に収まらず上に収まるので上へ反転する
-    [InlineData(120, 300, 40, 500, 600, 120, 340)] // 上下どちらにも収まらないので切り詰めず下へ出す
-    [InlineData(120, 360, 40, 200, 600, 120, 400)] // 下の端がウィンドウの下端とちょうど一致するので反転しない
-    [InlineData(120, 200, 250, 200, 600, 120, 0)] // 上へ反転して上端がちょうど 0 になる
-    [InlineData(500, 100, 40, 200, 600, 500, 140)] // 横はアンカーの左端にそろえ、右へはみ出しても詰めない
-    [InlineData(0, 0, 20, 100, 50, 0, 20)] // ウィンドウより大きいポップアップも切り詰めず下へ出す
+    [InlineData(120, 100, 40, 200, 0, 600, 120, 140)] // 下に収まるのでアンカーの下へ出す
+    [InlineData(120, 500, 40, 200, 0, 600, 120, 300)] // 下に収まらず上に収まるので上へ反転する
+    [InlineData(120, 300, 40, 500, 0, 600, 120, 340)] // 上下どちらにも収まらないので切り詰めず下へ出す
+    [InlineData(120, 360, 40, 200, 0, 600, 120, 400)] // 下の端が作業領域の下端とちょうど一致するので反転しない
+    [InlineData(120, 200, 250, 200, 0, 600, 120, 0)] // 上へ反転して上端がちょうど 0 になる
+    [InlineData(500, 100, 40, 200, 0, 600, 500, 140)] // 横はアンカーの左端にそろえ、右へはみ出しても詰めない
+    [InlineData(0, 0, 20, 100, 0, 50, 0, 20)] // 作業領域より大きいポップアップも切り詰めず下へ出す
+    [InlineData(120, 300, 40, 200, 0, 500, 120, 100)] // ウィンドウの下端が画面の外でも、作業領域の下端に収まらず上に収まるなら上へ反転する
+    [InlineData(120, 300, 40, 200, 100, 500, 120, 100)] // 上へ反転して上端が作業領域の上端とちょうど一致する
+    [InlineData(120, 200, 40, 500, 100, 600, 120, 240)] // 上へ反転すると作業領域の上端より上へ出るので切り詰めず下へ出す
     internal void ResolvePopupOffset_配置を決める(
-        double anchorX, double anchorY, double anchorHeight, double popupHeight, double rootHeight, double expectedX, double expectedY)
+        double anchorX, double anchorY, double anchorHeight, double popupHeight, double visibleTop, double visibleBottom, double expectedX, double expectedY)
     {
         var (horizontalOffset, verticalOffset) = ColorSelectorControl.ResolvePopupOffset(
-            anchorX, anchorY, anchorHeight, popupHeight, rootHeight);
+            anchorX, anchorY, anchorHeight, popupHeight, visibleTop, visibleBottom);
 
         Assert.Equal(expectedX, horizontalOffset);
         Assert.Equal(expectedY, verticalOffset);

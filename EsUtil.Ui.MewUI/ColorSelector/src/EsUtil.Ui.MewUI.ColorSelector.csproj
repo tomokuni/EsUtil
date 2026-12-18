@@ -26,8 +26,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- 単体テスト（tests/）からのみ internal 型へアクセスできるようにする -->
+    <!-- 単体テスト（tests/）と UI 操作テスト（uitests/）からのみ internal 型へアクセスできるようにする -->
     <InternalsVisibleTo Include="EsUtil.Ui.MewUI.ColorSelector.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.ColorSelector.UiTests" />
   </ItemGroup>
 
 </Project>

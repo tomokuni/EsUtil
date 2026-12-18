@@ -1,4 +1,7 @@
 using EsUtil.Feature.ColorSelector;
+using EsUtil.Platform.Core;
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.WinUI3.ColorSelector.Logging;
 using Microsoft.Extensions.Logging;
@@ -208,6 +211,54 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>直近に開いた一覧のタブの識別子（次に開いたときに同じタブから始める）。</summary>
     private string? _listTabKey;
 
+    /// <summary>タブの表示・非表示と並び順の実効設定（利用可能なタブ・API の基準の並び・共有設定を当てはめた結果）。</summary>
+    private ColorSelectorTabSettings _tabSettings = ColorSelectorTabSettings.Empty;
+
+    /// <summary><c>Tag</c> が無いときに使うインスタンス固有の生の設定。</summary>
+    private ColorSelectorTabSettings _localTabSettings = ColorSelectorTabSettings.Empty;
+
+    /// <summary>API が指定するタブの基準の並び順。</summary>
+    private IReadOnlyList<string> _tabOrder = [];
+
+    /// <summary>設定タブ（歯車ボタン）を表示するかどうか。</summary>
+    private bool _showSettingsTab = true;
+
+    /// <summary>設定タブで並べ替えを許可するかどうか。</summary>
+    private bool _allowTabReorder = true;
+
+    /// <summary>共有設定の購読。</summary>
+    private IDisposable? _tabSettingsSubscription;
+
+    /// <summary>共有設定を購読している <c>Tag</c>。</summary>
+    private object? _subscribedTabTag;
+
+    /// <summary>自分自身の変更による共有設定の通知を無視するかどうか。</summary>
+    private bool _changingOwnTabSettings;
+
+    /// <summary>一覧に設定タブ（歯車ボタンから開くタブ）を表示しているかどうか。</summary>
+    private bool _settingsOpen;
+
+    /// <summary>一覧を作り直すために閉じている間かどうか（閉じた通知で設定タブの表示を解除しないため）。</summary>
+    private bool _refreshingOpenList;
+
+    /// <summary>設定タブを表示しているかどうかを取得する（テストおよび内部配線用）。</summary>
+    internal bool IsSettingsOpen => _settingsOpen;
+
+    /// <summary>利用者のタブ設定の実効値を取得する（テストからの検証用）。</summary>
+    internal ColorSelectorTabSettings TabSettings => _tabSettings;
+
+    /// <summary>タブの行の右端に置く設定（歯車）ボタンの幅（DIP）。</summary>
+    private const double SettingsButtonWidth = ColorSelectorMetrics.TabSettingsButtonWidth;
+
+    /// <summary>設定タブの 1 行の高さ（DIP）。</summary>
+    private const double SettingsRowHeight = 26;
+
+    /// <summary>設定タブの行と行の間の余白（DIP）。</summary>
+    private const double SettingsRowSpacing = 2;
+
+    /// <summary>設定タブで行の並び替えを始める移動量（DIP）。</summary>
+    private const double SettingsDragThreshold = 4;
+
     /// <summary>入力と状態の往復でイベントが循環するのを防ぐ。</summary>
     private bool _applying;
 
@@ -295,6 +346,16 @@ public sealed partial class ColorSelectorControl : UserControl
         Content = inputArea;
 
         _listPopup = CreateListPopupShell();
+        _listPopup.Popup.Closed += (_, _) =>
+        {
+            // 作り直しのための Hide では閉じた状態にしない（Closed が遅れて届くことがあり、
+            // 設定タブを開いたまま再表示した直後に届くと、次の操作で通常のタブが開いてしまう）
+            if (!_refreshingOpenList && !_listPopup.IsOpen)
+            {
+                _settingsOpen = false;
+            }
+        };
+        _ = RegisterPropertyChangedCallback(FrameworkElement.TagProperty, (_, _) => OnTagPropertyChanged());
 
         // 入力欄の文字を四角の右から始める（内側の入力欄は、テンプレートができた時点でもう一度空ける）
         ApplyComboLayout();
@@ -690,6 +751,70 @@ public sealed partial class ColorSelectorControl : UserControl
         }
     }
 
+    /// <summary>一覧のタブのうち API が指定する基準の並び順を取得または設定する。</summary>
+    /// <value>タブの識別子（<see cref="ColorSelectorTabKeys"/>。 カスタム タブは <see cref="ColorSelectorTabKeys.Custom"/>）の並び。 空（既定）の場合は既定の並び順。</value>
+    /// <remarks>
+    /// <b>API が指定するのは基準の並び順である</b>: 指定しなかったタブは既定の順序のまま末尾へ置く。
+    /// 利用者が設定タブで並べ替えた共有設定（同じ <c>Tag</c>）がある場合は、利用者の並びを優先する。
+    /// 表示・非表示は変えない（<see cref="ShowRepresentativeTab"/> などが決める）。
+    /// </remarks>
+    public IReadOnlyList<string> TabOrder
+    {
+        get => _tabOrder;
+        set
+        {
+            var next = value ?? [];
+            if (_tabOrder.SequenceEqual(next, StringComparer.Ordinal))
+            {
+                return;
+            }
+
+            _tabOrder = (string[])[.. next];
+            RefreshOpenList();
+        }
+    }
+
+    /// <summary>一覧のタブの行の右端に設定タブ（歯車ボタン）を表示するかどうかを取得または設定する。</summary>
+    /// <value>表示する場合は true（既定）。</value>
+    /// <remarks>false の場合は歯車ボタンを出さず、利用者は設定タブを開けない（タブの幅の計算からも歯車ボタンの幅を除く）。</remarks>
+    public bool ShowSettingsTab
+    {
+        get => _showSettingsTab;
+        set
+        {
+            if (_showSettingsTab == value)
+            {
+                return;
+            }
+
+            _showSettingsTab = value;
+            if (!value)
+            {
+                _settingsOpen = false;
+            }
+
+            RefreshOpenList();
+        }
+    }
+
+    /// <summary>設定タブで行のドラッグによる並べ替えを許可するかどうかを取得または設定する。</summary>
+    /// <value>許可する場合は true（既定）。</value>
+    /// <remarks>false の場合は並べ替えのつまみ（≡）を出さず、チェック ボックスによる表示・非表示の切り替えだけを使えるようにする。</remarks>
+    public bool AllowTabReorder
+    {
+        get => _allowTabReorder;
+        set
+        {
+            if (_allowTabReorder == value)
+            {
+                return;
+            }
+
+            _allowTabReorder = value;
+            RefreshOpenList();
+        }
+    }
+
     /// <summary>選択中のテーマの色の識別子を取得または設定する（例: <c>背景</c>）。</summary>
     /// <value>テーマの色を選んでいるときの識別子。 色名・カラーコードを選んでいるときは null。</value>
     /// <remarks>
@@ -881,11 +1006,22 @@ public sealed partial class ColorSelectorControl : UserControl
         => ColorSelectorPresenter.ResolveCustomNameValue(text, CustomTabs);
 
     /// <summary>一覧に出すタブ（題名・識別子・■ の列数・並べる項目）を作る。</summary>
-    /// <returns>表示するタブ。 中身の無いタブは含めない。</returns>
+    /// <returns>表示するタブ。 中身の無いタブは含めない。 利用者が非表示にしたタブと利用者の並び順を反映する。</returns>
     /// <remarks>
-    /// <b>表示の設定と中身を 1 か所で決める</b>: タブの有無と一覧の項目が食い違わない（空のタブを出さない）。
+    /// <b>表示の設定と中身を 1 か所で決める</b>: タブの有無と一覧の項目が食い違わない（空のタブを出さない）。<br/>
+    /// <b>利用可能なタブへ利用者の設定を合わせる</b>: 表示の設定を変えた・カスタム タブを差し替えたときに、
+    /// 消えたタブの設定を取り除き、新しいタブを表示として加える。
     /// </remarks>
     internal List<ColorSelectorTabSpec> CreateTabs()
+    {
+        var available = CreateAvailableTabs();
+        _tabSettings = ResolveTabSettings(available);
+        return [.. _tabSettings.Apply(available, _tabOrder)];
+    }
+
+    /// <summary>利用可能なタブ（利用者の表示・非表示と並び順を当てる前のタブ）を作る。</summary>
+    /// <returns>表示の設定と中身から作ったタブ。 中身の無いタブは含めない。</returns>
+    private List<ColorSelectorTabSpec> CreateAvailableTabs()
         => [.. ColorSelectorPresenter.CreateTabs(
             ShowCustomTabs,
             ShowThemeColorTab,
@@ -952,7 +1088,15 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns>一覧の中身。表示できるタブが無い場合は null。</returns>
     private FrameworkElement? CreateListPopupContent(PopupHost hostPopup)
     {
-        var tabs = CreateTabs();
+        // 設定タブ（歯車ボタンから開くタブ）には非表示のタブも並べるため、利用可能なタブと表示するタブを分けて作る
+        if (!_showSettingsTab)
+        {
+            _settingsOpen = false;
+        }
+
+        var availableTabs = CreateAvailableTabs();
+        _tabSettings = ResolveTabSettings(availableTabs);
+        var tabs = new List<ColorSelectorTabSpec>(_tabSettings.Apply(availableTabs, _tabOrder));
         if (tabs.Count == 0)
         {
             return null;
@@ -962,16 +1106,20 @@ public sealed partial class ColorSelectorControl : UserControl
 
         // 一覧の幅は**開く前に決める**（枠・タブの行・中身のうち最も広いもの）。
         // 決めずに置くとタブの行だけが広がり、スクロール バーがポップアップの途中に出る。 コントロールの幅は含めない。
-        var width = ColorSelectorLayoutMath.ResolvePopupWidth(ActualWidth, showTabStrip, tabs, MeasureWidestTabContent(tabs), MeasureTabTitle, TabMinimumWidth, ColorSelectorMetrics.TabSpacing);
+        var width = ColorSelectorLayoutMath.ResolvePopupWidth(ActualWidth, showTabStrip, tabs, MeasureWidestTabContent(tabs), MeasureTabTitle, TabMinimumWidth, ColorSelectorMetrics.TabSpacing, SettingsTrailingWidth);
 
-        // 表示中のタブへ一覧の幅を均等割りする
-        var tabStrip = CreateTabStrip(tabs, width);
+        // 表示中のタブへ一覧の幅を均等割りする（右端に設定の歯車ボタンを置く）
+        var tabStrip = CreateTabStrip(tabs, width, out var settingsButton);
         var viewModeSegment = CreateViewModeSegment(out var listViewButton, out var swatchViewButton);
         var body = new Grid { MinWidth = width };
         var panel = new StackPanel { Spacing = 6 };
 
         var tabButtons = new List<ToggleButton>(tabs.Count);
         var slots = new List<Grid>(tabs.Count);
+
+        // 設定タブ（歯車ボタンから開くタブ）の入れ物。 中身は表示するときに作る
+        var settingsSlot = new Grid { Visibility = Visibility.Collapsed };
+        body.Children.Add(settingsSlot);
         for (var i = 0; i < tabs.Count; i++)
         {
             var index = i;
@@ -987,6 +1135,15 @@ public sealed partial class ColorSelectorControl : UserControl
             slots.Add(slot);
             body.Children.Add(slot);
         }
+
+        // タブの右端に設定の歯車ボタンを置く（表示しない場合は列も加えない）
+        if (_showSettingsTab)
+        {
+            Grid.SetColumn(settingsButton, tabs.Count);
+            tabStrip.Children.Add(settingsButton);
+        }
+
+        settingsButton.Click += (_, _) => ApplySettings();
 
         if (showTabStrip)
         {
@@ -1004,12 +1161,45 @@ public sealed partial class ColorSelectorControl : UserControl
         listViewButton.Click += (_, _) => ApplyViewMode(ColorSelectorViewMode.List);
         swatchViewButton.Click += (_, _) => ApplyViewMode(ColorSelectorViewMode.SwatchGrid);
 
-        var lastIndex = tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
-        ApplyTab(lastIndex >= 0 ? lastIndex : 0);
+        if (_settingsOpen && _showSettingsTab)
+        {
+            ApplySettings();
+        }
+        else
+        {
+            var lastIndex = tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
+            ApplyTab(lastIndex >= 0 ? lastIndex : 0);
+        }
+
         return panel;
+
+        void ApplySettings()
+        {
+            if (!_showSettingsTab)
+            {
+                return;
+            }
+
+            _settingsOpen = true;
+            for (var i = 0; i < tabButtons.Count; i++)
+            {
+                tabButtons[i].IsChecked = false;
+                slots[i].Visibility = Visibility.Collapsed;
+            }
+
+            settingsSlot.Children.Clear();
+            settingsSlot.Children.Add(CreateSettingsView(availableTabs, width));
+            settingsSlot.Visibility = Visibility.Visible;
+            settingsButton.IsChecked = true;
+            viewModeSegment.Visibility = Visibility.Collapsed;
+        }
 
         void ApplyTab(int index)
         {
+            _settingsOpen = false;
+            settingsButton.IsChecked = false;
+            settingsSlot.Visibility = Visibility.Collapsed;
+
             if (tabs[index].IsPicker)
             {
                 var representative = tabs.FindIndex(static tab => !tab.IsPicker);
@@ -1345,6 +1535,265 @@ public sealed partial class ColorSelectorControl : UserControl
     }
 
 
+    /// <summary>設定タブ（タブの表示と並び順の設定）の中身を作る。</summary>
+    /// <param name="availableTabs">利用可能なタブ（非表示のタブも含む。 題名の出所）。</param>
+    /// <param name="width">一覧の幅（DIP）。</param>
+    /// <returns>設定タブの中身（タブごとのチェック ボックスとドラッグのつまみを並べたもの）。</returns>
+    /// <remarks>
+    /// <b>行の並びがそのままタブの並び順になる</b>: 非表示のタブも並びに残るため、隠したタブの位置も保たれる。<br/>
+    /// <b>ドラッグは行の左端のつまみだけで始まる</b>: チェック ボックスや題名の操作と取り合わない。<br/>
+    /// <b>並び順はドラッグを離したときに確定する</b>: 移動中は行を入れ替えて見せ、離したときにタブの行を作り直す。<br/>
+    /// <b>行の付け替えでポインターのキャプチャが外れる</b>: 付け替えの間はドラッグを終えず、付け替えた後でキャプチャを取り直す。
+    /// </remarks>
+    private FrameworkElement CreateSettingsView(IReadOnlyList<ColorSelectorTabSpec> availableTabs, double width)
+    {
+        var titles = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var tab in availableTabs)
+        {
+            titles.TryAdd(tab.Key, tab.Title);
+        }
+
+        var rows = new StackPanel
+        {
+            Spacing = SettingsRowSpacing,
+            Width = width,
+        };
+
+        var entries = _tabSettings.Entries.Where(entry => titles.ContainsKey(entry.Key)).ToList();
+        var order = entries.Select(static entry => entry.Key).ToList();
+        var stride = SettingsRowHeight + SettingsRowSpacing;
+
+        // ドラッグ中の状態（行のつまみの操作で共有する）
+        var dragIndex = -1;
+        var dragging = false;
+        var startY = 0.0;
+        var reordering = false;
+        Border? draggedRow = null;
+
+        foreach (var entry in entries)
+        {
+            var key = entry.Key;
+            Border? grip = null;
+            if (_allowTabReorder)
+            {
+                grip = new Border
+                {
+                    Background = new SolidColorBrush(Colors.Transparent),
+                    Padding = new Thickness(4, 0, 4, 0),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Child = new TextBlock
+                    {
+                        Text = "≡",
+                        FontSize = CategoryTabFontSize,
+                        VerticalAlignment = VerticalAlignment.Center,
+                    },
+                };
+            }
+
+            var check = new CheckBox
+            {
+                IsChecked = entry.IsVisible,
+                Content = titles[key],
+                FontSize = CategoryTabFontSize,
+                MinWidth = 0,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            check.Click += (_, _) => SetTabVisible(key, check.IsChecked == true);
+
+            // 題名はチェック ボックスのラベルが 1 つだけ出す（別の TextBlock を並べると二重になる）。
+            // 並べ替えを使わない場合はつまみを置かない
+            var rowContent = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 4,
+            };
+            if (grip is not null)
+            {
+                rowContent.Children.Add(grip);
+            }
+
+            rowContent.Children.Add(check);
+
+            var row = new Border
+            {
+                Height = SettingsRowHeight,
+                Background = new SolidColorBrush(Colors.Transparent),
+                Child = rowContent,
+            };
+            rows.Children.Add(row);
+
+            if (grip is null)
+            {
+                continue;
+            }
+
+            grip.PointerPressed += (_, e) =>
+            {
+                if (!e.GetCurrentPoint(grip).Properties.IsLeftButtonPressed)
+                {
+                    return;
+                }
+
+                dragIndex = order.IndexOf(key);
+                if (dragIndex < 0)
+                {
+                    return;
+                }
+
+                draggedRow = row;
+                startY = e.GetCurrentPoint(rows).Position.Y;
+                dragging = false;
+                grip.CapturePointer(e.Pointer);
+                e.Handled = true;
+            };
+            grip.PointerMoved += (_, e) =>
+            {
+                if (dragIndex < 0 || draggedRow is null)
+                {
+                    return;
+                }
+
+                var y = e.GetCurrentPoint(rows).Position.Y;
+                if (!dragging)
+                {
+                    if (Math.Abs(y - startY) < SettingsDragThreshold)
+                    {
+                        return;
+                    }
+
+                    dragging = true;
+                    draggedRow.Opacity = 0.6;
+                }
+
+                var target = Math.Clamp((int)Math.Floor(y / stride), 0, order.Count - 1);
+                if (target == dragIndex)
+                {
+                    return;
+                }
+
+                var movedKey = order[dragIndex];
+                order.RemoveAt(dragIndex);
+                order.Insert(target, movedKey);
+
+                // 行を別の位置へ付け替えるとキャプチャが外れる（PointerCaptureLost が届く）。
+                // 付け替えの間はドラッグを終えず、付け替えた後でキャプチャを取り直す
+                reordering = true;
+                try
+                {
+                    rows.Children.RemoveAt(dragIndex);
+                    rows.Children.Insert(target, draggedRow);
+                }
+                finally
+                {
+                    reordering = false;
+                }
+
+                dragIndex = target;
+                grip.CapturePointer(e.Pointer);
+            };
+            grip.PointerReleased += (_, e) =>
+            {
+                if (dragIndex < 0)
+                {
+                    return;
+                }
+
+                var moved = dragging;
+                dragIndex = -1;
+                dragging = false;
+                grip.ReleasePointerCapture(e.Pointer);
+                row.Opacity = 1;
+                e.Handled = true;
+                if (moved)
+                {
+                    ApplyTabOrder(order);
+                }
+            };
+            grip.PointerCaptureLost += (_, _) =>
+            {
+                if (reordering)
+                {
+                    return;
+                }
+
+                dragIndex = -1;
+                dragging = false;
+                row.Opacity = 1;
+            };
+        }
+
+        return rows;
+    }
+
+    /// <summary>タブの表示・非表示を変えて一覧を作り直す（設定タブを表示したまま）。</summary>
+    /// <param name="key">タブの識別子。</param>
+    /// <param name="isVisible">表示する場合は <see langword="true"/>。</param>
+    /// <remarks>
+    /// <b>共有する生の設定を更新する</b>: <c>Tag</c> がある場合は共有ストア（タグごと）を更新し、
+    /// 同じ <c>Tag</c> の他のコントロールへ通知する。 自分の利用可能なタブだけで正規化した結果は書き戻さない。<br/>
+    /// <b>最後の色を選べるタブは隠せない</b>: 変更できない場合は元の状態へ戻すため作り直す。
+    /// </remarks>
+    private void SetTabVisible(string key, bool isVisible)
+    {
+        var availableTabs = CreateAvailableTabs();
+        var raw = RawTabSettings;
+        var next = raw.WithVisibility(key, isVisible, availableTabs);
+        if (!ReferenceEquals(next, raw))
+        {
+            var before = raw.Normalize(availableTabs, _tabOrder);
+            var after = next.Normalize(availableTabs, _tabOrder);
+            if (!string.Equals(before.ToString(), after.ToString(), StringComparison.Ordinal))
+            {
+                _log.LogSettingChanged("TabSettings", before.ToString(), after.ToString());
+            }
+
+            _changingOwnTabSettings = true;
+            try
+            {
+                SetRawTabSettings(next);
+            }
+            finally
+            {
+                _changingOwnTabSettings = false;
+            }
+        }
+
+        RefreshOpenList();
+    }
+
+    /// <summary>設定タブの行の並び順をタブの並び順へ反映し、一覧を作り直す（設定タブを表示したまま）。</summary>
+    /// <param name="orderedKeys">並べ替え後のタブの識別子の並び。</param>
+    private void ApplyTabOrder(IReadOnlyList<string> orderedKeys)
+    {
+        var availableTabs = CreateAvailableTabs();
+        var raw = RawTabSettings;
+        var next = raw.WithOrder(orderedKeys, availableTabs);
+        if (ReferenceEquals(next, raw))
+        {
+            return;
+        }
+
+        var before = raw.Normalize(availableTabs, _tabOrder);
+        var after = next.Normalize(availableTabs, _tabOrder);
+        if (string.Equals(before.ToString(), after.ToString(), StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _log.LogSettingChanged("TabSettings", before.ToString(), after.ToString());
+        _changingOwnTabSettings = true;
+        try
+        {
+            SetRawTabSettings(next);
+        }
+        finally
+        {
+            _changingOwnTabSettings = false;
+        }
+
+        RefreshOpenList();
+    }
+
     /// <summary>一覧のタブを切り替えるタブを作る。</summary>
     /// <param name="text">タブの文言。</param>
     /// <returns>タブ（<see cref="ToggleButton"/>）。</returns>
@@ -1369,26 +1818,63 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>タブの高さ（DIP。 他の UI と同じサイズ感にそろえる）。</summary>
     private const double CategoryTabHeight = 22;
 
-    /// <summary>タブの行を作る（表示幅へ均等割りする）。</summary>
+    /// <summary>タブの行を作る（表示幅へ均等割りし、右端に設定の歯車ボタンを置く）。</summary>
     /// <param name="tabs">並べるタブ。</param>
     /// <param name="width">一覧の幅（DIP）。</param>
+    /// <param name="settingsButton">右端に置いた設定（歯車）ボタン。</param>
     /// <returns>タブの行。</returns>
     /// <remarks>
-    /// <b>表示中のタブだけを均等割りする</b>: 非表示タブを含めず、残りの幅へ配分する。
+    /// <b>表示中のタブだけを均等割りする</b>: 非表示タブを含めず、残りの幅へ配分する。<br/>
+    /// <b>歯車ボタンの幅はタブへ配らない</b>: 右端に固定の幅で置く。
     /// </remarks>
-    private static Grid CreateTabStrip(IReadOnlyList<ColorSelectorTabSpec> tabs, double width)
+    private Grid CreateTabStrip(IReadOnlyList<ColorSelectorTabSpec> tabs, double width, out ToggleButton settingsButton)
     {
         var strip = new Grid
         {
             ColumnSpacing = TabSpacing,
             Width = width,
         };
-        var widths = ColorSelectorLayoutMath.ResolveTabColumnWidths(tabs, width, MeasureTabTitle, TabMinimumWidth, ColorSelectorMetrics.TabSpacing);
+        var widths = ColorSelectorLayoutMath.ResolveTabColumnWidths(tabs, width, MeasureTabTitle, TabMinimumWidth, ColorSelectorMetrics.TabSpacing, SettingsTrailingWidth);
         for (var i = 0; i < widths.Count; i++)
         {
             strip.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(widths[i], GridUnitType.Pixel) });
         }
+
+        settingsButton = CreateSettingsButton();
+        if (_showSettingsTab)
+        {
+            strip.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(SettingsButtonWidth, GridUnitType.Pixel) });
+        }
+
         return strip;
+    }
+
+    /// <summary>タブの行の右端に置く設定（歯車）ボタンを作る。</summary>
+    /// <returns>設定タブを開くボタン。</returns>
+    /// <remarks>押すと一覧の本文が設定タブ（タブの表示と並び順の設定）へ切り替わる。</remarks>
+    private static ToggleButton CreateSettingsButton()
+    {
+        var button = new ToggleButton
+        {
+            Content = new TextBlock
+            {
+                Text = "⚙",
+                FontSize = CategoryTabFontSize,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            },
+            Padding = new Thickness(0),
+            Width = SettingsButtonWidth,
+            MinWidth = SettingsButtonWidth,
+            Height = CategoryTabHeight,
+            MinHeight = CategoryTabHeight,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            IsChecked = false,
+        };
+        ToolTipService.SetToolTip(button, "タブの表示と並び順");
+        return button;
     }
 
     /// <summary>リストと色の四角の格子を切り替えるセグメントを作る。</summary>
@@ -1594,6 +2080,86 @@ public sealed partial class ColorSelectorControl : UserControl
         _listPopup.ShowAt(_combo);
     }
 
+    /// <summary><c>Tag</c> が変わったときの処理（共有設定の購読を張り直し、一覧を作り直す）。</summary>
+    private void OnTagPropertyChanged()
+    {
+        EnsureTabSettingsSubscription();
+        RefreshOpenList();
+    }
+
+    /// <summary><c>Tag</c> に合わせて共有設定の購読を張り直す。</summary>
+    /// <remarks>
+    /// <b><c>Tag</c> が <see langword="null"/> の場合は共有しない</b>: インスタンス固有の設定（<c>_localTabSettings</c>）を使う。<br/>
+    /// <b>購読は購読者を弱参照で保持する</b>: コントロールの破棄を妨げない。
+    /// </remarks>
+    private void EnsureTabSettingsSubscription()
+    {
+        var tag = Tag;
+        if (Equals(_subscribedTabTag, tag))
+        {
+            return;
+        }
+
+        _tabSettingsSubscription?.Dispose();
+        _tabSettingsSubscription = null;
+        _subscribedTabTag = tag;
+        if (tag is not null)
+        {
+            _tabSettingsSubscription = ColorSelectorTabSettingsStore.Subscribe(
+                tag,
+                this,
+                static (owner, _) => ((ColorSelectorControl)owner).OnSharedTabSettingsChanged());
+        }
+    }
+
+    /// <summary>同じ <c>Tag</c> の別のコントロールが共有設定を変えたときに一覧を作り直す。</summary>
+    private void OnSharedTabSettingsChanged()
+    {
+        if (_changingOwnTabSettings)
+        {
+            return;
+        }
+
+        if (DispatcherQueue.HasThreadAccess)
+        {
+            RefreshOpenList();
+        }
+        else
+        {
+            _ = DispatcherQueue.TryEnqueue(RefreshOpenList);
+        }
+    }
+
+    /// <summary>共有する生のタブ設定（<c>Tag</c> があれば共有ストア、無ければインスタンス固有）を取得する。</summary>
+    private ColorSelectorTabSettings RawTabSettings
+        => Tag is { } tag ? ColorSelectorTabSettingsStore.Get(tag) : _localTabSettings;
+
+    /// <summary>共有する生のタブ設定を書き込む。</summary>
+    /// <param name="settings">書き込む設定。</param>
+    private void SetRawTabSettings(ColorSelectorTabSettings settings)
+    {
+        if (Tag is { } tag)
+        {
+            ColorSelectorTabSettingsStore.Set(tag, settings);
+        }
+        else
+        {
+            _localTabSettings = settings;
+        }
+    }
+
+    /// <summary>利用可能なタブ・API の基準の並び・共有設定から、このコントロールの実効設定を求める。</summary>
+    /// <param name="availableTabs">利用可能なタブ。</param>
+    /// <returns>正規化した実効設定。</returns>
+    private ColorSelectorTabSettings ResolveTabSettings(IReadOnlyList<ColorSelectorTabSpec> availableTabs)
+    {
+        EnsureTabSettingsSubscription();
+        return RawTabSettings.Normalize(availableTabs, _tabOrder);
+    }
+
+    /// <summary>一覧の右端に置く歯車ボタンの幅（DIP。 歯車ボタンを出さない場合は 0）。</summary>
+    private double SettingsTrailingWidth => _showSettingsTab ? SettingsButtonWidth : 0;
+
     /// <summary>タブの表示設定を変えたときに一覧を作り直す（開いていれば開き直す）。</summary>
     /// <remarks>
     /// 中身は開いたときに一度だけ作り、開いていない間は保持する。 設定を変えたら保持を捨て、
@@ -1602,20 +2168,31 @@ public sealed partial class ColorSelectorControl : UserControl
     private void RefreshOpenList()
     {
         var wasOpen = _listPopup.IsOpen;
-        if (wasOpen)
+
+        // 設定タブの表示は作り直しの間も保つ（Closed が作り直しの後に遅れて届いても解除しない）
+        _refreshingOpenList = true;
+        try
         {
-            _listPopup.Hide();
+            if (wasOpen)
+            {
+                _listPopup.Hide();
+            }
+
+            _listPopup.Content = null;
+
+            if (!wasOpen)
+            {
+                _settingsOpen = false;
+                return;
+            }
+
+            _listPopup.Content = CreateListPopupContent(_listPopup);
+            _listPopup.ShowAt(_combo);
         }
-
-        _listPopup.Content = null;
-
-        if (!wasOpen)
+        finally
         {
-            return;
+            _refreshingOpenList = false;
         }
-
-        _listPopup.Content = CreateListPopupContent(_listPopup);
-        _listPopup.ShowAt(_combo);
     }
 
     /// <summary>入力欄の文字を、現在色の四角の右から始まるように寄せる。</summary>
@@ -2035,24 +2612,24 @@ public sealed partial class ColorSelectorControl : UserControl
     private static Windows.UI.Color ToWinUIColor(DrawingColor color)
         => Windows.UI.Color.FromArgb(color.A, color.R, color.G, color.B);
 
-    /// <summary>ポップアップと枠線を一体として再利用するホスト。</summary>
     /// <summary>ポップアップの表示位置（アンカーの左端からの相対オフセット）を求める。</summary>
     /// <param name="anchorX">アンカーの左端の位置（ウィンドウ内 DIP）。</param>
     /// <param name="anchorY">アンカーの上端の位置（ウィンドウ内 DIP）。</param>
     /// <param name="anchorHeight">アンカーの高さ（DIP）。</param>
     /// <param name="popupHeight">ポップアップの高さ（DIP）。</param>
-    /// <param name="rootHeight">親ウィンドウの高さ（DIP）。</param>
+    /// <param name="visibleTop">画面の作業領域の上端（ウィンドウ内 DIP。 ウィンドウが画面の上端より上へ出ていれば負になる）。</param>
+    /// <param name="visibleBottom">画面の作業領域の下端（ウィンドウ内 DIP）。</param>
     /// <returns>横と縦のオフセット（DIP）。 横はアンカーの左端にそろえ、はみ出しも切り詰めない。</returns>
     /// <remarks>
-    /// <b>親ウィンドウの外へはみ出してよい</b>: 縦はアンカーの下へ出す。 下がウィンドウに収まらず
+    /// <b>親ウィンドウの外へはみ出してよい</b>: 縦はアンカーの下へ出す。 下が画面の作業領域に収まらず
     /// 上に収まる場合だけ上へ反転し、どちらにも収まらない場合も切り詰めずに下へ出す。
     /// </remarks>
     internal static (double HorizontalOffset, double VerticalOffset) ResolvePopupOffset(
-        double anchorX, double anchorY, double anchorHeight, double popupHeight, double rootHeight)
+        double anchorX, double anchorY, double anchorHeight, double popupHeight, double visibleTop, double visibleBottom)
     {
         var below = anchorY + anchorHeight;
         var above = anchorY - popupHeight;
-        var verticalOffset = below + popupHeight > rootHeight && above >= 0
+        var verticalOffset = below + popupHeight > visibleBottom && above >= visibleTop
             ? above
             : below;
         return (anchorX, verticalOffset);
@@ -2131,14 +2708,51 @@ public sealed partial class ColorSelectorControl : UserControl
                 var transform = anchor.TransformToVisual(root.Content);
                 var point = transform.TransformPoint(new Windows.Foundation.Point(0, 0));
                 var height = Border.DesiredSize.Height;
+
+                // 反転の判定は画面の作業領域で行う（親ウィンドウの高さで判定すると、画面の下端に寄せた
+                // ウィンドウで一覧が画面の外へ出る。 上に収まらないときは切り詰めずに下へ出す）
+                var visibleTop = 0.0;
+                var visibleBottom = root.Size.Height;
+                if (TryResolveWorkAreaInRoot(root, out var workTop, out var workBottom))
+                {
+                    visibleTop = workTop;
+                    visibleBottom = workBottom;
+                }
+
                 var (horizontalOffset, verticalOffset) = ResolvePopupOffset(
-                    point.X, point.Y, anchor.ActualHeight, height, root.Size.Height);
+                    point.X, point.Y, anchor.ActualHeight, height, visibleTop, visibleBottom);
 
                 Popup.HorizontalOffset = horizontalOffset;
                 Popup.VerticalOffset = verticalOffset;
             }
 
             Popup.IsOpen = true;
+        }
+
+        /// <summary>モニターの作業領域を XAML ルート内の DIP の縦範囲へ写す。</summary>
+        /// <param name="root">XAML のルート。</param>
+        /// <param name="top">作業領域の上端（ルート内 DIP）。</param>
+        /// <param name="bottom">作業領域の下端（ルート内 DIP）。</param>
+        /// <returns>写せた場合は true。 ウィンドウを特定できない場合は false（呼び出し側は親ウィンドウの範囲を使う）。</returns>
+        private static bool TryResolveWorkAreaInRoot(XamlRoot root, out double top, out double bottom)
+        {
+            top = 0;
+            bottom = 0;
+            var handle = Microsoft.UI.Win32Interop.GetWindowFromWindowId(root.ContentIslandEnvironment.AppWindowId);
+            if (handle == IntPtr.Zero || WinMonitorWorkArea.GetWorkArea(handle) is not { } area)
+            {
+                return false;
+            }
+
+            if (!new WinWindowService().TryClientToScreen(EsWindow.FromHandle(handle), new EsPointInt(0, 0), out var client))
+            {
+                return false;
+            }
+
+            var scale = root.RasterizationScale > 0 ? root.RasterizationScale : 1.0;
+            top = (area.Y - client.Y) / scale;
+            bottom = (area.Y + area.Height - client.Y) / scale;
+            return true;
         }
     }
 }

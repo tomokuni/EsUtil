@@ -21,13 +21,13 @@ public static class ColorSelectorPresenter
     private const string PickerTitle = "Picker";
 
     /// <summary>一覧に並べるタブの識別子の接頭辞（カスタム タブ）。</summary>
-    private const string CustomKeyPrefix = "custom:";
+    private const string CustomKeyPrefix = ColorSelectorTabKeys.CustomPrefix;
 
     private static readonly IReadOnlyList<IReadOnlyList<ColorSelectorItem>> s_representativeRows = CreateRepresentativeRowsCore();
     private static readonly ColorSelectorItem[] s_representativeItems = [.. s_representativeRows.SelectMany(static row => row)];
     private static readonly IReadOnlyList<ColorSelectorItem> s_namedItemsByHue = CreateNamedItems(ColorSortMode.ByHue);
     private static readonly IReadOnlyList<ColorSelectorItem> s_namedItemsByName = CreateNamedItems(ColorSortMode.ByName);
-    private static readonly ColorSelectorTabSpec s_pickerTab = new(PickerTitle, "picker", 0, [], IsPicker: true);
+    private static readonly ColorSelectorTabSpec s_pickerTab = new(PickerTitle, ColorSelectorTabKeys.Picker, 0, [], IsPicker: true);
 
     /// <summary>代表色の行ごとの共有項目を作る。</summary>
     /// <returns>代表色の行ごとの共有項目。</returns>
@@ -167,7 +167,7 @@ public static class ColorSelectorPresenter
         {
             var gridColumns = s_representativeRows.Max(static row => row.Count);
             var columns = representativeViewMode == ColorSelectorViewMode.SwatchGrid ? gridColumns : 0;
-            tabs.Add(new ColorSelectorTabSpec(RepresentativeTitle, "representative", columns, s_representativeItems, Rows: s_representativeRows));
+            tabs.Add(new ColorSelectorTabSpec(RepresentativeTitle, ColorSelectorTabKeys.Representative, columns, s_representativeItems, Rows: s_representativeRows));
         }
 
         if (showNamedColorTab)
@@ -176,7 +176,7 @@ public static class ColorSelectorPresenter
             if (named.Count > 0)
             {
                 var columns = namedViewMode == ColorSelectorViewMode.SwatchGrid ? ColorSelectorMetrics.TileSwatchColumns : 0;
-                tabs.Add(new ColorSelectorTabSpec(NamedTitle, "named", columns, named));
+                tabs.Add(new ColorSelectorTabSpec(NamedTitle, ColorSelectorTabKeys.Named, columns, named));
             }
         }
 
@@ -185,7 +185,7 @@ public static class ColorSelectorPresenter
             var theme = items.Where(static item => item.Category == ColorSelectorCategory.Theme).ToList();
             if (theme.Count > 0)
             {
-                tabs.Add(new ColorSelectorTabSpec(ThemeTitle, "theme", 0, theme));
+                tabs.Add(new ColorSelectorTabSpec(ThemeTitle, ColorSelectorTabKeys.Theme, 0, theme));
             }
         }
 

@@ -14,6 +14,7 @@
 
 ### 追加
 
+- **色選択のタブの表示・非表示と並び順を利用者が設定できるようにしました**（AvaloniaUI / MewUI / WinUI 3）。 タブの行の右端に歯車ボタンを置き、押すと設定タブが開きます。 設定タブでは各タブ（カスタム タブを含む）の表示・非表示をチェック ボックスで切り替え、行の左端のつまみのドラッグで並び順を変更でき、並び順は一覧のタブへ反映されます。 最後の色を選べるタブは非表示にできません（Picker だけになると一覧を開けず、設定タブへ戻れなくなるため）。 設定は同じ `Tag` を持つコントロールでは同じプロセス内で共有し、`Tag` が null の場合はインスタンス固有です（永続化しません）。 タブの構成は API でも指定できます。 基準の並び順は `TabOrder`（識別子は `ColorSelectorTabKeys`）、設定タブ（歯車ボタン）の表示は `ShowSettingsTab`、設定タブ内のドラッグ並べ替えの許可は `AllowTabReorder` です。 利用者が設定できるのは API が指定した範囲内で、利用者が並べ替えた並びは API の基準の並びより優先します。 `EsUtil.Feature.ColorSelector.Core` へ `ColorSelectorTabSettings` / `ColorSelectorTabSetting`、`ColorSelectorTabSettingsStore`、`ColorSelectorTabKeys`、`ColorSelectorMetrics.TabSettingsButtonWidth`、`ColorSelectorLayoutMath` の右端のボタン幅（`trailingWidth`）を追加しました。
 - **`EsUtil.Feature.ColorSelector.Core` を追加しました**。 一覧のタブ構成・表示テキスト・適用計画・レイアウト計算・テーマの色の共通カタログを単一所有し、AvaloniaUI / MewUI / WinUI 3 の色選択コントロールが共有します。
 
 ### 変更
@@ -21,6 +22,13 @@
 - **色選択コントロールの重複したロジックを削除しました**。 AvaloniaUI / MewUI / WinUI 3 は、タブ構成・表示テキスト・適用計画・レイアウト計算を `EsUtil.Feature.ColorSelector.Core` へ委譲し、フレームワーク固有の入力・描画・テーマ解決だけを持ちます。 テーマの色の並びは `ColorSelectorThemeColors.CommonKeys` を共通の並びとして、UI 固有の色を後ろへ足します。
 - **色選択の一覧（ポップアップ／フライアウト）が親ウィンドウの外へはみ出して表示できるようにしました**。 AvaloniaUI は `FlyoutPresenter` の `MaxWidth` を外し（`FlyoutThemeMaxWidth` による上限を撤廃）、MewUI はオーナー ウィンドウのクライアント幅に合わせる上限（`PopupMaxWidth`）を撤廃、WinUI 3 は `Popup.ShouldConstrainToRootBounds = false` で専用のトップレベル HWND に表示するようにしました（はみ出す場合も位置を切り詰めません）。
 - **色選択のテストを拡充しました**。 `EsUtil.Feature.ColorSelector.Core` の単体テストでタブ・表示テキスト・レイアウト計算の境界値と例外を網羅し、WinUI 3 はポップアップの位置計算（はみ出し・反転）を単体テストで検証、AvaloniaUI は狭いウィンドウでの一覧幅とログ（一覧表示・色確定・ピッカー閉鎖）をヘッドレス UI テストで検証します。 親ウィンドウの外へのはみ出し表示は 3 UI の手動確認書にも項目を追加しました。
+- **MewUI の色選択コントロールに UI 操作テスト（`EsUtil.Ui.MewUI.ColorSelector.UiTests`）を追加しました**。 設定タブのつまみのドラッグによる並び替えを、実際のウィンドウとマウス入力の模擬で検証します（`uitests/`・`Category=UI`。 既定の検証では除外し、`verify.ps1 -UiTests` で実行）。 ウィンドウを開かずに検証できる設定タブの開閉・チェック ボックスによる表示切替は `tests/`（UnitTest）へ追加し、既定の検証で実行します。 AvaloniaUI のヘッドレス UI 操作テストには、設定タブを開いている間に通常のタブを選ぶと設定タブが閉じる検証を追加しました。 MewUI の UI 操作テストでは、つまみのドラッグで並び替えた後に通常のタブを押すと設定タブが閉じてそのタブが選ばれることも検証します。
+- **色選択のサンプル アプリ（AvaloniaUI / MewUI / WinUI 3）にウィンドウ操作と 20 列の格子タブを追加しました**。 サンプル設定の「ウィンドウの大きさ」（既定 1400×900 / 狭い 600×520 / 低い 1400×520）と「ウィンドウの位置」（既定 / 画面の右下へ寄せる）で、一覧の配置・幅・反転を実画面で確かめられます。 プロパティ設定には「20 列の格子タブを追加」を追加しました（20 列 × 3 行の色の四角を持つカスタム タブを `CustomTabs` へ設定します）。 狭いウィンドウでは右の内容を横スクロールして入力欄の右端（展開ボタン）へ届くようにしました。
+
+### 修正
+
+- **色選択の設定タブで行をドラッグして並び替えるとき、行の付け替えでポインター／マウスのキャプチャが外れて並び順が確定されない問題を修正しました**（AvaloniaUI / MewUI / WinUI 3）。 付け替えの間はドラッグを終えず、付け替えた後でキャプチャを取り直します。 AvaloniaUI のヘッドレス UI テストで、つまみのドラッグにより行が入れ替わりタブの並び順が確定することを検証します。
+- **WinUI 3 の色選択の一覧が画面の下端に寄せたウィンドウで画面の外へ切れる問題を修正しました**。 一覧の反転の判定を親ウィンドウの高さから**モニターの作業領域**（`WinMonitorWorkArea.GetWorkArea` と `TryClientToScreen` で XAML ルート内の DIP へ写す）へ変更し、下に収まらず上に収まる場合は上へ反転、どちらにも収まらない場合は切り詰めずに下へ出すようにしました。 `ResolvePopupOffset` のテストへ作業領域を基準にした境界値を追加しました。
 
 ## 0.13.3（2026-12-15）
 

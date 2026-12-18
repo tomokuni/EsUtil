@@ -29,15 +29,18 @@ public static class ColorSelectorLayoutMath
     /// <param name="measureTabTitle">題名の幅（DIP）を測る関数。 null の場合は文字数から近似する。</param>
     /// <param name="minimumTabWidth">タブ 1 つ分の最小幅（DIP）。</param>
     /// <param name="tabSpacing">タブとタブの間の余白（DIP）。</param>
+    /// <param name="trailingWidth">タブの右端に置くボタンの幅（DIP。 0 の場合は置かない）。</param>
     /// <returns>幅（DIP）。</returns>
     /// <remarks>
-    /// <b>各タブは最小幅を下回らない</b>: それを超える長いカスタム題名は実寸（Fit 幅）へ広げる。
+    /// <b>各タブは最小幅を下回らない</b>: それを超える長いカスタム題名は実寸（Fit 幅）へ広げる。<br/>
+    /// <b>右端のボタンの幅も含める</b>: タブが 1 つも無い場合は 0 を返す（行そのものを出さない）。
     /// </remarks>
     public static double ResolveTabStripWidth(
         IReadOnlyList<ColorSelectorTabSpec> tabs,
         Func<string, double>? measureTabTitle = null,
         double minimumTabWidth = ColorSelectorMetrics.MinTabWidth,
-        double tabSpacing = ColorSelectorMetrics.TabSpacing)
+        double tabSpacing = ColorSelectorMetrics.TabSpacing,
+        double trailingWidth = 0)
     {
         ArgumentNullException.ThrowIfNull(tabs);
         if (tabs.Count == 0)
@@ -52,7 +55,8 @@ public static class ColorSelectorLayoutMath
             total += Math.Max(minimumTabWidth, measure(tab.Title));
         }
 
-        return total + ((tabs.Count - 1) * tabSpacing);
+        total += (tabs.Count - 1) * tabSpacing;
+        return trailingWidth > 0 ? total + tabSpacing + trailingWidth : total;
     }
 
     /// <summary>タブごとの列幅を求める（最低幅を確保し、余りを均等に配る）。</summary>
@@ -61,11 +65,13 @@ public static class ColorSelectorLayoutMath
     /// <param name="measureTabTitle">題名の幅（DIP）を測る関数。 null の場合は文字数から近似する。</param>
     /// <param name="minimumTabWidth">タブ 1 つ分の最小幅（DIP）。</param>
     /// <param name="tabSpacing">タブとタブの間の余白（DIP）。</param>
+    /// <param name="trailingWidth">タブの右端に置くボタンの幅（DIP。 0 の場合は置かない）。</param>
     /// <returns>タブごとの列幅（DIP）。</returns>
     /// <remarks>
     /// <b>標準タブの題名の最大幅を最低幅にする</b>（呼び出し側が <paramref name="minimumTabWidth"/> で渡す）:
     /// どのタブもその幅を下回らない。<br/>
     /// <b>長いカスタム題名は実寸へ広げる</b>: 最低幅を超える題名は省略せず、その幅を使う。<br/>
+    /// <b>右端のボタンの幅はタブへ配らない</b>: ボタンの幅とその前の余白を除いた残りをタブへ配る。<br/>
     /// <b>上限の幅に収まらないときは按分して詰める</b>: はみ出すとタブが一覧の外へ描かれる。
     /// </remarks>
     public static IReadOnlyList<double> ResolveTabColumnWidths(
@@ -73,7 +79,8 @@ public static class ColorSelectorLayoutMath
         double width,
         Func<string, double>? measureTabTitle = null,
         double minimumTabWidth = ColorSelectorMetrics.MinTabWidth,
-        double tabSpacing = ColorSelectorMetrics.TabSpacing)
+        double tabSpacing = ColorSelectorMetrics.TabSpacing,
+        double trailingWidth = 0)
     {
         ArgumentNullException.ThrowIfNull(tabs);
         if (tabs.Count == 0)
@@ -90,7 +97,10 @@ public static class ColorSelectorLayoutMath
             total += widths[i];
         }
 
-        var remaining = width - total - ((tabs.Count - 1) * tabSpacing);
+        // 右端のボタンの分（幅と、その前の余白）をタブへ配らない
+        var reserved = trailingWidth > 0 ? trailingWidth + tabSpacing : 0;
+        var available = width - reserved - ((tabs.Count - 1) * tabSpacing);
+        var remaining = available - total;
         if (remaining > 0)
         {
             var share = remaining / tabs.Count;
@@ -99,17 +109,13 @@ public static class ColorSelectorLayoutMath
                 widths[i] += share;
             }
         }
-        else if (remaining < 0)
+        else if (remaining < 0 && available > 0)
         {
             // 上限の幅に収まらないときは按分して詰める（はみ出すとタブが一覧の外へ描かれる）
-            var available = width - ((tabs.Count - 1) * tabSpacing);
-            if (available > 0)
+            var factor = available / total;
+            for (var i = 0; i < widths.Length; i++)
             {
-                var factor = available / total;
-                for (var i = 0; i < widths.Length; i++)
-                {
-                    widths[i] *= factor;
-                }
+                widths[i] *= factor;
             }
         }
 
@@ -124,6 +130,7 @@ public static class ColorSelectorLayoutMath
     /// <param name="measureTabTitle">題名の幅（DIP）を測る関数。 null の場合は文字数から近似する。</param>
     /// <param name="minimumTabWidth">タブ 1 つ分の最小幅（DIP）。</param>
     /// <param name="tabSpacing">タブとタブの間の余白（DIP）。</param>
+    /// <param name="trailingWidth">タブの右端に置くボタンの幅（DIP。 0 の場合は置かない）。</param>
     /// <returns>一覧の幅（DIP）。</returns>
     /// <remarks>
     /// <b>格子 8 列分の幅を下限にする</b>: 一覧の幅は <see cref="ColorSelectorMetrics.MinPopupSwatchColumns"/> 列分
@@ -136,7 +143,8 @@ public static class ColorSelectorLayoutMath
         double contentWidth,
         Func<string, double>? measureTabTitle = null,
         double minimumTabWidth = ColorSelectorMetrics.MinTabWidth,
-        double tabSpacing = ColorSelectorMetrics.TabSpacing)
+        double tabSpacing = ColorSelectorMetrics.TabSpacing,
+        double trailingWidth = 0)
     {
         _ = frameWidth;
         ArgumentNullException.ThrowIfNull(tabs);
@@ -144,7 +152,7 @@ public static class ColorSelectorLayoutMath
         var width = Math.Max(contentWidth, CalculateSwatchGridWidth(ColorSelectorMetrics.MinPopupSwatchColumns));
         if (showTabStrip)
         {
-            width = Math.Max(width, ResolveTabStripWidth(tabs, measureTabTitle, minimumTabWidth, tabSpacing));
+            width = Math.Max(width, ResolveTabStripWidth(tabs, measureTabTitle, minimumTabWidth, tabSpacing, trailingWidth));
         }
 
         return width;

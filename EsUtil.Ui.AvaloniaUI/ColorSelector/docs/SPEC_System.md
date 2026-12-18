@@ -125,6 +125,8 @@ flowchart TB
   - 一覧のポップアップの構築と並び順切替（`ColorSortMode`）
   - 一覧のタブの構成（`CreateTabs`。 既存タブの表示設定と `CustomTabs` から作り、空のタブは作らない）
   - タブの表示切替（`ShowCustomTabs` / `ShowRepresentativeTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab`）
+  - **タブの表示・非表示と並び順の利用者設定**（タブの行の右端の歯車ボタン → 設定タブ。 タブごとのチェック ボックスと、行の左端のつまみのドラッグによる並び替え。 状態と正規化・並べ替えの規則はコアの `ColorSelectorTabSettings` が持つ。 同じ `Tag` のコントロールでは同じプロセス内で `ColorSelectorTabSettingsStore` を介して共有し、`Tag` が null の場合はインスタンス固有。 永続化しない）
+  - **API が指定する範囲**: 基準の並び順（`TabOrder`）、設定タブ（歯車ボタン）の表示（`ShowSettingsTab`）、ドラッグ並べ替えの許可（`AllowTabReorder`）を API が決め、利用者はその範囲の中でだけ設定できる。 API が非表示にしたタブは利用者も表示できない。 利用者が並べ替えた後は利用者の並びが API の基準の並びより優先する
   - **カスタム タブの色名を入力欄へ出す**（`FormatDisplayText` / `ResolveCustomName`。 値は色として比べる）。 不透明度は `ColorString.FormatWithName` が決める（`+{n}%` があればその値、無ければアルファ）。
   - 一覧の幅の決定（`ResolveFlyoutWidth`。 **コントロールの幅は一覧へ引き継がず**、一覧だけをタブの行と内容の広い方へ合わせる。 下限は格子 8 列分 = 256 DIP、上限なし。 FlyoutPresenter のテーマで `MaxWidth` を `double.PositiveInfinity` にして標準テーマの `FlyoutThemeMaxWidth` を外す）
   - 入力欄の文字と保存値の同期（`OnTextValueChanged`。 プログラムからの `Text` 変更でも発火させるため、`Text` プロパティの変更を購読する）

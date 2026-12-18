@@ -39,16 +39,17 @@ flowchart LR
 ```
 
 - **Presenter（提示）**: 一覧のタブ・項目・表示テキスト・適用計画を組み立てる（`ColorSelectorPresenter`）。
-- **Core（計算）**: 状態を持たないレイアウト計算（`ColorSelectorLayoutMath`）と、テーマの色の共通カタログ（`ColorSelectorThemeColors`）。
-- **UI 層が持つもの**: テーマの色の解決（UI フレームワークのテーマ API）、文字の実寸計測、要素の組み立て・描画・入力処理・公開イベント。
+- **Core（計算）**: 状態を持たないレイアウト計算（`ColorSelectorLayoutMath`）、タブの表示・並び順の利用者設定（`ColorSelectorTabSettings`）、`Tag` ごとの共有ストア（`ColorSelectorTabSettingsStore`）、テーマの色の共通カタログ（`ColorSelectorThemeColors`）。
+- **UI 層が持つもの**: テーマの色の解決（UI フレームワークのテーマ API）、文字の実寸計測、要素の組み立て・描画・入力処理（設定タブのチェック ボックスとドラッグの並び替えを含む）・公開イベント。
 
 ### 3.2 データフロー
 
 1. UI がテーマの色をフレームワークのテーマから解決し、`ColorSelectorThemeColor` の並びを作る。
 2. `ColorSelectorThemeColors.CreateItems` が一覧の項目へ変換する。
-3. `ColorSelectorPresenter.CreateTabs` が表示の設定・表示モード・並び順・カスタム タブからタブ定義を作る。
-4. UI はタブ定義に従って要素を組み立て、`ColorSelectorLayoutMath` で幅・格子の寸法を計算する。
-5. 色を確定すると、`ColorSelectorPresenter.Plan*` が返す `ColorSelectorApplyPlan` に従って UI が値を反映し、イベントを発火する。
+3. `ColorSelectorPresenter.CreateTabs` が表示の設定・表示モード・並び順・カスタム タブから利用可能なタブ定義を作る。
+4. `ColorSelectorTabSettings` が利用可能なタブへ、API の基準の並び順と利用者の表示・非表示・並び順（`Tag` があれば `ColorSelectorTabSettingsStore` の共有設定、無ければインスタンス固有の設定）を当てはめ、一覧に出すタブを決める（設定タブには利用可能なタブをすべて並べる）。 利用者は共有設定をストアへ書き込み、同じ `Tag` の他のコントロールへ通知される。
+5. UI はタブ定義に従って要素を組み立て、`ColorSelectorLayoutMath` で幅（右端の設定ボタンの幅を含む）・格子の寸法を計算する。
+6. 色を確定すると、`ColorSelectorPresenter.Plan*` が返す `ColorSelectorApplyPlan` に従って UI が値を反映し、イベントを発火する。
 
 ## 4. コンポーネント構成
 
@@ -62,6 +63,9 @@ flowchart LR
 | `ColorSelectorCustomTab` / `ColorSelectorCustomColor` | Core | 利用者が追加するタブと色の入力型 |
 | `ColorSelectorThemeColor` | Core | UI が解決したテーマの色 |
 | `ColorSelectorApplyPlan` | Core | 色を確定したときの適用の計画 |
+| `ColorSelectorTabSettings` / `ColorSelectorTabSetting` | Core | タブの表示・非表示と並び順の利用者設定（正規化・表示切替・並べ替え・表示するタブの抽出） |
+| `ColorSelectorTabSettingsStore` | Core | 同じ `Tag` のコントロールで共有する設定のストア（取得・設定・弱参照の購読・通知・消去） |
+| `ColorSelectorTabKeys` | Core | タブの識別子（`representative` / `named` / `theme` / `picker` / `custom:<題名>`） |
 
 ## 5. 依存関係
 

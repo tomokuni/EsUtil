@@ -40,7 +40,7 @@
 - **保存値**は `#AARRGGBB`（アルファが先頭）です。
 - **画面表示**は既定で `{色名または #RRGGBB}+{不透明度%}`（100% なら `+…` を省く）です。 `TextFormat` で `#AARRGGBB` へ切り替えられます。 カスタム タブに登録した色名があるときはその名前を優先し、標準の「代表」タブの色は日本語名（例: `赤`）で表示します。
 - 入力は色名 / `#RRGGBB` / `#AARRGGBB` / それらに `+{0〜100}%` を付けた形を受け付けます（代表色の日本語名、カスタムの色名、全角の `＋` / `％` も受け付けます）。
-- 一覧とカラーピッカーのポップアップは**親ウィンドウ（`XamlRoot`）の外へはみ出して表示できます**（`Popup.ShouldConstrainToRootBounds = false`。 Windows App SDK では専用のトップレベル HWND で表示されます）。 横はアンカーの左端にそろえます。 縦はアンカーの下へ出し、下に収まらず上に収まる場合は上へ反転します。 上下のどちらにも収まらない場合は切り詰めずに下へ出します（はみ出して表示します）。
+- 一覧とカラーピッカーのポップアップは**親ウィンドウ（`XamlRoot`）の外へはみ出して表示できます**（`Popup.ShouldConstrainToRootBounds = false`。 Windows App SDK では専用のトップレベル HWND で表示されます）。 横はアンカーの左端にそろえます。 縦はアンカーの下へ出し、**モニターの作業領域**（画面の下端）に収まらず上に収まる場合は上へ反転します。 上下のどちらにも収まらない場合は切り詰めずに下へ出します（はみ出して表示します）。 作業領域を取得できない場合（ウィンドウを特定できない場合）は親ウィンドウの高さで判定します。
 - 入力欄のツールチップ（`ToolTipService`）に「色名 + 不透明度」と「`#AARRGGBB`」を 2 行で表示します。
 
 ## 2. 機能一覧
@@ -59,6 +59,8 @@
 - 入力欄の表記を切替可能（`TextFormat`。 色名 + 不透明度 / `#AARRGGBB`）
 - 入力欄のツールチップ（色名 + 不透明度 / `#AARRGGBB` の 2 行）
 - タブの表示切替（`ShowCustomTabs` / `ShowRepresentativeTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab`）
+- **タブの表示・非表示と並び順を利用者が設定できる**（タブの行の右端の歯車ボタンを押すと設定タブが開き、各タブ（カスタム タブを含む）の表示・非表示をチェック ボックスで切り替え、行の左端のつまみのドラッグで並び順を変更できる。 並び順は一覧のタブへ反映される。 最後の色を選べるタブは非表示にできない。 同じ `Tag` のコントロールとは同じプロセス内で共有し、`Tag` が null の場合はインスタンス固有。 永続化はしない）
+- **タブの構成を API で指定できる**: 基準の並び順（`TabOrder`。 タブの識別子は `ColorSelectorTabKeys`）、設定タブ（歯車ボタン）の表示（`ShowSettingsTab`）、設定タブ内のドラッグ並べ替えの許可（`AllowTabReorder`）。 利用者が設定できるのは API が指定した範囲内で、API が非表示にしたタブは表示できない。 利用者が並べ替えた並びは API の基準の並びより優先する
 - タブが 1 つだけのときの題名の表示切替（`ShowTabTitles`）
 - 一覧を開いても**コントロールの幅は変わらない**（一覧だけを、タブの行・項目のうち最も広い幅へ広げる。 下限は格子 8 列分 = 256 DIP。 コントロールの幅は一覧へ引き継がない。 一覧はその幅いっぱいに置くため、垂直スクロール バーは右端に来る）
 - **タブの幅は「代表 / 色名 / テーマ / Picker」の題名の最大幅を最低幅にする**（それを超えるカスタム題名は実寸へ広げ、余りは表示中のタブへ配分する。 非表示タブは含めない。 幅に収まらないときは按分して詰める）
@@ -186,7 +188,7 @@ EsUtil.Ui.WinUI3/ColorSelector/
 dotnet test --project EsUtil.Ui.WinUI3/ColorSelector/tests/EsUtil.Ui.WinUI3.ColorSelector.Tests.csproj
 ```
 
-WinUI のコントロールは XAML ランタイム（`Application`）を必要とするため、テストは**ポップアップの位置計算**（`ResolvePopupOffset`。 親ウィンドウの外へはみ出してよい配置）、**入力欄の左の四角の表示**（`TryResolveCurrentColorSwatch` / `TextLeftIndent`）、**リスト表示の行の余白**、**ログ定義**を対象にします。 一覧のタブ・格子の行数と幅・カスタム タブの色名の表示・一覧の幅は `EsUtil.Feature.ColorSelector.Core` のテストが検証します。 実表示（親ウィンドウの外へのはみ出しを含む）はサンプル アプリと手動確認書（[`uitests/SPEC_ManualTest.md`](uitests/SPEC_ManualTest.md)）で確認します。
+WinUI のコントロールは XAML ランタイム（`Application`）を必要とするため、テストは**ポップアップの位置計算**（`ResolvePopupOffset`。 親ウィンドウの外へはみ出してよく、モニターの作業領域を基準に上下を決める配置）、**入力欄の左の四角の表示**（`TryResolveCurrentColorSwatch` / `TextLeftIndent`）、**リスト表示の行の余白**、**ログ定義**を対象にします。 一覧のタブ・格子の行数と幅・カスタム タブの色名の表示・一覧の幅は `EsUtil.Feature.ColorSelector.Core` のテストが検証します。 実表示（親ウィンドウの外へのはみ出しを含む）はサンプル アプリと手動確認書（[`uitests/SPEC_ManualTest.md`](uitests/SPEC_ManualTest.md)）で確認します。
 
 ---
 

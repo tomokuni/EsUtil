@@ -64,6 +64,8 @@
 - **色を確定したときの通知**（`ColorApplied`。 一覧・カラーピッカーで**同じ色を選び直したときも**発生する）
 - `ILogger` による変更の記録（`Logger` / `LogPrefix`）
 - タブの表示切替（`ShowCustomTabs` / `ShowRepresentativeTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab`）
+- **タブの表示・非表示と並び順を利用者が設定できる**（タブの行の右端の歯車ボタンを押すと設定タブが開き、各タブ（カスタム タブを含む）の表示・非表示をチェック ボックスで切り替え、行の左端のつまみのドラッグで並び順を変更できる。 並び順は一覧のタブへ反映される。 最後の色を選べるタブは非表示にできない。 同じ `Tag` のコントロールとは同じプロセス内で共有し、`Tag` が null の場合はインスタンス固有。 永続化はしない）
+- **タブの構成を API で指定できる**: 基準の並び順（`TabOrder`。 タブの識別子は `ColorSelectorTabKeys`）、設定タブ（歯車ボタン）の表示（`ShowSettingsTab`）、設定タブ内のドラッグ並べ替えの許可（`AllowTabReorder`）。 利用者が設定できるのは API が指定した範囲内で、API が非表示にしたタブは表示できない。 利用者が並べ替えた並びは API の基準の並びより優先する
 - タブが 1 つだけのときの題名の表示切替（`ShowTabTitles`）
 - 一覧を開いても**コントロールの幅は変わらない**（一覧だけを、タブの行・項目のうち最も広い幅へ広げる。 下限は格子 8 列分 = 256 DIP。 コントロールの幅は一覧へ引き継がない。 一覧はその幅いっぱいに置くため、スクロール バーは右端に来る）
 - **一覧は MewUI のポップアップ（`Popup`）で出す**（標準の影が付き、**所有ウィンドウの外側の押下と非アクティブ化で閉じる（内側の操作では閉じない）**）。 **一覧の幅の上限は設けない**（MewUI のネイティブ ポップアップがモニターの作業領域で配置するため、親ウィンドウより大きい一覧も出せる）。 枠の地色・枠線色・太さ・角の丸みは**テーマの値**（`ControlBackground` / `ControlBorder` / `ControlBorderThickness` / `ControlCornerRadius`）を使い、入力欄と同じ見た目にする。 **表示モードやタブを切り替えると一覧の大きさを測り直す**ため、タイル表示からリスト表示へ切り替えても下が切れない（リスト表示は横スクロールを使わない）
@@ -181,7 +183,7 @@ EsUtil.Ui.MewUI/ColorSelector/
 ├── docs/                                          # SPEC_API.md / SPEC_System.md
 ├── sample/                                        # サンプルアプリ（sample/README.md 参照）
 ├── tests/                                         # 単体テスト（ウィンドウ不要の範囲）
-└── uitests/                                      # 手動確認書（SPEC_ManualTest.md）
+└── uitests/                                      # UI 操作テストと手動確認書（SPEC_ManualTest.md）
 ```
 
 ---
@@ -189,10 +191,14 @@ EsUtil.Ui.MewUI/ColorSelector/
 ## 12. テスト
 
 ```powershell
+# UnitTest（全ビルドで実行する。 ウィンドウ不要の範囲）
 dotnet test --project EsUtil.Ui.MewUI/ColorSelector/tests/EsUtil.Ui.MewUI.ColorSelector.Tests.csproj
+
+# UIUnitTest（UI を変更したとき・指示されたときだけ実行する。 ウィンドウと入力の模擬を使う範囲）
+dotnet test --project EsUtil.Ui.MewUI/ColorSelector/uitests/EsUtil.Ui.MewUI.ColorSelector.UiTests.csproj
 ```
 
-ウィンドウを開かずに検証できる範囲（既定値・正規化・検証・イベント・ログ）を対象にします。 入力（クリック・キー）は利用側アプリで確認します。
+`tests/` はウィンドウを開かずに検証できる範囲（既定値・正規化・検証・イベント・ログ・設定タブの状態と表示切替）を対象にします。 `uitests/`（`Category=UI`）はウィンドウ表示と入力の模擬を必要とする範囲（設定タブのつまみのドラッグによる並び替えと、並び替えた後に通常のタブを押すと設定タブが閉じてそのタブが開くこと）を対象にします。 UI 操作テストは `pwsh -NoProfile -File .github/verify/verify.ps1 -UiTests` でも実行できます（既定の検証では除外されます）。
 
 ---
 

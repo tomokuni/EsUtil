@@ -220,6 +220,58 @@ public class ColorSelectorLayoutMathTests
         => Assert.Equal(900, ColorSelectorLayoutMath.ResolvePopupWidth(320, false, [], contentWidth: 900));
 
     [Fact]
+    internal void ResolveTabStripWidth_右端のボタンの幅とその前の余白を含める()
+    {
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new("代表", "representative", 0, []),
+            new("色名", "named", 0, []),
+        ];
+
+        // タブ 56 × 2 + 間隔 4 = 116。 ボタン 22 とその前の間隔 4 を足して 142
+        Assert.Equal(142, ColorSelectorLayoutMath.ResolveTabStripWidth(tabs, minimumTabWidth: 56, trailingWidth: 22));
+
+        // タブが無ければ行を出さないため 0
+        Assert.Equal(0, ColorSelectorLayoutMath.ResolveTabStripWidth([], trailingWidth: 22));
+    }
+
+    [Fact]
+    internal void ResolveTabColumnWidths_右端のボタンの幅はタブへ配らない()
+    {
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new("代表", "representative", 0, []),
+            new("色名", "named", 0, []),
+        ];
+
+        // 幅 600、ボタン 22 + その前の間隔 4 + タブ間の間隔 4 を除いた 570 を 2 タブへ均等割りする
+        var widths = ColorSelectorLayoutMath.ResolveTabColumnWidths(tabs, 600, minimumTabWidth: 56, tabSpacing: 4, trailingWidth: 22);
+
+        Assert.Equal(285, widths[0], precision: 6);
+        Assert.Equal(285, widths[1], precision: 6);
+        Assert.Equal(600, widths.Sum() + 4 + 4 + 22, precision: 6);
+    }
+
+    [Fact]
+    internal void ResolvePopupWidth_右端のボタンの幅も含める()
+    {
+        var tabs = (ColorSelectorTabSpec[])[new("a", "a", 0, [])];
+
+        // タブ 100 + 間隔 4 + ボタン 22 = 126 だが、格子 8 列分の 256 が下限になる
+        Assert.Equal(256, ColorSelectorLayoutMath.ResolvePopupWidth(0, showTabStrip: true, tabs, contentWidth: 0, title => 100, trailingWidth: 22));
+
+        var wideTabs = (ColorSelectorTabSpec[])
+        [
+            new("a", "a", 0, []),
+            new("b", "b", 0, []),
+            new("c", "c", 0, []),
+        ];
+
+        // タブ 100 × 3 + 間隔 4 × 3（タブ間 2 + ボタンの前 1）+ ボタン 22 = 334
+        Assert.Equal(334, ColorSelectorLayoutMath.ResolvePopupWidth(0, showTabStrip: true, wideTabs, contentWidth: 0, title => 100, trailingWidth: 22));
+    }
+
+    [Fact]
     internal void ResolvePopupWidth_コントロールの幅を使わない()
     {
         var tabs = (ColorSelectorTabSpec[])[new("とても長いタブの題名 1", "custom1", 0, [])];
