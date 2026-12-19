@@ -37,6 +37,38 @@ public static class ColorSelectorThemeColors
         "エラー",
     ];
 
+    /// <summary>共通の識別子と UI 固有の識別子を解決し、テーマの色の並びを作る。</summary>
+    /// <param name="resolve">識別子から保存値（<c>#AARRGGBB</c>）を解決する関数。 解決できない場合は <see langword="null"/> を返す。 null 不可。</param>
+    /// <param name="extraKeys">UI 固有のテーマの色の識別子（共通の色の後ろへ並べる）。 null 不可。</param>
+    /// <returns>解決できた色の並び（共通の色の順 → UI 固有の色の順）。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="resolve"/> または <paramref name="extraKeys"/> が null の場合。</exception>
+    /// <remarks>
+    /// <b>解決できない識別子は並べない</b>（テーマに無い資源や透過の色を空欄で出さない）。
+    /// </remarks>
+    public static IReadOnlyList<ColorSelectorThemeColor> ResolveColors(
+        Func<string, string?> resolve,
+        IReadOnlyList<string> extraKeys)
+    {
+        ArgumentNullException.ThrowIfNull(resolve);
+        ArgumentNullException.ThrowIfNull(extraKeys);
+
+        var colors = new List<ColorSelectorThemeColor>(CommonKeys.Count + extraKeys.Count);
+        AddResolved(colors, CommonKeys, resolve);
+        AddResolved(colors, extraKeys, resolve);
+        return colors;
+
+        static void AddResolved(List<ColorSelectorThemeColor> target, IReadOnlyList<string> keys, Func<string, string?> resolver)
+        {
+            for (var i = 0; i < keys.Count; i++)
+            {
+                if (resolver(keys[i]) is { Length: > 0 } hex)
+                {
+                    target.Add(new ColorSelectorThemeColor(keys[i], hex));
+                }
+            }
+        }
+    }
+
     /// <summary>テーマの色を一覧の項目へ変換する。</summary>
     /// <param name="color">テーマから解決した色。</param>
     /// <param name="item">一覧の項目。 識別子が空、または値が解析できない・透過の場合は <see langword="null"/>。</param>

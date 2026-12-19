@@ -69,4 +69,21 @@ public class ColorSelectorThemeColorsTests
     [Fact]
     internal void CreateItems_空の並びは空を返す()
         => Assert.Empty(ColorSelectorThemeColors.CreateItems([]));
+
+    [Fact]
+    internal void ResolveColors_共通の並びの後ろへUI固有の色を足し解決できない色を飛ばす()
+    {
+        var colors = ColorSelectorThemeColors.ResolveColors(
+            static key => key switch
+            {
+                "背景" => "#FFFFFFFF",
+                "文字" => "#FF000000",
+                "UI 固有" => "#FF112233",
+                _ => null,
+            },
+            ["UI 固有", "解決できない"]);
+
+        Assert.Equal(["背景", "文字", "UI 固有"], colors.Select(static color => color.Key));
+        Assert.Equal("#FF112233", colors[2].Value);
+    }
 }

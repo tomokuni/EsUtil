@@ -2095,13 +2095,16 @@ public sealed partial class ColorSelectorControl : UserControl
         ("枠線（ホバー）", static control => control.ResolveThemeBrush("TextControlBorderBrushPointerOver")),
     ];
 
+    /// <summary>AvaloniaUI にしか無いテーマの色の識別子（並びは <see cref="s_extraThemeColors"/> と同じ）。</summary>
+    private static readonly string[] s_extraThemeKeys = [.. s_extraThemeColors.Select(static entry => entry.Key)];
+
     /// <summary>テーマの色の識別子の一覧を取得する（<see cref="SelectedThemeColor"/> へ設定できる値）。</summary>
     /// <value>この UI が並べるテーマの色の識別子（並びは一覧と同じ）。</value>
     /// <remarks>
     /// <b>利用側は本値を保存すればテーマに追随できる</b>: 色そのもの（<c>#AARRGGBB</c>）を保存すると明暗の切替に追随できない。<br/>
     /// 設定画面の選択肢を作るときにも使える（実際に並ぶのは解決できた色だけである）。
     /// </remarks>
-    public static IReadOnlyList<string> ThemeColorKeys { get; } = (string[])[.. ColorSelectorThemeColors.CommonKeys, .. s_extraThemeColors.Select(static entry => entry.Key)];
+    public static IReadOnlyList<string> ThemeColorKeys { get; } = (string[])[.. ColorSelectorThemeColors.CommonKeys, .. s_extraThemeKeys];
 
     /// <summary>一覧の先頭へ並べるテーマの色を追加する（AvaloniaUI のテーマの色をすべて並べる）。</summary>
     /// <param name="control">色を解決する対象（テーマの資源を自分のテーマで解決する）。</param>
@@ -2119,25 +2122,25 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <param name="control">色を解決する対象（テーマの資源を自分のテーマで解決する）。</param>
     /// <returns>解決できた色だけの並び。</returns>
     private static IReadOnlyList<ColorSelectorThemeColor> ResolveThemeColors(ColorSelectorControl control)
+        => ColorSelectorThemeColors.ResolveColors(
+            key => ToHexOrNull(ResolveThemeBrush(control, key)),
+            s_extraThemeKeys);
+
+    /// <summary>識別子からテーマの色のブラシを解決する（UI 固有の色を先に、共通の色を後に探す）。</summary>
+    /// <param name="control">色を解決する対象。</param>
+    /// <param name="key">テーマの色の識別子。</param>
+    /// <returns>テーマが決めたブラシ。 解決できない場合は null。</returns>
+    private static IBrush? ResolveThemeBrush(ColorSelectorControl control, string key)
     {
-        var colors = new List<ColorSelectorThemeColor>();
-        foreach (var key in ColorSelectorThemeColors.CommonKeys)
+        foreach (var (extraKey, resolve) in s_extraThemeColors)
         {
-            if (ToHexOrNull(ResolveCommonThemeBrush(control, key)) is { } hex)
+            if (string.Equals(extraKey, key, StringComparison.Ordinal))
             {
-                colors.Add(new ColorSelectorThemeColor(key, hex));
+                return resolve(control);
             }
         }
 
-        foreach (var (key, resolve) in s_extraThemeColors)
-        {
-            if (ToHexOrNull(resolve(control)) is { } hex)
-            {
-                colors.Add(new ColorSelectorThemeColor(key, hex));
-            }
-        }
-
-        return colors;
+        return ResolveCommonThemeBrush(control, key);
     }
 
     /// <summary>3 UI で共通の意味を持つテーマの色を、Avalonia の資源から解決する。</summary>

@@ -2465,13 +2465,16 @@ public sealed class ColorSelectorControl : Grid
         ("スクロール バー（押下）", static palette => palette.ScrollBarThumbActive),
     ];
 
+    /// <summary>MewUI にしか無いテーマの色の識別子（並びは <see cref="s_extraThemeColors"/> と同じ）。</summary>
+    private static readonly string[] s_extraThemeKeys = [.. s_extraThemeColors.Select(static entry => entry.Key)];
+
     /// <summary>テーマの色の識別子の一覧を取得する（<see cref="SelectedThemeColor"/> へ設定できる値）。</summary>
     /// <value>この UI が並べるテーマの色の識別子（並びは一覧と同じ）。</value>
     /// <remarks>
     /// <b>利用側は本値を保存すればテーマに追随できる</b>: 色そのもの（<c>#AARRGGBB</c>）を保存すると明暗の切替に追随できない。<br/>
     /// 設定画面の選択肢を作るときにも使える（実際に並ぶのは解決できた色だけである）。
     /// </remarks>
-    public static IReadOnlyList<string> ThemeColorKeys { get; } = (string[])[.. ColorSelectorThemeColors.CommonKeys, .. s_extraThemeColors.Select(static entry => entry.Key)];
+    public static IReadOnlyList<string> ThemeColorKeys { get; } = (string[])[.. ColorSelectorThemeColors.CommonKeys, .. s_extraThemeKeys];
 
     /// <summary>一覧の先頭へ並べるテーマの色を追加する（MewUI のパレットの色をすべて並べる）。</summary>
     /// <param name="items">追加先。</param>
@@ -2488,24 +2491,26 @@ public sealed class ColorSelectorControl : Grid
     private static IReadOnlyList<ColorSelectorThemeColor> ResolveThemeColors()
     {
         var palette = Application.Current.Theme.Palette;
-        var colors = new List<ColorSelectorThemeColor>();
-        foreach (var key in ColorSelectorThemeColors.CommonKeys)
+        return ColorSelectorThemeColors.ResolveColors(
+            key => ToHexOrNull(ResolveThemeColor(palette, key)),
+            s_extraThemeKeys);
+    }
+
+    /// <summary>識別子からテーマの色を解決する（UI 固有の色を先に、共通の色を後に探す）。</summary>
+    /// <param name="palette">MewUI のパレット。</param>
+    /// <param name="key">テーマの色の識別子。</param>
+    /// <returns>テーマの色。</returns>
+    private static MewColor ResolveThemeColor(Palette palette, string key)
+    {
+        foreach (var (extraKey, resolve) in s_extraThemeColors)
         {
-            if (ToHexOrNull(ResolveCommonThemeColor(palette, key)) is { } hex)
+            if (string.Equals(extraKey, key, StringComparison.Ordinal))
             {
-                colors.Add(new ColorSelectorThemeColor(key, hex));
+                return resolve(palette);
             }
         }
 
-        foreach (var (key, resolve) in s_extraThemeColors)
-        {
-            if (ToHexOrNull(resolve(palette)) is { } hex)
-            {
-                colors.Add(new ColorSelectorThemeColor(key, hex));
-            }
-        }
-
-        return colors;
+        return ResolveCommonThemeColor(palette, key);
     }
 
     /// <summary>3 UI で共通の意味を持つテーマの色を、MewUI のパレットから解決する。</summary>
