@@ -2,7 +2,7 @@ using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Feature.TextRecognition;
 
-/// <summary>文字認識の重ね表示の外観（認識ハイライト・文字・枠線・余白・角丸）。</summary>
+/// <summary>文字認識の重ね表示の外観（認識ハイライト・選択ハイライト・文字・枠線・余白・角丸）。</summary>
 /// <remarks>
 /// <b>画像の上へ重ねる装飾であるため明暗で変えない</b>（下の画像が何でも読める必要がある。
 /// テーマ非依存の固定色を使う）。<br/>

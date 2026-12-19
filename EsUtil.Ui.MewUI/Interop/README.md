@@ -26,6 +26,7 @@ UI フレームワーク非依存の値型と抽象は `EsUtil.Platform.Core` �
 | `ColorInterop` | `System.Drawing.Color` ↔ MewUI の色型 |
 | `EsWindowStateInterop` | `EsWindowState` ↔ MewUI のウィンドウ状態 |
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ MewUI のウィンドウ ハンドル |
+| `Coord.ScreenConverter` | ウィンドウのローカル DIP ↔ 画面物理ピクセル |
 | `EsWindowPlacementMath`（コア） | 設定の物理ピクセル ↔ MewUI の DIP の換算 |
 | `Imaging.ImageView` | 画像を描く表示ビュー（`Control` + `OnRender`） |
 | `Imaging.ImageRenderer` | `EsReadOnlyBitmap` を描く層（変換は元画像の変更時だけ） |

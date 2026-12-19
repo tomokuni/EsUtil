@@ -40,6 +40,7 @@ graph LR
 
 | 区分 | 型 |
 | --- | --- |
+| `Coord.ScreenConverter` | コントロールのローカル DIP ↔ 画面物理ピクセル |
 | `Imaging.EsBitmapDrawingInterop` | コアの画像 ↔ `System.Drawing.Bitmap` |
 | `Imaging.ImageView` | 画像を描く表示ビュー（`Control` + `OnPaint`） |
 | `Imaging.ImageRenderer` | コアの画像を GDI+ で描く |

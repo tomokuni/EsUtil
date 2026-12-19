@@ -30,6 +30,7 @@ MewUI と EsUtil の型の相互変換が提供する公開 API です。 使い
 | `ColorInterop` | `System.Drawing.Color` ↔ MewUI の色型（`ToMewUIColor` / `ToDrawingColor` / `ToPackedArgb`） |
 | `EsWindowStateInterop` | `EsWindowState` ↔ MewUI のウィンドウ状態 |
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ MewUI のウィンドウ ハンドル |
+| `Coord.ScreenConverter` | ウィンドウのローカル DIP ↔ 画面物理ピクセル |
 | `EsWindowPlacementMath`（コア） | 設定の物理ピクセル ↔ MewUI の DIP の換算 |
 
 ### 2.2 部分名前空間

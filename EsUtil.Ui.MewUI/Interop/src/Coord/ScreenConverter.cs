@@ -11,6 +11,9 @@ namespace EsUtil.Ui.MewUI.Interop.Coord;
 public static class ScreenConverter
 {
     /// <summary>ウィンドウのクライアントローカル DIP を画面物理座標へ変換する。</summary>
+    /// <param name="window">座標変換の基準になるウィンドウ。</param>
+    /// <param name="local">ウィンドウのクライアントローカル DIP。</param>
+    /// <returns>画面物理座標。</returns>
     public static EsPointInt LocalDipToScreen(Window window, EsPoint local)
     {
         ArgumentNullException.ThrowIfNull(window);
@@ -19,6 +22,9 @@ public static class ScreenConverter
     }
 
     /// <summary>画面物理座標をウィンドウのクライアントローカル DIP へ変換する。</summary>
+    /// <param name="window">座標変換の基準になるウィンドウ。</param>
+    /// <param name="screen">画面物理座標。</param>
+    /// <returns>ウィンドウのクライアントローカル DIP。</returns>
     public static EsPoint ScreenToLocalDip(Window window, EsPointInt screen)
     {
         ArgumentNullException.ThrowIfNull(window);

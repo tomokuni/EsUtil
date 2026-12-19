@@ -9,8 +9,7 @@ namespace EsUtil.Ui.MewUI.TextRecognition;
 /// <summary>重ねて描く文字列の実寸と文字の境界の位置を、MewUI の文字の仕組みで測る。</summary>
 /// <remarks>
 /// <b>描画と同じレイアウトで測る</b>: 測った位置と描いた位置がずれると、重ねた文字と選択の範囲が一致しない
-/// （<see cref="ITextLayout.GetCaretBounds(CharacterHit)"/> は描画に使うレイアウトの文字の位置を返す）。<br/>
-/// <b>結果は文字列・大きさ・DPI ごとに覚える</b>（選択のドラッグ中に同じ行を何度も測らない）。
+/// （<see cref="ITextLayout.GetCaretBounds(CharacterHit)"/> は描画に使うレイアウトの文字の位置を返す）。
 /// </remarks>
 internal sealed class TextRecognitionTextMeasurer : ITextRecognitionTextMeasurer
 {

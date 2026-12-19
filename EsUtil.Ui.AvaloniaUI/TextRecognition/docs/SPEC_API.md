@@ -49,7 +49,7 @@
 | `RefreshAvailability()` | `TextRecognitionAvailability` | - | エンジンの可用性を測り直す。 |
 | `Measure(text, fontSize)` | `TextRecognitionTextMetrics` | - | `ITextRecognitionTextMeasurer` の実装。 描画と同じ仕組みで文字の実寸と文字の境界の位置を測る。 |
 
-**描画の順序**は計画が定めます（角丸ハイライト → 選択ハイライト → 枠線 → 文字）。 選択ハイライトは OS または UI の既定色を使います。 文字は基本の元文字サイズを基準にし、ハイライトへ収まらない場合だけ縮小します。 文字は計画の `TextX` / `TextY` から描きます（UI 側で中央へ寄せません）。 **画像の位置以外は覆いません**。
+**描画の順序**は計画が定めます（角丸ハイライト → 選択ハイライト → 枠線 → 文字）。 選択ハイライトは `TextRecognitionAppearance.SelectionColor` を使います（既定は薄い紫 `#993399FF`）。 文字は基本の元文字サイズを基準にし、ハイライトへ収まらない場合だけ縮小します。 文字は計画の `TextX` / `TextY` から描きます（UI 側で中央へ寄せません）。 **画像の位置以外は覆いません**。
 
 ## 4. 使用例
 

@@ -41,6 +41,7 @@ graph LR
 
 | 区分 | 型 |
 | --- | --- |
+| `Coord.ScreenConverter` | ウィンドウのローカル DIP ↔ 画面物理ピクセル |
 | `Imaging.ImageView` | 画像を描く表示ビュー（`Control` + `OnRender`） |
 | `Imaging.ImageRenderer` | `EsReadOnlyBitmap` を描く層 |
 | `Imaging.ImageRenderPlan` | 描画の計画（元矩形・先矩形。 internal） |

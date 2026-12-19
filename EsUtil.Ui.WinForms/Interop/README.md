@@ -23,6 +23,7 @@ UI フレームワーク非依存の値型と抽象は `EsUtil.Platform.Core` �
 | `EsKeyInterop` | `EsKey` ↔ `System.Windows.Forms.Keys`（名前で解決し、未定義値は `None`） |
 | `EsGeometryInterop` | `EsPoint` / `EsSize` / `EsRect` と整数版 ↔ `System.Drawing` の幾何型 |
 | `EsWindowStateInterop` | `EsWindowState` ↔ `FormWindowState` |
+| `Coord.ScreenConverter` | コントロールのローカル DIP ↔ 画面物理ピクセル |
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ WinForms のウィンドウ ハンドル |
 | `MonitorDpi` | モニター単位の DPI を照会する（`GetDpiForMonitor`） |
 | `EsWindowPlacementMath`（コア） | 設定の物理ピクセル ↔ WinForms の DIP の換算 |
