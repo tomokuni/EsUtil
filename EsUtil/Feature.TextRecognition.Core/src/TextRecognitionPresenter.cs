@@ -375,7 +375,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     /// <summary>押した位置から選択を始める。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <returns>文字の上だった場合は <see langword="true"/>（ホストはパンを行わない）。</returns>
-    public bool BeginSelection(EsPoint displayPoint)
+    public bool TryBeginSelection(EsPoint displayPoint)
     {
         if (TryHitTest(displayPoint, out var position))
         {
@@ -432,20 +432,20 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     /// <summary>押した位置の語を選ぶ（ダブルクリック相当）。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <returns>語を選べた場合は <see langword="true"/>。</returns>
-    public bool SelectWordAt(EsPoint displayPoint)
+    public bool TrySelectWordAt(EsPoint displayPoint)
     {
         if (_document is null || !TryHitTest(displayPoint, out var position))
         {
             return false;
         }
 
-        return SelectWord(position);
+        return TrySelectWord(position);
     }
 
     /// <summary>指定した文字の位置の語を選ぶ。</summary>
     /// <param name="position">選ぶ語を表す文字の間。</param>
     /// <returns>語を選べた場合は <see langword="true"/>。</returns>
-    public bool SelectWord(TextRecognitionTextPosition position)
+    public bool TrySelectWord(TextRecognitionTextPosition position)
     {
         if (_document is not { } document)
         {

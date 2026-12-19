@@ -67,7 +67,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         DoubleTapped += OnDoubleTapped;
         KeyDown += OnKeyDown;
         _copyMenuItem = new MenuFlyoutItem { Text = "コピー" };
-        _copyMenuItem.Click += (_, _) => _ = CopySelectedTextAsync();
+        _copyMenuItem.Click += (_, _) => _ = TryCopySelectedTextAsync();
         _selectionContextMenu = new MenuFlyout();
         _selectionContextMenu.Items.Add(_copyMenuItem);
     }
@@ -283,7 +283,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
     /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
-    public Task<bool> CopySelectedTextAsync()
+    public Task<bool> TryCopySelectedTextAsync()
     {
         if (!HasSelection)
         {
@@ -320,7 +320,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     /// <summary>押した位置から文字の選択を始める。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <returns>文字の上だった場合は <see langword="true"/>（ホストはパンを行わない）。</returns>
-    public bool BeginSelection(EsPoint displayPoint) => _presentation.BeginSelection(displayPoint);
+    public bool TryBeginSelection(EsPoint displayPoint) => _presentation.TryBeginSelection(displayPoint);
 
     /// <summary>ドラッグ中の位置まで選択を広げる。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
@@ -329,7 +329,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     /// <summary>押した位置の語を選ぶ（ダブルクリック相当）。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <returns>語を選べた場合は <see langword="true"/>。</returns>
-    public bool SelectWordAt(EsPoint displayPoint) => _presentation.SelectWordAt(displayPoint);
+    public bool TrySelectWordAt(EsPoint displayPoint) => _presentation.TrySelectWordAt(displayPoint);
 
     /// <summary>可用性を測り直す。</summary>
     /// <returns>測り直した可用性。</returns>
@@ -510,7 +510,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
 
         var position = point.Position;
         var displayPoint = new EsPoint(position.X, position.Y);
-        if (!_presentation.BeginSelection(displayPoint))
+        if (!_presentation.TryBeginSelection(displayPoint))
         {
             return;
         }
@@ -560,7 +560,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     {
         _ = sender;
         var position = e.GetPosition(this);
-        if (_presentation.SelectWordAt(new EsPoint(position.X, position.Y)))
+        if (_presentation.TrySelectWordAt(new EsPoint(position.X, position.Y)))
         {
             Focus(FocusState.Programmatic);
             e.Handled = true;
@@ -578,7 +578,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         if (e.Key == VirtualKey.C
             && (control & Windows.UI.Core.CoreVirtualKeyStates.Down) != 0)
         {
-            _ = CopySelectedTextAsync();
+            _ = TryCopySelectedTextAsync();
             e.Handled = HasSelection;
         }
     }

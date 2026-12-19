@@ -69,7 +69,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         _presentation.Changed += OnPresentationChanged;
         Factory = factory;
         _copyMenuItem = new ToolStripMenuItem("コピー");
-        _copyMenuItem.Click += (_, _) => _ = CopySelectedTextAsync();
+        _copyMenuItem.Click += (_, _) => _ = TryCopySelectedTextAsync();
         _selectionContextMenu = new ContextMenuStrip { ShowImageMargin = false };
         _selectionContextMenu.Items.Add(_copyMenuItem);
     }
@@ -308,7 +308,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
     /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
-    public Task<bool> CopySelectedTextAsync()
+    public Task<bool> TryCopySelectedTextAsync()
     {
         if (!HasSelection)
         {
@@ -341,13 +341,13 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     public void ClearSelection() => _presentation.ClearSelection();
 
     /// <summary>押した位置から文字の選択を始める。</summary>
-    public bool BeginSelection(EsPoint displayPoint) => _presentation.BeginSelection(displayPoint);
+    public bool TryBeginSelection(EsPoint displayPoint) => _presentation.TryBeginSelection(displayPoint);
 
     /// <summary>ドラッグ中の位置まで選択を広げる。</summary>
     public void ExtendSelection(EsPoint displayPoint) => _presentation.ExtendSelection(displayPoint);
 
     /// <summary>押した位置の語を選ぶ（ダブルクリック相当）。</summary>
-    public bool SelectWordAt(EsPoint displayPoint) => _presentation.SelectWordAt(displayPoint);
+    public bool TrySelectWordAt(EsPoint displayPoint) => _presentation.TrySelectWordAt(displayPoint);
 
     /// <summary>可用性を測り直す。</summary>
     /// <returns>測り直した可用性。</returns>
@@ -555,7 +555,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
 
         var point = ToLocalDip(e.Location);
-        if (_presentation.BeginSelection(point))
+        if (_presentation.TryBeginSelection(point))
         {
             Focus();
             _isSelectingText = true;
@@ -598,7 +598,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseDoubleClick(e);
-        if (_presentation.SelectWordAt(ToLocalDip(e.Location)))
+        if (_presentation.TrySelectWordAt(ToLocalDip(e.Location)))
         {
             Focus();
         }
@@ -612,7 +612,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         base.OnKeyDown(e);
         if (e.Control && e.KeyCode == Keys.C)
         {
-            _ = CopySelectedTextAsync();
+            _ = TryCopySelectedTextAsync();
             e.Handled = HasSelection;
             e.SuppressKeyPress = e.Handled;
         }

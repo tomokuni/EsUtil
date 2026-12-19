@@ -36,7 +36,7 @@
 
 - **画像の位置以外を覆いません**（全面を半透明で覆うと画像が灰色になるため。 重ねるのは行の下地と文字だけです）。
 - **エンジンの実装を作りません**（`Factory`（`ITextRecognizerFactory`）をホストが渡します。 実装は `EsUtil.Feature.TextRecognition.Engines` の `TextRecognizerFactory` です）。
-- **マウスとキーをコントロールが受け取ります**（ドラッグとダブルクリックで文字を選び、選択ハイライト上の右クリックメニューと Ctrl+C で選択文字をコピーします）。 公開メソッド（`BeginSelection` / `ExtendSelection` / `SelectWordAt` / `CopySelectedTextAsync`）から操作することもできます。
+- **マウスとキーをコントロールが受け取ります**（ドラッグとダブルクリックで文字を選び、選択ハイライト上の右クリックメニューと Ctrl+C で選択文字をコピーします）。 公開メソッド（`TryBeginSelection` / `ExtendSelection` / `TrySelectWordAt` / `TryCopySelectedTextAsync`）から操作することもできます。
 
 ## 2. 機能一覧
 
@@ -46,7 +46,7 @@
 - **角丸ハイライトと透明度**: 認識ハイライトを角丸で描き、ハイライト色・テキスト色のアルファ値で透明度を指定します。
 - **文字の選択とコピー**: マウスのドラッグとダブルクリックで選び、複数行の選択にも対応し、Ctrl+C または選択ハイライト上のコンテキストメニューの「コピー」で選択文字をコピーします。 **ドラッグ中は行の帯から外れても選択が付いてきます**（最も近い行へ寄せ、行の外へ出た X は端へ丸めます）。
 - **文字を読める形で置く**: 行の領域の内側へ、計画の `TextX` / `TextY` から描きます（位置はコアが実測して決めるため、UI 側で中央へ寄せません）。 コントロール自身が `ITextRecognitionTextMeasurer` を実装します（描画と同じ仕組みで測るため、選択の範囲と文字が一致します）。
-- **選択と文字列**: `Selection` / `BeginSelection` / `ExtendSelection` / `SelectWordAt` / `SelectAll` / `ClearSelection` と `GetText`（選択が無ければ全体）を持ちます。
+- **選択と文字列**: `Selection` / `TryBeginSelection` / `ExtendSelection` / `TrySelectWordAt` / `SelectAll` / `ClearSelection` と `GetText`（選択が無ければ全体）を持ちます。
 - **保存と読み込み**: `SaveForImage` / `TryLoadForImage`（`<画像名>.ocr.json`）。
 - **行が無ければ何もしない**: `Plan` が空の場合は描画しません。
 
@@ -93,7 +93,7 @@ control.ImageDisplayRect = imageDisplayRect;
 var document = await control.RecognizeAsync(cancellationToken);
 
 // 選択は表示座標（DIP）で行う（文字の上を押したときだけ true）
-if (control.BeginSelection(pointerPoint))
+if (control.TryBeginSelection(pointerPoint))
 {
     control.ExtendSelection(dragPoint);
 }
@@ -140,6 +140,23 @@ control.Plan = presenter.ResolveDrawPlan();
 | Debug | 認識した・認識用の画像を準備した・エンジンを飛ばした・結果に文字が無い |
 
 接頭辞は `LogPrefix` で設定します。 ログ基盤（出力先・レベルの制御）はホストが所有します。 定義はコア（`EsUtil.Feature.TextRecognition.Core` の `TextRecognitionLogMessage`）と本 UI 層（`EsUtil.Ui.WinForms.TextRecognition` の `TextRecognitionLogMessage`。 選択文字のコピー失敗のみ）が持ちます。
+
+ホストのログ プロバイダーと最小レベルを設定してから、コントロールへ渡します。
+
+```csharp
+using Microsoft.Extensions.Logging;
+
+using var loggerFactory = LoggerFactory.Create(builder =>
+{
+    builder.SetMinimumLevel(LogLevel.Debug);
+    // ホストのログ出力プロバイダーを登録する
+});
+
+control.Logger = loggerFactory.CreateLogger("MyApp");
+control.LogPrefix = "[MyApp.TextRecognition]";
+```
+
+障害だけを確認するなら `Warning` または `Error`、原因を詳しく調べるなら短時間だけ `Debug` または `Trace`へ切り替えます。 診断が終わったら通常運用のレベルへ戻します。 `Error` と例外を記録する経路ではプロバイダーがスタックトレースを出す設定にし、ログの出力先・保持期間・個人情報のマスキングはホストが管理します。
 
 ## 9. 未対応
 

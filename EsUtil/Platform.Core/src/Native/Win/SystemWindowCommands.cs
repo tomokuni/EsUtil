@@ -16,12 +16,12 @@ public static class SystemWindowCommands
     /// <summary>ウィンドウの移動を開始する（マウスで移動するモードへ入る）。</summary>
     /// <param name="handle">対象ウィンドウの識別子。</param>
     /// <returns>コマンドを送れた場合は <see langword="true"/>。</returns>
-    public static bool BeginMove(EsPlatformHandle handle) => SendCommand(handle, PInvoke.SC_MOVE);
+    public static bool TryBeginMove(EsPlatformHandle handle) => SendCommand(handle, PInvoke.SC_MOVE);
 
     /// <summary>ウィンドウのサイズ変更を開始する（マウスでサイズを変えるモードへ入る）。</summary>
     /// <param name="handle">対象ウィンドウの識別子。</param>
     /// <returns>コマンドを送れた場合は <see langword="true"/>。</returns>
-    public static bool BeginSize(EsPlatformHandle handle) => SendCommand(handle, PInvoke.SC_SIZE);
+    public static bool TryBeginSize(EsPlatformHandle handle) => SendCommand(handle, PInvoke.SC_SIZE);
 
     /// <summary>システム コマンドをウィンドウへ送る。</summary>
     /// <param name="handle">対象ウィンドウの識別子。</param>

@@ -153,7 +153,7 @@ public sealed class MainWindow : Window
     /// <summary>選択した文字をクリップボードへコピーする。</summary>
     private async Task CopySelectionAsync()
     {
-        if (await _control.CopySelectedTextAsync())
+        if (await _control.TryCopySelectedTextAsync())
         {
             _status.Text = "選択した文字をクリップボードへコピーしました。";
         }
@@ -244,7 +244,7 @@ public sealed class MainWindow : Window
         }
 
         var bounds = document.Lines[0].Bounds;
-        _control.SelectWordAt(new EsPoint(bounds.X + 4, bounds.Y + (bounds.Height / 2)));
+        _control.TrySelectWordAt(new EsPoint(bounds.X + 4, bounds.Y + (bounds.Height / 2)));
         _status.Text = $"語を選択しました: {_control.GetText()}";
     }
 

@@ -42,6 +42,7 @@
   </Folder>
   <Folder Name="/SampleKit/">
     <Project Path="SampleKit/src/EsUtil.Ui.MewUI.SampleKit.csproj" />
+    <Project Path="SampleKit/tests/EsUtil.Ui.MewUI.SampleKit.Tests.csproj" />
   </Folder>
   <Folder Name="/Interop/">
     <Project Path="Interop/src/EsUtil.Ui.MewUI.Interop.csproj" />

@@ -31,6 +31,7 @@
   </Folder>
   <Folder Name="/SampleKit/">
     <Project Path="SampleKit/src/EsUtil.Ui.WinForms.SampleKit.csproj" />
+    <Project Path="SampleKit/tests/EsUtil.Ui.WinForms.SampleKit.Tests.csproj" />
   </Folder>
   <Folder Name="/Interop/">
     <Project Path="Interop/src/EsUtil.Ui.WinForms.Interop.csproj" />

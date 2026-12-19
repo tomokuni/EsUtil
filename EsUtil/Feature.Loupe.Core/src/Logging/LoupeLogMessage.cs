@@ -28,9 +28,6 @@ internal static partial class LoupeLogMessage
     /// <summary>未設定を表す文字列。</summary>
     private const string Null = "null";
 
-    /// <summary>座標変換ポートの設定名（ログの項目名）。</summary>
-    private const string CoordTransformName = "CoordTransform";
-
     /// <summary>接頭辞の既定値（ホストが設定しない場合に使う）。</summary>
     internal const string DefaultPrefix = "[Loupe]";
 
@@ -316,13 +313,23 @@ internal static partial class LoupeLogMessage
     /// <param name="newValue">変更後の座標変換ポート（未設定は null）。</param>
     internal static void LogCoordTransformChanged(this ILogger logger, ICoordTransform? oldValue, ICoordTransform? newValue)
     {
-        if (ReferenceEquals(oldValue, newValue) || !logger.IsEnabled(LogLevel.Information))
+        if (ReferenceEquals(oldValue, newValue) || !logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogSettingChanged(CoordTransformName, FormatPort(oldValue), FormatPort(newValue));
+        logger.LogCoordTransformChangedCore(Prefix, FormatPort(oldValue), FormatPort(newValue));
     }
+
+    /// <summary>座標変換ポートの変更を記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Loupe] 設定: CoordTransform {OldValue} → {NewValue}</c></remarks>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="oldValue">変更前のポート。</param>
+    /// <param name="newValue">変更後のポート。</param>
+    [LoggerMessage(LogLevel.Debug, "{Prefix:l} 設定: CoordTransform {OldValue:l} → {NewValue:l}")]
+    private static partial void LogCoordTransformChangedCore(
+        this ILogger logger, string prefix, string oldValue, string newValue);
 
     /// <summary>設定（<see cref="LoupeOptions"/>）の変更ログ（変化した項目だけを出力する）。</summary>
     /// <remarks>

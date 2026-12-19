@@ -9,6 +9,9 @@
 
 ### 破壊的な変更
 
+- **ログのレベル不整合を修正しました**。 Marquee のファサード生成と Loupe / Marquee の座標変換ポートの変更を `Debug` レベルへ揃えました。 Thumbnail の項目数は 1 件ずつの追加を `Trace`、一括のクリアや差し替えを `Information`へ揃えました。
+- **文字認識とウィンドウ操作の成否を返す API を .NET の慣例へ揃えました**。 `TextRecognitionControl.CopySelectedTextAsync` を `TryCopySelectedTextAsync`へ、表示座標から選択を始める `BeginSelection(EsPoint)` を `TryBeginSelection(EsPoint)`へ、語を選ぶ `SelectWordAt(EsPoint)` を `TrySelectWordAt(EsPoint)`へ変更しました。 `TextRecognitionPresenter.SelectWord(TextRecognitionTextPosition)` は `TrySelectWord(TextRecognitionTextPosition)`へ変更しました。 `SystemWindowCommands.BeginMove` / `BeginSize` は `TryBeginMove` / `TryBeginSize`へ変更しました（4 UI / 文字認識の戻り値が成否であるため `Try` を付けます）。
+- **ネイティブウィンドウのキャプチャ除外 API を成否を表す名前へ揃えました**。 `IWindowService.SetCaptureExclusion` と `WinWindowService.SetCaptureExclusion` を `TrySetCaptureExclusion`へ変更しました（設定できない OS・設定できない状態を false で返すため）。
 - **AvaloniaUI 版の `StyledTextFormatBarOptions.MeasureText` を削除しました**。 色の入力欄の幅は描画と同じエンジン（`RichTextPainter.Measure`）で測るようになり、他の UI 版と同じ構成になります（`AnnotationEditorPanel` も参照しなくなりました）。
 - **AvaloniaUI 版の `AnnotationLayerControl` / `StyledTextControl` / `TextRecognitionControl` の公開 `HitTest(Point)` を明示的なインターフェース実装（`ICustomHitTest`）にしました**。 公開メンバーではなくなりましたが、Avalonia のヒット テストは従来どおり動作します（`((ICustomHitTest)control).HitTest(point)` で呼べます）。
 - **MewUI 版の `StyledTextControl` の IME の入口（`CompositionStartIndex` / `IsComposing` / `GetCharRectInWindow` / `HandleTextCompositionStart` / `HandleTextCompositionUpdate` / `HandleTextCompositionEnd` / `HandleTextInput`）を明示的なインターフェース実装（`ITextCompositionClient` / `ITextInputClient`）にしました**。 公開メンバーではなくなり、MewUI のバックエンドからは従来どおり呼ばれます。
@@ -57,6 +60,8 @@
 
 ### 修正
 
+- **サンプルのログ レベル切替を堅くし、4 UI でテストを固定しました**。 範囲外の添字・`Critical` / `None`など一覧にないレベルを例外で拒否し、既定の `Debug`・一覧の順・`Warning`以上だけを表示するフィルタリングを検証します。
+- **文字認識のフォールバックと例外ログを再現テストへ固定しました**。 エンジンを飛ばした・文字が無い経路は `Debug`、エンジンの例外は `Warning`、認識窓口の例外は `Error`で記録され、例外オブジェクトとスタックトレースをロガーへ渡すことをテストで確認します。
 - **リリース後に障害を確認できるよう、ログへ記録していなかった経路を記録するようにしました**。 マーキー描画の例外（AvaloniaUI / MewUI / WinForms の `MarqueeLogMessage.LogUpdateError`。 Error。 WinUI 3 も同じ定義へ統一）、文字認識の選択文字コピー失敗（4 UI の `TextRecognitionLogMessage`。 Warning）、WinUI 3 の文字計測の近似への切り替え（Marquee / Loupe / Thumbnail / ColorSelector。 Warning、最初の 1 回だけ）と注釈パネルの位置変換の失敗（Warning）、サムネイル画像の読み込み失敗（Warning）、ルーペ描画中の拡大元画像の破棄（AvaloniaUI / MewUI / WinForms の `LoupeLogMessage.LogSourceDisposed`。 Debug）を記録します。
 - **ログの出力内容を UI・機能をまたいで揃えました**。 色選択のフォーカス喪失ログ（`フォーカスを失いました: 色=… 有効=…`）が、入力欄へ入力された値と有効性を復帰前に記録する形で 3 UI 共通になるよう修正しました（AvaloniaUI は復帰後の値、MewUI は保存値（最後の有効値）を記録しており、WinUI 3 と食い違っていました）。 WinForms 版サムネイルのテーマ切り替えログを、他の UI と同じ `テーマが変わりました: 暗色=…`（Debug）に統一しました（従来は `設定: IsDarkTheme … → …`（Information））。 文字認識のログの書式を、他の機能と同じ「接頭辞 修飾: 内容」形式・日本語の項目名に揃えました。
 - **MewUI / WinUI 3 の Interop の `ToEsPointInt` の丸めを四捨五入（0.5 は 0 から遠い側）に統一しました**。 丸め規則はコアの `EsPointInt.FromEsPoint` が単一所有し、WinForms 版・`LoupeGeometry`・WinUI 3 の `ScreenConverter` と同じ規則になります。
@@ -193,7 +198,7 @@
 
 ### 修正
 
-- **文字認識の重ね表示を 4 UI で同じ外部仕様へ揃えました**。 認識ハイライトは角丸矩形・半透明色・テキスト色を指定でき、認識テキストはハイライト内に収まらない場合だけ縮小します。 マウスドラッグとダブルクリックで複数行を含む文字を選択し、Ctrl+Cまたは`CopySelectedTextAsync`でクリップボードへコピーできます。 選択ハイライトは OS または UI の既定色を使い、サンプルではハイライト・テキスト・枠線の色と透明度、余白、角丸、枠線の太さを確認できます。
+- **文字認識の重ね表示を 4 UI で同じ外部仕様へ揃えました**。 認識ハイライトは角丸矩形・半透明色・テキスト色を指定でき、認識テキストはハイライト内に収まらない場合だけ縮小します。 マウスドラッグとダブルクリックで複数行を含む文字を選択し、Ctrl+Cまたは`TryCopySelectedTextAsync`でクリップボードへコピーできます。 選択ハイライトは OS または UI の既定色を使い、サンプルではハイライト・テキスト・枠線の色と透明度、余白、角丸、枠線の太さを確認できます。
 - **文字認識の重ね表示の外部仕様（描画順序と文字の配置）を明記しました**（`TextRecognitionDrawPlan`）。 UI が違っても同じ見た目になるよう、行の下地 → 選択 → 枠線 → 文字の順に描き、文字は行の矩形の内側で切って行の高さの中央へ寄せます。
 - **クリップボードが使用中のときのコピーの戻り値を 4 UI で `false` に揃えました**（AvaloniaUI / WinUI 3 は例外を投げていました）。 コピーできなかったことを値で返す契約にし、呼び出し側が例外処理を書かなくても扱えます。
 - **`EsUtil.slnx` の `Folder` の入れ子が壊れており、文字認識の OneOCR / RapidOCR がソリューションのビルドと pack の対象から外れていました**（`dotnet pack` がパッケージを作らない）。 フォルダの入れ子を直しました。

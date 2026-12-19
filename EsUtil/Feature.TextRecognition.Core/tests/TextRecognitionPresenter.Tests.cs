@@ -356,7 +356,7 @@ public sealed class TextRecognitionPresenterTests
         presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
 
         // 行の内側（表示 X 20〜80・Y 40〜60 の中央）から選択を始める
-        Assert.True(presenter.BeginSelection(new EsPoint(25, 50)));
+        Assert.True(presenter.TryBeginSelection(new EsPoint(25, 50)));
 
         // 文字の帯（Y 40〜60）から下へ 20 DIP 外れた位置でも、近い行へ寄せて広げる
         presenter.ExtendSelection(new EsPoint(65, 75));
@@ -377,7 +377,7 @@ public sealed class TextRecognitionPresenterTests
         presenter.SetDocument(document);
         presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
 
-        Assert.True(presenter.BeginSelection(new EsPoint(25, 50)));
+        Assert.True(presenter.TryBeginSelection(new EsPoint(25, 50)));
 
         // 文字の帯（Y 40〜60）から下へ 20 DIP 外れた位置でも、近い行へ寄せて広げる
         presenter.ExtendSelection(new EsPoint(65, 75));
@@ -397,7 +397,7 @@ public sealed class TextRecognitionPresenterTests
         presenter.SetDocument(document);
         presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
 
-        Assert.True(presenter.BeginSelection(new EsPoint(25, 50)));
+        Assert.True(presenter.TryBeginSelection(new EsPoint(25, 50)));
 
         // 行の右外（表示 X 150）
         presenter.ExtendSelection(new EsPoint(150, 50));
@@ -418,7 +418,7 @@ public sealed class TextRecognitionPresenterTests
         presenter.SetDocument(document);
         presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
 
-        Assert.True(presenter.BeginSelection(new EsPoint(25, 50)));
+        Assert.True(presenter.TryBeginSelection(new EsPoint(25, 50)));
         presenter.ExtendSelection(new EsPoint(65, 50));
         var before = presenter.Selection;
 

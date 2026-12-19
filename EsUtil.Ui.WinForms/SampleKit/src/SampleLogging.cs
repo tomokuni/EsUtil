@@ -56,6 +56,7 @@ public sealed class SampleLogging : IDisposable
     /// <b>Trace は入力のたびに出力される</b>ため、既定の Debug のままにするとログ欄が溢れて<br/>
     /// ポインターの追従が落ちる。 表示レベルはサンプルの設定パネルから切り替える。
     /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">Trace / Debug / Information / Warning / Error 以外を設定した場合。</exception>
     public LogLevel MinimumLevel
     {
         get => _levelSwitch.MinimumLevel switch
@@ -74,21 +75,36 @@ public sealed class SampleLogging : IDisposable
             LogLevel.Information => LogEventLevel.Information,
             LogLevel.Warning => LogEventLevel.Warning,
             LogLevel.Error => LogEventLevel.Error,
-            _ => LogEventLevel.Fatal,
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(value),
+                value,
+                "最低レベルは Trace / Debug / Information / Warning / Error のいずれかです。"),
         };
     }
 
     /// <summary>一覧のインデックスで最小レベルを設定する（設定パネルの選択肢の位置）。</summary>
     /// <param name="index">選択されたインデックス。</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> が一覧の範囲外の場合。</exception>
     public void SetMinimumLevel(int index)
-        => MinimumLevel = index switch
+    {
+        if (index < 0 || index >= LevelChoices.Count)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(index),
+                index,
+                "ログ レベルのインデックスは 0 以上、一覧の項目数未満です。");
+        }
+
+        MinimumLevel = index switch
         {
             0 => LogLevel.Trace,
             1 => LogLevel.Debug,
             2 => LogLevel.Information,
             3 => LogLevel.Warning,
-            _ => LogLevel.Error,
+            4 => LogLevel.Error,
+            _ => throw new InvalidOperationException("ログ レベルの一覧の項目数と変換が一致しません。"),
         };
+    }
 
     /// <summary>コントロールへ設定するロガー。</summary>
     public ILogger Logger { get; }

@@ -129,9 +129,9 @@
 | `TextRecognitionDrawPlan ResolveDrawPlan()` | 保持している結果から描画計画を解決します（無い場合は `Empty`）。 |
 | `bool TryHitTest(EsPoint displayPoint, out TextRecognitionTextPosition position)` | 行の矩形の内側を指したときだけ `true` を返します（余白の操作をホストへ残すため）。 |
 | `bool ContainsSelectionPoint(EsPoint displayPoint)` | 表示座標が選択ハイライトの矩形の内側かを判定します（右クリックメニューの表示条件）。 |
-| `bool BeginSelection(EsPoint displayPoint)` / `void BeginSelection(TextRecognitionTextPosition position)` | 表示座標または文字の位置から選択を始めます。 |
+| `bool TryBeginSelection(EsPoint displayPoint)` / `void BeginSelection(TextRecognitionTextPosition position)` | 表示座標または文字の位置から選択を始めます。 |
 | `void ExtendSelection(EsPoint displayPoint)` / `void ExtendSelection(TextRecognitionTextPosition position)` | ドラッグ中の表示座標または文字の位置まで選択を広げます。 |
-| `bool SelectWordAt(EsPoint displayPoint)` / `bool SelectWord(TextRecognitionTextPosition position)` | 表示座標または文字の位置の語を選びます。 |
+| `bool TrySelectWordAt(EsPoint displayPoint)` / `bool TrySelectWord(TextRecognitionTextPosition position)` | 表示座標または文字の位置の語を選びます。 |
 | `void SelectAll()` / `void ClearSelection()` | 全選択・解除。 |
 | `string GetText()` / `string GetText(TextRecognitionMode mode, EsPointInt? clickPoint = null)` | 選択（無ければ全体）・指定した取り出し方の文字列。 |
 

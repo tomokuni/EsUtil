@@ -450,13 +450,13 @@ OS 依存のカーソル操作を抽象化します（UI フレームワーク�
 | メンバー | シグネチャ | 説明 |
 | --- | --- | --- |
 | `HideFromTaskSwitcher` | `void HideFromTaskSwitcher(EsPlatformHandle handle)` | タスクバー / Alt+Tab 非表示。 取得または設定に失敗したら `Win32Exception` |
-| `SetCaptureExclusion` | `bool SetCaptureExclusion(EsPlatformHandle handle, bool exclude)` | キャプチャ除外 / 解除。 **能力の有無**（Windows 10 バージョン 2004（ビルド 19041）未満は `false`） |
+| `TrySetCaptureExclusion` | `bool TrySetCaptureExclusion(EsPlatformHandle handle, bool exclude)` | キャプチャ除外 / 解除。 **能力の有無**（Windows 10 バージョン 2004（ビルド 19041）未満は `false`） |
 | `SetBounds` | `void SetBounds(EsPlatformHandle handle, EsRectInt bounds)` | 位置・サイズを画面物理ピクセルで指定（全モニターを跨ぐ配置に使う）。 設定できなければ `Win32Exception` |
 | `EvacuateWindow` | `void EvacuateWindow(EsPlatformHandle handle)` | 最前面解除・非表示・クローズ（UI ハング時の退避）。 **ベストエフォート**（1 つ失敗しても残りを実行し、失敗を報告しない） |
 | `TryClientToScreen` | `bool TryClientToScreen(EsPlatformHandle handle, EsPointInt clientPoint, out EsPointInt screenPoint)` | クライアント座標 → 画面物理座標。 識別子が未設定・変換できない場合は `false`（`screenPoint` は**入力と同じ値**） |
 | `TryScreenToClient` | `bool TryScreenToClient(EsPlatformHandle handle, EsPointInt screenPoint, out EsPointInt clientPoint)` | 画面物理座標 → クライアント座標。 失敗時の扱いは `TryClientToScreen` と同じ |
 
-**`SetCaptureExclusion` が例外にしない理由**: Windows 10 バージョン 2004（ビルド 19041）未満では OS が対応せず**写り込むだけで撮影は成立する**ためです（1 件の非対応で撮影を中止させません）。
+**`TrySetCaptureExclusion` が例外にしない理由**: Windows 10 バージョン 2004（ビルド 19041）未満では OS が対応せず**写り込むだけで撮影は成立する**ためです（1 件の非対応で撮影を中止させません）。
 
 **座標変換が本インターフェイスにある理由**: UI フレームワークが画面物理座標を公開しない場合（WinUI 3 の XAML は表示倍率とコンテンツ内の相対座標までしか与えない）に、nudge のカーソル移動で画面座標が必要になるためです。 **失敗を原点で表さない**ために入力値をそのまま返します。
 
@@ -975,8 +975,8 @@ public readonly record struct ElementFinderResults(
 
 | メンバー | 内容 |
 | --- | --- |
-| `BeginMove(EsPlatformHandle)` | ウィンドウの移動を開始する（`WM_SYSCOMMAND` / `SC_MOVE`） |
-| `BeginSize(EsPlatformHandle)` | ウィンドウのサイズ変更を開始する（`WM_SYSCOMMAND` / `SC_SIZE`） |
+| `TryBeginMove(EsPlatformHandle)` | ウィンドウの移動を開始する（`WM_SYSCOMMAND` / `SC_MOVE`） |
+| `TryBeginSize(EsPlatformHandle)` | ウィンドウのサイズ変更を開始する（`WM_SYSCOMMAND` / `SC_SIZE`） |
 
 **失敗しても例外にしない**（コマンドを送れなかった場合は `false`）。 操作できない状態でもウィンドウは動作し続けます。
 

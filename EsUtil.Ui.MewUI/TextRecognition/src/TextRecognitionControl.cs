@@ -64,7 +64,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         _copyCommandScope.Register(
             _copyCommand,
             this,
-            static control => _ = control.CopySelectedTextAsync(),
+            static control => _ = control.TryCopySelectedTextAsync(),
             static control => control.HasSelection);
         _selectionContextMenu = new ContextMenu();
         _selectionContextMenu.SetCommandTarget(CommandTarget.From(_copyCommandScope));
@@ -278,7 +278,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
     /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
-    public Task<bool> CopySelectedTextAsync()
+    public Task<bool> TryCopySelectedTextAsync()
     {
         if (!HasSelection)
         {
@@ -316,7 +316,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>押した位置から文字の選択を始める。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <returns>文字の上だった場合は <see langword="true"/>（ホストはパンを行わない）。</returns>
-    public bool BeginSelection(EsPoint displayPoint) => _presentation.BeginSelection(displayPoint);
+    public bool TryBeginSelection(EsPoint displayPoint) => _presentation.TryBeginSelection(displayPoint);
 
     /// <summary>ドラッグ中の位置まで選択を広げる。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
@@ -325,7 +325,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>押した位置の語を選ぶ（ダブルクリック相当）。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <returns>語を選べた場合は <see langword="true"/>。</returns>
-    public bool SelectWordAt(EsPoint displayPoint) => _presentation.SelectWordAt(displayPoint);
+    public bool TrySelectWordAt(EsPoint displayPoint) => _presentation.TrySelectWordAt(displayPoint);
 
     /// <summary>可用性を測り直す。</summary>
     /// <returns>測り直した可用性。</returns>
@@ -521,7 +521,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         base.OnKeyDown(e);
         if (e.Key == Key.C && e.ControlKey)
         {
-            _ = CopySelectedTextAsync();
+            _ = TryCopySelectedTextAsync();
             e.Handled = HasSelection;
         }
     }
@@ -550,7 +550,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
 
         var position = e.GetPosition(this);
-        if (_presentation.BeginSelection(new EsPoint(position.X, position.Y)))
+        if (_presentation.TryBeginSelection(new EsPoint(position.X, position.Y)))
         {
             Focus();
             _isSelectingText = true;
@@ -593,7 +593,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     {
         base.OnMouseDoubleClick(e);
         var position = e.GetPosition(this);
-        if (_presentation.SelectWordAt(new EsPoint(position.X, position.Y)))
+        if (_presentation.TrySelectWordAt(new EsPoint(position.X, position.Y)))
         {
             Focus();
             e.Handled = true;

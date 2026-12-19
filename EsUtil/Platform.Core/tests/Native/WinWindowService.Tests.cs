@@ -49,13 +49,13 @@ public class WinWindowServiceTests : IDisposable
 
     /// <summary>キャプチャ除外の設定と解除が成功することを検証する。</summary>
     [Fact]
-    internal void SetCaptureExclusion_設定と解除が成功する()
+    internal void TrySetCaptureExclusion_設定と解除が成功する()
     {
         var handle = CreateHiddenWindow();
         var service = new WinWindowService();
 
-        Assert.True(service.SetCaptureExclusion(handle, exclude: true));
-        Assert.True(service.SetCaptureExclusion(handle, exclude: false));
+        Assert.True(service.TrySetCaptureExclusion(handle, exclude: true));
+        Assert.True(service.TrySetCaptureExclusion(handle, exclude: false));
     }
 
     /// <summary>位置とサイズを設定できることを検証する（要求した矩形がそのまま反映される）。</summary>

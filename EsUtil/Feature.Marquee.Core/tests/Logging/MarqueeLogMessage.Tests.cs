@@ -35,6 +35,18 @@ public class MarqueeLogMessageTests
         InvokeAll(NullLogger.Instance);
     }
 
+    /// <summary>ファサード生成は Debug レベルで記録されることを検証する。</summary>
+    [Fact]
+    internal void ファサード生成はDebugレベルで記録される()
+    {
+        var logger = new RecordingLogger();
+
+        MarqueeLogMessage.LogFacadeCreated(logger, 10.0, 6.0);
+
+        Assert.Equal("[Marquee] ファサードを作成しました: HandleSize=10, MinSelectionSize=6", Assert.Single(logger.Messages));
+        Assert.Equal(LogLevel.Debug, Assert.Single(logger.Levels));
+    }
+
     /// <summary>出力書式が両 UI で共通の書式と一致することを検証する。</summary>
     [Fact]
     internal void 出力書式が期待どおりである()

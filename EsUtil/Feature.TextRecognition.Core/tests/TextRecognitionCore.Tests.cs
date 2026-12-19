@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
+using Microsoft.Extensions.Logging;
 using Xunit;
 
 namespace EsUtil.Feature.TextRecognition.Core.Tests;
@@ -98,6 +99,31 @@ public sealed class TextRecognitionCoreTests
             () => core.RecognizeAsync(image, cancellationToken: cancellation.Token));
     }
 
+    /// <summary>認識器が失敗した場合は Error と例外を記録し、呼び出し側へ null を返すことを確認する。</summary>
+    [Fact]
+    internal async Task RecognizeAsync_logs_error_with_exception()
+    {
+        var failure = new IOException("読めない");
+        var lines = new List<string>();
+        var exceptions = new List<Exception>();
+        var core = new TextRecognitionCore(
+            new FakeRecognizer(available: true, failure: failure),
+            new CaptureLogger(lines, exceptions));
+        using var image = CreateImage(320, 320);
+
+        var document = await core.RecognizeAsync(
+            image, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Null(document);
+        Assert.Contains(lines, line =>
+            line.StartsWith("[Error]", StringComparison.Ordinal)
+            && line.Contains("文字認識に失敗しました", StringComparison.Ordinal));
+
+        var loggedException = Assert.Single(exceptions);
+        Assert.Same(failure, loggedException);
+        Assert.False(string.IsNullOrWhiteSpace(loggedException.StackTrace));
+    }
+
     /// <summary>モードに応じた文字列を返すことを確認する。</summary>
     [Fact]
     internal void FormatText_supports_modes()
@@ -147,7 +173,8 @@ public sealed class TextRecognitionCoreTests
 
     /// <summary>テスト用の認識器（決まった 1 行を返す）。</summary>
     /// <param name="available">言語を持つかどうか。</param>
-    private sealed class FakeRecognizer(bool available) : ITextRecognizer
+    /// <param name="failure">認識時に投げる例外。 null の場合は投げない。</param>
+    private sealed class FakeRecognizer(bool available, Exception? failure = null) : ITextRecognizer
     {
         /// <summary>最後に認識へ渡された画像の幅。</summary>
         public int LastWidth { get; private set; }
@@ -174,6 +201,11 @@ public sealed class TextRecognitionCoreTests
             CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (failure is not null)
+            {
+                throw failure;
+            }
+
             LastWidth = image.Width;
             LastHeight = image.Height;
 
@@ -183,6 +215,34 @@ public sealed class TextRecognitionCoreTests
 
             return Task.FromResult<TextRecognitionResult?>(
                 new TextRecognitionResult(language.LanguageTag, [line]));
+        }
+    }
+
+    /// <summary>テスト用のロガー（レベル付きの本文と例外を保持する）。</summary>
+    private sealed class CaptureLogger(List<string> sink, List<Exception>? exceptions = null) : ILogger
+    {
+        /// <inheritdoc />
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull
+            => null;
+
+        /// <inheritdoc />
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        /// <inheritdoc />
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            if (exception is not null)
+            {
+                exceptions?.Add(exception);
+            }
+
+            sink.Add($"[{logLevel}] {formatter(state, exception)}");
         }
     }
 }

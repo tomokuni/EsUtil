@@ -104,7 +104,7 @@ internal static partial class ThumbnailLogMessage
 
         // 1 件ずつの追加は一覧の読み込みで件数分出力される（高頻度）ため Trace へ落とす。
         // 一括のクリアや差し替え（件数が減る・複数変わる）は低頻度のため Information にする
-        var level = newValue == oldValue + 1 ? LogLevel.Trace : LogLevel.Debug;
+        var level = newValue == oldValue + 1 ? LogLevel.Trace : LogLevel.Information;
         if (!logger.IsEnabled(level))
         {
             return;

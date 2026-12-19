@@ -36,8 +36,8 @@ dotnet run --project EsUtil.Ui.WinForms/TextRecognition/sample/EsUtil.Ui.WinForm
 | 「認識ハイライト色」「認識テキスト色」「枠線色」 | 色を選び、認識ハイライトの見た目を変える |
 | 「ハイライト余白」「ハイライト角丸」「枠線の太さ」 | スライダーで認識ハイライトの見た目を変える |
 | 「文字認識」 | 画像を認識し、結果を画像の上の同じ位置へ重ねて表示する |
-| 「全選択」「選択解除」「最初の語を選択」 | 選択の操作（`SelectAll` / `ClearSelection` / `SelectWord`） |
-| 「選択文字をコピー」 | 選択した文字をクリップボードへコピーする（`CopySelectedTextAsync`） |
+| 「全選択」「選択解除」「最初の語を選択」 | 選択の操作（`SelectAll` / `ClearSelection` / `TrySelectWordAt`） |
+| 「選択文字をコピー」 | 選択した文字をクリップボードへコピーする（`TryCopySelectedTextAsync`） |
 | 「1 行で取得」「表で取得」 | `GetText(TextRecognitionMode.SingleLine / Table)` の結果を右下の欄へ表示する |
 | 「結果を保存」「結果を読み込む」 | `<画像名>.ocr.json` へ保存・読み込みする（`SaveForImage` / `TryLoadForImage`） |
 | 「エンジンを測り直す」 | エンジンの可用性を測り直し、状態の表示を更新する（`RefreshAvailability`） |
