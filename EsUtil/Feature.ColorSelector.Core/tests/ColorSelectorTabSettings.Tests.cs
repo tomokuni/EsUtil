@@ -246,6 +246,19 @@ public class ColorSelectorTabSettingsTests
     }
 
     [Fact]
+    internal void Normalize_利用可能なタブに無い設定だけなら並び順を未設定として扱う()
+    {
+        var settings = new ColorSelectorTabSettings([new("unknown", false)]);
+
+        var normalized = settings.Normalize(AvailableTabs(), ["picker", "named"]);
+
+        Assert.Equal(
+            ["picker", "named", "custom:枠線", "representative", "theme"],
+            normalized.Entries.Select(entry => entry.Key));
+        Assert.All(normalized.Entries, entry => Assert.True(entry.IsVisible));
+    }
+
+    [Fact]
     internal void WithSettings_利用可能なタブへ正規化し指定に無いタブは残す()
     {
         var settings = new ColorSelectorTabSettings([new("custom:他コントロール", false)]);

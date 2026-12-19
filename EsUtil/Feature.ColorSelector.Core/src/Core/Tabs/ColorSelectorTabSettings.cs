@@ -103,6 +103,7 @@ public sealed class ColorSelectorTabSettings
 
         var list = new List<ColorSelectorTabSetting>(availableTabs.Count);
         var seen = new HashSet<string>(StringComparer.Ordinal);
+        var orderCustomized = false;
         if (_orderCustomized)
         {
             foreach (var entry in _entries)
@@ -110,6 +111,7 @@ public sealed class ColorSelectorTabSettings
                 if (availableKeys.Contains(entry.Key) && seen.Add(entry.Key))
                 {
                     list.Add(entry);
+                    orderCustomized = true;
                 }
             }
         }
@@ -129,7 +131,7 @@ public sealed class ColorSelectorTabSettings
             list[index] = list[index] with { IsVisible = true };
         }
 
-        return new ColorSelectorTabSettings(list, _orderCustomized);
+        return new ColorSelectorTabSettings(list, orderCustomized);
     }
 
     /// <summary>API の基準の並び順で利用可能なタブを並べる。</summary>
