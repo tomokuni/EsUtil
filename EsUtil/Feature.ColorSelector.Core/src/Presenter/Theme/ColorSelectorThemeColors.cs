@@ -12,9 +12,6 @@ namespace EsUtil.Feature.ColorSelector.Presenter.Theme;
 /// </remarks>
 public static class ColorSelectorThemeColors
 {
-    /// <summary>テーマの色の表示名の接頭辞。</summary>
-    public const string LabelPrefix = "テーマ: ";
-
     /// <summary>3 UI で共通の意味を持つテーマの色の識別子（並び順がそのまま一覧の順序になる）。</summary>
     public static IReadOnlyList<string> CommonKeys { get; } =
     [
@@ -40,11 +37,6 @@ public static class ColorSelectorThemeColors
         "エラー",
     ];
 
-    /// <summary>テーマの色の表示名（<c>テーマ: 背景</c>）を作る。</summary>
-    /// <param name="key">テーマの色の識別子。</param>
-    /// <returns>一覧に表示する名前。</returns>
-    public static string GetLabel(string key) => LabelPrefix + key;
-
     /// <summary>テーマの色を一覧の項目へ変換する。</summary>
     /// <param name="color">テーマから解決した色。</param>
     /// <param name="item">一覧の項目。 識別子が空、または値が解析できない・透過の場合は <see langword="null"/>。</param>
@@ -60,7 +52,7 @@ public static class ColorSelectorThemeColors
         }
 
         item = new ColorSelectorItem(
-            GetLabel(color.Key),
+            color.Key,
             ColorString.ToArgbHex(color.Value),
             ColorSelectorCategory.Theme,
             color.Key);

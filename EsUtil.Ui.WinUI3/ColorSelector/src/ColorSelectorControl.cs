@@ -41,7 +41,8 @@ namespace EsUtil.Ui.WinUI3.ColorSelector;
 ///   <see cref="SelectedThemeColor"/> / <see cref="ThemeColorKeys"/> / <see cref="TryResolveThemeColor"/><br/>
 /// - 一覧の構成: <see cref="ShowThemeColors"/> / <see cref="ShowRepresentativeTab"/> / <see cref="RepresentativeViewMode"/> /
 ///   <see cref="NamedViewMode"/> / <see cref="ShowCustomTabs"/> / <see cref="ShowThemeColorTab"/> /
-///   <see cref="ShowNamedColorTab"/> / <see cref="ShowPickerTab"/> / <see cref="ShowTabTitles"/> / <see cref="CustomTabs"/><br/>
+///   <see cref="ShowNamedColorTab"/> / <see cref="ShowPickerTab"/> / <see cref="ShowTabTitles"/> / <see cref="CustomTabs"/> /
+///   <see cref="TabOrder"/> / <see cref="ShowSettingsTab"/> / <see cref="AllowTabReorder"/><br/>
 /// - 検証: <see cref="HasValidationError"/> / <see cref="ValidationErrorMessage"/> / <see cref="HighlightBorderOnError"/><br/>
 /// - 外観（入力欄の文字サイズ）: <see cref="TextFontSize"/><br/>
 /// - イベント: <see cref="ColorApplied"/>（同じ色を選び直したときも発生する） / <see cref="SelectedColorChanged"/><br/>
@@ -2280,7 +2281,7 @@ public sealed partial class ColorSelectorControl : UserControl
     private void UpdateInputText(string normalized)
     {
         var text = _selectedThemeColor is { } key
-            ? ColorSelectorThemeColors.GetLabel(key)
+            ? key
             : ColorSelectorPresenter.FormatTabDisplayText(normalized, _textFormat, CreateTabs());
 
         // この文字は表示のためだけのものとして覚える（編集欄からの遅れた通知を入力として扱わない）

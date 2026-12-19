@@ -9,7 +9,7 @@ public class ColorSelectorPresenterTests
 {
     private static ColorSelectorItem[] ThemeItems() =>
     [
-        new("テーマ: 背景", "#FFF7F8FA", ColorSelectorCategory.Theme, "背景"),
+        new("背景", "#FFF7F8FA", ColorSelectorCategory.Theme, "背景"),
     ];
 
     private static ColorSelectorCustomTab[] CustomTabs() =>
@@ -147,7 +147,7 @@ public class ColorSelectorPresenterTests
     internal void PlanItemSelection_テーマの識別子を写して確定を通知する()
     {
         var plan = ColorSelectorPresenter.PlanItemSelection(
-            new ColorSelectorItem("テーマ: 背景", "#FFF7F8FA", ColorSelectorCategory.Theme, "背景"));
+            new ColorSelectorItem("背景", "#FFF7F8FA", ColorSelectorCategory.Theme, "背景"));
 
         Assert.Equal("#FFF7F8FA", plan.Value);
         Assert.Equal("背景", plan.ThemeKey);
@@ -220,7 +220,7 @@ public class ColorSelectorPresenterTests
     {
         var items = (ColorSelectorItem[])
         [
-            new("テーマ: 背景", "#FFF7F8FA", ColorSelectorCategory.Theme, "背景"),
+            new("背景", "#FFF7F8FA", ColorSelectorCategory.Theme, "背景"),
             new("Red", "Red", ColorSelectorCategory.Named),
             new("赤", "#FFDC2626", ColorSelectorCategory.Custom),
         ];
@@ -588,8 +588,8 @@ public class ColorSelectorPresenterTests
     {
         var items = (ColorSelectorItem[])
         [
-            new("テーマ: 背景", "#FFF7F8FA", ColorSelectorCategory.Theme, "背景"),
-            new("テーマ: 文字", "#FF000000", ColorSelectorCategory.Theme, "文字"),
+            new("背景", "#FFF7F8FA", ColorSelectorCategory.Theme, "背景"),
+            new("文字", "#FF000000", ColorSelectorCategory.Theme, "文字"),
             new("Red", "Red", ColorSelectorCategory.Named),
         ];
 

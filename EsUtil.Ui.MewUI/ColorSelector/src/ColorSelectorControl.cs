@@ -27,7 +27,7 @@ namespace EsUtil.Ui.MewUI.ColorSelector;
 /// タブ付きのポップアップを出す（開いてから閉じる方式は開閉が往復して一覧が出ない。 AvaloniaUI 版と同じ）。
 /// 表示は押下の処理の後（<c>Dispatcher.BeginInvoke</c>）へ回す。 キーボードの
 /// Alt+↓ / F4 でも同じ一覧を出す。<br/>
-/// <b>編集できる入力欄は MewUI の ComboBox に無い</b>: MewUI 0.22.1 の <c>ComboBox</c> は読み取り専用の
+/// <b>編集できる入力欄は MewUI の ComboBox に無い</b>: MewUI の <c>ComboBox</c> は読み取り専用の
 /// 選択表示だけで、AvaloniaUI 版の <c>IsEditable</c> に当たる API を持たない。 そのため
 /// <b>ComboBox の選択表示の上へ、枠も背景も持たない <see cref="TextBox"/> を重ねて文字の入力と表示を担わせる</b>
 /// （最小限の代替。 コンボボックス側は項目を持たず、枠と展開ボタンだけを描く）。<br/>
@@ -35,7 +35,7 @@ namespace EsUtil.Ui.MewUI.ColorSelector;
 /// <see cref="ColorPicker"/></b> のドロップダウンを使う。 MewUI の <see cref="ColorPicker"/> は
 /// 中身をポップアップへ埋め込めないため、タブを選ぶと一覧を閉じてからピッカーを開く
 /// （2 つのポップアップを重ねると上のものが入力を奪う）。<br/>
-/// <b>ツールチップ</b>: 入力欄には「色名+不透明度」と「<c>#AARRGGBB</c>」の 2 行を出す。<br/>
+/// <b>ツールチップ</b>: 入力欄には「<c>#AARRGGBB</c> （表示色名+n%）」の 1 行を出す（同じ色を定義する複数のタブの色名を列挙する）。<br/>
 /// <b>一覧のタブ</b>: 表示の設定（<see cref="ShowRepresentativeTab"/> / <see cref="ShowNamedColorTab"/> /
 /// <see cref="ShowThemeColorTab"/> / <see cref="ShowPickerTab"/> / <see cref="ShowCustomTabs"/>）、
 /// 表示モード（<see cref="RepresentativeViewMode"/> / <see cref="NamedViewMode"/>）と
@@ -58,7 +58,6 @@ public sealed class ColorSelectorControl : Grid
     private const double TextLeftIndent = ColorSelectorMetrics.CurrentColorSwatchMargin
         + ColorSelectorMetrics.CurrentColorSwatchSize + ColorSelectorMetrics.CurrentColorSwatchGap;
 
-    /// <summary>テキスト入力の最小幅（DIP）。</summary>
     /// <summary>テキスト入力の最小幅（DIP）。 指定した幅が小さいときは縮める（書式バーのように狭い欄でも収める）。</summary>
     private const double TextBoxMinWidth = 40.0;
 
@@ -889,7 +888,7 @@ public sealed class ColorSelectorControl : Grid
         {
             // テーマの色を選んでいる間は識別子を出す（色を写すと、テーマに追随していることが分からない）
             _text.Text = _selectedThemeColor is { } key
-                ? ColorSelectorThemeColors.GetLabel(key)
+                ? key
                 : FormatDisplayText(normalized);
 
             // 入力欄の左の四角は入力のたびに追随させる（文字を打っている間も現在の色が分かる）
@@ -980,7 +979,7 @@ public sealed class ColorSelectorControl : Grid
         try
         {
             _text.Text = _selectedThemeColor is { } key
-                ? ColorSelectorThemeColors.GetLabel(key)
+                ? key
                 : FormatDisplayText(_selectedColor);
         }
         finally
@@ -2583,7 +2582,7 @@ public sealed class ColorSelectorControl : Grid
     /// <param name="view">テンプレートが作った要素。</param>
     /// <param name="item">項目（表示名と適用値）。</param>
     /// <remarks>
-    /// <b>表示名と適用値は別である</b>: テーマの色は表示名（<c>テーマ: 背景</c>）と適用値（<c>#FFF7F8FA</c>）が異なり、<br/>
+    /// <b>表示名と適用値は別である</b>: テーマの色は表示名（<c>背景</c>）と適用値（<c>#FFF7F8FA</c>）が異なり、<br/>
     /// 色名は両者が同じである。 行の文字には必ず表示名を書き、四角の色は適用値から解決する<br/>
     /// （適用値を書くとテーマの色だけ 16 進の文字列が並び、他 UI と表記が変わる）。
     /// </remarks>

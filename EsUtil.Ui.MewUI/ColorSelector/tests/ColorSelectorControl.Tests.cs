@@ -179,7 +179,7 @@ public class ColorSelectorControlTests
     /// <summary>テーマの色と色名が分類で分かれることを検証する。</summary>
     /// <remarks>
     /// 一覧は上部のタブ（テーマカラー / 色名）で分類を切り替える。 テーマの色は数が多いため、<br/>
-    /// 色名と同じ一覧へ混ぜると目的の色を探しにくい。 分類と表示名が同じ出所から決まることも確かめる。
+    /// 色名と同じ一覧へ混ぜると目的の色を探しにくい。 テーマの色の表示名は識別子そのままであることも確かめる。
     /// </remarks>
     [Fact]
     internal void 一覧の項目はテーマの色と色名に分かれる()
@@ -191,8 +191,8 @@ public class ColorSelectorControlTests
         Assert.All(
             items,
             item => Assert.Equal(
-                item.Label.StartsWith("テーマ:", StringComparison.Ordinal),
-                item.Category == ColorSelectorCategory.Theme));
+                item.Category == ColorSelectorCategory.Theme,
+                item.Label == item.ThemeKey));
         Assert.Contains(items, item => item.Category == ColorSelectorCategory.Named && item.Value == "Red");
     }
 
@@ -223,7 +223,7 @@ public class ColorSelectorControlTests
 
     /// <summary>入力欄が標準のコンボボックスと文字入力の 2 つで成ることを検証する。</summary>
     /// <remarks>
-    /// MewUI 0.22.1 の ComboBox は編集できる入力欄を持たないため、枠と展開ボタンはコンボボックスが担い、
+    /// MewUI の ComboBox は編集できる入力欄を持たないため、枠と展開ボタンはコンボボックスが担い、
     /// 文字の入力と表示はその上へ重ねたテキスト入力が担う（AvaloniaUI 版の <c>IsEditable</c> の代替）。
     /// </remarks>
     [Fact]

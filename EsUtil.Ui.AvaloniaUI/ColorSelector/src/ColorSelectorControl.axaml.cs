@@ -30,19 +30,20 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 /// 画面表示（<c>{色}+{不透明度%}</c>）、並び順、入力の妥当性は
 /// <see cref="EsUtil.Platform.Core.Palette"/>（<see cref="ColorString"/> / <see cref="ColorEntry"/> /
 /// <see cref="ColorValidation"/>）が単一所有する。 本クラスは要素の組み立てと、入力と状態の同期だけを行う。<br/>
-/// <b>ツールチップ</b>: 入力欄には「色名+不透明度」と「<c>#AARRGGBB</c>」の 2 行を出す。<br/>
+/// <b>ツールチップ</b>: 入力欄には「<c>#AARRGGBB</c> （表示色名+n%）」の 1 行を出す（同じ色を定義する複数のタブの色名を列挙する）。<br/>
 /// <b>カラーピッカー</b>は「Picker」タブから枠線と背景を持つ別ポップアップへ出す（色の変更をリアルタイム反映し、OK / キャンセルは表示しない）。<br/>
 /// <br/>
 /// **公開 API 一覧**:<br/>
 /// - コンストラクタ: <see cref="ColorSelectorControl()"/><br/>
-/// - 値: <see cref="SelectedColor"/> / <see cref="ColorSortMode"/> / <see cref="TextFormat"/> / <see cref="SelectedThemeColor"/><br/>
-/// - 一覧の構成: <see cref="ShowRepresentativeTab"/> / <see cref="ShowNamedColorTab"/> / <see cref="ShowThemeColorTab"/> /
+/// - 値: <see cref="SelectedColor"/> / <see cref="ColorSortMode"/> / <see cref="TextFormat"/> / <see cref="SelectedThemeColor"/> / <see cref="ThemeColorKeys"/><br/>
+/// - 一覧の構成: <see cref="ShowThemeColors"/> / <see cref="ShowRepresentativeTab"/> / <see cref="ShowNamedColorTab"/> / <see cref="ShowThemeColorTab"/> /
 ///   <see cref="ShowPickerTab"/> / <see cref="ShowCustomTabs"/> / <see cref="RepresentativeViewMode"/> /
-///   <see cref="NamedViewMode"/> / <see cref="ShowTabTitles"/> / <see cref="CustomTabs"/><br/>
+///   <see cref="NamedViewMode"/> / <see cref="ShowTabTitles"/> / <see cref="CustomTabs"/> /
+///   <see cref="TabOrder"/> / <see cref="ShowSettingsTab"/> / <see cref="AllowTabReorder"/><br/>
 /// - 検証: <see cref="HasValidationError"/> / <see cref="ValidationErrorMessage"/> / <see cref="HighlightBorderOnError"/><br/>
 /// - 外観（入力欄の文字サイズ）: <see cref="TextFontSize"/><br/>
 /// - イベント: <see cref="SelectedColorChanged"/>（同じ色では発生しない） / <see cref="ColorApplied"/>（同じ色を選び直したときも発生する）<br/>
-/// - ログ: <see cref="Logger"/><br/>
+/// - ログ: <see cref="Logger"/> / <see cref="LogPrefix"/><br/>
 /// - 関連型: <see cref="ColorSortMode"/>（コア）/ <see cref="ColorTextFormat"/>（コア）/ <see cref="StringToBrushConverter"/> /
 ///   <see cref="ColorString"/>（コア）/ <see cref="ColorEntry"/>（コア）
 /// </remarks>
@@ -1007,7 +1008,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
             // テーマの色を選んでいる間は識別子を出す（色を写すと、テーマに追随していることが分からない）
             _combo.Text = SelectedThemeColor is { } key
-                ? ColorSelectorThemeColors.GetLabel(key)
+                ? key
                 : FormatDisplayText(normalized);
 
             UpdateColorToolTip(normalized);

@@ -29,7 +29,7 @@ public class ColorSelectorControlTests
     /// <summary>一覧の先頭にテーマの色が並ぶことを検証する。</summary>
     /// <remarks>
     /// テーマの色は UI ごとに異なるためコアの色名の表には含めず、一覧を作るたびに UI から解決する。<br/>
-    /// 表示名（「テーマ: 背景」等）と適用値（そのときの色の <c>#AARRGGBB</c>）を分けて持つ。<br/>
+    /// 表示名（「背景」等）と適用値（そのときの色の <c>#AARRGGBB</c>）を分けて持つ。<br/>
     /// 並べる順序は UI 層が違っても同じ（背景 → 文字 → 副次テキスト → 枠線 → アクセント → 選択背景）。
     /// </remarks>
     [Fact]
@@ -40,8 +40,8 @@ public class ColorSelectorControlTests
         var items = control.CreateItems();
 
         Assert.True(items.Count > 3);
-        Assert.Contains(items, item => item.Label == "テーマ: 文字" && item.Value.StartsWith('#'));
-        Assert.Contains(items, item => item.Label == "テーマ: アクセント" && item.Value.StartsWith('#'));
+        Assert.Contains(items, item => item.Label == "文字" && item.Value.StartsWith('#'));
+        Assert.Contains(items, item => item.Label == "アクセント" && item.Value.StartsWith('#'));
 
         // 地色はウィンドウの背景から取るため、ウィンドウを持たないヘッドレスでは並ばない（並ばなくても壊れない）
 
@@ -62,32 +62,32 @@ public class ColorSelectorControlTests
         var control = CreateControl();
 
         var labels = control.CreateItems()
+            .Where(item => item.Category == ColorSelectorCategory.Theme)
             .Select(item => item.Label)
-            .Where(label => label.StartsWith("テーマ:", StringComparison.Ordinal))
             .ToArray();
 
         string[] expected =
         [
-            "テーマ: 背景",
-            "テーマ: レイヤー",
-            "テーマ: カード",
-            "テーマ: コントロールの背景",
-            "テーマ: コントロールの枠線",
-            "テーマ: 区切り線",
-            "テーマ: 文字",
-            "テーマ: 副次テキスト",
-            "テーマ: 無効の文字",
-            "テーマ: 無効の背景",
-            "テーマ: アクセント",
-            "テーマ: アクセント（淡）",
-            "テーマ: アクセント（濃）",
-            "テーマ: アクセント文字",
-            "テーマ: アクセント上の文字",
-            "テーマ: 選択の背景",
-            "テーマ: ホバーの背景",
-            "テーマ: 押下の背景",
-            "テーマ: フォーカス",
-            "テーマ: エラー",
+            "背景",
+            "レイヤー",
+            "カード",
+            "コントロールの背景",
+            "コントロールの枠線",
+            "区切り線",
+            "文字",
+            "副次テキスト",
+            "無効の文字",
+            "無効の背景",
+            "アクセント",
+            "アクセント（淡）",
+            "アクセント（濃）",
+            "アクセント文字",
+            "アクセント上の文字",
+            "選択の背景",
+            "ホバーの背景",
+            "押下の背景",
+            "フォーカス",
+            "エラー",
         ];
 
         // 3 UI で共通の意味を持つ色は同じ順に並ぶ（解決できない色は飛ばす）
@@ -105,7 +105,7 @@ public class ColorSelectorControlTests
 
         var items = control.CreateItems();
 
-        Assert.DoesNotContain(items, item => item.Label.StartsWith("テーマ:", StringComparison.Ordinal));
+        Assert.DoesNotContain(items, item => item.Category == ColorSelectorCategory.Theme);
         Assert.Contains(items, item => item.Label == item.Value && item.Value == "Red");
     }
 
@@ -123,14 +123,14 @@ public class ColorSelectorControlTests
         window.Styles.Add(new FluentTheme());
 
         var labels = control.CreateItems()
+            .Where(item => item.Category == ColorSelectorCategory.Theme)
             .Select(item => item.Label)
-            .Where(label => label.StartsWith("テーマ:", StringComparison.Ordinal))
             .ToArray();
 
         // 3 UI で共通の意味を持つ 20 色（ヘッドレスでも地色は解決できないため 19 色以上）
         Assert.True(labels.Length >= 19, $"{labels.Length} 色しか並んでいない: {string.Join(", ", labels)}");
         Assert.All(
-            control.CreateItems().Where(item => item.Label.StartsWith("テーマ:", StringComparison.Ordinal)),
+            control.CreateItems().Where(item => item.Category == ColorSelectorCategory.Theme),
             item => Assert.Matches("^#[0-9A-F]{8}$", item.Value));
     }
 
@@ -857,18 +857,18 @@ public class ColorSelectorControlTests
         Assert.Equal(new Thickness(2), blueButtons[1].BorderThickness);
     }
 
-    /// <summary>項目の分類が名前と食い違わないことを検証する。</summary>
-    /// <remarks>テーマの色だけが「テーマ:」で始まる（タブの分類と表示名が同じ出所から決まる）。</remarks>
+    /// <summary>テーマの色の表示名が識別子そのままであることを検証する。</summary>
+    /// <remarks>タブの名前「テーマ」と重ねないため、表示名へ接頭辞を付けない（分類は <see cref="ColorSelectorCategory"/> が持つ）。</remarks>
     [Fact]
-    internal void テーマの色だけがテーマの接頭辞を持つ()
+    internal void テーマの色の表示名は識別子そのまま()
     {
         var control = CreateControl();
 
-        foreach (var item in control.CreateItems())
-        {
-            var isThemeLabel = item.Label.StartsWith("テーマ:", StringComparison.Ordinal);
-            Assert.Equal(isThemeLabel, item.Category == ColorSelectorCategory.Theme);
-        }
+        var items = control.CreateItems();
+        var themeItems = items.Where(item => item.Category == ColorSelectorCategory.Theme).ToArray();
+        Assert.NotEmpty(themeItems);
+        Assert.All(themeItems, item => Assert.Equal(item.ThemeKey, item.Label));
+        Assert.DoesNotContain(items, item => item.Label.StartsWith("テーマ:", StringComparison.Ordinal));
     }
 
     /// <summary>一覧の枠線がコンボボックスのドロップダウンと同じ見た目になることを検証する。</summary>
@@ -1039,7 +1039,7 @@ public class ColorSelectorControlTests
         Assert.Matches("^#[0-9A-F]{8}$", control.SelectedColor);
 
         // 入力欄は識別子を出す（テーマに追随していることが分かる）
-        Assert.Equal("テーマ: 文字", control.FindControl<ComboBox>("PART_Combo")!.Text);
+        Assert.Equal("文字", control.FindControl<ComboBox>("PART_Combo")!.Text);
     }
 
     /// <summary>色を直接設定したらテーマの識別子が外れることを検証する。</summary>

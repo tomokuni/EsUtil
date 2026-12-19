@@ -11,7 +11,7 @@ public class ColorSelectorThemeColorsTests
     {
         Assert.True(ColorSelectorThemeColors.TryCreateItem(new ColorSelectorThemeColor("背景", "#FFF7F8FA"), out var item));
 
-        Assert.Equal("テーマ: 背景", item.Label);
+        Assert.Equal("背景", item.Label);
         Assert.Equal("#FFF7F8FA", item.Value);
         Assert.Equal(ColorSelectorCategory.Theme, item.Category);
         Assert.Equal("背景", item.ThemeKey);
@@ -37,7 +37,7 @@ public class ColorSelectorThemeColorsTests
             new ColorSelectorThemeColor("文字", "#FF000000"),
         ]);
 
-        Assert.Equal(["テーマ: 背景", "テーマ: 文字"], items.Select(item => item.Label));
+        Assert.Equal(["背景", "文字"], items.Select(item => item.Label));
     }
 
     [Fact]
@@ -46,10 +46,6 @@ public class ColorSelectorThemeColorsTests
         Assert.Equal(20, ColorSelectorThemeColors.CommonKeys.Count);
         Assert.Equal(ColorSelectorThemeColors.CommonKeys.Count, ColorSelectorThemeColors.CommonKeys.Distinct(StringComparer.Ordinal).Count());
     }
-
-    [Fact]
-    internal void GetLabel_接頭辞と識別子を連結する()
-        => Assert.Equal("テーマ: 背景", ColorSelectorThemeColors.GetLabel("背景"));
 
     [Theory]
     [InlineData(" ")]
@@ -62,7 +58,7 @@ public class ColorSelectorThemeColorsTests
     {
         Assert.True(ColorSelectorThemeColors.TryCreateItem(new ColorSelectorThemeColor(" 背景 ", "#FFF7F8FA"), out var item));
 
-        Assert.Equal("テーマ:  背景 ", item.Label);
+        Assert.Equal(" 背景 ", item.Label);
         Assert.Equal(" 背景 ", item.ThemeKey);
     }
 

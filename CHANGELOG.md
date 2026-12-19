@@ -9,6 +9,7 @@
 
 ### 破壊的な変更
 
+- **色選択のテーマの色の表示名から接頭辞「テーマ: 」を削除し、`ColorSelectorThemeColors.LabelPrefix` と `GetLabel` を削除しました**（AvaloniaUI / MewUI / WinUI 3）。 一覧・入力欄のテーマの色の表示名とツールチップの表示色名は識別子そのまま（例: `背景`）になります。 分類は `ColorSelectorCategory.Theme` が持つため、表示名で分類を判別する必要はありません。
 - **色選択の共通化に伴い、公開型と名前空間を変更しました**。 `ColorSelectorCustomTab` / `ColorSelectorCustomColor` は `EsUtil.Feature.ColorSelector.Core` パッケージの `EsUtil.Feature.ColorSelector` 名前空間へ移りました。 利用側は `EsUtil.Feature.ColorSelector` の参照（`using`）が必要です。 `EsUtil.Ui.<UI>.ColorSelector` は `EsUtil.Feature.ColorSelector.Core` を参照するようになりました。
 - **色選択の内部型を共通コアへ移動しました**。 `ColorSelectorCategory` / `ColorSelectorItem` / `ColorSelectorTabSpec` は `EsUtil.Feature.ColorSelector` の公開型になり、WinUI 3 版の `ColorApplyPlan` は `ColorSelectorApplyPlan` に置き換わりました。
 

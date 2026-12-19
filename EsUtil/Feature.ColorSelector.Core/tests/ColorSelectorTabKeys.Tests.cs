@@ -22,7 +22,7 @@ public class ColorSelectorTabKeysTests
             showThemeColorTab: true,
             showNamedColorTab: true,
             showPickerTab: true,
-            [new ColorSelectorItem("テーマ: 背景", "#FFF7F8FA", ColorSelectorCategory.Theme, "背景")],
+            [new ColorSelectorItem("背景", "#FFF7F8FA", ColorSelectorCategory.Theme, "背景")],
             [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
             showRepresentativeTab: true,
             representativeViewMode: ColorSelectorViewMode.SwatchGrid,
