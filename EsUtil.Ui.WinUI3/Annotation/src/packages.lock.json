@@ -183,28 +183,28 @@
       "esutil.feature.annotation.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "[0.13.3, )",
-          "EsUtil.Platform.Core": "[0.13.3, )",
+          "EsUtil.Feature.StyledText.Core": "[0.14.0, )",
+          "EsUtil.Platform.Core": "[0.14.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.colorselector.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.13.3, )"
+          "EsUtil.Platform.Core": "[0.14.0, )"
         }
       },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.13.3, )",
+          "EsUtil.Platform.Core": "[0.14.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.styledtext.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.13.3, )",
+          "EsUtil.Platform.Core": "[0.14.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -214,9 +214,9 @@
       "esutil.ui.winui3.colorselector": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.ColorSelector.Core": "[0.13.3, )",
-          "EsUtil.Platform.Core": "[0.13.3, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.13.3, )",
+          "EsUtil.Feature.ColorSelector.Core": "[0.14.0, )",
+          "EsUtil.Platform.Core": "[0.14.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.14.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
@@ -225,7 +225,7 @@
       "esutil.ui.winui3.interop": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.13.3, )",
+          "EsUtil.Platform.Core": "[0.14.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
@@ -233,10 +233,10 @@
       "esutil.ui.winui3.styledtext": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "[0.13.3, )",
-          "EsUtil.Platform.Core": "[0.13.3, )",
-          "EsUtil.Ui.WinUI3.ColorSelector": "[0.13.3, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.13.3, )",
+          "EsUtil.Feature.StyledText.Core": "[0.14.0, )",
+          "EsUtil.Platform.Core": "[0.14.0, )",
+          "EsUtil.Ui.WinUI3.ColorSelector": "[0.14.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.14.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
