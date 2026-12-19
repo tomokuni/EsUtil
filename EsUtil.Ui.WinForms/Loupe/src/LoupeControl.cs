@@ -5,7 +5,7 @@ using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core;
-using EsUtil.Ui.WinForms.Loupe.Internal;
+using EsUtil.Ui.WinForms.Interop.Imaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -39,7 +39,7 @@ namespace EsUtil.Ui.WinForms.Loupe;
 /// <see cref="Control.Bounds"/> へ設定する（WinForms のレイアウトは親が所有するため、コントロール自身は動かない）。<br/>
 /// <br/>
 /// <b>座標ラベル</b>: 表示可否は <c>LoupeAppearance.ShouldShowCoordLabel</c>（描画層）が判断し、<br/>
-/// 文言・基準点・配置は描画層が実寸（<see cref="DrawingLabelText"/>）から単一所有する<br/>
+/// 文言・基準点・配置は描画層が実寸（<see cref="GdiText"/>）から単一所有する<br/>
 /// （本コントロールは実寸測定の入口を渡すだけである）。<br/>
 /// <br/>
 /// <b>見た目のカスタマイズ</b>: 色・太さ・表示可否は <see cref="Appearance"/> で、<br/>
@@ -106,6 +106,29 @@ public sealed class LoupeControl : Control
             var previous = field;
             field = value;
             Logger.LogSourceChanged(previous, value);
+            Invalidate();
+        }
+    }
+
+    /// <summary>表示用の射影（ホストが表示に使っている画像）を取得または設定する。</summary>
+    /// <value>拡大元と寸法（画素）が一致する画像。 null（既定）の場合は拡大元の画素から描く。</value>
+    /// <remarks>
+    /// <b>省略可能なヒントである</b>: 渡すと切り出しの複製を作らずに描ける（拡大元の画素から描くより速い）。<br/>
+    /// <b>寸法が一致するときだけ使う</b>: 拡大元の画素と寸法が違う場合と破棄済みの場合は無視し、拡大元から描く。<br/>
+    /// <b>画像の所有権はホストにある</b>（本コントロールは破棄しない）。 設定すると再描画する。
+    /// </remarks>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Image? DisplaySource
+    {
+        get;
+        set
+        {
+            if (ReferenceEquals(field, value))
+            {
+                return;
+            }
+
+            field = value;
             Invalidate();
         }
     }
@@ -347,14 +370,15 @@ public sealed class LoupeControl : Control
     /// <param name="graphics">描画先の描画面（物理ピクセル・拡大画像と同じ座標系）。 null 不可。</param>
     /// <param name="source">拡大元の 100% 画像。 null の場合は拡大画像を描かない。</param>
     /// <param name="plan">描く描画計画。 null 不可。</param>
+    /// <param name="display">表示用の射影（ホストが表示に使っている画像。 省略可）。 拡大元と寸法が一致する場合だけ使う。</param>
     /// <remarks>
     /// <b>既定の描画をホストへ提供する入口</b>である（ホストが任意のタイミングと順序で既定の描画を行える）。<br/>
     /// 描画実装（<see cref="LoupeGraphicsPainter"/>）は本プロジェクトの内部であるため、外部へは本メソッドが窓口になる。<br/>
     /// 計画を必要とする場合は <see cref="Rendered"/> の <see cref="LoupeRenderedEventArgs.Content"/> を使う。
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="graphics"/> が null の場合。</exception>
-    public static void DrawPlan(Graphics graphics, EsReadOnlyBitmap? source, in LoupeDrawPlan plan)
-        => LoupeGraphicsPainter.Paint(graphics, source, in plan);
+    public static void DrawPlan(Graphics graphics, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, Image? display = null)
+        => LoupeGraphicsPainter.Paint(graphics, source, in plan, display);
 
     /// <summary>描画面の実測からスケーリング係数を解決し、保持値へも反映する。</summary>
     /// <returns>描画に使うスケーリング係数（保持値へ反映済みの値）。</returns>
@@ -383,14 +407,14 @@ public sealed class LoupeControl : Control
     /// <returns>差し替え（<see cref="DrawPlanResolver"/>）を適用した描画計画。</returns>
     /// <remarks>
     /// <b>1 フレーム 1 回の解決に留める</b>: キャッシュのキー（表示サイズ（DIP）とスケーリング係数）と破棄は
-    /// 提示層の <see cref="LoupePresenter.ResolveDrawPlanCached"/> が単一所有する。<br/>
+    /// 提示層の <see cref="LoupePresenter.GetDrawPlan"/> が単一所有する。<br/>
     /// それ以外の入力（拡大中心・設定・外観・差し替え関数）の変更は <see cref="InvalidatePlan"/> が破棄する。<br/>
     /// <b>本メソッドは internal である</b>: 描画（<see cref="OnPaint"/>）が使い、単体テストが計画の解決を検証するために参照する。
     /// </remarks>
     internal LoupeDrawPlan ResolveCurrentPlan()
     {
         var scaling = ClientToPixelScaling;
-        return _presenter.ResolveDrawPlanCached(
+        return _presenter.GetDrawPlan(
             DpiScaler.ToDip(ClientSize.Width, scaling), MeasureCoordLabelText, DrawPlanResolver);
     }
 
@@ -399,11 +423,11 @@ public sealed class LoupeControl : Control
     /// <param name="fontSize">フォントサイズ（DIP）。</param>
     /// <returns>文字の実寸（DIP）。</returns>
     /// <remarks>
-    /// 測る API は描く API（<see cref="DrawingLabelText"/>）と同じである必要があるため、本コントロールが入口を提供する<br/>
+    /// 測る API は描く API（<see cref="GdiText"/>）と同じである必要があるため、本コントロールが入口を提供する<br/>
     /// （描画層は実寸の測定を描画 API に依存するため、UI 層から関数として受け取る）。
     /// </remarks>
     private EsSize MeasureCoordLabelText(string text, double fontSize)
-        => DrawingLabelText.Measure(text, fontSize, ClientToPixelScaling);
+        => GdiText.Measure(text, fontSize, ClientToPixelScaling);
 
     /// <summary>保持している描画計画を破棄する（次の解決で最新の状態を反映する）。</summary>
     private void InvalidatePlan() => _presenter.InvalidateDrawPlan();
@@ -437,7 +461,7 @@ public sealed class LoupeControl : Control
         try
         {
             // 描画の手順（層の順序と描画 API への写し）は LoupeGraphicsPainter が単一所有する
-            LoupeGraphicsPainter.Paint(e.Graphics, Source, in plan);
+            LoupeGraphicsPainter.Paint(e.Graphics, Source, in plan, DisplaySource, logger: Logger);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {

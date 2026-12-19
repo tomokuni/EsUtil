@@ -87,7 +87,7 @@ UI 版の間には依存がありません（互いを参照しません）。 �
 | `DpiScaler.ResolveClientScale` | コア | クライアント領域（物理ピクセル）と DIP から実効倍率を解決する（コアが単一所有。 各 UI は複製しない） |
 | `EsBitmapDrawingInterop` | 参照（`EsUtil.Ui.WinForms.Interop`） | コアの画像の指定領域を GDI+ のビットマップへ複製する |
 | `EsGeometryInterop` | 参照（`EsUtil.Ui.WinForms.Interop`） | コアの幾何型を GDI+ の型へ変換する |
-| `DrawingLabelText` | 内部 | ラベルの文字の実寸測定と描画（測る API と描く API を同じ体裁設定にする） |
+| `GdiText` / `GdiFill` | 参照（`EsUtil.Ui.WinForms.Interop`） | ラベルの文字の実寸測定と描画（表示倍率を適用する。 測る API と描く API を同じ体裁設定にする）と背景の塗り |
 
 利用側から見た型とメンバーは [`SPEC_API.md`](SPEC_API.md) を参照してください。
 
@@ -99,6 +99,7 @@ classDiagram
 
     class LoupeControl {
         +EsReadOnlyBitmap Source
+        +Image? DisplaySource
         +EsPoint CenterPoint
         +LoupeOptions Options
         +LoupeAppearance Appearance
@@ -132,9 +133,9 @@ classDiagram
         -ClipToImage(source, cropRect, drawRect)
     }
 
-    class DrawingLabelText {
+    class GdiText {
         +Measure(text, fontSize, scaling) EsSize$
-        +Draw(graphics, text, fontSize, scaling, origin, color)$
+        +Draw(graphics, text, left, top, fontSize, color, scaling)$
     }
 
     class EsBitmapDrawingInterop {
@@ -152,11 +153,12 @@ classDiagram
 
     LoupeControl --> LoupePresenter : 計画の解決
     LoupeControl ..> LoupeGraphicsPainter : 描画
-    LoupeControl ..> DrawingLabelText : 実寸の測定
+    LoupeControl ..> GdiText : 実寸の測定（変換ブリッジ）
     LoupeControl ..> DpiScaler : 倍率の解決（コア）
     LoupeControl ..> LoupeRenderedEventArgs : 通知
     LoupeGraphicsPainter ..> EsBitmapDrawingInterop : 切り出しの複製
-    LoupeGraphicsPainter ..> DrawingLabelText : 文字の描画
+    LoupeGraphicsPainter ..> GdiText : 文字の描画（変換ブリッジ）
+    LoupeGraphicsPainter ..> GdiFill : 背景の塗り（変換ブリッジ）
 ```
 
 ## 7. シーケンス図（描画）
@@ -200,7 +202,7 @@ sequenceDiagram
 | --- | --- |
 | 描画（`LoupeGraphicsPainter`） | `Bitmap` とその描画面で画素を検証する（層の順序・ペーストボード・拡大画像の切り出しと行幅・十字線・枠線・ラベル・描画面の状態の復帰・引数の検証） |
 | コントロール（`LoupeControl`） | **ハンドルを生成しない範囲**を検証する（既定値・安全域への補正・DIP ↔ 物理ピクセルの換算・表示レイアウトの解決・描画計画の解決と再解決の条件・ログ）。 描画はハンドル（ウィンドウ）を必要とするため対象外とする |
-| 内部ヘルパー | `EsBitmapDrawingInterop`（`EsUtil.Ui.WinForms.Interop`・切り出しの複製）・`EsGeometryInterop`（`EsUtil.Ui.WinForms.Interop`・幾何の変換）・`DrawingLabelText`（実寸と描画）を個別に検証する |
+| 変換ブリッジ | `EsBitmapDrawingInterop`（切り出しの複製）・`EsGeometryInterop`（幾何の変換）・`GdiText`（表示倍率付きの実寸と描画）を個別に検証する |
 | イベント引数・ログ定義 | 保持する値と出力書式を検証する（`NullLogger` と実ロガーの両方で生成コードの両パスを通す） |
 
 ## 10. 未実装・今後の対応

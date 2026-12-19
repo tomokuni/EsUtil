@@ -50,7 +50,7 @@
 | `DpiScaler.ResolveClientScale`（コア・DPI 換算） | クライアント領域（物理ピクセル）と DIP から実効倍率を解決する（コアが単一所有。 本プロジェクトは複製しない） |
 | `EsBitmapDrawingInterop`（`EsUtil.Ui.WinForms.Interop`・画像変換） | コアの画像の一部を GDI+ のビットマップへ複製する |
 | `EsGeometryInterop`（`EsUtil.Ui.WinForms.Interop`・幾何変換） | コアの幾何型を GDI+ の型へ変換する |
-| `DrawingLabelText`（内部・文字） | ラベルの文字の実寸測定と描画（測る API と描く API を揃える） |
+| `GdiText` / `GdiFill`（`EsUtil.Ui.WinForms.Interop`・文字と塗り） | ラベルの文字の実寸測定と描画（表示倍率を適用する。 測る API と描く API を揃える）と背景の塗り |
 
 ## 3. LoupeControl
 
@@ -70,6 +70,7 @@
 | シグネチャ | 既定値 | 説明 |
 | --- | --- | --- |
 | `EsReadOnlyBitmap? Source { get; set; }` | `null` | 拡大元の 100% 画像（借用）。 別インスタンスへの差し替えはログへ記録されます |
+| `Image? DisplaySource { get; set; }` | `null` | 表示用の射影（ホストが表示に使っている GDI+ の画像。 省略可、借用）。 拡大元と寸法（画素）が一致する場合だけ使い、切り出しの複製を作らずに描きます。 一致しない場合と破棄済みの場合は無視して拡大元から描きます |
 | `EsPoint? CenterPoint { get; set; }` | `null` | 拡大中心（元画像ピクセル座標）。 設定すると描画計画を破棄して再描画します |
 | `LoupeOptions Options { get; set; }` | `LoupeOptions.Default` | 設定（表示サイズ（DIP）・拡大率）。 値の補正はコアの型が行います |
 | `LoupeAppearance Appearance { get; set; }` | `LoupeAppearance.Default` | 外観（色・枠線の太さ・表示可否・ラベルの体裁） |
@@ -92,7 +93,7 @@
 | `Func<EsPoint?>? CenterPointProvider { get; set; }` | 更新の直前に拡大中心を取り直す関数です（null を返すと現在の中心を使います） |
 | `void RefreshPosition()` | 拡大中心を取り直してから表示位置と表示サイズを再計算します（パン・ズームへの追随） |
 | `EsSize ToDipSize(Size clientPixelSize)` | クライアント座標（物理ピクセル）のサイズを DIP へ換算します。 `ResolveLayout` へ渡す親領域のサイズを作る入口です |
-| `static void DrawPlan(Graphics graphics, EsReadOnlyBitmap? source, in LoupeDrawPlan plan)` | 描画計画を指定の描画面へ描きます（既定の描画をホストが任意の順序で行うための入口）。 `graphics` が null の場合は `ArgumentNullException` |
+| `static void DrawPlan(Graphics graphics, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, Image? display = null)` | 描画計画を指定の描画面へ描きます（既定の描画をホストが任意の順序で行うための入口）。 `display` は表示用の射影（省略可。 拡大元と寸法が一致する場合だけ使う）。 `graphics` が null の場合は `ArgumentNullException` |
 | `double ApplyClientPixelScaling()`（内部・テストが参照） | クライアント領域と DPI から実効倍率を解決し、`ClientToPixelScaling` へ反映します。 保持値の更新は自動で行われるため、ホストが呼ぶ必要はありません |
 | `LoupeDrawPlan ResolveCurrentPlan()`（内部・テストが参照） | 直近の状態から描画計画（1 フレーム分）を解決します。 同じ入力では再解決しません |
 

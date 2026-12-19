@@ -1,5 +1,5 @@
 using System.Globalization;
-using EsUtil.Ui.WinForms.Loupe.Internal;
+using EsUtil.Ui.WinForms.Interop.Imaging;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
@@ -291,7 +291,7 @@ public class LoupeControlTests
         Assert.True(label.IsVisible);
 
         // 背景の大きさは「文字の実寸 + 内側余白 × 2」である（測る API と描く API が同じ実寸を使う）
-        var textSize = DrawingLabelText.Measure(label.Text, label.FontSize, control.ClientToPixelScaling);
+        var textSize = GdiText.Measure(label.Text, label.FontSize, control.ClientToPixelScaling);
         Assert.Equal(textSize.Width + (label.PaddingX * 2), label.DipRect.Width, 3);
         Assert.Equal(textSize.Height + (label.PaddingY * 2), label.DipRect.Height, 3);
     }

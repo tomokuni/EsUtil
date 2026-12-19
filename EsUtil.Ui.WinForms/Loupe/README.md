@@ -39,6 +39,7 @@
 
 - 機能アセンブリ（`EsUtil.Feature.Loupe.Core`。 コアと提示層）を他の UI 版と共有する（同じ設定・同じ見た目）
 - 拡大元はコアの画像（`EsReadOnlyBitmap`）を受け取る（GDI+ の `Bitmap` は受け付けない。 変換はホストが行う）
+- 省略可能な表示用の射影（`DisplaySource: Image?`）。 渡すと切り出しの複製を作らずに描ける（寸法が一致するときだけ使う）
 - 1〜64 倍の拡大表示と、画像外（ペーストボード）の色
 - 十字線・枠線・中心座標ラベルの表示（色・太さ・表示可否は `Appearance`）
 - 描画計画の差し替え（`DrawPlanResolver`）と描画完了通知（`Rendered`）
@@ -152,6 +153,7 @@ loupe.Rendered += (_, e) =>
 | レベル | 出力例 |
 | --- | --- |
 | Information | `[Loupe] 設定: Source 800x600 → null`（拡大元画像）/ `[Loupe] 設定: ZoomLevel 4 → 8`（設定・環境値・拡大中心はコアが出力する） |
+| Debug | `[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした`（描画中の破棄との競合。 画像の層は描かずに継続する） |
 | Error | `[Loupe] 描画の更新で例外が発生`（描画の例外。 アプリは継続する） |
 
 ---
@@ -160,7 +162,7 @@ loupe.Rendered += (_, e) =>
 
 本コントロールが対象外とする操作・機能は次のとおりです（制限の詳細は [`docs/SPEC_API.md`](docs/SPEC_API.md) を参照）。
 
-- **拡大元の画像**: コアの画像（`EsReadOnlyBitmap`）だけを受け取る（UI フレームワークのビットマップ型は受け付けない）。
+- **拡大元の画像**: コアの画像（`EsReadOnlyBitmap`）だけを受け取る（UI フレームワークのビットマップ型は受け付けない。 表示用の射影は `DisplaySource` へ渡せる）。
 - **ポインター入力**: 拡大中心はホストが決める（入力の購読はホストが行う）。
 - **印刷・画像の書き出し**: 持たない（`Rendered` で受け取る描画面へ描いた結果をホストが保存する）。
 
@@ -211,7 +213,6 @@ dotnet run --project EsUtil.Ui.WinForms/Loupe/sample/EsUtil.Ui.WinForms.Loupe.Sa
 | `EsUtil.Ui.WinForms/Loupe/src/LoupeGraphicsPainter.cs` | 描画計画を GDI+ へ写す描画実装 |
 | `EsUtil.Ui.WinForms/Loupe/src/LoupeRenderedEventArgs.cs` | 描画完了の通知 |
 | `EsUtil.Ui.WinForms/Loupe/src/Logging/LoupeLogMessage.cs` | ログ定義（本プロジェクトが所有する拡大元画像の変更・描画の例外） |
-| `EsUtil.Ui.WinForms/Loupe/src/Internal/` | 内部ヘルパー（ラベルの文字の実寸測定と描画） |
 | `EsUtil.Ui.WinForms/Loupe/tests/EsUtil.Ui.WinForms.Loupe.Tests.csproj` | 単体テスト |
 | `EsUtil.Ui.WinForms/Loupe/uitests/` | 手動確認書（`SPEC_ManualTest.md`） |
 | `EsUtil.Ui.WinForms/Loupe/sample/` | 独立サンプルアプリ（[`sample/README.md`](sample/README.md) を参照） |

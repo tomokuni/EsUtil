@@ -4,6 +4,8 @@ using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Ui.AvaloniaUI.Loupe.Logging;
+using Microsoft.Extensions.Logging;
 using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Ui.AvaloniaUI.Loupe;
@@ -31,6 +33,7 @@ internal static class LoupeContextPainter
     /// <param name="sourceSize">拡大元の寸法（ピクセル）。 null の場合は拡大画像を描かない（画像外の色のみ。 未対応型・破棄済み・画像なし）。</param>
     /// <param name="display">拡大元の全体を写した表示用の射影（省略可）。 切り出し元と同じ座標系なら<b>切り出しの複製を作らず</b>、元矩形つきの描画で済む。</param>
     /// <param name="source">拡大元のコアの画像（省略可。 表示用の射影をそのまま使えない場合の切り出し元）。 null の場合は表示用の射影だけで描く。</param>
+    /// <param name="logger">描画中に画像が破棄されたことを記録するロガー（省略時は記録しない）。</param>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> が null の場合。</exception>
     /// <remarks>
     /// <b>層ごとに外観の表示可否（<c>Show*</c>）を見て描く</b>: 計画は表示可否で値を消さないため、<br/>
@@ -44,7 +47,8 @@ internal static class LoupeContextPainter
         in LoupeDrawPlan plan,
         EsSizeInt? sourceSize,
         IImage? display = null,
-        EsReadOnlyBitmap? source = null)
+        EsReadOnlyBitmap? source = null,
+        ILogger? logger = null)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -61,7 +65,7 @@ internal static class LoupeContextPainter
                     break;
 
                 case LoupeDrawLayer.Image:
-                    DrawMagnifiedImage(context, sourceSize, display, source, in plan);
+                    DrawMagnifiedImage(context, sourceSize, display, source, in plan, logger);
                     break;
 
                 case LoupeDrawLayer.Crosshair when appearance.ShowCrosshair:
@@ -117,6 +121,7 @@ internal static class LoupeContextPainter
     /// <param name="display">拡大元の全体を写した表示用の射影（寸法が一致する場合だけ使う。 破棄済みは無視する）。</param>
     /// <param name="source">拡大元のコアの画像（表示用の射影をそのまま使えない場合の切り出し元）。</param>
     /// <param name="plan">描画計画（切り出し領域と描画の矩形を持つ）。</param>
+    /// <param name="logger">描画中に画像が破棄されたことを記録するロガー（省略時は記録しない）。</param>
     /// <remarks>
     /// <b>表示用の射影をそのまま使える場合は切り出しの複製を作りません</b>: <paramref name="display"/> があり寸法が
     /// <paramref name="sourceSize"/> と一致する場合は、<b>元矩形つきの描画</b>（<c>DrawImage(image, 元矩形, 描画矩形)</c>）で
@@ -131,7 +136,7 @@ internal static class LoupeContextPainter
     /// （ホストの状態と競合しても描画を継続できる。 画像外のみが残る）。
     /// </remarks>
     private static void DrawMagnifiedImage(
-        DrawingContext context, EsSizeInt? sourceSize, IImage? display, EsReadOnlyBitmap? source, in LoupeDrawPlan plan)
+        DrawingContext context, EsSizeInt? sourceSize, IImage? display, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, ILogger? logger)
     {
         if (sourceSize is not { } size || plan.MagnifiedImage is not { } image)
         {
@@ -139,7 +144,7 @@ internal static class LoupeContextPainter
         }
 
         var rect = image.CropSourceRect;
-        var (crop, draw) = ClipToImage(size, rect, image.DrawClientPixelRect);
+        var (crop, draw) = EsImageDrawMath.ClipToImage(size, rect, image.DrawClientPixelRect);
 
         try
         {
@@ -175,6 +180,8 @@ internal static class LoupeContextPainter
         catch (ObjectDisposedException)
         {
             // 描画中にソースが破棄された: 画像の層を描かずに戻る（ペーストボードのみが残る）
+            // ホストの状態と競合する経路であり、調査できるよう記録する（静的入口からの描画では記録しない）
+            logger?.LogSourceDisposed();
         }
     }
 
@@ -191,7 +198,8 @@ internal static class LoupeContextPainter
     {
         try
         {
-            return (int)display.Size.Width == size.Width && (int)display.Size.Height == size.Height;
+            var displaySize = new EsSizeInt((int)display.Size.Width, (int)display.Size.Height);
+            return EsImageDrawMath.IsSameSize(displaySize, size);
         }
         catch (ObjectDisposedException)
         {
@@ -200,39 +208,4 @@ internal static class LoupeContextPainter
         }
     }
 
-    /// <summary>切り出し矩形を画像の内側へ切り詰め、対応する描画先の矩形を求める。</summary>
-    /// <param name="sourceSize">拡大元の寸法（ピクセル。 切り出し元の座標系）。</param>
-    /// <param name="cropRect">切り出す矩形（対象座標。 画像の外へ出てよい。 切り出し画像の自座標はこの左上を原点とする）。</param>
-    /// <param name="drawRect">描画の全体矩形（クライアント座標。 切り出し画像の全体を描く場合の矩形）。</param>
-    /// <returns>画像の内側の切り出し矩形と、それに対応する描画先の矩形（交差しない場合は幅 0）。</returns>
-    /// <remarks>
-    /// <b>外側を切り落とすだけです</b>: 切り出し画像の全体（<paramref name="cropRect"/> の寸法）から
-    /// <paramref name="drawRect"/> への写像は一様な拡大であり、<b>画像の内側の部分は同じ倍率で同じ位置へ写ります</b>
-    /// （切り出し画像を貼る代わりに元画像を「元矩形つき」で描いても、見た目が一致します）。<br/>
-    /// 描画先の矩形は<b>同じ倍率で切り詰めます</b>（切り出し矩形の外側の幅・高さの比を保つため、比例で求めます）。
-    /// </remarks>
-    private static (EsRectInt Crop, EsRect Draw) ClipToImage(
-        EsSizeInt sourceSize, EsRectInt cropRect, EsRect drawRect)
-    {
-        // 画像の内側と交差する部分（交差しない場合は幅 0 を返し、呼び出し側が描かない）
-        var left = Math.Max(0, cropRect.X);
-        var top = Math.Max(0, cropRect.Y);
-        var right = Math.Min(sourceSize.Width, cropRect.Right);
-        var bottom = Math.Min(sourceSize.Height, cropRect.Bottom);
-        if (right <= left || bottom <= top)
-        {
-            return (new EsRectInt(0, 0, 0, 0), default);
-        }
-
-        // 切り出し画像（左上が原点）から描画先への倍率
-        var scaleX = drawRect.Width / cropRect.Width;
-        var scaleY = drawRect.Height / cropRect.Height;
-        var crop = new EsRectInt(left, top, right - left, bottom - top);
-        var draw = new EsRect(
-            drawRect.X + ((left - cropRect.X) * scaleX),
-            drawRect.Y + ((top - cropRect.Y) * scaleY),
-            crop.Width * scaleX,
-            crop.Height * scaleY);
-        return (crop, draw);
-    }
 }

@@ -143,4 +143,21 @@ internal static partial class LoupeLogMessage
     /// </remarks>
     public static void LogUpdateError(this ILogger logger, Exception exception)
         => logger.LogUpdateErrorCore(Prefix, exception);
+
+    /// <summary>文字の実寸をテキストエンジンで測れず、近似値へ切り替えたことを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Prefix] 文字の実寸を測れませんでした: 文字数=… 近似値を使います</c>（例外スタックトレース付き）</remarks>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="exception">発生した例外。</param>
+    /// <param name="length">測ろうとした文字数。</param>
+    [LoggerMessage(LogLevel.Warning, "{Prefix:l} 文字の実寸を測れませんでした: 文字数={Length} 近似値を使います")]
+    private static partial void LogMeasureFallbackCore(this ILogger logger, string prefix, Exception exception, int length);
+
+    /// <summary>文字の実寸をテキストエンジンで測れず、近似値へ切り替えたことを記録する。</summary>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="exception">発生した例外。</param>
+    /// <param name="length">測ろうとした文字数。</param>
+    /// <remarks>近似への切り替えは最初の 1 回だけ通知される（呼び出し側は通知されたときだけ記録する）。</remarks>
+    internal static void LogMeasureFallback(this ILogger logger, Exception exception, int length)
+        => logger.LogMeasureFallbackCore(Prefix, exception, length);
 }

@@ -11,7 +11,7 @@ namespace EsUtil.Ui.WinUI3.Loupe.Internal;
 /// <summary><see cref="EsReadOnlyBitmap"/> の一部を拡大して表示する層（XAML の画像要素）。</summary>
 /// <remarks>
 /// <b>拡大は CPU で行う</b>: 表示のたびに、ルーペの表示領域（1 辺 160 DIP 程度）の画素を
-/// <see cref="LoupeImageSampler"/> で切り出して <see cref="WriteableBitmap"/> へ書き、画像要素へ貼る。<br/>
+/// <see cref="EsImageMagnifierSampler"/> で切り出して <see cref="WriteableBitmap"/> へ書き、画像要素へ貼る。<br/>
 /// 走査する画素は 4 万件ほどであり、GPU（Composition のスプライト）へ任せるより<b>確実である</b>
 /// （スプライトは <c>LoadedImageSurface</c> の非同期読み込みに依存し、読み込みが終わらない間は
 /// 何も表示されない）。<br/>
@@ -102,7 +102,7 @@ internal sealed partial class LoupeImageView : Grid
         }
 
         EnsureBitmap(pixelSize);
-        LoupeImageSampler.Sample(
+        EsImageMagnifierSampler.Sample(
             source,
             magnified.CropSourceRect,
             magnified.DrawClientPixelRect,
@@ -134,7 +134,7 @@ internal sealed partial class LoupeImageView : Grid
         }
 
         _bitmap = new WriteableBitmap(pixelSize, pixelSize);
-        _buffer = new byte[pixelSize * pixelSize * LoupeImageSampler.BytesPerPixel];
+        _buffer = new byte[pixelSize * pixelSize * EsReadOnlyBitmap.BytesPerPixel];
         _pixelStream?.Dispose();
         _pixelStream = _bitmap.PixelBuffer.AsStream();
     }

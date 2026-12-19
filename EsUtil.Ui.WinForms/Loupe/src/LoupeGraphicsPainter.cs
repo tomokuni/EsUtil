@@ -2,13 +2,16 @@ using DrawingBrush = System.Drawing.SolidBrush;
 using DrawingColor = System.Drawing.Color;
 using DrawingCompositingMode = System.Drawing.Drawing2D.CompositingMode;
 using DrawingGraphics = System.Drawing.Graphics;
+using DrawingGraphicsUnit = System.Drawing.GraphicsUnit;
+using DrawingImage = System.Drawing.Image;
 using DrawingInterpolationMode = System.Drawing.Drawing2D.InterpolationMode;
 using DrawingPixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode;
 using DrawingRectangleF = System.Drawing.RectangleF;
 using DrawingSmoothingMode = System.Drawing.Drawing2D.SmoothingMode;
 using EsUtil.Ui.WinForms.Interop;
 using EsUtil.Ui.WinForms.Interop.Imaging;
-using EsUtil.Ui.WinForms.Loupe.Internal;
+using EsUtil.Ui.WinForms.Loupe.Logging;
+using Microsoft.Extensions.Logging;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -22,7 +25,7 @@ namespace EsUtil.Ui.WinForms.Loupe;
 /// <br/>
 /// <b>キャンバスの抽象化を持たない</b>: 描画 API は本クラスが直接呼ぶ（UI フレームワークをまたぐ描画の抽象は、<br/>
 /// フレームワークごとの描画モデルの差を吸収しきれないため導入しない）。 共有できるプリミティブは<br/>
-/// <see cref="EsGeometryInterop"/>（<c>EsUtil.Ui.WinForms.Interop</c>）と、本プロジェクトの Internal の <see cref="DrawingLabelText"/> が所有する。<br/>
+/// <see cref="EsGeometryInterop"/>（<c>EsUtil.Ui.WinForms.Interop</c>）と、<see cref="GdiText"/> が所有する。<br/>
 /// <br/>
 /// <b>文字も本クラスが描く</b>: WinForms の子コントロールは半透明の背景を持てないため、<br/>
 /// ラベルを要素として置くと背景のアルファ（既定は黒 60%）を再現できない。 したがって<br/>
@@ -46,6 +49,8 @@ internal static class LoupeGraphicsPainter
     /// <param name="graphics">描画先の描画面（物理ピクセル）。 null 不可。</param>
     /// <param name="source">拡大元の 100% 画像。 null の場合は拡大画像を描かない（画像外の色のみ）。</param>
     /// <param name="plan">描画層が解決した描画計画（層の順序・矩形・色を持つ）。</param>
+    /// <param name="display">表示用の射影（ホストが表示に使っている画像。 省略可）。 拡大元と寸法が一致する場合だけ使う。</param>
+    /// <param name="logger">描画中に画像が破棄されたことを記録するロガー（省略時は記録しない）。</param>
     /// <exception cref="ArgumentNullException"><paramref name="graphics"/> が null の場合。</exception>
     /// <remarks>
     /// <b>層ごとに外観の表示可否（<c>Show*</c>）を見て描く</b>: 計画は表示可否で値を消さないため、<br/>
@@ -54,7 +59,8 @@ internal static class LoupeGraphicsPainter
     /// <b>描画の前後で描画先の状態を保存・復帰する</b>（拡大画像の補間方法や塗りの合成方法を変えるため、<br/>
     /// 呼び出し側が同じ描画面へ続けて描いても影響が残らない。 描画完了通知のオーバーレイ描画が該当する）。
     /// </remarks>
-    public static void Paint(DrawingGraphics graphics, EsReadOnlyBitmap? source, in LoupeDrawPlan plan)
+    public static void Paint(
+        DrawingGraphics graphics, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, DrawingImage? display = null, ILogger? logger = null)
     {
         ArgumentNullException.ThrowIfNull(graphics);
 
@@ -72,7 +78,7 @@ internal static class LoupeGraphicsPainter
                         break;
 
                     case LoupeDrawLayer.Image:
-                        PaintMagnifiedImage(graphics, source, in plan);
+                        PaintMagnifiedImage(graphics, source, in plan, display, logger);
                         break;
 
                     case LoupeDrawLayer.Crosshair when appearance.ShowCrosshair:
@@ -182,6 +188,8 @@ internal static class LoupeGraphicsPainter
     /// <param name="graphics">描画先の描画面。</param>
     /// <param name="source">拡大元の 100% 画像。</param>
     /// <param name="plan">描画計画（切り出し領域と描画の矩形を持つ）。</param>
+    /// <param name="display">表示用の射影（拡大元と寸法が一致する場合だけ使う。 省略可）。</param>
+    /// <param name="logger">描画中に画像が破棄されたことを記録するロガー（省略時は記録しない）。</param>
     /// <remarks>
     /// <b>切り出しの領域は「描画の元矩形」で渡す</b>（切り出した画像を全体として作らない）: 切り出しが画像の外へ出る場合も、<br/>
     /// <b>画像と交差する部分だけ</b>を対応する描画先の部分矩形へ写し、外側は描かない（ペーストボードが出る）。<br/>
@@ -190,7 +198,7 @@ internal static class LoupeGraphicsPainter
     /// （ホストの状態と競合しても描画を継続できる。 画像外のみが残る）。
     /// </remarks>
     private static void PaintMagnifiedImage(
-        DrawingGraphics graphics, EsReadOnlyBitmap? source, in LoupeDrawPlan plan)
+        DrawingGraphics graphics, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, DrawingImage? display, ILogger? logger)
     {
         if (source is null || plan.MagnifiedImage is not { } image)
         {
@@ -199,14 +207,11 @@ internal static class LoupeGraphicsPainter
 
         try
         {
-            var (crop, draw) = ClipToImage(source, image.CropSourceRect, image.DrawClientPixelRect);
+            var (crop, draw) = EsImageDrawMath.ClipToImage(source.Size, image.CropSourceRect, image.DrawClientPixelRect);
             if (crop.Width <= 0 || crop.Height <= 0)
             {
                 return;
             }
-
-            // 切り出しの領域だけを GDI+ のビットマップへ複製する（画像全体は複製しない）
-            using var region = EsBitmapDrawingInterop.CopyRegion(source, crop.X, crop.Y, crop.Width, crop.Height);
 
             var previousInterpolation = graphics.InterpolationMode;
             var previousOffset = graphics.PixelOffsetMode;
@@ -217,7 +222,21 @@ internal static class LoupeGraphicsPainter
             graphics.SmoothingMode = DrawingSmoothingMode.None;
             try
             {
-                graphics.DrawImage(region, draw.ToRectangleF());
+                if (display is not null && IsUsableProjection(display, source))
+                {
+                    // 表示用の射影をそのまま使う（切り出しの複製も表示用の変換も作らない）
+                    graphics.DrawImage(
+                        display,
+                        draw.ToRectangleF(),
+                        new DrawingRectangleF(crop.X, crop.Y, crop.Width, crop.Height),
+                        DrawingGraphicsUnit.Pixel);
+                }
+                else
+                {
+                    // 切り出しの領域だけを GDI+ のビットマップへ複製する（画像全体は複製しない）
+                    using var region = EsBitmapDrawingInterop.CopyRegion(source, crop.X, crop.Y, crop.Width, crop.Height);
+                    graphics.DrawImage(region, draw.ToRectangleF());
+                }
             }
             finally
             {
@@ -229,6 +248,26 @@ internal static class LoupeGraphicsPainter
         catch (ObjectDisposedException)
         {
             // 描画中にソースが破棄された: 画像の層を描かずに戻る（ペーストボードのみが残る）
+            // ホストの状態と競合する経路であり、調査できるよう記録する（静的入口からの描画では記録しない）
+            logger?.LogSourceDisposed();
+        }
+    }
+
+    /// <summary>表示用の射影をそのまま使えるかどうかを判定する。</summary>
+    /// <param name="display">表示用の射影。</param>
+    /// <param name="source">拡大元の画像。</param>
+    /// <returns>寸法（画素）が拡大元と一致する場合は true。 破棄済みの場合は false。</returns>
+    /// <remarks>射影の画素の座標系が拡大元と一致するときだけ使う（一致しない射影は無視して拡大元から描く）。</remarks>
+    private static bool IsUsableProjection(DrawingImage display, EsReadOnlyBitmap source)
+    {
+        try
+        {
+            return EsImageDrawMath.IsSameSize(new EsSizeInt(display.Width, display.Height), source.Size);
+        }
+        catch (Exception ex) when (ex is ObjectDisposedException or ArgumentException)
+        {
+            // 破棄済みの射影: 寸法を取得できないため「使えないヒント」として扱う（拡大元から描く）
+            return false;
         }
     }
 
@@ -239,7 +278,7 @@ internal static class LoupeGraphicsPainter
     /// <b>表示可否は配置指示が持つ</b>: 計画は表示を止めても指示を消さないため、<br/>
     /// 描くかどうかは <see cref="LoupeLabelPlacement.IsVisible"/> を見て本クラスが判断する。<br/>
     /// 配置指示の矩形・余白・角丸・フォントサイズは DIP であるため、計画が持つ倍率で物理ピクセルへ換算する<br/>
-    /// （文字は測る側と描く側で同じ画素サイズのフォントを使う。 <see cref="DrawingLabelText"/>）。
+    /// （文字は測る側と描く側で同じ画素サイズのフォントを使う。 <see cref="GdiText"/>）。
     /// </remarks>
     private static void PaintLabels(DrawingGraphics graphics, in LoupeDrawPlan plan)
     {
@@ -250,7 +289,14 @@ internal static class LoupeGraphicsPainter
 
         var scaling = DpiScaler.NormalizeScaling(plan.ClientToPixelScaling);
         var bounds = ToPixelRect(label.DipRect, scaling);
-        PaintLabelBackground(graphics, bounds, label.CornerRadius * scaling, label.BackgroundColor);
+        if (label.BackgroundColor.A != 0)
+        {
+            GdiFill.FillRoundRect(
+                graphics,
+                new EsRect(bounds.X, bounds.Y, bounds.Width, bounds.Height),
+                label.CornerRadius * scaling,
+                label.BackgroundColor);
+        }
 
         if (label.Text.Length == 0)
         {
@@ -260,33 +306,7 @@ internal static class LoupeGraphicsPainter
         var origin = new PointF(
             bounds.X + (float)(label.PaddingX * scaling),
             bounds.Y + (float)(label.PaddingY * scaling));
-        DrawingLabelText.Draw(graphics, label.Text, label.FontSize, scaling, origin, label.TextColor);
-    }
-
-    /// <summary>ラベルの背景を描く（色が透明または角丸が 0 の場合は四角形として描く）。</summary>
-    /// <param name="graphics">描画先の描画面。</param>
-    /// <param name="bounds">背景の矩形（物理ピクセル）。</param>
-    /// <param name="cornerRadius">角丸の半径（物理ピクセル）。 0 の場合は四角形。</param>
-    /// <param name="color">背景色（アルファを含む）。 アルファ 0 の場合は描かない。</param>
-    private static void PaintLabelBackground(
-        DrawingGraphics graphics, DrawingRectangleF bounds, double cornerRadius, DrawingColor color)
-    {
-        if (color.A == 0)
-        {
-            return;
-        }
-
-        using var brush = new DrawingBrush(color);
-        if (cornerRadius > 0)
-        {
-            using var path = GdiFill.CreateRoundRect(
-                new EsRect(bounds.X, bounds.Y, bounds.Width, bounds.Height),
-                cornerRadius);
-            graphics.FillPath(brush, path);
-            return;
-        }
-
-        graphics.FillRectangle(brush, bounds);
+        GdiText.Draw(graphics, label.Text, origin.X, origin.Y, label.FontSize, label.TextColor, scaling);
     }
 
     /// <summary>DIP の矩形を物理ピクセルの矩形へ換算する。</summary>
@@ -301,38 +321,4 @@ internal static class LoupeGraphicsPainter
             (float)(rect.Width * scaling),
             (float)(rect.Height * scaling));
 
-    /// <summary>切り出し矩形を画像の内側へ切り詰め、対応する描画先の矩形を求める。</summary>
-    /// <param name="source">拡大元の画像（寸法の取得に使う。 読み取りのみ）。</param>
-    /// <param name="cropRect">切り出す矩形（対象座標。 画像の外へ出てよい。 切り出し画像の自座標はこの左上を原点とする）。</param>
-    /// <param name="drawRect">描画の全体矩形（クライアント座標。 切り出し画像の全体を描く場合の矩形）。</param>
-    /// <returns>画像の内側の切り出し矩形と、それに対応する描画先の矩形（交差しない場合は幅 0）。</returns>
-    /// <remarks>
-    /// <b>外側を切り落とすだけである</b>: 切り出し画像の全体（<paramref name="cropRect"/> の寸法）から
-    /// <paramref name="drawRect"/> への写像は一様な拡大であり、<b>画像の内側の部分は同じ倍率で同じ位置へ写る</b>。<br/>
-    /// 描画先の矩形は<b>同じ倍率で切り詰める</b>（切り出し矩形の外側の幅・高さの比を保つため、比例で求める）。
-    /// </remarks>
-    private static (EsRectInt Crop, EsRect Draw) ClipToImage(
-        EsReadOnlyBitmap source, EsRectInt cropRect, EsRect drawRect)
-    {
-        // 画像の内側と交差する部分（交差しない場合は幅 0 を返し、呼び出し側が描かない）
-        var left = Math.Max(0, cropRect.X);
-        var top = Math.Max(0, cropRect.Y);
-        var right = Math.Min(source.Width, cropRect.Right);
-        var bottom = Math.Min(source.Height, cropRect.Bottom);
-        if (right <= left || bottom <= top || cropRect.Width <= 0 || cropRect.Height <= 0)
-        {
-            return (new EsRectInt(0, 0, 0, 0), default);
-        }
-
-        // 切り出し画像（左上が原点）から描画先への倍率
-        var scaleX = drawRect.Width / cropRect.Width;
-        var scaleY = drawRect.Height / cropRect.Height;
-        var crop = new EsRectInt(left, top, right - left, bottom - top);
-        var draw = new EsRect(
-            drawRect.X + ((left - cropRect.X) * scaleX),
-            drawRect.Y + ((top - cropRect.Y) * scaleY),
-            crop.Width * scaleX,
-            crop.Height * scaleY);
-        return (crop, draw);
-    }
 }

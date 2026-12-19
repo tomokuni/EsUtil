@@ -85,9 +85,7 @@ public readonly record struct LoupeGeometry(
     /// 十字線とホストのオーバーレイは本値の丸めを使わない（実効原点から直接位置を求めるため、中心からずれない）。
     /// </remarks>
     public EsPointInt? CaptureDrawOffset => CaptureTopLeft is { } origin && CaptureCropTopLeft is { } crop
-        ? new EsPointInt(
-            (int)Math.Round((crop.X - origin.X) * ZoomLevel, MidpointRounding.AwayFromZero),
-            (int)Math.Round((crop.Y - origin.Y) * ZoomLevel, MidpointRounding.AwayFromZero))
+        ? EsPointInt.FromEsPoint(new EsPoint((crop.X - origin.X) * ZoomLevel, (crop.Y - origin.Y) * ZoomLevel))
         : null;
 
     /// <summary>可視域内での拡大中心の位置（対象ピクセル）を取得する。</summary>

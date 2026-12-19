@@ -14,7 +14,7 @@ public sealed partial class LoupePresenter
     /// <summary>直近に解決した描画計画の基準（スケーリング係数）。</summary>
     private double _cachedDrawPlanScaling;
 
-    /// <summary>描画計画を解決し、同じ入力では前回の結果を返す（1 フレーム 1 回の解決）。</summary>
+    /// <summary>描画計画を取得する（同じ入力では前回解決した計画を返し、1 フレーム 1 回の解決に留める）。</summary>
     /// <param name="clientSize">ルーペの一辺の表示サイズ（DIP）。</param>
     /// <param name="measureText">テキストの実寸を測る関数。 null 不可。</param>
     /// <param name="transform">解決した計画を差し替える関数。 <see langword="null"/> の場合は差し替えない。</param>
@@ -25,7 +25,7 @@ public sealed partial class LoupePresenter
     /// 十字線・枠線の矩形とラベルの実寸測定をやり直さない（解決のたびにやり直さない）。<br/>
     /// それ以外の入力（拡大中心・設定・外観・差し替え関数）を変えたときは <see cref="InvalidateDrawPlan"/> で破棄する。
     /// </remarks>
-    public LoupeDrawPlan ResolveDrawPlanCached(
+    public LoupeDrawPlan GetDrawPlan(
         double clientSize,
         Func<string, double, EsSize> measureText,
         Func<LoupeDrawPlan, LoupeDrawPlan>? transform = null)

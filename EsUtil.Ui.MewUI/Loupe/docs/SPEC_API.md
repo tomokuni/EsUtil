@@ -37,6 +37,7 @@
 | プロパティ | 型 | 既定値 | 安全域（範囲外は自動補正） | 説明 |
 | --- | --- | --- | --- | --- |
 | `Source` | `EsReadOnlyBitmap?` | `null` | — | 拡大元の 100% 画像（**受け取る型はコアの画像（`EsReadOnlyBitmap`）だけ**。 Avalonia 版のようなフレームワークのビットマップ型は受け付けない。 借用であり破棄しない）。 null の場合は画像外の色のみ |
+| `DisplaySource` | `IImage?` | `null` | — | 表示用の射影（ホストが表示に使っている MewUI の画像。 省略可）。 拡大元と寸法（画素）が一致する場合だけ使い、切り出しの複製を作らずに描ける。 一致しない場合と破棄済みの場合は無視して拡大元から描く。 借用であり破棄しない |
 | `CenterPoint` | `EsPoint?` | `null` | — | 拡大中心（元画像ピクセル座標）。 null の場合は画像外の色のみ |
 | `Options` | `LoupeOptions` | `LoupeOptions.Default` | 下表のとおり | 設定（基本サイズ・拡大率）。 `with` 式で部分変更する |
 | `Appearance` | `LoupeAppearance` | `LoupeAppearance.Default` | 下表のとおり | 外観（枠線の太さ・表示可否）と描画に使う色（ペーストボード（画像外）・枠線・十字線・中心座標ラベルの 6 色）・ラベルの体裁。 `with` 式で部分変更する。 外観はコアの計算に入らない |
@@ -78,7 +79,7 @@
 | `Func<EsPoint?>? CenterPointProvider { get; set; }` | 更新の直前に拡大中心を取り直す関数（描画のたびに呼ぶ。 null を返すと現在の中心を使う） |
 | `void RefreshPosition()` | 拡大中心を取り直してから表示位置と表示サイズを再計算する（パン・ズームへの追随） |
 | `LoupeLayout ResolveLayout(EsSize parentSize)` | **どこへ・どの大きさで置くか**を決める（親領域 DIP の世界）。 親領域サイズから表示レイアウト（表示サイズ + 位置）を解決する。 拡大中心未設定時と、親領域に収められない場合は位置が null。 計算はコアのファサード（`LoupeCore.ResolveLayout`）へ委譲する |
-| `static void DrawPlan(IGraphicsContext canvas, EsReadOnlyBitmap? source, in LoupeDrawPlan plan)` | **既定の描画をホストへ提供する入口**（任意のタイミングと順序で既定の描画を行える）。 拡大元はコアの画像であるため、ホストは元画像の型を判定しなくてよい |
+| `static void DrawPlan(IGraphicsContext canvas, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, IImage? display = null)` | **既定の描画をホストへ提供する入口**（任意のタイミングと順序で既定の描画を行える）。 拡大元はコアの画像であるため、ホストは元画像の型を判定しなくてよい。 `display` は表示用の射影（省略可。 拡大元と寸法が一致する場合だけ使う） |
 
 - `DrawPlan` は `Rendered` の `Content`（描画計画）と組み合わせて使います（`Rendered` の `Canvas` へ追加描画する例と同じ経路です）。
 
@@ -158,6 +159,7 @@
 | レベル | 出力内容 |
 | --- | --- |
 | Information | `[Loupe] 設定: {名前} {前} → {後}`（コアの設定）/ `[Loupe] 設定: Source {前} → {後}`。 補正後の値を渡し、変化判定（同一値・同一インスタンスなら出力しない）は出力する主体のログ定義（Source は `EsUtil.Feature.Loupe.Core`、他はコア）が単一所有する。 設定の変更は変化した項目だけを出力する） |
+| Debug | `[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした`（描画中の破棄との競合。 画像の層は描かずに継続する） |
 | Error | `[Loupe] 描画の更新で例外が発生`（描画の例外。 スタックトレース付き。 アプリは継続する） |
 
 数値の補正（`coerce`）と変更ログ（`changed`）は**プロパティの登録（`MewProperty.Register`）**へ渡します。 したがって setter を経由しない設定（バインディング・`MewObject.SetValue` 相当）でも安全域が保たれ、変更が記録されます（Avalonia 版の `coerce` コールバック + `Changed` クラスハンドラと同じ契約）。

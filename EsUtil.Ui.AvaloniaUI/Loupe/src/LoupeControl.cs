@@ -306,12 +306,12 @@ public sealed class LoupeControl : Panel
     /// <returns>差し替え後の描画計画。</returns>
     /// <remarks>
     /// <b>配置と描画の両経路が本メソッドを通る</b>（配置は <see cref="ArrangeOverride"/>、描画は <see cref="DrawLoupe"/>）。<br/>
-    /// <b>1 フレーム 1 回の解決に留める</b>（キャッシュのキーと破棄は提示層の <see cref="LoupePresenter.ResolveDrawPlanCached"/> が単一所有する）。<br/>
+    /// <b>1 フレーム 1 回の解決に留める</b>（キャッシュのキーと破棄は提示層の <see cref="LoupePresenter.GetDrawPlan"/> が単一所有する）。<br/>
     /// それ以外の入力（拡大中心・設定・外観・<see cref="DrawPlanResolver"/>）の変更は <see cref="InvalidateRender"/> が<br/>
     /// <see cref="InvalidatePlan"/> で破棄する（同じ計画を保持し続けない）。
     /// </remarks>
     private LoupeDrawPlan ResolvePlan(double displaySize)
-        => _presenter.ResolveDrawPlanCached(displaySize, MeasureText, DrawPlanResolver);
+        => _presenter.GetDrawPlan(displaySize, MeasureText, DrawPlanResolver);
 
     /// <summary>保持している描画計画を破棄する（次の解決で最新の状態を反映する）。</summary>
     private void InvalidatePlan() => _presenter.InvalidateDrawPlan();
@@ -751,7 +751,7 @@ public sealed class LoupeControl : Panel
             {
                 // 拡大元はホストが渡したコア画像である（切り出し元の寸法はその型が与える）
                 // 表示用の射影は「寸法が一致するときだけ使われる」ヒントであり、無くても描ける
-                LoupeContextPainter.Paint(context, in plan, Source?.Size, display: DisplaySource, source: Source);
+                LoupeContextPainter.Paint(context, in plan, Source?.Size, display: DisplaySource, source: Source, logger: Logger);
 
                 // ホストが付加情報（選択矩形の破線等）を描くための入口（ルーペの内容の上へ重ねる）
                 RaiseRendered(context, in plan);

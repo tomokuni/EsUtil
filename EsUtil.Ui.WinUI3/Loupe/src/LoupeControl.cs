@@ -75,6 +75,9 @@ public sealed partial class LoupeControl : Canvas
     /// <summary>計画を要素へ写す層（子要素の順序が描画順になる）。</summary>
     private readonly LoupeVisualLayer _visual = new();
 
+    /// <summary>描画計画の解決で使う文字の実寸の測定（計測の失敗をログへ記録する）。</summary>
+    private Func<string, double, EsSize>? _measureText;
+
     /// <summary>ルーペコントロールを初期化する。</summary>
     /// <remarks>
     /// 提示層（描画計画の窓口）を生成し、DPI の変更を追従するために <c>XamlRoot</c> の変更を購読する<br/>
@@ -428,7 +431,7 @@ public sealed partial class LoupeControl : Canvas
     }
 
     /// <summary><see cref="Rendered"/> イベントを発火する。</summary>
-    /// <param name="args">通知する引数（描画先のキャンバスと描画計画）。</param>
+    /// <param name="args">通知する引数（追加描画の入力先と描画計画）。</param>
     /// <remarks>ハンドラーの例外が描画の完了通知を妨げないよう、購読の有無を先に判定してから発火する。</remarks>
     private void RaiseRendered(LoupeRenderedEventArgs args)
     {
@@ -498,12 +501,27 @@ public sealed partial class LoupeControl : Canvas
     /// <returns>差し替え後の描画計画。</returns>
     /// <remarks>
     /// <b>表示の経路は本メソッドを通る</b>（表示サイズは要素の幅（DIP）である）。<br/>
-    /// <b>1 フレーム 1 回の解決に留める</b>（キャッシュのキーと破棄は提示層の <see cref="LoupePresenter.ResolveDrawPlanCached"/> が単一所有する）。<br/>
+    /// <b>1 フレーム 1 回の解決に留める</b>（キャッシュのキーと破棄は提示層の <see cref="LoupePresenter.GetDrawPlan"/> が単一所有する）。<br/>
     /// それ以外の入力（拡大中心・設定・外観・<see cref="DrawPlanResolver"/>）の変更は <see cref="InvalidatePlan"/> で破棄する。<br/>
-    /// ラベルの実寸は WinUI 3 のテキスト エンジン（<see cref="TextMeasure.Measure"/>）で測る。
+    /// ラベルの実寸は WinUI 3 のテキスト エンジン（<see cref="TextMeasure.Measure(string, double)"/>）で測る。
     /// </remarks>
     private LoupeDrawPlan ResolvePlan(double displaySize)
-        => _presenter.ResolveDrawPlanCached(displaySize, TextMeasure.Measure, DrawPlanResolver);
+        => _presenter.GetDrawPlan(displaySize, _measureText ??= MeasureText, DrawPlanResolver);
+
+    /// <summary>描画計画の解決で使う文字の実寸を測る（エンジンを使えない場合は例外をログへ記録して近似値を返す）。</summary>
+    /// <param name="text">測る文言。</param>
+    /// <param name="fontSize">文字サイズ（DIP）。</param>
+    /// <returns>文字の実寸（DIP）。</returns>
+    private EsSize MeasureText(string text, double fontSize)
+    {
+        var size = TextMeasure.Measure(text, fontSize, out var failure);
+        if (failure is not null)
+        {
+            Logger.LogMeasureFallback(failure, text.Length);
+        }
+
+        return size;
+    }
 
     /// <summary>保持している描画計画を破棄する（次の解決で最新の状態を反映する）。</summary>
     private void InvalidatePlan() => _presenter.InvalidateDrawPlan();

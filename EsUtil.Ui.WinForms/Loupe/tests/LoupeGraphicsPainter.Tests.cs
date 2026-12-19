@@ -23,6 +23,9 @@ public class LoupeGraphicsPainterTests
     /// <summary>拡大画像に使う色（青・不透明）。</summary>
     private static readonly DrawingColor s_image = DrawingColor.FromArgb(255, 0, 0, 255);
 
+    /// <summary>表示用の射影に使う色（マゼンタ・不透明。 拡大元と区別する）。</summary>
+    private static readonly DrawingColor s_projection = DrawingColor.FromArgb(255, 255, 0, 255);
+
     /// <summary>枠線の色（黄・不透明）。</summary>
     private static readonly DrawingColor s_border = DrawingColor.FromArgb(255, 255, 255, 0);
 
@@ -141,6 +144,47 @@ public class LoupeGraphicsPainterTests
 
         // 描画先の (0, 4) は切り出し領域の 2 行目（元画像の (28, 29)）。 行幅が誤っているとここがずれる
         Assert.Equal(DrawingColor.FromArgb(255, 0, 29, 28).ToArgb(), target.GetPixel(0, 4).ToArgb());
+    }
+
+    /// <summary>寸法が一致する表示用の射影をそのまま使うことを検証する。</summary>
+    /// <remarks>拡大元（青）と射影（マゼンタ）で色を変え、射影の画素が描かれることで判別する。</remarks>
+    [Fact]
+    internal void Paint_寸法が一致する表示用の射影を使って描く()
+    {
+        using var target = new RenderTarget(LoupeSize, LoupeSize, s_underlay);
+        using var source = TestHelper.CreateBitmap(LoupeSize, LoupeSize, s_image);
+        using var display = CreateProjection(LoupeSize, s_projection);
+
+        Paint(target, CreateAppearance(pasteboard: s_background), s_center, source, display);
+
+        Assert.Equal(s_projection.ToArgb(), target.GetPixel(16, 16).ToArgb());
+    }
+
+    /// <summary>寸法が一致しない表示用の射影は無視し、拡大元から描くことを検証する。</summary>
+    [Fact]
+    internal void Paint_寸法が違う表示用の射影は無視する()
+    {
+        using var target = new RenderTarget(LoupeSize, LoupeSize, s_underlay);
+        using var source = TestHelper.CreateBitmap(LoupeSize, LoupeSize, s_image);
+        using var display = CreateProjection(LoupeSize * 2, s_projection);
+
+        Paint(target, CreateAppearance(pasteboard: s_background), s_center, source, display);
+
+        Assert.Equal(s_image.ToArgb(), target.GetPixel(16, 16).ToArgb());
+    }
+
+    /// <summary>破棄済みの表示用の射影は無視し、拡大元から描くことを検証する。</summary>
+    [Fact]
+    internal void Paint_破棄済みの表示用の射影は無視する()
+    {
+        using var target = new RenderTarget(LoupeSize, LoupeSize, s_underlay);
+        using var source = TestHelper.CreateBitmap(LoupeSize, LoupeSize, s_image);
+        var display = CreateProjection(LoupeSize, s_projection);
+        display.Dispose();
+
+        Paint(target, CreateAppearance(pasteboard: s_background), s_center, source, display);
+
+        Assert.Equal(s_image.ToArgb(), target.GetPixel(16, 16).ToArgb());
     }
 
     /// <summary>ソースが無ければ拡大画像を描かないことを検証する。</summary>
@@ -339,15 +383,30 @@ public class LoupeGraphicsPainterTests
     /// <param name="appearance">外観。</param>
     /// <param name="center">拡大中心。</param>
     /// <param name="source">拡大元の画像。</param>
-    private static void Paint(RenderTarget target, LoupeAppearance appearance, EsPoint? center, EsReadOnlyBitmap? source = null)
-        => PaintPlan(target, CreatePlan(appearance, center), source);
+    /// <param name="display">表示用の射影（省略可）。</param>
+    private static void Paint(
+        RenderTarget target, LoupeAppearance appearance, EsPoint? center, EsReadOnlyBitmap? source = null, Image? display = null)
+        => PaintPlan(target, CreatePlan(appearance, center), source, display);
 
     /// <summary>描画計画を描画先へ描く。</summary>
     /// <param name="target">描画先。</param>
     /// <param name="plan">描画計画。</param>
     /// <param name="source">拡大元の画像。</param>
-    private static void PaintPlan(RenderTarget target, in LoupeDrawPlan plan, EsReadOnlyBitmap? source = null)
-        => LoupeGraphicsPainter.Paint(target.Graphics, source, in plan);
+    /// <param name="display">表示用の射影（省略可）。</param>
+    private static void PaintPlan(RenderTarget target, in LoupeDrawPlan plan, EsReadOnlyBitmap? source = null, Image? display = null)
+        => LoupeGraphicsPainter.Paint(target.Graphics, source, in plan, display);
+
+    /// <summary>テスト用の表示用の射影（単色で塗ったビットマップ）を生成する。</summary>
+    /// <param name="size">一辺のサイズ（画素）。</param>
+    /// <param name="color">塗りつぶす色。</param>
+    /// <returns>生成した画像。 破棄は呼び出し側。</returns>
+    private static Bitmap CreateProjection(int size, DrawingColor color)
+    {
+        var bitmap = new Bitmap(size, size, DrawingPixelFormat.Format32bppPArgb);
+        using var graphics = Graphics.FromImage(bitmap);
+        graphics.Clear(color);
+        return bitmap;
+    }
 
     /// <summary>テスト用の描画計画を提示層（実際の解決経路）で解決する。</summary>
     /// <param name="appearance">外観。</param>

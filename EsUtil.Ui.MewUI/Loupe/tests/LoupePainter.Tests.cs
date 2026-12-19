@@ -102,6 +102,34 @@ public class LoupePainterTests
 
 
 
+    /// <summary>寸法が一致する表示用の射影を渡しても例外なく描けることを検証する。</summary>
+    /// <remarks>
+    /// 画素の比較はしない（テストの GDI バックエンドは元矩形つきの画像描画を描かないため。<see cref="Paint_画像の層は計画の切り出し矩形で描く"/> と同じ理由）。
+    /// </remarks>
+    [Fact]
+    internal void Paint_表示用の射影を渡しても描ける()
+    {
+        using var read = CreateImage(LoupeSize * 2, LoupeSize * 2, s_image);
+        using var projection = CreateProjection(LoupeSize * 2, s_image);
+
+        var target = Paint(CreateAppearance(pasteboard: s_background), s_center, read, display: projection);
+
+        Assert.True(target.IsValid);
+    }
+
+    /// <summary>破棄済みの表示用の射影は無視して、拡大元から描けることを検証する。</summary>
+    [Fact]
+    internal void Paint_破棄済みの表示用の射影は無視する()
+    {
+        using var read = CreateImage(LoupeSize * 2, LoupeSize * 2, s_image);
+        var projection = CreateProjection(LoupeSize * 2, s_image);
+        projection.Dispose();
+
+        var target = Paint(CreateAppearance(pasteboard: s_background), s_center, read, display: projection);
+
+        Assert.True(target.IsValid);
+    }
+
     [Fact]
     internal void Paint_ソースが無ければ拡大画像を描かない()
     {
@@ -205,16 +233,35 @@ public class LoupePainterTests
     /// <param name="center">拡大中心。</param>
     /// <param name="source">拡大元の画像。</param>
     /// <param name="before">描画の前に描画先へ行う処理（前フレームの残像の再現）。</param>
+    /// <param name="display">表示用の射影（省略可）。</param>
     /// <returns>描画結果。</returns>
     private static RenderedPixels Paint(
-        LoupeAppearance appearance, EsPoint? center, EsReadOnlyBitmap? source = null, Action<IGraphicsContext>? before = null)
+        LoupeAppearance appearance, EsPoint? center, EsReadOnlyBitmap? source = null, Action<IGraphicsContext>? before = null, IImage? display = null)
     {
         var plan = CreatePlan(appearance, center);
         return TestCanvas.Render(LoupeSize, LoupeSize, context =>
         {
             before?.Invoke(context);
-            LoupePainter.Paint(context, source, in plan);
+            LoupePainter.Paint(context, source, in plan, display: display);
         });
+    }
+
+    /// <summary>単色の表示用の射影（MewUI の画像）を生成する。</summary>
+    /// <param name="size">一辺のサイズ（画素）。</param>
+    /// <param name="color">塗りつぶす色。</param>
+    /// <returns>生成した画像。 破棄は呼び出し側。</returns>
+    private static IImage CreateProjection(int size, DrawingColor color)
+    {
+        var pixels = new byte[size * size * 4];
+        for (var i = 0; i < pixels.Length; i += 4)
+        {
+            pixels[i] = color.B;
+            pixels[i + 1] = color.G;
+            pixels[i + 2] = color.R;
+            pixels[i + 3] = color.A;
+        }
+
+        return ImageSource.FromBgraPixels(size, size, pixels, hasAlpha: true).CreateImage(TestCanvas.Factory);
     }
 
     /// <summary>単色の読み取り専用画像を生成する。</summary>

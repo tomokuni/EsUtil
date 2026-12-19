@@ -24,6 +24,7 @@ public class LoupeControlTests
         var control = new LoupeControl();
 
         Assert.Null(control.Source);
+        Assert.Null(control.DisplaySource);
         Assert.Null(control.CenterPoint);
         Assert.Equal(RequestedSizeDefault, control.Options.RequestedSize);
         Assert.Equal(ZoomLevelDefault, control.Options.ZoomLevel);

@@ -51,6 +51,6 @@ public sealed class LoupeRenderedEventArgs(Graphics graphics, LoupeDrawPlan cont
             return;
         }
 
-        GdiFill.Rect(Context, new EsRect(x, y, width, height), Color.FromArgb((int)argb));
+        GdiFill.FillRect(Context, new EsRect(x, y, width, height), Color.FromArgb((int)argb));
     }
 }

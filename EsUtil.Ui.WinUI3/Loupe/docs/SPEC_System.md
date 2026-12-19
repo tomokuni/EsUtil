@@ -29,7 +29,7 @@
 
 WinUI 3 固有の実装は次の 3 点です。
 
-- 拡大画像は**画素を CPU で切り出して**（`LoupeImageSampler`）画像要素（`WriteableBitmap`）で表示し、図形とラベルも XAML の要素で置く。
+- 拡大画像は**画素を CPU で切り出して**（コアの `EsImageMagnifierSampler`）画像要素（`WriteableBitmap`）で表示し、図形とラベルも XAML の要素で置く。
 - 公開プロパティを CLR プロパティとして公開し、値の補正と変更ログを setter に集約する。
 - 中心座標ラベルを `Border` + `TextBlock` として置く（実寸は同じテキスト エンジンで測る）。
 
@@ -41,7 +41,7 @@ WinUI 3 固有の実装は次の 3 点です。
 | 言語 | C# 14 |
 | UI フレームワーク | WinUI 3（Windows App SDK 2.0.1 以降。 `UseWinUI` を有効にする） |
 | 表示（図形・ラベル） | XAML の `Rectangle` / `Border` / `TextBlock`（表示の実装 `LoupeVisualLayer` が計画の順に置く） |
-| 表示（拡大画像） | XAML の画像要素（`LoupeImageView`。 面の画素を `LoupeImageSampler` で最近傍のまま切り出し、`WriteableBitmap` へ書く） |
+| 表示（拡大画像） | XAML の画像要素（`LoupeImageView`。 面の画素を `EsImageMagnifierSampler` で最近傍のまま切り出し、`WriteableBitmap` へ書く） |
 | プロパティ | CLR プロパティ（依存関係プロパティではない。 §8 を参照） |
 | ログ | `Microsoft.Extensions.Logging.Abstractions`（`LoggerMessage` ソース生成） |
 | テスト | xUnit v3 + MTP（`dotnet test`。 実行可能なテスト プロジェクト） |
@@ -94,9 +94,9 @@ UI 層（WinUI 3 の実装）
 | --- | --- | --- |
 | コントロール | 公開プロパティの受付（値の補正と変更ログ）、描画計画の解決とキャッシュ、描画の起動、描画完了の通知。 **自分の矩形で切り取る**（破線・十字線がルーペの外＝ウィンドウ全体へ出ないようにする） | `LoupeControl` |
 | 表示の実装（内部） | 描画計画（`LoupeDrawPlan`）を要素へ写す。 層の順序は計画に従い、中心座標ラベルも置く。 **層の大きさをルーペの表示サイズへ合わせる**（`Canvas` の子は既定で 0×0 になり、拡大画像の層は自身の大きさで切り取るため、大きさを与えないと画像が 1 枚も描かれない） | `LoupeVisualLayer` |
-| 描画完了の通知 | 描画済みのキャンバスと実際に使われた描画計画を渡す | `LoupeRenderedEventArgs` |
+| 描画完了の通知 | 追加描画の入力先（`AddRect` で矩形を追加する）と実際に使われた描画計画を渡す | `LoupeRenderedEventArgs` |
 | ログ定義 | 拡大元画像の差し替え、描画の例外、公開 API の例外の出力書式 | `LoupeLogMessage` |
-| 表示の補助（内部） | 矩形の列、要素への反映、テキストの実寸測定、拡大画像の画素の切り出し、表示領域からの実効倍率の解決 | `LoupeShapeLayer` / `TextMeasure`（`EsUtil.Ui.WinUI3.Interop`） / `LoupeImageSampler` / `LoupeImageView` / `DpiScaler.ResolveClientScale`（コア） |
+| 表示の補助（内部） | 矩形の列、要素への反映、テキストの実寸測定、拡大画像の画素の切り出し、表示領域からの実効倍率の解決 | `LoupeShapeLayer` / `TextMeasure`（`EsUtil.Ui.WinUI3.Interop`） / `EsImageMagnifierSampler`（コア） / `LoupeImageView` / `DpiScaler.ResolveClientScale`（コア） |
 | テスト | 矩形の列の検証（描画計画の写像）、変換と補助の検証、ログの出力書式、イベント引数の保持 | `LoupeShapePlanTests` ほか |
 
 `LoupeControl` の役割:
@@ -208,11 +208,11 @@ sequenceDiagram
     Core-->>Presenter: LoupeGeometry（描画面・切り出し・拡大画像）
     Presenter-->>Control: LoupeDrawPlan（層の順序・矩形・ラベル配置）
     Control->>Control: DrawPlanResolver を適用（差し替えがある場合）
-    Control->>Painter: Paint(canvas, Source, plan)
-    Painter->>Painter: 層の順に描く（画像外 → 拡大画像 → 十字線 → 枠線 → ラベル）
-    Painter-->>Control: 描画完了（例外は Logger へ記録する）
-    Control->>Host: Rendered（キャンバスと計画を渡す）
-    Host->>Host: キャンバスへオーバーレイを追加描画する
+    Control->>Visual: Apply(plan)
+    Visual->>Visual: 層の順に要素へ写す（画像外 → 拡大画像 → 十字線 → 枠線 → ラベル）
+    Visual-->>Control: 反映完了（例外は Logger へ記録する）
+    Control->>Host: Rendered（追加描画の入力先と計画を渡す）
+    Host->>Host: AddRect で矩形を追加する
 ```
 
 ## 8. 設計判断
@@ -236,7 +236,7 @@ sequenceDiagram
 | 表示（`LoupeShapePlan` / `LoupeVisualLayer`） | 層の順序、画像外の色、拡大画像の切り出しと拡大率、十字線、枠線、中心座標ラベル（背景・文字・表示可否）、追加描画の受け付け |
 | 表示の補助（Internal） | テキストの実寸、矩形の列と要素への反映、無圧縮 BMP の組み立て、コアの画像のビュー、表示領域からの実効倍率 |
 | ログ | 出力書式（`LoupeLogMessage`）、同値の設定で出力しないこと、接頭辞の反映 |
-| 通知 | 描画完了の引数が保持する値（キャンバス・計画） |
+| 通知 | 描画完了の引数が保持する値（追加描画の入力先・計画） |
 
 | 検証しない範囲 | 理由と代替 |
 | --- | --- |
@@ -248,7 +248,7 @@ sequenceDiagram
 
 - 拡大方式（補間）の切り替えは持たない（最近傍で描く）。
 - ポインター入力による拡大中心の移動は持たない（ホストが入力を受けて `CenterPoint` を設定する）。
-- 印刷・画像の書き出しは持たない（`Rendered` のキャンバスへ描いた結果をホストが保存する）。
+- 印刷・画像の書き出しは持たない。
 - タッチ・ペン固有の入力の扱いは持たない。
 
 ## 11. ログ

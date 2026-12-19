@@ -1,4 +1,5 @@
 using EsUtil.Ui.WinUI3.Interop.Drawing;
+using EsUtil.Platform.Core.Imaging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 namespace EsUtil.Ui.WinUI3.Loupe.Internal;
@@ -146,11 +147,11 @@ internal sealed partial class LoupeVisualLayer : Canvas
         border.Width = label.DipRect.Width;
         border.Height = label.DipRect.Height;
         border.CornerRadius = new CornerRadius(Math.Max(0, label.CornerRadius));
-        border.Background = SolidColorBrushCache.GetOrCreate(LoupeShapePlan.ToArgb(label.BackgroundColor));
+        border.Background = SolidColorBrushCache.GetOrCreate(label.BackgroundColor.ToPackedArgb());
 
         text.Text = label.Text;
         text.FontSize = label.FontSize;
-        text.Foreground = SolidColorBrushCache.GetOrCreate(LoupeShapePlan.ToArgb(label.TextColor));
+        text.Foreground = SolidColorBrushCache.GetOrCreate(label.TextColor.ToPackedArgb());
         text.Padding = new Thickness(label.PaddingX, label.PaddingY, label.PaddingX, label.PaddingY);
 
         border.Visibility = Visibility.Visible;
