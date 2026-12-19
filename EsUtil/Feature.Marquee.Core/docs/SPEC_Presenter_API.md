@@ -43,7 +43,7 @@
 | `MarqueeLabelPlacement` | readonly record struct | ラベル要素の配置指示（背景矩形・内側余白・文言・フォントサイズ・色） |
 | `EsUtil.Feature.Marquee.Presenter.Drawing.MarqueeTextPlacement` | `internal` readonly record struct | 描画層が UI 層へ渡すテキスト（文言・基準点・クランプ領域）。 **本層の `internal` の写像だけが使うため公開面ではない**（層フォルダの名前空間に残る） |
 
-**`MarqueePresenter` は複数のファイルに分かれた `public sealed partial class` です**（`MarqueePresenter.cs` = ファサード本体、`DrawPlan` = 装飾矩形の計算、`LabelPlan` = 実寸 → 配置指示の写像、`LabelTexts` = 文言と基準点の生成）。 **`static class` ではありません**（ファサードの状態と外観を保持するため）。 partial のメンバー（`ResolveLabelPlacements` など）と `EsUtil.Feature.Marquee.Logging.MarqueeLogMessage` は `internal`（本層とテストのみが使う）であり、本リファレンスには載せません（内部手順は [`SPEC_System.md`](SPEC_System.md) の可視性ポリシーを参照してください）。
+**`MarqueePresenter` は複数のファイルに分かれた `public sealed partial class` です**（`MarqueePresenter.cs` = ファサード本体、`DrawPlanCache` = 描画計画の 1 フレーム 1 回の保持、`DrawPlan` = 装飾矩形の計算、`LabelPlan` = 実寸 → 配置指示の写像、`LabelTexts` = 文言と基準点の生成）。 **`static class` ではありません**（ファサードの状態と外観を保持するため）。 partial のメンバー（`ResolveLabelPlacements` など）と `EsUtil.Feature.Marquee.Logging.MarqueeLogMessage` は `internal`（本層とテストのみが使う）であり、本リファレンスには載せません（内部手順は [`SPEC_System.md`](SPEC_System.md) の可視性ポリシーを参照してください）。
 
 ### 2.2 `MarqueePresenter` のメンバー
 
@@ -51,7 +51,9 @@
 | --- | --- |
 | `MarqueePresenter(IMarqueeEffects effects, MarqueeOptions? options = null, ILogger? logger = null)` | コアのファサードを内部に生成する。 `effects` は null 不可（null なら `ArgumentNullException`。 カーソル操作も効果が担う）。 `logger` は null 可（**注入するとその場で本層とコアの生成を記録する**。 後から `Logger` でも設定できる） |
 | `Appearance` | 外観（`MarqueeAppearance`）。 既定は `MarqueeAppearance.Default`。 設定すると次の描画から反映される（`set`） |
-| `ResolveDrawPlan(EsSize clientSize, Func<string, double, EsSize> measureText, bool isPointerOver = true)` | 1 フレーム分の描画計画を解決する。 処理は「幾何の解決 → 装飾矩形の導出 → ラベルの文言と配置 → 層の順序」の順。 `measureText` が null なら `ArgumentNullException`。 `isPointerOver` はポインターが描画領域の上にあるかどうか（座標ラベルを描くかの判断に使う） |
+| `ResolveDrawPlan(EsSize clientSize, Func<string, double, EsSize> measureText, bool isPointerOver = true)` | 1 フレーム分の描画計画を解決する（キャッシュを介さず毎回解決する）。 処理は「幾何の解決 → 装飾矩形の導出 → ラベルの文言と配置 → 層の順序」の順。 `measureText` が null なら `ArgumentNullException`。 `isPointerOver` はポインターが描画領域の上にあるかどうか（座標ラベルを描くかの判断に使う） |
+| `GetDrawPlan(EsSize clientSize, Func<string, double, EsSize> measureText, bool isPointerOver = true, Func<MarqueeDrawPlan, MarqueeDrawPlan>? transform = null)` | 描画計画を取得する。 サイズとポインターの内外が同じ間は前回解決した計画を返し、1 フレーム 1 回の解決に留める。 `transform` を渡した場合は解決した計画へ適用してから保持する。 `measureText` が null なら `ArgumentNullException` |
+| `InvalidateDrawPlan()` | 保持している描画計画を破棄する（次の `GetDrawPlan` で解決し直す） |
 | `DisplayScaleScaling` | サイズラベルの DisplayScale 表示に使う係数（0 以下は `ClientToSourceScaling` と同値） |
 | `SizeLabelOverrideProvider` | サイズラベルの文言プロバイダ（null または空文字を返す場合は自動生成） |
 | `SizeLabelDisplayScalingProvider` | 表示スケールを矩形ごとに解決するプロバイダ（null の場合は `DisplayScaleScaling`） |

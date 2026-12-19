@@ -73,7 +73,8 @@ sequenceDiagram
     M-->>P: 効果（IMarqueeEffects 経由）・通知
     P-->>UI: Subscribe の購読者へ通知
     UI->>H: 公開イベント
-    UI->>P: ResolveDrawPlan(描画領域のサイズ, 実寸測定)
+    UI->>P: GetDrawPlan(描画領域のサイズ, 実寸測定, ポインターの内外, 差し替え関数)
+    P->>P: 同じサイズとポインターの内外なら保持した計画を返す（InvalidateDrawPlan で破棄）
     P->>M: CreateRequest(描画領域のサイズ)
     M-->>P: MarqueeRenderRequest
     P->>M: ResolveGeometry(request)
@@ -117,6 +118,7 @@ flowchart TD
 | ファイル | 型 | 可視性 | 責務 |
 | --- | --- | --- | --- |
 | `EsUtil/Feature.Marquee.Core/src/MarqueePresenter.cs` | `MarqueePresenter` | public sealed | 提示のファサード。 コアの保持、設定・環境値・入力の転送、外観の保持、描画計画の解決（`ResolveDrawPlan`） |
+| `EsUtil/Feature.Marquee.Core/src/MarqueePresenter.DrawPlanCache.cs` | `MarqueePresenter`（`DrawPlanCache` partial） | public | 描画計画の 1 フレーム 1 回の保持（`GetDrawPlan` / `InvalidateDrawPlan`） |
 | `EsUtil/Feature.Marquee.Core/src/MarqueeAppearance.cs` | `MarqueeAppearance` | public sealed record | 外観の単一所有者（色・ラベルの体裁・十字マーカーの線の太さ・カーソル座標ラベルのオフセット・枠線の太さ・表示可否・述語） |
 | `EsUtil/Feature.Marquee.Core/src/MarqueeDrawPlan.cs` | `MarqueeDrawPlan` | public readonly record struct | 描画計画（UI が見る唯一の描画値） |
 | `EsUtil/Feature.Marquee.Core/src/MarqueeDrawLayer.cs` | `MarqueeDrawLayer` | public enum | 描画層の順序 |
@@ -131,7 +133,7 @@ flowchart TD
 
 | 状況 | 扱い |
 | --- | --- |
-| `ResolveDrawPlan` の `measureText` が null | `ArgumentNullException`（呼び出し側の実装誤り） |
+| `ResolveDrawPlan` / `GetDrawPlan` の `measureText` が null | `ArgumentNullException`（呼び出し側の実装誤り） |
 | `MarqueePresenter.ResolveLabelPlacements` の `appearance` / `measureText` が null | `ArgumentNullException` |
 | 表示可否が無効な項目 | 空のコレクション / null として返す（例外にしない。 UI 層は層を見るだけでよい） |
 | サイズラベルの文言プロバイダが null または空文字を返す | 自動生成へフォールバックする（例外にしない） |
@@ -184,7 +186,7 @@ dotnet test --project EsUtil/Feature.Marquee.Core/tests/EsUtil.Feature.Marquee.C
 | 生成（提示層） | コンストラクターでの注入、または `Logger` の初回設定（本層の生成を 1 度だけ） | Debug |
 | 低頻度 | 本層が所有する設定の変更（外観・表示スケーリング係数。 **変化した項目だけ**） | Information |
 
-**出力しないもの**: 毎フレーム呼ばれる解決メソッド（`ResolveDrawPlan`）と、マウス移動のたびに呼ばれる入力通知（`HandlePointerMoved`）。
+**出力しないもの**: 毎フレーム呼ばれる解決メソッド（`ResolveDrawPlan` / `GetDrawPlan`）と、マウス移動のたびに呼ばれる入力通知（`HandlePointerMoved`）。
 
 - **変化した項目だけ**を出力します（外観の再適用でログが溢れないため）。
 - コアが所有する設定（`MarqueeOptions`・倍率・ハイライト矩形）の**値の変更**はコアが記録します（本層は重複して記録しません）。

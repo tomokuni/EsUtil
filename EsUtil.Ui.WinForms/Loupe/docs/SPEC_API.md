@@ -46,7 +46,7 @@
 | 型 | 説明 |
 | --- | --- |
 | `LoupeGraphicsPainter`（内部・描画実装） | 描画計画を GDI+ へ写す（`LoupeControl.DrawPlan` の実体） |
-| `LoupeLogMessage`（内部・ログ定義） | 拡大元画像の変更と描画の例外のログ定義（`internal`） |
+| `LoupeLogMessage`（内部・ログ定義） | 拡大元画像の変更・描画の例外・描画中の拡大元の破棄のログ定義（`internal`） |
 | `DpiScaler.ResolveClientScale`（コア・DPI 換算） | クライアント領域（物理ピクセル）と DIP から実効倍率を解決する（コアが単一所有。 本プロジェクトは複製しない） |
 | `EsBitmapDrawingInterop`（`EsUtil.Ui.WinForms.Interop`・画像変換） | コアの画像の一部を GDI+ のビットマップへ複製する |
 | `EsGeometryInterop`（`EsUtil.Ui.WinForms.Interop`・幾何変換） | コアの幾何型を GDI+ の型へ変換する |
@@ -77,8 +77,8 @@
 | `double ClientToPixelScaling { get; set; }` | `1.0` | DIP → 物理ピクセルの係数。 0.1〜8.0 へ補正（非有限は既定値）。 ハンドルの生成時と DPI の変更時に実測値へ更新されます |
 | `double PositionOffset { get; set; }` | `0` | ルーペ中心からの右下オフセット（DIP）。 位置の計算はコアが行います |
 | `Func<LoupeDrawPlan, LoupeDrawPlan>? DrawPlanResolver { get; set; }` | `null` | 描画計画の差し替え（純粋関数）。 設定すると保持中の計画を破棄します |
-| `ILogger Logger { get; set; }` | `NullLogger` | ログの出力先（null は `NullLogger`）。 コアと提示層のログの両方に適用します |
-| `string? LogPrefix { get; set; }` | `[Loupe]` | ログの接頭辞（空白または null は既定値へ戻す）。 コアと提示層のログの両方に適用します。 **プロセス（アセンブリ）内の全インスタンスで共有します**（同じ実行で 2 つ目のルーペへ別の接頭辞を設定すると、1 つ目のルーペのログもその接頭辞になります） |
+| `ILogger Logger { get; set; }` | `NullLogger` | ログの出力先（null は `NullLogger`）。 本 UI 層・コア・提示層のログに使います |
+| `string? LogPrefix { get; set; }` | `[Loupe]` | ログの接頭辞（空白または null は既定値へ戻す）。 本 UI 層・コア・提示層のログに適用します。 **プロセス（アセンブリ）内の全インスタンスで共有します**（同じ実行で 2 つ目のルーペへ別の接頭辞を設定すると、1 つ目のルーペのログもその接頭辞になります） |
 
 公開プロパティはいずれもデザイナーのコード生成の対象外です（`DesignerSerializationVisibility.Hidden`。 値が実行時のオブジェクトであるため）。
 

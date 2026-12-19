@@ -7,7 +7,7 @@ namespace EsUtil.Ui.AvaloniaUI.Loupe.Logging;
 /// <remarks>
 /// <b>本アセンブリが単一所有するもの</b>: 拡大元画像（<see cref="LoupeControl.Source"/>）はコントロール固有の概念であり、<br/>
 /// 「画像が差し替わった」ことを知っているのは画像を所有する UI 層だけである（記録も同じ層が担う）。<br/>
-/// 描画の例外（<c>LogUpdateError</c>）も描画を実行する UI 層が記録する。<br/>
+/// 描画の例外（<c>LogUpdateError</c>）と描画中に拡大元が破棄されたこと（<c>LogSourceDisposed</c>）も描画を実行する UI 層が記録する。<br/>
 /// ログ基盤（ファイル出力・レベル制御）はホストアプリケーションが所有する（本クラスは定義のみ）。<br/>
 /// 各メソッドは <see cref="ILogger"/> の拡張メソッド（<c>this ILogger</c> 第一引数）として定義し、呼び出し側では logger 引数を省略する。
 /// </remarks>

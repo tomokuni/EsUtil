@@ -57,8 +57,8 @@ WinForms 版のサムネイル一覧コントロールが提供する公開 API 
 | `SetCaption(int index, string caption)` | method | 項目の名前を差し替える |
 | `ScrollToIndex(int index)` | method | 項目を表示領域へスクロールする |
 | `RefreshLayout()` | method | 配置と見た目を解き直して描き直す（基底の `Control.Refresh` は再描画だけのため、配置も解き直す） |
-| `Logger` | property | ログの出力先（null は `NullLogger`）。 画像と項目数の変更を本コントロールが記録する。 同じロガーを提示層・コアへ渡す |
-| `LogPrefix` | property | ログの接頭辞（null または空白は既定値 `[Thumbnail]` へ戻す）。 コアと提示層のログの両方に適用する |
+| `Logger` | property | ログの出力先（null は `NullLogger`）。 画像・項目数・テーマの変更を本コントロールが記録する。 同じロガーを提示層・コアへ渡す |
+| `LogPrefix` | property | ログの接頭辞（null または空白は既定値 `[Thumbnail]` へ戻す）。 本 UI 層・コア・提示層のログに適用する |
 
 - **`GetSlotBounds` はコアの `EsRect`（DIP）を返します**（4 つの UI 版で同じ契約にするため）。 GDI+ へ渡すときの整数化はコントロールが行います。
 - **`Add` は項目を末尾へ追加します**（画像が null でも項目は作られ、画像の領域だけが空になります）。

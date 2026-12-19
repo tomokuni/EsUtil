@@ -77,7 +77,7 @@ sequenceDiagram
     M->>E: 効果の適用（カーソル → フォーカス → カーソル形状 → 再描画、キャプチャ）
     M-->>UI: 通知を転送
     UI->>H: 公開イベント
-    UI->>P: ResolveDrawPlan(描画領域のサイズ, 実寸測定)
+    UI->>P: GetDrawPlan(描画領域のサイズ, 実寸測定, 差し替え関数)
     P->>M: CreateRequest(描画領域のサイズ) → ResolveGeometry(request)
     M-->>P: MarqueeGeometry（注目矩形・ハンドル・マーカー）
     P-->>UI: 描画計画（層の順序・装飾の矩形・ラベル配置・外観）

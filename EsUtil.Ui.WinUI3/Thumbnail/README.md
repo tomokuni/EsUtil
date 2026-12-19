@@ -150,7 +150,7 @@ var bounds = list.GetSlotBounds(index);
 | Trace | `[Thumbnail] 設定: ImageWidth 160 → 110` / `[Thumbnail] 設定: Image[0] null → 96x64`（画像の差し替え） / `[Thumbnail] 設定: ItemCount 0 → 1`（1 件ずつの追加） |
 | Warning | `[Thumbnail] 文字の実寸を測れませんでした: 文字数=12 近似値を使います`（テキストエンジンを使えない環境を検出した最初の 1 回だけ） |
 
-`Logger` へ `ILogger` を設定します（null は `NullLogger`）。 接頭辞は `LogPrefix` で設定し、コアと提示層のログの両方に適用します（既定 `[Thumbnail]`）。 設定・外観の変更は提示層、選択の変更はコアが記録します。
+`Logger` へ `ILogger` を設定します（null は `NullLogger`）。 接頭辞は `LogPrefix` で設定し、本 UI 層・コア・提示層のログに適用します（既定 `[Thumbnail]`）。 設定・外観の変更は提示層、選択の変更はコアが記録します。
 
 ---
 
@@ -202,7 +202,7 @@ EsUtil.Ui.WinUI3/Thumbnail/
 
 ## 14. テスト
 
-`tests/`（xUnit v3 + MTP）。 ログ定義（画像と項目数）を検証します（コントロールは XAML の初期化を必要とするため、配布物の起動で確認します）。
+`tests/`（xUnit v3 + MTP）。 ログ定義（画像・項目数・テーマ）を検証します（コントロールは XAML の初期化を必要とするため、配布物の起動で確認します）。
 
 ---
 

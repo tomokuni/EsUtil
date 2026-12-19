@@ -86,7 +86,7 @@
 | `SizeLabelDisplayScalingProvider` | `Func<EsRect, double>?` | null | サイズラベルの表示スケーリングを矩形ごとに解決する関数。 |
 | `DrawPlanResolver` | `Func<MarqueeDrawPlan, MarqueeDrawPlan>?` | null | 描画計画を差し替える関数。 矩形の並びで表せる装飾とラベルの文言・位置を差し替える入口。 |
 | `Logger` | `ILogger` | `NullLogger` | 操作ログの出力先。 null を設定すると出力なしへフォールバックする。 |
-| `LogPrefix` | `string?` | null | ログの接頭辞（null または空白の場合は既定値 `[Marquee]`）。 設定するとコアと提示層のログの両方に適用される。 |
+| `LogPrefix` | `string?` | null | ログの接頭辞（null または空白の場合は既定値 `[Marquee]`）。 設定すると本 UI 層・コア・提示層のログに適用される。 |
 | `HasSelection` | `bool` | false | 選択矩形があるかどうか（取得のみ）。 スナップショットの生成を伴わない。 |
 | `SelectionSourceRect` | `EsRect` | 0x0 | 現在の選択矩形（対象座標。 取得のみ）。 未選択時は空の矩形。 |
 | `CurrentSnapshot` | `MarqueeSnapshot` | — | 現在の状態のスナップショット（取得のみ）。 状態・選択矩形・アクティブ ハンドル・マウス位置・操作フラグを含む。 |

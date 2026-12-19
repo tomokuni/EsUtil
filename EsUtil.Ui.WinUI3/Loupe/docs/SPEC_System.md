@@ -92,16 +92,16 @@ UI 層（WinUI 3 の実装）
 
 | コンポーネント | 責務 | 主な型 |
 | --- | --- | --- |
-| コントロール | 公開プロパティの受付（値の補正と変更ログ）、描画計画の解決とキャッシュ、描画の起動、描画完了の通知。 **自分の矩形で切り取る**（破線・十字線がルーペの外＝ウィンドウ全体へ出ないようにする） | `LoupeControl` |
+| コントロール | 公開プロパティの受付（値の補正と変更ログ）、描画計画の取得（キャッシュは提示層の `GetDrawPlan` が単一所有する）、描画の起動、描画完了の通知。 **自分の矩形で切り取る**（破線・十字線がルーペの外＝ウィンドウ全体へ出ないようにする） | `LoupeControl` |
 | 表示の実装（内部） | 描画計画（`LoupeDrawPlan`）を要素へ写す。 層の順序は計画に従い、中心座標ラベルも置く。 **層の大きさをルーペの表示サイズへ合わせる**（`Canvas` の子は既定で 0×0 になり、拡大画像の層は自身の大きさで切り取るため、大きさを与えないと画像が 1 枚も描かれない） | `LoupeVisualLayer` |
 | 描画完了の通知 | 追加描画の入力先（`AddRect` で矩形を追加する）と実際に使われた描画計画を渡す | `LoupeRenderedEventArgs` |
-| ログ定義 | 拡大元画像の差し替え、描画の例外、公開 API の例外の出力書式 | `LoupeLogMessage` |
+| ログ定義 | 拡大元画像の差し替え、描画の例外、公開 API の例外、文字計測の近似への切り替えの出力書式 | `LoupeLogMessage` |
 | 表示の補助（内部） | 矩形の列、要素への反映、テキストの実寸測定、拡大画像の画素の切り出し、表示領域からの実効倍率の解決 | `LoupeShapeLayer` / `TextMeasure`（`EsUtil.Ui.WinUI3.Interop`） / `EsImageMagnifierSampler`（コア） / `LoupeImageView` / `DpiScaler.ResolveClientScale`（コア） |
 | テスト | 矩形の列の検証（描画計画の写像）、変換と補助の検証、ログの出力書式、イベント引数の保持 | `LoupeShapePlanTests` ほか |
 
 `LoupeControl` の役割:
 
-- プロパティの変更で保持中の描画計画を破棄し、描画を無効化する（設定・外観・拡大中心）。
+- プロパティの変更で提示層の保持中の描画計画を破棄し（`InvalidateDrawPlan`）、描画を無効化する（設定・外観・拡大中心）。
 - `Options` の変更ではレイアウトの無効化も行う（要求サイズが変わるため）。
 - 表示の更新のたびに、XAML のルートの拡大率から実効倍率を求め、`ClientToPixelScaling` と提示層へ反映する（DPI の変更通知が届かない状況でも拡大画像と図形の倍率が一致する）。
 - 同じ入力（表示サイズとスケーリング係数）では描画計画を再解決しない（1 更新 1 回に留める）。
@@ -137,6 +137,8 @@ classDiagram
         <<EsUtil.Feature.Loupe.Core>>
         +LoupeAppearance Appearance
         +ResolveDrawPlan(clientSize, measureText) LoupeDrawPlan
+        +GetDrawPlan(clientSize, measureText, transform) LoupeDrawPlan
+        +InvalidateDrawPlan() void
         +ResolveLayout(parentSize) LoupeLayout
     }
     class LoupeDrawPlan {
@@ -198,16 +200,16 @@ sequenceDiagram
 
     Host->>Control: Source / CenterPoint / Options / Appearance を設定
     Control->>Presenter: 値を転送（設定・環境値・拡大中心）
-    Control->>Control: 保持中の描画計画を破棄（InvalidatePlan）
+    Control->>Presenter: 保持中の描画計画を破棄（InvalidateDrawPlan）
     Control->>Control: Invalidate（再描画を要求）
     Note over Control: 描画は UI スレッドの描画パスで行われる
     Control->>Control: OnPaintSurface（描画面の準備完了）
     Control->>Control: 描画面と割り当て領域から実効倍率を解決
-    Control->>Presenter: ResolveDrawPlan(clientSize, TextMeasure.Measure)
+    Control->>Presenter: GetDrawPlan(displaySize, MeasureText, DrawPlanResolver)
     Presenter->>Core: ResolveGeometry(clientSize)
     Core-->>Presenter: LoupeGeometry（描画面・切り出し・拡大画像）
+    Presenter->>Presenter: DrawPlanResolver を適用（差し替えがある場合）
     Presenter-->>Control: LoupeDrawPlan（層の順序・矩形・ラベル配置）
-    Control->>Control: DrawPlanResolver を適用（差し替えがある場合）
     Control->>Visual: Apply(plan)
     Visual->>Visual: 層の順に要素へ写す（画像外 → 拡大画像 → 十字線 → 枠線 → ラベル）
     Visual-->>Control: 反映完了（例外は Logger へ記録する）
@@ -240,7 +242,7 @@ sequenceDiagram
 
 | 検証しない範囲 | 理由と代替 |
 | --- | --- |
-| `LoupeControl` のインスタンス（プロパティの補正・変更ログ・DPI 追従・描画計画のキャッシュ） | XAML 型の生成ができない（上記の実測）。 代替として、サンプル アプリケーション（アンパッケージの WinUI 3 アプリ）で動作を確認する |
+| `LoupeControl` のインスタンス（プロパティの補正・変更ログ・DPI 追従・描画計画の取得） | XAML 型の生成ができない（上記の実測）。 代替として、サンプル アプリケーション（アンパッケージの WinUI 3 アプリ）で動作を確認する |
 | XAML の要素の見た目 | 要素の生成にウィンドウが必要である。 代替として、計画から組み立てた矩形の列（位置・色・順序）を「描画内容」として検証する |
 | XAML の読み込みとレイアウト | XAML のコンパイルとサンプル アプリの起動で確認する |
 
@@ -258,7 +260,8 @@ sequenceDiagram
 | Information | `[Loupe] 設定: Source {前} → {後}` | 本プロジェクトの `LoupeLogMessage` |
 | Trace | `[Loupe] ジオメトリ: 表示={幅}x{高} (DIP) / 画素={一辺} / 倍率={倍率}` | 本プロジェクトの `LoupeLogMessage`（割り当てと面の対応。 DPI の解釈がずれたときの特定用） |
 | Information | `[Loupe] 設定: {名前} {前} → {後}` | コア（設定値・環境値・拡大中心）と提示層（外観） |
+| Warning | `[Loupe] 文字の実寸を測れませんでした: 文字数={数} 近似値を使います` | 本プロジェクトの `LoupeLogMessage`（テキストエンジンを使えない環境を検出した最初の 1 回だけ） |
 | Error | `[Loupe] 描画の更新で例外が発生` | 本プロジェクトの `LoupeLogMessage`（描画の例外） |
 | Error | `[Loupe] {操作} で例外が発生` | 本プロジェクトの `LoupeLogMessage`（公開 API の例外） |
 
-接頭辞は `LogPrefix` がコアと提示層のログの両方に適用し、全層のログが同じ接頭辞になります。 出力先とレベルの制御はホスト（利用側のアプリ）が所有します。
+接頭辞は `LogPrefix` が本 UI 層・コア・提示層のログに適用し、全層のログが同じ接頭辞になります。 出力先とレベルの制御はホスト（利用側のアプリ）が所有します。

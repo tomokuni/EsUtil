@@ -70,7 +70,7 @@ Avalonia 版と MewUI 版の間に依存はありません（互いを参照し�
 
 | 状況 | 挙動 |
 | --- | --- |
-| 描画中に拡大元が破棄された（`ObjectDisposedException`） | 何も描かずに戻る（描画実装 `LoupePainter` が吸収する。 [例外処理規約.md](../../../.github/例外処理規約.md) §4「破棄済みソースの吸収は描画実装の責務」） |
+| 描画中に拡大元が破棄された（`ObjectDisposedException`） | 何も描かずに戻る（描画実装 `LoupePainter` が吸収し、`[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした` を Debug で記録する。 [例外処理規約.md](../../../.github/例外処理規約.md) §4「破棄済みソースの吸収は描画実装の責務」） |
 
 共通方針（送出・捕捉・翻訳）は [例外処理規約.md](../../../.github/例外処理規約.md) §2・§3 に従います。
 
@@ -91,7 +91,7 @@ EsUtil.Ui.MewUI/Loupe/
 
 | コンポーネント | 責務 |
 | --- | --- |
-| `LoupeControl` | 入力プロパティ（`MewProperty`）の定義（補正と変更ログもここへ登録する）、DPI 変更の追従、子（図形キャンバス・ラベル要素）の計測と配置、ラベル要素（`Border` + `TextBlock`）の追加・更新。 描画は提示層（`LoupePresenter.ResolveDrawPlan`）が解決した計画を `LoupePainter` で `IGraphicsContext` へ写す（層の順序も描く値も計画が単一所有する）。 **描画のたびに描画面（物理ピクセル）と割り当て領域（DIP）の比を実効倍率として `ClientToPixelScaling` へ反映する**（DPI の変更通知は追加直後のコントロールへ届かないため、保持値だけに頼るとルーペ領域より小さい拡大画像を描く） |
+| `LoupeControl` | 入力プロパティ（`MewProperty`）の定義（補正と変更ログもここへ登録する）、DPI 変更の追従、子（図形キャンバス・ラベル要素）の計測と配置、ラベル要素（`Border` + `TextBlock`）の追加・更新。 描画は提示層（`LoupePresenter.GetDrawPlan`）が解決した計画を `LoupePainter` で `IGraphicsContext` へ写す（層の順序も描く値も計画が単一所有する）。 **描画のたびに描画面（物理ピクセル）と割り当て領域（DIP）の比を実効倍率として `ClientToPixelScaling` へ反映する**（DPI の変更通知は追加直後のコントロールへ届かないため、保持値だけに頼るとルーペ領域より小さい拡大画像を描く） |
 | `LoupePainter`（描画実装） | 描画計画（`LoupeDrawPlan`。 層の順序・矩形・拡大画像の切り出しと描画の矩形）をフレームワーク標準の描画 API（`IGraphicsContext`）へ写す。 **描く層とその順序は計画が単一所有する**（`LoupeDrawLayer` を先頭から処理し、中心座標ラベルは処理しない）。 色は計画の外観（`LoupeAppearance`）を使う。 拡大画像は**画像と交差する部分だけ**を `DrawImage(画像, 切り出し矩形, 描画矩形)` で描き、外側は描かない（ペーストボードが出る ＝ 透明で埋めた画像を貼るのと同じ見た目）。 したがって**毎フレームの切り出しの複製を作らない**。 ソース画像の MewUI の画像への変換結果は**ルーペ 1 つが 1 つ所有する**結び付け（`Imaging.ImageBinding`。 `EsUtil.Ui.MewUI.Interop`）が保持し、変換はソースが変わったときだけ行う（**描画クラスで 1 つを共有しない**: 共有すると、ソースの異なるルーペを同じフレームで描くたびに画像を作り直し、マウス追従が引っかかる）。 座標系は**物理ピクセル**であり、`LoupeControl` が `1 / ClientToPixelScaling` の倍率を掛けてから本クラスを呼ぶ（計画の矩形をそのまま DIP として描くと 125% の環境で 1.25 倍になり、ルーペの矩形からはみ出す）。 ペーストボードは**ルーペの矩形だけ**を塗る（`Clear` は描画面全体を消すため使わない） |
 | `RenderTarget`（テスト） | ウィンドウ不要の描画先。 `画像の画素` と `IGraphicsContext` を保持し、画素を読み取る |
 
@@ -146,6 +146,8 @@ classDiagram
         <<EsUtil.Feature.Loupe.Core / 提示層>>
         +LoupeAppearance Appearance
         +ResolveDrawPlan(displaySize, measureText) LoupeDrawPlan
+        +GetDrawPlan(displaySize, measureText, transform) LoupeDrawPlan
+        +InvalidateDrawPlan() void
     }
     class LoupePainter {
         <<EsUtil.Ui.MewUI.Loupe / internal 描画実装>>
@@ -228,7 +230,7 @@ sequenceDiagram
 
     MW->>LC: PaintSurface(canvas, info)
     LC->>C: ResolveLayout / ResolveGeometry（表示サイズ・幾何）
-    LC->>P: ResolveDrawPlan(displaySize, TextMeasure.Measure)（提示層が幾何・外観・層の順序・ラベル配置を解決する）
+    LC->>P: GetDrawPlan(displaySize, TextMeasure.Measure, DrawPlanResolver)（提示層が幾何・外観・層の順序・ラベル配置を解決し、計画を保持する）
     LC->>R: LoupePainter.Paint(IGraphicsContext, Source, plan)（層の順に写す）
     R->>SK: 画像外の色（plan.Appearance.ResolvePasteboardColor()。 非表示時は透明）を表面全体へ塗る
     alt Source と切り出し領域が揃っている
@@ -246,7 +248,7 @@ sequenceDiagram
     end
 ```
 
-**描画計画は 1 フレーム 1 回だけ解決します。** 配置（`ArrangeContent`。 ラベル要素の配置に使う）と描画（本図）は同じ表示サイズを渡すため、2 回目の解決はキャッシュを返します（十字線・枠線の矩形の導出とラベルの実寸測定をやり直しません）。 キャッシュのキーは表示サイズとスケーリング係数（描画の直前に描画面から書き戻される値）で、それ以外の入力（拡大中心・設定・外観・`DrawPlanResolver`）の変更は保持中の計画を破棄します。
+**描画計画は 1 フレーム 1 回だけ解決します。** 配置（`ArrangeContent`。 ラベル要素の配置に使う）と描画（本図）は同じ表示サイズを渡すため、2 回目の解決は提示層（`LoupePresenter.GetDrawPlan`）のキャッシュを返します（十字線・枠線の矩形の導出とラベルの実寸測定をやり直しません）。 キャッシュのキーは表示サイズとスケーリング係数（描画の直前に描画面から書き戻される値）で、それ以外の入力（拡大中心・設定・外観・`DrawPlanResolver`）の変更は `LoupePresenter.InvalidateDrawPlan` が保持中の計画を破棄します。
 
 ## 8. 設計判断
 
@@ -294,11 +296,12 @@ sequenceDiagram
 
 ## 11. ログ
 
-設定変更を Information、画像変更を Debug、描画の例外を Error で記録します（Avalonia 版と同一の書式）。
+設定変更と画像変更を Information、描画中の拡大元の破棄を Debug、描画の例外を Error で記録します（Avalonia 版と同一の書式）。
 
 | レベル | 出力元 |
 | --- | --- |
-| Information | `CenterPoint` / `RequestedSize` / `ClientToPixelScaling` / `ZoomLevel` / 外観の変更（補正後の値を渡す。 変化判定（同一値・同一インスタンスなら出力しない）は値を所有する側のログ定義が単一所有し、UI 層は設定の前後を渡すだけ。 設定の変更は変化した項目だけを出力する） |
+| Information | `CenterPoint` / `RequestedSize` / `ClientToPixelScaling` / `ZoomLevel` / 外観 / `Source` の変更（補正後の値を渡す。 変化判定（同一値・同一インスタンスなら出力しない）は値を所有する側のログ定義が単一所有し、UI 層は設定の前後を渡すだけ。 設定の変更は変化した項目だけを出力する） |
+| Debug | 描画中の拡大元の破棄（画像の層は描かずに継続する） |
 | Error | 描画処理の例外（アプリを落とさずログへ記録して描画を中止する） |
 
 Avalonia 版の Trace ログ（再描画パイプライン）は持ちません（MewUI 版は中間ビットマップを作らず同期描画するため）。  

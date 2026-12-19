@@ -135,7 +135,7 @@ if (layout.Position is { } position)
 
 ## 7. ログ
 
-`Logger` プロパティへ `ILogger` を設定すると、設定変更と描画の例外を出力します（既定は出力なし）。 書式は Avalonia 版と同一です。
+`Logger` プロパティへ `ILogger` を設定すると、設定変更・描画中の破棄（Debug）・描画の例外を出力します（既定は出力なし）。 書式は Avalonia 版と同一です。
 
 | レベル | 出力例 |
 | --- | --- |

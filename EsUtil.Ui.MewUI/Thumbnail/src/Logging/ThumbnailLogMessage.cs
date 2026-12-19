@@ -6,8 +6,8 @@ namespace EsUtil.Ui.MewUI.Thumbnail.Logging;
 
 /// <summary>サムネイル一覧（MewUI 版）が出力する LoggerMessage 定義（ソース生成ログ）。</summary>
 /// <remarks>
-/// <b>本アセンブリが単一所有する値</b>: 一覧へ渡された画像（<see cref="ThumbnailControl.SetImage"/>）と項目数は<br/>
-/// コントロール固有の概念であり、「差し替わった」ことを知っているのは本層だけである（記録も同じ層が担う。 ログ規約 §6）。<br/>
+/// <b>本アセンブリが単一所有する値</b>: 一覧へ渡された画像（<see cref="ThumbnailControl.SetImage"/>）・項目数・テーマは<br/>
+/// コントロール固有の概念であり、変化を知っているのは本層だけである（記録も同じ層が担う。 ログ規約 §6）。<br/>
 /// 選択の変更はコア（<c>EsUtil.Feature.Thumbnail.Core</c> の <c>ThumbnailSelection</c>）が記録する（本層は重複して記録しない）。<br/>
 /// 設定（<c>Options</c>）と外観（<c>Appearance</c>）の変更は提示層が記録する。<br/>
 /// ログ基盤（ファイル出力・レベル制御）はホストアプリケーションが所有する（本クラスは定義のみ）。<br/>

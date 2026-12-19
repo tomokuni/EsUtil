@@ -51,7 +51,7 @@
 | `HighlightBorderOnError` | `bool` | `false` | 現在の入力が無効な間、外周の枠線を赤にする（既定は無効） |
 | `HasValidationError` | `bool`（取得のみ） | `false` | 現在の入力が無効か |
 | `ValidationErrorMessage` | `string?`（取得のみ） | `null` | 無効な場合の理由 |
-| `Logger` | `ILogger` | `NullLogger` | 変更の記録先 |
+| `Logger` | `ILogger` | `NullLogger` | ログの出力先（変更の記録と、文字計測を近似へ切り替えたことの記録） |
 | `LogPrefix` | `string?` | `null` | ログの接頭辞（null は `[ColorSelector]`） |
 | `SelectedColorChanged` | `event EventHandler?` | — | 保存値が変わったときに発火する |
 | `ColorApplied` | `event EventHandler?` | — | 一覧・カラーピッカーで色を確定したときに発火する（**同じ色を選び直したときも発火**。 `SelectedColor` は変わらないため `SelectedColorChanged` では足りない用途向け）。 入力欄へ打ち込んだ場合は発火しない（確定はフォーカスを外したとき） |

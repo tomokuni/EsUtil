@@ -67,8 +67,8 @@
 | `SizeLabelOverrideProvider` | `Func<string?>?` | `null` | サイズラベルの文言を描画時に与える関数（`null` または空文字を返す場合は自動生成）。 設定すると再描画されます |
 | `SizeLabelDisplayScalingProvider` | `Func<EsRect, double>?` | `null` | 矩形ごとの表示倍率を与える関数（モニタごとに倍率が違う場合）。 `null` の場合は `DisplayScaleScaling` を使います |
 | `DrawPlanResolver` | `Func<MarqueeDrawPlan, MarqueeDrawPlan>?` | `null` | 描画計画（装飾の矩形列・ラベル配置）を差し替える関数。 同じ入力に同じ出力を返す純粋関数にします |
-| `Logger` | `ILogger` | 出力なし | 操作ログの出力先。 保持とフォールバックは提示層・コアが単一所有します |
-| `LogPrefix` | `string?` | `null`（既定 `[Marquee]`） | ログの接頭辞。 `null` または空白を設定すると既定値へ戻します |
+| `Logger` | `ILogger` | 出力なし | ログの出力先。 保持とフォールバックは提示層・コアが単一所有し、本 UI 層の例外・文字計測のフォールバックもここへ出力します |
+| `LogPrefix` | `string?` | `null`（既定 `[Marquee]`） | ログの接頭辞。 本 UI 層・コア・提示層のログに適用します。 `null` または空白を設定すると既定値へ戻します |
 
 ## 5. メソッド
 
@@ -240,5 +240,5 @@ Marquee.LogPrefix = "[Marquee]";
 | --- | --- |
 | `MarqueeShapePlan`（内部） | 描画計画（図形の層とラベル）を矩形と配置指示の列へ写します |
 | `MarqueeVisualLayer`（内部・表示の実装） | 矩形を `Rectangle` へ、ラベルを `Border` + `TextBlock` へ反映します |
-| `MarqueeLogMessage`（内部・ログ定義） | 本コントロールのログ定義（接頭辞と操作の例外・描画の例外の記録） |
+| `MarqueeLogMessage`（内部・ログ定義） | 本コントロールのログ定義（接頭辞と操作の例外・描画の例外・文字計測の近似への切り替えの記録） |
 | `Internal` 名前空間のヘルパー（内部・WinUI 3 固有の補助） | 要素の並びの解決（`MarqueeShapePlan` / `MarqueeVisualLayer` / `OverlayText`）。 共有の変換・描画（`DrawList` / `SolidColorBrushCache` / `TextMeasure` / `EsKeyInterop` / 画面座標の `ScreenConverter` / ウィンドウ ハンドルの `XamlRootInterop`）は `EsUtil.Ui.WinUI3.Interop` が、ダブルクリックの判定（`DoubleClickTracker`）・`DpiScaler` はコアが単一所有する |

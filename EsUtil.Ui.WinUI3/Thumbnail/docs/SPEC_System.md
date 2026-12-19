@@ -186,4 +186,4 @@ sequenceDiagram
 - **見た目の適用は計測フェーズで行う**: 配置フェーズで子の計測を無効化すると `LayoutCycleException` になります。 `ApplyState` は `ThumbnailCanvas.MeasureOverride` で計測の前に呼びます。
 - **`ImageWidth` の変更も自動で反映する**: `Options` / `Appearance` / `ImageWidth` はいずれも setter が配置を解き直します。
 - **明暗はフレームワークのテーマから読む**: `ActualTheme` を描画のたびに読み、`ActualThemeChanged` で `RefreshLayout()` を呼びます（ホストの指定は不要）。
-- **ログ**: 画像と項目数の変更は本コントロールが記録します（`Logger` / `LogPrefix`。 設定・外観の変更は提示層、選択の変更はコアが記録するため、本コントロールは重複して出力しません）。
+- **ログ**: 画像・項目数・テーマの変更は本コントロールが記録します（`Logger` / `LogPrefix`。 設定・外観の変更は提示層、選択の変更はコアが記録するため、本コントロールは重複して出力しません）。 テキストエンジンを使えず文字計測を近似へ切り替えた場合は、最初の 1 回だけ Warning で記録します。

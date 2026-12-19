@@ -162,7 +162,7 @@ flowchart TB
   - キーイベント（矢印キー・Escape / Enter）を `EsKey` へ変換してコアへ通知する。 購読は **TopLevel の 1 経路のみ**（フォーカス非依存）
   - コアが要求する効果（カーソル操作・フォーカス・カーソル形状・再描画）を `IMarqueeEffects` 実装で受けて適用する（効果の選択と適用順はコアが単一所有）
   - コアからの通知を公開イベントへ転送する（判断はしない）
-  - 描画（`Render`）を起動し、提示層（`EsUtil.Feature.Marquee.Core` の `MarqueePresenter.ResolveDrawPlan`）が返した描画計画（`MarqueeDrawPlan`）を**自 UI の描画 API（`DrawingContext`）で写す**（`MarqueeContextPainter`）。 **サイズ・座標ラベルはテキスト要素として配置する**（子の末尾に置かれ常に最上位）。 描画のたびに `Rendered`（描画計画全体）を発火してホストへ渡す（ホストは付加情報を描ける）
+  - 描画（`Render`）を起動し、提示層（`EsUtil.Feature.Marquee.Core` の `MarqueePresenter.GetDrawPlan`）が返した描画計画（`MarqueeDrawPlan`）を**自 UI の描画 API（`DrawingContext`）で写す**（`MarqueeContextPainter`）。 **サイズ・座標ラベルはテキスト要素として配置する**（子の末尾に置かれ常に最上位）。 描画のたびに `Rendered`（描画計画全体）を発火してホストへ渡す（ホストは付加情報を描ける）
   - ホイール操作は**扱わない**（コントロール化を前提とした処理のためホストが行う。 本コントロールはイベントを素通しし、`e.Handled` を立てない）
   - **全面を当たり判定の対象にする**（透明の背景（`Background`）を設定する。 図形は子の `ShapeLayer` が描き、当たるのは `ShapeLayer` 自身になるため、背景が無いと本コントロールは押下を受け取れない。 透明は描画結果を変えない）
   - 表示の変化（パン・ズーム）への追従（`InvalidateRender()`：再描画とルーペ位置の再計算）
@@ -180,7 +180,7 @@ flowchart TB
 
 - **分類**: ファサードクラス（`public sealed class`・コア提供。 適用パターン: Facade）
 - **責務**: Marquee の**操作の唯一の窓口**。 UI 層とホストは本型だけを参照する
-  - 操作の提供: `HandlePointerPressed` / `HandlePointerMoved` / `HandlePointerReleased` / `HandleKeyDown` / `EndNudge` / `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel` / `ResolveDrawPlan`
+  - 操作の提供: `HandlePointerPressed` / `HandlePointerMoved` / `HandlePointerReleased` / `HandleKeyDown` / `EndNudge` / `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel`
   - 設定・環境値の保持: `Options` / `Appearance` / `ClientToSourceScaling` / `DisplayScaleScaling` / `SizeLabelOverrideProvider` / `Logger` / `SetCoordTransform`
   - 効果の適用: `IMarqueeEffects`（UI が実装）へフォーカス・再描画・カーソル形状・ポインターキャプチャ・座標変換を要求する（適用順の単一所有）
   - ホイール操作はホストが行う（本コントロールは通知も要求も持たない。 コントロール化を前提とした処理は UI 層の責務である）
@@ -211,7 +211,7 @@ flowchart TB
 ### 6.5 MarqueePresenter（EsUtil.Feature.Marquee.Core）
 
 - **分類**: 公開クラス（`public sealed partial class`。 所属は UI 非依存の提示層 `EsUtil.Feature.Marquee.Core`）
-- **責務**: コアのファサードを内部に保持し、設定・環境値・入力の転送と、外観（`MarqueeAppearance`）の保持、描画計画（`MarqueeDrawPlan`）の解決（`ResolveDrawPlan`）を行う
+- **責務**: コアのファサードを内部に保持し、設定・環境値・入力の転送と、外観（`MarqueeAppearance`）の保持、描画計画（`MarqueeDrawPlan`）の解決（`ResolveDrawPlan`）と 1 フレーム 1 回の保持（`GetDrawPlan` / `InvalidateDrawPlan`）を行う
 - **可視性**: public（UI 実装・独自コントロールの作者が参照する）
 - **特徴**: **描画は行わない**（描画計画というデータを返す）。 見た目は外観（`MarqueeAppearance`）と `DrawPlanResolver` で差し替える（派生はできない）
 - **依存**: EsUtil.Feature.Marquee.Core（幾何・判断）/ EsUtil.Platform.Core（`Es*` 値型）
