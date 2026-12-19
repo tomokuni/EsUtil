@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 
 namespace EsUtil.Platform.Core.Geometry;
 
@@ -46,13 +45,11 @@ public readonly record struct EsVector(double X, double Y)
     /// <summary>X 成分だけを差し替えたベクターを返す。</summary>
     /// <param name="x">新しい X 成分。</param>
     /// <returns>Y 成分を引き継いだベクター。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsVector WithX(double x) => new(x, Y);
 
     /// <summary>Y 成分だけを差し替えたベクターを返す。</summary>
     /// <param name="y">新しい Y 成分。</param>
     /// <returns>X 成分を引き継いだベクター。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsVector WithY(double y) => new(X, y);
 
     /// <summary>成分の絶対値を取ったベクターを返す。</summary>
@@ -96,13 +93,11 @@ public readonly record struct EsVector(double X, double Y)
 
     /// <summary>座標へ変換する。</summary>
     /// <returns>X・Y をそのまま引き継いだ座標。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsPoint ToEsPoint() => new(X, Y);
 
     /// <summary>座標から生成する。</summary>
     /// <param name="point">変換元の座標。</param>
     /// <returns>X・Y をそのまま引き継いだベクター。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static EsVector FromEsPoint(EsPoint point) => new(point.X, point.Y);
 
     /// <summary>タプルから生成する。</summary>

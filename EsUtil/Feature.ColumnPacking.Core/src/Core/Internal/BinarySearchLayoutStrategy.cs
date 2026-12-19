@@ -1,5 +1,4 @@
 using System.Buffers;
-using System.Runtime.CompilerServices;
 
 using static EsUtil.Feature.ColumnPacking.ColumnPacker;
 
@@ -244,7 +243,6 @@ internal sealed class BinarySearchLayoutStrategy(
     /// <param name="heightLimit">各列の高さの制限値。</param>
     /// <param name="outSegmentsBuffer">構築した列セグメントを格納するバッファ。</param>
     /// <returns>（配置可能フラグ、総幅、総高さ、セグメント数）タプル。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     internal (bool canFit, double width, double height, int segmentCount) TryFitColumns(
          double widthLimit, double heightLimit, Span<ColumnSegment> outSegmentsBuffer)
     {

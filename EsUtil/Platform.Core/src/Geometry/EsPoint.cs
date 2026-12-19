@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Runtime.CompilerServices;
 
 namespace EsUtil.Platform.Core.Geometry;
 
@@ -56,13 +55,11 @@ public readonly record struct EsPoint(double X, double Y)
     /// <summary>X 座標だけを差し替えた座標を返す。</summary>
     /// <param name="x">新しい X 座標。</param>
     /// <returns>Y 座標を引き継いだ座標。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsPoint WithX(double x) => new(x, Y);
 
     /// <summary>Y 座標だけを差し替えた座標を返す。</summary>
     /// <param name="y">新しい Y 座標。</param>
     /// <returns>X 座標を引き継いだ座標。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsPoint WithY(double y) => new(X, y);
 
     /// <summary>指定量だけ平行移動した座標を返す。</summary>
@@ -70,7 +67,6 @@ public readonly record struct EsPoint(double X, double Y)
     /// <param name="dy">Y 方向の移動量。</param>
     /// <returns>移動後の座標。</returns>
     /// <remarks>ベクターで移動する場合は <see cref="operator +(EsPoint, EsVector)"/> を使う（同じ内容のため別メソッドを設けない）。</remarks>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsPoint Offset(double dx, double dy) => new(X + dx, Y + dy);
 
     /// <summary>指定した座標までのユークリッド距離を求める。</summary>
@@ -91,7 +87,6 @@ public readonly record struct EsPoint(double X, double Y)
 
     /// <summary>ベクターへ変換する。</summary>
     /// <returns>X・Y をそのまま引き継いだベクター。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsVector ToEsVector() => new(X, Y);
 
     /// <summary>タプルから生成する。</summary>

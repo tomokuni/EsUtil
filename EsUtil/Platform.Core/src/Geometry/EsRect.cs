@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 
 namespace EsUtil.Platform.Core.Geometry;
 
@@ -101,50 +100,42 @@ public readonly record struct EsRect(double X, double Y, double Width, double He
     /// <param name="interval">新しい区間の流儀。</param>
     /// <returns>座標・幅・高さを引き継ぎ、区間の流儀だけを差し替えた矩形。</returns>
     /// <remarks>生成の 1 箇所（ドラッグ由来 = <see cref="EsRectInterval.Closed"/>、検出由来 = <see cref="EsRectInterval.HalfOpen"/>）が本メソッドを使う。</remarks>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsRect WithInterval(EsRectInterval interval) => new(X, Y, Width, Height, interval);
 
     /// <summary>X 座標だけを差し替えた矩形を返す。</summary>
     /// <param name="x">新しい左上 X 座標。</param>
     /// <returns>他の成分を引き継いだ矩形。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsRect WithX(double x) => new(x, Y, Width, Height, Interval);
 
     /// <summary>Y 座標だけを差し替えた矩形を返す。</summary>
     /// <param name="y">新しい左上 Y 座標。</param>
     /// <returns>他の成分を引き継いだ矩形。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsRect WithY(double y) => new(X, y, Width, Height, Interval);
 
     /// <summary>幅だけを差し替えた矩形を返す。</summary>
     /// <param name="width">新しい幅。</param>
     /// <returns>他の成分を引き継いだ矩形。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsRect WithWidth(double width) => new(X, Y, width, Height, Interval);
 
     /// <summary>高さだけを差し替えた矩形を返す。</summary>
     /// <param name="height">新しい高さ。</param>
     /// <returns>他の成分を引き継いだ矩形。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsRect WithHeight(double height) => new(X, Y, Width, height, Interval);
 
     /// <summary>左上座標だけを差し替えた矩形を返す。</summary>
     /// <param name="position">新しい左上座標。</param>
     /// <returns>幅・高さを引き継いだ矩形。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsRect WithPosition(EsPoint position) => new(position.X, position.Y, Width, Height, Interval);
 
     /// <summary>サイズだけを差し替えた矩形を返す。</summary>
     /// <param name="size">新しいサイズ。</param>
     /// <returns>左上座標を引き継いだ矩形。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsRect WithSize(EsSize size) => new(X, Y, size.Width, size.Height, Interval);
 
     /// <summary>指定量だけ平行移動した矩形を返す。</summary>
     /// <param name="dx">X 方向の移動量。</param>
     /// <param name="dy">Y 方向の移動量。</param>
     /// <returns>移動後の矩形（幅・高さは変わらない）。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsRect Offset(double dx, double dy) => new(X + dx, Y + dy, Width, Height, Interval);
 
     /// <summary>4 辺を指定量だけ広げた（狭めた）矩形を返す。</summary>

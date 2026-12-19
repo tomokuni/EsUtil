@@ -938,6 +938,18 @@ foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\
 Add-Result 'イベントの発火' ($invokeIssues.Count -eq 0) "event への ?.Invoke $($invokeIssues.Count) 件（Raise ヘルパーへ集約する）"
 $invokeIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
+# 8k-2) 意図的なインライン化・最適化の指定を行わない（JIT / NativeAOT に任せ、規則の単一所有を優先する。 コーディング規約 §1）
+$inlineIssues = [System.Collections.Generic.List[string]]::new()
+foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|uitests|sample)[\\/]' })) {
+    $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+    $lines = Get-Lines $f.FullName
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match 'MethodImplOptions\.(AggressiveInlining|AggressiveOptimization)') { $inlineIssues.Add(("{0}:{1}  {2}" -f $rel, ($i + 1), $lines[$i].Trim())) }
+    }
+}
+Add-Result '意図的なインライン化' ($inlineIssues.Count -eq 0) "MethodImpl の指定 $($inlineIssues.Count) 件（JIT / NativeAOT に任せる）"
+$inlineIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
 # 8l) ログ定義のドキュメントコメントへレベルと出力書式を書く（ログ規約 §5）
 $logDocIssues = [System.Collections.Generic.List[string]]::new()
 foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|uitests|sample)[\\/]' })) {

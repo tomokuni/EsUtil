@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 
 namespace EsUtil.Platform.Core.Geometry;
 
@@ -21,7 +20,6 @@ internal static class EsMath
     /// 以降は有限値のみを対象とする（無限大と有限値の差は無限大になり、相対誤差の判定が常に成立してしまうため）。<br/>
     /// 大きい座標でも相対誤差で判定できるよう両方を見る（絶対値だけでは 1 万を超える座標で必ず不一致になる）。
     /// </remarks>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static bool AreClose(double a, double b, double tolerance = 1e-9)
     {
         if (a == b)
@@ -46,7 +44,6 @@ internal static class EsMath
     /// <returns>丸めた整数。</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="rounding"/> が <see cref="EsRounding"/> の定義値でない場合。</exception>
     /// <remarks>丸め規則を 1 箇所に閉じるため、各整数型の変換は本メソッドへ委譲する。</remarks>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static int RoundToInt(double value, EsRounding rounding)
         => rounding switch
         {
