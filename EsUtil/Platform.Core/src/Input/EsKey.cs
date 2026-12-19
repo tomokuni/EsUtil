@@ -6,12 +6,12 @@ namespace EsUtil.Platform.Core.Input;
 /// 値は列挙の序数であり、<b>順序に意味を持たせない</b>（キー体系をまたぐ数値の対応は保証されない）。 対応付けは名前で行う。<br/>
 /// <br/>
 /// <b>他のキー体系との関係</b>:<br/>
-/// - <c>System.Windows.Input.Key</c>（.NET / WPF。 202 メンバー）… <b>本型が上位互換</b>である（本型のみ 21 件 = <c>Fn*Arrow</c> 4 / <c>Media*</c> 17）。<br/>
-/// - <c>Aprillz.MewUI.Key</c>（MewUI。 104 メンバー）… <b>本型が上位互換</b>である（本型のみ約 119 件。 Oem 系・記号名・コンテキスト メニュー名は別名表で対応する）。<br/>
-/// - <c>Windows.System.VirtualKey</c>（WinUI 3 が使う WinRT 射影。 17763 の射影で 170 メンバー）… 値は Win32 仮想キーコードそのものだが、<br/>
-///   名前は別体系（88 件が不一致。 例: <c>D0</c> ⇔ <c>Number0</c> / <c>NumLock</c> ⇔ <c>NumberKeyLock</c>）であり、<br/>
+/// - <c>System.Windows.Input.Key</c>（.NET / WPF）… <b>本型が上位互換</b>である（<c>Fn*Arrow</c> / <c>Media*</c> も本型が持つ）。<br/>
+/// - <c>Aprillz.MewUI.Key</c>（MewUI）… <b>本型が上位互換</b>である（Oem 系・記号名・コンテキスト メニュー名は別名表で対応する）。<br/>
+/// - <c>Windows.System.VirtualKey</c>（WinUI 3 が使う WinRT 射影。 対象フレームワーク 17763 の射影には <c>ImeOn</c> / <c>ImeOff</c> が無い）… 値は Win32 仮想キーコードそのものだが、<br/>
+///   名前は別体系（例: <c>D0</c> ⇔ <c>Number0</c> / <c>NumLock</c> ⇔ <c>NumberKeyLock</c>）であり、<br/>
 ///   <b>記号キー（<c>Oem*</c>）とメディア キー（<c>Volume*</c> / <c>Media*</c> / <c>Launch*</c>）を持たず</b>、<br/>
-///   代わりにキー以外の入力（マウス ボタン 5・ゲームパッド 32）が混在するため、本型の基盤にはしない。<br/>
+///   代わりにキー以外の入力（マウス ボタン・ゲームパッド）が混在するため、本型の基盤にはしない。<br/>
 ///   Win32 仮想キーコードへの変換は <c>WinNative.KeyToWin32VirtualKey</c> が単一所有する（本型の値は序数のため直接使えない）。<br/>
 /// <br/>
 /// <b>変換</b>: 各 UI 実装は自身のキー型との相互変換を Interop 層で提供する（<b>名前ベース</b>である理由は、<br/>

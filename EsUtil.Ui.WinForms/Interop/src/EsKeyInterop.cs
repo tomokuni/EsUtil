@@ -6,8 +6,8 @@ namespace EsUtil.Ui.WinForms.Interop;
 
 /// <summary>UI フレームワーク非依存の <see cref="EsKey"/> と WinForms の <see cref="WinFormsKeys"/> を相互変換する。</summary>
 /// <remarks>
-/// <b>対応関係</b>: <see cref="EsKey"/> は Avalonia / Win32 のキー体系（223 メンバー）に合わせているのに対し、<br/>
-/// WinForms の <see cref="WinFormsKeys"/> は <b>Win32 仮想キーコードを値に持つ列挙</b>（194 名 / 185 値）である。<br/>
+/// <b>対応関係</b>: <see cref="EsKey"/> は Avalonia / Win32 のキー体系に合わせているのに対し、<br/>
+/// WinForms の <see cref="WinFormsKeys"/> は <b>Win32 仮想キーコードを値に持つ列挙</b>である。<br/>
 /// 値の一致には依存せず<b>名前で変換する</b>（<see cref="EsKey"/> の値は序数であり、キー体系をまたぐ数値の対応は保証されない）。<br/>
 /// 名前が完全に一致するメンバーはそのまま解決でき、大文字小文字だけが異なる組（例: <c>OemTilde</c> ⇔ <c>Oemtilde</c>）と<br/>
 /// 名前が異なる組（例: <c>LeftShift</c> ⇔ <c>LShiftKey</c>）を <see cref="s_esToKeys"/> で吸収する。<br/>

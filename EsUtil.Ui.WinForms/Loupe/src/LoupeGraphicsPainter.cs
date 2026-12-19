@@ -22,7 +22,7 @@ namespace EsUtil.Ui.WinForms.Loupe;
 /// <br/>
 /// <b>キャンバスの抽象化を持たない</b>: 描画 API は本クラスが直接呼ぶ（UI フレームワークをまたぐ描画の抽象は、<br/>
 /// フレームワークごとの描画モデルの差を吸収しきれないため導入しない）。 共有できるプリミティブは<br/>
-/// <see cref="EsGeometryInterop"/> / <see cref="DrawingLabelText"/> が本プロジェクトの Internal で所有する。<br/>
+/// <see cref="EsGeometryInterop"/>（<c>EsUtil.Ui.WinForms.Interop</c>）と、本プロジェクトの Internal の <see cref="DrawingLabelText"/> が所有する。<br/>
 /// <br/>
 /// <b>文字も本クラスが描く</b>: WinForms の子コントロールは半透明の背景を持てないため、<br/>
 /// ラベルを要素として置くと背景のアルファ（既定は黒 60%）を再現できない。 したがって<br/>

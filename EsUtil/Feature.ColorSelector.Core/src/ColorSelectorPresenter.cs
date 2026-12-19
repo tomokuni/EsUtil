@@ -16,7 +16,7 @@ namespace EsUtil.Feature.ColorSelector;
 /// </remarks>
 public static class ColorSelectorPresenter
 {
-    /// <summary>標準タブの題名（並びは「代表 → 色名 → テーマ → Picker」）。</summary>
+    /// <summary>「代表」タブの題名。</summary>
     private const string RepresentativeTitle = "代表";
     private const string NamedTitle = "色名";
     private const string ThemeTitle = "テーマ";

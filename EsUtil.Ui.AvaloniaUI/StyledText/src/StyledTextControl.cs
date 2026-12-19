@@ -294,7 +294,7 @@ public sealed partial class StyledTextControl : Control, Avalonia.Rendering.ICus
     /// <b>出す条件は <see cref="ShouldShowFormatBar"/> が単一所有する</b>: ホストが置く場合と同じ判断を使う
     /// （ポップアップだけ別の条件にすると UI 間で挙動が食い違う）。<br/>
     /// <b>内容の更新は本コントロールの仕事</b>: ホストが置く場合も、選択のたびにバーの表示を追随させる
-    /// （ホストに <c>Refresh</c> を呼ばせると、呼び忘れで古い書式が表示される）。
+    /// （ホストに <c>RefreshState</c> を呼ばせると、呼び忘れで古い書式が表示される）。
     /// </remarks>
     private void UpdateFormatBarHost()
     {
