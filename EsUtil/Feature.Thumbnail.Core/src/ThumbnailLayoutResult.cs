@@ -243,6 +243,37 @@ public sealed class ThumbnailLayoutResult
         return ThumbnailRange.Empty;
     }
 
+    /// <summary>指定した項目が見えるようにスクロール位置を解決する。</summary>
+    /// <param name="index">項目の添字。</param>
+    /// <param name="offsetY">現在のスクロール位置（DIP）。</param>
+    /// <param name="viewportHeight">見えている高さ（DIP）。</param>
+    /// <returns>新しいスクロール位置（DIP）。 動かす必要が無い・範囲外の場合は <see langword="null"/>。</returns>
+    /// <remarks>
+    /// <b>見えている項目は動かさない</b>: 上に切れていれば項目の上端を先頭へ合わせ、下に切れていれば
+    /// 項目の下端を見えている高さの末尾へ合わせる（0 より上へは戻さない）。
+    /// </remarks>
+    public double? ResolveScrollOffset(int index, double offsetY, double viewportHeight)
+    {
+        if (index < 0 || index >= _slots.Length)
+        {
+            return null;
+        }
+
+        var slot = _slots[index];
+        var top = offsetY;
+        if (slot.Y < top)
+        {
+            return Math.Max(0, slot.Y);
+        }
+
+        if (slot.Bottom > top + Math.Max(0, viewportHeight))
+        {
+            return Math.Max(0, slot.Bottom - viewportHeight);
+        }
+
+        return null;
+    }
+
     /// <summary>行の上端（DIP）を取得する。</summary>
     /// <param name="row">行の添字。</param>
     /// <returns>行の上端。 行の中で最も背の高い項目の上端（下端揃えのため行の上端になる）。</returns>

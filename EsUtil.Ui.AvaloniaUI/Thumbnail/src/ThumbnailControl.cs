@@ -293,22 +293,13 @@ public sealed class ThumbnailControl : ScrollViewer
     /// <param name="index">項目の添字。</param>
     public void ScrollToIndex(int index)
     {
-        if (_panel.Layout is not { } layout || index < 0 || index >= layout.Count)
+        if (_panel.Layout is not { } layout
+            || layout.ResolveScrollOffset(index, Offset.Y, Viewport.Height) is not { } offsetY)
         {
             return;
         }
 
-        var slot = layout.GetSlot(index);
-        var top = Offset.Y;
-        var bottom = top + Viewport.Height;
-        if (slot.Y < top)
-        {
-            Offset = new Vector(Offset.X, Math.Max(0, slot.Y));
-        }
-        else if (slot.Bottom > bottom)
-        {
-            Offset = new Vector(Offset.X, Math.Max(0, slot.Bottom - Viewport.Height));
-        }
+        Offset = new Vector(Offset.X, offsetY);
     }
 
     /// <summary>配置と見た目を解決し直す。</summary>

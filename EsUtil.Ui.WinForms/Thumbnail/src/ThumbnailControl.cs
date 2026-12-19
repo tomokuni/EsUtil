@@ -424,23 +424,13 @@ public sealed class ThumbnailControl : ScrollableControl
     public void ScrollToIndex(int index)
     {
         var layout = EnsureLayout();
-        if (index < 0 || index >= layout.Count)
+        var scaling = CurrentScaling;
+        if (layout.ResolveScrollOffset(index, -AutoScrollPosition.Y / scaling, ClientSize.Height / scaling) is not { } offsetY)
         {
             return;
         }
 
-        var slot = layout.GetSlot(index);
-        var scaling = CurrentScaling;
-        var top = -AutoScrollPosition.Y;
-        var bottom = top + ClientSize.Height;
-        if (slot.Y * scaling < top)
-        {
-            AutoScrollPosition = new Point(0, (int)Math.Round(slot.Y * scaling));
-        }
-        else if (slot.Bottom * scaling > bottom)
-        {
-            AutoScrollPosition = new Point(0, (int)Math.Max(0, Math.Round((slot.Bottom * scaling) - ClientSize.Height)));
-        }
+        AutoScrollPosition = new Point(0, (int)Math.Round(offsetY * scaling));
     }
 
     /// <summary>配置と見た目を解決し直す（基底の <see cref="Control.Refresh"/> は再描画だけのため、配置も解き直す）。</summary>
@@ -873,15 +863,14 @@ public sealed class ThumbnailControl : ScrollableControl
         private readonly string? _toolTipText = toolTip;
 
         /// <summary>ツールヒント（省略していない名前 + ホストの付加情報）。</summary>
-        public string ToolTip { get; private set; } =
-            string.IsNullOrEmpty(toolTip) ? caption : $"{caption}{Environment.NewLine}{toolTip}";
+        public string ToolTip { get; private set; } = ThumbnailToolTipText.Resolve(caption, toolTip);
 
         /// <summary>名前を差し替える（ツールヒントも追随させる）。</summary>
         /// <param name="caption">新しい名前。</param>
         public void SetCaption(string caption)
         {
             Caption = caption;
-            ToolTip = string.IsNullOrEmpty(_toolTipText) ? caption : $"{caption}{Environment.NewLine}{_toolTipText}";
+            ToolTip = ThumbnailToolTipText.Resolve(caption, _toolTipText);
         }
 
         /// <summary>2 回押しの通知へ渡す任意の値。</summary>

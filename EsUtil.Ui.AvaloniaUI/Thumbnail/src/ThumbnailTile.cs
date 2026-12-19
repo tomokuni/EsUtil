@@ -167,9 +167,7 @@ internal sealed class ThumbnailTile : Panel
     /// <summary>ツールヒントの内容を名前と本文から組み立て直す。</summary>
     /// <remarks>名前を差し替えたときに古い名前が残らないよう、名前を書き換える経路から呼ぶ。</remarks>
     private void UpdateToolTip()
-        => ToolTip.SetTip(
-            this,
-            CreateToolTip(string.IsNullOrEmpty(_toolTip) ? Caption : $"{Caption}{Environment.NewLine}{_toolTip}"));
+        => ToolTip.SetTip(this, CreateToolTip(ThumbnailToolTipText.Resolve(Caption, _toolTip)));
 
     /// <summary>描画計画を適用する。</summary>
     /// <param name="plan">1 件分の描画計画。</param>

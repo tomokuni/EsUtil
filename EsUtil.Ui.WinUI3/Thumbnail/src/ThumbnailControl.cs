@@ -317,22 +317,13 @@ public sealed partial class ThumbnailControl : Grid
     /// <param name="index">項目の添字。</param>
     public void ScrollToIndex(int index)
     {
-        if (_canvas.Layout is not { } layout || index < 0 || index >= layout.Count)
+        if (_canvas.Layout is not { } layout
+            || layout.ResolveScrollOffset(index, _scroll.VerticalOffset, _scroll.ViewportHeight) is not { } offsetY)
         {
             return;
         }
 
-        var slot = layout.GetSlot(index);
-        var top = _scroll.VerticalOffset;
-        if (slot.Y < top)
-        {
-            _scroll.ChangeView(null, slot.Y, null, disableAnimation: true);
-        }
-        else if (slot.Bottom > top + _scroll.ViewportHeight)
-        {
-            _scroll.ChangeView(
-                null, Math.Max(0, slot.Bottom - _scroll.ViewportHeight), null, disableAnimation: true);
-        }
+        _scroll.ChangeView(null, offsetY, null, disableAnimation: true);
     }
 
     /// <summary>配置と見た目を解決し直す。</summary>

@@ -304,21 +304,13 @@ public sealed class ThumbnailControl : Panel
     /// <param name="index">項目の添字。</param>
     public void ScrollToIndex(int index)
     {
-        if (_content.Layout is not { } layout || index < 0 || index >= layout.Count)
+        if (_content.Layout is not { } layout
+            || layout.ResolveScrollOffset(index, _scroll.VerticalOffset, _scroll.ViewportHeight) is not { } offsetY)
         {
             return;
         }
 
-        var slot = layout.GetSlot(index);
-        var top = _scroll.VerticalOffset;
-        if (slot.Y < top)
-        {
-            _scroll.SetScrollOffsets(_scroll.HorizontalOffset, slot.Y);
-        }
-        else if (slot.Bottom > top + _scroll.ViewportHeight)
-        {
-            _scroll.SetScrollOffsets(_scroll.HorizontalOffset, Math.Max(0, slot.Bottom - _scroll.ViewportHeight));
-        }
+        _scroll.SetScrollOffsets(_scroll.HorizontalOffset, offsetY);
     }
 
     /// <summary>配置と見た目を解決し直す。</summary>
