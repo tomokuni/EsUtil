@@ -44,6 +44,7 @@
 - **UI 操作テスト（`uitests/`）は既定では実行しない**（UI を変更したとき・指示されたときだけ `pwsh -NoProfile -File .github/verify/verify.ps1 -UiTests` で実行する。 [`検証規約.md`](検証規約.md) §4）。
 - **手動確認書（`uitests/SPEC_ManualTest.md`）の実施は AI モデルを基本とする**（画面キャプチャとキー・ポインターの自動入力で実施し、AI では実施できない項目だけ人が実施する場合がある。 規則の所有者は [`.github/standards/documentation.md`](standards/documentation.md) §12）。
 - **パッケージへ影響する変更のあとは `pwsh -NoProfile -File .github/verify/verifyPackaging.ps1` を実行する**（パッケージ参照だけで復元・ビルド・起動できるかを確かめる。 合否基準は [`検証規約.md`](検証規約.md) §9）。 通常のビルドは `ProjectReference` のため pack は不要である（未公開の版を利用側のアプリで試すときだけ `pack.ps1` を使う。 判定だけ見るときは `-WhatIf`）。
+- **リリースできる状態に整えるときは、版の確定と `CHANGELOG.md` の更新だけでなく、各ドキュメントとコード中のドキュメント コメント・コード コメントが陳腐化していないかを AI にてチェックする**（[`リリース規約.md`](リリース規約.md) §1。 ドキュメントの直し方は [`ドキュメント規約.md`](ドキュメント規約.md)、コメントの直し方は [`コーディング規約.md`](コーディング規約.md)）。
 - **GitHub の Pull Request レビューと、差分のコード レビューには `MAI Code 2 Flash` を使う**（[`リファクタリング指針.md`](リファクタリング指針.md) §3。 レビュー用のエージェント定義はリポジトリへ置かない）。
 
 ## 4. このリポジトリ固有の事実
@@ -58,7 +59,7 @@
 | 共通基盤（Windows 専用） | `EsUtil.Platform.Core.Windows` |
 | ルーペ（コア + 提示層 / UI） | `EsUtil.Feature.Loupe.Core`（1 プロジェクト。 公開面は `src/` 直下、層の内部は `src/Core` / `src/Presenter`）/ `EsUtil.Ui.<UI>.Loupe` |
 | マーキー（コア + 提示層 / UI） | `EsUtil.Feature.Marquee.Core`（1 プロジェクト。 公開面は `src/` 直下、層の内部は `src/Core` / `src/Presenter`）/ `EsUtil.Ui.<UI>.Marquee` |
-| サムネイル一覧（コア + 提示層 / UI） | `EsUtil.Feature.Thumbnail.Core`（1 プロジェクト。 公開面は `src/` 直下、層の内部は `src/Core`）/ `EsUtil.Ui.<UI>.Thumbnail` |
+| サムネイル一覧（コア + 提示層 / UI） | `EsUtil.Feature.Thumbnail.Core`（1 プロジェクト。 公開面は `src/` 直下。 層の内部フォルダは持たず、コアと提示層の型を同じ `src/` に置く）/ `EsUtil.Ui.<UI>.Thumbnail` |
 | 注釈（コア + 提示層 / UI） | `EsUtil.Feature.Annotation.Core`（1 プロジェクト。 公開面は `src/` 直下、層の内部は `src/Core` / `src/Presenter`）/ `EsUtil.Ui.<UI>.Annotation` |
 | 色選択（コア + 提示層 / UI） | `EsUtil.Feature.ColorSelector.Core`（1 プロジェクト。 公開面は `src/` 直下、層の内部は `src/Core` / `src/Presenter`。 一覧のタブ構成・表示テキスト・適用計画・レイアウト計算）/ `EsUtil.Ui.<UI>.ColorSelector`（AvaloniaUI / MewUI / WinUI3） |
 | 複数列の配置（計算のみ） | `EsUtil.Feature.ColumnPacking.Core` |
@@ -80,13 +81,13 @@
 
 ### 4.2 事実
 
-- **本体プロジェクトは同一リポジトリのプロジェクトを `ProjectReference` で参照する**（ビルドの `DEP0001`〜`DEP0006` が参照の向きを強制する）。 **Core と Presenter は 1 つの機能アセンブリ（`EsUtil.Feature.<機能>.Core`）に置き、公開面は `src/` 直下に置き、層の内部は `src/Core/` / `src/Presenter/` のフォルダと名前空間で分ける**（`verify.ps1` がコアから提示層への参照を検査する）。 テスト・サンプルも同じ形で参照する。 パッケージ参照（`PackageReference`）を使うのは本リポジトリの外の利用者だけである。
+- **本体プロジェクトは同一リポジトリのプロジェクトを `ProjectReference` で参照する**（ビルドの `DEP0001`〜`DEP0007` が参照の向きを強制する）。 **Core と Presenter は 1 つの機能アセンブリ（`EsUtil.Feature.<機能>.Core`）に置き、公開面は `src/` 直下に置き、層の内部は `src/Core/` / `src/Presenter/` のフォルダと名前空間で分ける**（`verify.ps1` がコアから提示層への参照を検査する）。 テスト・サンプルも同じ形で参照する。 パッケージ参照（`PackageReference`）を使うのは本リポジトリの外の利用者だけである。
 - **パッケージは `.nupkg/` へ出力し、リポジトリへコミットしない**（`.gitignore` が無視する）。 ローカル フィードは**未公開の版を試すためだけ**に使い、クローン直後の pack は不要である。
 - **ローカル識別子の記録（`buildScript/local-versions.json`）はコミットする**（グループごとの `local.<n>` とソースの指紋を持つ。 `pack.ps1` が書く）。
 - **バージョンはすべてのパッケージで 1 つ**。 値は `Directory.Build.props` の **`VersionPrefix` 1 行**が単一所有する。 `pack.ps1` が付けるのは**ローカル フィード専用の `VersionSuffix=local.<n>`** だけである（規則は [`ビルド設定規約.md`](ビルド設定規約.md) §4）。
 - **文字コードは UTF-8（BOM なし）**で統一する（[`.editorconfig`](../.editorconfig) の `charset = utf-8`）。
 - **作業ツリーの改行コードは CRLF**（[`.editorconfig`](../.editorconfig) の `end_of_line = crlf`。 リポジトリのブロブは [`.gitattributes`](../.gitattributes) が LF へ正規化する）。
 - **生成した XML ドキュメントはパッケージへ同封する**（`CopyDocumentationFileToOutputDirectory` を `false` にすると `pack.ps1` が NU5026 で失敗する。 実測）。
-- **`EsUtil.Ui.*.*` は利用側のプラットフォーム層を参照しない**。 使う変換・描画ヘルパーだけを各プロジェクトの `Internal/` へ `internal` でコピーし、複製元を 1 行のコメントへ残す（[`依存関係.md`](依存関係.md) §4.1）。
+- **`EsUtil.Ui.*.*` は利用側のプラットフォーム層を参照しない**。 変換・描画ヘルパーは同一 UI の変換ブリッジ（`EsUtil.Ui.<UI>.Interop`）を参照し、変換ブリッジに無い UI 固有の補助だけを各プロジェクトの `Internal/` へ `internal` でコピーして複製元を 1 行のコメントへ残す（[`依存関係.md`](依存関係.md) §4.1）。
 - **CI は 5 ソリューションの検証を paths フィルタで回す**（`.github/workflows/build.yml`。 変更のあったソリューションだけを実行し、共通基盤を変えたときは全部を実行する）。 **実行契機は `main` 向け Pull Request だけ**である（push では実行しない。 理由と一覧は [`リリース規約.md`](リリース規約.md)）。
 - **本リポジトリは利用側のデスクトップ アプリから使われる**（元は利用側アプリと同じリポジトリにあり、履歴を保ったまま切り出して作られた）。
