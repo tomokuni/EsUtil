@@ -110,7 +110,7 @@ list.SetImage(index, bitmap);
 
 ## 7. 依存
 
-`EsUtil.Feature.Thumbnail.Core` / `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core`。
+`EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core`。
 規則は [`.github/依存関係.md`](../../.github/依存関係.md)。
 
 ---

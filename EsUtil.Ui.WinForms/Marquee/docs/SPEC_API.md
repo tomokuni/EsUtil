@@ -19,13 +19,14 @@
   - [6.1 `MarqueeGraphicsPainter`（内部）](#61-marqueegraphicspainter内部)
   - [6.2 `MarqueeLogMessage`（内部）](#62-marqueelogmessage内部)
   - [6.3 描画に使うスケーリング係数の解決（コア）](#63-描画に使うスケーリング係数の解決コア)
-  - [6.4 `Internal.EsGeometryWinFormsInterop`（内部）](#64-internalesgeometrywinformsinterop内部)
-  - [6.5 `Internal.EsKeyWinFormsInterop`（内部）](#65-internaleskeywinformsinterop内部)
-  - [6.6 `Internal.GraphicsFill`（内部）](#66-internalgraphicsfill内部)
-  - [6.7 `Internal.GraphicsText`（内部）](#67-internalgraphicstext内部)
+  - [6.4 `EsGeometryInterop`（変換ブリッジ）](#64-esgeometryinterop変換ブリッジ)
+  - [6.5 `EsKeyInterop`（変換ブリッジ）](#65-eskeyinterop変換ブリッジ)
+  - [6.6 `GdiFill`（変換ブリッジ）](#66-gdifill変換ブリッジ)
+  - [6.7 `GdiText`（変換ブリッジ）](#67-gditext変換ブリッジ)
 - [7. 使用例](#7-使用例)
 - [8. 制限事項](#8-制限事項)
 - [9. エラー・例外](#9-エラー例外)
+- [10. 前提条件（座標系・単位）](#10-前提条件座標系単位)
 
 ## 1. 概要
 
@@ -34,9 +35,9 @@
 | 名前空間 | 型 |
 | --- | --- |
 | `EsUtil.Ui.WinForms.Marquee` | `MarqueeControl` / `MarqueePointEventArgs` / `SelectionRectEventArgs` / `MarqueeRenderedEventArgs` |
+| `EsUtil.Ui.WinForms.Marquee.Internal` | 本アセンブリの実装（内部） |
 
 **付加情報の描画は `AddRect(x, y, width, height, argb)` と `AddText(x, y, text, fontSize, argb)` で行います**（4 UI 共通。 座標は DIP、色は `0xAARRGGBB`。 幅・高さが 0 以下、文字列が空の場合は何もしません）。
-| `EsUtil.Ui.WinForms.Marquee.Internal` | 本アセンブリの実装（内部） |
 
 - **公開面はコントロールとイベント引数の 4 型**です。 幾何型（`EsPoint` / `EsRect` / `EsSize`）・状態（`MarqueeSnapshot`）・設定（`MarqueeOptions`）・外観（`MarqueeAppearance`）・描画計画（`MarqueeDrawPlan`）は、機能アセンブリ（`EsUtil.Feature.Marquee.Core`。 コアと提示層）の型をそのまま使います。
 - **`internal` の実装型は §6 に「（内部）」と明記して示します**（可視性は `internal` であり、利用側から参照できません）。
@@ -47,6 +48,7 @@
 | --- | --- |
 | フレームワーク | `net10.0-windows10.0.17763.0`（`UseWindowsForms`） |
 | パッケージ | `EsUtil.Feature.Marquee.Core` / `EsUtil.Platform.Core`（推移参照でコアも解決する） / `Microsoft.Extensions.Logging.Abstractions` |
+| 変換ブリッジ | `EsUtil.Ui.WinForms.Interop`（幾何・キーの変換、GDI+ の塗りとテキスト） |
 | 標準ライブラリ | `System.Drawing`（GDI+ による描画） |
 
 機能アセンブリ（`EsUtil.Feature.Marquee.Core`。 コアと提示層）の API は各プロジェクトの API リファレンスを参照してください。
@@ -198,9 +200,9 @@
 | --- | --- |
 | `ResolveClientScale(double clientPixels, double clientDip, double fallback)` | 表示領域が確定していれば `clientPixels ÷ clientDip` を、未確定（0 以下）なら `fallback` を返す。 結果は基準値へ補正する。 |
 
-### 6.4 `Internal.EsGeometryWinFormsInterop`（内部）
+### 6.4 `EsGeometryInterop`（変換ブリッジ）
 
-コア幾何型と GDI+ の座標型を相互変換する拡張メソッドを提供します。
+`EsUtil.Ui.WinForms.Interop`（`EsUtil.Ui.WinForms/Interop/src/EsGeometryInterop.cs`）が提供する、コア幾何型と GDI+ の座標型の相互変換です（拡張メソッド）。
 
 | 変換 | 説明 |
 | --- | --- |
@@ -211,9 +213,9 @@
 | `EsVector` ⇔ `PointF` | 単精度へ丸められる。 |
 | `EsRect` ⇔ `RectangleF` | 負のサイズもそのまま保持する。 |
 
-### 6.5 `Internal.EsKeyWinFormsInterop`（内部）
+### 6.5 `EsKeyInterop`（変換ブリッジ）
 
-UI フレームワーク非依存の `EsKey` と WinForms の `Keys` を**名前ベース**で相互変換します。
+`EsUtil.Ui.WinForms.Interop`（`EsUtil.Ui.WinForms/Interop/src/EsKeyInterop.cs`）が提供する、UI フレームワーク非依存の `EsKey` と WinForms の `Keys` の**名前ベース**の相互変換です。
 
 | メソッド | 説明 |
 | --- | --- |
@@ -224,18 +226,19 @@ UI フレームワーク非依存の `EsKey` と WinForms の `Keys` を**名前
 - 左右を表す名前（`LeftShift` ⇔ `LShiftKey`）と綴りが異なる名前（`OemTilde` ⇔ `Oemtilde`）は別名表で解決します。
 - 未定義値（列挙に無い値）は `None` へフォールバックします。
 
-### 6.6 `Internal.GraphicsFill`（内部）
+### 6.6 `GdiFill`（変換ブリッジ）
 
-GDI+ の矩形塗り（単色）を単一所有します。
+`EsUtil.Ui.WinForms.Interop`（`EsUtil.Ui.WinForms/Interop/src/Imaging/GdiFill.cs`）が提供する、GDI+ の矩形塗り（単色）です。
 
 | メソッド | 説明 |
 | --- | --- |
 | `Rect(Graphics, EsRect, Color)` | 1 つの矩形を塗る。 幅・高さが 0 以下の矩形は塗らない。 |
 | `Rects(Graphics, IReadOnlyList<EsRect>, Color)` | 複数の矩形を同じ色で塗る。 |
+| `RoundRect(Graphics, EsRect, double, Color)` / `CreateRoundRect(EsRect, double)` | 角丸の矩形を塗る / 角丸のパスを作る。 |
 
-### 6.7 `Internal.GraphicsText`（内部）
+### 6.7 `GdiText`（変換ブリッジ）
 
-GDI+ のテキスト描画（フォント解決・実寸測定・描画）を単一所有します。
+`EsUtil.Ui.WinForms.Interop`（`EsUtil.Ui.WinForms/Interop/src/Imaging/GdiText.cs`）が提供する、GDI+ のテキスト描画（フォント解決・実寸測定・描画）です。
 
 | メソッド | 説明 |
 | --- | --- |
@@ -296,7 +299,13 @@ marquee.DrawPlanResolver = plan => plan with
 | --- | --- |
 | 公開操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel`）で内部の例外が発生した場合 | ログへ `Error` として記録し、呼び出し側へ伝搬する（例外処理規約 §4）。 |
 | `DrawPlan` / `MarqueeGraphicsPainter.Paint` の `graphics` が null | `ArgumentNullException` を送出する。 |
-| `GraphicsText.Measure` / `Draw` のテキストが null | `ArgumentNullException` を送出する。 |
-| `GraphicsFill.Rect` / `Rects` の `graphics` が null | `ArgumentNullException` を送出する。 |
+| `GdiText.Measure` / `Draw` のテキストが null | `ArgumentNullException` を送出する。 |
+| `GdiFill.Rect` / `Rects` の `graphics` が null | `ArgumentNullException` を送出する。 |
 | 設定値が安全域を外れている場合 | 例外にせずコアの安全域へ補正する（例: `ClientToSourceScaling` は 0.1〜8.0）。 |
 | カーソル位置を取得できない場合 | 例外にせず失敗（`false` / 既定値）を返す。 nudge の基点を記録しない。 |
+
+## 10. 前提条件（座標系・単位）
+
+- 対象フレームワークは `net10.0-windows10.0.17763.0` です（Windows 専用）。
+- 対象座標は対象の 1 ピクセル、表示・入力・描画は DIP です（§3）。
+- 座標変換ポート（`ICoordTransform`）はホストが `SetCoordTransform` で設定します。

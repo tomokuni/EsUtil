@@ -125,7 +125,7 @@ sequenceDiagram
 | --- | --- |
 | UI 初期化不要 | ヘッドレス実行を必要としないため `[Fact]` / `[Theory]`（UI のテスト属性ではない）で並列実行する |
 | 単位 | ファサード（表示レイアウト・描画の幾何・設定・ログ） |
-| 配置 | **ソースのフォルダを鏡映**する（`tests/Drawing` / `tests/Logging` / `tests/Placement` / `tests/Setting`。 ファサードの partial のテストはルート） |
+| 配置 | **ソースのフォルダを鏡映**する（`src/Logging/` → `tests/Logging/`。 それ以外は `tests/` 直下。 ファサードの partial のテストもルート） |
 
 | 合計 | 102 件（`[Theory]` は展開後のケース数） |
 

@@ -73,7 +73,7 @@ var plan = presenter.ResolveDrawPlan(clientSize, measureText, isPointerOver: tru
 ```
 
 - 外観（`MarqueeAppearance`）と描画計画（`MarqueeDrawPlan`）は提示層が単一所有します。
-- `Press` / `Move` / `Release` / `HandleKeyDown` などの入力と `ResolveLayout` は提示層からコアへ委譲されます（UI は提示層だけを参照します）。
+- `HandlePointerPressed` / `HandlePointerMoved` / `HandlePointerReleased` / `HandleKeyDown` などの入力と `ResolveLayout` は提示層からコアへ委譲されます（UI は提示層だけを参照します）。
 
 ## 3. 含まれるもの
 

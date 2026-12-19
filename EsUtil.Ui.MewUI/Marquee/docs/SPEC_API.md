@@ -18,6 +18,8 @@
   - [9.1 ログ](#91-ログ)
 - [10. 使用例](#10-使用例)
 - [11. エラー・例外](#11-エラー例外)
+- [12. 前提条件（座標系・単位）](#12-前提条件座標系単位)
+- [13. 制限事項](#13-制限事項)
 
 ## 1. 概要
 
@@ -128,7 +130,7 @@ Avalonia 版と同一の挙動になります。
 
 ### 7.1 ラベル（文字）の表示
 
-サイズラベルとカーソル座標ラベルの**文言と基準点は提示層の `MarqueePresenter`（`LabelTexts` partial） が、色とフォントサイズは外観（`MarqueeAppearance`）が、実寸から配置矩形を求める写像は提示層の `MarqueePresenter`（`LabelPlan` partial） が単一所有**します。 コントロールは `Border` + `TextBlock` を子要素として置き（`MewUITextMeasure.Measure` で実寸を測って渡す）、**ラベルは常に最上位**に表示されます。 操作・情報ラベルはアプリ固有の付加情報のため、ホストが `Rendered` のハンドラで `Options.Labels` の外観に従って描きます（配置指示は組み込み先の共有層が単一所有する）。
+サイズラベルとカーソル座標ラベルの**文言と基準点は提示層の `MarqueePresenter`（`LabelTexts` partial） が、色とフォントサイズは外観（`MarqueeAppearance`）が、実寸から配置矩形を求める写像は提示層の `MarqueePresenter`（`LabelPlan` partial） が単一所有**します。 コントロールは `Border` + `TextBlock` を子要素として置き（`TextMeasure.Measure` で実寸を測って渡す）、**ラベルは常に最上位**に表示されます。 操作・情報ラベルはアプリ固有の付加情報のため、ホストが `Rendered` のハンドラで `Options.Labels` の外観に従って描きます（配置指示は組み込み先の共有層が単一所有する）。
 描画のたびに `Rendered` が発火するため、ホストはそのハンドラで追加描画できます。
 
 ```csharp
@@ -180,7 +182,7 @@ marquee.Rendered += (_, e) =>
 | 表示の変化への追従 | ホストが `InvalidateRender()` を呼ぶ（自己完結する UI 層の処理） |
 | nudge のキー入力 | フォーカス依存（Avalonia 版は `TopLevel` を購読してフォーカス非依存） |
 | ログ | `Logger` プロパティで `ILogger` を注入して出力する（書式・レベルは Avalonia 版と同一） |
-| 文字（サイズラベル・座標ラベル）の表示 | **コントロールがテキスト要素（`Border` + `TextBlock`）として配置する**（文言と基準点は提示層の `MarqueePresenter`（`LabelTexts` partial）、色とフォントサイズは `MarqueeAppearance`、実寸測定は **MewUI のテキスト エンジン**（`MewUITextMeasure.Measure`）、配置は提示層の `MarqueePresenter`（`LabelPlan` partial）） |
+| 文字（サイズラベル・座標ラベル）の表示 | **コントロールがテキスト要素（`Border` + `TextBlock`）として配置する**（文言と基準点は提示層の `MarqueePresenter`（`LabelTexts` partial）、色とフォントサイズは `MarqueeAppearance`、実寸測定は **MewUI のテキスト エンジン**（`TextMeasure.Measure`）、配置は提示層の `MarqueePresenter`（`LabelPlan` partial）） |
 
 ### 9.1 ログ
 
@@ -231,3 +233,15 @@ marquee.SelectionCompleted += (_, e) => OnCaptured(e.Rect);
 | `SetCoordTransform(null)` | 等価変換（境界なし）を適用する |
 | `Paint.CoordLabelFontSize` に NaN / ∞ | 既定値（12）へ補正する（例外は発生しない） |
 | `SetSelection` に境界外の矩形 | `Options.ClampToSourceBounds` が有効なら境界内へクリップする（例外は発生しない） |
+
+## 12. 前提条件（座標系・単位）
+
+- 対象フレームワークは `net10.0-windows10.0.17763.0` です。
+- 対象座標は対象の 1 ピクセル、表示・入力・描画は DIP です（§3）。
+- 座標変換ポート（`ICoordTransform`）はホストが `SetCoordTransform` で設定します。
+
+## 13. 制限事項
+
+- ホイール操作は扱いません（ホストが `MouseWheel` を購読してビューポートへ転送します）。
+- 祖先の `ScrollViewer` を自動購読しません（表示の変化はホストが検知して `InvalidateRender()` を呼びます）。
+- マウスダウン・マウスアップのイベントは公開しません（`UIElement` と同名のイベントと重複するため）。

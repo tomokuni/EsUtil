@@ -45,7 +45,7 @@
 | **ビルドツール** | MSBuild / .NET SDK 10.0 |
 | **ログ** | Microsoft.Extensions.Logging（LoggerMessage ソース生成） |
 | **テスト** | xUnit v3 + MTP / Avalonia ヘッドレス |
-| **依存プロジェクト** | `EsUtil.Feature.Loupe.Core`（UI 非依存の計算ロジック）/ `EsUtil.Feature.Loupe.Core`（描画の手順・ラベル計画）/ `EsUtil.Platform.Core`（コア型）。 製品固有のプラットフォーム層（`Platform.*`）は参照せず、使う変換・描画ヘルパーを `src/Internal/` へ複製して持つ（[`.github/依存関係.md`](../../../.github/依存関係.md) §4.1） |
+| **依存プロジェクト** | `EsUtil.Feature.Loupe.Core`（UI 非依存の計算ロジック）/ `EsUtil.Feature.Loupe.Core`（描画の手順・ラベル計画）/ `EsUtil.Platform.Core`（コア型）/ `EsUtil.Ui.AvaloniaUI.Interop`（幾何・色の変換、テキスト計測、ブラシのキャッシュ）。 製品固有のプラットフォーム層（`Platform.*`）は参照しない（[`.github/依存関係.md`](../../../.github/依存関係.md) §4.1） |
 
 ## 3. アーキテクチャ
 
@@ -98,7 +98,7 @@ flowchart TB
         Ctl["LoupeControl<br/>public sealed<br/>: Panel<br/>LoupeControl.cs（コードのみ）"]
         Coh["RenderLayer<br/>private sealed class<br/>（ルーペの内容を窓の描画面へ直接描く子要素）"]
         Rdr["LoupeContextPainter<br/>internal static class<br/>（描画計画を DrawingContext へ写す描画実装）"]
-        Brs["SolidColorBrushCache<br/>internal static class（Internal/）<br/>（色 → ブラシの共有キャッシュ）"]
+        Brs["SolidColorBrushCache<br/>static class（EsUtil.Ui.AvaloniaUI.Interop の Imaging）<br/>（色 → ブラシの共有キャッシュ）"]
         Evt["LoupeRenderedEventArgs<br/>public sealed class<br/>LoupeRenderedEventArgs.cs"]
         RLog["LoupeLogMessage<br/>internal static partial class<br/>（本プロジェクト固有のログ）"]
     end
@@ -169,14 +169,14 @@ flowchart TB
 - **可視性**: internal（描画の実装詳細。 見た目の差し替えは `LoupeControl.Appearance` / `DrawPlanResolver` / `DrawPlan` で行う）
   **描画の入口**: `LoupeContextPainter.Paint(DrawingContext context, in LoupeDrawPlan plan, EsSizeInt? sourceSize, IImage? display, EsReadOnlyBitmap? source)`（図形のみ。 **テキストは描かない**。 中心座標ラベルはコントロールが UI 要素として配置する）
 - **特徴**:  描画の可否は外観（`Appearance` の `Show*`）を見て本クラスが判断する（計画は表示可否で矩形も層も消さない）。 枠線の太さの物理ピクセルへの換算と装飾の矩形の導出は**提示層が解決済み**である（本クラスは計算を持たない）。 色 → ブラシの共有は `SolidColorBrushCache` が
-- **依存**: EsUtil.Feature.Loupe.Core（`LoupeDrawPlan` / `LoupeAppearance` / `LoupeDrawLayer`）/ `Internal/`（`SolidColorBrushCache`）/ EsUtil.Platform.Core（画像型 / `System.Drawing.Color`）
+- **依存**: EsUtil.Feature.Loupe.Core（`LoupeDrawPlan` / `LoupeAppearance` / `LoupeDrawLayer`）/ `EsUtil.Ui.AvaloniaUI.Interop`（`SolidColorBrushCache` / `TextMeasure`）/ EsUtil.Platform.Core（画像型 / `System.Drawing.Color`）
 
 ### 6.3 描画責務分割
 
 - 描画計画（層の順序・装飾の矩形・ラベルの文言と配置）と外観（色・枠線の太さ・表示可否）は**提示層（`EsUtil.Feature.Loupe.Core`）が単一所有**し、Avalonia 版と MewUI 版が同じ計画を共有する。
 - 各 UI の描画実装（Avalonia は `LoupeContextPainter`、MewUI は `LoupeSkiaPainter`）は**計画を自 UI の描画 API へ写すだけ**である（順序の判断も描く値の算出も持たない）。
 - 描画 API の抽象は持たない。 UI フレームワークをまたぐ描画の抽象は、フレームワークごとの描画モデルの差を吸収しきれないためである。
-- `SolidColorBrushCache`（`Internal/`）: コアの色型（`System.Drawing.Color`）→ `SolidColorBrush` の変換と容量制限付きキャッシュを単一所有する。 描画実装（`LoupeContextPainter`）とラベル要素の配置（本コントロールとマーキー）が共用する。
+- `SolidColorBrushCache`（`EsUtil.Ui.AvaloniaUI.Interop`）: コアの色型（`System.Drawing.Color`）→ `SolidColorBrush` の変換と容量制限付きキャッシュを単一所有する。 描画実装（`LoupeContextPainter`）とラベル要素の配置（本コントロールとマーキー）が共用する。
 
 > 十字線・枠線の矩形計算、枠線の太さの換算、拡大描画の矩形計算は提示層（`EsUtil.Feature.Loupe.Core`）が単一所有します（MewUI 版と共用）。
 > 本プロジェクトは `DrawingContext` への写しと要素の配置を担います。

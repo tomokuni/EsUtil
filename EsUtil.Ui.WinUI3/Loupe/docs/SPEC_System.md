@@ -67,6 +67,7 @@ UI 層（WinUI 3 の実装）
 | --- | --- | --- |
 | `EsUtil.Ui.WinUI3.Loupe` | `EsUtil.Feature.Loupe.Core` | 描画計画（層の順序・矩形・ラベルの文言と配置）と外観の解決 |
 | `EsUtil.Ui.WinUI3.Loupe` | `EsUtil.Platform.Core` | コア型（`EsReadOnlyBitmap` / `EsPoint` / `EsRect` / `DpiScaler` / `ICoordTransform`） |
+| `EsUtil.Ui.WinUI3.Loupe` | `EsUtil.Ui.WinUI3.Interop` | 矩形の列（`DrawList`）・ブラシのキャッシュ（`SolidColorBrushCache`）・テキスト計測（`TextMeasure`）・画像の切り出し |
 
 ### 3.2 責務の分担
 
@@ -95,7 +96,7 @@ UI 層（WinUI 3 の実装）
 | 表示の実装（内部） | 描画計画（`LoupeDrawPlan`）を要素へ写す。 層の順序は計画に従い、中心座標ラベルも置く。 **層の大きさをルーペの表示サイズへ合わせる**（`Canvas` の子は既定で 0×0 になり、拡大画像の層は自身の大きさで切り取るため、大きさを与えないと画像が 1 枚も描かれない） | `LoupeVisualLayer` |
 | 描画完了の通知 | 描画済みのキャンバスと実際に使われた描画計画を渡す | `LoupeRenderedEventArgs` |
 | ログ定義 | 拡大元画像の差し替え、描画の例外、公開 API の例外の出力書式 | `LoupeLogMessage` |
-| 表示の補助（内部） | 矩形の列、要素への反映、テキストの実寸測定、拡大画像の画素の切り出し、表示領域からの実効倍率の解決 | `LoupeShapeLayer` / `LoupeTextMeasure` / `LoupeImageSampler` / `LoupeImageView` / `DpiScaler.ResolveClientScale`（コア） |
+| 表示の補助（内部） | 矩形の列、要素への反映、テキストの実寸測定、拡大画像の画素の切り出し、表示領域からの実効倍率の解決 | `LoupeShapeLayer` / `TextMeasure`（`EsUtil.Ui.WinUI3.Interop`） / `LoupeImageSampler` / `LoupeImageView` / `DpiScaler.ResolveClientScale`（コア） |
 | テスト | 矩形の列の検証（描画計画の写像）、変換と補助の検証、ログの出力書式、イベント引数の保持 | `LoupeShapePlanTests` ほか |
 
 `LoupeControl` の役割:
@@ -202,7 +203,7 @@ sequenceDiagram
     Note over Control: 描画は UI スレッドの描画パスで行われる
     Control->>Control: OnPaintSurface（描画面の準備完了）
     Control->>Control: 描画面と割り当て領域から実効倍率を解決
-    Control->>Presenter: ResolveDrawPlan(clientSize, LoupeTextMeasure.Measure)
+    Control->>Presenter: ResolveDrawPlan(clientSize, TextMeasure.Measure)
     Presenter->>Core: ResolveGeometry(clientSize)
     Core-->>Presenter: LoupeGeometry（描画面・切り出し・拡大画像）
     Presenter-->>Control: LoupeDrawPlan（層の順序・矩形・ラベル配置）
@@ -220,11 +221,11 @@ sequenceDiagram
 | --- | --- | --- |
 | 公開プロパティを CLR プロパティにする | WinUI 3 の `DependencyProperty` は WinRT へ投影できる型だけを登録できるため、コアと描画層の型（`EsReadOnlyBitmap` / `LoupeOptions` / `LoupeAppearance`）は依存関係プロパティにできない | XAML のバインディングでは設定できない（コードビハインドから設定する）。 同値判定と補正は setter に集約する |
 | 基底クラスに `Canvas` を選ぶ | 子要素の追加順がそのまま描画順になる（層の順序を計画の順に写せる） | 画像・図形・ラベルの重なりが要素の順序で決まり、描画順の判断を UI 層に持たない |
-| 中心座標ラベルを要素として置く | 測定と表示を同じエンジンにすれば、背景から文字がはみ出さない | ラベルの実寸測定（`LoupeTextMeasure.Measure`）を提示層の解決へ渡し、表示も `TextBlock` で行う |
+| 中心座標ラベルを要素として置く | 測定と表示を同じエンジンにすれば、背景から文字がはみ出さない | ラベルの実寸測定（`TextMeasure.Measure`）を提示層の解決へ渡し、表示も `TextBlock` で行う |
 | 実効倍率を描画のたびに描画面から実測する | DPI の変更通知は追加直後のコントロールへ届かないことがある（保持値だけでは拡大画像と図形の倍率が食い違う） | `ClientToPixelScaling` はホストが明示しなくても正しい値へ追従する |
 | 位置を持たない | 位置の計算（オフセット・親領域内への補正）はコアのファサードが単一所有する | ホストが `ResolveLayout` の結果で配置する（`Canvas` 等の親へ置く） |
 | `MeasureOverride` で一辺 `RequestedSize` の正方形を返す | ルーペは正方形であり、要求サイズを親へ伝える | 親が余白を決める場合でも要求サイズが伝わる（配置はホストが行う） |
-| 表示の補助型（矩形の列・要素への反映・テキスト測定・拡大画像の切り出し）を Internal へ持つ | 本プロジェクトは独立したパッケージとして配布するため、利用側のプラットフォーム層へ依存できない（[依存関係.md](../../../.github/依存関係.md) §4.1） | 複製した型は `internal` とし、複製元を 1 行コメントで示す |
+| 共有する変換は `EsUtil.Ui.WinUI3.Interop` を参照し、WinUI 3 固有の補助型（矩形の列の組み立てと要素への反映など）を Internal へ持つ | 型変換・ブラシのキャッシュ・テキスト計測は同一 UI の他のコントロールと共有し、重複や食い違いを作らない（[依存関係.md](../../../.github/依存関係.md) §4.1） | 共有ヘルパー（`DrawList` / `SolidColorBrushCache` / `TextMeasure` など）は `EsUtil.Ui.WinUI3.Interop` が単一所有し、`Internal` の型は `internal` とする |
 
 ## 9. テスト方針
 

@@ -120,7 +120,7 @@ var bounds = list.SlotBounds(index);
 
 ## 7. 依存
 
-`EsUtil.Feature.Thumbnail.Core` / `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / Windows App SDK /
+`EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / Windows App SDK /
 `EsUtil.Ui.WinUI3.Interop`（画像と文字の測定）。 規則は [`.github/依存関係.md`](../../.github/依存関係.md)。
 
 ---

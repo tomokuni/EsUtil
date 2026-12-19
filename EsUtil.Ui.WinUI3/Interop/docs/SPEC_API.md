@@ -10,6 +10,7 @@ WinUI 3 と EsUtil の型の相互変換が提供する公開 API です。 使�
   - [2.2 部分名前空間](#22-部分名前空間)
 - [3. 制限事項](#3-制限事項)
 - [4. 例外](#4-例外)
+- [5. 使用例](#5-使用例)
 
 ## 1. 前提条件
 
@@ -65,3 +66,14 @@ WinUI 3 と EsUtil の型の相互変換が提供する公開 API です。 使�
 - 引数の null は `ArgumentNullException`。
 - 未定義のキーは `None` を返します（例外にしません）。
 - **ランタイムを用意できなかった場合は例外にせず `false`** を返します（通信の遮断・ポリシー・時間切れ）。
+
+## 5. 使用例
+
+```csharp
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Ui.WinUI3.Interop;
+
+EsPoint point = new Windows.Foundation.Point(10, 20).ToEsPoint();
+Windows.Foundation.Point back = point.ToWinUIPoint();
+Windows.UI.Color color = System.Drawing.Color.Red.ToWinUIColor();
+```

@@ -31,6 +31,7 @@
 | 機能コア | `EsUtil.Feature.Marquee.Core` | 選択の状態機械・入力の解釈・注目矩形の決定・幾何の計算（本コントロールは判断を持ちません） |
 | 提示層 | `EsUtil.Feature.Marquee.Core` | 外観（色・体裁・表示可否）と描画計画（層の順序・装飾の矩形・ラベル配置）の解決 |
 | 共通基盤 | `EsUtil.Platform.Core` | コア幾何型・座標変換ポート・DPI 換算・カーソル サービス |
+| 変換ブリッジ | `EsUtil.Ui.WinUI3.Interop` | 矩形の列（`DrawList`）・ブラシのキャッシュ（`SolidColorBrushCache`）・テキスト計測（`TextMeasure`） |
 | UI 層 | `EsUtil.Ui.WinUI3.Marquee` | 入力の受付・効果の適用・通知の転送・描画（本プロジェクト） |
 
 ## 2. 技術スタック
@@ -56,7 +57,7 @@ flowchart TB
     subgraph UI["UI 層（本プロジェクト）"]
         CTRL["MarqueeControl<br/>入力の受付・効果の適用・通知の転送"]
         PAINT["MarqueeShapePlan / MarqueeVisualLayer<br/>描画計画を要素へ写す"]
-        HELP["Internal<br/>境界変換・テキスト測定・画面座標"]
+        HELP["Internal<br/>要素の並びの解決・画面座標・ダブルクリック判定 / Interop<br/>矩形の列・ブラシのキャッシュ・テキスト計測"]
     end
     UB["提示層<br/>MarqueePresenter / MarqueeAppearance"]
     CORE["機能コア<br/>MarqueeCore（状態機械・入力の解釈）"]
@@ -99,7 +100,7 @@ flowchart TB
 | ダブルクリックを OS の設定値で判定する | WinUI 3 のポインター イベントはクリック数を報告しない。 固定値をコントロールが決めると OS の設定と食い違う |
 | 画面座標の変換だけを Win32 に委ねる | XAML のルートは表示倍率とコンテンツ内の相対座標までしか与えない（nudge でカーソルを動かすには画面物理座標が要る） |
 | `DllImport` を使う（`LibraryImport` ではなく） | `LibraryImport` は安全でないコードの許可（`AllowUnsafeBlocks`）を要求する。 3 つの Win32 API のためにプロジェクト全体で許可しない |
-| 内部ヘルパーをプロジェクトへ複製する | 本コントロールを単独のパッケージとして配布できるようにするため（[`.github/依存関係.md`](../../../.github/依存関係.md) §4.1） |
+| 共有する変換・描画のヘルパーは `EsUtil.Ui.WinUI3.Interop` を参照し、WinUI 3 固有の補助だけを `Internal` へ置く | 型変換・ブラシのキャッシュ・テキスト計測は同一 UI の他のコントロールと共有し、重複を作らない（[`.github/依存関係.md`](../../../.github/依存関係.md) §4.1） |
 
 ## 4. コンポーネント構成
 

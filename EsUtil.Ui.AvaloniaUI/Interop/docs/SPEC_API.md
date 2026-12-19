@@ -10,10 +10,11 @@ Avalonia UI と EsUtil の型の相互変換が提供する公開 API です。 
   - [2.2 部分名前空間](#22-部分名前空間)
 - [3. 制限事項](#3-制限事項)
 - [4. 例外](#4-例外)
+- [5. 使用例](#5-使用例)
 
 ## 1. 前提条件
 
-- 対象フレームワークは `net10.0` です（バージョンの範囲はプロジェクト ファイルが持つ）。
+- 対象フレームワークは `net10.0-windows10.0.17763.0` です（バージョンの範囲はプロジェクト ファイルが持つ）。
 - UI フレームワーク非依存の値型（`EsKey` / `EsPoint` / `EsRect` / `EsReadOnlyBitmap` など）は `EsUtil.Platform.Core` が提供します。
 - 変換は**拡張メソッド**として提供します（`using EsUtil.Ui.AvaloniaUI.Interop;` で使えます）。
 - 単位は **DIP** です（物理ピクセルを扱う API は名前で区別します）。
@@ -38,7 +39,7 @@ Avalonia UI と EsUtil の型の相互変換が提供する公開 API です。 
 | --- | --- |
 | `Coord.ScreenConverter` | コントロール ローカルの DIP ↔ 画面物理ピクセル |
 | `Imaging.EsBitmapAdapter` | コアの画像を `IImage` として描く（`Draw` で任意の `DrawingContext` へ描ける） |
-| `Imaging.EsBitmapExtensions` | `ToAvaloniaBitmap` / `ToWriteableBitmap` / `ToEsBitmap` |
+| `Imaging.EsBitmapExtensions` | `ToAvaloniaBitmap` / `ToAvaloniaWriteableBitmap` / `CreateAvaloniaWriteableBitmap` / `ToEsBitmap` / `ToEsReadOnlyBitmap` |
 | `Imaging.SolidColorBrushCache` | `GetOrCreate`（色 → `SolidColorBrush`。 容量制限付き） |
 | `Imaging.TextMeasure` | 文字列の実寸（Avalonia のテキスト計測） |
 
@@ -52,3 +53,16 @@ Avalonia UI と EsUtil の型の相互変換が提供する公開 API です。 
 - 引数の null は `ArgumentNullException`。
 - 未定義のキーは `None` を返します（例外にしません）。
 - 画像として解釈できないデータは、コアの変換が例外を投げます（本アセンブリは握りつぶしません）。
+
+## 5. 使用例
+
+```csharp
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Ui.AvaloniaUI.Interop;
+using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
+
+EsPoint point = new Avalonia.Point(10, 20).ToEsPoint();
+Avalonia.Point back = point.ToAvaloniaPoint();
+Avalonia.Media.Color color = System.Drawing.Color.Red.ToAvaloniaColor();
+var brush = SolidColorBrushCache.GetOrCreate(System.Drawing.Color.Red);
+```

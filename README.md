@@ -65,6 +65,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Feature.TextRecognition.Core`](EsUtil/Feature.TextRecognition.Core/README.md) | 文字認識（OCR）の計算層（Core）+ 外観・描画計画（Presenter） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.TextRecognition.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.TextRecognition.Core) |
 | [`EsUtil.Feature.TextRecognition.OneOcr`](EsUtil/Feature.TextRecognition.OneOcr/README.md) | 文字認識（OneOCR / Snipping Tool の `oneocr.dll`）の `IOcrEngine` の実装 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.TextRecognition.OneOcr.svg)](https://www.nuget.org/packages/EsUtil.Feature.TextRecognition.OneOcr) |
 | [`EsUtil.Feature.TextRecognition.RapidOcr`](EsUtil/Feature.TextRecognition.RapidOcr/README.md) | 文字認識（RapidOCR / ONNX Runtime）の `IOcrEngine` の実装 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.TextRecognition.RapidOcr.svg)](https://www.nuget.org/packages/EsUtil.Feature.TextRecognition.RapidOcr) |
+| [`EsUtil.Feature.TextRecognition.Engines`](EsUtil/Feature.TextRecognition.Engines/README.md) | 文字認識のエンジンの選択と生成（OneOCR / RapidOCR / Windows の OCR）と RapidOCR の取得 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.TextRecognition.Engines.svg)](https://www.nuget.org/packages/EsUtil.Feature.TextRecognition.Engines) |
 
 ### 3.2 `EsUtil.Ui.AvaloniaUI`（Avalonia UI 版）
 

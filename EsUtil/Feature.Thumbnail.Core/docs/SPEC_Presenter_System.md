@@ -171,7 +171,7 @@ sequenceDiagram
     participant Layout as ThumbnailLayoutResult
 
     UI->>Presenter: ResolveDrawPlan(layout, index, text, selectedIndex, hoveredIndex)
-    Presenter->>Layout: Slot(index) / Image(index) / Label(index)
+    Presenter->>Layout: GetSlot(index) / GetImageRect(index) / GetLabelRect(index)
     Presenter->>Appearance: ShowSelectionBackground / ShowHoverBackground（強調の種類を決める）
     Presenter->>Appearance: Shadow / ShowShadow
     Presenter->>Appearance: LabelFontSize / BoldSelectedLabel / HighlightedLabelArgb

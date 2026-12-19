@@ -35,8 +35,8 @@
 | 言語 | C# 14 |
 | UI フレームワーク | Windows Forms（基底クラスは `System.Windows.Forms.Control`） |
 | 描画 | System.Drawing（GDI+。 描画実装 `LoupeGraphicsPainter` が `Graphics` へ描く） |
-| 依存パッケージ | `EsUtil.Feature.Loupe.Core` / `EsUtil.Platform.Core` / `Microsoft.Extensions.Logging.Abstractions` |
-| 参照しないパッケージ | `EsUtil.Platform.Core.Windows`（UI 層からは参照できないため、必要な画像変換を `Internal` へ複製する） |
+| 依存パッケージ | `EsUtil.Feature.Loupe.Core` / `EsUtil.Platform.Core` / `EsUtil.Ui.WinForms.Interop` / `Microsoft.Extensions.Logging.Abstractions` |
+| 参照しないパッケージ | `EsUtil.Platform.Core.Windows`（UI 層からは参照できない。 画像変換・幾何変換は `EsUtil.Ui.WinForms.Interop` を使う） |
 
 ## 3. アーキテクチャ
 
@@ -47,9 +47,10 @@
 ```text
 UI 層（Avalonia / MewUI / WinUI 3 / WinForms の実装）
   入力の受付・表示位置の決定・描画先の用意・描画計画の解決と描画
-    └──> EsUtil.Feature.Loupe.Core   どう描くか（描画計画の解決と外観の保持）
-           └──> EsUtil.Feature.Loupe.Core   何を描くか + 判断（状態・値・純粋計算・幾何）
-                  └──> EsUtil.Platform.Core（Es* 値型・DpiScaler・ICoordTransform）
+    ├──> EsUtil.Feature.Loupe.Core   どう描くか（描画計画の解決と外観の保持）
+    │      └──> EsUtil.Feature.Loupe.Core   何を描くか + 判断（状態・値・純粋計算・幾何）
+    │             └──> EsUtil.Platform.Core（Es* 値型・DpiScaler・ICoordTransform）
+    └──> EsUtil.Ui.WinForms.Interop（画像・幾何の変換。 `EsBitmapDrawingInterop` / `EsGeometryInterop`）
 ※ Core は Presenter / UI を参照しない（依存は UI → Presenter → Core の一方向）。
 ```
 
@@ -84,8 +85,8 @@ UI 版の間には依存がありません（互いを参照しません）。 �
 | `LoupeRenderedEventArgs` | 公開 | 描画完了の通知の引数（描画面と描画計画） |
 | `LoupeLogMessage` | 内部 | 本プロジェクトが所有する値（拡大元画像）の変更と描画の例外のログ定義 |
 | `DpiScaler.ResolveClientScale` | コア | クライアント領域（物理ピクセル）と DIP から実効倍率を解決する（コアが単一所有。 各 UI は複製しない） |
-| `EsBitmapDrawingInterop` | 内部 | コアの画像の指定領域を GDI+ のビットマップへ複製する |
-| `EsGeometryDrawingInterop` | 内部 | コアの幾何型を GDI+ の型へ変換する |
+| `EsBitmapDrawingInterop` | 参照（`EsUtil.Ui.WinForms.Interop`） | コアの画像の指定領域を GDI+ のビットマップへ複製する |
+| `EsGeometryInterop` | 参照（`EsUtil.Ui.WinForms.Interop`） | コアの幾何型を GDI+ の型へ変換する |
 | `DrawingLabelText` | 内部 | ラベルの文字の実寸測定と描画（測る API と描く API を同じ体裁設定にする） |
 
 利用側から見た型とメンバーは [`SPEC_API.md`](SPEC_API.md) を参照してください。
@@ -118,7 +119,7 @@ classDiagram
     note for LoupeControl "Rendered イベントと DrawPlanResolver を持つ"
 
     class LoupeRenderedEventArgs {
-        +Graphics Graphics
+        +Graphics Context
         +LoupeDrawPlan Content
     }
 
@@ -199,7 +200,7 @@ sequenceDiagram
 | --- | --- |
 | 描画（`LoupeGraphicsPainter`） | `Bitmap` とその描画面で画素を検証する（層の順序・ペーストボード・拡大画像の切り出しと行幅・十字線・枠線・ラベル・描画面の状態の復帰・引数の検証） |
 | コントロール（`LoupeControl`） | **ハンドルを生成しない範囲**を検証する（既定値・安全域への補正・DIP ↔ 物理ピクセルの換算・表示レイアウトの解決・描画計画の解決と再解決の条件・ログ）。 描画はハンドル（ウィンドウ）を必要とするため対象外とする |
-| 内部ヘルパー | `EsBitmapDrawingInterop`（切り出しの複製）・`EsGeometryDrawingInterop`（幾何の変換）・`DrawingLabelText`（実寸と描画）を個別に検証する |
+| 内部ヘルパー | `EsBitmapDrawingInterop`（`EsUtil.Ui.WinForms.Interop`・切り出しの複製）・`EsGeometryInterop`（`EsUtil.Ui.WinForms.Interop`・幾何の変換）・`DrawingLabelText`（実寸と描画）を個別に検証する |
 | イベント引数・ログ定義 | 保持する値と出力書式を検証する（`NullLogger` と実ロガーの両方で生成コードの両パスを通す） |
 
 ## 10. 未実装・今後の対応

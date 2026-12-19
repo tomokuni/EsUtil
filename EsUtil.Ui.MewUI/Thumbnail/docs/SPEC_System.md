@@ -33,7 +33,7 @@ MewUI 版のサムネイル一覧コントロールの構造・依存・設計�
 | 言語 / フレームワーク | C# / .NET 10（`net10.0-windows10.0.17763.0`） |
 | UI フレームワーク | MewUI（`Panel` / `ScrollViewer` / `Control.OnRender`）。 **バージョンは固定**（API が安定化中（0.x）のため） |
 | 描画 | フレームワーク標準（`IGraphicsContext`。 `Aprillz.MewUI.Core`） |
-| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `Aprillz.MewUI.Core` |
+| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `EsUtil.Ui.MewUI.Interop` / `Aprillz.MewUI.Core` |
 | テスト | xUnit v3 + MTP（`EsUtil.Ui.MewUI.Thumbnail.Tests`。 公開 API とログを検証する） |
 
 ## 3. アーキテクチャ
@@ -54,7 +54,7 @@ flowchart TD
 ```
 
 - **依存は一方向**です（コアも提示層も MewUI を知りません）。
-- **本体プロジェクトは `ProjectReference` を持ちません**（ローカル フィードのパッケージを参照します）。
+- **本体プロジェクトは同一リポジトリのプロジェクトを `ProjectReference` で参照します**（`EsUtil/Feature.Thumbnail.Core` / `EsUtil/Platform.Core` / `EsUtil.Ui.MewUI/Interop`）。
 
 ### 3.2 責務の分担
 

@@ -10,6 +10,7 @@ MewUI と EsUtil の型の相互変換が提供する公開 API です。 使い
   - [2.2 部分名前空間](#22-部分名前空間)
 - [3. 制限事項](#3-制限事項)
 - [4. 例外](#4-例外)
+- [5. 使用例](#5-使用例)
 
 ## 1. 前提条件
 
@@ -53,3 +54,14 @@ MewUI と EsUtil の型の相互変換が提供する公開 API です。 使い
 - 引数の null は `ArgumentNullException`。
 - 未定義のキーは `None` を返します（例外にしません）。
 - グラフィックス バックエンドが未登録の場合は、MewUI が投げる例外をそのまま伝えます。
+
+## 5. 使用例
+
+```csharp
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Ui.MewUI.Interop;
+
+EsPoint point = new Aprillz.MewUI.Point(10, 20).ToEsPoint();
+Aprillz.MewUI.Point back = point.ToMewUIPoint();
+Aprillz.MewUI.Drawing.Color color = System.Drawing.Color.Red.ToMewUIColor();
+```

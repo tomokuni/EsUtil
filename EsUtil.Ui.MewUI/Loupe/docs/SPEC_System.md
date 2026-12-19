@@ -47,9 +47,10 @@
 ```text
 UI 層（Avalonia / MewUI の実装）
   入力の受付・効果の適用・通知の転送・描画先の用意・ラベル要素の配置
-    └──> EsUtil.Feature.Loupe.Core   どう描くか（描画計画の解決と外観の単一所有）
-           └──> EsUtil.Feature.Loupe.Core   何を描くか + 判断（状態・値・純粋計算・幾何）
-                  └──> EsUtil.Platform.Core（Es* 値型・ICoordTransform）
+    ├──> EsUtil.Feature.Loupe.Core   どう描くか（描画計画の解決と外観の単一所有）
+    │      └──> EsUtil.Feature.Loupe.Core   何を描くか + 判断（状態・値・純粋計算・幾何）
+    │             └──> EsUtil.Platform.Core（Es* 値型・ICoordTransform）
+    └──> EsUtil.Ui.MewUI.Interop（テキスト計測の `TextMeasure`・色と画像の変換・描画の補助）
 ※ Core は Presenter / UI を参照しない（依存は UI → Presenter → Core の一方向）。
 ```
 
@@ -226,7 +227,7 @@ sequenceDiagram
 
     MW->>LC: PaintSurface(canvas, info)
     LC->>C: ResolveLayout / ResolveGeometry（表示サイズ・幾何）
-    LC->>P: ResolveDrawPlan(displaySize, MewUITextMeasure.Measure)（提示層が幾何・外観・層の順序・ラベル配置を解決する）
+    LC->>P: ResolveDrawPlan(displaySize, TextMeasure.Measure)（提示層が幾何・外観・層の順序・ラベル配置を解決する）
     LC->>R: LoupePainter.Paint(IGraphicsContext, Source, plan)（層の順に写す）
     R->>SK: 画像外の色（plan.Appearance.ResolvePasteboardColor()。 非表示時は透明）を表面全体へ塗る
     alt Source と切り出し領域が揃っている
@@ -265,7 +266,7 @@ sequenceDiagram
    （DIP → 物理ピクセルの換算はコアのファサード（`LoupeCore.ResolveGeometry`）が単一所有する。 本コントロールは表示サイズをキャンバスの大きさから導くため、
    キャンバスと描画サイズは常に一致し、領域に合わせた縮小は行わない）。
 8. **静的画像では連続再描画を無効化する**。 `ContinuousAnimation` を `false` にし、プロパティ変更時のみ再描画する。
-9. **座標ラベルはコントロールがテキスト要素として表示する**（両 UI 共通）。 文言は提示層の `LoupePresenter`（`LabelTexts` partial）、表示可否と体裁（フォントサイズ・色・角丸）は外観（`LoupeAppearance`）、実寸 → 配置の写像は同層の `LoupePresenter`（`LabelPlan` partial） が単一所有し、コントロールは自 UI の実寸（`MewUITextMeasure.Measure`）を渡して要素を配置する（ラベル要素は子の末尾に置かれ、子は親より後に描かれるため常に最上位）。 Avalonia 版も同じ契約を使い、測定 API（`FormattedText`）だけが異なる。
+9. **座標ラベルはコントロールがテキスト要素として表示する**（両 UI 共通）。 文言は提示層の `LoupePresenter`（`LabelTexts` partial）、表示可否と体裁（フォントサイズ・色・角丸）は外観（`LoupeAppearance`）、実寸 → 配置の写像は同層の `LoupePresenter`（`LabelPlan` partial） が単一所有し、コントロールは自 UI の実寸（`TextMeasure.Measure`）を渡して要素を配置する（ラベル要素は子の末尾に置かれ、子は親より後に描かれるため常に最上位）。 Avalonia 版も同じ契約を使い、測定 API（`FormattedText`）だけが異なる。
 10. **値の補正と変更ログはプロパティの登録が所有する**。 `MewProperty.Register` の `coerce` / `changed` へ渡すため、
    setter を経由しない設定（バインディング等）でも安全域が保たれ、変更が記録される
    （Avalonia 版の `coerce` コールバック + `Changed` クラスハンドラと同じ契約。 規則と書式はコアが単一所有する）。

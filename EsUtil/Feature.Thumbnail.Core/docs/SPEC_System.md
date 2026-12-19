@@ -115,9 +115,9 @@ classDiagram
         +Slots IReadOnlyList~EsRect~
         +Images IReadOnlyList~EsRect~
         +Labels IReadOnlyList~EsRect~
-        +Slot(index) EsRect
-        +Image(index) EsRect
-        +Label(index) EsRect
+        +GetSlot(index) EsRect
+        +GetImageRect(index) EsRect
+        +GetLabelRect(index) EsRect
         +IndexAt(position) int
         +VisibleRange(offsetY, viewportHeight) ThumbnailRange
     }

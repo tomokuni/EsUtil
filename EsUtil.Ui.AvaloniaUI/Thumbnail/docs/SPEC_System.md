@@ -32,7 +32,7 @@ Avalonia UI 版のサムネイル一覧コントロールの構造・依存・�
 | --- | --- |
 | 言語 / フレームワーク | C# / .NET 10（`net10.0-windows10.0.17763.0`） |
 | UI フレームワーク | Avalonia（`ScrollViewer` / `Panel` / `Border` / `TextBlock`） |
-| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `Avalonia` |
+| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `EsUtil.Ui.AvaloniaUI.Interop` / `Avalonia` |
 | テスト | xUnit v3 + MTP + Avalonia ヘッドレス（`EsUtil.Ui.AvaloniaUI.Thumbnail.Tests`。 公開 API とログを検証する） |
 
 ## 3. アーキテクチャ
@@ -53,7 +53,7 @@ flowchart TD
 ```
 
 - **依存は一方向**です（コアも提示層も Avalonia を知りません）。
-- **本体プロジェクトは `ProjectReference` を持ちません**（ローカル フィードのパッケージを参照します）。
+- **本体プロジェクトは同一リポジトリのプロジェクトを `ProjectReference` で参照します**（`EsUtil/Feature.Thumbnail.Core` / `EsUtil/Platform.Core` / `EsUtil.Ui.AvaloniaUI/Interop`）。
 
 ### 3.2 責務の分担
 

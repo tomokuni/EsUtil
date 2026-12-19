@@ -8,6 +8,9 @@ WinUI 3 版の注釈レイヤーが公開する API の一覧です。 操作と
 - [2. `AnnotationLayerControl`（クラス）](#2-annotationlayercontrolクラス)
 - [3. `AnnotationPalette`（静的クラス）](#3-annotationpalette静的クラス)
 - [4. 書式バー（`StyledTextFormatBar`）](#4-書式バーstyledtextformatbar)
+- [5. 前提条件（座標系・単位）](#5-前提条件座標系単位)
+- [6. 使用例](#6-使用例)
+- [7. 制限事項](#7-制限事項)
 
 ## 1. `AnnotationEditorPanel`（クラス）
 
@@ -85,3 +88,32 @@ WinUI 3 版の注釈レイヤーが公開する API の一覧です。 操作と
 | `FormatBarOptions` | property | バーの構成（フォントの一覧・色の選択・色の表記） |
 
 バーの API と差し替えの規則は [`../../StyledText/docs/SPEC_API.md`](../../StyledText/docs/SPEC_API.md) が所有します。
+
+## 5. 前提条件（座標系・単位）
+
+- 対象フレームワークは `net10.0-windows10.0.17763.0` です。
+- 画像はコアの `EsReadOnlyBitmap` で渡します（表示境界の画像から変換してから設定します）。
+- 注釈の矩形・ポイントは元画像のピクセル、コントロールの配置と表示は DIP です。
+- 色は `System.Drawing.Color` で扱います（色型の変換は `EsUtil.Ui.WinUI3.Interop` を使います）。
+
+## 6. 使用例
+
+```csharp
+using EsUtil.Feature.Annotation;
+using EsUtil.Ui.WinUI3.Annotation;
+
+var editor = new AnnotationEditorPanel { Width = 1920, Height = 1080 };
+var layer = editor.Layer;
+layer.Source = source;          // EsReadOnlyBitmap
+layer.SourcePixelWidth = 1920;
+layer.SourcePixelHeight = 1080;
+layer.Document = new AnnotationDocument(1920, 1080, "shot.png");
+layer.AddFrame(new EsRect(60, 60, 340, 220));
+layer.AddBubble(new EsRect(900, 120, 380, 170), "ここが重要です。");
+```
+
+## 7. 制限事項
+
+- 入れ子の二重枠・破線・楕円・矢印の注釈は持ちません（枠線と吹き出しだけです）。
+- 本文の書式は文字単位であり、段落・行単位の書式は持ちません。
+- 色の選択（`ColorSelectorControl`）の制限は各 UI 版の `ColorSelector` の API リファレンスを参照してください。

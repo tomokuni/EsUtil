@@ -7,6 +7,9 @@
 - [3. `AnnotationEditorControls`（クラス）（内部）](#3-annotationeditorcontrolsクラス内部)
 - [4. 書式バー（`StyledTextFormatBar`）](#4-書式バーstyledtextformatbar)
 - [5. `AnnotationPalette`（静的クラス）](#5-annotationpalette静的クラス)
+- [6. 前提条件（座標系・単位）](#6-前提条件座標系単位)
+- [7. 使用例](#7-使用例)
+- [8. 制限事項](#8-制限事項)
 
 ## 1. `AnnotationEditorPanel`（クラス）
 
@@ -148,3 +151,32 @@
 - タブは**「代表色」（■ の格子）と「Picker」の 2 つ**を出し、テーマ・色名のタブは隠します。 設定ペインはテーマカラー・色名のタブも出します。
 - 代表色は系統ごとの行（無彩色 8 色 + 13 系統 × 8 色）で改行して並べます（列数は固定しません）。
 - 16 進や色名を直接打ち込む入力欄は残します（代表色に無い色を指定できる）。
+
+## 6. 前提条件（座標系・単位）
+
+- 対象フレームワークは `net10.0-windows10.0.17763.0` です。
+- 画像はコアの `EsReadOnlyBitmap` で渡します（表示境界の画像から変換してから設定します）。
+- 注釈の矩形・ポイントは元画像のピクセル、コントロールの配置と表示は DIP です。
+- 色は `System.Drawing.Color` で扱います（色型の変換は `EsUtil.Ui.AvaloniaUI.Interop` を使います）。
+
+## 7. 使用例
+
+```csharp
+using EsUtil.Feature.Annotation;
+using EsUtil.Ui.AvaloniaUI.Annotation;
+
+var editor = new AnnotationEditorPanel { Width = 1920, Height = 1080 };
+var layer = editor.Layer;
+layer.Source = source;          // EsReadOnlyBitmap
+layer.SourcePixelWidth = 1920;
+layer.SourcePixelHeight = 1080;
+layer.Document = new AnnotationDocument(1920, 1080, "shot.png");
+layer.AddFrame(new EsRect(60, 60, 340, 220));
+layer.AddBubble(new EsRect(900, 120, 380, 170), "ここが重要です。");
+```
+
+## 8. 制限事項
+
+- 入れ子の二重枠・破線・楕円・矢印の注釈は持ちません（枠線と吹き出しだけです）。
+- 本文の書式は文字単位であり、段落・行単位の書式は持ちません。
+- 色の選択（`ColorSelectorControl`）の制限は各 UI 版の `ColorSelector` の API リファレンスを参照してください。

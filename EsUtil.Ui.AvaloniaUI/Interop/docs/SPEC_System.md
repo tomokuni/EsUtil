@@ -43,7 +43,7 @@ graph LR
 | --- | --- |
 | `Coord.ScreenConverter` | コントロール ローカルの DIP ↔ 画面物理ピクセル |
 | `Imaging.EsBitmapAdapter` | コアの画像を `IImage` として描く（`Draw` で任意の `DrawingContext` へ描ける） |
-| `Imaging.EsBitmapExtensions` | `ToAvaloniaBitmap` / `ToWriteableBitmap` / `ToEsBitmap` |
+| `Imaging.EsBitmapExtensions` | `ToAvaloniaBitmap` / `ToAvaloniaWriteableBitmap` / `CreateAvaloniaWriteableBitmap` / `ToEsBitmap` / `ToEsReadOnlyBitmap` |
 | `Imaging.SolidColorBrushCache` | `GetOrCreate`（色 → `SolidColorBrush`。 容量制限付き） |
 | `Imaging.TextMeasure` | 文字列の実寸（Avalonia のテキスト計測） |
 
@@ -55,7 +55,7 @@ graph LR
 
 - **未対応の値は既定値へ落とします**（キーの未定義値は `None`、対応の無い幾何は 0）。 例外にしません（UI の入力経路で例外を投げると操作が止まります）。
 - **引数の null は `ArgumentNullException`** にします（呼び出し側の誤りであり、黙って既定値へ落とすと原因が分かりません）。
-- **グラフィックス バックエンドが未登録の環境**（MewUI のテキスト計測など）では、UI フレームワークが投げる例外をそのまま伝えます（本アセンブリで握りつぶしません）。
+- **描画エンジンが未登録の環境**（Avalonia のテキスト計測など）では、UI フレームワークが投げる例外をそのまま伝えます（本アセンブリで握りつぶしません）。
 
 ## 7. 実装上の注意
 

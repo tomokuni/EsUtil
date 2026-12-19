@@ -65,7 +65,7 @@
 <ProjectReference Include="..\EsUtil.Ui.WinForms\Loupe\src\EsUtil.Ui.WinForms.Loupe.csproj" />
 ```
 
-本プロジェクトは `EsUtil.Platform.Core.Windows`（Windows 向けの画像変換）を参照しません（依存関係の規約により UI 層からは参照できない）。 必要な画像変換だけを `Internal` へ複製して所有します。
+本プロジェクトは `EsUtil.Platform.Core.Windows`（Windows 向けの画像変換）を参照しません（依存関係の規約により UI 層からは参照できない）。 画像変換・幾何変換は同一 UI の変換ブリッジ（`EsUtil.Ui.WinForms.Interop`）を使います。
 
 ---
 
@@ -211,7 +211,7 @@ dotnet run --project EsUtil.Ui.WinForms/Loupe/sample/EsUtil.Ui.WinForms.Loupe.Sa
 | `EsUtil.Ui.WinForms/Loupe/src/LoupeGraphicsPainter.cs` | 描画計画を GDI+ へ写す描画実装 |
 | `EsUtil.Ui.WinForms/Loupe/src/LoupeRenderedEventArgs.cs` | 描画完了の通知 |
 | `EsUtil.Ui.WinForms/Loupe/src/Logging/LoupeLogMessage.cs` | ログ定義（本プロジェクトが所有する拡大元画像の変更・描画の例外） |
-| `EsUtil.Ui.WinForms/Loupe/src/Internal/` | 複製した内部ヘルパー（DPI の換算・画像変換・幾何変換・ラベルの文字） |
+| `EsUtil.Ui.WinForms/Loupe/src/Internal/` | 内部ヘルパー（ラベルの文字の実寸測定と描画） |
 | `EsUtil.Ui.WinForms/Loupe/tests/EsUtil.Ui.WinForms.Loupe.Tests.csproj` | 単体テスト |
 | `EsUtil.Ui.WinForms/Loupe/uitests/` | 手動確認書（`SPEC_ManualTest.md`） |
 | `EsUtil.Ui.WinForms/Loupe/sample/` | 独立サンプルアプリ（[`sample/README.md`](sample/README.md) を参照） |

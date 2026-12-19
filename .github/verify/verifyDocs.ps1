@@ -179,6 +179,9 @@ if ($mdIssues -gt 0) { $mdText -split "`r?`n" | Where-Object { $_ -match 'error|
 # ============================================================
 Write-Output '== 6. 相対リンク =='
 $brokenLinks = [System.Collections.Generic.List[string]]::new()
+# リポジトリの外を指す相対リンク（パスの段数が 1 つ多い）。 既定では隣接リポジトリ向けとして
+# 対象外にしてしまうため、明示的に違反として報告する。
+$escapingLinks = [System.Collections.Generic.List[string]]::new()
 # リポジトリ外（隣接リポジトリ）への参照のうち、そのリポジトリが無い環境で飛ばした件数
 $externalLinks = 0
 $repoParent = Split-Path $repoRoot -Parent
@@ -259,16 +262,19 @@ foreach ($f in $docs) {
         $full = [IO.Path]::GetFullPath((Join-Path $f.DirectoryName $path))
         if (Test-Path -LiteralPath $full) { continue }
         # 隣接リポジトリ（`../../EsUtil/...`）への参照は、そのリポジトリを取得していない環境
-        # （CI の単一リポジトリ チェックアウト）では解決できない。 **隣接リポジトリ自体が無い場合は
-        # 対象外**にし、ある場合はリンク切れとして報告する（ローカルでは従来どおり検証する。 実測 2026-10-26）。
+        # （CI の単一リポジトリ チェックアウト）では解決できない。 ただし **このリポジトリの文書が
+        # リポジトリの外を指すのはパスの段数が 1 つ多い誤り**（実測: `../../../.github/...` が
+        # 「隣接リポジトリが無い」として見逃されていた）。 段数が外側を指す場合は違反として報告する。
         if (-not $full.StartsWith($repoRoot, [StringComparison]::OrdinalIgnoreCase)) {
-            $sibling = Join-Path $repoParent ([IO.Path]::GetRelativePath($repoParent, $full).Split([IO.Path]::DirectorySeparatorChar)[0])
-            if (-not (Test-Path -LiteralPath $sibling)) { $externalLinks++; continue }
+            $escapingLinks.Add("$($f.FullName.Substring($repoRoot.Length + 1)) -> $target")
+            continue
         }
         $brokenLinks.Add("$($f.FullName.Substring($repoRoot.Length + 1)) -> $target")
     }
 }
 Add-Result '相対リンク' ($brokenLinks.Count -eq 0) "$($brokenLinks.Count) 件"
+Add-Result '文書のリポジトリ外リンク' ($escapingLinks.Count -eq 0) "$($escapingLinks.Count) 件"
+$escapingLinks | Select-Object -First 10 | ForEach-Object { "      $_" }
 if ($externalLinks -gt 0) { Add-Info '相対リンク（隣接リポジトリ）' "対象外 $externalLinks 件（隣接リポジトリを取得していないため検証しない）" }
 $brokenLinks | Select-Object -First 10 | ForEach-Object { "      $_" }
 
@@ -1139,6 +1145,52 @@ foreach ($f in $readmeFiles) {
 Add-Result 'README の必須節' ($readmeIssues.Count -eq 0) "$($readmeIssues.Count) 件"
 $readmeIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
+# 8r2) UI コントロールの README の節構成（ドキュメント規約 §3.2）
+#       `EsUtil.Ui.<UI>/<機能>/README.md` は 4 つの UI 版で同じ固定節を同じ順に置く。
+#       `Interop` は UI コントロールではなく変換のブリッジのため対象外（ドキュメント規約 §1）。
+$uiReadmeFixed = @(
+    '概要', '機能一覧', 'システム要件', 'インストール', 'クイックスタート',
+    'カスタマイズ', 'ログ', '未対応', 'サンプルアプリケーション', 'ドキュメント', 'プロジェクト構成', 'テスト', 'ライセンス')
+$uiReadmeUnique = @(
+    '描画動作', '画像の受け渡し', '所有権とライフサイクル', 'パフォーマンス', '座標系', '操作', '他の UI 版との違い', '含まれるもの', '依存')
+$uiReadmeIssues = [System.Collections.Generic.List[string]]::new()
+foreach ($f in @(Get-ChildItem -Path $rootPaths -Recurse -File -Filter 'README.md' |
+        Where-Object { $_.FullName -notmatch '[\\/](obj|bin|sample)[\\/]' })) {
+    $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+    if ($rel -notmatch '^EsUtil\.Ui\.[^/]+/(?<feature>[^/]+)/README\.md$') { continue }
+    if ($Matches['feature'] -eq 'Interop') { continue }
+    $lines = @(Get-Lines $f.FullName)
+    $hasToc = @($lines | Where-Object { $_ -match '^##\s+目次(\s|<!--|$)' }).Count -gt 0
+    if (-not $hasToc) {
+        $uiReadmeIssues.Add(("{0}  冒頭に目次（## 目次）がない（ドキュメント規約 §3.2）" -f $rel))
+    }
+    $headings = @($lines |
+        Where-Object { $_ -match '^## ' } |
+        ForEach-Object { ($_ -replace '^##\s*', '') -replace '^\d+(\.\d+)*\.?\s*', '' })
+    $headings = @($headings | Where-Object { $_ -notmatch '^目次(\s|<!--|$)' })
+    $last = 0
+    foreach ($name in $uiReadmeFixed) {
+        $index = [Array]::IndexOf($headings, $name)
+        if ($index -lt 0) {
+            $uiReadmeIssues.Add(("{0}  固定の節「{1}」がない（ドキュメント規約 §3.2）" -f $rel, $name))
+        }
+        elseif ($index -lt $last) {
+            $uiReadmeIssues.Add(("{0}  固定の節「{1}」の順序が規約と違う（ドキュメント規約 §3.2）" -f $rel, $name))
+        }
+        else {
+            $last = $index
+        }
+    }
+    # 固定節と固有節以外の節を置かない（節の有無が UI ごとにばらつかないようにする）
+    foreach ($heading in $headings) {
+        if ($uiReadmeFixed -notcontains $heading -and $uiReadmeUnique -notcontains $heading) {
+            $uiReadmeIssues.Add(("{0}  規約にない節「{1}」がある（ドキュメント規約 §3.2）" -f $rel, $heading))
+        }
+    }
+}
+Add-Result 'UI README の節構成' ($uiReadmeIssues.Count -eq 0) "$($uiReadmeIssues.Count) 件"
+$uiReadmeIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
 # 8s) SPEC_System の必須節（ドキュメント規約 §6。 節の名前は同義語を許す）
 $sysRequired = @(
     [pscustomobject]@{ Name = '概要'; Pattern = '(概要|目的)' },
@@ -1246,6 +1298,47 @@ foreach ($f in @(Get-ChildItem -Path $rootPaths -Recurse -File -Filter 'SPEC_API
 }
 Add-Result 'SPEC_API の internal 印' ($internalIssues.Count -eq 0) "$($internalIssues.Count) 件"
 $internalIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
+# 8u2) UI 層の SPEC_API の記載項目（standards/documentation.md §4）
+#      前提条件（座標系・単位）/ 使用例 / 制限事項 を必ず持つ（節の名前は同義語を許す）。
+$uiSpecIssues = [System.Collections.Generic.List[string]]::new()
+foreach ($f in @(Get-ChildItem -Path $rootPaths -Recurse -File -Filter 'SPEC_API.md' |
+        Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })) {
+    $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+    if ($rel -notmatch '^EsUtil\.Ui\.[^/]+/[^/]+/docs/SPEC_API\.md$') { continue }
+    $text = Get-Text $f.FullName
+    foreach ($req in @(
+            @{ Name = '前提条件（座標系・単位）'; Pattern = '前提' },
+            @{ Name = '使用例'; Pattern = '使用例' },
+            @{ Name = '制限事項'; Pattern = '制限' })) {
+        if ($text -notmatch $req.Pattern) { $uiSpecIssues.Add(("{0}  「{1}」の記載がない（standards/documentation.md §4）" -f $rel, $req.Name)) }
+    }
+}
+Add-Result 'UI の SPEC_API の記載項目' ($uiSpecIssues.Count -eq 0) "$($uiSpecIssues.Count) 件"
+$uiSpecIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
+# 8u3) UI 層の SPEC_System が参照プロジェクトを記載しているか（standards/documentation.md §6）
+#      csproj の ProjectReference を SPEC_System が一度も名指ししていないのは依存の記載漏れ。
+$uiSysDepIssues = [System.Collections.Generic.List[string]]::new()
+foreach ($f in @($allCsproj)) {
+    $full = $f.FullName.Replace('\', '/')
+    if ($full -notmatch '^.*/EsUtil\.Ui\.[^/]+/(?<feature>[^/]+)/src/[^/]+\.csproj$') { continue }
+    $projectDir = Split-Path $f.FullName -Parent
+    $featureDir = Split-Path $projectDir -Parent
+    $sysPath = Join-Path $featureDir 'docs/SPEC_System.md'
+    $rel = (Join-Path $featureDir 'docs/SPEC_System.md').Substring($repoRoot.Length + 1).Replace('\', '/')
+    if (-not (Test-Path -LiteralPath $sysPath)) { continue }
+    $sysText = Get-Text $sysPath
+    $text = [IO.File]::ReadAllText($f.FullName, $enc)
+    foreach ($m in [regex]::Matches($text, '<ProjectReference\s+Include="(?<p>[^"]+)"')) {
+        $name = [IO.Path]::GetFileNameWithoutExtension(($m.Groups['p'].Value -split '[\\/]')[-1])
+        if ($sysText.IndexOf($name, [StringComparison]::Ordinal) -lt 0) {
+            $uiSysDepIssues.Add(("{0}  参照プロジェクト `{1}` の記載がない" -f $rel, $name))
+        }
+    }
+}
+Add-Result 'UI の SPEC_System の依存の記載' ($uiSysDepIssues.Count -eq 0) "$($uiSysDepIssues.Count) 件"
+$uiSysDepIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8v) ワークフローの失敗の握りつぶし（例外の記録（8p）と同じ考え方。 規則は .github/検証規約.md）
 #     `run:` の中で失敗を無視すると、**検証が通ったように見える**（実測 2026-11-06: 展開済みキャッシュの

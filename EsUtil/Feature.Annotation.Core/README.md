@@ -78,7 +78,7 @@ var composedPath = AnnotationJson.GetComposedPath(imagePath);   // <画像名>.a
 
 ## 3. 構成（名前空間とフォルダ）
 
-公開面（ファサードとそのメンバーの型）は `src/` 直下の `EsUtil.Feature.Annotation` です。 層の内部は層フォルダへ置き、名前空間に層名を挾みます（規則は [`.github/命名規約.md`](../../../.github/命名規約.md)）。
+公開面（ファサードとそのメンバーの型）は `src/` 直下の `EsUtil.Feature.Annotation` です。 層の内部は層フォルダへ置き、名前空間に層名を挾みます（規則は [`.github/命名規約.md`](../../.github/命名規約.md)）。
 
 | フォルダ | 名前空間 | 置く型 |
 | --- | --- | --- |
@@ -104,15 +104,15 @@ dotnet test --project EsUtil/Feature.Annotation.Core/tests/EsUtil.Feature.Annota
 ```
 
 折り返し（幅・明示改行・行頭禁則）・しっぽの幾何・当たり判定・JSON の往復と保存形式を検証します。
-手順と合否基準は [`.github/検証規約.md`](../../../.github/検証規約.md) が単一所有します。
+手順と合否基準は [`.github/検証規約.md`](../../.github/検証規約.md) が単一所有します。
 
 ## 5. ドキュメント
 
 - API リファレンス … [`docs/SPEC_API.md`](docs/SPEC_API.md)
 - システム仕様書 … [`docs/SPEC_System.md`](docs/SPEC_System.md)
 - 層の帰属 … [`EsUtil/README.md`](../../README.md)
-- 依存の許可範囲 … [`.github/依存関係.md`](../../../.github/依存関係.md)
-- ログの規則 … [`.github/ログ規約.md`](../../../.github/ログ規約.md)
+- 依存の許可範囲 … [`.github/依存関係.md`](../../.github/依存関係.md)
+- ログの規則 … [`.github/ログ規約.md`](../../.github/ログ規約.md)
 
 ## 6. ライセンス
 

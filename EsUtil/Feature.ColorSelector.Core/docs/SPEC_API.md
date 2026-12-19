@@ -77,10 +77,8 @@
 
 | メンバー | 役割 |
 | --- | --- |
-| `LabelPrefix` | テーマの色の表示名の接頭辞（`テーマ:` の後ろに半角空白を置く）です。 |
 | `CommonKeys` | 3 UI で共通の意味を持つテーマの色の識別子です（並び順が一覧の順序になります）。 |
-| `GetLabel(key)` | 表示名を作ります。 |
-| `TryCreateItem(color, out item)` | テーマの色を項目へ変換します（成否を返し、解析できない値・アルファ 0 は `false` と `null`）。 |
+| `TryCreateItem(color, out item)` | テーマの色を項目へ変換します（成否を返し、解析できない値・アルファ 0 は `false` と `null`。 表示名は識別子そのまま）。 |
 | `CreateItems(colors)` | テーマから解決した色を項目の並びへ変換します。 |
 
 ### 2.4 `ColorSelectorMetrics`

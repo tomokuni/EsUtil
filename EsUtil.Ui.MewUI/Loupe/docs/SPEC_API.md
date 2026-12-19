@@ -17,7 +17,9 @@
 - [6. エラー時の挙動](#6-エラー時の挙動)
 - [7. 描画完了イベント](#7-描画完了イベント)
 - [8. ログ](#8-ログ)
-- [9. 非対応（今後の対応）](#9-非対応今後の対応)
+- [9. 制限事項（非対応・今後の対応）](#9-制限事項非対応今後の対応)
+- [10. 前提条件（座標系・単位）](#10-前提条件座標系単位)
+- [11. 使用例](#11-使用例)
 
 ## 1. 概要
 
@@ -90,7 +92,7 @@
 | 4 | 十字線 | 中央の縦横 2 本（幅は拡大率と同じ物理ピクセル） |
 | 5 | 枠線 | 四辺（`Appearance.BorderThickness` の太さ） |
 
-中心座標ラベルはコントロールが **`Border` + `TextBlock` の子要素として配置**します（上記の後ろに重なります。 文言は提示層の `LoupePresenter`（`LabelTexts` partial）、配置は同層の `LoupePresenter`（`LabelPlan` partial）、体裁は外観（`LoupeAppearance`）、実寸測定は **MewUI のテキスト エンジン**（`MewUITextMeasure.Measure`）が単一所有します）。 子要素は親より後に描かれるため、ラベルは常に最上位になります。
+中心座標ラベルはコントロールが **`Border` + `TextBlock` の子要素として配置**します（上記の後ろに重なります。 文言は提示層の `LoupePresenter`（`LabelTexts` partial）、配置は同層の `LoupePresenter`（`LabelPlan` partial）、体裁は外観（`LoupeAppearance`）、実寸測定は **MewUI のテキスト エンジン**（`TextMeasure.Measure`）が単一所有します）。 子要素は親より後に描かれるため、ラベルは常に最上位になります。
 
 ### 3.1 サイズの決定
 
@@ -136,7 +138,7 @@
 
 **付加情報の描画は `AddRect(x, y, width, height, argb)` で行います**（4 UI 共通。 座標はルーペ画像のピクセル、色は `0xAARRGGBB`。 幅・高さが 0 以下の場合は何もしません）。
 
-中心座標ラベルは**コントロールが子要素として表示します**（`Border` + `TextBlock`）。 文言は提示層の `LoupePresenter`（`LabelTexts` partial）、表示可否と体裁は外観（`LoupeAppearance`）、実寸からの配置は同層の `LoupePresenter`（`LabelPlan` partial） が単一所有するため、コントロールは自 UI の API（`MewUITextMeasure.Measure`）で測った実寸を渡し、返された配置を要素へ反映するだけです。
+中心座標ラベルは**コントロールが子要素として表示します**（`Border` + `TextBlock`）。 文言は提示層の `LoupePresenter`（`LabelTexts` partial）、表示可否と体裁は外観（`LoupeAppearance`）、実寸からの配置は同層の `LoupePresenter`（`LabelPlan` partial） が単一所有するため、コントロールは自 UI の API（`TextMeasure.Measure`）で測った実寸を渡し、返された配置を要素へ反映するだけです。
 
 | メンバー | 型 | 説明 |
 | --- | --- | --- |
@@ -164,9 +166,32 @@
 
 Avalonia 版の再描画パイプライン（InvalidateRender / RenderCore / GenerateAsyncDone）に相当する Trace ログは持ちません（MewUI 版は同期描画のため）。
 
-## 9. 非対応（今後の対応）
+## 9. 制限事項（非対応・今後の対応）
 
 | 項目 | 状況 |
 | --- | --- |
 | 座標変換ポート（`SetCoordTransform`） | 実装済み（`ToDip` = 対象 → 親領域 DIP。 表示位置の計算はコアのファサードが行い、コントロールは本ポートをファサードへ渡す） |
 | 再生成の要求メソッド（`RefreshPosition` / `InvalidateRender`） | どちらも実装済み（`RefreshPosition` は拡大中心を取り直してから `InvalidateRender` を呼ぶ）。 非表示は `IsVisible` で行う |
+
+## 10. 前提条件（座標系・単位）
+
+- 対象フレームワークは `net10.0-windows10.0.17763.0` です。
+- 拡大元の画像はコアの `EsReadOnlyBitmap` で渡します。
+- 座標（`CenterPoint` など）は元画像の物理ピクセル、表示サイズ・位置は DIP です。
+
+## 11. 使用例
+
+```csharp
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Feature.Loupe;
+using EsUtil.Ui.MewUI.Loupe;
+
+var loupe = new LoupeControl
+{
+    Source = source,                 // EsReadOnlyBitmap
+    CenterPoint = new EsPoint(320, 240),
+    Options = LoupeOptions.Default,
+    Appearance = LoupeAppearance.Default,
+};
+panel.Children(loupe);
+```

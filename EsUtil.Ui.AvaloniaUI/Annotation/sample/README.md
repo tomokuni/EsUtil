@@ -35,6 +35,7 @@ dotnet run -c Release --project EsUtil.Ui.AvaloniaUI/Annotation/sample/EsUtil.Ui
 
 | 操作 | 確認できること |
 | --- | --- |
+| 「表示テーマ」を切り替える | サンプル共通の設定行（`SampleTheme`）。 コントロールはフレームワークのテーマから明暗を読むため、指定は不要 |
 | 枠線・吹き出しをクリック | 選択（**8 方向のハンドル**が Marquee の提示層で描かれる） |
 | 本体をドラッグ | 移動 |
 | ハンドルをドラッグ | サイズ変更 |

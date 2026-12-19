@@ -15,27 +15,28 @@
 
 - [1. 概要](#1-概要)
 - [2. 機能一覧](#2-機能一覧)
-- [3. 使い方](#3-使い方)
-- [4. 他の UI 版との違い](#4-他の-ui-版との違い)
-- [5. テスト](#5-テスト)
-- [6. ドキュメント](#6-ドキュメント)
-- [7. サンプル](#7-サンプル)
-- [8. ライセンス](#8-ライセンス)
+- [3. システム要件](#3-システム要件)
+- [4. インストール](#4-インストール)
+- [5. クイックスタート](#5-クイックスタート)
+- [6. 他の UI 版との違い](#6-他の-ui-版との違い)
+- [7. カスタマイズ](#7-カスタマイズ)
+- [8. ログ](#8-ログ)
+- [9. 未対応](#9-未対応)
+- [10. サンプルアプリケーション](#10-サンプルアプリケーション)
+- [11. ドキュメント](#11-ドキュメント)
+- [12. プロジェクト構成](#12-プロジェクト構成)
+- [13. テスト](#13-テスト)
+- [14. ライセンス](#14-ライセンス)
 
 ---
 
 ## 1. 概要
 
-画像を**文字認識し、その結果を画像の上の同じ位置へ重ねて表示**する WinUI 3 用のコントロールです。
-**認識の手順**（言語の選択・拡大・行の組み立て）は `EsUtil.Feature.TextRecognition.Core` の `TextRecognitionCore` が、
-**選択の範囲・描画計画**は同じアセンブリの `TextRecognitionPresenter` が単一所有します。
-本コントロールは**描画 API への写像と入力の転送だけ**を行います（判断・計算・文言を持ちません）。
+画像を**文字認識し、その結果を画像の上の同じ位置へ重ねて表示**する WinUI 3 版 のコントロールです。 **認識の手順**（言語の選択・拡大・行の組み立て）は `EsUtil.Feature.TextRecognition.Core` の `TextRecognitionCore` が、**選択の範囲・描画計画**は同じアセンブリの `TextRecognitionPresenter` が単一所有します。 本コントロールは**描画 API への写像と入力の転送だけ**を行います（判断・計算・文言を持ちません）。
 
 - **画像の位置以外を覆いません**（全面を半透明で覆うと画像が灰色になるため。 重ねるのは行の下地と文字だけです）。
 - **エンジンの実装を作りません**（`Factory`（`ITextRecognizerFactory`）をホストが渡します。 実装は `EsUtil.Feature.TextRecognition.Engines` の `TextRecognizerFactory` です）。
-- **マウスとキーをコントロールが受け取ります**（ドラッグとダブルクリックで文字を選び、選択ハイライト上の右クリックメニューとCtrl+Cで選択文字をコピーします）。 公開メソッド（`BeginSelection` / `ExtendSelection` / `SelectWordAt` / `CopySelectedTextAsync`）から操作することもできます。
-
----
+- **マウスとキーをコントロールが受け取ります**（ドラッグとダブルクリックで文字を選び、選択ハイライト上の右クリックメニューと Ctrl+C で選択文字をコピーします）。 公開メソッド（`BeginSelection` / `ExtendSelection` / `SelectWordAt` / `CopySelectedTextAsync`）から操作することもできます。
 
 ## 2. 機能一覧
 
@@ -43,27 +44,48 @@
 - **描画計画の表示**: `Plan`（`TextRecognitionDrawPlan`）の行の下地・選択・枠線・文字を表示します（**並べる順序は描画計画が定めます**）。
 - **外観の指定**: `Appearance`（`TextRecognitionAppearance`）で色・枠線の太さを指定します（既定は `TextRecognitionAppearance.Default`）。
 - **角丸ハイライトと透明度**: 認識ハイライトを角丸で描き、ハイライト色・テキスト色のアルファ値で透明度を指定します。
-- **文字の選択とコピー**: マウスのドラッグとダブルクリックで選び、複数行の選択にも対応し、Ctrl+Cまたは選択ハイライト上のコンテキストメニューの「コピー」で選択文字をコピーします。
-- **文字を読める形で置く**: 行の領域の内側へ、計画の `TextX` / `TextY` から描きます（位置はコアが実測して決めるため、UI 側で中央へ寄せません）。 コントロール自身が `ITextRecognitionTextMeasurer` を実装します（描画と同じ `TextBlock` で測るため、選択の範囲と文字が一致します）。 **文字の境界は「全体の幅 - 後ろ側の文字列の幅」で求めます**（1 文字ずつ測った幅の合計は、文字の間の詰め・空白の幅の差が積み上がり、選択の端が字の途中に落ちます。 実測 2026-12-09）。
+- **文字の選択とコピー**: マウスのドラッグとダブルクリックで選び、複数行の選択にも対応し、Ctrl+C または選択ハイライト上のコンテキストメニューの「コピー」で選択文字をコピーします。 **ドラッグ中は行の帯から外れても選択が付いてきます**（最も近い行へ寄せ、行の外へ出た X は端へ丸めます）。
+- **文字を読める形で置く**: 行の領域の内側へ、計画の `TextX` / `TextY` から描きます（位置はコアが実測して決めるため、UI 側で中央へ寄せません）。 コントロール自身が `ITextRecognitionTextMeasurer` を実装します（描画と同じ仕組みで測るため、選択の範囲と文字が一致します）。
 - **選択と文字列**: `Selection` / `BeginSelection` / `ExtendSelection` / `SelectWordAt` / `SelectAll` / `ClearSelection` と `GetText`（選択が無ければ全体）を持ちます。
 - **保存と読み込み**: `SaveForImage` / `TryLoadForImage`（`<画像名>.ocr.json`）。
 - **行が無ければ何もしない**: `Plan` が空の場合は描画しません。
 
+## 3. システム要件
+
+| 項目 | 内容 |
+| --- | --- |
+| 対象フレームワーク | `net10.0-windows10.0.17763.0` |
+| UI フレームワーク | WinUI 3（Windows App SDK 2.0.1 以降） |
+| 言語 | C# 14（.NET 10） |
+| Native AOT | 対応（`IsAotCompatible=true`） |
+
 ---
 
-## 3. 使い方
+## 4. インストール
+
+```xml
+<ProjectReference Include="..\..\..\EsUtil.Ui.WinUI3\TextRecognition\src\EsUtil.Ui.WinUI3.TextRecognition.csproj" />
+```
+
+必要な名前空間:
+
+```csharp
+using EsUtil.Feature.TextRecognition;          // TextRecognitionDocument など
+using EsUtil.Feature.TextRecognition.Engines;  // TextRecognizerFactory（エンジンの実装）
+using EsUtil.Ui.WinUI3.TextRecognition;
+```
+
+---
+
+## 5. クイックスタート
 
 エンジンの実装（`TextRecognizerFactory`）を作り、コントロールへ渡します。
 
 ```csharp
-using EsUtil.Feature.TextRecognition;
-using EsUtil.Feature.TextRecognition.Engines;
-using EsUtil.Ui.WinUI3.TextRecognition;
-
 // エンジンは 1 つだけ作って使い回す（優先順・フォールバックは EsUtil が持つ）
 var factory = new TextRecognizerFactory();
 var control = new TextRecognitionControl(factory);
-host.Children(control);   // 親の要素へ追加する
+Host.Children.Add(control);
 
 // 画像と、プレビュー内の画像の表示矩形を設定して認識する
 control.Source = image;
@@ -86,37 +108,86 @@ presenter.SetDocument(document);
 control.Plan = presenter.ResolveDrawPlan();
 ```
 
----
+## 6. 他の UI 版との違い
 
-## 4. 他の UI 版との違い
+4 つの UI 版で**同じ公開 API**（`Source` / `ImageDisplayRect` / `Engine` / `RecognizeAsync` / `Document` / `Selection` / `Plan` / `Appearance` / `GetText` ほか）を持ちます。
 
-4 つの UI 版で**同じ公開 API**（`Source` / `ImageDisplayRect` / `Engine` / `RecognizeAsync` / `Document` / `Selection` / `Plan` / `Appearance` / `GetText` ほか）を持ちます。 違いは描画 API と、画像を自分で描くか（WinForms は描く。 他はホストが描く）だけです。
+- 描画は WinUI 3 の描画 API（XAML の要素）で計画の矩形を塗り、文字を描きます（画像はホストが表示し、その上へ重ねます）。
+- 文字の実寸計測は `TextBlock` の実測で文字ごとの幅を測り、合計を実寸の幅へ合わせます（文字の境界は「全体の幅 - 後ろ側の文字列の幅」で求めます）。
 
----
+## 7. カスタマイズ
 
-## 5. テスト
+| 変える対象 | 入口 |
+| --- | --- |
+| 認識エンジン | `Engine`（`Auto` / 個別指定）と `Factory`（`ITextRecognizerFactory`。 実装はホストが渡す） |
+| 認識の対象の画像 | `Source` と `ImageDisplayRect`（画像の表示矩形。 DIP） |
+| 認識ハイライトの見た目 | `Appearance`（`TextRecognitionAppearance`。 ハイライト色・テキスト色・枠線色・余白・角丸・枠線の太さ） |
+| ログ | `Logger` と `LogPrefix`（既定 `[TextRecognition]`） |
 
-`tests/` の xUnit v3 + MTP で、実際に描いた画素を読み取って検証します（行の位置だけが塗られること・選択の色・文字が描かれること）。
+認識の手順・選択の規則・描画計画はコアが単一所有するため、差し替え点は上の入口だけです。
+
+## 8. ログ
+
+`Logger` へ `ILogger` を設定すると、認識の実行と結果を記録します（既定は出力なし。 コアへ同じ設定を伝えます）。
+
+| レベル | 記録する内容 |
+| --- | --- |
+| Error | 文字認識に失敗した |
+| Warning | 言語が無い・結果が得られない・エンジンで認識できない・結果を読み込めない |
+| Information | エンジンを利用できない |
+| Debug | 認識した・認識用の画像を準備した・エンジンを飛ばした・結果に文字が無い |
+
+接頭辞は `LogPrefix` で設定します。 ログ基盤（出力先・レベルの制御）はホストが所有します。 定義はコア（`EsUtil.Feature.TextRecognition.Core` の `TextRecognitionLogMessage`）が単一所有します。
+
+## 9. 未対応
+
+- 画像ビューアーの機能（パン・ズーム・回転）は持ちません（画像の表示はホストが行います。 WinForms 版を除く）。 認識結果の重ね表示に特化しています。
+- 認識エンジンの実装は含みません（ホストが `Factory` を渡します。 実装は `EsUtil.Feature.TextRecognition.OneOcr` / `EsUtil.Feature.TextRecognition.RapidOcr` / `EsUtil.Feature.TextRecognition.Engines` が持ちます）。
+
+制限事項の詳細は [`docs/SPEC_API.md`](docs/SPEC_API.md) を参照してください。
+
+## 10. サンプルアプリケーション
+
+`sample/` に動作確認用のサンプル アプリケーションがあります。 起動方法と確認項目は [`sample/README.md`](sample/README.md) を参照してください。
 
 ```powershell
-dotnet test --project EsUtil.Ui.WinUI3/TextRecognition/tests/EsUtil.Ui.WinUI3.TextRecognition.Tests.csproj
+dotnet run --project EsUtil.Ui.WinUI3/TextRecognition/sample/EsUtil.Ui.WinUI3.TextRecognition.Sample.csproj
 ```
 
----
-
-## 6. ドキュメント
+## 11. ドキュメント
 
 - [API リファレンス](docs/SPEC_API.md)
 - [システム仕様書](docs/SPEC_System.md)
 - [手動確認書](uitests/SPEC_ManualTest.md)
 - [文字認識の計算層と提示層](../../EsUtil/Feature.TextRecognition.Core/README.md)
 
----
+## 12. プロジェクト構成
 
-## 7. サンプル
+```text
+EsUtil.Ui.WinUI3/TextRecognition/
+├── src/                                              # UI 層（要素の組み立てと入力の転送）
+│   ├── EsUtil.Ui.WinUI3.TextRecognition.csproj                  # 独立プロジェクト（Feature.TextRecognition.Core と Platform.Core を参照）
+│   ├── TextRecognitionControl.cs                     # 公開 API・描画・入力の配線
+│   ├── TextRecognitionShapePlan.cs                   # 計画から XAML の要素の並びを解決する（internal）
+│   ├── TextRecognitionShape.cs                       # 要素 1 つ分（internal）
+│   ├── TextRecognitionShapeKind.cs                   # 要素の種類（internal）
+│   ├── TextRecognitionTextMeasurer.cs                # 文字の実寸計測（internal）
+├── docs/                                             # SPEC_API.md / SPEC_System.md
+├── sample/                                           # サンプルアプリ（sample/README.md 参照）
+tests/                                              # 単体テスト（XAML ランタイム不要の範囲。 要素の並びの解決を検証）
+└── uitests/                                          # 手動確認書（SPEC_ManualTest.md）
+```
 
-動作確認用のサンプルは `sample/` にあります（サンプル共通の `SampleKit` を使う）。 確認の項目は [`uitests/SPEC_ManualTest.md`](uitests/SPEC_ManualTest.md) が所有します。
+## 13. テスト
 
-## 8. ライセンス
+`tests/`（xUnit v3 + MTP）で、計画から要素の並びを解決する `TextRecognitionShapePlan` を検証します（XAML の実行環境を要する描画は `uitests/SPEC_ManualTest.md` で確認します）。
+
+```powershell
+dotnet test --project EsUtil.Ui.WinUI3/TextRecognition/tests/EsUtil.Ui.WinUI3.TextRecognition.Tests.csproj
+```
+
+実行手順と合否基準は [検証規約](../../.github/検証規約.md) が定めます。
+
+## 14. ライセンス
 
 [MIT License](LICENSE)

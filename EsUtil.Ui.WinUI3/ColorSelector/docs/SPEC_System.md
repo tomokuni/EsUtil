@@ -31,15 +31,18 @@ WinUI 3 の要素だけで色選択の UI を組み立て、**色名・色文字
 
 ```mermaid
 graph TD
-  UI["ColorSelectorControl（WinUI 3）"] --> Core["Palette（Platform.Core）"]
+  UI["ColorSelectorControl（WinUI 3）"] --> FC["EsUtil.Feature.ColorSelector.Core（一覧の構成・表示テキスト・レイアウト計算）"]
+  UI --> Core["Palette（Platform.Core）"]
   UI --> Win["WinUI の要素（ComboBox / ListView / Grid / Popup / ColorPicker）"]
+  FC --> Core
   Core --> Names["ColorNames（Windows 標準の色名）"]
   Core --> Str["ColorString（解析・整形）"]
   Core --> Val["ColorValidation（妥当性）"]
 ```
 
-- **UI 層が持つもの**: 標準のコンボボックスの入力の扱い、**入力欄の左の現在色の四角**（「■ + 色名」）と文字の位置、タブ付きの Popup の開閉、タブの構築（一覧 / 格子 / カラーピッカー）、カスタム タブの色名の表示、ツールチップ（`ToolTipService`）、`SelectedColorChanged` / `ColorApplied` の発火、タブの設定タブと `Tag` ごとの共有設定の購読。
-- **コアが持つもの**: 受理する入力、保存値と表示の形式（`ColorTextFormat`）、色名の表、並び順、妥当性の判定、タブの表示・非表示と並び順の利用者設定（`ColorSelectorTabSettings`）と `Tag` ごとの共有（`ColorSelectorTabSettingsStore`）。
+- **UI 層が持つもの**: 標準のコンボボックスの入力の扱い、**入力欄の左の現在色の四角**（「■ + 色名」）と文字の位置、タブ付きの Popup の開閉、タブの構築（一覧 / 格子 / カラーピッカー）、カスタム タブの色名の表示、ツールチップ（`ToolTipService`）、テーマの色の解決（テーマ資源と `SystemAccentColor`）、`SelectedColorChanged` / `ColorApplied` の発火、タブの設定タブと `Tag` ごとの共有設定の購読。
+- **`EsUtil.Feature.ColorSelector.Core` が持つもの**: 一覧のタブ構成（`ColorSelectorPresenter.CreateTabs`）、表示テキストとツールチップの整形、入力の評価（`EvaluateInput`）、適用の計画（`PlanItemSelection` / `PlanPickerRealtimeSelection`）、一覧の幅の計算（`ColorSelectorLayoutMath.ResolvePopupWidth`）、タブの表示・非表示と並び順の利用者設定（`ColorSelectorTabSettings`）と `Tag` ごとの共有（`ColorSelectorTabSettingsStore`）。
+- **`EsUtil.Platform.Core` が持つもの**: 受理する入力、保存値と表示の形式（`ColorTextFormat`）、色名の表、並び順、妥当性の判定。
 
 ## 4. 例外処理ポリシー
 
@@ -50,12 +53,12 @@ graph TD
 | 型 | 役割 |
 | --- | --- |
 | `ColorSelectorControl` | 公開 API。 標準のコンボボックス（編集可）の入力・タブ付きの一覧・カラーピッカーの 3 経路を `SelectedColor` へ集約する（一覧は `Popup`）。 展開時に標準の一覧を閉じてから `CreateTabs` でタブを作り、項目は表示領域だけを渡す。 代表色・色名・Picker は項目とタブ定義をコントロール間で共有し、カスタム タブだけをコントロールごとの設定から作る。 入力欄の左には**現在色の四角**を重ね、一覧・カラーピッカーで確定すると `ColorApplied` を発火する |
-| `ColorApplyPlan` | 一覧・カラーピッカーで色を確定したときの適用の計画（適用する値・テーマの色の識別子・確定を通知するか）。 2 経路が同じ計画を使うため、「同じ色を選び直したときも通知する」規則が片方だけ欠けない |
+| `ColorSelectorApplyPlan`（コア） | 一覧・カラーピッカーで色を確定したときの適用の計画（適用する値・テーマの色の識別子・確定を通知するか）。 2 経路が同じ計画を使うため、「同じ色を選び直したときも通知する」規則が片方だけ欠けない |
 | `ColorSelectorCustomTab` / `ColorSelectorCustomColor` | 公開の入力型。 利用者が用途ごとのタブ（題名と色の並び、色名付きの一覧（`Columns = 0` かつ `Rows` なし） / 指定した列数の格子（`Columns >= 1`） / 行ごとの色（`Rows`。 ジャグ配列で行ごとに改行し、列数は最も長い行に合わせる））を足すために使う |
-| `ColorSelectorItem` | 一覧の 1 件（表示名・適用値・分類・テーマの色の識別子） |
-| `ColorSelectorCategory` | 一覧の項目の分類（`Theme` / `Named` / `Custom`） |
-| `ColorSelectorTabSpec` | 一覧の 1 タブ（題名・識別子・■ の列数・項目・カラーピッカーかどうか・行ごとの項目 `Rows`。 `IsList` は `Columns <= 0`。 `HasRows` / `GridColumns` / `GridRows` が格子の並びを決める）。 表示の設定と中身から作り、空のタブは作らない |
-| `LogMessage` | 変更の記録（`設定: <設定名> <旧> → <新>`） |
+| `ColorSelectorItem`（コア） | 一覧の 1 件（表示名・適用値・分類・テーマの色の識別子） |
+| `ColorSelectorCategory`（コア） | 一覧の項目の分類（`Representative` / `Theme` / `Named` / `Custom`） |
+| `ColorSelectorTabSpec`（コア） | 一覧の 1 タブ（題名・識別子・■ の列数・項目・カラーピッカーかどうか・行ごとの項目 `Rows`。 `IsList` は `Columns <= 0`。 `HasRows` / `GridColumns` / `GridRows` が格子の並びを決める）。 表示の設定と中身から作り、空のタブは作らない |
+| `ColorSelectorLogMessage`（内部・`Logging/`） | 変更の記録（`設定: <設定名> <旧> → <新>`）。 `LoggerMessage` ソース生成によるログ定義 |
 
 ### 5.1 入力欄（標準のコンボボックス + 現在色の四角）
 
@@ -83,4 +86,4 @@ graph TD
 
 ## 6. 依存関係
 
-`EsUtil.Platform.Core` と Windows App SDK、ログ抽象だけを参照します（参照の許可範囲は [`依存関係.md`](../../../.github/依存関係.md)）。
+`EsUtil.Feature.ColorSelector.Core`・`EsUtil.Platform.Core` と Windows App SDK、ログ抽象だけを参照します（参照の許可範囲は [`依存関係.md`](../../../.github/依存関係.md)）。

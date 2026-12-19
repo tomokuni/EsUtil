@@ -38,6 +38,8 @@
   - [7.6 nudge の終了](#76-nudge-の終了)
 - [8. ポインター操作](#8-ポインター操作)
 - [9. 制約事項](#9-制約事項)
+- [10. 前提条件（座標系・単位）](#10-前提条件座標系単位)
+- [11. 使用例](#11-使用例)
 
 ---
 
@@ -233,7 +235,7 @@ control.ClearSelection();           // 状態と nudge の初期化
 安全域への補正は**コアの設定型の生成時**に適用されます（設定の経路によらず範囲内の値だけが保持され、UI 側に補正の登録は不要です）。
 
 `Options` は変更時に即時反映されます（`AffectsRender` による再描画 + コア（ファサード）への伝搬）。
-色は外観（`Appearance` の `MarqueeAppearance`）が単一所有し、UI 非依存の `System.Drawing.Color` で保持します（Avalonia 型からの変換は `Internal/` の `ToDrawingColor()`。 描画時に Avalonia の色型へ変換します）。 **描くかどうかは色のアルファではなく外観の明示フラグ（`ShowOuterMask` / `ShowBorder` / `ShowInnerMask`）が決めます**。
+色は外観（`Appearance` の `MarqueeAppearance`）が単一所有し、UI 非依存の `System.Drawing.Color` で保持します（Avalonia 型からの変換は `EsUtil.Ui.AvaloniaUI.Interop` の `ToDrawingColor()`。 描画時に Avalonia の色型へ変換します）。 **描くかどうかは色のアルファではなく外観の明示フラグ（`ShowOuterMask` / `ShowBorder` / `ShowInnerMask`）が決めます**。
 一部の項目だけを変える場合は `MarqueeOptions.Default with { ... }` / `MarqueeAppearance.Default with { ... }` で指定します（指定しない項目は既定値を保つ）。 フォントサイズは外観の生成時に 6〜48 へ補正されます。
 
 `MarqueeAppearance` の項目（既定値は本型が単一所有する。 すべて `init` のみで不変）:
@@ -486,3 +488,24 @@ nudge 中は OS カーソルを非表示にし、十字マーカーを追従位�
 - 既定のカーソルサービスは Windows 実装（`WinCursorService`）です。 他プラットフォームでは `ICursorService` を注入してください。
 - リサイズハンドル（8 方向）でマウス Down すると、ポインタ（OS カーソル）がハンドル点へスナップされます（ポインタと矩形の角を一体にするため）。 ルーペ中心はこのマウスダウンでは更新せず、次のポインター移動で通知します。 移動（Move）の Down ではスナップされません。
 - nudge 中のカーソル移動は OS カーソル位置を変更します。
+
+## 10. 前提条件（座標系・単位）
+
+- 対象フレームワークは `net10.0-windows10.0.17763.0` です。
+- 対象座標は対象の 1 ピクセル、表示・入力・描画は DIP です（§6）。
+- 座標変換ポート（`ICoordTransform`）はホストが `SetCoordTransform` で設定します。
+
+## 11. 使用例
+
+```csharp
+using EsUtil.Feature.Marquee;
+using EsUtil.Ui.AvaloniaUI.Marquee;
+
+var marquee = new MarqueeControl
+{
+    Options = MarqueeOptions.Default,
+    Appearance = MarqueeAppearance.Default,
+};
+marquee.SetCoordTransform(coordTransform);
+panel.Children.Add(marquee);
+```

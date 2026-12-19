@@ -36,17 +36,17 @@
 | `TabOrder` | `IReadOnlyList<string>` | 空 | API が指定するタブの**基準の並び順**（タブの識別子は `ColorSelectorTabKeys`。 カスタム タブは `ColorSelectorTabKeys.Custom(title)`）。 指定しなかったタブは既定の順序のまま末尾へ置く。 利用者が設定タブで並べ替えた共有設定がある場合は利用者の並びを優先する。 表示・非表示は変えない |
 | `ShowSettingsTab` | `bool` | `true` | タブの行の右端に設定タブ（歯車ボタン）を表示するか。 false の場合は歯車ボタンを出さず、利用者は設定タブを開けない（タブの幅の計算からも歯車ボタンの幅を除く） |
 | `AllowTabReorder` | `bool` | `true` | 設定タブで行の左端のつまみのドラッグによる並べ替えを許可するか。 false の場合はつまみを出さず、チェック ボックスによる表示・非表示の切り替えだけを使える |
-| `ShowThemeColors` | `bool` | `true`（取得または設定） | 一覧の先頭に **UI のテーマの色をすべて**並べる（共通の 20 色を「テーマ: 背景 / レイヤー / カード / コントロールの背景 / コントロールの枠線 / 区切り線 / 文字 / 副次テキスト / 無効の文字 / 無効の背景 / アクセント / アクセント（淡）/ アクセント（濃）/ アクセント文字 / アクセント上の文字 / 選択の背景 / ホバーの背景 / 押下の背景 / フォーカス / エラー」の順に並べ、その UI にしか無い色（三次テキスト・成功・注意・スクロール バーなど）を後ろへ足す）。 値は一覧を作り直すたびにテーマ資源と `SystemAccentColor` から解決する |
+| `ShowThemeColors` | `bool` | `true`（取得または設定） | 一覧の先頭に **UI のテーマの色をすべて**並べる（共通の 20 色を「背景 / レイヤー / カード / コントロールの背景 / コントロールの枠線 / 区切り線 / 文字 / 副次テキスト / 無効の文字 / 無効の背景 / アクセント / アクセント（淡）/ アクセント（濃）/ アクセント文字 / アクセント上の文字 / 選択の背景 / ホバーの背景 / 押下の背景 / フォーカス / エラー」の順に並べ、その UI にしか無い色（三次テキスト・成功・注意・スクロール バーなど）を後ろへ足す）。 値は一覧を作り直すたびにテーマ資源と `SystemAccentColor` から解決する |
 | `ShowCustomTabs` | `bool` | `true` | カスタム タブを表示するか（`CustomTabs` が空のときは表示しない） |
-| `ShowThemeColorTab` | `bool` | `true` | 一覧の「テーマカラー」タブを表示するか（中身が無いときは表示しない） |
+| `ShowThemeColorTab` | `bool` | `true` | 一覧の「テーマ」タブを表示するか（中身が無いときは表示しない） |
 | `ShowNamedColorTab` | `bool` | `true` | 一覧の「色名」タブを表示するか |
 | `ShowPickerTab` | `bool` | `true` | 一覧の「Picker」タブを表示するか（一覧を閉じ、カラーピッカーを別ポップアップへ表示する） |
-| `ShowRepresentativeTab` | `bool` | `true` | 一覧の「代表色」タブを表示するか |
+| `ShowRepresentativeTab` | `bool` | `true` | 一覧の「代表」タブを表示するか |
 | `RepresentativeViewMode` | `ColorSelectorViewMode` | `SwatchGrid` | 代表色タブを「リスト表示」または「タイル表示」で表示するか。 タイル表示は色相の系統ごとの行（無彩色 8 色、赤 → 橙 → 茶 → ベージュ → 黄 → 黄緑 → 緑 → 青緑 → 水色 → 青 → 藍 → 紫 → 桃の 13 系統 × 8 色）で改行し、列数は固定しない（行は `RepresentativeColorPalette.Rows` が単一所有する） |
 | `NamedViewMode` | `ColorSelectorViewMode` | `List` | 色名タブを「リスト表示」または「タイル表示」で表示するか |
 | `ShowTabTitles` | `bool` | `true` | タブが **1 つだけ**のときに題名の行を出すか。 2 つ以上あるときは切り替えに必要なので常に出す |
 | `CustomTabs` | `IReadOnlyList<ColorSelectorCustomTab>` | 空 | 一覧へ追加する「カスタム」タブ（題名 + 色名/色コードの並び + ■ の列数）。 複数指定できる。 `Colors` が空のタブは表示しない。 **列数 0（`Rows` なし）は色名付きの一覧、1 以上は ■ だけをその列数で並べる格子、`Rows`（1 要素が 1 行のジャグ配列）があるときは行ごとに改行する格子（列数は最も長い行に合わせる）**。 `Rows` は `Rows` プロパティ（または `new ColorSelectorCustomTab(title, rows)`）で渡す |
-| `TextFormat` | `ColorTextFormat`（コア） | `NameWithAlpha` | **入力欄**の表記（`NameWithAlpha` = `{色名}+{%}` / `HexCode` = `#AARRGGBB`）。 色名は表示中のタブを左から順に探し、最初に一致した 1 つの色名だけを表示する（不透明度があるときは `+{n}%`）。 一覧の項目は常に色名。 一覧・格子の各色のツールチップは `#AARRGGBB （表示色名+n%）`（そのタブで定義されている色名、不透明度 100% では `+n%` を省略）、入力欄のツールチップは同じ表記で、同じカラーコードを定義する複数のタブの表示色名を 「, 」区切りで列挙する。 テーマの色を選んでいる間は入力欄が `テーマ: <識別子>` になる |
+| `TextFormat` | `ColorTextFormat`（コア） | `NameWithAlpha` | **入力欄**の表記（`NameWithAlpha` = `{色名}+{%}` / `HexCode` = `#AARRGGBB`）。 色名は表示中のタブを左から順に探し、最初に一致した 1 つの色名だけを表示する（不透明度があるときは `+{n}%`）。 一覧の項目は常に色名。 一覧・格子の各色のツールチップは `#AARRGGBB （表示色名+n%）`（そのタブで定義されている色名、不透明度 100% では `+n%` を省略）、入力欄のツールチップは同じ表記で、同じカラーコードを定義する複数のタブの表示色名を 「, 」区切りで列挙する。 テーマの色を選んでいる間は入力欄が識別子（例: `背景`）になる |
 | `TextFontSize` | `double` | `NaN`（テーマの既定） | 入力欄の文字サイズ（DIP） |
 | `HighlightBorderOnError` | `bool` | `false` | 現在の入力が無効な間、外周の枠線を赤にする（既定は無効） |
 | `HasValidationError` | `bool`（取得のみ） | `false` | 現在の入力が無効か |
@@ -74,10 +74,10 @@
 | `ColorSelectorControl` | public | 色を選ぶコントロール（基底は `Microsoft.UI.Xaml.Controls.UserControl`。 中身は標準のコンボボックス + 現在色の四角） |
 | `ColorSelectorCustomTab` | public | 一覧へ追加するタブ（`Title` + `Colors` + `Columns`、または `Title` + `Rows`（行ごとの色のジャグ配列））。 `IsList` は `Columns <= 0` かつ `Rows` が空。 `Rows` があれば行ごとに改行して格子で並べる（列数は最も長い行に合わせる）。 `Colors` が空のタブは表示しない |
 | `ColorSelectorCustomColor` | public | カスタム タブの 1 色（`Name` + `Value`）。 `Value` は色名または `#AARRGGBB` |
-| `ColorSelectorItem` | internal | 一覧の 1 件（表示名・適用値・分類・テーマの色の識別子） |
-| `ColorSelectorCategory` | internal | 一覧の項目の分類（`Theme` / `Named` / `Custom`） |
-| `ColorSelectorTabSpec` | internal | 一覧の 1 タブ（題名・識別子・■ の列数・並べる項目・カラーピッカーかどうか・行ごとの項目 `Rows`。 `IsList` は `Columns <= 0`。 `HasRows` / `GridColumns` / `GridRows` が格子の並びを決める）。 表示の設定と中身から作り、空のタブは作らない |
-| `ColorApplyPlan` | internal | 一覧・カラーピッカーで色を確定したときの適用の計画（適用する値・テーマの色の識別子・確定を通知するか） |
+| `ColorSelectorItem` | public（コア） | 一覧の 1 件（表示名・適用値・分類・テーマの色の識別子）。 `ToolTipText` は `#AARRGGBB （表示色名+n%）` のツールチップ表記を返す。 定義は `EsUtil.Feature.ColorSelector`（`EsUtil.Feature.ColorSelector.Core` パッケージ） |
+| `ColorSelectorCategory` | public（コア） | 一覧の項目の分類（`Representative` / `Theme` / `Named` / `Custom`）。 定義は `EsUtil.Feature.ColorSelector` |
+| `ColorSelectorTabSpec` | public（コア） | 一覧の 1 タブ（題名・識別子・■ の列数・並べる項目・カラーピッカーかどうか・行ごとの項目 `Rows`。 `IsList` は `Columns <= 0`。 `HasRows` / `GridColumns` / `GridRows` が格子の並びを決める）。 定義は `EsUtil.Feature.ColorSelector` |
+| `ColorSelectorApplyPlan` | public（コア） | 一覧・カラーピッカーで色を確定したときの適用の計画（適用する値・テーマの色の識別子・確定を通知するか）。 定義は `EsUtil.Feature.ColorSelector` |
 
 ## 3. 使用例
 

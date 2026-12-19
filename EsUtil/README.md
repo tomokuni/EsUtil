@@ -80,7 +80,7 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 
 アセンブリ参照の向きは `UI → 提示層（Presenter）→ Core` です（提示層は Core の幾何（`XxxGeometry`）を使うので Core を参照する）。 **逆向きの参照はありません**。
 
-**コントロールを差し替えるには**: 描画計画の構成を変える場合は `XxxPresenter` を継承して `ResolveDrawPlan` を上書きする（または `XxxPresenter` を継承した別の型を作る）。 見た目だけを変える場合は外観（`XxxAppearance`）を差し替える。 コアの公開 API だけで描画計画を組み立てられるため、`XxxPresenter` を使わない独自実装も可能です。
+**コントロールを差し替えるには**: 描画計画の構成を変える場合は、それぞれの差し替え点を使います（`ThumbnailPresenter` は派生して `ResolveDrawPlan` を上書きできます。 `LoupeControl` / `MarqueeControl` は `DrawPlanResolver` で計画を差し替えられます。 `LoupePresenter` / `MarqueePresenter` / `TextRecognitionPresenter` は `sealed`、`ColorSelectorPresenter` は `static` のため派生できません）。 見た目だけを変える場合は外観（`XxxAppearance`）を差し替える。 コアの公開 API だけで描画計画を組み立てられるため、`XxxPresenter` を使わない独自実装も可能です。
 
 ## 5. UI 層が受け取る画像
 
@@ -116,8 +116,6 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | --- | --- | --- |
 | 複数列の配置（最大列高さの最小化） | `EsUtil.Feature.ColumnPacking.Core` | `EsUtil.Ui.AvaloniaUI.ColumnPacking` / `EsUtil.Ui.MewUI.ColumnPacking` / `EsUtil.Ui.WinUI3.ColumnPacking` |
 | 全角・半角・かなの変換 | `EsUtil.Feature.ZenHan.Core` | なし（UI を持たない） |
-| 文字認識（OCR） | `EsUtil.Feature.TextRecognition.Core` / `EsUtil.Feature.TextRecognition.Engines` / `EsUtil.Feature.TextRecognition.OneOcr` / `EsUtil.Feature.TextRecognition.RapidOcr` | AvaloniaUI / MewUI / WinUI3 / WinForms（`EsUtil.Ui.<UI>.TextRecognition` の `TextRecognitionControl`） |
-| 書式付きの文字列（書式・折り返し・行と文字位置の対応・本文の編集状態） | `EsUtil.Feature.StyledText.Core` | なし（UI を持たない。 注釈の本文が使う） |
 
 **コントロール化を前提とした処理は UI が持ちます**: ホイール操作（どの入力がズーム・パンかを決める）・ビューポートの変化の追従・組み込み先の概念は、コントロールを何かへ組み込んで初めて必要になるためです。
 
@@ -132,7 +130,7 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | ColorSelector | [`EsUtil.Feature.ColorSelector.Core`](../EsUtil/Feature.ColorSelector.Core/README.md)（[API](../EsUtil/Feature.ColorSelector.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.ColorSelector.Core/docs/SPEC_System.md)） |
 | ColumnPacking | [`EsUtil.Feature.ColumnPacking.Core`](../EsUtil/Feature.ColumnPacking.Core/README.md)（Core のみ） |
 | ZenHan | [`EsUtil.Feature.ZenHan.Core`](../EsUtil/Feature.ZenHan.Core/README.md)（Core のみ） |
-| Text | [`EsUtil.Feature.StyledText.Core`](../EsUtil/Feature.StyledText.Core/README.md)（Core のみ） |
+| StyledText | [`EsUtil.Feature.StyledText.Core`](../EsUtil/Feature.StyledText.Core/README.md)（Core + Presenter） |
 | TextRecognition | [`EsUtil.Feature.TextRecognition.Core`](../EsUtil/Feature.TextRecognition.Core/README.md)（[API](../EsUtil/Feature.TextRecognition.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.TextRecognition.Core/docs/SPEC_System.md)） / [`EsUtil.Feature.TextRecognition.Engines`](../EsUtil/Feature.TextRecognition.Engines/README.md) / [`EsUtil.Feature.TextRecognition.OneOcr`](../EsUtil/Feature.TextRecognition.OneOcr/README.md) / [`EsUtil.Feature.TextRecognition.RapidOcr`](../EsUtil/Feature.TextRecognition.RapidOcr/README.md) / [`EsUtil.Ui.AvaloniaUI.TextRecognition`](../EsUtil.Ui.AvaloniaUI/TextRecognition/README.md)（認識と結果の重ね表示） |
 
 UI 層は [`EsUtil.Ui.AvaloniaUI.ColorSelector`](../EsUtil.Ui.AvaloniaUI/ColorSelector/README.md) / [`EsUtil.Ui.MewUI.ColorSelector`](../EsUtil.Ui.MewUI/ColorSelector/README.md) / [`EsUtil.Ui.WinUI3.ColorSelector`](../EsUtil.Ui.WinUI3/ColorSelector/README.md) /

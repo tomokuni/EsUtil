@@ -133,7 +133,7 @@ Loupe.Rendered += (_, e) =>
 | 4 | 枠線 | 四辺（`Appearance.BorderThickness` の太さ） |
 | 5 | 中心座標ラベル | **描画面へ描く**（背景の角丸矩形 + 文字）。 常に最上位 |
 
-中心座標ラベルは、文言と基準点を提示層（`LoupePresenter`）が、体裁（フォントサイズ・色・角丸・内側余白）を外観（`LoupeAppearance`）が単一所有し、実寸の測定は WinUI 3 のテキスト エンジン（`LoupeTextMeasure`。 内部）が担います（表示する要素と同じエンジンで測るため、背景と文字の大きさが必ず一致します）。 配置指示（`LoupeLabelPlacement`）の寸法は DIP であるため、描画時にスケーリング係数を掛けて物理ピクセルへ換算します。
+中心座標ラベルは、文言と基準点を提示層（`LoupePresenter`）が、体裁（フォントサイズ・色・角丸・内側余白）を外観（`LoupeAppearance`）が単一所有し、実寸の測定は WinUI 3 のテキスト エンジン（`TextMeasure`。 `EsUtil.Ui.WinUI3.Interop`）が担います（表示する要素と同じエンジンで測るため、背景と文字の大きさが必ず一致します）。 配置指示（`LoupeLabelPlacement`）の寸法は DIP であるため、描画時にスケーリング係数を掛けて物理ピクセルへ換算します。
 
 ### 3.2 サイズの決定
 

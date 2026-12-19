@@ -68,7 +68,7 @@ sequenceDiagram
     participant D as MarqueeDrawPlan（本層）
     participant H as ホスト
 
-    UI->>P: Press / Move / Release / HandleKeyDown（対象座標）
+    UI->>P: HandlePointerPressed / HandlePointerMoved / HandlePointerReleased / HandleKeyDown（対象座標）
     P->>M: 入力の転送
     M-->>P: 効果（IMarqueeEffects 経由）・通知
     P-->>UI: Subscribe の購読者へ通知
@@ -184,7 +184,7 @@ dotnet test --project EsUtil/Feature.Marquee.Core/tests/EsUtil.Feature.Marquee.C
 | 生成（提示層） | コンストラクターでの注入、または `Logger` の初回設定（本層の生成を 1 度だけ） | Debug |
 | 低頻度 | 本層が所有する設定の変更（外観・表示スケーリング係数。 **変化した項目だけ**） | Information |
 
-**出力しないもの**: 毎フレーム呼ばれる解決メソッド（`ResolveDrawPlan`）と、マウス移動のたびに呼ばれる入力通知（`Move`）。
+**出力しないもの**: 毎フレーム呼ばれる解決メソッド（`ResolveDrawPlan`）と、マウス移動のたびに呼ばれる入力通知（`HandlePointerMoved`）。
 
 - **変化した項目だけ**を出力します（外観の再適用でログが溢れないため）。
 - コアが所有する設定（`MarqueeOptions`・倍率・ハイライト矩形）の**値の変更**はコアが記録します（本層は重複して記録しません）。

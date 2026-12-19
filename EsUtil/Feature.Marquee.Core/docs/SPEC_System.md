@@ -69,7 +69,7 @@ sequenceDiagram
     participant P as 描画層（本コアを参照する上位の層）
     participant H as ホスト
 
-    UI->>M: Press / Move / Release / HandleKeyDown（対象座標）
+    UI->>M: HandlePointerPressed / HandlePointerMoved / HandlePointerReleased / HandleKeyDown（対象座標）
     M->>S: 入力の解釈を委譲
     S->>S: 状態遷移の判断（スナップ・クリック・nudge・最小サイズ）
     S-->>M: MarqueeFeedback（効果）
@@ -90,14 +90,14 @@ sequenceDiagram
 ```mermaid
 stateDiagram-v2
     [*] --> NoSelection
-    NoSelection --> Dragging: Press（ハンドル外）
-    Dragging --> Selected: Release（最小サイズ以上）
-    Dragging --> NoSelection: Release（最小サイズ未満＝キャンセル）
+    NoSelection --> Dragging: HandlePointerPressed（ハンドル外）
+    Dragging --> Selected: HandlePointerReleased（最小サイズ以上）
+    Dragging --> NoSelection: HandlePointerReleased（最小サイズ未満＝キャンセル）
     NoSelection --> StartPointNudging: HandleKeyDown（矢印）
     Dragging --> DraggingNudging: HandleKeyDown（矢印）
     Selected --> SelectedNudging: HandleKeyDown（矢印）
-    StartPointNudging --> NoSelection: EndNudge / Press / Reset
-    DraggingNudging --> Dragging: EndNudge / Press / Reset
+    StartPointNudging --> NoSelection: EndNudge / HandlePointerPressed / Reset
+    DraggingNudging --> Dragging: EndNudge / HandlePointerPressed / Reset
     SelectedNudging --> Selected: EndNudge
     Selected --> NoSelection: RequestConfirm / RequestCancel / Reset
 ```
@@ -161,7 +161,7 @@ stateDiagram-v2
 | --- | --- |
 | UI 初期化不要 | ヘッドレス実行を必要としないため `[Fact]` / `[Theory]` で並列実行する |
 | 単位 | 純粋計算（`MarqueeSelection`）・状態機械・ファサード・幾何の解決・`MarqueeRenderRequest` |
-| 配置 | **ソースのフォルダを鏡映**する（`tests/Contract` / `tests/Drawing` / `tests/Interaction` / `tests/Logging` / `tests/Selection` / `tests/Setting`。 ファサードの partial のテストはルート） |
+| 配置 | **ソースのフォルダを鏡映**する（`tests/Core/Contract` / `tests/Core/Interaction` / `tests/Core/Selection` / `tests/Logging`。 ファサードの partial のテストはルート） |
 | 件数 | `dotnet test <csproj> --list-tests` のクラス別集計で確認する（`dotnet test` の出力は行が折り返され、並列実行では行が混ざるため、行単位で対応付けてはいけない） |
 
 ```powershell
@@ -202,7 +202,7 @@ dotnet test --project EsUtil/Feature.Marquee.Core/tests/EsUtil.Feature.Marquee.C
 | 設定の変更 | `Options` の変更（変化した項目だけ）・`ClientToSourceScaling` の変更・`SetCoordTransform` の呼び出し | Information |
 | 高頻度 | `HighlightSourceRect` の変更（ホバーのたびに変わりうる） | Trace |
 
-**出力しないもの**: 毎フレーム呼ばれる解決メソッド（`CreateRequest` / `ResolveGeometry`）と、マウス移動のたびに呼ばれる入力通知（`Move`）。
+**出力しないもの**: 毎フレーム呼ばれる解決メソッド（`CreateRequest` / `ResolveGeometry`）と、マウス移動のたびに呼ばれる入力通知（`HandlePointerMoved`）。
 
 `Options` の変更では `HandleSize` / `HandleBorderThickness` / `MarkerLength` / `HandleHitRadius` / `MinSelectionSize` / `ClampToSourceBounds` のうち**変化した項目だけ**を出力します。
 

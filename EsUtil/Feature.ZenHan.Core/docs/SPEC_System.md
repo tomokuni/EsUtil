@@ -89,10 +89,12 @@ EsUtil/Feature.ZenHan.Core/
 │   ├── ZenHanConverterExtensions.cs
 │   ├── ConvertPairs.cs
 │   ├── EntryRecord.cs
-│   ├── Helper.cs
 │   ├── Generated.cs（T4 の生成物。 コミットする）
 │   ├── Generated.tt
-│   └── ConvertDefine.csv
+│   ├── ConvertDefine.csv
+│   └── Core/
+│       └── Internal/
+│           └── Helper.cs
 └── tests/
 ```
 
@@ -102,7 +104,7 @@ EsUtil/Feature.ZenHan.Core/
 | 拡張メンバー | `EsUtil/Feature.ZenHan.Core/src/ZenHanConverterExtensions.cs` | 文字列のインスタンス メソッドとして呼ぶ入口 |
 | 変換ペア | `EsUtil/Feature.ZenHan.Core/src/ConvertPairs.cs` | 組の保持・連結・連鎖・置換（キャッシュ付き） |
 | 定義 | `EsUtil/Feature.ZenHan.Core/src/EntryRecord.cs` | 1 件分の定義・キーによる取得・キャッシュ |
-| 補助 | `EsUtil/Feature.ZenHan.Core/src/Helper.cs` | `U+XXXX` 表記の復号（内部） |
+| 補助 | `EsUtil/Feature.ZenHan.Core/src/Core/Internal/Helper.cs` | `U+XXXX` 表記の復号（内部） |
 | 生成物 | `EsUtil/Feature.ZenHan.Core/src/Generated.cs` | CSV から生成した定義の一覧と集まり |
 | 定義のデータ | `EsUtil/Feature.ZenHan.Core/src/ConvertDefine.csv` | 変換の定義（単一所有） |
 

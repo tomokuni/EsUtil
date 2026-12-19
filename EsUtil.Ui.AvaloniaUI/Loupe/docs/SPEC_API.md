@@ -43,6 +43,8 @@
 - [9. 推奨使用パターン](#9-推奨使用パターン)
 - [10. 制約事項](#10-制約事項)
 - [11. サンプルアプリケーション](#11-サンプルアプリケーション)
+- [12. 前提条件（座標系・単位）](#12-前提条件座標系単位)
+- [13. 使用例](#13-使用例)
 
 ---
 
@@ -596,3 +598,27 @@ dotnet run --project EsUtil.Ui.AvaloniaUI/Loupe/sample/EsUtil.Ui.AvaloniaUI.Loup
 - 外観（`Appearance`）と描画計画（`DrawPlanResolver`）による見た目の差し替え（`sample/Presentation/`。 格子線と四隅の鉤の例）
 - `IsVisible`、`RefreshPosition()`、`InvalidateRender()`
 - `Logger`（描画エラーの通知先 ILogger 設定例）
+
+## 12. 前提条件（座標系・単位）
+
+- 対象フレームワークは `net10.0-windows10.0.17763.0` です。
+- 拡大元の画像はコアの `EsReadOnlyBitmap` で渡します。
+- 座標（`CenterPoint` など）は元画像の物理ピクセル、表示サイズ・位置は DIP です。
+
+## 13. 使用例
+
+```csharp
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Feature.Loupe;
+using EsUtil.Ui.AvaloniaUI.Loupe;
+
+var loupe = new LoupeControl
+{
+    Source = source,                 // EsReadOnlyBitmap
+    CenterPoint = new EsPoint(320, 240),
+    Options = LoupeOptions.Default,
+    Appearance = LoupeAppearance.Default,
+};
+loupe.Rendered += (_, e) => DrawOverlay(e.Context, e.Content);
+panel.Children.Add(loupe);
+```

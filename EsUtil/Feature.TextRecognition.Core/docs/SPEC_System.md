@@ -51,7 +51,7 @@ flowchart TB
     PRE --> PLAT
 ```
 
-**コアから提示層への参照はありません**（`src/Core/` は `TextRecognitionPresenter` を参照しません）。 層の分離は名前空間とフォルダ（`src/Core/` / `src/Presenter/`）で維持します。
+**コアから提示層への参照はありません**（`src/Core/` は `TextRecognitionPresenter` を参照しません）。 層の分離は名前空間とフォルダ（計算層は `src/Core/`、提示層の公開型は `src/` 直下）で維持します。
 
 ### 3.2 認識の流れ
 

@@ -8,6 +8,8 @@
 - [2. 型一覧](#2-型一覧)
 - [3. TextRecognitionControl](#3-textrecognitioncontrol)
 - [4. 使用例](#4-使用例)
+- [5. 前提条件（座標系・単位）](#5-前提条件座標系単位)
+- [6. 制限事項](#6-制限事項)
 
 ---
 
@@ -71,3 +73,14 @@ if (control.BeginSelection(pointerPoint))
 }
 var text = control.GetText();
 ```
+
+## 5. 前提条件（座標系・単位）
+
+- 対象フレームワークは `net10.0-windows10.0.17763.0` です。
+- 画像はコアの `EsReadOnlyBitmap` で渡します。 `ImageDisplayRect` と選択の座標は表示の DIP です。
+- 認識エンジンの実装はホストが `Factory`（`ITextRecognizerFactory`）として渡します（例: `EsUtil.Feature.TextRecognition.Engines` の `TextRecognizerFactory`）。
+
+## 6. 制限事項
+
+- 画像の表示（パン・ズーム・回転）は持ちません。 本コントロールは認識結果を画像の上の同じ位置へ重ねて描くだけです（WinForms 版は `BackColor` の上へ画像を描きます）。
+- 認識エンジンの実装は含みません（`Factory` をホストが渡します）。

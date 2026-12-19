@@ -36,7 +36,7 @@ nudge セッション・ダブルクリックの確定/キャンセル・ハン�
 | 対象フレームワーク | .NET 10（`net10.0-windows10.0.17763.0`） |
 | 言語 | C# 14 |
 | UI フレームワーク | MewUI（`Aprillz.MewUI.Core` **0.23.0 固定**） |
-| 描画 | MewUI の標準描画（本プロジェクトが自 UI の描画 API で描画計画を写す。 描画の部品は `Internal/` の複製） |
+| 描画 | MewUI の標準描画（本プロジェクトが自 UI の描画 API で描画計画を写す。 文字の描画は `Internal/` の `MewText`、塗りと画像の結び付けは `EsUtil.Ui.MewUI.Interop` を使う） |
 | 基底コントロール | `Aprillz.MewUI.Core.Controls.描画の層` |
 | プロパティシステム | `MewProperty<T>`（`MewPropertyOptions.AffectsRender`） |
 | カーソル操作 | `ICursorService`（`EsUtil.Platform.Core` の `Native`。 既定実装は `Native.Win`） |
@@ -54,7 +54,7 @@ UI 層（Avalonia / MewUI の実装）
     └──> EsUtil.Feature.Marquee.Core   何を計算するか + 判断（状態・値・純粋計算・コア⇔UI の契約）
            └──> EsUtil.Platform.Core（Es* 値型・ICoordTransform・ICursorService）
 ※ Core は提示層を参照しない（提示層がコアの幾何を使う向きだけ）。
-※ 本コントロール（UI 層）は EsUtil.Platform.Core（Win32 実装は `Native.Win`）も参照する。MewUI の変換ヘルパーは `Internal/` に複製して持つ（`Platform.*` は参照しない）。
+※ 本コントロール（UI 層）は EsUtil.Platform.Core（Win32 実装は `Native.Win`）も参照する。MewUI の変換・描画ヘルパーは `EsUtil.Ui.MewUI.Interop` を参照し、`Internal/` には文字の描画（`MewText`）と MewUI 固有の補助だけを置く（`Platform.*` は参照しない）。
 ```
 
 ### 3.2 責務の分担
@@ -294,7 +294,7 @@ sequenceDiagram
     Note over Ctl: 左ボタン押下
     Ctl->>Ctl: ToSource(e.GetPosition)
     Ctl->>Fac: HandlePointerPressed(pos, clickCount)
-    Fac->>Ses: Press
+    Fac->>Ses: HandlePointerPressed
     Ses->>St: HitTest / StartNewSelection / StartDrag
     alt ハンドルなし
         Fac-->>Ctl: 通知（SelectionStarted）
@@ -306,14 +306,14 @@ sequenceDiagram
     Fac-->>Ctl: 効果（Capture = MarqueeCaptureAction.Capture）→ SetPointerCapture(true)
     loop ドラッグ中
         Ctl->>Fac: HandlePointerMoved(pos)
-        Fac->>Ses: Move
+        Fac->>Ses: HandlePointerMoved
         Ses->>St: UpdateDrag(pos, Options.MinSelectionSize, Options.ClampToSourceBounds)
         Ctl->>Host: SelectionChanged / LoupePositionMoved
     end
     Note over Ctl: 左ボタン解放
     Ctl->>Fac: HandlePointerReleased(pos)
     Fac-->>Ctl: 効果（SetPointerCapture(false)）
-    Fac->>Ses: Release
+    Fac->>Ses: HandlePointerReleased
     alt 最小サイズ未満
         Ses->>St: Reset()
         Ctl->>Host: SelectionCancelled
@@ -380,7 +380,7 @@ stateDiagram-v2
 OnPaintSurface(canvas, info)
   ├─ 実効倍率の解決（描画面 ÷ 表示領域）             … DPI の適用（境界 1 箇所）
   ├─ canvas.Clear(透明)                              … 前フレームの描画を残さない
-  ├─ MarqueePresenter.ResolveDrawPlan(clientSize, MewUITextMeasure.Measure)  … 描画計画 1 値（幾何はコア、外観と層の順序は提示層）
+  ├─ MarqueePresenter.ResolveDrawPlan(clientSize, TextMeasure.Measure)  … 描画計画 1 値（幾何はコア、外観と層の順序は提示層）
   └─ MarqueePainter.Paint(canvas, plan)          … Layers の順に描く
        ├─ 層 Decoration   … 暗転領域・枠線・内側マスクと枠線（すべて解決済みの矩形）
        ├─ 層 Handles      … 8 方向の矩形（中心はコアが解決済み）
