@@ -47,7 +47,7 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     protected ColumnPacker? Layout
     {
         get => _layoutSession.Layout;
-        set => _layoutSession.Reset(value);
+        set => _layoutSession.Layout = value;
     }
 
 
@@ -322,7 +322,7 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
 
     private void UpdateLayoutResultProperties()
     {
-        if (_layoutSession.GetResult() is not { } result)
+        if (_layoutSession.GetLastResult() is not { } result)
         {
             LayoutUsedWidth = null;
             LayoutMinHeight = null;

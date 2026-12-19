@@ -103,7 +103,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     protected ColumnPacker? Layout
     {
         get => _layoutSession.Layout;
-        set => _layoutSession.Reset(value);
+        set => _layoutSession.Layout = value;
     }
 
     /// <summary><b>行間スペース（DIP）</b></summary>
@@ -391,7 +391,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
 
     private void UpdateLayoutResultProperties()
     {
-        if (_layoutSession.GetResult() is not { } result)
+        if (_layoutSession.GetLastResult() is not { } result)
         {
             LayoutUsedWidth = null;
             LayoutMinHeight = null;

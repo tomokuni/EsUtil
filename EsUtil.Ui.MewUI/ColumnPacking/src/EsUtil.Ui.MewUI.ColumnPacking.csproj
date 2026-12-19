@@ -22,6 +22,8 @@
   <ItemGroup>
     <!-- 配置の計算（UI 非依存のコア） -->
     <ProjectReference Include="..\..\..\EsUtil\Feature.ColumnPacking.Core\src\EsUtil.Feature.ColumnPacking.Core.csproj" />
+    <ProjectReference Include="..\..\..\EsUtil\Platform.Core\src\EsUtil.Platform.Core.csproj" />
+
   </ItemGroup>
 
   <ItemGroup>

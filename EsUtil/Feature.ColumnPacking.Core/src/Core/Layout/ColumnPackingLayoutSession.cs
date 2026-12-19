@@ -25,24 +25,25 @@ public sealed class ColumnPackingLayoutSession
     /// <summary>直近に返した結果の署名（同じ結果を繰り返し記録しないための比較キー）。</summary>
     private string? _lastSignature;
 
-    /// <summary>直近の計算に使った配置の実体を取得する（未計算は <see langword="null"/>）。</summary>
-    public ColumnPacker? Layout => _layout;
+    /// <summary>直近の計算に使った配置の実体を取得または設定する（未計算は <see langword="null"/>）。</summary>
+    /// <value>配置の実体。 <see langword="null"/> を設定すると破棄する（次の計算で作り直す）。</value>
+    /// <remarks>
+    /// <b>外から渡した実体はそのまま使う</b>: 次に計算するときは、渡した実体の項目と比較して作り直すかを決める。
+    /// </remarks>
+    public ColumnPacker? Layout
+    {
+        get => _layout;
+        set
+        {
+            _layout = value;
+            _items = null;
+        }
+    }
 
     /// <summary>配置の実体を破棄する（次の計算で作り直す）。</summary>
     public void Reset()
     {
         _layout = null;
-        _items = null;
-    }
-
-    /// <summary>配置の実体を置き換える（<see langword="null"/> の場合は破棄する）。</summary>
-    /// <param name="layout">置き換える実体。 <see langword="null"/> の場合は破棄する。</param>
-    /// <remarks>
-    /// <b>外から渡した実体はそのまま使う</b>: 次に計算するときは、渡した実体の項目と比較して作り直すかを決める。
-    /// </remarks>
-    public void Reset(ColumnPacker? layout)
-    {
-        _layout = layout;
         _items = null;
     }
 
@@ -109,7 +110,7 @@ public sealed class ColumnPackingLayoutSession
 
     /// <summary>直近の計算結果を取得する（未計算は <see langword="null"/>）。</summary>
     /// <returns>直近の計算結果。 計算していない場合は <see langword="null"/>。</returns>
-    public ColumnPackingLayoutResult? GetResult()
+    public ColumnPackingLayoutResult? GetLastResult()
         => _layout is null || _items is null ? null : BuildResult(_layout.GetLastResult(), trackChange: false);
 
     /// <summary>項目の寸法が直近の計算に使ったものと同じかどうかを判定する。</summary>

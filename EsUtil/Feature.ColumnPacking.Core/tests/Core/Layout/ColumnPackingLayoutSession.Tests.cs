@@ -22,7 +22,7 @@ public class ColumnPackingLayoutSessionTests
         Assert.True(result.Changed);
         Assert.Equal(2, result.ColumnCount);
         Assert.Equal(4, result.ItemY.Count);
-        Assert.Equal(result.UsedWidth, session.GetResult()!.Value.UsedWidth);
+        Assert.Equal(result.UsedWidth, session.GetLastResult()!.Value.UsedWidth);
         Assert.NotNull(session.Layout);
     }
 
@@ -59,7 +59,7 @@ public class ColumnPackingLayoutSessionTests
         Assert.False(second.Changed);
 
         session.Reset();
-        Assert.Null(session.GetResult());
+        Assert.Null(session.GetLastResult());
         Assert.Null(session.Layout);
     }
 }
