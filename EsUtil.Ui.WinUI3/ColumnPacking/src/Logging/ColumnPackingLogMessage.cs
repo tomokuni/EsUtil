@@ -1,4 +1,5 @@
 using System.Globalization;
+using EsUtil.Feature.ColumnPacking.Core.Layout;
 using Microsoft.Extensions.Logging;
 
 namespace EsUtil.Ui.WinUI3.ColumnPacking;
@@ -165,5 +166,5 @@ internal static partial class ColumnPackingLogMessage
     /// <summary>数値をログ用の文字列（自然な小数表記）へ整形する。</summary>
     /// <param name="value">整形する値。</param>
     /// <returns>不変カルチャの文字列。</returns>
-    internal static string Format(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
+    internal static string Format(double value) => ColumnPackingLayoutResult.FormatValue(value);
 }
