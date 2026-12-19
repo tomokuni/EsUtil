@@ -242,16 +242,28 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     public ILogger Logger
     {
         get => _core.Logger;
-        set => _core.Logger = value;
+        set
+        {
+            _core.Logger = value;
+            LoggerChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
+
+    internal event EventHandler? LoggerChanged;
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
     /// <value>接頭辞（例: <c>[Annotation]</c>）。 null または空白を設定すると既定値へ戻す。</value>
     public string? LogPrefix
     {
         get => _core.LogPrefix;
-        set => _core.LogPrefix = value;
+        set
+        {
+            _core.LogPrefix = value;
+            LogPrefixChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
+
+    internal event EventHandler? LogPrefixChanged;
     /// <summary>行間の倍率を取得または設定する。</summary>
     /// <value>文字の実寸の高さに対する行の高さの比。 既定は 1.25。</value>
     public double LineHeightFactor

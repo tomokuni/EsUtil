@@ -28,6 +28,16 @@ public sealed class TextEditState
     /// <summary>以降の入力へ効かせる書式（無ければ直前の文字の書式を引き継ぐ）。</summary>
     private TextStyle? _typingStyle;
 
+    /// <summary>本文の編集状態の変更世代。</summary>
+    private long _revision;
+
+    /// <summary>本文の編集状態が変わった回数を取得する。</summary>
+    internal long Revision => Volatile.Read(ref _revision);
+
+    /// <summary>本文の編集状態の変更世代を進める。</summary>
+    private void AdvanceRevision()
+        => Interlocked.Increment(ref _revision);
+
     /// <summary>編集しているかどうかを取得する。</summary>
     /// <value>編集中の場合は <see langword="true"/>。</value>
     public bool IsActive => _isActive;
@@ -64,6 +74,7 @@ public sealed class TextEditState
         _isActive = true;
         _caret = Math.Max(0, textLength);
         _anchor = _caret;
+        AdvanceRevision();
     }
 
     /// <summary>本文の編集を終える（選択の対象は保つ）。</summary>
@@ -74,6 +85,7 @@ public sealed class TextEditState
         _caret = 0;
         _anchor = 0;
         _typingStyle = null;
+        AdvanceRevision();
     }
 
     /// <summary>編集の状態を捨てる（編集する対象が変わったとき）。</summary>
@@ -84,6 +96,7 @@ public sealed class TextEditState
         _caret = 0;
         _anchor = 0;
         _typingStyle = null;
+        AdvanceRevision();
     }
 
     /// <summary>キャレットを指定位置へ移す。</summary>
@@ -97,6 +110,7 @@ public sealed class TextEditState
         {
             _anchor = _caret;
         }
+        AdvanceRevision();
     }
 
     /// <summary>選択範囲を指定する（ホストが入力欄の選択位置を写すときに使う）。</summary>
@@ -109,6 +123,7 @@ public sealed class TextEditState
         var to = Math.Clamp(from + Math.Max(0, length), from, Math.Max(0, textLength));
         _anchor = from;
         _caret = to;
+        AdvanceRevision();
     }
 
     /// <summary>選択範囲を書記素クラスタの境界へ揃えて指定する。</summary>
@@ -130,6 +145,7 @@ public sealed class TextEditState
             plain, Math.Clamp(from + Math.Max(0, length), from, plain.Length));
         _anchor = from;
         _caret = to;
+        AdvanceRevision();
     }
 
     /// <summary>本文全体を選択する。</summary>
@@ -279,6 +295,7 @@ public sealed class TextEditState
         var length = Math.Max(0, textLength);
         _caret = Math.Clamp(_caret, 0, length);
         _anchor = Math.Clamp(_anchor, 0, length);
+        AdvanceRevision();
     }
 
     /// <summary>以降の入力へ効かせる書式を設定する。</summary>
@@ -288,6 +305,7 @@ public sealed class TextEditState
     {
         ArgumentNullException.ThrowIfNull(style);
         _typingStyle = style;
+        AdvanceRevision();
     }
 
     /// <summary>選択範囲を文字列で置き換えた本文を返す（選択が無ければ挿入）。</summary>
@@ -304,17 +322,20 @@ public sealed class TextEditState
         var length = SelectionLength;
         if (length == 0 && inserted.Length == 0)
         {
+            AdvanceRevision();
             return text;
         }
 
         var replaced = TextStyleEdit.Insert(text, start, length, inserted, _typingStyle);
         if (ReferenceEquals(replaced, text))
         {
+            AdvanceRevision();
             return text;
         }
 
         _caret = start + inserted.Length;
         _anchor = _caret;
+        AdvanceRevision();
         return replaced;
     }
 
@@ -336,11 +357,13 @@ public sealed class TextEditState
         var replaced = TextStyleEdit.Insert(text, from, to - from, inserted, _typingStyle);
         if (ReferenceEquals(replaced, text))
         {
+            AdvanceRevision();
             return text;
         }
 
         _caret = from + inserted.Length;
         _anchor = _caret;
+        AdvanceRevision();
         return replaced;
     }
 
@@ -362,12 +385,15 @@ public sealed class TextEditState
         var (start, length) = TextCursor.ResolveDelete(text.PlainText, _caret, forward);
         if (length <= 0)
         {
+            AdvanceRevision();
             return text;
         }
 
         _anchor = start;
         _caret = start + length;
-        return ReplaceSelection(text, string.Empty);
+        var replaced = ReplaceSelection(text, string.Empty);
+        AdvanceRevision();
+        return replaced;
     }
 
     /// <summary>選択範囲へ書式を丸ごと適用した本文を返す（選択が無ければ以降の入力へ回す）。</summary>

@@ -3,6 +3,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace EsUtil.Feature.TextRecognition.Core.Tests;
@@ -124,6 +125,69 @@ public sealed class TextRecognitionCoreTests
         Assert.False(string.IsNullOrWhiteSpace(loggedException.StackTrace));
     }
 
+    /// <summary>後発の認識だけを現在の認識として適用できることを確認する。</summary>
+    [Fact]
+    internal void BeginRecognitionRequest_後発だけを現在として保持する()
+    {
+        var core = new TextRecognitionCore(new FakeRecognizer(available: true));
+
+        var first = core.BeginRecognitionRequest();
+        var second = core.BeginRecognitionRequest();
+
+        Assert.False(core.IsRecognitionRequestCurrent(first));
+        Assert.True(core.IsRecognitionRequestCurrent(second));
+    }
+
+    /// <summary>無効化した認識は現在の認識として扱わないことを確認する。</summary>
+    [Fact]
+    internal void InvalidateRecognitionRequests_進行中の認識を無効化する()
+    {
+        var core = new TextRecognitionCore(new FakeRecognizer(available: true));
+        var request = core.BeginRecognitionRequest();
+
+        core.InvalidateRecognitionRequests();
+
+        Assert.False(core.IsRecognitionRequestCurrent(request));
+    }
+
+    /// <summary>要求開始後に指定エンジンを直接変更したら認識を無効化する。</summary>
+    [Fact]
+    internal void BeginRecognitionRequest_指定エンジンの変更を検出する()
+    {
+        var factory = new FakeFactory();
+        var core = new TextRecognitionCore(factory);
+        var request = core.BeginRecognitionRequest();
+
+        factory.Engine = TextRecognitionEngine.WindowsOcr;
+
+        Assert.False(core.IsRecognitionRequestCurrent(request));
+    }
+
+    /// <summary>要求開始後に実際のエンジンを直接変更したら認識を無効化する。</summary>
+    [Fact]
+    internal void BeginRecognitionRequest_実際のエンジンの変更を検出する()
+    {
+        var factory = new FakeFactory();
+        var core = new TextRecognitionCore(factory);
+        var request = core.BeginRecognitionRequest();
+
+        factory.ActiveEngine = TextRecognitionEngine.WindowsOcr;
+
+        Assert.False(core.IsRecognitionRequestCurrent(request));
+    }
+
+    /// <summary>可用性の再測定で進行中の認識を無効化する。</summary>
+    [Fact]
+    internal void RefreshAvailability_進行中の認識を無効化する()
+    {
+        var core = new TextRecognitionCore(new FakeRecognizer(available: true));
+        var request = core.BeginRecognitionRequest();
+
+        core.RefreshAvailability();
+
+        Assert.False(core.IsRecognitionRequestCurrent(request));
+    }
+
     /// <summary>モードに応じた文字列を返すことを確認する。</summary>
     [Fact]
     internal void FormatText_supports_modes()
@@ -170,6 +234,30 @@ public sealed class TextRecognitionCoreTests
     /// <returns>行。</returns>
     private static TextRecognitionDocumentLine DocumentLine(string text, EsRectInt bounds)
         => new(text, bounds, ImmutableArray.Create(new TextRecognitionWord(text, bounds)));
+
+    /// <summary>エンジンの指定と実行中のエンジンを直接変えられるテスト用のFactory。</summary>
+    private sealed class FakeFactory : ITextRecognizerFactory
+    {
+        /// <inheritdoc />
+        public TextRecognitionEngine Engine { get; set; } = TextRecognitionEngine.Auto;
+
+        /// <inheritdoc />
+        public TextRecognitionEngine ActiveEngine { get; set; } = TextRecognitionEngine.Auto;
+
+        /// <inheritdoc />
+        public string ActiveEngineName => "fake";
+
+        /// <inheritdoc />
+        public ILogger Logger { get; set; } = NullLogger.Instance;
+
+        /// <inheritdoc />
+        public TextRecognitionAvailability RefreshAvailability()
+            => TextRecognitionAvailability.Unavailable();
+
+        /// <inheritdoc />
+        public IOcrEngine Create()
+            => throw new NotSupportedException("このテストでは認識器を生成しません。");
+    }
 
     /// <summary>テスト用の認識器（決まった 1 行を返す）。</summary>
     /// <param name="available">言語を持つかどうか。</param>

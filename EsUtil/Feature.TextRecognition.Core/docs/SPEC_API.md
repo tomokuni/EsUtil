@@ -44,6 +44,7 @@
 | `TextRecognitionAvailability Availability` | 実行できるかどうか・使える言語・長辺の上限。 |
 | `TextRecognitionAvailability RefreshAvailability()` | すべてのエンジンの可用性を測り直します。 |
 | `Task<TextRecognitionDocument?> RecognizeAsync(EsReadOnlyBitmap image, TextRecognitionMode mode = TextRecognitionMode.Region, CancellationToken cancellationToken = default)` | 画像を認識します。 言語が無い・認識できない場合は `null`。 取り消しは `OperationCanceledException`。 |
+| `long BeginRecognitionRequest()` / `void InvalidateRecognitionRequests()` / `bool IsRecognitionRequestCurrent(long generation)` | 認識要求の世代を開始・無効化・現在判定する。指定エンジン、実エンジン、画像の競合を結果適用前に検出する |
 | `bool TryLoadForImage(string imagePath, out TextRecognitionDocument? document)` | `<画像名>.ocr.json` を読みます。 無い・読めない場合は `false`（例外は投げない）。 |
 | `void SaveForImage(string imagePath, TextRecognitionDocument document)` | `<画像名>.ocr.json` を書きます。 失敗は記録して再スローします。 |
 | `static string FormatText(TextRecognitionDocument document, TextRecognitionMode mode, EsPointInt? clickPoint = null)` | 結果から取り出す文字列を組み立てます（行・1 行・表・単語）。 |

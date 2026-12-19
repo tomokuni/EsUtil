@@ -169,9 +169,9 @@ public sealed class MainWindow : Window
                 SampleSettings.Buttons(
                     ("外観パネルを表示", () => layer.ShowStyleEditor()),
                     ("外観パネルを閉じる", () => editor.CloseStylePanel()),
-                    ("選択をコピー", () => editor.CopyTextSelection())),
+                    ("選択をコピー", () => _ = editor.CopyTextSelectionAsync())),
                 SampleSettings.Buttons(
-                    ("切り取り", () => editor.CutTextSelection()),
+                    ("切り取り", () => _ = editor.CutTextSelectionAsync()),
                     ("貼り付け", () => editor.PasteText()),
                     ("再描画を要求", () => layer.InvalidateRender())),
                 SampleSettings.Buttons(

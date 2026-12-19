@@ -1,6 +1,10 @@
 using Xunit;
 using Microsoft.Extensions.Logging;
 using EsUtil.Feature.Annotation.Logging;
+using EsUtil.Feature.Annotation.Presenter.Editor;
+using EsUtil.Feature.StyledText;
+using EsUtil.Feature.StyledText.Core.Editing;
+using EsUtil.Feature.StyledText.Core.Defaults;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Feature.Annotation.Core.Tests;
@@ -8,6 +12,25 @@ namespace EsUtil.Feature.Annotation.Core.Tests;
 /// <summary>本文の操作のログ（操作名・キャレット・選択・本文の先頭）を検証する。</summary>
 public sealed class AnnotationLogMessageTests
 {
+    /// <summary>コピーの成功ログは操作開始時のキャレット・選択・文字列を記録する。</summary>
+    [Fact]
+    internal void AnnotationClipboard_LogCopy_開始時のスナップショットを記録する()
+    {
+        var logger = new RecordingLogger();
+        var editor = new TextEditor
+        {
+            Text = RichText.Create("abcd", TextDefaults.DefaultStyle),
+        };
+        editor.BeginEdit();
+        editor.Select(1, 2);
+
+        AnnotationClipboard.LogCopy(logger, editor, "bc", caret: 3, selectionStart: 1, selectionLength: 2);
+        editor.Select(3, 1);
+
+        var message = Assert.Single(logger.Messages);
+        Assert.Contains("操作: コピー キャレット=3 選択=(1, 2) 本文=bc", message, StringComparison.Ordinal);
+    }
+
     /// <summary>操作名と値を 1 行で出力し、長い本文は先頭 100 文字へ切り詰める。</summary>
     [Fact]
     internal void LogTextOperation_操作の内容と値を出力する()

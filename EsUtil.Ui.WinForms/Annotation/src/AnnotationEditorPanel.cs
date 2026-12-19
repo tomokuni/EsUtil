@@ -78,7 +78,11 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
             Visible = false,
             MeasureText = StyledText.RichTextPainter.Measure,
             Editor = _layer.Session.Editor,
+            Logger = _layer.Logger,
+            LogPrefix = _layer.LogPrefix,
         };
+        _layer.LoggerChanged += (_, _) => _textEditor.Logger = _layer.Logger;
+        _layer.LogPrefixChanged += (_, _) => _textEditor.LogPrefix = _layer.LogPrefix;
 
         Controls.Add(_layer);
         Controls.Add(_textEditor);
@@ -223,16 +227,24 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
     /// （キーと API の両方から同じ処理を呼べるよう、入口だけをここに置きます）。
     /// </remarks>
     public void CopyTextSelection()
+        => _ = CopyTextSelectionAsync();
+
+    /// <summary>選択中の本文をクリップボードへコピーし、成功判定を返す。</summary>
+    /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> CopyTextSelectionAsync()
     {
-        AnnotationClipboard.LogCopy(_layer.Logger, _textEditor.Editor);
-        _ = _textEditor.CopyAsync();
+        return await _textEditor.TryCopyAsync().ConfigureAwait(true);
     }
 
     /// <summary>選択中の本文をクリップボードへ切り取る。</summary>
     public void CutTextSelection()
+        => _ = CutTextSelectionAsync();
+
+    /// <summary>選択中の本文をクリップボードへ切り取り、成功判定を返す。</summary>
+    /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> CutTextSelectionAsync()
     {
-        AnnotationClipboard.LogCut(_layer.Logger, _textEditor.Editor, _textEditor.GetSelectedText());
-        _ = _textEditor.CutAsync();
+        return await _textEditor.TryCutAsync().ConfigureAwait(true);
     }
 
     /// <summary>クリップボードの文字列をキャレットの位置へ貼り付ける。</summary>
@@ -247,8 +259,6 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
         {
             return;
         }
-
-        AnnotationClipboard.LogPaste(_layer.Logger, _textEditor.Editor, inserted);
     }
     /// <summary>書式バーを作る処理を取得または設定する（独自の GUI へ差し替える入口）。</summary>
     /// <value>既定は組み込みの書式バー（<see cref="StyledTextFormatBarFactory"/>）。</value>

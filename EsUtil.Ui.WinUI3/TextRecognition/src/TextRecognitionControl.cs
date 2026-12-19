@@ -89,6 +89,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
                 return;
             }
 
+            _core?.InvalidateRecognitionRequests();
             _factory = value;
             _core = value is null
                 ? null
@@ -149,6 +150,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
                 return;
             }
 
+            _core?.InvalidateRecognitionRequests();
             _source = value;
             _presentation.Clear();
         }
@@ -169,6 +171,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         {
             if (_core is not null)
             {
+                _core.InvalidateRecognitionRequests();
                 _core.Engine = value;
             }
         }
@@ -237,8 +240,16 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         var core = _core ?? throw new InvalidOperationException(
             "エンジンを選ぶ仕組み（Factory）が設定されていません。");
 
+        var requestGeneration = core.BeginRecognitionRequest();
         var document = await core.RecognizeAsync(image, TextRecognitionMode.Region, cancellationToken)
             .ConfigureAwait(true);
+        if (!ReferenceEquals(_source, image)
+            || !ReferenceEquals(_core, core)
+            || !core.IsRecognitionRequestCurrent(requestGeneration))
+        {
+            return null;
+        }
+
         _presentation.SetDocument(document);
         return document;
     }
@@ -253,6 +264,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
             return false;
         }
 
+        _core.InvalidateRecognitionRequests();
         _presentation.SetDocument(document);
         return true;
     }

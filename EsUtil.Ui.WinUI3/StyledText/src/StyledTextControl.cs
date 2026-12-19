@@ -40,6 +40,9 @@ public sealed partial class StyledTextControl : Canvas
     /// <summary>ログの出力先（既定は何も出力しない）。</summary>
     private ILogger _log = NullLogger.Instance;
 
+    /// <summary>ログの接頭辞（編集器へ設定する値）。</summary>
+    private string? _logPrefix;
+
     /// <summary>キャレットの点滅を始めた時刻。</summary>
     private DateTimeOffset _caretBlinkStart = DateTimeOffset.UtcNow;
 
@@ -119,6 +122,7 @@ public sealed partial class StyledTextControl : Canvas
 
             _editor = value;
             _editor.Logger = _log;
+            _editor.LogPrefix = _logPrefix;
             Redraw();
         }
     }
@@ -141,8 +145,12 @@ public sealed partial class StyledTextControl : Canvas
     /// <value>接頭辞（例: <c>[StyledText]</c>）。 null または空白を設定すると既定値へ戻す。</value>
     public string? LogPrefix
     {
-        get => _editor.LogPrefix;
-        set => _editor.LogPrefix = value;
+        get => _logPrefix ?? _editor.LogPrefix;
+        set
+        {
+            _logPrefix = value;
+            _editor.LogPrefix = value;
+        }
     }
 
     /// <summary>IME の変換中の文字列を取得または設定する（本文へは入れない）。</summary>
@@ -576,35 +584,60 @@ public sealed partial class StyledTextControl : Canvas
     /// <returns>コピーの非同期処理。</returns>
     public async Task CopyAsync()
     {
+        _ = await TryCopyAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>選択中の文字列をクリップボードへコピーし、成功判定を返す。</summary>
+    /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> TryCopyAsync()
+    {
         var text = GetSelectedText();
         if (text.Length == 0)
         {
-            return;
+            return false;
         }
 
-        await Task.Run(() => _clipboard.TryWriteText(text)).ConfigureAwait(true);
-        _log.LogTextOperation("コピー", CaretIndex, SelectionStart, SelectionLength, text);
+        var caret = CaretIndex;
+        var selectionStart = SelectionStart;
+        var selectionLength = SelectionLength;
+        var wrote = await _editor.TryCopyAsync(
+            selectedText => Task.Run(() => _clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
+        if (wrote)
+        {
+            _log.LogTextOperation("コピー", caret, selectionStart, selectionLength, text);
+        }
+
+        return wrote;
     }
 
     /// <summary>選択中の文字列を切り取る。</summary>
     /// <returns>切り取りの非同期処理。</returns>
     public async Task CutAsync()
     {
+        _ = await TryCutAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>選択中の文字列を切り取り、成功判定を返す。</summary>
+    /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> TryCutAsync()
+    {
         var text = GetSelectedText();
         if (text.Length == 0)
         {
-            return;
+            return false;
         }
 
         var caret = CaretIndex;
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
-        var wrote = await Task.Run(() => _clipboard.TryWriteText(text)).ConfigureAwait(true);
-        if (wrote)
+        var cut = await _editor.TryCutAsync(
+            selectedText => Task.Run(() => _clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
+        if (cut)
         {
-            ReplaceSelection(string.Empty);
             _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text);
         }
+
+        return cut;
     }
 
     /// <summary>クリップボードの文字列を挿入する。</summary>

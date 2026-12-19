@@ -39,11 +39,20 @@ public sealed class EsWindowPlacementMathTests
     [Fact]
     internal void ToPhysicalPixelPoint_端数は四捨五入する()
     {
-        // 101.6 * 1.25 = 127.0 / 100.4 * 1.25 = 125.5 → 126（MidpointRounding.AwayFromZero ではなく ToEven だが 125.5 は偶数へ）
+        // 101.6 * 1.25 = 127.0 / 100.4 * 1.25 = 125.5 → 126（0 から遠い側へ丸める）
         var result = EsWindowPlacementMath.ToPhysicalPixelPoint(new EsPoint(101.6, 100.4), 1.25);
 
         Assert.Equal(127, result.X);
         Assert.Equal(126, result.Y);
+    }
+
+    [Fact]
+    internal void ToPhysicalPixelPoint_中間値は0から遠い側へ丸める()
+    {
+        var result = EsWindowPlacementMath.ToPhysicalPixelPoint(new EsPoint(80.4, -80.4), 1.25);
+
+        Assert.Equal(101, result.X);
+        Assert.Equal(-101, result.Y);
     }
 
     /// <summary>無効なスケール（0 以下・非数）は 1.0 として扱われることを検証する。</summary>

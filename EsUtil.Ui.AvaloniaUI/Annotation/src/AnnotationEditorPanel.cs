@@ -128,7 +128,11 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             MeasureText = AnnotationPainter.Measure,
             LineHeightFactor = _layer.LineHeightFactor,
             Editor = _layer.Session.Editor,
+            Logger = _layer.Logger,
+            LogPrefix = _layer.LogPrefix,
         };
+        _layer.LoggerChanged += (_, _) => _textEditor.Logger = _layer.Logger;
+        _layer.LogPrefixChanged += (_, _) => _textEditor.LogPrefix = _layer.LogPrefix;
 
         Children.Add(_layer);
         Children.Add(_textEditor);
@@ -219,16 +223,24 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// （キーと API の両方から同じ処理を呼べるよう、入口だけをここに置きます）。
     /// </remarks>
     public void CopyTextSelection()
+        => _ = CopyTextSelectionAsync();
+
+    /// <summary>選択中の本文をクリップボードへコピーし、成功判定を返す。</summary>
+    /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> CopyTextSelectionAsync()
     {
-        AnnotationClipboard.LogCopy(_layer.Logger, _textEditor.Editor);
-        _ = _textEditor.CopyAsync();
+        return await _textEditor.TryCopyAsync().ConfigureAwait(true);
     }
 
     /// <summary>選択中の本文をクリップボードへ切り取る。</summary>
     public void CutTextSelection()
+        => _ = CutTextSelectionAsync();
+
+    /// <summary>選択中の本文をクリップボードへ切り取り、成功判定を返す。</summary>
+    /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> CutTextSelectionAsync()
     {
-        AnnotationClipboard.LogCut(_layer.Logger, _textEditor.Editor, _textEditor.GetSelectedText());
-        _ = _textEditor.CutAsync();
+        return await _textEditor.TryCutAsync().ConfigureAwait(true);
     }
 
     /// <summary>クリップボードの文字列をキャレットの位置へ貼り付ける。</summary>
@@ -243,8 +255,6 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         {
             return;
         }
-
-        AnnotationClipboard.LogPaste(_layer.Logger, _textEditor.Editor, inserted);
     }
     /// <summary>注釈の表示と編集を担うレイヤーを取得する。</summary>
     /// <value>画像・文書・選択・元に戻すなどを操作する対象。</value>
