@@ -4,7 +4,6 @@ using Aprillz.MewUI.Controls;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using EsUtil.Platform.Core.Palette;
-using MewUIColor = Aprillz.MewUI.Color;
 using EsUtil.Feature.Annotation.Core.Contract;
 using EsUtil.Feature.Annotation.Presenter.Editor;
 using EsUtil.Feature.Annotation.Presenter.Panel;
@@ -12,6 +11,7 @@ using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Ui.MewUI.StyledText;
 using EsUtil.Ui.MewUI.ColorSelector;
+using EsUtil.Ui.MewUI.Interop;
 
 namespace EsUtil.Ui.MewUI.Annotation;
 
@@ -410,8 +410,8 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             root.Child = _formatBar.View;
         }
 
-        root.Background = ToColor(appearance.Background);
-        root.BorderBrush = ToColor(appearance.Border);
+        root.Background = appearance.Background.ToMewUIColor();
+        root.BorderBrush = appearance.Border.ToMewUIColor();
         root.BorderThickness = appearance.BorderThickness;
         root.CornerRadius = appearance.CornerRadius;
         root.Padding = new Thickness(
@@ -678,7 +678,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// <returns>重ねた先の矩形。</returns>
     private EsRect ToOverlayRect(EsRect rect)
     {
-        var origin = ToOverlayPoint(new Point(rect.X, rect.Y));
+        var origin = ToOverlayPoint(rect.TopLeft.ToMewUIPoint());
         return new EsRect(origin.X, origin.Y, rect.Width, rect.Height);
     }
 
@@ -699,7 +699,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// <param name="e">マウスの引数。</param>
     /// <remarks>
     /// <b>押下では動かさない</b>: 動きが <see cref="DragThreshold"/> を超えた時点で初めて動かす。 動かさなければ
-    /// 従来どおり項目の操作になる（OS の移動の仕組みは押下を項目から取り上げるため、クリックにならない）。
+    /// 通常の項目の操作になる（OS の移動の仕組みは押下を項目から取り上げるため、クリックにならない）。
     /// </remarks>
     private void ContinueBarDrag(AnnotationPanelKind kind, Border root, Window owner, MouseEventArgs e)
     {
@@ -778,12 +778,6 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         MovePanel(kind, new EsPoint(
             window.Position.X - owner.Position.X, window.Position.Y - owner.Position.Y));
     }
-
-    /// <summary>コアの色を MewUI の色へ変換する。</summary>
-    /// <param name="color">色。</param>
-    /// <returns>MewUI の色。</returns>
-    private static MewUIColor ToColor(System.Drawing.Color color)
-        => new(color.A, color.R, color.G, color.B);
 
     /// <summary>子要素の寸法を測る（レイヤーのみ）。</summary>
     /// <param name="availableSize">使える領域。</param>

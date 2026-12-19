@@ -493,7 +493,7 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
 
         // **外観のパネルは中身の寸法をそのまま窓の寸法にする**: 中身は自分の寸法（236×320）を持つが、
         // Dock.Fill のまま AutoSize の窓へ入れると、窓が中身の寸法を測れず 2×2 に潰れる（実測）。
-        // 書式バーは中身が推奨寸法を返すため、従来どおり AutoSize に任せる。
+        // 書式バーは中身が推奨寸法を返すため、AutoSize に任せる。
         if (kind == AnnotationPanelKind.FormatBar)
         {
             window.AutoSize = true;

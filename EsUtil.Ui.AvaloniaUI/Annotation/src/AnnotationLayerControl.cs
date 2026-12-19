@@ -394,7 +394,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈・ハンドル・しっぽの近くにある場合は <see langword="true"/>。</returns>
     /// <remarks>しっぽ → ハンドル → 本体の優先順は <see cref="AnnotationPointerPolicy"/> が単一所有する。</remarks>
-    public bool HitTestAt(EsPoint dip) => IsOverAnnotation(ToDipPoint(dip));
+    public bool HitTestAt(EsPoint dip) => IsOverAnnotation(dip.ToAvaloniaPoint());
 
     /// <summary>指定した位置（ローカル DIP）に注釈があるかどうかを判定する。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
@@ -610,7 +610,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     private Rect ToClientRect(EsRect source)
     {
         var rect = ToClientEsRect(source);
-        return new Rect(rect.X, rect.Y, rect.Width, rect.Height);
+        return rect.ToAvaloniaRect();
     }
 
     /// <summary>しっぽのハンドルの中心（DIP）を取得する（描画と当たり判定で共有する）。</summary>
@@ -623,7 +623,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         }
 
         var tip = ToClientDip(bubble.Tail.Tip);
-        return new Point(tip.X, tip.Y);
+        return tip.ToAvaloniaPoint();
     }
 
     /// <summary>Marquee のカーソル形状を適用する。</summary>
@@ -800,7 +800,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// ヒットテストは背景の無い面を対象にしない。 注釈レイヤーはプレビュー領域の入力を単一所有するため、
     /// 常に対象とする。
     /// </remarks>
-    public bool HitTest(Point point)
+    bool Avalonia.Rendering.ICustomHitTest.HitTest(Point point)
         => IsVisible && IsHitTestVisible && new Rect(Bounds.Size).Contains(point);
     /// <summary>ポインターが押されたときの処理（左: 選択・移動・サイズ変更。 右: 編集メニュー）。</summary>
     /// <param name="e">ポインターの引数。</param>
@@ -1154,12 +1154,12 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         // 外観フライアウトは注釈（枠線・吹き出し）の上を右クリックしたときだけ出す。
         // 注釈の外は「枠線・吹き出しを追加」のメニューにする（選択も解除する）。
         // 追加できるのは画像の内側だけである（規則はコアの AnnotationContextMenuPolicy が単一所有する）
-        var action = AnnotationContextMenuPolicy.Resolve(_session.Document, ToSource(position), out var hitId);
-        if (action == AnnotationContextAction.ShowStyleEditor)
+        var target = AnnotationContextMenuPolicy.Resolve(_session.Document, ToSource(position));
+        if (target.Action == AnnotationContextAction.ShowStyleEditor)
         {
-            if (!string.Equals(_session.SelectedId, hitId, StringComparison.Ordinal))
+            if (!string.Equals(_session.SelectedId, target.ItemId, StringComparison.Ordinal))
             {
-                _session.SelectItem(hitId);
+                _session.SelectItem(target.ItemId);
             }
 
             _styleEditorX = position.X;
@@ -1170,7 +1170,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         }
 
         _session.SelectItem(null);
-        if (action == AnnotationContextAction.ShowAddMenu)
+        if (target.Action == AnnotationContextAction.ShowAddMenu)
         {
             RaiseAddMenuRequested(position.X, position.Y);
         }
@@ -1243,11 +1243,6 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     private EsPoint ToSourceDip(EsPoint dip)
         => (_frozenTransform ?? ResolveImageTransform()).ToSource(dip);
 
-    /// <summary>コアの座標をこの UI の点へ変換する（公開 API がフレームワークの型を出さないようにする）。</summary>
-    /// <param name="point">コアの座標。</param>
-    /// <returns>この UI の点。</returns>
-    private static Point ToDipPoint(EsPoint point) => new(point.X, point.Y);
-
     /// <summary>押下中の座標変換を固定する（ドラッグ中に倍率が変わってもカーソルと 1:1 で動かす）。</summary>
     private void FreezeTransform() => _frozenTransform = ResolveImageTransform();
 
@@ -1262,7 +1257,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// <summary>Marquee へ渡す座標変換ポートを生成する。</summary>
     /// <returns>双方向の変換ポート。</returns>
     private ICoordTransform CoordinateTransform => new CoordTransform(
-        dip => ToSource(new Point(dip.X, dip.Y)),
+        dip => ToSource(dip.ToAvaloniaPoint()),
         ToClientDip,
         () => new EsSize(SourcePixelWidth, SourcePixelHeight));
 
@@ -1317,7 +1312,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
             var brush = AnnotationPainter.ToBrush(plan.Appearance.BorderColor);
             foreach (var rect in plan.BorderDipRects)
             {
-                context.FillRectangle(brush, new Rect(rect.X, rect.Y, rect.Width, rect.Height));
+                context.FillRectangle(brush, rect.ToAvaloniaRect());
             }
         }
 
@@ -1340,7 +1335,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         for (var i = 0; i < MarqueeHandleRects.Count; i++)
         {
             var rect = handles.HandleDipRects[i];
-            context.DrawRectangle(fill, border, new Rect(rect.X, rect.Y, rect.Width, rect.Height));
+            context.DrawRectangle(fill, border, rect.ToAvaloniaRect());
         }
     }
 
@@ -1358,7 +1353,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
             AnnotationPainter.ToBrush(color),
             AnnotationEditingOutline.Thickness,
             new DashStyle(AnnotationEditingOutline.DashPattern, 0));
-        context.DrawRectangle(null, pen, new Rect(rect.X, rect.Y, rect.Width, rect.Height));
+        context.DrawRectangle(null, pen, rect.ToAvaloniaRect());
     }
 
     /// <summary>しっぽのハンドル（円）を描く。</summary>
@@ -1405,7 +1400,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         }
 
         // 選択枠の同期（編集中は解除・選択中は枠を出す）はコアの提示層が単一所有する
-        _marqueeSelection.Sync(change);
+        _marqueeSelection.ApplyChange(change);
 
         if ((change & AnnotationEditChange.Editing) != 0)
         {

@@ -12,6 +12,7 @@ using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Ui.WinUI3.StyledText;
 using EsUtil.Ui.WinUI3.ColorSelector;
+using EsUtil.Ui.WinUI3.Interop;
 
 namespace EsUtil.Ui.WinUI3.Annotation;
 
@@ -736,6 +737,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
             // ツリーへ繋がっていない間は変換できない。 位置はそのまま使う（見えないより出すほうがよい）
+            Logger.LogPositionFallback(ex);
             return Round(new EsPoint(point.X, point.Y));
         }
     }
@@ -751,7 +753,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
     /// <returns>重ねた先の矩形。</returns>
     private EsRect ToOverlayRect(EsRect rect)
     {
-        var origin = ToOverlayPoint(new Windows.Foundation.Point(rect.X, rect.Y));
+        var origin = ToOverlayPoint(rect.TopLeft.ToWinUIPoint());
         return new EsRect(origin.X, origin.Y, rect.Width, rect.Height);
     }
 

@@ -16,10 +16,10 @@ public class AnnotationContextMenuPolicyTests
         var session = new AnnotationEditSession(document);
         var id = session.AddFrame(new EsRect(50, 50, 40, 40));
 
-        var action = AnnotationContextMenuPolicy.Resolve(session.Document, new EsPoint(60, 60), out var hitId);
+        var target = AnnotationContextMenuPolicy.Resolve(session.Document, new EsPoint(60, 60));
 
-        Assert.Equal(AnnotationContextAction.ShowStyleEditor, action);
-        Assert.Equal(id, hitId);
+        Assert.Equal(AnnotationContextAction.ShowStyleEditor, target.Action);
+        Assert.Equal(id, target.ItemId);
     }
 
     /// <summary>注釈の外かつ画像の内側では追加メニューを出すことを検証する。</summary>
@@ -27,10 +27,10 @@ public class AnnotationContextMenuPolicyTests
     internal void 注釈の外の画像の内側では追加メニューを出す()
     {
         var document = new AnnotationDocument(200, 200);
-        var action = AnnotationContextMenuPolicy.Resolve(document, new EsPoint(10, 10), out var hitId);
+        var target = AnnotationContextMenuPolicy.Resolve(document, new EsPoint(10, 10));
 
-        Assert.Equal(AnnotationContextAction.ShowAddMenu, action);
-        Assert.Null(hitId);
+        Assert.Equal(AnnotationContextAction.ShowAddMenu, target.Action);
+        Assert.Null(target.ItemId);
     }
 
     /// <summary>画像の外では何も出さないことを検証する。</summary>
@@ -38,9 +38,8 @@ public class AnnotationContextMenuPolicyTests
     internal void 画像の外では何も出さない()
     {
         var document = new AnnotationDocument(200, 200);
-        var action = AnnotationContextMenuPolicy.Resolve(document, new EsPoint(300, 10), out var hitId);
+        var target = AnnotationContextMenuPolicy.Resolve(document, new EsPoint(300, 10));
 
-        Assert.Equal(AnnotationContextAction.None, action);
-        Assert.Null(hitId);
+        Assert.Equal(AnnotationContextMenuTarget.None, target);
     }
 }

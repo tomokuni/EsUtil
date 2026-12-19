@@ -12,6 +12,7 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core.Palette;
+using EsUtil.Ui.MewUI.Interop;
 using EsUtil.Feature.Annotation.Core.Contract;
 using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Feature.Annotation.Core.Geometry;
@@ -208,7 +209,7 @@ public sealed partial class AnnotationLayerControl : Panel
     /// <summary>指定した位置（DIP）に注釈があるかどうかを判定する（プレビューの入力を受け取るかの判断に使う）。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈・ハンドル・しっぽの近くにある場合は <see langword="true"/>。</returns>
-    public bool HitTestAt(EsPoint dip) => IsOverAnnotation(ToDipPoint(dip));
+    public bool HitTestAt(EsPoint dip) => IsOverAnnotation(dip.ToMewUIPoint());
 
     /// <summary>指定した位置（ローカル DIP）に注釈があるかどうかを判定する。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
@@ -626,7 +627,7 @@ public sealed partial class AnnotationLayerControl : Panel
     private void OnSessionChanged(AnnotationEditChange change)
     {
         // 選択枠の同期（編集中は解除・選択中は枠を出す）はコアの提示層が単一所有する
-        _marqueeSelection.Sync(change);
+        _marqueeSelection.ApplyChange(change);
 
         if ((change & AnnotationEditChange.Editing) != 0)
         {
@@ -711,11 +712,6 @@ public sealed partial class AnnotationLayerControl : Panel
     private EsPoint ToSourceDip(EsPoint dip)
         => (_frozenTransform ?? ResolveImageTransform()).ToSource(dip);
 
-    /// <summary>コアの座標をこの UI の点へ変換する（公開 API がフレームワークの型を出さないようにする）。</summary>
-    /// <param name="point">コアの座標。</param>
-    /// <returns>この UI の点。</returns>
-    private static Point ToDipPoint(EsPoint point) => new(point.X, point.Y);
-
     /// <summary>押下中に使う変換を固定する（押下のたびに呼ぶ）。</summary>
     private void FreezeTransform() => _frozenTransform = ResolveImageTransform();
 
@@ -734,7 +730,7 @@ public sealed partial class AnnotationLayerControl : Panel
 
     /// <summary>Marquee へ渡す座標変換ポートを生成する。</summary>
     private ICoordTransform CoordinateTransform => new CoordTransform(
-        dip => ToSource(new Point(dip.X, dip.Y)),
+        dip => ToSource(dip.ToMewUIPoint()),
         ToClientDip,
         () => new EsSize(SourcePixelWidth, SourcePixelHeight));
 

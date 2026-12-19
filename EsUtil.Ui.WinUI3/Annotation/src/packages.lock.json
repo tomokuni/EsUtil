@@ -216,6 +216,7 @@
         "dependencies": {
           "EsUtil.Feature.ColorSelector.Core": "[0.13.3, )",
           "EsUtil.Platform.Core": "[0.13.3, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.13.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"

@@ -18,6 +18,7 @@ using EsUtil.Feature.Annotation.Presenter.Selection;
 using EsUtil.Feature.StyledText;
 using EsUtil.Feature.StyledText.Core.Text;
 using EsUtil.Feature.StyledText.Core.Editing;
+using EsUtil.Ui.WinUI3.Interop;
 
 namespace EsUtil.Ui.WinUI3.Annotation;
 
@@ -244,7 +245,7 @@ public sealed partial class AnnotationLayerControl : Grid
     /// <summary>指定した位置（コアの座標）に注釈があるかどうかを判定する。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈・ハンドル・しっぽの近くにある場合は <see langword="true"/>。</returns>
-    private bool IsOverAnnotation(EsPoint dip) => ResolvePointerKind(new Windows.Foundation.Point(dip.X, dip.Y)) != AnnotationPointerKind.None;
+    private bool IsOverAnnotation(EsPoint dip) => ResolvePointerKind(dip.ToWinUIPoint()) != AnnotationPointerKind.None;
 
     /// <summary>元画像の幅（ピクセル）を取得または設定する。</summary>
     public int SourcePixelWidth { get; set; } = 1;
@@ -602,7 +603,7 @@ public sealed partial class AnnotationLayerControl : Grid
     internal Windows.Foundation.Rect GetClientRect(EsRect source)
     {
         var rect = ResolveImageTransform().ToClient(source);
-        return new Windows.Foundation.Rect(rect.X, rect.Y, rect.Width, rect.Height);
+        return rect.ToWinUIRect();
     }
 
     /// <summary>画像と注釈を元画像ピクセルの 1:1 で合成した画像を作る（保存用）。</summary>
@@ -697,7 +698,7 @@ public sealed partial class AnnotationLayerControl : Grid
     private void OnSessionChanged(AnnotationEditChange change)
     {
         // 選択枠の同期（編集中は解除・選択中は枠を出す）はコアの提示層が単一所有する
-        _marqueeSelection.Sync(change);
+        _marqueeSelection.ApplyChange(change);
 
         if ((change & AnnotationEditChange.Editing) != 0)
         {

@@ -106,7 +106,6 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
                     : EsUtil.Feature.StyledText.Core.Defaults.TextDefaults.DefaultStyle.Color,
                 textFormat: textFormat,
                 configureColorSelector: _configureColorSelector),
-            MeasureText = AnnotationPainter.Measure,
         };
 
         // 下地を持たないとパネルが入力の対象にならない（Avalonia は背景が無い面をヒットテストしない）

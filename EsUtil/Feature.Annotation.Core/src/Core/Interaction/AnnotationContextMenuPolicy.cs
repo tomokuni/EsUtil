@@ -10,27 +10,23 @@ namespace EsUtil.Feature.Annotation.Core.Interaction;
 /// </remarks>
 public static class AnnotationContextMenuPolicy
 {
-    /// <summary>右クリックした位置で起こす操作を取得する。</summary>
+    /// <summary>右クリックした位置で起こす操作と、その対象の注釈を取得する。</summary>
     /// <param name="document">対象の文書。 null 不可。</param>
     /// <param name="sourcePoint">右クリックした位置（元画像ピクセル）。</param>
-    /// <param name="hitId">選択する注釈の識別子。 注釈の上でない場合は <see langword="null"/>。</param>
-    /// <returns>起こす操作。 注釈の外かつ画像の外の場合は <see cref="AnnotationContextAction.None"/>。</returns>
+    /// <returns>起こす操作と対象の注釈。 注釈の外かつ画像の外の場合は <see cref="AnnotationContextMenuTarget.None"/>。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="document"/> が null の場合。</exception>
-    public static AnnotationContextAction Resolve(AnnotationDocument document, EsPoint sourcePoint, out string? hitId)
+    public static AnnotationContextMenuTarget Resolve(AnnotationDocument document, EsPoint sourcePoint)
     {
         ArgumentNullException.ThrowIfNull(document);
 
         if (AnnotationHitTest.HitTest(document, sourcePoint) is { } hit)
         {
-            hitId = hit.Id;
-            return AnnotationContextAction.ShowStyleEditor;
+            return new AnnotationContextMenuTarget(AnnotationContextAction.ShowStyleEditor, hit.Id);
         }
-
-        hitId = null;
 
         // 追加できるのは画像の内側だけである
         return AnnotationGeometry.Contains(sourcePoint, document.ImageSize)
-            ? AnnotationContextAction.ShowAddMenu
-            : AnnotationContextAction.None;
+            ? new AnnotationContextMenuTarget(AnnotationContextAction.ShowAddMenu, null)
+            : AnnotationContextMenuTarget.None;
     }
 }

@@ -1,8 +1,8 @@
-using Avalonia;
 using Avalonia.Media;
 using EsUtil.Platform.Core.Geometry;
 using DrawingColor = System.Drawing.Color;
 using EsUtil.Feature.StyledText;
+using EsUtil.Ui.AvaloniaUI.Interop;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation;
 
@@ -53,7 +53,7 @@ internal static class AnnotationPainter
         context.DrawRectangle(
             brush,
             pen,
-            new Rect(shape.Bounds.X, shape.Bounds.Y, shape.Bounds.Width, shape.Bounds.Height),
+            shape.Bounds.ToAvaloniaRect(),
             shape.CornerRadius,
             shape.CornerRadius);
 
@@ -88,10 +88,10 @@ internal static class AnnotationPainter
         var geometry = new StreamGeometry();
         using (var stream = geometry.Open())
         {
-            stream.BeginFigure(new Point(shape.Tail[0].X, shape.Tail[0].Y), isFilled: true);
+            stream.BeginFigure(shape.Tail[0].ToAvaloniaPoint(), isFilled: true);
             for (var i = 1; i < shape.Tail.Count; i++)
             {
-                stream.LineTo(new Point(shape.Tail[i].X, shape.Tail[i].Y));
+                stream.LineTo(shape.Tail[i].ToAvaloniaPoint());
             }
 
             stream.EndFigure(isClosed: true);

@@ -824,4 +824,19 @@ public static partial class AnnotationLogMessage
     /// <param name="count">注釈の件数。</param>
     public static void LogDocumentChanged(this ILogger logger, int count)
         => logger.LogDocumentChangedCore(Prefix, count);
+
+    /// <summary>パネルの位置の変換に失敗したことを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Annotation] パネルの位置を変換できませんでした: 変換前の座標を使います</c>（例外スタックトレース付き）</remarks>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="exception">発生した例外。</param>
+    [LoggerMessage(LogLevel.Warning, "{Prefix:l} パネルの位置を変換できませんでした: 変換前の座標を使います")]
+    private static partial void LogPositionFallbackCore(this ILogger logger, string prefix, Exception exception);
+
+    /// <summary>パネルの位置の変換に失敗したことを記録する。</summary>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="exception">発生した例外。</param>
+    /// <remarks>変換できない間は変換前の座標を使う（見えないより出すほうがよい）。 記録は変換を実行する UI 層が行う。</remarks>
+    public static void LogPositionFallback(this ILogger logger, Exception exception)
+        => logger.LogPositionFallbackCore(Prefix, exception);
 }

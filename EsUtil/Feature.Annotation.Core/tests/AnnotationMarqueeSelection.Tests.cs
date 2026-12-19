@@ -18,11 +18,11 @@ public class AnnotationMarqueeSelectionTests
         var selection = new AnnotationMarqueeSelection(session, marquee);
 
         session.SelectItem(id);
-        selection.Sync(AnnotationEditChange.Selection);
+        selection.ApplyChange(AnnotationEditChange.Selection);
         Assert.Equal(new EsRect(50, 50, 40, 40), marquee.Selection);
 
         session.SelectItem(null);
-        selection.Sync(AnnotationEditChange.Selection);
+        selection.ApplyChange(AnnotationEditChange.Selection);
         Assert.Null(marquee.Selection);
     }
 

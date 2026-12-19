@@ -43,7 +43,7 @@ public static class AnnotationPointerPolicy
         {
             for (var i = 0; i < handleDipRects.Count; i++)
             {
-                if (Contains(handleDipRects[i], dipPoint))
+                if (handleDipRects[i].Contains(dipPoint))
                 {
                     return HandleKind(i);
                 }
@@ -79,10 +79,4 @@ public static class AnnotationPointerPolicy
     public static bool IsResize(AnnotationPointerKind kind)
         => kind is >= AnnotationPointerKind.ResizeTopLeft and <= AnnotationPointerKind.ResizeBottomRight;
 
-    /// <summary>矩形の内側に点があるかどうかを判定する（境界を含む）。</summary>
-    /// <param name="rect">矩形。</param>
-    /// <param name="point">点。</param>
-    /// <returns>内側（境界を含む）の場合は <see langword="true"/>。</returns>
-    private static bool Contains(EsRect rect, EsPoint point)
-        => point.X >= rect.X && point.X <= rect.Right && point.Y >= rect.Y && point.Y <= rect.Bottom;
 }

@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
 using EsUtil.Feature.Marquee;
 using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Platform.Core;
@@ -672,7 +671,7 @@ public sealed partial class AnnotationLayerControl : Control
             var width = Math.Max(1, SourcePixelWidth);
             var height = Math.Max(1, SourcePixelHeight);
 
-            using var bitmap = new Bitmap(width, height, PixelFormat.Format32bppArgb);
+            using var bitmap = new Bitmap(width, height, PixelFormat.Format32bppPArgb);
             using (var graphics = Graphics.FromImage(bitmap))
             {
                 graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -685,18 +684,7 @@ public sealed partial class AnnotationLayerControl : Control
                 AnnotationPainter.Draw(graphics, plan, 1, 0, 0);
             }
 
-            var data = bitmap.LockBits(
-                new Rectangle(0, 0, width, height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
-            try
-            {
-                var pixels = new byte[data.Stride * height];
-                Marshal.Copy(data.Scan0, pixels, 0, pixels.Length);
-                return EsBitmap.FromPixelCopy(width, height, pixels);
-            }
-            finally
-            {
-                bitmap.UnlockBits(data);
-            }
+            return EsBitmapDrawingInterop.ToEsBitmap(bitmap);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
@@ -710,7 +698,7 @@ public sealed partial class AnnotationLayerControl : Control
     private void OnSessionChanged(AnnotationEditChange change)
     {
         // 選択枠の同期（編集中は解除・選択中は枠を出す）はコアの提示層が単一所有する
-        _marqueeSelection.Sync(change);
+        _marqueeSelection.ApplyChange(change);
 
         if ((change & AnnotationEditChange.Editing) != 0)
         {

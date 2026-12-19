@@ -40,7 +40,7 @@ public sealed class AnnotationMarqueeSelection
     /// <b>編集中は選択枠を出さない</b>: 本文の見た目を優先する（枠線は破線を描く）。
     /// 選択が変わったときは、編集中なら解除し、選択中の注釈があればその矩形を選び、無ければ解除する。
     /// </remarks>
-    public void Sync(AnnotationEditChange change)
+    public void ApplyChange(AnnotationEditChange change)
     {
         if ((change & AnnotationEditChange.Editing) != 0 && _session.IsEditing)
         {

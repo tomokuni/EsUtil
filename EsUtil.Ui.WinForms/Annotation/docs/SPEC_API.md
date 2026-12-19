@@ -39,6 +39,7 @@ WinForms 版の注釈レイヤーが公開する API の一覧です。 操作�
 | --- | --- |
 | `Source` / `SourcePixelWidth` / `SourcePixelHeight` | 表示する画像と元画像の画素数 |
 | `ShowImage` | 画像をレイヤーが描くか（`false` の場合は注釈だけを描く） |
+| `ClientToPixelScaling` | DIP → 物理ピクセルのスケーリング係数（DPI の変更時に自動で更新される） |
 | `PreviewImageRect` / `ImageRectProvider` | 画像の表示矩形（`ImageRectProvider` が優先。 動的なズーム・パンへ追従させる） |
 | `HitTestAt(point)` / `ClearSelection()` | 位置が注釈に当たるか / 選択の解除 |
 | `Document` / `SelectedId` / `Selected` | 注釈の文書と選択 |

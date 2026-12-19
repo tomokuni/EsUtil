@@ -142,4 +142,17 @@ public sealed class AnnotationLogMessageTests
         Assert.Equal(LogLevel.Information, Assert.Single(logger.Levels));
         Assert.Contains("設定: ShowFormatBarWhileEditing True → False", message, StringComparison.Ordinal);
     }
+
+    /// <summary>パネルの位置の変換に失敗したことは、変換前の座標を使う旨とともに Warning で記録する。</summary>
+    [Fact]
+    internal void LogPositionFallback_変換できない旨をWarningで出力する()
+    {
+        var logger = new RecordingLogger();
+
+        logger.LogPositionFallback(new InvalidOperationException("失敗"));
+
+        var message = Assert.Single(logger.Messages);
+        Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
+        Assert.Contains("パネルの位置を変換できませんでした: 変換前の座標を使います", message, StringComparison.Ordinal);
+    }
 }

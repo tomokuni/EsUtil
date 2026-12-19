@@ -268,7 +268,7 @@ public sealed partial class AnnotationLayerControl
         }
 
         // **しっぽ → ハンドル → 本体の優先順は 1 か所で決める**（ポインターの形と同じ判定を使う）
-        var kind = ResolvePointerKind(new Windows.Foundation.Point(position.X, position.Y));
+        var kind = ResolvePointerKind(position.ToWinUIPoint());
 
         if (kind == AnnotationPointerKind.Tail)
         {
@@ -493,12 +493,12 @@ public sealed partial class AnnotationLayerControl
         // 外観フライアウトは注釈（枠線・吹き出し）の上を右クリックしたときだけ出す。
         // 注釈の外は「枠線・吹き出しを追加」のメニューにする（選択も解除する）。
         // 追加できるのは画像の内側だけである（規則はコアの AnnotationContextMenuPolicy が単一所有する）
-        var action = AnnotationContextMenuPolicy.Resolve(_session.Document, ToSource(position), out var hitId);
-        if (action == AnnotationContextAction.ShowStyleEditor)
+        var target = AnnotationContextMenuPolicy.Resolve(_session.Document, ToSource(position));
+        if (target.Action == AnnotationContextAction.ShowStyleEditor)
         {
-            if (!string.Equals(_session.SelectedId, hitId, StringComparison.Ordinal))
+            if (!string.Equals(_session.SelectedId, target.ItemId, StringComparison.Ordinal))
             {
-                _session.SelectItem(hitId);
+                _session.SelectItem(target.ItemId);
             }
 
             _styleEditorX = position.X;
@@ -509,7 +509,7 @@ public sealed partial class AnnotationLayerControl
         }
 
         _session.SelectItem(null);
-        if (action == AnnotationContextAction.ShowAddMenu)
+        if (target.Action == AnnotationContextAction.ShowAddMenu)
         {
             RaiseAddMenuRequested(position.X, position.Y);
         }
@@ -555,7 +555,7 @@ public sealed partial class AnnotationLayerControl
     /// <param name="position">位置（ローカル DIP）。</param>
     private void ApplyHoverCursor(Windows.Foundation.Point position)
     {
-        var kind = ResolvePointerKind(new Windows.Foundation.Point(position.X, position.Y));
+        var kind = ResolvePointerKind(position);
 
         ProtectedCursor = Microsoft.UI.Input.InputSystemCursor.Create(kind switch
         {
