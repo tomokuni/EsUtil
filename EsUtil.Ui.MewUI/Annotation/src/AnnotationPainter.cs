@@ -1,7 +1,7 @@
 using Aprillz.MewUI;
 using Aprillz.MewUI.Rendering;
 using Aprillz.MewUI.Text;
-using DrawingColor = System.Drawing.Color;
+using EsUtil.Ui.MewUI.Interop;
 using EsUtil.Feature.StyledText;
 
 namespace EsUtil.Ui.MewUI.Annotation;
@@ -30,8 +30,8 @@ internal static class AnnotationPainter
         bool drawText = true)
     {
         ArgumentNullException.ThrowIfNull(layouts);
-        var fill = shape.HasFill ? StyledText.RichTextPainter.ToMewColor(shape.Fill) : (Color?)null;
-        var border = StyledText.RichTextPainter.ToMewColor(shape.Border);
+        var fill = shape.HasFill ? shape.Fill.ToMewUIColor() : (Color?)null;
+        var border = shape.Border.ToMewUIColor();
 
         if (shape.HasTail)
         {
@@ -39,7 +39,7 @@ internal static class AnnotationPainter
         }
 
         var bounds = shape.Bounds;
-        var rect = new Rect(bounds.X, bounds.Y, bounds.Width, bounds.Height);
+        var rect = bounds.ToMewUIRect();
 
         if (fill is { } fillColor)
         {
@@ -64,11 +64,6 @@ internal static class AnnotationPainter
         }
     }
 
-    /// <summary>色を MewUI の色へ変換する。</summary>
-    /// <param name="color">色。</param>
-    /// <returns>MewUI の色。</returns>
-    internal static Color ToColor(DrawingColor color) => StyledText.RichTextPainter.ToMewColor(color);
-
     /// <summary>しっぽ（三角形）を描く。</summary>
     /// <param name="context">描画先。</param>
     /// <param name="shape">描画計画。</param>
@@ -82,10 +77,10 @@ internal static class AnnotationPainter
     {
         var path = new PathGeometry();
         path.MoveTo(
-            new Point(shape.Tail[0].X, shape.Tail[0].Y));
+            shape.Tail[0].ToMewUIPoint());
         for (var i = 1; i < shape.Tail.Count; i++)
         {
-            path.LineTo(new Point(shape.Tail[i].X, shape.Tail[i].Y));
+            path.LineTo(shape.Tail[i].ToMewUIPoint());
         }
 
         path.Close();

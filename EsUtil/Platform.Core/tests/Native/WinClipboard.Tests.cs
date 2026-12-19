@@ -31,7 +31,7 @@ public class WinClipboardTests
         if (!clipboard.TryReadText(out var original) || original is null)
         {
             // テキスト以外の内容（画像など）は復元できないため、書き込みを行わない
-            return;
+            Assert.Skip("クリップボードに復元できるテキストがありません。");
         }
 
         var written = $"EsUtil.Platform.Core.Tests {Guid.NewGuid():N}";
@@ -55,7 +55,7 @@ public class WinClipboardTests
         var clipboard = new WinClipboard();
         if (!clipboard.TryReadText(out var original) || original is null)
         {
-            return;
+            Assert.Skip("クリップボードに復元できるテキストがありません。");
         }
 
         var before = clipboard.SequenceNumber;
@@ -63,6 +63,42 @@ public class WinClipboardTests
         {
             Assert.True(clipboard.TryWriteText($"SequenceNumber {Guid.NewGuid():N}"));
             Assert.NotEqual(before, clipboard.SequenceNumber);
+        }
+        finally
+        {
+            Assert.True(clipboard.TryWriteText(original));
+        }
+    }
+
+    /// <summary>DIB のバイト列を設定したあと、同じバイト列を読み戻せることを検証する。</summary>
+    [Fact]
+    internal void TryWriteDib_設定したDIBを読み戻せる()
+    {
+        var clipboard = new WinClipboard();
+        if (!clipboard.TryReadText(out var original) || original is null)
+        {
+            Assert.Skip("クリップボードに復元できるテキストがありません。");
+        }
+
+        var dib = new byte[44];
+        for (var i = 0; i < dib.Length; i++)
+        {
+            dib[i] = (byte)i;
+        }
+
+        try
+        {
+            Assert.True(WinClipboard.TryWriteDib(dib, IntPtr.Zero));
+
+            var read = new byte[dib.Length];
+            Assert.True(clipboard.TryReadDib(8, pointer =>
+            {
+                unsafe
+                {
+                    new ReadOnlySpan<byte>(pointer.ToPointer(), dib.Length).CopyTo(read);
+                }
+            }));
+            Assert.Equal(dib, read);
         }
         finally
         {

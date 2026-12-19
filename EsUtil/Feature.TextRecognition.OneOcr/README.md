@@ -88,6 +88,8 @@ dotnet test --project EsUtil/Feature.TextRecognition.OneOcr/tests/EsUtil.Feature
 
 ## 7. ドキュメント
 
+- [API リファレンス](docs/SPEC_API.md)
+- [システム仕様書](docs/SPEC_System.md)
 - [EsUtil の規約](../../.github/copilot-instructions.md)
 - [文字認識の計算層と提示層](../Feature.TextRecognition.Core/README.md)
 - [共通基盤（画像・`IOcrEngine`）](../Platform.Core/README.md)

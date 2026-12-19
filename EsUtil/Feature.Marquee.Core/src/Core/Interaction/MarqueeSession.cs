@@ -139,25 +139,29 @@ internal sealed class MarqueeSession
     /// <remarks>
     /// 処理フロー:<br/>
     /// 1. nudge 中なら nudge を終了し、押下位置を nudge 後の始点に置き換える（ずれの防止）。<br/>
+    ///    マーカー位置（ルーペ中心）はここでは通知しない（マウスダウンで更新するとルーペが飛んだように見えるため、次のポインター移動で通知する）。<br/>
     /// 2. ダブルクリックは選択矩形の内側なら確定要求、外側ならキャンセル要求を通知して終了する。<br/>
     /// 3. ハンドルにヒットした場合はリサイズ / 移動を開始する（移動以外はポインターをハンドル点へスナップする）。<br/>
+    ///    マーカー位置（ルーペ中心）はここでは通知しない（マウスダウンで更新するとルーペが飛んだように見えるため、次のポインター移動で通知する）。<br/>
     /// 4. ヒットしない場合は新規選択を開始する。<br/>
     /// ハンドルが無い場合も <c>ドラッグ開始: ハンドル=None</c> として記録する（新規選択のドラッグ開始も同じ経過として扱う）。
     /// </remarks>
     internal MarqueeFeedback Press(EsPoint position, int clickCount)
     {
+        // 押下位置と同じ座標のポインター移動（押下直後・保持中に届く同じ座標の移動）では追従位置を更新しない
+        _state.IgnoreMoveAt(position);
         _state.BeginPress();
         Logger.LogPositionBeforeDown(position.X, position.Y);
         Logger.LogMouseDown(position.X, position.Y, clickCount, _state.HasSelection);
 
         // nudge 中は nudge 位置を押下位置として扱い、ポインターを再表示する（nudge 位置と押下位置のずれを防ぐ）
+        // マーカー位置（ルーペ中心）はここでは通知しない（マウスダウンで更新するとルーペが飛んだように見えるため、次のポインター移動で通知する）
         var cursor = MarqueeCursorActions.None;
         if (_state.IsNudgeActive)
         {
             position = _state.StartPoint;
             _state.EndNudge();
             cursor = MarqueeCursorActions.Show;
-            NotifyAt(MarqueeNoticeKind.MarkerPositionMoved, position);
         }
 
         if (clickCount >= 2)
@@ -192,7 +196,6 @@ internal sealed class MarqueeSession
                     Cursor = cursor | MarqueeCursorActions.MoveTo,
                     CursorSourcePosition = handlePosition,
                 };
-                NotifyAt(MarqueeNoticeKind.MarkerPositionMoved, handlePosition);
             }
         }
         else
@@ -218,6 +221,16 @@ internal sealed class MarqueeSession
     internal MarqueeFeedback Move(EsPoint position)
     {
         var hitRadius = ToSourceRadius();
+
+        // マウスダウン・マウスアップの位置のままなら、ポインターは動いていない（同じ座標の移動で追従位置を更新しない）
+        if (_state.ShouldIgnoreMove(position))
+        {
+            return new MarqueeFeedback
+            {
+                ShouldUpdateCursorShape = true,
+                CursorKind = ToCursorKind(_state.HitTest(position, hitRadius)),
+            };
+        }
 
         // nudge 終了（カーソル移動）に伴うエコー移動をスキップする（消費したら解除する）
         if (_state.ConsumeSuppressedEcho(position, hitRadius))
@@ -264,10 +277,13 @@ internal sealed class MarqueeSession
     /// 処理フロー:<br/>
     /// 1. ドラッグ中だった場合はドラッグを終了し、最小サイズ未満なら選択を破棄してキャンセル、それ以外は確定を通知する。<br/>
     /// 2. nudge 中だった場合はカーソルを nudge 位置へ戻して再表示し、その位置への直後の移動（エコー）を抑制する。<br/>
+    ///    マーカー位置（ルーペ中心）はここでは通知しない（マウスアップで更新するとルーペが飛んだように見えるため、次のポインター移動で通知する）。<br/>
     /// nudge 位置はドラッグ終了処理の前に求める（終了処理がドラッグ状態を解除するため、後から求めると固定コーナーを返す）。
     /// </remarks>
     internal MarqueeFeedback Release(EsPoint position)
     {
+        // 解放位置と同じ座標のポインター移動（解放直後に届く同じ座標の移動）では追従位置を更新しない
+        _state.IgnoreMoveAt(position);
         _state.EndPress();
 
         // ドラッグ中かどうかと選択矩形は終了処理の前に読む（終了処理がドラッグ状態を解除するため）
@@ -303,9 +319,9 @@ internal sealed class MarqueeSession
             // 「nudge 中だった」の記録で再表示を要求する（カーソルの非表示残留を防ぐ）。
             // nudge 中にユーザーが物理マウスを動かしても、カーソルは nudge 位置へ戻してから再表示する
             // （nudge から解放までのマウス移動はキャンセルする。 SetCursorScreenPoint は再表示前に行う）
+            // マーカー位置（ルーペ中心）はここでは通知しない（マウスアップで更新するとルーペが飛んだように見えるため、次のポインター移動で通知する）
             _state.EndNudge();
             feedback = feedback with { Cursor = MarqueeCursorActions.Show };
-            NotifyAt(MarqueeNoticeKind.MarkerPositionMoved, nudgePosition);
             _state.SuppressEcho(nudgePosition);
 
             // カーソルは nudge 位置（ハンドル上）にあるため、ハンドルに応じた形状へ即時更新する

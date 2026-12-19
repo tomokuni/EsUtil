@@ -24,7 +24,7 @@ public class LoupeLogMessageTests
         InvokeAll(logger);
 
         Assert.True(logger.IsEnabled(LogLevel.Trace));
-        Assert.Equal(2, logger.Messages.Count);
+        Assert.Equal(3, logger.Messages.Count);
     }
 
     /// <summary>無効ロガーでも全ログメソッドが安全に実行されることを検証する。</summary>
@@ -44,6 +44,7 @@ public class LoupeLogMessageTests
 
         Assert.Equal("[Loupe] 設定: Source 8x6 → null", logger.Messages[0]);
         Assert.Equal("[Loupe] 描画の更新で例外が発生", logger.Messages[1]);
+        Assert.Equal("[Loupe] 文字の実寸を測れませんでした: 文字数=4 近似値を使います", logger.Messages[2]);
     }
 
     /// <summary>接頭辞を変更すると出力へ反映されることを検証する。</summary>
@@ -136,5 +137,6 @@ public class LoupeLogMessageTests
 
         logger.LogSourceChanged(read, null);
         logger.LogUpdateError(new InvalidOperationException("test"));
+        logger.LogMeasureFallback(new InvalidOperationException("test"), 4);
     }
 }

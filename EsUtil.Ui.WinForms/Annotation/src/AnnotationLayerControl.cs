@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
 using EsUtil.Feature.Marquee;
 using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Platform.Core;
@@ -69,8 +68,8 @@ public sealed partial class AnnotationLayerControl : Control
     /// <summary>外観フライアウトを出した位置（ローカル DIP）。</summary>
     private double _styleEditorY;
 
-    /// <summary>Marquee からの通知で文書を更新している最中かどうか（再入防止）。</summary>
-    private bool _isApplyingMarquee;
+    /// <summary>編集セッションと選択枠の選択状態を同期する。</summary>
+    private readonly AnnotationMarqueeSelection _marqueeSelection;
 
     /// <summary>最後に観測したポインター位置（元画像ピクセル。 nudge の起点に使う）。</summary>
     private EsPoint _lastPointerSource;
@@ -102,6 +101,7 @@ public sealed partial class AnnotationLayerControl : Control
         };
         _marquee.SetCoordTransform(_coordinateTransform);
         _marquee.Subscribe(OnMarqueeNotice);
+        _marqueeSelection = new AnnotationMarqueeSelection(_session, new MarqueePort(this));
     }
 
     /// <summary>外観・書式の編集パネルを要求する（ホストが表示する）。</summary>
@@ -269,8 +269,14 @@ public sealed partial class AnnotationLayerControl : Control
     public ILogger Logger
     {
         get => _core.Logger;
-        set => _core.Logger = value;
+        set
+        {
+            _core.Logger = value;
+            LoggerChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
+
+    internal event EventHandler? LoggerChanged;
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
     /// <value>接頭辞（例: <c>[Annotation]</c>）。 null または空白を設定すると既定値へ戻す。</value>
@@ -278,8 +284,14 @@ public sealed partial class AnnotationLayerControl : Control
     public string? LogPrefix
     {
         get => _core.LogPrefix;
-        set => _core.LogPrefix = value;
+        set
+        {
+            _core.LogPrefix = value;
+            LogPrefixChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
+
+    internal event EventHandler? LogPrefixChanged;
     /// <summary>行間の倍率を取得または設定する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public double LineHeightFactor
@@ -671,7 +683,7 @@ public sealed partial class AnnotationLayerControl : Control
             var width = Math.Max(1, SourcePixelWidth);
             var height = Math.Max(1, SourcePixelHeight);
 
-            using var bitmap = new Bitmap(width, height, PixelFormat.Format32bppArgb);
+            using var bitmap = new Bitmap(width, height, PixelFormat.Format32bppPArgb);
             using (var graphics = Graphics.FromImage(bitmap))
             {
                 graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -684,18 +696,7 @@ public sealed partial class AnnotationLayerControl : Control
                 AnnotationPainter.Draw(graphics, plan, 1, 0, 0);
             }
 
-            var data = bitmap.LockBits(
-                new Rectangle(0, 0, width, height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
-            try
-            {
-                var pixels = new byte[data.Stride * height];
-                Marshal.Copy(data.Scan0, pixels, 0, pixels.Length);
-                return EsBitmap.FromPixelCopy(width, height, pixels);
-            }
-            finally
-            {
-                bitmap.UnlockBits(data);
-            }
+            return EsBitmapDrawingInterop.ToEsBitmap(bitmap);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
@@ -708,15 +709,14 @@ public sealed partial class AnnotationLayerControl : Control
     /// <param name="change">変更の種類。</param>
     private void OnSessionChanged(AnnotationEditChange change)
     {
+        // 選択枠の同期（編集中は解除・選択中は枠を出す）はコアの提示層が単一所有する
+        _marqueeSelection.ApplyChange(change);
+
         if ((change & AnnotationEditChange.Editing) != 0)
         {
             if (!_session.IsEditing)
             {
                 Invalidate();
-            }
-            else
-            {
-                _marquee.ClearSelection();
             }
 
             RaiseEditingChanged();
@@ -724,19 +724,6 @@ public sealed partial class AnnotationLayerControl : Control
 
         if ((change & AnnotationEditChange.Selection) != 0)
         {
-            if (_session.IsEditing)
-            {
-                _marquee.ClearSelection();
-            }
-            else if (_session.Selected is { } item)
-            {
-                _marquee.SetSelection(item.Bounds);
-            }
-            else
-            {
-                _marquee.ClearSelection();
-            }
-
             RaiseSelectionChanged();
         }
 

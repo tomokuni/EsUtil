@@ -10,7 +10,7 @@
 
 **対応 OS**: Windows 専用（`net10.0-windows10.0.17763.0`）。 Windows 10 バージョン 1809（ビルド 17763）以降
 
-**RapidOCR（PP-OCRv5 / ONNX Runtime）** で画像から文字を取り出す、UI 非依存の `ITextRecognizer` の実装です。
+**RapidOCR（PP-OCRv5 / ONNX Runtime）** で画像から文字を取り出す、UI 非依存の `IOcrEngine` の実装です。
 名前空間は `EsUtil.Feature.TextRecognition.RapidOcr`、アセンブリ名は `EsUtil.Feature.TextRecognition.RapidOcr` です。
 
 `EsUtil.Feature.TextRecognition.Core`（認識の手順・結果・重ね表示の計画）とは**差し替え可能な関係**にあります。
@@ -84,14 +84,14 @@ var result = await recognizer.RecognizeAsync(image, availability.Languages[0], c
 
 ## 3. 含まれるもの
 
-- `RapidOcrTextRecognizer`: `ITextRecognizer` の実装（`EngineName` は `RapidOCR`）。
+- `RapidOcrTextRecognizer`: `IOcrEngine` の実装（`EngineId` は `rapidocr`、`EngineName` は `RapidOCR`）。
 - `RapidOcrOptions`: 調整値（開発者が部品へ渡す不変の値）。
 - `RapidOcrModelFiles`: モデルと辞書の置き場所（ファイル名の単一所有者）。
 - 内部手順（前処理・DB の事後処理・CTC の復号）は `internal` です（単体テストからのみ参照します）。
 
 ## 4. 依存
 
-- `EsUtil.Platform.Core`（画像・`ITextRecognizer`・座標型）。
+- `EsUtil.Platform.Core`（画像・`IOcrEngine`・座標型）。
 - `Microsoft.ML.OnnxRuntime`（推論。ネイティブ DLL を含みます）。
 
 ## 5. 対応フレームワーク
@@ -111,9 +111,11 @@ dotnet test --project EsUtil/Feature.TextRecognition.RapidOcr/tests/EsUtil.Featu
 
 ## 7. ドキュメント
 
+- [API リファレンス](docs/SPEC_API.md)
+- [システム仕様書](docs/SPEC_System.md)
 - [EsUtil の規約](../../.github/copilot-instructions.md)
 - [文字認識の計算層と提示層](../Feature.TextRecognition.Core/README.md)
-- [共通基盤（画像・`ITextRecognizer`）](../Platform.Core/README.md)
+- [共通基盤（画像・`IOcrEngine`）](../Platform.Core/README.md)
 
 ## 8. ライセンス
 

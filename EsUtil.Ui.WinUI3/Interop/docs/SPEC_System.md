@@ -41,7 +41,9 @@ graph LR
 
 | 区分 | 型 |
 | --- | --- |
-| `Imaging.TextMeasure` | 文字列の実寸（WinUI 3 のテキスト計測） |
+| `Coord.ScreenConverter` | コントロール ローカルの DIP ↔ 画面物理ピクセル |
+| `Coord.XamlRootInterop` | `XamlRoot` / ウィンドウ ID からウィンドウ ハンドルを解決する |
+| `Imaging.TextMeasure` | 文字列の実寸（WinUI 3 のテキスト計測）。 テキストエンジンを使えない場合は近似値へ切り替え、`out` 引数で例外を返す（記録は呼び出し側が行う） |
 | `Drawing.CompositionImageView` | コアの画像を Composition で描く表示ビュー |
 | `Drawing.RectShapeLayer` | 矩形（角丸を含む）を Composition の図形として描く |
 | `Drawing.DrawList` / `DrawRect` / `DrawRoundRect` | 描く図形の一覧（UI 非依存の値） |

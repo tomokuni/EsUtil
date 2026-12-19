@@ -49,10 +49,10 @@
 | **言語** | C# 14（.NET 10.0） |
 | **UI フレームワーク** | Avalonia UI 12.1（Control / StyledProperty / DrawingContext） |
 | **ターゲットフレームワーク** | net10.0-windows10.0.17763.0 |
-| **ビルドツール** | MSBuild / .NET SDK 10.0 |
+| **ビルドツール** | MSBuild / .NET SDK 11.0.100 |
 | **ログ** | Microsoft.Extensions.Logging.Abstractions（LoggerMessage ソース生成） |
 | **テスト** | xUnit v3 + MTP / Avalonia ヘッドレス |
-| **依存プロジェクト** | EsUtil.Feature.Marquee.Core（公開ファサード・幾何）/ EsUtil.Feature.Marquee.Core（描画計画・外観・ラベル計画・組み込み規則）/ `Internal/`（複製した変換・測定ヘルパー）/ EsUtil.Platform.Core（`Native.ICursorService` / ICoordTransform / CoordTransform） |
+| **依存プロジェクト** | EsUtil.Feature.Marquee.Core（公開ファサード・幾何）/ EsUtil.Feature.Marquee.Core（描画計画・外観・ラベル計画・組み込み規則）/ `EsUtil.Ui.AvaloniaUI.Interop`（変換・測定ヘルパー）/ EsUtil.Platform.Core（`Native.ICursorService` / ICoordTransform / CoordTransform） |
 
 ## 3. アーキテクチャ
 
@@ -62,7 +62,7 @@
 公開コントロール（MarqueeControl）… 入力の受付 / 効果の適用 / 通知の転送 / 描画（自 UI の API）
   → 状態管理クラス（MarqueeSession）… 入力の解釈と状態遷移の判断
     → 状態（MarqueeState）… 状態保持と更新ロジック
-      → コア内部の純粋幾何（MarqueeSelection）+ `Internal/`（複製した画面座標変換）
+      → コア内部の純粋幾何（MarqueeSelection）+ `EsUtil.Ui.AvaloniaUI.Interop`（画面座標変換の `ScreenConverter` / 幾何・色の変換）
   → 幾何の解決（コアの MarqueeCore.CreateRequest → MarqueeCore.ResolveGeometry）… 選択の状態 + 設定 → 幾何 1 値（MarqueeGeometry）
   → 描画計画の解決（EsUtil.Feature.Marquee.Core の MarqueePresenter.ResolveDrawPlan）… 幾何 + 外観 → 描画計画（MarqueeDrawPlan）
   → 描画（本コントロール）… 描画計画の Layers の順に自 UI の描画 API（DrawingContext）で描く
@@ -71,7 +71,7 @@
 
 ### 3.2 依存方向
 
-- 依存は**一方向の階層構造**（MarqueeControl → MarqueeSession → MarqueeState → MarqueeSelection（これらの幾何計算はコア内部の値の振る舞い）/ `Internal/`（複製した変換ヘルパー）/ EsUtil.Platform.Core（`Native` を含む）。 描画計画は MarqueeControl → MarqueePresenter（EsUtil.Feature.Marquee.Core）→ 幾何（EsUtil.Feature.Marquee.Core））。
+- 依存は**一方向の階層構造**（MarqueeControl → MarqueeSession → MarqueeState → MarqueeSelection（これらの幾何計算はコア内部の値の振る舞い）/ `EsUtil.Ui.AvaloniaUI.Interop`（変換ヘルパー）/ EsUtil.Platform.Core（`Native` を含む）。 描画計画は MarqueeControl → MarqueePresenter（EsUtil.Feature.Marquee.Core）→ 幾何（EsUtil.Feature.Marquee.Core））。
 - MarqueeControl は上位 AP に依存しない（再利用可能）。
 - **判断はコア（`MarqueeCore`）・反映は UI**: nudge セッション・ダブルクリックの確定/キャンセル・ハンドルのスナップ・クリック検出・最小サイズによるキャンセルはコアが決め、コントロールは `IMarqueeEffects` を実装して要求された効果を適用するだけにする。
 - **描画計画と外観は提示層（`EsUtil.Feature.Marquee.Core` の `MarqueePresenter` / `MarqueeAppearance` / `MarqueeDrawPlan` / `MarqueePresenter`（`LabelPlan` partial））が単一所有**し、本コントロールは `Appearance` プロパティで外観を与え、`ResolveDrawPlan` が返す描画計画を自 UI の描画 API（`DrawingContext`）で写すだけです（**描画 API の抽象は持ちません**）。 装飾の**判断**も持ちません（状態（選択矩形・nudge）はコア（`MarqueeState`）に集約する）。
@@ -86,7 +86,7 @@
 
 - ライブラリは例外を原則伝播し、上位 AP（app）で処理する。
 - UI レイヤー（app）ではユーザー操作起因の例外を各ハンドラで catch し、UI の応答性を維持する。
-- ログは LoggerMessage ソース生成で出力する。 操作イベントは Debug、Down 直前 / Up 直後の位置は Trace で記録する。 入力判断のログ定義はコア（名前空間 `EsUtil.Feature.Marquee` の `MarqueeLogMessage`）が、提示層が単一所有する設定（外観・表示スケーリング係数）の変更ログは提示層（`EsUtil.Feature.Marquee.Core` の `MarqueeLogMessage`）が単一所有する。 本 UI 層は公開操作の例外（`LogOperationError`）だけを定義する（名前空間 `EsUtil.Ui.AvaloniaUI.Marquee` の `MarqueeLogMessage`）
+- ログは LoggerMessage ソース生成で出力する。 操作イベントは Debug、Down 直前 / Up 直後の位置は Trace で記録する。 入力判断のログ定義はコア（名前空間 `EsUtil.Feature.Marquee` の `MarqueeLogMessage`）が、提示層が単一所有する設定（外観・表示スケーリング係数）の変更ログは提示層（`EsUtil.Feature.Marquee.Core` の `MarqueeLogMessage`）が単一所有する。 本 UI 層は公開操作の例外（`LogOperationError`）と描画の例外（`LogUpdateError`）だけを定義する（名前空間 `EsUtil.Ui.AvaloniaUI.Marquee` の `MarqueeLogMessage`）
 
 ### 4.2 本プロジェクト固有の例外処理
 
@@ -131,7 +131,7 @@ flowchart TB
 
     AP -->|等イベント購読 / SetCoordTransform / RequestConfirm / RequestCancel| Ctl
     AP -->|Rendered（付加情報の描画）| Lbl
-    Ctl -->|操作（Press / Move / Release / HandleKeyDown / SetSelection）| Prs
+    Ctl -->|操作（HandlePointerPressed / HandlePointerMoved / HandlePointerReleased / HandleKeyDown / SetSelection）| Prs
     Ctl -.->|効果の適用| Eff
     Ctl -->|描画計画の解決| Prs
     Ctl -->|描画| Painter
@@ -162,11 +162,11 @@ flowchart TB
   - キーイベント（矢印キー・Escape / Enter）を `EsKey` へ変換してコアへ通知する。 購読は **TopLevel の 1 経路のみ**（フォーカス非依存）
   - コアが要求する効果（カーソル操作・フォーカス・カーソル形状・再描画）を `IMarqueeEffects` 実装で受けて適用する（効果の選択と適用順はコアが単一所有）
   - コアからの通知を公開イベントへ転送する（判断はしない）
-  - 描画（`Render`）を起動し、提示層（`EsUtil.Feature.Marquee.Core` の `MarqueePresenter.ResolveDrawPlan`）が返した描画計画（`MarqueeDrawPlan`）を**自 UI の描画 API（`DrawingContext`）で写す**（`MarqueeContextPainter`）。 **サイズ・座標ラベルはテキスト要素として配置する**（子の末尾に置かれ常に最上位）。 描画のたびに `Rendered`（描画計画全体）を発火してホストへ渡す（ホストは付加情報を描ける）
+  - 描画（`Render`）を起動し、提示層（`EsUtil.Feature.Marquee.Core` の `MarqueePresenter.GetDrawPlan`）が返した描画計画（`MarqueeDrawPlan`）を**自 UI の描画 API（`DrawingContext`）で写す**（`MarqueeContextPainter`）。 **サイズ・座標ラベルはテキスト要素として配置する**（子の末尾に置かれ常に最上位）。 描画のたびに `Rendered`（描画計画全体）を発火してホストへ渡す（ホストは付加情報を描ける）
   - ホイール操作は**扱わない**（コントロール化を前提とした処理のためホストが行う。 本コントロールはイベントを素通しし、`e.Handled` を立てない）
   - **全面を当たり判定の対象にする**（透明の背景（`Background`）を設定する。 図形は子の `ShapeLayer` が描き、当たるのは `ShapeLayer` 自身になるため、背景が無いと本コントロールは押下を受け取れない。 透明は描画結果を変えない）
   - 表示の変化（パン・ズーム）への追従（`InvalidateRender()`：再描画とルーペ位置の再計算）
-  - **図形の再描画は子の描画層（`ShapeLayer`）へも要求する**（`InvalidateRender()` が単一所有する）。 子は自分の描画リストを持つため、親の `InvalidateVisual` だけでは図形が更新されない（実際に選択矩形が表示されない不具合として発生した）
+  - **図形の再描画は子の描画層（`ShapeLayer`）へも要求する**（`InvalidateRender()` が単一所有する）。 子は自分の描画リストを持つため、親の `InvalidateVisual` だけでは図形が更新されず、選択矩形も表示されない
   - 設定（寸法・表示可否・対話パラメータ・色）・環境値（倍率）・文言プロバイダの保持とファサード（色は描画実装）への伝搬
 - **公開API**:
 - イベント 8 種: `SelectionStarted` / `SelectionChanged` / `SelectionCompleted` / `SelectionCancelled` / `LoupePositionMoved` / `ConfirmRequested` / `CancelRequested` / `Rendered`（描画完了。 描画コンテキストと描画内容を渡し、ホストは付加情報（操作・情報ラベル）を描ける。 サイズ・座標ラベルはコントロールがテキスト要素として表示する）。 **生のポインター入力（Mouse 系）は公開しない**（ホストは自 UI の入力イベントを使う。 押下状態は `CurrentSnapshot.IsMouseDown`）
@@ -174,13 +174,13 @@ flowchart TB
   - プロパティ: `Logger`（保持・`NullLogger` へのフォールバックはコアが単一所有） / `SizeLabelOverrideProvider`（外側の装飾のラベル文言。 デリゲートのため設定値に含めない） / `HasSelection` / `SelectionSourceRect` / `CurrentSnapshot`
   - メソッド: `SetCoordTransform(ICoordTransform?)` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm` / **`InvalidateRender()`**（描画に関わる変更の唯一の入口。 図形の層・ラベル・配置をまとめて無効化する）/ `TryGetCurrentLoupePosition(out EsPoint)`（追従位置を実カーソルから取り直す。 **ポインター移動イベントの座標は入力へ積まれた分だけ古い**ため、イベント処理の直後に取り直すとルーペ中心がカーソルへ一致する。 取り直しの可否はコアの状態（ドラッグ中・nudge 中でないか）と `IsPointerOver` が決め、本メソッドは状態を変えない）
 - **構成（薄い層）**: 公開 API・入力の受付・効果の適用・通知の転送・描画の起動のみを集約し、判断（状態遷移・確定/キャンセル・スナップ・クリック検出・装飾の描画内容）と描画の手順はコアと描画層へ委譲する
-- **依存**: MarqueeCore（公開ファサード）/ IMarqueeEffects / MarqueeSession（間接） / MarqueeOptions / MarqueeNotice / MarqueeGeometry（EsUtil.Feature.Marquee.Core）/ MarqueePresenter（描画計画と配置の写像）/ MarqueeAppearance / MarqueeDrawPlan（EsUtil.Feature.Marquee.Core）/ ICoordTransform（EsUtil.Platform.Core）/ ICursorService（EsUtil.Platform.Core の `Native`）/ ScreenConverter（`Internal/`）
+- **依存**: MarqueeCore（公開ファサード）/ IMarqueeEffects / MarqueeSession（間接） / MarqueeOptions / MarqueeNotice / MarqueeGeometry（EsUtil.Feature.Marquee.Core）/ MarqueePresenter（描画計画と配置の写像）/ MarqueeAppearance / MarqueeDrawPlan（EsUtil.Feature.Marquee.Core）/ ICoordTransform（EsUtil.Platform.Core）/ ICursorService（EsUtil.Platform.Core の `Native`）/ ScreenConverter（`EsUtil.Ui.AvaloniaUI.Interop`）
 
 ### 6.2 MarqueeCore（公開ファサード・コア）
 
 - **分類**: ファサードクラス（`public sealed class`・コア提供。 適用パターン: Facade）
 - **責務**: Marquee の**操作の唯一の窓口**。 UI 層とホストは本型だけを参照する
-  - 操作の提供: `Press` / `Move` / `Release` / `HandleKeyDown` / `EndNudge` / `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel` / `ResolveDrawPlan`
+  - 操作の提供: `HandlePointerPressed` / `HandlePointerMoved` / `HandlePointerReleased` / `HandleKeyDown` / `EndNudge` / `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel`
   - 設定・環境値の保持: `Options` / `Appearance` / `ClientToSourceScaling` / `DisplayScaleScaling` / `SizeLabelOverrideProvider` / `Logger` / `SetCoordTransform`
   - 効果の適用: `IMarqueeEffects`（UI が実装）へフォーカス・再描画・カーソル形状・ポインターキャプチャ・座標変換を要求する（適用順の単一所有）
   - ホイール操作はホストが行う（本コントロールは通知も要求も持たない。 コントロール化を前提とした処理は UI 層の責務である）
@@ -211,7 +211,7 @@ flowchart TB
 ### 6.5 MarqueePresenter（EsUtil.Feature.Marquee.Core）
 
 - **分類**: 公開クラス（`public sealed partial class`。 所属は UI 非依存の提示層 `EsUtil.Feature.Marquee.Core`）
-- **責務**: コアのファサードを内部に保持し、設定・環境値・入力の転送と、外観（`MarqueeAppearance`）の保持、描画計画（`MarqueeDrawPlan`）の解決（`ResolveDrawPlan`）を行う
+- **責務**: コアのファサードを内部に保持し、設定・環境値・入力の転送と、外観（`MarqueeAppearance`）の保持、描画計画（`MarqueeDrawPlan`）の解決（`ResolveDrawPlan`）と 1 フレーム 1 回の保持（`GetDrawPlan` / `InvalidateDrawPlan`）を行う
 - **可視性**: public（UI 実装・独自コントロールの作者が参照する）
 - **特徴**: **描画は行わない**（描画計画というデータを返す）。 見た目は外観（`MarqueeAppearance`）と `DrawPlanResolver` で差し替える（派生はできない）
 - **依存**: EsUtil.Feature.Marquee.Core（幾何・判断）/ EsUtil.Platform.Core（`Es*` 値型）
@@ -237,16 +237,16 @@ flowchart TB
 - **分類**: `MarqueeControl` の内部実装（`ArrangeOverride` と `SyncLabels` / `Apply` / `MeasureText`。 独立し た型ではない）
 - **責務**: 描画計画のラベル（サイズ・カーソル座標）をテキスト要素（`Border` + `TextBlock`）として配置する
 - **可視性**: 非公開（ホストは `Rendered` の `Content`（描画計画）を参照できる）
-- **特徴**: 文言と基準点は提示層の `MarqueePresenter`（`LabelTexts` partial） が、体裁は `MarqueeAppearance` が単一所有し、実寸からの配置矩形は `MarqueePresenter`（`LabelPlan` partial） が単一所有する。 本実装は実寸測定（**`Internal/` の `AvaloniaTextMeasure` へ委譲する**。 実寸を返さないと背景が内側余白だけの大きさになり文字が切り落とされる）と要素への反映（`Border` の余白・大きさ・位置、`TextBlock` の文言・文字サイズ ・色）を持つ。 色 → ブラシは `SolidColorBrushCache`（`Internal/`）が単一所有する
-- **依存**: Avalonia（`FormattedText` / テキスト要素）/ EsUtil.Feature.Marquee.Core（`MarqueePresenter`（`LabelPlan` partial） / `MarqueeLabelPlacement` / `MarqueeAppearance`）/ `Internal/`（色変換・ブラシキャッシュ）
+- **特徴**: 文言と基準点は提示層の `MarqueePresenter`（`LabelTexts` partial） が、体裁は `MarqueeAppearance` が単一所有し、実寸からの配置矩形は `MarqueePresenter`（`LabelPlan` partial） が単一所有する。 本実装は実寸測定（**`EsUtil.Ui.AvaloniaUI.Interop` の `TextMeasure` へ委譲する**。 実寸を返さないと背景が内側余白だけの大きさになり文字が切り落とされる）と要素への反映（`Border` の余白・大きさ・位置、`TextBlock` の文言・文字サイズ ・色）を持つ。 色 → ブラシは `SolidColorBrushCache`（`EsUtil.Ui.AvaloniaUI.Interop`）が単一所有する
+- **依存**: Avalonia（`FormattedText` / テキスト要素）/ EsUtil.Feature.Marquee.Core（`MarqueePresenter`（`LabelPlan` partial） / `MarqueeLabelPlacement` / `MarqueeAppearance`）/ `EsUtil.Ui.AvaloniaUI.Interop`（色変換・ブラシキャッシュ）
 
 ### 6.9 MarqueeContextPainter（本プロジェクト）
 
 - **分類**: 内部静的クラス（`internal static class`。 本プロジェクトが所有する）
 - **責務**: 描画計画（`MarqueeDrawPlan`）を Avalonia の `DrawingContext` へ写す（層の順に描く）
 - **可視性**: internal（描画の実装詳細。 見た目の差し替えは `MarqueeControl.Appearance` / `DrawPlanResolver` / `DrawPlan` で行う）
-- **特徴**: 描画計画の項目はすべて解決済みであるため、本クラスは図形の描画 API を呼ぶだけであり、判断も計算も持たない。 色 → ブラシ・ペンは容量制限付きのキャッシュ（`Internal/`）が単一所有する
-- **依存**: Avalonia（`DrawingContext`）/ EsUtil.Feature.Marquee.Core（`MarqueeDrawPlan`）/ `Internal/`（色変換・キャッシュ）
+- **特徴**: 描画計画の項目はすべて解決済みであるため、本クラスは図形の描画 API を呼ぶだけであり、判断も計算も持たない。 色 → ブラシ・ペンは容量制限付きのキャッシュ（`EsUtil.Ui.AvaloniaUI.Interop` の `SolidColorBrushCache`）が単一所有する
+- **依存**: Avalonia（`DrawingContext`）/ EsUtil.Feature.Marquee.Core（`MarqueeDrawPlan`）/ `EsUtil.Ui.AvaloniaUI.Interop`（色変換・キャッシュ）
 
 ### 6.10 MarqueeCore（コアの幾何解決）
 
@@ -297,7 +297,7 @@ sequenceDiagram
 
     AP->>Ctl: マウス押下（PointerPressed）
     Ctl->>Fac: HandlePointerPressed(対象座標, clickCount)
-    Fac->>Ses: Press
+    Fac->>Ses: HandlePointerPressed
     Ses->>Stt: HitTest / StartNewSelection / StartDrag
     Fac-->>Ctl: 効果（フォーカス・キャンセル・再描画）を IMarqueeEffects 経由で適用
     Fac-->>Ctl: 通知（SelectionStarted）
@@ -305,13 +305,13 @@ sequenceDiagram
 
     AP->>Ctl: マウス移動（PointerMoved）
     Ctl->>Fac: HandlePointerMoved(対象座標)
-    Fac->>Ses: Move
+    Fac->>Ses: HandlePointerMoved
     Ses->>Stt: UpdateDrag
     Ctl-->>AP: SelectionChanged / LoupePositionMoved
 
     AP->>Ctl: マウス解放（PointerReleased）
     Ctl->>Fac: HandlePointerReleased(対象座標)
-    Fac->>Ses: Release
+    Fac->>Ses: HandlePointerReleased
     Ses->>Stt: EndDrag（確定 or キャンセル判定）
     Ctl-->>AP: SelectionCompleted / SelectionCancelled
 
@@ -333,7 +333,7 @@ sequenceDiagram
 ## 9. ログ
 
 ログ定義は機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`、`EsUtil/Feature.Marquee.Core/src/Logging/MarqueeLogMessage.cs`。 コアと提示層で共有）と、本 UI 層（`EsUtil.Ui.AvaloniaUI.Marquee.Logging.MarqueeLogMessage`）が持つ
-（入力の判断に伴うログは UI から出せず、後から出すと行の順序が変わるため）。 本 UI 層の定義は**本コントロールの公開操作を委譲した際の例外の記録（`LogOperationError`）だけ**である
+（入力の判断に伴うログは UI から出せず、後から出すと行の順序が変わるため）。 本 UI 層の定義は**本コントロールの公開操作を委譲した際の例外の記録（`LogOperationError`）と描画の例外の記録（`LogUpdateError`）だけ**である
 （通常ホイールのスクロールは、スクロールの実行をホスト（連携 `ScrollViewer` 等）へ委ねるため、本コントロールは記録しない）。
 各メソッドは `this ILogger` 第一引数で定義し、呼び出し側では logger 引数を省略する。 未設定（null）の場合は `NullLogger` で無出力。
 出力先・レベル制御はホストアプリケーションが所有する（定義のみ）。 マウス移動の高頻度ログは行わない（Down 直前・Up 直後の位置のみ `Trace` で記録）。
@@ -361,3 +361,4 @@ sequenceDiagram
 | レベル | メソッド | 出力内容 |
 | --- | --- | --- |
 | `Error` | `MarqueeLogMessage.LogOperationError` | 公開操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm`）を委譲した際の例外（スタックトレース付きで再スローする） |
+| `Error` | `MarqueeLogMessage.LogUpdateError` | 描画の更新で発生した例外（スタックトレース付き。 そのフレームの描画を打ち切って継続する） |

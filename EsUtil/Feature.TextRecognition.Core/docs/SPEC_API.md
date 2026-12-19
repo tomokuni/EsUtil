@@ -44,6 +44,7 @@
 | `TextRecognitionAvailability Availability` | 実行できるかどうか・使える言語・長辺の上限。 |
 | `TextRecognitionAvailability RefreshAvailability()` | すべてのエンジンの可用性を測り直します。 |
 | `Task<TextRecognitionDocument?> RecognizeAsync(EsReadOnlyBitmap image, TextRecognitionMode mode = TextRecognitionMode.Region, CancellationToken cancellationToken = default)` | 画像を認識します。 言語が無い・認識できない場合は `null`。 取り消しは `OperationCanceledException`。 |
+| `long BeginRecognitionRequest()` / `void InvalidateRecognitionRequests()` / `bool IsRecognitionRequestCurrent(long generation)` | 認識要求の世代を開始・無効化・現在判定する。指定エンジン、実エンジン、画像の競合を結果適用前に検出する |
 | `bool TryLoadForImage(string imagePath, out TextRecognitionDocument? document)` | `<画像名>.ocr.json` を読みます。 無い・読めない場合は `false`（例外は投げない）。 |
 | `void SaveForImage(string imagePath, TextRecognitionDocument document)` | `<画像名>.ocr.json` を書きます。 失敗は記録して再スローします。 |
 | `static string FormatText(TextRecognitionDocument document, TextRecognitionMode mode, EsPointInt? clickPoint = null)` | 結果から取り出す文字列を組み立てます（行・1 行・表・単語）。 |
@@ -108,6 +109,7 @@
 | メンバー | 内容 |
 | --- | --- |
 | `HighlightColor` / `TextColor` | 認識ハイライトと重ねて描く文字の色（不透明度を含む。 既定は白と濃い灰色）。 |
+| `SelectionColor` | 選択ハイライトの色（不透明度を含む。 既定は薄い紫 `#993399FF`）。 |
 | `BorderColor` / `BorderThickness` | 行を囲む枠線（既定は青・0 DIP。 0 の場合は描かない）。 |
 | `HighlightPadding` | ハイライト矩形の余白（既定 2 ピクセル。 元画像ピクセル）。 |
 | `HighlightCornerRadius` | ハイライト矩形の角丸半径（既定 4 DIP）。 |
@@ -129,9 +131,9 @@
 | `TextRecognitionDrawPlan ResolveDrawPlan()` | 保持している結果から描画計画を解決します（無い場合は `Empty`）。 |
 | `bool TryHitTest(EsPoint displayPoint, out TextRecognitionTextPosition position)` | 行の矩形の内側を指したときだけ `true` を返します（余白の操作をホストへ残すため）。 |
 | `bool ContainsSelectionPoint(EsPoint displayPoint)` | 表示座標が選択ハイライトの矩形の内側かを判定します（右クリックメニューの表示条件）。 |
-| `bool BeginSelection(EsPoint displayPoint)` / `void BeginSelection(TextRecognitionTextPosition position)` | 表示座標または文字の位置から選択を始めます。 |
+| `bool TryBeginSelection(EsPoint displayPoint)` / `void BeginSelection(TextRecognitionTextPosition position)` | 表示座標または文字の位置から選択を始めます。 |
 | `void ExtendSelection(EsPoint displayPoint)` / `void ExtendSelection(TextRecognitionTextPosition position)` | ドラッグ中の表示座標または文字の位置まで選択を広げます。 |
-| `bool SelectWordAt(EsPoint displayPoint)` / `bool SelectWord(TextRecognitionTextPosition position)` | 表示座標または文字の位置の語を選びます。 |
+| `bool TrySelectWordAt(EsPoint displayPoint)` / `bool TrySelectWord(TextRecognitionTextPosition position)` | 表示座標または文字の位置の語を選びます。 |
 | `void SelectAll()` / `void ClearSelection()` | 全選択・解除。 |
 | `string GetText()` / `string GetText(TextRecognitionMode mode, EsPointInt? clickPoint = null)` | 選択（無ければ全体）・指定した取り出し方の文字列。 |
 
@@ -148,7 +150,7 @@
 `TextRecognitionDrawLine` は `Bounds`（表示座標の矩形）・`Text`（描く文字列）・`FontSize`（文字の大きさ。DIP）・`TextX` / `TextY`（文字を描き始める位置。表示座標）を持ちます。
 文字の大きさは基本的に認識行の高さ（元画像ピクセル）× 表示倍率の比を使います（拡大・縮小の表示時も元文字の比を基準にします）。 ハイライト矩形へ収まらない場合だけ縮小し、矩形より文字を拡大してはいけません。
 
-**描く順序は外部仕様です**（UI が違っても同じ見た目にする）。 **角丸ハイライト → 選択ハイライト → 枠線 → 文字** の順に描きます。 選択ハイライトの色は OS または UI フレームワークの既定色を使い、外観へ含めません。 文字はハイライト矩形の内側で切り、**`TextX` / `TextY` をそのまま描き始めの位置にします**（UI が自分の実測で中央へ寄せると、選択の矩形とずれます）。
+**描く順序は外部仕様です**（UI が違っても同じ見た目にする）。 **角丸ハイライト → 選択ハイライト → 枠線 → 文字** の順に描きます。 選択ハイライトの色は `TextRecognitionAppearance.SelectionColor` を使います（既定は薄い紫 `#993399FF`）。 文字はハイライト矩形の内側で切り、**`TextX` / `TextY` をそのまま描き始めの位置にします**（UI が自分の実測で中央へ寄せると、選択の矩形とずれます）。
 
 **文字の実寸は UI から受け取ります**: `ITextRecognitionTextMeasurer` を渡すと、文字の実寸（`TextRecognitionTextMetrics`）から `TextX` / `TextY` と `SelectionRects` を解決します。 渡さない場合は文字数で按分した近似になります（選択の枠が字幅とわずかにずれます）。 **選択の矩形と押した位置の判定は、重ねて描く文字と同じ実測を使います**。
 

@@ -3,7 +3,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Media;
 using EsUtil.Platform.Core.Caching;
 using CoreColorString = EsUtil.Platform.Core.Palette.ColorString;
-using DrawingColor = System.Drawing.Color;
+using EsUtil.Ui.AvaloniaUI.Interop;
 
 namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 
@@ -19,7 +19,7 @@ internal sealed class StringToBrushConverter : IValueConverter
     /// <summary>入力文字列 → ブラシ のキャッシュ。</summary>
     private static readonly CapacityLimitedCache<string, IBrush> s_brushCache =
         new(text => CoreColorString.TryParse(text, out var color, out _)
-                ? new SolidColorBrush(ToAvalonia(color))
+                ? new SolidColorBrush(color.ToAvaloniaColor())
                 : Brushes.Transparent,
             StringComparer.Ordinal);
 
@@ -42,8 +42,4 @@ internal sealed class StringToBrushConverter : IValueConverter
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         => throw new NotSupportedException();
 
-    /// <summary>コアの色を Avalonia の色へ写す。</summary>
-    /// <param name="color">コアの色。</param>
-    /// <returns>Avalonia の色。</returns>
-    private static Color ToAvalonia(DrawingColor color) => Color.FromArgb(color.A, color.R, color.G, color.B);
 }

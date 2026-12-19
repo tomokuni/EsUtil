@@ -435,7 +435,7 @@ public class MarqueeControlTests
     /// <summary>基底 <c>MouseDown</c> は処理済み（<c>Handled</c>）でも通知されることを検証する。</summary>
     /// <remarks>
     /// 本コントロールは押下・解放の公開イベントを持たない（基底 <c>UIElement</c> が同名のイベントを提供するため）。<br/>
-    /// 基底の <c>OnMouseDown</c> は <c>Handled</c> を見ずに <c>MouseDown</c> を発火する（実装を実測で確認した）ため、<br/>
+    /// 基底の <c>OnMouseDown</c> は <c>Handled</c> を見ずに <c>MouseDown</c> を発火するため、<br/>
     /// 本コントロールが処理済みにしてもホストの購読者は呼ばれる。<br/>
     /// <b>本番のコントロールでは検証できない</b>: <c>MouseEventArgs.GetPosition</c> がウィンドウ接続を要求するため、<br/>
     /// 配送の規則だけを検証用の最小コントロールで実測する。

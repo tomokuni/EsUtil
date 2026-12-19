@@ -234,7 +234,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
         // 名前行は最大 2 行である（2 行に収まらない名前は拡張子を残して省略する）。
         // 文字を置ける幅と高さは行の矩形から余白を除いた値であり、太字は幅が広いため測定にも太字を渡す
         var labelBounds = layout.GetLabelRect(index);
-        var isBoldLabel = isSelected && _appearance.BoldSelectedLabel;
+        var isBoldLabel = isSelected && _appearance.IsSelectedLabelBold;
         var textWidth = Math.Max(0, labelBounds.Width - (_options.LabelHorizontalPadding * 2));
         var textHeight = Math.Max(0, labelBounds.Height - (_appearance.LabelVerticalPadding * 2));
         var labelText = ThumbnailLabelText.Fit(

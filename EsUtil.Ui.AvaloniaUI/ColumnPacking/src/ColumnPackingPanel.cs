@@ -2,6 +2,7 @@ using Avalonia;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
+using EsUtil.Feature.ColumnPacking.Core.Layout;
 using static EsUtil.Feature.ColumnPacking.ColumnPacker;
 
 namespace EsUtil.Ui.AvaloniaUI.ColumnPacking;
@@ -90,16 +91,8 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     /// <summary>生成の記録を出力済みかどうか（ロガーの初回設定で 1 度だけ出力する）。</summary>
     private bool _createdLogged;
 
-    /// <summary>直近に記録したレイアウト結果の署名（同じ結果を繰り返し記録しないための比較キー）。</summary>
-    private string? _lastLayoutSignature;
-
-    /// <summary>直前に確定した幅の上限（DIP。 0 は未確定）。</summary>
-    /// <remarks>
-    /// <b>幅が確定しないパスがあるため保持する</b>: <c>ScrollViewer</c> は内容を「無限大の幅」と<br/>
-    /// 「表示領域の幅」の両方で測ることがあり、無限大のパスで別の結果を返すと 2 つのレイアウトが交互に現れて確定しない。<br/>
-    /// 無限大・0 以下のときは直前の幅を使う（どの UI でも同じ結果になるようにする）。
-    /// </remarks>
-    private double _lastWidthLimit;
+    /// <summary>配置の計算の呼び出しと結果の保持（単一所有）。</summary>
+    private readonly ColumnPackingLayoutSession _layoutSession = new();
 
     /// <summary><b>最後に計算したレイアウト結果</b></summary>
     /// <value>直近の計算のインスタンス。 未計算・無効化済みの間は null。</value>
@@ -107,7 +100,11 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     /// 配置の計算は幅の上限で変わるため、子・幅・設定のいずれかが変わったら破棄する。<br/>
     /// 派生クラスがレイアウト結果を読むための入口である。
     /// </remarks>
-    protected ColumnPacker? Layout { get; set; }
+    protected ColumnPacker? Layout
+    {
+        get => _layoutSession.Layout;
+        set => _layoutSession.Layout = value;
+    }
 
     /// <summary><b>行間スペース（DIP）</b></summary>
     /// <value>行の間隔。 既定は 8.0 DIP。</value>
@@ -253,35 +250,18 @@ public class ColumnPackingPanel : DualSourceItemsPanel
             items[index] = (desiredSize.Width, desiredSize.Height);
         }
 
-        // ColumnPacking インスタンスを作成し、使用する算法を反映する
-        Layout ??= new ColumnPacker(items, (RowSpace, ColumnSpace), ColumnLimit);
-        Layout.CurrentMethod = Method;
-
-        // 幅の上限を決める。 無限大・0 以下（幅が未確定のパス）は直前に確定した幅を使う
-        var widthLimit = ResolveWidthLimit(availableSize.Width);
-
-        // 幅がまだ分からない場合は列数の制約が無いため 1 列として扱う（幅の制約が無いホスト向け）
-        if (!(widthLimit > 0))
-        {
-            var (singleUsedWidth, singleMinHeight) = Layout.SolveSingleColumnLayout();
-            UpdateLayoutResultProperties();
-            LogLayoutResultIfChanged([.. Layout.GetLastItemLayouts().Select(static layout => layout.Y)]);
-            return new Size(singleUsedWidth, singleMinHeight);
-        }
-
-        _lastWidthLimit = widthLimit;
-
-        // ColumnPacking で最適レイアウトを計算する
-        var (usedWidth, minHeight) = Layout.Solve(widthLimit);
+        // 幅の上限の決定・項目が変わったときの作り直し・最適レイアウトの計算は配置の計算のセッションが単一所有する
+        var result = _layoutSession.Solve(
+            items, availableSize.Width, RowSpace, ColumnSpace, ColumnLimit, Method);
 
         // Layout 計算結果を依存関係プロパティへ反映する
         UpdateLayoutResultProperties();
 
         // レイアウト結果が変化したときだけ記録する（Debug。 項目ごとの座標は Trace）
-        LogLayoutResultIfChanged([.. Layout.GetLastItemLayouts().Select(static layout => layout.Y)]);
+        LogLayoutResultIfChanged(in result);
 
         // 必要なサイズを返す
-        return new Size(usedWidth, minHeight);
+        return new Size(result.UsedWidth, result.MinHeight);
     }
 
     /// <summary><b>配置をオーバーライドします</b></summary>
@@ -398,12 +378,6 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     }
 
 
-    /// <summary>幅の上限を決める（確定しないパスでは直前に確定した幅を使う）。</summary>
-    /// <param name="availableWidth">親から提示された幅。</param>
-    /// <returns>幅の上限。 まだ分からない場合は 0。</returns>
-    private double ResolveWidthLimit(double availableWidth)
-        => !double.IsInfinity(availableWidth) && availableWidth > 0 ? availableWidth : _lastWidthLimit;
-
     /// <summary><b>Layout の結果を依存関係プロパティへ反映します</b></summary>
     /// <remarks>
     /// 配置の計算の直後、および計算結果を破棄したときに呼び出します。
@@ -417,7 +391,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
 
     private void UpdateLayoutResultProperties()
     {
-        if (Layout is null)
+        if (_layoutSession.GetLastResult() is not { } result)
         {
             LayoutUsedWidth = null;
             LayoutMinHeight = null;
@@ -426,43 +400,24 @@ public class ColumnPackingPanel : DualSourceItemsPanel
             return;
         }
 
-        var result = Layout.GetLastResult();
         LayoutUsedWidth = result.UsedWidth;
         LayoutMinHeight = result.MinHeight;
-
-        var segments = Layout.GetLastColumnSegments();
-        LayoutColumnCount = segments.Length;
-        LayoutColumnSegments = "[" + string.Join(",", segments.Select(static segment => segment.EndIndex)) + "]";
+        LayoutColumnCount = result.ColumnCount;
+        LayoutColumnSegments = result.SegmentsText;
 
         RaiseLayoutResultChanged();
     }
 
     /// <summary>レイアウト結果が変化していれば記録する（同じ結果の繰り返しは記録しない）。</summary>
-    /// <param name="itemY">項目ごとの Y 座標（<c>Trace</c> で使う。 整形は定義側で行う）。</param>
-    private void LogLayoutResultIfChanged(IReadOnlyList<double> itemY)
+    /// <param name="result">計算結果（変化の判定は配置の計算のセッションが行う）。</param>
+    private void LogLayoutResultIfChanged(in ColumnPackingLayoutResult result)
     {
-        if (Layout is null)
+        if (!result.Changed)
         {
             return;
         }
 
-        var result = Layout.GetLastResult();
-        var segments = Layout.GetLastColumnSegments();
-        var segmentsText = "[" + string.Join(",", segments.Select(static segment => segment.EndIndex)) + "]";
-
-        // 丸めた値で比較する（レイアウトの再計算で同じ結果が繰り返し届くため、変化したときだけ記録する）
-        var signature = string.Join(
-            "/",
-            ColumnPackingLogMessage.Format(result.UsedWidth),
-            ColumnPackingLogMessage.Format(result.MinHeight),
-            segmentsText);
-        if (string.Equals(signature, _lastLayoutSignature, StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        _lastLayoutSignature = signature;
-        _log.LogLayoutChanged(result.UsedWidth, result.MinHeight, segments.Length, segmentsText);
-        _log.LogLayoutItems(itemY);
+        _log.LogLayoutChanged(result.UsedWidth, result.MinHeight, result.ColumnCount, result.SegmentsText);
+        _log.LogLayoutItems(result.ItemY);
     }
 }

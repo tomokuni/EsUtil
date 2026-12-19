@@ -15,7 +15,7 @@ namespace EsUtil.Platform.Core.Native.Win.Wic;
 /// <b>宣言は CsWin32 が生成する</b>: <c>wincodec.h</c> の宣言から生成した型（<c>IWICImagingFactory</c> など）を
 /// <b>生ポインターのまま</b>使う（<c>[GeneratedComInterface]</c> も <c>[ComImport]</c> も使わない）。
 /// 生成された型は vtable を<b>メソッドの位置ではなく関数ポインターの表</b>として持つため、
-/// <b>位置を数え間違えることがない</b>（実測: 手書きの宣言は位置がずれて <c>0xC0000005</c> になった）。<br/>
+/// <b>位置を数え間違えることがない</b>。<br/>
 /// <b>解放は明示する</b>: <c>Release()</c> を呼ぶ（Native AOT では <c>Marshal.ReleaseComObject</c> が使えず、
 /// GC 任せにすると COM にファイル ハンドルを持たせたときに解放の時期を読めない）。<br/>
 /// <b>COM にファイル ハンドルを持たせない</b>: <c>IWICStream::InitializeFromFilename</c> でファイルを開くと
@@ -133,7 +133,7 @@ internal static unsafe class WinWicFactory
     /// <returns>初期化できた場合は true。 既に別のモデルで初期化済みの場合も true。</returns>
     /// <remarks>
     /// <c>RPC_E_CHANGED_MODE</c>（<c>0x80010106</c>）は「既に初期化済み」を表すため、成功として扱う
-    /// （WIC は呼び出し側のアパートメントに依存しない。 実測で問題なく動作した）。
+    /// （WIC は呼び出し側のアパートメントに依存しない）。
     /// </remarks>
     internal static bool EnsureInitialized()
     {

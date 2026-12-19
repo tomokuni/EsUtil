@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 
 namespace EsUtil.Feature.ColumnPacking.Core.Internal;
 
@@ -20,7 +19,6 @@ internal readonly record struct Size(double Width, double Height)
     /// </remarks>
     /// <param name="items">（幅, 高さ）タプルのリスト</param>
     /// <returns>Size 配列</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Size[] ToSizeArray(IReadOnlyList<(double Width, double Height)> items)
     {
         // Size 配列を新規作成する
@@ -45,7 +43,6 @@ internal readonly record struct Size(double Width, double Height)
     /// </remarks>
     /// <param name="items">（幅, 高さ）タプルのリスト</param>
     /// <returns>Size 配列</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Size[] ToSizeArray(ReadOnlySpan<(double Width, double Height)> items)
     {
         // Size 配列を新規作成する

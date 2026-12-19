@@ -22,11 +22,14 @@
   <ItemGroup>
     <!-- 色名の表・色文字列の解釈・一覧の並び順はコアが単一所有する（UI ごとに規則を持たない） -->
     <ProjectReference Include="..\..\..\EsUtil\Platform.Core\src\EsUtil.Platform.Core.csproj" />
+    <ProjectReference Include="..\..\..\EsUtil\Feature.ColorSelector.Core\src\EsUtil.Feature.ColorSelector.Core.csproj" />
+    <ProjectReference Include="..\..\Interop\src\EsUtil.Ui.MewUI.Interop.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- 単体テスト（tests/）からのみ internal 型へアクセスできるようにする -->
+    <!-- 単体テスト（tests/）と UI 操作テスト（uitests/）からのみ internal 型へアクセスできるようにする -->
     <InternalsVisibleTo Include="EsUtil.Ui.MewUI.ColorSelector.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.ColorSelector.UiTests" />
   </ItemGroup>
 
 </Project>

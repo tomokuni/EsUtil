@@ -42,7 +42,7 @@
 | `MarqueeGeometry` | record struct | 1 フレーム分の幾何（`ClientSize` / `FocusDipRect` / `FocusSourceRect` / `Handles` / `Marker` / `MouseSourcePosition` / `MouseDipPosition` ＋ `ClientRect`）。 **コアが責任を持つ値の全量** |
 | `MarqueeRenderRequest` | record struct | 1 フレーム分の幾何を解決する入力（設定・状態と、描画時に決まる値）。 `MarqueeCore.CreateRequest` が生成し、`MarqueeCore.ResolveGeometry` へ渡す。 値の組は `MarqueeRenderRequest.Create` が 1 箇所に閉じる。 **`Create` を public にする理由**: ファサード（`MarqueeCore.CreateRequest`）と独自 UI が入力を組み立てる唯一の入口である（描画先の領域を知るのは呼び出し側だけである） |
 | `MarqueeHandles` / `MarqueeHandleRects` / `MarqueeMarker` | record struct | ハンドル・始点マーカーの幾何（位置と寸法はコアが解決済み。 ハンドルの矩形は `MarqueeHandleRects`（8 方向の固定長）。 **色と線の太さは提示層の外観が持つ**） |
-| `MarqueeSnapshot` | readonly record struct | 通知時点の状態（状態・選択矩形・アクティブターゲット・マウス位置・操作フラグ）。 値型のため通知のたびにヒープを確保しない。 導出プロパティは `HasSelection` / `IsMarkerFollowingPointer`（追従位置が実カーソルを表すか） |
+| `MarqueeSnapshot` | readonly record struct | 通知時点の状態（状態・選択矩形・アクティブターゲット・マウス位置・操作フラグ）。 値型のため通知のたびにヒープを確保しない。 導出プロパティは `HasSelection` / `IsMarkerFollowingPointer`（追従位置が実カーソルを表すか。 マウスダウン・マウスアップの位置からポインターがまだ動いていない間は `IsAwaitingPointerMove` が true になり実カーソルを表さない） |
 | `MarqueeNotice` / `MarqueeNoticeKind` | record / enum | 通知（種別・通知座標・スナップショット） |
 | `MarqueeHitTarget` | enum | ヒット対象（8 方向のハンドル + `Move` + `None`） |
 | `MarqueeCursorKind` | enum | カーソル形状の種別（`Default` / `DiagonalNWSE` / `DiagonalNESW` / `Vertical` / `Horizontal` / `Move`） |
@@ -144,6 +144,8 @@
 | `ConfirmRequested` | 確定要求を受理した |
 | `CancelRequested` | キャンセル要求を受理した |
 
+- **マウスダウン・マウスアップと、その位置のままのポインター移動では `MarkerPositionMoved` を通知しません**（始点の nudge 中のマウスダウン・終点の nudge 中のマウスアップ・リサイズハンドルの押下時のスナップ）。 マウスダウン・アップでルーペ中心を更新すると、選択位置が突然飛んだように見えるためです。 マウスダウン・マウスアップの位置と同じ座標の移動はポインターが動いていないものとして無視し、**異なる座標のポインター移動**（実際に動いたとき）でそのときの追従位置を通知します（矢印キーによる nudge 中も通知します）。
+
 ## 3. 契約（利用者が守る・受け取る値）
 
 ### 3.1 幾何（`MarqueeGeometry`）
@@ -165,11 +167,11 @@
 
 | 操作 | 受理条件 |
 | --- | --- |
-| `Press` のダブルクリック | 選択矩形の内側なら確定、外側ならキャンセル |
+| `HandlePointerPressed` のダブルクリック | 選択矩形の内側なら確定、外側ならキャンセル |
 | `RequestConfirm` | ドラッグ中は無視。 選択があるときのみ確定し、確定後は選択を破棄する |
 | `RequestCancel` | ドラッグ中または選択がある場合は選択を破棄してから通知する |
 | `HandleKeyDown` の矢印キー | 選択済みかつマウス非押下の場合は nudge しない（領域作成後の nudge はドラッグ中のみ） |
-| `Release` | 最小サイズ未満の矩形はキャンセル扱い |
+| `HandlePointerReleased` | 最小サイズ未満の矩形はキャンセル扱い |
 
 ## 4. 使用例
 

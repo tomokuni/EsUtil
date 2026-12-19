@@ -1,3 +1,4 @@
+using EsUtil.Platform.Core.Logging;
 using Microsoft.Extensions.Logging;
 using Xunit;
 
@@ -11,7 +12,7 @@ public sealed class ColumnPackingLogMessageTests
     [Fact]
     internal void ToPreview_100文字を超えたら切り詰める()
     {
-        var preview = ColumnPackingLogMessage.ToPreview(new string('1', 150));
+        var preview = LogText.ToPreview(new string('1', 150));
 
         Assert.Equal(101, preview.Length);
         Assert.EndsWith("…", preview, StringComparison.Ordinal);
@@ -20,7 +21,7 @@ public sealed class ColumnPackingLogMessageTests
     /// <summary>改行は 1 行へ畳む（ログの 1 行を壊さない）。</summary>
     [Fact]
     internal void ToPreview_改行を1行にする()
-        => Assert.Equal("a\\nb", ColumnPackingLogMessage.ToPreview("a\r\nb"));
+        => Assert.Equal("a\\nb", LogText.ToPreview("a\r\nb"));
 
     /// <summary>長い列の区切りを記録しても 1 行に収まる。</summary>
     [Fact]

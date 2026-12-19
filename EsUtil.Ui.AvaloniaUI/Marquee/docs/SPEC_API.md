@@ -38,6 +38,8 @@
   - [7.6 nudge の終了](#76-nudge-の終了)
 - [8. ポインター操作](#8-ポインター操作)
 - [9. 制約事項](#9-制約事項)
+- [10. 前提条件（座標系・単位）](#10-前提条件座標系単位)
+- [11. 使用例](#11-使用例)
 
 ---
 
@@ -233,7 +235,7 @@ control.ClearSelection();           // 状態と nudge の初期化
 安全域への補正は**コアの設定型の生成時**に適用されます（設定の経路によらず範囲内の値だけが保持され、UI 側に補正の登録は不要です）。
 
 `Options` は変更時に即時反映されます（`AffectsRender` による再描画 + コア（ファサード）への伝搬）。
-色は外観（`Appearance` の `MarqueeAppearance`）が単一所有し、UI 非依存の `System.Drawing.Color` で保持します（Avalonia 型からの変換は `Internal/` の `ToDrawingColor()`。 描画時に Avalonia の色型へ変換します）。 **描くかどうかは色のアルファではなく外観の明示フラグ（`ShowOuterMask` / `ShowBorder` / `ShowInnerMask`）が決めます**。
+色は外観（`Appearance` の `MarqueeAppearance`）が単一所有し、UI 非依存の `System.Drawing.Color` で保持します（Avalonia 型からの変換は `EsUtil.Ui.AvaloniaUI.Interop` の `ToDrawingColor()`。 描画時に Avalonia の色型へ変換します）。 **描くかどうかは色のアルファではなく外観の明示フラグ（`ShowOuterMask` / `ShowBorder` / `ShowInnerMask`）が決めます**。
 一部の項目だけを変える場合は `MarqueeOptions.Default with { ... }` / `MarqueeAppearance.Default with { ... }` で指定します（指定しない項目は既定値を保つ）。 フォントサイズは外観の生成時に 6〜48 へ補正されます。
 
 `MarqueeAppearance` の項目（既定値は本型が単一所有する。 すべて `init` のみで不変）:
@@ -260,7 +262,7 @@ control.ClearSelection();           // 状態と nudge の初期化
 
 | プロパティ | 型 | 既定値 | 説明 |
 | --- | --- | --- | --- |
-| `CurrentSnapshot` | `MarqueeSnapshot` | - | 現在の選択状態のスナップショット（**ポーリング不要の完全状態**。 `readonly record struct`）。 `State` / `SelectionSourceRect` / `ActiveTarget` / `MousePosition` / `IsMouseDown` / `IsNudgeActive` / `HasSelection` / `IsMarkerFollowingPointer` を公開。 イベント引数の Snapshot と同一形式。 選択状態の判定（確定・キャンセル等の操作分岐）は `CurrentSnapshot.HasSelection` を使用 |
+| `CurrentSnapshot` | `MarqueeSnapshot` | - | 現在の選択状態のスナップショット（**ポーリング不要の完全状態**。 `readonly record struct`）。 `State` / `SelectionSourceRect` / `ActiveTarget` / `MousePosition` / `IsMouseDown` / `IsNudgeActive` / `HasSelection` / `IsAwaitingPointerMove` / `IsMarkerFollowingPointer` を公開。 イベント引数の Snapshot と同一形式。 選択状態の判定（確定・キャンセル等の操作分岐）は `CurrentSnapshot.HasSelection` を使用 |
 | `HasSelection` | `bool` | `false` | 選択矩形があるかどうか（スナップショットの生成を伴わない軽量な読み取り。 描画のたびに参照する） |
 | `SelectionSourceRect` | `EsRect` | `0x0` | 現在の選択矩形（対象座標。 未選択時は 0x0） |
 | `TryGetCurrentLoupePosition(out EsPoint)` | `bool` | - | 追従位置（ルーペ中心。 対象座標）を**実カーソルから取り直す**。 取り直した場合は `true` と位置を返す。 追従していない場合（ドラッグ中・nudge 中。 判断はコアの `MarqueeSnapshot.IsMarkerFollowingPointer`）とポインターがコントロールの外にある場合（`InputElement.IsPointerOver`）とカーソル位置を取得できない場合は `false`（状態は変えない。 採用は呼び出し側が決める） |
@@ -270,9 +272,9 @@ control.ClearSelection();           // 状態と nudge の初期化
 | プロパティ | 型 | 説明 |
 | --- | --- | --- |
 | `Logger` | `ILogger` | 操作ログ用ロガー（既定は `NullLogger`。 出力先・レベル制御はホストアプリケーションが所有） |
-| `LogPrefix` | `string?` | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値 `[Marquee]` へ戻す。 コアと提示層のログの両方に適用する） |
+| `LogPrefix` | `string?` | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値 `[Marquee]` へ戻す。 本 UI 層・コア・提示層のログに適用する） |
 
-操作ログの書式・レベルは MewUI 版と同一です。 ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Logger`）が保持します。 Debug で操作（マウス押下 / マウス解放 / ダブルクリック / ドラッグ開始 / キー押下 / 確定が要求されました / キャンセルが要求されました）を、Information で**設定の変更**（`[Marquee] 設定: {名前} {前} → {後}`。 変化した項目だけ）を、Trace で位置の記録を出力します。 本プロジェクト自身は、公開操作を提示層へ委譲した際の例外（`MarqueeLogMessage.LogOperationError`。 Error）だけを定義します。
+操作ログの書式・レベルは MewUI 版と同一です。 ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Logger`）が保持します。 Debug で操作（マウス押下 / マウス解放 / ダブルクリック / ドラッグ開始 / キー押下 / 確定が要求されました / キャンセルが要求されました）を、Information で**設定の変更**（`[Marquee] 設定: {名前} {前} → {後}`。 変化した項目だけ）を、Trace で位置の記録を出力します。 本プロジェクト自身は、公開操作を提示層へ委譲した際の例外（`MarqueeLogMessage.LogOperationError`。 Error）と描画の例外（`MarqueeLogMessage.LogUpdateError`。 Error）だけを定義します。
 
 #### 5.1.4 描画
 
@@ -468,6 +470,8 @@ nudge 中は OS カーソルを非表示にし、十字マーカーを追従位�
 
 判断（nudge を終了するか・どの位置へ戻すか）はコアが単一所有し、本コントロールは契機を通知するだけです。
 
+**マウスダウン・マウスアップと、その位置のままのポインター移動では `LoupePositionMoved` を発火しません**（始点の nudge 中のマウスダウン・終点の nudge 中のマウスアップ・リサイズハンドルの押下時のスナップ）。 マウスダウン・アップでルーペ中心を更新すると選択位置が飛んだように見えるためです。 マウスダウン・マウスアップの位置と同じ座標の移動は無視し、異なる座標の移動（実際に動いたとき）で通知します（矢印キーによる nudge 中も通知します）。
+
 ## 8. ポインター操作
 
 - 左ボタン押下: 新規選択・ハンドルドラッグ・移動ドラッグの開始（クリック回数 2 以上はダブルクリック検出）
@@ -482,5 +486,26 @@ nudge 中は OS カーソルを非表示にし、十字マーカーを追従位�
 - `Escape` / `Enter` はコントロールが自己処理し、`CancelRequested` / `ConfirmRequested` を発火します（上位はイベント購読で後始末を行う）。 プログラムからは `RequestCancel()` / `RequestConfirm()` で同一条件の要求を発行できます。
 - `Options.HandleHitRadius` の単位は **DIP 座標**、`Options.MinSelectionSize` の単位は対象座標です。
 - 既定のカーソルサービスは Windows 実装（`WinCursorService`）です。 他プラットフォームでは `ICursorService` を注入してください。
-- リサイズハンドル（8 方向）でマウス Down すると、ポインタ（OS カーソル）がハンドル点へスナップされます（ポインタ・矩形の角・ルーペを一体にするため）。 移動（Move）の Down ではスナップされません。
+- リサイズハンドル（8 方向）でマウス Down すると、ポインタ（OS カーソル）がハンドル点へスナップされます（ポインタと矩形の角を一体にするため）。 ルーペ中心はこのマウスダウンでは更新せず、次のポインター移動で通知します。 移動（Move）の Down ではスナップされません。
 - nudge 中のカーソル移動は OS カーソル位置を変更します。
+
+## 10. 前提条件（座標系・単位）
+
+- 対象フレームワークは `net10.0-windows10.0.17763.0` です。
+- 対象座標は対象の 1 ピクセル、表示・入力・描画は DIP です（§6）。
+- 座標変換ポート（`ICoordTransform`）はホストが `SetCoordTransform` で設定します。
+
+## 11. 使用例
+
+```csharp
+using EsUtil.Feature.Marquee;
+using EsUtil.Ui.AvaloniaUI.Marquee;
+
+var marquee = new MarqueeControl
+{
+    Options = MarqueeOptions.Default,
+    Appearance = MarqueeAppearance.Default,
+};
+marquee.SetCoordTransform(coordTransform);
+panel.Children.Add(marquee);
+```

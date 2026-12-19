@@ -62,7 +62,7 @@ flowchart LR
 | `StyledTextFormatBar`（`EsUtil.Ui.MewUI.StyledText`） | 文字単位の書式（B / I / U / S・色・大きさ・フォント）の操作。 ホストは `FormatBarFactory` で独自の GUI へ差し替えられる |
 | `AnnotationStylePanel` | 外観・しっぽ・重なり順の編集 |
 | `AnnotationEditorControls` | 編集 UI の行の部品（書式バーと外観パネルが共有する） |
-| `AnnotationPalette` | 代表色（40 色）と色選択のタブ |
+| `AnnotationPalette` | 代表色（112 色）と色選択のタブ |
 
 ### 4.1 本文の書式を変える経路
 
@@ -82,7 +82,7 @@ flowchart LR
 
 | 方向 | 内容 |
 | --- | --- |
-| 許可 | 本アセンブリ → `EsUtil.Feature.Annotation.Core` / `EsUtil.Feature.Marquee.Core` / `EsUtil.Platform.Core` / `EsUtil.Ui.MewUI.ColorSelector` |
+| 許可 | 本アセンブリ → `EsUtil.Feature.Annotation.Core` / `EsUtil.Feature.ColorSelector.Core` / `EsUtil.Feature.Marquee.Core` / `EsUtil.Platform.Core` / `EsUtil.Ui.MewUI.Interop` / `EsUtil.Ui.MewUI.StyledText` / `EsUtil.Ui.MewUI.ColorSelector` |
 | 禁止 | 本アセンブリ → ホスト（アプリ。 本アセンブリは上位の層に依存しない） |
 | 禁止 | 本アセンブリ → 本アセンブリの外の層（撮影セッション等。 本アセンブリは可搬でなければならない） |
 

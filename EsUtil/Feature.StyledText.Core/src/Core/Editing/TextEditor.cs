@@ -32,6 +32,9 @@ public sealed class TextEditor
     /// <summary>ホストが設定した接頭辞（未設定は null）。</summary>
     private string? _logPrefix;
 
+    /// <summary>本文・選択・編集状態の変更世代（切り取りの待機中に変化したかを判定する）。</summary>
+    private long _revision;
+
     /// <summary>編集している本文を取得または設定する。</summary>
     /// <value>表示・編集する本文。 設定すると編集位置を本文の範囲へ収める。</value>
     /// <exception cref="ArgumentNullException">設定する値が <see langword="null"/> の場合。</exception>
@@ -43,6 +46,7 @@ public sealed class TextEditor
             ArgumentNullException.ThrowIfNull(value);
 
             _text = value;
+            AdvanceRevision();
             if (_state.IsActive)
             {
                 _state.Clamp(_text.PlainText.Length);
@@ -56,7 +60,11 @@ public sealed class TextEditor
     public TextEditState EditState
     {
         get => _state;
-        set => _state = value ?? new TextEditState();
+        set
+        {
+            _state = value ?? new TextEditState();
+            AdvanceRevision();
+        }
     }
 
     /// <summary>IME の変換中の文字列を取得または設定する（本文へは入れない）。</summary>
@@ -64,7 +72,17 @@ public sealed class TextEditor
     public string PreeditText
     {
         get => _preeditText;
-        set => _preeditText = value ?? string.Empty;
+        set
+        {
+            var next = value ?? string.Empty;
+            if (string.Equals(_preeditText, next, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _preeditText = next;
+            AdvanceRevision();
+        }
     }
 
     /// <summary>ログの出力先を取得または設定する。</summary>
@@ -127,6 +145,7 @@ public sealed class TextEditor
 
         _state.BeginEdit(_text.PlainText.Length);
         _preeditText = string.Empty;
+        AdvanceRevision();
         _log.LogEditingStarted(_state.CaretIndex, _text.PlainText);
         return TextEditChange.Editing | TextEditChange.Selection;
     }
@@ -142,6 +161,7 @@ public sealed class TextEditor
 
         _state.EndEdit();
         _preeditText = string.Empty;
+        AdvanceRevision();
         _log.LogEditingEnded(_state.CaretIndex, _state.SelectionStart, _state.SelectionLength);
         return TextEditChange.Editing | TextEditChange.Selection;
     }
@@ -352,6 +372,69 @@ public sealed class TextEditor
     /// <returns>選択中の文字列（選択が無い場合は空）。</returns>
     public string GetSelectedText() => _state.GetSelectedText(_text);
 
+    /// <summary>選択中の文字列をクリップボードへコピーする。</summary>
+    /// <param name="writeText">選択中の文字列をクリップボードへ書く処理。</param>
+    /// <returns>書けた場合は <see langword="true"/>。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="writeText"/> が null の場合。</exception>
+    /// <remarks>選択中の文字列と成功判定だけを扱い、本文や選択は変更しない。</remarks>
+    public async Task<bool> TryCopyAsync(Func<string, Task<bool>> writeText)
+    {
+        ArgumentNullException.ThrowIfNull(writeText);
+
+        var text = GetSelectedText();
+        if (text.Length == 0)
+        {
+            return false;
+        }
+
+        return await writeText(text).ConfigureAwait(true);
+    }
+
+    /// <summary>選択中の文字列をクリップボードへ書き、成功時だけ選択範囲を削除する。</summary>
+    /// <param name="writeText">選択中の文字列をクリップボードへ書く処理。</param>
+    /// <returns>書けて開始時と同じ本文・選択範囲を削除できた場合は <see langword="true"/>。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="writeText"/> が null の場合。</exception>
+    /// <remarks>
+    /// 非同期の待機中に本文・選択が変わると、開始時の範囲を誤って削除しない。
+    /// 開始時の本文・選択範囲をスナップショットとして保持し、完了時にすべて一致する場合だけ削除する。
+    /// </remarks>
+    public async Task<bool> TryCutAsync(Func<string, Task<bool>> writeText)
+    {
+        ArgumentNullException.ThrowIfNull(writeText);
+
+        var textSnapshot = _text.PlainText;
+        var selectionStart = SelectionStart;
+        var selectionLength = SelectionLength;
+        var selectedText = GetSelectedText();
+        var revision = Interlocked.Read(ref _revision);
+        var stateSnapshot = _state;
+        var stateRevision = stateSnapshot.Revision;
+        if (selectedText.Length == 0)
+        {
+            return false;
+        }
+
+        var wrote = await writeText(selectedText).ConfigureAwait(true);
+        if (!wrote)
+        {
+            return false;
+        }
+
+        if (!string.Equals(_text.PlainText, textSnapshot, StringComparison.Ordinal)
+            || SelectionStart != selectionStart
+            || SelectionLength != selectionLength
+            || !string.Equals(GetSelectedText(), selectedText, StringComparison.Ordinal)
+            || Interlocked.Read(ref _revision) != revision
+            || !ReferenceEquals(_state, stateSnapshot)
+            || _state.Revision != stateRevision)
+        {
+            return false;
+        }
+
+        var change = ReplaceRange(selectionStart, selectionStart + selectionLength, string.Empty);
+        return (change & TextEditChange.Text) != 0;
+    }
+
     /// <summary>選択範囲の文字がすべて条件を満たすかどうかを返す（書式ボタンの押下状態に使う）。</summary>
     /// <param name="match">書式が条件を満たすかどうかを返す関数。</param>
     /// <returns>すべて満たす場合は <see langword="true"/>。 選択が無い場合は表示中の書式で判定する。</returns>
@@ -493,13 +576,17 @@ public sealed class TextEditor
 
     /// <summary>キャレットと選択範囲を記録する。</summary>
     private void LogSelection()
-        => _log.LogTextSelectionChanged(_state.CaretIndex, _state.SelectionStart, _state.SelectionLength);
+    {
+        AdvanceRevision();
+        _log.LogTextSelectionChanged(_state.CaretIndex, _state.SelectionStart, _state.SelectionLength);
+    }
 
     /// <summary>変更後の本文を書き戻す。</summary>
     /// <param name="updated">変更後の本文。</param>
     /// <returns>変わった内容。</returns>
     private TextEditChange Commit(RichText updated)
     {
+        AdvanceRevision();
         if (ReferenceEquals(updated, _text))
         {
             return TextEditChange.Selection;
@@ -508,4 +595,8 @@ public sealed class TextEditor
         Text = updated;
         return TextEditChange.Text | TextEditChange.Selection;
     }
+
+    /// <summary>本文・選択・編集状態の変更世代を進める。</summary>
+    private void AdvanceRevision()
+        => Interlocked.Increment(ref _revision);
 }

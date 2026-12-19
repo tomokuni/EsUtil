@@ -3,6 +3,7 @@ using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
+using EsUtil.Ui.WinUI3.Interop.Coord;
 using Microsoft.UI.Windowing;
 using Windows.Graphics;
 
@@ -25,19 +26,21 @@ public static class OverlayWindowPlacer
     /// <param name="appWindow">配置するウィンドウ。</param>
     /// <param name="target">クライアント領域に一致させたい矩形（画面物理ピクセル）。</param>
     /// <param name="windowFrame">枠の計測先。 null の場合は Windows の既定実装を使う。</param>
+    /// <param name="onFallback">枠を測れなかった場合に例外を受け取る通知先。 null の場合は通知しない。</param>
     /// <remarks>
     /// 枠の太さは環境（テーマ・DPI）で変わるため定数にせず、実際に配置して測る。<br/>
-    /// 枠が無い場合と、枠を測れない場合は指定の矩形をそのまま使う（例外にしない。配置は続行できる）。
+    /// 枠が無い場合と、枠を測れない場合は指定の矩形をそのまま使う（例外にしない。配置は続行できる）。<br/>
+    /// 枠を測れなかった場合は <paramref name="onFallback"/> へ例外を渡す（本クラスはログを出力しないため、記録は呼び出し側が行う）。
     /// </remarks>
-    public static void MoveClientArea(AppWindow appWindow, EsRectInt target, IWindowFrameMetrics? windowFrame = null)
+    public static void MoveClientArea(
+        AppWindow appWindow, EsRectInt target, IWindowFrameMetrics? windowFrame = null, Action<Exception>? onFallback = null)
     {
         ArgumentNullException.ThrowIfNull(appWindow);
 
         // まず素直に置いて、ウィンドウとクライアント領域の差（＝枠の太さ）を測る
         appWindow.MoveAndResize(new RectInt32(target.X, target.Y, target.Width, target.Height));
 
-        var hwnd = Microsoft.UI.Win32Interop.GetWindowFromWindowId(appWindow.Id);
-        if (hwnd == IntPtr.Zero)
+        if (!XamlRootInterop.TryGetWindowHandle(appWindow.Id, out var hwnd))
         {
             return;
         }
@@ -47,9 +50,10 @@ public static class OverlayWindowPlacer
         {
             frame = (windowFrame ?? new WinWindowFrame()).GetSize(EsWindow.FromHandle(hwnd));
         }
-        catch (Win32Exception)
+        catch (Win32Exception ex)
         {
             // 測れない場合は指定の矩形のままにする（枠の分だけ小さくなるが、配置そのものは成立する）
+            onFallback?.Invoke(ex);
             return;
         }
 

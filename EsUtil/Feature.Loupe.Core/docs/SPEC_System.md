@@ -81,7 +81,7 @@ sequenceDiagram
   Core-->>Fac: LoupeGeometry（物理ピクセル・切り出し領域を解決済み）
   Fac-->>UI: LoupeGeometry（描画計画の解決と通知の両方で使用）
 
-  UI->>P: ResolveDrawPlan(表示サイズ, 実寸測定)
+  UI->>P: GetDrawPlan(表示サイズ, 実寸測定, 差し替え関数)
   P->>Core: ResolveGeometry(...)
   Core-->>P: LoupeGeometry
   P-->>UI: 描画計画（描画面・矩形・層の順序・ラベル配置）
@@ -125,7 +125,7 @@ sequenceDiagram
 | --- | --- |
 | UI 初期化不要 | ヘッドレス実行を必要としないため `[Fact]` / `[Theory]`（UI のテスト属性ではない）で並列実行する |
 | 単位 | ファサード（表示レイアウト・描画の幾何・設定・ログ） |
-| 配置 | **ソースのフォルダを鏡映**する（`tests/Drawing` / `tests/Logging` / `tests/Placement` / `tests/Setting`。 ファサードの partial のテストはルート） |
+| 配置 | **ソースのフォルダを鏡映**する（`src/Logging/` → `tests/Logging/`。 それ以外は `tests/` 直下。 ファサードの partial のテストもルート） |
 
 | 合計 | 102 件（`[Theory]` は展開後のケース数） |
 

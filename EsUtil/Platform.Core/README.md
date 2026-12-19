@@ -14,7 +14,7 @@ UI フレームワーク非依存の **共通基盤の型**（キーと入力・
 
 ## 1. 概要
 
-UI フレームワークに依存していた型を本プロジェクトへ切り出すことで、上位のアプリ・コントロールから、UI フレームワーク非依存のまま利用できます。
+UI フレームワークに依存しない型（キーと入力・幾何・座標変換・画像・OS サービス抽象）を提供することで、上位のアプリ・コントロールから、UI フレームワーク非依存のまま利用できます。
 
 **実行時のプラットフォーム分岐を持ちません**。 OS サービスの Windows 実装（`EsUtil/Platform.Core/src/Native/Win`）はホストが生成して抽象型として注入します。 テストはモックを注入できるため、Win32 実行環境を必要としません。
 
@@ -57,9 +57,10 @@ services.AddSingleton<IUserPreferenceService, WinUserPreferenceService>();
 | 画像のファイル入出力 | `Save` / `Load`（**画像型のメンバー**。 `Load(string, int maxSize)` は **WIC のスケーラーでデコードしながら縮小する**（サムネイル用。 原寸のバッファを確保しない）。 `EsReadOnlyBitmap.Save` / `EsBitmap.Save` / `EsReadOnlyBitmap.Load` / `EsBitmap.Load`。 **形式は既定で拡張子が決め**、`EsImageSaveOptions.Format` で明示もできる（拡張子が無ければ補完する）。 **形式の一覧は OS のエンコーダーから作り**（固定の一覧を持たない）、試し書きが通った形式だけを `SupportedFileExtensions` が返す（この環境では 19 拡張子。 BMP / PNG / JPEG / GIF / TIFF / JPEG XR に加えて DDS / HEIF / JPEG XL など）。 保存のオプションは `EsImageSaveOptions`（**品質（JPEG / JPEG XR）と減色 `ColorCount` / `Dither`**）。 画素を画像型にせずに読み書きする場合は **`EsImageCodec`**（`ReadOnlySpan<byte>` + 寸法 + 行幅で受け渡す窓口。 画像型はここへ委譲する）を使う。 **EXIF の向き（`Orientation`）を適用してから縮小する**（回転した JPEG も正しい向きで読める）。 OS の WIC（`windowscodecs.dll` の COM）を使う Windows 専用で、外部パッケージは参照しない） |
 | OS サービス抽象 | `ICaptureService` / `ICursorService` / `IWindowService` / `IElementFinder` / `ICursorOverrideGuard` / `IGlobalHotKeyService<T>` / `IClipboardService` / `IMonitorDpi` / `IWindowFrameMetrics` / `IDialogService` / `IUserPreferenceService` / `ITextRecognizer`（差し替えとテストのため） |
 | Windows 実装 | `Native.Win.*`（Win32 / WIC の P/Invoke と COM。 抽象の実装はホストが生成して注入する。 状態を持たない補助（`WinVirtualScreen` / `WinTaskDialog` / `WinMessageBox` / `WinProcessDpi` など）は静的クラス）。 **`WinCaptureService`（GDI の `BitBlt`）/ `WinGraphicsCaptureService`（Windows.Graphics.Capture）/ `CaptureServiceFactory`（設定値から実装を選ぶ。 使えない環境は GDI）** |
-| クリップボード（Windows 専用） | `IClipboardService`（抽象） / `Native.Win.WinClipboard`（DIB の読み取り・テキストの読み書き・変更の検出。 開閉とロックの順序を単一所有する） / `Native.Win.WinVirtualScreen`（仮想スクリーンの矩形） |
+| クリップボード（Windows 専用） | `IClipboardService`（抽象） / `Native.Win.WinClipboard`（DIB の読み書き・テキストの読み書き・変更の検出。 開閉とロックの順序を単一所有する） / `Native.Win.WinVirtualScreen`（仮想スクリーンの矩形） |
 | 文字認識（Windows 専用） | `Ocr.ITextRecognizer`（抽象。 利用できる言語・長辺の上限・結果の単語と位置） / `Ocr.TextRecognitionAvailability` / `Ocr.TextRecognitionLanguage` / `Ocr.TextRecognitionResult` / `Ocr.TextRecognitionLine` / `Ocr.TextRecognitionWord` / `Native.Win.WinOcrTextRecognizer`（`Windows.Media.Ocr` の実装。 追加のモデル・ネイティブ DLL を持たない） |
-| 補助 | `DrawingColorExtensions` / `EsImageFileExtensions`（一覧に並べる画像の拡張子の判定） |
+| 補助 | `DrawingColorExtensions` / `EsImageFileExtensions`（一覧に並べる画像の拡張子の判定） / `EsImageDrawMath`（配置の矩形・切り出し矩形の純粋計算） / `EsImageMagnifierSampler`（ルーペの拡大画像の画素を最近傍で作る） |
+| 保存形式の JSON | `EsPointJsonConverter` / `EsRectJsonConverter` / `DrawingColorJsonConverter`（既存の `EsRectIntJsonConverter` と同じ `X` / `Y` / `Width` / `Height`、`#AARRGGBB` の保存形式） |
 | 色 | `Palette.ColorNames`（Windows 標準の色名の表と色名 ⇔ 色の相互参照） / `Palette.ColorEntry`（一覧と並び順） / `Palette.ColorString`（色名・16 進・不透明度 % の解析と整形） / `Palette.ColorValidation` / `Palette.ColorSortMode`（色名順・色相順）。 色を選ばせるコントロールと設定ファイルが同じ解釈を共有する |
 | キャッシュ | `Caching.CapacityLimitedCache<TKey, TValue>`（生成にコストがかかる値をキー単位で共有する容量制限付きのキャッシュ。 **各コントロールは複製せず本型を使う**） |
 | SVG | `Svg.SvgIconSource`（読み込み元: 埋め込みリソース・フォルダー・テキスト） / `SvgIcon` / `SvgPathParser` / `SvgPathFigure` / `SvgPathSegment` / `SvgPathRasterizer` |
@@ -86,7 +87,7 @@ services.AddSingleton<IUserPreferenceService, WinUserPreferenceService>();
 
 **初期化を前倒しする公開 API はありません**（初期化は `WinWicFactory` が単一所有しますが `internal` のため本アセンブリ専用です）。 コストを払うのは最初の `Save` / `Load` です。
 
-**WIC を選んだ理由**は、GDI+ が持っていた副作用（バックグラウンド スレッド +1・解放されない参照カウント・初回の遅延）を**引き受けずに済む**ことです。 代償は **宣言の生成設定にコード全体が従うこと**です（`allowMarshaling: false` のため `string` / デリゲートを受け取る補助が無く、`PCWSTR` / `Span<char>` / 関数ポインターで書きます）。 判断の記録は [`docs/SPEC_System.md`](docs/SPEC_System.md) §7.1・§7.3.1 を参照してください。
+**WIC を選んだ理由**は、GDI+ が持つ副作用（バックグラウンド スレッド +1・解放されない参照カウント・初回の遅延）を**引き受けずに済む**ことです。 代償は **宣言の生成設定にコード全体が従うこと**です（`allowMarshaling: false` のため `string` / デリゲートを受け取る補助が無く、`PCWSTR` / `Span<char>` / 関数ポインターで書きます）。 判断の記録は [`docs/SPEC_System.md`](docs/SPEC_System.md) §7.1・§7.3.1 を参照してください。
 
 ## 5. カスタマイズ
 

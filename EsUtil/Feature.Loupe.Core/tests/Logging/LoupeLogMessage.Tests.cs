@@ -109,6 +109,8 @@ public class LoupeLogMessageTests
                 "[Loupe] 設定: CoordTransform CoordTransform → null",
             ],
             logger.Messages);
+        Assert.Equal([LogLevel.Debug, LogLevel.Debug], logger.Levels);
+        Assert.Equal([LogLevel.Debug, LogLevel.Debug], logger.Levels);
     }
 
     /// <summary>拡大中心のログが両 UI 共通の書式（括弧付き座標）で出力されることを検証する。</summary>

@@ -59,12 +59,14 @@ public static class EsColor
     /// <param name="name">色名。 null 可。</param>
     /// <param name="color">解決した色。</param>
     /// <returns>解決できた場合は <see langword="true"/>。</returns>
-    public static bool TryParseName(string? name, out DrawingColor color) => ColorNames.TryGet(name, out color);
+    public static bool TryParseName(string? name, out DrawingColor color)
+        => ColorNames.TryGet(name, out color) || RepresentativeColorPalette.TryGet(name, out color);
 
     /// <summary>色に対応する色名を探す。</summary>
     /// <param name="color">対象の色。</param>
     /// <returns>色名。 見つからない場合は null。</returns>
-    public static string? FindName(DrawingColor color) => ColorNames.FindName(color);
+    public static string? FindName(DrawingColor color)
+        => RepresentativeColorPalette.FindName(color) ?? ColorNames.FindName(color);
 
     /// <summary>並び順に応じた色の一覧を取得する。</summary>
     /// <param name="mode">並び順。</param>
@@ -76,6 +78,11 @@ public static class EsColor
     /// <returns>代表色の一覧（固定の色と順序）。</returns>
     public static IReadOnlyList<ColorEntry> GetRepresentativePalette()
         => RepresentativeColorPalette.All;
+
+    /// <summary>代表色の行ごとの一覧を取得する（無彩色 → 赤 → 橙 → … → 桃の系統ごと）。</summary>
+    /// <returns>代表色の行の一覧（固定の色と順序）。</returns>
+    public static IReadOnlyList<IReadOnlyList<ColorEntry>> GetRepresentativeRows()
+        => RepresentativeColorPalette.Rows;
 
     /// <summary>色文字列が有効かを調べる。</summary>
     /// <param name="text">対象の文字列。 null 可。</param>

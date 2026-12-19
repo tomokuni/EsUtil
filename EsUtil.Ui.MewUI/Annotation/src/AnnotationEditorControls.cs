@@ -55,13 +55,15 @@ internal static class AnnotationEditorControls
     /// <param name="initial">現在の色。</param>
     /// <param name="apply">適用する処理。</param>
     /// <param name="textFormat">入力欄へ出す表記（色名 + 不透明度 / カラーコード）。</param>
+    /// <param name="configureColorSelector">色の選択のタブ構成を利用側アプリから設定する処理。</param>
     /// <returns>色の選択。</returns>
     public static Element ColorRow(
         string label,
         DrawingColor initial,
         Action<DrawingColor> apply,
-        ColorTextFormat textFormat = ColorTextFormat.NameWithAlpha)
-        => ColorRow(label, CreateSelector(initial, textFormat: textFormat), apply);
+        ColorTextFormat textFormat = ColorTextFormat.NameWithAlpha,
+        Action<ColorSelectorControl>? configureColorSelector = null)
+        => ColorRow(label, CreateSelector(initial, textFormat: textFormat, configureColorSelector: configureColorSelector), apply);
 
     /// <summary>色の選択を作る（項目名とコントロールを横に並べる）。</summary>
     /// <param name="label">項目名。</param>
@@ -89,15 +91,15 @@ internal static class AnnotationEditorControls
 
     /// <summary>注釈向けの構成にした色の選択を作る（「代表色」と「Picker」のタブを出す）。</summary>
     /// <param name="initial">現在の色。</param>
-    /// <param name="columns">代表色（■ の格子）の列数。</param>
     /// <param name="allPalettes">標準のタブも出すかどうか（設定画面向け）。</param>
     /// <param name="textFormat">入力欄へ出す表記。</param>
+    /// <param name="configureColorSelector">色の選択のタブ構成を利用側アプリから設定する処理。</param>
     /// <returns>構成した色の選択。</returns>
     public static ColorSelectorControl CreateSelector(
         DrawingColor initial,
-        int columns = AnnotationPalette.DefaultPaletteColumns,
         bool allPalettes = false,
-        ColorTextFormat textFormat = ColorTextFormat.NameWithAlpha)
+        ColorTextFormat textFormat = ColorTextFormat.NameWithAlpha,
+        Action<ColorSelectorControl>? configureColorSelector = null)
     {
         var selector = new ColorSelectorControl
         {
@@ -111,12 +113,14 @@ internal static class AnnotationEditorControls
 
         if (allPalettes)
         {
-            AnnotationPalette.ConfigureAll(selector, columns);
+            AnnotationPalette.ConfigureAll(selector);
         }
         else
         {
-            AnnotationPalette.Configure(selector, columns, showPicker: true);
+            AnnotationPalette.Configure(selector, showPicker: true);
         }
+
+        configureColorSelector?.Invoke(selector);
 
         // 色の入力欄は MewUI の ComboBox が描く（色の選択は内部の ComboBox を公開していない）。
         PaintInputs(selector);

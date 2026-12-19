@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
+using EsUtil.Platform.Core.Common;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Logging;
@@ -71,6 +72,9 @@ public sealed class ThumbnailControl : ScrollViewer
         _panel.PointerPressed += OnPointerPressed;
         _panel.DoubleTapped += OnDoubleTapped;
 
+        // 基底の ScrollChanged は引数がフレームワーク固有の型であるため、独自の ScrollChanged（他の UI と同じ EventHandler）へ中継する
+        ((ScrollViewer)this).ScrollChanged += (_, _) => ScrollChanged?.Invoke(this, EventArgs.Empty);
+
         // テーマはフレームワークが切り替える（明暗で色が変わるため、切り替わったら解決し直す）
         ActualThemeVariantChanged += (_, _) => OnThemeChanged();
 
@@ -88,6 +92,13 @@ public sealed class ThumbnailControl : ScrollViewer
 
     /// <summary>項目が 2 回押されたときに発生する。</summary>
     public event EventHandler<ThumbnailActivatedEventArgs>? ItemActivated;
+
+    /// <summary>一覧がスクロールされたときに発生する。</summary>
+    /// <remarks>
+    /// 基底の <see cref="ScrollViewer.ScrollChanged"/>（引数が <c>ScrollChangedEventArgs</c>）を隠し、
+    /// 他の UI 版と同じ <see cref="EventHandler"/> で通知する。
+    /// </remarks>
+    public new event EventHandler? ScrollChanged;
 
     /// <summary>提示層（設定・外観・描画計画）を取得する。</summary>
     public ThumbnailPresenter Presentation { get; }
@@ -199,7 +210,7 @@ public sealed class ThumbnailControl : ScrollViewer
 
             var previous = _panel.ImageWidth;
             _panel.ImageWidth = value;
-            _log.LogSettingChangedTrace(nameof(ImageWidth), previous.ToString(System.Globalization.CultureInfo.InvariantCulture), value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            _log.LogSettingChangedTrace(nameof(ImageWidth), NumberText.Format(previous), NumberText.Format(value));
             _panel.InvalidateMeasure();
         }
     }
@@ -218,13 +229,13 @@ public sealed class ThumbnailControl : ScrollViewer
     /// <summary>見えている項目の範囲を取得する。</summary>
     /// <value>ビューポートと交差する項目の範囲。 項目が無い場合は空。</value>
     public ThumbnailRange VisibleRange
-        => _panel.Layout?.VisibleRange(Offset.Y, Viewport.Height) ?? ThumbnailRange.Empty;
+        => _panel.Layout?.GetVisibleRange(Offset.Y, Viewport.Height) ?? ThumbnailRange.Empty;
 
     /// <summary>項目の外枠の矩形（内容の座標）を取得する。</summary>
     /// <param name="index">項目の添字。</param>
     /// <returns>外枠の矩形。 未レイアウト・範囲外の場合は空の矩形。</returns>
     /// <remarks>表示の優先度（見えている項目を先に生成する）の計算に使う。</remarks>
-    public EsRect SlotBounds(int index) => _panel.Layout?.GetSlot(index) ?? EsRect.Empty;
+    public EsRect GetSlotBounds(int index) => _panel.Layout?.GetSlot(index) ?? EsRect.Empty;
 
     /// <summary>一覧を空にする。</summary>
     public void ClearItems()
@@ -293,22 +304,13 @@ public sealed class ThumbnailControl : ScrollViewer
     /// <param name="index">項目の添字。</param>
     public void ScrollToIndex(int index)
     {
-        if (_panel.Layout is not { } layout || index < 0 || index >= layout.Count)
+        if (_panel.Layout is not { } layout
+            || layout.ResolveScrollOffset(index, Offset.Y, Viewport.Height) is not { } offsetY)
         {
             return;
         }
 
-        var slot = layout.GetSlot(index);
-        var top = Offset.Y;
-        var bottom = top + Viewport.Height;
-        if (slot.Y < top)
-        {
-            Offset = new Vector(Offset.X, Math.Max(0, slot.Y));
-        }
-        else if (slot.Bottom > bottom)
-        {
-            Offset = new Vector(Offset.X, Math.Max(0, slot.Bottom - Viewport.Height));
-        }
+        Offset = new Vector(Offset.X, offsetY);
     }
 
     /// <summary>配置と見た目を解決し直す。</summary>
@@ -474,7 +476,7 @@ public sealed class ThumbnailControl : ScrollViewer
         public List<ThumbnailTile> Items => _items;
 
         /// <summary>画像の幅（DIP）を取得または設定する。</summary>
-        public double ImageWidth { get; set; }
+        public double ImageWidth { get; set; } = 96;
 
         /// <summary>最後に解決した配置。</summary>
         public ThumbnailLayoutResult? Layout { get; private set; }

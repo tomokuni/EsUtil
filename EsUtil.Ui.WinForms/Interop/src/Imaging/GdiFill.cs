@@ -27,7 +27,7 @@ public static class GdiFill
     /// <param name="color">塗り色（不透明度はアルファ）。</param>
     /// <exception cref="ArgumentNullException"><paramref name="graphics"/> が null の場合。</exception>
     /// <remarks>幅・高さが 0 以下の矩形は塗らない（GDI+ は負のサイズの矩形を描画しない）。</remarks>
-    public static void Rect(Graphics graphics, EsRect rect, Color color)
+    public static void FillRect(Graphics graphics, EsRect rect, Color color)
     {
         ArgumentNullException.ThrowIfNull(graphics);
 
@@ -46,9 +46,9 @@ public static class GdiFill
     /// <exception cref="ArgumentNullException"><paramref name="graphics"/> または <paramref name="rects"/> が null の場合。</exception>
     /// <remarks>
     /// 辺（4 本）のような同色の矩形をまとめて塗る（ブラシの解決を 1 回に保つ）。<br/>
-    /// 幅・高さが 0 以下の矩形は塗らない（<see cref="Rect"/> と同じ規則）。
+    /// 幅・高さが 0 以下の矩形は塗らない（<see cref="FillRect"/> と同じ規則）。
     /// </remarks>
-    public static void Rects(Graphics graphics, IReadOnlyList<EsRect> rects, Color color)
+    public static void FillRects(Graphics graphics, IReadOnlyList<EsRect> rects, Color color)
     {
         ArgumentNullException.ThrowIfNull(graphics);
         ArgumentNullException.ThrowIfNull(rects);
@@ -78,11 +78,11 @@ public static class GdiFill
     /// <param name="color">塗り色（不透明度はアルファ）。</param>
     /// <exception cref="ArgumentNullException"><paramref name="graphics"/> が null の場合。</exception>
     /// <remarks>角丸の半径は矩形の短辺の半分へクランプする（半径が大きすぎると角が崩れる）。</remarks>
-    public static void RoundRect(Graphics graphics, EsRect rect, double cornerRadius, Color color)
+    public static void FillRoundRect(Graphics graphics, EsRect rect, double cornerRadius, Color color)
     {
         if (cornerRadius <= 0)
         {
-            Rect(graphics, rect, color);
+            FillRect(graphics, rect, color);
             return;
         }
 

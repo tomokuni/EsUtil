@@ -4,13 +4,14 @@ using Aprillz.MewUI.Controls;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using EsUtil.Platform.Core.Palette;
-using MewUIColor = Aprillz.MewUI.Color;
 using EsUtil.Feature.Annotation.Core.Contract;
+using EsUtil.Feature.Annotation.Presenter.Editor;
 using EsUtil.Feature.Annotation.Presenter.Panel;
 using EsUtil.Feature.Annotation.Logging;
-using EsUtil.Feature.StyledText;
 using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Ui.MewUI.StyledText;
+using EsUtil.Ui.MewUI.ColorSelector;
+using EsUtil.Ui.MewUI.Interop;
 
 namespace EsUtil.Ui.MewUI.Annotation;
 
@@ -74,6 +75,16 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     public AnnotationEditorPanel()
     {
         _layer = new AnnotationLayerControl();
+        FormatBarOptions = new()
+        {
+            // 色の選択は代表色のタブを持つ（構成は AnnotationEditorControls.CreateSelector が単一所有する）
+            CreateColorInput = (color, textFormat) => AnnotationEditorControls.CreateSelector(
+                EsUtil.Platform.Core.Imaging.DrawingColorExtensions.TryParseHexText(color, out var parsed)
+                    ? parsed
+                    : EsUtil.Feature.StyledText.Core.Defaults.TextDefaults.DefaultStyle.Color,
+                textFormat: textFormat,
+                configureColorSelector: _configureColorSelector),
+        };
 
         _formatBarPanel = new AnnotationPanelController(this, AnnotationPanelAppearance.FormatBar, () => _layer.Logger);
         _stylePanel = new AnnotationPanelController(this, AnnotationPanelAppearance.StyleEditor, () => _layer.Logger);
@@ -88,7 +99,11 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             IsVisible = false,
             MeasureText = StyledText.RichTextPainter.Measure,
             Editor = _layer.Session.Editor,
+            Logger = _layer.Logger,
+            LogPrefix = _layer.LogPrefix,
         };
+        _layer.LoggerChanged += (_, _) => _textEditor.Logger = _layer.Logger;
+        _layer.LogPrefixChanged += (_, _) => _textEditor.LogPrefix = _layer.LogPrefix;
 
         Add(_layer);
         Add(_textEditor);
@@ -196,18 +211,24 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// （キーと API の両方から同じ処理を呼べるよう、入口だけをここに置きます）。
     /// </remarks>
     public void CopyTextSelection()
+        => _ = CopyTextSelectionAsync();
+
+    /// <summary>選択中の本文をクリップボードへコピーし、成功判定を返す。</summary>
+    /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> CopyTextSelectionAsync()
     {
-        _layer.Logger.LogTextOperation(
-            "コピー", _textEditor.CaretIndex, _textEditor.SelectionStart, _textEditor.SelectionLength, _textEditor.GetSelectedText());
-        _ = _textEditor.CopyAsync();
+        return await _textEditor.TryCopyAsync().ConfigureAwait(true);
     }
 
     /// <summary>選択中の本文をクリップボードへ切り取る。</summary>
     public void CutTextSelection()
+        => _ = CutTextSelectionAsync();
+
+    /// <summary>選択中の本文をクリップボードへ切り取り、成功判定を返す。</summary>
+    /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> CutTextSelectionAsync()
     {
-        _layer.Logger.LogTextOperation(
-            "切り取り", _textEditor.CaretIndex, _textEditor.SelectionStart, _textEditor.SelectionLength, _textEditor.GetSelectedText());
-        _ = _textEditor.CutAsync();
+        return await _textEditor.TryCutAsync().ConfigureAwait(true);
     }
 
     /// <summary>クリップボードの文字列をキャレットの位置へ貼り付ける。</summary>
@@ -222,9 +243,6 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         {
             return;
         }
-
-        _layer.Logger.LogTextOperation(
-            "貼り付け", _textEditor.CaretIndex, _textEditor.SelectionStart, _textEditor.SelectionLength, inserted);
     }
     /// <summary>注釈の表示と編集を担うレイヤーを取得する。</summary>
     public AnnotationLayerControl Layer => _layer;
@@ -381,7 +399,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             {
                 Child = kind == AnnotationPanelKind.FormatBar
                     ? _formatBar.View
-                    : new AnnotationStylePanel(_layer, appearance),
+                    : new AnnotationStylePanel(_layer, appearance, _configureColorSelector),
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,
             };
@@ -395,15 +413,15 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         // 根を使い回したまま中身を差し替えないと、古いバーが出続ける。
         if (kind != AnnotationPanelKind.FormatBar)
         {
-            root.Child = new AnnotationStylePanel(_layer, appearance);
+            root.Child = new AnnotationStylePanel(_layer, appearance, _configureColorSelector);
         }
         else
         {
             root.Child = _formatBar.View;
         }
 
-        root.Background = ToColor(appearance.Background);
-        root.BorderBrush = ToColor(appearance.Border);
+        root.Background = appearance.Background.ToMewUIColor();
+        root.BorderBrush = appearance.Border.ToMewUIColor();
         root.BorderThickness = appearance.BorderThickness;
         root.CornerRadius = appearance.CornerRadius;
         root.Padding = new Thickness(
@@ -586,15 +604,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// <param name="kind">パネルの種別。</param>
     /// <returns>実寸。 まだ置いていない場合は希望寸法。</returns>
     private EsSize MeasurePanel(AnnotationPanelKind kind)
-        => MeasureContentSize(kind, KindAppearance(kind));
-
-    /// <summary>種別の外観を取得する（既定値。 パネルはどちらか 1 つしか持たない）。</summary>
-    /// <param name="kind">パネルの種別。</param>
-    /// <returns>外観。</returns>
-    private static AnnotationPanelAppearance KindAppearance(AnnotationPanelKind kind)
-        => kind == AnnotationPanelKind.FormatBar
-            ? AnnotationPanelAppearance.FormatBar
-            : AnnotationPanelAppearance.StyleEditor;
+        => MeasureContentSize(kind, AnnotationPanelAppearance.Resolve(kind));
 
     /// <summary>中身の実寸へ枠と余白を足したパネルの大きさを求める。</summary>
     /// <param name="kind">パネルの種別。</param>
@@ -678,7 +688,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// <returns>重ねた先の矩形。</returns>
     private EsRect ToOverlayRect(EsRect rect)
     {
-        var origin = ToOverlayPoint(new Point(rect.X, rect.Y));
+        var origin = ToOverlayPoint(rect.TopLeft.ToMewUIPoint());
         return new EsRect(origin.X, origin.Y, rect.Width, rect.Height);
     }
 
@@ -699,7 +709,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// <param name="e">マウスの引数。</param>
     /// <remarks>
     /// <b>押下では動かさない</b>: 動きが <see cref="DragThreshold"/> を超えた時点で初めて動かす。 動かさなければ
-    /// 従来どおり項目の操作になる（OS の移動の仕組みは押下を項目から取り上げるため、クリックにならない）。
+    /// 通常の項目の操作になる（OS の移動の仕組みは押下を項目から取り上げるため、クリックにならない）。
     /// </remarks>
     private void ContinueBarDrag(AnnotationPanelKind kind, Border root, Window owner, MouseEventArgs e)
     {
@@ -724,7 +734,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         }
 
         // **押したウィンドウを有効にしてから動かす**: 有効でないウィンドウでは、押したままの
-        // 移動の通知が届かない（実測。 最初の 1 回だけ動かない）
+        // 移動の通知が届かない（最初の移動だけ反映されない）。
         _isBarDragging = true;
         window.Activate();
         window.DragMove();
@@ -770,7 +780,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         }
 
         // **押したウィンドウを有効にしてから動かす**: 有効でないウィンドウでは、押したままの
-        // 移動の通知が届かない（実測。 最初の 1 回だけ動かない）
+        // 移動の通知が届かない（最初の移動だけ反映されない）。
         window.Activate();
         window.DragMove();
 
@@ -778,12 +788,6 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         MovePanel(kind, new EsPoint(
             window.Position.X - owner.Position.X, window.Position.Y - owner.Position.Y));
     }
-
-    /// <summary>コアの色を MewUI の色へ変換する。</summary>
-    /// <param name="color">色。</param>
-    /// <returns>MewUI の色。</returns>
-    private static MewUIColor ToColor(System.Drawing.Color color)
-        => new(color.A, color.R, color.G, color.B);
 
     /// <summary>子要素の寸法を測る（レイヤーのみ）。</summary>
     /// <param name="availableSize">使える領域。</param>
@@ -868,18 +872,40 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         }
     }
 
+    /// <summary>注釈の色選択（右クリックの外観と書式バー）のタブ構成を設定する処理を取得または設定する。</summary>
+    /// <value>注釈向けの既定構成へ追加で適用する処理。 <see langword="null"/> で既定の構成に戻す。</value>
+    /// <remarks>
+    /// <b>利用側アプリからタブの表示を選べる</b>: 標準の「代表」タブや「Picker」タブを出す場合に、
+    /// <see cref="EsUtil.Ui.MewUI.ColorSelector.ColorSelectorControl"/> のタブ設定をここで指定する。
+    /// 設定は右クリックの外観パネルと書式バーの両方へ適用する。
+    /// </remarks>
+    public Action<ColorSelectorControl>? ConfigureColorSelector
+    {
+        get => _configureColorSelector;
+        set
+        {
+            if (ReferenceEquals(_configureColorSelector, value))
+            {
+                return;
+            }
+
+            _layer.Logger.LogSettingChanged(
+                nameof(ConfigureColorSelector),
+                _configureColorSelector?.GetType().Name ?? "既定",
+                value?.GetType().Name ?? "既定");
+            _configureColorSelector = value;
+            _stylePanel.Close();
+            RebuildFormatBar();
+        }
+    }
+
+    /// <summary>色の選択のタブ構成を利用側アプリから設定する処理。</summary>
+    private Action<ColorSelectorControl>? _configureColorSelector;
+
     /// <summary>書式バーの構成（フォントの一覧・色のタブ）を取得する。</summary>
     /// <value>注釈の代表色を書式バーの色の選択へ渡す構成。</value>
     /// <remarks>出す項目は <see cref="FormatBarItems"/>、色の表記は <see cref="ColorTextFormat"/> が決める（本値の <c>Items</c> と <c>TextFormat</c> は使わない）。</remarks>
-    public StyledTextFormatBarOptions FormatBarOptions { get; } = new()
-    {
-        // 色の選択は代表色のタブを持つ（構成は AnnotationEditorControls.CreateSelector が単一所有する）
-        CreateColorInput = (color, textFormat) => AnnotationEditorControls.CreateSelector(
-            EsUtil.Platform.Core.Imaging.DrawingColorExtensions.TryParseHexText(color, out var parsed)
-                ? parsed
-                : EsUtil.Feature.StyledText.Core.Defaults.TextDefaults.DefaultStyle.Color,
-            textFormat: textFormat),
-    };
+    public StyledTextFormatBarOptions FormatBarOptions { get; }
 
     /// <summary>書式バーに出す項目の組み合わせを取得または設定する。</summary>
     /// <value>既定はすべての項目を出す（<see cref="TextFormatBarItemVisibility.Default"/>）。</value>
@@ -902,7 +928,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             }
 
             _layer.Logger.LogSettingChanged(
-                nameof(FormatBarItems), DescribeItems(_formatBarItems), DescribeItems(value));
+                nameof(FormatBarItems), _formatBarItems.ToLogText(), value.ToLogText());
             _formatBarItems = value;
             _textEditor.FormatBarItems = value;
             RebuildFormatBar();
@@ -922,17 +948,11 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         UpdateFormatBarVisibility();
     }
 
-    /// <summary>出す項目の組み合わせをログ用の短い文字列へ整形する。</summary>
-    /// <param name="items">出す項目の組み合わせ。</param>
-    /// <returns>項目名を並べた文字列（すべて出さない場合は「なし」）。</returns>
-    private static string DescribeItems(TextFormatBarItemVisibility items)
-        => items.HasAny ? string.Join(",", items.VisibleItems) : "なし";
-
     /// <summary>書式バーを作り、本文へのフォーカスの戻し先を配線する。</summary>
     /// <returns>書式バー。</returns>
     private IStyledTextFormatBar CreateFormatBar()
     {
-        var bar = _formatBarFactory.Create(new LayerFormatBarContext(_layer), FormatBarOptions with { Items = _formatBarItems });
+        var bar = _formatBarFactory.Create(new AnnotationFormatBarContext(_layer.Session), FormatBarOptions with { Items = _formatBarItems });
 
         // **キーとフォーカスは本文コントロールが持つ**: バーは操作を転送し、適用後に本文へ戻すだけにする
         bar.SetKeyHandler(_textEditor.TryHandleEditingKey);
@@ -945,26 +965,6 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         });
         bar.TextFormat = _layer.ColorTextFormat;
         return bar;
-    }
-
-    /// <summary>書式バーが書式を読み書きする相手（注釈の編集セッションへつなぐ）。</summary>
-    /// <param name="layer">注釈のレイヤー。</param>
-    private sealed class LayerFormatBarContext(AnnotationLayerControl layer) : ITextFormatBarContext
-    {
-        /// <inheritdoc/>
-        public TextStyle SelectedTextStyle => layer.Session.SelectedTextStyle;
-
-        /// <inheritdoc/>
-        public bool HasSelection => layer.HasSelection;
-
-        /// <inheritdoc/>
-        public bool SelectedTextMatches(Func<TextStyle, bool> match) => layer.Session.SelectedTextMatches(match);
-
-        /// <inheritdoc/>
-        public bool TransformStyle(Func<TextStyle, TextStyle> transform) => layer.Session.TransformStyle(transform);
-
-        /// <inheritdoc/>
-        public bool ApplyStyle(TextStyle style) => layer.Session.ApplyStyle(style);
     }
 
     /// <summary>本文の表示を担うコントロールを取得する（テストと差し替えの入口）。</summary>

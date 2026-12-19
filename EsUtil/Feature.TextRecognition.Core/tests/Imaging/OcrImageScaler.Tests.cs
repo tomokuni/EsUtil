@@ -7,8 +7,7 @@ namespace EsUtil.Feature.TextRecognition.Core.Tests.Imaging;
 
 /// <summary><see cref="OcrImageScaler"/> の検証（拡大と、拡大したときだけ行う輪郭の強調）。</summary>
 /// <remarks>
-/// <b>強調は拡大でぼけた細い線を戻す</b>ための処理である。 実測では Windows の OCR が小さい文字で改善し
-/// （13 ピクセルの文字で 76.5% → 82.6%）、OneOCR と RapidOCR は変わらなかった。 ここでは
+/// <b>強調は拡大でぼけた細い線を戻す</b>ための処理である。 ここでは
 /// 「強調すると境界の差が広がる」「強調の強さが 0 なら画素が変わらない」「等倍では強調しない」を固定する。
 /// </remarks>
 public sealed class OcrImageScalerTests

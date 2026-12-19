@@ -82,6 +82,8 @@ if (!factory.GetRapidOcrStatus().IsReady)
 
 ## 7. ドキュメント
 
+- [API リファレンス](docs/SPEC_API.md)
+- [システム仕様書](docs/SPEC_System.md)
 - 層の帰属 … [`../README.md`](../README.md)
 - 依存の許可範囲 … [`.github/依存関係.md`](../../.github/依存関係.md)
 - 文字認識の計算層と提示層 … [`../Feature.TextRecognition.Core/README.md`](../Feature.TextRecognition.Core/README.md)

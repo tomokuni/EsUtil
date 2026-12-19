@@ -4,12 +4,11 @@ using Aprillz.MewUI.Rendering;
 using EsUtil.Feature.Marquee;
 using EsUtil.Feature.Marquee.Core.Contract;
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Platform.Core.Input;
 using EsUtil.Feature.Annotation.Core.Contract;
-using EsUtil.Feature.Annotation.Core.Geometry;
 using EsUtil.Feature.Annotation.Core.Interaction;
 using EsUtil.Feature.Annotation.Presenter.Drawing;
 using EsUtil.Feature.Annotation.Logging;
+using EsUtil.Ui.MewUI.Interop;
 
 namespace EsUtil.Ui.MewUI.Annotation;
 
@@ -47,7 +46,7 @@ public sealed partial class AnnotationLayerControl
 
             // **選択枠は編集中も描く**: 描く中身は DrawSelection が決める（編集中は破線だけを描き、
             // ハンドルは出さない）。 ここで止めると「どの注釈を編集中か」が分からなくなる
-            DrawAll(context, includeSelection: true, scale, new Point(offset.X, offset.Y));
+            DrawAll(context, includeSelection: true, scale, offset.ToMewUIPoint());
         }
         finally
         {
@@ -140,9 +139,9 @@ public sealed partial class AnnotationLayerControl
             var outline = AnnotationEditingOutline.Resolve(
                 AnnotationEditingOutline.ResolveSourceRect(editingItem), editScale, new EsPoint(editOffset.X, editOffset.Y));
             context.DrawRectangle(
-                new Rect(outline.X, outline.Y, outline.Width, outline.Height),
+                outline.ToMewUIRect(),
                 new Pen(
-                    AnnotationPainter.ToColor(_marquee.Appearance.BorderColor),
+                    _marquee.Appearance.BorderColor.ToMewUIColor(),
                     AnnotationEditingOutline.Thickness,
                     new StrokeStyle { DashArray = [.. AnnotationEditingOutline.DashPattern] }));
             return;
@@ -150,10 +149,10 @@ public sealed partial class AnnotationLayerControl
 
         if (plan.Appearance.ShowBorder)
         {
-            var color = AnnotationPainter.ToColor(plan.Appearance.BorderColor);
+            var color = plan.Appearance.BorderColor.ToMewUIColor();
             foreach (var rect in plan.BorderDipRects)
             {
-                context.FillRectangle(new Rect(rect.X, rect.Y, rect.Width, rect.Height), color);
+                context.FillRectangle(rect.ToMewUIRect(), color);
             }
         }
 
@@ -171,12 +170,12 @@ public sealed partial class AnnotationLayerControl
 
         _handleDipRects = handleRects;
 
-        var fill = AnnotationPainter.ToColor(plan.Appearance.HandleColor);
-        var border = AnnotationPainter.ToColor(plan.Appearance.HandleBorderColor);
+        var fill = plan.Appearance.HandleColor.ToMewUIColor();
+        var border = plan.Appearance.HandleBorderColor.ToMewUIColor();
         for (var i = 0; i < MarqueeHandleRects.Count; i++)
         {
             var rect = handles.HandleDipRects[i];
-            var mewRect = new Rect(rect.X, rect.Y, rect.Width, rect.Height);
+            var mewRect = rect.ToMewUIRect();
             context.FillRectangle(mewRect, fill);
             context.DrawRectangle(mewRect, border, handles.BorderThickness);
         }
@@ -196,8 +195,8 @@ public sealed partial class AnnotationLayerControl
         }
 
         var size = HandleSize;
-        var fill = AnnotationPainter.ToColor(_marquee.Appearance.HandleColor);
-        var border = AnnotationPainter.ToColor(_marquee.Appearance.HandleBorderColor);
+        var fill = _marquee.Appearance.HandleColor.ToMewUIColor();
+        var border = _marquee.Appearance.HandleBorderColor.ToMewUIColor();
         var rect = new Rect(center.X - (size / 2), center.Y - (size / 2), size, size);
         context.FillRectangle(rect, fill);
         context.DrawRectangle(rect, border, _marquee.Options.HandleBorderThickness);
@@ -213,7 +212,7 @@ public sealed partial class AnnotationLayerControl
         }
 
         var center = ToClientDip(bubble.Tail.Tip);
-        return new Point(center.X, center.Y);
+        return center.ToMewUIPoint();
     }
 
     /// <summary>ポインターが押されたときの処理（左: 選択・移動・サイズ変更。 右: 編集パネル）。</summary>
@@ -525,36 +524,29 @@ public sealed partial class AnnotationLayerControl
     {
         base.OnKeyDown(e);
 
-        // 本文の編集中は、キー入力を本文コントロールが受ける（Delete で注釈を消さない）
-        if (IsEditing)
+        // キーの割り当て（Ctrl+Z / Ctrl+Y・Delete・Enter・矢印キー）は AnnotationKeyPolicy が単一所有する
+        var command = AnnotationKeyPolicy.Resolve(e.Key.ToEsKey(), e.ControlKey, IsEditing, Selected is BubbleAnnotation);
+        switch (command)
         {
-            return;
-        }
-
-        if (e.ControlKey && e.Key is Key.Z or Key.Y)
-        {
-            e.Handled = e.Key == Key.Z ? Undo() : Redo();
-            return;
-        }
-
-        if (e.Key == Key.Delete)
-        {
-            e.Handled = DeleteSelected();
-            return;
-        }
-
-        if (e.Key == Key.Enter && Selected is BubbleAnnotation)
-        {
-            BeginEdit();
-            e.Handled = true;
-            return;
-        }
-
-        if (e.Key is Key.Left or Key.Right or Key.Up or Key.Down)
-        {
-            _session.BeginChange();
-            e.Handled = _marquee.HandleKeyDown(ToEsKey(e.Key), _lastPointerSource);
-            InvalidateVisual();
+            case AnnotationKeyCommand.Undo:
+                e.Handled = Undo();
+                return;
+            case AnnotationKeyCommand.Redo:
+                e.Handled = Redo();
+                return;
+            case AnnotationKeyCommand.Delete:
+                e.Handled = DeleteSelected();
+                return;
+            case AnnotationKeyCommand.BeginEdit:
+                BeginEdit();
+                e.Handled = true;
+                return;
+            case AnnotationKeyCommand.Nudge:
+                _session.BeginChange();
+                e.Handled = _marquee.HandleKeyDown(e.Key.ToEsKey(), _lastPointerSource);
+                _session.CommitChange();
+                InvalidateVisual();
+                return;
         }
     }
 
@@ -570,32 +562,30 @@ public sealed partial class AnnotationLayerControl
     /// <param name="position">位置（DIP）。</param>
     private void HandleRightButton(Point position)
     {
-        var source = ToSource(position);
-
         // 外観フライアウトは注釈（枠線・吹き出し）の上を右クリックしたときだけ出す。
         // 注釈の外は「枠線・吹き出しを追加」のメニューにする（選択も解除する）。
-        // 追加できるのは画像の内側だけである（規則はコアが単一所有する）
-        if (AnnotationHitTest.HitTest(_session.Document, source) is not { } hit)
+        // 追加できるのは画像の内側だけである（規則はコアの AnnotationContextMenuPolicy が単一所有する）
+        var target = AnnotationContextMenuPolicy.Resolve(_session.Document, ToSource(position));
+        if (target.Action == AnnotationContextAction.ShowStyleEditor)
         {
-            _session.SelectItem(null);
-            if (AnnotationGeometry.Contains(source, _session.Document.ImageSize))
+            if (!string.Equals(_session.SelectedId, target.ItemId, StringComparison.Ordinal))
             {
-                RaiseAddMenuRequested(position.X, position.Y);
+                _session.SelectItem(target.ItemId);
             }
 
+            _styleEditorX = position.X;
+            _styleEditorY = position.Y;
+
+            Focus();
+            ShowStyleEditor();
             return;
         }
 
-        if (!string.Equals(_session.SelectedId, hit.Id, StringComparison.Ordinal))
+        _session.SelectItem(null);
+        if (target.Action == AnnotationContextAction.ShowAddMenu)
         {
-            _session.SelectItem(hit.Id);
+            RaiseAddMenuRequested(position.X, position.Y);
         }
-
-        _styleEditorX = position.X;
-        _styleEditorY = position.Y;
-
-        Focus();
-        ShowStyleEditor();
     }
 
     /// <summary>プレビューへ操作を渡す。</summary>
@@ -642,31 +632,15 @@ public sealed partial class AnnotationLayerControl
     /// <param name="notice">通知。</param>
     private void OnMarqueeNotice(MarqueeNotice notice)
     {
-        if (_isApplyingMarquee || _session.SelectedId is null)
-        {
-            return;
-        }
-
         if (notice.Kind is not (MarqueeNoticeKind.SelectionChanged or MarqueeNoticeKind.SelectionCompleted))
         {
             return;
         }
 
-        var rect = notice.Snapshot.SelectionSourceRect;
-        if (rect.IsEmpty)
+        // 画像の外へは出さない（収める規則と再入の防止は提示層の AnnotationMarqueeSelection が単一所有する）
+        if (!_marqueeSelection.ApplyBounds(notice.Snapshot.SelectionSourceRect))
         {
             return;
-        }
-
-        _isApplyingMarquee = true;
-        try
-        {
-            // 画像の外へは出さない（収める規則はコアが単一所有する）
-            _session.SetBounds(rect);
-        }
-        finally
-        {
-            _isApplyingMarquee = false;
         }
 
         InvalidateVisual();
@@ -689,18 +663,6 @@ public sealed partial class AnnotationLayerControl
             window.ReleaseMouseCapture();
         }
     }
-
-    /// <summary>MewUI のキーをコアのキーへ写す（nudge に使う 4 方向だけ）。</summary>
-    /// <param name="key">MewUI のキー。</param>
-    /// <returns>コアのキー。 対象外は <see cref="EsKey.None"/>。</returns>
-    private static EsKey ToEsKey(Key key) => key switch
-    {
-        Key.Left => EsKey.Left,
-        Key.Right => EsKey.Right,
-        Key.Up => EsKey.Up,
-        Key.Down => EsKey.Down,
-        _ => EsKey.None,
-    };
 
     /// <summary>Marquee のコアが要求する効果を MewUI のコントロールへ写すアダプタ。</summary>
     /// <remarks>
@@ -763,7 +725,7 @@ public sealed partial class AnnotationLayerControl
             }
 
             var localDip = owner.ToClientDip(sourcePoint);
-            var screen = window.ClientToScreen(new Point(localDip.X, localDip.Y));
+            var screen = window.ClientToScreen(localDip.ToMewUIPoint());
             return new EsPointInt((int)screen.X, (int)screen.Y);
         }
     }

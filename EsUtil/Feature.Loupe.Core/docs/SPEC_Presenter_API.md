@@ -46,7 +46,7 @@
 | `EsUtil.Feature.Loupe.Presenter.Drawing.LoupeTextPlacement` | `internal` record struct | 描画層が UI 層へ渡すテキスト（文言・基準点・描画領域）。 **本層の `internal` の写像だけが使うため公開面ではない**（層フォルダの名前空間に残る） |
 | `EsUtil.Feature.Loupe.Logging.LoupeLogMessage` | static partial class（`internal`） | アセンブリのログ定義（コアと提示層で共有する。 生成・設定変更・外観の変更。 ホストは参照しない） |
 
-**`LoupePresenter` は複数のファイルに分かれた `public sealed partial class` です**（`LoupePresenter.cs` = ファサード本体、`DrawPlan` = 十字線・枠線の矩形の計算、`LabelPlan` = 実寸 → 配置指示の写像、`LabelTexts` = 文言と基準点の生成）。 **`static class` ではありません**（ファサードの状態と外観を保持するため）。
+**`LoupePresenter` は複数のファイルに分かれた `public sealed partial class` です**（`LoupePresenter.cs` = ファサード本体、`DrawPlanCache` = 描画計画の 1 フレーム 1 回の保持、`DrawPlan` = 十字線・枠線の矩形の計算、`LabelPlan` = 実寸 → 配置指示の写像、`LabelTexts` = 文言と基準点の生成）。 **`static class` ではありません**（ファサードの状態と外観を保持するため）。
 
 `LoupePresenter` の partial（`DrawPlan` = 十字線・枠線の矩形の計算、`LabelPlan` = 実寸 → 配置指示の写像、`LabelTexts` = 文言と基準点の生成）のメンバーと `EsUtil.Feature.Loupe.Logging.LoupeLogMessage` は `internal`（本層とテストのみが使う）であり、本リファレンスには載せません（内部手順は [`SPEC_System.md`](SPEC_System.md) の可視性ポリシーを参照してください）。
 
@@ -63,7 +63,9 @@
 | `Appearance` | property | 外観（本層が単一所有する）。 **変化したときだけ**変更ログ（Information）を出力する |
 | `SetCoordTransform(ICoordTransform?)` | method | コアへ委譲する（保持と変更の記録はコアが行う） |
 | `ResolveLayout(EsSize)` | method | コアへ委譲する（表示サイズ + 位置。 毎フレーム呼ばれるためログは出力しない） |
-| `ResolveDrawPlan(double displaySize, Func<string, double, EsSize> measureText)` | method | 描画計画（`LoupeDrawPlan`）を解決する。 `measureText` が null なら `ArgumentNullException`。 毎フレーム呼ばれるためログは出力しない |
+| `ResolveDrawPlan(double displaySize, Func<string, double, EsSize> measureText)` | method | 描画計画（`LoupeDrawPlan`）を解決する（キャッシュを介さず毎回解決する）。 `measureText` が null なら `ArgumentNullException`。 毎フレーム呼ばれるためログは出力しない |
+| `GetDrawPlan(double displaySize, Func<string, double, EsSize> measureText, Func<LoupeDrawPlan, LoupeDrawPlan>? transform = null)` | method | 描画計画を取得する。 表示サイズと `ClientToPixelScaling` が同じ間は前回解決した計画を返し、1 フレーム 1 回の解決に留める。 `transform` を渡した場合は解決した計画へ適用してから保持する。 `measureText` が null なら `ArgumentNullException`。 毎フレーム呼ばれるためログは出力しない |
+| `InvalidateDrawPlan()` | method | 保持している描画計画を破棄する（次の `GetDrawPlan` で解決し直す） |
 
 **ログの出力方針**: 提示層の生成（コンストラクター注入時、または `Logger` の初回設定時に 1 度だけ。 **Debug**）と、本層が単一所有する外観の変更（Information）を出力します。 コアの生成（ファサード）も Debug です。 値の保持と変更の記録はコアが行います（詳細は [`SPEC_System.md`](SPEC_System.md) の「ログ」を参照）。
 

@@ -35,31 +35,36 @@
 
 `ColorSelectorControl` は 1 行の複合コントロールです（基底は `Microsoft.UI.Xaml.Controls.UserControl`）。 中身は標準の **コンボボックス（編集可）** と、その左へ重ねた**現在色の四角**（「■ + 色名」）です。 自前の枠・▼・… は作りません。
 
-- 展開ボタンを押すと、標準の一覧の代わりに**タブ付きの一覧**（`Popup`）が出ます（開くのは展開ボタンと F4 / Alt+↓ だけです。 入力欄の本文を押しても開きません）。 標準タブは **代表 → 色名 → テーマ → Picker**、カスタム タブは標準タブの後ろへ複数追加できます。
+- 展開ボタンを押すと、標準の一覧の代わりに**タブ付きの一覧**（`Popup`）が出ます（開くのは展開ボタンと F4 / Alt+↓ だけです。 入力欄の本文を押しても開きません）。 標準タブは **代表 → 色名 → テーマ → Picker**、カスタム タブは先頭へ複数追加できます。 **「代表」タブの格子は色相の系統ごとに行を分けます**（無彩色 8 色、赤 → 橙 → 茶 → ベージュ → 黄 → 黄緑 → 緑 → 青緑 → 水色 → 青 → 藍 → 紫 → 桃の 13 系統 × 8 色。 行は `RepresentativeColorPalette.Rows` が単一所有し、列数は固定しません）。
 - **入力欄の文字は四角の右から始まり、四角と上下の中央でそろいます**（四角は 12 DIP・左の余白 7 DIP、文字は左から 24 DIP）。
 - **保存値**は `#AARRGGBB`（アルファが先頭）です。
-- **画面表示**は既定で `{色名または #RRGGBB}+{不透明度%}`（100% なら `+…` を省く）です。 `TextFormat` で `#AARRGGBB` へ切り替えられます。 カスタム タブに登録した色名があるときは、その名前を優先します。
-- 入力は色名 / `#RRGGBB` / `#AARRGGBB` / それらに `+{0〜100}%` を付けた形を受け付けます。
-- 入力欄のツールチップ（`ToolTipService`）に「色名 + 不透明度」と「`#AARRGGBB`」を 2 行で表示します。
+- **画面表示**は既定で `{色名または #RRGGBB}+{不透明度%}`（100% なら `+…` を省く）です。 `TextFormat` で `#AARRGGBB` へ切り替えられます。 色名は表示中のタブを左から順に探し、最初に一致した 1 つの色名を表示します（ツールチップは一致する複数のタブの色名を列挙します）。
+- 入力は色名 / `#RRGGBB` / `#AARRGGBB` / それらに `+{0〜100}%` を付けた形を受け付けます（代表色の日本語名、カスタムの色名、全角の `＋` / `％` も受け付けます）。
+- 一覧とカラーピッカーのポップアップは**親ウィンドウ（`XamlRoot`）の外へはみ出して表示できます**（`Popup.ShouldConstrainToRootBounds = false`。 Windows App SDK では専用のトップレベル HWND で表示されます）。 横はアンカーの左端にそろえます。 縦はアンカーの下へ出し、**モニターの作業領域**（画面の下端）に収まらず上に収まる場合は上へ反転します。 上下のどちらにも収まらない場合は切り詰めずに下へ出します（はみ出して表示します）。 作業領域を取得できない場合（ウィンドウを特定できない場合）は親ウィンドウの高さで判定します。
+- 一覧・格子の各色と入力欄のツールチップ（`ToolTipService`）に「`#AARRGGBB` （表示色名+n%）」を表示します（入力欄は同じ色を定義する複数のタブの色名を 「, 」区切りで列挙します）。
 
 ## 2. 機能一覧
 
 - 色名・16 進コードのテキスト入力（入力のたびに解析して反映）
 - **標準のコンボボックス**による入力欄と一覧の表示（自前の枠・▼・… を作らない）
 - **入力欄は「■ + 色名」で表示**（現在色の四角を入力欄の左に重ね、文字はその右から始める。 文字は上下の中央にそろえる）
-- 一覧はタブで切り替える（**代表 / 色名 / テーマ / Picker**。 カスタム タブは標準タブの後ろへ複数追加できる。 色名は色相順 / 色名順）
-- **カスタム タブ**（`CustomTabs`。 題名と色名/色コードを動的に指定。 複数可。 **一覧**と**■ だけを指定した列数で並べた格子**を選べる（列数 0 = 一覧 / 1 以上 = 格子））
-- **カスタム タブの色名を入力欄に表示**（色コードが一致したときに日本語の名前を出す）
+- 一覧はタブで切り替える（**代表 / 色名 / テーマ / Picker**。 カスタム タブは先頭へ複数追加できる。 色名は色相順 / 色名順）
+- **カスタム タブ**（`CustomTabs`。 題名と色名/色コードを動的に指定。 複数可。 **一覧**と**■ だけの格子**を選べる（列数 0 = 一覧 / 1 以上 = 格子。 **行ごとの色（`Rows`。 ジャグ配列）を渡すと列数は固定せず行ごとに改行して並べる**））
+- **表示中のタブの色名を入力欄に表示**（表示中のタブを左から順に探し、最初に一致した 1 つの色名を出す。 不透明度があるときは `+{n}%`）
 - Picker タブで一覧を閉じ、枠線と背景を持つ別ポップアップへカラーピッカー（`ColorPicker`）をリアルタイム反映で表示する。 OK / キャンセルは表示せず、ピッカーを閉じても一覧は再表示しない
 - テーマの色の選択と、テーマの変更への追随（選んだテーマの色は明暗・アクセントの変更に追随）
 - **色を確定したときの通知**（`ColorApplied`。 一覧・カラーピッカーで**同じ色を選び直したときも**発生する）
 - 入力の検証（無効な入力はエラー状態になり、フォーカスを外すと最後の有効値へ戻る。 無効な間は現在色の四角を隠す）
 - バリデーション失敗時の枠線強調（`HighlightBorderOnError`。 既定は無効）
 - 入力欄の表記を切替可能（`TextFormat`。 色名 + 不透明度 / `#AARRGGBB`）
-- 入力欄のツールチップ（色名 + 不透明度 / `#AARRGGBB` の 2 行）
+- 一覧・格子の各色と入力欄のツールチップ（`#AARRGGBB （表示色名+n%）`。 不透明度 100% では `+n%` を省略）
+- 現在入力されている値と同じカラーコード（不透明度を含む）の一覧・格子の項目を選択状態の外観で表示
 - タブの表示切替（`ShowCustomTabs` / `ShowRepresentativeTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab`）
+- **タブの表示・非表示と並び順を利用者が設定できる**（タブの行の右端の歯車ボタンを押すと設定タブが開き、各タブ（カスタム タブを含む）の表示・非表示をチェック ボックスで切り替え、行の左端のつまみのドラッグで並び順を変更できる。 並び順は一覧のタブへ反映される。 最後の色を選べるタブは非表示にできない。 同じ `Tag` のコントロールとは同じプロセス内で共有し、`Tag` が null の場合はインスタンス固有。 永続化はしない）
+- **タブの構成を API で指定できる**: 基準の並び順（`TabOrder`。 タブの識別子は `ColorSelectorTabKeys`）、設定タブ（歯車ボタン）の表示（`ShowSettingsTab`）、設定タブ内のドラッグ並べ替えの許可（`AllowTabReorder`）。 利用者が設定できるのは API が指定した範囲内で、API が非表示にしたタブは表示できない。 利用者が並べ替えた並びは API の基準の並びより優先する
+- **設定タブの設定を API で取得・設定できる**（`TabSettings`。 取得は利用可能なタブへ共有設定と `TabOrder` の基準を当てはめた実効値。 設定はこのコントロールの利用可能なタブへ正規化して共有設定へ書き込み、同じ `Tag` の他のコントロールへ通知する。 `ColorSelectorTabSettings.Empty` で表示と未設定の並びへ戻す。 最後の色を選べるタブは非表示にできない）
 - タブが 1 つだけのときの題名の表示切替（`ShowTabTitles`）
-- 一覧を開いても**コントロールの幅は変わらない**（一覧だけを、タブの行・項目のうち最も広い幅へ広げる。 コントロールの幅は一覧へ引き継がない。 一覧はその幅いっぱいに置くため、垂直スクロール バーは右端に来る）
+- 一覧を開いても**コントロールの幅は変わらない**（一覧だけを、タブの行・項目のうち最も広い幅へ広げる。 下限は格子 8 列分 = 256 DIP。 コントロールの幅は一覧へ引き継がない。 一覧はその幅いっぱいに置くため、垂直スクロール バーは右端に来る）
 - **タブの幅は「代表 / 色名 / テーマ / Picker」の題名の最大幅を最低幅にする**（それを超えるカスタム題名は実寸へ広げ、余りは表示中のタブへ配分する。 非表示タブは含めない。 幅に収まらないときは按分して詰める）
 - **カラーピッカーのタブの選択は覚えない**（WinUI 3 の `ColorPicker` はタブを持たず、スペクトル・スライダー・数値入力を 1 画面に並べる。 覚えるのは一覧の外側のタブだけ）
 - `ILogger` による変更の記録（`Logger` / `LogPrefix`）
@@ -118,7 +123,8 @@ Host.Children.Add(color);
 | 色の一覧の並び順 | `ColorSortMode`（`ByName` / `ByHue`） |
 | 入力欄の表記 | `TextFormat`（`NameWithAlpha` / `HexCode`） |
 | 一覧に出す色 | コアの `ColorNames`（Windows 標準の色名。 システム色は含まない）と、UI が提供するテーマの色（`ShowThemeColors` で一覧から外せる） |
-| 一覧のタブ | 標準タブは「代表 / 色名 / テーマ / Picker」。 `ShowRepresentativeTab` / `ShowNamedColorTab` / `ShowThemeColorTab` / `ShowPickerTab` / `ShowCustomTabs` で取捨でき、`CustomTabs`（`ColorSelectorCustomTab` の並び）で標準タブの後ろへ用途ごとのタブを複数足せる。 カスタム タブは `Columns` で色名付きの一覧（`0`）と ■ だけの格子（`1` 以上 = その列数）を選べる。 タブが 1 つだけなら `ShowTabTitles` で題名の行を省ける |
+| 一覧のタブ | 標準タブは「代表 / 色名 / テーマ / Picker」。 `ShowRepresentativeTab` / `ShowNamedColorTab` / `ShowThemeColorTab` / `ShowPickerTab` / `ShowCustomTabs` で取捨でき、`CustomTabs`（`ColorSelectorCustomTab` の並び）で先頭へ用途ごとのタブを複数足せる。 カスタム タブは `Columns` で色名付きの一覧（`0`）と ■ だけの格子（`1` 以上 = その列数）を選べる。 タブが 1 つだけなら `ShowTabTitles` で題名の行を省ける |
+| タブの構成（API） | `TabSettings`（表示・非表示と並び順の取得・設定。 コアの `ColorSelectorTabSettings`）、`TabOrder`（基準の並び順。 識別子は `ColorSelectorTabKeys`）、`ShowSettingsTab`、`AllowTabReorder` |
 | ログの接頭辞 | `LogPrefix`（既定 `[ColorSelector]`） |
 
 一覧と色文字列の規則はコアが単一所有するため、**本コントロールに派生や差し替え点はありません**（3 つの UI で同じ結果にするため）。
@@ -132,6 +138,7 @@ Host.Children.Add(color);
 | レベル | 出力例 |
 | --- | --- |
 | Information | `[ColorSelector] 設定: 選択色 #FFFFFFFF → #80FF0000` |
+| Warning | `[ColorSelector] 文字の実寸を測れませんでした: 文字数=3 近似値を使います`（テキストエンジンを使えない環境を検出した最初の 1 回だけ） |
 
 接頭辞は `LogPrefix` で設定します。 ログ基盤（出力先・レベルの制御）はホストが所有します。
 
@@ -168,14 +175,8 @@ dotnet run --project EsUtil.Ui.WinUI3/ColorSelector/sample/EsUtil.Ui.WinUI3.Colo
 ```text
 EsUtil.Ui.WinUI3/ColorSelector/
 ├── src/                                      # UI 層（WinUI の要素の組み立てと同期）
-│   ├── EsUtil.Ui.WinUI3.ColorSelector.csproj # 独立プロジェクト（Platform.Core を参照）
+│   ├── EsUtil.Ui.WinUI3.ColorSelector.csproj # 独立プロジェクト（Feature.ColorSelector.Core と Platform.Core を参照）
 │   ├── ColorSelectorControl.cs               # 公開 API・入力と状態の同期・タブ付き一覧とピッカー
-│   ├── ColorApplyPlan.cs                     # 一覧・カラーピッカーで色を確定したときの適用の計画（内部）
-│   ├── ColorSelectorItem.cs                  # 一覧の 1 件（表示名と適用値）
-│   ├── ColorSelectorCategory.cs              # 一覧の項目の分類（テーマカラー / 色名 / カスタム）
-│   ├── ColorSelectorTabSpec.cs               # 一覧の 1 タブ（題名・識別子・■ の列数・項目）
-│   ├── ColorSelectorCustomTab.cs             # 利用者が追加するタブ（公開型）
-│   ├── ColorSelectorCustomColor.cs           # カスタム タブの 1 色（公開型）
 │   └── Logging/ColorSelectorLogMessage.cs    # ログ定義（LoggerMessage ソース生成）
 ├── docs/                                     # SPEC_API.md / SPEC_System.md
 ├── sample/                                   # サンプルアプリ（sample/README.md 参照）
@@ -191,7 +192,7 @@ EsUtil.Ui.WinUI3/ColorSelector/
 dotnet test --project EsUtil.Ui.WinUI3/ColorSelector/tests/EsUtil.Ui.WinUI3.ColorSelector.Tests.csproj
 ```
 
-WinUI のコントロールは XAML ランタイム（`Application`）を必要とするため、テストは**色文字列の規則がコアと一致すること**、**一覧のタブの決め方**（`CreateTabs` / `ShouldShowTabStrip`）、**格子の行数と幅**（`CalculateSwatchRows` / `CalculateSwatchGridWidth`）、**カスタム タブの色名の表示**（`FormatDisplayText` / `ResolveCustomName`）、**入力欄の左の四角の表示**（`TryResolveCurrentColorSwatch` / `TextLeftIndent`）、**確定の通知の扱い**（`PlanItemSelection` / `PlanPickerSelection`）、**一覧の幅と題名幅の決め方**（`ResolvePopupWidth` / `ResolveTabColumnWidths` / `MeasureTabTitle`）、**ログ定義**を対象にします。 入力と表示はサンプル アプリと利用側アプリで確認します。
+WinUI のコントロールは XAML ランタイム（`Application`）を必要とするため、テストは**ポップアップの位置計算**（`ResolvePopupOffset`。 親ウィンドウの外へはみ出してよく、モニターの作業領域を基準に上下を決める配置）、**入力欄の左の四角の表示**（`TryResolveCurrentColorSwatch` / `TextLeftIndent`）、**リスト表示の行の余白**、**ログ定義**を対象にします。 一覧のタブ・格子の行数と幅・カスタム タブの色名の表示・一覧の幅は `EsUtil.Feature.ColorSelector.Core` のテストが検証します。 実表示（親ウィンドウの外へのはみ出しを含む）はサンプル アプリと手動確認書（[`uitests/SPEC_ManualTest.md`](uitests/SPEC_ManualTest.md)）で確認します。
 
 ---
 

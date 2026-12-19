@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using EsUtil.Platform.Core.Geometry;
 
@@ -260,12 +259,10 @@ internal sealed class EsBitmapBuffer : IDisposable
     /// <param name="y">Y 座標（ピクセル）。</param>
     /// <returns>(B, G, R, A) のタプル（アルファ乗算済み）。</returns>
     /// <remarks>
-    /// <b>インライン化を明示する理由</b>: 画素ごとに呼ばれるため、呼び出しの費用が支配的になる。
-    /// 本メソッドと <see cref="CheckCoordinates"/> をインライン化すると、呼び出しの分だけ費用が下がる。
+    /// 座標の計算と範囲判定は本メソッドと <see cref="CheckCoordinates"/> が単一所有する。
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">座標が画像の範囲外の場合。</exception>
     /// <exception cref="ObjectDisposedException">破棄済みの場合。</exception>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal unsafe (byte B, byte G, byte R, byte A) GetPixel(int x, int y)
     {
         ThrowIfDisposed();
@@ -287,7 +284,6 @@ internal sealed class EsBitmapBuffer : IDisposable
     /// <exception cref="ArgumentOutOfRangeException">座標が画像の範囲外の場合。</exception>
     /// <exception cref="ObjectDisposedException">破棄済みの場合。</exception>
     /// <exception cref="InvalidOperationException">読み取り専用の場合。</exception>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal unsafe void SetPixel(int x, int y, byte b, byte g, byte r, byte a)
     {
         ThrowIfDisposed();
@@ -450,11 +446,9 @@ internal sealed class EsBitmapBuffer : IDisposable
     /// <b><see cref="ArgumentOutOfRangeException"/> を投げる理由</b>: <see cref="IndexOutOfRangeException"/> は
     /// ランタイムが予約した例外であり、送出を禁止するアナライザー（CA2201 / MA0012）がある。 同じ用途を持つ
     /// 標準の型（<c>System.Drawing.Bitmap.GetPixel</c>）も <see cref="ArgumentOutOfRangeException"/> を投げる。<br/>
-    /// <b>インライン化を明示する理由</b>: 画素ごとに呼ばれるため、呼び出しの費用が支配的になる
-    /// （<see cref="GetPixel(int, int)"/> の備考）。
+    /// 読み取りと書き込みで同じ判定を使うため、この判定は本メソッドが単一所有する。
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="x"/> または <paramref name="y"/> が画像の範囲外の場合。</exception>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void CheckCoordinates(int x, int y)
     {
         if ((uint)x >= (uint)Width)

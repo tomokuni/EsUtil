@@ -8,6 +8,8 @@
 - [2. 編集の API](#2-編集の-api)
 - [3. 制限事項](#3-制限事項)
 - [4. 書式バー（`StyledTextFormatBar`）](#4-書式バーstyledtextformatbar)
+- [5. 前提条件（座標系・単位）](#5-前提条件座標系単位)
+- [6. 使用例](#6-使用例)
 
 ## 1. `StyledTextControl`（クラス）
 
@@ -20,6 +22,7 @@
 | `Editor` | 本文の値と編集の状態（`TextEditor`。 キャレット・選択・以降の入力へ効かせる書式を含む）。 ホストと共有できる |
 | `Logger` / `LogPrefix` | ログの出力先と接頭辞（定義はコアの `TextLogMessage`。 設定すると現在の設定値を 1 行記録する） |
 | `IsInputEnabled` | 入力を受け付けるか（既定は受け付ける）。 表示専用にする場合は `false`（ホストが入力とフォーカスを持つ場合） |
+| `HasInputFocus` | キーと IME の宛先が本コントロールにあるか（ホストがフォーカスを戻すかの判断に使う） |
 | `ShowFormatBarWhileEditing` | 編集中に書式バーを自動で表示するか（既定は `true`）。 ホストが独自にバーを出す場合は `false` |
 | `FormatBarItems` | 書式バーに出す項目の組み合わせ（既定はすべて表示）。 すべて非表示にするとバー自体を出さない |
 | `ShouldShowFormatBar` | いま書式バーを表示すべきか（編集中・自動表示が有効・1 文字以上を選択・出す項目がある） |
@@ -51,7 +54,7 @@
 | `ApplyStyle(style)` / `ApplyStyle(start, length, style)` | 選択範囲（指定範囲）の書式の差し替え |
 | `TransformStyle(transform)` / `TransformStyle(start, length, transform)` | 1 属性だけの変換 |
 | `SelectedTextStyle` / `SelectedTextMatches(match)` | 書式バーへ表示する値・押下状態 |
-| `GetSelectedText()` / `CopyAsync()` / `CutAsync()` / `PasteAsync()` | 選択文字とクリップボード（`PasteAsync` は貼り付けた文字列を返し、無い場合は `null`） |
+| `GetSelectedText()` / `CopyAsync()` / `CutAsync()` / `TryCopyAsync()` / `TryCutAsync()` / `PasteAsync()` | 選択文字とクリップボード（旧 `CopyAsync` と `CutAsync` は互換の `Task` API、成功判定が必要な場合は `TryCopyAsync` と `TryCutAsync` を使う。失敗時は本文を変更しない。`PasteAsync` は貼り付けた文字列を返し、無い場合は `null`） |
 | `RefreshCaretBlink()` | キャレットの点滅を点灯から始め直す（ホストが入力を所有する場合に呼ぶ） |
 
 - **選択が無いときの書式変更は以降の入力へ回します**（既存の文字は変えない）。
@@ -65,7 +68,7 @@
 
 ## 4. 書式バー（`StyledTextFormatBar`）
 
-本文を編集中、**1 文字以上を選んだとき**に出す**文字単位の書式**のバーです。 **バーは本文コントロールが所有します**（生成・項目の反映・キーとフォーカスの転送・内容の更新は `StyledTextControl` が行う）。 ホストは出し方を 2 つから選べます。 `FormatBarHosting` が `Custom`（既定）なら `FormatBar.View` を自分のレイアウトへ置き、`ShouldShowFormatBar` で出し入れします（`Refresh` はコントロールが行う）。 `Popup` ならコントロールが選択範囲の近くへ出し入れします。 位置は `EsUtil.Feature.StyledText.Presenter.Formatting.FloatingPanelPlacement`、枠・余白・高さは `FloatingPanelAppearance.FormatBar` が単一所有します（上・下・右・左の順に探し、置ける領域へ収める）。 パネルは**枠と余白を持ち、バーのどこを掴んでも動かせます**（ボタンや入力欄の上からでも動きます。 **動かしたときはボタンの操作になりません**）。 動かした位置は閉じるまで選択より優先し、位置は置ける領域へ収めます。 表示の条件は `TextFormatBarVisibility` が単一所有し、`StyledTextControl.ShouldShowFormatBar` が公開します。 **出さない項目は詰めて並べ、すべて非表示のときはバー自体を出しません**（`FormatBarItems`）。
+本文を編集中、**1 文字以上を選んだとき**に出す**文字単位の書式**のバーです。 **バーは本文コントロールが所有します**（生成・項目の反映・キーとフォーカスの転送・内容の更新は `StyledTextControl` が行う）。 ホストは出し方を 2 つから選べます。 `FormatBarHosting` が `Custom`（既定）なら `FormatBar.View` を自分のレイアウトへ置き、`ShouldShowFormatBar` で出し入れします（`RefreshState` はコントロールが行う）。 `Popup` ならコントロールが選択範囲の近くへ出し入れします。 位置は `EsUtil.Feature.StyledText.Presenter.Formatting.FloatingPanelPlacement`、枠・余白・高さは `FloatingPanelAppearance.FormatBar` が単一所有します（上・下・右・左の順に探し、置ける領域へ収める）。 パネルは**枠と余白を持ち、バーのどこを掴んでも動かせます**（ボタンや入力欄の上からでも動きます。 **動かしたときはボタンの操作になりません**）。 動かした位置は閉じるまで選択より優先し、位置は置ける領域へ収めます。 表示の条件は `TextFormatBarVisibility` が単一所有し、`StyledTextControl.ShouldShowFormatBar` が公開します。 **出さない項目は詰めて並べ、すべて非表示のときはバー自体を出しません**（`FormatBarItems`）。
 
 | メンバー | 説明 |
 | --- | --- |
@@ -75,6 +78,31 @@
 | `SetKeyHandler(forward)` / `SetFocusRequest(request)` | バーがフォーカスを持つ間のキー転送と、操作後に本文へフォーカスを戻す処理（**4 つの UI 版で同じ挙動**。 バー内の入力欄では転送しない） |
 | `ITextFormatBarContext`（計算層） | バーが書式を読み書きする相手（`SelectedTextStyle` / `SelectedTextMatches` / `TransformStyle` / `ApplyStyle` / `HasSelection`）。 ホストが自分の編集状態へつなぐ |
 | `StyledTextFormatBarContext` | `StyledTextControl` をバーの相手にする既定の接続（ホストはバーを作るときにこれを渡すだけでよい） |
-| `StyledTextFormatBarOptions` | フォントの一覧・色の入力を作る処理（`CreateColorInput`）・色の表記・出す項目（`Items`。 非表示の項目は詰めて並べる） |
+| `StyledTextFormatBarOptions` | フォントの一覧・色の入力を作る処理（`CreateColorInput`）・色の表記・出す項目（`Items`。 非表示の項目は詰めて並べる）。 **WinForms には色選択コントロールが無いため**、`CreateColorInput` は `Func<Color, Action<Color>, Button>`（他の 3 UI 版は `ColorSelectorControl` を返す） |
 
-**差し替えの入口**: ホストは `IStyledTextFormatBarFactory` を実装し、`IStyledTextFormatBar`（`View` / `Refresh` / `TextFormat` / キーとフォーカスの設定）を返します。 既定は `StyledTextFormatBarFactory`（組み込みのバー）です。 差し替えはバーを出す前に行います（表示中の入れ替えは位置と操作の対象が食い違うため）。
+**差し替えの入口**: ホストは `IStyledTextFormatBarFactory` を実装し、`IStyledTextFormatBar`（`View` / `RefreshState` / `TextFormat` / キーとフォーカスの設定）を返します。 既定は `StyledTextFormatBarFactory`（組み込みのバー）です。 差し替えはバーを出す前に行います（表示中の入れ替えは位置と操作の対象が食い違うため）。
+
+## 5. 前提条件（座標系・単位）
+
+- 対象フレームワークは `net10.0-windows10.0.17763.0` です。
+- 座標と文字の大きさは元画像ピクセルです（`SourceToClientScaling` を掛けて画面の DIP へ写します）。
+- 折り返し・行の配置・キャレットの位置・削除の単位は `EsUtil.Feature.StyledText.Core` が単一所有します。
+
+## 6. 使用例
+
+```csharp
+using EsUtil.Feature.StyledText;
+using EsUtil.Ui.WinForms.StyledText;
+
+var control = new StyledTextControl
+{
+    RichTextValue = RichText.Create("Hello", TextStyle.Default),
+    SourceToClientScaling = 1.0,
+    LineHeightFactor = 1.2,
+};
+control.BeginEdit();
+control.Select(0, 5);
+control.TransformStyle(style => style with { IsBold = !style.IsBold });
+var text = control.RichTextValue;
+control.EndEdit();
+```

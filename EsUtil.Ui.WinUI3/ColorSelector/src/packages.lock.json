@@ -166,8 +166,22 @@
         "resolved": "9.0.0",
         "contentHash": "hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A=="
       },
+      "esutil.feature.colorselector.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.14.0, )"
+        }
+      },
       "esutil.platform.core": {
         "type": "Project"
+      },
+      "esutil.ui.winui3.interop": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.14.0, )",
+          "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
+          "Microsoft.WindowsAppSDK": "[2.0.1, )"
+        }
       }
     }
   }

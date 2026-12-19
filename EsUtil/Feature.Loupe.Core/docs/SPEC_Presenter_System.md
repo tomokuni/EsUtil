@@ -59,7 +59,8 @@ sequenceDiagram
   participant L as Loupe（コア）
   participant Painter as 描画実装（UI）
 
-  UI->>P: ResolveDrawPlan(表示サイズ, 実寸測定)
+  UI->>P: GetDrawPlan(表示サイズ, 実寸測定, 差し替え関数)
+  P->>P: 同じ表示サイズとスケーリングなら保持した計画を返す（InvalidateDrawPlan で破棄）
   P->>L: ResolveGeometry(表示サイズ)
   L-->>P: LoupeGeometry（物理ピクセル・切り出し領域）
   P->>P: 十字線 / 枠線の矩形・文言・層の順序・配置を解決（外観を使用）
@@ -76,6 +77,7 @@ sequenceDiagram
 | ファイル | 型 | 可視性 | 責務 |
 | --- | --- | --- | --- |
 | `EsUtil/Feature.Loupe.Core/src/LoupePresenter.cs` | `LoupePresenter` | public | 提示のファサード。 コアのラップ、外観の保持、描画計画（`ResolveDrawPlan`）と表示レイアウト（`ResolveLayout`）の解決、層の組合せ表の単一所有 |
+| `EsUtil/Feature.Loupe.Core/src/LoupePresenter.DrawPlanCache.cs` | `LoupePresenter`（`DrawPlanCache` partial） | public | 描画計画の 1 フレーム 1 回の保持（`GetDrawPlan` / `InvalidateDrawPlan`） |
 | `EsUtil/Feature.Loupe.Core/src/LoupeAppearance.cs` | `LoupeAppearance` | public | 外観（色・フォント・角丸・枠線の太さ・ラベルのオフセット・表示可否）の単一所有と補正 |
 | `EsUtil/Feature.Loupe.Core/src/LoupeDrawPlan.cs` | `LoupeDrawPlan` | public | 描画計画の値（UI が見る唯一の描画値） |
 | `EsUtil/Feature.Loupe.Core/src/LoupeDrawLayer.cs` | `LoupeDrawLayer` | public | 描画層と順序の単一所有 |
@@ -88,7 +90,7 @@ sequenceDiagram
 
 ## 5. 例外処理ポリシー
 
-`LoupePresenter.ResolveDrawPlan` / `LoupePresenter.ResolveLabelPlacements` は引数（`measureText` / `appearance`）が null なら `ArgumentNullException` を送出します。 描画中にソースが破棄された場合（`ObjectDisposedException`）の吸収は描画実装（各 UI）の責務です。
+`LoupePresenter.ResolveDrawPlan` / `LoupePresenter.GetDrawPlan` / `LoupePresenter.ResolveLabelPlacements` は引数（`measureText` / `appearance`）が null なら `ArgumentNullException` を送出します。 描画中にソースが破棄された場合（`ObjectDisposedException`）の吸収は描画実装（各 UI）の責務です。
 
 ## 6. 可視性ポリシー
 
@@ -131,7 +133,7 @@ dotnet test --project EsUtil/Feature.Loupe.Core/tests/EsUtil.Feature.Loupe.Core.
 | `Logger` の set | `ロガーを接続しました: 接頭辞={AttachedPrefix}`（初回のみ） | Debug |
 | `Appearance` の set | 変化した項目だけ（`LogAppearanceChanged`。 書式 `Setting: {Name} {OldValue} → {NewValue}`） | Information |
 | `Options` / `ClientToPixelScaling` / `CenterPoint` / `PositionOffset` / `SetCoordTransform` | コアが記録する（本層は何も出力しない） | — |
-| `ResolveLayout` / `ResolveDrawPlan` | 出力しない（毎フレーム呼ばれる） | — |
+| `ResolveLayout` / `ResolveDrawPlan` / `GetDrawPlan` | 出力しない（毎フレーム呼ばれる） | — |
 
 **生成の記録は、ロガーが注入された時点（コンストラクターまたは初回の `Logger` 設定）に行います**（構築時点では出力先が未設定であり、その場で出力しても記録が残らないため。 コアも同じ規則で生成を記録します）。
 

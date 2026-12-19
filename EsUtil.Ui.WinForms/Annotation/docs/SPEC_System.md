@@ -19,7 +19,7 @@ WinForms 版の注釈レイヤーの構成と、他アセンブリとの関係�
 
 - **判断はコアが単一所有**: 当たり判定・折り返し・描画計画・履歴は `EsUtil.Feature.Annotation` が持ちます。
 - **選択枠とハンドルは Marquee の提示層を再利用**: 移動・サイズ変更・nudge が UI 版で揃います。
-- **色は代表色のメニューと色ダイアログ**: WinForms には色選択コントロールが無いため、代表色（40 色）をメニューへ並べます。
+- **色は代表色のメニューと色ダイアログ**: WinForms には色選択コントロールが無いため、代表色（112 色）をメニューへ並べます。
 
 ## 2. 技術スタック
 
@@ -60,7 +60,7 @@ flowchart LR
 | `StyledTextFormatBar`（`EsUtil.Ui.WinForms.StyledText`） | 文字単位の書式（B / I / U / S・色・大きさ・フォント）の操作。 ホストは `FormatBarFactory` で独自の GUI へ差し替えられる |
 | `AnnotationStylePanel` | 外観・しっぽ・重なり順の編集 |
 | `AnnotationEditorControls` | 編集 UI の部品（書式バーと外観パネルが共有する） |
-| `AnnotationPalette` | 代表色（40 色） |
+| `AnnotationPalette` | 代表色（112 色） |
 
 ### 4.1 描画のまとまり
 
@@ -80,7 +80,7 @@ flowchart LR
 
 | 方向 | 内容 |
 | --- | --- |
-| 許可 | 本アセンブリ → `EsUtil.Feature.Annotation.Core` / `EsUtil.Feature.Marquee.Core` / `EsUtil.Platform.Core` / `EsUtil.Ui.WinForms.Interop` |
+| 許可 | 本アセンブリ → `EsUtil.Feature.Annotation.Core` / `EsUtil.Feature.Marquee.Core` / `EsUtil.Platform.Core` / `EsUtil.Ui.WinForms.Interop` / `EsUtil.Ui.WinForms.StyledText` |
 | 禁止 | 本アセンブリ → ホスト（アプリ。 本アセンブリは上位の層に依存しない） |
 | 禁止 | 本アセンブリ → 本アセンブリの外の層（撮影セッション等。 本アセンブリは可搬でなければならない） |
 

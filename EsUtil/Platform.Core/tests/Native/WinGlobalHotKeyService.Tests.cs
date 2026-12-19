@@ -8,8 +8,7 @@ namespace EsUtil.Platform.Core.Tests.Native;
 
 /// <summary>WndProc サブクラス化（<see cref="WinGlobalHotKeyService{T}"/>）の実機テスト。</summary>
 /// <remarks>
-/// <b>検証の目的</b>: <c>SetWindowLongPtr</c> による差し替えから <c>SetWindowSubclass</c>（comctl32）へ
-/// 移した後も、サブクラス プロシージャが実際に呼ばれることを確かめる
+/// <b>検証の目的</b>: <c>SetWindowSubclass</c>（comctl32）によるサブクラス プロシージャが実際に呼ばれることを確かめる
 /// （登録が成功してもプロシージャが呼ばれない、という形の失敗はコンパイルでは分からない）。<br/>
 /// <b>判定に <c>WM_HOTKEY</c> を使う理由</b>: 本クラスは <c>WM_HOTKEY</c> を処理済み（1）として返すため、
 /// サブクラス化が効いているかどうかが戻り値に現れる（<c>DefWindowProc</c> は 0 を返す）。<br/>

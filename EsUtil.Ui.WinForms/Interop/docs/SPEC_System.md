@@ -40,12 +40,13 @@ graph LR
 
 | 区分 | 型 |
 | --- | --- |
+| `Coord.ScreenConverter` | コントロールのローカル DIP ↔ 画面物理ピクセル |
 | `Imaging.EsBitmapDrawingInterop` | コアの画像 ↔ `System.Drawing.Bitmap` |
 | `Imaging.ImageView` | 画像を描く表示ビュー（`Control` + `OnPaint`） |
 | `Imaging.ImageRenderer` | コアの画像を GDI+ で描く |
-| `Imaging.GdiFill` / `GdiText` / `GdiLabel` | GDI+ の塗り（角丸の輪郭を含む）・文字・ラベル |
+| `Imaging.GdiFill` / `GdiText` / `GdiLabel` | GDI+ の塗り（角丸の輪郭を含む）・文字（表示倍率を適用した測定・描画を含む）・ラベル |
 | `SvgPathInterop` | SVG の図形 → `GraphicsPath`（塗りは `nonzero`） |
-| `EsImageDrawMath`（コア） | 配置の矩形の純粋計算 |
+| `EsImageDrawMath`（コア） | 配置と切り出しの矩形の純粋計算 |
 | `EsImageDrawMode`（コア） | 配置の仕方（`Fill` / `Uniform`） |
 
 ## 5. 依存関係

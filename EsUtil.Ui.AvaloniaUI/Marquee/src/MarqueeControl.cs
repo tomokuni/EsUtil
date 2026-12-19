@@ -243,26 +243,12 @@ public sealed partial class MarqueeControl : Panel
     // 1 フレーム分の描画計画（1 フレーム = 1 回だけ解決する）
     // ====================================================================
 
-    /// <summary>直近に解決した描画計画（null = 未解決）。</summary>
-    private MarqueeDrawPlan? _frame;
-
-    /// <summary>直近に解決した描画計画の基準サイズ（DIP）。</summary>
-    private EsSize _frameSize;
-
-    /// <summary>直近に解決したときポインターが本コントロールの上にあったかどうか（計画の再解決の判定に使う）。</summary>
-    /// <remarks>
-    /// カーソル座標ラベルはポインターが領域の外にある間は描かないため、出入りで計画が変わる<br/>
-    /// （サイズだけを判定にすると、出入りしても古い計画のままラベルが残る）。
-    /// </remarks>
-    private bool _framePointerOver;
-
-    /// <summary>1 フレーム分の描画計画を解決して保持する（同じ基準サイズでは再解決しない）。</summary>
+    /// <summary>1 フレーム分の描画計画を解決して保持する（同じ基準では再解決しない）。</summary>
     /// <param name="clientSize">描画領域のサイズ（DIP。 UI 実装の描画先のサイズ）。</param>
     /// <returns>そのフレームの描画計画。</returns>
     /// <remarks>
-    /// 図形の描画（<c>RenderShapes</c>）とラベルの配置（<c>ArrangeOverride</c>）が同じ描画計画を使う。<br/>
-    /// 解決を 2 回行うと、選択矩形・装飾・ラベル文言の解決と確保が 1 フレームで重複する。<br/>
-    /// 実寸の測定は描画 API に依存するため、本層が <c>MeasureText</c> を渡す<br/>
+    /// <b>図形の描画とラベルの配置が同じ計画を使う</b>: キャッシュのキー（サイズとポインターの内外）と破棄は
+    /// 提示層の <see cref="MarqueePresenter.GetDrawPlan"/> が単一所有する
     /// （配置の計算（クランプ）は提示層が単一所有する）。<br/>
     /// 状態が変わると <see cref="InvalidateFrame"/> が破棄し、次の解決で最新の状態を反映する。
     /// </remarks>
@@ -270,29 +256,16 @@ public sealed partial class MarqueeControl : Panel
     {
         // 押下中は領域の外へ出ても座標が要る（ドラッグの座標は外でも意味を持つ）
         var isPointerOver = IsPointerOver || CurrentSnapshot.IsMouseDown;
-        if (_frame is not { } cached || _frameSize != clientSize || _framePointerOver != isPointerOver)
-        {
-            cached = _marquee.ResolveDrawPlan(clientSize, MeasureText, isPointerOver);
-            cached = DrawPlanResolver?.Invoke(cached) ?? cached;
-            _frame = cached;
-            _frameSize = clientSize;
-            _framePointerOver = isPointerOver;
-        }
-
-        return cached;
+        return _marquee.GetDrawPlan(clientSize, MeasureText, isPointerOver, DrawPlanResolver);
     }
 
     /// <summary>そのフレームの描画計画を解決する。</summary>
     /// <param name="clientSize">描画領域のサイズ（DIP）。</param>
     /// <returns>そのフレームの描画計画。</returns>
-    /// <remarks>
-    /// <b>寸法ごとに解決し直す</b>: 保持した計画をそのまま返すと、初回の配置（寸法 0）で解決した
-    /// 計画が描画にも使われ、ラベルのクランプ領域が 0 のままになる（右端・下端でラベルが切れる）。
-    /// </remarks>
     private MarqueeDrawPlan CurrentFrame(EsSize clientSize) => ResolveFrame(clientSize);
 
     /// <summary>保持している描画計画を破棄する（次の解決で最新の状態を反映する）。</summary>
-    private void InvalidateFrame() => _frame = null;
+    private void InvalidateFrame() => _marquee.InvalidateDrawPlan();
 
     // ====================================================================
     // 見た目のカスタマイズ（描画計画の差し替えと既定描画の可否）

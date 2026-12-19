@@ -78,12 +78,12 @@
 | `GetImageRect(int index)` | method | 指定した項目の画像の矩形。 **範囲外は `EsRect.Empty`** |
 | `GetLabelRect(int index)` | method | 指定した項目の名前の矩形。 **範囲外は `EsRect.Empty`** |
 | `IndexAt(EsPoint position)` | method | 指定した位置にある項目の添字。 **どの項目にも当たらない場合は -1** |
-| `VisibleRange(double offsetY, double viewportHeight)` | method | 見えている項目の範囲。 **項目が無い場合は `ThumbnailRange.Empty`** |
+| `GetVisibleRange(double offsetY, double viewportHeight)` | method | 見えている項目の範囲。 **項目が無い場合は `ThumbnailRange.Empty`** |
 
 - `IndexAt` は**枠線（ホバー帯）で判定**します。 枠線は隙間なく並ぶため、`RowSpace` / `ColumnSpace` を空けた場合を除いて「どこにも当たらない」帯は生じません。
-- `VisibleRange` は**行の下端で最初の行を決め、行の上端がビューポートの下端に達したら打ち切ります**（行の下端・上端は行の順に増えるため）。 行内は下端を揃えるため上端が揃わず、端の行だけは項目ごとに交差を判定します。
+- `GetVisibleRange` は**行の下端で最初の行を決め、行の上端がビューポートの下端に達したら打ち切ります**（行の下端・上端は行の順に増えるため）。 行内は下端を揃えるため上端が揃わず、端の行だけは項目ごとに交差を判定します。
 - `IndexAt` は枠線の下端で行を求め、**その行の列（`Columns` まで）だけ**を調べます。 下端は行の中で同じ値（行の高さ）で行の順に増えるため行を決められますが、**行内で上端は揃わない**（下端を揃える）ため上端では行を決められません。
-- `VisibleRange` はビューポートと**交差する**項目を返します（一部だけ見えている項目を含む）。 高さが 0 以下の場合は、スクロール位置にある項目 1 件を返します（生成の優先度に使えるようにするため）。
+- `GetVisibleRange` はビューポートと**交差する**項目を返します（一部だけ見えている項目を含む）。 高さが 0 以下の場合は、スクロール位置にある項目 1 件を返します（生成の優先度に使えるようにするため）。
 
 ### 2.4 `ThumbnailOptions`（設定）
 
@@ -190,11 +190,11 @@ public delegate EsSize ThumbnailTextMeasure(string text, double maxWidth, double
 
 | メンバー | 種別 | 説明 |
 | --- | --- | --- |
-| `Load(string filePath, int maxSize, int capacity)` | static method | 長辺が `maxSize` を超えないサムネイルを返す。 `capacity` はキャッシュの最大保持数（一覧が表示する件数）。 読み込めない場合は null |
+| `Load(string filePath, int maxSize, int capacity, ILogger? logger = null)` | static method | 長辺が `maxSize` を超えないサムネイルを返す。 `capacity` はキャッシュの最大保持数（一覧が表示する件数）。 読み込めない場合は null（`logger` を渡した場合は Warning で記録する） |
 
 - **縮小はデコード時に行います**（原寸のバッファーを確保しません）。 補間と EXIF の向きの扱いは `EsReadOnlyBitmap.Load` が単一所有します。
 - **戻り値はキャッシュが所有します**（呼び出し側は破棄しません）。 上限を超えた値はキャッシュが破棄します。
-- **失敗は例外にしません**（一覧を壊さないため null を返します）。
+- **失敗は例外にしません**（一覧を壊さないため null を返します）。 `logger` を渡した場合は `[Thumbnail] サムネイルを読み込めませんでした: <パス>` を Warning で記録します（例外スタックトレース付き）。
 
 ## 3. 使用例
 
@@ -209,7 +209,7 @@ var heights = files.Select(f => ThumbnailLayout.ResolveImageHeight(imageWidth, f
 var layout = ThumbnailLayout.Resolve(availableWidth: 800, imageWidth, heights);
 
 // 見えている項目だけを先に作る
-var visible = layout.VisibleRange(scrollOffset, viewportHeight);
+var visible = layout.GetVisibleRange(scrollOffset, viewportHeight);
 for (var i = visible.First; i <= visible.Last; i++)
 {
     CreateTile(i, layout.GetSlot(i));
@@ -226,7 +226,7 @@ if (index >= 0)
 ## 4. 座標系
 
 - すべて **DIP** です。 物理ピクセルへの変換は UI 層が行います。
-- 矩形の原点は**一覧の内容（スクロールする面）の左上**です。 スクロール位置は含みません（`VisibleRange` の `offsetY` として呼び出し側が渡します）。
+- 矩形の原点は**一覧の内容（スクロールする面）の左上**です。 スクロール位置は含みません（`GetVisibleRange` の `offsetY` として呼び出し側が渡します）。
 - 添字は**並び順**です（0 が先頭）。
 
 ## 5. 制限事項

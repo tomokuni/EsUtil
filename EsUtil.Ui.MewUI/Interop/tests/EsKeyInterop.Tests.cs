@@ -139,7 +139,7 @@ public class EsKeyInteropTests
     [Fact]
     internal void MewUIのキー数は104である()
     {
-        // MewUI 側のキー集合が変わった場合は別名表・ドキュメントの見直しが必要（0.x の破壊的変更の検知）
+        // MewUI 側のキー集合が変わった場合は別名表・ドキュメントの見直しが必要
         Assert.Equal(104, Enum.GetNames<MewUIKey>().Length);
     }
 }

@@ -544,6 +544,6 @@ public class MarqueeCoreTests
         Assert.Equal(2, logger.Messages.Count);
         Assert.StartsWith("[Marquee] 設定: CoordTransform null → ", logger.Messages[0], StringComparison.Ordinal);
         Assert.Equal("[Marquee] 設定: CoordTransform CoordTransform → null", logger.Messages[1]);
-        Assert.All(logger.Levels, level => Assert.Equal(LogLevel.Information, level));
+        Assert.All(logger.Levels, level => Assert.Equal(LogLevel.Debug, level));
     }
 }

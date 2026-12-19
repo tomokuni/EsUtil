@@ -167,9 +167,7 @@ internal sealed class ThumbnailTile : Panel
     /// <summary>ツールヒントの内容を名前と本文から組み立て直す。</summary>
     /// <remarks>名前を差し替えたときに古い名前が残らないよう、名前を書き換える経路から呼ぶ。</remarks>
     private void UpdateToolTip()
-        => ToolTip.SetTip(
-            this,
-            CreateToolTip(string.IsNullOrEmpty(_toolTip) ? Caption : $"{Caption}{Environment.NewLine}{_toolTip}"));
+        => ToolTip.SetTip(this, CreateToolTip(ThumbnailToolTipText.Resolve(Caption, _toolTip)));
 
     /// <summary>描画計画を適用する。</summary>
     /// <param name="plan">1 件分の描画計画。</param>
@@ -188,7 +186,7 @@ internal sealed class ThumbnailTile : Panel
 
         _background.Background = plan.Highlight == ThumbnailHighlightKind.None
             ? null
-            : new SolidColorBrush(Color.FromUInt32(_highlightArgb));
+            : SolidColorBrushCache.GetOrCreate(_highlightArgb);
 
         // 影の有無は計画が決める（強調中に隠す UI がある）
         if (plan.Shadow is ThumbnailShadowPlan shadow)
@@ -225,7 +223,7 @@ internal sealed class ThumbnailTile : Panel
         }
         else
         {
-            _label.Foreground = new SolidColorBrush(Color.FromUInt32(plan.Label.ForegroundArgb));
+            _label.Foreground = SolidColorBrushCache.GetOrCreate(plan.Label.ForegroundArgb);
         }
     }
 

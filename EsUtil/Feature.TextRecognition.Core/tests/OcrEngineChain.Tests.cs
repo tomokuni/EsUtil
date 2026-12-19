@@ -69,6 +69,44 @@ public sealed class OcrEngineChainTests
             chain.LastAttempts.Select(attempt => attempt.Outcome));
     }
 
+    /// <summary>エンジンごとの飛ばした・文字なし・失敗をレベルと例外で記録することを確認する。</summary>
+    [Fact]
+    internal async Task Logs_fallback_outcomes_with_levels_and_exceptions()
+    {
+        var failure = new IOException("読めない");
+        var unavailable = new FakeEngine("rapidocr", available: false, unavailableReason: "DLL がありません");
+        var failing = new FakeEngine("oneocr", available: true, failure: failure);
+        var empty = new FakeEngine("windows-ocr", available: true, result: new TextRecognitionResult("ja", []));
+        var next = new FakeEngine("next", available: true);
+        var lines = new List<string>();
+        var exceptions = new List<Exception>();
+        var chain = new OcrEngineChain(
+            [unavailable, failing, empty, next],
+            new CaptureLogger(lines, exceptions));
+
+        using var image = CreateImage();
+        var result = await chain.RecognizeAsync(
+            image, new TextRecognitionLanguage("ja", "日本語"), TestContext.Current.CancellationToken);
+
+        Assert.NotNull(result);
+        Assert.Contains(lines, line =>
+            line.StartsWith("[Information]", StringComparison.Ordinal)
+            && line.Contains("rapidocr", StringComparison.Ordinal));
+        Assert.Contains(lines, line =>
+            line.StartsWith("[Debug]", StringComparison.Ordinal)
+            && line.Contains("エンジンを飛ばしました", StringComparison.Ordinal));
+        Assert.Contains(lines, line =>
+            line.StartsWith("[Warning]", StringComparison.Ordinal)
+            && line.Contains("oneocr", StringComparison.Ordinal));
+        Assert.Contains(lines, line =>
+            line.StartsWith("[Debug]", StringComparison.Ordinal)
+            && line.Contains("文字がありません", StringComparison.Ordinal));
+
+        var loggedException = Assert.Single(exceptions);
+        Assert.Same(failure, loggedException);
+        Assert.False(string.IsNullOrWhiteSpace(loggedException.StackTrace));
+    }
+
     /// <summary>取り消しは握りつぶさず、別のエンジンでも続行しないことを確認する。</summary>
     [Fact]
     internal async Task Propagates_cancellation()
@@ -282,7 +320,7 @@ public sealed class OcrEngineChainTests
     }
 
     /// <summary>テスト用のロガー（「[レベル] 本文」の形で 1 行ずつ保持する）。</summary>
-    private sealed class CaptureLogger(List<string> sink) : ILogger
+    private sealed class CaptureLogger(List<string> sink, List<Exception>? exceptions = null) : ILogger
     {
         /// <inheritdoc />
         public IDisposable? BeginScope<TState>(TState state)
@@ -299,6 +337,13 @@ public sealed class OcrEngineChainTests
             TState state,
             Exception? exception,
             Func<TState, Exception?, string> formatter)
-            => sink.Add($"[{logLevel}] {formatter(state, exception)}");
+        {
+            if (exception is not null)
+            {
+                exceptions?.Add(exception);
+            }
+
+            sink.Add($"[{logLevel}] {formatter(state, exception)}");
+        }
     }
 }

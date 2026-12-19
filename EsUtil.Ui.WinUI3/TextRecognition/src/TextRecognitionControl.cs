@@ -1,8 +1,9 @@
-using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Ui.WinUI3.Interop;
+using EsUtil.Ui.WinUI3.TextRecognition.Logging;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -28,6 +29,7 @@ namespace EsUtil.Ui.WinUI3.TextRecognition;
 public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTextMeasurer
 {
     private readonly TextRecognitionPresenter _presentation;
+    private readonly WinClipboard _clipboard = new();
     private TextRecognitionCore? _core;
     private ITextRecognizerFactory? _factory;
     private TextRecognitionDrawPlan _plan = TextRecognitionDrawPlan.Empty;
@@ -66,7 +68,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         DoubleTapped += OnDoubleTapped;
         KeyDown += OnKeyDown;
         _copyMenuItem = new MenuFlyoutItem { Text = "コピー" };
-        _copyMenuItem.Click += (_, _) => _ = CopySelectedTextAsync();
+        _copyMenuItem.Click += (_, _) => _ = TryCopySelectedTextAsync();
         _selectionContextMenu = new MenuFlyout();
         _selectionContextMenu.Items.Add(_copyMenuItem);
     }
@@ -87,6 +89,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
                 return;
             }
 
+            _core?.InvalidateRecognitionRequests();
             _factory = value;
             _core = value is null
                 ? null
@@ -121,6 +124,9 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         set
         {
             _logPrefix = value;
+            TextRecognitionLogMessage.Prefix = string.IsNullOrWhiteSpace(value)
+                ? TextRecognitionLogMessage.DefaultPrefix
+                : value;
             if (_core is not null)
             {
                 _core.LogPrefix = value;
@@ -144,6 +150,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
                 return;
             }
 
+            _core?.InvalidateRecognitionRequests();
             _source = value;
             _presentation.Clear();
         }
@@ -164,6 +171,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         {
             if (_core is not null)
             {
+                _core.InvalidateRecognitionRequests();
                 _core.Engine = value;
             }
         }
@@ -232,8 +240,16 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         var core = _core ?? throw new InvalidOperationException(
             "エンジンを選ぶ仕組み（Factory）が設定されていません。");
 
+        var requestGeneration = core.BeginRecognitionRequest();
         var document = await core.RecognizeAsync(image, TextRecognitionMode.Region, cancellationToken)
             .ConfigureAwait(true);
+        if (!ReferenceEquals(_source, image)
+            || !ReferenceEquals(_core, core)
+            || !core.IsRecognitionRequestCurrent(requestGeneration))
+        {
+            return null;
+        }
+
         _presentation.SetDocument(document);
         return document;
     }
@@ -248,6 +264,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
             return false;
         }
 
+        _core.InvalidateRecognitionRequests();
         _presentation.SetDocument(document);
         return true;
     }
@@ -278,7 +295,8 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
 
     /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
-    public Task<bool> CopySelectedTextAsync()
+    /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
+    public Task<bool> TryCopySelectedTextAsync()
     {
         if (!HasSelection)
         {
@@ -291,18 +309,13 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
             return Task.FromResult(false);
         }
 
-        try
+        if (!_clipboard.TryWriteText(text))
         {
-            var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
-            package.SetText(text);
-            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
-            return Task.FromResult(true);
-        }
-        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
-        {
-            // クリップボードが使用中の場合はコピーできなかったと返す（例外は利用者向けの結果にしない）。
+            _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason);
             return Task.FromResult(false);
         }
+
+        return Task.FromResult(true);
     }
 
     /// <summary>すべてを選択する。</summary>
@@ -314,7 +327,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     /// <summary>押した位置から文字の選択を始める。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <returns>文字の上だった場合は <see langword="true"/>（ホストはパンを行わない）。</returns>
-    public bool BeginSelection(EsPoint displayPoint) => _presentation.BeginSelection(displayPoint);
+    public bool TryBeginSelection(EsPoint displayPoint) => _presentation.TryBeginSelection(displayPoint);
 
     /// <summary>ドラッグ中の位置まで選択を広げる。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
@@ -323,7 +336,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     /// <summary>押した位置の語を選ぶ（ダブルクリック相当）。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <returns>語を選べた場合は <see langword="true"/>。</returns>
-    public bool SelectWordAt(EsPoint displayPoint) => _presentation.SelectWordAt(displayPoint);
+    public bool TrySelectWordAt(EsPoint displayPoint) => _presentation.TrySelectWordAt(displayPoint);
 
     /// <summary>可用性を測り直す。</summary>
     /// <returns>測り直した可用性。</returns>
@@ -337,7 +350,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     /// <summary>状態の変化を計画へ反映する（UI スレッドへ移す）。</summary>
     /// <remarks>
     /// <b>認識は背景で終わる</b>: 結果の通知は認識したスレッドから来るため、UI の要素へ触る前に
-    /// UI スレッドへ移す（移さないと「別のスレッドが所有している」例外になる。 実測 2026-12-03）。
+    /// UI スレッドへ移す（移さないと「別のスレッドが所有している」例外になる）。
     /// </remarks>
     private void OnPresentationChanged(object? sender, EventArgs e) => _ = DispatcherQueue.TryEnqueue(RefreshPlan);
 
@@ -354,28 +367,10 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     {
         var appearance = _presentation.Appearance;
         _lineBrush.Color = appearance.HighlightColor.ToWinUIColor();
-        _selectionBrush.Color = ResolveSelectionColor();
+        _selectionBrush.Color = appearance.SelectionColor.ToWinUIColor();
         _textBrush.Color = appearance.TextColor.ToWinUIColor();
         _borderBrush.Color = appearance.BorderColor.ToWinUIColor();
         Rebuild();
-    }
-
-    /// <summary>OS または UI の既定の選択色を解決する。</summary>
-    /// <returns>既定の選択色。</returns>
-    private static Windows.UI.Color ResolveSelectionColor()
-    {
-        if (Application.Current?.Resources["SystemControlHighlightListAccentLowBrush"] is SolidColorBrush brush)
-        {
-            return brush.Color;
-        }
-
-        if (Application.Current?.Resources["SystemAccentColor"] is Windows.UI.Color accent)
-        {
-            return accent;
-        }
-
-        return new Windows.UI.ViewManagement.UISettings()
-            .GetColorValue(Windows.UI.ViewManagement.UIColorType.Accent);
     }
 
     /// <summary>計画の要素を並べ直す。</summary>
@@ -504,7 +499,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
 
         var position = point.Position;
         var displayPoint = new EsPoint(position.X, position.Y);
-        if (!_presentation.BeginSelection(displayPoint))
+        if (!_presentation.TryBeginSelection(displayPoint))
         {
             return;
         }
@@ -554,7 +549,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     {
         _ = sender;
         var position = e.GetPosition(this);
-        if (_presentation.SelectWordAt(new EsPoint(position.X, position.Y)))
+        if (_presentation.TrySelectWordAt(new EsPoint(position.X, position.Y)))
         {
             Focus(FocusState.Programmatic);
             e.Handled = true;
@@ -572,7 +567,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         if (e.Key == VirtualKey.C
             && (control & Windows.UI.Core.CoreVirtualKeyStates.Down) != 0)
         {
-            _ = CopySelectedTextAsync();
+            _ = TryCopySelectedTextAsync();
             e.Handled = HasSelection;
         }
     }

@@ -47,7 +47,7 @@
 - **描画面だけで検証できる**: 描画実装は `Graphics` だけを要求するため、ウィンドウを持たない単体テストでも `Bitmap` 上の実寸の画素を検査できます。
 - **透明な背景**: 下の画像を透かすため、背景を透明にして親の描画（画像を含む）を自分の背景として描きます。 オーバーレイとして画像の上へ重ねられます。
 - **外観の設定（`Appearance`）**: 色・フォントサイズ・枠線の太さ・表示可否は**描画にだけ必要な設定**のためコアには含めず、外観（`EsUtil.Feature.Marquee.Core` の `MarqueeAppearance`）が単一所有します。 `Appearance` プロパティで指定し（既定は `MarqueeAppearance.Default`）、部分変更は `MarqueeAppearance.Default with { ... }` で行います。 **描くかどうかは色のアルファではなく外観の明示フラグ（`ShowOuterMask` / `ShowBorder` / `ShowInnerMask`）が決めます**。
-- **文字は本コントロールが描く**: サイズラベルとカーソル座標ラベルの**文言と基準点は提示層が、色とフォントサイズは外観が、実寸から配置矩形を求める写像も提示層が単一所有**し、本コントロールが描画計画の `Labels` に従って描きます。 実寸の測定は描画と同じ API（`Internal.GraphicsText`）で行います。 操作・情報ラベルはアプリ固有の付加情報のため、ホストが `Rendered` のハンドラーで自前で描きます。
+- **文字は本コントロールが描く**: サイズラベルとカーソル座標ラベルの**文言と基準点は提示層が、色とフォントサイズは外観が、実寸から配置矩形を求める写像も提示層が単一所有**し、本コントロールが描画計画の `Labels` に従って描きます。 実寸の測定は描画と同じ API（`GdiText.Measure`。 `EsUtil.Ui.WinForms.Interop`）で行います。 操作・情報ラベルはアプリ固有の付加情報のため、ホストが `Rendered` のハンドラーで自前で描きます。
 - **DPI 追従**: 描画面の DPI からスケーリング係数を解決し、DIP 座標で描画します（枠線・ハンドルの画面上の大きさを保ちます）。 DPI の通知（`RescaleConstantsForDpi`）は代替値として使います。
 - **コア型のイベント引数**: イベントの座標は UI 非依存のコア型（`EsPoint` / `EsRect`）で公開します（境界変換が不要）。
 - **見た目のカスタマイズ（2 つの入口）**: 色・太さ・表示可否は `Appearance`、矩形の並びで表せる装飾とラベルの文言・位置は `DrawPlanResolver`（`Func<MarqueeDrawPlan, MarqueeDrawPlan>`）で差し替えます。 矩形で表せない描画（円・斜線等）は `Appearance` の `Show*` を false にして `Rendered` の描画面へ自前で描き、必要なら `DrawPlan` で計画どおりの描画を行います（派生は不要）。
@@ -168,7 +168,7 @@ MarqueeControl は 3 つの座標系を使い分けます。
 | 項目 | Avalonia UI 版 | MewUI 版 | WinUI 3 版 | WinForms 版 |
 | --- | --- | --- | --- | --- |
 | 描画 API | Skia（`DrawingContext`） | Skia（`IGraphicsContext`） | XAML の要素（`Rectangle`） | GDI+（`Graphics`） |
-| イベント引数の座標 | `Point` / `Rect`（Avalonia の型） | `EsPoint` / `EsRect`（コアの型） | `EsPoint` / `EsRect`（コアの型） | `EsPoint` / `EsRect`（コアの型） |
+| イベント引数の座標 | `EsPoint` / `EsRect`（コアの型） | 同左 | 同左 | 同左 |
 | マウスダウン・アップのイベント | 公開しない | 同左 | 同左 | 同左 |
 | ホイール操作 | 扱わない（ホストが購読する） | 同左 | 同左 | 同左 |
 | 矢印キーによる nudge | フォーカスに依存しない（`TopLevel` を購読） | フォーカスが必要 | フォーカスが必要 | フォーカスが必要（`IsInputKey` で入力キーにする） |
@@ -201,7 +201,7 @@ marquee.Logger = loggerFactory.CreateLogger("Marquee");
 marquee.LogPrefix = "[MyApp]";
 ```
 
-本コントロールが記録するのは**委譲した操作の例外**（`Error`）だけです。 設定の変更・入力の判断・描画はコアと提示層が同じロガーへ記録します（ログ定義は機能アセンブリで共有するため、接頭辞 `LogPrefix` の設定は 1 回で足ります）。
+本コントロールが記録するのは**委譲した操作の例外**と**描画の例外**（`Error`）だけです。 設定の変更・入力の判断はコアと提示層が同じロガーへ記録します（ログ定義は機能アセンブリで共有するため、接頭辞 `LogPrefix` の設定は 1 回で足ります。 本 UI 層のログにも同じ接頭辞が適用されます）。
 
 ---
 

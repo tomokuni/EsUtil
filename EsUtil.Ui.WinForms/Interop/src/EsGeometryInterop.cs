@@ -24,8 +24,12 @@ public static class EsGeometryInterop
     /// <summary><see cref="EsPoint"/> を GDI+ の整数座標型へ変換する。</summary>
     /// <param name="point">変換元の座標。</param>
     /// <returns>四捨五入した整数座標。</returns>
-    /// <remarks>丸め規則を本メソッドが単一所有し、UI 側に <c>(int)Math.Round(...)</c> を書かせない。</remarks>
-    public static Point ToPoint(this EsPoint point) => new(RoundToPixel(point.X), RoundToPixel(point.Y));
+    /// <remarks>丸め規則は <see cref="EsPointInt.FromEsPoint"/> / <see cref="EsSizeInt.FromEsSize"/> が単一所有する。</remarks>
+    public static Point ToPoint(this EsPoint point)
+    {
+        var rounded = EsPointInt.FromEsPoint(point);
+        return new Point(rounded.X, rounded.Y);
+    }
 
     /// <summary>画面物理ピクセルの座標を GDI+ の整数座標型へ変換する。</summary>
     /// <param name="point">画面物理ピクセルの座標。</param>
@@ -50,9 +54,9 @@ public static class EsGeometryInterop
     /// <summary>GDI+ の座標型を画面物理ピクセルの座標（整数）へ変換する。</summary>
     /// <param name="point">変換元の座標（画面物理の小数値）。</param>
     /// <returns>四捨五入した画面物理ピクセルの座標。</returns>
-    /// <remarks>丸め規則を本メソッドが単一所有し、UI 側に <c>(int)Math.Round(...)</c> を書かせない。</remarks>
+    /// <remarks>丸め規則は <see cref="EsPointInt.FromEsPoint"/> / <see cref="EsSizeInt.FromEsSize"/> が単一所有する。</remarks>
     public static EsPointInt ToEsPointInt(this PointF point)
-        => new(RoundToPixel(point.X), RoundToPixel(point.Y));
+        => EsPointInt.FromEsPoint(new EsPoint(point.X, point.Y));
 
     /// <summary><see cref="EsSize"/> を GDI+ のサイズ型へ変換する。</summary>
     /// <param name="size">変換元のサイズ。</param>
@@ -62,7 +66,11 @@ public static class EsGeometryInterop
     /// <summary><see cref="EsSize"/> を GDI+ の整数サイズ型へ変換する。</summary>
     /// <param name="size">変換元のサイズ。</param>
     /// <returns>四捨五入した整数サイズ。</returns>
-    public static Size ToSize(this EsSize size) => new(RoundToPixel(size.Width), RoundToPixel(size.Height));
+    public static Size ToSize(this EsSize size)
+    {
+        var rounded = EsSizeInt.FromEsSize(size);
+        return new Size(rounded.Width, rounded.Height);
+    }
 
     /// <summary>GDI+ のサイズ型を <see cref="EsSize"/> へ変換する。</summary>
     /// <param name="size">変換元のサイズ。</param>
@@ -109,12 +117,4 @@ public static class EsGeometryInterop
     /// <returns>GDI+ の矩形（値域が同じ整数のため損失しない）。</returns>
     public static Rectangle ToRectangle(this EsRectInt rect) => new(rect.X, rect.Y, rect.Width, rect.Height);
 
-    /// <summary>小数の座標を画素（整数）へ丸める。</summary>
-    /// <param name="value">丸める値。</param>
-    /// <returns>四捨五入した値（0.5 は 0 から遠い側へ丸める）。</returns>
-    /// <remarks>
-    /// <see cref="Math.Round(double)"/> の既定は最近接偶数への丸め（銀行家の丸め）であり「四捨五入」ではないため、<br/>
-    /// <see cref="MidpointRounding.AwayFromZero"/> を明示する（規則を 1 箇所に閉じる）。
-    /// </remarks>
-    private static int RoundToPixel(double value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
 }

@@ -2,6 +2,7 @@ using System.Text;
 using EsUtil.Feature.StyledText.Logging;
 using EsUtil.Ui.WinForms.Interop.Native;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Native.Win;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -12,21 +13,27 @@ namespace EsUtil.Ui.WinForms.StyledText;
 /// <b>表示と編集を分けない</b>: 入力欄を重ねる方法では、書式（run 単位の色・太字）が反映されず、
 /// 書式バーを操作するたびにフォーカスと選択が外れる。 本コントロールは本文を自分で描き、キー入力のたびに
 /// 本文を書き換える（書式はその場で反映される）。<br/>
-/// <b>規則は提示層が単一所有する</b>: 本文の値とキャレット・選択・書式の適用は <see cref="TextEditor"/>（状態は <see cref="TextEditState"/>）、
+/// <b>規則は機能アセンブリの Core が単一所有する</b>: 本文の値とキャレット・選択・書式の適用は <see cref="TextEditor"/>（状態は <see cref="TextEditState"/>）、
 /// キーの割り当ては <see cref="TextEditKeyMap"/>、折り返しと行の配置は <see cref="TextLayout"/> が決める。
 /// 本コントロールは GDI+ の描画・入力・クリップボードの配線だけを行う。<br/>
 /// <b>座標は元画像ピクセル</b>である: <see cref="SourceToClientScaling"/> で画面の DIP へ写す。
 /// </remarks>
 public sealed class StyledTextControl : Control
 {
+    /// <summary>選択した文字と貼り付ける文字列を読み書きする Windows のクリップボード。</summary>
+    private static readonly WinClipboard s_clipboard = new();
+
     /// <summary>キャレットの点滅を進めるタイマー（編集中だけ動かす）。</summary>
     private readonly System.Windows.Forms.Timer _caretTimer = new() { Interval = TextCaretBlink.IntervalMilliseconds };
 
-    /// <summary>本文の値と編集の状態（規則は提示層が単一所有する）。</summary>
+    /// <summary>本文の値と編集の状態（規則は機能アセンブリの Core が単一所有する）。</summary>
     private TextEditor _editor = new();
 
     /// <summary>ログの出力先（既定は何も出力しない）。</summary>
     private ILogger _log = NullLogger.Instance;
+
+    /// <summary>ログの接頭辞（編集器へ設定する値）。</summary>
+    private string? _logPrefix;
 
     /// <summary>キャレットの点滅を始めた時刻。</summary>
     private DateTimeOffset _caretBlinkStart = DateTimeOffset.UtcNow;
@@ -111,6 +118,7 @@ public sealed class StyledTextControl : Control
 
             _editor = value;
             _editor.Logger = _log;
+            _editor.LogPrefix = _logPrefix;
             Invalidate();
         }
     }
@@ -137,8 +145,12 @@ public sealed class StyledTextControl : Control
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public string? LogPrefix
     {
-        get => _editor.LogPrefix;
-        set => _editor.LogPrefix = value;
+        get => _logPrefix ?? _editor.LogPrefix;
+        set
+        {
+            _logPrefix = value;
+            _editor.LogPrefix = value;
+        }
     }
 
     /// <summary>IME の変換中の文字列を取得または設定する（本文へは入れない）。</summary>
@@ -460,6 +472,14 @@ public sealed class StyledTextControl : Control
         }
     }
 
+    /// <summary>キーと IME の宛先が本コントロールにあるかどうかを取得する。</summary>
+    /// <value>本コントロールにフォーカスがある場合は <see langword="true"/>。</value>
+    /// <remarks>
+    /// 編集中のフォーカスが別の要素（WinUI 3 版の IME の受け口など）へ移る UI でも、
+    /// ホストが同じ判断（フォーカスを戻すかどうか）に使える入口である。
+    /// </remarks>
+    public bool HasInputFocus => Focused;
+
     /// <summary>キャレットの位置（文字数）を取得する。</summary>
     public int CaretIndex => _editor.CaretIndex;
 
@@ -617,43 +637,69 @@ public sealed class StyledTextControl : Control
 
     /// <summary>選択中の文字列をクリップボードへコピーする。</summary>
     /// <returns>コピーの非同期処理。</returns>
-    public Task CopyAsync()
+    public async Task CopyAsync()
     {
-        var text = GetSelectedText();
-        if (text.Length == 0)
-        {
-            return Task.CompletedTask;
-        }
-
-        Clipboard.SetText(text);
-        _log.LogTextOperation("コピー", CaretIndex, SelectionStart, SelectionLength, text);
-        return Task.CompletedTask;
+        _ = await TryCopyAsync().ConfigureAwait(true);
     }
 
-    /// <summary>選択中の文字列を切り取る。</summary>
-    /// <returns>切り取りの非同期処理。</returns>
-    public Task CutAsync()
+    /// <summary>選択中の文字列をクリップボードへコピーし、成功判定を返す。</summary>
+    /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> TryCopyAsync()
     {
         var text = GetSelectedText();
         if (text.Length == 0)
         {
-            return Task.CompletedTask;
+            return false;
         }
 
         var caret = CaretIndex;
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
-        Clipboard.SetText(text);
-        ReplaceSelection(string.Empty);
-        _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text);
-        return Task.CompletedTask;
+        var wrote = await _editor.TryCopyAsync(
+            selectedText => Task.FromResult(s_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
+        if (wrote)
+        {
+            _log.LogTextOperation("コピー", caret, selectionStart, selectionLength, text);
+        }
+
+        return wrote;
+    }
+
+    /// <summary>選択中の文字列を切り取る。</summary>
+    /// <returns>切り取りの非同期処理。</returns>
+    public async Task CutAsync()
+    {
+        _ = await TryCutAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>選択中の文字列を切り取り、成功判定を返す。</summary>
+    /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> TryCutAsync()
+    {
+        var text = GetSelectedText();
+        if (text.Length == 0)
+        {
+            return false;
+        }
+
+        var caret = CaretIndex;
+        var selectionStart = SelectionStart;
+        var selectionLength = SelectionLength;
+        var cut = await _editor.TryCutAsync(
+            selectedText => Task.FromResult(s_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
+        if (cut)
+        {
+            _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text);
+        }
+
+        return cut;
     }
 
     /// <summary>クリップボードの文字列を挿入する。</summary>
     /// <returns>挿入した文字列（貼り付ける文字列が無い場合は <see langword="null"/>）。</returns>
     public Task<string?> PasteAsync()
     {
-        if (!Clipboard.ContainsText())
+        if (!s_clipboard.TryReadText(out var read) || read is null)
         {
             return Task.FromResult<string?>(null);
         }
@@ -661,7 +707,7 @@ public sealed class StyledTextControl : Control
         var caret = CaretIndex;
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
-        var normalized = EsUtil.Feature.StyledText.Core.Text.TextInput.Normalize(Clipboard.GetText());
+        var normalized = EsUtil.Feature.StyledText.Core.Text.TextInput.Normalize(read);
         ReplaceSelection(normalized);
         _log.LogTextOperation("貼り付け", caret, selectionStart, selectionLength, normalized);
         return Task.FromResult<string?>(normalized);
@@ -819,7 +865,7 @@ public sealed class StyledTextControl : Control
     /// <remarks>
     /// <b>上書きが要る</b>: WinForms は矢印キー・Home・End をダイアログ キーとして扱うため、
     /// 上書きしないと押した時点でフォーカスが隣のコントロールへ移り、以降の文字入力が本文へ届かない
-    /// （実測）。 編集中だけ本文のキーとして受け取る（編集していないときは従来どおりフォーカス移動）。
+    /// （実測）。 編集中だけ本文のキーとして受け取る（編集していないときはフォーカス移動）。
     /// </remarks>
     protected override bool IsInputKey(Keys keyData)
     {

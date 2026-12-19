@@ -2,7 +2,7 @@ using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Feature.TextRecognition;
 
-/// <summary>文字認識の重ね表示の外観（認識ハイライト・文字・枠線・余白・角丸）。</summary>
+/// <summary>文字認識の重ね表示の外観（認識ハイライト・選択ハイライト・文字・枠線・余白・角丸）。</summary>
 /// <remarks>
 /// <b>画像の上へ重ねる装飾であるため明暗で変えない</b>（下の画像が何でも読める必要がある。
 /// テーマ非依存の固定色を使う）。<br/>
@@ -35,8 +35,13 @@ public sealed record TextRecognitionAppearance(
     /// <summary>ハイライトの角丸半径の上限（DIP）。</summary>
     private const double MaxHighlightCornerRadius = 32;
 
+    /// <summary>選択ハイライトの色を取得する。</summary>
+    /// <value>アルファを含む色。 既定は薄い紫（<c>#993399FF</c>）。</value>
+    public DrawingColor SelectionColor { get; init; }
+        = DrawingColor.FromArgb(153, 51, 153, 255);
+
     /// <summary>既定の外観を取得する。</summary>
-    /// <value>白のハイライト・濃い灰色の文字・枠線なし・余白 2 ピクセル・角丸 4 DIP。</value>
+    /// <value>白のハイライト・薄い紫の選択・濃い灰色の文字・枠線なし・余白 2 ピクセル・角丸 4 DIP。</value>
     public static TextRecognitionAppearance Default { get; } = new(
         DrawingColor.FromArgb(255, 255, 255, 255),
         DrawingColor.FromArgb(255, 31, 31, 31),

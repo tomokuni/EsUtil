@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Windows.Foundation;
 
 using EsUtil.Feature.ColumnPacking;
+using EsUtil.Feature.ColumnPacking.Core.Layout;
 using static EsUtil.Feature.ColumnPacking.ColumnPacker;
 
 namespace EsUtil.Ui.WinUI3.ColumnPacking;
@@ -36,38 +37,17 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     /// <summary><b>子要素の作業領域</b>（計測・配置のたびに詰め直す）。</summary>
     private readonly List<FrameworkElement> _childElements = [];
 
+    /// <summary>配置の計算の呼び出しと結果の保持（単一所有）。</summary>
+    private readonly ColumnPackingLayoutSession _layoutSession = new();
+
     /// <summary><b>最後に計算したレイアウト結果</b></summary>
     /// <remarks>
     /// デバッグやモニタリング用に保持<br/>
     /// </remarks>
-    protected ColumnPacker? Layout { get; set; }
-
-    /// <summary><b>詰め込み器を作ったときの項目の大きさ</b>（項目が変わったかの判定に使う）。</summary>
-    private (double Width, double Height)[] _layoutItems = [];
-
-    /// <summary>詰め込み器が持つ項目と一致するかを返す。</summary>
-    /// <param name="items">今回測った項目の大きさ。</param>
-    /// <returns>一致する場合は <see langword="true"/>。</returns>
-    /// <remarks>
-    /// <b>詰め込み器は項目を差し替えられない</b>: 作成時の項目を保持するため、項目が変わったら
-    /// 作り直す（作り直さないと、増えた項目が配置されない。実測: 22 件から 200 件へ増やしても 22 件のまま）。
-    /// </remarks>
-    private bool LayoutItemsMatch((double Width, double Height)[] items)
+    protected ColumnPacker? Layout
     {
-        if (_layoutItems.Length != items.Length)
-        {
-            return false;
-        }
-
-        for (var i = 0; i < items.Length; i++)
-        {
-            if (_layoutItems[i] != items[i])
-            {
-                return false;
-            }
-        }
-
-        return true;
+        get => _layoutSession.Layout;
+        set => _layoutSession.Layout = value;
     }
 
 
@@ -193,17 +173,6 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     /// <summary>生成の記録を出力済みかどうか（ロガーの初回設定時に 1 度だけ出力する）。</summary>
     private bool _createdLogged;
 
-    /// <summary>直近に記録したレイアウト結果の署名（同じ結果を繰り返し記録しないための比較キー）。</summary>
-    private string? _lastLayoutSignature;
-
-    /// <summary>直前に確定した幅の上限（DIP。 0 は未確定）。</summary>
-    /// <remarks>
-    /// <b>幅が確定しないパスがあるため保持する</b>: <c>ScrollViewer</c> は内容を「無限大の幅」と<br/>
-    /// 「表示領域の幅」の両方で測ることがあり、無限大のパスで別の結果を返すと 2 つのレイアウトが交互に現れて確定しない。<br/>
-    /// 無限大・0 以下のときは直前の幅を使う（どの UI でも同じ結果になるようにする）。
-    /// </remarks>
-    private double _lastWidthLimit;
-
     /// <summary>ログの出力先を取得または設定する。</summary>
     /// <value>ロガー。 null を設定すると <see cref="NullLogger"/> になる（出力なし）。</value>
     /// <remarks>
@@ -247,32 +216,16 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     }
 
     /// <summary>レイアウト結果が変化していれば記録する（同じ結果の繰り返しは記録しない）。</summary>
-    /// <param name="itemY">項目ごとの Y 座標（<c>Trace</c> で使う。 整形は定義側で行う）。</param>
-    private void LogLayoutResultIfChanged(IReadOnlyList<double> itemY)
+    /// <param name="result">計算結果（変化の判定は配置の計算のセッションが行う）。</param>
+    private void LogLayoutResultIfChanged(in ColumnPackingLayoutResult result)
     {
-        if (Layout is null)
+        if (!result.Changed)
         {
             return;
         }
 
-        var result = Layout.GetLastResult();
-        var segments = Layout.GetLastColumnSegments();
-        var segmentsText = "[" + string.Join(",", segments.Select(static seg => seg.EndIndex)) + "]";
-
-        // 丸めた値で比較する（レイアウトの再計算で同じ結果が繰り返し届くため、変化したときだけ記録する）
-        var signature = string.Join(
-            "/",
-            ColumnPackingLogMessage.Format(result.UsedWidth),
-            ColumnPackingLogMessage.Format(result.MinHeight),
-            segmentsText);
-        if (string.Equals(signature, _lastLayoutSignature, StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        _lastLayoutSignature = signature;
-        _log.LogLayoutChanged(result.UsedWidth, result.MinHeight, segments.Length, segmentsText);
-        _log.LogLayoutItems(itemY);
+        _log.LogLayoutChanged(result.UsedWidth, result.MinHeight, result.ColumnCount, result.SegmentsText);
+        _log.LogLayoutItems(result.ItemY);
     }
 
 
@@ -369,24 +322,20 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
 
     private void UpdateLayoutResultProperties()
     {
-        if (Layout is null)
+        if (_layoutSession.GetLastResult() is not { } result)
         {
             LayoutUsedWidth = null;
             LayoutMinHeight = null;
             LayoutColumnCount = null;
             LayoutColumnSegments = null;
+            return;
         }
-        else
-        {
-            var result = Layout.GetLastResult();
-            LayoutUsedWidth = result.UsedWidth;
-            LayoutMinHeight = result.MinHeight;
 
-            var segments = Layout.GetLastColumnSegments();
-            LayoutColumnCount = segments.Length;
-            LayoutColumnSegments = "[" + string.Join(",", segments.Select(seg => seg.EndIndex)) + "]";
-            RaiseLayoutResultChanged();
-        }
+        LayoutUsedWidth = result.UsedWidth;
+        LayoutMinHeight = result.MinHeight;
+        LayoutColumnCount = result.ColumnCount;
+        LayoutColumnSegments = result.SegmentsText;
+        RaiseLayoutResultChanged();
     }
 
 
@@ -477,40 +426,18 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
             items[i] = (childElements[i].DesiredSize.Width, childElements[i].DesiredSize.Height);
         }
 
-        // ColumnPacking インスタンスを作成（項目が変わったら作り直す）
-        if (Layout is null || !LayoutItemsMatch(items))
-        {
-            Layout = new ColumnPacker(items, (RowSpace, ColumnSpace), ColumnLimit);
-            _layoutItems = items;
-        }
-
-        Layout.CurrentMethod = Method;
-
-        // 幅の上限を決める。 無限大・0 以下（幅が未確定のパス）は直前に確定した幅を使う
-        double widthLimit = ResolveWidthLimit(availableSize.Width);
-
-        // 幅がまだ分からない場合は列数の制約が無いため 1 列として扱う（幅の制約が無いホスト向け）
-        if (!(widthLimit > 0.0))
-        {
-            var single = Layout.SolveSingleColumnLayout();
-            UpdateLayoutResultProperties();
-            LogLayoutResultIfChanged((double[])[.. Layout.GetLastItemLayouts().Select(static layout => layout.Y)]);
-            return new Size(single.UsedWidth, single.MinHeight);
-        }
-
-        _lastWidthLimit = widthLimit;
-
-        // ColumnPacking で最適レイアウトを計算
-        var (UsedWidth, MinHeight) = Layout.Solve(widthLimit);
+        // 幅の上限の決定・項目が変わったときの作り直し・最適レイアウトの計算は配置の計算のセッションが単一所有する
+        var result = _layoutSession.Solve(
+            items, availableSize.Width, RowSpace, ColumnSpace, ColumnLimit, Method);
 
         // Layout 計算結果を DependencyProperty に反映
         UpdateLayoutResultProperties();
 
         // レイアウト結果が変化したときだけ記録する（Debug。 項目ごとの座標は Trace）
-        LogLayoutResultIfChanged((double[])[.. Layout.GetLastItemLayouts().Select(static layout => layout.Y)]);
+        LogLayoutResultIfChanged(in result);
 
         // 必要なサイズを返す
-        return new Size(UsedWidth, MinHeight);
+        return new Size(result.UsedWidth, result.MinHeight);
     }
 
     /// <summary><b>配置をオーバーライドします</b></summary>
@@ -546,12 +473,6 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
 
         return finalSize;
     }
-
-    /// <summary>幅の上限を決める（確定しないパスでは直前に確定した幅を使う）。</summary>
-    /// <param name="availableWidth">親から提示された幅。</param>
-    /// <returns>幅の上限。 まだ分からない場合は 0。</returns>
-    private double ResolveWidthLimit(double availableWidth)
-        => !double.IsInfinity(availableWidth) && availableWidth > 0.0 ? availableWidth : _lastWidthLimit;
 
     /// <summary><b>子要素を抽出します（LINQ Iterator なし）</b></summary>
     /// <returns>フィルタリングされた FrameworkElement のリスト（計測・配置で使い回す作業領域）</returns>

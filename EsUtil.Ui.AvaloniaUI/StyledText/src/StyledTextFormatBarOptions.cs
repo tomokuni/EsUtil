@@ -1,4 +1,3 @@
-using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.AvaloniaUI.ColorSelector;
 
@@ -25,10 +24,6 @@ public sealed record StyledTextFormatBarOptions
     /// <value>現在の色（<c>#AARRGGBB</c>）と表記を受け取る処理。 設定しない場合は標準のタブだけの色選択を作る。</value>
     /// <remarks>代表色のタブなどを出す場合は、構成した色の選択を返す（構成はホストが決める）。</remarks>
     public Func<string, ColorTextFormat, ColorSelectorControl>? CreateColorInput { get; init; }
-
-    /// <summary>文字の実寸を測る関数を取得または設定する。</summary>
-    /// <value>色の入力欄の幅を決めるのに使う。 設定しない場合は描画と同じエンジンで測る。</value>
-    public Func<string, TextStyle, EsSize>? MeasureText { get; init; }
 
     /// <summary>色の入力欄へ出す表記を取得または設定する。</summary>
     public ColorTextFormat TextFormat { get; init; } = ColorTextFormat.NameWithAlpha;

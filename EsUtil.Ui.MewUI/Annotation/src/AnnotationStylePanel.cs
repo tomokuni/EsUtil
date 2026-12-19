@@ -3,6 +3,7 @@ using Aprillz.MewUI.Controls;
 using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Feature.Annotation.Presenter.Editor;
 using EsUtil.Feature.Annotation.Presenter.Panel;
+using EsUtil.Ui.MewUI.ColorSelector;
 
 namespace EsUtil.Ui.MewUI.Annotation;
 
@@ -13,14 +14,22 @@ namespace EsUtil.Ui.MewUI.Annotation;
 /// </remarks>
 internal sealed class AnnotationStylePanel : ContentControl
 {
+    /// <summary>色の選択のタブ構成を利用側アプリから設定する処理。</summary>
+    private readonly Action<ColorSelectorControl>? _configureColorSelector;
+
     /// <summary>編集パネルを初期化する。</summary>
     /// <param name="layer">編集対象のコントロール。</param>
     /// <param name="appearance">パネルの外観（中身の幅と高さの上限を使う）。</param>
-    public AnnotationStylePanel(AnnotationLayerControl layer, AnnotationPanelAppearance appearance)
+    /// <param name="configureColorSelector">色の選択のタブ構成を利用側アプリから設定する処理。</param>
+    public AnnotationStylePanel(
+        AnnotationLayerControl layer,
+        AnnotationPanelAppearance appearance,
+        Action<ColorSelectorControl>? configureColorSelector = null)
     {
         ArgumentNullException.ThrowIfNull(layer);
 
         ArgumentNullException.ThrowIfNull(appearance);
+        _configureColorSelector = configureColorSelector;
 
         var content = new StackPanel { Spacing = 8, Width = appearance.ContentWidth };
 
@@ -68,7 +77,7 @@ internal sealed class AnnotationStylePanel : ContentControl
     /// <summary>外観（枠線・内側・角丸）の編集を作る。</summary>
     /// <param name="layer">編集対象のコントロール。</param>
     /// <returns>外観の編集。</returns>
-    private static Element BuildAppearanceGroup(AnnotationLayerControl layer)
+    private Element BuildAppearanceGroup(AnnotationLayerControl layer)
     {
         var appearance = layer.Selected?.Appearance ?? AnnotationAppearance.Default;
         var panel = new StackPanel { Spacing = 6 };
@@ -77,7 +86,8 @@ internal sealed class AnnotationStylePanel : ContentControl
             AnnotationEditorText.BorderColor,
             appearance.Border,
             color => layer.TransformSelectedAppearance(a => a with { Border = color }),
-            layer.ColorTextFormat));
+            layer.ColorTextFormat,
+            _configureColorSelector));
         panel.Add(AnnotationEditorControls.NumberRow(
             AnnotationEditorText.BorderThickness,
             appearance.BorderThickness,
@@ -88,7 +98,8 @@ internal sealed class AnnotationStylePanel : ContentControl
             AnnotationEditorText.FillColor,
             appearance.Fill,
             color => layer.TransformSelectedAppearance(a => a with { Fill = color }),
-            layer.ColorTextFormat));
+            layer.ColorTextFormat,
+            _configureColorSelector));
         panel.Add(AnnotationEditorControls.NumberRow(
             AnnotationEditorText.CornerRadius,
             appearance.CornerRadius,

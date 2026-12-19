@@ -105,7 +105,7 @@ public sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
         _options = options ?? new StyledTextFormatBarOptions();
         _fonts = _options.Fonts;
         _items = _options.Items;
-        _colorWidth = ResolveColorSelectorWidth(_options.MeasureText);
+        _colorWidth = ResolveColorSelectorWidth();
         // バーは本文と同じ画面の子として重ねるが、バーへフォーカスが移ると本文のキー操作が止まる。
         // 本文の編集キー（カーソル移動・Shift+矢印の選択など）は本文へ転送する。
         AddHandler(KeyDownEvent, OnFormatBarKeyForward, RoutingStrategies.Tunnel);
@@ -252,11 +252,11 @@ public sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
     /// <c>+100%</c> が加わる。 16 進の入力（<c>#FFFFFFFF</c>）はさらに長いため、
     /// 両方の実寸を測って広いほうへ合わせる（どちらの表記でも文字が切れない）。
     /// </remarks>
-    internal static double ResolveColorSelectorWidth(Func<string, TextStyle, EsUtil.Platform.Core.Geometry.EsSize>? measureText)
+    internal static double ResolveColorSelectorWidth()
     {
         // **幅の規則はコアが単一所有する**: UI ごとに四角の余白・展開ボタンの幅を決めると、
-        // 同じ表記でも幅が変わり、はっきり余る幅が空く
-        var width = TextFormatBarLayout.ResolveColorSelectorWidth(measureText ?? RichTextPainter.Measure);
+        // 同じ表記でも幅が変わり、はっきり余る幅が空く（実寸は描画と同じエンジンで測る）
+        var width = TextFormatBarLayout.ResolveColorSelectorWidth(RichTextPainter.Measure);
         return width > 0 ? width : ColorSelectorWidthFallback;
     }
 

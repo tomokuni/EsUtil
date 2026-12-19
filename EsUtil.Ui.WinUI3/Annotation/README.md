@@ -179,13 +179,14 @@ composed.Save(AnnotationJson.GetComposedPath(imagePath)); // PNG
 
 ## 13. ログ
 
-`Logger`（`ILogger`）と `LogPrefix` で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 記録する内容とレベルは頻度で決めます（規則は [`ログ規約.md`](../../../.github/ログ規約.md) §2・§6）。
+`Logger`（`ILogger`）と `LogPrefix` で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 記録する内容とレベルは頻度で決めます（規則は [`ログ規約.md`](../../.github/ログ規約.md) §2・§6）。
 
 | レベル | 記録する内容 |
 | --- | --- |
 | `Information` | 注釈ファイルの読み込み・保存・削除、設定（行間・書式バーの自動表示）の変更 |
 | `Debug` | 生成（ファサード・提示層・文書・注釈）、選択の変更、本文の編集の開始・終了、本文の変更（文字数・先頭 100 文字）、書式の適用（範囲と文字）、コピー・切り取り・貼り付け（キャレット・選択・先頭 100 文字）、パネルの表示・終了・位置、押下と解放 |
 | `Trace` | 本文の選択（キャレット・選択範囲）とドラッグ中の文書の変更（マウス移動のたびに届くため既定では出力しない） |
+| `Warning` | パネルの位置の変換に失敗した（変換前の座標を使って続行する） |
 | `Error` | 公開ファサードの操作で発生した例外（読み込み・保存の失敗） |
 
 **障害の切り分け**: 既定（`Information`）では操作の記録だけが出ます。 症状の報告を受けたら **`Debug`** で「選択・編集・書式・コピーと貼り付け・パネル・押下が起きたか」、**`Trace`** で「ドラッグが文書へ反映されているか」を確認できます。 描画計画の解決（毎フレーム）と当たり判定は記録しません。
@@ -240,10 +241,10 @@ dotnet run --project EsUtil.Ui.WinUI3/Annotation/sample/EsUtil.Ui.WinUI3.Annotat
 dotnet test --project EsUtil.Ui.WinUI3/Annotation/tests/EsUtil.Ui.WinUI3.Annotation.Tests.csproj
 ```
 
-判断（当たり判定・折り返し・JSON）のテストは [`EsUtil.Feature.Annotation.Core`](../../EsUtil/Feature.Annotation.Core/README.md) が持ちます。 手順と合否基準は [`.github/検証規約.md`](../../../.github/検証規約.md) が単一所有します。
+判断（当たり判定・折り返し・JSON）のテストは [`EsUtil.Feature.Annotation.Core`](../../EsUtil/Feature.Annotation.Core/README.md) が持ちます。 手順と合否基準は [`.github/検証規約.md`](../../.github/検証規約.md) が単一所有します。
 
 ---
 
 ## 19. ライセンス
 
-[MIT License](../../../LICENSE)
+[MIT License](LICENSE)

@@ -34,7 +34,7 @@ WinForms 版のサムネイル一覧コントロールの構造・依存・設�
 | 言語 / フレームワーク | C# / .NET 10（`net10.0-windows10.0.17763.0`） |
 | UI フレームワーク | WinForms（`ScrollableControl` を継承する） |
 | 描画 | GDI+（`System.Drawing.Graphics`。 `System.Drawing.Common` は WinForms と共に解決される） |
-| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` |
+| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `EsUtil.Ui.WinForms.Interop` |
 | テスト | xUnit v3 + MTP（`EsUtil.Ui.WinForms.Thumbnail.Tests`。 公開 API・ログ・描画（`Bitmap` 上の画素）を検証する） |
 
 ## 3. アーキテクチャ
@@ -55,7 +55,7 @@ flowchart TD
 ```
 
 - **依存は一方向**です（コアも提示層も WinForms を知りません）。
-- **本体プロジェクトは `ProjectReference` を持ちません**（ローカル フィードのパッケージを参照します）。
+- **本体プロジェクトは同一リポジトリのプロジェクトを `ProjectReference` で参照します**（`EsUtil/Feature.Thumbnail.Core` / `EsUtil/Platform.Core` / `EsUtil.Ui.WinForms/Interop`）。
 
 ### 3.2 責務の分担
 
@@ -114,7 +114,7 @@ classDiagram
         +ItemCount int
         +SelectedIndex int
         +VisibleRange ThumbnailRange
-        +SlotBounds(index) Rectangle
+        +GetSlotBounds(index) Rectangle
         +ClearItems()
         +Add(image, caption, toolTip, tag) int
         +SetImage(index, image)
@@ -176,4 +176,4 @@ sequenceDiagram
 - **座標を 2 重に換算しない**: 描画は DIP と同じ単位で行い、`AutoScrollPosition` の分だけ平行移動します。
 - **`Options` / `Appearance` の変更は配置を解き直す**: 両方の setter が `InvalidateLayout()` を呼びます（余白が変わる可能性があるため）。
 - **画像をホストが解放しない**: 所有権はコントロールへ移ります（二重解放になります）。
-- **ログ**: 画像と項目数の変更は本コントロールが記録します（`Logger` / `LogPrefix`。 直前の画像は解放するため、寸法は解放する前に整形して渡します）。 設定・外観の変更は提示層、選択の変更はコアが記録します。
+- **ログ**: 画像・項目数・テーマの変更は本コントロールが記録します（`Logger` / `LogPrefix`。 直前の画像は解放するため、寸法は解放する前に整形して渡します）。 設定・外観の変更は提示層、選択の変更はコアが記録します。

@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 
 namespace EsUtil.Platform.Core.Geometry;
 
@@ -27,19 +26,16 @@ public readonly record struct EsSizeInt(int Width, int Height)
     /// <summary>幅だけを差し替えたサイズを返す。</summary>
     /// <param name="width">新しい幅。</param>
     /// <returns>高さを引き継いだサイズ。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsSizeInt WithWidth(int width) => new(width, Height);
 
     /// <summary>高さだけを差し替えたサイズを返す。</summary>
     /// <param name="height">新しい高さ。</param>
     /// <returns>幅を引き継いだサイズ。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsSizeInt WithHeight(int height) => new(Width, height);
 
     /// <summary>小数を扱うサイズ（<see cref="EsSize"/>）へ変換する。</summary>
     /// <returns>幅・高さをそのまま引き継いだサイズ。</returns>
     /// <remarks>整数の寸法をコアの寸法型として扱う場合に使用する（値は変わらない）。</remarks>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsSize ToEsSize() => new(Width, Height);
 
     /// <summary>小数サイズから整数サイズを作る。</summary>

@@ -189,6 +189,84 @@ public sealed class WinClipboard : IClipboardService
         }
     }
 
+    /// <summary>クリップボードへ DIB（デバイス非依存ビットマップ）を設定する。</summary>
+    /// <param name="dib">BITMAPINFOHEADER と画素データを含む DIB のバイト列。</param>
+    /// <param name="ownerWindow">クリップボードの所有者にするウィンドウ。 0 の場合は所有者を指定しない。</param>
+    /// <returns>設定できた場合は <see langword="true"/>。 開けない・確保できない・設定できない場合は <see langword="false"/>。</returns>
+    /// <remarks>
+    /// 呼び出し側で作った DIB のバイト列だけを受け取り、クリップボードの開閉・移動可能メモリ・
+    /// <c>GlobalLock</c> / <c>GlobalUnlock</c> / 所有権の移動を本クラスが一括管理する。
+    /// 設定に成功したメモリの所有権はクリップボードへ移るため解放しない。
+    /// </remarks>
+    public static unsafe bool TryWriteDib(ReadOnlySpan<byte> dib, IntPtr ownerWindow)
+    {
+        if (dib.IsEmpty)
+        {
+            return false;
+        }
+
+        var owner = ownerWindow == IntPtr.Zero ? default : new HWND(ownerWindow);
+        if (!PInvoke.OpenClipboard(owner))
+        {
+            return false;
+        }
+
+        try
+        {
+            if (!PInvoke.EmptyClipboard())
+            {
+                return false;
+            }
+
+            var memory = PInvoke.GlobalAlloc(GLOBAL_ALLOC_FLAGS.GMEM_MOVEABLE, (nuint)dib.Length);
+            if (memory.IsNull)
+            {
+                return false;
+            }
+
+            var moved = false;
+            try
+            {
+                var target = PInvoke.GlobalLock(memory);
+                if (target is null)
+                {
+                    return false;
+                }
+
+                try
+                {
+                    dib.CopyTo(new Span<byte>(target, dib.Length));
+                }
+                finally
+                {
+                    _ = PInvoke.GlobalUnlock(memory);
+                }
+
+                if (PInvoke.SetClipboardData(
+                        (uint)CLIPBOARD_FORMAT.CF_DIB,
+                        new HANDLE(memory.Value))
+                    .IsNull)
+                {
+                    return false;
+                }
+
+                moved = true;
+                return true;
+            }
+            finally
+            {
+                if (!moved)
+                {
+                    _ = PInvoke.GlobalFree(memory);
+                }
+            }
+        }
+        finally
+        {
+            _ = PInvoke.CloseClipboard();
+        }
+    }
+
     /// <summary>クリップボードの内容が変わるたびに増えるシーケンス番号を取得する。</summary>
     /// <value>クリップボードの変更を検出するための番号（OS が管理する）。</value>
     /// <remarks>

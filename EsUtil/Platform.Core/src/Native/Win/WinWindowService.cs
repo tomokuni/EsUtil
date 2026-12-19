@@ -48,7 +48,7 @@ public sealed class WinWindowService : IWindowService
 
     /// <summary>ウィンドウをキャプチャから除外する/除外を解除する（仕様 6.2.1）。</summary>
     /// <inheritdoc/>
-    public bool SetCaptureExclusion(EsPlatformHandle handle, bool exclude)
+    public bool TrySetCaptureExclusion(EsPlatformHandle handle, bool exclude)
     {
         var nativeHwnd = (HWND)handle.Handle;
         if (nativeHwnd.IsNull) return false;

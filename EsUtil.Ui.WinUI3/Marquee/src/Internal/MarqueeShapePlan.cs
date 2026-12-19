@@ -159,9 +159,4 @@ internal static class MarqueeShapePlan
         rects.AddRect(new EsRect(bounds.X + bounds.Width - thickness, bounds.Y, thickness, bounds.Height), color);
     }
 
-    /// <summary>色を <c>0xAARRGGBB</c> へ変換する。</summary>
-    /// <param name="color">変換する色。</param>
-    /// <returns>変換した色。</returns>
-    public static uint ToArgb(System.Drawing.Color color)
-        => ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
 }

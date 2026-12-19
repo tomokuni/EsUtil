@@ -2,15 +2,16 @@ using Avalonia.Controls;
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Input.Platform;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
-using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Ui.AvaloniaUI.Interop;
+using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
+using EsUtil.Ui.AvaloniaUI.TextRecognition.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using AvPen = Avalonia.Media.Pen;
@@ -29,6 +30,9 @@ namespace EsUtil.Ui.AvaloniaUI.TextRecognition;
 /// </remarks>
 public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasurer, Avalonia.Rendering.ICustomHitTest
 {
+    /// <summary>選択した文字をコピーする Windows のクリップボード。</summary>
+    private static readonly WinClipboard s_clipboard = new();
+
     private TopLevel? _attachedTopLevel;
     private readonly TextRecognitionPresenter _presentation;
     private TextRecognitionCore? _core;
@@ -67,7 +71,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         ActualThemeVariantChanged += (_, _) => ApplyAppearance();
         DoubleTapped += OnControlDoubleTapped;
         _copyMenuItem = new MenuItem { Header = "コピー" };
-        _copyMenuItem.Click += (_, _) => _ = CopySelectedTextAsync();
+        _copyMenuItem.Click += (_, _) => _ = TryCopySelectedTextAsync();
         _selectionContextMenu = new ContextMenu();
         _selectionContextMenu.Items.Add(_copyMenuItem);
     }
@@ -88,6 +92,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
                 return;
             }
 
+            _core?.InvalidateRecognitionRequests();
             _factory = value;
             _core = value is null
                 ? null
@@ -122,6 +127,9 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         set
         {
             _logPrefix = value;
+            TextRecognitionLogMessage.Prefix = string.IsNullOrWhiteSpace(value)
+                ? TextRecognitionLogMessage.DefaultPrefix
+                : value;
             if (_core is not null)
             {
                 _core.LogPrefix = value;
@@ -145,6 +153,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
                 return;
             }
 
+            _core?.InvalidateRecognitionRequests();
             _source = value;
             _presentation.Clear();
         }
@@ -167,6 +176,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         {
             if (_core is not null)
             {
+                _core.InvalidateRecognitionRequests();
                 _core.Engine = value;
             }
         }
@@ -238,8 +248,16 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         var core = _core ?? throw new InvalidOperationException(
             "エンジンを選ぶ仕組み（Factory）が設定されていません。");
 
+        var requestGeneration = core.BeginRecognitionRequest();
         var document = await core.RecognizeAsync(image, TextRecognitionMode.Region, cancellationToken)
             .ConfigureAwait(true);
+        if (!ReferenceEquals(_source, image)
+            || !ReferenceEquals(_core, core)
+            || !core.IsRecognitionRequestCurrent(requestGeneration))
+        {
+            return null;
+        }
+
         _presentation.SetDocument(document);
         return document;
     }
@@ -254,6 +272,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             return false;
         }
 
+        _core.InvalidateRecognitionRequests();
         _presentation.SetDocument(document);
         return true;
     }
@@ -284,7 +303,8 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
     /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
-    public async Task<bool> CopySelectedTextAsync()
+    /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
+    public async Task<bool> TryCopySelectedTextAsync()
     {
         if (!HasSelection)
         {
@@ -292,22 +312,19 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
 
         var text = GetText();
-        if (string.IsNullOrEmpty(text)
-            || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
+        if (string.IsNullOrEmpty(text))
         {
             return false;
         }
 
-        try
+        if (!s_clipboard.TryWriteText(text))
         {
-            await clipboard.SetTextAsync(text).ConfigureAwait(true);
-            return true;
-        }
-        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
-        {
-            // クリップボードが使用中の場合はコピーできなかったと返す（例外は利用者向けの結果にしない）。
+            _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason);
             return false;
         }
+
+        await Task.CompletedTask;
+        return true;
     }
 
     /// <summary>すべてを選択する。</summary>
@@ -319,7 +336,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>押した位置から文字の選択を始める。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <returns>文字の上だった場合は <see langword="true"/>（ホストはパンを行わない）。</returns>
-    public bool BeginSelection(EsPoint displayPoint) => _presentation.BeginSelection(displayPoint);
+    public bool TryBeginSelection(EsPoint displayPoint) => _presentation.TryBeginSelection(displayPoint);
 
     /// <summary>ドラッグ中の位置まで選択を広げる。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
@@ -328,7 +345,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>押した位置の語を選ぶ（ダブルクリック相当）。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <returns>語を選べた場合は <see langword="true"/>。</returns>
-    public bool SelectWordAt(EsPoint displayPoint) => _presentation.SelectWordAt(displayPoint);
+    public bool TrySelectWordAt(EsPoint displayPoint) => _presentation.TrySelectWordAt(displayPoint);
 
     /// <summary>可用性を測り直す。</summary>
     /// <returns>測り直した可用性。</returns>
@@ -444,7 +461,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         if (e.Key == Key.C
             && (e.KeyModifiers & KeyModifiers.Control) != 0)
         {
-            _ = CopySelectedTextAsync();
+            _ = TryCopySelectedTextAsync();
             e.Handled = HasSelection;
         }
     }
@@ -454,7 +471,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <param name="e">イベントの引数。</param>
     /// <remarks>
     /// <b>認識は背景で終わる</b>: 結果の通知は認識したスレッドから来るため、UI の要素へ触る前に
-    /// UI スレッドへ移す（移さないと「別のスレッドが所有している」例外になる。 実測 2026-12-03）。
+    /// UI スレッドへ移す（移さないと「別のスレッドが所有している」例外になる）。
     /// </remarks>
     private void OnPresentationChanged(object? sender, EventArgs e)
     {
@@ -479,50 +496,11 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     private void ApplyAppearance()
     {
         var appearance = _presentation.Appearance;
-        _lineBrush = new SolidColorBrush(appearance.HighlightColor.ToAvaloniaColor());
-        _selectionBrush = ResolveSelectionBrush();
-        _textBrush = new SolidColorBrush(appearance.TextColor.ToAvaloniaColor());
-        _borderBrush = new SolidColorBrush(appearance.BorderColor.ToAvaloniaColor());
+        _lineBrush = SolidColorBrushCache.GetOrCreate(appearance.HighlightColor);
+        _selectionBrush = SolidColorBrushCache.GetOrCreate(appearance.SelectionColor);
+        _textBrush = SolidColorBrushCache.GetOrCreate(appearance.TextColor);
+        _borderBrush = SolidColorBrushCache.GetOrCreate(appearance.BorderColor);
         InvalidateVisual();
-    }
-
-    /// <summary>OS または UI の既定の選択色をブラシへ解決する。</summary>
-    /// <returns>テーマの選択ブラシ。取得できない場合は既定のアクセント色。</returns>
-    private IBrush ResolveSelectionBrush()
-    {
-        if (this.TryFindResource("TextControlSelectionHighlightColor", out var selectionResource))
-        {
-            if (selectionResource is IBrush brush)
-            {
-                return brush;
-            }
-
-            if (selectionResource is Color color)
-            {
-                return new SolidColorBrush(color);
-            }
-        }
-
-        if (this.TryFindResource("SystemControlHighlightListAccentLowBrush", out var resource))
-        {
-            if (resource is IBrush brush)
-            {
-                return brush;
-            }
-
-            if (resource is Color color)
-            {
-                return new SolidColorBrush(color);
-            }
-        }
-
-        if (this.TryFindResource("SystemAccentColor", out var accentResource)
-            && accentResource is Color accent)
-        {
-            return new SolidColorBrush(accent);
-        }
-
-        return new SolidColorBrush(Color.FromArgb(0x99, 0x33, 0x99, 0xFF));
     }
 
     /// <summary>外観からブラシを作り直す。</summary>
@@ -531,7 +509,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>透明な全面をヒットテストの対象にする。</summary>
     /// <param name="point">コントロール内の位置。</param>
     /// <returns>コントロールの矩形内の場合は <see langword="true"/>。</returns>
-    public bool HitTest(Point point)
+    bool Avalonia.Rendering.ICustomHitTest.HitTest(Point point)
         => IsVisible && IsHitTestVisible && new Rect(Bounds.Size).Contains(point);
 
     /// <summary>マウスの押下から文字の選択を始める。</summary>
@@ -558,7 +536,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             return;
         }
 
-        if (!_presentation.BeginSelection(new EsPoint(e.GetPosition(this).X, e.GetPosition(this).Y)))
+        if (!_presentation.TryBeginSelection(new EsPoint(e.GetPosition(this).X, e.GetPosition(this).Y)))
         {
             return;
         }
@@ -606,7 +584,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     {
         _ = sender;
         var position = e.GetPosition(this);
-        if (_presentation.SelectWordAt(new EsPoint(position.X, position.Y)))
+        if (_presentation.TrySelectWordAt(new EsPoint(position.X, position.Y)))
         {
             Focus();
             e.Handled = true;

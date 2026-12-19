@@ -6,8 +6,8 @@ namespace EsUtil.Ui.WinUI3.Thumbnail.Logging;
 
 /// <summary>サムネイル一覧（WinUI 3 版）が出力する LoggerMessage 定義（ソース生成ログ）。</summary>
 /// <remarks>
-/// <b>本アセンブリが単一所有する値</b>: 一覧へ渡された画像（<see cref="ThumbnailControl.SetImage"/>）と項目数は<br/>
-/// コントロール固有の概念であり、「差し替わった」ことを知っているのは本層だけである（記録も同じ層が担う。 ログ規約 §6）。<br/>
+/// <b>本アセンブリが単一所有する値</b>: 一覧へ渡された画像（<see cref="ThumbnailControl.SetImage"/>）・項目数・テーマと、<br/>
+/// 文字の実寸を測るテキストエンジンを使えるかどうかはコントロール固有の概念であり、変化や失敗を知っているのは本層だけである（記録も同じ層が担う。 ログ規約 §6）。<br/>
 /// 選択の変更はコア（<c>EsUtil.Feature.Thumbnail.Core</c> の <c>ThumbnailSelection</c>）が記録する（本層は重複して記録しない）。<br/>
 /// 設定（<c>Options</c>）と外観（<c>Appearance</c>）の変更は提示層が記録する。<br/>
 /// ログ基盤（ファイル出力・レベル制御）はホストアプリケーションが所有する（本クラスは定義のみ）。<br/>
@@ -107,8 +107,8 @@ internal static partial class ThumbnailLogMessage
         }
 
         // 1 件ずつの追加は一覧の読み込みで件数分出力される（高頻度）ため Trace へ落とす。
-        // 一括のクリアや差し替え（件数が減る・複数変わる）は低頻度のため Debug のままにする
-        var level = newValue == oldValue + 1 ? LogLevel.Trace : LogLevel.Debug;
+        // 一括のクリアや差し替え（件数が減る・複数変わる）は低頻度のため Information にする
+        var level = newValue == oldValue + 1 ? LogLevel.Trace : LogLevel.Information;
         if (!logger.IsEnabled(level))
         {
             return;
@@ -149,4 +149,21 @@ internal static partial class ThumbnailLogMessage
     /// <returns><c>幅x高さ</c> 形式の文字列。 null は <c>null</c>。</returns>
     private static string Describe(EsReadOnlyBitmap? image)
         => image is null ? "null" : $"{image.Width}x{image.Height}";
+
+    /// <summary>文字の実寸をテキストエンジンで測れず、近似値へ切り替えたことを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Prefix] 文字の実寸を測れませんでした: 文字数=… 近似値を使います</c>（例外スタックトレース付き）</remarks>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="exception">発生した例外。</param>
+    /// <param name="length">測ろうとした文字数。</param>
+    [LoggerMessage(LogLevel.Warning, "{Prefix:l} 文字の実寸を測れませんでした: 文字数={Length} 近似値を使います")]
+    private static partial void LogMeasureFallbackCore(this ILogger logger, string prefix, Exception exception, int length);
+
+    /// <summary>文字の実寸をテキストエンジンで測れず、近似値へ切り替えたことを記録する。</summary>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="exception">発生した例外。</param>
+    /// <param name="length">測ろうとした文字数。</param>
+    /// <remarks>近似への切り替えは最初の 1 回だけ通知される（呼び出し側は通知されたときだけ記録する）。</remarks>
+    internal static void LogMeasureFallback(this ILogger logger, Exception exception, int length)
+        => logger.LogMeasureFallbackCore(Prefix, exception, length);
 }

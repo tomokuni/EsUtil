@@ -3,9 +3,9 @@ using Microsoft.Extensions.Logging;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using EsUtil.Platform.Core.Palette;
+using EsUtil.Feature.Annotation.Presenter.Editor;
 using EsUtil.Feature.Annotation.Presenter.Panel;
 using EsUtil.Feature.Annotation.Logging;
-using EsUtil.Feature.StyledText;
 using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Ui.WinForms.StyledText;
 using EsUtil.Ui.WinForms.Interop.Native;
@@ -78,7 +78,11 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
             Visible = false,
             MeasureText = StyledText.RichTextPainter.Measure,
             Editor = _layer.Session.Editor,
+            Logger = _layer.Logger,
+            LogPrefix = _layer.LogPrefix,
         };
+        _layer.LoggerChanged += (_, _) => _textEditor.Logger = _layer.Logger;
+        _layer.LogPrefixChanged += (_, _) => _textEditor.LogPrefix = _layer.LogPrefix;
 
         Controls.Add(_layer);
         Controls.Add(_textEditor);
@@ -223,18 +227,24 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
     /// （キーと API の両方から同じ処理を呼べるよう、入口だけをここに置きます）。
     /// </remarks>
     public void CopyTextSelection()
+        => _ = CopyTextSelectionAsync();
+
+    /// <summary>選択中の本文をクリップボードへコピーし、成功判定を返す。</summary>
+    /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> CopyTextSelectionAsync()
     {
-        _layer.Logger.LogTextOperation(
-            "コピー", _textEditor.CaretIndex, _textEditor.SelectionStart, _textEditor.SelectionLength, _textEditor.GetSelectedText());
-        _ = _textEditor.CopyAsync();
+        return await _textEditor.TryCopyAsync().ConfigureAwait(true);
     }
 
     /// <summary>選択中の本文をクリップボードへ切り取る。</summary>
     public void CutTextSelection()
+        => _ = CutTextSelectionAsync();
+
+    /// <summary>選択中の本文をクリップボードへ切り取り、成功判定を返す。</summary>
+    /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> CutTextSelectionAsync()
     {
-        _layer.Logger.LogTextOperation(
-            "切り取り", _textEditor.CaretIndex, _textEditor.SelectionStart, _textEditor.SelectionLength, _textEditor.GetSelectedText());
-        _ = _textEditor.CutAsync();
+        return await _textEditor.TryCutAsync().ConfigureAwait(true);
     }
 
     /// <summary>クリップボードの文字列をキャレットの位置へ貼り付ける。</summary>
@@ -249,9 +259,6 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
         {
             return;
         }
-
-        _layer.Logger.LogTextOperation(
-            "貼り付け", _textEditor.CaretIndex, _textEditor.SelectionStart, _textEditor.SelectionLength, inserted);
     }
     /// <summary>書式バーを作る処理を取得または設定する（独自の GUI へ差し替える入口）。</summary>
     /// <value>既定は組み込みの書式バー（<see cref="StyledTextFormatBarFactory"/>）。</value>
@@ -310,7 +317,7 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
             }
 
             _layer.Logger.LogSettingChanged(
-                nameof(FormatBarItems), DescribeItems(_formatBarItems), DescribeItems(value));
+                nameof(FormatBarItems), _formatBarItems.ToLogText(), value.ToLogText());
             _formatBarItems = value;
             _textEditor.FormatBarItems = value;
             RebuildFormatBar();
@@ -330,17 +337,11 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
         UpdateFormatBarVisibility();
     }
 
-    /// <summary>出す項目の組み合わせをログ用の短い文字列へ整形する。</summary>
-    /// <param name="items">出す項目の組み合わせ。</param>
-    /// <returns>項目名を並べた文字列（すべて出さない場合は「なし」）。</returns>
-    private static string DescribeItems(TextFormatBarItemVisibility items)
-        => items.HasAny ? string.Join(",", items.VisibleItems) : "なし";
-
     /// <summary>書式バーを作る。</summary>
     /// <returns>書式バー。</returns>
     private IStyledTextFormatBar CreateFormatBar()
     {
-        var bar = _formatBarFactory.Create(new LayerFormatBarContext(_layer), FormatBarOptions with { Items = _formatBarItems });
+        var bar = _formatBarFactory.Create(new AnnotationFormatBarContext(_layer.Session), FormatBarOptions with { Items = _formatBarItems });
 
         // **キーとフォーカスは本文コントロールが持つ**: バーは操作を転送し、適用後に本文へ戻すだけにする
         bar.SetKeyHandler(_textEditor.TryHandleEditingKey);
@@ -353,26 +354,6 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
         });
         bar.TextFormat = _layer.ColorTextFormat;
         return bar;
-    }
-
-    /// <summary>書式バーが書式を読み書きする相手（注釈の編集セッションへつなぐ）。</summary>
-    /// <param name="layer">注釈のレイヤー。</param>
-    private sealed class LayerFormatBarContext(AnnotationLayerControl layer) : ITextFormatBarContext
-    {
-        /// <inheritdoc/>
-        public TextStyle SelectedTextStyle => layer.Session.SelectedTextStyle;
-
-        /// <inheritdoc/>
-        public bool HasSelection => layer.HasSelection;
-
-        /// <inheritdoc/>
-        public bool SelectedTextMatches(Func<TextStyle, bool> match) => layer.Session.SelectedTextMatches(match);
-
-        /// <inheritdoc/>
-        public bool TransformStyle(Func<TextStyle, TextStyle> transform) => layer.Session.TransformStyle(transform);
-
-        /// <inheritdoc/>
-        public bool ApplyStyle(TextStyle style) => layer.Session.ApplyStyle(style);
     }
 
     /// <summary>注釈の表示と編集を担うレイヤーを取得する。</summary>
@@ -522,7 +503,7 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
 
         // **外観のパネルは中身の寸法をそのまま窓の寸法にする**: 中身は自分の寸法（236×320）を持つが、
         // Dock.Fill のまま AutoSize の窓へ入れると、窓が中身の寸法を測れず 2×2 に潰れる（実測）。
-        // 書式バーは中身が推奨寸法を返すため、従来どおり AutoSize に任せる。
+        // 書式バーは中身が推奨寸法を返すため、AutoSize に任せる。
         if (kind == AnnotationPanelKind.FormatBar)
         {
             window.AutoSize = true;

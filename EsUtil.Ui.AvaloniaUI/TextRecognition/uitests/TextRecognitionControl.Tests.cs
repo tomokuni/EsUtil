@@ -187,7 +187,7 @@ public sealed class TextRecognitionControlTests
 
     /// <summary>選択の範囲（幅）が、実際に描いた文字の幅と一致することを確認する。</summary>
     /// <remarks>
-    /// 文字の字幅は UI のフォントで決まるため、認識した矩形のまま選択を描くと文字と枠がずれる（実測 2026-12-03）。
+    /// 文字の字幅は UI のフォントで決まるため、認識した矩形のまま選択を描くと文字と枠がずれる。
     /// 描いた文字の画素と選択の範囲が重なることで、実測から解決していることを確かめる。
     /// </remarks>
     [Fact]
@@ -312,8 +312,9 @@ public sealed class TextRecognitionControlTests
         overlay.Measure(new Size(100, 60));
         overlay.Arrange(new Rect(0, 0, 100, 60));
 
-        Assert.True(overlay.HitTest(new Point(50, 30)));
-        Assert.False(overlay.HitTest(new Point(-1, 30)));
+        var hitTest = (Avalonia.Rendering.ICustomHitTest)overlay;
+        Assert.True(hitTest.HitTest(new Point(50, 30)));
+        Assert.False(hitTest.HitTest(new Point(-1, 30)));
     }
 
     /// <summary>画素を 1 つ読む（BGRA の並び）。</summary>

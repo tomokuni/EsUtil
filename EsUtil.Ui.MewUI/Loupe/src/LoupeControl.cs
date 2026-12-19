@@ -8,7 +8,6 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core;
 using EsUtil.Ui.MewUI.Interop;
 using EsUtil.Ui.MewUI.Interop.Imaging;
-using EsUtil.Ui.MewUI.Loupe.Internal;
 using EsUtil.Ui.MewUI.Loupe.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -52,6 +51,11 @@ public sealed class LoupeControl : Panel
         MewProperty<EsReadOnlyBitmap?>.Register<LoupeControl>(
             nameof(Source), null, MewPropertyOptions.AffectsRender,
             changed: static (o, oldValue, newValue) => o.Logger.LogSourceChanged(oldValue, newValue));
+
+    /// <summary><see cref="DisplaySource"/> プロパティ（表示用の射影。 省略可）。</summary>
+    public static readonly MewProperty<IImage?> DisplaySourceProperty =
+        MewProperty<IImage?>.Register<LoupeControl>(
+            nameof(DisplaySource), null, MewPropertyOptions.AffectsRender);
 
     /// <summary><see cref="CenterPoint"/> プロパティ（拡大中心の元画像ピクセル座標）。</summary>
     /// <remarks>変更ログはコアのログ定義が単一所有する（本コントロールは変更通知で呼ぶだけ）。</remarks>
@@ -159,14 +163,15 @@ public sealed class LoupeControl : Panel
     /// <param name="context">描画先のコンテキスト（物理ピクセル・拡大画像と同じ座標系）。 null 不可。</param>
     /// <param name="source">拡大元の 100% 画像。 null の場合は拡大画像を描かない。</param>
     /// <param name="plan">描く描画計画。 null 不可。</param>
+    /// <param name="display">表示用の射影（ホストが表示に使っている画像。 省略可）。 拡大元と寸法が一致する場合だけ使う。</param>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> が null の場合。</exception>
     /// <remarks>
     /// <b>既定の描画をホストへ提供する入口</b>である（ホストが任意のタイミングと順序で既定の描画を行える）。<br/>
     /// 描画実装（<c>LoupePainter</c>）は本プロジェクトの内部であるため、外部へは本メソッドが窓口になる。<br/>
     /// 計画を必要とする場合は <see cref="Rendered"/> の <c>Content</c> を使う。
     /// </remarks>
-    public static void DrawPlan(IGraphicsContext context, EsReadOnlyBitmap? source, in LoupeDrawPlan plan)
-        => LoupePainter.Paint(context, source, in plan);
+    public static void DrawPlan(IGraphicsContext context, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, IImage? display = null)
+        => LoupePainter.Paint(context, source, in plan, display: display);
 
     /// <summary>図形（背景・拡大画像・十字線・枠線）を描画する内部の層。</summary>
     /// <remarks>
@@ -184,7 +189,7 @@ public sealed class LoupeControl : Panel
     /// <b>ルーペ 1 つにつき 1 つ持つ</b>: 描画側で共有すると、ソースの異なるルーペを同じフレームで描くたびに
     /// 画像（画素数分）を作り直す。 変換はソースが変わったときだけになる。
     /// </remarks>
-    private readonly MewImageBinding _images = new();
+    private readonly ImageBinding _images = new();
 
     /// <summary>拡大元の 100% 画像を取得または設定する。</summary>
     /// <value>拡大元の画像。 null の場合は下地のみを表示する。</value>
@@ -192,6 +197,19 @@ public sealed class LoupeControl : Panel
     {
         get => GetValue(SourceProperty);
         set => SetValue(SourceProperty, value);
+    }
+
+    /// <summary>表示用の射影（ホストが表示に使っている画像）を取得または設定する。</summary>
+    /// <value>拡大元と寸法（画素）が一致する画像。 null（既定）の場合は拡大元の画素から描く。</value>
+    /// <remarks>
+    /// <b>省略可能なヒントである</b>: 渡すと切り出しの複製を作らずに描ける（拡大元の画素から描くより速い）。<br/>
+    /// <b>寸法が一致するときだけ使う</b>: 拡大元の画素と寸法が違う場合と破棄済みの場合は無視し、拡大元から描く。<br/>
+    /// <b>画像の所有権はホストにある</b>（本コントロールは破棄しない）。 設定すると再描画される。
+    /// </remarks>
+    public IImage? DisplaySource
+    {
+        get => GetValue(DisplaySourceProperty);
+        set => SetValue(DisplaySourceProperty, value);
     }
 
     /// <summary>拡大表示する中心座標（元画像ピクセル座標）を取得または設定する。</summary>
@@ -454,46 +472,22 @@ public sealed class LoupeControl : Panel
     // 1 フレーム分の描画計画（1 フレーム = 1 回だけ解決する）
     // ====================================================================
 
-    /// <summary>直近に解決した描画計画（null = 未解決）。</summary>
-    private LoupeDrawPlan? _plan;
-
-    /// <summary>直近に解決した描画計画の基準（表示サイズ（DIP））。</summary>
-    private double _planSize;
-
-    /// <summary>直近に解決した描画計画の基準（スケーリング係数）。</summary>
-    private double _planScaling;
-
     /// <summary>描画計画を解決し、<see cref="DrawPlanResolver"/> を適用する（同じ入力では再解決しない）。</summary>
     /// <param name="displaySize">ルーペの一辺の表示サイズ（DIP）。</param>
     /// <returns>差し替え後の描画計画。</returns>
     /// <remarks>
     /// <b>配置と描画の両経路が本メソッドを通る</b>（配置は <see cref="ArrangeContent"/>、描画は <see cref="Paint"/>）。<br/>
-    /// どちらの経路も同じ表示サイズを渡すため（描画は <see cref="ApplyClientPixelScaling"/> が描画面から求めた倍率で<br/>
-    /// 割り当て領域（DIP）へ戻した値）、<b>同じ入力ではキャッシュを返して 1 フレーム 1 回の解決に留める</b><br/>
-    /// （解決のたびに十字線・枠線の矩形とラベルの実寸測定をやり直さない）。<br/>
-    /// キャッシュのキーは「表示サイズ」と「スケーリング係数」である（後者は描画の直前に書き戻されるため、<br/>
-    /// 書き戻し後の解決を取りこぼさないようキーに含める）。<br/>
+    /// <b>1 フレーム 1 回の解決に留める</b>（キャッシュのキーと破棄は提示層の <see cref="LoupePresenter.GetDrawPlan"/> が単一所有する）。<br/>
     /// それ以外の入力（拡大中心・設定・外観・<see cref="DrawPlanResolver"/>）の変更は <see cref="InvalidatePlan"/> で破棄する。
     /// </remarks>
     private LoupeDrawPlan ResolvePlan(double displaySize)
     {
         ApplyCenterPointProvider();
-
-        var scaling = ClientToPixelScaling;
-        if (_plan is not { } cached || _planSize != displaySize || _planScaling != scaling)
-        {
-            cached = _presenter.ResolveDrawPlan(displaySize, TextMeasure.Measure);
-            cached = DrawPlanResolver?.Invoke(cached) ?? cached;
-            _plan = cached;
-            _planSize = displaySize;
-            _planScaling = scaling;
-        }
-
-        return cached;
+        return _presenter.GetDrawPlan(displaySize, TextMeasure.Measure, DrawPlanResolver);
     }
 
     /// <summary>保持している描画計画を破棄する（次の解決で最新の状態を反映する）。</summary>
-    private void InvalidatePlan() => _plan = null;
+    private void InvalidatePlan() => _presenter.InvalidateDrawPlan();
 
     /// <summary>ラベル要素（背景 + テキスト）を配置指示へ同期し、親の絶対座標を基準に配置する。</summary>
     /// <param name="placement">配置するラベル（無い場合は null）。</param>
@@ -625,7 +619,7 @@ public sealed class LoupeControl : Panel
             {
                 // 描画の手順（層の順序と描画 API への写し）は LoupePainter が単一所有する
                 // （画像の結び付けは本コントロールが所有するものを渡す＝変換はソースが変わったときだけ）
-                LoupePainter.Paint(context, Source, in plan, _images);
+                LoupePainter.Paint(context, Source, in plan, _images, DisplaySource, logger: Logger);
 
                 // ホストが付加情報（選択矩形の破線等）を描く入口（同じ座標系で描けるよう内側で通知する）
                 Rendered?.Invoke(this, new LoupeRenderedEventArgs(context, plan));

@@ -7,6 +7,9 @@
 - [3. `AnnotationEditorControls`（クラス）（内部）](#3-annotationeditorcontrolsクラス内部)
 - [4. 書式バー（`StyledTextFormatBar`）](#4-書式バーstyledtextformatbar)
 - [5. `AnnotationPalette`（静的クラス）](#5-annotationpalette静的クラス)
+- [6. 前提条件（座標系・単位）](#6-前提条件座標系単位)
+- [7. 使用例](#7-使用例)
+- [8. 制限事項](#8-制限事項)
 
 ## 1. `AnnotationEditorPanel`（クラス）
 
@@ -20,9 +23,10 @@
 | `FormatBarItems` | property | 書式バーに出す項目（太字・斜体・下線・取り消し線・色・大きさ・フォント名）の組み合わせ。 非表示の項目は詰めて並べ、すべて非表示のときはバー自体を出さない（表示中でも差し替えられ、作り直して出し直す） |
 | `IsFormatBarOpen` | property | 書式バーを表示中かどうか（編集中で 1 文字以上を選んでいる間だけ `true`） |
 | `ColorTextFormat` | property | 書式バーと右クリックのフライアウトの色の表記（色名 + 不透明度 / カラーコード）。 カラーコードは `#AARRGGBB`。 値は `AnnotationLayerControl.ColorTextFormat` が単一所有する（バーを作り直しても失われない） |
-| `Logger` / `LogPrefix` | property | ログの出力先と接頭辞（コアと提示層で共有する。 既定 `[Annotation]`） |
-| `CopyTextSelection()` / `CutTextSelection()` / `PasteText()` | method | 本文の選択範囲をクリップボードとやり取りする（キーの割り当てと同じ処理） |
+| `Logger` / `LogPrefix` | property | ログの出力先と接頭辞（コア・提示層・本 UI 層で共有する。 既定 `[Annotation]`） |
+| `CopyTextSelection()` / `CutTextSelection()` / `CopyTextSelectionAsync()` / `CutTextSelectionAsync()` / `PasteText()` | method | 本文の選択範囲をクリップボードとやり取りする（キーの割り当てと同じ処理）。 旧メソッドは互換の `void` ラップ、新しい `Async` メソッドは完了時に成功判定を返し、失敗時は本文とログを変更しない |
 | `FormatBarFactory` / `FormatBarOptions` | property | 書式バーの生成（`IStyledTextFormatBarFactory`）と構成（フォント・色・表記）。 生成は表示中でも差し替えられる（作り直して出し直す） |
+| `ConfigureColorSelector` | property | 注釈の色選択（右クリックの外観と書式バー）のタブ構成を利用側アプリから設定する処理（`Action<ColorSelectorControl>?`）。 既定の注釈向け構成へ追加で適用し、`null` で既定へ戻す。 設定すると書式バーを作り直す |
 | `ShowStylePanel(x, y)` / `CloseStylePanel()` / `IsStylePanelOpen` | method / property | 外観・重なり順の編集パネルの表示・終了・表示状態 |
 | `AvailableArea` / `CreatePanel(...)` / `MovePanel(...)` / `DestroyPanel(...)` / `GetPanelPosition(...)` / `GetPanelSize(...)` | property / method | 提示層（`IAnnotationPanelHost`）がパネルを置く領域を問い合わせ、作成・移動・破棄する入口 |
 
@@ -49,7 +53,7 @@
 | `SelectedId` / `Selected` | property | 選択中の注釈（識別子・実体） |
 | `DraftDefaults` | property | 新規作成時の既定値（`AnnotationDraftDefaults`。 既存の注釈は変わらない） |
 | `ColorTextFormat` | property | 色の入力欄へ出す表記（色名 + 不透明度 / カラーコード）。 `AnnotationEditorPanel.ColorTextFormat` が同じ値を写す |
-| `Logger` / `LogPrefix` | property | ログの出力先と接頭辞（コアと提示層で共有する） |
+| `Logger` / `LogPrefix` | property | ログの出力先と接頭辞（コア・提示層・本 UI 層で共有する） |
 | `Presenter` | property | 描画計画を解決する提示層（ログと接頭辞を共有する） |
 | `Core` | property | 文書・保存形式・ログの入口（ファサード。 アプリは `Core.Load` / `Core.Save` を使う） |
 | `LineHeightFactor` | property | 行間の倍率（既定 1.25） |
@@ -107,9 +111,9 @@
 | `ColorSelectorWidth` | const | 色の選択の幅（DIP。 既定 210 = 項目名 + 選択の行が収まる幅。 **横いっぱいへ広げない**） |
 | `Heading(text)` | method | 見出しを作る |
 | `Label(text)` | method | 項目名のラベルを作る |
-| `ColorRow(label, initial, apply, textFormat)` | method | 色の行を作る（**`ColorSelectorControl` を使う**。 幅は `ColorSelectorWidth` へ固定する。 `apply` へは検証済みの色だけを渡す。 `textFormat` は入力欄の表記） |
+| `ColorRow(label, initial, apply, textFormat, configureColorSelector)` | method | 色の行を作る（**`ColorSelectorControl` を使う**。 幅は `ColorSelectorWidth` へ固定する。 `apply` へは検証済みの色だけを渡す。 `textFormat` は入力欄の表記。 `configureColorSelector` で利用側がタブ構成を追加設定できる） |
 | `ColorRow(label, selector, apply)` | method | 構成済みの色の選択を並べた行を作る（タブの構成を呼び出し側が決めるときに使う） |
-| `CreateSelector(initial, columns, allPalettes, textFormat)` | method | 注釈向けに構成した色の選択を作る（`allPalettes` は代表色 + 標準のタブ。 設定画面向け。 `textFormat` は入力欄の表記） |
+| `CreateSelector(initial, columns, allPalettes, textFormat, configureColorSelector)` | method | 注釈向けに構成した色の選択を作る（`allPalettes` は代表色 + 標準のタブ。 設定画面向け。 `textFormat` は入力欄の表記。 `configureColorSelector` で利用側がタブ構成を追加設定できる） |
 | `NumberRow(label, initial, minimum, maximum, apply, increment)` | method | 数値の行を作る（`NumericUpDown`） |
 | `ChoiceRow(label, options, selectedIndex, apply)` | method | 選択肢の行を作る（`ComboBox`） |
 | `Toggle(text, isChecked, apply, bold, italic, underline, strike)` | method | 装飾の切り替え（B / I / U / S）を作る |
@@ -131,19 +135,48 @@
 
 ## 5. `AnnotationPalette`（静的クラス）
 
-注釈の色選択で使う**代表色（色名付きの 40 色）**です。
+注釈の色選択で使う**代表色（色名付きの 112 色）**です。
 
 | メンバー | 種別 | 説明 |
 | --- | --- | --- |
-| `RepresentativeColors` | property | 代表色の並び（`IReadOnlyList<AnnotationPaletteColor>`。 色名と保存値 `#AARRGGBB`。 無彩色 → 赤系 → 橙・黄系 → 緑系 → 青系 → 紫・桃系の順。 40 色すべて異なる値） |
-| `DefaultPaletteColumns` | const | 代表色の既定の列数（8。 40 色なら 8 列 × 5 行） |
+| `RepresentativeColors` | property | 代表色の並び（`IReadOnlyList<AnnotationPaletteColor>`。 色名と保存値 `#AARRGGBB`。 無彩色 → 赤 → 橙 → 茶 → ベージュ → 黄 → 黄緑 → 緑 → 青緑 → 水色 → 青 → 藍 → 紫 → 桃の色相順。 同じ系統は濃い色から薄い色。 112 色すべて異なる値） |
+| `RepresentativeRows` | property | 代表色の行ごとの並び（無彩色 8 色 + 13 系統 × 8 色） |
 | `PaletteTabTitle` | const | タブの題名（`代表色`） |
-| `CreatePaletteTab(columns)` | method | ■ だけを指定した列数で並べるタブの定義を作る |
+| `CreatePaletteTab()` | method | ■ だけを系統ごとの行で並べるタブの定義を作る（列数は固定しない） |
 | `ConfigureAll(selector, columns)` | method | 色の選択を「代表色 + テーマカラー・色名・Picker」の構成にする（設定画面向け） |
 | `Configure(selector, columns, showPicker)` | method | 色の選択を「代表色（+ Picker）」の構成にする（注釈の画面向け） |
 
 - **書式バー・右クリックのフライアウト・設定ペインが同じ並びを使います**（画面ごとに色が違わない）。
 - 色の選択の入力欄は**「■ + 色名」**（現在色の四角 + 色名）で表示します。
 - タブは**「代表色」（■ の格子）と「Picker」の 2 つ**を出し、テーマ・色名のタブは隠します。 設定ペインはテーマカラー・色名のタブも出します。
-- 代表色の列数は既定 8 列です（`AnnotationPalette.DefaultPaletteColumns`。 40 色なら 8 列 × 5 行）。
+- 代表色は系統ごとの行（無彩色 8 色 + 13 系統 × 8 色）で改行して並べます（列数は固定しません）。
 - 16 進や色名を直接打ち込む入力欄は残します（代表色に無い色を指定できる）。
+
+## 6. 前提条件（座標系・単位）
+
+- 対象フレームワークは `net10.0-windows10.0.17763.0` です。
+- 画像はコアの `EsReadOnlyBitmap` で渡します（表示境界の画像から変換してから設定します）。
+- 注釈の矩形・ポイントは元画像のピクセル、コントロールの配置と表示は DIP です。
+- 色は `System.Drawing.Color` で扱います（色型の変換は `EsUtil.Ui.AvaloniaUI.Interop` を使います）。
+
+## 7. 使用例
+
+```csharp
+using EsUtil.Feature.Annotation;
+using EsUtil.Ui.AvaloniaUI.Annotation;
+
+var editor = new AnnotationEditorPanel { Width = 1920, Height = 1080 };
+var layer = editor.Layer;
+layer.Source = source;          // EsReadOnlyBitmap
+layer.SourcePixelWidth = 1920;
+layer.SourcePixelHeight = 1080;
+layer.Document = new AnnotationDocument(1920, 1080, "shot.png");
+layer.AddFrame(new EsRect(60, 60, 340, 220));
+layer.AddBubble(new EsRect(900, 120, 380, 170), "ここが重要です。");
+```
+
+## 8. 制限事項
+
+- 入れ子の二重枠・破線・楕円・矢印の注釈は持ちません（枠線と吹き出しだけです）。
+- 本文の書式は文字単位であり、段落・行単位の書式は持ちません。
+- 色の選択（`ColorSelectorControl`）の制限は各 UI 版の `ColorSelector` の API リファレンスを参照してください。

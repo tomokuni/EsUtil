@@ -35,9 +35,9 @@ public static class EsGeometryInterop
     /// <summary>MewUI の座標型を画面物理ピクセルの座標（整数）へ変換する。</summary>
     /// <param name="point">変換元の座標（画面物理の小数値）。</param>
     /// <returns>四捨五入した画面物理ピクセルの座標。</returns>
-    /// <remarks>丸め規則を本メソッドが単一所有し、UI 側に <c>(int)Math.Round(...)</c> を書かせない。</remarks>
+    /// <remarks>丸め規則は <see cref="EsPointInt.FromEsPoint"/> が単一所有する。</remarks>
     public static EsPointInt ToEsPointInt(this MewUIPoint point)
-        => new((int)Math.Round(point.X), (int)Math.Round(point.Y));
+        => EsPointInt.FromEsPoint(point.ToEsPoint());
 
     /// <summary><see cref="EsSize"/> を MewUI のサイズ型へ変換する。</summary>
     /// <param name="size">変換元のサイズ。</param>

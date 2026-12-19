@@ -95,6 +95,116 @@ public sealed class TextEditorTests
         Assert.Equal("ax\nycd", editor.Text.PlainText);
     }
 
+    /// <summary>クリップボードへ書けた場合だけコピー成功を返す。</summary>
+    [Fact]
+    internal async Task TryCopyAsync_書き込み成否を返す()
+    {
+        var editor = CreateEditor("abcd");
+        editor.BeginEdit();
+        editor.Select(1, 2);
+
+        Assert.True(await editor.TryCopyAsync(_ => Task.FromResult(true)));
+        Assert.False(await editor.TryCopyAsync(_ => Task.FromResult(false)));
+    }
+
+    /// <summary>クリップボードへ書けなかった切り取りは本文を変更しない。</summary>
+    [Fact]
+    internal async Task TryCutAsync_書き込み失敗なら本文を削除しない()
+    {
+        var editor = CreateEditor("abcd");
+        editor.BeginEdit();
+        editor.Select(1, 2);
+
+        Assert.False(await editor.TryCutAsync(_ => Task.FromResult(false)));
+        Assert.Equal("abcd", editor.Text.PlainText);
+        Assert.Equal(1, editor.SelectionStart);
+        Assert.Equal(2, editor.SelectionLength);
+    }
+
+    /// <summary>切り取り待機中に選択が変わったら開始時の範囲を削除しない。</summary>
+    [Fact]
+    internal async Task TryCutAsync_待機中に選択が変わったら削除しない()
+    {
+        var editor = CreateEditor("abcd");
+        editor.BeginEdit();
+        editor.Select(1, 2);
+
+        var cut = await editor.TryCutAsync(text =>
+        {
+            Assert.Equal("bc", text);
+            editor.Select(3, 1);
+            return Task.FromResult(true);
+        });
+
+        Assert.False(cut);
+        Assert.Equal("abcd", editor.Text.PlainText);
+        Assert.Equal(3, editor.SelectionStart);
+        Assert.Equal(1, editor.SelectionLength);
+    }
+
+    /// <summary>切り取り待機中に選択を変えて元へ戻しても削除しない。</summary>
+    [Fact]
+    internal async Task TryCutAsync_待機中に変更して元へ戻しても削除しない()
+    {
+        var editor = CreateEditor("abcd");
+        editor.BeginEdit();
+        editor.Select(1, 2);
+
+        var cut = await editor.TryCutAsync(text =>
+        {
+            Assert.Equal("bc", text);
+            editor.Select(3, 1);
+            editor.Select(1, 2);
+            return Task.FromResult(true);
+        });
+
+        Assert.False(cut);
+        Assert.Equal("abcd", editor.Text.PlainText);
+        Assert.Equal(1, editor.SelectionStart);
+        Assert.Equal(2, editor.SelectionLength);
+    }
+
+    /// <summary>共有の編集状態を直接変更して元へ戻しても切り取りをしない。</summary>
+    [Fact]
+    internal async Task TryCutAsync_共有状態を直接変更しても削除しない()
+    {
+        var editor = CreateEditor("abcd");
+        editor.BeginEdit();
+        editor.Select(1, 2);
+
+        var cut = await editor.TryCutAsync(text =>
+        {
+            Assert.Equal("bc", text);
+            editor.EditState.Select(3, 1, 4);
+            editor.EditState.Select(1, 2, 4);
+            return Task.FromResult(true);
+        });
+
+        Assert.False(cut);
+        Assert.Equal("abcd", editor.Text.PlainText);
+        Assert.Equal(1, editor.SelectionStart);
+        Assert.Equal(2, editor.SelectionLength);
+    }
+
+    /// <summary>書き込み成功時だけ開始時の選択範囲を削除する。</summary>
+    [Fact]
+    internal async Task TryCutAsync_書き込み成功で選択範囲を削除する()
+    {
+        var editor = CreateEditor("abcd");
+        editor.BeginEdit();
+        editor.Select(1, 2);
+
+        Assert.True(await editor.TryCutAsync(text =>
+        {
+            Assert.Equal("bc", text);
+            return Task.FromResult(true);
+        }));
+
+        Assert.Equal("ad", editor.Text.PlainText);
+        Assert.Equal(1, editor.SelectionStart);
+        Assert.Equal(0, editor.SelectionLength);
+    }
+
     /// <summary>本文とキャレットを持つエディターを作る。</summary>
     /// <param name="plainText">本文。</param>
     /// <returns>エディター。</returns>

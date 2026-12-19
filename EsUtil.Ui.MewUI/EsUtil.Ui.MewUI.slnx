@@ -8,6 +8,7 @@
     <Project Path="ColorSelector/sample/EsUtil.Ui.MewUI.ColorSelector.Sample.csproj" />
     <Project Path="ColorSelector/src/EsUtil.Ui.MewUI.ColorSelector.csproj" />
     <Project Path="ColorSelector/tests/EsUtil.Ui.MewUI.ColorSelector.Tests.csproj" />
+    <Project Path="ColorSelector/uitests/EsUtil.Ui.MewUI.ColorSelector.UiTests.csproj" />
   </Folder>
   <Folder Name="/ColumnPacking/">
     <Project Path="ColumnPacking/sample/EsUtil.Ui.MewUI.ColumnPacking.Sample.csproj" />
@@ -41,6 +42,7 @@
   </Folder>
   <Folder Name="/SampleKit/">
     <Project Path="SampleKit/src/EsUtil.Ui.MewUI.SampleKit.csproj" />
+    <Project Path="SampleKit/tests/EsUtil.Ui.MewUI.SampleKit.Tests.csproj" />
   </Folder>
   <Folder Name="/Interop/">
     <Project Path="Interop/src/EsUtil.Ui.MewUI.Interop.csproj" />

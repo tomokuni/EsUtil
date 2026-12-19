@@ -101,18 +101,13 @@ public sealed class EsPixmap : IDisposable
     /// <param name="y">Y 座標（ピクセル。 ビューの左上が 0）。</param>
     /// <returns>(B, G, R, A) のタプル（アルファ乗算済み）。</returns>
     /// <remarks>
-    /// <b>破棄済みの判定はフィールドの直接の読み取りを含む形にする</b>: <see cref="ThrowIfDisposed"/> は
-    /// <c>ObjectDisposedException.ThrowIf</c> を呼ぶため<b>インライン化されません</b>。 画素ごとに呼ばれる
-    /// 本メソッドではその呼び出しの費用が支配的になります。
+    /// 破棄済みの判定は <see cref="ThrowIfDisposed"/> が単一所有する。 最適化は JIT コンパイラ / NativeAOT に任せる。
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">座標がビューの範囲外の場合。</exception>
     /// <exception cref="ObjectDisposedException">破棄済みの場合。</exception>
     public unsafe (byte B, byte G, byte R, byte A) GetPixel(int x, int y)
     {
-        if (_disposed)
-        {
-            ThrowIfDisposed();
-        }
+        ThrowIfDisposed();
 
         if ((uint)x >= (uint)Width)
         {

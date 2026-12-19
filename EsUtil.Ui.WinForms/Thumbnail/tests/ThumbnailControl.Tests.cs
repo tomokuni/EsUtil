@@ -78,17 +78,17 @@ public class ThumbnailControlTests
 
     /// <summary>レイアウト後の項目の矩形が内容の座標で返ることを検証する。</summary>
     [Fact]
-    internal void SlotBounds_レイアウト後に矩形を返す()
+    internal void GetSlotBounds_レイアウト後に矩形を返す()
     {
         using var control = new ThumbnailControl { Width = 400, Height = 300 };
         control.Add(null, "a");
 
         control.RefreshLayout();
 
-        var bounds = control.SlotBounds(0);
+        var bounds = control.GetSlotBounds(0);
         Assert.True(bounds.Width > 0);
         Assert.True(bounds.Height > 0);
-        Assert.True(control.SlotBounds(5).IsEmpty);
+        Assert.True(control.GetSlotBounds(5).IsEmpty);
     }
 
     /// <summary>項目数の変更がログへ記録されることを検証する。</summary>
@@ -119,8 +119,33 @@ public class ThumbnailControlTests
                 "[Test] 設定: ItemCount 2 → 0",
             ],
             logger.Messages);
-        // 一件ずつの追加は高頻度（読み込みで件数分）のため Trace、一括のクリアは低頻度のため Debug
+        // 一件ずつの追加は高頻度（読み込みで件数分）のため Trace、一括のクリアは低頻度のため Information
         Assert.Equal([LogLevel.Trace, LogLevel.Trace, LogLevel.Information], logger.Levels);
+    }
+
+    /// <summary>暗色テーマの切り替えがテーマ変更として記録されることを検証する。</summary>
+    [Fact]
+    internal void IsDarkTheme_テーマの切り替えを記録する()
+    {
+        var logger = new RecordingLogger();
+        var original = ThumbnailLogMessage.Prefix;
+
+        try
+        {
+            using var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Test]" };
+            logger.Messages.Clear();
+            logger.Levels.Clear();
+
+            control.IsDarkTheme = true;
+            control.IsDarkTheme = true;
+        }
+        finally
+        {
+            ThumbnailLogMessage.Prefix = original;
+        }
+
+        Assert.Equal("[Test] テーマが変わりました: 暗色=True", Assert.Single(logger.Messages));
+        Assert.Equal(LogLevel.Debug, Assert.Single(logger.Levels));
     }
 
     /// <summary>画像の差し替えがログへ記録されることを検証する。</summary>
@@ -182,10 +207,10 @@ public class ThumbnailControlTests
     {
         using var control = new ThumbnailControl { ImageWidth = 100 };
         control.Add(null, "a");
-        var before = control.SlotBounds(0);
+        var before = control.GetSlotBounds(0);
 
         control.ClientToPixelScaling = 1.5;
-        var after = control.SlotBounds(0);
+        var after = control.GetSlotBounds(0);
 
         Assert.Equal(before.Width, after.Width, 3);
     }

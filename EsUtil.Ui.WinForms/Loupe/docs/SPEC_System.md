@@ -35,8 +35,8 @@
 | 言語 | C# 14 |
 | UI フレームワーク | Windows Forms（基底クラスは `System.Windows.Forms.Control`） |
 | 描画 | System.Drawing（GDI+。 描画実装 `LoupeGraphicsPainter` が `Graphics` へ描く） |
-| 依存パッケージ | `EsUtil.Feature.Loupe.Core` / `EsUtil.Platform.Core` / `Microsoft.Extensions.Logging.Abstractions` |
-| 参照しないパッケージ | `EsUtil.Platform.Core.Windows`（UI 層からは参照できないため、必要な画像変換を `Internal` へ複製する） |
+| 依存パッケージ | `EsUtil.Feature.Loupe.Core` / `EsUtil.Platform.Core` / `EsUtil.Ui.WinForms.Interop` / `Microsoft.Extensions.Logging.Abstractions` |
+| 参照しないパッケージ | `EsUtil.Platform.Core.Windows`（UI 層からは参照できない。 画像変換・幾何変換は `EsUtil.Ui.WinForms.Interop` を使う） |
 
 ## 3. アーキテクチャ
 
@@ -47,9 +47,10 @@
 ```text
 UI 層（Avalonia / MewUI / WinUI 3 / WinForms の実装）
   入力の受付・表示位置の決定・描画先の用意・描画計画の解決と描画
-    └──> EsUtil.Feature.Loupe.Core   どう描くか（描画計画の解決と外観の保持）
-           └──> EsUtil.Feature.Loupe.Core   何を描くか + 判断（状態・値・純粋計算・幾何）
-                  └──> EsUtil.Platform.Core（Es* 値型・DpiScaler・ICoordTransform）
+    ├──> EsUtil.Feature.Loupe.Core   どう描くか（描画計画の解決と外観の保持）
+    │      └──> EsUtil.Feature.Loupe.Core   何を描くか + 判断（状態・値・純粋計算・幾何）
+    │             └──> EsUtil.Platform.Core（Es* 値型・DpiScaler・ICoordTransform）
+    └──> EsUtil.Ui.WinForms.Interop（画像・幾何の変換。 `EsBitmapDrawingInterop` / `EsGeometryInterop`）
 ※ Core は Presenter / UI を参照しない（依存は UI → Presenter → Core の一方向）。
 ```
 
@@ -68,7 +69,7 @@ UI 版の間には依存がありません（互いを参照しません）。 �
 
 | 状況 | 挙動 |
 | --- | --- |
-| 描画中に拡大元が破棄された（`ObjectDisposedException`） | 画像の層を描かずに戻る（描画実装 `LoupeGraphicsPainter` が吸収する。 [例外処理規約.md](../../../.github/例外処理規約.md) §4「破棄済みソースの吸収は描画実装の責務」） |
+| 描画中に拡大元が破棄された（`ObjectDisposedException`） | 画像の層を描かずに戻る（描画実装 `LoupeGraphicsPainter` が吸収し、`[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした` を Debug で記録する。 [例外処理規約.md](../../../.github/例外処理規約.md) §4「破棄済みソースの吸収は描画実装の責務」） |
 | 描画で例外が発生した | 記録してアプリを継続する（`LoupeControl.OnPaint` が `BoundaryCatch` の判定で捕捉し、`[Loupe] 描画の更新で例外が発生` を出力する） |
 | 公開メソッドで内部の例外が発生した（`SetCoordTransform`） | 記録して呼び出し側へ伝搬する（`[Loupe] {Operation} で例外が発生`） |
 | 描画先または画像の引数が不正 | `ArgumentNullException` / `ArgumentOutOfRangeException` を送出する（描画実装の入口で検証する） |
@@ -82,11 +83,11 @@ UI 版の間には依存がありません（互いを参照しません）。 �
 | `LoupeControl` | 公開 | プロパティの受付と変更の記録、描画計画の解決（1 フレーム 1 回）、GDI+ による描画の起動、`Rendered` の通知、DPI への追従、`ResolveLayout` の転送、DIP ↔ 物理ピクセルの換算（`ToClientPixel` / `ToDipSize`） |
 | `LoupeGraphicsPainter` | 内部 | 描画計画を GDI+ へ写す（層の順序は計画に従う）。 拡大画像の切り出しの複製、十字線・枠線の塗り、ラベルの背景と文字の描画 |
 | `LoupeRenderedEventArgs` | 公開 | 描画完了の通知の引数（描画面と描画計画） |
-| `LoupeLogMessage` | 内部 | 本プロジェクトが所有する値（拡大元画像）の変更と描画の例外のログ定義 |
+| `LoupeLogMessage` | 内部 | 本プロジェクトが所有する値（拡大元画像）の変更・描画の例外・描画中の拡大元の破棄のログ定義 |
 | `DpiScaler.ResolveClientScale` | コア | クライアント領域（物理ピクセル）と DIP から実効倍率を解決する（コアが単一所有。 各 UI は複製しない） |
-| `EsBitmapDrawingInterop` | 内部 | コアの画像の指定領域を GDI+ のビットマップへ複製する |
-| `EsGeometryDrawingInterop` | 内部 | コアの幾何型を GDI+ の型へ変換する |
-| `DrawingLabelText` | 内部 | ラベルの文字の実寸測定と描画（測る API と描く API を同じ体裁設定にする） |
+| `EsBitmapDrawingInterop` | 参照（`EsUtil.Ui.WinForms.Interop`） | コアの画像の指定領域を GDI+ のビットマップへ複製する |
+| `EsGeometryInterop` | 参照（`EsUtil.Ui.WinForms.Interop`） | コアの幾何型を GDI+ の型へ変換する |
+| `GdiText` / `GdiFill` | 参照（`EsUtil.Ui.WinForms.Interop`） | ラベルの文字の実寸測定と描画（表示倍率を適用する。 測る API と描く API を同じ体裁設定にする）と背景の塗り |
 
 利用側から見た型とメンバーは [`SPEC_API.md`](SPEC_API.md) を参照してください。
 
@@ -98,6 +99,7 @@ classDiagram
 
     class LoupeControl {
         +EsReadOnlyBitmap Source
+        +Image? DisplaySource
         +EsPoint CenterPoint
         +LoupeOptions Options
         +LoupeAppearance Appearance
@@ -118,7 +120,7 @@ classDiagram
     note for LoupeControl "Rendered イベントと DrawPlanResolver を持つ"
 
     class LoupeRenderedEventArgs {
-        +Graphics Graphics
+        +Graphics Context
         +LoupeDrawPlan Content
     }
 
@@ -128,12 +130,11 @@ classDiagram
         -PaintMagnifiedImage(graphics, source, plan)
         -PaintRects(graphics, rects, color)
         -PaintLabels(graphics, plan)
-        -ClipToImage(source, cropRect, drawRect)
     }
 
-    class DrawingLabelText {
+    class GdiText {
         +Measure(text, fontSize, scaling) EsSize$
-        +Draw(graphics, text, fontSize, scaling, origin, color)$
+        +Draw(graphics, text, left, top, fontSize, color, scaling)$
     }
 
     class EsBitmapDrawingInterop {
@@ -146,16 +147,19 @@ classDiagram
         +Appearance LoupeAppearance
         +CenterPoint EsPoint?
         +ResolveDrawPlan(clientSize, measureText) LoupeDrawPlan
+        +GetDrawPlan(clientSize, measureText, transform) LoupeDrawPlan
+        +InvalidateDrawPlan() void
         +ResolveLayout(parentSize) LoupeLayout
     }
 
     LoupeControl --> LoupePresenter : 計画の解決
     LoupeControl ..> LoupeGraphicsPainter : 描画
-    LoupeControl ..> DrawingLabelText : 実寸の測定
+    LoupeControl ..> GdiText : 実寸の測定（変換ブリッジ）
     LoupeControl ..> DpiScaler : 倍率の解決（コア）
     LoupeControl ..> LoupeRenderedEventArgs : 通知
     LoupeGraphicsPainter ..> EsBitmapDrawingInterop : 切り出しの複製
-    LoupeGraphicsPainter ..> DrawingLabelText : 文字の描画
+    LoupeGraphicsPainter ..> GdiText : 文字の描画（変換ブリッジ）
+    LoupeGraphicsPainter ..> GdiFill : 背景の塗り（変換ブリッジ）
 ```
 
 ## 7. シーケンス図（描画）
@@ -173,7 +177,7 @@ sequenceDiagram
     Note over Control: フレームワークが WM_PAINT を送る
     Control->>Control: OnPaint
     Control->>Control: ResolveCurrentPlan
-    Control->>Presenter: ResolveDrawPlan(表示サイズ, 実寸測定)
+    Control->>Presenter: GetDrawPlan(表示サイズ, 実寸測定, 差し替え関数)
     Presenter-->>Control: LoupeDrawPlan（層の順序・矩形・ラベル）
     Control->>Painter: Paint(描画面, 画像, 計画)
     Painter-->>Control: （ペーストボード → 拡大画像 → 十字線 → 枠線 → ラベル）
@@ -199,7 +203,7 @@ sequenceDiagram
 | --- | --- |
 | 描画（`LoupeGraphicsPainter`） | `Bitmap` とその描画面で画素を検証する（層の順序・ペーストボード・拡大画像の切り出しと行幅・十字線・枠線・ラベル・描画面の状態の復帰・引数の検証） |
 | コントロール（`LoupeControl`） | **ハンドルを生成しない範囲**を検証する（既定値・安全域への補正・DIP ↔ 物理ピクセルの換算・表示レイアウトの解決・描画計画の解決と再解決の条件・ログ）。 描画はハンドル（ウィンドウ）を必要とするため対象外とする |
-| 内部ヘルパー | `EsBitmapDrawingInterop`（切り出しの複製）・`EsGeometryDrawingInterop`（幾何の変換）・`DrawingLabelText`（実寸と描画）を個別に検証する |
+| 変換ブリッジ | `EsBitmapDrawingInterop`（切り出しの複製）・`EsGeometryInterop`（幾何の変換）・`GdiText`（表示倍率付きの実寸と描画）を個別に検証する |
 | イベント引数・ログ定義 | 保持する値と出力書式を検証する（`NullLogger` と実ロガーの両方で生成コードの両パスを通す） |
 
 ## 10. 未実装・今後の対応
@@ -214,7 +218,8 @@ sequenceDiagram
 | レベル | 出力例 |
 | --- | --- |
 | Information | `[Loupe] 設定: Source 800x600 → null`（拡大元画像。 変化の判定は本プロジェクトのログ定義が行う） |
+| Debug | `[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした`（描画中の破棄との競合。 本プロジェクトのログ定義） |
 | Error | `[Loupe] 描画の更新で例外が発生`（描画の例外）/ `[Loupe] {Operation} で例外が発生`（公開メソッドの例外） |
-| Information / Debug / Trace | 設定（`Options`）・環境値（`ClientToPixelScaling`）・外観は Information、拡大元画像は Debug、拡大中心（`CenterPoint`）は Trace で、機能アセンブリのログ定義（コアと提示層で共有）が出力する |
+| Information / Trace | 設定（`Options`）・環境値（`ClientToPixelScaling`）・外観・拡大元画像（Source）は Information、拡大中心（`CenterPoint`）は Trace（Source は本 UI 層、設定・環境値・拡大中心はコア、外観は提示層のログ定義が出力する） |
 
 レベル・接頭辞・書式の規則は [ログ規約.md](../../../.github/ログ規約.md) に従います。

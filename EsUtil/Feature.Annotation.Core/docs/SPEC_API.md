@@ -41,7 +41,7 @@
 | メンバー | 説明 |
 | --- | --- |
 | `Presenter` | 描画計画を解決する提示層（アセンブリに 1 つ。 UI と共有する） |
-| `Logger` / `LogPrefix` | ログの出力先と接頭辞（コアと提示層で共有する。 既定 `[Annotation]`） |
+| `Logger` / `LogPrefix` | ログの出力先と接頭辞（コア・提示層・UI 層で共有する。 既定 `[Annotation]`） |
 | `CreateDocument(width, height, fileName)` | 注釈を持たない文書を作る |
 | `CreateFrame(document, bounds, defaults)` | 枠線の注釈を作る（文書へは追加しない。 矩形は画像の内側へ収める） |
 | `CreateBubble(document, bounds, text, defaults, tail)` | 吹き出しの注釈を作る（文書へは追加しない。 矩形としっぽを画像の内側へ収める） |
@@ -236,4 +236,4 @@
 | `SelectedTextStyle` / `SelectedTextMatches(match)` | 書式バーの表示値・押下状態 |
 
 - **`AnnotationEditChange` はビットフラグ**です（1 回の操作で文書と選択が同時に変わることがあるため、種類ごとに購読を作らない）。
-- **ログ**: 選択・本文の編集・本文の変更・書式の適用・注釈の削除・重なり順・履歴の移動を記録します。 コピー・切り取り・貼り付けは UI 層が `AnnotationLogMessage.LogTextOperation` で記録します（操作名・キャレット・選択・本文の先頭）。 毎フレームの描画計画の解決は記録しません。
+- **ログ**: 選択・本文の編集・本文の変更・書式の適用・注釈の削除・重なり順・履歴の移動を記録します。 コピー・切り取り・貼り付けは `StyledTextControl` が `TextLogMessage.LogTextOperation` で成功時に記録します（操作名・キャレット・選択・本文の先頭）。 注釈パネルの `Logger` と `LogPrefix` は本文コントロールへ伝播し、ログの経路を 1 つに揃えます。 毎フレームの描画計画の解決は記録しません。

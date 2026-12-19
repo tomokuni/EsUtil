@@ -45,6 +45,7 @@
 | 中間バッファ | **生成しない**。 画面のキャンバスへ直接描画する（Avalonia 版は `RenderTargetBitmap` を経由する） |
 | 描画サイズ | `Options.RequestedSize` × `ClientToPixelScaling`（物理ピクセル）。 表示サイズはキャンバスの大きさから導くため常に一致する（領域に合わせた縮小はしない） |
 | 拡大方式 | 最近傍（画素をそのまま拡大表示する） |
+| 表示用の射影 | 省略可能な `DisplaySource`（`IImage?`）。 渡すと切り出しの複製を作らずに描ける（寸法が一致するときだけ使う） |
 | DPI 追従 | `OnDpiChanged` で表示スケーリング係数を DPI から換算した値へ自動更新する（換算規則は `DpiScaler.ToScaling` が単一所有。 ホストの設定は不要） |
 | 連続再描画 | **無効**。 プロパティ変更時にのみ再描画する（静止画のため） |
 | 位置決め | **本コントロールは位置を持たない**。 ホストが `ResolveLayout`（コアの計算を委譲した公開メソッド）の結果で配置する |
@@ -134,11 +135,12 @@ if (layout.Position is { } position)
 
 ## 7. ログ
 
-`Logger` プロパティへ `ILogger` を設定すると、設定変更と描画の例外を出力します（既定は出力なし）。 書式は Avalonia 版と同一です。
+`Logger` プロパティへ `ILogger` を設定すると、設定変更・描画中の破棄（Debug）・描画の例外を出力します（既定は出力なし）。 書式は Avalonia 版と同一です。
 
 | レベル | 出力例 |
 | --- | --- |
 | Information | `[Loupe] 設定: ZoomLevel 4 → 8`（コアの設定。 Source は `[Loupe] 設定: Source ...`、外観は `[Loupe] 設定: ...`）/ `CenterPoint` / `RequestedSize` / `ClientToPixelScaling` / `ZoomLevel`。 変化判定（同一値・同一インスタンスなら出力しない）は出力する主体のログ定義（Source は本プロジェクトの `LoupeLogMessage`、外観は提示層の `LoupeLogMessage`、他はコアの `LoupeLogMessage`）が単一所有し、UI 層は同値判定を持たない。 設定の変更は変化した項目だけを出力する） |
+| Debug | `[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした`（描画中の破棄との競合。 画像の層は描かずに継続する） |
 | Error | `[Loupe] 描画の更新で例外が発生`（描画の例外。 アプリは継続する） |
 
 Avalonia 版の Trace ログ（再描画パイプライン）は持ちません（MewUI 版は中間ビットマップを作らず同期描画するため）。
@@ -149,7 +151,7 @@ Avalonia 版の Trace ログ（再描画パイプライン）は持ちません�
 
 本コントロールが対象外とする操作・機能は次のとおりです（制限の詳細は [`docs/SPEC_API.md`](docs/SPEC_API.md) を参照）。
 
-- **拡大元の画像**: コアの画像（`EsReadOnlyBitmap`）だけを受け取る（UI フレームワークのビットマップ型は受け付けない）。
+- **拡大元の画像**: コアの画像（`EsReadOnlyBitmap`）だけを受け取る（UI フレームワークのビットマップ型は受け付けない。 表示用の射影は `DisplaySource` へ渡せる）。
 - **ポインター入力**: 拡大中心はホストが決める（入力の購読はホストが行う）。
 - **印刷・画像の書き出し**: 持たない（`Rendered` で受け取る描画面へ描いた結果をホストが保存する）。
 

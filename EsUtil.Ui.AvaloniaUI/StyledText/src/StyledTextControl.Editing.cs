@@ -1,7 +1,5 @@
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Input.Platform;
 using Avalonia.Threading;
 using EsUtil.Feature.StyledText.Logging;
 using EsUtil.Platform.Core.Geometry;
@@ -18,11 +16,16 @@ namespace EsUtil.Ui.AvaloniaUI.StyledText;
 /// </remarks>
 public sealed partial class StyledTextControl
 {
-    /// <summary>本文の値と編集の状態（規則は提示層が単一所有する）。</summary>
+    /// <summary>選択した文字と貼り付ける文字列を読み書きする Windows のクリップボード。</summary>
+    private static readonly EsUtil.Platform.Core.Native.Win.WinClipboard s_clipboard = new();
+    /// <summary>本文の値と編集の状態（規則は機能アセンブリの Core が単一所有する）。</summary>
     private TextEditor _editor = new();
 
     /// <summary>ログの出力先（既定は何も出力しない）。</summary>
     private ILogger _log = NullLogger.Instance;
+
+    /// <summary>ログの接頭辞（編集器へ設定する値）。</summary>
+    private string? _logPrefix;
 
     /// <summary>本文の値と編集の状態を取得または設定する。</summary>
     /// <value>既定は本コントロールが作った実体。 ホストが既に編集器を持っている場合はその実体を設定する。</value>
@@ -46,6 +49,7 @@ public sealed partial class StyledTextControl
 
             _editor = value;
             _editor.Logger = _log;
+            _editor.LogPrefix = _logPrefix;
 
             // **本文のプロパティも共有した実体へ揃える**: 表示は本文のプロパティから読むため、
             // 揃えないと編集器の本文と画面の本文が食い違う。
@@ -72,8 +76,12 @@ public sealed partial class StyledTextControl
     /// <value>接頭辞（例: <c>[StyledText]</c>）。 null または空白を設定すると既定値へ戻す。</value>
     public string? LogPrefix
     {
-        get => _editor.LogPrefix;
-        set => _editor.LogPrefix = value;
+        get => _logPrefix ?? _editor.LogPrefix;
+        set
+        {
+            _logPrefix = value;
+            _editor.LogPrefix = value;
+        }
     }
 
     /// <summary>IME の変換中の文字列を取得または設定する（本文へは入れない）。</summary>
@@ -92,6 +100,14 @@ public sealed partial class StyledTextControl
     /// 重ねるとき、本コントロールがフォーカスや編集状態を持つとキーと IME の宛先が変わってしまう。
     /// </remarks>
     public bool IsInputEnabled { get; set; } = true;
+
+    /// <summary>キーと IME の宛先が本コントロールにあるかどうかを取得する。</summary>
+    /// <value>本コントロールにフォーカスがある場合は <see langword="true"/>。</value>
+    /// <remarks>
+    /// 編集中のフォーカスが別の要素（WinUI 3 版の IME の受け口など）へ移る UI でも、
+    /// ホストが同じ判断（フォーカスを戻すかどうか）に使える入口である。
+    /// </remarks>
+    public bool HasInputFocus => IsFocused;
 
     /// <summary>編集中に書式バーを自動で表示するかどうかを取得または設定する。</summary>
     /// <value>自動で表示する場合は <see langword="true"/>（既定）。 ホストが独自にバーを出す場合は <see langword="false"/>。</value>
@@ -281,51 +297,70 @@ public sealed partial class StyledTextControl
     /// <returns>コピーの非同期処理。</returns>
     public async Task CopyAsync()
     {
+        _ = await TryCopyAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>選択中の文字列をクリップボードへコピーし、成功判定を返す。</summary>
+    /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> TryCopyAsync()
+    {
         var text = GetSelectedText();
         if (text.Length == 0)
         {
-            return;
+            return false;
         }
 
-        if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+        var caret = CaretIndex;
+        var selectionStart = SelectionStart;
+        var selectionLength = SelectionLength;
+        var wrote = await _editor.TryCopyAsync(
+            selectedText => Task.Run(() => s_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
+        if (wrote)
         {
-            await clipboard.SetTextAsync(text);
-            _log.LogTextOperation("コピー", CaretIndex, SelectionStart, SelectionLength, text);
+            _log.LogTextOperation("コピー", caret, selectionStart, selectionLength, text);
         }
+
+        return wrote;
     }
 
     /// <summary>選択中の文字列を切り取る。</summary>
     /// <returns>切り取りの非同期処理。</returns>
     public async Task CutAsync()
     {
+        _ = await TryCutAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>選択中の文字列を切り取り、成功判定を返す。</summary>
+    /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> TryCutAsync()
+    {
         var text = GetSelectedText();
         if (text.Length == 0)
         {
-            return;
+            return false;
         }
 
         var caret = CaretIndex;
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
-        if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+        var cut = await _editor.TryCutAsync(
+            selectedText => Task.Run(() => s_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
+        if (cut)
         {
-            await clipboard.SetTextAsync(text);
+            _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text);
         }
 
-        ReplaceSelection(string.Empty);
-        _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text);
+        return cut;
     }
 
     /// <summary>クリップボードの文字列を挿入する。</summary>
     /// <returns>挿入した文字列（貼り付ける文字列が無い場合は <see langword="null"/>）。</returns>
     public async Task<string?> PasteAsync()
     {
-        if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
+        var text = await Task.Run(() =>
         {
-            return null;
-        }
-
-        var text = await clipboard.TryGetTextAsync();
+            return s_clipboard.TryReadText(out var value) ? value : null;
+        }).ConfigureAwait(true);
         if (string.IsNullOrEmpty(text))
         {
             return null;

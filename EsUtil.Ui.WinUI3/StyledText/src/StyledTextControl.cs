@@ -1,5 +1,6 @@
 using EsUtil.Feature.StyledText.Logging;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Native.Win;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.UI.Xaml;
@@ -17,7 +18,7 @@ namespace EsUtil.Ui.WinUI3.StyledText;
 /// <b>表示と編集を分けない</b>: 入力欄を重ねる方法では、書式（run 単位の色・太字）が反映されず、
 /// 書式バーを操作するたびにフォーカスと選択が外れる。 本コントロールは本文を <see cref="TextBlock"/> として
 /// 並べ、キー入力のたびに本文を書き換える。<br/>
-/// <b>規則は提示層が単一所有する</b>: 本文の値とキャレット・選択・書式の適用は <see cref="TextEditor"/>（状態は <see cref="TextEditState"/>）、
+/// <b>規則は機能アセンブリの Core が単一所有する</b>: 本文の値とキャレット・選択・書式の適用は <see cref="TextEditor"/>（状態は <see cref="TextEditState"/>）、
 /// キーの割り当ては <see cref="TextEditKeyMap"/>、折り返しと行の配置は <see cref="TextLayout"/> が決める。<br/>
 /// <b>座標は元画像ピクセル</b>である: <see cref="SourceToClientScaling"/> で画面の DIP へ写す。
 /// </remarks>
@@ -30,11 +31,17 @@ public sealed partial class StyledTextControl : Canvas
     /// <summary>キャレットの点滅を進めるタイマー（編集中だけ動かす）。</summary>
     private readonly DispatcherTimer _caretTimer;
 
-    /// <summary>本文の値と編集の状態（規則は提示層が単一所有する）。</summary>
+    /// <summary>本文の値と編集の状態（規則は機能アセンブリの Core が単一所有する）。</summary>
     private TextEditor _editor = new();
+
+    /// <summary>選択した文字と貼り付ける文字列を読み書きする Windows のクリップボード。</summary>
+    private readonly WinClipboard _clipboard = new();
 
     /// <summary>ログの出力先（既定は何も出力しない）。</summary>
     private ILogger _log = NullLogger.Instance;
+
+    /// <summary>ログの接頭辞（編集器へ設定する値）。</summary>
+    private string? _logPrefix;
 
     /// <summary>キャレットの点滅を始めた時刻。</summary>
     private DateTimeOffset _caretBlinkStart = DateTimeOffset.UtcNow;
@@ -115,6 +122,7 @@ public sealed partial class StyledTextControl : Canvas
 
             _editor = value;
             _editor.Logger = _log;
+            _editor.LogPrefix = _logPrefix;
             Redraw();
         }
     }
@@ -137,8 +145,12 @@ public sealed partial class StyledTextControl : Canvas
     /// <value>接頭辞（例: <c>[StyledText]</c>）。 null または空白を設定すると既定値へ戻す。</value>
     public string? LogPrefix
     {
-        get => _editor.LogPrefix;
-        set => _editor.LogPrefix = value;
+        get => _logPrefix ?? _editor.LogPrefix;
+        set
+        {
+            _logPrefix = value;
+            _editor.LogPrefix = value;
+        }
     }
 
     /// <summary>IME の変換中の文字列を取得または設定する（本文へは入れない）。</summary>
@@ -572,51 +584,70 @@ public sealed partial class StyledTextControl : Canvas
     /// <returns>コピーの非同期処理。</returns>
     public async Task CopyAsync()
     {
+        _ = await TryCopyAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>選択中の文字列をクリップボードへコピーし、成功判定を返す。</summary>
+    /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> TryCopyAsync()
+    {
         var text = GetSelectedText();
         if (text.Length == 0)
         {
-            return;
+            return false;
         }
 
-        var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
-        package.SetText(text);
-        Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
-        _log.LogTextOperation("コピー", CaretIndex, SelectionStart, SelectionLength, text);
-        await Task.CompletedTask;
+        var caret = CaretIndex;
+        var selectionStart = SelectionStart;
+        var selectionLength = SelectionLength;
+        var wrote = await _editor.TryCopyAsync(
+            selectedText => Task.Run(() => _clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
+        if (wrote)
+        {
+            _log.LogTextOperation("コピー", caret, selectionStart, selectionLength, text);
+        }
+
+        return wrote;
     }
 
     /// <summary>選択中の文字列を切り取る。</summary>
     /// <returns>切り取りの非同期処理。</returns>
     public async Task CutAsync()
     {
+        _ = await TryCutAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>選択中の文字列を切り取り、成功判定を返す。</summary>
+    /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
+    public async Task<bool> TryCutAsync()
+    {
         var text = GetSelectedText();
         if (text.Length == 0)
         {
-            return;
+            return false;
         }
 
         var caret = CaretIndex;
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
-        var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
-        package.SetText(text);
-        Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
-        ReplaceSelection(string.Empty);
-        _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text);
-        await Task.CompletedTask;
+        var cut = await _editor.TryCutAsync(
+            selectedText => Task.Run(() => _clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
+        if (cut)
+        {
+            _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text);
+        }
+
+        return cut;
     }
 
     /// <summary>クリップボードの文字列を挿入する。</summary>
     /// <returns>挿入した文字列（貼り付ける文字列が無い場合は <see langword="null"/>）。</returns>
     public async Task<string?> PasteAsync()
     {
-        var data = Windows.ApplicationModel.DataTransfer.Clipboard.GetContent();
-        if (!data.Contains(Windows.ApplicationModel.DataTransfer.StandardDataFormats.Text))
+        var text = await Task.Run(() =>
         {
-            return null;
-        }
-
-        var text = await data.GetTextAsync();
+            return _clipboard.TryReadText(out var value) ? value : null;
+        }).ConfigureAwait(true);
         if (string.IsNullOrEmpty(text))
         {
             return null;
@@ -720,7 +751,7 @@ public sealed partial class StyledTextControl : Canvas
     /// <summary>本文・選択範囲・キャレットの要素だけを消す（IME の受け口は残す）。</summary>
     /// <remarks>
     /// <b>受け口を消してはいけない</b>: 子をすべて消すと入力の受け口も木から外れてフォーカスが
-    /// 外れ、変換が始まらなくなる（実測。 ローマ字が変換されず ASCII のまま本文へ入る）。
+    /// 外れ、変換が始まらなくなる（ローマ字が変換されず ASCII のまま本文へ入る）。
     /// 受け口は作り直さずに残し、描画の要素だけを消す。
     /// </remarks>
     private void RemoveVisualChildren()
@@ -977,7 +1008,7 @@ public sealed partial class StyledTextControl : Canvas
         SetCaretFromPoint(ToSource(e.GetCurrentPoint(this).Position), (CurrentModifiers() & TextEditModifiers.Shift) != 0);
 
         // **フォーカスは IME の受け口へ残す**: 本コントロールがフォーカスを取ると IME の宛先が
-        // 無くなり、変換が始まらない（実測。 ローマ字が ASCII のまま本文へ入る）。
+        // 無くなり、変換が始まらない（ローマ字が ASCII のまま本文へ入る）。
         // キーは受け口の KeyDown から本文へ転送するため、フォーカスを本コントロールへ戻す必要はない。
         FocusImeSink();
         CapturePointer(e.Pointer);

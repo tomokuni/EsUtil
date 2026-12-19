@@ -33,7 +33,7 @@ WinUI 3 版のサムネイル一覧コントロールの構造・依存・設計
 | 言語 / フレームワーク | C# / .NET 10（`net10.0-windows10.0.17763.0`） |
 | UI フレームワーク | WinUI 3（Windows App SDK。 `Grid` / `ScrollViewer` / `Panel`） |
 | 表示 | XAML の要素（`Rectangle` / `Image`） |
-| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `Microsoft.WindowsAppSDK` |
+| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `EsUtil.Ui.WinUI3.Interop` / `Microsoft.WindowsAppSDK` |
 | テスト | xUnit v3 + MTP（`EsUtil.Ui.WinUI3.Thumbnail.Tests`。 ログ定義と影の描画手順を検証する。 コントロールは XAML の初期化を必要とするため配布物の起動で確認する） |
 
 ## 3. アーキテクチャ
@@ -54,7 +54,7 @@ flowchart TD
 ```
 
 - **依存は一方向**です（コアも提示層も WinUI 3 を知りません）。
-- **本体プロジェクトは `ProjectReference` を持ちません**（ローカル フィードのパッケージを参照します）。
+- **本体プロジェクトは同一リポジトリのプロジェクトを `ProjectReference` で参照します**（`EsUtil/Feature.Thumbnail.Core` / `EsUtil/Platform.Core` / `EsUtil.Ui.WinUI3/Interop`）。
 
 ### 3.2 責務の分担
 
@@ -119,7 +119,7 @@ classDiagram
         +ItemCount int
         +SelectedIndex int
         +VisibleRange ThumbnailRange
-        +SlotBounds(index) EsRect
+        +GetSlotBounds(index) EsRect
         +ClearItems()
         +Add(image, caption, toolTip, tag) int
         +SetImage(index, image)
@@ -184,6 +184,6 @@ sequenceDiagram
 - **コアの画像を保持しない**: コントロールは画像の所有権を持ちません（`ClearItems` でも解放しません）。
 - **子の座標はそのまま使う**: 折り返し・行の高さはコアが決めます（XAML のレイアウトに任せません）。
 - **見た目の適用は計測フェーズで行う**: 配置フェーズで子の計測を無効化すると `LayoutCycleException` になります。 `ApplyState` は `ThumbnailCanvas.MeasureOverride` で計測の前に呼びます。
-- **`ImageWidth` の変更は `RefreshLayout()` を呼ぶ**: `Options` / `Appearance` は setter が配置を解き直すため自動で反映されます。
+- **`ImageWidth` の変更も自動で反映する**: `Options` / `Appearance` / `ImageWidth` はいずれも setter が配置を解き直します。
 - **明暗はフレームワークのテーマから読む**: `ActualTheme` を描画のたびに読み、`ActualThemeChanged` で `RefreshLayout()` を呼びます（ホストの指定は不要）。
-- **ログ**: 画像と項目数の変更は本コントロールが記録します（`Logger` / `LogPrefix`。 設定・外観の変更は提示層、選択の変更はコアが記録するため、本コントロールは重複して出力しません）。
+- **ログ**: 画像・項目数・テーマの変更は本コントロールが記録します（`Logger` / `LogPrefix`。 設定・外観の変更は提示層、選択の変更はコアが記録するため、本コントロールは重複して出力しません）。 テキストエンジンを使えず文字計測を近似へ切り替えた場合は、最初の 1 回だけ Warning で記録します。

@@ -34,7 +34,7 @@
 
 ## 1. 概要
 
-選択矩形の状態機械・入力の解釈・描画計画の解決は UI 非依存の層（`EsUtil.Feature.Marquee.Core` / `EsUtil.Feature.Marquee.Core`）が
+選択矩形の状態機械・入力の解釈・描画計画の解決は UI 非依存の層（`EsUtil.Feature.Marquee.Core`）が
 単一所有し、本コントロールは **入力の受付・効果の適用・通知の転送・描画** だけを行います。
 そのため、他の UI 版（`EsUtil.Ui.AvaloniaUI.Marquee` / `EsUtil.Ui.MewUI.Marquee` / `EsUtil.Ui.WinForms.Marquee`）と同じ操作感・同じ計算結果になります。
 
@@ -51,7 +51,7 @@
 - **入力の内蔵**: 左ドラッグでの新規選択・ハンドルのリサイズ/移動、矢印キーによる nudge（1 対象ピクセル単位の微調整）、Escape/Enter、左ダブルクリックを扱います。
 - **ポインター キャプチャ**: ドラッグ中はポインターをキャプチャするため、コントロールの外へ移動しても選択を続けられます。
 - **外観と描画計画の 2 つの入口**: 色・太さ・表示可否は `Appearance`、矩形の並びで表せる装飾とラベルの文言・位置は `DrawPlanResolver` で差し替えられます（派生は不要です）。
-- **ログの注入**: `Logger` へ `ILogger` を設定すると、コントロール内部（コア・提示層）の判断と例外を確認できます（接頭辞の既定は `[Marquee]`）。
+- **ログの注入**: `Logger` へ `ILogger` を設定すると、コントロール内部（コア・提示層）の判断と、本 UI 層が記録する例外・文字計測のフォールバックを確認できます（接頭辞の既定は `[Marquee]`）。
 - **コア型のイベント引数**: イベントの座標は UI 非依存のコア型（`EsPoint` / `EsRect`）で公開します（境界変換が不要です）。
 
 ---
@@ -83,7 +83,6 @@
 <PropertyGroup>
   <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
   <UseWinUI>true</UseWinUI>
-  <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
 </PropertyGroup>
 
 <ItemGroup>
@@ -169,7 +168,7 @@ MarqueeControl は 3 つの座標系を使い分けます。
 | 項目 | Avalonia UI 版 | MewUI 版 | WinUI 3 版 | WinForms 版 |
 | --- | --- | --- | --- | --- |
 | 描画 API | Skia（`DrawingContext`） | Skia（`IGraphicsContext`） | XAML の要素（`Rectangle`） | GDI+（`Graphics`） |
-| イベント引数の座標 | `Point` / `Rect`（Avalonia の型） | `EsPoint` / `EsRect`（コアの型） | `EsPoint` / `EsRect`（コアの型） | `EsPoint` / `EsRect`（コアの型） |
+| イベント引数の座標 | `EsPoint` / `EsRect`（コアの型） | 同左 | 同左 | 同左 |
 | マウスダウン・アップのイベント | 公開しない | 同左 | 同左 | 同左 |
 | ホイール操作 | 扱わない（ホストが購読する） | 同左 | 同左 | 同左 |
 | 矢印キーによる nudge | フォーカスに依存しない（`TopLevel` を購読） | フォーカスが必要 | フォーカスが必要 | フォーカスが必要（`IsInputKey` で入力キーにする） |
@@ -189,19 +188,21 @@ MarqueeControl は 3 つの座標系を使い分けます。
 | 矩形の並びで表せる装飾（破線・ガイド線等）とラベルの文言・位置を差し替える | `DrawPlanResolver`（同じ入力に同じ出力を返す純粋関数） |
 | 矩形で表せない描画（円・斜線等）を加える | `Appearance` の `Show*` を `false` にして `Rendered` の `AddRect` で加える |
 
-ラベルはコントロールが最後に置くため、`Rendered` でホストが描いた内容はラベルより背面に置かれます。
+ラベルはコントロールが最後に置くため、`Rendered` でホストが追加した矩形と文字はラベルより背面に置かれます。
 見本（外観と描画計画の差し替え）はサンプルの `sample/Presentation/GuideMarqueePlan` が参照実装です。
 
 ---
 
 ## 10. ログ
 
-`Logger` へ `ILogger` を設定すると、コントロール内部のログ（設定の変更・入力の判断・環境値）と、本コントロールが集約した例外が出力されます。
+`Logger` へ `ILogger` を設定すると、コントロール内部のログ（設定の変更・入力の判断・環境値）と、本コントロールが記録する例外（描画の更新・公開操作）・文字計測のフォールバックが出力されます。
 
 | 項目 | 内容 |
 | --- | --- |
 | 接頭辞 | `LogPrefix` で集約（既定 `[Marquee]`。 `null`/空白を設定すると既定へ戻ります） |
 | 例外の記録 | 公開ファサードの操作（`SetCoordTransform` 等）で発生した例外を `Error` で記録し、呼び出し側へ再スローします |
+| 描画の例外 | 描画の更新で発生した例外（`[Marquee] 描画の更新で例外が発生`）を `Error` で記録し、描画を打ち切って継続します |
+| 文字計測のフォールバック | テキストエンジンを使えず近似へ切り替えたとき（`[Marquee] 文字の実寸を測れませんでした: 文字数=… 近似値を使います`。 最初の 1 回だけ）を `Warning` で記録します |
 | 出力先の保持 | 提示層・コアが単一所有します（本コントロールは委譲するだけです） |
 
 ログ基盤（ファイル出力・レベル制御・保持期間）はホスト アプリケーションが所有します。
@@ -250,7 +251,7 @@ EsUtil.Ui.WinUI3/Marquee/
 │   ├── MarqueeControl.cs                     # 公開 API とイベント
 │   ├── MarqueeControl.Input.cs               # ポインター・キーボード入力の解釈
 │   ├── MarqueeControl.Visual.cs              # 描画計画の解決と描画層への反映
-│   ├── Internal/                             # 描画層・ダブルクリック判定・Win32 照会
+│   ├── Internal/                             # 描画層（要素への反映）と図形の計画
 │   ├── MarqueePointEventArgs.cs / SelectionRectEventArgs.cs / MarqueeRenderedEventArgs.cs
 │   └── Logging/MarqueeLogMessage.cs
 ├── docs/                                     # SPEC_API.md / SPEC_System.md

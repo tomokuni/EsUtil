@@ -23,7 +23,7 @@ UI フレームワーク非依存の共通基盤の型を提供するライブ�
 
 | 項目 | 内容 |
 | --- | --- |
-| 目的 | UI フレームワークに依存していた型（キーと入力・幾何・座標変換・画像・OS サービス抽象）を 1 箇所へ集約し、複数の UI 実装が同じ型と計算結果を共有できるようにする |
+| 目的 | UI フレームワーク非依存の型（キーと入力・幾何・座標変換・画像・OS サービス抽象）を 1 箇所へ集約し、複数の UI 実装が同じ型と計算結果を共有できるようにする |
 | 提供形態 | クラスライブラリ（`EsUtil.Platform.Core.dll`） |
 | 想定利用者 | UI 実装・コントロールの層・上位のアプリ（OS サービスの Windows 実装はホストが生成して注入する） |
 | 汎用性 | 特定のアプリ・UI に依存しない（このソリューション以外でもそのまま使える型だけを置く。 `Native/` 配下だけが例外） |
@@ -84,7 +84,7 @@ graph LR
 | `EsUtil/Platform.Core/src/Native/Win/WinDialogService.cs` | `IDialogService` の Windows 実装（タスク ダイアログとメッセージ ボックスを 1 つの入口にまとめる） |
 | `EsUtil/Platform.Core/src/Native/Win/WinUserPreferenceService.cs` | `IUserPreferenceService` の Windows 実装（ダブルクリックと見なす時間の照会） |
 | `EsUtil/Platform.Core/src/Native/Win/WinProcessDpi.cs` | プロセスの DPI 対応（Per-Monitor V2。 UI フレームワークを持たないホスト向け） |
-| `EsUtil/Platform.Core/src/Native/Win/WinClipboard.cs` | `IClipboardService` の Windows 実装（DIB の読み取りとテキストの読み書き、変更の検出。 開く・ロック・解放の順序を単一所有し、解放漏れを作らない） |
+| `EsUtil/Platform.Core/src/Native/Win/WinClipboard.cs` | `IClipboardService` の Windows 実装（DIB の読み書きとテキストの読み書き、変更の検出。 開く・ロック・解放の順序を単一所有し、解放漏れを作らない） |
 | `EsUtil/Platform.Core/src/Native/Win/WinVirtualKey.cs` | `EsKey` → Win32 仮想キーコードの変換表（`RegisterHotKey` に渡す値。 対応表に無いキーは 0） |
 | `EsUtil/Platform.Core/src/Native/ElementFinderResults.cs` | 要素検出の結果（`readonly record struct`） |
 | `EsUtil/Platform.Core/src/NativeMethods.txt` / `NativeMethods.json` | **CsWin32 が生成する Win32 API・定数の唯一の一覧**と、その設定（**宣言を手で書かない**。 `allowMarshaling: false` で COM を構造体として生成する） |
@@ -100,6 +100,8 @@ graph LR
 | `EsUtil/Platform.Core/src/Caching/CapacityLimitedCache.cs` | 生成にコストがかかる値をキー単位で共有する容量制限付きのキャッシュ（4 つの UI 版とコントロールが使う。 **各コントロールの `Internal/` に複製を置かない**。 破棄できる値は容量超過・`Clear` で破棄する） |
 | `EsUtil/Platform.Core/src/Svg/SvgIconSource.cs` ほか `src/Svg/` | SVG アイコンの読み込み元（埋め込みリソース・フォルダー・テキスト）と解析（`XDocument`）、パス データの解析、図形の画素への展開 |
 | `EsUtil/Platform.Core/src/Imaging/EsImageFileExtensions.cs` | 一覧に並べる画像ファイルの拡張子の判定（保存できる形式より広い） |
+| `EsUtil/Platform.Core/src/Imaging/EsImageDrawMath.cs` | 画像の配置と切り出しの純粋計算（`ComputeDestination` / `ClipToImage` / `IsSameSize`） |
+| `EsUtil/Platform.Core/src/Imaging/EsImageMagnifierSampler.cs` | 拡大画像（ルーペの 1 面）を最近傍で切り出す画素計算（`Sample`） |
 | `EsUtil/Platform.Core/src/Coord/ScrollMath.cs` | スクロール範囲・ビューポートサイズの純粋計算とホイール 1 段のスクロール量（`WheelScrollUnit`） |
 | `EsUtil/Platform.Core/src/Coord/DpiScaler.cs` | DIP 値を物理ピクセルへ変換する純粋計算（DPI 基準値・DPI → スケーリング・ポイント換算 `ToPoint`・描画面の実測からの係数解決 `ResolveClientScale` を含む） |
 | `EsUtil/Platform.Core/src/Coord/CoordTransformExtensions.cs` | 座標変換ポート未設定（null）を等価変換として解決する |
@@ -112,6 +114,9 @@ graph LR
 | `EsUtil/Platform.Core/src/Geometry/EsPointInt.cs` | UI フレームワーク非依存の整数座標（`EsPoint` の整数版。 丸めは `FromEsPoint` が単一所有する） |
 | `EsUtil/Platform.Core/src/Geometry/EsSizeInt.cs` | UI フレームワーク非依存の整数サイズ（`EsSize` の整数版。 `IsEmpty`（0 以下）と `FromEsSize`、表示用の `ToSizeText`） |
 | `EsUtil/Platform.Core/src/Geometry/EsRectIntJsonConverter.cs` | `EsRectInt` の JSON の保存形式（`X` / `Y` / `Width` / `Height` のみ。 未知のプロパティは無視し、欠落は 0）の単一所有者 |
+| `EsUtil/Platform.Core/src/Geometry/EsPointJsonConverter.cs` | `EsPoint` の JSON の保存形式（`X` / `Y` のみ。 未知のプロパティは無視し、欠落は 0） |
+| `EsUtil/Platform.Core/src/Geometry/EsRectJsonConverter.cs` | `EsRect` の JSON の保存形式（`X` / `Y` / `Width` / `Height` のみ。 未知のプロパティは無視し、欠落は 0） |
+| `EsUtil/Platform.Core/src/Imaging/DrawingColorJsonConverter.cs` | `DrawingColor` の JSON の保存形式（`#AARRGGBB`。 解釈できない場合は透明） |
 | `EsUtil/Platform.Core/src/Input/HotKeyParser.cs` | ホットキーの文字列（`"Ctrl + Shift + Q"`）の解釈（修飾キー 1 つ以上・キー名は `EnumCanonical` で解決） |
 | `EsUtil/Platform.Core/src/Input/DoubleClickTracker.cs` | 続けて押された位置と時刻からダブルクリックを判定する（500 ms・4 DIP。 クリック回数を返さない UI が同じ規則を書き写さない） |
 | `EsUtil/Platform.Core/src/Window/EsWindowPlacementMath.cs` | ウィンドウ配置の規則と換算（復元可否・はみ出しの補正・枠の差し引き・DIP ⇔ 画面物理ピクセル）。 **OS を呼ばない** |
@@ -143,7 +148,7 @@ graph LR
 
 ## 5. 例外処理ポリシー
 
-本プロジェクトは値型・列挙型と純粋計算で構成されます。 例外はコアの画像の引数検証（`ArgumentOutOfRangeException`）と破棄後アクセス（`ObjectDisposedException`）のみです。
+本プロジェクトは値型・列挙型と純粋計算で構成されます。 例外はコアの画像の引数検証（`ArgumentNullException` / `ArgumentOutOfRangeException` / `ArgumentException`）と破棄後アクセス（`ObjectDisposedException`）のみです。
 
 ## 6. ログ出力ポリシー
 
@@ -154,7 +159,7 @@ graph LR
 | 失敗の種類 | 表し方 | 例 |
 | --- | --- | --- |
 | OS 操作の失敗（回復できない） | `Win32Exception` を投げる（日本語のメッセージに**操作と対象**を含める） | `WinCaptureService.CaptureArea` / `WinWindowService.SetBounds` / `WinGlobalHotKeyService.Initialize` |
-| 能力の有無・正常な入力の変種 | `bool` の戻り値 | `WinWindowService.SetCaptureExclusion`（Windows 10 バージョン 2004（ビルド 19041）未満）/ `WinGlobalHotKeyService.RegisterAll`（他のアプリとの競合）/ `ICursorService.TryGetCursorScreenPoint` / `WindowsGraphicsCaptureSupport`（撮影方式を使えるか） |
+| 能力の有無・正常な入力の変種 | `bool` の戻り値 | `WinWindowService.TrySetCaptureExclusion`（Windows 10 バージョン 2004（ビルド 19041）未満）/ `WinGlobalHotKeyService.RegisterAll`（他のアプリとの競合）/ `ICursorService.TryGetCursorScreenPoint` / `WindowsGraphicsCaptureSupport`（撮影方式を使えるか） |
 | 該当なし | 空の結果 | `WinElementFinder`（見つからない） |
 | 撮影方式が使えない（回復できる） | **他の方式へ委譲する** | `WinGraphicsCaptureService`（GDI へ委譲） |
 | 取得できない（撮影の前提が欠ける） | `null` | `CaptureVirtualScreen`（モニターを列挙できない。 GDI / WGC とも同じ） |

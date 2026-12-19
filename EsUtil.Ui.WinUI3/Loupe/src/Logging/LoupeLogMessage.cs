@@ -7,7 +7,7 @@ namespace EsUtil.Ui.WinUI3.Loupe.Logging;
 /// <remarks>
 /// <b>本プロジェクトが単一所有する理由</b>: 拡大元画像（<see cref="LoupeControl.Source"/>）はコントロール固有の概念である<br/>
 /// （コアのファサード <c>LoupeCore</c> は画像を保持せず、描画のたびに引数で受け取る）。<br/>
-/// したがって「画像が差し替わった」ことを知っているのは画像を所有する UI 層だけであり、記録も同じ層が担う。<br/>
+/// したがって「画像が差し替わった」こと、テキストエンジンを使えず文字計測を近似へ切り替えたこと（<c>LogMeasureFallback</c>）、描画の例外（<c>LogUpdateError</c>）を知っているのは画像を所有する UI 層だけであり、記録も同じ層が担う。<br/>
 /// 他の UI 版は別アセンブリのため定義を共有できない（接頭辞だけを揃える）。<br/>
 /// ログ基盤（ファイル出力・レベル制御）はホストアプリケーションが所有する（本クラスは定義のみ）。<br/>
 /// 各メソッドは <see cref="ILogger"/> の拡張メソッド（<c>this ILogger</c> 第一引数）として定義し、呼び出し側では logger 引数を省略する。
@@ -143,4 +143,21 @@ internal static partial class LoupeLogMessage
     /// </remarks>
     public static void LogUpdateError(this ILogger logger, Exception exception)
         => logger.LogUpdateErrorCore(Prefix, exception);
+
+    /// <summary>文字の実寸をテキストエンジンで測れず、近似値へ切り替えたことを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Prefix] 文字の実寸を測れませんでした: 文字数=… 近似値を使います</c>（例外スタックトレース付き）</remarks>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="exception">発生した例外。</param>
+    /// <param name="length">測ろうとした文字数。</param>
+    [LoggerMessage(LogLevel.Warning, "{Prefix:l} 文字の実寸を測れませんでした: 文字数={Length} 近似値を使います")]
+    private static partial void LogMeasureFallbackCore(this ILogger logger, string prefix, Exception exception, int length);
+
+    /// <summary>文字の実寸をテキストエンジンで測れず、近似値へ切り替えたことを記録する。</summary>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="exception">発生した例外。</param>
+    /// <param name="length">測ろうとした文字数。</param>
+    /// <remarks>近似への切り替えは最初の 1 回だけ通知される（呼び出し側は通知されたときだけ記録する）。</remarks>
+    internal static void LogMeasureFallback(this ILogger logger, Exception exception, int length)
+        => logger.LogMeasureFallbackCore(Prefix, exception, length);
 }

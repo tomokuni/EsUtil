@@ -27,8 +27,7 @@ public sealed record RapidOcrOptions
     /// <summary>検出へ渡す画像の長辺の上限（ピクセル）を取得する。</summary>
     /// <value>既定は <c>1280</c>。</value>
     /// <remarks>
-    /// <b>大きい画像ほど効く</b>（実測 2026/12/02: 4K の画面で 960 は 88〜89%、1280 は 95%。 1080p と 1440p では
-    /// 差なし）。 推論の時間は 4K で約 0.3 秒増える（0.86 秒 → 1.15 秒）。
+    /// <b>大きい画像ほど検出の余地が広がる</b>ため、上限を超える画像は縮小して推論へ渡す。
     /// </remarks>
     public int DetectionInputLimit { get; init; } = 1280;
 

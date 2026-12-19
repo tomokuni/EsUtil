@@ -109,6 +109,12 @@
         "resolved": "10.0.0",
         "contentHash": "inRnbpCS0nwO/RuoZIAqxQUuyjaknOOnCEZB55KSMMjRhl0RQDttSmLSGsUJN3RQ3ocf5NDLFd2mOQViHqMK5w=="
       },
+      "esutil.feature.colorselector.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.14.0, )"
+        }
+      },
       "esutil.platform.core": {
         "type": "Project"
       },
@@ -117,8 +123,17 @@
         "dependencies": {
           "Avalonia": "[12.1.6, )",
           "Avalonia.Controls.ColorPicker": "[12.1.6, )",
-          "EsUtil.Platform.Core": "[0.13.3, )",
+          "EsUtil.Feature.ColorSelector.Core": "[0.14.0, )",
+          "EsUtil.Platform.Core": "[0.14.0, )",
+          "EsUtil.Ui.AvaloniaUI.Interop": "[0.14.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
+        }
+      },
+      "esutil.ui.avaloniaui.interop": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.1.6, )",
+          "EsUtil.Platform.Core": "[0.14.0, )"
         }
       },
       "Avalonia.Controls.ColorPicker": {

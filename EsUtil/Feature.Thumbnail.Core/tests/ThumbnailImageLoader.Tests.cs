@@ -1,6 +1,7 @@
 using System.Drawing;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core;
+using Microsoft.Extensions.Logging;
 using Xunit;
 
 namespace EsUtil.Feature.Thumbnail.Tests;
@@ -135,6 +136,22 @@ public class ThumbnailImageLoaderTests : IDisposable
         _files.Add(path);
 
         Assert.Null(ThumbnailImageLoader.Load(path, 100, Capacity));
+    }
+
+    [Fact]
+    internal void Load_読み込みに失敗したらWarningで記録する()
+    {
+        var path = CreateTempPath(".png");
+        File.WriteAllBytes(path, [1, 2, 3, 4, 5, 6, 7, 8]);
+        _files.Add(path);
+        var logger = new RecordingLogger();
+
+        var thumbnail = ThumbnailImageLoader.Load(path, 100, Capacity, logger);
+
+        Assert.Null(thumbnail);
+        Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
+        Assert.Contains("サムネイルを読み込めませんでした", Assert.Single(logger.Messages), StringComparison.Ordinal);
+        Assert.NotNull(Assert.Single(logger.Exceptions));
     }
 
     [Fact]

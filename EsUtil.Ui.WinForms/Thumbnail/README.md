@@ -46,7 +46,7 @@
 - 項目の追加（`Add`）・画像の差し替え（`SetImage`）・名前の変更（`SetCaption`）・全消去（`ClearItems`）
 - ホバー帯・選択の強調（`IsDarkTheme` で明暗を切り替える）
 - 1 回押しの選択（`SelectionChanged`）と 2 回押しの通知（`ItemActivated`）
-- 可視範囲（`VisibleRange`）と項目の矩形（`SlotBounds`）の公開（見えている項目だけを先に作れる）
+- 可視範囲（`VisibleRange`）と項目の矩形（`GetSlotBounds`）の公開（見えている項目だけを先に作れる）
 - 末尾へのスクロール（`ScrollToIndex`）と配置のやり直し（`RefreshLayout`）
 - 画像の幅（`ImageWidth`）・配置（`Options`）・外観（`Appearance`）の変更
 - 描画計画の差し替え（`DrawPlanResolver`）
@@ -110,7 +110,7 @@ list.SetImage(index, bitmap);
 
 ## 7. 依存
 
-`EsUtil.Feature.Thumbnail.Core` / `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core`。
+`EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core`。
 規則は [`.github/依存関係.md`](../../.github/依存関係.md)。
 
 ---
@@ -131,14 +131,15 @@ list.SetImage(index, bitmap);
 
 ## 9. ログ
 
-画像と項目数の変更を記録します（既定は出力なし）。 **画像の差し替え（`Image[0]`）と画像の幅（`ImageWidth`）は、一覧を表示するたびに項目数分・ページを開くたびに設定されるため Trace**、項目数の増減（一括のクリアを含む）は Information です。
+画像・項目数・テーマの変更を記録します（既定は出力なし）。 **画像の差し替え（`Image[0]`）と画像の幅（`ImageWidth`）は、一覧を表示するたびに項目数分・ページを開くたびに設定されるため Trace**、項目数の増減（一括のクリアを含む）は Information です。
 
 | レベル | 出力例 |
 | --- | --- |
-| Information | `[Thumbnail] 設定: IsDarkTheme False → True` / `[Thumbnail] 設定: ItemCount 12 → 0`（クリア） |
+| Information | `[Thumbnail] 設定: ItemCount 12 → 0`（クリア） |
+| Debug | `[Thumbnail] テーマが変わりました: 暗色=True` |
 | Trace | `[Thumbnail] 設定: ImageWidth 160 → 110` / `[Thumbnail] 設定: Image[0] null → 96x64`（画像の差し替え） / `[Thumbnail] 設定: ItemCount 0 → 1`（1 件ずつの追加） |
 
-`Logger` へ `ILogger` を設定します（null は `NullLogger`）。 接頭辞は `LogPrefix` で設定し、コアと提示層のログの両方に適用します（既定 `[Thumbnail]`）。 設定・外観の変更は提示層、選択の変更はコアが記録します。
+`Logger` へ `ILogger` を設定します（null は `NullLogger`）。 接頭辞は `LogPrefix` で設定し、本 UI 層・コア・提示層のログに適用します（既定 `[Thumbnail]`）。 設定・外観の変更は提示層、選択の変更はコアが記録します。
 
 ---
 
@@ -188,7 +189,7 @@ EsUtil.Ui.WinForms/Thumbnail/
 
 ## 14. テスト
 
-`tests/`（xUnit v3 + MTP）。 項目の追加・選択・クリア・範囲外の無視・レイアウト後の項目の矩形・ログ（画像と項目数）・描画（`Bitmap` 上の画素）を検証します。
+`tests/`（xUnit v3 + MTP）。 項目の追加・選択・クリア・範囲外の無視・レイアウト後の項目の矩形・ログ（画像・項目数・テーマ）・描画（`Bitmap` 上の画素）を検証します。
 
 ---
 

@@ -2,6 +2,8 @@ using System.Collections.Immutable;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace EsUtil.Feature.TextRecognition.Core.Tests;
@@ -98,6 +100,94 @@ public sealed class TextRecognitionCoreTests
             () => core.RecognizeAsync(image, cancellationToken: cancellation.Token));
     }
 
+    /// <summary>認識器が失敗した場合は Error と例外を記録し、呼び出し側へ null を返すことを確認する。</summary>
+    [Fact]
+    internal async Task RecognizeAsync_logs_error_with_exception()
+    {
+        var failure = new IOException("読めない");
+        var lines = new List<string>();
+        var exceptions = new List<Exception>();
+        var core = new TextRecognitionCore(
+            new FakeRecognizer(available: true, failure: failure),
+            new CaptureLogger(lines, exceptions));
+        using var image = CreateImage(320, 320);
+
+        var document = await core.RecognizeAsync(
+            image, cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Null(document);
+        Assert.Contains(lines, line =>
+            line.StartsWith("[Error]", StringComparison.Ordinal)
+            && line.Contains("文字認識に失敗しました", StringComparison.Ordinal));
+
+        var loggedException = Assert.Single(exceptions);
+        Assert.Same(failure, loggedException);
+        Assert.False(string.IsNullOrWhiteSpace(loggedException.StackTrace));
+    }
+
+    /// <summary>後発の認識だけを現在の認識として適用できることを確認する。</summary>
+    [Fact]
+    internal void BeginRecognitionRequest_後発だけを現在として保持する()
+    {
+        var core = new TextRecognitionCore(new FakeRecognizer(available: true));
+
+        var first = core.BeginRecognitionRequest();
+        var second = core.BeginRecognitionRequest();
+
+        Assert.False(core.IsRecognitionRequestCurrent(first));
+        Assert.True(core.IsRecognitionRequestCurrent(second));
+    }
+
+    /// <summary>無効化した認識は現在の認識として扱わないことを確認する。</summary>
+    [Fact]
+    internal void InvalidateRecognitionRequests_進行中の認識を無効化する()
+    {
+        var core = new TextRecognitionCore(new FakeRecognizer(available: true));
+        var request = core.BeginRecognitionRequest();
+
+        core.InvalidateRecognitionRequests();
+
+        Assert.False(core.IsRecognitionRequestCurrent(request));
+    }
+
+    /// <summary>要求開始後に指定エンジンを直接変更したら認識を無効化する。</summary>
+    [Fact]
+    internal void BeginRecognitionRequest_指定エンジンの変更を検出する()
+    {
+        var factory = new FakeFactory();
+        var core = new TextRecognitionCore(factory);
+        var request = core.BeginRecognitionRequest();
+
+        factory.Engine = TextRecognitionEngine.WindowsOcr;
+
+        Assert.False(core.IsRecognitionRequestCurrent(request));
+    }
+
+    /// <summary>要求開始後に実際のエンジンを直接変更したら認識を無効化する。</summary>
+    [Fact]
+    internal void BeginRecognitionRequest_実際のエンジンの変更を検出する()
+    {
+        var factory = new FakeFactory();
+        var core = new TextRecognitionCore(factory);
+        var request = core.BeginRecognitionRequest();
+
+        factory.ActiveEngine = TextRecognitionEngine.WindowsOcr;
+
+        Assert.False(core.IsRecognitionRequestCurrent(request));
+    }
+
+    /// <summary>可用性の再測定で進行中の認識を無効化する。</summary>
+    [Fact]
+    internal void RefreshAvailability_進行中の認識を無効化する()
+    {
+        var core = new TextRecognitionCore(new FakeRecognizer(available: true));
+        var request = core.BeginRecognitionRequest();
+
+        core.RefreshAvailability();
+
+        Assert.False(core.IsRecognitionRequestCurrent(request));
+    }
+
     /// <summary>モードに応じた文字列を返すことを確認する。</summary>
     [Fact]
     internal void FormatText_supports_modes()
@@ -145,9 +235,34 @@ public sealed class TextRecognitionCoreTests
     private static TextRecognitionDocumentLine DocumentLine(string text, EsRectInt bounds)
         => new(text, bounds, ImmutableArray.Create(new TextRecognitionWord(text, bounds)));
 
+    /// <summary>エンジンの指定と実行中のエンジンを直接変えられるテスト用のFactory。</summary>
+    private sealed class FakeFactory : ITextRecognizerFactory
+    {
+        /// <inheritdoc />
+        public TextRecognitionEngine Engine { get; set; } = TextRecognitionEngine.Auto;
+
+        /// <inheritdoc />
+        public TextRecognitionEngine ActiveEngine { get; set; } = TextRecognitionEngine.Auto;
+
+        /// <inheritdoc />
+        public string ActiveEngineName => "fake";
+
+        /// <inheritdoc />
+        public ILogger Logger { get; set; } = NullLogger.Instance;
+
+        /// <inheritdoc />
+        public TextRecognitionAvailability RefreshAvailability()
+            => TextRecognitionAvailability.Unavailable();
+
+        /// <inheritdoc />
+        public IOcrEngine Create()
+            => throw new NotSupportedException("このテストでは認識器を生成しません。");
+    }
+
     /// <summary>テスト用の認識器（決まった 1 行を返す）。</summary>
     /// <param name="available">言語を持つかどうか。</param>
-    private sealed class FakeRecognizer(bool available) : ITextRecognizer
+    /// <param name="failure">認識時に投げる例外。 null の場合は投げない。</param>
+    private sealed class FakeRecognizer(bool available, Exception? failure = null) : ITextRecognizer
     {
         /// <summary>最後に認識へ渡された画像の幅。</summary>
         public int LastWidth { get; private set; }
@@ -174,6 +289,11 @@ public sealed class TextRecognitionCoreTests
             CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (failure is not null)
+            {
+                throw failure;
+            }
+
             LastWidth = image.Width;
             LastHeight = image.Height;
 
@@ -183,6 +303,34 @@ public sealed class TextRecognitionCoreTests
 
             return Task.FromResult<TextRecognitionResult?>(
                 new TextRecognitionResult(language.LanguageTag, [line]));
+        }
+    }
+
+    /// <summary>テスト用のロガー（レベル付きの本文と例外を保持する）。</summary>
+    private sealed class CaptureLogger(List<string> sink, List<Exception>? exceptions = null) : ILogger
+    {
+        /// <inheritdoc />
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull
+            => null;
+
+        /// <inheritdoc />
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        /// <inheritdoc />
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            if (exception is not null)
+            {
+                exceptions?.Add(exception);
+            }
+
+            sink.Add($"[{logLevel}] {formatter(state, exception)}");
         }
     }
 }

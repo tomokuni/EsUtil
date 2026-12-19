@@ -1,5 +1,4 @@
 using System.Buffers;
-using System.Runtime.CompilerServices;
 
 using static EsUtil.Feature.ColumnPacking.ColumnPacker;
 
@@ -346,7 +345,6 @@ internal sealed class DPLayoutStrategy(
         /// <param name="width">総幅。</param>
         /// <param name="breakIndex">分割位置。</param>
         /// <returns>新しい DpState インスタンス。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static DpState Create(double height, double width, int breakIndex)
             => new(height, width, breakIndex);
     }

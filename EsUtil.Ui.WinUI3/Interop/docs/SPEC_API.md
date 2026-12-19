@@ -10,6 +10,7 @@ WinUI 3 と EsUtil の型の相互変換が提供する公開 API です。 使�
   - [2.2 部分名前空間](#22-部分名前空間)
 - [3. 制限事項](#3-制限事項)
 - [4. 例外](#4-例外)
+- [5. 使用例](#5-使用例)
 
 ## 1. 前提条件
 
@@ -29,14 +30,16 @@ WinUI 3 と EsUtil の型の相互変換が提供する公開 API です。 使�
 | `ColorInterop` | `System.Drawing.Color` ↔ WinRT の色型（`ToWinUIColor` / `ToDrawingColor` / `ToPackedArgb`） |
 | `EsWindowStateInterop` | `EsWindowState` ↔ WinUI 3 のウィンドウ状態 |
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ WinUI 3 のウィンドウ ハンドル |
-| `OverlayWindowPlacer` | オーバーレイ ウィンドウを対象の矩形へ配置する（枠の計測先 `IWindowFrameMetrics` を差し替えられる） |
+| `OverlayWindowPlacer` | オーバーレイ ウィンドウを対象の矩形へ配置する（枠の計測先 `IWindowFrameMetrics` を差し替えられる。 枠を測れなかった場合は `onFallback` へ例外を渡す） |
 | `EsWindowPlacementMath`（コア） | 設定の物理ピクセル ↔ WinUI 3 の DIP の換算 |
 
 ### 2.2 部分名前空間
 
 | 型 | 内容 |
 | --- | --- |
-| `Imaging.TextMeasure` | 文字列の実寸（WinUI 3 のテキスト計測） |
+| `Coord.ScreenConverter` | コントロール ローカルの DIP ↔ 画面物理ピクセル |
+| `Coord.XamlRootInterop` | `XamlRoot` / ウィンドウ ID からウィンドウ ハンドル（`HWND`）を解決する |
+| `Imaging.TextMeasure` | 文字列の実寸（WinUI 3 のテキスト計測）。 テキストエンジンを使えない場合は近似値へ切り替え、`out` 引数で例外を返す |
 | `Drawing.SolidColorBrushCache` | ARGB ごとに `SolidColorBrush` を使い回す容量制限付きのキャッシュ（図形の層が毎フレーム数十個の矩形へ色を設定するため。 UI スレッド専用） |
 | `Drawing.CompositionImageView` | コアの画像を Composition で描く表示ビュー。 `WaitForSourceReadyAsync()` は**サーフェスの読み込み完了**を待つ（`LoadedImageSurface` は段階的に復号するため、完了前に表示すると縮小された内容が見える） |
 | `Drawing.RectShapeLayer` | 矩形（角丸を含む）を Composition の図形として描く |
@@ -65,3 +68,14 @@ WinUI 3 と EsUtil の型の相互変換が提供する公開 API です。 使�
 - 引数の null は `ArgumentNullException`。
 - 未定義のキーは `None` を返します（例外にしません）。
 - **ランタイムを用意できなかった場合は例外にせず `false`** を返します（通信の遮断・ポリシー・時間切れ）。
+
+## 5. 使用例
+
+```csharp
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Ui.WinUI3.Interop;
+
+EsPoint point = new Windows.Foundation.Point(10, 20).ToEsPoint();
+Windows.Foundation.Point back = point.ToWinUIPoint();
+Windows.UI.Color color = System.Drawing.Color.Red.ToWinUIColor();
+```

@@ -67,8 +67,8 @@
 | `SizeLabelOverrideProvider` | `Func<string?>?` | `null` | サイズラベルの文言を描画時に与える関数（`null` または空文字を返す場合は自動生成）。 設定すると再描画されます |
 | `SizeLabelDisplayScalingProvider` | `Func<EsRect, double>?` | `null` | 矩形ごとの表示倍率を与える関数（モニタごとに倍率が違う場合）。 `null` の場合は `DisplayScaleScaling` を使います |
 | `DrawPlanResolver` | `Func<MarqueeDrawPlan, MarqueeDrawPlan>?` | `null` | 描画計画（装飾の矩形列・ラベル配置）を差し替える関数。 同じ入力に同じ出力を返す純粋関数にします |
-| `Logger` | `ILogger` | 出力なし | 操作ログの出力先。 保持とフォールバックは提示層・コアが単一所有します |
-| `LogPrefix` | `string?` | `null`（既定 `[Marquee]`） | ログの接頭辞。 `null` または空白を設定すると既定値へ戻します |
+| `Logger` | `ILogger` | 出力なし | ログの出力先。 保持とフォールバックは提示層・コアが単一所有し、本 UI 層の例外・文字計測のフォールバックもここへ出力します |
+| `LogPrefix` | `string?` | `null`（既定 `[Marquee]`） | ログの接頭辞。 本 UI 層・コア・提示層のログに適用します。 `null` または空白を設定すると既定値へ戻します |
 
 ## 5. メソッド
 
@@ -102,7 +102,7 @@
 | `LoupePositionMoved` | `MarqueePointEventArgs` | ルーペが表示する中心（対象座標）が動いたとき。 通常追従ではポインター位置、ドラッグ・nudge 中は動いている側のハンドル位置 |
 | `ConfirmRequested` | `SelectionRectEventArgs` | 確定要求（Enter または選択矩形の内側のダブルクリック） |
 | `CancelRequested` | `EventArgs` | キャンセル要求（Escape または選択矩形の外側のダブルクリック） |
-| `Rendered` | `MarqueeRenderedEventArgs` | コントロールが図形とラベルを描き終えたとき。 描画中のみ有効なキャンバス（表示倍率を適用済み）と描画内容を渡します |
+| `Rendered` | `MarqueeRenderedEventArgs` | コントロールが図形とラベルを描き終えたとき。 追加描画の入力先（`AddRect` / `AddText` で追加する）と描画内容を渡します |
 
 **付加情報の描画は `AddRect(x, y, width, height, argb)` と `AddText(x, y, text, fontSize, argb)` で行います**（4 UI 共通。 座標は DIP、色は `0xAARRGGBB`。 幅・高さが 0 以下、文字列が空の場合は何もしません）。
 
@@ -120,7 +120,7 @@
 | 体裁（色・フォントサイズ・内側余白） | `Appearance` が単一所有します（`MarqueeAppearance.LabelPadding` 等） |
 | 表示可否 | `Appearance` の `ShowSizeLabel` / `ShowCoordLabel` で決まります（止めても配置指示は残り、描画側だけが止まります） |
 | 表示 | コントロールが背景（矩形）と文字（`TextBlock`）を置きます。 実寸測定と表示が同じエンジンです |
-| ホスト固有のラベル | 操作ラベル・情報ラベルなどアプリ固有の情報はホストが `Rendered` のハンドラで描きます |
+| ホスト固有のラベル | 操作ラベル・情報ラベルなどアプリ固有の情報はホストが `Rendered` のハンドラで `AddText` を呼んで追加します |
 
 ## 8. 操作仕様
 
@@ -137,13 +137,15 @@
 **入力の前提**: キー入力（矢印キー・Escape・Enter）はコントロールにフォーカスがある間だけ届きます
 （`IsTabStop` が `true` で、押下時にコアがフォーカスを要求します）。
 
+**マウスダウン・マウスアップと、その位置のままのポインター移動では `LoupePositionMoved` を発火しません**（始点の nudge 中のマウスダウン・終点の nudge 中のマウスアップ・リサイズハンドルの押下時のスナップ）。 マウスダウン・アップでルーペ中心を更新すると選択位置が飛んだように見えるためです。 マウスダウン・マウスアップの位置と同じ座標の移動は無視し、異なる座標の移動（実際に動いたとき）で通知します（矢印キーによる nudge 中も通知します）。
+
 **ダブルクリックの判定**: WinUI 3 のポインター イベントはクリック数を報告しないため、OS の設定値
 （`GetDoubleClickTime` が返すミリ秒）と直前の押下位置（4 DIP 以内）から判定します。
 
 ### 8.1 制限
 
 - スクロール・ズームのビューポート連携は行いません（ホストが変化を検知して `InvalidateRender()` を呼びます）。
-- 矩形（4 辺）で表せない装飾は `Appearance` の `Show*` を止め、`Rendered` の描画で与えます。
+- 矩形（4 辺）で表せない装飾は `Appearance` の `Show*` を止め、`Rendered` の `AddRect` / `AddText` で追加します。
 - 選択の境界（`CoordTransform.SourceArea`）を設定しない場合、選択は座標空間上で無制限です。
 
 ## 9. 他の UI 版との違い
@@ -157,6 +159,8 @@
 | 描画倍率 | XAML のルート（`XamlRoot.RasterizationScale`）から取得し、その変化にも追従します |
 | `IsPointerOver` | `UIElement` が公開しないため、ポインターの進入・退出からコントロールが保持します（他 UI 版は基底クラスの `IsMouseOver` / `IsPointerOver` を使います） |
 | Native AOT | **対応**です（AOT で発行した配布物が起動することを）。 ただし **AOT では managed コレクションを `ItemsSource` へ渡せません**（CsWinRT が AOT で managed オブジェクトの COM ラッパーを作れず `E_INVALIDARG` になります。 `Items.Add` で 1 件ずつ渡してください） |
+| 描画 API | XAML の要素で描くため、描画 API（`Context` / `DrawPlan`）を公開しません。 付加情報は `Rendered` の `AddRect` / `AddText` で追加します |
+| 生成 | `new MarqueeControl()` / `new MarqueeControl(ICursorService?, IUserPreferenceService?)`。 ダブルクリックの時間を OS の設定値から取るため、他の UI 版より引数を 1 つ多く受け取ります（`IUserPreferenceService` は省略できます） |
 
 ## 10. 使用例
 
@@ -222,7 +226,8 @@ Marquee.LogPrefix = "[Marquee]";
 | 状況 | 挙動 |
 | --- | --- |
 | 公開ファサードの操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm`）で下位の層が例外を投げた | `Logger` へ `Error` で記録し、呼び出し側へ再スローします（記録の書式は `[接頭辞] {操作名} で例外が発生`） |
-| `DrawPlan` / 描画の入口へ `null` のキャンバスを渡した | `ArgumentNullException`（呼び出し側の実装誤り） |
+| 描画の更新で例外が発生した | `Logger` へ `Error` で記録し（記録の書式は `[接頭辞] 描画の更新で例外が発生`）、次回の更新まで描画を打ち切ります |
+| 文字の実寸をテキストエンジンで測れなかった | 近似値へ切り替え、最初の 1 回だけ `Logger` へ `Warning` で記録します（記録の書式は `[接頭辞] 文字の実寸を測れませんでした: 文字数={数} 近似値を使います`） |
 | 座標変換ポートが未設定 | 等価変換（1 対象ピクセル = 1 DIP・無制限）へフォールバックし、例外にしません |
 | カーソル位置を取得できない（未ロード・OS の取得失敗） | `TryGetCurrentLoupePosition` が `false` を返し、nudge の基点を記録しません（失敗を原点で表しません） |
 | 倍率・寸法が未確定（非数・`0` 以下） | 安全域の基準値へ寄せて描画を続けます（例外にしません） |
@@ -235,5 +240,5 @@ Marquee.LogPrefix = "[Marquee]";
 | --- | --- |
 | `MarqueeShapePlan`（内部） | 描画計画（図形の層とラベル）を矩形と配置指示の列へ写します |
 | `MarqueeVisualLayer`（内部・表示の実装） | 矩形を `Rectangle` へ、ラベルを `Border` + `TextBlock` へ反映します |
-| `MarqueeLogMessage`（内部・ログ定義） | 本コントロールのログ定義（接頭辞と操作の例外の記録） |
-| `Internal` 名前空間のヘルパー（内部・境界変換） | 倍率の解決（`DpiScaler.ResolveClientScale`。 コア）、座標とキーと色の相互変換、ダブルクリックの判定、Win32 の画面座標変換、テキストと矩形の描画 |
+| `MarqueeLogMessage`（内部・ログ定義） | 本コントロールのログ定義（接頭辞と操作の例外・描画の例外・文字計測の近似への切り替えの記録） |
+| `Internal` 名前空間のヘルパー（内部・WinUI 3 固有の補助） | 要素の並びの解決（`MarqueeShapePlan` / `MarqueeVisualLayer` / `OverlayText`）。 共有の変換・描画（`DrawList` / `SolidColorBrushCache` / `TextMeasure` / `EsKeyInterop` / 画面座標の `ScreenConverter` / ウィンドウ ハンドルの `XamlRootInterop`）は `EsUtil.Ui.WinUI3.Interop` が、ダブルクリックの判定（`DoubleClickTracker`）・`DpiScaler` はコアが単一所有する |

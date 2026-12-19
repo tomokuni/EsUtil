@@ -157,7 +157,7 @@ composed.Save(AnnotationJson.GetComposedPath(imagePath)); // PNG
 | 項目 | 本 UI 版 |
 | --- | --- |
 | 本文の編集 | 入力欄を重ねず、表示中のレイアウトのままキャレットを描く（IME 対応） |
-| 色の選択 | `ColorSelectorControl` を使う（代表色 40 色 + Picker） |
+| 色の選択 | `ColorSelectorControl` を使う（代表色 112 色 + Picker） |
 | 下線・取り消し線 | MewUI のテキスト描画 API に無いため区間の罫線として自前で引く（4 つの UI 版で同じ見た目にする） |
 
 ---
@@ -181,7 +181,7 @@ composed.Save(AnnotationJson.GetComposedPath(imagePath)); // PNG
 
 ## 13. ログ
 
-`Logger`（`ILogger`）と `LogPrefix` で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 記録する内容とレベルは頻度で決めます（規則は [`ログ規約.md`](../../../.github/ログ規約.md) §2・§6）。
+`Logger`（`ILogger`）と `LogPrefix` で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 記録する内容とレベルは頻度で決めます（規則は [`ログ規約.md`](../../.github/ログ規約.md) §2・§6）。
 
 | レベル | 記録する内容 |
 | --- | --- |
@@ -242,10 +242,10 @@ dotnet run --project EsUtil.Ui.MewUI/Annotation/sample/EsUtil.Ui.MewUI.Annotatio
 dotnet test --project EsUtil.Ui.MewUI/Annotation/tests/EsUtil.Ui.MewUI.Annotation.Tests.csproj
 ```
 
-判断（当たり判定・折り返し・JSON）のテストは [`EsUtil.Feature.Annotation.Core`](../../EsUtil/Feature.Annotation.Core/README.md) が持ちます。 手順と合否基準は [`.github/検証規約.md`](../../../.github/検証規約.md) が単一所有します。
+判断（当たり判定・折り返し・JSON）のテストは [`EsUtil.Feature.Annotation.Core`](../../EsUtil/Feature.Annotation.Core/README.md) が持ちます。 手順と合否基準は [`.github/検証規約.md`](../../.github/検証規約.md) が単一所有します。
 
 ---
 
 ## 19. ライセンス
 
-[MIT License](../../../LICENSE)
+[MIT License](LICENSE)

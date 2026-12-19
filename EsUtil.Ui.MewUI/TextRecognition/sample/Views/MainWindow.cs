@@ -145,7 +145,7 @@ internal static class MainWindow
 
         async Task CopySelectionAsync()
         {
-            if (await control.CopySelectedTextAsync())
+            if (await control.TryCopySelectedTextAsync())
             {
                 status.Text = "選択した文字をクリップボードへコピーしました。";
             }
@@ -222,7 +222,7 @@ internal static class MainWindow
             }
 
             var bounds = document.Lines[0].Bounds;
-            control.SelectWordAt(new EsPoint(bounds.X + 4, bounds.Y + (bounds.Height / 2)));
+            control.TrySelectWordAt(new EsPoint(bounds.X + 4, bounds.Y + (bounds.Height / 2)));
             status.Text = $"語を選択しました: {control.GetText()}";
         }
 

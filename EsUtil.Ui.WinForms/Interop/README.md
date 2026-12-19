@@ -23,15 +23,16 @@ UI フレームワーク非依存の値型と抽象は `EsUtil.Platform.Core` �
 | `EsKeyInterop` | `EsKey` ↔ `System.Windows.Forms.Keys`（名前で解決し、未定義値は `None`） |
 | `EsGeometryInterop` | `EsPoint` / `EsSize` / `EsRect` と整数版 ↔ `System.Drawing` の幾何型 |
 | `EsWindowStateInterop` | `EsWindowState` ↔ `FormWindowState` |
+| `Coord.ScreenConverter` | コントロールのローカル DIP ↔ 画面物理ピクセル |
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ WinForms のウィンドウ ハンドル |
 | `MonitorDpi` | モニター単位の DPI を照会する（`GetDpiForMonitor`） |
 | `EsWindowPlacementMath`（コア） | 設定の物理ピクセル ↔ WinForms の DIP の換算 |
 | `Imaging.EsBitmapDrawingInterop` | コアの画像 ↔ `System.Drawing.Bitmap` |
 | `Imaging.ImageView` | 画像を描く表示ビュー（`Control` + `OnPaint`） |
 | `Imaging.ImageRenderer` | コアの画像を GDI+ で描く |
-| `Imaging.GdiFill` / `GdiText` / `GdiLabel` | GDI+ の塗り（角丸の輪郭を含む）・文字・ラベル |
+| `Imaging.GdiFill` / `GdiText` / `GdiLabel` | GDI+ の塗り（角丸の輪郭を含む）・文字（表示倍率を適用した測定・描画を含む）・ラベル |
 | `SvgPathInterop` | SVG の図形（コアの解析結果）→ `GraphicsPath` |
-| `EsImageDrawMath`（コア） | 配置の矩形の純粋計算 |
+| `EsImageDrawMath`（コア） | 配置と切り出しの矩形の純粋計算 |
 | `EsImageDrawMode`（コア） | 配置の仕方（`Fill` / `Uniform`） |
 
 一覧は [`docs/SPEC_API.md`](docs/SPEC_API.md) を参照してください。

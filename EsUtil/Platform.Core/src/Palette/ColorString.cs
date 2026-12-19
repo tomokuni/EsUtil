@@ -34,9 +34,10 @@ public static class ColorString
         new(NormalizeArgbHex, StringComparer.Ordinal);
 
     /// <summary>色名が定義されているかを調べる。</summary>
-    /// <param name="name">色名（例: <c>Red</c>）。 大文字小文字は無視する。 null 可。</param>
+    /// <param name="name">色名（例: <c>Red</c> / <c>赤</c>）。 大文字小文字は無視する。 null 可。</param>
     /// <returns>定義されている場合は <see langword="true"/>。</returns>
-    public static bool IsDefinedColorName(string? name) => ColorNames.IsDefined(name);
+    public static bool IsDefinedColorName(string? name)
+        => ColorNames.IsDefined(name) || RepresentativeColorPalette.IsDefined(name);
 
     /// <summary>色文字列を解析して色と不透明度を得る。</summary>
     /// <param name="text">解析する文字列（例: <c>Red</c> / <c>#336699</c> / <c>Red+50%</c> / <c>#336699+75%</c>）。 null 可。</param>
@@ -75,7 +76,9 @@ public static class ColorString
     /// </remarks>
     public static string Format(DrawingColor color, double opacity)
     {
-        if (ColorNames.FindName(color) is { } name)
+        // 代表色は日本語名を優先する（標準の「代表」タブで選んだ色の名前が英語名にならないようにする）
+        var name = RepresentativeColorPalette.FindName(color) ?? ColorNames.FindName(color);
+        if (name is not null)
         {
             var percent = (int)Math.Round(Math.Clamp(opacity, 0.0, 1.0) * 100);
             return percent >= 100 ? name : $"{name}+{percent}%";
@@ -133,7 +136,20 @@ public static class ColorString
             return false;
         }
 
-        var aliased = resolveAlias(text);
+        var normalizedText = NormalizeSeparators(text);
+        if (TrySplitOpacitySuffix(normalizedText, out var colorPart, out var percent))
+        {
+            var aliasedColorPart = resolveAlias(colorPart);
+            if (!string.IsNullOrWhiteSpace(aliasedColorPart)
+                && TryParse(aliasedColorPart, out var baseColor, out _))
+            {
+                color = ApplyOpacity(baseColor, percent);
+                opacity = percent / 100.0;
+                return true;
+            }
+        }
+
+        var aliased = resolveAlias(normalizedText);
         return !string.IsNullOrWhiteSpace(aliased) && TryParse(aliased, out color, out opacity);
     }
 
@@ -152,13 +168,14 @@ public static class ColorString
     {
         ArgumentNullException.ThrowIfNull(resolveAlias);
 
-        if (string.IsNullOrWhiteSpace(text) || TryParse(text, out _, out _))
+        if (string.IsNullOrWhiteSpace(text))
         {
-            return ToArgbHex(text);
+            return text ?? string.Empty;
         }
 
-        var aliased = resolveAlias(text);
-        return string.IsNullOrWhiteSpace(aliased) ? text : ToArgbHex(aliased);
+        return TryParseWithAliases(text, resolveAlias, out var color, out _)
+            ? ToArgbHex(color)
+            : text;
     }
 
     /// <summary>色を <c>#AARRGGBB</c> の形へ変換する。</summary>
@@ -209,7 +226,8 @@ public static class ColorString
             return false;
         }
 
-        if (!text.Contains('+', StringComparison.Ordinal))
+        if (!text.Contains('+', StringComparison.Ordinal)
+            && !text.Contains('＋', StringComparison.Ordinal))
         {
             opacity = color.A / 255.0;
         }
@@ -227,33 +245,73 @@ public static class ColorString
         color = DrawingColor.Empty;
         opacity = 1.0;
 
-        var plusIndex = text.LastIndexOf('+');
-        if (plusIndex > 0 && text.EndsWith('%'))
+        var normalized = NormalizeSeparators(text);
+        if (TrySplitOpacitySuffix(normalized, out var colorPart, out var percent))
         {
-            var colorPart = text[..plusIndex];
-            var opacityPart = text[(plusIndex + 1)..^1];
-            if (!int.TryParse(opacityPart, NumberStyles.Integer, CultureInfo.InvariantCulture, out var percent)
-                || percent is < 0 or > 100
-                || !TryParseColorPart(colorPart, out var parsed))
+            if (!TryParseColorPart(colorPart, out var parsed))
             {
                 return false;
             }
 
             opacity = percent / 100.0;
-            // 50 * 2.55 = 127.4999… の誤差を避けるため整数で計算してから丸める（50% → 128）
-            color = DrawingColor.FromArgb((byte)Math.Round(percent * 255.0 / 100.0), parsed.R, parsed.G, parsed.B);
+            color = ApplyOpacity(parsed, percent);
             return true;
         }
 
-        return TryParseColorPart(text, out color);
+        return TryParseColorPart(normalized, out color);
     }
+
+    /// <summary>全角の記号を半角へそろえる（日本語入力の <c>＋</c> / <c>％</c> を受け付ける）。</summary>
+    /// <param name="text">入力文字列。</param>
+    /// <returns>記号をそろえた文字列。</returns>
+    private static string NormalizeSeparators(string text)
+        => text.Contains('＋', StringComparison.Ordinal) || text.Contains('％', StringComparison.Ordinal)
+            ? text.Replace('＋', '+').Replace('％', '%')
+            : text;
+
+    /// <summary>末尾の不透明度（<c>+{0〜100}%</c>）を色の部分と数値へ分ける。</summary>
+    /// <param name="text">記号をそろえた文字列。</param>
+    /// <param name="colorPart">色の部分。</param>
+    /// <param name="percent">不透明度（0〜100）。</param>
+    /// <returns>不透明度の指定がある場合は <see langword="true"/>。</returns>
+    private static bool TrySplitOpacitySuffix(string text, out string colorPart, out int percent)
+    {
+        colorPart = string.Empty;
+        percent = 0;
+
+        var plusIndex = text.LastIndexOf('+');
+        if (plusIndex <= 0 || !text.EndsWith('%'))
+        {
+            return false;
+        }
+
+        var opacityPart = text[(plusIndex + 1)..^1];
+        if (!int.TryParse(opacityPart, NumberStyles.Integer, CultureInfo.InvariantCulture, out percent)
+            || percent is < 0 or > 100)
+        {
+            return false;
+        }
+
+        colorPart = text[..plusIndex];
+        return true;
+    }
+
+    /// <summary>指定の不透明度を色のアルファへ合成する。</summary>
+    /// <param name="color">元の色。</param>
+    /// <param name="percent">不透明度（0〜100）。</param>
+    /// <returns>アルファを置き換えた色。</returns>
+    /// <remarks>50 * 2.55 = 127.4999… の誤差を避けるため整数で計算してから丸める（50% → 128）。</remarks>
+    private static DrawingColor ApplyOpacity(DrawingColor color, int percent)
+        => DrawingColor.FromArgb((byte)Math.Round(percent * 255.0 / 100.0), color.R, color.G, color.B);
 
     /// <summary>色の部分（色名または 16 進）を解析する。</summary>
     /// <param name="text">解析する文字列。</param>
     /// <param name="color">解析した色。</param>
     /// <returns>解析できた場合は <see langword="true"/>。</returns>
     private static bool TryParseColorPart(string text, out DrawingColor color)
-        => ColorNames.TryGet(text, out color) || DrawingColorExtensions.TryParseHexText(text, out color);
+        => ColorNames.TryGet(text, out color)
+            || RepresentativeColorPalette.TryGet(text, out color)
+            || DrawingColorExtensions.TryParseHexText(text, out color);
 
     /// <summary>表示テキストを組み立てる（キャッシュの生成関数）。</summary>
     /// <param name="text">保存値。</param>

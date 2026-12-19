@@ -1,20 +1,18 @@
+using EsUtil.Feature.ColorSelector;
 using EsUtil.Ui.AvaloniaUI.ColorSelector;
 using EsUtil.Feature.Annotation.Presenter.Editor;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation;
 
-/// <summary>注釈の色選択で使う代表色（色名付きの 40 色）。</summary>
+/// <summary>注釈の色選択で使う代表色（112 色）と、色の選択をその構成にする処理（AvaloniaUI 版）。</summary>
 /// <remarks>
-/// <b>色名付きの 40 色を 1 か所で持つ</b>: 注釈の色は「枠線・内側・文字」の 3 種類しかなく、テーマの色や
-/// 色名の全一覧を開くと目的の色へ届くまでに手数がかかる。 よく使う 40 色を 1 つにまとめる。<br/>
-/// <b>タブは「代表色」と「Picker」の 2 つ</b>である（■ の格子だけを出し、色名は入力欄に出す）。<br/>
-/// <b>定義は 1 か所</b>: 書式バー・右クリックのフライアウト・設定ペインが同じ並びを使う（画面ごとに色が違わない）。
+/// <b>並びは 4 つの UI 版で同じ</b>である（AvaloniaUI 版・MewUI 版・WinUI 3 版・WinForms 版で同じ色名・同じ値）。<br/>
+/// 色は保存値（<c>#AARRGGBB</c>）で持つ（入力欄・保存・描画が同じ文字列を扱う）。<br/>
+/// <b>行ごとに表示する</b>: 無彩色 → 赤 → 橙 → 茶 → ベージュ → 黄 → 黄緑 → 緑 → 青緑 → 水色 → 青 → 藍 → 紫 → 桃の
+/// 系統ごとに行を分ける（列数は固定しない）。
 /// </remarks>
 public static class AnnotationPalette
 {
-    /// <summary>代表色の既定の列数（40 色なら 8 列 × 5 行に収まり、スクロールせずに選べる）。</summary>
-    public const int DefaultPaletteColumns = AnnotationPaletteCatalog.DefaultPaletteColumns;
-
     /// <summary>代表色のタブの題名。</summary>
     public const string PaletteTabTitle = AnnotationPaletteCatalog.PaletteTabTitle;
 
@@ -23,46 +21,49 @@ public static class AnnotationPalette
     public static IReadOnlyList<AnnotationPaletteColor> RepresentativeColors { get; } =
         AnnotationPaletteCatalog.RepresentativeColors;
 
-    /// <summary>代表色のタブ（■ だけを指定した列数で並べる）を作る。</summary>
-    /// <param name="columns">■ の列数（1 以上。 既定は <see cref="DefaultPaletteColumns"/>）。</param>
-    /// <returns>■ だけの格子のタブ。</returns>
-    public static ColorSelectorCustomTab CreatePaletteTab(int columns = DefaultPaletteColumns)
-        => new(
-            PaletteTabTitle,
-            [.. RepresentativeColors.Select(color => new ColorSelectorCustomColor(color.Name, color.Value))],
-            Math.Max(1, columns));
+    /// <summary>代表色の行ごとの並び（無彩色 → 赤 → 橙 → … → 桃の系統ごと）。</summary>
+    /// <remarks>定義はコアが単一所有する（<see cref="AnnotationPaletteCatalog.RepresentativeRows"/>）。</remarks>
+    public static IReadOnlyList<IReadOnlyList<AnnotationPaletteColor>> RepresentativeRows { get; } =
+        AnnotationPaletteCatalog.RepresentativeRows;
 
-    /// <summary>色の選択を注釈向けの構成にする（代表色のタブだけを出す）。</summary>
-    /// <param name="selector">構成する色の選択。</param>
-    /// <param name="columns">■ の列数（1 以上。 既定は <see cref="DefaultPaletteColumns"/>）。</param>
-    /// <param name="showPicker">カラーピッカーのタブを出すかどうか。</param>
-    /// <remarks>
-    /// <b>テーマカラーと色名のタブは出さない</b>: 注釈の色は「枠線・内側・文字」の 3 種類しかなく、
-    /// 色の全一覧を開くと目的の色へ届くまでに手数がかかる。<br/>
-    /// 16 進や色名を直接打ち込む入力欄は残す（代表色に無い色を指定できる）。
-    /// </remarks>
-    public static void Configure(
-        ColorSelectorControl selector, int columns = DefaultPaletteColumns, bool showPicker = false)
+    /// <summary>代表色のタブ（行ごとに改行して ■ だけを並べる）を作る。</summary>
+    /// <returns>■ だけの格子のタブ（行ごとに色数が異なってよい）。</returns>
+    public static ColorSelectorCustomTab CreatePaletteTab()
     {
-        selector.ShowPickerTab = showPicker;
-        selector.ShowThemeColorTab = false;
-        selector.ShowNamedColorTab = false;
-        selector.ShowTabTitles = true;
-        selector.CustomTabs = [CreatePaletteTab(columns)];
+        var rows = (IReadOnlyList<IReadOnlyList<ColorSelectorCustomColor>>)
+        [
+            .. RepresentativeRows.Select(static row => (IReadOnlyList<ColorSelectorCustomColor>)
+                [.. row.Select(static color => new ColorSelectorCustomColor(color.Name, color.Value))]),
+        ];
+        return new ColorSelectorCustomTab(PaletteTabTitle, rows);
     }
 
-    /// <summary>色の選択を「代表色と標準のタブ」の構成にする（設定画面向け）。</summary>
+    /// <summary>色の選択を注釈向けの構成にする（「代表色」と「Picker」のタブだけを出す）。</summary>
     /// <param name="selector">構成する色の選択。</param>
-    /// <param name="columns">■ の列数（1 以上。 既定は <see cref="DefaultPaletteColumns"/>）。</param>
-    /// <remarks>
-    /// <b>標準のタブも出す</b>: 設定画面では任意の色を選べるほうがよい（テーマの色・色名・カラーピッカー）。
-    /// </remarks>
-    public static void ConfigureAll(ColorSelectorControl selector, int columns = DefaultPaletteColumns)
+    /// <param name="showPicker">カラーピッカーのタブも出すかどうか。</param>
+    /// <remarks>テーマカラーと色名のタブは出さない。 設定画面は <see cref="ConfigureAll"/>。</remarks>
+    public static void Configure(ColorSelectorControl selector, bool showPicker = false)
     {
-        selector.ShowPickerTab = true;
+        ArgumentNullException.ThrowIfNull(selector);
+
+        selector.ShowCustomTabs = true;
+        selector.CustomTabs = [CreatePaletteTab()];
+        selector.ShowThemeColorTab = false;
+        selector.ShowNamedColorTab = false;
+        selector.ShowPickerTab = showPicker;
+    }
+
+    /// <summary>色の選択を「代表色 + 標準のタブ」の構成にする（設定画面向け）。</summary>
+    /// <param name="selector">構成する色の選択。</param>
+    /// <remarks>標準のタブも出す（テーマの色・色名・カラーピッカー）。</remarks>
+    public static void ConfigureAll(ColorSelectorControl selector)
+    {
+        ArgumentNullException.ThrowIfNull(selector);
+
+        selector.ShowCustomTabs = true;
+        selector.CustomTabs = [CreatePaletteTab()];
         selector.ShowThemeColorTab = true;
         selector.ShowNamedColorTab = true;
-        selector.ShowTabTitles = true;
-        selector.CustomTabs = [CreatePaletteTab(columns)];
+        selector.ShowPickerTab = true;
     }
 }

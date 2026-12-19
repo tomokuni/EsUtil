@@ -129,7 +129,7 @@ DIP で書いた寸法は計画が持つ倍率（`LoupeDrawPlan.ScaleDipToPixel`
 | 選択矩形の破線（画像側） | 破線を描く専用のキャンバス（`SelectionRectOverlay`）を重ねる | `Rectangle`（`StrokeDashArray`）とラベル要素を重ねる |
 | 選択矩形の破線（ルーペ内） | `Rendered` の Skia キャンバスへ描く | `Rendered` の書き込み可能な画像のピクセルへ描く |
 | 再描画の要求 | `InvalidateRender()`（プロパティ変更を伴わない再描画要求） | `InvalidateRender()`（同左。 計画の破棄を含む） |
-| 文字の描画 | 実寸測定（`MewUITextMeasure`）した結果を要素として置く | `Border` + `TextBlock`（`FormattedText`）を置く |
+| 文字の描画 | 実寸測定（`TextMeasure`）した結果を要素として置く | `Border` + `TextBlock`（`FormattedText`）を置く |
 | 実行ファイルの対象 | `net10.0-windows10.0.17763.0`（Win32 のウィンドウ連携を使う） | `net10.0-windows10.0.17763.0`（`Avalonia.Desktop` を使う） |
 
 `Clear()` は Avalonia 版だけの公開 API です（MewUI 版は中間ビットマップを持たず、`IsVisible` と `Source` の解除で同じ結果になります）。 再描画の要求は 4 つの UI 版とも `InvalidateRender()` です。

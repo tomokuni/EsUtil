@@ -75,14 +75,8 @@ public sealed partial class LoupeControl : Canvas
     /// <summary>計画を要素へ写す層（子要素の順序が描画順になる）。</summary>
     private readonly LoupeVisualLayer _visual = new();
 
-    /// <summary>直近に解決した描画計画（null = 未解決）。</summary>
-    private LoupeDrawPlan? _plan;
-
-    /// <summary>直近に解決した描画計画の基準（表示サイズ（DIP））。</summary>
-    private double _planSize;
-
-    /// <summary>直近に解決した描画計画の基準（スケーリング係数）。</summary>
-    private double _planScaling;
+    /// <summary>描画計画の解決で使う文字の実寸の測定（計測の失敗をログへ記録する）。</summary>
+    private Func<string, double, EsSize>? _measureText;
 
     /// <summary>ルーペコントロールを初期化する。</summary>
     /// <remarks>
@@ -437,7 +431,7 @@ public sealed partial class LoupeControl : Canvas
     }
 
     /// <summary><see cref="Rendered"/> イベントを発火する。</summary>
-    /// <param name="args">通知する引数（描画先のキャンバスと描画計画）。</param>
+    /// <param name="args">通知する引数（追加描画の入力先と描画計画）。</param>
     /// <remarks>ハンドラーの例外が描画の完了通知を妨げないよう、購読の有無を先に判定してから発火する。</remarks>
     private void RaiseRendered(LoupeRenderedEventArgs args)
     {
@@ -483,15 +477,14 @@ public sealed partial class LoupeControl : Canvas
     /// <returns>描画に使うスケーリング係数（保持値へ反映済みの値）。</returns>
     /// <remarks>
     /// <b>なぜ XAML のルートから求めるか</b>: DPI の変更通知は<b>追加直後のコントロールへ届かない</b>ことがある。<br/>
-    /// その状態で保持値だけを使うと、拡大画像がルーペ領域より小さい倍率で表示される<br/>
-    /// （実測: 125% の環境で 1/1.25 の大きさになり、右と下に画像外の帯が残る）。<br/>
+    /// その状態で保持値だけを使うと、拡大画像がルーペ領域より小さい倍率で表示され、右と下に画像外の帯が残る。<br/>
     /// ルートの拡大率は実際に表示するときの倍率そのものであるため、こちらを保持値とする<br/>
     /// （保持値の変更はファサードへ伝搬されるため、拡大画像のピクセルサイズの算出元は 1 つに保たれる）。
     /// </remarks>
     private double ApplyClientPixelScaling()
     {
         // ルートの拡大率をそのまま使う（DIP → 物理ピクセルの倍率そのものである）。
-        // 幅で割ると倍率が 1 未満へ潰れ、下限へ丸められて**拡大画像が拡大されすぎる**（実測: 1.25 / 160 = 0.0078）。
+        // 幅で割ると倍率が 1 未満へ潰れ、下限へ丸められて**拡大画像が拡大されすぎる**。
         var resolved = DpiScaler.NormalizeScaling(XamlRoot?.RasterizationScale ?? ClientToPixelScaling);
         if (resolved == ClientToPixelScaling)
         {
@@ -507,30 +500,30 @@ public sealed partial class LoupeControl : Canvas
     /// <returns>差し替え後の描画計画。</returns>
     /// <remarks>
     /// <b>表示の経路は本メソッドを通る</b>（表示サイズは要素の幅（DIP）である）。<br/>
-    /// <b>同じ入力ではキャッシュを返して 1 フレーム 1 回の解決に留める</b><br/>
-    /// （解決のたびに十字線・枠線の矩形とラベルの実寸測定をやり直さない）。<br/>
-    /// キャッシュのキーは「表示サイズ」と「スケーリング係数」である（後者は描画の直前に書き戻されるため、<br/>
-    /// 書き戻し後の解決を取りこぼさないようキーに含める）。<br/>
+    /// <b>1 フレーム 1 回の解決に留める</b>（キャッシュのキーと破棄は提示層の <see cref="LoupePresenter.GetDrawPlan"/> が単一所有する）。<br/>
     /// それ以外の入力（拡大中心・設定・外観・<see cref="DrawPlanResolver"/>）の変更は <see cref="InvalidatePlan"/> で破棄する。<br/>
-    /// ラベルの実寸は WinUI 3 のテキスト エンジン（<see cref="TextMeasure.Measure"/>）で測る<br/>
+    /// ラベルの実寸は WinUI 3 のテキスト エンジン（<see cref="TextMeasure.Measure(string, double)"/>）で測る。
     /// </remarks>
     private LoupeDrawPlan ResolvePlan(double displaySize)
+        => _presenter.GetDrawPlan(displaySize, _measureText ??= MeasureText, DrawPlanResolver);
+
+    /// <summary>描画計画の解決で使う文字の実寸を測る（エンジンを使えない場合は例外をログへ記録して近似値を返す）。</summary>
+    /// <param name="text">測る文言。</param>
+    /// <param name="fontSize">文字サイズ（DIP）。</param>
+    /// <returns>文字の実寸（DIP）。</returns>
+    private EsSize MeasureText(string text, double fontSize)
     {
-        var scaling = ClientToPixelScaling;
-        if (_plan is not { } cached || _planSize != displaySize || _planScaling != scaling)
+        var size = TextMeasure.Measure(text, fontSize, out var failure);
+        if (failure is not null)
         {
-            cached = _presenter.ResolveDrawPlan(displaySize, TextMeasure.Measure);
-            cached = DrawPlanResolver?.Invoke(cached) ?? cached;
-            _plan = cached;
-            _planSize = displaySize;
-            _planScaling = scaling;
+            Logger.LogMeasureFallback(failure, text.Length);
         }
 
-        return cached;
+        return size;
     }
 
     /// <summary>保持している描画計画を破棄する（次の解決で最新の状態を反映する）。</summary>
-    private void InvalidatePlan() => _plan = null;
+    private void InvalidatePlan() => _presenter.InvalidateDrawPlan();
 
     /// <summary>値が変化した場合だけ保持値を置き換える。</summary>
     /// <typeparam name="T">値の型。</typeparam>

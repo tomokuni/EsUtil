@@ -16,7 +16,7 @@ namespace EsUtil.Ui.WinUI3.Interop;
 /// （<see cref="EsPoint"/> は <c>double</c> を保持する。 往復で有効桁が <c>float</c> まで落ちる）。<br/>
 /// <br/>
 /// <b>例外（負のサイズ）</b>: <see cref="WinUIRect"/> / <see cref="WinUISize"/> のコンストラクターは<br/>
-/// <b>負の幅・高さを拒否して例外を投げる</b>（実測。 <see cref="EsRect"/> / <see cref="EsSize"/> は負の値を保持できる）。<br/>
+/// <b>負の幅・高さを拒否して例外を投げる</b>（<see cref="EsRect"/> / <see cref="EsSize"/> は負の値を保持できる）。<br/>
 /// そのため本クラスは負のサイズを <b>0 へクランプ</b>する（座標 X / Y は保持される）。<br/>
 /// <br/>
 /// <b>XAML の値型は使わない</b>: 本クラスは WinRT の投影型（<c>Windows.Foundation</c>）だけを扱う<br/>
@@ -43,9 +43,9 @@ public static class EsGeometryInterop
     /// <summary>WinUI 3 の座標型を画面物理ピクセルの座標（整数）へ変換する。</summary>
     /// <param name="point">変換元の座標（画面物理の小数値）。</param>
     /// <returns>四捨五入した画面物理ピクセルの座標。</returns>
-    /// <remarks>丸め規則を本メソッドが単一所有し、UI 側に <c>(int)Math.Round(...)</c> を書かせない。</remarks>
+    /// <remarks>丸め規則は <see cref="EsPointInt.FromEsPoint"/> が単一所有する。</remarks>
     public static EsPointInt ToEsPointInt(this WinUIPoint point)
-        => new((int)Math.Round(point.X), (int)Math.Round(point.Y));
+        => EsPointInt.FromEsPoint(point.ToEsPoint());
 
     /// <summary><see cref="EsSize"/> を WinUI 3 のサイズ型へ変換する。</summary>
     /// <param name="size">変換元のサイズ。</param>

@@ -12,6 +12,7 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core.Palette;
+using EsUtil.Ui.MewUI.Interop;
 using EsUtil.Feature.Annotation.Core.Contract;
 using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Feature.Annotation.Core.Geometry;
@@ -58,8 +59,8 @@ public sealed partial class AnnotationLayerControl : Panel
     /// <summary>しっぽの先端をドラッグ中かどうか。</summary>
     private bool _isDraggingTail;
 
-    /// <summary>Marquee からの通知で文書を更新している最中かどうか（再入防止）。</summary>
-    private bool _isApplyingMarquee;
+    /// <summary>編集セッションと選択枠の選択状態を同期する。</summary>
+    private readonly AnnotationMarqueeSelection _marqueeSelection;
 
     /// <summary>押下中に固定した変換（null は固定していない）。</summary>
     private AnnotationViewTransform? _frozenTransform;
@@ -116,6 +117,7 @@ public sealed partial class AnnotationLayerControl : Panel
         };
         _marquee.SetCoordTransform(CoordinateTransform);
         _marquee.Subscribe(OnMarqueeNotice);
+        _marqueeSelection = new AnnotationMarqueeSelection(_session, new MarqueePort(this));
     }
 
     /// <summary>表示する画像を取得または設定する。</summary>
@@ -207,7 +209,7 @@ public sealed partial class AnnotationLayerControl : Panel
     /// <summary>指定した位置（DIP）に注釈があるかどうかを判定する（プレビューの入力を受け取るかの判断に使う）。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈・ハンドル・しっぽの近くにある場合は <see langword="true"/>。</returns>
-    public bool HitTestAt(EsPoint dip) => IsOverAnnotation(ToDipPoint(dip));
+    public bool HitTestAt(EsPoint dip) => IsOverAnnotation(dip.ToMewUIPoint());
 
     /// <summary>指定した位置（ローカル DIP）に注釈があるかどうかを判定する。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
@@ -256,16 +258,28 @@ public sealed partial class AnnotationLayerControl : Panel
     public ILogger Logger
     {
         get => _core.Logger;
-        set => _core.Logger = value;
+        set
+        {
+            _core.Logger = value;
+            LoggerChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
+
+    internal event EventHandler? LoggerChanged;
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
     /// <value>接頭辞（例: <c>[Annotation]</c>）。 null または空白を設定すると既定値へ戻す。</value>
     public string? LogPrefix
     {
         get => _core.LogPrefix;
-        set => _core.LogPrefix = value;
+        set
+        {
+            _core.LogPrefix = value;
+            LogPrefixChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
+
+    internal event EventHandler? LogPrefixChanged;
     /// <summary>行間の倍率を取得または設定する。</summary>
     public double LineHeightFactor
     {
@@ -624,15 +638,14 @@ public sealed partial class AnnotationLayerControl : Panel
     /// <param name="change">変更の種類。</param>
     private void OnSessionChanged(AnnotationEditChange change)
     {
+        // 選択枠の同期（編集中は解除・選択中は枠を出す）はコアの提示層が単一所有する
+        _marqueeSelection.ApplyChange(change);
+
         if ((change & AnnotationEditChange.Editing) != 0)
         {
             if (!_session.IsEditing)
             {
                 InvalidateVisual();
-            }
-            else
-            {
-                _marquee.ClearSelection();
             }
 
             RaiseEditingChanged();
@@ -640,19 +653,6 @@ public sealed partial class AnnotationLayerControl : Panel
 
         if ((change & AnnotationEditChange.Selection) != 0)
         {
-            if (_session.IsEditing)
-            {
-                _marquee.ClearSelection();
-            }
-            else if (_session.Selected is { } item)
-            {
-                _marquee.SetSelection(item.Bounds);
-            }
-            else
-            {
-                _marquee.ClearSelection();
-            }
-
             RaiseSelectionChanged();
         }
 
@@ -724,11 +724,6 @@ public sealed partial class AnnotationLayerControl : Panel
     private EsPoint ToSourceDip(EsPoint dip)
         => (_frozenTransform ?? ResolveImageTransform()).ToSource(dip);
 
-    /// <summary>コアの座標をこの UI の点へ変換する（公開 API がフレームワークの型を出さないようにする）。</summary>
-    /// <param name="point">コアの座標。</param>
-    /// <returns>この UI の点。</returns>
-    private static Point ToDipPoint(EsPoint point) => new(point.X, point.Y);
-
     /// <summary>押下中に使う変換を固定する（押下のたびに呼ぶ）。</summary>
     private void FreezeTransform() => _frozenTransform = ResolveImageTransform();
 
@@ -747,7 +742,7 @@ public sealed partial class AnnotationLayerControl : Panel
 
     /// <summary>Marquee へ渡す座標変換ポートを生成する。</summary>
     private ICoordTransform CoordinateTransform => new CoordTransform(
-        dip => ToSource(new Point(dip.X, dip.Y)),
+        dip => ToSource(dip.ToMewUIPoint()),
         ToClientDip,
         () => new EsSize(SourcePixelWidth, SourcePixelHeight));
 
@@ -778,5 +773,16 @@ public sealed partial class AnnotationLayerControl : Panel
 
     /// <summary><see cref="DocumentChanged"/> を発生させる。</summary>
     private void RaiseDocumentChanged() => DocumentChanged?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>選択枠を文書の選択へつなぐ窓口。</summary>
+    /// <param name="owner">対象のレイヤー。</param>
+    private sealed class MarqueePort(AnnotationLayerControl owner) : IAnnotationMarqueePort
+    {
+        /// <inheritdoc/>
+        public void ClearSelection() => owner._marquee.ClearSelection();
+
+        /// <inheritdoc/>
+        public void SetSelection(EsRect rect) => owner._marquee.SetSelection(rect);
+    }
 }
 

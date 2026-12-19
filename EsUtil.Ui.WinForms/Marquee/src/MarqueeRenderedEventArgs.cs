@@ -45,7 +45,7 @@ public sealed class MarqueeRenderedEventArgs(Graphics graphics, MarqueeDrawPlan 
             return;
         }
 
-        GdiFill.Rect(Context, new EsRect(x, y, width, height), Color.FromArgb((int)argb));
+        GdiFill.FillRect(Context, new EsRect(x, y, width, height), Color.FromArgb((int)argb));
     }
 
     /// <summary>ホスト固有の文字をコントロールの面へ描く。</summary>

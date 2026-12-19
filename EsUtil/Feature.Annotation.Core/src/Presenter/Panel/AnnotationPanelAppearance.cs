@@ -72,6 +72,12 @@ public sealed record AnnotationPanelAppearance(
     public double ResolveContentHeight(double measuredContentHeight)
         => FixedContentHeight > 0 ? FixedContentHeight : measuredContentHeight;
 
+    /// <summary>パネルの種別に応じた外観を取得する。</summary>
+    /// <param name="kind">パネルの種別。</param>
+    /// <returns>書式バーの場合は <see cref="FormatBar"/>、それ以外は <see cref="StyleEditor"/>。</returns>
+    public static AnnotationPanelAppearance Resolve(AnnotationPanelKind kind)
+        => kind == AnnotationPanelKind.FormatBar ? FormatBar : StyleEditor;
+
     /// <summary>右クリックの外観フライアウトの外観を取得する。</summary>
     /// <value>下地 <c>#FFFFFF</c> / 枠 <c>#999999</c> / 枠 1 DIP / 角丸 4 DIP / 余白 10 DIP / 中身の幅 290 DIP / 幅の上限 640 DIP / 高さの上限 720 DIP。</value>
     /// <remarks>

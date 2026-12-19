@@ -31,7 +31,7 @@ UI フレームワーク非依存の値型と抽象は `EsUtil.Platform.Core` �
 | `Coord.ScreenConverter` | コントロール ローカルの DIP ↔ 画面物理ピクセル |
 | `Imaging.EsBitmapAdapter` | コアの画像を Avalonia の `IImage` として描く |
 | `Imaging.EsBitmapExtensions` | コアの画像 ↔ `Bitmap` / `WriteableBitmap` |
-| `Imaging.SolidColorBrushCache` | 色 → `SolidColorBrush` の変換と容量管理 |
+| `Imaging.SolidColorBrushCache` | 色（または `0xAARRGGBB`）→ `SolidColorBrush` の変換と容量管理 |
 | `Imaging.TextMeasure` | Avalonia のテキスト計測で実寸を測る |
 
 一覧は [`docs/SPEC_API.md`](docs/SPEC_API.md) を参照してください。

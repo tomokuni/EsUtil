@@ -3,6 +3,8 @@ using EsUtil.Ui.WinUI3.Loupe.Internal;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
 
+using EsUtil.Platform.Core.Imaging;
+
 namespace EsUtil.Ui.WinUI3.Loupe.Tests;
 
 /// <summary><see cref="LoupeShapePlan"/> のテスト（描画計画から矩形の列への変換）。</summary>
@@ -87,7 +89,7 @@ public class LoupeShapePlanTests
     /// <summary>色を <c>0xAARRGGBB</c> へ変換することを検証する。</summary>
     [Fact]
     internal void ToArgb_色をARGBへ変換する()
-        => Assert.Equal(0xFF102030u, LoupeShapePlan.ToArgb(DrawingColor.FromArgb(255, 0x10, 0x20, 0x30)));
+        => Assert.Equal(0xFF102030u, DrawingColor.FromArgb(255, 0x10, 0x20, 0x30).ToPackedArgb());
 
     /// <summary>検証に使う描画計画を生成する。</summary>
     /// <param name="appearance">外観。</param>

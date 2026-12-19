@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using EsUtil.Feature.StyledText.Logging;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Ui.AvaloniaUI.Interop;
 
 namespace EsUtil.Ui.AvaloniaUI.StyledText;
 
@@ -13,7 +14,7 @@ namespace EsUtil.Ui.AvaloniaUI.StyledText;
 /// 本文を書き換える（書式はその場で反映される）。<br/>
 /// <b>内容は <see cref="TextEditor"/> が単一所有する</b>: 編集中も <see cref="TextEditor.Text"/> が真の値であり、<see cref="RichTextValue"/> へ写して変更のたびに
 /// <see cref="RichTextChanged"/> を発生させる（ホストは文書へ写すだけでよい）。<br/>
-/// <b>規則は提示層が単一所有する</b>: 本文の値とキャレット・選択・書式の適用は <see cref="TextEditor"/>（状態は <see cref="TextEditState"/>）、
+/// <b>規則は機能アセンブリの Core が単一所有する</b>: 本文の値とキャレット・選択・書式の適用は <see cref="TextEditor"/>（状態は <see cref="TextEditState"/>）、
 /// キーの割り当ては <see cref="TextEditKeyMap"/>、折り返しと行の配置は <see cref="TextLayout"/> が決める。
 /// 本コントロールはフレームワーク固有の描画・入力・IME・クリップボードの配線だけを行う。<br/>
 /// <b>座標は元画像ピクセル</b>である: <see cref="SourceToClientScaling"/> で画面の DIP へ写すため、拡大しても
@@ -60,7 +61,7 @@ public sealed partial class StyledTextControl : Control, Avalonia.Rendering.ICus
     /// 何も描いていない範囲を押しても本コントロールへ届かない（描いた文字の上でしか反応しない）。
     /// 範囲全体を押下の対象にして、本文の余白を押しても編集を始められるようにする。
     /// </remarks>
-    public bool HitTest(Point point)
+    bool Avalonia.Rendering.ICustomHitTest.HitTest(Point point)
         => IsVisible && IsHitTestVisible && new Rect(Bounds.Size).Contains(point);
     /// <summary>表示する本文。</summary>
     public static readonly StyledProperty<RichText> RichTextValueProperty =
@@ -294,7 +295,7 @@ public sealed partial class StyledTextControl : Control, Avalonia.Rendering.ICus
     /// <b>出す条件は <see cref="ShouldShowFormatBar"/> が単一所有する</b>: ホストが置く場合と同じ判断を使う
     /// （ポップアップだけ別の条件にすると UI 間で挙動が食い違う）。<br/>
     /// <b>内容の更新は本コントロールの仕事</b>: ホストが置く場合も、選択のたびにバーの表示を追随させる
-    /// （ホストに <c>Refresh</c> を呼ばせると、呼び忘れで古い書式が表示される）。
+    /// （ホストに <c>RefreshState</c> を呼ばせると、呼び忘れで古い書式が表示される）。
     /// </remarks>
     private void UpdateFormatBarHost()
     {
@@ -400,7 +401,7 @@ public sealed partial class StyledTextControl : Control, Avalonia.Rendering.ICus
         {
             context.FillRectangle(
                 RichTextPainter.ToBrush(TextEditorAppearance.SelectionColor),
-                new Rect(rect.X, rect.Y, rect.Width, rect.Height));
+                rect.ToAvaloniaRect());
         }
 
         // **変換中はキャレットを変換中の文字列の末尾へ置く**: 末尾へ置かないと、変換中の文字が

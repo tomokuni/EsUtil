@@ -46,11 +46,11 @@
 | 型 | 説明 |
 | --- | --- |
 | `LoupeGraphicsPainter`（内部・描画実装） | 描画計画を GDI+ へ写す（`LoupeControl.DrawPlan` の実体） |
-| `LoupeLogMessage`（内部・ログ定義） | 拡大元画像の変更と描画の例外のログ定義（`internal`） |
+| `LoupeLogMessage`（内部・ログ定義） | 拡大元画像の変更・描画の例外・描画中の拡大元の破棄のログ定義（`internal`） |
 | `DpiScaler.ResolveClientScale`（コア・DPI 換算） | クライアント領域（物理ピクセル）と DIP から実効倍率を解決する（コアが単一所有。 本プロジェクトは複製しない） |
-| `EsBitmapDrawingInterop`（内部・画像変換） | コアの画像の一部を GDI+ のビットマップへ複製する |
-| `EsGeometryDrawingInterop`（内部・幾何変換） | コアの幾何型を GDI+ の型へ変換する |
-| `DrawingLabelText`（内部・文字） | ラベルの文字の実寸測定と描画（測る API と描く API を揃える） |
+| `EsBitmapDrawingInterop`（`EsUtil.Ui.WinForms.Interop`・画像変換） | コアの画像の一部を GDI+ のビットマップへ複製する |
+| `EsGeometryInterop`（`EsUtil.Ui.WinForms.Interop`・幾何変換） | コアの幾何型を GDI+ の型へ変換する |
+| `GdiText` / `GdiFill`（`EsUtil.Ui.WinForms.Interop`・文字と塗り） | ラベルの文字の実寸測定と描画（表示倍率を適用する。 測る API と描く API を揃える）と背景の塗り |
 
 ## 3. LoupeControl
 
@@ -70,14 +70,15 @@
 | シグネチャ | 既定値 | 説明 |
 | --- | --- | --- |
 | `EsReadOnlyBitmap? Source { get; set; }` | `null` | 拡大元の 100% 画像（借用）。 別インスタンスへの差し替えはログへ記録されます |
+| `Image? DisplaySource { get; set; }` | `null` | 表示用の射影（ホストが表示に使っている GDI+ の画像。 省略可、借用）。 拡大元と寸法（画素）が一致する場合だけ使い、切り出しの複製を作らずに描きます。 一致しない場合と破棄済みの場合は無視して拡大元から描きます |
 | `EsPoint? CenterPoint { get; set; }` | `null` | 拡大中心（元画像ピクセル座標）。 設定すると描画計画を破棄して再描画します |
 | `LoupeOptions Options { get; set; }` | `LoupeOptions.Default` | 設定（表示サイズ（DIP）・拡大率）。 値の補正はコアの型が行います |
 | `LoupeAppearance Appearance { get; set; }` | `LoupeAppearance.Default` | 外観（色・枠線の太さ・表示可否・ラベルの体裁） |
 | `double ClientToPixelScaling { get; set; }` | `1.0` | DIP → 物理ピクセルの係数。 0.1〜8.0 へ補正（非有限は既定値）。 ハンドルの生成時と DPI の変更時に実測値へ更新されます |
 | `double PositionOffset { get; set; }` | `0` | ルーペ中心からの右下オフセット（DIP）。 位置の計算はコアが行います |
 | `Func<LoupeDrawPlan, LoupeDrawPlan>? DrawPlanResolver { get; set; }` | `null` | 描画計画の差し替え（純粋関数）。 設定すると保持中の計画を破棄します |
-| `ILogger Logger { get; set; }` | `NullLogger` | ログの出力先（null は `NullLogger`）。 コアと提示層のログの両方に適用します |
-| `string? LogPrefix { get; set; }` | `[Loupe]` | ログの接頭辞（空白または null は既定値へ戻す）。 コアと提示層のログの両方に適用します。 **プロセス（アセンブリ）内の全インスタンスで共有します**（同じ実行で 2 つ目のルーペへ別の接頭辞を設定すると、1 つ目のルーペのログもその接頭辞になります） |
+| `ILogger Logger { get; set; }` | `NullLogger` | ログの出力先（null は `NullLogger`）。 本 UI 層・コア・提示層のログに使います |
+| `string? LogPrefix { get; set; }` | `[Loupe]` | ログの接頭辞（空白または null は既定値へ戻す）。 本 UI 層・コア・提示層のログに適用します。 **プロセス（アセンブリ）内の全インスタンスで共有します**（同じ実行で 2 つ目のルーペへ別の接頭辞を設定すると、1 つ目のルーペのログもその接頭辞になります） |
 
 公開プロパティはいずれもデザイナーのコード生成の対象外です（`DesignerSerializationVisibility.Hidden`。 値が実行時のオブジェクトであるため）。
 
@@ -92,7 +93,7 @@
 | `Func<EsPoint?>? CenterPointProvider { get; set; }` | 更新の直前に拡大中心を取り直す関数です（null を返すと現在の中心を使います） |
 | `void RefreshPosition()` | 拡大中心を取り直してから表示位置と表示サイズを再計算します（パン・ズームへの追随） |
 | `EsSize ToDipSize(Size clientPixelSize)` | クライアント座標（物理ピクセル）のサイズを DIP へ換算します。 `ResolveLayout` へ渡す親領域のサイズを作る入口です |
-| `static void DrawPlan(Graphics graphics, EsReadOnlyBitmap? source, in LoupeDrawPlan plan)` | 描画計画を指定の描画面へ描きます（既定の描画をホストが任意の順序で行うための入口）。 `graphics` が null の場合は `ArgumentNullException` |
+| `static void DrawPlan(Graphics graphics, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, Image? display = null)` | 描画計画を指定の描画面へ描きます（既定の描画をホストが任意の順序で行うための入口）。 `display` は表示用の射影（省略可。 拡大元と寸法が一致する場合だけ使う）。 `graphics` が null の場合は `ArgumentNullException` |
 | `double ApplyClientPixelScaling()`（内部・テストが参照） | クライアント領域と DPI から実効倍率を解決し、`ClientToPixelScaling` へ反映します。 保持値の更新は自動で行われるため、ホストが呼ぶ必要はありません |
 | `LoupeDrawPlan ResolveCurrentPlan()`（内部・テストが参照） | 直近の状態から描画計画（1 フレーム分）を解決します。 同じ入力では再解決しません |
 

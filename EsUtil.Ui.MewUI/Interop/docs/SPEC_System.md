@@ -41,11 +41,14 @@ graph LR
 
 | 区分 | 型 |
 | --- | --- |
+| `Coord.ScreenConverter` | ウィンドウのローカル DIP ↔ 画面物理ピクセル |
 | `Imaging.ImageView` | 画像を描く表示ビュー（`Control` + `OnRender`） |
 | `Imaging.ImageRenderer` | `EsReadOnlyBitmap` を描く層 |
 | `Imaging.ImageRenderPlan` | 描画の計画（元矩形・先矩形。 internal） |
-| `Imaging.ImageBinding` | コアの画像を `IImage` として保持する（internal） |
-| `EsImageDrawMath`（コア） | 配置の矩形の純粋計算 |
+| `Imaging.ImageBinding` | コアの画像を `IImage` として保持し、切り出し矩形を描画先へ描く |
+| `Imaging.MewFill` | 矩形・角丸矩形を単色で塗る |
+| `Imaging.MewText` | 1 行の文字を描く（折り返しは扱わない） |
+| `EsImageDrawMath`（コア） | 配置と切り出しの矩形の純粋計算 |
 | `EsImageDrawMode`（コア） | 配置の仕方（`Fill` / `Uniform`） |
 | `Imaging.TextMeasure` | 文字列の実寸（MewUI のテキスト エンジン） |
 
@@ -57,9 +60,9 @@ graph LR
 
 - **未対応の値は既定値へ落とします**（キーの未定義値は `None`、対応の無い幾何は 0）。 例外にしません（UI の入力経路で例外を投げると操作が止まります）。
 - **引数の null は `ArgumentNullException`** にします（呼び出し側の誤りであり、黙って既定値へ落とすと原因が分かりません）。
-- **グラフィックス バックエンドが未登録の環境**（MewUI のテキスト計測など）では、UI フレームワークが投げる例外をそのまま伝えます（本アセンブリで握りつぶしません）。
+- **グラフィックス バックエンドが未登録の環境**（MewUI のテキスト計測・文字の描画など）では、UI フレームワークが投げる例外をそのまま伝えます（本アセンブリで握りつぶしません）。
 
 ## 7. 実装上の注意
 
 - 描画バックエンド（Direct2D / GDI）はアプリが選びます。 本アセンブリは `IGraphicsContext` だけを使います。
-- テキスト計測はグラフィックス バックエンドの登録が前提です。 テストは GDI バックエンドを登録します。
+- テキスト計測と文字の描画はグラフィックス バックエンドの登録が前提です。 テストは GDI バックエンドを登録します。

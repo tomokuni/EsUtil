@@ -82,7 +82,7 @@ public class ThumbnailControlTests
         var control = new ThumbnailControl();
 
         Assert.True(control.VisibleRange.IsEmpty);
-        Assert.True(control.SlotBounds(0).IsEmpty);
+        Assert.True(control.GetSlotBounds(0).IsEmpty);
     }
 
     /// <summary>項目数の変更がログへ記録されることを検証する。</summary>
@@ -113,7 +113,7 @@ public class ThumbnailControlTests
                 "[Test] 設定: ItemCount 2 → 0",
             ],
             logger.Messages);
-        // 一件ずつの追加は高頻度（読み込みで件数分）のため Trace、一括のクリアは低頻度のため Debug
+        // 一件ずつの追加は高頻度（読み込みで件数分）のため Trace、一括のクリアは低頻度のため Information
         Assert.Equal([LogLevel.Trace, LogLevel.Trace, LogLevel.Information], logger.Levels);
     }
 

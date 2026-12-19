@@ -75,6 +75,7 @@ public class ThumbnailLogMessageTests
         }
 
         Assert.Equal("[Test] 設定: ItemCount 3 → 4", Assert.Single(logger.Messages));
+        Assert.Equal(LogLevel.Trace, Assert.Single(logger.Levels));
     }
 
     /// <summary>同数の再設定では記録しないことを検証する。</summary>
@@ -86,6 +87,18 @@ public class ThumbnailLogMessageTests
         logger.LogItemCountChanged(2, 2);
 
         Assert.Empty(logger.Messages);
+    }
+
+    /// <summary>項目を一括クリアした場合は Information レベルで記録されることを検証する。</summary>
+    [Fact]
+    internal void LogItemCountChanged_一括クリアはInformationレベルで記録する()
+    {
+        var logger = new RecordingLogger();
+
+        logger.LogItemCountChanged(12, 0);
+
+        Assert.Equal("[Thumbnail] 設定: ItemCount 12 → 0", Assert.Single(logger.Messages));
+        Assert.Equal(LogLevel.Information, Assert.Single(logger.Levels));
     }
 
     /// <summary>項目の活性化が書式どおりに記録されることを検証する。</summary>

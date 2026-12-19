@@ -8,6 +8,8 @@
 - [2. 型一覧](#2-型一覧)
 - [3. TextRecognitionControl](#3-textrecognitioncontrol)
 - [4. 使用例](#4-使用例)
+- [5. 前提条件（座標系・単位）](#5-前提条件座標系単位)
+- [6. 制限事項](#6-制限事項)
 
 ---
 
@@ -37,17 +39,17 @@
 | `Appearance` | `TextRecognitionAppearance` | `TextRecognitionAppearance.Default` | 認識ハイライト・テキスト・枠線・余白・角丸。 選択色はOSまたはUIの既定色。 |
 | `Plan` | `TextRecognitionDrawPlan` | `TextRecognitionDrawPlan.Empty` | 表示する計画（状態が変わると自動で更新される。 明示的な差し替えもできる）。 |
 | `Changed` | `event EventHandler` | - | 結果・選択・計画が変わったときに発生する。 |
-| `Logger` / `LogPrefix` | `ILogger` / `string?` | NullLogger / null（既定の接頭辞） | 認識の記録先と接頭辞。 コアへ同じ設定を伝える。 |
+| `Logger` / `LogPrefix` | `ILogger` / `string?` | NullLogger / null（既定の接頭辞） | 認識の記録先と接頭辞。 コアと本 UI 層のログ定義へ同じ設定を伝える。 |
 | `RecognizeAsync(cancellationToken)` | `Task<TextRecognitionDocument?>` | - | `Source` の画像を認識して表示する（`Source` か `Factory` が無い場合は `InvalidOperationException`）。 |
 | `TryLoadForImage(imagePath)` | `bool` | - | `<画像名>.ocr.json` を読み込む。 |
 | `SaveForImage(imagePath)` | `void` | - | `<画像名>.ocr.json` へ書き出す。 |
 | `GetText()` / `GetText(mode, clickPoint)` | `string` | - | 選択（無ければ全体）・指定した取り出し方の文字列。 |
-| `CopySelectedTextAsync()` | `Task<bool>` | - | 選択文字をクリップボードへコピーします。 選択ハイライト上の右クリックメニューの「コピー」と Ctrl+C は本メソッドへ委譲します。 選択が無い場合、またはクリップボードへ書けなかった場合は false を返します。 |
-| `BeginSelection` / `ExtendSelection` / `SelectWordAt` / `SelectAll` / `ClearSelection` | - | - | 選択の開始・拡大・語・全選択・解除。 |
+| `TryCopySelectedTextAsync()` | `Task<bool>` | - | 選択文字をクリップボードへコピーします。 選択ハイライト上の右クリックメニューの「コピー」と Ctrl+C は本メソッドへ委譲します。 選択が無い場合、またはクリップボードへ書けなかった場合は false を返します（書けなかった場合は Warning で記録します）。 |
+| `TryBeginSelection` / `ExtendSelection` / `TrySelectWordAt` / `SelectAll` / `ClearSelection` | - | - | 選択の開始・拡大・語・全選択・解除。 |
 | `RefreshAvailability()` | `TextRecognitionAvailability` | - | エンジンの可用性を測り直す。 |
 | `Measure(text, fontSize)` | `TextRecognitionTextMetrics` | - | `ITextRecognitionTextMeasurer` の実装。 描画と同じ仕組みで文字の実寸と文字の境界の位置を測る。 |
 
-**描画の順序**は計画が定めます（角丸ハイライト → 選択ハイライト → 枠線 → 文字）。 選択ハイライトは OS または UI の既定色を使います。 文字は基本の元文字サイズを基準にし、ハイライトへ収まらない場合だけ縮小します。 文字は計画の `TextX` / `TextY` から描きます（UI 側で中央へ寄せません）。 **画像の位置以外は覆いません**。
+**描画の順序**は計画が定めます（角丸ハイライト → 選択ハイライト → 枠線 → 文字）。 選択ハイライトは `TextRecognitionAppearance.SelectionColor` を使います（既定は薄い紫 `#993399FF`）。 文字は基本の元文字サイズを基準にし、ハイライトへ収まらない場合だけ縮小します。 文字は計画の `TextX` / `TextY` から描きます（UI 側で中央へ寄せません）。 **画像の位置以外は覆いません**。
 
 ## 4. 使用例
 
@@ -62,9 +64,20 @@ control.ImageDisplayRect = imageDisplayRect;
 
 var document = await control.RecognizeAsync(cancellationToken);
 
-if (control.BeginSelection(pointerPoint))
+if (control.TryBeginSelection(pointerPoint))
 {
     control.ExtendSelection(dragPoint);
 }
 var text = control.GetText();
 ```
+
+## 5. 前提条件（座標系・単位）
+
+- 対象フレームワークは `net10.0-windows10.0.17763.0` です。
+- 画像はコアの `EsReadOnlyBitmap` で渡します。 `ImageDisplayRect` と選択の座標は表示の DIP です。
+- 認識エンジンの実装はホストが `Factory`（`ITextRecognizerFactory`）として渡します（例: `EsUtil.Feature.TextRecognition.Engines` の `TextRecognizerFactory`）。
+
+## 6. 制限事項
+
+- 画像の表示（パン・ズーム・回転）は持ちません。 本コントロールは認識結果を画像の上の同じ位置へ重ねて描くだけです（WinForms 版は `BackColor` の上へ画像を描きます）。
+- 認識エンジンの実装は含みません（`Factory` をホストが渡します）。

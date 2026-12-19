@@ -37,6 +37,9 @@ public sealed class TextRecognitionCore
 
     private ILogger _logger;
     private readonly TextRecognitionOptions _options;
+    private long _recognitionGeneration;
+    private TextRecognitionEngine _recognitionRequestEngine;
+    private TextRecognitionEngine _recognitionRequestActiveEngine;
 
     /// <summary>文字認識の窓口を初期化する（エンジンは <see cref="ITextRecognizerFactory"/> の実装が選ぶ）。</summary>
     /// <param name="factory">エンジンを選ぶ仕組み。</param>
@@ -90,6 +93,7 @@ public sealed class TextRecognitionCore
         {
             if (_factory is not null)
             {
+                InvalidateRecognitionRequests();
                 _factory.Engine = value;
             }
         }
@@ -114,10 +118,36 @@ public sealed class TextRecognitionCore
     /// <summary>すべてのエンジンの可用性を測り直し、キャッシュを更新する。</summary>
     /// <returns>測り直したあとの、実際に使うエンジンの可用性。</returns>
     public TextRecognitionAvailability RefreshAvailability()
-        => _factory?.RefreshAvailability() ?? Recognizer.GetAvailability();
+    {
+        InvalidateRecognitionRequests();
+        return _factory?.RefreshAvailability() ?? Recognizer.GetAvailability();
+    }
 
     /// <summary>実際に使う調整値を取得する。</summary>
     public TextRecognitionOptions Options => _options;
+
+    /// <summary>認識の開始を記録し、その要求を識別する世代を返す。</summary>
+    /// <returns>要求の世代。</returns>
+    /// <remarks>後から始まった認識だけを現在として扱う規則を 1 か所へ集約する。</remarks>
+    public long BeginRecognitionRequest()
+    {
+        _recognitionRequestEngine = Engine;
+        _recognitionRequestActiveEngine = ActiveEngine;
+        return Interlocked.Increment(ref _recognitionGeneration);
+    }
+
+    /// <summary>進行中の認識要求をすべて無効化する。</summary>
+    /// <remarks>画像・エンジン・Factoryを差し替える場合に呼ぶ。</remarks>
+    public void InvalidateRecognitionRequests()
+        => Interlocked.Increment(ref _recognitionGeneration);
+
+    /// <summary>指定した認識要求が現在の要求かどうかを返す。</summary>
+    /// <param name="generation">開始時に取得した世代。</param>
+    /// <returns>現在の要求の場合は <see langword="true"/>。</returns>
+    public bool IsRecognitionRequestCurrent(long generation)
+        => Volatile.Read(ref _recognitionGeneration) == generation
+            && _recognitionRequestEngine == Engine
+            && _recognitionRequestActiveEngine == ActiveEngine;
 
     /// <summary>ログの出力先を取得または設定する。</summary>
     /// <value>ロガー。 null を設定すると何も記録しない。</value>

@@ -12,7 +12,7 @@ namespace EsUtil.Platform.Core.Native;
 /// 具象実装ではなく本インターフェイスへ依存させることで、テスト時のモックが可能になる（DIP）。<br/>
 /// <br/>
 /// <b>失敗の表し方</b>: 失敗の種類で 2 つに分ける（[`.github/例外処理規約.md`](../../../../.github/例外処理規約.md) §2・§3）。<br/>
-/// - <b>能力の有無（正常な入力の変種）</b>: <see cref="SetCaptureExclusion"/> の <see langword="bool"/> 戻り値で返す<br/>
+/// - <b>能力の有無（正常な入力の変種）</b>: <see cref="TrySetCaptureExclusion"/> の <see langword="bool"/> 戻り値で返す<br/>
 ///   （Windows 10 2004 未満では OS が対応しない。 撮影自体は続行できる）。<br/>
 /// - <b>OS 操作の失敗（回復できない）</b>: <see cref="Win32Exception"/> を投げる<br/>
 ///   （<see cref="SetBounds"/> 等。 呼び出し側が結果を判断できないため、投げて原因を残す）。<br/>
@@ -42,7 +42,7 @@ public interface IWindowService
     /// <b>例外にしない理由</b>: 未対応 OS では<b>写り込むだけで撮影は成立する</b>ため、撮影を中止させるべきではない
     /// （対応の有無は呼び出し側が判断できる）。
     /// </remarks>
-    bool SetCaptureExclusion(EsPlatformHandle handle, bool exclude);
+    bool TrySetCaptureExclusion(EsPlatformHandle handle, bool exclude);
 
     /// <summary>ウィンドウの位置とサイズを画面物理ピクセルで指定する（仕様 2.3）。</summary>
     /// <param name="handle">対象ウィンドウの識別子。</param>

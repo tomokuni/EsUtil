@@ -8,6 +8,9 @@ WinForms 版の注釈レイヤーが公開する API の一覧です。 操作�
 - [2. `AnnotationLayerControl`（クラス）](#2-annotationlayercontrolクラス)
 - [3. `AnnotationPalette`（静的クラス）](#3-annotationpalette静的クラス)
 - [4. 書式バー（`StyledTextFormatBar`）](#4-書式バーstyledtextformatbar)
+- [5. 前提条件（座標系・単位）](#5-前提条件座標系単位)
+- [6. 使用例](#6-使用例)
+- [7. 制限事項](#7-制限事項)
 
 ## 1. `AnnotationEditorPanel`（クラス）
 
@@ -21,8 +24,8 @@ WinForms 版の注釈レイヤーが公開する API の一覧です。 操作�
 | `FormatBarItems` | property | 書式バーに出す項目（太字・斜体・下線・取り消し線・色・大きさ・フォント名）の組み合わせ。 非表示の項目は詰めて並べ、すべて非表示のときはバー自体を出さない（表示中でも差し替えられ、作り直して出し直す） |
 | `IsFormatBarOpen` | property | 書式バーを表示中かどうか（編集中で 1 文字以上を選んでいる間だけ `true`） |
 | `ColorTextFormat` | `ColorTextFormat` | 書式バーとフライアウトの色の表記。 値は `AnnotationLayerControl.ColorTextFormat` が単一所有する（バーを作り直しても失われない） |
-| `Logger` / `LogPrefix` | `ILogger` / `string?` | ログの出力先と接頭辞（コアと提示層で共有する） |
-| `CopyTextSelection()` / `CutTextSelection()` / `PasteText()` | `void` | 本文の選択範囲をクリップボードとやり取りする（キーの割り当てと同じ処理） |
+| `Logger` / `LogPrefix` | `ILogger` / `string?` | ログの出力先と接頭辞（コア・提示層・本 UI 層で共有する） |
+| `CopyTextSelection()` / `CutTextSelection()` / `CopyTextSelectionAsync()` / `CutTextSelectionAsync()` / `PasteText()` | `void` / `Task<bool>` | 本文の選択範囲をクリップボードとやり取りする（キーの割り当てと同じ処理）。 旧メソッドは互換の `void` ラップ、新しい `Async` メソッドは完了時に成功判定を返し、失敗時は本文とログを変更しない |
 | `FormatBarFactory` / `FormatBarOptions` | property | 書式バーの生成（`IStyledTextFormatBarFactory`）と構成（フォント・色・表記）。 生成は表示中でも差し替えられる（作り直して出し直す） |
 | `ShowStylePanel(x, y)` / `CloseStylePanel()` / `IsStylePanelOpen` | `void` / `bool` | 外観・重なり順の編集パネルの表示・終了・表示状態（右クリックと同じ） |
 
@@ -36,6 +39,7 @@ WinForms 版の注釈レイヤーが公開する API の一覧です。 操作�
 | --- | --- |
 | `Source` / `SourcePixelWidth` / `SourcePixelHeight` | 表示する画像と元画像の画素数 |
 | `ShowImage` | 画像をレイヤーが描くか（`false` の場合は注釈だけを描く） |
+| `ClientToPixelScaling` | DIP → 物理ピクセルのスケーリング係数（DPI の変更時に自動で更新される） |
 | `PreviewImageRect` / `ImageRectProvider` | 画像の表示矩形（`ImageRectProvider` が優先。 動的なズーム・パンへ追従させる） |
 | `HitTestAt(point)` / `ClearSelection()` | 位置が注釈に当たるか / 選択の解除 |
 | `Document` / `SelectedId` / `Selected` | 注釈の文書と選択 |
@@ -44,7 +48,7 @@ WinForms 版の注釈レイヤーが公開する API の一覧です。 操作�
 | `HandleBorderThickness` | ハンドルの枠線の太さ（DIP。 既定は 1.5） |
 | `SelectionAppearance` | 選択枠の外観（枠線・ハンドルの色と太さ。 `MarqueeAppearance`）。 既定は `MarqueeAppearance.OutlineOnly`。 暗転・ラベル・始点マーカーは常に出さない（`AsOutlineOnly` で補正する。 注釈ごとの `Appearance` とは別） |
 | `ColorTextFormat` | 書式バーの色の表記 |
-| `Logger` / `LogPrefix` | ログの出力先と接頭辞（コアと提示層で共有する） |
+| `Logger` / `LogPrefix` | ログの出力先と接頭辞（コア・提示層・本 UI 層で共有する） |
 | `Presenter` | 描画計画を解決する提示層（ログと接頭辞を共有する） |
 | `Core` | 文書・保存形式・ログの入口（ファサード。 アプリは `Core.Load` / `Core.Save` を使う） |
 | `AddFrame(bounds)` / `AddBubble(bounds, text)` | 注釈の追加（追加した識別子を返す） |
@@ -66,7 +70,7 @@ WinForms 版の注釈レイヤーが公開する API の一覧です。 操作�
 
 ## 3. `AnnotationPalette`（静的クラス）
 
-代表色（40 色。 4 つの UI 版で同じ色名・同じ値）を提供します。 WinForms には色選択コントロールが無いため、色のボタンは代表色のメニューと色ダイアログで選びます。
+代表色（112 色。 4 つの UI 版で同じ色名・同じ値）を提供します。 WinForms には色選択コントロールが無いため、色のボタンは代表色のメニューと色ダイアログで選びます。
 
 | メンバー | 説明 |
 | --- | --- |
@@ -82,3 +86,32 @@ WinForms 版の注釈レイヤーが公開する API の一覧です。 操作�
 | `FormatBarOptions` | property | バーの構成（フォントの一覧・色の選択・色の表記） |
 
 バーの API と差し替えの規則は [`../../StyledText/docs/SPEC_API.md`](../../StyledText/docs/SPEC_API.md) が所有します。
+
+## 5. 前提条件（座標系・単位）
+
+- 対象フレームワークは `net10.0-windows10.0.17763.0` です。
+- 画像はコアの `EsReadOnlyBitmap` で渡します（表示境界の画像から変換してから設定します）。
+- 注釈の矩形・ポイントは元画像のピクセル、コントロールの配置と表示は DIP です。
+- 色は `System.Drawing.Color` で扱います（色型の変換は `EsUtil.Ui.WinForms.Interop` を使います）。
+
+## 6. 使用例
+
+```csharp
+using EsUtil.Feature.Annotation;
+using EsUtil.Ui.WinForms.Annotation;
+
+var editor = new AnnotationEditorPanel { Width = 1920, Height = 1080 };
+var layer = editor.Layer;
+layer.Source = source;          // EsReadOnlyBitmap
+layer.SourcePixelWidth = 1920;
+layer.SourcePixelHeight = 1080;
+layer.Document = new AnnotationDocument(1920, 1080, "shot.png");
+layer.AddFrame(new EsRect(60, 60, 340, 220));
+layer.AddBubble(new EsRect(900, 120, 380, 170), "ここが重要です。");
+```
+
+## 7. 制限事項
+
+- 入れ子の二重枠・破線・楕円・矢印の注釈は持ちません（枠線と吹き出しだけです）。
+- 本文の書式は文字単位であり、段落・行単位の書式は持ちません。
+- 色の選択（`ColorSelectorControl`）の制限は各 UI 版の `ColorSelector` の API リファレンスを参照してください。

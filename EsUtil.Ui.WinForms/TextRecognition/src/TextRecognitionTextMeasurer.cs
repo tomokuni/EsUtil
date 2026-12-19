@@ -68,7 +68,6 @@ internal sealed class TextRecognitionTextMeasurer : ITextRecognitionTextMeasurer
     /// <remarks>
     /// <b>余白を持たない書式（<see cref="StringFormat.GenericTypographic"/>）を基にする</b>: 既定の書式で
     /// <c>DrawString</c> すると文字の前後に 1/6 em の余白が入り、描いた文字の位置と測った境界が<b>同時に</b>ずれる
-    /// （実測 2026-12-09: 文字の前の余白 3 DIP。 さらに境界を 1 文字ずらして取っていた）。
     /// 余白を持たない書式なら、コアが決めた位置（<c>TextX</c>）がそのまま先頭の文字の左端になる。
     /// </remarks>
     internal static DrawingStringFormat CreateFormat(bool measurable)
@@ -98,7 +97,7 @@ internal sealed class TextRecognitionTextMeasurer : ITextRecognitionTextMeasurer
     /// <returns>実寸と文字の境界の位置。</returns>
     /// <remarks>
     /// <b>境界 <c>i</c> は文字 <c>i</c> の左端（末尾だけは最後の文字の右端）</b>にする。 文字 <c>i</c> の矩形の
-    /// 左端をそのまま境界 <c>i</c> にすると、1 文字ぶん手前の境界になり、選択の端が 1 文字ずれる（実測 2026-12-09）。
+    /// 左端をそのまま境界 <c>i</c> にすると、1 文字ぶん手前の境界になり、選択の端が 1 文字ずれる。
     /// </remarks>
     private static TextRecognitionTextMetrics MeasureCore(string text, DrawingFont font, double scaling)
     {

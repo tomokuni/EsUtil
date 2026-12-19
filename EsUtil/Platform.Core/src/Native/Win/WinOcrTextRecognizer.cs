@@ -14,7 +14,7 @@ namespace EsUtil.Platform.Core.Native.Win;
 /// <b>OS の言語機能を使う</b>: 追加のモデル・ネイティブ DLL を持たない（言語は Windows の言語オプションで入る）。<br/>
 /// <b>認識できる画像は長辺 <c>10000</c> ピクセルまで</b>である（<see cref="OcrEngine.MaxImageDimension"/>）。
 /// 超える画像は呼び出し側が縮小してから渡す。<br/>
-/// <b>日本語のエンジンでも英数字を認識できる</b>（実測 2026-11-30）。<br/>
+/// <b>日本語のエンジンでも英数字を認識できる</b>。<br/>
 /// <b>ログを出さない</b>（共通基盤の規則）。 記録は呼び出し側の層が行う。
 /// </remarks>
 public sealed class WinOcrTextRecognizer : IOcrEngine
@@ -41,7 +41,7 @@ public sealed class WinOcrTextRecognizer : IOcrEngine
     public int MaxImageDimension => (int)OcrEngine.MaxImageDimension;
 
     /// <inheritdoc />
-    /// <value><c>0.6</c>（拡大でぼけた細い線を戻す。 実測 2026/12/02: 13 ピクセルの文字で 76.5% → 82.6%）。</value>
+    /// <value><c>0.6</c>（拡大でぼけた細い線を戻す）。</value>
     /// <remarks>OS の OCR は線の細い小さい文字に弱いため、拡大したあとの強調が効く（OneOCR と RapidOCR では効かなかった）。</remarks>
     public double? PreferredSharpenAmount => 0.6;
 

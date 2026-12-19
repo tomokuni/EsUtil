@@ -31,6 +31,7 @@
 | 機能コア | `EsUtil.Feature.Marquee.Core` | 選択の状態機械・入力の解釈・注目矩形の決定・幾何の計算（本コントロールは判断を持ちません） |
 | 提示層 | `EsUtil.Feature.Marquee.Core` | 外観（色・体裁・表示可否）と描画計画（層の順序・装飾の矩形・ラベル配置）の解決 |
 | 共通基盤 | `EsUtil.Platform.Core` | コア幾何型・座標変換ポート・DPI 換算・カーソル サービス |
+| 変換ブリッジ | `EsUtil.Ui.WinUI3.Interop` | 矩形の列（`DrawList`）・ブラシのキャッシュ（`SolidColorBrushCache`）・テキスト計測（`TextMeasure`） |
 | UI 層 | `EsUtil.Ui.WinUI3.Marquee` | 入力の受付・効果の適用・通知の転送・描画（本プロジェクト） |
 
 ## 2. 技術スタック
@@ -39,11 +40,10 @@
 | --- | --- | --- |
 | 対象フレームワーク | `net10.0-windows10.0.17763.0` | WinUI 3（Windows App SDK）を使う層の割り当て（[`.github/ビルド設定規約.md`](../../../.github/ビルド設定規約.md) §5） |
 | `UseWinUI` | `true` | XAML のコンパイルと WinUI 3 の参照解決を行う |
-| `SupportedOSPlatformVersion` | `10.0.17763.0` | `Microsoft.UI.Input.InputSystemCursor`（カーソル形状の設定）が使える下限 |
 | UI フレームワーク | Windows App SDK 2.0.1 以降（`Microsoft.WindowsAppSDK`） | WinUI 3 のコントロール基盤（`Canvas` / ポインター イベント / `XamlRoot`） |
 | 表示 | WinUI 3 の XAML 要素（`Rectangle` / `Border` / `TextBlock`） | 描画計画の矩形と色をそのまま要素へ写せる |
 | ログ | `Microsoft.Extensions.Logging.Abstractions` | ホストが出力先を注入できる形にする（本コントロールは定義だけを持つ） |
-| P/Invoke | `DllImport`（`user32.dll`） | 画面物理座標 ↔ クライアント座標の変換と、ダブルクリックの時間の上限の取得。 安全でないコードの許可（`AllowUnsafeBlocks`）を必要としない |
+| P/Invoke | `EsUtil.Platform.Core` の `PInvoke`（CsWin32 が生成） | 画面物理座標 ↔ クライアント座標の変換と、ダブルクリックの時間の上限の取得は共通基盤へ委ねる。 UI 層が Win32 を直接宣言しない |
 
 **対応アーキテクチャ**: x64 / x86 / arm64。 自己完結で配置するアプリ（サンプル等）は対象アーキテクチャを明示する必要があります。
 
@@ -56,7 +56,7 @@ flowchart TB
     subgraph UI["UI 層（本プロジェクト）"]
         CTRL["MarqueeControl<br/>入力の受付・効果の適用・通知の転送"]
         PAINT["MarqueeShapePlan / MarqueeVisualLayer<br/>描画計画を要素へ写す"]
-        HELP["Internal<br/>境界変換・テキスト測定・画面座標"]
+        HELP["Internal<br/>要素の並びの解決・画面座標・ダブルクリック判定 / Interop<br/>矩形の列・ブラシのキャッシュ・テキスト計測"]
     end
     UB["提示層<br/>MarqueePresenter / MarqueeAppearance"]
     CORE["機能コア<br/>MarqueeCore（状態機械・入力の解釈）"]
@@ -98,8 +98,8 @@ flowchart TB
 | 表示倍率を XAML のルートから取る | モニター間の移動で倍率が変わっても枠線・ハンドル・マーカーの画面上の大きさを保つ。 未確定（非数・0 以下）の値は `DpiScaler.NormalizeScaling` で基準値へ寄せる |
 | ダブルクリックを OS の設定値で判定する | WinUI 3 のポインター イベントはクリック数を報告しない。 固定値をコントロールが決めると OS の設定と食い違う |
 | 画面座標の変換だけを Win32 に委ねる | XAML のルートは表示倍率とコンテンツ内の相対座標までしか与えない（nudge でカーソルを動かすには画面物理座標が要る） |
-| `DllImport` を使う（`LibraryImport` ではなく） | `LibraryImport` は安全でないコードの許可（`AllowUnsafeBlocks`）を要求する。 3 つの Win32 API のためにプロジェクト全体で許可しない |
-| 内部ヘルパーをプロジェクトへ複製する | 本コントロールを単独のパッケージとして配布できるようにするため（[`.github/依存関係.md`](../../../.github/依存関係.md) §4.1） |
+| Win32 の宣言を共通基盤へ委ねる | 画面座標の変換は `IWindowService` の実装（CsWin32 が生成する `PInvoke`）、ダブルクリックの時間は `IUserPreferenceService` の実装へ委ねる。 WinUI 3 のプロジェクトへ宣言を持たない |
+| 共有する変換・描画のヘルパーは `EsUtil.Ui.WinUI3.Interop` を参照し、WinUI 3 固有の補助だけを `Internal` へ置く | 型変換・ブラシのキャッシュ・テキスト計測は同一 UI の他のコントロールと共有し、重複を作らない（[`.github/依存関係.md`](../../../.github/依存関係.md) §4.1） |
 
 ## 4. コンポーネント構成
 
@@ -128,15 +128,14 @@ EsUtil.Ui.WinUI3/Marquee/
         MarqueeRenderedEventArgs.cs
         SelectionRectEventArgs.cs
         Internal/
-            DoubleClickDetector.cs
-            ScreenConverter.cs
-            Win32Interop.cs
+            MarqueeShapeLayer.cs
+            MarqueeShapePlan.cs
+            MarqueeVisualLayer.cs
+            OverlayText.cs
     tests/
         EsUtil.Ui.WinUI3.Marquee.Tests.csproj
         RecordingLogger.cs
         MarqueeLogMessage.Tests.cs
-        Internal/
-            DoubleClickDetector.Tests.cs
 ```
 
 ## 5. クラス図
@@ -180,7 +179,9 @@ classDiagram
     class MarqueeLogMessage {
         <<internal>>
         +Prefix
-        +LoggerOperationError()
+        +LogOperationError()
+        +LogUpdateError()
+        +LogMeasureFallback()
     }
     class MarqueePresenter {
         +ResolveDrawPlan()
@@ -228,7 +229,7 @@ classDiagram
 | `MarqueeControl.Visual.cs` | `MarqueeControl`（partial） | `public` | 描画（`OnPaintSurface`）、フレームの解決、表示倍率の追従 |
 | `MarqueeShapePlan.cs` | `MarqueeShapePlan` | `internal` | 描画計画（図形の層とラベル）を矩形と配置指示の列へ写す |
 | `MarqueeVisualLayer.cs` | `MarqueeVisualLayer` | `internal` | 矩形を `Rectangle` へ、ラベルを `Border` + `TextBlock` へ反映する |
-| `MarqueeLogMessage.cs` | `MarqueeLogMessage` | `internal` | ログ定義（接頭辞・操作の例外） |
+| `MarqueeLogMessage.cs` | `MarqueeLogMessage` | `internal` | ログ定義（接頭辞・操作の例外・描画の例外・文字計測の近似への切り替え） |
 | `MarqueeRenderedEventArgs.cs` | `MarqueeRenderedEventArgs` | `public` | 表示完了の通知（追加描画の入力先と描画内容） |
 | `MarqueePointEventArgs.cs` | `MarqueePointEventArgs` | `public` | 座標の通知（対象座標とスナップショット） |
 | `SelectionRectEventArgs.cs` | `SelectionRectEventArgs` | `public` | 矩形の通知（対象座標とスナップショット） |
@@ -317,6 +318,8 @@ flowchart TB
 | 状況 | 扱い |
 | --- | --- |
 | 公開ファサードの操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm`）で下位の層が例外を投げた | `BoundaryCatch.IsRecoverable` で判定して `MarqueeLogMessage.LogOperationError` へ記録し、`throw` で呼び出し側へ伝搬します（スタックトレースは `throw;` で保つ） |
+| 描画の更新で例外が発生した | 境界として捕捉して `MarqueeLogMessage.LogUpdateError` へ記録し、次回の更新まで描画を打ち切ります（アプリは継続します） |
+| 文字の実寸をテキストエンジンで測れなかった | 近似値へ切り替え、最初の 1 回だけ `MarqueeLogMessage.LogMeasureFallback` へ Warning で記録します（アプリは継続します） |
 | 画面座標の変換に失敗した（ウィンドウ未特定・`ScreenToClient` の失敗） | 例外にせず、等価変換（入力をそのまま使う）か `false` を返します |
 | カーソル位置を取得できない | `TryGetCurrentLoupePosition` が `false` を返し、nudge の基点を記録しません |
 | 倍率が未確定（非数・`0` 以下） | `DpiScaler.NormalizeScaling` で基準値へ寄せます（描画は続行します） |

@@ -3,7 +3,7 @@ using Aprillz.MewUI.Controls;
 using Aprillz.MewUI.Rendering;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Ui.MewUI.Interop;
-using EsUtil.Ui.MewUI.Thumbnail.Internal;
+using EsUtil.Ui.MewUI.Interop.Imaging;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 
@@ -17,7 +17,7 @@ namespace EsUtil.Ui.MewUI.Thumbnail;
 internal sealed class ThumbnailViewport : Control
 {
     /// <summary>変換した画像を保持する結び付け。</summary>
-    private readonly MewImageBinding _images = new();
+    private readonly ImageBinding _images = new();
 
     /// <summary>描画計画。</summary>
     public ThumbnailDrawPlan? Plan { get; set; }

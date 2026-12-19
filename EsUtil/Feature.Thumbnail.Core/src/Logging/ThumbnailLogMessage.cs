@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Common;
+using EsUtil.Platform.Core.Logging;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
 
@@ -8,8 +9,9 @@ namespace EsUtil.Feature.Thumbnail.Logging;
 /// <remarks>
 /// <b>値を所有する層が記録する</b>: 選択はコア、計算に必要な設定（<see cref="ThumbnailOptions"/>）と外観（<see cref="ThumbnailAppearance"/>）は提示層が記録する<br/>
 /// （UI 層に同値判定・差分検出を置かない。 [`.github/ログ規約.md`](../../../.github/ログ規約.md) §6）。<br/>
-/// <b>出力の方針</b>: 設定と外観の変更（低頻度。 Information）と、提示層の生成（表示のたびに作られるため Debug）。<br/>
-/// 一覧の項目ごとに繰り返される画像の差し替えは UI 層が Trace で記録する（<c>EsUtil.Ui.*.Thumbnail</c>）。
+/// <b>出力の方針</b>: 設定と外観の変更（低頻度。 Information）と、提示層の生成（表示のたびに作られるため Debug）、<br/>
+/// サムネイル画像の読み込みの失敗（回復して続行する障害。 Warning）。<br/>
+/// 一覧の項目ごとに繰り返される画像の差し替えは UI 層が Trace で、テーマの変更は UI 層が Debug で記録する（<c>EsUtil.Ui.*.Thumbnail</c>）。
 /// 毎フレーム呼ばれる解決メソッド（<see cref="ThumbnailPresenter.ResolveLayout"/> / <see cref="ThumbnailPresenter.ResolveDrawPlan"/>）は出力しない。<br/>
 /// ログ基盤（ファイル出力・レベル制御）はホストアプリケーションが所有する（本クラスは定義のみ）。<br/>
 /// 各メソッドは <see cref="ILogger"/> の拡張メソッド（<c>this ILogger</c> 第一引数）として定義し、呼び出し側では logger 引数を省略する。<br/>
@@ -213,7 +215,7 @@ internal static partial class ThumbnailLogMessage
         logger.LogSettingChanged(
             nameof(ThumbnailAppearance.LabelVerticalPadding), oldValue.LabelVerticalPadding, newValue.LabelVerticalPadding);
         logger.LogSettingChanged(
-            nameof(ThumbnailAppearance.BoldSelectedLabel), oldValue.BoldSelectedLabel, newValue.BoldSelectedLabel);
+            nameof(ThumbnailAppearance.IsSelectedLabelBold), oldValue.IsSelectedLabelBold, newValue.IsSelectedLabelBold);
         logger.LogSettingChanged(
             nameof(ThumbnailAppearance.HoverHighlightOpacity),
             oldValue.HoverHighlightOpacity,
@@ -239,6 +241,29 @@ internal static partial class ThumbnailLogMessage
                 logger.LogSettingChanged(nameof(ThumbnailAppearance.Shadow), oldShadow, newShadow);
             }
         }
+    }
+
+    /// <summary>サムネイルの読み込みに失敗したことを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Thumbnail] サムネイルを読み込めませんでした: {Path:l}</c></remarks>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="exception">捕捉した例外。</param>
+    /// <param name="path">読み込もうとしたパス。</param>
+    [LoggerMessage(LogLevel.Warning, "{Prefix:l} サムネイルを読み込めませんでした: {Path:l}")]
+    private static partial void LogLoadFailedCore(this ILogger logger, string prefix, Exception exception, string path);
+
+    /// <summary>サムネイルの読み込みに失敗したことを記録する。</summary>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="exception">捕捉した例外。</param>
+    /// <param name="path">読み込もうとしたパス。</param>
+    internal static void LogLoadFailed(this ILogger logger, Exception exception, string path)
+    {
+        if (!logger.IsEnabled(LogLevel.Warning))
+        {
+            return;
+        }
+
+        logger.LogLoadFailedCore(Prefix, exception, LogText.ToPreview(path));
     }
 
     /// <summary>数値設定値の変更ログ（同値の再設定では出力しない）の本体。</summary>

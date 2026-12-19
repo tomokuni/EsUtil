@@ -6,13 +6,13 @@ namespace EsUtil.Ui.MewUI.Interop;
 
 /// <summary>UI フレームワーク非依存の <see cref="EsKey"/> と MewUI の <see cref="MewUIKey"/> を相互変換する。</summary>
 /// <remarks>
-/// <b>対応関係</b>: <see cref="EsKey"/> は Avalonia / Win32 のキー体系（223 メンバー）に合わせているのに対し、<br/>
-/// MewUI の <see cref="MewUIKey"/> は抽象化された小さな集合（104 メンバー・独自採番。 Win32 の仮想キーコードではない）である。<br/>
+/// <b>対応関係</b>: <see cref="EsKey"/> は Avalonia / Win32 のキー体系に合わせているのに対し、<br/>
+/// MewUI の <see cref="MewUIKey"/> は抽象化された小さな集合（独自採番。 Win32 の仮想キーコードではない）である。<br/>
 /// そのため <b>値による対応付けはできず</b>、メンバー名で変換する。<br/>
 /// <br/>
 /// <b>名前が異なるキー</b>: <see cref="EsKey.Back"/> ⇔ <see cref="MewUIKey.Backspace"/> など、<br/>
 /// Oem 系・記号・コンテキスト メニューを含む別名を <see cref="s_esToMew"/> で吸収する。<br/>
-/// <b>対応先がないキー</b>: MewUI が表現できない <see cref="EsKey"/>（133 メンバー。 例: <c>BrowserBack</c> / <c>DbeRoman</c>）は
+/// <b>対応先がないキー</b>: MewUI が表現できない <see cref="EsKey"/>（例: <c>BrowserBack</c> / <c>DbeRoman</c>）は
 /// <see cref="MewUIKey.None"/> を返す。<br/>
 /// <b>設定ファイルの互換性</b>: ホットキーは <c>JsonStringEnumConverter</c> が名前で保存するため、<br/>
 /// 変換は数値ではなく名前ベースで行う（<c>EsKey</c> 側の名前を変えなければ既存設定をそのまま読み込める）。<br/>

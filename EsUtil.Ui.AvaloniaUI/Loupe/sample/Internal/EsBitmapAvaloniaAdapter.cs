@@ -33,7 +33,7 @@ namespace EsUtil.Ui.AvaloniaUI.Loupe.Sample.Internal;
 /// （無効な画像の値を正常値として渡さない。 <see cref="Draw"/> だけは no-op）。<br/>
 /// <b>本クラス自体の破棄</b>: <see cref="IImage"/> は非所有の契約（<see cref="IImage"/> は <see cref="IDisposable"/> を継承せず、
 /// <c>Image.Source</c> の設定では破棄されない）のため、<b>本クラスを保持するホストが差し替え時に <see cref="Dispose"/> する</b>。
-/// 破棄しないと射影（Avalonia の <see cref="Bitmap"/>）が残る（4K は幅 × 4 × 高さで約 32 MB / 枚）。<br/>
+/// 破棄しないと射影（Avalonia の <see cref="Bitmap"/>）が残る。<br/>
 /// <b>差し替えの順序</b>: 差し替えるときは<b>新しいアダプタを先に表示（<c>Image.Source</c> 等）へ設定し、
 /// 旧アダプタは後から <see cref="Dispose"/> する</b>。 逆順にすると、表示が旧アダプタの射影を参照している間に
 /// 破棄され、描画が破棄済みバッファへ触れる（例外・チラつき）。
@@ -55,8 +55,7 @@ internal sealed class EsBitmapAvaloniaAdapter : IImage, IDisposable
     /// <summary>表示に使う長辺の上限（ピクセル。 0 は上限なし = 等倍で表示する）。</summary>
     /// <remarks>
     /// <b>大きな画像を小さく表示する場面（一覧のサムネイル等）で、表示用の射影を縮小する</b>。
-    /// 等倍の射影は画像 1 枚につき元の寸法の複製を保持するため（4K は幅 × 4 × 高さで約 32 MB）、
-    /// 96px のサムネイルを 5 枚並べると 160 MB を超える。<br/>
+    /// 等倍の射影は元の寸法の複製を保持するため、表示用に縮小してメモリ使用量を抑える必要がある。<br/>
     /// <b>縮小は Fant</b>（コアの <see cref="EsReadOnlyBitmap.Resize(int, EsImageScalingMode)"/> へ <see cref="EsImageScalingMode.WicFant"/> を渡す。 面積平均に近い補間で、細線が落ちにくい）。
     /// <b>画質を優先する理由</b>: 同じ寸法のサムネイルを出すフォルダビュー（ファイル → <c>Bitmap.DecodeToWidth</c>）は
     /// <b>面積平均相当</b>の画質であり、双線形だと<b>同じサイズなのに一覧ごとに見え方が変わる</b>（幅 1 px の細線は

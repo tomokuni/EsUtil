@@ -32,7 +32,7 @@ Avalonia UI 版のサムネイル一覧コントロールの構造・依存・�
 | --- | --- |
 | 言語 / フレームワーク | C# / .NET 10（`net10.0-windows10.0.17763.0`） |
 | UI フレームワーク | Avalonia（`ScrollViewer` / `Panel` / `Border` / `TextBlock`） |
-| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `Avalonia` |
+| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `EsUtil.Ui.AvaloniaUI.Interop` / `Avalonia` |
 | テスト | xUnit v3 + MTP + Avalonia ヘッドレス（`EsUtil.Ui.AvaloniaUI.Thumbnail.Tests`。 公開 API とログを検証する） |
 
 ## 3. アーキテクチャ
@@ -53,7 +53,7 @@ flowchart TD
 ```
 
 - **依存は一方向**です（コアも提示層も Avalonia を知りません）。
-- **本体プロジェクトは `ProjectReference` を持ちません**（ローカル フィードのパッケージを参照します）。
+- **本体プロジェクトは同一リポジトリのプロジェクトを `ProjectReference` で参照します**（`EsUtil/Feature.Thumbnail.Core` / `EsUtil/Platform.Core` / `EsUtil.Ui.AvaloniaUI/Interop`）。
 
 ### 3.2 責務の分担
 
@@ -105,6 +105,7 @@ EsUtil.Ui.AvaloniaUI/Thumbnail/
 ```mermaid
 classDiagram
     class ThumbnailControl {
+        +ScrollChanged event
         +SelectionChanged event
         +ItemActivated event
         +Presentation ThumbnailPresenter
@@ -114,7 +115,7 @@ classDiagram
         +ItemCount int
         +SelectedIndex int
         +VisibleRange ThumbnailRange
-        +SlotBounds(index) EsRect
+        +GetSlotBounds(index) EsRect
         +ClearItems()
         +Add(image, caption, toolTip, tag) int
         +SetImage(index, image)
@@ -166,7 +167,8 @@ sequenceDiagram
 1. `RefreshLayout()` が配置を解き、`ThumbnailPanel` が子の矩形を割り当てます。
 2. ポインターの移動は位置から添字へ変換し、ホバーの項目を切り替えます。
 3. 押下は選択、2 回押しは `ItemActivated` の通知になります。
-4. 各項目は自分の計画（背景・影・画像・名前）を適用します。
+4. スクロールは基底の `ScrollViewer` が行い、変化は `ScrollChanged` で通知します。
+5. 各項目は自分の計画（背景・影・画像・名前）を適用します。
 
 ## 7. 影の描画
 
@@ -191,4 +193,4 @@ sequenceDiagram
 - **要素をヒット テストの対象にしない**: 影と画像の要素は `IsHitTestVisible` を false にし、入力はパネルが受けます。
 - **見た目の適用は計測フェーズで行う**: 配置フェーズで子の計測を無効化するとレイアウト サイクルになります。 項目の見た目は `ThumbnailPanel.MeasureOverride` で計測の前に適用します。
 - **明暗はフレームワークのテーマから読む**: `ActualThemeVariant` を描画のたびに読みます（ホストの指定は不要）。 `ActualThemeVariantChanged` で `RefreshLayout()` を呼び、明暗で変わる色（ホバー・選択の背景）を選び直します。
-- **ログ**: 画像と項目数の変更は本コントロールが記録します（`Logger` / `LogPrefix`。 設定・外観の変更は提示層、選択の変更はコアが記録するため、本コントロールは重複して出力しません）。
+- **ログ**: 画像・項目数・テーマの変更は本コントロールが記録します（`Logger` / `LogPrefix`。 設定・外観の変更は提示層、選択の変更はコアが記録するため、本コントロールは重複して出力しません）。

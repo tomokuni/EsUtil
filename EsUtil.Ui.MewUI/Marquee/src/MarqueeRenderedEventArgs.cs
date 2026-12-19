@@ -1,4 +1,5 @@
 using Aprillz.MewUI.Rendering;
+using EsUtil.Ui.MewUI.Interop.Imaging;
 
 namespace EsUtil.Ui.MewUI.Marquee;
 
@@ -36,7 +37,7 @@ public sealed class MarqueeRenderedEventArgs(IGraphicsContext context, MarqueeDr
     /// （文字の実寸と描画が同じエンジンになる）。
     /// </remarks>
     public void AddText(double x, double y, string text, double fontSize, uint argb)
-        => Internal.MewText.Draw(Context, text, x, y, fontSize, System.Drawing.Color.FromArgb((int)argb));
+        => MewText.Draw(Context, text, x, y, fontSize, System.Drawing.Color.FromArgb((int)argb));
 
     /// <summary>コントロールの面へ矩形を追加する。</summary>
     /// <param name="x">左端（DIP）。</param>
@@ -51,7 +52,7 @@ public sealed class MarqueeRenderedEventArgs(IGraphicsContext context, MarqueeDr
             return;
         }
 
-        Internal.MewFill.Rect(
+        MewFill.Rect(
             Context,
             new EsUtil.Platform.Core.Geometry.EsRect(x, y, width, height),
             System.Drawing.Color.FromArgb((int)argb));

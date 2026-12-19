@@ -11,7 +11,7 @@ namespace EsUtil.Feature.TextRecognition;
 /// （本クラスは認識しない。 認識は <see cref="TextRecognitionCore"/> が持つ）。<br/>
 /// <b>文字の位置は UI の実測から決める</b>: 文字の字幅は UI のフォントで決まるため、文字の実寸は
 /// <see cref="ITextRecognitionTextMeasurer"/> から受け取る。 描き始めの位置・選択の矩形・押した位置の判定は
-/// すべて同じ実測を使う（測った位置と描いた位置がずれると、重ねた文字と選択の範囲が一致しない。 実測 2026-12-03）。<br/>
+/// すべて同じ実測を使う（測った位置と描いた位置がずれると、重ねた文字と選択の範囲が一致しない）。<br/>
 /// <b>コントロール化を前提としない</b>: 入力の受付・再描画の予約・要素の配置は UI が行う。<br/>
 /// <b>状態を持たない計算も公開する</b>: <see cref="ResolveDrawPlan(TextRecognitionDocument, EsRect, TextRecognitionTextRange?, ITextRecognitionTextMeasurer?)"/>
 /// と <see cref="TryHitTest(TextRecognitionDocument, EsRect, EsPoint, out TextRecognitionTextPosition, ITextRecognitionTextMeasurer?, TextRecognitionAppearance?)"/> は
@@ -249,7 +249,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
                      measurer,
                      appearance ?? TextRecognitionAppearance.Default))
         {
-            if (layout is null || !Contains(layout.TextRect, displayPoint))
+            if (layout is null || !layout.TextRect.Contains(displayPoint))
             {
                 continue;
             }
@@ -375,7 +375,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     /// <summary>押した位置から選択を始める。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <returns>文字の上だった場合は <see langword="true"/>（ホストはパンを行わない）。</returns>
-    public bool BeginSelection(EsPoint displayPoint)
+    public bool TryBeginSelection(EsPoint displayPoint)
     {
         if (TryHitTest(displayPoint, out var position))
         {
@@ -432,20 +432,20 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
     /// <summary>押した位置の語を選ぶ（ダブルクリック相当）。</summary>
     /// <param name="displayPoint">表示座標（DIP）の位置。</param>
     /// <returns>語を選べた場合は <see langword="true"/>。</returns>
-    public bool SelectWordAt(EsPoint displayPoint)
+    public bool TrySelectWordAt(EsPoint displayPoint)
     {
         if (_document is null || !TryHitTest(displayPoint, out var position))
         {
             return false;
         }
 
-        return SelectWord(position);
+        return TrySelectWord(position);
     }
 
     /// <summary>指定した文字の位置の語を選ぶ。</summary>
     /// <param name="position">選ぶ語を表す文字の間。</param>
     /// <returns>語を選べた場合は <see langword="true"/>。</returns>
-    public bool SelectWord(TextRecognitionTextPosition position)
+    public bool TrySelectWord(TextRecognitionTextPosition position)
     {
         if (_document is not { } document)
         {
@@ -687,7 +687,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
                 continue;
             }
 
-            if (Contains(layout.TextRect, point))
+            if (layout.TextRect.Contains(point))
             {
                 return layout;
             }
@@ -850,12 +850,6 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
                 : (displayPoint.Y - imageDisplayRect.Y) * scaleY));
     }
 
-    /// <summary>位置が矩形の内側かを返す。</summary>
-    /// <param name="rect">判定する矩形。</param>
-    /// <param name="point">判定する位置。</param>
-    /// <returns>内側（辺を含む）の場合は <see langword="true"/>。</returns>
-    private static bool Contains(EsRect rect, EsPoint point)
-        => point.X >= rect.X && point.X <= rect.Right && point.Y >= rect.Y && point.Y <= rect.Bottom;
 
     /// <summary>矩形が表示に使える値かを返す。</summary>
     /// <param name="rect">判定する矩形。</param>

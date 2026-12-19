@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 
 namespace EsUtil.Platform.Core.Geometry;
 
@@ -31,13 +30,11 @@ public readonly record struct EsPointInt(int X, int Y)
     /// <summary>X 座標だけを差し替えた座標を返す。</summary>
     /// <param name="x">新しい X 座標。</param>
     /// <returns>Y 座標を引き継いだ座標。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsPointInt WithX(int x) => new(x, Y);
 
     /// <summary>Y 座標だけを差し替えた座標を返す。</summary>
     /// <param name="y">新しい Y 座標。</param>
     /// <returns>X 座標を引き継いだ座標。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsPointInt WithY(int y) => new(X, y);
 
     /// <summary>指定量だけ平行移動した座標を返す。</summary>
@@ -45,13 +42,11 @@ public readonly record struct EsPointInt(int X, int Y)
     /// <param name="dy">Y 方向の移動量。</param>
     /// <returns>移動後の座標。</returns>
     /// <remarks>座標で移動する場合は <see cref="operator +(EsPointInt, EsPointInt)"/> を使う（同じ内容のため別メソッドを設けない）。</remarks>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsPointInt Offset(int dx, int dy) => new(X + dx, Y + dy);
 
     /// <summary>小数を扱う座標（<see cref="EsPoint"/>）へ変換する。</summary>
     /// <returns>X / Y をそのまま引き継いだ座標。</returns>
     /// <remarks>整数座標をコアの座標型として扱う場合に使用する（値は変わらない）。</remarks>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsPoint ToEsPoint() => new(X, Y);
 
     /// <summary>小数座標から整数座標を作る。</summary>

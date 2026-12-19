@@ -27,9 +27,11 @@ UI フレームワーク非依存の値型と抽象は `EsUtil.Platform.Core` �
 | `ColorInterop` | `System.Drawing.Color` ↔ WinRT の色型 |
 | `EsWindowStateInterop` | `EsWindowState` ↔ WinUI 3 のウィンドウ状態 |
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ WinUI 3 のウィンドウ ハンドル |
-| `OverlayWindowPlacer` | 撮影用オーバーレイ ウィンドウを対象の矩形へ配置する |
+| `OverlayWindowPlacer` | 撮影用オーバーレイ ウィンドウを対象の矩形へ配置する（枠を測れなかった場合は `onFallback` へ例外を渡す） |
+| `Coord.ScreenConverter` | コントロール ローカルの DIP ↔ 画面物理ピクセル |
+| `Coord.XamlRootInterop` | `XamlRoot` / ウィンドウ ID からウィンドウ ハンドルを解決する |
 | `EsWindowPlacementMath`（コア） | 設定の物理ピクセル ↔ WinUI 3 の DIP の換算 |
-| `Imaging.TextMeasure` | WinUI 3 のテキスト計測で実寸を測る |
+| `Imaging.TextMeasure` | WinUI 3 のテキスト計測で実寸を測る（テキストエンジンを使えない場合は近似値へ切り替え、`out` 引数で例外を返す） |
 | `Drawing.CompositionImageView` | コアの画像を Composition で描く表示ビュー |
 | `Drawing.RectShapeLayer` | 矩形（角丸を含む）を Composition の図形として描く |
 | `Drawing.DrawList` / `DrawRect` / `DrawRoundRect` | 描く図形の一覧（UI 非依存の値） |
@@ -87,7 +89,7 @@ WindowsAppRuntimeBootstrap.Shutdown();
 ```csharp
 using EsUtil.Ui.WinUI3.Interop.Bootstrapping;
 
-var required = WindowsAppRuntimeInventory.RequiredVersion;                  // 例: 2.6.4
+var required = WindowsAppRuntimeInventory.RequiredVersion;                  // 例: 2.0.1.0
 var installed = WindowsAppRuntimeInventory.GetInstalledVersions();          // 新しい順（このプロセスのアーキテクチャのみ）
 if (WindowsAppRuntimeInventory.TryGetInstalledVersion(out var latest))     // 最新の 1 件（1 件も無ければ false）
 {

@@ -64,7 +64,7 @@
 
 - 強調 … 選択中かつ `ShowSelectionBackground` なら `ThumbnailHighlightKind.Selected`、そうでなくホバー中かつ `ShowHoverBackground` なら `Hover`、それ以外は `None`。 **選択はホバーより優先**します。 **色は決めません**（帯の色は UI のテーマが決め、UI が `ThumbnailAppearance.ResolveHighlightArgb` へ文字色とアクセント色を渡します）。
 - 影 … `ShowShadow` が false なら `null`、それ以外は `Appearance.Shadow`（強調中も消さない）。
-- 名前 … `Label` の矩形と `LabelFontSize`。 **選択中の項目かつ `BoldSelectedLabel` なら太字**。 強調中は `HighlightedLabelArgb`（0 の場合は UI の標準色）。 **文言は幅と高さ（左右・上下の余白を除いた値）に収まるように `ThumbnailLabelText.Fit` が決め、収まらなければ拡張子を残して省略する**（太字は太字で測る）。
+- 名前 … `Label` の矩形と `LabelFontSize`。 **選択中の項目かつ `IsSelectedLabelBold` なら太字**。 強調中は `HighlightedLabelArgb`（0 の場合は UI の標準色）。 **文言は幅と高さ（左右・上下の余白を除いた値）に収まるように `ThumbnailLabelText.Fit` が決め、収まらなければ拡張子を残して省略する**（太字は太字で測る）。
 - 層 … 背景と影の有無で 4 通りの並びから選ぶ（§2.6）。
 
 `ResolveDrawPlan` は `ArgumentNullException` を送出します（`layout` が null の場合）。
@@ -77,7 +77,7 @@
 | --- | --- | --- | --- |
 | `LabelFontSize` | `double` | 11 | 0 以下は既定値。 文字サイズ（DIP） |
 | `LabelVerticalPadding` | `double` | 1 | 負の値は 0。 名前の行の上下の余白（DIP）。 名前の行の高さは本値を含むため、増やしても文字を置ける高さ（2 行ぶん）は変わらない |
-| `BoldSelectedLabel` | `bool` | `true` | 選択中の項目（`SelectedIndex`）の名前を太字にする（帯だけでは選択が弱いテーマがあるため） |
+| `IsSelectedLabelBold` | `bool` | `true` | 選択中の項目（`SelectedIndex`）の名前を太字にする（帯だけでは選択が弱いテーマがあるため） |
 | `HoverHighlightOpacity` | `double` | `0.10` | 0〜1 へ補正。 ホバーの帯の不透明度（色は UI のテーマの文字色） |
 | `SelectionHighlightOpacity` | `double` | `0.20` | 0〜1 へ補正。 選択の帯の不透明度（色は UI のテーマのアクセント色） |
 | `HighlightedLabelArgb` | `uint` | `0` | 強調中の名前の色（0 は UI の標準色） |
@@ -157,7 +157,7 @@
 | `ThumbnailShadowPlan()` | ctor | 既定値（実測プロファイル）で生成する |
 | `ThumbnailShadowPlan(uint colorArgb, IReadOnlyList<double>? alphaProfile)` | ctor | 色と濃さのプロファイルを指定して生成する。 `alphaProfile` が null の場合は実測値。 **空の場合は `ArgumentException`** |
 | `Default` | static property | 既定の計画（4 辺・4 隅・余白が確定済み） |
-| `Edge(ThumbnailShadowSide side)` | method | 指定した辺の計画 |
+| `GetEdge(ThumbnailShadowSide side)` | method | 指定した辺の計画 |
 | `AlphaAtDistance(double distance)` | method | 画像の端から `distance` DIP 外側の不透明度 |
 | `ColorAtDistance(double distance)` | method | 画像の端から `distance` DIP 外側の色 |
 

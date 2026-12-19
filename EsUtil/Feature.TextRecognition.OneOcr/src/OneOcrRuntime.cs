@@ -4,10 +4,10 @@ namespace EsUtil.Feature.TextRecognition.OneOcr;
 
 /// <summary>Snipping Tool の DLL を読み込める置き場所へ用意する。</summary>
 /// <remarks>
-/// <b>DLL は WindowsApps から直接読み込めない</b>（実測 2026-12-01: <c>NativeLibrary.Load</c> が
+/// <b>DLL は WindowsApps から直接読み込めない</b>（<c>NativeLibrary.Load</c> は
 /// <c>E_ACCESSDENIED</c> で失敗する。 Snipping Tool のフォルダーは読み取りはできるが、実行の読み込みは拒否される）。<br/>
 /// <b>コピーするのは DLL だけ</b>である: モデル（<c>oneocr.onemodel</c>）は読み取れるため、Snipping Tool の
-/// インストール先のファイルをそのまま参照する（58 MB を複製しない）。<br/>
+/// インストール先のファイルをそのまま参照する。<br/>
 /// <b>版ごとに 1 回だけコピーする</b>: 置き場所は <c>%LOCALAPPDATA%\EsUtil\ocr\oneocr\&lt;パッケージのフォルダー名&gt;</c> で、
 /// 版が変わると別のフォルダーになる（古い版のファイルは残るが、次回の起動で使われない）。<br/>
 /// <b>失敗は例外にしない</b>: コピーできない環境は <see langword="null"/> を返す（利用できないものとして扱う）。

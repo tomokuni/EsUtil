@@ -12,6 +12,23 @@
 書式付きの文字列（run 単位の色・太字・斜体・下線・取り消し線）を**表示し、その場で編集する** MewUI 版のコントロールです。
 入力欄を重ねず、本文を自分で描きます（書式が反映され、書式バーを操作してもフォーカスと選択が外れません）。
 
+## 目次 <!-- omit from toc -->
+
+- [1. 概要](#1-概要)
+- [2. 機能一覧](#2-機能一覧)
+- [3. システム要件](#3-システム要件)
+- [4. インストール](#4-インストール)
+- [5. クイックスタート](#5-クイックスタート)
+- [6. 操作](#6-操作)
+- [7. カスタマイズ](#7-カスタマイズ)
+- [8. ログ](#8-ログ)
+- [9. 未対応](#9-未対応)
+- [10. サンプルアプリケーション](#10-サンプルアプリケーション)
+- [11. ドキュメント](#11-ドキュメント)
+- [12. プロジェクト構成](#12-プロジェクト構成)
+- [13. テスト](#13-テスト)
+- [14. ライセンス](#14-ライセンス)
+
 ## 1. 概要
 
 - **本文は `RichText`**（run 単位の書式）で受け渡しします。
@@ -35,7 +52,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | 対象フレームワーク | `net10.0-windows10.0.17763.0` |
-| UI フレームワーク | MewUI 0.22 |
+| UI フレームワーク | MewUI 0.23.0 |
 
 ## 4. インストール
 
@@ -99,7 +116,7 @@ editor.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 
 ## 8. ログ
 
-本コントロールは `Logger` / `LogPrefix` を受け取り、コアの `TextLogMessage`（接頭辞 `[StyledText]`）で編集・選択・クリップボード操作を記録します。 生成と設定の変更はコントロールが記録します。 規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md)。
+本コントロールは `Logger` / `LogPrefix` を受け取り、コアの `TextLogMessage`（接頭辞 `[StyledText]`）で編集・選択・クリップボード操作を記録します。 生成と設定の変更はコントロールが記録します。 規則は [`.github/ログ規約.md`](../../.github/ログ規約.md)。
 
 ## 9. 未対応
 
@@ -114,7 +131,7 @@ editor.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 - API リファレンス … [`docs/SPEC_API.md`](docs/SPEC_API.md)
 - システム仕様書 … [`docs/SPEC_System.md`](docs/SPEC_System.md)
 - 層の帰属 … [`../../README.md`](../../README.md)
-- 依存の許可範囲 … [`.github/依存関係.md`](../../../.github/依存関係.md)
+- 依存の許可範囲 … [`.github/依存関係.md`](../../.github/依存関係.md)
 
 ## 12. プロジェクト構成
 
@@ -132,7 +149,7 @@ editor.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 dotnet test --project EsUtil.Ui.MewUI/StyledText/tests/EsUtil.Ui.MewUI.StyledText.Tests.csproj
 ```
 
-手順と合否基準は [`.github/検証規約.md`](../../../.github/検証規約.md) が単一所有します。
+手順と合否基準は [`.github/検証規約.md`](../../.github/検証規約.md) が単一所有します。
 
 ## 14. ライセンス
 

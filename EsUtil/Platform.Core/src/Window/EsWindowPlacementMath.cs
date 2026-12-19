@@ -38,9 +38,7 @@ public static class EsWindowPlacementMath
     public static EsPointInt ToPhysicalPixelPoint(EsPoint dip, double scale)
     {
         var factor = DpiScaler.NormalizeScaling(scale);
-        return new EsPointInt(
-            (int)Math.Round(dip.X * factor),
-            (int)Math.Round(dip.Y * factor));
+        return EsPointInt.FromEsPoint(new EsPoint(dip.X * factor, dip.Y * factor));
     }
 
     /// <summary>DIP のサイズを画面物理ピクセルのサイズへ変換する。</summary>

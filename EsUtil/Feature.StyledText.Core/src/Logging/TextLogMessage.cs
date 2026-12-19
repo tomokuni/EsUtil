@@ -99,14 +99,8 @@ public static partial class TextLogMessage
             return;
         }
 
-        logger.LogSettingChangedCore(Prefix, name, DescribeItems(oldValue), DescribeItems(newValue));
+        logger.LogSettingChangedCore(Prefix, name, oldValue.ToLogText(), newValue.ToLogText());
     }
-
-    /// <summary>出さない項目を含めた並びを記録用の文字列にする。</summary>
-    /// <param name="items">書式バーに出す項目の組み合わせ。</param>
-    /// <returns>項目名をカンマで並べた文字列（すべて出さない場合は <c>なし</c>）。</returns>
-    private static string DescribeItems(TextFormatBarItemVisibility items)
-        => items.VisibleItems.IsDefaultOrEmpty ? "なし" : string.Join(",", items.VisibleItems.ToArray());
 
     /// <summary>本文の編集を開始したことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[StyledText] 編集を開始: キャレット={Caret} 本文={Preview}</c></remarks>

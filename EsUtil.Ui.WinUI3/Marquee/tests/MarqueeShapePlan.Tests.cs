@@ -4,6 +4,8 @@ using EsUtil.Ui.WinUI3.Marquee.Internal;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
 
+using EsUtil.Platform.Core.Imaging;
+
 namespace EsUtil.Ui.WinUI3.Marquee.Tests;
 
 /// <summary><see cref="MarqueeShapePlan"/> のテスト（描画計画から矩形の列への変換）。</summary>
@@ -95,7 +97,7 @@ public class MarqueeShapePlanTests
     /// <summary>色を <c>0xAARRGGBB</c> へ変換することを検証する。</summary>
     [Fact]
     internal void ToArgb_色をARGBへ変換する()
-        => Assert.Equal(0xFF102030u, MarqueeShapePlan.ToArgb(DrawingColor.FromArgb(255, 0x10, 0x20, 0x30)));
+        => Assert.Equal(0xFF102030u, DrawingColor.FromArgb(255, 0x10, 0x20, 0x30).ToPackedArgb());
 
     /// <summary>検証に使う描画計画を生成する。</summary>
     /// <param name="appearance">外観。</param>

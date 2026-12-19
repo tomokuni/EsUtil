@@ -61,7 +61,7 @@ public sealed class GdiFillTests
     {
         using var target = TestHelper.CreateTarget(40, 40);
 
-        GdiFill.RoundRect(target.Graphics, new EsRect(0, 0, 0, 20), 4, s_red);
+        GdiFill.FillRoundRect(target.Graphics, new EsRect(0, 0, 0, 20), 4, s_red);
 
         Assert.Equal(0, target.CountColor(0, 0, 40, 40, s_red));
     }

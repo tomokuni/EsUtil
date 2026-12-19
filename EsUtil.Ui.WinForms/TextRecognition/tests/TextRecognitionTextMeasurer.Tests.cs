@@ -47,7 +47,7 @@ public sealed class TextRecognitionTextMeasurerTests
     /// <summary>文字の境界が「先頭からの幅」と一致することを確認する。</summary>
     /// <remarks>
     /// 文字 <c>i</c> の矩形の左端をそのまま境界 <c>i</c> にすると 1 文字ぶん手前になり、選択の端が 1 文字ずれる
-    /// （実測 2026-12-09）。 同じ書式で測った先頭からの幅と比べれば、そのずれは検出できる。
+    /// 同じ書式で測った先頭からの幅と比べれば、そのずれは検出できる。
     /// </remarks>
     [Fact]
     internal void Measure_offsets_match_prefix_widths()
@@ -76,7 +76,7 @@ public sealed class TextRecognitionTextMeasurerTests
     }
     /// <summary>選択の範囲（幅）が、実際に描いた文字の幅と一致することを確認する。</summary>
     /// <remarks>
-    /// 文字の字幅は UI のフォントで決まるため、認識した矩形のまま選択を描くと文字と枠がずれる（実測 2026-12-03）。
+    /// 文字の字幅は UI のフォントで決まるため、認識した矩形のまま選択を描くと文字と枠がずれる。
     /// </remarks>
     [Fact]
     internal void 選択の範囲が描いた文字の幅と一致する()

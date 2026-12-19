@@ -50,15 +50,15 @@ MewUI 版のサムネイル一覧コントロールが提供する公開 API の
 | `ItemCount` | property（get） | 項目数 |
 | `SelectedIndex` | property | 選択中の添字。 範囲外と -1 は選択の解除 |
 | `VisibleRange` | property（get） | ビューポートと交差する項目の範囲。 項目が無い場合は空 |
-| `SlotBounds(int index)` | method | 項目の枠線の矩形（内容の座標）。 範囲外は `EsRect.Empty` |
+| `GetSlotBounds(int index)` | method | 項目の枠線の矩形（内容の座標）。 範囲外は `EsRect.Empty` |
 | `ClearItems()` | method | 一覧を空にする |
 | `Add(EsReadOnlyBitmap? image, string caption, string? toolTip = null, object? tag = null)` | method | サムネイルを 1 件追加し、追加した添字を返す |
 | `SetImage(int index, EsReadOnlyBitmap? image)` | method | 項目の画像を差し替える（null は画像を消す）。 範囲外は何もしない |
 | `SetCaption(int index, string caption)` | method | 項目の名前を差し替える |
 | `ScrollToIndex(int index)` | method | 項目を表示領域へスクロールする |
 | `RefreshLayout()` | method | 配置と見た目を解決し直す（通常は各 setter が行うため、明示的に解き直したいときに呼ぶ） |
-| `Logger` | property | ログの出力先（null は `NullLogger`）。 画像と項目数の変更を本コントロールが記録する。 同じロガーを提示層・コアへ渡す |
-| `LogPrefix` | property | ログの接頭辞（null または空白は既定値 `[Thumbnail]` へ戻す）。 コアと提示層のログの両方に適用する |
+| `Logger` | property | ログの出力先（null は `NullLogger`）。 画像・項目数・テーマの変更を本コントロールが記録する。 同じロガーを提示層・コアへ渡す |
+| `LogPrefix` | property | ログの接頭辞（null または空白は既定値 `[Thumbnail]` へ戻す）。 本 UI 層・コア・提示層のログに適用する |
 
 - **`Add` は項目を末尾へ追加します**（画像が null でも項目は作られ、画像の領域だけが空になります）。
 - **影は計画の帯を単色で塗ります**（`ThumbnailShadowPlan.BuildDeviceBands` の 1 画素の帯。 グラデーション ブラシの端の扱いに依存しません）。
@@ -101,7 +101,7 @@ var visible = list.VisibleRange;
 
 ## 4. 座標系と単位
 
-- `SlotBounds` の戻り値は**一覧の内容（スクロールする面）の左上を原点とする DIP** です（スクロール位置を含みません）。
+- `GetSlotBounds` の戻り値は**一覧の内容（スクロールする面）の左上を原点とする DIP** です（スクロール位置を含みません）。
 - `ImageWidth` と `Options` の長さは DIP です。
 
 ## 5. 制限事項

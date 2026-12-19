@@ -43,6 +43,10 @@
     <Project Path="Platform.Core.Windows/src/EsUtil.Platform.Core.Windows.csproj" />
     <Project Path="Platform.Core.Windows/tests/EsUtil.Platform.Core.Windows.Tests.csproj" />
   </Folder>
+  <Folder Name="/Feature.ColorSelector.Core/">
+    <Project Path="Feature.ColorSelector.Core/src/EsUtil.Feature.ColorSelector.Core.csproj" />
+    <Project Path="Feature.ColorSelector.Core/tests/EsUtil.Feature.ColorSelector.Core.Tests.csproj" />
+  </Folder>
   <Folder Name="/Feature.ColumnPacking.Core/">
     <Project Path="Feature.ColumnPacking.Core/src/EsUtil.Feature.ColumnPacking.Core.csproj" />
     <Project Path="Feature.ColumnPacking.Core/tests/EsUtil.Feature.ColumnPacking.Core.Tests.csproj" />

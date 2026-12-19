@@ -2,6 +2,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
+using EsUtil.Ui.WinUI3.Interop;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -107,7 +108,7 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         var position = _manualPosition is { } manual
             ? FloatingPanelPlacement.Clamp(manual, panelSize.Width, panelSize.Height, available)
             : FloatingPanelPlacement.ResolveOutside(
-                ToEsRect(owner.SelectionBounds), panelSize, available, FloatingPanelPlacement.FormatBarGap);
+                owner.SelectionBounds.ToEsRect(), panelSize, available, FloatingPanelPlacement.FormatBarGap);
 
         // **位置はウィンドウの左上を原点とする DIP**: コントロールの原点を足して重ねる先の座標へ写す
         overlay.Visibility = Visibility.Visible;
@@ -393,8 +394,4 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         return new EsSize(Math.Max(1, width), Math.Max(1, height));
     }
 
-    /// <summary>WinUI 3 の矩形を本層の矩形へ写す。</summary>
-    /// <param name="rect">WinUI 3 の矩形。</param>
-    /// <returns>本層の矩形。</returns>
-    private static EsRect ToEsRect(Windows.Foundation.Rect rect) => new(rect.X, rect.Y, rect.Width, rect.Height);
 }

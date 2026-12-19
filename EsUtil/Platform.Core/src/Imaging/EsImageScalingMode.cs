@@ -25,7 +25,7 @@ namespace EsUtil.Platform.Core.Imaging;
 /// </item>
 /// <item>
 ///   <term><see cref="WicHighQualityCubic"/></term>
-///   <description>WIC の高品質立方畳み込み。<b>最も遅い</b>（Fant の 2〜3 倍）。 写真風の鮮鋭さは最も高い一方、
+///   <description>WIC の高品質立方畳み込み。 写真風の鮮鋭さは最も高い一方、
 ///   細線の縁に白黒の縞（リンギング）が出ます。</description>
 /// </item>
 /// <item>
@@ -45,8 +45,7 @@ namespace EsUtil.Platform.Core.Imaging;
 /// </list>
 ///
 /// <b>速度</b>: <c>Es</c> で始まる方法は<b>縮小先に必要な画素だけ</b>を読むため、<c>Wic</c> で始まる方法より
-/// <b>2〜78 倍速い</b>です（WIC のスケーラーは補間の種類によらず元画像を全走査します）。 4K → 長辺 320 で
-/// <see cref="EsBox"/> は 1.2 ms、<see cref="WicFant"/> は 10.1 ms（実測。 [`Result_Measurement.md`](../docs/Result_Measurement.md) §11.3）。
+/// 選別する入力を小さくできます（WIC のスケーラーは補間の種類によらず元画像を全走査します）。
 ///
 /// <b>どれを選ぶか</b>: <b>読み込み経路と画素を揃えたい</b>なら <see cref="WicFant"/>（既定）、
 /// <b>画面キャプチャ（文字・罫線）を速く縮小したい</b>なら <see cref="EsBox"/>、
@@ -55,9 +54,9 @@ namespace EsUtil.Platform.Core.Imaging;
 /// <b>画素の一致</b>: <see cref="EsBilinear"/> は <see cref="WicLinear"/> と<b>同じ算法</b>であり、
 /// 画素は<b>最大 1 だけ違います</b>（丸めの違い。 本ライブラリの方が速い）。 <see cref="EsBox"/> は
 /// <see cref="WicFant"/> と<b>同じフィルタ</b>ですが、<b>整数倍の縮小でのみ最大誤差 1</b>です
-/// （丸めが切捨てと四捨五入）。 整数倍でない縮小では <see cref="WicFant"/> が支持幅を広げるため差が広がります
-/// （実測: 64x48 → 24 で最大 4）。 <see cref="EsNearestNeighbor"/> と <see cref="WicNearestNeighbor"/> は
-/// <b>元の列の選び方が違う</b>ため画素が一致しません（実測: 64x48 → 24 で最大 17）。
+/// （丸めが切捨てと四捨五入）。 整数倍でない縮小では <see cref="WicFant"/> が支持幅を広げるため差が広がります。
+/// <see cref="EsNearestNeighbor"/> と <see cref="WicNearestNeighbor"/> は
+/// <b>元の列の選び方が違う</b>ため画素が一致しません。
 /// </remarks>
 public enum EsImageScalingMode
 {

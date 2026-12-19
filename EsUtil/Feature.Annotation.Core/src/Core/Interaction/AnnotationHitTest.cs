@@ -30,7 +30,7 @@ public static class AnnotationHitTest
         for (var i = document.Items.Length - 1; i >= 0; i--)
         {
             var item = document.Items[i];
-            if (Contains(item.Bounds, point))
+            if (item.Bounds.Contains(point))
             {
                 return item;
             }
@@ -72,10 +72,4 @@ public static class AnnotationHitTest
         return null;
     }
 
-    /// <summary>矩形の内側に点があるかどうかを判定する（境界を含む）。</summary>
-    /// <param name="rect">矩形。</param>
-    /// <param name="point">点。</param>
-    /// <returns>内側（境界を含む）の場合は <see langword="true"/>。</returns>
-    private static bool Contains(EsRect rect, EsPoint point)
-        => point.X >= rect.X && point.X <= rect.Right && point.Y >= rect.Y && point.Y <= rect.Bottom;
 }

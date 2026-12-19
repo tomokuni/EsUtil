@@ -40,22 +40,23 @@ Avalonia UI 版のサムネイル一覧コントロールが提供する公開 A
 | `ThumbnailControl()` | ctor | 生成 |
 | `SelectionChanged` | event | 選択中の添字が変わったときに発生する |
 | `ItemActivated` | event | 項目が 2 回押されたときに発生する（`ThumbnailActivatedEventArgs`） |
+| `ScrollChanged` | event | 一覧がスクロールされたときに発生する（基底の `ScrollViewer.ScrollChanged` を隠し、他の UI 版と同じ `EventHandler` で通知する） |
 | `Presentation` | property（get） | 提示層（設定・外観・描画計画の解決）。 取得だけを公開し、設定と外観は `Options` / `Appearance` を通して本プロパティの実体が保持する。 名前を `Presenter` にしないのは、AvaloniaUI の基底クラス（`ContentControl`）が `Presenter` を持つため（4 つの UI 版で同じ名前にする） |
 | `Options` | property | 計算に必要な設定（既定は `ThumbnailOptions.Default`）。 設定すると自動で配置を解き直す |
 | `Appearance` | property | 外観（既定は `ThumbnailAppearance.Default`）。 設定すると自動で描き直す |
-| `ImageWidth` | property | 画像の幅（DIP）。 **0 以下の指定は既定の下限へ引き上げられる**。 変更すると計測が無効化され、配置を解き直す |
+| `ImageWidth` | property | 画像の幅（DIP。既定は 96）。 **0 以下の指定は既定の下限へ引き上げられる**。 変更すると計測が無効化され、配置を解き直す |
 | `ItemCount` | property（get） | 項目数 |
 | `SelectedIndex` | property | 選択中の添字。 範囲外と -1 は選択の解除 |
 | `VisibleRange` | property（get） | ビューポートと交差する項目の範囲。 項目が無い場合は空 |
-| `SlotBounds(int index)` | method | 項目の枠線の矩形（内容の座標）。 範囲外は `EsRect.Empty` |
+| `GetSlotBounds(int index)` | method | 項目の枠線の矩形（内容の座標）。 範囲外は `EsRect.Empty` |
 | `ClearItems()` | method | 一覧を空にする |
 | `Add(EsReadOnlyBitmap? image, string caption, string? toolTip = null, object? tag = null)` | method | サムネイルを 1 件追加し、追加した添字を返す |
 | `SetImage(int index, EsReadOnlyBitmap? image)` | method | 項目の画像を差し替える（null は画像を消す）。 範囲外は何もしない |
 | `SetCaption(int index, string caption)` | method | 項目の名前を差し替える |
 | `ScrollToIndex(int index)` | method | 項目を表示領域へスクロールする |
 | `RefreshLayout()` | method | 配置と見た目を解決し直す（外観の解決に使う値を外部で変えたときに呼ぶ） |
-| `Logger` | property | ログの出力先（null は `NullLogger`）。 画像と項目数の変更を本コントロールが記録する。 同じロガーを提示層・コアへ渡す |
-| `LogPrefix` | property | ログの接頭辞（null または空白は既定値 `[Thumbnail]` へ戻す）。 コアと提示層のログの両方に適用する |
+| `Logger` | property | ログの出力先（null は `NullLogger`）。 画像・項目数・テーマの変更を本コントロールが記録する。 同じロガーを提示層・コアへ渡す |
+| `LogPrefix` | property | ログの接頭辞（null または空白は既定値 `[Thumbnail]` へ戻す）。 本 UI 層・コア・提示層のログに適用する |
 
 - **`Add` は項目を末尾へ追加します**（画像が null でも項目は作られ、画像の領域だけが空になります）。
 - **明暗（テーマ）はコントロールが自分で読みます**（`ActualThemeVariant`）。 ホストが明暗を指定する必要はなく、切り替わると配色（ホバー・選択の背景）が自動で追随します。
@@ -98,13 +99,13 @@ list.SetImage(index, image);
 var visible = list.VisibleRange;
 for (var i = visible.First; i <= visible.Last; i++)
 {
-    _ = list.SlotBounds(i);
+    _ = list.GetSlotBounds(i);
 }
 ```
 
 ## 4. 座標系と単位
 
-- `SlotBounds` の戻り値は**一覧の内容（スクロールする面）の左上を原点とする DIP** です（スクロール位置を含みません）。
+- `GetSlotBounds` の戻り値は**一覧の内容（スクロールする面）の左上を原点とする DIP** です（スクロール位置を含みません）。
 - `ImageWidth` と `Options` の長さは DIP です。
 
 ## 5. 制限事項

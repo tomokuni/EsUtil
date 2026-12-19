@@ -68,6 +68,9 @@
       },
       "esutil.feature.columnpacking.core": {
         "type": "Project"
+      },
+      "esutil.platform.core": {
+        "type": "Project"
       }
     }
   }

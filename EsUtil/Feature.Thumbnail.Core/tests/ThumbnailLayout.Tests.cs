@@ -143,13 +143,13 @@ public class ThumbnailLayoutTests
         var layout = Arrange([96, 96, 96, 96], width: 300);
 
         // 1 行目（0・1）の高さの途中まで見えている
-        var range = layout.VisibleRange(0, layout.GetSlot(0).Height / 2);
+        var range = layout.GetVisibleRange(0, layout.GetSlot(0).Height / 2);
         Assert.Equal(0, range.First);
         Assert.Equal(1, range.Last);
 
         // 2 行目だけが見えている
         var second = layout.GetSlot(2);
-        var onlySecond = layout.VisibleRange(second.Y, second.Height);
+        var onlySecond = layout.GetVisibleRange(second.Y, second.Height);
         Assert.Equal(2, onlySecond.First);
         Assert.Equal(3, onlySecond.Last);
     }
@@ -188,7 +188,7 @@ public class ThumbnailLayoutTests
                 foreach (var height in new[] { 0.0, 1.0, 50.0, 200.0, 10_000.0 })
                 {
                     var expected = BruteForceVisibleRange(layout, offset, height);
-                    var actual = layout.VisibleRange(offset, height);
+                    var actual = layout.GetVisibleRange(offset, height);
 
                     var context = $"width={width} offset={offset} height={height} columns={layout.Columns} count={layout.Count}";
                     Assert.True(expected.First == actual.First, $"{context} 先頭 expected={expected.First} actual={actual.First}");
@@ -249,7 +249,7 @@ public class ThumbnailLayoutTests
         var layout = ThumbnailLayout.Resolve(300, 96, []);
 
         Assert.Equal(0, layout.Count);
-        Assert.Equal(ThumbnailRange.Empty, layout.VisibleRange(0, 100));
+        Assert.Equal(ThumbnailRange.Empty, layout.GetVisibleRange(0, 100));
         Assert.Equal(-1, layout.IndexAt(new EsPoint(0, 0)));
     }
 

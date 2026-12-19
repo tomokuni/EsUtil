@@ -43,6 +43,8 @@
 - [9. 推奨使用パターン](#9-推奨使用パターン)
 - [10. 制約事項](#10-制約事項)
 - [11. サンプルアプリケーション](#11-サンプルアプリケーション)
+- [12. 前提条件（座標系・単位）](#12-前提条件座標系単位)
+- [13. 使用例](#13-使用例)
 
 ---
 
@@ -195,7 +197,7 @@ loupe.DisplaySource = displayBitmap;               // 表示用の射影（ホ�
 
 **拡大元の型はコアの具象型です**（MewUI 版 / WinUI3 版 / WinForms 版と同じ契約）。 表示境界の画像（`Bitmap` / `EsBitmapAvaloniaAdapter` 等）は**そのままでは設定できません**。 ホストがコアの画像へ変換してから設定します（`ToEsBitmap()` で複製し、`SetReadOnly()` の後に `EsReadOnlyBitmap.FromBitmap()` で読み取り専用の面へ渡します）。
 
-**所有権はホストにあります**: 本コントロールは設定された画像を破棄しません。 破棄済みの画像を設定した場合は、そのフレームは下地のみになります（例外は `LoupeControl.Logger` へ記録し、アプリを落としません）。
+**所有権はホストにあります**: 本コントロールは設定された画像を破棄しません。 破棄済みの画像を設定した場合と描画中に破棄された場合は、そのフレームの画像の層は描かず（下地のみ）、破棄されたことを `LoupeControl.Logger` へ Debug で記録します（例外は伝播せず、アプリを落としません）。
 
 #### 5.1.2 DisplaySource
 
@@ -334,7 +336,7 @@ Avalonia標準の `Visual.IsVisible` を使用します。 初期値は `false`�
 | --- | --- |
 | 型 | `string?` |
 | 既定値 | `null`（定義クラスの既定は `[Loupe]`） |
-| 用途 | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値へ戻す）。 コアと提示層のログの両方に適用する。 **プロセス（アセンブリ）内の全インスタンスで共有する**（同じ実行で 2 つ目のルーペへ別の接頭辞を設定すると、1 つ目のルーペのログもその接頭辞になる） |
+| 用途 | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値へ戻す）。 本 UI 層・コア・提示層のログに適用する。 **プロセス（アセンブリ）内の全インスタンスで共有する**（同じ実行で 2 つ目のルーペへ別の接頭辞を設定すると、1 つ目のルーペのログもその接頭辞になる） |
 
 #### 5.1.10 CenterPointProvider（描画の直前の拡大中心の取り直し）
 
@@ -496,7 +498,7 @@ StyledProperty は同ファイルに定義されます（Avalonia のバイン�
 
 描画エラー（ホストが付加情報を描くハンドラーの例外等）は `Logger` へ記録され、アプリは落ちません（そのフレームは下地までで終わり、例外は呼び出し元へ伝播しません）。
 
-`Logger` へ設定したロガーは**コアへも伝搬**します。 設定（`Options`）・環境値（`ClientToPixelScaling`）・拡大中心（`CenterPoint`）の変更ログはコアが出力し、本コントロールは `Source` の変更と描画の例外だけを出力します。
+`Logger` へ設定したロガーは**コアへも伝搬**します。 設定（`Options`）・環境値（`ClientToPixelScaling`）・拡大中心（`CenterPoint`）の変更ログはコアが出力し、本コントロールは `Source` の変更（Information）・描画の例外（Error）・描画中に拡大元が破棄されたこと（Debug）を出力します。
 
 ## 7. ライフサイクルと所有権
 
@@ -596,3 +598,27 @@ dotnet run --project EsUtil.Ui.AvaloniaUI/Loupe/sample/EsUtil.Ui.AvaloniaUI.Loup
 - 外観（`Appearance`）と描画計画（`DrawPlanResolver`）による見た目の差し替え（`sample/Presentation/`。 格子線と四隅の鉤の例）
 - `IsVisible`、`RefreshPosition()`、`InvalidateRender()`
 - `Logger`（描画エラーの通知先 ILogger 設定例）
+
+## 12. 前提条件（座標系・単位）
+
+- 対象フレームワークは `net10.0-windows10.0.17763.0` です。
+- 拡大元の画像はコアの `EsReadOnlyBitmap` で渡します。
+- 座標（`CenterPoint` など）は元画像の物理ピクセル、表示サイズ・位置は DIP です。
+
+## 13. 使用例
+
+```csharp
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Feature.Loupe;
+using EsUtil.Ui.AvaloniaUI.Loupe;
+
+var loupe = new LoupeControl
+{
+    Source = source,                 // EsReadOnlyBitmap
+    CenterPoint = new EsPoint(320, 240),
+    Options = LoupeOptions.Default,
+    Appearance = LoupeAppearance.Default,
+};
+loupe.Rendered += (_, e) => DrawOverlay(e.Context, e.Content);
+panel.Children.Add(loupe);
+```

@@ -1,6 +1,8 @@
 using System.Text;
 using System.Text.Json;
 using EsUtil.Feature.Annotation.Core.Internal;
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Imaging;
 
 namespace EsUtil.Feature.Annotation;
 

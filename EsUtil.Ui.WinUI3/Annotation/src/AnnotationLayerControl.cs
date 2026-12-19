@@ -18,6 +18,7 @@ using EsUtil.Feature.Annotation.Presenter.Selection;
 using EsUtil.Feature.StyledText;
 using EsUtil.Feature.StyledText.Core.Text;
 using EsUtil.Feature.StyledText.Core.Editing;
+using EsUtil.Ui.WinUI3.Interop;
 
 namespace EsUtil.Ui.WinUI3.Annotation;
 
@@ -84,8 +85,8 @@ public sealed partial class AnnotationLayerControl : Grid
     /// <summary>本文の選択範囲をマウスのドラッグで広げている最中かどうか。</summary>
     private bool _isSelectingText;
 
-    /// <summary>Marquee からの通知で文書を更新している最中かどうか（再入防止）。</summary>
-    private bool _isApplyingMarquee;
+    /// <summary>編集セッションと選択枠の選択状態を同期する。</summary>
+    private readonly AnnotationMarqueeSelection _marqueeSelection;
 
     /// <summary>最後に観測したポインター位置（元画像ピクセル。 nudge の起点に使う）。</summary>
     private EsPoint _lastPointerSource;
@@ -102,6 +103,7 @@ public sealed partial class AnnotationLayerControl : Grid
         };
         _marquee.SetCoordTransform(CoordinateTransform);
         _marquee.Subscribe(OnMarqueeNotice);
+        _marqueeSelection = new AnnotationMarqueeSelection(_session, new MarqueePort(this));
 
         IsTabStop = true;
 
@@ -243,7 +245,7 @@ public sealed partial class AnnotationLayerControl : Grid
     /// <summary>指定した位置（コアの座標）に注釈があるかどうかを判定する。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈・ハンドル・しっぽの近くにある場合は <see langword="true"/>。</returns>
-    private bool IsOverAnnotation(EsPoint dip) => ResolvePointerKind(new Windows.Foundation.Point(dip.X, dip.Y)) != AnnotationPointerKind.None;
+    private bool IsOverAnnotation(EsPoint dip) => ResolvePointerKind(dip.ToWinUIPoint()) != AnnotationPointerKind.None;
 
     /// <summary>元画像の幅（ピクセル）を取得または設定する。</summary>
     public int SourcePixelWidth { get; set; } = 1;
@@ -293,16 +295,28 @@ public sealed partial class AnnotationLayerControl : Grid
     public ILogger Logger
     {
         get => _core.Logger;
-        set => _core.Logger = value;
+        set
+        {
+            _core.Logger = value;
+            LoggerChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
+
+    internal event EventHandler? LoggerChanged;
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
     /// <value>接頭辞（例: <c>[Annotation]</c>）。 null または空白を設定すると既定値へ戻す。</value>
     public string? LogPrefix
     {
         get => _core.LogPrefix;
-        set => _core.LogPrefix = value;
+        set
+        {
+            _core.LogPrefix = value;
+            LogPrefixChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
+
+    internal event EventHandler? LogPrefixChanged;
     /// <summary>行間の倍率を取得または設定する。</summary>
     public double LineHeightFactor
     {
@@ -601,7 +615,7 @@ public sealed partial class AnnotationLayerControl : Grid
     internal Windows.Foundation.Rect GetClientRect(EsRect source)
     {
         var rect = ResolveImageTransform().ToClient(source);
-        return new Windows.Foundation.Rect(rect.X, rect.Y, rect.Width, rect.Height);
+        return rect.ToWinUIRect();
     }
 
     /// <summary>画像と注釈を元画像ピクセルの 1:1 で合成した画像を作る（保存用）。</summary>
@@ -695,6 +709,9 @@ public sealed partial class AnnotationLayerControl : Grid
     /// <param name="change">変更の種類。</param>
     private void OnSessionChanged(AnnotationEditChange change)
     {
+        // 選択枠の同期（編集中は解除・選択中は枠を出す）はコアの提示層が単一所有する
+        _marqueeSelection.ApplyChange(change);
+
         if ((change & AnnotationEditChange.Editing) != 0)
         {
             if (!_session.IsEditing)
@@ -702,29 +719,12 @@ public sealed partial class AnnotationLayerControl : Grid
                 _isSelectingText = false;
                 InvalidateRender();
             }
-            else
-            {
-                _marquee.ClearSelection();
-            }
 
             RaiseEditingChanged();
         }
 
         if ((change & AnnotationEditChange.Selection) != 0)
         {
-            if (_session.IsEditing)
-            {
-                _marquee.ClearSelection();
-            }
-            else if (_session.Selected is { } item)
-            {
-                _marquee.SetSelection(item.Bounds);
-            }
-            else
-            {
-                _marquee.ClearSelection();
-            }
-
             RaiseSelectionChanged();
         }
 

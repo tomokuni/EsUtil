@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 
 namespace EsUtil.Platform.Core.Geometry;
 
@@ -39,13 +38,11 @@ public readonly record struct EsSize(double Width, double Height)
     /// <summary>幅だけを差し替えたサイズを返す。</summary>
     /// <param name="width">新しい幅。</param>
     /// <returns>高さを引き継いだサイズ。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsSize WithWidth(double width) => new(width, Height);
 
     /// <summary>高さだけを差し替えたサイズを返す。</summary>
     /// <param name="height">新しい高さ。</param>
     /// <returns>幅を引き継いだサイズ。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsSize WithHeight(double height) => new(Width, height);
 
     /// <summary>上限を適用したサイズを返す（成分ごとに小さい方を採る）。</summary>

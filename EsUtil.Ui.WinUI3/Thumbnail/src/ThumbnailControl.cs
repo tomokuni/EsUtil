@@ -1,3 +1,4 @@
+using EsUtil.Platform.Core.Common;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Logging;
 using EsUtil.Platform.Core.Imaging;
@@ -46,6 +47,9 @@ public sealed partial class ThumbnailControl : Grid
 
     /// <summary>ログの出力先（未設定は <see cref="NullLogger"/>）。</summary>
     private ILogger _log = NullLogger.Instance;
+
+    /// <summary>描画計画の解決で使う文字の実寸の測定（計測の失敗をログへ記録する）。</summary>
+    private ThumbnailTextMeasure? _measureText;
 
     /// <summary>ログの接頭辞（未設定は null。 既定値は定義クラスが持つ）。</summary>
     private string? _logPrefix;
@@ -223,11 +227,11 @@ public sealed partial class ThumbnailControl : Grid
 
             var previous = field;
             field = value;
-            _log.LogSettingChangedTrace(nameof(ImageWidth), previous.ToString(System.Globalization.CultureInfo.InvariantCulture), value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            _log.LogSettingChangedTrace(nameof(ImageWidth), NumberText.Format(previous), NumberText.Format(value));
             InvalidateMeasure();
             RefreshLayout();
         }
-    }
+    } = 96;
 
     /// <summary>項目数を取得する。</summary>
     public int ItemCount => _items.Count;
@@ -243,12 +247,12 @@ public sealed partial class ThumbnailControl : Grid
     /// <summary>見えている項目の範囲を取得する。</summary>
     /// <value>ビューポートと交差する項目の範囲。 項目が無い場合は空。</value>
     public ThumbnailRange VisibleRange
-        => _canvas.Layout?.VisibleRange(_scroll.VerticalOffset, _scroll.ViewportHeight) ?? ThumbnailRange.Empty;
+        => _canvas.Layout?.GetVisibleRange(_scroll.VerticalOffset, _scroll.ViewportHeight) ?? ThumbnailRange.Empty;
 
     /// <summary>項目の外枠の矩形（内容の座標）を取得する。</summary>
     /// <param name="index">項目の添字。</param>
     /// <returns>外枠の矩形。 未レイアウト・範囲外の場合は空の矩形。</returns>
-    public EsRect SlotBounds(int index) => _canvas.Layout?.GetSlot(index) ?? EsRect.Empty;
+    public EsRect GetSlotBounds(int index) => _canvas.Layout?.GetSlot(index) ?? EsRect.Empty;
 
     /// <summary>一覧を空にする。</summary>
     public void ClearItems()
@@ -317,22 +321,13 @@ public sealed partial class ThumbnailControl : Grid
     /// <param name="index">項目の添字。</param>
     public void ScrollToIndex(int index)
     {
-        if (_canvas.Layout is not { } layout || index < 0 || index >= layout.Count)
+        if (_canvas.Layout is not { } layout
+            || layout.ResolveScrollOffset(index, _scroll.VerticalOffset, _scroll.ViewportHeight) is not { } offsetY)
         {
             return;
         }
 
-        var slot = layout.GetSlot(index);
-        var top = _scroll.VerticalOffset;
-        if (slot.Y < top)
-        {
-            _scroll.ChangeView(null, slot.Y, null, disableAnimation: true);
-        }
-        else if (slot.Bottom > top + _scroll.ViewportHeight)
-        {
-            _scroll.ChangeView(
-                null, Math.Max(0, slot.Bottom - _scroll.ViewportHeight), null, disableAnimation: true);
-        }
+        _scroll.ChangeView(null, offsetY, null, disableAnimation: true);
     }
 
     /// <summary>配置と見た目を解決し直す。</summary>
@@ -404,7 +399,7 @@ public sealed partial class ThumbnailControl : Grid
 
         var tile = _items[index];
         var plan = Presentation.ResolveDrawPlan(
-            layout, index, tile.Caption, _selection.Index, _hoveredIndex, MeasureText);
+            layout, index, tile.Caption, _selection.Index, _hoveredIndex, _measureText ??= MeasureText);
         plan = DrawPlanResolver?.Invoke(plan) ?? plan;
         // 帯の色は UI のテーマが決める（要素が解決した文字色と、テーマのアクセント色を使う）
         var highlight = Presentation.Appearance.ResolveHighlightArgb(
@@ -419,8 +414,17 @@ public sealed partial class ThumbnailControl : Grid
     /// <param name="fontSize">文字サイズ（DIP）。</param>
     /// <param name="isBold">太字で描くかどうか。</param>
     /// <returns>折り返した後の実寸（DIP）。</returns>
-    private static EsSize MeasureText(string text, double maxWidth, double fontSize, bool isBold)
-        => TextMeasure.MeasureWrapped(text, fontSize, isBold, maxWidth);
+    /// <remarks>エンジンを使えない場合は例外をログへ記録して近似値を返す。</remarks>
+    private EsSize MeasureText(string text, double maxWidth, double fontSize, bool isBold)
+    {
+        var size = TextMeasure.MeasureWrapped(text, fontSize, isBold, maxWidth, out var failure);
+        if (failure is not null)
+        {
+            _log.LogMeasureFallback(failure, text.Length);
+        }
+
+        return size;
+    }
 
     /// <summary>指定した 2 件の見た目を解決し直す（ホバー・選択の切り替え）。</summary>
     /// <param name="first">1 件目の添字。 範囲外は無視する。</param>

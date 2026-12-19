@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Collections.Immutable;
 
 using static EsUtil.Feature.ZenHan.Define;
-using static EsUtil.Feature.ZenHan.Helper;
+using static EsUtil.Feature.ZenHan.Core.Internal.Helper;
 
 namespace EsUtil.Feature.ZenHan;
 

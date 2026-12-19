@@ -1,0 +1,88 @@
+using EsUtil.Feature.ColumnPacking.Core.Layout;
+using Xunit;
+using static EsUtil.Feature.ColumnPacking.ColumnPacker;
+
+namespace EsUtil.Feature.ColumnPacking.Tests.Core.Layout;
+
+/// <summary><see cref="ColumnPackingLayoutSession"/> の仕様テスト（幅の上限の決定と結果の保持）。</summary>
+public class ColumnPackingLayoutSessionTests
+{
+    /// <summary>項目の寸法から配置を計算し、結果を取得できることを検証する。</summary>
+    [Fact]
+    internal void 項目の寸法から配置を計算する()
+    {
+        var session = new ColumnPackingLayoutSession();
+        var items = new (double Width, double Height)[]
+        {
+            (100, 40), (100, 60), (100, 40), (100, 40),
+        };
+
+        var result = session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);
+
+        Assert.True(result.Changed);
+        Assert.Equal(2, result.ColumnCount);
+        Assert.Equal(4, result.ItemY.Count);
+        Assert.Equal(result.UsedWidth, session.GetLastResult()!.Value.UsedWidth);
+        Assert.NotNull(session.Layout);
+    }
+
+    /// <summary>幅が確定しないパスでは 1 列として計算し、直前の幅を次のパスへ使うことを検証する。</summary>
+    [Fact]
+    internal void 幅が未確定のパスでは1列として扱う()
+    {
+        var session = new ColumnPackingLayoutSession();
+        var items = new (double Width, double Height)[]
+        {
+            (100, 40), (100, 40), (100, 40), (100, 40),
+        };
+
+        var single = session.Solve(items, double.PositiveInfinity, 8, 8, 10, Method.BinarySearch);
+        Assert.Equal(1, single.ColumnCount);
+        Assert.Equal(0, session.ResolveWidthLimit(double.PositiveInfinity));
+
+        session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);
+        Assert.Equal(250, session.ResolveWidthLimit(double.PositiveInfinity));
+        Assert.Equal(250, session.ResolveWidthLimit(0));
+    }
+
+    /// <summary>項目が同じでも余白や列数の上限が変わったら配置を作り直すことを検証する。</summary>
+    [Fact]
+    internal void 余白や列数の上限が変わったら配置を作り直す()
+    {
+        var session = new ColumnPackingLayoutSession();
+        var items = new (double Width, double Height)[] { (100, 40), (100, 40), (100, 40), (100, 40) };
+
+        var first = session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);
+        Assert.Equal(2, first.ColumnCount);
+
+        var limited = session.Solve(items, 250, 8, 8, 1, Method.BinarySearch);
+        Assert.Equal(1, limited.ColumnCount);
+        Assert.True(limited.Changed);
+
+        var rowSpaced = session.Solve(items, 250, 32, 8, 10, Method.BinarySearch);
+        Assert.Equal(2, rowSpaced.ColumnCount);
+        Assert.True(rowSpaced.MinHeight > first.MinHeight);
+
+        var columnSpaced = session.Solve(items, 250, 8, 30, 10, Method.BinarySearch);
+        Assert.Equal(2, columnSpaced.ColumnCount);
+        Assert.True(columnSpaced.ItemLayouts.Max(layout => layout.X) > first.ItemLayouts.Max(layout => layout.X));
+    }
+
+    /// <summary>同じ結果の繰り返しは変化として返さず、破棄後は結果が無くなることを検証する。</summary>
+    [Fact]
+    internal void 同じ結果は変化とみなさず破棄すると結果が消える()
+    {
+        var session = new ColumnPackingLayoutSession();
+        var items = new (double Width, double Height)[] { (100, 40), (100, 40), (100, 40), (100, 40) };
+
+        var first = session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);
+        var second = session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);
+
+        Assert.True(first.Changed);
+        Assert.False(second.Changed);
+
+        session.Reset();
+        Assert.Null(session.GetLastResult());
+        Assert.Null(session.Layout);
+    }
+}

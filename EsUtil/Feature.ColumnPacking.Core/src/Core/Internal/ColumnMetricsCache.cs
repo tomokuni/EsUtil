@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 
 namespace EsUtil.Feature.ColumnPacking.Core.Internal;
 
@@ -61,7 +60,6 @@ internal sealed class ColumnMetricsCache(Size[] items, Space space, int estimate
     /// </remarks>
     /// <param name="key">列セグメント</param>
     /// <returns>列の (幅, 高さ) タプル</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Size GetMetrics(ColumnSegment key)
     {
         // キャッシュに該当キーが存在するかチェックする
@@ -85,7 +83,6 @@ internal sealed class ColumnMetricsCache(Size[] items, Space space, int estimate
     /// </remarks>
     /// <param name="segment">列セグメント（範囲指定）</param>
     /// <returns>列の (幅, 高さ) タプル</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Size CalcMetrics(ColumnSegment segment)
     {
         // セグメントの範囲が無効な場合はデフォルト値を返す

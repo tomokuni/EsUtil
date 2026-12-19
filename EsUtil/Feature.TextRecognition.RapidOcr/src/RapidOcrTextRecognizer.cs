@@ -11,7 +11,7 @@ namespace EsUtil.Feature.TextRecognition.RapidOcr;
 /// （ファイル名は <see cref="RapidOcrModelFiles"/> が単一所有する）。 無い場合は <see cref="GetAvailability"/> が
 /// 「利用できない」を返し、<see cref="RecognizeAsync"/> は <see langword="null"/> を返す（例外にしない）。<br/>
 /// <b>日本語・英語・中国語を 1 つのモデルで扱う</b>（PP-OCRv5）。 位置は画像ピクセルで返し、行の文字列も返す。<br/>
-/// <b>Native AOT で動く</b>（実測 2026-12-01）。 推論は同期 API のため、<see cref="Task.Run{TResult}(Func{TResult})"/> で
+/// <b>Native AOT で動く</b>。 推論は同期 API のため、<see cref="Task.Run{TResult}(Func{TResult})"/> で
 /// 呼び出し側のスレッドを止めない。
 /// </remarks>
 public sealed class RapidOcrTextRecognizer : IOcrEngine, IDisposable

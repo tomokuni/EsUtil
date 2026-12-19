@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Ocr;
 using Xunit;
+using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Feature.TextRecognition.Core.Tests;
 
@@ -229,6 +230,23 @@ public sealed class TextRecognitionPresenterTests
         Assert.Equal(32, presenter.Appearance.HighlightCornerRadius, 3);
     }
 
+    /// <summary>選択ハイライトの既定色と設定した色を共有外観へ保持することを確認する。</summary>
+    [Fact]
+    internal void Appearance_keeps_selection_color()
+    {
+        Assert.Equal(
+            DrawingColor.FromArgb(153, 51, 153, 255),
+            TextRecognitionAppearance.Default.SelectionColor);
+
+        var color = DrawingColor.FromArgb(120, 10, 20, 30);
+        var appearance = TextRecognitionAppearance.Default with
+        {
+            SelectionColor = color,
+        };
+
+        Assert.Equal(color, appearance.SelectionColor);
+    }
+
     /// <summary>文字の実寸を測れたときは、描き始めの位置をコアが決めることを確認する。</summary>
     /// <remarks>UI が自分の実測で中央へ寄せると、選択の矩形（同じ実測から作る）とずれる。</remarks>
     [Fact]
@@ -246,7 +264,7 @@ public sealed class TextRecognitionPresenterTests
     }
 
     /// <summary>選択の矩形が測った文字の位置と一致することを確認する。</summary>
-    /// <remarks>文字と選択の範囲が一致しない不具合（実測 2026-12-03）の再発を防ぐ。</remarks>
+    /// <remarks>文字と選択の範囲が一致しない場合の再発を防ぐ。</remarks>
     [Fact]
     internal void ResolveDrawPlan_aligns_selection_with_measured_characters()
     {
@@ -343,8 +361,7 @@ public sealed class TextRecognitionPresenterTests
     /// <summary>ドラッグ中に行の帯の外へ出ても、選択がポインターへ付いてくることを確認する。</summary>
     /// <remarks>
     /// 行の内側だけを対象にすると、斜めにドラッグしたときに選択が途中で止まり、
-    /// ポインターの位置と選択の範囲が食い違う（実測 2026-12-09: 行の高さ 14 DIP の帯を
-    /// 4 DIP 外れただけで選択が止まった）。
+    /// ポインターの位置と選択の範囲が食い違う。
     /// </remarks>
     [Fact]
     internal void ExtendSelection_follows_pointer_outside_line_band()
@@ -356,7 +373,7 @@ public sealed class TextRecognitionPresenterTests
         presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
 
         // 行の内側（表示 X 20〜80・Y 40〜60 の中央）から選択を始める
-        Assert.True(presenter.BeginSelection(new EsPoint(25, 50)));
+        Assert.True(presenter.TryBeginSelection(new EsPoint(25, 50)));
 
         // 文字の帯（Y 40〜60）から下へ 20 DIP 外れた位置でも、近い行へ寄せて広げる
         presenter.ExtendSelection(new EsPoint(65, 75));
@@ -377,7 +394,7 @@ public sealed class TextRecognitionPresenterTests
         presenter.SetDocument(document);
         presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
 
-        Assert.True(presenter.BeginSelection(new EsPoint(25, 50)));
+        Assert.True(presenter.TryBeginSelection(new EsPoint(25, 50)));
 
         // 文字の帯（Y 40〜60）から下へ 20 DIP 外れた位置でも、近い行へ寄せて広げる
         presenter.ExtendSelection(new EsPoint(65, 75));
@@ -397,7 +414,7 @@ public sealed class TextRecognitionPresenterTests
         presenter.SetDocument(document);
         presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
 
-        Assert.True(presenter.BeginSelection(new EsPoint(25, 50)));
+        Assert.True(presenter.TryBeginSelection(new EsPoint(25, 50)));
 
         // 行の右外（表示 X 150）
         presenter.ExtendSelection(new EsPoint(150, 50));
@@ -418,7 +435,7 @@ public sealed class TextRecognitionPresenterTests
         presenter.SetDocument(document);
         presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
 
-        Assert.True(presenter.BeginSelection(new EsPoint(25, 50)));
+        Assert.True(presenter.TryBeginSelection(new EsPoint(25, 50)));
         presenter.ExtendSelection(new EsPoint(65, 50));
         var before = presenter.Selection;
 

@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
+using EsUtil.Ui.AvaloniaUI.Interop;
 
 namespace EsUtil.Ui.AvaloniaUI.StyledText;
 
@@ -17,7 +18,7 @@ namespace EsUtil.Ui.AvaloniaUI.StyledText;
 /// <b>バーは本文コントロールが所有する</b>: 本クラスは枠を作り、バーを載せ、位置を合わせるだけである。<br/>
 /// <b>バーのどこを掴んでも動かせる</b>: 余白だけでなく、ボタンや入力欄の上からでも動かせる。 ただし
 /// <b>動かしたときはクリックと見なさない</b>（<see cref="DragThreshold"/> を超えて動いた時点で押下を
-/// 項目から取り上げる）。 動かさなければ従来どおり項目の操作になる。<br/>
+/// 項目から取り上げる）。 動かさなければ通常の項目の操作になる。<br/>
 /// <b>ウィンドウの中身は 1 度だけ決める</b>: バーは項目の変更で作り直されるため、そのたびに
 /// ウィンドウの中身を差し替えると要素の付け替えが重なって「既に親がある」で落ちる。 中身は変わらない根
 /// （<see cref="Border"/>）を 1 度だけ載せ、根の子だけを差し替える。<br/>
@@ -95,7 +96,7 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         var scale = main.RenderScaling > 0 ? main.RenderScaling : 1;
         var origin = owner.TranslatePoint(default, main) ?? default;
         var available = new EsRect(0, 0, main.ClientSize.Width, main.ClientSize.Height);
-        var selection = ToEsRect(owner.SelectionBounds);
+        var selection = owner.SelectionBounds.ToEsRect();
         var anchor = new EsRect(
             selection.X + origin.X, selection.Y + origin.Y, selection.Width, selection.Height);
 
@@ -450,8 +451,4 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         return new EsSize(Math.Max(1, width), Math.Max(1, height));
     }
 
-    /// <summary>Avalonia の矩形を本層の矩形へ写す。</summary>
-    /// <param name="rect">Avalonia の矩形。</param>
-    /// <returns>本層の矩形。</returns>
-    private static EsRect ToEsRect(Rect rect) => new(rect.X, rect.Y, rect.Width, rect.Height);
 }

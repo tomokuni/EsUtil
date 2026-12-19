@@ -33,4 +33,16 @@ public class MarqueeSnapshotTests
     internal void IsMarkerFollowingPointer_対話状態とnudgeから決まる(
         MarqueeInteractionState state, bool isNudgeActive, bool expected)
         => Assert.Equal(expected, Create(state, isNudgeActive).IsMarkerFollowingPointer);
+
+    /// <summary>マウスダウン・マウスアップの位置からポインターが動いていない間は実カーソルを表さないことを検証する。</summary>
+    [Fact]
+    internal void IsMarkerFollowingPointer_ポインターがまだ動いていない間は実カーソルを表さない()
+    {
+        var selected = Create(MarqueeInteractionState.Selected, false) with { IsAwaitingPointerMove = true };
+        var noSelection = Create(MarqueeInteractionState.NoSelection, false) with { IsAwaitingPointerMove = true };
+
+        Assert.False(selected.IsMarkerFollowingPointer);
+        Assert.False(noSelection.IsMarkerFollowingPointer);
+        Assert.True((Create(MarqueeInteractionState.Selected, false)).IsMarkerFollowingPointer);
+    }
 }

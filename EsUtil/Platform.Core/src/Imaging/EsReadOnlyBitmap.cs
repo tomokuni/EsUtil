@@ -432,8 +432,6 @@ public sealed class EsReadOnlyBitmap : IDisposable
     /// <b>減色は WIC が行います</b>: パレットの生成は <c>IWICPalette::InitializeFromBitmap</c>（中央値分割）、
     /// 画素の割り当ては <c>IWICFormatConverter</c> の 8bpp インデックスへの変換です。 <b>本ライブラリは減色の
     /// 計算を自前で持ちません</b>（同じ計算を 2 つ持つと、保存したファイルの画素が経路によって変わるため）。
-    /// 実測（1920x1080・256 色）では WIC が 2〜3 倍速く（写真風 8 ms / 画面キャプチャ風 5 ms）、
-    /// ディザ無しの画素誤差は自前実装がわずかに上（PSNR 33.5 dB 対 30.5 dB）でしたが、
     /// <b>実装を 1 つに保つことを優先します</b>。<br/>
     /// <b>Windows 専用です</b>（WIC は Windows にのみ存在します）。 <see cref="EsImageSaveOptions"/> を使う
     /// 保存と同じ制約です。<br/>

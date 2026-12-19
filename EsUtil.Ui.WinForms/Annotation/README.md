@@ -46,7 +46,7 @@
 - **本文の編集はその場で行います**: 表示中のレイアウトのままキャレットと選択範囲を描いて入力します。 日本語入力（IME）は `WM_IME_COMPOSITION` から変換中の文字列と確定した文字列を受け取ります。
 - **斜体は行の高さを変えません**（行の高さはフォントの行送りから求め、各 run は行の高さいっぱいの中央へ置く）。
 
-**色の選択は代表色のメニューと色ダイアログで行います**（WinForms には色選択コントロールが無いため）。 代表色は 40 色で、4 つの UI 版と同じ色名・同じ値です（`AnnotationPalette`）。
+**色の選択は代表色のメニューと色ダイアログで行います**（WinForms には色選択コントロールが無いため）。 代表色は 112 色で、4 つの UI 版と同じ色名・同じ値です（`AnnotationPalette`）。
 
 ---
 
@@ -177,7 +177,7 @@ composed?.Save(AnnotationJson.GetComposedPath(imagePath)); // PNG
 
 ## 13. ログ
 
-`Logger`（`ILogger`）と `LogPrefix` で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 記録する内容とレベルは頻度で決めます（規則は [`ログ規約.md`](../../../.github/ログ規約.md) §2・§6）。
+`Logger`（`ILogger`）と `LogPrefix` で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 記録する内容とレベルは頻度で決めます（規則は [`ログ規約.md`](../../.github/ログ規約.md) §2・§6）。
 
 | レベル | 記録する内容 |
 | --- | --- |
@@ -238,10 +238,10 @@ dotnet run --project EsUtil.Ui.WinForms/Annotation/sample/EsUtil.Ui.WinForms.Ann
 dotnet test --project EsUtil.Ui.WinForms/Annotation/tests/EsUtil.Ui.WinForms.Annotation.Tests.csproj
 ```
 
-判断（当たり判定・折り返し・JSON）のテストは [`EsUtil.Feature.Annotation.Core`](../../EsUtil/Feature.Annotation.Core/README.md) が持ちます。 手順と合否基準は [`.github/検証規約.md`](../../../.github/検証規約.md) が単一所有します。
+判断（当たり判定・折り返し・JSON）のテストは [`EsUtil.Feature.Annotation.Core`](../../EsUtil/Feature.Annotation.Core/README.md) が持ちます。 手順と合否基準は [`.github/検証規約.md`](../../.github/検証規約.md) が単一所有します。
 
 ---
 
 ## 19. ライセンス
 
-[MIT License](../../../LICENSE)
+[MIT License](LICENSE)

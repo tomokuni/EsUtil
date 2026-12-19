@@ -21,7 +21,8 @@ namespace EsUtil.Ui.WinUI3.Interop.Imaging;
 /// <br/>
 /// <b>テキストエンジンが無い場合</b>: XAML のランタイムが初期化されていない環境（ウィンドウを生成しない単体テスト）では<br/>
 /// 要素を生成できず測定できない。 その場合は文字数とフォントサイズからの近似を返す<br/>
-/// （実アプリは常にエンジンで測る）。
+/// （実アプリは常にエンジンで測る）。 近似へ切り替えたときは <c>out</c> 引数で例外を返すため、<br/>
+/// 呼び出し側はそれをログへ記録できる（本クラスはログを出力しない）。
 /// </remarks>
 public static class TextMeasure
 {
@@ -43,23 +44,32 @@ public static class TextMeasure
     /// （描画に使うエンジンで測ることで、実際に描かれる幅と一致させる）。
     /// </remarks>
     public static EsSize Measure(string text, double fontSize)
+        => Measure(text, fontSize, out _);
+
+    /// <summary>テキストの実寸を測る（近似へ切り替えた場合は理由を返す）。</summary>
+    /// <param name="text">測定するテキスト。 null 不可。</param>
+    /// <param name="fontSize">フォントサイズ（DIP = 論理ピクセル）。</param>
+    /// <param name="failure">テキストエンジンを使えず近似へ切り替えた場合の例外。 成功した場合と既に近似へ切り替わっている場合は null。</param>
+    /// <returns>テキストの実寸（DIP。 テキストエンジンが報告する送り幅と行高）。</returns>
+    /// <remarks>
+    /// <b>失敗は 1 回だけ通知する</b>: テキストエンジンを使えない環境を検出した最初の呼び出しだけ <paramref name="failure"/> へ例外を入れ、<br/>
+    /// 以後は近似を返す（同じ失敗を繰り返さない）。 記録は呼び出し側が行う。
+    /// </remarks>
+    public static EsSize Measure(string text, double fontSize, out Exception? failure)
     {
+        failure = null;
         if (s_engineAvailable)
         {
             try
             {
                 return MeasureWithEngine(text, fontSize);
             }
-            catch (COMException)
+            catch (Exception ex) when (ex is COMException or InvalidOperationException)
             {
-                // XAML のランタイムが無い環境（ウィンドウを生成しない単体テスト）では要素を生成できない。
-                // 以後は同じ失敗を繰り返さないよう近似へ切り替える
+                // XAML のランタイムが無い環境（ウィンドウを生成しない単体テスト）では要素を生成できない、
+                // または要素は生成できたがレイアウトを実行できない。 以後は同じ失敗を繰り返さないよう近似へ切り替える
                 s_engineAvailable = false;
-            }
-            catch (InvalidOperationException)
-            {
-                // 要素は生成できたがレイアウトを実行できない場合（同上）。 以後は近似へ切り替える
-                s_engineAvailable = false;
+                failure = ex;
             }
         }
 
@@ -88,23 +98,34 @@ public static class TextMeasure
     /// 同じ折り返し設定の要素を幅で計測する（文字数からの見積もりでは行数を誤り、省略されないまま切れる）。
     /// </remarks>
     public static EsSize MeasureWrapped(string text, double fontSize, bool isBold, double maxWidth)
+        => MeasureWrapped(text, fontSize, isBold, maxWidth, out _);
+
+    /// <summary>折り返したテキストの実寸を測る（近似へ切り替えた場合は理由を返す）。</summary>
+    /// <param name="text">測定するテキスト。 null 不可。</param>
+    /// <param name="fontSize">フォントサイズ（DIP = 論理ピクセル）。</param>
+    /// <param name="isBold">太字で測るかどうか。</param>
+    /// <param name="maxWidth">折り返す幅（DIP）。</param>
+    /// <param name="failure">テキストエンジンを使えず近似へ切り替えた場合の例外。 成功した場合と既に近似へ切り替わっている場合は null。</param>
+    /// <returns>折り返した後の実寸（DIP）。 高さは全行の合計。</returns>
+    /// <remarks>
+    /// <b>失敗は 1 回だけ通知する</b>: テキストエンジンを使えない環境を検出した最初の呼び出しだけ <paramref name="failure"/> へ例外を入れ、<br/>
+    /// 以後は近似を返す（同じ失敗を繰り返さない）。 記録は呼び出し側が行う。
+    /// </remarks>
+    public static EsSize MeasureWrapped(string text, double fontSize, bool isBold, double maxWidth, out Exception? failure)
     {
+        failure = null;
         if (s_engineAvailable)
         {
             try
             {
                 return MeasureWrappedWithEngine(text, fontSize, isBold, maxWidth);
             }
-            catch (COMException)
+            catch (Exception ex) when (ex is COMException or InvalidOperationException)
             {
-                // XAML のランタイムが無い環境（ウィンドウを生成しない単体テスト）では要素を生成できない。
-                // 以後は同じ失敗を繰り返さないよう近似へ切り替える
+                // XAML のランタイムが無い環境（ウィンドウを生成しない単体テスト）では要素を生成できない、
+                // または要素は生成できたがレイアウトを実行できない。 以後は同じ失敗を繰り返さないよう近似へ切り替える
                 s_engineAvailable = false;
-            }
-            catch (InvalidOperationException)
-            {
-                // 要素は生成できたがレイアウトを実行できない場合（同上）。 以後は近似へ切り替える
-                s_engineAvailable = false;
+                failure = ex;
             }
         }
 

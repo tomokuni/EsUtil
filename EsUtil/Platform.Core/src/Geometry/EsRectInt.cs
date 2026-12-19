@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 
 namespace EsUtil.Platform.Core.Geometry;
 
@@ -96,32 +95,27 @@ public readonly record struct EsRectInt(int X, int Y, int Width, int Height)
     /// <summary>X 座標だけを差し替えた矩形を返す。</summary>
     /// <param name="x">新しい左上 X 座標。</param>
     /// <returns>他の成分を引き継いだ矩形。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsRectInt WithX(int x) => new(x, Y, Width, Height);
 
     /// <summary>Y 座標だけを差し替えた矩形を返す。</summary>
     /// <param name="y">新しい左上 Y 座標。</param>
     /// <returns>他の成分を引き継いだ矩形。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsRectInt WithY(int y) => new(X, y, Width, Height);
 
     /// <summary>幅だけを差し替えた矩形を返す。</summary>
     /// <param name="width">新しい幅。</param>
     /// <returns>他の成分を引き継いだ矩形。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsRectInt WithWidth(int width) => new(X, Y, width, Height);
 
     /// <summary>高さだけを差し替えた矩形を返す。</summary>
     /// <param name="height">新しい高さ。</param>
     /// <returns>他の成分を引き継いだ矩形。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsRectInt WithHeight(int height) => new(X, Y, Width, height);
 
     /// <summary>指定量だけ平行移動した矩形を返す。</summary>
     /// <param name="dx">X 方向の移動量。</param>
     /// <param name="dy">Y 方向の移動量。</param>
     /// <returns>移動後の矩形（幅・高さは変わらない）。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsRectInt Offset(int dx, int dy) => new(X + dx, Y + dy, Width, Height);
 
     /// <summary>4 辺を指定量だけ広げた（狭めた）矩形を返す。</summary>
@@ -195,7 +189,6 @@ public readonly record struct EsRectInt(int X, int Y, int Width, int Height)
 
     /// <summary>小数を扱う矩形（<see cref="EsRect"/>）へ変換する。</summary>
     /// <returns>成分をそのまま引き継いだ矩形。</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public EsRect ToEsRect() => new(X, Y, Width, Height);
 
     /// <summary>タプルから生成する。</summary>

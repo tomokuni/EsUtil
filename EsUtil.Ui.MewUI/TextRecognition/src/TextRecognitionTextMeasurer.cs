@@ -9,13 +9,15 @@ namespace EsUtil.Ui.MewUI.TextRecognition;
 /// <summary>重ねて描く文字列の実寸と文字の境界の位置を、MewUI の文字の仕組みで測る。</summary>
 /// <remarks>
 /// <b>描画と同じレイアウトで測る</b>: 測った位置と描いた位置がずれると、重ねた文字と選択の範囲が一致しない
-/// （<see cref="ITextLayout.GetCaretBounds(CharacterHit)"/> は描画に使うレイアウトの文字の位置を返す）。<br/>
-/// <b>結果は文字列・大きさ・DPI ごとに覚える</b>（選択のドラッグ中に同じ行を何度も測らない）。
+/// （<see cref="ITextLayout.GetCaretBounds(CharacterHit)"/> は描画に使うレイアウトの文字の位置を返す）。
 /// </remarks>
 internal sealed class TextRecognitionTextMeasurer : ITextRecognitionTextMeasurer
 {
     /// <summary>描画に使うフォントの名前。</summary>
     private const string FontFamilyName = "Segoe UI";
+
+    private static readonly CapacityLimitedCache<(string Text, double FontSize, uint Dpi), ITextLayout> s_layoutCache =
+        new(static key => CreateLayoutCore(key.Text, key.FontSize, key.Dpi), 128);
 
     private static readonly CapacityLimitedCache<(string Text, double FontSize, uint Dpi), TextRecognitionTextMetrics> s_cache =
         new(static key => MeasureCore(key.Text, key.FontSize, key.Dpi));
@@ -45,6 +47,10 @@ internal sealed class TextRecognitionTextMeasurer : ITextRecognitionTextMeasurer
     /// <param name="dpi">DPI。</param>
     /// <returns>レイアウト。</returns>
     internal static ITextLayout CreateLayout(string text, double fontSize, uint dpi)
+        => s_layoutCache.GetOrAdd((text, fontSize, dpi));
+
+    /// <summary>文字列を 1 行で組んだレイアウトを作る（キャッシュ経由では呼ばない実装）。</summary>
+    private static ITextLayout CreateLayoutCore(string text, double fontSize, uint dpi)
     {
         var request = new TextLayoutRequest
         {

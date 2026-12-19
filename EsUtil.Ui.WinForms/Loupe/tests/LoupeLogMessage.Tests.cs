@@ -118,4 +118,15 @@ public class LoupeLogMessageTests
         bitmap.Dispose();
         return read;
     }
+
+    /// <summary>描画中に拡大元の画像が破棄されたことは Debug で記録する。</summary>
+    [Fact]
+    internal void LogSourceDisposed_破棄されたことをDebugで記録する()
+    {
+        var logger = new RecordingLogger();
+
+        logger.LogSourceDisposed();
+
+        Assert.Equal("[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした", Assert.Single(logger.Messages));
+    }
 }
