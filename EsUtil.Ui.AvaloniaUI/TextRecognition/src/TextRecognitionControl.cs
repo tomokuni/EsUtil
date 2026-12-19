@@ -2,14 +2,13 @@ using Avalonia.Controls;
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Input.Platform;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
-using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using EsUtil.Ui.AvaloniaUI.TextRecognition.Logging;
@@ -31,6 +30,9 @@ namespace EsUtil.Ui.AvaloniaUI.TextRecognition;
 /// </remarks>
 public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasurer, Avalonia.Rendering.ICustomHitTest
 {
+    /// <summary>選択した文字をコピーする Windows のクリップボード。</summary>
+    private static readonly WinClipboard s_clipboard = new();
+
     private TopLevel? _attachedTopLevel;
     private readonly TextRecognitionPresenter _presentation;
     private TextRecognitionCore? _core;
@@ -303,23 +305,14 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             return false;
         }
 
-        if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
+        if (!s_clipboard.TryWriteText(text))
         {
-            _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardUnavailableReason);
+            _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason);
             return false;
         }
 
-        try
-        {
-            await clipboard.SetTextAsync(text).ConfigureAwait(true);
-            return true;
-        }
-        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
-        {
-            // クリップボードが使用中の場合はコピーできなかったと返す（例外は利用者向けの結果にしない）。
-            _log.LogCopyFailed(ex);
-            return false;
-        }
+        await Task.CompletedTask;
+        return true;
     }
 
     /// <summary>すべてを選択する。</summary>
@@ -492,49 +485,10 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     {
         var appearance = _presentation.Appearance;
         _lineBrush = SolidColorBrushCache.GetOrCreate(appearance.HighlightColor);
-        _selectionBrush = ResolveSelectionBrush();
+        _selectionBrush = SolidColorBrushCache.GetOrCreate(appearance.SelectionColor);
         _textBrush = SolidColorBrushCache.GetOrCreate(appearance.TextColor);
         _borderBrush = SolidColorBrushCache.GetOrCreate(appearance.BorderColor);
         InvalidateVisual();
-    }
-
-    /// <summary>OS または UI の既定の選択色をブラシへ解決する。</summary>
-    /// <returns>テーマの選択ブラシ。取得できない場合は既定のアクセント色。</returns>
-    private IBrush ResolveSelectionBrush()
-    {
-        if (this.TryFindResource("TextControlSelectionHighlightColor", out var selectionResource))
-        {
-            if (selectionResource is IBrush brush)
-            {
-                return brush;
-            }
-
-            if (selectionResource is Color color)
-            {
-                return new SolidColorBrush(color);
-            }
-        }
-
-        if (this.TryFindResource("SystemControlHighlightListAccentLowBrush", out var resource))
-        {
-            if (resource is IBrush brush)
-            {
-                return brush;
-            }
-
-            if (resource is Color color)
-            {
-                return new SolidColorBrush(color);
-            }
-        }
-
-        if (this.TryFindResource("SystemAccentColor", out var accentResource)
-            && accentResource is Color accent)
-        {
-            return new SolidColorBrush(accent);
-        }
-
-        return SolidColorBrushCache.GetOrCreate(0x993399FFu);
     }
 
     /// <summary>外観からブラシを作り直す。</summary>

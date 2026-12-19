@@ -1,10 +1,10 @@
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
-using System.Runtime.InteropServices;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Ui.WinForms.Interop;
 using EsUtil.Ui.WinForms.Interop.Imaging;
 using EsUtil.Ui.WinForms.TextRecognition.Logging;
@@ -30,6 +30,9 @@ namespace EsUtil.Ui.WinForms.TextRecognition;
 /// </remarks>
 public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasurer
 {
+    /// <summary>選択した文字をコピーする Windows のクリップボード。</summary>
+    private static readonly WinClipboard s_clipboard = new();
+
     /// <summary>文字の描画に使うフォントのキャッシュ（大きさごとに 1 つ）。</summary>
     private readonly Dictionary<double, DrawingFont> _fonts = [];
 
@@ -321,17 +324,13 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             return Task.FromResult(false);
         }
 
-        try
+        if (s_clipboard.TryWriteText(text))
         {
-            Clipboard.SetText(text);
             return Task.FromResult(true);
         }
-        catch (ExternalException ex)
-        {
-            // クリップボードが占有されている場合はコピーできなかったと利用者へ返す（利用者へ再試行を促せる）。
-            _log.LogCopyFailed(ex);
-            return Task.FromResult(false);
-        }
+
+        _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason);
+        return Task.FromResult(false);
     }
 
     /// <summary>すべてを選択する。</summary>
@@ -469,7 +468,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
         foreach (var rect in _plan.SelectionRects)
         {
-            GdiFill.FillRect(graphics, rect, SystemColors.Highlight);
+            GdiFill.FillRect(graphics, rect, appearance.SelectionColor);
         }
 
         if (_plan.BorderThickness > 0)

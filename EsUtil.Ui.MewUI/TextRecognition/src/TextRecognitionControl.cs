@@ -2,11 +2,11 @@ using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using Aprillz.MewUI.Rendering;
 using Aprillz.MewUI.Text;
-using EsUtil.Platform.Core.Caching;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Ui.MewUI.Interop;
 using EsUtil.Ui.MewUI.TextRecognition.Logging;
 using Microsoft.Extensions.Logging;
@@ -26,9 +26,8 @@ namespace EsUtil.Ui.MewUI.TextRecognition;
 /// </remarks>
 public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasurer
 {
-    /// <summary>レイアウトの容量制限付きキャッシュ（文字列・大きさ・DPI ごとに 1 つ）。</summary>
-    private static readonly CapacityLimitedCache<(string Text, double FontSize, uint Dpi), ITextLayout> s_layouts =
-        new(static key => TextRecognitionTextMeasurer.CreateLayout(key.Text, key.FontSize, key.Dpi), 128);
+    /// <summary>選択した文字をコピーする Windows のクリップボード。</summary>
+    private static readonly WinClipboard s_clipboard = new();
 
     private readonly TextRecognitionPresenter _presentation;
     private TextRecognitionCore? _core;
@@ -291,14 +290,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             return Task.FromResult(false);
         }
 
-        if (!Application.IsRunning
-            || Application.Current.PlatformServices.Clipboard is not { } clipboard)
-        {
-            _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardUnavailableReason);
-            return Task.FromResult(false);
-        }
-
-        if (!clipboard.TrySetText(text))
+        if (!s_clipboard.TryWriteText(text))
         {
             _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason);
             return Task.FromResult(false);
@@ -390,7 +382,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         // 行の下地 → 選択 → 枠線 → 文字（順序は TextRecognitionDrawPlan が定める外部仕様）
         var appearance = _presentation.Appearance;
         var line = appearance.HighlightColor.ToMewUIColor();
-        var selection = ResolveSelectionColor();
+        var selection = appearance.SelectionColor.ToMewUIColor();
         var border = appearance.BorderColor.ToMewUIColor();
         var text = appearance.TextColor.ToMewUIColor();
         var radius = Math.Max(0, appearance.HighlightCornerRadius);
@@ -499,19 +491,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     private static ITextLayout ResolveLayout(IGraphicsContext context, string text, double fontSize)
     {
         var dpi = (uint)Math.Round(DpiScaler.ToDpi(context.DpiScale));
-        return s_layouts.GetOrAdd((text, fontSize, dpi));
-    }
-
-    /// <summary>OS または UI の既定の選択色を解決する。</summary>
-    /// <returns>既定の選択色。</returns>
-    private static Color ResolveSelectionColor()
-    {
-        if (Application.IsRunning)
-        {
-            return Application.Current.Theme.Palette.SelectionBackground;
-        }
-
-        return Color.FromArgb(0x99, 0x33, 0x99, 0xFF);
+        return TextRecognitionTextMeasurer.CreateLayout(text, fontSize, dpi);
     }
 
     /// <summary>Ctrl+C で選択した文字をクリップボードへコピーする。</summary>

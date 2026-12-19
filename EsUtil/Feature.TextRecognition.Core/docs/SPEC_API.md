@@ -108,6 +108,7 @@
 | メンバー | 内容 |
 | --- | --- |
 | `HighlightColor` / `TextColor` | 認識ハイライトと重ねて描く文字の色（不透明度を含む。 既定は白と濃い灰色）。 |
+| `SelectionColor` | 選択ハイライトの色（不透明度を含む。 既定は薄い紫 `#993399FF`）。 |
 | `BorderColor` / `BorderThickness` | 行を囲む枠線（既定は青・0 DIP。 0 の場合は描かない）。 |
 | `HighlightPadding` | ハイライト矩形の余白（既定 2 ピクセル。 元画像ピクセル）。 |
 | `HighlightCornerRadius` | ハイライト矩形の角丸半径（既定 4 DIP）。 |

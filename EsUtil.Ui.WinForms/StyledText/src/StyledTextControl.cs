@@ -2,6 +2,7 @@ using System.Text;
 using EsUtil.Feature.StyledText.Logging;
 using EsUtil.Ui.WinForms.Interop.Native;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Native.Win;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -19,6 +20,9 @@ namespace EsUtil.Ui.WinForms.StyledText;
 /// </remarks>
 public sealed class StyledTextControl : Control
 {
+    /// <summary>選択した文字と貼り付ける文字列を読み書きする Windows のクリップボード。</summary>
+    private static readonly WinClipboard s_clipboard = new();
+
     /// <summary>キャレットの点滅を進めるタイマー（編集中だけ動かす）。</summary>
     private readonly System.Windows.Forms.Timer _caretTimer = new() { Interval = TextCaretBlink.IntervalMilliseconds };
 
@@ -633,7 +637,7 @@ public sealed class StyledTextControl : Control
             return Task.CompletedTask;
         }
 
-        Clipboard.SetText(text);
+        _ = s_clipboard.TryWriteText(text);
         _log.LogTextOperation("コピー", CaretIndex, SelectionStart, SelectionLength, text);
         return Task.CompletedTask;
     }
@@ -651,7 +655,7 @@ public sealed class StyledTextControl : Control
         var caret = CaretIndex;
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
-        Clipboard.SetText(text);
+        _ = s_clipboard.TryWriteText(text);
         ReplaceSelection(string.Empty);
         _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text);
         return Task.CompletedTask;
@@ -661,7 +665,7 @@ public sealed class StyledTextControl : Control
     /// <returns>挿入した文字列（貼り付ける文字列が無い場合は <see langword="null"/>）。</returns>
     public Task<string?> PasteAsync()
     {
-        if (!Clipboard.ContainsText())
+        if (!s_clipboard.TryReadText(out var read) || read is null)
         {
             return Task.FromResult<string?>(null);
         }
@@ -669,7 +673,7 @@ public sealed class StyledTextControl : Control
         var caret = CaretIndex;
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
-        var normalized = EsUtil.Feature.StyledText.Core.Text.TextInput.Normalize(Clipboard.GetText());
+        var normalized = EsUtil.Feature.StyledText.Core.Text.TextInput.Normalize(read);
         ReplaceSelection(normalized);
         _log.LogTextOperation("貼り付け", caret, selectionStart, selectionLength, normalized);
         return Task.FromResult<string?>(normalized);

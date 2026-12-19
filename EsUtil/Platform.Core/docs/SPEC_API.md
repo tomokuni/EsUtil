@@ -502,6 +502,7 @@ OS 依存のカーソル操作を抽象化します（UI フレームワーク�
 | `TryReadDib` | `bool TryReadDib(uint format, Action<IntPtr> read)` | DIB（`CF_DIB` = 8 など）の先頭ポインターを処理へ渡す。 戻るまでロックしたままにする |
 | `TryReadText` | `bool TryReadText(out string? text)` | テキスト（`CF_UNICODETEXT`）を読む |
 | `TryWriteText` | `bool TryWriteText(string text)` | 既存の内容を消してからテキストを書く |
+| `TryWriteDib` | `static bool TryWriteDib(ReadOnlySpan<byte> dib, IntPtr ownerWindow)` | DIB のバイト列を設定する（開閉・移動可能メモリ・所有権の移動を単一所有） |
 
 **失敗を例外にしない理由**: 他のアプリが使用中で開けない場合・内容が無い場合は `false` を返します（選択操作や監視は続行できます）。 **抽象にする理由**: 「他アプリが使用中」「ロックできない」は実機でしか再現できず、テストでは差し替えが必要です。
 
@@ -1152,6 +1153,7 @@ foreach (var entry in EsColor.GetPalette(ColorSortMode.ByHue)) { /* Name と Col
 クリップボードの読み書きを **寿命の管理ごと** 提供します（`OpenClipboard` → ロック → 解放 → `CloseClipboard` の順序を単一所有し、解放漏れを作りません）。 **失敗は例外にしません**（他アプリが使用中・内容が無い場合は `false`）。 メンバーは [`IClipboardService`](#227-nativeiclipboardserviceinterface) と同じです。
 
 **書き込みのメモリは `GMEM_MOVEABLE` で確保します**（`SetClipboardData` の要求。 固定メモリを渡すと内容が残らない）。 設定に成功したメモリの所有権はシステムへ移り、失敗した場合だけ解放します。
+**DIB の書き込みもこのクラスが持ちます**（`TryWriteDib(ReadOnlySpan<byte> dib, IntPtr ownerWindow)`）。 呼び出し側は DIB のバイト列だけを渡し、クリップボードの開閉・移動可能メモリ・ロック・所有権の移動は本クラスが管理します。
 
 ### 2.52 `Imaging.EsImageFile`（sealed class : `IDisposable`）
 

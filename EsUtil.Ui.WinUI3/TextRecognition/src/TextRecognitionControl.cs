@@ -1,7 +1,7 @@
-using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Ui.WinUI3.Interop;
 using EsUtil.Ui.WinUI3.TextRecognition.Logging;
 using Microsoft.UI;
@@ -29,6 +29,7 @@ namespace EsUtil.Ui.WinUI3.TextRecognition;
 public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTextMeasurer
 {
     private readonly TextRecognitionPresenter _presentation;
+    private readonly WinClipboard _clipboard = new();
     private TextRecognitionCore? _core;
     private ITextRecognizerFactory? _factory;
     private TextRecognitionDrawPlan _plan = TextRecognitionDrawPlan.Empty;
@@ -296,19 +297,13 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
             return Task.FromResult(false);
         }
 
-        try
+        if (!_clipboard.TryWriteText(text))
         {
-            var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
-            package.SetText(text);
-            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
-            return Task.FromResult(true);
-        }
-        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
-        {
-            // クリップボードが使用中の場合はコピーできなかったと返す（例外は利用者向けの結果にしない）。
-            _log.LogCopyFailed(ex);
+            _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason);
             return Task.FromResult(false);
         }
+
+        return Task.FromResult(true);
     }
 
     /// <summary>すべてを選択する。</summary>
@@ -360,28 +355,10 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     {
         var appearance = _presentation.Appearance;
         _lineBrush.Color = appearance.HighlightColor.ToWinUIColor();
-        _selectionBrush.Color = ResolveSelectionColor();
+        _selectionBrush.Color = appearance.SelectionColor.ToWinUIColor();
         _textBrush.Color = appearance.TextColor.ToWinUIColor();
         _borderBrush.Color = appearance.BorderColor.ToWinUIColor();
         Rebuild();
-    }
-
-    /// <summary>OS または UI の既定の選択色を解決する。</summary>
-    /// <returns>既定の選択色。</returns>
-    private static Windows.UI.Color ResolveSelectionColor()
-    {
-        if (Application.Current?.Resources["SystemControlHighlightListAccentLowBrush"] is SolidColorBrush brush)
-        {
-            return brush.Color;
-        }
-
-        if (Application.Current?.Resources["SystemAccentColor"] is Windows.UI.Color accent)
-        {
-            return accent;
-        }
-
-        return new Windows.UI.ViewManagement.UISettings()
-            .GetColorValue(Windows.UI.ViewManagement.UIColorType.Accent);
     }
 
     /// <summary>計画の要素を並べ直す。</summary>

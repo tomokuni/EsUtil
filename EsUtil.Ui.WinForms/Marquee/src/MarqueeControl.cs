@@ -8,6 +8,7 @@ using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.Ui.WinForms.Interop;
+using EsUtil.Ui.WinForms.Interop.Coord;
 using EsUtil.Ui.WinForms.Interop.Imaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -778,10 +779,7 @@ public sealed class MarqueeControl : Control
 
         var scaling = DpiScaler.NormalizeScaling(_clientToPixelScaling);
         var localDip = _marquee.ToDip(sourcePos);
-        var localPixels = new Point(
-            DpiScaler.ScaleToPixel(localDip.X, scaling),
-            DpiScaler.ScaleToPixel(localDip.Y, scaling));
-        return PointToScreen(localPixels).ToEsPointInt();
+        return ScreenConverter.LocalDipToScreen(this, localDip, scaling);
     }
 
     /// <summary>現在のカーソル位置（対象座標）を取得する。</summary>
@@ -804,7 +802,9 @@ public sealed class MarqueeControl : Control
             return null;
         }
 
-        return _marquee.ToSource(ToLocalDip(PointToClient(screenPoint.ToPoint())));
+        var scaling = DpiScaler.NormalizeScaling(_clientToPixelScaling);
+        var localDip = ScreenConverter.ScreenToLocalDip(this, screenPoint, scaling);
+        return _marquee.ToSource(localDip);
     }
 
     /// <summary>カーソル形状をコアが示す種別に応じて更新する。</summary>

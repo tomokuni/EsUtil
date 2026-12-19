@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Ocr;
 using Xunit;
+using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Feature.TextRecognition.Core.Tests;
 
@@ -227,6 +228,23 @@ public sealed class TextRecognitionPresenterTests
         Assert.Equal(8, presenter.Appearance.BorderThickness, 3);
         Assert.Equal(0, presenter.Appearance.HighlightPadding, 3);
         Assert.Equal(32, presenter.Appearance.HighlightCornerRadius, 3);
+    }
+
+    /// <summary>選択ハイライトの既定色と設定した色を共有外観へ保持することを確認する。</summary>
+    [Fact]
+    internal void Appearance_keeps_selection_color()
+    {
+        Assert.Equal(
+            DrawingColor.FromArgb(153, 51, 153, 255),
+            TextRecognitionAppearance.Default.SelectionColor);
+
+        var color = DrawingColor.FromArgb(120, 10, 20, 30);
+        var appearance = TextRecognitionAppearance.Default with
+        {
+            SelectionColor = color,
+        };
+
+        Assert.Equal(color, appearance.SelectionColor);
     }
 
     /// <summary>文字の実寸を測れたときは、描き始めの位置をコアが決めることを確認する。</summary>

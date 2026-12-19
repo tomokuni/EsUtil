@@ -10,6 +10,7 @@ using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
 using EsUtil.Ui.MewUI.Interop;
+using EsUtil.Ui.MewUI.Interop.Coord;
 using EsUtil.Ui.MewUI.Interop.Imaging;
 using EsUtil.Ui.MewUI.Marquee.Logging;
 using Microsoft.Extensions.Logging;
@@ -819,7 +820,7 @@ public sealed class MarqueeControl : Panel
             return null;
         }
 
-        var local = window.ScreenToClient(screenPoint.ToMewUIPoint()).ToEsPoint();
+        var local = ScreenConverter.ScreenToLocalDip(window, screenPoint);
         var bounds = Bounds;
         return _marquee.ToSource(new EsPoint(local.X - bounds.X, local.Y - bounds.Y));
     }
@@ -895,8 +896,9 @@ public sealed class MarqueeControl : Panel
 
         var localDip = _marquee.ToDip(sourcePos);
         var bounds = Bounds;
-        var screen = window.ClientToScreen(new Point(bounds.X + localDip.X, bounds.Y + localDip.Y));
-        return screen.ToEsPointInt();
+        return ScreenConverter.LocalDipToScreen(
+            window,
+            new EsPoint(bounds.X + localDip.X, bounds.Y + localDip.Y));
     }
 
     /// <summary>マウスキャプチャを取得または解放する。</summary>

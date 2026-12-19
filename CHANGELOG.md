@@ -9,6 +9,10 @@
 
 ### 破壊的な変更
 
+- **文字認識の選択ハイライト色を外観へ追加しました**。 `TextRecognitionAppearance.SelectionColor` を追加し、4 UIの選択ハイライトを同じ既定色（薄い紫）へ統一しました。 UIごとのテーマ解決を削除したため、ホストが共通の外観を設定すると4 UIで同じ色になります。
+- **文字認識とStyledTextのWinUI 3クリップボード経路をWindowsの共通実装へ統一しました**。 `WinClipboard`を使い、選択した文字のコピー、切り取り、貼り付けのライフサイクルをフレームワーク固有のWinRTクリップボードから分離しました。
+- **Platform.CoreのWinClipboardへDIB書き込みを追加しました**。 `TryWriteDib`を公開し、クリップボードの開閉・移動可能メモリ・ロック・所有権の移動を共通実装へ集約しました。
+
 - **ログのレベル不整合を修正しました**。 Marquee のファサード生成と Loupe / Marquee の座標変換ポートの変更を `Debug` レベルへ揃えました。 Thumbnail の項目数は 1 件ずつの追加を `Trace`、一括のクリアや差し替えを `Information`へ揃えました。
 - **文字認識とウィンドウ操作の成否を返す API を .NET の慣例へ揃えました**。 `TextRecognitionControl.CopySelectedTextAsync` を `TryCopySelectedTextAsync`へ、表示座標から選択を始める `BeginSelection(EsPoint)` を `TryBeginSelection(EsPoint)`へ、語を選ぶ `SelectWordAt(EsPoint)` を `TrySelectWordAt(EsPoint)`へ変更しました。 `TextRecognitionPresenter.SelectWord(TextRecognitionTextPosition)` は `TrySelectWord(TextRecognitionTextPosition)`へ変更しました。 `SystemWindowCommands.BeginMove` / `BeginSize` は `TryBeginMove` / `TryBeginSize`へ変更しました（4 UI / 文字認識の戻り値が成否であるため `Try` を付けます）。
 - **ネイティブウィンドウのキャプチャ除外 API を成否を表す名前へ揃えました**。 `IWindowService.SetCaptureExclusion` と `WinWindowService.SetCaptureExclusion` を `TrySetCaptureExclusion`へ変更しました（設定できない OS・設定できない状態を false で返すため）。

@@ -1,7 +1,5 @@
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Input.Platform;
 using Avalonia.Threading;
 using EsUtil.Feature.StyledText.Logging;
 using EsUtil.Platform.Core.Geometry;
@@ -18,6 +16,8 @@ namespace EsUtil.Ui.AvaloniaUI.StyledText;
 /// </remarks>
 public sealed partial class StyledTextControl
 {
+    /// <summary>選択した文字と貼り付ける文字列を読み書きする Windows のクリップボード。</summary>
+    private static readonly EsUtil.Platform.Core.Native.Win.WinClipboard s_clipboard = new();
     /// <summary>本文の値と編集の状態（規則は提示層が単一所有する）。</summary>
     private TextEditor _editor = new();
 
@@ -295,9 +295,9 @@ public sealed partial class StyledTextControl
             return;
         }
 
-        if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+        var wrote = await Task.Run(() => s_clipboard.TryWriteText(text)).ConfigureAwait(true);
+        if (wrote)
         {
-            await clipboard.SetTextAsync(text);
             _log.LogTextOperation("コピー", CaretIndex, SelectionStart, SelectionLength, text);
         }
     }
@@ -315,25 +315,22 @@ public sealed partial class StyledTextControl
         var caret = CaretIndex;
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
-        if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+        var wrote = await Task.Run(() => s_clipboard.TryWriteText(text)).ConfigureAwait(true);
+        if (wrote)
         {
-            await clipboard.SetTextAsync(text);
+            ReplaceSelection(string.Empty);
+            _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text);
         }
-
-        ReplaceSelection(string.Empty);
-        _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text);
     }
 
     /// <summary>クリップボードの文字列を挿入する。</summary>
     /// <returns>挿入した文字列（貼り付ける文字列が無い場合は <see langword="null"/>）。</returns>
     public async Task<string?> PasteAsync()
     {
-        if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
+        var text = await Task.Run(() =>
         {
-            return null;
-        }
-
-        var text = await clipboard.TryGetTextAsync();
+            return s_clipboard.TryReadText(out var value) ? value : null;
+        }).ConfigureAwait(true);
         if (string.IsNullOrEmpty(text))
         {
             return null;

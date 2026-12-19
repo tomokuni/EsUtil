@@ -17,6 +17,9 @@ internal sealed class TextRecognitionTextMeasurer : ITextRecognitionTextMeasurer
     /// <summary>描画に使うフォントの名前。</summary>
     private const string FontFamilyName = "Segoe UI";
 
+    private static readonly CapacityLimitedCache<(string Text, double FontSize, uint Dpi), ITextLayout> s_layoutCache =
+        new(static key => CreateLayoutCore(key.Text, key.FontSize, key.Dpi), 128);
+
     private static readonly CapacityLimitedCache<(string Text, double FontSize, uint Dpi), TextRecognitionTextMetrics> s_cache =
         new(static key => MeasureCore(key.Text, key.FontSize, key.Dpi));
 
@@ -45,6 +48,10 @@ internal sealed class TextRecognitionTextMeasurer : ITextRecognitionTextMeasurer
     /// <param name="dpi">DPI。</param>
     /// <returns>レイアウト。</returns>
     internal static ITextLayout CreateLayout(string text, double fontSize, uint dpi)
+        => s_layoutCache.GetOrAdd((text, fontSize, dpi));
+
+    /// <summary>文字列を 1 行で組んだレイアウトを作る（キャッシュ経由では呼ばない実装）。</summary>
+    private static ITextLayout CreateLayoutCore(string text, double fontSize, uint dpi)
     {
         var request = new TextLayoutRequest
         {

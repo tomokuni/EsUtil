@@ -1,5 +1,6 @@
 using EsUtil.Feature.StyledText.Logging;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Native.Win;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.UI.Xaml;
@@ -32,6 +33,9 @@ public sealed partial class StyledTextControl : Canvas
 
     /// <summary>本文の値と編集の状態（規則は提示層が単一所有する）。</summary>
     private TextEditor _editor = new();
+
+    /// <summary>選択した文字と貼り付ける文字列を読み書きする Windows のクリップボード。</summary>
+    private readonly WinClipboard _clipboard = new();
 
     /// <summary>ログの出力先（既定は何も出力しない）。</summary>
     private ILogger _log = NullLogger.Instance;
@@ -578,11 +582,8 @@ public sealed partial class StyledTextControl : Canvas
             return;
         }
 
-        var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
-        package.SetText(text);
-        Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
+        await Task.Run(() => _clipboard.TryWriteText(text)).ConfigureAwait(true);
         _log.LogTextOperation("コピー", CaretIndex, SelectionStart, SelectionLength, text);
-        await Task.CompletedTask;
     }
 
     /// <summary>選択中の文字列を切り取る。</summary>
@@ -598,25 +599,22 @@ public sealed partial class StyledTextControl : Canvas
         var caret = CaretIndex;
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
-        var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
-        package.SetText(text);
-        Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
-        ReplaceSelection(string.Empty);
-        _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text);
-        await Task.CompletedTask;
+        var wrote = await Task.Run(() => _clipboard.TryWriteText(text)).ConfigureAwait(true);
+        if (wrote)
+        {
+            ReplaceSelection(string.Empty);
+            _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text);
+        }
     }
 
     /// <summary>クリップボードの文字列を挿入する。</summary>
     /// <returns>挿入した文字列（貼り付ける文字列が無い場合は <see langword="null"/>）。</returns>
     public async Task<string?> PasteAsync()
     {
-        var data = Windows.ApplicationModel.DataTransfer.Clipboard.GetContent();
-        if (!data.Contains(Windows.ApplicationModel.DataTransfer.StandardDataFormats.Text))
+        var text = await Task.Run(() =>
         {
-            return null;
-        }
-
-        var text = await data.GetTextAsync();
+            return _clipboard.TryReadText(out var value) ? value : null;
+        }).ConfigureAwait(true);
         if (string.IsNullOrEmpty(text))
         {
             return null;
