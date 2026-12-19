@@ -10,10 +10,10 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.System;
 using EsUtil.Feature.Annotation.Core.Contract;
 using EsUtil.Feature.Annotation.Core.Defaults;
-using EsUtil.Feature.Annotation.Core.Geometry;
 using EsUtil.Feature.Annotation.Core.Interaction;
 using EsUtil.Feature.Annotation.Presenter.Drawing;
 using EsUtil.Feature.Annotation.Logging;
+using EsUtil.Ui.WinUI3.Interop;
 
 namespace EsUtil.Ui.WinUI3.Annotation;
 
@@ -448,34 +448,30 @@ public sealed partial class AnnotationLayerControl
     {
         _ = sender;
 
-        // 本文の編集中は、キー入力を本文コントロールが受ける（Delete で注釈を消さない）
-        if (IsEditing)
+        // キーの割り当て（Ctrl+Z / Ctrl+Y・Delete・Enter・矢印キー）は AnnotationKeyPolicy が単一所有する
+        // （ゲームパッドの A は Enter と同じ操作として扱う）
+        var key = e.Key == VirtualKey.GamepadA ? VirtualKey.Enter : e.Key;
+        var command = AnnotationKeyPolicy.Resolve(
+            key.ToEsKey(), IsDown(VirtualKey.Control), IsEditing, Selected is BubbleAnnotation);
+        switch (command)
         {
-            return;
-        }
-
-        var control = IsDown(VirtualKey.Control);
-        switch (e.Key)
-        {
-            case VirtualKey.Z when control:
+            case AnnotationKeyCommand.Undo:
                 e.Handled = Undo();
                 return;
-            case VirtualKey.Y when control:
+            case AnnotationKeyCommand.Redo:
                 e.Handled = Redo();
                 return;
-            case VirtualKey.Delete:
+            case AnnotationKeyCommand.Delete:
                 e.Handled = DeleteSelected();
                 return;
-            case VirtualKey.Enter or VirtualKey.GamepadA when Selected is BubbleAnnotation:
+            case AnnotationKeyCommand.BeginEdit:
                 BeginEdit();
                 e.Handled = true;
                 return;
-            case VirtualKey.Left:
-            case VirtualKey.Right:
-            case VirtualKey.Up:
-            case VirtualKey.Down:
+            case AnnotationKeyCommand.Nudge:
                 _session.BeginChange();
-                e.Handled = _marquee.HandleKeyDown(ToEsKey(e.Key), _lastPointerSource);
+                e.Handled = _marquee.HandleKeyDown(key.ToEsKey(), _lastPointerSource);
+                _session.CommitChange();
                 InvalidateRender();
                 return;
         }
@@ -490,43 +486,33 @@ public sealed partial class AnnotationLayerControl
         return (state & Windows.UI.Core.CoreVirtualKeyStates.Down) == Windows.UI.Core.CoreVirtualKeyStates.Down;
     }
 
-    /// <summary>キーをコアのキーへ写す（nudge に使う 4 方向だけ）。</summary>
-    /// <param name="key">WinUI 3 のキー。</param>
-    /// <returns>コアのキー。 対象外は <see cref="EsKey.None"/>。</returns>
-    private static EsKey ToEsKey(VirtualKey key) => key switch
-    {
-        VirtualKey.Left => EsKey.Left,
-        VirtualKey.Right => EsKey.Right,
-        VirtualKey.Up => EsKey.Up,
-        VirtualKey.Down => EsKey.Down,
-        _ => EsKey.None,
-    };
-
     /// <summary>右クリックを処理する（注釈の上なら編集パネルを出す。 注釈の外なら追加メニューを要求する）。</summary>
     /// <param name="position">位置（DIP）。</param>
     private void HandleRightButton(EsPoint position)
     {
-        var source = ToSource(position);
-
         // 外観フライアウトは注釈（枠線・吹き出し）の上を右クリックしたときだけ出す。
         // 注釈の外は「枠線・吹き出しを追加」のメニューにする（選択も解除する）。
-        // 追加できるのは画像の内側だけである（規則はコアが単一所有する）
-        if (AnnotationHitTest.HitTest(_session.Document, source) is not { } hit)
+        // 追加できるのは画像の内側だけである（規則はコアの AnnotationContextMenuPolicy が単一所有する）
+        var action = AnnotationContextMenuPolicy.Resolve(_session.Document, ToSource(position), out var hitId);
+        if (action == AnnotationContextAction.ShowStyleEditor)
         {
-            _session.SelectItem(null);
-            if (AnnotationGeometry.Contains(source, _session.Document.ImageSize))
+            if (!string.Equals(_session.SelectedId, hitId, StringComparison.Ordinal))
             {
-                RaiseAddMenuRequested(position.X, position.Y);
+                _session.SelectItem(hitId);
             }
 
+            _styleEditorX = position.X;
+            _styleEditorY = position.Y;
+
+            ShowStyleEditor(isFromPointer: true);
             return;
         }
 
-        _session.SelectItem(hit.Id);
-        _styleEditorX = position.X;
-        _styleEditorY = position.Y;
-
-        ShowStyleEditor(isFromPointer: true);
+        _session.SelectItem(null);
+        if (action == AnnotationContextAction.ShowAddMenu)
+        {
+            RaiseAddMenuRequested(position.X, position.Y);
+        }
     }
 
     /// <summary>プレビューへ操作を渡す。</summary>
@@ -629,34 +615,29 @@ public sealed partial class AnnotationLayerControl
     /// <param name="notice">通知。</param>
     private void OnMarqueeNotice(MarqueeNotice notice)
     {
-        if (_isApplyingMarquee || _session.SelectedId is null)
-        {
-            return;
-        }
-
         if (notice.Kind is not (MarqueeNoticeKind.SelectionChanged or MarqueeNoticeKind.SelectionCompleted))
         {
             return;
         }
 
-        var rect = notice.Snapshot.SelectionSourceRect;
-        if (rect.IsEmpty)
+        // 画像の外へは出さない（収める規則と再入の防止は提示層の AnnotationMarqueeSelection が単一所有する）
+        if (!_marqueeSelection.ApplyBounds(notice.Snapshot.SelectionSourceRect))
         {
             return;
         }
 
-        _isApplyingMarquee = true;
-        try
-        {
-            // 画像の外へは出さない（収める規則はコアが単一所有する）
-            _session.SetBounds(rect);
-        }
-        finally
-        {
-            _isApplyingMarquee = false;
-        }
-
         InvalidateRender();
+    }
+
+    /// <summary>選択枠を文書の選択へつなぐ窓口。</summary>
+    /// <param name="owner">対象のレイヤー。</param>
+    private sealed class MarqueePort(AnnotationLayerControl owner) : IAnnotationMarqueePort
+    {
+        /// <inheritdoc/>
+        public void ClearSelection() => owner._marquee.ClearSelection();
+
+        /// <inheritdoc/>
+        public void SetSelection(EsRect rect) => owner._marquee.SetSelection(rect);
     }
 }
 

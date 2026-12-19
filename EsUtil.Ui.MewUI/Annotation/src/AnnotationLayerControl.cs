@@ -58,8 +58,8 @@ public sealed partial class AnnotationLayerControl : Panel
     /// <summary>しっぽの先端をドラッグ中かどうか。</summary>
     private bool _isDraggingTail;
 
-    /// <summary>Marquee からの通知で文書を更新している最中かどうか（再入防止）。</summary>
-    private bool _isApplyingMarquee;
+    /// <summary>編集セッションと選択枠の選択状態を同期する。</summary>
+    private readonly AnnotationMarqueeSelection _marqueeSelection;
 
     /// <summary>押下中に固定した変換（null は固定していない）。</summary>
     private AnnotationViewTransform? _frozenTransform;
@@ -116,6 +116,7 @@ public sealed partial class AnnotationLayerControl : Panel
         };
         _marquee.SetCoordTransform(CoordinateTransform);
         _marquee.Subscribe(OnMarqueeNotice);
+        _marqueeSelection = new AnnotationMarqueeSelection(_session, new MarqueePort(this));
     }
 
     /// <summary>表示する画像を取得または設定する。</summary>
@@ -624,15 +625,14 @@ public sealed partial class AnnotationLayerControl : Panel
     /// <param name="change">変更の種類。</param>
     private void OnSessionChanged(AnnotationEditChange change)
     {
+        // 選択枠の同期（編集中は解除・選択中は枠を出す）はコアの提示層が単一所有する
+        _marqueeSelection.Sync(change);
+
         if ((change & AnnotationEditChange.Editing) != 0)
         {
             if (!_session.IsEditing)
             {
                 InvalidateVisual();
-            }
-            else
-            {
-                _marquee.ClearSelection();
             }
 
             RaiseEditingChanged();
@@ -640,19 +640,6 @@ public sealed partial class AnnotationLayerControl : Panel
 
         if ((change & AnnotationEditChange.Selection) != 0)
         {
-            if (_session.IsEditing)
-            {
-                _marquee.ClearSelection();
-            }
-            else if (_session.Selected is { } item)
-            {
-                _marquee.SetSelection(item.Bounds);
-            }
-            else
-            {
-                _marquee.ClearSelection();
-            }
-
             RaiseSelectionChanged();
         }
 
@@ -778,5 +765,16 @@ public sealed partial class AnnotationLayerControl : Panel
 
     /// <summary><see cref="DocumentChanged"/> を発生させる。</summary>
     private void RaiseDocumentChanged() => DocumentChanged?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>選択枠を文書の選択へつなぐ窓口。</summary>
+    /// <param name="owner">対象のレイヤー。</param>
+    private sealed class MarqueePort(AnnotationLayerControl owner) : IAnnotationMarqueePort
+    {
+        /// <inheritdoc/>
+        public void ClearSelection() => owner._marquee.ClearSelection();
+
+        /// <inheritdoc/>
+        public void SetSelection(EsRect rect) => owner._marquee.SetSelection(rect);
+    }
 }
 

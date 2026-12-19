@@ -6,7 +6,6 @@ using EsUtil.Feature.Marquee.Core.Contract;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using EsUtil.Feature.Annotation.Core.Contract;
-using EsUtil.Feature.Annotation.Core.Geometry;
 using EsUtil.Feature.Annotation.Core.Interaction;
 using EsUtil.Feature.Annotation.Presenter.Drawing;
 using EsUtil.Feature.Annotation.Logging;
@@ -525,36 +524,29 @@ public sealed partial class AnnotationLayerControl
     {
         base.OnKeyDown(e);
 
-        // 本文の編集中は、キー入力を本文コントロールが受ける（Delete で注釈を消さない）
-        if (IsEditing)
+        // キーの割り当て（Ctrl+Z / Ctrl+Y・Delete・Enter・矢印キー）は AnnotationKeyPolicy が単一所有する
+        var command = AnnotationKeyPolicy.Resolve(ToEsKey(e.Key), e.ControlKey, IsEditing, Selected is BubbleAnnotation);
+        switch (command)
         {
-            return;
-        }
-
-        if (e.ControlKey && e.Key is Key.Z or Key.Y)
-        {
-            e.Handled = e.Key == Key.Z ? Undo() : Redo();
-            return;
-        }
-
-        if (e.Key == Key.Delete)
-        {
-            e.Handled = DeleteSelected();
-            return;
-        }
-
-        if (e.Key == Key.Enter && Selected is BubbleAnnotation)
-        {
-            BeginEdit();
-            e.Handled = true;
-            return;
-        }
-
-        if (e.Key is Key.Left or Key.Right or Key.Up or Key.Down)
-        {
-            _session.BeginChange();
-            e.Handled = _marquee.HandleKeyDown(ToEsKey(e.Key), _lastPointerSource);
-            InvalidateVisual();
+            case AnnotationKeyCommand.Undo:
+                e.Handled = Undo();
+                return;
+            case AnnotationKeyCommand.Redo:
+                e.Handled = Redo();
+                return;
+            case AnnotationKeyCommand.Delete:
+                e.Handled = DeleteSelected();
+                return;
+            case AnnotationKeyCommand.BeginEdit:
+                BeginEdit();
+                e.Handled = true;
+                return;
+            case AnnotationKeyCommand.Nudge:
+                _session.BeginChange();
+                e.Handled = _marquee.HandleKeyDown(ToEsKey(e.Key), _lastPointerSource);
+                _session.CommitChange();
+                InvalidateVisual();
+                return;
         }
     }
 
@@ -570,32 +562,30 @@ public sealed partial class AnnotationLayerControl
     /// <param name="position">位置（DIP）。</param>
     private void HandleRightButton(Point position)
     {
-        var source = ToSource(position);
-
         // 外観フライアウトは注釈（枠線・吹き出し）の上を右クリックしたときだけ出す。
         // 注釈の外は「枠線・吹き出しを追加」のメニューにする（選択も解除する）。
-        // 追加できるのは画像の内側だけである（規則はコアが単一所有する）
-        if (AnnotationHitTest.HitTest(_session.Document, source) is not { } hit)
+        // 追加できるのは画像の内側だけである（規則はコアの AnnotationContextMenuPolicy が単一所有する）
+        var action = AnnotationContextMenuPolicy.Resolve(_session.Document, ToSource(position), out var hitId);
+        if (action == AnnotationContextAction.ShowStyleEditor)
         {
-            _session.SelectItem(null);
-            if (AnnotationGeometry.Contains(source, _session.Document.ImageSize))
+            if (!string.Equals(_session.SelectedId, hitId, StringComparison.Ordinal))
             {
-                RaiseAddMenuRequested(position.X, position.Y);
+                _session.SelectItem(hitId);
             }
 
+            _styleEditorX = position.X;
+            _styleEditorY = position.Y;
+
+            Focus();
+            ShowStyleEditor();
             return;
         }
 
-        if (!string.Equals(_session.SelectedId, hit.Id, StringComparison.Ordinal))
+        _session.SelectItem(null);
+        if (action == AnnotationContextAction.ShowAddMenu)
         {
-            _session.SelectItem(hit.Id);
+            RaiseAddMenuRequested(position.X, position.Y);
         }
-
-        _styleEditorX = position.X;
-        _styleEditorY = position.Y;
-
-        Focus();
-        ShowStyleEditor();
     }
 
     /// <summary>プレビューへ操作を渡す。</summary>
@@ -642,31 +632,15 @@ public sealed partial class AnnotationLayerControl
     /// <param name="notice">通知。</param>
     private void OnMarqueeNotice(MarqueeNotice notice)
     {
-        if (_isApplyingMarquee || _session.SelectedId is null)
-        {
-            return;
-        }
-
         if (notice.Kind is not (MarqueeNoticeKind.SelectionChanged or MarqueeNoticeKind.SelectionCompleted))
         {
             return;
         }
 
-        var rect = notice.Snapshot.SelectionSourceRect;
-        if (rect.IsEmpty)
+        // 画像の外へは出さない（収める規則と再入の防止は提示層の AnnotationMarqueeSelection が単一所有する）
+        if (!_marqueeSelection.ApplyBounds(notice.Snapshot.SelectionSourceRect))
         {
             return;
-        }
-
-        _isApplyingMarquee = true;
-        try
-        {
-            // 画像の外へは出さない（収める規則はコアが単一所有する）
-            _session.SetBounds(rect);
-        }
-        finally
-        {
-            _isApplyingMarquee = false;
         }
 
         InvalidateVisual();

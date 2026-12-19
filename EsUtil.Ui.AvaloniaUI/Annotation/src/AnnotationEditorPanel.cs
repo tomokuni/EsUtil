@@ -11,8 +11,8 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Feature.Annotation.Logging;
+using EsUtil.Feature.Annotation.Presenter.Editor;
 using EsUtil.Feature.Annotation.Presenter.Panel;
-using EsUtil.Feature.StyledText;
 using EsUtil.Ui.AvaloniaUI.StyledText;
 using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Ui.AvaloniaUI.ColorSelector;
@@ -221,16 +221,14 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// </remarks>
     public void CopyTextSelection()
     {
-        _layer.Logger.LogTextOperation(
-            "コピー", _textEditor.CaretIndex, _textEditor.SelectionStart, _textEditor.SelectionLength, _textEditor.GetSelectedText());
+        AnnotationClipboard.LogCopy(_layer.Logger, _textEditor.Editor);
         _ = _textEditor.CopyAsync();
     }
 
     /// <summary>選択中の本文をクリップボードへ切り取る。</summary>
     public void CutTextSelection()
     {
-        _layer.Logger.LogTextOperation(
-            "切り取り", _textEditor.CaretIndex, _textEditor.SelectionStart, _textEditor.SelectionLength, _textEditor.GetSelectedText());
+        AnnotationClipboard.LogCut(_layer.Logger, _textEditor.Editor, _textEditor.GetSelectedText());
         _ = _textEditor.CutAsync();
     }
 
@@ -247,8 +245,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             return;
         }
 
-        _layer.Logger.LogTextOperation(
-            "貼り付け", _textEditor.CaretIndex, _textEditor.SelectionStart, _textEditor.SelectionLength, inserted);
+        AnnotationClipboard.LogPaste(_layer.Logger, _textEditor.Editor, inserted);
     }
     /// <summary>注釈の表示と編集を担うレイヤーを取得する。</summary>
     /// <value>画像・文書・選択・元に戻すなどを操作する対象。</value>
@@ -377,7 +374,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             }
 
             _layer.Logger.LogSettingChanged(
-                nameof(FormatBarItems), DescribeItems(_formatBarItems), DescribeItems(value));
+                nameof(FormatBarItems), _formatBarItems.ToLogText(), value.ToLogText());
             _formatBarItems = value;
             _textEditor.FormatBarItems = value;
             RebuildFormatBar();
@@ -653,18 +650,12 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         UpdateFormatBarVisibility();
     }
 
-    /// <summary>出す項目の組み合わせをログ用の短い文字列へ整形する。</summary>
-    /// <param name="items">出す項目の組み合わせ。</param>
-    /// <returns>項目名を並べた文字列（すべて出さない場合は「なし」）。</returns>
-    private static string DescribeItems(TextFormatBarItemVisibility items)
-        => items.HasAny ? string.Join(",", items.VisibleItems) : "なし";
-
     /// <summary>書式バーを作り、キーとフォーカスの転送先を配線する。</summary>
     /// <returns>書式バー。</returns>
     private IStyledTextFormatBar CreateFormatBar()
     {
         var bar = _formatBarFactory.Create(
-            new LayerFormatBarContext(_layer), FormatBarOptions with { Items = _formatBarItems });
+            new AnnotationFormatBarContext(_layer.Session), FormatBarOptions with { Items = _formatBarItems });
 
         // **本文のキー操作とフォーカスは本文コントロールが持つ**: 書式バーは操作を転送するだけにする
         bar.SetKeyHandler(_textEditor.TryHandleEditingKey);
@@ -985,26 +976,6 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         UnhookOutsidePress();
         UnhookWindowMove();
         base.OnDetachedFromVisualTree(e);
-    }
-
-    /// <summary>書式バーが書式を読み書きする相手（注釈の編集セッションへつなぐ）。</summary>
-    /// <param name="layer">注釈のレイヤー。</param>
-    private sealed class LayerFormatBarContext(AnnotationLayerControl layer) : ITextFormatBarContext
-    {
-        /// <inheritdoc/>
-        public TextStyle SelectedTextStyle => layer.Session.SelectedTextStyle;
-
-        /// <inheritdoc/>
-        public bool HasSelection => layer.HasSelection;
-
-        /// <inheritdoc/>
-        public bool SelectedTextMatches(Func<TextStyle, bool> match) => layer.Session.SelectedTextMatches(match);
-
-        /// <inheritdoc/>
-        public bool TransformStyle(Func<TextStyle, TextStyle> transform) => layer.Session.TransformStyle(transform);
-
-        /// <inheritdoc/>
-        public bool ApplyStyle(TextStyle style) => layer.Session.ApplyStyle(style);
     }
 
     /// <summary>パネルをドラッグして動かす。</summary>

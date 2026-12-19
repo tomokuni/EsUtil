@@ -10,6 +10,7 @@ using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Feature.Annotation.Core.Contract;
@@ -138,8 +139,8 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// <summary>しっぽの先端をドラッグ中かどうか。</summary>
     private bool _isDraggingTail;
 
-    /// <summary>Marquee からの通知で文書を更新している最中かどうか（再入防止）。</summary>
-    private bool _isApplyingMarquee;
+    /// <summary>編集セッションと選択枠の選択状態を同期する。</summary>
+    private readonly AnnotationMarqueeSelection _marqueeSelection;
 
     /// <summary>最後に観測したポインター位置（元画像ピクセル。 nudge の起点に使う）。</summary>
     private EsPoint _lastPointerSource;
@@ -158,6 +159,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         };
         _marquee.SetCoordTransform(CoordinateTransform);
         _marquee.Subscribe(OnMarqueeNotice);
+        _marqueeSelection = new AnnotationMarqueeSelection(_session, new MarqueePort(this));
 
         // 方向キーはフォーカス移動より先に受け取る（Avalonia は方向キーを XY ナビゲーションで処理済みにする）。
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -1105,39 +1107,30 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// </remarks>
     private bool TryHandleKeyDown(KeyEventArgs e)
     {
-        // 本文の編集中は、キー入力を本文コントロールが受ける（Delete で注釈を消さない）
-        if (IsEditing)
+        // キーの割り当て（Ctrl+Z / Ctrl+Y・Delete・Enter・矢印キー）は AnnotationKeyPolicy が単一所有する
+        var control = (e.KeyModifiers & KeyModifiers.Control) != 0;
+        var key = e.Key.ToEsKey();
+        var command = AnnotationKeyPolicy.Resolve(key, control, IsEditing, Selected is BubbleAnnotation);
+        switch (command)
         {
-            return false;
+            case AnnotationKeyCommand.Undo:
+                return Undo();
+            case AnnotationKeyCommand.Redo:
+                return Redo();
+            case AnnotationKeyCommand.Delete:
+                return DeleteSelected();
+            case AnnotationKeyCommand.BeginEdit:
+                BeginEdit();
+                return true;
+            case AnnotationKeyCommand.Nudge:
+                _session.BeginChange();
+                var handled = _marquee.HandleKeyDown(key, _lastPointerSource);
+                _session.CommitChange();
+                InvalidateVisual();
+                return handled;
+            default:
+                return false;
         }
-
-        // Ctrl+Z / Ctrl+Y（元に戻す・やり直す）。 本文の編集中はホストの入力欄が受け取る。
-        if ((e.KeyModifiers & KeyModifiers.Control) != 0 && e.Key is Key.Z or Key.Y)
-        {
-            return e.Key == Key.Z ? Undo() : Redo();
-        }
-
-        if (e.Key == Key.Delete)
-        {
-            return DeleteSelected();
-        }
-
-        if (e.Key == Key.Enter && Selected is BubbleAnnotation)
-        {
-            BeginEdit();
-            return true;
-        }
-
-        if (e.Key is Key.Left or Key.Right or Key.Up or Key.Down)
-        {
-            _session.BeginChange();
-            var handled = _marquee.HandleKeyDown(ToEsKey(e.Key), _lastPointerSource);
-            _session.CommitChange();
-            InvalidateVisual();
-            return handled;
-        }
-
-        return false;
     }
 
     /// <summary>フォーカス移動より先に方向キーを受け取る（処理済みでも受け取る）。</summary>
@@ -1158,31 +1151,29 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// <param name="position">位置（DIP）。</param>
     private void HandleRightButton(Point position)
     {
-        var source = ToSource(position);
-
         // 外観フライアウトは注釈（枠線・吹き出し）の上を右クリックしたときだけ出す。
         // 注釈の外は「枠線・吹き出しを追加」のメニューにする（選択も解除する）。
-        // 追加できるのは画像の内側だけである（規則はコアが単一所有する）
-        if (AnnotationHitTest.HitTest(_session.Document, source) is not { } hit)
+        // 追加できるのは画像の内側だけである（規則はコアの AnnotationContextMenuPolicy が単一所有する）
+        var action = AnnotationContextMenuPolicy.Resolve(_session.Document, ToSource(position), out var hitId);
+        if (action == AnnotationContextAction.ShowStyleEditor)
         {
-            _session.SelectItem(null);
-            if (AnnotationGeometry.Contains(source, _session.Document.ImageSize))
+            if (!string.Equals(_session.SelectedId, hitId, StringComparison.Ordinal))
             {
-                RaiseAddMenuRequested(position.X, position.Y);
+                _session.SelectItem(hitId);
             }
 
+            _styleEditorX = position.X;
+            _styleEditorY = position.Y;
+            Focus();
+            ShowStyleEditor();
             return;
         }
 
-        if (!string.Equals(_session.SelectedId, hit.Id, StringComparison.Ordinal))
+        _session.SelectItem(null);
+        if (action == AnnotationContextAction.ShowAddMenu)
         {
-            _session.SelectItem(hit.Id);
+            RaiseAddMenuRequested(position.X, position.Y);
         }
-
-        _styleEditorX = position.X;
-        _styleEditorY = position.Y;
-        Focus();
-        ShowStyleEditor();
     }
 
     /// <summary>位置（DIP）で示される操作の種類を求める（しっぽ → ハンドル → 本体の優先順）。</summary>
@@ -1279,31 +1270,15 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// <param name="notice">通知。</param>
     private void OnMarqueeNotice(MarqueeNotice notice)
     {
-        if (_isApplyingMarquee || _session.SelectedId is null)
-        {
-            return;
-        }
-
         if (notice.Kind is not (MarqueeNoticeKind.SelectionChanged or MarqueeNoticeKind.SelectionCompleted))
         {
             return;
         }
 
-        var rect = notice.Snapshot.SelectionSourceRect;
-        if (rect.IsEmpty)
+        // 画像の外へは出さない（収める規則と再入の防止は提示層の AnnotationMarqueeSelection が単一所有する）
+        if (!_marqueeSelection.ApplyBounds(notice.Snapshot.SelectionSourceRect))
         {
             return;
-        }
-
-        _isApplyingMarquee = true;
-        try
-        {
-            // 画像の外へは出さない（収める規則はコアが単一所有する）
-            _session.SetBounds(rect);
-        }
-        finally
-        {
-            _isApplyingMarquee = false;
         }
 
         InvalidateVisual();
@@ -1409,32 +1384,34 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         context.DrawRectangle(fill, pen, rect);
     }
 
-    /// <summary>Avalonia のキーをコアのキーへ写す（nudge に使う 4 方向だけ）。</summary>
-    /// <param name="key">Avalonia のキー。</param>
-    /// <returns>コアのキー。 対象外は <see cref="EsUtil.Platform.Core.Input.EsKey.None"/>。</returns>
-    private static EsUtil.Platform.Core.Input.EsKey ToEsKey(Key key) => key switch
+    /// <summary>選択枠を文書の選択へつなぐ窓口。</summary>
+    /// <param name="owner">対象のレイヤー。</param>
+    private sealed class MarqueePort(AnnotationLayerControl owner) : IAnnotationMarqueePort
     {
-        Key.Left => EsUtil.Platform.Core.Input.EsKey.Left,
-        Key.Right => EsUtil.Platform.Core.Input.EsKey.Right,
-        Key.Up => EsUtil.Platform.Core.Input.EsKey.Up,
-        Key.Down => EsUtil.Platform.Core.Input.EsKey.Down,
-        _ => EsUtil.Platform.Core.Input.EsKey.None,
-    };
+        /// <inheritdoc/>
+        public void ClearSelection() => owner._marquee.ClearSelection();
+
+        /// <inheritdoc/>
+        public void SetSelection(EsRect rect) => owner._marquee.SetSelection(rect);
+    }
 
     /// <summary>編集セッションの変更をコントロールの状態とイベントへ反映する。</summary>
     /// <param name="change">変更の種類。</param>
     private void OnSessionChanged(AnnotationEditChange change)
     {
+        if ((change & AnnotationEditChange.Selection) != 0)
+        {
+            SetCurrentValue(SelectedIdProperty, _session.SelectedId);
+        }
+
+        // 選択枠の同期（編集中は解除・選択中は枠を出す）はコアの提示層が単一所有する
+        _marqueeSelection.Sync(change);
+
         if ((change & AnnotationEditChange.Editing) != 0)
         {
             if (!_session.IsEditing)
             {
                 InvalidateVisual();
-            }
-            else
-            {
-                // 編集中は選択枠を出さない（本文の見た目を優先する）
-                _marquee.ClearSelection();
             }
 
             RaiseEditingChanged();
@@ -1442,20 +1419,6 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
 
         if ((change & AnnotationEditChange.Selection) != 0)
         {
-            SetCurrentValue(SelectedIdProperty, _session.SelectedId);
-            if (_session.IsEditing)
-            {
-                _marquee.ClearSelection();
-            }
-            else if (_session.Selected is { } item)
-            {
-                _marquee.SetSelection(item.Bounds);
-            }
-            else
-            {
-                _marquee.ClearSelection();
-            }
-
             RaiseSelectionChanged();
         }
 

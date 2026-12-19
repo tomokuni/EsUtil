@@ -61,6 +61,10 @@ public sealed record TextFormatBarItemVisibility
         }
     }
 
+    /// <summary>ログへ記録する文字列（出す項目の識別子をカンマで並べたもの）を取得する。</summary>
+    /// <returns>項目名を並べた文字列。 すべて出さない場合は <c>なし</c>。</returns>
+    public string ToLogText() => HasAny ? string.Join(",", VisibleItems) : "なし";
+
     /// <summary>指定した項目を出すかどうかを取得する。</summary>
     /// <param name="item">項目。</param>
     /// <returns>出す場合は <see langword="true"/>。</returns>

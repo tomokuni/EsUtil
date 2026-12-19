@@ -84,8 +84,8 @@ public sealed partial class AnnotationLayerControl : Grid
     /// <summary>本文の選択範囲をマウスのドラッグで広げている最中かどうか。</summary>
     private bool _isSelectingText;
 
-    /// <summary>Marquee からの通知で文書を更新している最中かどうか（再入防止）。</summary>
-    private bool _isApplyingMarquee;
+    /// <summary>編集セッションと選択枠の選択状態を同期する。</summary>
+    private readonly AnnotationMarqueeSelection _marqueeSelection;
 
     /// <summary>最後に観測したポインター位置（元画像ピクセル。 nudge の起点に使う）。</summary>
     private EsPoint _lastPointerSource;
@@ -102,6 +102,7 @@ public sealed partial class AnnotationLayerControl : Grid
         };
         _marquee.SetCoordTransform(CoordinateTransform);
         _marquee.Subscribe(OnMarqueeNotice);
+        _marqueeSelection = new AnnotationMarqueeSelection(_session, new MarqueePort(this));
 
         IsTabStop = true;
 
@@ -695,6 +696,9 @@ public sealed partial class AnnotationLayerControl : Grid
     /// <param name="change">変更の種類。</param>
     private void OnSessionChanged(AnnotationEditChange change)
     {
+        // 選択枠の同期（編集中は解除・選択中は枠を出す）はコアの提示層が単一所有する
+        _marqueeSelection.Sync(change);
+
         if ((change & AnnotationEditChange.Editing) != 0)
         {
             if (!_session.IsEditing)
@@ -702,29 +706,12 @@ public sealed partial class AnnotationLayerControl : Grid
                 _isSelectingText = false;
                 InvalidateRender();
             }
-            else
-            {
-                _marquee.ClearSelection();
-            }
 
             RaiseEditingChanged();
         }
 
         if ((change & AnnotationEditChange.Selection) != 0)
         {
-            if (_session.IsEditing)
-            {
-                _marquee.ClearSelection();
-            }
-            else if (_session.Selected is { } item)
-            {
-                _marquee.SetSelection(item.Bounds);
-            }
-            else
-            {
-                _marquee.ClearSelection();
-            }
-
             RaiseSelectionChanged();
         }
 

@@ -69,8 +69,8 @@ public sealed partial class AnnotationLayerControl : Control
     /// <summary>外観フライアウトを出した位置（ローカル DIP）。</summary>
     private double _styleEditorY;
 
-    /// <summary>Marquee からの通知で文書を更新している最中かどうか（再入防止）。</summary>
-    private bool _isApplyingMarquee;
+    /// <summary>編集セッションと選択枠の選択状態を同期する。</summary>
+    private readonly AnnotationMarqueeSelection _marqueeSelection;
 
     /// <summary>最後に観測したポインター位置（元画像ピクセル。 nudge の起点に使う）。</summary>
     private EsPoint _lastPointerSource;
@@ -102,6 +102,7 @@ public sealed partial class AnnotationLayerControl : Control
         };
         _marquee.SetCoordTransform(_coordinateTransform);
         _marquee.Subscribe(OnMarqueeNotice);
+        _marqueeSelection = new AnnotationMarqueeSelection(_session, new MarqueePort(this));
     }
 
     /// <summary>外観・書式の編集パネルを要求する（ホストが表示する）。</summary>
@@ -708,15 +709,14 @@ public sealed partial class AnnotationLayerControl : Control
     /// <param name="change">変更の種類。</param>
     private void OnSessionChanged(AnnotationEditChange change)
     {
+        // 選択枠の同期（編集中は解除・選択中は枠を出す）はコアの提示層が単一所有する
+        _marqueeSelection.Sync(change);
+
         if ((change & AnnotationEditChange.Editing) != 0)
         {
             if (!_session.IsEditing)
             {
                 Invalidate();
-            }
-            else
-            {
-                _marquee.ClearSelection();
             }
 
             RaiseEditingChanged();
@@ -724,19 +724,6 @@ public sealed partial class AnnotationLayerControl : Control
 
         if ((change & AnnotationEditChange.Selection) != 0)
         {
-            if (_session.IsEditing)
-            {
-                _marquee.ClearSelection();
-            }
-            else if (_session.Selected is { } item)
-            {
-                _marquee.SetSelection(item.Bounds);
-            }
-            else
-            {
-                _marquee.ClearSelection();
-            }
-
             RaiseSelectionChanged();
         }
 
