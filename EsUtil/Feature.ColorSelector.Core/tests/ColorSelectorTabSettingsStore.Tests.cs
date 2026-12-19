@@ -63,6 +63,42 @@ public class ColorSelectorTabSettingsStoreTests
     }
 
     [Fact]
+    internal async Task Set_並行する変更の通知は後から古い設定を届けない()
+    {
+        var tag = "ColorSelectorTag.並行." + Guid.NewGuid();
+        var subscriber = new object();
+        var first = new ColorSelectorTabSettings([new("named", false)]);
+        var second = new ColorSelectorTabSettings([new("theme", false)]);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var release = new ManualResetEventSlim(false);
+        var received = new List<ColorSelectorTabSettings>();
+        var token = TestContext.Current.CancellationToken;
+        using var subscription = ColorSelectorTabSettingsStore.Subscribe(tag, subscriber, (_, settings) =>
+        {
+            received.Add(settings);
+            if (ReferenceEquals(settings, first))
+            {
+                entered.TrySetResult();
+                release.Wait(token);
+            }
+        });
+
+        var firstSet = Task.Run(() => ColorSelectorTabSettingsStore.Set(tag, first), token);
+        await entered.Task.WaitAsync(token);
+        var secondSet = Task.Run(() => ColorSelectorTabSettingsStore.Set(tag, second), token);
+
+        // 通知が直列化されているため、2 つ目の Set は 1 つ目の通知が終わるまで完了しない
+        var completed = await Task.WhenAny(secondSet, Task.Delay(TimeSpan.FromMilliseconds(200), token));
+        Assert.NotSame(secondSet, completed);
+        release.Set();
+        await Task.WhenAll(firstSet, secondSet);
+
+        Assert.Equal([first, second], received);
+        Assert.Same(second, ColorSelectorTabSettingsStore.Get(tag));
+        ColorSelectorTabSettingsStore.Set(tag, ColorSelectorTabSettings.Empty);
+    }
+
+    [Fact]
     internal void Subscribe_破棄すると通知されない()
     {
         var tag = "ColorSelectorTag.解除." + Guid.NewGuid();

@@ -9,12 +9,16 @@ namespace EsUtil.Feature.ColorSelector.Core.Tabs;
 /// <b>生の設定を保持する</b>: コントロールごとに利用可能なタブが異なるため、ここでは正規化しない。
 /// 各コントロールが <see cref="ColorSelectorTabSettings.Normalize(IReadOnlyList{ColorSelectorTabSpec}, IReadOnlyList{string}?)"/> で
 /// 自分の利用可能なタブへ当てはめて使う。<br/>
-/// <b>スレッド安全</b>: 設定の読み書きと購読の管理はロックで保護する。 通知はロックの外で行う。<br/>
+/// <b>スレッド安全</b>: 設定の読み書きと購読の管理はロックで保護する。 購読者への通知は直列化し、設定を更新した順に届ける（並行する変更で古い設定が後から届かないようにする）。<br/>
 /// <b>永続化しない</b>: プロセスが終了すると消える。
 /// </remarks>
 public static class ColorSelectorTabSettingsStore
 {
     private static readonly Lock s_gate = new();
+
+    /// <summary>購読者への通知を直列化するロック（同じ <c>Tag</c> への並行な変更で通知順が逆転しないようにする）。</summary>
+    /// <remarks><see cref="s_gate"/> の外側で取得する（取得順は <see cref="s_notifyGate"/> → <see cref="s_gate"/> の一方向に保つ）。</remarks>
+    private static readonly Lock s_notifyGate = new();
     private static readonly Dictionary<object, ColorSelectorTabSettings> s_settings = [];
     private static readonly List<Subscription> s_subscriptions = [];
 
@@ -46,19 +50,22 @@ public static class ColorSelectorTabSettingsStore
             return;
         }
 
-        List<(object Target, Action<object, ColorSelectorTabSettings> Callback)>? notify;
-        lock (s_gate)
+        lock (s_notifyGate)
         {
-            if (s_settings.TryGetValue(tag, out var current) && ReferenceEquals(current, settings))
+            List<(object Target, Action<object, ColorSelectorTabSettings> Callback)>? notify;
+            lock (s_gate)
             {
-                return;
+                if (s_settings.TryGetValue(tag, out var current) && ReferenceEquals(current, settings))
+                {
+                    return;
+                }
+
+                s_settings[tag] = settings;
+                notify = CollectSubscribers(tag);
             }
 
-            s_settings[tag] = settings;
-            notify = CollectSubscribers(tag);
+            Notify(notify, settings);
         }
-
-        Notify(notify, settings);
     }
 
     /// <summary>指定した <c>Tag</c> の共有設定の変更を購読する。</summary>
@@ -90,30 +97,33 @@ public static class ColorSelectorTabSettingsStore
     /// <remarks>主にテストと、プロセス内の共有状態をホストが初期化するために使う。</remarks>
     public static void Clear()
     {
-        List<(object Tag, List<(object Target, Action<object, ColorSelectorTabSettings> Callback)> Subscribers)>? notifications = null;
-        lock (s_gate)
+        lock (s_notifyGate)
         {
-            s_subscriptions.RemoveAll(static item => !item.IsAlive);
-            var tags = new List<object>(s_settings.Keys);
-            s_settings.Clear();
-            foreach (var tag in tags)
+            List<(object Tag, List<(object Target, Action<object, ColorSelectorTabSettings> Callback)> Subscribers)>? notifications = null;
+            lock (s_gate)
             {
-                if (CollectSubscribers(tag) is { Count: > 0 } subscribers)
+                s_subscriptions.RemoveAll(static item => !item.IsAlive);
+                var tags = new List<object>(s_settings.Keys);
+                s_settings.Clear();
+                foreach (var tag in tags)
                 {
-                    notifications ??= [];
-                    notifications.Add((tag, subscribers));
+                    if (CollectSubscribers(tag) is { Count: > 0 } subscribers)
+                    {
+                        notifications ??= [];
+                        notifications.Add((tag, subscribers));
+                    }
                 }
             }
-        }
 
-        if (notifications is null)
-        {
-            return;
-        }
+            if (notifications is null)
+            {
+                return;
+            }
 
-        foreach (var (_, subscribers) in notifications)
-        {
-            Notify(subscribers, ColorSelectorTabSettings.Empty);
+            foreach (var (_, subscribers) in notifications)
+            {
+                Notify(subscribers, ColorSelectorTabSettings.Empty);
+            }
         }
     }
 
