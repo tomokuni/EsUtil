@@ -14,7 +14,7 @@ public sealed partial class MarqueePresenter
     /// <summary>直近に解決したときポインターが描画領域の上にあったかどうか。</summary>
     private bool _cachedDrawPlanPointerOver;
 
-    /// <summary>描画計画を解決し、同じ入力では前回の結果を返す（1 フレーム 1 回の解決）。</summary>
+    /// <summary>描画計画を取得する（同じ入力では前回解決した計画を返し、1 フレーム 1 回の解決に留める）。</summary>
     /// <param name="clientSize">描画領域のサイズ（DIP）。</param>
     /// <param name="measureText">テキストの実寸を測る関数。 null 不可。</param>
     /// <param name="isPointerOver">ポインターが描画領域の上にあるかどうか（省略時は true）。</param>
@@ -27,7 +27,7 @@ public sealed partial class MarqueePresenter
     /// ポインターの内外も判定に含める（座標ラベルは領域の外にある間は描かないため、出入りで計画が変わる）。
     /// それ以外の入力（選択・設定・外観・差し替え関数）を変えたときは <see cref="InvalidateDrawPlan"/> で破棄する。
     /// </remarks>
-    public MarqueeDrawPlan ResolveDrawPlanCached(
+    public MarqueeDrawPlan GetDrawPlan(
         EsSize clientSize,
         Func<string, double, EsSize> measureText,
         bool isPointerOver = true,

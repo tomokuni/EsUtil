@@ -23,6 +23,9 @@ public sealed partial class MarqueeControl
     /// <summary>直近に解決した描画計画（null = 未解決）。</summary>
     private MarqueeDrawPlan? _frame;
 
+    /// <summary>描画計画の解決で使う文字の実寸の測定（計測の失敗をログへ記録する）。</summary>
+    private Func<string, double, EsSize>? _measureText;
+
     /// <summary>直近に解決した描画計画の基準サイズ（DIP）。</summary>
     private EsSize _frameSize;
 
@@ -73,7 +76,7 @@ public sealed partial class MarqueeControl
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 表示の例外はアプリを落とさずログへ記録する（要素は中途半端な状態になりうるが、次の更新で復帰する）
-            Logger.LogOperationError(ex, nameof(ApplyVisual));
+            Logger.LogUpdateError(ex);
         }
     }
 
@@ -93,7 +96,7 @@ public sealed partial class MarqueeControl
         var isPointerOver = _isPointerOver || CurrentSnapshot.IsMouseDown;
         if (_frame is not { } cached || _frameSize != clientSize || _framePointerOver != isPointerOver)
         {
-            cached = _marquee.ResolveDrawPlan(clientSize, TextMeasure.Measure, isPointerOver);
+            cached = _marquee.ResolveDrawPlan(clientSize, _measureText ??= MeasureText, isPointerOver);
             cached = DrawPlanResolver?.Invoke(cached) ?? cached;
             _frame = cached;
             _frameSize = clientSize;
@@ -101,6 +104,21 @@ public sealed partial class MarqueeControl
         }
 
         return cached;
+    }
+
+    /// <summary>描画計画の解決で使う文字の実寸を測る（エンジンを使えない場合は例外をログへ記録して近似値を返す）。</summary>
+    /// <param name="text">測る文言。</param>
+    /// <param name="fontSize">文字サイズ（DIP）。</param>
+    /// <returns>文字の実寸（DIP）。</returns>
+    private EsSize MeasureText(string text, double fontSize)
+    {
+        var size = TextMeasure.Measure(text, fontSize, out var failure);
+        if (failure is not null)
+        {
+            Logger.LogMeasureFallback(failure, text.Length);
+        }
+
+        return size;
     }
 
     /// <summary>保持している描画計画を取得する（未解決・サイズ変更の場合のみ解決する）。</summary>

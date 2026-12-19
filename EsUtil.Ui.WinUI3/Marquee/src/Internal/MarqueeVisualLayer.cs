@@ -1,4 +1,5 @@
 using EsUtil.Ui.WinUI3.Interop.Drawing;
+using EsUtil.Platform.Core.Imaging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -135,7 +136,7 @@ internal sealed partial class MarqueeVisualLayer : Canvas
                 element.FontSize = overlay.FontSize;
             }
 
-            var foreground = SolidColorBrushCache.GetOrCreate(MarqueeShapePlan.ToArgb(overlay.Color));
+            var foreground = SolidColorBrushCache.GetOrCreate(overlay.Color.ToPackedArgb());
             if (!ReferenceEquals(element.Foreground, foreground))
             {
                 element.Foreground = foreground;
@@ -194,7 +195,7 @@ internal sealed partial class MarqueeVisualLayer : Canvas
                 border.Height = label.DipRect.Height;
             }
 
-            var background = SolidColorBrushCache.GetOrCreate(MarqueeShapePlan.ToArgb(label.BackgroundColor));
+            var background = SolidColorBrushCache.GetOrCreate(label.BackgroundColor.ToPackedArgb());
             if (!ReferenceEquals(border.Background, background))
             {
                 border.Background = background;
@@ -210,7 +211,7 @@ internal sealed partial class MarqueeVisualLayer : Canvas
                 text.FontSize = label.FontSize;
             }
 
-            var foreground = SolidColorBrushCache.GetOrCreate(MarqueeShapePlan.ToArgb(label.TextColor));
+            var foreground = SolidColorBrushCache.GetOrCreate(label.TextColor.ToPackedArgb());
             if (!ReferenceEquals(text.Foreground, foreground))
             {
                 text.Foreground = foreground;

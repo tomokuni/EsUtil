@@ -248,7 +248,7 @@ public sealed partial class MarqueeControl : Panel
     /// <returns>そのフレームの描画計画。</returns>
     /// <remarks>
     /// <b>図形の描画とラベルの配置が同じ計画を使う</b>: キャッシュのキー（サイズとポインターの内外）と破棄は
-    /// 提示層の <see cref="MarqueePresenter.ResolveDrawPlanCached"/> が単一所有する
+    /// 提示層の <see cref="MarqueePresenter.GetDrawPlan"/> が単一所有する
     /// （配置の計算（クランプ）は提示層が単一所有する）。<br/>
     /// 状態が変わると <see cref="InvalidateFrame"/> が破棄し、次の解決で最新の状態を反映する。
     /// </remarks>
@@ -256,7 +256,7 @@ public sealed partial class MarqueeControl : Panel
     {
         // 押下中は領域の外へ出ても座標が要る（ドラッグの座標は外でも意味を持つ）
         var isPointerOver = IsPointerOver || CurrentSnapshot.IsMouseDown;
-        return _marquee.ResolveDrawPlanCached(clientSize, MeasureText, isPointerOver, DrawPlanResolver);
+        return _marquee.GetDrawPlan(clientSize, MeasureText, isPointerOver, DrawPlanResolver);
     }
 
     /// <summary>そのフレームの描画計画を解決する。</summary>

@@ -344,6 +344,11 @@ public sealed class MarqueeControl : Panel
     /// <remarks>描画のたびに参照されるため、スナップショットの生成を伴わない軽量なプロパティとする。</remarks>
     public bool HasSelection => _marquee.HasSelection;
 
+    /// <summary>ポインターが本コントロールの上にあるかどうかを取得する。</summary>
+    /// <value>ポインターが本コントロールの上にある場合は true。</value>
+    /// <remarks>値は基底の <c>UIElement.IsMouseOver</c> に従う（他の UI 版と同じ名前のプロパティで読めるようにする）。</remarks>
+    public bool IsPointerOver => IsMouseOver;
+
     /// <summary>現在の選択矩形（対象座標）を取得する。</summary>
     /// <value>選択矩形（対象座標）。 未選択時は 0x0 の空矩形。</value>
     /// <remarks>描画のたびに参照されるため、スナップショットの生成を伴わない軽量なプロパティとする。</remarks>
@@ -528,7 +533,7 @@ public sealed class MarqueeControl : Panel
     /// <b>図形の描画とラベルの配置が同じ計画を使う</b>: 実寸の測定は描画 API に依存するため、本層が
     /// <see cref="TextMeasure"/>（MewUI のテキスト エンジン）を渡す。 ラベルはテキスト要素として置くため、
     /// 要素を描くエンジンで測らないと背景から文字がはみ出して切れる。<br/>
-    /// キャッシュのキー（サイズとポインターの内外）と破棄は提示層の <see cref="MarqueePresenter.ResolveDrawPlanCached"/> が
+    /// キャッシュのキー（サイズとポインターの内外）と破棄は提示層の <see cref="MarqueePresenter.GetDrawPlan"/> が
     /// 単一所有する（配置の計算（クランプ）も提示層が単一所有する）。<br/>
     /// 状態が変わると <see cref="InvalidateFrame"/> が破棄し、次の解決で最新の状態を反映する。
     /// </remarks>
@@ -536,7 +541,7 @@ public sealed class MarqueeControl : Panel
     {
         // 押下中は領域の外へ出ても座標が要る（ドラッグの座標は外でも意味を持つ）
         var isPointerOver = IsMouseOver || CurrentSnapshot.IsMouseDown;
-        return _marquee.ResolveDrawPlanCached(clientSize, TextMeasure.Measure, isPointerOver, DrawPlanResolver);
+        return _marquee.GetDrawPlan(clientSize, TextMeasure.Measure, isPointerOver, DrawPlanResolver);
     }
 
     /// <summary>そのフレームの描画計画を解決する。</summary>
@@ -977,19 +982,28 @@ public sealed class MarqueeControl : Panel
     /// 本メソッドは自 UI の描画面へ写すだけである（<see cref="MarqueePainter.Paint"/>）。<br/>
     /// <b>ラベルは本パネルの子要素が描く</b>ため図形の層のみを描く。<br/>
     /// 選択枠線は装飾の外枠（同じ矩形の内側）と重なる（別々に描くと線幅が二重になる）。<br/>
-    /// 背景は塗らない（透明のままにして下の画像を透かす）。
+    /// 背景は塗らない（透明のままにして下の画像を透かす）。<br/>
+    /// 描画の例外はログへ記録し、そのフレームは打ち切る（アプリを落とさない）。
     /// </remarks>
     private void Paint(IGraphicsContext context)
     {
         // 前フレームの描画は残らない（MewUI はフレームごとに要素を描き直す）。
         // Clear は描画面全体（ウィンドウ）を消すため使わない（兄弟の要素まで消える）。
 
-        // 描画計画は配置フェーズ（ArrangeContent）が解決した値を共有する（未解決の場合のみ本メソッドが解決する）
-        var plan = CurrentFrame(new EsSize(Bounds.Width > 0 ? Bounds.Width : RenderSize.Width, Bounds.Height > 0 ? Bounds.Height : RenderSize.Height));
+        try
+        {
+            // 描画計画は配置フェーズ（ArrangeContent）が解決した値を共有する（未解決の場合のみ本メソッドが解決する）
+            var plan = CurrentFrame(new EsSize(Bounds.Width > 0 ? Bounds.Width : RenderSize.Width, Bounds.Height > 0 ? Bounds.Height : RenderSize.Height));
 
-        MarqueePainter.Paint(context, in plan);
+            MarqueePainter.Paint(context, in plan);
 
-        // 描画完了をホストへ通知する（操作・情報ラベルなどホスト固有の付加情報を描くための入口）。
-        Rendered?.Invoke(this, new MarqueeRenderedEventArgs(context, plan));
+            // 描画完了をホストへ通知する（操作・情報ラベルなどホスト固有の付加情報を描くための入口）。
+            Rendered?.Invoke(this, new MarqueeRenderedEventArgs(context, plan));
+        }
+        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+        {
+            // 描画の例外は記録して、そのフレームの図形は打ち切る（アプリを落とさない）
+            Logger.LogUpdateError(ex);
+        }
     }
 }

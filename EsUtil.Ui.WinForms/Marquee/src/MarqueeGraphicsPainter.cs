@@ -82,17 +82,17 @@ internal static class MarqueeGraphicsPainter
     {
         if (appearance.ShowOuterMask)
         {
-            GdiFill.Rects(graphics, plan.OuterMaskDipRects, appearance.OuterMaskColor);
+            GdiFill.FillRects(graphics, plan.OuterMaskDipRects, appearance.OuterMaskColor);
         }
 
         if (appearance.ShowBorder)
         {
-            GdiFill.Rects(graphics, plan.BorderDipRects, appearance.BorderColor);
+            GdiFill.FillRects(graphics, plan.BorderDipRects, appearance.BorderColor);
         }
 
         if (appearance.ShowInnerMask && plan.InnerMaskDipRect is { } fill)
         {
-            GdiFill.Rect(graphics, fill, appearance.InnerMaskColor);
+            GdiFill.FillRect(graphics, fill, appearance.InnerMaskColor);
         }
 
 
@@ -110,7 +110,7 @@ internal static class MarqueeGraphicsPainter
         for (var index = 0; index < MarqueeHandleRects.Count; index++)
         {
             var rect = handles.HandleDipRects[index];
-            GdiFill.Rect(graphics, rect, appearance.HandleColor);
+            GdiFill.FillRect(graphics, rect, appearance.HandleColor);
             graphics.DrawRectangle(stroke, rect.ToRectangleF());
         }
     }
@@ -147,7 +147,7 @@ internal static class MarqueeGraphicsPainter
                 continue;
             }
 
-            GdiFill.Rect(graphics, label.DipRect, label.BackgroundColor);
+            GdiFill.FillRect(graphics, label.DipRect, label.BackgroundColor);
             GdiText.Draw(
                 graphics,
                 label.Text,

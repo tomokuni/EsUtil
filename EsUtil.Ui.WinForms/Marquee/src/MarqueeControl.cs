@@ -513,7 +513,8 @@ public sealed class MarqueeControl : Control
     /// <b>描画の手順は提示層が単一所有する</b>: 層の順序と描画 API への写し方は描画計画（<see cref="MarqueeDrawPlan"/>）が持ち、<br/>
     /// 本メソッドは自 UI の描画面へ写すだけである（<see cref="MarqueeGraphicsPainter.Paint"/>）。<br/>
     /// 描画面へ DPI の拡大を適用してから DIP 座標で描画する（コアの計算と座標系を一致させる）。<br/>
-    /// 背景は塗らない（透明のままにして下の画像を透かす）。
+    /// 背景は塗らない（透明のままにして下の画像を透かす）。<br/>
+    /// 描画の例外はログへ記録し、そのフレームは打ち切る（アプリを落とさない）。
     /// </remarks>
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -529,12 +530,20 @@ public sealed class MarqueeControl : Control
         e.Graphics.ScaleTransform((float)scaling, (float)scaling);
         try
         {
-            var plan = ResolveFrame(clientSize);
+            try
+            {
+                var plan = ResolveFrame(clientSize);
 
-            MarqueeGraphicsPainter.Paint(e.Graphics, in plan);
+                MarqueeGraphicsPainter.Paint(e.Graphics, in plan);
 
-            // 描画完了をホストへ通知する（操作・情報ラベルなどホスト固有の付加情報を描くための入口）
-            RaiseRendered(new MarqueeRenderedEventArgs(e.Graphics, plan));
+                // 描画完了をホストへ通知する（操作・情報ラベルなどホスト固有の付加情報を描くための入口）
+                RaiseRendered(new MarqueeRenderedEventArgs(e.Graphics, plan));
+            }
+            catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+            {
+                // 描画の例外は記録して、そのフレームの図形は打ち切る（アプリを落とさない）
+                Logger.LogUpdateError(ex);
+            }
         }
         finally
         {
@@ -707,7 +716,7 @@ public sealed class MarqueeControl : Control
     /// <returns>そのフレームの描画計画。</returns>
     /// <remarks>
     /// 描画は 1 フレーム 1 回だけ解決する（解決を 2 回行うと選択矩形・装飾・ラベル文言の解決と確保が重複する）。<br/>
-    /// 実寸の測定は描画 API に依存するため、本層が <see cref="GdiText.Measure"/> を渡す<br/>
+    /// 実寸の測定は描画 API に依存するため、本層が <see cref="GdiText"/> を渡す<br/>
     /// （配置の計算（クランプ）は提示層が単一所有する）。<br/>
     /// 状態が変わると <see cref="InvalidateFrame"/> が破棄し、次の解決で最新の状態を反映する。
     /// </remarks>

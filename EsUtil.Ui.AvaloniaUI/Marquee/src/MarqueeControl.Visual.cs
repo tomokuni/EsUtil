@@ -4,7 +4,9 @@ using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Ui.AvaloniaUI.Marquee.Logging;
 
 namespace EsUtil.Ui.AvaloniaUI.Marquee;
 
@@ -96,18 +98,27 @@ public partial class MarqueeControl
     /// 本メソッドは自 UI の描画面へ写すだけである（<see cref="MarqueeContextPainter.Paint"/>）。<br/>
     /// <b>ラベルは <see cref="Border"/> + <see cref="TextBlock"/> の子要素として配置する</b>ため図形の層だけを描く<br/>
     /// （子は親より後に描かれるため常に最上位になる）。<br/>
-    /// 選択枠線は装飾の外枠（同じ矩形の内側）と重なるため描画しない（別々に描くと線幅が二重になる）。
+    /// 選択枠線は装飾の外枠（同じ矩形の内側）と重なるため描画しない（別々に描くと線幅が二重になる）。<br/>
+    /// 描画の例外はログへ記録し、そのフレームは打ち切る（アプリを落とさない）。
     /// </remarks>
     internal void RenderShapes(DrawingContext context)
     {
-        // 描画コンテキストの原点は常に自コントロールの左上（0, 0）であるため、親座標（Bounds.X/Y）は渡さない。
-        // 描画計画は配置フェーズが解決した値を共有する（未解決の場合のみ本メソッドが解決する）。
-        var plan = CurrentFrame(Bounds.Size.ToEsSize());
+        try
+        {
+            // 描画コンテキストの原点は常に自コントロールの左上（0, 0）であるため、親座標（Bounds.X/Y）は渡さない。
+            // 描画計画は配置フェーズが解決した値を共有する（未解決の場合のみ本メソッドが解決する）。
+            var plan = CurrentFrame(Bounds.Size.ToEsSize());
 
-        MarqueeContextPainter.Paint(context, in plan);
+            MarqueeContextPainter.Paint(context, in plan);
 
-        // 描画完了をホストへ通知する（操作・情報ラベルなどホスト固有の付加情報を描くための入口）。
-        Rendered?.Invoke(this, new MarqueeRenderedEventArgs(context, plan));
+            // 描画完了をホストへ通知する（操作・情報ラベルなどホスト固有の付加情報を描くための入口）。
+            Rendered?.Invoke(this, new MarqueeRenderedEventArgs(context, plan));
+        }
+        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+        {
+            // 描画の例外は記録して、そのフレームの図形は打ち切る（アプリを落とさない）
+            Logger.LogUpdateError(ex);
+        }
     }
 
     // ====================================================================

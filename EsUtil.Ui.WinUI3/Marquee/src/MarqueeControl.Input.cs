@@ -3,7 +3,6 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Ui.WinUI3.Interop;
-using EsUtil.Ui.WinUI3.Marquee.Internal;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
@@ -20,14 +19,8 @@ namespace EsUtil.Ui.WinUI3.Marquee;
 /// </remarks>
 public sealed partial class MarqueeControl
 {
-    /// <summary>直前の押下位置（ローカル DIP）。 クリック数の判定にだけ使う。</summary>
-    private EsPoint _lastPressPosition;
-
-    /// <summary>直前の押下の時刻（<see cref="Environment.TickCount64"/>）。 クリック数の判定にだけ使う。</summary>
-    private long _lastPressMilliseconds;
-
-    /// <summary>直前の押下を記録済みかどうか（初回の押下をダブルクリックと見なさないための前提）。</summary>
-    private bool _hasPreviousPress;
+    /// <summary>直前の押下からの時間と距離でダブルクリックを判定する（OS の設定値を上限に使う）。</summary>
+    private readonly DoubleClickTracker _doubleClick;
 
     /// <summary>ドラッグ中のポインター（キャプチャの取得に使う）。 未ドラッグの場合は null。</summary>
     private Pointer? _activePointer;
@@ -200,19 +193,14 @@ public sealed partial class MarqueeControl
     /// </remarks>
     private int ResolveClickCount(EsPoint localDip)
     {
-        var now = Environment.TickCount64;
-        var isDoubleClick = _hasPreviousPress
-            && DoubleClickDetector.IsDoubleClick(
-                _lastPressPosition,
-                localDip,
-                now - _lastPressMilliseconds,
-                _userPreferences.DoubleClickIntervalMilliseconds);
+        var isDoubleClick = _doubleClick.Press(localDip, DateTimeOffset.UtcNow);
+        if (isDoubleClick)
+        {
+            // ダブルクリックと判定した後は記録を消す（3 回目の押下をさらにダブルクリックとして扱わない）
+            _doubleClick.Reset();
+        }
 
-        _hasPreviousPress = !isDoubleClick;
-        _lastPressPosition = localDip;
-        _lastPressMilliseconds = now;
-
-        return isDoubleClick ? DoubleClickDetector.DoubleClickCount : DoubleClickDetector.SingleClickCount;
+        return isDoubleClick ? 2 : 1;
     }
 
     /// <summary>現在のカーソル位置（対象座標）を取得する。</summary>

@@ -50,4 +50,26 @@ public sealed class MarqueeLogMessageTests
 
         Assert.Equal("[Marquee] RequestCancel で例外が発生", logger.Messages[0]);
     }
+
+    /// <summary>描画の例外が接頭辞を含む Error として出力されることを検証する。</summary>
+    [Fact]
+    internal void LogUpdateError_描画の例外を出力する()
+    {
+        var logger = new RecordingLogger();
+        var exception = new InvalidOperationException("失敗");
+
+        try
+        {
+            MarqueeLogMessage.Prefix = "[Test]";
+            logger.LogUpdateError(exception);
+        }
+        finally
+        {
+            MarqueeLogMessage.Prefix = MarqueeLogMessage.DefaultPrefix;
+        }
+
+        Assert.Equal("[Test] 描画の更新で例外が発生", logger.Messages[0]);
+        Assert.Equal(LogLevel.Error, logger.Levels[0]);
+        Assert.Same(exception, logger.Exceptions[0]);
+    }
 }

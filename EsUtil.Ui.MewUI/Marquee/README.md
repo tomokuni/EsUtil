@@ -158,7 +158,7 @@ MarqueeControl は 3 つの座標系を使い分けます。
 | 項目 | Avalonia UI 版 | MewUI 版 | WinUI 3 版 | WinForms 版 |
 | --- | --- | --- | --- | --- |
 | 描画 API | Skia（`DrawingContext`） | Skia（`IGraphicsContext`） | XAML の要素（`Rectangle`） | GDI+（`Graphics`） |
-| イベント引数の座標 | `Point` / `Rect`（Avalonia の型） | `EsPoint` / `EsRect`（コアの型） | `EsPoint` / `EsRect`（コアの型） | `EsPoint` / `EsRect`（コアの型） |
+| イベント引数の座標 | `EsPoint` / `EsRect`（コアの型） | 同左 | 同左 | 同左 |
 | マウスダウン・アップのイベント | 公開しない | 同左 | 同左 | 同左 |
 | ホイール操作 | 扱わない（ホストが購読する） | 同左 | 同左 | 同左 |
 | 矢印キーによる nudge | フォーカスに依存しない（`TopLevel` を購読） | フォーカスが必要 | フォーカスが必要 | フォーカスが必要（`IsInputKey` で入力キーにする） |
@@ -187,15 +187,16 @@ MarqueeControl は 3 つの座標系を使い分けます。
 ## 10. ログ
 
 `Logger` プロパティへ `ILogger` を設定すると、操作ログを出力します（既定は出力なし）。 書式・レベルは Avalonia 版と同一です。  
-ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Logger`）が保持します。 本プロジェクトは、公開操作を委譲した際の例外（`EsUtil.Ui.MewUI.Marquee.Logging.MarqueeLogMessage.LogOperationError`。 Error）のみを定義します。
+ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Logger`）が保持します。 本プロジェクトは、公開操作を委譲した際の例外（`EsUtil.Ui.MewUI.Marquee.Logging.MarqueeLogMessage.LogOperationError`。 Error）と描画の例外（`EsUtil.Ui.MewUI.Marquee.Logging.MarqueeLogMessage.LogUpdateError`。 Error）のみを定義します。
 
 | レベル | 出力内容 |
 | --- | --- |
 | Debug | マウス押下 / マウス解放 / ダブルクリック / ドラッグ開始 / キー押下 / 確定が要求されました / キャンセルが要求されました |
 | Trace | MouseDown 直前の位置 / MouseUp 直後の位置 |
 | Error | 公開操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm`）を委譲した際の例外（本プロジェクト） |
+| Error | 描画の更新で発生した例外（本プロジェクト。 描画は打ち切って継続する） |
 
-定義は機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）、本プロジェクト（`EsUtil.Ui.MewUI.Marquee.Logging.MarqueeLogMessage`。 公開操作の例外のみ）が持ちます。
+定義は機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）、本プロジェクト（`EsUtil.Ui.MewUI.Marquee.Logging.MarqueeLogMessage`。 公開操作の例外と描画の例外のみ）が持ちます。
 
 ---
 
@@ -246,7 +247,6 @@ EsUtil.Ui.MewUI/Marquee/
 │   ├── EsUtil.Ui.MewUI.Marquee.csproj       # 独立プロジェクト（Core + Presenter + Platform.Core を参照）
 │   ├── MarqueeControl.cs                    # 公開 API・入力の受付・描画の起動
 │   ├── MarqueePainter.cs                    # 描画計画を MewUI の描画面へ写す
-│   ├── Internal/                            # 画像の結び付け・塗り・文字の測定
 │   ├── MarqueePointEventArgs.cs / SelectionRectEventArgs.cs / MarqueeRenderedEventArgs.cs
 │   └── Logging/MarqueeLogMessage.cs
 ├── docs/                                    # SPEC_API.md / SPEC_System.md
@@ -266,7 +266,7 @@ dotnet test --project EsUtil.Ui.MewUI/Marquee/tests/EsUtil.Ui.MewUI.Marquee.Test
 - 描画（ハンドル・十字マーカー・外側/内側の装飾）の画素検証は UI 非依存の提示層（`EsUtil.Feature.Marquee.Core`）のテストが担うため、本プロジェクトは描画のテストを持たない。
 - ラベル要素の配置（実寸 → 配置矩形）の検証は描画層の `MarqueePresenter.LabelPlan.Tests.cs` が担う。 UI 層の要素配置は `MarqueeControl.Tests.cs` が検証する。
 - `MarqueeControl.Tests.cs`: 依存プロパティの既定値・補正、`CurrentSnapshot`、選択の復元・境界クリップ、確定・キャンセル、`Logger` のフォールバックと設定変更ログ。
-- ログの定義（操作ログ・設定変更）はコアの `MarqueeLogMessage` にあり、その検証はコアのテストが行います（設定（外観・表示スケーリング係数）の変更ログは提示層の `MarqueeLogMessage` が所有し、`EsUtil.Feature.Marquee.Core.Tests` が検証します）。 本プロジェクトの `MarqueeLogMessage` は公開操作の例外だけを定義します（記録は `MarqueeControl` の委譲の catch が行います）。
+- ログの定義（操作ログ・設定変更）はコアの `MarqueeLogMessage` にあり、その検証はコアのテストが行います（設定（外観・表示スケーリング係数）の変更ログは提示層の `MarqueeLogMessage` が所有し、`EsUtil.Feature.Marquee.Core.Tests` が検証します）。 本プロジェクトの `MarqueeLogMessage` は公開操作の例外と描画の例外だけを定義します（記録は `MarqueeControl` の委譲と描画の catch が行います）。
 
 入力の解釈（nudge セッション・確定/キャンセル・スナップ・クリック検出・最小サイズ判定）はコアが担うため、その検証は `EsUtil.Feature.Marquee.Core.Tests` が行います。
 

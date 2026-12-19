@@ -9,7 +9,7 @@ namespace EsUtil.Feature.Marquee.Tests.Core.Interaction;
 
 /// <summary><see cref="MarqueeSession"/> の単体テスト（入力の解釈・状態遷移の判断・通知・効果）。</summary>
 /// <remarks>
-/// UI 層から切り出した判断（nudge セッション・ダブルクリックの確定/キャンセル・ハンドルのスナップ・<br/>
+/// UI 層が呼ぶ判断（nudge セッション・ダブルクリックの確定/キャンセル・ハンドルのスナップ・<br/>
 /// クリック検出・最小サイズによるキャンセル・エコー移動の抑制・カーソル種別）を、UI フレームワークなしで検証する。<br/>
 /// 境界（<see cref="ICoordTransform"/> の Bounds）が不要なケースは既定の <see cref="CoordTransform.Identity"/>（境界なし）を使用する。
 /// </remarks>

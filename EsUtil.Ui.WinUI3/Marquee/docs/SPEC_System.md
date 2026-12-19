@@ -129,15 +129,14 @@ EsUtil.Ui.WinUI3/Marquee/
         MarqueeRenderedEventArgs.cs
         SelectionRectEventArgs.cs
         Internal/
-            DoubleClickDetector.cs
-            ScreenConverter.cs
-            Win32Interop.cs
+            MarqueeShapeLayer.cs
+            MarqueeShapePlan.cs
+            MarqueeVisualLayer.cs
+            OverlayText.cs
     tests/
         EsUtil.Ui.WinUI3.Marquee.Tests.csproj
         RecordingLogger.cs
         MarqueeLogMessage.Tests.cs
-        Internal/
-            DoubleClickDetector.Tests.cs
 ```
 
 ## 5. クラス図
@@ -181,7 +180,8 @@ classDiagram
     class MarqueeLogMessage {
         <<internal>>
         +Prefix
-        +LoggerOperationError()
+        +LogOperationError()
+        +LogUpdateError()
     }
     class MarqueePresenter {
         +ResolveDrawPlan()
@@ -229,7 +229,7 @@ classDiagram
 | `MarqueeControl.Visual.cs` | `MarqueeControl`（partial） | `public` | 描画（`OnPaintSurface`）、フレームの解決、表示倍率の追従 |
 | `MarqueeShapePlan.cs` | `MarqueeShapePlan` | `internal` | 描画計画（図形の層とラベル）を矩形と配置指示の列へ写す |
 | `MarqueeVisualLayer.cs` | `MarqueeVisualLayer` | `internal` | 矩形を `Rectangle` へ、ラベルを `Border` + `TextBlock` へ反映する |
-| `MarqueeLogMessage.cs` | `MarqueeLogMessage` | `internal` | ログ定義（接頭辞・操作の例外） |
+| `MarqueeLogMessage.cs` | `MarqueeLogMessage` | `internal` | ログ定義（接頭辞・操作の例外・描画の例外） |
 | `MarqueeRenderedEventArgs.cs` | `MarqueeRenderedEventArgs` | `public` | 表示完了の通知（追加描画の入力先と描画内容） |
 | `MarqueePointEventArgs.cs` | `MarqueePointEventArgs` | `public` | 座標の通知（対象座標とスナップショット） |
 | `SelectionRectEventArgs.cs` | `SelectionRectEventArgs` | `public` | 矩形の通知（対象座標とスナップショット） |
@@ -318,6 +318,7 @@ flowchart TB
 | 状況 | 扱い |
 | --- | --- |
 | 公開ファサードの操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm`）で下位の層が例外を投げた | `BoundaryCatch.IsRecoverable` で判定して `MarqueeLogMessage.LogOperationError` へ記録し、`throw` で呼び出し側へ伝搬します（スタックトレースは `throw;` で保つ） |
+| 描画の更新で例外が発生した | 境界として捕捉して `MarqueeLogMessage.LogUpdateError` へ記録し、次回の更新まで描画を打ち切ります（アプリは継続します） |
 | 画面座標の変換に失敗した（ウィンドウ未特定・`ScreenToClient` の失敗） | 例外にせず、等価変換（入力をそのまま使う）か `false` を返します |
 | カーソル位置を取得できない | `TryGetCurrentLoupePosition` が `false` を返し、nudge の基点を記録しません |
 | 倍率が未確定（非数・`0` 以下） | `DpiScaler.NormalizeScaling` で基準値へ寄せます（描画は続行します） |

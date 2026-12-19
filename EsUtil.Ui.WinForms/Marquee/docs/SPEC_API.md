@@ -190,6 +190,7 @@
 | `DefaultPrefix` | 接頭辞の既定値（`[Marquee]`）。 |
 | `Prefix` | 適用する接頭辞（`MarqueeControl.LogPrefix` が設定する）。 |
 | `LogOperationError(ILogger, Exception, string)` | 公開操作の例外を `Error` として記録する（出力書式は `[Marquee] {Operation} で例外が発生`）。 |
+| `LogUpdateError(ILogger, Exception)` | 描画の例外を `Error` として記録する（出力書式は `[Marquee] 描画の更新で例外が発生`）。 |
 
 ### 6.3 描画に使うスケーリング係数の解決（コア）
 
@@ -232,9 +233,9 @@
 
 | メソッド | 説明 |
 | --- | --- |
-| `Rect(Graphics, EsRect, Color)` | 1 つの矩形を塗る。 幅・高さが 0 以下の矩形は塗らない。 |
-| `Rects(Graphics, IReadOnlyList<EsRect>, Color)` | 複数の矩形を同じ色で塗る。 |
-| `RoundRect(Graphics, EsRect, double, Color)` / `CreateRoundRect(EsRect, double)` | 角丸の矩形を塗る / 角丸のパスを作る。 |
+| `FillRect(Graphics, EsRect, Color)` | 1 つの矩形を塗る。 幅・高さが 0 以下の矩形は塗らない。 |
+| `FillRects(Graphics, IReadOnlyList<EsRect>, Color)` | 複数の矩形を同じ色で塗る。 |
+| `FillRoundRect(Graphics, EsRect, double, Color)` / `CreateRoundRect(EsRect, double)` | 角丸の矩形を塗る / 角丸のパスを作る。 |
 
 ### 6.7 `GdiText`（変換ブリッジ）
 
@@ -288,7 +289,7 @@ marquee.DrawPlanResolver = plan => plan with
 
 - **1 つの対象に対して 1 つのコントロール**を想定します（同じ対象へ重ねる用途は想定していません）。
 - **矢印キーの nudge はフォーカスを必要とします**。 フォーカスを失うと nudge を終了し、カーソルを再表示します。
-- **マウスダウン・マウスアップと、その位置のままのポインター移動では `LoupePositionMoved` を発火しません**（始点の nudge 中のマウスダウン・終点の nudge 中のマウスアップ・リサイズハンドルの押下時のスナップ）。 マウスダウン・アップでルーペ中心を更新すると選択位置が飛んだように見えるためです。 マウスダウン・マウスアップの位置と同じ座標の移動は無視し、異なる座標の移動（実際に動いたとき）で通知します（矢印キーによる nudge 中の通知は従来どおりです）。
+- **マウスダウン・マウスアップと、その位置のままのポインター移動では `LoupePositionMoved` を発火しません**（始点の nudge 中のマウスダウン・終点の nudge 中のマウスアップ・リサイズハンドルの押下時のスナップ）。 マウスダウン・アップでルーペ中心を更新すると選択位置が飛んだように見えるためです。 マウスダウン・マウスアップの位置と同じ座標の移動は無視し、異なる座標の移動（実際に動いたとき）で通知します（矢印キーによる nudge 中も通知します）。
 - **文字の実寸は GDI+ のテキスト レイアウトで測ります**。 字形の送りは他の描画エンジンと一致しないため、`DrawPlanResolver` でラベルの矩形を差し替える場合は実寸を再測定してください。
 - **`Rendered` の `Context` は描画中のみ有効**です（保持しないでください）。
 - **デザイナーによる設定の保存は行いません**（公開プロパティは実行時にコードで与えます）。
@@ -298,9 +299,10 @@ marquee.DrawPlanResolver = plan => plan with
 | 状況 | 挙動 |
 | --- | --- |
 | 公開操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel`）で内部の例外が発生した場合 | ログへ `Error` として記録し、呼び出し側へ伝搬する（例外処理規約 §4）。 |
+| 描画で例外が発生した場合 | ログへ `Error` として記録し、そのフレームの描画を打ち切る（アプリは継続する）。 |
 | `DrawPlan` / `MarqueeGraphicsPainter.Paint` の `graphics` が null | `ArgumentNullException` を送出する。 |
 | `GdiText.Measure` / `Draw` のテキストが null | `ArgumentNullException` を送出する。 |
-| `GdiFill.Rect` / `Rects` の `graphics` が null | `ArgumentNullException` を送出する。 |
+| `GdiFill.FillRect` / `FillRects` の `graphics` が null | `ArgumentNullException` を送出する。 |
 | 設定値が安全域を外れている場合 | 例外にせずコアの安全域へ補正する（例: `ClientToSourceScaling` は 0.1〜8.0）。 |
 | カーソル位置を取得できない場合 | 例外にせず失敗（`false` / 既定値）を返す。 nudge の基点を記録しない。 |
 

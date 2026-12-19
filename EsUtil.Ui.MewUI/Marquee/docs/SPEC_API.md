@@ -56,6 +56,7 @@ Avalonia 版と同一の挙動になります。
 | `Options` | `MarqueeOptions` | `MarqueeOptions.Default` | 選択矩形の**計算に必要な設定**（寸法・対話パラメータ。 コアの `EsUtil.Feature.Marquee`。 **色・表示可否は含まない**） |
 | `Appearance` | `MarqueeAppearance` | `MarqueeAppearance.Default` | **外観（色・フォントサイズ・枠線の太さ・表示可否）の設定**（提示層の `EsUtil.Feature.Marquee`）。 設定すると次の描画で提示層が新しい外観で描画計画を解決する |
 | `SizeLabelOverrideProvider` | `Func<string?>?` | `null` | サイズラベル（1 行目）の文言を描画時に評価するプロバイダ。 **文言はホストが与える**（コアは特定の文言を持たない。 文言の生成は上位のアプリが担う）。 操作・情報ラベルの文言も同様にホストが与える。 設定すると保持している描画内容を破棄して再描画を要求する |
+| `IsPointerOver` | `bool` | `false` | ポインターが本コントロールの上にあるかどうか（取得のみ）。 値は基底の `UIElement.IsMouseOver` に従う |
 
 **見た目のカスタマイズ**: 色・枠線の太さ・表示可否は外観（`Appearance`。 `MarqueeAppearance`）で指定します（**表示可否が描画の停止の唯一の入口**です。 表示を止めても計画は矩形と層を保ち、描画側（コントロールの描画実装）がフラグを見て描かないため、ホストは止めた項目も計算値を使って自前で描けます）。 矩形の並びで表せる装飾とラベルの文言・位置は `DrawPlanResolver`（`Func<MarqueeDrawPlan, MarqueeDrawPlan>`）で描画計画（`MarqueeDrawPlan`）を差し替えられます（差し替えは値の置き換えだけで完結し、描画実装（本 UI の `MarqueePainter`）は変更不要です。 例は Avalonia 版サンプルの `sample/Presentation/GuideMarqueePlan`）。 矩形で表せない描画（円・斜線等）は `Rendered` のキャンバスへ自前で描き、必要なら `DrawPlan` で既定の描画を行います。
 
@@ -171,7 +172,7 @@ marquee.Rendered += (_, e) =>
 - 矢印キーの nudge は本コントロールにフォーカスがある場合のみ動作します（マウス押下時に自動でフォーカスを取得します）。
   nudge 中は OS カーソルを非表示にし、終了時に nudge 位置へ戻して再表示します。 フォーカスを失った場合も nudge を終了します。
 - マウスダウン・マウスアップと、その位置のままのポインター移動では `LoupePositionMoved` を発火しません（始点の nudge 中のマウスダウン・終点の nudge 中のマウスアップ・リサイズハンドルの押下時のスナップ）。
-  マウスダウン・アップでルーペ中心を更新すると選択位置が飛んだように見えるためです。 マウスダウン・マウスアップの位置と同じ座標の移動は無視し、異なる座標の移動（実際に動いたとき）で通知します（矢印キーによる nudge 中の通知は従来どおりです）。
+  マウスダウン・アップでルーペ中心を更新すると選択位置が飛んだように見えるためです。 マウスダウン・マウスアップの位置と同じ座標の移動は無視し、異なる座標の移動（実際に動いたとき）で通知します（矢印キーによる nudge 中も通知します）。
 
 ## 9. Avalonia 版との違い
 
@@ -191,7 +192,7 @@ marquee.Rendered += (_, e) =>
 | レベル | 出力内容 |
 | --- | --- |
 | Debug | `MouseDown`（位置・クリック数・選択有無）/ `MouseUp`（位置・ドラッグ有無・選択有無）/ `DoubleClick`（矩形内か）/ `DragStart`（ハンドル・位置）/ `KeyDown`（キー・処理有無）/ `ConfirmRequested`（矩形）/ `CancelRequested` / `Setting`（`Options.ClampToSourceBounds` の変更前後）/ 外観・表示スケーリングの変更（提示層の `MarqueeLogMessage`） |
-| Error | 公開操作を提示層へ委譲した際の例外（本プロジェクトの `MarqueeLogMessage.LogOperationError`） |
+| Error | 公開操作を提示層へ委譲した際の例外（本プロジェクトの `MarqueeLogMessage.LogOperationError`） / 描画の更新で発生した例外（本プロジェクトの `MarqueeLogMessage.LogUpdateError`。 描画は打ち切って継続する） |
 | Trace | `MouseDown 直前の位置` / `MouseUp 直後の位置` |
 
 マウス移動の高頻度ログは出力しません（押下直前・解放直後の位置のみ記録します）。
