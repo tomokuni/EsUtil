@@ -590,12 +590,26 @@ if (-not $SkipTests) {
     $projects = 0
     $testExit = 0
     $testText = ''
-    # UnitTest はソリューションごとに実行する。 UIUnitTest はソリューションへ登録されていないものが
-    # あっても `.UiTests.csproj` を列挙して個別に実行する。 実GUIテストを見落とさないため、
+    # UnitTest はソリューションごとに実行する。 UIUnitTest は選択したソリューションに含まれる
+    # `.UiTests.csproj` を列挙して個別に実行する。 実GUIテストを見落とさないため、
     # ソリューションの文字列ではなくプロジェクトの存在で判定する。
+    # **ビルドしていないプロジェクトは実行しない**: `--no-build` は他のソリューションの
+    # UIUnitTest を対象にすると、ビルドされていない成果物を探して失敗する（CI の matrix は
+    # ソリューションごとに 1 ジョブで、選択したソリューションだけをビルドする）。
     if ($UiTests) {
+        $selectedProjects = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        foreach ($solutionPath in $Solution) {
+            $solutionFull = [IO.Path]::GetFullPath((Join-Path $repoRoot $solutionPath))
+            if (-not (Test-Path -LiteralPath $solutionFull)) { continue }
+            $solutionDir = Split-Path $solutionFull -Parent
+            foreach ($m in [regex]::Matches((Get-Content -LiteralPath $solutionFull -Raw), '<Project\s+Path="(?<p>[^"]+)"')) {
+                $projectFull = [IO.Path]::GetFullPath((Join-Path $solutionDir ($m.Groups['p'].Value -replace '/', '\')))
+                [void]$selectedProjects.Add($projectFull)
+            }
+        }
+
         $uiProjects = @(Get-ChildItem -Path $repoRoot -Recurse -File -Filter '*.UiTests.csproj' |
-            Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]'; })
+            Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' -and $selectedProjects.Contains($_.FullName) })
         foreach ($uiProject in $uiProjects) {
             $testArgs = @('test', '--project', $uiProject.FullName, '-c', $Configuration, '--no-build', '--filter-trait', 'Category=UI')
             if ($Coverage) {
