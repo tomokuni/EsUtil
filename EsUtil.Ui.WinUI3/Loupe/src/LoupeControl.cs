@@ -75,15 +75,6 @@ public sealed partial class LoupeControl : Canvas
     /// <summary>計画を要素へ写す層（子要素の順序が描画順になる）。</summary>
     private readonly LoupeVisualLayer _visual = new();
 
-    /// <summary>直近に解決した描画計画（null = 未解決）。</summary>
-    private LoupeDrawPlan? _plan;
-
-    /// <summary>直近に解決した描画計画の基準（表示サイズ（DIP））。</summary>
-    private double _planSize;
-
-    /// <summary>直近に解決した描画計画の基準（スケーリング係数）。</summary>
-    private double _planScaling;
-
     /// <summary>ルーペコントロールを初期化する。</summary>
     /// <remarks>
     /// 提示層（描画計画の窓口）を生成し、DPI の変更を追従するために <c>XamlRoot</c> の変更を購読する<br/>
@@ -507,30 +498,15 @@ public sealed partial class LoupeControl : Canvas
     /// <returns>差し替え後の描画計画。</returns>
     /// <remarks>
     /// <b>表示の経路は本メソッドを通る</b>（表示サイズは要素の幅（DIP）である）。<br/>
-    /// <b>同じ入力ではキャッシュを返して 1 フレーム 1 回の解決に留める</b><br/>
-    /// （解決のたびに十字線・枠線の矩形とラベルの実寸測定をやり直さない）。<br/>
-    /// キャッシュのキーは「表示サイズ」と「スケーリング係数」である（後者は描画の直前に書き戻されるため、<br/>
-    /// 書き戻し後の解決を取りこぼさないようキーに含める）。<br/>
+    /// <b>1 フレーム 1 回の解決に留める</b>（キャッシュのキーと破棄は提示層の <see cref="LoupePresenter.ResolveDrawPlanCached"/> が単一所有する）。<br/>
     /// それ以外の入力（拡大中心・設定・外観・<see cref="DrawPlanResolver"/>）の変更は <see cref="InvalidatePlan"/> で破棄する。<br/>
-    /// ラベルの実寸は WinUI 3 のテキスト エンジン（<see cref="TextMeasure.Measure"/>）で測る<br/>
+    /// ラベルの実寸は WinUI 3 のテキスト エンジン（<see cref="TextMeasure.Measure"/>）で測る。
     /// </remarks>
     private LoupeDrawPlan ResolvePlan(double displaySize)
-    {
-        var scaling = ClientToPixelScaling;
-        if (_plan is not { } cached || _planSize != displaySize || _planScaling != scaling)
-        {
-            cached = _presenter.ResolveDrawPlan(displaySize, TextMeasure.Measure);
-            cached = DrawPlanResolver?.Invoke(cached) ?? cached;
-            _plan = cached;
-            _planSize = displaySize;
-            _planScaling = scaling;
-        }
-
-        return cached;
-    }
+        => _presenter.ResolveDrawPlanCached(displaySize, TextMeasure.Measure, DrawPlanResolver);
 
     /// <summary>保持している描画計画を破棄する（次の解決で最新の状態を反映する）。</summary>
-    private void InvalidatePlan() => _plan = null;
+    private void InvalidatePlan() => _presenter.InvalidateDrawPlan();
 
     /// <summary>値が変化した場合だけ保持値を置き換える。</summary>
     /// <typeparam name="T">値の型。</typeparam>

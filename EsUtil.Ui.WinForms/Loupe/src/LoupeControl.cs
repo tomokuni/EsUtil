@@ -56,15 +56,6 @@ public sealed class LoupeControl : Control
     /// </remarks>
     private readonly LoupePresenter _presenter;
 
-    /// <summary>直近に解決した描画計画（null = 未解決）。</summary>
-    private LoupeDrawPlan? _plan;
-
-    /// <summary>直近に解決した描画計画の基準（表示サイズ（DIP））。</summary>
-    private double _planDipSize;
-
-    /// <summary>直近に解決した描画計画の基準（スケーリング係数）。</summary>
-    private double _planScaling = ClientToPixelScalingDefault;
-
     /// <summary>ルーペコントロールを初期化する。</summary>
     /// <remarks>
     /// <b>自前で描くためのスタイル設定</b>: <see cref="ControlStyles.UserPaint"/>（<see cref="OnPaint"/> が描く）と<br/>
@@ -391,25 +382,16 @@ public sealed class LoupeControl : Control
     /// <summary>直近の状態から描画計画（1 フレーム分）を解決する。</summary>
     /// <returns>差し替え（<see cref="DrawPlanResolver"/>）を適用した描画計画。</returns>
     /// <remarks>
-    /// <b>同じ入力では再解決しない</b>: キーは「表示サイズ（DIP）」と「スケーリング係数」である<br/>
-    /// （解決のたびに十字線・枠線の矩形とラベルの実寸測定をやり直さない）。<br/>
+    /// <b>1 フレーム 1 回の解決に留める</b>: キャッシュのキー（表示サイズ（DIP）とスケーリング係数）と破棄は
+    /// 提示層の <see cref="LoupePresenter.ResolveDrawPlanCached"/> が単一所有する。<br/>
     /// それ以外の入力（拡大中心・設定・外観・差し替え関数）の変更は <see cref="InvalidatePlan"/> が破棄する。<br/>
     /// <b>本メソッドは internal である</b>: 描画（<see cref="OnPaint"/>）が使い、単体テストが計画の解決を検証するために参照する。
     /// </remarks>
     internal LoupeDrawPlan ResolveCurrentPlan()
     {
         var scaling = ClientToPixelScaling;
-        var dipSize = DpiScaler.ToDip(ClientSize.Width, scaling);
-        if (_plan is not { } cached || !_planDipSize.Equals(dipSize) || !_planScaling.Equals(scaling))
-        {
-            cached = _presenter.ResolveDrawPlan(dipSize, MeasureCoordLabelText);
-            cached = DrawPlanResolver?.Invoke(cached) ?? cached;
-            _plan = cached;
-            _planDipSize = dipSize;
-            _planScaling = scaling;
-        }
-
-        return cached;
+        return _presenter.ResolveDrawPlanCached(
+            DpiScaler.ToDip(ClientSize.Width, scaling), MeasureCoordLabelText, DrawPlanResolver);
     }
 
     /// <summary>中心座標ラベルの実寸を測る（描画層へ渡す測定関数）。</summary>
@@ -424,7 +406,7 @@ public sealed class LoupeControl : Control
         => DrawingLabelText.Measure(text, fontSize, ClientToPixelScaling);
 
     /// <summary>保持している描画計画を破棄する（次の解決で最新の状態を反映する）。</summary>
-    private void InvalidatePlan() => _plan = null;
+    private void InvalidatePlan() => _presenter.InvalidateDrawPlan();
 
     /// <summary>ルーペを描画する。</summary>
     /// <param name="e">描画のイベント引数（描画面を持つ）。</param>

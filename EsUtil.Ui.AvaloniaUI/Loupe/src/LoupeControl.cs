@@ -301,43 +301,20 @@ public sealed class LoupeControl : Panel
     // 1 フレーム分の描画計画（1 フレーム = 1 回だけ解決する）
     // ====================================================================
 
-    /// <summary>直近に解決した描画計画（null = 未解決）。</summary>
-    private LoupeDrawPlan? _plan;
-
-    /// <summary>直近に解決した描画計画の基準（表示サイズ（DIP））。</summary>
-    private double _planSize;
-
-    /// <summary>直近に解決した描画計画の基準（スケーリング係数）。</summary>
-    private double _planScaling;
-
     /// <summary>描画計画を解決し、<see cref="DrawPlanResolver"/> を適用する（同じ入力では再解決しない）。</summary>
     /// <param name="displaySize">ルーペの一辺の表示サイズ（DIP）。</param>
     /// <returns>差し替え後の描画計画。</returns>
     /// <remarks>
     /// <b>配置と描画の両経路が本メソッドを通る</b>（配置は <see cref="ArrangeOverride"/>、描画は <see cref="DrawLoupe"/>）。<br/>
-    /// どちらの経路も同じ表示サイズを渡すため（配置は割り当てサイズ、描画は <see cref="PositionOffset"/> と同じくコアのレイアウトが返す値）、<br/>
-    /// <b>同じ入力ではキャッシュを返して 1 フレーム 1 回の解決に留める</b>（解決のたびに十字線・枠線の矩形とラベルの実寸測定をやり直さない）。<br/>
-    /// キャッシュのキーは「表示サイズ」と「スケーリング係数」である（後者は計画の物理ピクセルへ効く入力のため）。<br/>
+    /// <b>1 フレーム 1 回の解決に留める</b>（キャッシュのキーと破棄は提示層の <see cref="LoupePresenter.ResolveDrawPlanCached"/> が単一所有する）。<br/>
     /// それ以外の入力（拡大中心・設定・外観・<see cref="DrawPlanResolver"/>）の変更は <see cref="InvalidateRender"/> が<br/>
     /// <see cref="InvalidatePlan"/> で破棄する（同じ計画を保持し続けない）。
     /// </remarks>
     private LoupeDrawPlan ResolvePlan(double displaySize)
-    {
-        var scaling = _presenter.ClientToPixelScaling;
-        if (_plan is not { } cached || _planSize != displaySize || _planScaling != scaling)
-        {
-            cached = _presenter.ResolveDrawPlan(displaySize, MeasureText);
-            cached = DrawPlanResolver?.Invoke(cached) ?? cached;
-            _plan = cached;
-            _planSize = displaySize;
-            _planScaling = scaling;
-        }
-
-        return cached;
-    }
+        => _presenter.ResolveDrawPlanCached(displaySize, MeasureText, DrawPlanResolver);
 
     /// <summary>保持している描画計画を破棄する（次の解決で最新の状態を反映する）。</summary>
-    private void InvalidatePlan() => _plan = null;
+    private void InvalidatePlan() => _presenter.InvalidateDrawPlan();
 
     /// <summary>ラベル要素（背景 + テキスト）を配置指示へ同期する。</summary>
     /// <param name="placement">配置するラベル（無い場合は null）。</param>
