@@ -72,6 +72,9 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
   - [2.64 `Input.DoubleClickTracker`（sealed class）](#264-inputdoubleclicktrackersealed-class)
   - [2.65 `Ocr.*`（文字認識の抽象）](#265-ocr文字認識の抽象)
   - [2.66 `Native.Win.WinOcrTextRecognizer`（sealed class : `ITextRecognizer`）](#266-nativewinwinocrtextrecognizersealed-class--itextrecognizer)
+  - [2.67 保存形式の JSON コンバーター](#267-保存形式の-json-コンバーター)
+  - [2.68 `Imaging.EsImageDrawMath`（static class）](#268-imagingesimagedrawmathstatic-class)
+  - [2.69 `Imaging.EsImageMagnifierSampler`（static class）](#269-imagingesimagemagnifiersamplerstatic-class)
 - [3. 使用例](#3-使用例)
   - [3.1 幾何と座標変換](#31-幾何と座標変換)
   - [3.2 OS サービスの注入（上位のアプリ）](#32-os-サービスの注入上位のアプリ)
@@ -88,9 +91,9 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
 | `.Window` | `EsPlatformHandle` / `EsWindowState` / `EsWindowPlacementMath` | ネイティブ ハンドル・表示状態・ウィンドウ配置の規則（復元可否・はみ出しの補正・DIP ⇔ 物理ピクセル） |
 | `.Capture` | `CaptureType` / `CaptureMethod` / `WindowsGraphicsCaptureSupport` | キャプチャ種別・画面の取得方式・Windows.Graphics.Capture を実行中の環境で使えるかの判定 |
 | `.Common` | `BoundaryCatch` / `CallbackList<T>` / `EnumCanonical` / `NumberText` | 機能に閉じない小さな基盤（境界の判定・購読の一覧・別名を持つ列挙の解決・数値の自然な表記） |
-| `.Geometry` | `EsPoint` / `EsSize` / `EsVector` / `EsRect` とその整数版、`EsThickness` / `EsRounding` / `EsRectInterval` / `EsAxis` / `EsRectIntJsonConverter` | DIP 相当の幾何値型と領域の規則、整数矩形の JSON の保存形式 |
+| `.Geometry` | `EsPoint` / `EsSize` / `EsVector` / `EsRect` とその整数版、`EsThickness` / `EsRounding` / `EsRectInterval` / `EsAxis` / `EsRectIntJsonConverter` / `EsPointJsonConverter` / `EsRectJsonConverter` | DIP 相当の幾何値型と領域の規則、幾何値の JSON の保存形式 |
 | `.Coord` | `ICoordTransform` / `CoordTransform` / `ScrollMath` / `DpiScaler` / `CoordTransformExtensions` | 座標系の変換ポートとスクロール・DPI・ポイント換算の純粋計算（OS を呼ばない） |
-| `.Imaging` | `EsReadOnlyBitmap` / `EsBitmap` / `EsPixmap` / `DrawingColorExtensions` / `EsImageSaveOptions` / `EsImageFileFormat` / `EsImageScalingMode` / `EsDitherMode` / `EsImageFileExtensions` | 読み取り専用・書き換え可能な画像と 0 コピーのビュー、保存の指定、縮小と減色の品質、描画色の判定、一覧に並べる画像の拡張子の判定 |
+| `.Imaging` | `EsReadOnlyBitmap` / `EsBitmap` / `EsPixmap` / `DrawingColorExtensions` / `EsImageSaveOptions` / `EsImageFileFormat` / `EsImageScalingMode` / `EsDitherMode` / `EsImageFileExtensions` / `EsImageDrawMath` / `EsImageMagnifierSampler` / `DrawingColorJsonConverter` | 読み取り専用・書き換え可能な画像と 0 コピーのビュー、保存の指定、縮小と減色の品質、描画色の判定と JSON の保存形式、画像の配置と切り出しの計算、拡大画像の画素の切り出し、一覧に並べる画像の拡張子の判定 |
 | `.Palette` | `ColorNames` / `ColorEntry` / `ColorString` / `ColorValidation` / `ColorValidationState` / `ColorSortMode` / `ColorTextFormat` | 色名（Windows 標準）の表と色名 ⇔ 色の相互参照、色文字列（色名・16 進・不透明度 %）の解析と整形、入力の妥当性、一覧の並び順、入力欄の表記 |
 | `.Ocr` | `ITextRecognizer` / `TextRecognitionAvailability` / `TextRecognitionLanguage` / `TextRecognitionResult` / `TextRecognitionLine` / `TextRecognitionWord` | 文字認識の抽象（利用できる言語・長辺の上限・結果の単語と位置）。 位置は画像ピクセル |
 | `.Native`（`ICursorClipper`） | `Clip(EsRectInt)` が返すスコープを破棄すると解除する（選択中にポインターを範囲へ閉じ込める） | 実装は `Native.Win.WinCursorClipper`（`ClipCursor`）。 空の範囲では何もしない |
@@ -905,7 +908,7 @@ public readonly record struct ElementFinderResults(
 - **エンコーダーのキャッシュは `NoCache` を使います**: メモリ ストリームでは `WICBitmapEncoderCacheInMemory`（0）も `WICBitmapEncoderCacheTempFile`（1）も `WINCODEC_ERR_UNSUPPORTEDOPERATION`（`0x88982F81`）で初期化に失敗し、`WICBitmapEncoderNoCache`（2）だけが成功します（列挙値は `wincodec.h` の定義どおり）。
 - **形式の一覧は OS から取ります（固定の一覧を持ちません）**: `IWICImagingFactory::CreateComponentEnumerator`（`WICEncoder`）で登録済みのエンコーダーを列挙し、**コンテナ GUID と拡張子を OS から受け取ります**。 そのうえで **8x8 の試し書きが通った形式だけ**を一覧へ残します（列挙に現れても、本ライブラリの画素（BGRA8888）から書けない組み合わせがあるため）。 結果は初回のアクセスで 1 度だけ調べます。 この環境では `.bmp` / `.dib` / `.rle` / `.gif` / `.jpeg` / `.jpe` / `.jpg` / `.jfif` / `.exif` / `.png` / `.tiff` / `.tif` / `.wdp` / `.jxr` / `.dds` / `.heic` / `.heif` / `.hif` / `.jxl` の 19 拡張子が並びます。 **パレットを要求する形式は、エンコーダーへの問い合わせ（`IWICBitmapFrameEncode::SetPixelFormat` が返す形式）で見分けてからインデックス カラーで試します**: そのようなエンコーダーは通常の画素を必ず拒否するため、逆の順で試すと**捕捉して捨てる例外が 1 プロセスに 1 回発生**し、デバッガーが利用側のアプリの不具合のように表示します。 **形式ごとの対応を固定の一覧で持ちません**（OS とコーデック拡張で変わるため）。
 - **エンコーダーが返した画素形式に合わせて並びを直します**: アルファ乗算済みの BGRA（`GUID_WICPixelFormat32bppPBGRA`）を要求しても、PNG / TIFF / DDS はアルファ乗算なしの BGRA、JPEG は 24bpp の BGR、HEIF は 32bpp の BGR、JPEG XL は RGBA を返します。 エンコーダーは形式を変換しないため、**返された形式に合わせてから書きます**（BMP だけは要求どおりなのでコピーを作りません）。
-- **本機能はプロセス全体に及ぶ副作用を持ちません**: GDI+ の `GdiplusStartup` が起こしていた「バックグラウンド スレッド +1」「解放されない参照カウント」「初回の遅延」は **WIC では起きません**。 判断の記録は [`SPEC_System.md`](SPEC_System.md) §7.1 を参照してください。
+- **本機能はプロセス全体に及ぶ副作用を持ちません**: GDI+ の `GdiplusStartup` が起こす「バックグラウンド スレッド +1」「解放されない参照カウント」「初回の遅延」は **WIC では起きません**。 判断の記録は [`SPEC_System.md`](SPEC_System.md) §7.1 を参照してください。
 - **Native AOT**: 本機能は CsWin32 の生成物（関数ポインター）だけを使い、**実行時マーシャリングを使いません**（`IWICImagingFactory::CreateBitmapFromMemory` と `IWICPalette` / `IWICFormatConverter` の減色も AOT で動作することを実測）。
 - **HEIF は 8x8 未満の画像を書けません**: 8x8 以上は往復できますが、8x7 / 8x6 / 4x4 は保存自体は成功するものの**読み戻すと `0x80070057`** になります（HEVC の最小の符号化単位）。 読めないファイルを作らないため、保存の前に `NotSupportedException` にします。
 - **JPEG XR と HEIF のピクセル形式は実測で決めています**: JPEG XR は `32bppPBGRA` をそのまま受け付けます（往復の誤差は非可逆の範囲。 可逆の指定は公開していません）。 HEIF のエンコーダーは `32bppBGR`（アルファ無し）を要求するため、**透過は失われます**（`32bppPBGRA` を要求すると `SetPixelFormat` が `32bppBGR` を返す）。 並びの変換は自前の 1 パスで行います（画素の複製を WIC の変換器へ回すと 1 枚分の `IWICBitmap` が余計に要るため）。
@@ -1321,6 +1324,36 @@ Windows の OCR（`Windows.Media.Ocr`）の実装です。 追加のモデル・
 | `RecognizeAsync` | `Task<TextRecognitionResult?> RecognizeAsync(EsReadOnlyBitmap image, TextRecognitionLanguage language, CancellationToken cancellationToken = default)` | 認識する。 言語を解決できない場合は `null`。 取り消しは `OperationCanceledException` |
 
 **日本語のエンジンでも英数字を認識できます**（実測 2026-11-30）。 日本語の行は単語が 1 文字ずつ返ることがあり、行の文字列の組み立ては機能アセンブリ（`EsUtil.Feature.TextRecognition.Core`）が行います。
+
+### 2.67 保存形式の JSON コンバーター
+
+| 型 | 内容 |
+| --- | --- |
+| `Geometry.EsPointJsonConverter` | `EsPoint` の JSON 表現（`X` / `Y` だけ。 欠落した項目は 0） |
+| `Geometry.EsRectJsonConverter` | `EsRect` の JSON 表現（`X` / `Y` / `Width` / `Height` だけ。 欠落した項目は 0） |
+| `Imaging.DrawingColorJsonConverter` | `System.Drawing.Color` の JSON 表現（`#AARRGGBB`。 解釈できない場合は透明） |
+
+未知のプロパティは無視し、派生プロパティ（`EsRect.Right` 等）は保存しません。 機能アセンブリ（`EsUtil.Feature.*.Core`）が自前で持たず、本ライブラリの型の保存形式を 1 か所に集約します。
+
+### 2.68 `Imaging.EsImageDrawMath`（static class）
+
+画像の配置と切り出しの純粋計算です。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `ComputeDestination` | `static EsRect ComputeDestination(int sourceWidth, int sourceHeight, int targetWidth, int targetHeight, EsImageDrawMode mode)` | 画像を対象の矩形へ配置する矩形（`Fill` は全面、`Uniform` は縦横比を保って中央寄せ） |
+| `ClipToImage` | `static (EsRectInt Crop, EsRect Draw) ClipToImage(EsSizeInt sourceSize, EsRectInt cropRect, EsRect drawRect)` | 切り出し矩形を画像の内側へ切り詰め、対応する描画先の矩形を求める（交差しない場合は切り出し矩形の幅が 0） |
+| `IsSameSize` | `static bool IsSameSize(EsSizeInt left, EsSizeInt right)` | 2 つの寸法の幅と高さが一致するかを判定する（表示用の射影が拡大元と一致するかの判定に使う） |
+
+### 2.69 `Imaging.EsImageMagnifierSampler`（static class）
+
+拡大画像（ルーペの 1 面）を最近傍で切り出して BGRA8888 の画素を作ります。 UI 非依存の画素計算であり、各 UI のルーペが共有します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `Sample` | `static void Sample(EsReadOnlyBitmap source, EsRectInt cropSourceRect, EsRect drawClientPixelRect, int surfaceSize, Span<byte> destination)` | `destination`（`surfaceSize × surfaceSize × 4` バイト）を透明で埋め、描画先の各画素へ切り出し領域の対応する画素を最近傍で写す。 拡大元の外へ出る画素は書かない |
+
+`source` が null、`surfaceSize` が負、`destination` の長さが一致しない、または `source` が破棄済みの場合は例外を送出します。
 
 ## 3. 使用例
 
