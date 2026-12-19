@@ -28,7 +28,6 @@ Windows Forms と EsUtil の型の相互変換が提供する公開 API です�
 | `EsKeyInterop` | `EsKey` ↔ `System.Windows.Forms.Keys` |
 | `EsGeometryInterop` | `EsPoint` / `EsSize` / `EsRect` と整数版 ↔ `System.Drawing` の幾何型 |
 | `EsWindowStateInterop` | `EsWindowState` ↔ `FormWindowState` |
-| `Coord.ScreenConverter` | コントロールのローカル DIP ↔ 画面物理ピクセル |
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ WinForms のウィンドウ ハンドル |
 | `MonitorDpi` | モニター単位の DPI（`GetDpiForMonitor`）。 照会先（`IMonitorDpi`）を差し替えられる |
 | `SvgPathInterop` | SVG の図形（コアの `SvgPathParser` の解析結果）→ `System.Drawing.Drawing2D.GraphicsPath`（塗りは `FillMode.Winding`） |
@@ -38,6 +37,7 @@ Windows Forms と EsUtil の型の相互変換が提供する公開 API です�
 
 | 型 | 内容 |
 | --- | --- |
+| `Coord.ScreenConverter` | コントロールのローカル DIP ↔ 画面物理ピクセル（`LocalDipToScreen(Control, EsPoint, double)` / `ScreenToLocalDip(Control, EsPointInt, double)`） |
 | `Imaging.EsBitmapDrawingInterop` | コアの画像 ↔ `System.Drawing.Bitmap` |
 | `Imaging.ImageView` | 画像を描く表示ビュー（`Control` + `OnPaint`） |
 | `Imaging.ImageRenderer` | コアの画像を GDI+ で描く |
