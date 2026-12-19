@@ -48,6 +48,7 @@
 
 ### 変更
 
+- **色選択のカスタム タブは題名を一意にしました**。 題名がタブの識別子（`custom:<題名>`）になるため、同じ題名のタブを複数指定すると `ArgumentException` を送出します。 カスタム タブは設定で追加した順に先頭へ並び、その後に標準タブ（代表 → 色名 → テーマ → Picker）が続きます。
 - **UI 層に重複していた描画・変換の補助を Interop とコアへ集約しました**。 UI コントロールは自前の色・座標・キー変換を持たず、同一 UI の `EsUtil.Ui.<UI>.Interop`（色・幾何・キー・画像・描画）と `EsUtil.Platform.Core`（画像の切り出し・ダブルクリック判定・ドラッグ閾値・ログの文字列整形）を呼ぶようにしました。 主な変更: MewUI の StyledText / Annotation / ColorSelector と AvaloniaUI / WinUI 3 の ColorSelector が `EsUtil.Ui.<UI>.Interop` を参照するようになりました（MewUI の `ToMewColor` / `ToColor` / `ToDipPoint` / `ToEsKey`、各 UI の `ToEsRect`・`ToWinUIColor`・`ToAvalonia`、手書きの `Color.FromArgb` / `MewColor.FromArgb` / `DrawingColor.FromArgb` の変換を削除）。 WinUI 3 Marquee のダブルクリック判定を `DoubleClickTracker` に、ColorSelector の行の並び替えの開始閾値を `DragThreshold` に、ARGB 値のパックの手書きを `ToPackedArgb` に、ColumnPacking のログのプレビュー整形を `LogText.ToPreview` に、Thumbnail の設定値ログの数値整形を `NumberText.Format` に置き換えました。
 
 - **各 UI コントロールに重複していた UI 非依存の処理を、機能アセンブリ（コア / 提示層）へ移しました**。 公開 API と挙動は変わりません。

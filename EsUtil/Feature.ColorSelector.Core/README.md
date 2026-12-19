@@ -81,7 +81,7 @@ var tabs = ColorSelectorPresenter.CreateTabs(
 | `ColorSelectorPickerLogSession` | ピッカーの操作中のログ抑止と閉じたときの変更前後の色 |
 | `ColorSelectorInputEvaluation` | 入力の評価（正規化した保存値・有効性・検証状態） |
 | `ColorSelectorTabKeys` | タブの識別子（`representative` / `named` / `theme` / `picker` / `custom:<題名>`） |
-| `ColorSelectorCustomTab` / `ColorSelectorCustomColor` | 利用者が追加するタブと色の入力型 |
+| `ColorSelectorCustomTab` / `ColorSelectorCustomColor` | 利用者が追加するタブと色の入力型（カスタム タブの題名は識別子 `custom:<題名>` になるため一意にする） |
 | `ColorSelectorThemeColor` | UI が解決したテーマの色（識別子と保存値） |
 | `ColorSelectorApplyPlan` | 色を確定したときの適用の計画 |
 

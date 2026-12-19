@@ -111,8 +111,10 @@ public static class ColorSelectorPresenter
     /// <param name="showNamedColorTab">「色名」タブを表示するかどうか。</param>
     /// <param name="showPickerTab">「Picker」タブを表示するかどうか。</param>
     /// <param name="items">一覧に並べる項目（テーマの色）。</param>
-    /// <param name="customTabs">利用者が追加するタブ。</param>
+    /// <param name="customTabs">利用者が追加するタブ（題名は一意である必要がある）。</param>
     /// <returns>表示するタブ。 中身の無いタブは含めない。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="items"/> または <paramref name="customTabs"/> が null の場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="customTabs"/> に同じ題名のタブが含まれる場合。</exception>
     public static IReadOnlyList<ColorSelectorTabSpec> CreateTabs(
         bool showCustomTabs,
         bool showThemeColorTab,
@@ -133,10 +135,11 @@ public static class ColorSelectorPresenter
 
     /// <summary>表示の設定・表示モード・並び順をまとめた指定から、一覧に出すタブを作る。</summary>
     /// <param name="items">一覧に並べる項目（テーマの色）。</param>
-    /// <param name="customTabs">利用者が追加するタブ。</param>
+    /// <param name="customTabs">利用者が追加するタブ（題名は一意である必要がある）。</param>
     /// <param name="options">タブの構成。</param>
     /// <returns>表示するタブ。 中身の無いタブは含めない。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="items"/>・<paramref name="customTabs"/>・<paramref name="options"/> が null の場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="customTabs"/> に同じ題名のタブが含まれる場合。</exception>
     public static IReadOnlyList<ColorSelectorTabSpec> CreateTabs(
         IReadOnlyList<ColorSelectorItem> items,
         IReadOnlyList<ColorSelectorCustomTab> customTabs,
@@ -165,15 +168,18 @@ public static class ColorSelectorPresenter
     /// <param name="showNamedColorTab">「色名」タブを表示するかどうか。</param>
     /// <param name="showPickerTab">「Picker」タブを表示するかどうか。</param>
     /// <param name="items">一覧に並べる項目（テーマの色）。</param>
-    /// <param name="customTabs">利用者が追加するタブ。</param>
+    /// <param name="customTabs">利用者が追加するタブ（題名は一意である必要がある）。</param>
     /// <param name="showRepresentativeTab">「代表」タブを表示するかどうか。</param>
     /// <param name="representativeViewMode">「代表」タブの表示モード。</param>
     /// <param name="namedViewMode">「色名」タブの表示モード。</param>
     /// <param name="namedSortMode">色名の並び順。</param>
     /// <returns>表示するタブ。 中身の無いタブは含めない。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="items"/> または <paramref name="customTabs"/> が null の場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="customTabs"/> に同じ題名のタブが含まれる場合。</exception>
     /// <remarks>
     /// <b>並びは「カスタム → 代表 → 色名 → テーマ → Picker」</b>である（カスタム タブは設定で追加した順に先頭へ置く）。<br/>
     /// <b>中身の無いタブは作らない</b>: 表示の設定が有効でも、項目が空のタブは一覧へ出さない。<br/>
+    /// <b>カスタム タブの題名は一意にする</b>: 題名が識別子（<c>custom:&lt;題名&gt;</c>）になるため、同じ題名は <see cref="ArgumentException"/> にする。<br/>
     /// <b>コントロールを作らずに検証できる形にする</b>: タブの決め方はこの純粋関数が単一所有する。
     /// </remarks>
     public static IReadOnlyList<ColorSelectorTabSpec> CreateTabs(
@@ -697,6 +703,7 @@ public static class ColorSelectorPresenter
     /// <param name="customTabs">利用者が追加するタブ。</param>
     private static void AddCustomTabs(List<ColorSelectorTabSpec> tabs, IReadOnlyList<ColorSelectorCustomTab> customTabs)
     {
+        var seenKeys = new HashSet<string>(StringComparer.Ordinal);
         foreach (var custom in customTabs)
         {
             if (custom is null)
@@ -704,6 +711,7 @@ public static class ColorSelectorPresenter
                 continue;
             }
 
+            string key = CustomKeyPrefix + custom.Title;
             if (custom.Rows.Count > 0)
             {
                 var customRows = new List<IReadOnlyList<ColorSelectorItem>>();
@@ -726,10 +734,15 @@ public static class ColorSelectorPresenter
 
                 if (customRows.Count > 0)
                 {
+                    if (!seenKeys.Add(key))
+                    {
+                        throw new ArgumentException($"カスタム タブの題名が重複しています: {custom.Title}", nameof(customTabs));
+                    }
+
                     var flatItems = customRows.SelectMany(static row => row).ToList();
                     tabs.Add(new ColorSelectorTabSpec(
                         custom.Title,
-                        CustomKeyPrefix + custom.Title,
+                        key,
                         customRows.Max(static row => row.Count),
                         flatItems,
                         Rows: customRows));
@@ -749,7 +762,12 @@ public static class ColorSelectorPresenter
                 .ToList();
             if (entries.Count > 0)
             {
-                tabs.Add(new ColorSelectorTabSpec(custom.Title, CustomKeyPrefix + custom.Title, custom.Columns, entries));
+                if (!seenKeys.Add(key))
+                {
+                    throw new ArgumentException($"カスタム タブの題名が重複しています: {custom.Title}", nameof(customTabs));
+                }
+
+                tabs.Add(new ColorSelectorTabSpec(custom.Title, key, custom.Columns, entries));
             }
         }
     }

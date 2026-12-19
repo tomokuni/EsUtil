@@ -89,7 +89,7 @@ WindowsAppRuntimeBootstrap.Shutdown();
 ```csharp
 using EsUtil.Ui.WinUI3.Interop.Bootstrapping;
 
-var required = WindowsAppRuntimeInventory.RequiredVersion;                  // 例: 2.6.4
+var required = WindowsAppRuntimeInventory.RequiredVersion;                  // 例: 2.0.1.0
 var installed = WindowsAppRuntimeInventory.GetInstalledVersions();          // 新しい順（このプロセスのアーキテクチャのみ）
 if (WindowsAppRuntimeInventory.TryGetInstalledVersion(out var latest))     // 最新の 1 件（1 件も無ければ false）
 {

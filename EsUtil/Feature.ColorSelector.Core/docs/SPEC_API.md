@@ -31,7 +31,7 @@
 | メンバー | 役割 |
 | --- | --- |
 | `StandardTabTitles` | 標準タブの題名の一覧（代表 → 色名 → テーマ → Picker）です。 タブの最低幅の計測対象になります。 |
-| `CreateTabs(...)` | 表示の設定・表示モード・並び順・項目・カスタム タブから一覧のタブを作ります（カスタム → 代表 → 色名 → テーマ → Picker）。 `ColorSelectorTabOptions` を受け取る版もあります。 |
+| `CreateTabs(...)` | 表示の設定・表示モード・並び順・項目・カスタム タブから一覧のタブを作ります（カスタム → 代表 → 色名 → テーマ → Picker）。 `ColorSelectorTabOptions` を受け取る版もあります。 カスタム タブの題名が重複する場合は `ArgumentException` を送出します。 |
 | `CreateItems(themeItems, sortMode)` | テーマの色の項目と色名の項目を並べます。 |
 | `ResolveTabForViewMode(tab, mode)` | 表示モードを反映した列数のタブ定義を返します。 |
 | `FindTabIndex(tabs, key)` | タブの識別子から位置を探します（無い場合は -1）。 |
@@ -113,7 +113,7 @@
 | `ColorSelectorTabSpec` | 一覧の 1 タブ（題名・識別子・列数・項目・Picker か・行ごとの項目）。 `IsList` / `HasRows` / `GridColumns` / `GridRows` / `WithColumns` / `SupportsViewMode` / `ResolveViewMode` を持ちます。 |
 | `ColorSelectorItem` | 一覧の 1 件（表示名・適用値・分類・テーマの識別子）。 `ToolTipText` は `#AARRGGBB （表示色名+n%）` のツールチップ表記を返します（不透明度 100% では `+n%` を省きます）。 |
 | `ColorSelectorCategory` | 項目の分類（`Representative` / `Theme` / `Named` / `Custom`）。 |
-| `ColorSelectorCustomTab` | 利用者が追加するタブ（題名・色の並び・列数、または行ごとの色）。 `IsList` を持ちます。 |
+| `ColorSelectorCustomTab` | 利用者が追加するタブ（題名・色の並び・列数、または行ごとの色）。 `IsList` を持ちます。 題名はタブの識別子（`custom:<題名>`）になるため、同じ一覧では一意である必要があります。 |
 | `ColorSelectorCustomColor` | カスタム タブの 1 色（表示名と適用値）。 |
 | `ColorSelectorThemeColor` | UI が解決したテーマの色（識別子と `#AARRGGBB`）。 |
 | `ColorSelectorApplyPlan` | 適用の計画（適用する値・テーマの識別子・確定を通知するか）。 |
