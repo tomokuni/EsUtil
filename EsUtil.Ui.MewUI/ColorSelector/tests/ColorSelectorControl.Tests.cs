@@ -118,6 +118,15 @@ public class ColorSelectorControlTests
     }
 
     [Fact]
+    internal void SelectedColor_直接設定するとテーマの識別子が外れる()
+    {
+        var control = new ColorSelectorControl { SelectedThemeColor = "背景", SelectedColor = "Red" };
+
+        Assert.Null(control.SelectedThemeColor);
+        Assert.Equal("#FFFF0000", control.SelectedColor);
+    }
+
+    [Fact]
     internal void ColorSortMode_未定義の値でも例外にならない()
     {
         var control = new ColorSelectorControl { ColorSortMode = ColorSortMode.ByName };

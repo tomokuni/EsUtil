@@ -33,8 +33,11 @@ public sealed class ScreenConverter(IWindowService windows)
     /// ローカル DIP → コンテンツ ルートの DIP（<c>TransformToVisual(null)</c>）→ クライアントの物理ピクセル（表示倍率を掛ける）<br/>
     /// → 画面物理座標（<c>ClientToScreen</c>）の順に変換する（境界の 1 行変換）。
     /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> が null の場合。</exception>
     public EsPointInt LocalDipToScreen(UIElement source, EsPoint local)
     {
+        ArgumentNullException.ThrowIfNull(source);
+
         if (!TryGetWindowContext(source, out var handle, out var scaling))
         {
             return ToScreenPoint(local);
@@ -56,8 +59,10 @@ public sealed class ScreenConverter(IWindowService windows)
     /// → ローカル DIP（<c>TransformToVisual(null)</c> の逆変換）の順に変換する。<br/>
     /// 逆変換できない状態（行列が特異・要素が未接続）は例外にせず false を返す（[`例外処理規約.md`] §3）。
     /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> が null の場合。</exception>
     public bool TryScreenToLocalDip(UIElement source, EsPointInt screen, out EsPoint local)
     {
+        ArgumentNullException.ThrowIfNull(source);
         local = default;
 
         if (!TryGetWindowContext(source, out var handle, out var scaling)

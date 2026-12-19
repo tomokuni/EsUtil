@@ -1629,6 +1629,12 @@ public sealed partial class ColorSelectorControl : UserControl
 
                 session.Cancel();
                 row.Opacity = 1;
+
+                // 取り消しでセッションの並びは開始前へ戻るが、行の見た目も元の順へ戻す
+                if (_settingsOpen)
+                {
+                    RefreshOpenList();
+                }
             };
         }
 

@@ -37,7 +37,14 @@ public sealed class ImageBinding : IDisposable
     {
         if (ReferenceEquals(_source, source))
         {
-            return _source is { IsDisposed: false } ? _image : null;
+            if (_source is { IsDisposed: false })
+            {
+                return _image;
+            }
+
+            // 同じ参照のまま破棄された場合は保持中の変換済み画像も解放する
+            ReleaseSource();
+            return null;
         }
 
         ReleaseSource();

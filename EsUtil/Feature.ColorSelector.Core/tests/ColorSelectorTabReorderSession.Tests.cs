@@ -104,15 +104,18 @@ public class ColorSelectorTabReorderSessionTests
     }
 
     [Fact]
-    internal void Cancel_状態だけを解除し並び順は完成させない()
+    internal void Cancel_状態を解除し並び順を開始前へ戻す()
     {
         var session = new ColorSelectorTabReorderSession(["a", "b", "c"]);
         session.Begin("a", 0);
         session.Move(Stride * 1.1, Stride);
+        Assert.Equal(["b", "a", "c"], session.Order);
+
         session.Cancel();
 
         Assert.False(session.IsActive);
         Assert.False(session.IsDragging);
+        Assert.Equal(["a", "b", "c"], session.Order);
         Assert.False(session.TryComplete(out _));
     }
 

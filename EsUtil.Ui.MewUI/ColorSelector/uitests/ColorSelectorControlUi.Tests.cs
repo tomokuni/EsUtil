@@ -121,6 +121,55 @@ public class ColorSelectorControlUiTests
         Assert.True(result.SelectedNormalTabChecked);
     }
 
+    /// <summary>テーマの色を選ぶと変更が通知され、直接の色設定で識別子が外れることを検証する。</summary>
+    [Fact]
+    internal void テーマの色を選ぶと変更が通知され直接の色設定で識別子が外れる()
+    {
+        string? expectedTheme = null;
+        string? colorAfterTheme = null;
+        int raisedAfterTheme = -1;
+        string? themeKeyAfterDirect = null;
+        string? colorAfterDirect = null;
+        int raisedAfterDirect = -1;
+
+        var control = new ColorSelectorControl { SelectedColor = "#FF123456" };
+        using (var window = new Window { WindowSize = WindowSize.Fixed(400, 600), Content = control })
+        {
+            Application.Run(window, _ =>
+            {
+                window.Loaded += () =>
+                {
+                    try
+                    {
+                        var raised = 0;
+                        control.SelectedColorChanged += (_, _) => raised++;
+                        Assert.True(control.TryResolveThemeColor("背景", out expectedTheme));
+
+                        control.SelectedThemeColor = "背景";
+                        colorAfterTheme = control.SelectedColor;
+                        raisedAfterTheme = raised;
+
+                        control.SelectedColor = "Red";
+                        themeKeyAfterDirect = control.SelectedThemeColor;
+                        colorAfterDirect = control.SelectedColor;
+                        raisedAfterDirect = raised;
+                    }
+                    finally
+                    {
+                        window.Close();
+                    }
+                };
+            });
+        }
+
+        Assert.NotNull(expectedTheme);
+        Assert.Equal(expectedTheme, colorAfterTheme);
+        Assert.Equal(1, raisedAfterTheme);
+        Assert.Null(themeKeyAfterDirect);
+        Assert.Equal("#FFFF0000", colorAfterDirect);
+        Assert.Equal(2, raisedAfterDirect);
+    }
+
     /// <summary>設定タブの先頭行のつまみを掴んで、指定した行の位置へドラッグして離した結果。</summary>
     /// <param name="Checks">ドラッグ前の行ごとのチェック ボックス。</param>
     /// <param name="FirstRowCheckWhileDragging">ドラッグ中の先頭行のチェック ボックス。</param>

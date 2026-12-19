@@ -12,6 +12,7 @@ namespace EsUtil.Feature.ColorSelector.Core.Tabs;
 public sealed class ColorSelectorTabReorderSession
 {
     private readonly List<string> _order;
+    private string[]? _orderBeforeDrag;
     private int _index = -1;
     private double _startY;
     private bool _isDragging;
@@ -57,6 +58,7 @@ public sealed class ColorSelectorTabReorderSession
         _index = index;
         _startY = y;
         _isDragging = false;
+        _orderBeforeDrag = [.. _order];
         return true;
     }
 
@@ -106,13 +108,21 @@ public sealed class ColorSelectorTabReorderSession
         var moved = _index >= 0 && _isDragging;
         _index = -1;
         _isDragging = false;
+        _orderBeforeDrag = null;
         orderedKeys = moved ? [.. _order] : [];
         return moved;
     }
 
-    /// <summary>ドラッグを確定せずに取り消す（キャプチャを失った場合など）。</summary>
+    /// <summary>ドラッグを確定せずに取り消し、開始前の並び順へ戻す（キャプチャを失った場合など）。</summary>
     public void Cancel()
     {
+        if (_orderBeforeDrag is { } original)
+        {
+            _order.Clear();
+            _order.AddRange(original);
+            _orderBeforeDrag = null;
+        }
+
         _index = -1;
         _isDragging = false;
     }

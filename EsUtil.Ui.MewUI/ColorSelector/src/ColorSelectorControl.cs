@@ -465,7 +465,12 @@ public sealed class ColorSelectorControl : Grid
         get => _selectedThemeColor is { } key && TryResolveThemeColor(key, out var hex)
             ? hex
             : _selectedColor;
-        set => ApplyColor(value, raiseChanged: true);
+        set
+        {
+            // 色を直接選び直したらテーマの識別子を外す（テーマ解決で書いた場合はこのセッターを通らない）
+            _selectedThemeColor = null;
+            ApplyColor(value, raiseChanged: true);
+        }
     }
 
     /// <summary>一覧の並び順を取得または設定する。</summary>
@@ -1022,16 +1027,7 @@ public sealed class ColorSelectorControl : Grid
     /// <param name="hex">解決した色（<c>#AARRGGBB</c>）。</param>
     private void ApplyThemeColor(string hex)
     {
-        _applying = true;
-        try
-        {
-            _selectedColor = hex;
-        }
-        finally
-        {
-            _applying = false;
-        }
-
+        // 変更の比較とイベント発火は ApplyColor へ任せる（先に保存値を書き換えると変更を検出できない）
         ApplyColor(hex, raiseChanged: true);
     }
 
@@ -2051,6 +2047,9 @@ public sealed class ColorSelectorControl : Grid
             return;
         }
 
+        // ピッカーでの色の指定はテーマの色の選択を解く
+        _selectedThemeColor = null;
+
         // 変更のたびに記録すると多すぎるため、記録はピッカーを閉じたときの 1 回だけにする
         _pickerLogSession.RunSuppressed(() => ApplyColor(
             ColorString.ToArgbHex(color.ToDrawingColor()),
@@ -2098,6 +2097,12 @@ public sealed class ColorSelectorControl : Grid
             if (draggedRow is not null)
             {
                 draggedRow.Opacity = 1.0;
+            }
+
+            // 取り消しでセッションの並びは開始前へ戻るが、行の見た目も元の順へ戻す
+            if (IsSettingsOpen)
+            {
+                RefreshOpenList();
             }
         }
 

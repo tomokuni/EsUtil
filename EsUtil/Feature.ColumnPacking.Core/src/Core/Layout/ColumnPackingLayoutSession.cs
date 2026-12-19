@@ -4,7 +4,7 @@ namespace EsUtil.Feature.ColumnPacking.Core.Layout;
 /// <remarks>
 /// <b>UI は子要素の計測結果だけを渡す</b>: 幅の上限の決定（確定しないパスでは直前に確定した幅を使う）・
 /// 最適レイアウトの計算・結果（使用幅・最小の高さ・列数・列の区切り・項目の座標）の取得までを本クラスが行う。<br/>
-/// <b>項目が変わったら実体を作り直す</b>: 項目の寸法が前回と異なるときは新しい項目で作り直す
+/// <b>項目や設定が変わったら実体を作り直す</b>: 項目の寸法または余白・列数の上限が前回と異なるときは作り直す
 /// （UI は項目の変更通知で <see cref="Reset()"/> を呼ぶ必要がない）。
 /// </remarks>
 public sealed class ColumnPackingLayoutSession
@@ -14,6 +14,9 @@ public sealed class ColumnPackingLayoutSession
 
     /// <summary>直近の計算に使った項目の寸法（外から実体を渡した直後は <see langword="null"/>）。</summary>
     private (double Width, double Height)[]? _items;
+
+    /// <summary>直近の計算に使った余白と列数の上限（外から実体を渡した直後は <see langword="null"/>）。</summary>
+    private (double RowSpace, double ColumnSpace, int ColumnLimit)? _configuration;
 
     /// <summary>直前に確定した幅の上限（DIP。 0 は未確定）。</summary>
     /// <remarks>
@@ -37,6 +40,7 @@ public sealed class ColumnPackingLayoutSession
         {
             _layout = value;
             _items = null;
+            _configuration = null;
         }
     }
 
@@ -45,6 +49,7 @@ public sealed class ColumnPackingLayoutSession
     {
         _layout = null;
         _items = null;
+        _configuration = null;
     }
 
     /// <summary>幅の上限を決める（確定しないパスでは直前に確定した幅を使う）。</summary>
@@ -65,7 +70,7 @@ public sealed class ColumnPackingLayoutSession
     /// <remarks>
     /// <b>幅が確定しないパスでは 1 列として扱う</b>: 幅の上限が 0 以下のときは列数の制約が無いものとして
     /// <see cref="ColumnPacker.SolveSingleColumnLayout"/> を使う。<br/>
-    /// <b>項目が変わったら実体を作り直す</b>: 項目の寸法が前回と異なるときは新しい項目で作り直す。
+    /// <b>項目や設定が変わったら実体を作り直す</b>: 項目の寸法または余白・列数の上限が前回と異なるときは作り直す。
     /// </remarks>
     public ColumnPackingLayoutResult Solve(
         ReadOnlySpan<(double Width, double Height)> items,
@@ -80,15 +85,19 @@ public sealed class ColumnPackingLayoutSession
             throw new ArgumentException("項目が空です。", nameof(items));
         }
 
-        if (_layout is null || (_items is { } known && !Match(known, items)))
+        var configuration = (rowSpace, columnSpace, columnLimit);
+        if (_layout is null
+            || (_items is { } known && (!Match(known, items) || _configuration != configuration)))
         {
             _items = items.ToArray();
+            _configuration = configuration;
             _layout = new ColumnPacker(_items, (rowSpace, columnSpace), columnLimit);
         }
         else if (_items is null)
         {
-            // 外から渡された実体をそのまま使う（次の計算から項目を照合する）
+            // 外から渡された実体をそのまま使う（次の計算から項目と設定を照合する）
             _items = items.ToArray();
+            _configuration = configuration;
         }
 
         _layout.CurrentMethod = method;

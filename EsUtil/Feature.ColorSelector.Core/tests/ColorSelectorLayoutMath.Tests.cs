@@ -34,6 +34,19 @@ public class ColorSelectorLayoutMathTests
     }
 
     [Fact]
+    internal void ResolveTabColumnWidths_余白だけで幅が埋まる場合も幅を負にしない()
+    {
+        var tabs = (ColorSelectorTabSpec[])[
+            new("代表", "representative", 0, []),
+            new("色名", "named", 0, []),
+        ];
+
+        var widths = ColorSelectorLayoutMath.ResolveTabColumnWidths(tabs, 4, minimumTabWidth: 56, tabSpacing: 4);
+
+        Assert.All(widths, width => Assert.Equal(0, width));
+    }
+
+    [Fact]
     internal void ResolvePopupWidth_格子_8_列分を下限にする()
     {
         var tabs = (ColorSelectorTabSpec[])[];

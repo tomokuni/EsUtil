@@ -45,6 +45,29 @@ public class ColumnPackingLayoutSessionTests
         Assert.Equal(250, session.ResolveWidthLimit(0));
     }
 
+    /// <summary>項目が同じでも余白や列数の上限が変わったら配置を作り直すことを検証する。</summary>
+    [Fact]
+    internal void 余白や列数の上限が変わったら配置を作り直す()
+    {
+        var session = new ColumnPackingLayoutSession();
+        var items = new (double Width, double Height)[] { (100, 40), (100, 40), (100, 40), (100, 40) };
+
+        var first = session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);
+        Assert.Equal(2, first.ColumnCount);
+
+        var limited = session.Solve(items, 250, 8, 8, 1, Method.BinarySearch);
+        Assert.Equal(1, limited.ColumnCount);
+        Assert.True(limited.Changed);
+
+        var rowSpaced = session.Solve(items, 250, 32, 8, 10, Method.BinarySearch);
+        Assert.Equal(2, rowSpaced.ColumnCount);
+        Assert.True(rowSpaced.MinHeight > first.MinHeight);
+
+        var columnSpaced = session.Solve(items, 250, 8, 30, 10, Method.BinarySearch);
+        Assert.Equal(2, columnSpaced.ColumnCount);
+        Assert.True(columnSpaced.ItemLayouts.Max(layout => layout.X) > first.ItemLayouts.Max(layout => layout.X));
+    }
+
     /// <summary>同じ結果の繰り返しは変化として返さず、破棄後は結果が無くなることを検証する。</summary>
     [Fact]
     internal void 同じ結果は変化とみなさず破棄すると結果が消える()

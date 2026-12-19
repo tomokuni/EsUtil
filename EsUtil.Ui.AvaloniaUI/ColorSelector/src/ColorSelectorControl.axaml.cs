@@ -586,6 +586,9 @@ public sealed partial class ColorSelectorControl : UserControl
     /// </remarks>
     private void OnComboPointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        // 前回押したままコンボボックスの外で離された場合の状態を引き継がない
+        _togglePressed = false;
+
         var point = e.GetCurrentPoint(_combo);
         if (!point.Properties.IsLeftButtonPressed
             || point.Position.X < _combo.Bounds.Width - ToggleAreaWidth)
@@ -1695,6 +1698,12 @@ public sealed partial class ColorSelectorControl : UserControl
 
                 session.Cancel();
                 row.Opacity = 1;
+
+                // 取り消しでセッションの並びは開始前へ戻るが、行の見た目も元の順へ戻す
+                if (_settingsOpen)
+                {
+                    RefreshOpenList();
+                }
             };
         }
 

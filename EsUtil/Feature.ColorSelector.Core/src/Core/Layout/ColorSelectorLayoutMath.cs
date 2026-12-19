@@ -119,10 +119,11 @@ public static class ColorSelectorLayoutMath
                 widths[i] += share;
             }
         }
-        else if (remaining < 0 && available > 0)
+        else if (remaining < 0)
         {
-            // 上限の幅に収まらないときは按分して詰める（はみ出すとタブが一覧の外へ描かれる）
-            var factor = available / total;
+            // 上限の幅に収まらないときは按分して詰める（はみ出すとタブが一覧の外へ描かれる）。
+            // 余白だけで幅が埋まる場合も幅を負にせず 0 へ詰める
+            var factor = Math.Max(0, available) / total;
             for (var i = 0; i < widths.Length; i++)
             {
                 widths[i] *= factor;
