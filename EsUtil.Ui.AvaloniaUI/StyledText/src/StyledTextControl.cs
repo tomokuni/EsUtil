@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using EsUtil.Feature.StyledText.Logging;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Ui.AvaloniaUI.Interop;
 
 namespace EsUtil.Ui.AvaloniaUI.StyledText;
 
@@ -60,7 +61,7 @@ public sealed partial class StyledTextControl : Control, Avalonia.Rendering.ICus
     /// 何も描いていない範囲を押しても本コントロールへ届かない（描いた文字の上でしか反応しない）。
     /// 範囲全体を押下の対象にして、本文の余白を押しても編集を始められるようにする。
     /// </remarks>
-    public bool HitTest(Point point)
+    bool Avalonia.Rendering.ICustomHitTest.HitTest(Point point)
         => IsVisible && IsHitTestVisible && new Rect(Bounds.Size).Contains(point);
     /// <summary>表示する本文。</summary>
     public static readonly StyledProperty<RichText> RichTextValueProperty =
@@ -400,7 +401,7 @@ public sealed partial class StyledTextControl : Control, Avalonia.Rendering.ICus
         {
             context.FillRectangle(
                 RichTextPainter.ToBrush(TextEditorAppearance.SelectionColor),
-                new Rect(rect.X, rect.Y, rect.Width, rect.Height));
+                rect.ToAvaloniaRect());
         }
 
         // **変換中はキャレットを変換中の文字列の末尾へ置く**: 末尾へ置かないと、変換中の文字が

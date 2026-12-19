@@ -22,6 +22,7 @@
 | `Editor` | 本文の値と編集の状態（`TextEditor`。 キャレット・選択・以降の入力へ効かせる書式を含む）。 ホストと共有できる |
 | `Logger` / `LogPrefix` | ログの出力先と接頭辞（定義はコアの `TextLogMessage`。 設定すると現在の設定値を 1 行記録する） |
 | `IsInputEnabled` | 入力を受け付けるか（既定は受け付ける）。 表示専用にする場合は `false`（ホストが入力とフォーカスを持つ場合） |
+| `HasInputFocus` | キーと IME の宛先が本コントロールにあるか（ホストがフォーカスを戻すかの判断に使う） |
 | `ShowFormatBarWhileEditing` | 編集中に書式バーを自動で表示するか（既定は `true`）。 ホストが独自にバーを出す場合は `false` |
 | `FormatBarItems` | 書式バーに出す項目の組み合わせ（既定はすべて表示）。 すべて非表示にするとバー自体を出さない |
 | `ShouldShowFormatBar` | いま書式バーを表示すべきか（編集中・自動表示が有効・1 文字以上を選択・出す項目がある） |
@@ -36,7 +37,7 @@
 - **本文の値と編集の状態は `EsUtil.Feature.StyledText.Core` の `TextEditor` が単一所有**します。 編集は新しい `RichText` を `RichTextValue` へ書き戻し、`RichTextChanged` を発生させます。
 - **編集器を 2 つ持たない**ため、ホストが本文と状態を持っている場合は `Editor` に同じ実体を設定します。
 - **書式バーは 1 文字以上を選んだときだけ出す**（自動表示が有効でも、適用先が決まらない間は出さない）。
-- **IME の入口（`CompositionStartIndex` / `IsComposing` / `GetCharRectInWindow` / `HandleTextCompositionStart` / `HandleTextCompositionUpdate` / `HandleTextCompositionEnd` / `HandleTextInput`）は MewUI のバックエンドが呼びます**（`ITextCompositionClient` / `ITextInputClient` の実装として公開する。 ホストは呼ばない）。
+- **IME の入口（`CompositionStartIndex` / `IsComposing` / `GetCharRectInWindow` / `HandleTextCompositionStart` / `HandleTextCompositionUpdate` / `HandleTextCompositionEnd` / `HandleTextInput`）は MewUI のバックエンドが呼びます**（`ITextCompositionClient` / `ITextInputClient` の明示的実装として持ち、公開メンバーには出さない。 ホストは呼ばない）。
 
 ## 2. 編集の API
 

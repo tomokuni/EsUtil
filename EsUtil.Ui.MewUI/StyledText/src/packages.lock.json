@@ -59,7 +59,15 @@
           "Aprillz.MewUI.Core": "[0.23.0, )",
           "EsUtil.Feature.ColorSelector.Core": "[0.13.3, )",
           "EsUtil.Platform.Core": "[0.13.3, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.13.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
+        }
+      },
+      "esutil.ui.mewui.interop": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Platform.Core": "[0.13.3, )"
         }
       },
       "Microsoft.Extensions.Logging.Abstractions": {

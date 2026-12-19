@@ -2,6 +2,7 @@ using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
+using EsUtil.Ui.MewUI.Interop;
 
 namespace EsUtil.Ui.MewUI.StyledText;
 
@@ -25,8 +26,8 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
     /// <summary>バーの入れ物（ウィンドウの中身。 枠と余白は外観が決める）。</summary>
     private readonly Border _root = new()
     {
-        Background = RichTextPainter.ToMewColor(s_appearance.Background),
-        BorderBrush = RichTextPainter.ToMewColor(s_appearance.Border),
+        Background = s_appearance.Background.ToMewUIColor(),
+        BorderBrush = s_appearance.Border.ToMewUIColor(),
         BorderThickness = s_appearance.BorderThickness,
         CornerRadius = s_appearance.CornerRadius,
     };
@@ -255,7 +256,7 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
     /// <b>バーのどこを掴んでも動かせる</b>: 移動の通知はウィンドウへ届くため（実測）、中身（ボタン・入力欄）の
     /// 上からでも動かせる。 要素ごとにハンドラーを繋ぐ必要がない。<br/>
     /// <b>押下では動かさない</b>: 動きが <see cref="DragThreshold"/> を超えた時点で初めて動かす。 動かさなければ
-    /// 従来どおり項目の操作になる（OS の移動の仕組みは押下を項目から取り上げるため、クリックにならない）。<br/>
+    /// 通常の項目の操作になる（OS の移動の仕組みは押下を項目から取り上げるため、クリックにならない）。<br/>
     /// <b>移動は OS の移動の仕組みに任せる</b>: 枠なしのウィンドウは移動のつまみを持たないため
     /// <see cref="Window.DragMove"/> を使う（MewUI の案内どおり）。 要素へ届く移動の通知で動かすと、
     /// ウィンドウが動いた分だけ基準も動き、移動量が増幅される（実測）。

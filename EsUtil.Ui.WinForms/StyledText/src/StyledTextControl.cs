@@ -460,6 +460,14 @@ public sealed class StyledTextControl : Control
         }
     }
 
+    /// <summary>キーと IME の宛先が本コントロールにあるかどうかを取得する。</summary>
+    /// <value>本コントロールにフォーカスがある場合は <see langword="true"/>。</value>
+    /// <remarks>
+    /// 編集中のフォーカスが別の要素（WinUI 3 版の IME の受け口など）へ移る UI でも、
+    /// ホストが同じ判断（フォーカスを戻すかどうか）に使える入口である。
+    /// </remarks>
+    public bool HasInputFocus => Focused;
+
     /// <summary>キャレットの位置（文字数）を取得する。</summary>
     public int CaretIndex => _editor.CaretIndex;
 
@@ -819,7 +827,7 @@ public sealed class StyledTextControl : Control
     /// <remarks>
     /// <b>上書きが要る</b>: WinForms は矢印キー・Home・End をダイアログ キーとして扱うため、
     /// 上書きしないと押した時点でフォーカスが隣のコントロールへ移り、以降の文字入力が本文へ届かない
-    /// （実測）。 編集中だけ本文のキーとして受け取る（編集していないときは従来どおりフォーカス移動）。
+    /// （実測）。 編集中だけ本文のキーとして受け取る（編集していないときはフォーカス移動）。
     /// </remarks>
     protected override bool IsInputKey(Keys keyData)
     {

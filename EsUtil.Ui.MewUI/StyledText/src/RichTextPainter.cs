@@ -1,8 +1,8 @@
 using Aprillz.MewUI;
 using Aprillz.MewUI.Rendering;
 using Aprillz.MewUI.Text;
-using DrawingColor = System.Drawing.Color;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Ui.MewUI.Interop;
 
 namespace EsUtil.Ui.MewUI.StyledText;
 
@@ -61,7 +61,7 @@ internal static class RichTextPainter
             var top = baseline - layout.Lines[0].Baseline;
             if (layout.MeasuredSize.Width > 0)
             {
-                var options = new TextDrawOptions { Foreground = ToMewColor(segment.Style.Color) };
+                var options = new TextDrawOptions { Foreground = segment.Style.Color.ToMewUIColor() };
                 context.Text.Draw(layout, new Point(segment.Bounds.X, top), in options);
             }
 
@@ -88,11 +88,6 @@ internal static class RichTextPainter
             },
         });
 
-    /// <summary>色を MewUI の色へ変換する。</summary>
-    /// <param name="color">色。</param>
-    /// <returns>MewUI の色。</returns>
-    internal static Color ToMewColor(DrawingColor color) => new(color.A, color.R, color.G, color.B);
-
     /// <summary>下線・取り消し線を描く。</summary>
     /// <param name="context">描画先。</param>
     /// <param name="segment">区間。</param>
@@ -107,7 +102,7 @@ internal static class RichTextPainter
         }
 
         var thickness = Math.Max(1.0, segment.Style.FontSize * TextDrawingAppearance.DecorationThicknessRatio);
-        var color = ToMewColor(segment.Style.Color);
+        var color = segment.Style.Color.ToMewUIColor();
         var left = segment.Bounds.X;
         var right = segment.Bounds.X + layout.MeasuredSize.Width;
         var height = layout.MeasuredSize.Height;

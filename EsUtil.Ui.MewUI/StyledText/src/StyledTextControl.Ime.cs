@@ -21,11 +21,11 @@ public sealed partial class StyledTextControl : ITextCompositionClient, ITextInp
 
     /// <summary>変換中の文字列の先頭の位置（文字数）を取得する。</summary>
     /// <value>変換中でなければキャレットの位置。</value>
-    public int CompositionStartIndex => _compositionStart;
+    int ITextCompositionClient.CompositionStartIndex => _compositionStart;
 
     /// <summary>IME が変換中かどうかを取得する。</summary>
     /// <value>変換中の文字列を持っている場合は <see langword="true"/>。</value>
-    public bool IsComposing => PreeditText.Length > 0;
+    bool ITextCompositionClient.IsComposing => PreeditText.Length > 0;
 
     /// <summary>指定した位置の文字の矩形（ウィンドウ座標）を取得する。</summary>
     /// <param name="charIndex">文字位置（文字数）。</param>
@@ -34,7 +34,7 @@ public sealed partial class StyledTextControl : ITextCompositionClient, ITextInp
     /// <b>ウィンドウ座標で答える</b>: MewUI の <c>Bounds</c> はウィンドウ基準であるため、
     /// ローカル DIP の左上へ <c>Bounds</c> の左上を足します。 変換候補はこの矩形の下へ出ます。
     /// </remarks>
-    public Rect GetCharRectInWindow(int charIndex)
+    Rect ITextCompositionClient.GetCharRectInWindow(int charIndex)
     {
         if (!IsEditing || ResolveLineIndex() is not { } index
             || index.ResolveCaret(charIndex, MeasureText) is not { } caret)
@@ -51,7 +51,7 @@ public sealed partial class StyledTextControl : ITextCompositionClient, ITextInp
     }
 
     /// <inheritdoc/>
-    public void HandleTextCompositionStart(TextCompositionEventArgs e)
+    void ITextCompositionClient.HandleTextCompositionStart(TextCompositionEventArgs e)
     {
         if (!IsEditing || !IsFocused)
         {
@@ -65,7 +65,7 @@ public sealed partial class StyledTextControl : ITextCompositionClient, ITextInp
     }
 
     /// <inheritdoc/>
-    public void HandleTextCompositionUpdate(TextCompositionEventArgs e)
+    void ITextCompositionClient.HandleTextCompositionUpdate(TextCompositionEventArgs e)
     {
         if (!IsEditing || !IsFocused)
         {
@@ -77,7 +77,7 @@ public sealed partial class StyledTextControl : ITextCompositionClient, ITextInp
     }
 
     /// <inheritdoc/>
-    public void HandleTextCompositionEnd(TextCompositionEventArgs e)
+    void ITextCompositionClient.HandleTextCompositionEnd(TextCompositionEventArgs e)
     {
         if (!IsEditing || !IsFocused)
         {
@@ -99,7 +99,7 @@ public sealed partial class StyledTextControl : ITextCompositionClient, ITextInp
     }
 
     /// <inheritdoc/>
-    public void HandleTextInput(TextInputEventArgs e)
+    void ITextInputClient.HandleTextInput(TextInputEventArgs e)
     {
         if (!IsEditing || !IsFocused || string.IsNullOrEmpty(e.Text))
         {

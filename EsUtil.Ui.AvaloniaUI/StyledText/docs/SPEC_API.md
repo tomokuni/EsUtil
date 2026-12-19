@@ -30,6 +30,7 @@
 | `IsFormatBarOpen` | ポップアップで表示中か（`Custom` のときは常に `false`） |
 | `PreeditText` | IME の変換中の文字列（本文へは入れず、キャレットの位置へ描く） |
 | `IsInputEnabled` | 入力を受け付けるか（既定は受け付ける）。 表示専用にする場合は `false`（ホストが入力とフォーカスを持つ場合） |
+| `HasInputFocus` | キーと IME の宛先が本コントロールにあるか（ホストがフォーカスを戻すかの判断に使う） |
 | `RichTextChanged` / `SelectionChanged` / `EditingChanged` | 本文・選択範囲・編集の開始と終了の通知 |
 
 - **座標は元画像ピクセル**です。 `SourceToClientScaling` を掛けて DIP へ写します。

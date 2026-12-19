@@ -1,5 +1,6 @@
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
+using EsUtil.Ui.WinForms.Interop;
 
 namespace EsUtil.Ui.WinForms.StyledText;
 
@@ -11,7 +12,7 @@ namespace EsUtil.Ui.WinForms.StyledText;
 /// （<see cref="StyledTextControl.ShouldShowFormatBar"/>）を使う。<br/>
 /// <b>バーのどこを掴んでも動かせる</b>: 余白だけでなく、ボタンや入力欄の上からでも動かせる。 ただし
 /// <b>動かしたときはクリックと見なさない</b>（<see cref="DragThreshold"/> を超えて動いた時点で押下を
-/// 部品から取り上げる）。 動かさなければ従来どおり部品の操作になる。<br/>
+/// 部品から取り上げる）。 動かさなければ通常の部品の操作になる。<br/>
 /// <b>ウィンドウの中身は 1 度だけ決める</b>: バーは項目の変更で作り直されるため、そのたびに
 /// ウィンドウの中身を差し替えると要素の付け替えが重なって「既に親がある」で落ちる。 中身は変わらない根
 /// （<see cref="Panel"/>）を 1 度だけ載せ、根の子だけを差し替える。<br/>
@@ -88,7 +89,7 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         var position = _manualPosition is { } manual
             ? FloatingPanelPlacement.Clamp(manual, panelSize.Width, panelSize.Height, available)
             : FloatingPanelPlacement.ResolveOutside(
-                ToEsRect(owner.SelectionBounds), panelSize, available, FloatingPanelPlacement.FormatBarGap);
+                owner.SelectionBounds.ToEsRect(), panelSize, available, FloatingPanelPlacement.FormatBarGap);
 
         window.Location = new Point(
             origin.X + (int)Math.Round(position.X),
@@ -339,8 +340,4 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         return new EsSize(Math.Max(1, width), Math.Max(1, height));
     }
 
-    /// <summary>WinForms の矩形を本層の矩形へ写す。</summary>
-    /// <param name="rect">WinForms の矩形。</param>
-    /// <returns>本層の矩形。</returns>
-    private static EsRect ToEsRect(RectangleF rect) => new(rect.X, rect.Y, rect.Width, rect.Height);
 }

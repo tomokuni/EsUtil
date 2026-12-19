@@ -22,6 +22,7 @@
 | `Editor` | 本文の値と編集の状態（`TextEditor`。 キャレット・選択・以降の入力へ効かせる書式を含む）。 ホストと共有できる |
 | `Logger` / `LogPrefix` | ログの出力先と接頭辞（定義はコアの `TextLogMessage`。 設定すると現在の設定値を 1 行記録する） |
 | `IsInputEnabled` | 入力を受け付けるか（既定は受け付ける）。 表示専用にする場合は `false`（ホストが入力とフォーカスを持つ場合） |
+| `HasInputFocus` | キーと IME の宛先が本コントロールにあるか（ホストがフォーカスを戻すかの判断に使う） |
 | `ShowFormatBarWhileEditing` | 編集中に書式バーを自動で表示するか（既定は `true`）。 ホストが独自にバーを出す場合は `false` |
 | `FormatBarItems` | 書式バーに出す項目の組み合わせ（既定はすべて表示）。 すべて非表示にするとバー自体を出さない |
 | `ShouldShowFormatBar` | いま書式バーを表示すべきか（編集中・自動表示が有効・1 文字以上を選択・出す項目がある） |
@@ -77,7 +78,7 @@
 | `SetKeyHandler(forward)` / `SetFocusRequest(request)` | バーがフォーカスを持つ間のキー転送と、操作後に本文へフォーカスを戻す処理（**4 つの UI 版で同じ挙動**。 バー内の入力欄では転送しない） |
 | `ITextFormatBarContext`（計算層） | バーが書式を読み書きする相手（`SelectedTextStyle` / `SelectedTextMatches` / `TransformStyle` / `ApplyStyle` / `HasSelection`）。 ホストが自分の編集状態へつなぐ |
 | `StyledTextFormatBarContext` | `StyledTextControl` をバーの相手にする既定の接続（ホストはバーを作るときにこれを渡すだけでよい） |
-| `StyledTextFormatBarOptions` | フォントの一覧・色の入力を作る処理（`CreateColorInput`）・色の表記・出す項目（`Items`。 非表示の項目は詰めて並べる） |
+| `StyledTextFormatBarOptions` | フォントの一覧・色の入力を作る処理（`CreateColorInput`）・色の表記・出す項目（`Items`。 非表示の項目は詰めて並べる）。 **WinForms には色選択コントロールが無いため**、`CreateColorInput` は `Func<Color, Action<Color>, Button>`（他の 3 UI 版は `ColorSelectorControl` を返す） |
 
 **差し替えの入口**: ホストは `IStyledTextFormatBarFactory` を実装し、`IStyledTextFormatBar`（`View` / `RefreshState` / `TextFormat` / キーとフォーカスの設定）を返します。 既定は `StyledTextFormatBarFactory`（組み込みのバー）です。 差し替えはバーを出す前に行います（表示中の入れ替えは位置と操作の対象が食い違うため）。
 

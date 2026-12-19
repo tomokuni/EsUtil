@@ -93,6 +93,14 @@ public sealed partial class StyledTextControl
     /// </remarks>
     public bool IsInputEnabled { get; set; } = true;
 
+    /// <summary>キーと IME の宛先が本コントロールにあるかどうかを取得する。</summary>
+    /// <value>本コントロールにフォーカスがある場合は <see langword="true"/>。</value>
+    /// <remarks>
+    /// 編集中のフォーカスが別の要素（WinUI 3 版の IME の受け口など）へ移る UI でも、
+    /// ホストが同じ判断（フォーカスを戻すかどうか）に使える入口である。
+    /// </remarks>
+    public bool HasInputFocus => IsFocused;
+
     /// <summary>編集中に書式バーを自動で表示するかどうかを取得または設定する。</summary>
     /// <value>自動で表示する場合は <see langword="true"/>（既定）。 ホストが独自にバーを出す場合は <see langword="false"/>。</value>
     /// <remarks>

@@ -4,6 +4,7 @@ using Aprillz.MewUI.Rendering;
 using EsUtil.Feature.StyledText.Logging;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Native.Win;
+using EsUtil.Ui.MewUI.Interop;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -397,6 +398,14 @@ public sealed partial class StyledTextControl : Panel
     /// </remarks>
     public bool IsInputEnabled { get; set; } = true;
 
+    /// <summary>キーと IME の宛先が本コントロールにあるかどうかを取得する。</summary>
+    /// <value>本コントロールにフォーカスがある場合は <see langword="true"/>。</value>
+    /// <remarks>
+    /// 編集中のフォーカスが別の要素（WinUI 3 版の IME の受け口など）へ移る UI でも、
+    /// ホストが同じ判断（フォーカスを戻すかどうか）に使える入口である。
+    /// </remarks>
+    public bool HasInputFocus => IsFocused;
+
     /// <summary>キャレットの位置（文字数）を取得する。</summary>
     public int CaretIndex => _editor.CaretIndex;
 
@@ -671,8 +680,8 @@ public sealed partial class StyledTextControl : Panel
             {
                 var color = TextEditorAppearance.SelectionColor;
                 context.FillRectangle(
-                    new Rect(rect.X, rect.Y, rect.Width, rect.Height),
-                    RichTextPainter.ToMewColor(color));
+                    rect.ToMewUIRect(),
+                    color.ToMewUIColor());
             }
 
             // **変換中はキャレットを変換中の文字列の末尾へ置く**
@@ -684,7 +693,7 @@ public sealed partial class StyledTextControl : Panel
             var thickness = TextEditorAppearance.CaretThicknessDip / scale;
             context.FillRectangle(
                 new Rect(caret.X, caret.Y, thickness, caret.Height),
-                RichTextPainter.ToMewColor(TextEditorAppearance.CaretColor));
+                TextEditorAppearance.CaretColor.ToMewUIColor());
         }
         finally
         {
