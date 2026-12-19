@@ -312,8 +312,9 @@ public sealed class TextRecognitionControlTests
         overlay.Measure(new Size(100, 60));
         overlay.Arrange(new Rect(0, 0, 100, 60));
 
-        Assert.True(overlay.HitTest(new Point(50, 30)));
-        Assert.False(overlay.HitTest(new Point(-1, 30)));
+        var hitTest = (Avalonia.Rendering.ICustomHitTest)overlay;
+        Assert.True(hitTest.HitTest(new Point(50, 30)));
+        Assert.False(hitTest.HitTest(new Point(-1, 30)));
     }
 
     /// <summary>画素を 1 つ読む（BGRA の並び）。</summary>

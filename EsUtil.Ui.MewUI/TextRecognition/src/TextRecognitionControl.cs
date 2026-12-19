@@ -8,6 +8,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
 using EsUtil.Ui.MewUI.Interop;
+using EsUtil.Ui.MewUI.TextRecognition.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -120,6 +121,9 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         set
         {
             _logPrefix = value;
+            TextRecognitionLogMessage.Prefix = string.IsNullOrWhiteSpace(value)
+                ? TextRecognitionLogMessage.DefaultPrefix
+                : value;
             if (_core is not null)
             {
                 _core.LogPrefix = value;
@@ -273,6 +277,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
     /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
+    /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
     public Task<bool> CopySelectedTextAsync()
     {
         if (!HasSelection)
@@ -281,14 +286,25 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
 
         var text = GetText();
-        if (string.IsNullOrEmpty(text)
-            || !Application.IsRunning
-            || Application.Current.PlatformServices.Clipboard is not { } clipboard)
+        if (string.IsNullOrEmpty(text))
         {
             return Task.FromResult(false);
         }
 
-        return Task.FromResult(clipboard.TrySetText(text));
+        if (!Application.IsRunning
+            || Application.Current.PlatformServices.Clipboard is not { } clipboard)
+        {
+            _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardUnavailableReason);
+            return Task.FromResult(false);
+        }
+
+        if (!clipboard.TrySetText(text))
+        {
+            _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason);
+            return Task.FromResult(false);
+        }
+
+        return Task.FromResult(true);
     }
 
     /// <summary>すべてを選択する。</summary>

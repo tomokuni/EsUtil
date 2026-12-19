@@ -3,6 +3,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
 using EsUtil.Ui.WinUI3.Interop;
+using EsUtil.Ui.WinUI3.TextRecognition.Logging;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -121,6 +122,9 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         set
         {
             _logPrefix = value;
+            TextRecognitionLogMessage.Prefix = string.IsNullOrWhiteSpace(value)
+                ? TextRecognitionLogMessage.DefaultPrefix
+                : value;
             if (_core is not null)
             {
                 _core.LogPrefix = value;
@@ -278,6 +282,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
 
     /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
+    /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
     public Task<bool> CopySelectedTextAsync()
     {
         if (!HasSelection)
@@ -301,6 +306,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // クリップボードが使用中の場合はコピーできなかったと返す（例外は利用者向けの結果にしない）。
+            _log.LogCopyFailed(ex);
             return Task.FromResult(false);
         }
     }

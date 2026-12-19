@@ -7,6 +7,7 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
 using EsUtil.Ui.WinForms.Interop;
 using EsUtil.Ui.WinForms.Interop.Imaging;
+using EsUtil.Ui.WinForms.TextRecognition.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using DrawingBitmap = System.Drawing.Bitmap;
@@ -128,6 +129,9 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         set
         {
             _logPrefix = value;
+            TextRecognitionLogMessage.Prefix = string.IsNullOrWhiteSpace(value)
+                ? TextRecognitionLogMessage.DefaultPrefix
+                : value;
             if (_core is not null)
             {
                 _core.LogPrefix = value;
@@ -303,6 +307,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
     /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
+    /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
     public Task<bool> CopySelectedTextAsync()
     {
         if (!HasSelection)
@@ -321,9 +326,10 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             Clipboard.SetText(text);
             return Task.FromResult(true);
         }
-        catch (ExternalException)
+        catch (ExternalException ex)
         {
             // クリップボードが占有されている場合はコピーできなかったと利用者へ返す（利用者へ再試行を促せる）。
+            _log.LogCopyFailed(ex);
             return Task.FromResult(false);
         }
     }
@@ -458,12 +464,12 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         var radius = appearance.HighlightCornerRadius;
         foreach (var item in _plan.Lines)
         {
-            GdiFill.RoundRect(graphics, item.Bounds, radius, appearance.HighlightColor);
+            GdiFill.FillRoundRect(graphics, item.Bounds, radius, appearance.HighlightColor);
         }
 
         foreach (var rect in _plan.SelectionRects)
         {
-            GdiFill.Rect(graphics, rect, SystemColors.Highlight);
+            GdiFill.FillRect(graphics, rect, SystemColors.Highlight);
         }
 
         if (_plan.BorderThickness > 0)

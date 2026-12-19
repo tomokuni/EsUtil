@@ -249,7 +249,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
                      measurer,
                      appearance ?? TextRecognitionAppearance.Default))
         {
-            if (layout is null || !Contains(layout.TextRect, displayPoint))
+            if (layout is null || !layout.TextRect.Contains(displayPoint))
             {
                 continue;
             }
@@ -687,7 +687,7 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
                 continue;
             }
 
-            if (Contains(layout.TextRect, point))
+            if (layout.TextRect.Contains(point))
             {
                 return layout;
             }
@@ -850,12 +850,6 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
                 : (displayPoint.Y - imageDisplayRect.Y) * scaleY));
     }
 
-    /// <summary>位置が矩形の内側かを返す。</summary>
-    /// <param name="rect">判定する矩形。</param>
-    /// <param name="point">判定する位置。</param>
-    /// <returns>内側（辺を含む）の場合は <see langword="true"/>。</returns>
-    private static bool Contains(EsRect rect, EsPoint point)
-        => point.X >= rect.X && point.X <= rect.Right && point.Y >= rect.Y && point.Y <= rect.Bottom;
 
     /// <summary>矩形が表示に使える値かを返す。</summary>
     /// <param name="rect">判定する矩形。</param>

@@ -39,12 +39,12 @@
 | `Appearance` | `TextRecognitionAppearance` | `TextRecognitionAppearance.Default` | 認識ハイライト・テキスト・枠線・余白・角丸。 選択色はOSまたはUIの既定色。 |
 | `Plan` | `TextRecognitionDrawPlan` | `TextRecognitionDrawPlan.Empty` | 表示する計画（状態が変わると自動で更新される。 明示的な差し替えもできる）。 |
 | `Changed` | `event EventHandler` | - | 結果・選択・計画が変わったときに発生する。 |
-| `Logger` / `LogPrefix` | `ILogger` / `string?` | NullLogger / null（既定の接頭辞） | 認識の記録先と接頭辞。 コアへ同じ設定を伝える。 |
+| `Logger` / `LogPrefix` | `ILogger` / `string?` | NullLogger / null（既定の接頭辞） | 認識の記録先と接頭辞。 コアと本 UI 層のログ定義へ同じ設定を伝える。 |
 | `RecognizeAsync(cancellationToken)` | `Task<TextRecognitionDocument?>` | - | `Source` の画像を認識して表示する（`Source` か `Factory` が無い場合は `InvalidOperationException`）。 |
 | `TryLoadForImage(imagePath)` | `bool` | - | `<画像名>.ocr.json` を読み込む。 |
 | `SaveForImage(imagePath)` | `void` | - | `<画像名>.ocr.json` へ書き出す。 |
 | `GetText()` / `GetText(mode, clickPoint)` | `string` | - | 選択（無ければ全体）・指定した取り出し方の文字列。 |
-| `CopySelectedTextAsync()` | `Task<bool>` | - | 選択文字をクリップボードへコピーします。 選択ハイライト上の右クリックメニューの「コピー」と Ctrl+C は本メソッドへ委譲します。 選択が無い場合、またはクリップボードへ書けなかった場合は false を返します。 |
+| `CopySelectedTextAsync()` | `Task<bool>` | - | 選択文字をクリップボードへコピーします。 選択ハイライト上の右クリックメニューの「コピー」と Ctrl+C は本メソッドへ委譲します。 選択が無い場合、またはクリップボードへ書けなかった場合は false を返します（書けなかった場合は Warning で記録します）。 |
 | `BeginSelection` / `ExtendSelection` / `SelectWordAt` / `SelectAll` / `ClearSelection` | - | - | 選択の開始・拡大・語・全選択・解除。 |
 | `RefreshAvailability()` | `TextRecognitionAvailability` | - | エンジンの可用性を測り直す。 |
 | `Measure(text, fontSize)` | `TextRecognitionTextMetrics` | - | `ITextRecognitionTextMeasurer` の実装。 描画と同じ仕組みで文字の実寸と文字の境界の位置を測る。 |

@@ -18,7 +18,7 @@ internal static partial class TextRecognitionLogMessage
     internal static string Prefix { get; set; } = DefaultPrefix;
 
     /// <summary>文字の認識に成功したことを記録する（生成メソッド。 接頭辞は呼び出し側から受け取る）。</summary>
-    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[TextRecognition] 文字を認識しました (engine=…, lines=…, language=…, image=…x…)</c></remarks>
+    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[TextRecognition] 文字を認識しました: エンジン=… 行数=… 言語=… 画像=…x…</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞。</param>
     /// <param name="engineName">実際に認識したエンジンの名前。</param>
@@ -26,7 +26,7 @@ internal static partial class TextRecognitionLogMessage
     /// <param name="languageTag">実際に使われた言語のタグ。</param>
     /// <param name="width">元画像の幅（ピクセル）。</param>
     /// <param name="height">元画像の高さ（ピクセル）。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix:l} 文字を認識しました (engine={EngineName:l}, lines={LineCount}, language={LanguageTag:l}, image={Width}x{Height})")]
+    [LoggerMessage(LogLevel.Debug, "{Prefix:l} 文字を認識しました: エンジン={EngineName:l} 行数={LineCount} 言語={LanguageTag:l} 画像={Width}x{Height}")]
     private static partial void LogRecognizedCore(
         this ILogger logger, string prefix, string engineName, int lineCount, string languageTag, int width, int height);
 
@@ -42,13 +42,13 @@ internal static partial class TextRecognitionLogMessage
         => logger.LogRecognizedCore(Prefix, engineName, lineCount, languageTag, width, height);
 
     /// <summary>認識へ渡す画像を準備したことを記録する（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[TextRecognition] 認識用の画像を準備しました (scale=…, image=…x…)</c></remarks>
+    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[TextRecognition] 認識用の画像を準備しました: 倍率=… 画像=…x…</c></remarks>
     /// <param name="logger">ロガー。</param>
     /// <param name="prefix">接頭辞。</param>
     /// <param name="scale">元画像から認識用の画像への倍率。</param>
     /// <param name="width">認識用の画像の幅（ピクセル）。</param>
     /// <param name="height">認識用の画像の高さ（ピクセル）。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix:l} 認識用の画像を準備しました (scale={Scale}, image={Width}x{Height})")]
+    [LoggerMessage(LogLevel.Debug, "{Prefix:l} 認識用の画像を準備しました: 倍率={Scale} 画像={Width}x{Height}")]
     private static partial void LogPreparedCore(this ILogger logger, string prefix, double scale, int width, int height);
 
     /// <summary>認識へ渡す画像を準備したことを記録する。</summary>
@@ -82,14 +82,14 @@ internal static partial class TextRecognitionLogMessage
     internal static void LogNotRecognized(this ILogger logger) => logger.LogNotRecognizedCore(Prefix);
 
     /// <summary>文字認識に失敗したことを記録する（生成メソッド。 例外はスタックトレース込みで出る）。</summary>
-    /// <remarks>LogLevel: Error<br/>出力書式: <c>[TextRecognition] 文字認識に失敗しました (engine=…, image=…x…)</c></remarks>
+    /// <remarks>LogLevel: Error<br/>出力書式: <c>[TextRecognition] 文字認識に失敗しました: エンジン=… 画像=…x…</c></remarks>
     /// <param name="logger">ロガー。</param>
     /// <param name="prefix">接頭辞。</param>
     /// <param name="exception">捕捉した例外。</param>
     /// <param name="engineName">失敗したエンジンの名前。</param>
     /// <param name="width">元画像の幅（ピクセル）。</param>
     /// <param name="height">元画像の高さ（ピクセル）。</param>
-    [LoggerMessage(LogLevel.Error, "{Prefix:l} 文字認識に失敗しました (engine={EngineName:l}, image={Width}x{Height})")]
+    [LoggerMessage(LogLevel.Error, "{Prefix:l} 文字認識に失敗しました: エンジン={EngineName:l} 画像={Width}x{Height}")]
     private static partial void LogFailedCore(
         this ILogger logger, string prefix, Exception exception, string engineName, int width, int height);
 
@@ -104,11 +104,11 @@ internal static partial class TextRecognitionLogMessage
         => logger.LogFailedCore(Prefix, exception, engineName, width, height);
 
     /// <summary>エンジンが利用できずに飛ばしたことを記録する（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[TextRecognition] エンジンを飛ばしました (engine=…)</c></remarks>
+    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[TextRecognition] エンジンを飛ばしました: エンジン=…</c></remarks>
     /// <param name="logger">ロガー。</param>
     /// <param name="prefix">接頭辞。</param>
     /// <param name="engineId">飛ばしたエンジンの識別子。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix:l} エンジンを飛ばしました (engine={EngineId:l})")]
+    [LoggerMessage(LogLevel.Debug, "{Prefix:l} エンジンを飛ばしました: エンジン={EngineId:l}")]
     private static partial void LogEngineSkippedCore(this ILogger logger, string prefix, string engineId);
 
     /// <summary>エンジンが利用できずに飛ばしたことを記録する。</summary>
@@ -118,12 +118,12 @@ internal static partial class TextRecognitionLogMessage
         => logger.LogEngineSkippedCore(Prefix, engineId);
 
     /// <summary>エンジンを利用できないことを記録する（生成メソッド。 初回の判定時だけ出す）。</summary>
-    /// <remarks>LogLevel: Information<br/>出力書式: <c>[TextRecognition] エンジンを利用できません (engine=…, reason=…)</c></remarks>
+    /// <remarks>LogLevel: Information<br/>出力書式: <c>[TextRecognition] エンジンを利用できません: エンジン=… 理由=…</c></remarks>
     /// <param name="logger">ロガー。</param>
     /// <param name="prefix">接頭辞。</param>
     /// <param name="engineId">利用できないエンジンの識別子。</param>
     /// <param name="reason">利用できない理由。</param>
-    [LoggerMessage(LogLevel.Information, "{Prefix:l} エンジンを利用できません (engine={EngineId:l}, reason={Reason:l})")]
+    [LoggerMessage(LogLevel.Information, "{Prefix:l} エンジンを利用できません: エンジン={EngineId:l} 理由={Reason:l}")]
     private static partial void LogEngineUnavailableCore(
         this ILogger logger, string prefix, string engineId, string reason);
 
@@ -135,11 +135,11 @@ internal static partial class TextRecognitionLogMessage
         => logger.LogEngineUnavailableCore(Prefix, engineId, reason);
 
     /// <summary>エンジンで文字が取れずに次へ進んだことを記録する（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[TextRecognition] エンジンの結果に文字がありません (engine=…)</c></remarks>
+    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[TextRecognition] エンジンの結果に文字がありません: エンジン=…</c></remarks>
     /// <param name="logger">ロガー。</param>
     /// <param name="prefix">接頭辞。</param>
     /// <param name="engineId">文字が取れなかったエンジンの識別子。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix:l} エンジンの結果に文字がありません (engine={EngineId:l})")]
+    [LoggerMessage(LogLevel.Debug, "{Prefix:l} エンジンの結果に文字がありません: エンジン={EngineId:l}")]
     private static partial void LogEngineNoTextCore(this ILogger logger, string prefix, string engineId);
 
     /// <summary>エンジンで文字が取れずに次へ進んだことを記録する。</summary>
@@ -149,12 +149,12 @@ internal static partial class TextRecognitionLogMessage
         => logger.LogEngineNoTextCore(Prefix, engineId);
 
     /// <summary>エンジンが失敗して次へ進んだことを記録する（生成メソッド。 例外はスタックトレース込みで出る）。</summary>
-    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[TextRecognition] エンジンで認識できませんでした (engine=…)</c></remarks>
+    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[TextRecognition] エンジンで認識できませんでした: エンジン=…</c></remarks>
     /// <param name="logger">ロガー。</param>
     /// <param name="prefix">接頭辞。</param>
     /// <param name="exception">捕捉した例外。</param>
     /// <param name="engineId">失敗したエンジンの識別子。</param>
-    [LoggerMessage(LogLevel.Warning, "{Prefix:l} エンジンで認識できませんでした (engine={EngineId:l})")]
+    [LoggerMessage(LogLevel.Warning, "{Prefix:l} エンジンで認識できませんでした: エンジン={EngineId:l}")]
     private static partial void LogEngineFailedCore(this ILogger logger, string prefix, Exception exception, string engineId);
 
     /// <summary>エンジンが失敗して次へ進んだことを記録する。</summary>

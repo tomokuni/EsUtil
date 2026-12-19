@@ -238,7 +238,7 @@ internal static partial class OcrTextFormatter
         }
         catch (CultureNotFoundException)
         {
-            // 解決できない言語タグ（エンジンの返す値の異常）は左から右として扱う（記録は呼び出し側が行う）
+            // 解決できない言語タグ（エンジンの返す値の異常）は左から右として扱う
             return false;
         }
     }
@@ -435,9 +435,8 @@ internal static partial class OcrTextFormatter
     /// <returns>重なりの面積（重ならない場合は 0）。</returns>
     private static double IntersectionArea(EsRectInt left, EsRectInt right)
     {
-        var width = Math.Min(left.Right, right.Right) - Math.Max(left.X, right.X);
-        var height = Math.Min(left.Bottom, right.Bottom) - Math.Max(left.Y, right.Y);
-        return width > 0 && height > 0 ? (double)width * height : 0;
+        var area = left.Intersect(right);
+        return (double)area.Width * area.Height;
     }
 
     /// <summary>単語の境界（先頭・末尾の文字と、空白区切りの語かどうか）。</summary>

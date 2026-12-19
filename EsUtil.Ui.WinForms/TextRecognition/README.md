@@ -135,11 +135,11 @@ control.Plan = presenter.ResolveDrawPlan();
 | レベル | 記録する内容 |
 | --- | --- |
 | Error | 文字認識に失敗した |
-| Warning | 言語が無い・結果が得られない・エンジンで認識できない・結果を読み込めない |
+| Warning | 言語が無い・結果が得られない・エンジンで認識できない・結果を読み込めない・選択文字をコピーできない |
 | Information | エンジンを利用できない |
 | Debug | 認識した・認識用の画像を準備した・エンジンを飛ばした・結果に文字が無い |
 
-接頭辞は `LogPrefix` で設定します。 ログ基盤（出力先・レベルの制御）はホストが所有します。 定義はコア（`EsUtil.Feature.TextRecognition.Core` の `TextRecognitionLogMessage`）が単一所有します。
+接頭辞は `LogPrefix` で設定します。 ログ基盤（出力先・レベルの制御）はホストが所有します。 定義はコア（`EsUtil.Feature.TextRecognition.Core` の `TextRecognitionLogMessage`）と本 UI 層（`EsUtil.Ui.WinForms.TextRecognition` の `TextRecognitionLogMessage`。 選択文字のコピー失敗のみ）が持ちます。
 
 ## 9. 未対応
 

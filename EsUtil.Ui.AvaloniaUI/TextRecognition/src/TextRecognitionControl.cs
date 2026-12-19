@@ -11,6 +11,8 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
 using EsUtil.Ui.AvaloniaUI.Interop;
+using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
+using EsUtil.Ui.AvaloniaUI.TextRecognition.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using AvPen = Avalonia.Media.Pen;
@@ -122,6 +124,9 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         set
         {
             _logPrefix = value;
+            TextRecognitionLogMessage.Prefix = string.IsNullOrWhiteSpace(value)
+                ? TextRecognitionLogMessage.DefaultPrefix
+                : value;
             if (_core is not null)
             {
                 _core.LogPrefix = value;
@@ -284,6 +289,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
     /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
+    /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
     public async Task<bool> CopySelectedTextAsync()
     {
         if (!HasSelection)
@@ -292,9 +298,14 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
 
         var text = GetText();
-        if (string.IsNullOrEmpty(text)
-            || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
+        if (string.IsNullOrEmpty(text))
         {
+            return false;
+        }
+
+        if (TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard)
+        {
+            _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardUnavailableReason);
             return false;
         }
 
@@ -306,6 +317,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // クリップボードが使用中の場合はコピーできなかったと返す（例外は利用者向けの結果にしない）。
+            _log.LogCopyFailed(ex);
             return false;
         }
     }
@@ -479,10 +491,10 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     private void ApplyAppearance()
     {
         var appearance = _presentation.Appearance;
-        _lineBrush = new SolidColorBrush(appearance.HighlightColor.ToAvaloniaColor());
+        _lineBrush = SolidColorBrushCache.GetOrCreate(appearance.HighlightColor);
         _selectionBrush = ResolveSelectionBrush();
-        _textBrush = new SolidColorBrush(appearance.TextColor.ToAvaloniaColor());
-        _borderBrush = new SolidColorBrush(appearance.BorderColor.ToAvaloniaColor());
+        _textBrush = SolidColorBrushCache.GetOrCreate(appearance.TextColor);
+        _borderBrush = SolidColorBrushCache.GetOrCreate(appearance.BorderColor);
         InvalidateVisual();
     }
 
@@ -522,7 +534,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             return new SolidColorBrush(accent);
         }
 
-        return new SolidColorBrush(Color.FromArgb(0x99, 0x33, 0x99, 0xFF));
+        return SolidColorBrushCache.GetOrCreate(0x993399FFu);
     }
 
     /// <summary>外観からブラシを作り直す。</summary>
@@ -531,7 +543,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>透明な全面をヒットテストの対象にする。</summary>
     /// <param name="point">コントロール内の位置。</param>
     /// <returns>コントロールの矩形内の場合は <see langword="true"/>。</returns>
-    public bool HitTest(Point point)
+    bool Avalonia.Rendering.ICustomHitTest.HitTest(Point point)
         => IsVisible && IsHitTestVisible && new Rect(Bounds.Size).Contains(point);
 
     /// <summary>マウスの押下から文字の選択を始める。</summary>
