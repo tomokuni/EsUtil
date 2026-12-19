@@ -5,12 +5,6 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
-## 未リリース
-
-### 追加
-
-- **色選択コントロールのタブ設定を API から取得・設定できるようにしました**。 3 UI の `ColorSelectorControl.TabSettings`（`ColorSelectorTabSettings`）で、設定タブの表示・非表示と並び順の実効設定を取得し、表示・非表示と並び順を一括で設定できます。 設定は同じ `Tag` の共有設定へ書き込まれ、このコントロールに無いタブの設定は残します。 `ColorSelectorTabSettings.Empty` で表示と未設定の並びへ戻します。
-
 ## 0.14.0（2026-12-19）
 
 ### 破壊的な変更
@@ -47,6 +41,7 @@
 - **書式付きテキスト コントロールに `HasInputFocus` を追加しました**（AvaloniaUI / MewUI / WinForms。 WinUI 3 版には既にあります）。 キーと IME の宛先が本コントロールにあるかを取得でき、ホストがフォーカスを戻すかの判断に使えます。
 - **AvaloniaUI 版の `ThumbnailControl` に `ScrollChanged` イベントを追加しました**（他の UI 版と同じ `EventHandler`。 基底の `ScrollViewer.ScrollChanged` を隠して中継します）。
 - **MewUI 版の `MarqueeControl` に `IsPointerOver` を追加しました**（基底の `UIElement.IsMouseOver` を返します。 WinUI 3 / WinForms 版と同じ名前で読めます）。
+- **色選択コントロールのタブ設定を API から取得・設定できるようにしました**。 3 UI の `ColorSelectorControl.TabSettings`（`ColorSelectorTabSettings`）で、設定タブの表示・非表示と並び順の実効設定を取得し、表示・非表示と並び順を一括で設定できます。 設定は同じ `Tag` の共有設定へ書き込まれ、このコントロールに無いタブの設定は残します。 `ColorSelectorTabSettings.Empty` で表示と未設定の並びへ戻します。
 - **色選択のタブの表示・非表示と並び順を利用者が設定できるようにしました**（AvaloniaUI / MewUI / WinUI 3）。 タブの行の右端に歯車ボタンを置き、押すと設定タブが開きます。 設定タブでは各タブ（カスタム タブを含む）の表示・非表示をチェック ボックスで切り替え、行の左端のつまみのドラッグで並び順を変更でき、並び順は一覧のタブへ反映されます。 最後の色を選べるタブは非表示にできません（Picker だけになると一覧を開けず、設定タブへ戻れなくなるため）。 設定は同じ `Tag` を持つコントロールでは同じプロセス内で共有し、`Tag` が null の場合はインスタンス固有です（永続化しません）。 タブの構成は API でも指定できます。 基準の並び順は `TabOrder`（識別子は `ColorSelectorTabKeys`）、設定タブ（歯車ボタン）の表示は `ShowSettingsTab`、設定タブ内のドラッグ並べ替えの許可は `AllowTabReorder` です。 利用者が設定できるのは API が指定した範囲内で、利用者が並べ替えた並びは API の基準の並びより優先します。 `EsUtil.Feature.ColorSelector.Core` へ `ColorSelectorTabSettings` / `ColorSelectorTabSetting`、`ColorSelectorTabSettingsStore`、`ColorSelectorTabKeys`、`ColorSelectorMetrics.TabSettingsButtonWidth`、`ColorSelectorLayoutMath` の右端のボタン幅（`trailingWidth`）を追加しました。
 - **`EsUtil.Feature.ColorSelector.Core` を追加しました**。 一覧のタブ構成・表示テキスト・適用計画・レイアウト計算・テーマの色の共通カタログを単一所有し、AvaloniaUI / MewUI / WinUI 3 の色選択コントロールが共有します。
 - **失敗・フォールバックの記録を追加しました**。 `ThumbnailImageLoader.Load` に省略可能な `ILogger?` 引数を追加し、読み込み失敗を Warning で記録するようにしました（`EsUtil.Feature.Thumbnail.Core`）。 `EsUtil.Ui.WinUI3.Interop` の `Imaging.TextMeasure.Measure` / `MeasureWrapped` に近似へ切り替えた例外を受け取る `out` オーバーロードを追加し、`OverlayWindowPlacer.MoveClientArea` に枠を測れなかった例外を受け取る省略可能な `onFallback` を追加しました。 `AnnotationLogMessage.LogPositionFallback` を追加しました。
