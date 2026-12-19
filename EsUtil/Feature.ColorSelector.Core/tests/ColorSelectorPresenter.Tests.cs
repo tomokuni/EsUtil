@@ -93,6 +93,29 @@ public class ColorSelectorPresenterTests
     }
 
     [Fact]
+    internal void CreateTabs_空のカスタムタブが先にあっても重複する題名はArgumentExceptionを送出する()
+    {
+        var customTabs = new ColorSelectorCustomTab[]
+        {
+            new("枠線", []),
+            new("枠線", [new ColorSelectorCustomColor("枠線の赤", "#FFDC2626")]),
+        };
+
+        var exception = Assert.Throws<ArgumentException>(() => ColorSelectorPresenter.CreateTabs(
+            showCustomTabs: true,
+            showThemeColorTab: false,
+            showNamedColorTab: false,
+            showPickerTab: false,
+            items: [],
+            customTabs,
+            showRepresentativeTab: false,
+            representativeViewMode: ColorSelectorViewMode.List,
+            namedViewMode: ColorSelectorViewMode.List));
+
+        Assert.Equal("customTabs", exception.ParamName);
+    }
+
+    [Fact]
     internal void CreateTabs_行ごとのカスタムタブは空の行を除く()
     {
         var custom = new ColorSelectorCustomTab(

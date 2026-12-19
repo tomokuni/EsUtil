@@ -712,6 +712,11 @@ public static class ColorSelectorPresenter
             }
 
             string key = CustomKeyPrefix + custom.Title;
+            if (!seenKeys.Add(key))
+            {
+                throw new ArgumentException($"カスタム タブの題名が重複しています: {custom.Title}", nameof(customTabs));
+            }
+
             if (custom.Rows.Count > 0)
             {
                 var customRows = new List<IReadOnlyList<ColorSelectorItem>>();
@@ -734,11 +739,6 @@ public static class ColorSelectorPresenter
 
                 if (customRows.Count > 0)
                 {
-                    if (!seenKeys.Add(key))
-                    {
-                        throw new ArgumentException($"カスタム タブの題名が重複しています: {custom.Title}", nameof(customTabs));
-                    }
-
                     var flatItems = customRows.SelectMany(static row => row).ToList();
                     tabs.Add(new ColorSelectorTabSpec(
                         custom.Title,
@@ -762,11 +762,6 @@ public static class ColorSelectorPresenter
                 .ToList();
             if (entries.Count > 0)
             {
-                if (!seenKeys.Add(key))
-                {
-                    throw new ArgumentException($"カスタム タブの題名が重複しています: {custom.Title}", nameof(customTabs));
-                }
-
                 tabs.Add(new ColorSelectorTabSpec(custom.Title, key, custom.Columns, entries));
             }
         }
