@@ -20,6 +20,13 @@
 
 ### 変更
 
+- **各 UI コントロールに重複していた UI 非依存の処理を、機能アセンブリ（コア / 提示層）へ移しました**。 公開 API と挙動は変わりません。
+  - **注釈**: キーの割り当て（`AnnotationKeyPolicy`）、右クリックの振り分け（`AnnotationContextMenuPolicy`）、選択枠との選択状態の同期（`AnnotationMarqueeSelection`）、書式バーの接続（`AnnotationFormatBarContext`）、クリップボード操作のログ（`AnnotationClipboard`）、パネル種別ごとの外観の解決（`AnnotationPanelAppearance.Resolve`）を `EsUtil.Feature.Annotation.Core` へ追加し、4 UI は共通処理を呼ぶだけにしました。 矢印キーによる nudge 後に変更を確定する処理を全 UI でそろえました。
+  - **複数列の配置**: レイアウトの計算の呼び出し・幅の上限の保持・結果の取得・結果が変わったかの判定を `ColumnPackingLayoutSession` と `ColumnPackingLayoutResult`（`EsUtil.Feature.ColumnPacking.Core`）へ追加し、3 UI のパネルは子要素の計測結果を渡すだけにしました。 項目の寸法が変わったときは計算の実体を作り直します。
+  - **サムネイル一覧**: 項目を見える位置へスクロールする計算（`ThumbnailLayoutResult.ResolveScrollOffset`）とツールチップの文言（`ThumbnailToolTipText.Resolve`）を `EsUtil.Feature.Thumbnail.Core` へ追加しました。
+  - **ルーペ / マーキー**: 描画計画を 1 フレーム 1 回だけ解決するキャッシュを `LoupePresenter.ResolveDrawPlanCached` / `InvalidateDrawPlan` と `MarqueePresenter.ResolveDrawPlanCached` / `InvalidateDrawPlan` へ追加し、UI 層からキャッシュの保持を除きました。
+  - **色選択**: 共通のテーマの色と UI 固有のテーマの色をまとめて解決する `ColorSelectorThemeColors.ResolveColors` を追加し、3 UI から収集のループを除きました。
+  - **書式付きテキスト**: 書式バーの項目の組み合わせをログ用の文字列にする `TextFormatBarItemVisibility.ToLogText` を追加し、注釈と StyledText のログ整形を統一しました。
 - **色選択コントロールの重複したロジックを削除しました**。 AvaloniaUI / MewUI / WinUI 3 は、タブ構成・表示テキスト・適用計画・レイアウト計算を `EsUtil.Feature.ColorSelector.Core` へ委譲し、フレームワーク固有の入力・描画・テーマ解決だけを持ちます。 テーマの色の並びは `ColorSelectorThemeColors.CommonKeys` を共通の並びとして、UI 固有の色を後ろへ足します。
 - **色選択の一覧（ポップアップ／フライアウト）が親ウィンドウの外へはみ出して表示できるようにしました**。 AvaloniaUI は `FlyoutPresenter` の `MaxWidth` を外し（`FlyoutThemeMaxWidth` による上限を撤廃）、MewUI はオーナー ウィンドウのクライアント幅に合わせる上限（`PopupMaxWidth`）を撤廃、WinUI 3 は `Popup.ShouldConstrainToRootBounds = false` で専用のトップレベル HWND に表示するようにしました（はみ出す場合も位置を切り詰めません）。
 - **色選択のテストを拡充しました**。 `EsUtil.Feature.ColorSelector.Core` の単体テストでタブ・表示テキスト・レイアウト計算の境界値と例外を網羅し、WinUI 3 はポップアップの位置計算（はみ出し・反転）を単体テストで検証、AvaloniaUI は狭いウィンドウでの一覧幅とログ（一覧表示・色確定・ピッカー閉鎖）をヘッドレス UI テストで検証します。 親ウィンドウの外へのはみ出し表示は 3 UI の手動確認書にも項目を追加しました。
