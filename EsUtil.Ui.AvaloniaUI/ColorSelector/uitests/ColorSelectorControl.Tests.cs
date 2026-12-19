@@ -1397,6 +1397,34 @@ public class ColorSelectorControlTests
         Assert.DoesNotContain(unsharedA.CreateTabs(), tab => tab.Key == "named");
     }
 
+    /// <summary>API の <see cref="ColorSelectorControl.TabSettings"/> で表示・非表示と並び順を取得・設定できることを検証する。</summary>
+    [Fact]
+    internal void TabSettings_APIで取得と設定ができる()
+    {
+        var control = CreateControl();
+        control.ShowThemeColorTab = false;
+        control.CustomTabs = [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("赤", "#FFDC2626")])];
+
+        Assert.Equal(
+            ["custom:枠線", "representative", "named", "picker"],
+            control.TabSettings.Entries.Select(entry => entry.Key));
+
+        control.TabSettings = new ColorSelectorTabSettings(
+        [
+            new("picker", true),
+            new("named", false),
+            new("custom:枠線", true),
+        ]);
+
+        Assert.Equal(
+            ["picker", "custom:枠線", "representative"],
+            control.CreateTabs().Select(tab => tab.Key));
+        Assert.Equal(
+            ["picker", "named", "custom:枠線", "representative"],
+            control.TabSettings.Entries.Select(entry => entry.Key));
+        Assert.False(control.TabSettings.Entries.Single(entry => entry.Key == "named").IsVisible);
+    }
+
     /// <summary>API の <see cref="ColorSelectorControl.TabOrder"/> が基準の並び順になり、利用者の並びが優先されることを検証する。</summary>
     [Fact]
     internal void TabOrder_APIの並び順が基準になり利用者の並びが優先される()

@@ -164,6 +164,7 @@
 | `Normalize(tag, availableTabs, baselineOrder)` | 利用可能なタブへ当てはめた実効設定を返します。 |
 | `SetVisibility(tag, key, isVisible, availableTabs, baselineOrder)` | タブの表示・非表示を変えて生の設定へ適用し、変更結果を返します（設定が変わらない場合は `null`）。 |
 | `SetOrder(tag, orderedKeys, availableTabs, baselineOrder)` | タブの並び順を変えて生の設定へ適用し、変更結果を返します（設定・実効値が変わらない場合は `null`）。 |
+| `SetSettings(tag, settings, availableTabs, baselineOrder)` | タブの表示・非表示と並び順を丸ごと差し替えて生の設定へ適用し、変更結果を返します（生の設定が変わらない場合は `null`。 実効値が変わらない場合は `ShouldLog` が `false`）。 このコントロールに無いタブの設定は残します。 |
 | `Dispose()` | 共有設定の購読を解除します。 |
 
 ## 3. 契約（利用者が守る・受け取る値）

@@ -246,6 +246,56 @@ public class ColorSelectorTabSettingsTests
     }
 
     [Fact]
+    internal void WithSettings_利用可能なタブへ正規化し指定に無いタブは残す()
+    {
+        var settings = new ColorSelectorTabSettings([new("custom:他コントロール", false)]);
+        var replacement = new ColorSelectorTabSettings([new("picker", true), new("named", false)]);
+
+        var result = settings.WithSettings(replacement, AvailableTabs());
+
+        Assert.Equal(
+            ["picker", "named", "custom:枠線", "representative", "theme", "custom:他コントロール"],
+            result.Entries.Select(entry => entry.Key));
+        Assert.False(result.Entries.Single(entry => entry.Key == "named").IsVisible);
+        Assert.False(result.Entries.Single(entry => entry.Key == "custom:他コントロール").IsVisible);
+        Assert.True(result.Entries.Single(entry => entry.Key == "custom:枠線").IsVisible);
+    }
+
+    [Fact]
+    internal void WithSettings_Emptyで表示と未設定の並びへ戻す()
+    {
+        var settings = new ColorSelectorTabSettings([new("picker", false), new("named", false)])
+            .Normalize(AvailableTabs());
+
+        var result = settings.WithSettings(ColorSelectorTabSettings.Empty, AvailableTabs());
+
+        Assert.Equal(
+            ["custom:枠線", "representative", "named", "theme", "picker"],
+            result.Entries.Select(entry => entry.Key));
+        Assert.All(result.Entries, entry => Assert.True(entry.IsVisible));
+
+        // 並び順は未設定へ戻るため、API の基準の並び順が効く
+        Assert.Equal(
+            ["theme", "picker", "custom:枠線", "representative", "named"],
+            result.Normalize(AvailableTabs(), ["theme", "picker"]).Entries.Select(entry => entry.Key));
+    }
+
+    [Fact]
+    internal void WithSettings_変わらない指定は同じ設定を返す()
+    {
+        var settings = new ColorSelectorTabSettings([new("picker", true), new("named", false)]).Normalize(AvailableTabs());
+
+        Assert.Same(settings, settings.WithSettings(settings, AvailableTabs()));
+    }
+
+    [Fact]
+    internal void WithSettings_nullの引数は例外を送出する()
+    {
+        Assert.Throws<ArgumentNullException>(() => ColorSelectorTabSettings.Empty.WithSettings(null!, AvailableTabs()));
+        Assert.Throws<ArgumentNullException>(() => ColorSelectorTabSettings.Empty.WithSettings(ColorSelectorTabSettings.Empty, null!));
+    }
+
+    [Fact]
     internal void Apply_非表示を取り除き利用者の並びで返す()
     {
         var available = AvailableTabs();

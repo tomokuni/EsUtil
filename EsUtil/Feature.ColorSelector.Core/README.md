@@ -25,7 +25,7 @@
 ## 1. 概要
 
 - **タブの構成**: 表示の設定（タブの有無・表示モード・並び順・カスタム タブ）と、UI が解決したテーマの色から、一覧のタブ定義（`ColorSelectorTabSpec`）を作ります。
-- **タブの表示と並び順の利用者設定**: 各タブの表示・非表示と並び順を（`ColorSelectorTabSettings` / `ColorSelectorTabSetting`）として持ち、利用可能なタブ・API の基準の並び順へ合わせて正規化します（最後の色を選べるタブは非表示にできません）。
+- **タブの表示と並び順の利用者設定**: 各タブの表示・非表示と並び順を（`ColorSelectorTabSettings` / `ColorSelectorTabSetting`）として持ち、利用可能なタブ・API の基準の並び順へ合わせて正規化します（最後の色を選べるタブは非表示にできません）。 `ColorSelectorTabSettingsSession.SetSettings` は表示・非表示と並び順を丸ごと差し替えて共有設定へ適用します（このコントロールに無いタブの設定は残します）。
 - **`Tag` ごとの共有**: `ColorSelectorTabSettingsStore` が同じ `Tag`（同じプロセス内）のコントロールでタブの設定を共有します（`Tag` が null の場合は共有しません）。
 - **項目**: 代表色・色名・テーマの色・カスタム タブの色を、一覧の項目（`ColorSelectorItem`）へ変換します。
 - **表示テキスト**: 入力欄の色名表示は、表示中のタブ（利用者の表示・並び順の設定を当てはめた後のタブ）を左から順に探し、最初に一致した 1 つの色名だけを表示します（`ResolveDisplayName` / `FormatTabDisplayText`。 ツールチップは一致する複数の表示色名を列挙します）。
@@ -74,7 +74,7 @@ var tabs = ColorSelectorPresenter.CreateTabs(
 | `ColorSelectorMetrics` | 3 UI で共有する寸法の既定値 |
 | `ColorSelectorTabSpec` / `ColorSelectorItem` / `ColorSelectorCategory` | 一覧のタブと項目のデータ |
 | `ColorSelectorTabSettings` / `ColorSelectorTabSetting` | タブの表示・非表示と並び順の利用者設定（正規化・表示切替・並べ替え・表示するタブの抽出） |
-| `ColorSelectorTabSettingsSession` | コントロール 1 つ分のタブ設定（インスタンス固有の設定・共有設定の購読・変更の適用） |
+| `ColorSelectorTabSettingsSession` | コントロール 1 つ分のタブ設定（インスタンス固有の設定・共有設定の購読・変更の適用・一括差し替え） |
 | `ColorSelectorTabReorderSession` / `ColorSelectorTabReorderMove` | 設定タブの行のドラッグ並び替えの状態と移動結果 |
 | `ColorSelectorTabSettingsStore` | 同じ `Tag` のコントロールで共有する設定のストア（取得・設定・弱参照の購読・通知・消去） |
 | `ColorSelectorTabOptions` / `ColorSelectorViewModeChange` | タブを作る設定の束と表示モード切替の計画 |

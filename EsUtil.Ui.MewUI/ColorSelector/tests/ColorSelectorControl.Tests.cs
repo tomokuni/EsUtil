@@ -1154,6 +1154,98 @@ public class ColorSelectorControlTests
         Assert.Contains(control.CreateTabs(), tab => tab.Key == "named");
     }
 
+    /// <summary>API の <see cref="ColorSelectorControl.TabSettings"/> で表示・非表示と並び順を取得・設定できることを検証する。</summary>
+    [Fact]
+    internal void TabSettings_APIで取得と設定ができる()
+    {
+        var control = new ColorSelectorControl
+        {
+            ShowThemeColorTab = false,
+            CustomTabs = [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
+        };
+
+        Assert.Equal(
+            ["custom:枠線", "representative", "named", "picker"],
+            control.TabSettings.Entries.Select(entry => entry.Key));
+
+        control.TabSettings = new ColorSelectorTabSettings(
+        [
+            new("picker", true),
+            new("named", false),
+            new("custom:枠線", true),
+        ]);
+
+        Assert.Equal(
+            ["picker", "custom:枠線", "representative"],
+            control.CreateTabs().Select(tab => tab.Key));
+        Assert.Equal(
+            ["picker", "named", "custom:枠線", "representative"],
+            control.TabSettings.Entries.Select(entry => entry.Key));
+        Assert.False(control.TabSettings.Entries.Single(entry => entry.Key == "named").IsVisible);
+        Assert.Equal(
+            ["picker", "custom:枠線", "representative"],
+            control.Tabs.Select(tab => tab.Key));
+    }
+
+    /// <summary>API の <see cref="ColorSelectorControl.TabSettings"/> で設定した内容が同じ <c>Tag</c> のコントロールへ共有されることを検証する。</summary>
+    [Fact]
+    internal void TabSettings_APIで共有Tagの設定を共有する()
+    {
+        var tag = "ColorSelectorTest.TabSettings." + Guid.NewGuid();
+        var first = new ColorSelectorControl { Tag = tag, ShowThemeColorTab = false };
+        var second = new ColorSelectorControl { Tag = tag, ShowThemeColorTab = false };
+
+        first.TabSettings = new ColorSelectorTabSettings([new("picker", true), new("named", false)]);
+
+        Assert.Equal(["picker", "representative"], second.CreateTabs().Select(tab => tab.Key));
+        Assert.False(second.TabSettings.Entries.Single(entry => entry.Key == "named").IsVisible);
+    }
+
+    /// <summary>API の <see cref="ColorSelectorControl.TabSettings"/> へ <see cref="ColorSelectorTabSettings.Empty"/> を設定すると既定へ戻ることを検証する。</summary>
+    [Fact]
+    internal void TabSettings_APIでEmptyを設定すると既定へ戻る()
+    {
+        var control = new ColorSelectorControl
+        {
+            ShowThemeColorTab = false,
+            CustomTabs = [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
+            TabSettings = new ColorSelectorTabSettings([new("picker", true), new("named", false)]),
+        };
+
+        control.TabSettings = ColorSelectorTabSettings.Empty;
+
+        Assert.Equal(
+            ["custom:枠線", "representative", "named", "picker"],
+            control.CreateTabs().Select(tab => tab.Key));
+        Assert.All(control.TabSettings.Entries, entry => Assert.True(entry.IsVisible));
+    }
+
+    /// <summary>API の <see cref="ColorSelectorControl.TabSettings"/> の変更が設定の変更として記録されることを検証する。</summary>
+    [Fact]
+    internal void TabSettings_APIで変更が記録される()
+    {
+        var logger = new RecordingLogger();
+        var control = new ColorSelectorControl { Logger = logger, ShowThemeColorTab = false };
+        logger.Messages.Clear();
+        logger.Levels.Clear();
+
+        control.TabSettings = new ColorSelectorTabSettings([new("picker", true), new("named", false)]);
+
+        var message = Assert.Single(logger.Messages);
+        Assert.Contains("設定: TabSettings ", message, StringComparison.Ordinal);
+        Assert.Contains("named=非表示", message, StringComparison.Ordinal);
+        Assert.Equal(LogLevel.Information, Assert.Single(logger.Levels));
+    }
+
+    /// <summary>API の <see cref="ColorSelectorControl.TabSettings"/> へ null を設定すると例外を送出することを検証する。</summary>
+    [Fact]
+    internal void TabSettings_APIでnullはArgumentNullExceptionを送出する()
+    {
+        var control = new ColorSelectorControl();
+
+        Assert.Throws<ArgumentNullException>(() => control.TabSettings = null!);
+    }
+
     /// <summary>API の <see cref="ColorSelectorControl.TabOrder"/> が基準の並び順になり、利用者の並びが優先されることを検証する。</summary>
     [Fact]
     internal void TabOrder_APIの並び順が基準になり利用者の並びが優先される()

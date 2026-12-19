@@ -664,6 +664,35 @@ public sealed class ColorSelectorControl : Grid
         }
     }
 
+    /// <summary>一覧のタブの表示・非表示と並び順の実効設定を取得または設定する。</summary>
+    /// <value>利用可能なタブへ正規化した設定。 表示・非表示の両方を含み、並び順のまま並びます。</value>
+    /// <remarks>
+    /// <b>取得は実効値を返す</b>: 現在の利用可能なタブ・同じ <c>Tag</c> の共有設定・<see cref="TabOrder"/> の基準の並び順を当てはめた結果を返します。<br/>
+    /// <b>設定は共有設定へ書き込む</b>: このコントロールの利用可能なタブについて、指定した表示・非表示と並び順を適用し、同じ <c>Tag</c> の他のコントロールへ通知します（<c>Tag</c> が null の場合はインスタンス固有）。 このコントロールに無いタブの設定は残します。<see cref="ColorSelectorTabSettings.Empty"/> を設定すると表示へ戻し、並び順は <see cref="TabOrder"/> の基準（未指定なら既定）へ戻します。<br/>
+    /// <b>最後の色を選べるタブは隠せない</b>: すべての色を選べるタブを非表示にする指定は、最初の 1 つを表示へ戻します。<br/>
+    /// <b>API の範囲を超えない</b>: <see cref="ShowRepresentativeTab"/> などで表示しないタブや <see cref="CustomTabs"/> に無いタブは設定に含まれません。
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> が null の場合。</exception>
+    public ColorSelectorTabSettings TabSettings
+    {
+        get => ResolveTabSettings(CreateAvailableTabs());
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (_tabSettingsSession.SetSettings(Tag, value, CreateAvailableTabs(), _tabOrder) is not { } change)
+            {
+                return;
+            }
+
+            if (change.ShouldLog)
+            {
+                _log.LogSettingChanged("TabSettings", change.BeforeText!, change.AfterText!);
+            }
+
+            RefreshList();
+        }
+    }
+
     /// <summary>一覧のタブの行の右端に設定タブ（歯車ボタン）を表示するかどうかを取得または設定する。</summary>
     /// <value>表示する場合は true（既定）。</value>
     /// <remarks>false の場合は歯車ボタンを出さず、利用者は設定タブを開けない（タブの幅の計算からも歯車ボタンの幅を除く）。</remarks>
@@ -832,10 +861,6 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>設定タブの中身の入れ物を取得する（テストからの検証用）。</summary>
     /// <value>設定タブを表示する間だけ見える入れ物。</value>
     internal Grid SettingsPanel => _settingsPanel;
-
-    /// <summary>利用者のタブ設定を取得する（テストからの検証用）。</summary>
-    /// <value>表示・非表示と並び順の設定。</value>
-    internal ColorSelectorTabSettings TabSettings => _tabSettings;
 
     /// <summary>現在の一覧のタブを取得する（テストからの検証用）。</summary>
     /// <value><see cref="RefreshList"/> が作ったタブ（<see cref="CreateTabs"/> と同じ並び）。</value>

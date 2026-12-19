@@ -131,6 +131,37 @@ public sealed class ColorSelectorTabSettingsSession : IDisposable
         return new ColorSelectorTabSettingsChange(next, beforeText, afterText);
     }
 
+    /// <summary>タブの表示・非表示と並び順を丸ごと差し替えて生の設定へ適用する。</summary>
+    /// <param name="tag">共有のキー（コントロールの <c>Tag</c>）。</param>
+    /// <param name="settings">差し替える設定。</param>
+    /// <param name="availableTabs">このコントロールの利用可能なタブ。</param>
+    /// <param name="baselineOrder">API が指定する基準の並び順。</param>
+    /// <returns>変更結果。 生の設定が変わらない場合は <see langword="null"/>。 実効値が変わらない場合は <see cref="ColorSelectorTabSettingsChange.ShouldLog"/> が <see langword="false"/>。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="settings"/> または <paramref name="availableTabs"/> が null の場合。</exception>
+    public ColorSelectorTabSettingsChange? SetSettings(
+        object? tag,
+        ColorSelectorTabSettings settings,
+        IReadOnlyList<ColorSelectorTabSpec> availableTabs,
+        IReadOnlyList<string>? baselineOrder)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(availableTabs);
+        UpdateTag(tag);
+
+        var raw = GetRaw(tag);
+        var next = raw.WithSettings(settings, availableTabs);
+        if (ReferenceEquals(next, raw))
+        {
+            return null;
+        }
+
+        var beforeText = raw.Normalize(availableTabs, baselineOrder).ToString();
+        var afterText = next.Normalize(availableTabs, baselineOrder).ToString();
+        var shouldLog = !string.Equals(beforeText, afterText, StringComparison.Ordinal);
+        ApplyRaw(tag, next);
+        return new ColorSelectorTabSettingsChange(next, shouldLog ? beforeText : null, shouldLog ? afterText : null);
+    }
+
     /// <inheritdoc/>
     public void Dispose()
     {

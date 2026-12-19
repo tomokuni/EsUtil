@@ -5,6 +5,12 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 未リリース
+
+### 追加
+
+- **色選択コントロールのタブ設定を API から取得・設定できるようにしました**。 3 UI の `ColorSelectorControl.TabSettings`（`ColorSelectorTabSettings`）で、設定タブの表示・非表示と並び順の実効設定を取得し、表示・非表示と並び順を一括で設定できます。 設定は同じ `Tag` の共有設定へ書き込まれ、このコントロールに無いタブの設定は残します。 `ColorSelectorTabSettings.Empty` で表示と未設定の並びへ戻します。
+
 ## 0.14.0（2026-12-19）
 
 ### 破壊的な変更

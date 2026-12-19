@@ -286,6 +286,43 @@ public sealed class ColorSelectorTabSettings
         return _orderCustomized && EntriesEqual(result._entries, _entries) ? this : result;
     }
 
+    /// <summary>このコントロールの利用可能なタブについて、表示・非表示と並び順を丸ごと差し替えた生の設定を返す。</summary>
+    /// <param name="settings">差し替える設定。</param>
+    /// <param name="availableTabs">このコントロールの利用可能なタブ。</param>
+    /// <returns>差し替えた生の設定。 生の設定が変わらない場合は同じ設定。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="settings"/> または <paramref name="availableTabs"/> が null の場合。</exception>
+    /// <remarks>
+    /// <b>利用可能なタブへ正規化してから差し替える</b>: 指定に無い利用可能なタブは表示として加え、色を選べるタブが
+    /// すべて非表示になる指定は最初の 1 つを表示へ戻します。<br/>
+    /// <b>このコントロールに無いタブの設定は残す</b>: 同じ <c>Tag</c> を共有する別のコントロールのタブを消しません。<br/>
+    /// <b>並び順の扱いは指定の設定に従う</b>: <see cref="Empty"/> を指定すると並び順は未設定へ戻ります。
+    /// </remarks>
+    internal ColorSelectorTabSettings WithSettings(ColorSelectorTabSettings settings, IReadOnlyList<ColorSelectorTabSpec> availableTabs)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(availableTabs);
+
+        var desired = settings.Normalize(availableTabs);
+        var availableKeys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var tab in availableTabs)
+        {
+            availableKeys.Add(tab.Key);
+        }
+
+        var list = new List<ColorSelectorTabSetting>(desired._entries.Length + _entries.Length);
+        list.AddRange(desired._entries);
+        foreach (var entry in _entries)
+        {
+            if (!availableKeys.Contains(entry.Key))
+            {
+                list.Add(entry);
+            }
+        }
+
+        var result = new ColorSelectorTabSettings(list, desired._orderCustomized);
+        return result._orderCustomized == _orderCustomized && EntriesEqual(result._entries, _entries) ? this : result;
+    }
+
     /// <summary>2 つの並びが同じ内容か（順序・表示状態とも）を判定する。</summary>
     /// <param name="left">左の並び。</param>
     /// <param name="right">右の並び。</param>

@@ -59,6 +59,67 @@ public class ColorSelectorTabSettingsSessionTests
     }
 
     [Fact]
+    internal void SetSettings_表示と並びを一括で適用し変更前後を返す()
+    {
+        using var session = new ColorSelectorTabSettingsSession(static () => { });
+        var tabs = Tabs();
+        var settings = new ColorSelectorTabSettings([new("picker", true), new("named", false)]);
+
+        var change = session.SetSettings(null, settings, tabs, []);
+
+        Assert.NotNull(change);
+        Assert.True(change.Value.ShouldLog);
+        Assert.Equal("representative=表示, named=表示, theme=表示, picker=表示", change.Value.BeforeText);
+        Assert.Equal("picker=表示, named=非表示, representative=表示, theme=表示", change.Value.AfterText);
+        Assert.Equal("picker=表示, named=非表示, representative=表示, theme=表示", session.Normalize(null, tabs, []).ToString());
+        Assert.Null(session.SetSettings(null, settings, tabs, []));
+    }
+
+    [Fact]
+    internal void SetSettings_実効値が変わらない指定はログしない()
+    {
+        using var session = new ColorSelectorTabSettingsSession(static () => { });
+        var tabs = Tabs();
+
+        var change = session.SetSettings(null, ColorSelectorTabSettings.Empty, tabs, []);
+
+        Assert.NotNull(change);
+        Assert.False(change.Value.ShouldLog);
+        Assert.Equal("representative=表示, named=表示, theme=表示, picker=表示", session.Normalize(null, tabs, []).ToString());
+    }
+
+    [Fact]
+    internal void SetSettings_共有Tagでは他のコントロールのタブ設定を残す()
+    {
+        var tag = "ColorSelectorSession.一括.共有." + Guid.NewGuid();
+        using var first = new ColorSelectorTabSettingsSession(static () => { });
+        using var second = new ColorSelectorTabSettingsSession(static () => { });
+        var firstTabs = Tabs();
+        var secondTabs = new ColorSelectorTabSpec[]
+        {
+            new("枠線", "custom:枠線", 0, []),
+            new("テーマ", "theme", 0, []),
+        };
+        try
+        {
+            second.Normalize(tag, secondTabs, []);
+            ColorSelectorTabSettingsStore.Set(
+                tag,
+                ColorSelectorTabSettingsStore.Get(tag).WithVisibility("custom:枠線", false, secondTabs));
+
+            var change = first.SetSettings(tag, new ColorSelectorTabSettings([new("picker", true), new("named", false)]), firstTabs, []);
+
+            Assert.NotNull(change);
+            var secondSettings = second.Normalize(tag, secondTabs, []);
+            Assert.False(secondSettings.Entries.Single(entry => entry.Key == "custom:枠線").IsVisible);
+        }
+        finally
+        {
+            ColorSelectorTabSettingsStore.Set(tag, ColorSelectorTabSettings.Empty);
+        }
+    }
+
+    [Fact]
     internal void 共有_Tagが同じセッションへ通知し自分の変更は通知しない()
     {
         var tag = "ColorSelectorSession.共有." + Guid.NewGuid();
