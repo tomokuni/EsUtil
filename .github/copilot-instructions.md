@@ -29,7 +29,7 @@
 | 開発の進め方（前提・ビルド・変更の種類ごとの手順） | [`開発手順.md`](開発手順.md) |
 | 層の帰属（Core / Presenter / UI のどれに置くか） | [`../EsUtil/README.md`](../EsUtil/README.md) |
 
-**スキル（手順だけを持つ。 規則は上表が持つ）**: `.github/skills/dotnet-library-add-control` / `.github/skills/dotnet-library-layer-placement` / `.github/skills/dotnet-library-verify`。
+**スキル（手順だけを持つ。 規則は上表が持つ）**: `.github/skills/dotnet-library-add-control` / `.github/skills/dotnet-library-layer-placement` / `.github/skills/dotnet-library-verify` / `.github/skills/dotnet-library-code-review`。
 
 ## 3. GitHub Copilot の動作に関する指示
 
@@ -46,6 +46,10 @@
 - **パッケージへ影響する変更のあとは `pwsh -NoProfile -File .github/verify/verifyPackaging.ps1` を実行する**（パッケージ参照だけで復元・ビルド・起動できるかを確かめる。 合否基準は [`検証規約.md`](検証規約.md) §9）。 通常のビルドは `ProjectReference` のため pack は不要である（未公開の版を利用側のアプリで試すときだけ `pack.ps1` を使う。 判定だけ見るときは `-WhatIf`）。
 - **リリースできる状態に整えるときは、版の確定と `CHANGELOG.md` の更新だけでなく、各ドキュメントとコード中のドキュメント コメント・コード コメントが陳腐化していないかを AI にてチェックする**（[`リリース規約.md`](リリース規約.md) §1。 ドキュメントの直し方は [`ドキュメント規約.md`](ドキュメント規約.md)、コメントの直し方は [`コーディング規約.md`](コーディング規約.md)）。
 - **GitHub の Pull Request レビューと、差分のコード レビューには `MAI Code 2 Flash` を使う**（[`リファクタリング指針.md`](リファクタリング指針.md) §3。 レビュー用のエージェント定義はリポジトリへ置かない）。
+- **PR レビューとローカル差分レビューには同じ観点を使う**（`.github/skills/dotnet-library-code-review/SKILL.md`。 GitHub の PR レビューは head ブランチのリポジトリ指示とスキルを読み、ローカルレビューは作業ツリーの差分へ同じ指示と規約を適用する）。
+- **レビューは差分だけを対象にする**（変更のない既存コードへ指摘しない。 High / Medium / Low の重大度、影響、ファイルと行、最小の修正案を示す）。
+- **指摘は再現可能な不具合に限定する**（推測、好み、経緯、修正前の形、微細なスタイルだけの指摘はしない。 指摘できる根拠がない項目は「未確認」とする）。
+- **レビュー後の報告は指摘と未確認だけを持つ**（指摘なしの場合は「指摘なし」とする。 テストや検証を省略した場合は省略箇所を明示する）。
 
 ## 4. このリポジトリ固有の事実
 
