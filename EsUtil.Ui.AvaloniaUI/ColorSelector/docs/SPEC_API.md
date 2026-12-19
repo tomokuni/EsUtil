@@ -162,7 +162,7 @@ if (colorPicker.HasValidationError)
 | `NamedViewMode` | `ColorSelectorViewMode` | `List` | 色名タブを「リスト表示」または「タイル表示」で表示するか |
 | `ShowTabTitles` | `bool` | `true` | タブが **1 つだけ**のときに題名の行を出すか。 2 つ以上あるときは切り替えに必要なので常に出す |
 | `CustomTabs` | `IReadOnlyList<ColorSelectorCustomTab>` | 空 | 一覧へ追加する「カスタム」タブ（題名 + 色名/色コードの並び + ■ の列数）。 複数指定できる。 `Colors` が空のタブは表示しない。 **列数 0（`Rows` なし）は色名付きの一覧、1 以上は ■ だけをその列数で並べる格子、`Rows`（1 要素が 1 行のジャグ配列）があるときは行ごとに改行する格子（列数は最も長い行に合わせる）**。 `Rows` は `Rows` プロパティ（または `new ColorSelectorCustomTab(title, rows)`）で渡す |
-| `TextFormat` | `ColorTextFormat` | `NameWithAlpha` | **入力欄**の表記（`NameWithAlpha` = 色名+不透明度 / `HexCode` = `#AARRGGBB`）。 一覧の項目は常に色名。 一覧・格子の各色のツールチップは `#AARRGGBB （表示色名+n%）`（そのタブで定義されている色名、不透明度 100% では `+n%` を省略）、入力欄のツールチップは同じ表記で、同じカラーコードを定義する複数のタブの表示色名を 「, 」区切りで列挙する。 テーマの色を選んでいる間は入力欄が `テーマ: <識別子>` になる |
+| `TextFormat` | `ColorTextFormat` | `NameWithAlpha` | **入力欄**の表記（`NameWithAlpha` = 色名+不透明度 / `HexCode` = `#AARRGGBB`）。 色名は表示中のタブを左から順に探し、最初に一致した 1 つの色名だけを表示する。 一覧の項目は常に色名。 一覧・格子の各色のツールチップは `#AARRGGBB （表示色名+n%）`（そのタブで定義されている色名、不透明度 100% では `+n%` を省略）、入力欄のツールチップは同じ表記で、同じカラーコードを定義する複数のタブの表示色名を 「, 」区切りで列挙する。 テーマの色を選んでいる間は入力欄が `テーマ: <識別子>` になる |
 | `HighlightBorderOnError` | `bool` | `false` | バリデーション失敗時に外周の枠線を赤くするか |
 | `Logger` | `ILogger` | `NullLogger` | 内部ロガー（null 設定時は `NullLogger` へフォールバック）。 診断ログの出力先 |
 | `LogPrefix` | `string?` | `null` | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値 `[ColorSelector]` へ戻す） |
@@ -290,8 +290,9 @@ control.CustomTabs =
 
 ### 6.1 テキスト入力
 
-- 色名（英名）・16進カラーコード（`#RRGGBB` / `#AARRGGBB`）・`{色}+{不透明度%}`（例: `Red+50%`）を直接入力できます。
-- 入力値は `ColorString.ToArgbHex`（コア）により `#AARRGGBB` へ正規化されます。
+- 色名（英名）・16進カラーコード（`#RRGGBB` / `#AARRGGBB`）・`{色}+{不透明度%}`（例: `Red+50%`）を直接入力できます。 カスタム タブに登録した色名も有効な入力として扱います。
+- 入力値は `ColorSelectorPresenter.EvaluateInput`（コア）により `#AARRGGBB` へ正規化されます。
+- 色名表示は表示中のタブ（利用者の表示・並び順の設定を当てはめた後のタブ）を左から順に探し、最初に一致した 1 つの色名だけを表示します（不透明度があるときは `+{n}%`）。 ツールチップは従来どおり、一致する複数のタブの色名を列挙します。
 - 画面表示は `{色}+{不透明度%}` 形式（色名が `Colors` にあれば色名、なければ `#RRGGBB`）。
 - `+{n}%` 形式を含まない入力（`#AARRGGBB` 等）はアルファ成分を不透明度として解釈します（例: `#80FF0000` → `Red+50%`）。
 - 不透明度は `0〜100%` の整数へ丸めて表示し、100% の場合は省略します。

@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace EsUtil.Feature.ZenHan;
+namespace EsUtil.Feature.ZenHan.Core.Internal;
 
 
 /// <summary>ユーティリティ系の補助メソッドをまとめて提供する静的ユーティリティクラスです。</summary>

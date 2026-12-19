@@ -1,4 +1,4 @@
-namespace EsUtil.Feature.ColorSelector;
+namespace EsUtil.Feature.ColorSelector.Core.Tabs;
 
 /// <summary>タブの表示・非表示と並び順の設定を <c>Tag</c> ごとにプロセス内で共有するストア。</summary>
 /// <remarks>

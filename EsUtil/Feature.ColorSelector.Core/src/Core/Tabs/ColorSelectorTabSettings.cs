@@ -1,4 +1,4 @@
-namespace EsUtil.Feature.ColorSelector;
+namespace EsUtil.Feature.ColorSelector.Core.Tabs;
 
 /// <summary>一覧のタブの表示・非表示と並び順の利用者設定（UI 非依存）。</summary>
 /// <remarks>

@@ -1,8 +1,10 @@
 using Xunit;
+using EsUtil.Feature.ColorSelector.Core.Tabs;
 
 namespace EsUtil.Feature.ColorSelector.Tests;
 
 /// <summary><see cref="ColorSelectorTabSettingsStore"/> の単体テスト（<c>Tag</c> ごとの共有・通知・解除）。</summary>
+[Collection("ColorSelectorTabSettingsStore")]
 public class ColorSelectorTabSettingsStoreTests
 {
     [Fact]

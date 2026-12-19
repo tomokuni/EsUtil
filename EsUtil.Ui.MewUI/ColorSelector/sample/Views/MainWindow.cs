@@ -9,6 +9,7 @@ using EsUtil.Ui.MewUI.SampleKit;
 using Microsoft.Extensions.Logging;
 using DrawingColor = System.Drawing.Color;
 using MewColor = Aprillz.MewUI.Color;
+using EsUtil.Feature.ColorSelector.Core.Tabs;
 
 namespace EsUtil.Ui.MewUI.ColorSelector.Sample.Views;
 

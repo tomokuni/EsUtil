@@ -5,6 +5,8 @@ using EsUtil.Platform.Core.Palette;
 using Microsoft.Extensions.Logging;
 using Xunit;
 using MewColor = Aprillz.MewUI.Color;
+using EsUtil.Feature.ColorSelector.Core.Tabs;
+using EsUtil.Feature.ColorSelector.Core.Layout;
 
 namespace EsUtil.Ui.MewUI.ColorSelector.Tests;
 
@@ -854,6 +856,29 @@ public class ColorSelectorControlTests
 
         // 不透明度 100% の保存値では、色名だけを表示し「+100%」を付けない。
         control.SelectedColor = "#FFDC2626";
+        Assert.Equal("枠線の赤", control.TextEditor.Text);
+    }
+
+    /// <summary>入力欄の色名は表示中のタブを左から探し、1 つだけ表示する（ツールチップは従来どおり列挙する）ことを検証する。</summary>
+    [Fact]
+    internal void 色名表示_表示中タブの左から最初の色名だけを表示しツールチップは列挙する()
+    {
+        var control = new ColorSelectorControl
+        {
+            ShowThemeColorTab = false,
+            ShowNamedColorTab = false,
+            ShowPickerTab = false,
+            CustomTabs = [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("枠線の赤", "#FFDC2626")])],
+            TabOrder = [ColorSelectorTabKeys.Representative, "custom:枠線"],
+            SelectedColor = "#FFDC2626",
+        };
+
+        Assert.Equal("赤", control.TextEditor.Text);
+        Assert.Equal("#FFDC2626 （枠線の赤, 赤）", Assert.IsType<TextBlock>(control.TextEditor.ToolTip).Text);
+
+        // 代表タブを隠すと、残る表示中のタブ（枠線）の色名になる
+        control.ShowRepresentativeTab = false;
+
         Assert.Equal("枠線の赤", control.TextEditor.Text);
     }
 

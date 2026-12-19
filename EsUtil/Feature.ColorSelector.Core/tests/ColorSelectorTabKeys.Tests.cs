@@ -1,5 +1,6 @@
 using EsUtil.Platform.Core.Palette;
 using Xunit;
+using EsUtil.Feature.ColorSelector.Core.Tabs;
 
 namespace EsUtil.Feature.ColorSelector.Tests;
 

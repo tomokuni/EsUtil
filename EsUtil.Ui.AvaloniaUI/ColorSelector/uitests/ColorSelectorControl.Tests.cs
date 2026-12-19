@@ -13,6 +13,8 @@ using EsUtil.Ui.AvaloniaUI.ColorSelector.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
+using EsUtil.Feature.ColorSelector.Core.Tabs;
+using EsUtil.Feature.ColorSelector.Core.Layout;
 
 namespace EsUtil.Ui.AvaloniaUI.ColorSelector.Tests;
 
@@ -671,6 +673,48 @@ public class ColorSelectorControlTests
         control.SelectedColor = "#FFDC2626";
 
         Assert.Equal("枠線の赤", control.FindControl<ComboBox>("PART_Combo")!.Text);
+    }
+
+    /// <summary>カスタム タブに登録した色名を入力欄へ直接入力しても有効な色として扱うことを検証する。</summary>
+    [Fact]
+    internal void カスタムの色名は入力値として受け付ける()
+    {
+        var control = CreateControl();
+        control.CustomTabs =
+        [
+            new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("枠線の赤", "#FFDC2626")]),
+        ];
+
+        control.SelectedColor = "枠線の赤";
+
+        Assert.Equal("#FFDC2626", control.SelectedColor);
+        Assert.False(control.HasValidationError);
+    }
+
+    /// <summary>入力欄の色名は表示中のタブを左から探し、1 つだけ表示する（ツールチップは従来どおり列挙する）ことを検証する。</summary>
+    [Fact]
+    internal void 色名表示_表示中タブの左から最初の色名だけを表示しツールチップは列挙する()
+    {
+        var control = CreateControl();
+        control.ShowThemeColorTab = false;
+        control.ShowNamedColorTab = false;
+        control.ShowPickerTab = false;
+        control.CustomTabs =
+        [
+            new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("枠線の赤", "#FFDC2626")]),
+        ];
+        control.TabOrder = [ColorSelectorTabKeys.Representative, "custom:枠線"];
+
+        control.SelectedColor = "#FFDC2626";
+
+        var combo = TextOf(control);
+        Assert.Equal("赤", combo.Text);
+        Assert.Equal("#FFDC2626 （枠線の赤, 赤）", ToolTip.GetTip(combo));
+
+        // 代表タブを隠すと、残る表示中のタブ（枠線）の色名になる
+        control.ShowRepresentativeTab = false;
+
+        Assert.Equal("枠線の赤", combo.Text);
     }
 
     /// <summary>入力欄の左に現在色の四角を出し、文字をその右から始めることを検証する。</summary>

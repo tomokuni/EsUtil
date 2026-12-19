@@ -1,4 +1,4 @@
-namespace EsUtil.Feature.ColorSelector;
+namespace EsUtil.Feature.ColorSelector.Core.Layout;
 
 /// <summary>色選択コントロールのレイアウト計算（タブの幅・格子の寸法・入力欄の展開ボタンの判定）。</summary>
 /// <remarks>
@@ -22,7 +22,14 @@ public static class ColorSelectorLayoutMath
     /// <param name="title">題名。</param>
     /// <returns>近似の幅（DIP）。</returns>
     public static double ApproximateTabTitleWidth(string title)
-        => (title.Length * ColorSelectorMetrics.CategoryTabFontSize * 0.6) + ColorSelectorMetrics.CategoryTabHorizontalPadding;
+        => ApproximateTabTitleWidth(title, ColorSelectorMetrics.CategoryTabFontSize * 0.6);
+
+    /// <summary>1 文字の幅を指定して、題名の幅を文字数から近似する（実寸を測れない環境の予備）。</summary>
+    /// <param name="title">題名。</param>
+    /// <param name="characterWidth">1 文字の幅（DIP）。</param>
+    /// <returns>近似の幅（DIP）。</returns>
+    public static double ApproximateTabTitleWidth(string title, double characterWidth)
+        => (title.Length * characterWidth) + ColorSelectorMetrics.CategoryTabHorizontalPadding;
 
     /// <summary>タブの行の幅（DIP）を求める（表示中のタブと余白の合計）。</summary>
     /// <param name="tabs">開くタブ。</param>
@@ -158,6 +165,73 @@ public static class ColorSelectorLayoutMath
         return width;
     }
 
+    /// <summary>一覧の中身（タブごとの項目）のうち最も広い幅を求める。</summary>
+    /// <param name="tabs">一覧のタブ。</param>
+    /// <param name="measureListContent">
+    /// リスト表示のタブの内容幅（DIP）を測る関数。 null の場合はリスト表示の幅を格子 8 列分として扱う。
+    /// 格子のタブは列数から求めるため呼ばない。
+    /// </param>
+    /// <returns>最も広い中身の幅（DIP）。 中身のあるタブが無い場合は 0。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tabs"/> が null の場合。</exception>
+    /// <remarks>
+    /// <b>カラーピッカーのタブは含めない</b>: ピッカーは別のポップアップで開き、一覧の幅に含めない。<br/>
+    /// <b>格子は列数とセルの大きさで決まる</b>: 行を作らずに求める。
+    /// </remarks>
+    public static double ResolvePopupContentWidth(
+        IReadOnlyList<ColorSelectorTabSpec> tabs,
+        Func<ColorSelectorTabSpec, double>? measureListContent = null)
+    {
+        ArgumentNullException.ThrowIfNull(tabs);
+
+        var widest = 0.0;
+        foreach (var tab in tabs)
+        {
+            if (tab is null || tab.IsPicker)
+            {
+                continue;
+            }
+
+            var width = tab.IsList
+                ? measureListContent is null
+                    ? CalculateSwatchGridWidth(ColorSelectorMetrics.MinPopupSwatchColumns)
+                    : measureListContent(tab)
+                : CalculateSwatchGridWidth(tab.GridColumns);
+            widest = Math.Max(widest, width);
+        }
+
+        return widest;
+    }
+
+    /// <summary>タブの内容幅の計測関数から、一覧ポップアップの幅を決める。</summary>
+    /// <param name="frameWidth">互換用の引数。 コントロールの幅を一覧へ含めないため、値を使わない。</param>
+    /// <param name="showTabStrip">タブの行を出すかどうか。</param>
+    /// <param name="tabs">並べるタブ。</param>
+    /// <param name="measureListContent">リスト表示のタブの内容幅（DIP）を測る関数。 null の場合は格子 8 列分として扱う。</param>
+    /// <param name="measureTabTitle">題名の幅（DIP）を測る関数。 null の場合は文字数から近似する。</param>
+    /// <param name="minimumTabWidth">タブ 1 つ分の最小幅（DIP）。</param>
+    /// <param name="tabSpacing">タブとタブの間の余白（DIP）。</param>
+    /// <param name="trailingWidth">タブの右端に置くボタンの幅（DIP。 0 の場合は置かない）。</param>
+    /// <returns>一覧の幅（DIP）。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tabs"/> が null の場合。</exception>
+    public static double ResolvePopupWidth(
+        double frameWidth,
+        bool showTabStrip,
+        IReadOnlyList<ColorSelectorTabSpec> tabs,
+        Func<ColorSelectorTabSpec, double>? measureListContent,
+        Func<string, double>? measureTabTitle = null,
+        double minimumTabWidth = ColorSelectorMetrics.MinTabWidth,
+        double tabSpacing = ColorSelectorMetrics.TabSpacing,
+        double trailingWidth = 0)
+        => ResolvePopupWidth(
+            frameWidth,
+            showTabStrip,
+            tabs,
+            ResolvePopupContentWidth(tabs, measureListContent),
+            measureTabTitle,
+            minimumTabWidth,
+            tabSpacing,
+            trailingWidth);
+
     /// <summary>格子の幅を決める（セルの大きさ × 列数）。</summary>
     /// <param name="columns">■ を並べる列数。</param>
     /// <returns>格子の幅（DIP）。 列数が 1 未満の場合は 1 列分。</returns>
@@ -200,6 +274,56 @@ public static class ColorSelectorLayoutMath
         var last = Math.Min(itemCount - 1, first + visibleRowCount);
         return (first, last);
     }
+
+    /// <summary>標準タブの題名のうち最も広い幅を、タブ 1 つ分の最低幅として求める。</summary>
+    /// <param name="measureTabTitle">題名の幅（DIP）を測る関数。 null の場合は文字数から近似する。</param>
+    /// <param name="minimumTabWidth">共通の下限（DIP）。</param>
+    /// <returns>タブ 1 つ分の最低幅（DIP）。</returns>
+    /// <remarks>
+    /// <b>標準タブの題名は <see cref="ColorSelectorPresenter.StandardTabTitles"/> が単一所有する</b>:
+    /// どの UI でも同じ題名を対象に実寸を測り、共通の下限を下回らない。
+    /// </remarks>
+    public static double ResolveTabMinimumWidth(
+        Func<string, double>? measureTabTitle = null,
+        double minimumTabWidth = ColorSelectorMetrics.MinTabWidth)
+    {
+        var measure = measureTabTitle ?? ApproximateTabTitleWidth;
+        var widest = 0.0;
+        foreach (var title in ColorSelectorPresenter.StandardTabTitles)
+        {
+            widest = Math.Max(widest, measure(title));
+        }
+
+        return Math.Max(minimumTabWidth, widest);
+    }
+
+    /// <summary>設定タブのドラッグ位置から、移動先の行の位置を求める。</summary>
+    /// <param name="y">設定タブの行の並びの中での縦位置（DIP）。</param>
+    /// <param name="rowStride">1 行の高さと行間の合計（DIP。 正の値）。</param>
+    /// <param name="itemCount">行の数。</param>
+    /// <returns>移動先の位置（0 始まり）。 行が無い場合は -1。</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="rowStride"/> が 0 以下の場合。</exception>
+    public static int ResolveDropIndex(double y, double rowStride, int itemCount)
+    {
+        if (rowStride <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rowStride), rowStride, "行の間隔は正の値である必要があります。");
+        }
+
+        if (itemCount <= 0)
+        {
+            return -1;
+        }
+
+        return Math.Clamp((int)Math.Floor(y / rowStride), 0, itemCount - 1);
+    }
+
+    /// <summary>設定タブの行のドラッグを開始したかどうかを判定する。</summary>
+    /// <param name="startY">押下した位置（DIP）。</param>
+    /// <param name="currentY">現在の位置（DIP）。</param>
+    /// <returns>移動量が <see cref="ColorSelectorMetrics.SettingsDragThreshold"/> 以上の場合は <see langword="true"/>。</returns>
+    public static bool ShouldStartDrag(double startY, double currentY)
+        => Math.Abs(currentY - startY) >= ColorSelectorMetrics.SettingsDragThreshold;
 
     /// <summary>押下の位置が右端の展開ボタンの範囲かどうかを判定する。</summary>
     /// <param name="x">入力欄内の押下の位置（DIP）。</param>

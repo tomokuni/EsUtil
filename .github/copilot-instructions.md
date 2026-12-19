@@ -60,7 +60,7 @@
 | マーキー（コア + 提示層 / UI） | `EsUtil.Feature.Marquee.Core`（1 プロジェクト。 公開面は `src/` 直下、層の内部は `src/Core` / `src/Presenter`）/ `EsUtil.Ui.<UI>.Marquee` |
 | サムネイル一覧（コア + 提示層 / UI） | `EsUtil.Feature.Thumbnail.Core`（1 プロジェクト。 公開面は `src/` 直下、層の内部は `src/Core`）/ `EsUtil.Ui.<UI>.Thumbnail` |
 | 注釈（コア + 提示層 / UI） | `EsUtil.Feature.Annotation.Core`（1 プロジェクト。 公開面は `src/` 直下、層の内部は `src/Core` / `src/Presenter`）/ `EsUtil.Ui.<UI>.Annotation` |
-| 色選択（コア + 提示層 / UI） | `EsUtil.Feature.ColorSelector.Core`（1 プロジェクト。 公開面は `src/` 直下、一覧のタブ構成・表示テキスト・適用計画・レイアウト計算）/ `EsUtil.Ui.<UI>.ColorSelector`（AvaloniaUI / MewUI / WinUI3） |
+| 色選択（コア + 提示層 / UI） | `EsUtil.Feature.ColorSelector.Core`（1 プロジェクト。 公開面は `src/` 直下、層の内部は `src/Core` / `src/Presenter`。 一覧のタブ構成・表示テキスト・適用計画・レイアウト計算）/ `EsUtil.Ui.<UI>.ColorSelector`（AvaloniaUI / MewUI / WinUI3） |
 | 複数列の配置（計算のみ） | `EsUtil.Feature.ColumnPacking.Core` |
 | 複数列の配置（Avalonia UI / MewUI / WinUI 3 のパネル） | `EsUtil.Ui.<UI>.ColumnPacking`（計算は `EsUtil.Feature.ColumnPacking.Core`） |
 | 全角・半角・かなの変換 | `EsUtil.Feature.ZenHan.Core` |

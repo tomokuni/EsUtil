@@ -1,4 +1,5 @@
 using Xunit;
+using EsUtil.Feature.ColorSelector.Core.Layout;
 
 namespace EsUtil.Feature.ColorSelector.Tests;
 
@@ -269,6 +270,95 @@ public class ColorSelectorLayoutMathTests
 
         // タブ 100 × 3 + 間隔 4 × 3（タブ間 2 + ボタンの前 1）+ ボタン 22 = 334
         Assert.Equal(334, ColorSelectorLayoutMath.ResolvePopupWidth(0, showTabStrip: true, wideTabs, contentWidth: 0, title => 100, trailingWidth: 22));
+    }
+
+    [Fact]
+    internal void ResolveTabMinimumWidth_標準タブの最大幅と共通の下限の大きい方にする()
+    {
+        Assert.Equal(56, ColorSelectorLayoutMath.ResolveTabMinimumWidth(_ => 20));
+        Assert.Equal(120, ColorSelectorLayoutMath.ResolveTabMinimumWidth(title => title == "テーマ" ? 120 : 20));
+        Assert.Equal(
+            Math.Max(
+                ColorSelectorMetrics.MinTabWidth,
+                ColorSelectorPresenter.StandardTabTitles.Select(static title => ColorSelectorLayoutMath.ApproximateTabTitleWidth(title)).Max()),
+            ColorSelectorLayoutMath.ResolveTabMinimumWidth(),
+            precision: 6);
+    }
+
+    [Theory]
+    [InlineData(-10, 28, 4, 0)]
+    [InlineData(0, 28, 4, 0)]
+    [InlineData(27, 28, 4, 0)]
+    [InlineData(28, 28, 4, 1)]
+    [InlineData(70, 28, 4, 2)]
+    [InlineData(1000, 28, 4, 3)]
+    [InlineData(10, 28, 0, -1)]
+    internal void ResolveDropIndex_行の間隔から移動先の位置を求める(double y, double stride, int count, int expected)
+        => Assert.Equal(expected, ColorSelectorLayoutMath.ResolveDropIndex(y, stride, count));
+
+    [Fact]
+    internal void ResolveDropIndex_行の間隔が0以下なら例外を送出する()
+        => Assert.Throws<ArgumentOutOfRangeException>(() => ColorSelectorLayoutMath.ResolveDropIndex(10, 0, 3));
+
+    [Theory]
+    [InlineData(10, 10, false)]
+    [InlineData(10, 13, false)]
+    [InlineData(10, 14, true)]
+    [InlineData(10, 6, true)]
+    internal void ShouldStartDrag_しきい値以上の移動で開始する(double startY, double currentY, bool expected)
+        => Assert.Equal(expected, ColorSelectorLayoutMath.ShouldStartDrag(startY, currentY));
+
+    [Fact]
+    internal void ResolvePopupContentWidth_リストの計測結果と格子幅の大きい方を返す()
+    {
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new("代表", "representative", 8, []),
+            new("色名", "named", 0, []),
+            new("枠線", "custom:枠線", 0, []),
+            new("Picker", "picker", 0, [], IsPicker: true),
+        ];
+
+        Assert.Equal(8 * ColorSelectorMetrics.SwatchCellSize, ColorSelectorLayoutMath.ResolvePopupContentWidth(tabs, static _ => 120));
+        Assert.Equal(400, ColorSelectorLayoutMath.ResolvePopupContentWidth(tabs, static tab => tab.Key == "custom:枠線" ? 400 : 0));
+        Assert.Equal(256, ColorSelectorLayoutMath.ResolvePopupContentWidth(tabs));
+        Assert.Equal(0, ColorSelectorLayoutMath.ResolvePopupContentWidth([new("Picker", "picker", 0, [], IsPicker: true)]));
+        Assert.Throws<ArgumentNullException>(() => ColorSelectorLayoutMath.ResolvePopupContentWidth(null!));
+    }
+
+    [Fact]
+    internal void ResolvePopupWidth_計測関数から内容幅とタブ行の幅を求める()
+    {
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new("色名", "named", 0, []),
+        ];
+
+        var width = ColorSelectorLayoutMath.ResolvePopupWidth(0, showTabStrip: false, tabs, static _ => 400);
+
+        Assert.Equal(400, width);
+        Assert.Equal(256, ColorSelectorLayoutMath.ResolvePopupWidth(0, showTabStrip: false, tabs, null));
+
+        var wide = (ColorSelectorTabSpec[])
+        [
+            new("とても長いタブの題名", "custom:長い", 0, []),
+            new("色名", "named", 0, []),
+        ];
+
+        // タブ行: 200 × 2 + 間隔 4 = 404（内容 300・格子 8 列分 256 より広い）
+        Assert.Equal(
+            404,
+            ColorSelectorLayoutMath.ResolvePopupWidth(0, showTabStrip: true, wide, static _ => 300, static _ => 200));
+    }
+
+    [Fact]
+    internal void ApproximateTabTitleWidth_文字幅を指定できる()
+    {
+        Assert.Equal((3 * 7.0) + ColorSelectorMetrics.CategoryTabHorizontalPadding, ColorSelectorLayoutMath.ApproximateTabTitleWidth("あいう", 7.0), precision: 6);
+        Assert.Equal(
+            ColorSelectorLayoutMath.ApproximateTabTitleWidth("代表", ColorSelectorMetrics.CategoryTabFontSize * 0.6),
+            ColorSelectorLayoutMath.ApproximateTabTitleWidth("代表"),
+            precision: 6);
     }
 
     [Fact]

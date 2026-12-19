@@ -1,3 +1,6 @@
+using EsUtil.Platform.Core.Palette;
+using EsUtil.Feature.ColorSelector.Core.Tabs;
+
 namespace EsUtil.Feature.ColorSelector;
 
 /// <summary>一覧の 1 タブ（題名・識別子・■ の列数・並べる項目・行ごとの並び）。</summary>
@@ -23,6 +26,31 @@ public sealed record ColorSelectorTabSpec(
     /// <summary>行ごとの項目を持つかどうかを取得する。</summary>
     /// <value>行ごとの並びが 1 行以上ある場合は <see langword="true"/>。</value>
     public bool HasRows => Rows is { Count: > 0 };
+
+    /// <summary>リスト表示とタイル表示を切り替えられるタブかを取得する。</summary>
+    /// <value>代表・色名・カスタム タブの場合は <see langword="true"/>。 テーマ・Picker は <see langword="false"/>。</value>
+    public bool SupportsViewMode => !IsPicker && (string.Equals(Key, ColorSelectorTabKeys.Representative, StringComparison.Ordinal)
+        || string.Equals(Key, ColorSelectorTabKeys.Named, StringComparison.Ordinal)
+        || Key.StartsWith(ColorSelectorTabKeys.CustomPrefix, StringComparison.Ordinal));
+
+    /// <summary>このタブの現在の表示モードを解決する。</summary>
+    /// <param name="representativeViewMode">「代表」タブの表示モード。</param>
+    /// <param name="namedViewMode">「色名」タブの表示モード。</param>
+    /// <returns>現在の表示モード。 カスタム タブは列数が 1 以上ならタイル表示、0 以下ならリスト表示。</returns>
+    public ColorSelectorViewMode ResolveViewMode(ColorSelectorViewMode representativeViewMode, ColorSelectorViewMode namedViewMode)
+    {
+        if (string.Equals(Key, ColorSelectorTabKeys.Representative, StringComparison.Ordinal))
+        {
+            return representativeViewMode;
+        }
+
+        if (string.Equals(Key, ColorSelectorTabKeys.Named, StringComparison.Ordinal))
+        {
+            return namedViewMode;
+        }
+
+        return Columns > 0 ? ColorSelectorViewMode.SwatchGrid : ColorSelectorViewMode.List;
+    }
 
     /// <summary>格子の列数（行ごとの並びがあるときは最も長い行の数、無いときは <see cref="Columns"/>）を取得する。</summary>
     public int GridColumns => HasRows ? Rows!.Max(static row => row.Count) : Math.Max(1, Columns);

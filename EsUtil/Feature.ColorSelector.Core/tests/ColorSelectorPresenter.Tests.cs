@@ -1,5 +1,6 @@
 using EsUtil.Platform.Core.Palette;
 using Xunit;
+using EsUtil.Feature.ColorSelector.Core.Layout;
 
 namespace EsUtil.Feature.ColorSelector.Tests;
 
@@ -559,4 +560,210 @@ public class ColorSelectorPresenterTests
     [Fact]
     internal void FormatColorToolTip_nullのタブ一覧は例外を送出する()
         => Assert.Throws<ArgumentNullException>(() => ColorSelectorPresenter.FormatColorToolTip("#FF0000", null!));
+
+    [Theory]
+    [InlineData("Red", "#FFFF0000", true, false)]
+    [InlineData("Red+50%", "#80FF0000", true, false)]
+    [InlineData("枠線の赤", "#FFDC2626", true, false)]
+    [InlineData("#80DC2626", "#80DC2626", true, false)]
+    [InlineData("", "", false, false)]
+    [InlineData("NotAColor", "NotAColor", false, true)]
+    [InlineData(null, "", false, false)]
+    internal void EvaluateInput_入力を正規化し検証状態を返す(string? text, string expectedNormalized, bool expectedValid, bool expectedError)
+    {
+        var result = ColorSelectorPresenter.EvaluateInput(text, CustomTabs());
+
+        Assert.Equal(expectedNormalized, result.Normalized);
+        Assert.Equal(expectedValid, result.IsValid);
+        Assert.Equal(expectedError, result.Validation.HasError);
+        Assert.Equal(expectedError ? ColorValidation.InvalidColorMessage : null, result.Validation.Message);
+    }
+
+    [Fact]
+    internal void EvaluateInput_nullのカスタムタブ一覧は例外を送出する()
+        => Assert.Throws<ArgumentNullException>(() => ColorSelectorPresenter.EvaluateInput("Red", null!));
+
+    [Fact]
+    internal void TryResolveThemeColor_項目から識別子に一致する色を返す()
+    {
+        var items = (ColorSelectorItem[])
+        [
+            new("テーマ: 背景", "#FFF7F8FA", ColorSelectorCategory.Theme, "背景"),
+            new("テーマ: 文字", "#FF000000", ColorSelectorCategory.Theme, "文字"),
+            new("Red", "Red", ColorSelectorCategory.Named),
+        ];
+
+        Assert.True(ColorSelectorPresenter.TryResolveThemeColor(items, "文字", out var hex));
+        Assert.Equal("#FF000000", hex);
+        Assert.False(ColorSelectorPresenter.TryResolveThemeColor(items, "存在しない", out hex));
+        Assert.Equal(string.Empty, hex);
+        Assert.False(ColorSelectorPresenter.TryResolveThemeColor(items, null, out _));
+    }
+
+    [Fact]
+    internal void TryResolveThemeColor_nullの項目は例外を送出する()
+        => Assert.Throws<ArgumentNullException>(() => ColorSelectorPresenter.TryResolveThemeColor(null!, "背景", out _));
+
+    [Fact]
+    internal void StandardTabTitles_標準タブの題名を並び順で持つ()
+        => Assert.Equal(["代表", "色名", "テーマ", "Picker"], ColorSelectorPresenter.StandardTabTitles);
+
+    [Fact]
+    internal void CreateTabs_オプション指定で表示の設定をまとめて渡せる()
+    {
+        var tabs = ColorSelectorPresenter.CreateTabs(
+            ThemeItems(),
+            CustomTabs(),
+            new ColorSelectorTabOptions
+            {
+                ShowThemeColorTab = false,
+                ShowNamedColorTab = false,
+                ShowPickerTab = false,
+                ShowRepresentativeTab = false,
+                ShowCustomTabs = true,
+            });
+
+        var only = Assert.Single(tabs);
+        Assert.Equal("枠線", only.Title);
+    }
+
+    [Fact]
+    internal void CreateTabs_オプションのnullは例外を送出する()
+        => Assert.Throws<ArgumentNullException>(() => ColorSelectorPresenter.CreateTabs([], [], null!));
+
+    [Fact]
+    internal void FindTabIndex_識別子に一致する位置を返す()
+    {
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new("代表", "representative", 0, []),
+            new("色名", "named", 0, []),
+        ];
+
+        Assert.Equal(1, ColorSelectorPresenter.FindTabIndex(tabs, "named"));
+        Assert.Equal(-1, ColorSelectorPresenter.FindTabIndex(tabs, "picker"));
+        Assert.Equal(-1, ColorSelectorPresenter.FindTabIndex(tabs, null));
+        Assert.Throws<ArgumentNullException>(() => ColorSelectorPresenter.FindTabIndex(null!, "named"));
+    }
+
+    [Fact]
+    internal void FindColorTabIndex_Picker以外の先頭を返す()
+    {
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new("Picker", "picker", 0, [], IsPicker: true),
+            new("代表", "representative", 0, []),
+        ];
+
+        Assert.Equal(1, ColorSelectorPresenter.FindColorTabIndex(tabs));
+        Assert.Equal(-1, ColorSelectorPresenter.FindColorTabIndex([new("Picker", "picker", 0, [], IsPicker: true)]));
+    }
+
+    [Fact]
+    internal void ResolveInitialTabIndex_前回のタブを優先しPickerは避ける()
+    {
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new("Picker", "picker", 0, [], IsPicker: true),
+            new("代表", "representative", 0, []),
+            new("色名", "named", 0, []),
+        ];
+
+        Assert.Equal(2, ColorSelectorPresenter.ResolveInitialTabIndex(tabs, "named"));
+        Assert.Equal(1, ColorSelectorPresenter.ResolveInitialTabIndex(tabs, "picker"));
+        Assert.Equal(1, ColorSelectorPresenter.ResolveInitialTabIndex(tabs, null));
+        Assert.Equal(0, ColorSelectorPresenter.ResolveInitialTabIndex([new("Picker", "picker", 0, [], IsPicker: true)], null));
+        Assert.Equal(-1, ColorSelectorPresenter.ResolveInitialTabIndex([], null));
+    }
+
+    [Fact]
+    internal void PlanViewModeChange_対象のタブだけを更新し代表色名の表示モードを保つ()
+    {
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new("代表", "representative", 0, [], Rows: [[new("赤", "#FFDC2626", ColorSelectorCategory.Representative)]]),
+            new("色名", "named", 0, []),
+            new("枠線", "custom:枠線", 0, []),
+        ];
+
+        var custom = ColorSelectorPresenter.PlanViewModeChange(
+            tabs, "custom:枠線", ColorSelectorViewMode.SwatchGrid, ColorSelectorViewMode.List, ColorSelectorViewMode.SwatchGrid);
+
+        Assert.NotNull(custom);
+        Assert.Equal(2, custom.Value.TabIndex);
+        Assert.Equal(ColorSelectorMetrics.TileSwatchColumns, custom.Value.Tab.Columns);
+        Assert.Equal(ColorSelectorViewMode.List, custom.Value.RepresentativeViewMode);
+        Assert.Equal(ColorSelectorViewMode.SwatchGrid, custom.Value.NamedViewMode);
+
+        var named = ColorSelectorPresenter.PlanViewModeChange(
+            tabs, "named", ColorSelectorViewMode.List, ColorSelectorViewMode.List, ColorSelectorViewMode.SwatchGrid);
+
+        Assert.NotNull(named);
+        Assert.Equal(0, named.Value.Tab.Columns);
+        Assert.Equal(ColorSelectorViewMode.List, named.Value.RepresentativeViewMode);
+        Assert.Equal(ColorSelectorViewMode.List, named.Value.NamedViewMode);
+        Assert.Null(ColorSelectorPresenter.PlanViewModeChange(tabs, "picker", ColorSelectorViewMode.List, ColorSelectorViewMode.List, ColorSelectorViewMode.List));
+        Assert.Null(ColorSelectorPresenter.PlanViewModeChange(tabs, null, ColorSelectorViewMode.List, ColorSelectorViewMode.List, ColorSelectorViewMode.List));
+    }
+
+    [Fact]
+    internal void FindItemIndex_同じカラーコードの項目の位置を返す()
+    {
+        var items = (ColorSelectorItem[])
+        [
+            new("赤", "#FFDC2626", ColorSelectorCategory.Custom),
+            new("半透明の赤", "#80DC2626", ColorSelectorCategory.Custom),
+        ];
+
+        Assert.Equal(0, ColorSelectorPresenter.FindItemIndex(items, "#FFDC2626"));
+        Assert.Equal(1, ColorSelectorPresenter.FindItemIndex(items, "#80DC2626"));
+        Assert.Equal(-1, ColorSelectorPresenter.FindItemIndex(items, "#FFDC2625"));
+        Assert.Equal(-1, ColorSelectorPresenter.FindItemIndex(items, null));
+        Assert.Throws<ArgumentNullException>(() => ColorSelectorPresenter.FindItemIndex(null!, "#FFDC2626"));
+    }
+
+    [Fact]
+    internal void ResolveDisplayName_表示中のタブの左から最初の一致だけを返す()
+    {
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new("代表", "representative", 0,
+            [
+                new("赤", "#FFDC2626", ColorSelectorCategory.Representative),
+            ]),
+            new("枠線", "custom:枠線", 0,
+            [
+                new("枠線の赤", "#FFDC2626", ColorSelectorCategory.Custom),
+            ]),
+        ];
+
+        Assert.Equal("赤", ColorSelectorPresenter.ResolveDisplayName("#FFDC2626", tabs));
+        Assert.Equal("赤+50%", ColorSelectorPresenter.ResolveDisplayName("#80DC2626", tabs));
+        Assert.Equal("枠線の赤", ColorSelectorPresenter.ResolveDisplayName("#FFDC2626", [tabs[1]]));
+        Assert.Null(ColorSelectorPresenter.ResolveDisplayName("#FF123456", tabs));
+        Assert.Null(ColorSelectorPresenter.ResolveDisplayName("NotAColor", tabs));
+        Assert.Throws<ArgumentNullException>(() => ColorSelectorPresenter.ResolveDisplayName("#FFDC2626", null!));
+    }
+
+    [Fact]
+    internal void FormatTabDisplayText_タブの並びから左優先で色名を表示しカラーコード表記は変えない()
+    {
+        var tabs = (ColorSelectorTabSpec[])
+        [
+            new("Picker", "picker", 0, [], IsPicker: true),
+            new("枠線", "custom:枠線", 0,
+            [
+                new("枠線の赤", "#FFDC2626", ColorSelectorCategory.Custom),
+            ]),
+            new("代表", "representative", 0,
+            [
+                new("赤", "#FFDC2626", ColorSelectorCategory.Representative),
+            ]),
+        ];
+
+        Assert.Equal("枠線の赤+50%", ColorSelectorPresenter.FormatTabDisplayText("#80DC2626", ColorTextFormat.NameWithAlpha, tabs));
+        Assert.Equal("#80DC2626", ColorSelectorPresenter.FormatTabDisplayText("#80DC2626", ColorTextFormat.HexCode, tabs));
+        Assert.Equal("Red+50%", ColorSelectorPresenter.FormatTabDisplayText("#80FF0000", ColorTextFormat.NameWithAlpha, tabs));
+        Assert.Throws<ArgumentNullException>(() => ColorSelectorPresenter.FormatTabDisplayText("#FFDC2626", ColorTextFormat.NameWithAlpha, null!));
+    }
 }

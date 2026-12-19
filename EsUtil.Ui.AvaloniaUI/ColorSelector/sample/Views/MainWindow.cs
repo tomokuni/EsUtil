@@ -9,6 +9,7 @@ using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.AvaloniaUI.SampleKit;
 using Microsoft.Extensions.Logging;
 using DrawingColor = System.Drawing.Color;
+using EsUtil.Feature.ColorSelector.Core.Tabs;
 
 namespace EsUtil.Ui.AvaloniaUI.ColorSelector.Sample.Views;
 

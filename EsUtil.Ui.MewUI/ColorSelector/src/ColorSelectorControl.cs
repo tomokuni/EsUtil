@@ -7,6 +7,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using DrawingColor = System.Drawing.Color;
 using MewColor = Aprillz.MewUI.Color;
+using EsUtil.Feature.ColorSelector.Presenter.Theme;
+using EsUtil.Feature.ColorSelector.Core.Picker;
+using EsUtil.Feature.ColorSelector.Core.Tabs;
+using EsUtil.Feature.ColorSelector.Core.Layout;
 
 namespace EsUtil.Ui.MewUI.ColorSelector;
 
@@ -50,17 +54,9 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>MewUI の ComboBox の展開ボタンの幅（DIP。 入力欄が矢印へ重ならないように空ける）。</summary>
     private const double ArrowAreaWidth = 22.0;
 
-    /// <summary>入力欄の左に出す現在色の四角の一辺（DIP）。</summary>
-    private const double CurrentColorSwatchSize = 12.0;
-
-    /// <summary>現在色の四角と文字の間の余白（DIP）。</summary>
-    private const double CurrentColorSwatchGap = 5.0;
-
-    /// <summary>現在色の四角の左の余白（DIP。 コンボボックスの枠の内側に置く）。</summary>
-    private const double CurrentColorSwatchMargin = 7.0;
-
     /// <summary>入力欄の文字を右へ寄せる幅（DIP。 四角の分だけ空ける）。</summary>
-    private const double TextLeftIndent = CurrentColorSwatchMargin + CurrentColorSwatchSize + CurrentColorSwatchGap;
+    private const double TextLeftIndent = ColorSelectorMetrics.CurrentColorSwatchMargin
+        + ColorSelectorMetrics.CurrentColorSwatchSize + ColorSelectorMetrics.CurrentColorSwatchGap;
 
     /// <summary>テキスト入力の最小幅（DIP）。</summary>
     /// <summary>テキスト入力の最小幅（DIP）。 指定した幅が小さいときは縮める（書式バーのように狭い欄でも収める）。</summary>
@@ -78,23 +74,8 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>タブの行の右端に置く設定（歯車）ボタンの幅（DIP）。</summary>
     private const double SettingsButtonWidth = ColorSelectorMetrics.TabSettingsButtonWidth;
 
-    /// <summary>設定タブの 1 行の高さ（DIP）。</summary>
-    private const double SettingsRowHeight = 26;
-
-    /// <summary>設定タブの行と行の間の余白（DIP）。</summary>
-    private const double SettingsRowSpacing = 2;
-
-    /// <summary>設定タブで行の並び替えを始める移動量（DIP）。</summary>
-    private const double SettingsDragThreshold = 4;
-
     /// <summary>色の四角の一辺（DIP。 格子のセル）。</summary>
     private const double SwatchCellSize = ColorSelectorMetrics.SwatchCellSize;
-
-    /// <summary>格子の中の色の四角の一辺（DIP）。</summary>
-    private const double SwatchSize = 20.0;
-
-    /// <summary>一覧の最大の高さ（DIP）。 格子のタブには効かない（格子はスクロールしない）。</summary>
-    private const double ListMaxHeight = 360.0;
 
     /// <summary>一覧（ポップアップ）の中身と枠の間の余白（左右・DIP）。</summary>
     private const double PopupSidePadding = 10;
@@ -115,8 +96,8 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>タブの表示・非表示と並び順の実効設定（利用可能なタブ・API の基準の並び・共有設定を当てはめた結果）。</summary>
     private ColorSelectorTabSettings _tabSettings = ColorSelectorTabSettings.Empty;
 
-    /// <summary><c>Tag</c> が無いときに使うインスタンス固有の生の設定。</summary>
-    private ColorSelectorTabSettings _localTabSettings = ColorSelectorTabSettings.Empty;
+    /// <summary>タブ設定のセッション（インスタンス固有の設定・<c>Tag</c> ごとの共有設定の購読）。</summary>
+    private readonly ColorSelectorTabSettingsSession _tabSettingsSession;
 
     /// <summary>API が指定するタブの基準の並び順。</summary>
     private IReadOnlyList<string> _tabOrder = [];
@@ -126,15 +107,6 @@ public sealed class ColorSelectorControl : Grid
 
     /// <summary>設定タブで並べ替えを許可するかどうか。</summary>
     private bool _allowTabReorder = true;
-
-    /// <summary>共有設定の購読。</summary>
-    private IDisposable? _tabSettingsSubscription;
-
-    /// <summary>共有設定を購読している <c>Tag</c>。</summary>
-    private object? _subscribedTabTag;
-
-    /// <summary>自分自身の変更による共有設定の通知を無視するかどうか。</summary>
-    private bool _changingOwnTabSettings;
 
     /// <summary>一覧に設定タブ（歯車ボタンから開くタブ）を表示しているかどうか。</summary>
     private bool _settingsOpen;
@@ -250,11 +222,8 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>入力の反映中かどうか（入力と状態の往復でイベントが循環するのを防ぐ）。</summary>
     private bool _applying;
 
-    /// <summary>色の変更ログを抑止している間かどうか（ピッカーの操作中）。</summary>
-    private bool _suppressColorLog;
-
-    /// <summary>ピッカーを開いた時点の色（閉じたときに 1 回だけ記録する）。</summary>
-    private string? _pickerLogStartColor;
+    /// <summary>カラーピッカーの操作中のログ抑止と、閉じたときの変更前後の色を扱うセッション。</summary>
+    private readonly ColorSelectorPickerLogSession _pickerLogSession = new();
 
     /// <summary>ピッカーのドロップダウンが開いたことを観測したかどうか。</summary>
     private bool _pickerOpenObserved;
@@ -308,6 +277,7 @@ public sealed class ColorSelectorControl : Grid
     /// </remarks>
     public ColorSelectorControl()
     {
+        _tabSettingsSession = new(OnSharedTabSettingsChanged);
         _text = new TextBox
         {
             Text = "White",
@@ -316,6 +286,7 @@ public sealed class ColorSelectorControl : Grid
             CornerRadius = 0,
             Background = MewColor.Transparent,
             Padding = new Thickness(TextLeftIndent, 0, 0, 0),
+
             // MewUI の TextBox は文字を自分の領域の下寄りに描くため、四角の中心と文字の中心が
             // そろう分だけ上へ寄せる
             Margin = new Thickness(0, -2, ArrowAreaWidth, 0),
@@ -357,14 +328,14 @@ public sealed class ColorSelectorControl : Grid
         // 文字は四角の分だけ右から始める（テキスト入力の左の余白で空ける）
         _swatch = new Border
         {
-            Width = CurrentColorSwatchSize,
-            Height = CurrentColorSwatchSize,
+            Width = ColorSelectorMetrics.CurrentColorSwatchSize,
+            Height = ColorSelectorMetrics.CurrentColorSwatchSize,
             CornerRadius = 2,
             BorderThickness = 1,
             BorderBrush = MewColor.FromArgb(0x66, 0x80, 0x80, 0x80),
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(CurrentColorSwatchMargin, 0, 0, 0),
+            Margin = new Thickness(ColorSelectorMetrics.CurrentColorSwatchMargin, 0, 0, 0),
             IsHitTestVisible = false,
         };
         var row = new Grid();
@@ -421,8 +392,8 @@ public sealed class ColorSelectorControl : Grid
             Padding = new Thickness(0),
             Width = SettingsButtonWidth,
             MinWidth = SettingsButtonWidth,
-            Height = CategoryTabHeight,
-            MinHeight = CategoryTabHeight,
+            Height = ColorSelectorMetrics.CategoryTabHeight,
+            MinHeight = ColorSelectorMetrics.CategoryTabHeight,
             HorizontalAlignment = HorizontalAlignment.Stretch,
         }.Content(new TextBlock
         {
@@ -522,16 +493,31 @@ public sealed class ColorSelectorControl : Grid
     /// （一覧を作るたびに解決するため、明暗の切替とアクセント色の変更に追随する）。<br/>
     /// <b>並べない場合はコアの色名だけ</b>になる（一覧は次に開くときに作り直す）。
     /// </remarks>
-    public bool ShowThemeColors { get; set; } = true;
+    public bool ShowThemeColors
+    {
+        get => _showThemeColors;
+        set => SetTabOption(ref _showThemeColors, value);
+    }
+    private bool _showThemeColors = true;
 
     /// <summary>一覧のカスタム タブを表示するかどうかを取得または設定する。</summary>
     /// <value>表示する場合は true（既定）。</value>
     /// <remarks>中身（<see cref="CustomTabs"/>）が空のときは表示しない（タブだけが出て一覧が空になるのを防ぐ）。</remarks>
-    public bool ShowCustomTabs { get; set; } = true;
+    public bool ShowCustomTabs
+    {
+        get => _showCustomTabs;
+        set => SetTabOption(ref _showCustomTabs, value);
+    }
+    private bool _showCustomTabs = true;
 
     /// <summary>一覧の「代表色」タブを表示するかどうかを取得または設定する。</summary>
     /// <value>表示する場合は true（既定）。</value>
-    public bool ShowRepresentativeTab { get; set; } = true;
+    public bool ShowRepresentativeTab
+    {
+        get => _showRepresentativeTab;
+        set => SetTabOption(ref _showRepresentativeTab, value);
+    }
+    private bool _showRepresentativeTab = true;
 
     /// <summary>代表色タブの表示モードを取得または設定する。</summary>
     /// <value>リスト表示またはタイル表示（既定はタイル表示）。</value>
@@ -574,16 +560,31 @@ public sealed class ColorSelectorControl : Grid
     /// 中身をポップアップへ埋め込む API を持たない。 そのためタブを選ぶとタブ付きの一覧を閉じてから<br/>
     /// ピッカーのドロップダウンを開く（2 つのドロップダウンを重ねない）。
     /// </remarks>
-    public bool ShowPickerTab { get; set; } = true;
+    public bool ShowPickerTab
+    {
+        get => _showPickerTab;
+        set => SetTabOption(ref _showPickerTab, value);
+    }
+    private bool _showPickerTab = true;
 
     /// <summary>一覧の「テーマカラー」タブを表示するかどうかを取得または設定する。</summary>
     /// <value>表示する場合は true（既定）。</value>
     /// <remarks>テーマの色を使わないアプリでは隠せる（タブが 1 つになれば題名も隠せる）。</remarks>
-    public bool ShowThemeColorTab { get; set; } = true;
+    public bool ShowThemeColorTab
+    {
+        get => _showThemeColorTab;
+        set => SetTabOption(ref _showThemeColorTab, value);
+    }
+    private bool _showThemeColorTab = true;
 
     /// <summary>一覧の「色名」タブを表示するかどうかを取得または設定する。</summary>
     /// <value>表示する場合は true（既定）。</value>
-    public bool ShowNamedColorTab { get; set; } = true;
+    public bool ShowNamedColorTab
+    {
+        get => _showNamedColorTab;
+        set => SetTabOption(ref _showNamedColorTab, value);
+    }
+    private bool _showNamedColorTab = true;
 
     /// <summary>一覧のタブの題名を表示するかどうかを取得または設定する。</summary>
     /// <value>表示する場合は true（既定）。</value>
@@ -591,7 +592,12 @@ public sealed class ColorSelectorControl : Grid
     /// <b>タブが 1 つだけのときに効く</b>: 切り替える相手が無いため、題名を省いて一覧を狭くできる。<br/>
     /// タブが 2 つ以上あるときは切り替えに必要なので、本値に関わらず表示する。
     /// </remarks>
-    public bool ShowTabTitles { get; set; } = true;
+    public bool ShowTabTitles
+    {
+        get => _showTabTitles;
+        set => SetTabOption(ref _showTabTitles, value);
+    }
+    private bool _showTabTitles = true;
 
     /// <summary>一覧へ追加する「カスタム」タブを取得または設定する。</summary>
     /// <value>追加するタブ。 空（既定）の場合は追加しない。</value>
@@ -600,7 +606,36 @@ public sealed class ColorSelectorControl : Grid
     /// 一覧は開くたびに作るため、設定を差し替えたあとの一覧から反映される。<br/>
     /// 並べ方は <see cref="ColorSelectorCustomTab.Columns"/> で選ぶ（0 は色名付きの一覧 / 1 以上は ■ の格子）。
     /// </remarks>
-    public IReadOnlyList<ColorSelectorCustomTab> CustomTabs { get; set; } = [];
+    public IReadOnlyList<ColorSelectorCustomTab> CustomTabs
+    {
+        get => _customTabs;
+        set
+        {
+            var next = value ?? [];
+            if (ReferenceEquals(_customTabs, next))
+            {
+                return;
+            }
+
+            _customTabs = next;
+            RefreshOpenList();
+        }
+    }
+    private IReadOnlyList<ColorSelectorCustomTab> _customTabs = [];
+
+    /// <summary>タブの表示に関わる設定を書き換え、一覧と入力欄の色名表示を更新する。</summary>
+    /// <param name="field">設定の保持先。</param>
+    /// <param name="value">新しい値。</param>
+    private void SetTabOption(ref bool field, bool value)
+    {
+        if (field == value)
+        {
+            return;
+        }
+
+        field = value;
+        RefreshOpenList();
+    }
 
     /// <summary>一覧のタブのうち API が指定する基準の並び順を取得または設定する。</summary>
     /// <value>タブの識別子（<see cref="ColorSelectorTabKeys"/>。 カスタム タブは <see cref="ColorSelectorTabKeys.Custom"/>）の並び。 空（既定）の場合は既定の並び順。</value>
@@ -827,7 +862,7 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>テキスト入力からフォーカスが外れたとき、無効な入力を最後の有効値へ戻す。</summary>
     private void OnTextLostFocus()
     {
-        var valid = ColorValidation.IsValid(_text.Text, ResolveCustomNameValue);
+        var valid = ColorSelectorPresenter.EvaluateInput(_text.Text, CustomTabs).IsValid;
         _log.LogLostFocus(_selectedColor, valid);
         if (!ColorValidation.ShouldRecover(valid, hasLastValid: true))
         {
@@ -843,18 +878,18 @@ public sealed class ColorSelectorControl : Grid
     private void ApplyColor(string? value, bool raiseChanged)
     {
         // **利用者が付けた色名も入力として受け付ける**: 入力欄にはその名前（例: 「黒」）が出るため、
-        // 貼り付けたときに無効と表示されるのは矛盾する。 解決の規則は
-        // コア（ColorString.TryParseWithAliases）が単一所有する。
-        var normalized = ColorString.ToArgbHex(value, ResolveCustomNameValue);
-        var isValid = ColorValidation.IsValid(value, ResolveCustomNameValue);
-        var state = ColorValidation.Determine(value, isValid);
+        // 貼り付けたときに無効と表示されるのは矛盾する。 正規化と検証の規則はコアの提示層が単一所有する。
+        var evaluation = ColorSelectorPresenter.EvaluateInput(value, CustomTabs);
+        var normalized = evaluation.Normalized;
+        var isValid = evaluation.IsValid;
+        var state = evaluation.Validation;
 
         _applying = true;
         try
         {
             // テーマの色を選んでいる間は識別子を出す（色を写すと、テーマに追随していることが分からない）
             _text.Text = _selectedThemeColor is { } key
-                ? ColorSelectorThemeColors.LabelPrefix + key
+                ? ColorSelectorThemeColors.GetLabel(key)
                 : FormatDisplayText(normalized);
 
             // 入力欄の左の四角は入力のたびに追随させる（文字を打っている間も現在の色が分かる）
@@ -873,7 +908,7 @@ public sealed class ColorSelectorControl : Grid
         }
 
         // ピッカーの操作中は変更のたびに記録しない（閉じたときに 1 回だけ記録する）
-        if (!_suppressColorLog)
+        if (!_pickerLogSession.IsLogSuppressed)
         {
             _log.LogSettingChanged(nameof(SelectedColor), _selectedColor, normalized);
         }
@@ -930,13 +965,29 @@ public sealed class ColorSelectorControl : Grid
     /// （<see cref="ColorString.ToDisplayText"/> と同じ解釈）。
     /// </remarks>
     private string FormatDisplayText(string normalized)
-        => ColorSelectorPresenter.FormatDisplayText(normalized, _textFormat, CustomTabs);
+        => ColorSelectorPresenter.FormatTabDisplayText(normalized, _textFormat, CreateTabs());
 
-    /// <summary>利用者が付けた色名（カスタム タブの名前）を保存値へ解決する。</summary>
-    /// <param name="text">入力された色名。</param>
-    /// <returns>解決した保存値。 見つからない場合は <see langword="null"/>。</returns>
-    private string? ResolveCustomNameValue(string? text)
-        => ColorSelectorPresenter.ResolveCustomNameValue(text, CustomTabs);
+    /// <summary>入力欄の色名表示を、表示中のタブの並びへ合わせる。</summary>
+    /// <remarks>無効な入力の間は入力中の文字を打ち消さない。</remarks>
+    private void RefreshColorNameDisplay()
+    {
+        if (HasValidationError)
+        {
+            return;
+        }
+
+        _applying = true;
+        try
+        {
+            _text.Text = _selectedThemeColor is { } key
+                ? ColorSelectorThemeColors.GetLabel(key)
+                : FormatDisplayText(_selectedColor);
+        }
+        finally
+        {
+            _applying = false;
+        }
+    }
 
     /// <summary>テーマが変わったときに、テーマの色を選んでいる間はその色を解決し直す。</summary>
     /// <param name="oldTheme">変更前のテーマ。</param>
@@ -953,19 +1004,7 @@ public sealed class ColorSelectorControl : Grid
     /// <returns>解決できた場合は true（その UI に無い色は false）。</returns>
     /// <remarks>一覧を作る処理と同じ解決を使う（別の表を持つと一覧の表示と解決した色が食い違う）。</remarks>
     public bool TryResolveThemeColor(string key, out string hex)
-    {
-        foreach (var item in CreateItems())
-        {
-            if (string.Equals(item.ThemeKey, key, StringComparison.Ordinal))
-            {
-                hex = item.Value;
-                return true;
-            }
-        }
-
-        hex = string.Empty;
-        return false;
-    }
+        => ColorSelectorPresenter.TryResolveThemeColor(CreateItems(), key, out hex);
 
     /// <summary>テーマの色を選んでいる間、そのときのテーマの色へ解決し直す。</summary>
     private void ReapplyThemeColor()
@@ -1228,28 +1267,17 @@ public sealed class ColorSelectorControl : Grid
     /// </remarks>
     internal void ApplyViewMode(ColorSelectorViewMode mode)
     {
-        var index = _tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
-        if (index < 0 || index >= _tabSlots.Count)
+        var change = ColorSelectorPresenter.PlanViewModeChange(
+            _tabs, _listTabKey, mode, _representativeViewMode, _namedViewMode);
+        if (change is not { } plan || plan.TabIndex >= _tabSlots.Count)
         {
             return;
         }
 
-        var tab = _tabs[index];
+        _representativeViewMode = plan.RepresentativeViewMode;
+        _namedViewMode = plan.NamedViewMode;
+        _tabs[plan.TabIndex] = plan.Tab;
         var isGrid = mode == ColorSelectorViewMode.SwatchGrid;
-        if (string.Equals(tab.Key, "representative", StringComparison.Ordinal))
-        {
-            _representativeViewMode = mode;
-        }
-        else if (string.Equals(tab.Key, "named", StringComparison.Ordinal))
-        {
-            _namedViewMode = mode;
-        }
-        else if (!tab.Key.StartsWith("custom:", StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        _tabs[index] = ColorSelectorPresenter.ResolveTabForViewMode(tab, mode);
         _switchingViewModes = true;
         try
         {
@@ -1261,8 +1289,8 @@ public sealed class ColorSelectorControl : Grid
             _switchingViewModes = false;
         }
 
-        _tabSlots[index].Clear();
-        _tabSlots[index].Add(CreateTabView(_tabs[index], _listWidth, index));
+        _tabSlots[plan.TabIndex].Clear();
+        _tabSlots[plan.TabIndex].Add(CreateTabView(plan.Tab, _listWidth, plan.TabIndex));
 
         RefreshOpenListLayout();
     }
@@ -1298,6 +1326,7 @@ public sealed class ColorSelectorControl : Grid
     {
         if (!IsListOpen)
         {
+            RefreshColorNameDisplay();
             return;
         }
 
@@ -1310,44 +1339,14 @@ public sealed class ColorSelectorControl : Grid
         base.OnMewPropertyChanged(property);
         if (property == FrameworkElement.TagProperty)
         {
-            EnsureTabSettingsSubscription();
+            _tabSettingsSession.UpdateTag(Tag);
             RefreshOpenList();
-        }
-    }
-
-    /// <summary><c>Tag</c> に合わせて共有設定の購読を張り直す。</summary>
-    /// <remarks>
-    /// <b><c>Tag</c> が <see langword="null"/> の場合は共有しない</b>: インスタンス固有の設定（<c>_localTabSettings</c>）を使う。<br/>
-    /// <b>購読は購読者を弱参照で保持する</b>: コントロールの破棄を妨げない。
-    /// </remarks>
-    private void EnsureTabSettingsSubscription()
-    {
-        var tag = Tag;
-        if (Equals(_subscribedTabTag, tag))
-        {
-            return;
-        }
-
-        _tabSettingsSubscription?.Dispose();
-        _tabSettingsSubscription = null;
-        _subscribedTabTag = tag;
-        if (tag is not null)
-        {
-            _tabSettingsSubscription = ColorSelectorTabSettingsStore.Subscribe(
-                tag,
-                this,
-                static (owner, _) => ((ColorSelectorControl)owner).OnSharedTabSettingsChanged());
         }
     }
 
     /// <summary>同じ <c>Tag</c> の別のコントロールが共有設定を変えたときに一覧を作り直す。</summary>
     private void OnSharedTabSettingsChanged()
     {
-        if (_changingOwnTabSettings)
-        {
-            return;
-        }
-
         if (Application.IsRunning && Application.Current is { } app && app.Dispatcher is { } dispatcher)
         {
             dispatcher.BeginInvoke(RefreshOpenList);
@@ -1357,32 +1356,11 @@ public sealed class ColorSelectorControl : Grid
         RefreshOpenList();
     }
 
-    /// <summary>共有する生のタブ設定（<c>Tag</c> があれば共有ストア、無ければインスタンス固有）を取得する。</summary>
-    private ColorSelectorTabSettings RawTabSettings
-        => Tag is { } tag ? ColorSelectorTabSettingsStore.Get(tag) : _localTabSettings;
-
-    /// <summary>共有する生のタブ設定を書き込む。</summary>
-    /// <param name="settings">書き込む設定。</param>
-    private void SetRawTabSettings(ColorSelectorTabSettings settings)
-    {
-        if (Tag is { } tag)
-        {
-            ColorSelectorTabSettingsStore.Set(tag, settings);
-        }
-        else
-        {
-            _localTabSettings = settings;
-        }
-    }
-
     /// <summary>利用可能なタブ・API の基準の並び・共有設定から、このコントロールの実効設定を求める。</summary>
     /// <param name="availableTabs">利用可能なタブ。</param>
     /// <returns>正規化した実効設定。</returns>
     private ColorSelectorTabSettings ResolveTabSettings(IReadOnlyList<ColorSelectorTabSpec> availableTabs)
-    {
-        EnsureTabSettingsSubscription();
-        return RawTabSettings.Normalize(availableTabs, _tabOrder);
-    }
+        => _tabSettingsSession.Normalize(Tag, availableTabs, _tabOrder);
 
     /// <summary>一覧の右端に置く歯車ボタンの幅（DIP。 歯車ボタンを出さない場合は 0）。</summary>
     private double SettingsTrailingWidth => _showSettingsTab ? SettingsButtonWidth : 0;
@@ -1456,21 +1434,15 @@ public sealed class ColorSelectorControl : Grid
         if (_settingsOpen && tabs.Count > 0 && _showSettingsTab)
         {
             ApplySettings();
+            RefreshColorNameDisplay();
             return;
         }
 
         _applying = true;
         try
         {
-            // 前回のタブが残っていればそこから、無ければ先頭のタブから開く
-            // （カラーピッカーのタブは選ぶとポップアップを閉じるため、開き直しでは選ばない）
-            var lastIndex = tabs.FindIndex(tab => string.Equals(tab.Key, _listTabKey, StringComparison.Ordinal));
-            if (lastIndex < 0 || tabs[lastIndex].IsPicker)
-            {
-                lastIndex = tabs.FindIndex(tab => !tab.IsPicker);
-            }
-
-            ApplyTab(tabs.Count == 0 ? -1 : Math.Max(lastIndex, 0));
+            // 前回のタブが残っていればそこから、無ければ色を選べる先頭のタブから開く
+            ApplyTab(ColorSelectorPresenter.ResolveInitialTabIndex(tabs, _listTabKey));
         }
         finally
         {
@@ -1478,6 +1450,7 @@ public sealed class ColorSelectorControl : Grid
         }
 
         UpdateColorToolTip(_selectedColor);
+        RefreshColorNameDisplay();
     }
 
     /// <summary>表示中のタブへ一覧の幅を均等割りして作り直す（右端に設定の歯車ボタンを置く）。</summary>
@@ -1524,16 +1497,19 @@ public sealed class ColorSelectorControl : Grid
     /// <returns>表示の設定と中身から作ったタブ。 中身の無いタブは含めない。</returns>
     private List<ColorSelectorTabSpec> CreateAvailableTabs()
         => [.. ColorSelectorPresenter.CreateTabs(
-            ShowCustomTabs,
-            ShowThemeColorTab,
-            ShowNamedColorTab,
-            ShowPickerTab,
             CreateItems(),
             CustomTabs,
-            ShowRepresentativeTab,
-            RepresentativeViewMode,
-            NamedViewMode,
-            _colorSortMode)];
+            new ColorSelectorTabOptions
+            {
+                ShowCustomTabs = ShowCustomTabs,
+                ShowThemeColorTab = ShowThemeColorTab,
+                ShowNamedColorTab = ShowNamedColorTab,
+                ShowPickerTab = ShowPickerTab,
+                ShowRepresentativeTab = ShowRepresentativeTab,
+                RepresentativeViewMode = RepresentativeViewMode,
+                NamedViewMode = NamedViewMode,
+                NamedSortMode = _colorSortMode,
+            })];
     /// <summary>タブの中身を作る（色名付きの一覧・色の四角の格子）。</summary>
     /// <param name="tab">タブの定義。</param>
     /// <param name="width">一覧の幅（DIP。 スクロール バーが右端へ来るようにそろえる）。</param>
@@ -1587,7 +1563,7 @@ public sealed class ColorSelectorControl : Grid
         {
             Width = width,
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            MaxHeight = ListMaxHeight,
+            MaxHeight = ColorSelectorMetrics.ListMaxHeight,
             ItemTemplate = _itemTemplate,
             ItemsSource = ItemsView.Create(tab.Items),
 
@@ -1687,8 +1663,8 @@ public sealed class ColorSelectorControl : Grid
     {
         var swatch = new Border
         {
-            Width = SwatchSize,
-            Height = SwatchSize,
+            Width = ColorSelectorMetrics.SwatchSize,
+            Height = ColorSelectorMetrics.SwatchSize,
             CornerRadius = 3,
             BorderBrush = MewColor.FromArgb(0x40, 0x80, 0x80, 0x80),
             BorderThickness = 1,
@@ -1813,18 +1789,11 @@ public sealed class ColorSelectorControl : Grid
             _tabSlots[i].IsVisible(i == index);
         }
 
-        var showViewModeSegment = tab.Key is "representative" or "named"
-            || tab.Key.StartsWith("custom:", StringComparison.Ordinal);
+        var showViewModeSegment = tab.SupportsViewMode;
         _viewModeSegment.IsVisible(showViewModeSegment);
         if (showViewModeSegment)
         {
-            var mode = string.Equals(tab.Key, "representative", StringComparison.Ordinal)
-                ? RepresentativeViewMode
-                : string.Equals(tab.Key, "named", StringComparison.Ordinal)
-                    ? NamedViewMode
-                    : tab.Columns > 0
-                        ? ColorSelectorViewMode.SwatchGrid
-                        : ColorSelectorViewMode.List;
+            var mode = tab.ResolveViewMode(RepresentativeViewMode, NamedViewMode);
             _switchingViewModes = true;
             try
             {
@@ -1940,8 +1909,8 @@ public sealed class ColorSelectorControl : Grid
         // 代表色が消えて選べなくなるため、**タブは代表色のまま**にしてピッカーの候補だけを開く。
         if (index >= 0 && index < _tabs.Count && _tabs[index].IsPicker)
         {
-            var custom = _tabs.FindIndex(static tab => !tab.IsPicker);
-            ApplyTab(custom >= 0 ? custom : index);
+            var colorTab = ColorSelectorPresenter.FindColorTabIndex(_tabs);
+            ApplyTab(colorTab >= 0 ? colorTab : index);
             OpenPicker();
             return;
         }
@@ -1974,7 +1943,7 @@ public sealed class ColorSelectorControl : Grid
         // **一覧を閉じてからピッカーを開く**: 2 つのポップアップを重ねると、後から開いた側が
         // 入力を受け取れず**操作できなくなる**。 一覧は閉じ、ピッカーを閉じても一覧へ戻さない。
         HideList();
-        _pickerLogStartColor = _selectedColor;
+        _pickerLogSession.Begin(_selectedColor);
         _pickerOpenObserved = false;
         ObservePickerClose(owner);
         OpenPickerDeferred();
@@ -2009,7 +1978,7 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>ピッカーの開閉を描画ごとに見て、閉じたときに 1 回だけ記録する。</summary>
     private void OnPickerFrameRendered()
     {
-        if (_pickerLogStartColor is null)
+        if (!_pickerLogSession.IsActive)
         {
             return;
         }
@@ -2042,13 +2011,11 @@ public sealed class ColorSelectorControl : Grid
     /// </remarks>
     private void LogPickerClosed()
     {
-        if (_pickerLogStartColor is { } start)
-        {
-            _log.LogSettingChanged(nameof(SelectedColor), start, _selectedColor);
-        }
-
-        _pickerLogStartColor = null;
         _pickerOpenObserved = false;
+        if (_pickerLogSession.TryComplete(_selectedColor, out var start, out var end))
+        {
+            _log.LogSettingChanged(nameof(SelectedColor), start, end);
+        }
     }
 
     /// <summary>一覧の閉鎖処理の後へピッカーのドロップダウンを回す。</summary>
@@ -2086,17 +2053,9 @@ public sealed class ColorSelectorControl : Grid
         }
 
         // 変更のたびに記録すると多すぎるため、記録はピッカーを閉じたときの 1 回だけにする
-        _suppressColorLog = true;
-        try
-        {
-            ApplyColor(
-                ColorString.ToArgbHex(DrawingColor.FromArgb(color.A, color.R, color.G, color.B)),
-                raiseChanged: true);
-        }
-        finally
-        {
-            _suppressColorLog = false;
-        }
+        _pickerLogSession.RunSuppressed(() => ApplyColor(
+            ColorString.ToArgbHex(DrawingColor.FromArgb(color.A, color.R, color.G, color.B)),
+            raiseChanged: true));
     }
 
     /// <summary>設定タブ（タブの表示と並び順の設定）の中身を作る。</summary>
@@ -2117,17 +2076,14 @@ public sealed class ColorSelectorControl : Grid
             titles.TryAdd(tab.Key, tab.Title);
         }
 
-        var rows = new StackPanel().Vertical().Spacing(SettingsRowSpacing);
+        var rows = new StackPanel().Vertical().Spacing(ColorSelectorMetrics.SettingsRowSpacing);
         rows.Width = width;
 
         var entries = _tabSettings.Entries.Where(entry => titles.ContainsKey(entry.Key)).ToList();
-        var order = entries.Select(static entry => entry.Key).ToList();
-        var stride = SettingsRowHeight + SettingsRowSpacing;
+        var session = new ColorSelectorTabReorderSession(entries.Select(static entry => entry.Key));
+        var stride = ColorSelectorMetrics.SettingsRowHeight + ColorSelectorMetrics.SettingsRowSpacing;
 
-        // ドラッグ中の状態（行のつまみの操作で共有する）
-        var dragIndex = -1;
-        var dragging = false;
-        var startY = 0.0;
+        // ドラッグ中の見た目（行のつまみの操作で共有する）
         var reordering = false;
         Border? draggedRow = null;
 
@@ -2139,8 +2095,7 @@ public sealed class ColorSelectorControl : Grid
                 return;
             }
 
-            dragIndex = -1;
-            dragging = false;
+            session.Cancel();
             if (draggedRow is not null)
             {
                 draggedRow.Opacity = 1.0;
@@ -2187,7 +2142,7 @@ public sealed class ColorSelectorControl : Grid
             rowContent.Add(check);
             var row = new Border
             {
-                Height = SettingsRowHeight,
+                Height = ColorSelectorMetrics.SettingsRowHeight,
                 Background = MewColor.Transparent,
                 Child = rowContent,
             };
@@ -2205,15 +2160,12 @@ public sealed class ColorSelectorControl : Grid
                     return;
                 }
 
-                dragIndex = order.IndexOf(key);
-                if (dragIndex < 0)
+                if (!session.Begin(key, e.GetPosition(rows).Y))
                 {
                     return;
                 }
 
                 draggedRow = row;
-                startY = e.GetPosition(rows).Y;
-                dragging = false;
                 if (grip.FindVisualRoot() is Window owner)
                 {
                     owner.CaptureMouse(grip, OnCaptureLost);
@@ -2223,47 +2175,35 @@ public sealed class ColorSelectorControl : Grid
             });
             grip.OnMouseMove(e =>
             {
-                if (dragIndex < 0 || draggedRow is null)
+                if (!session.IsActive || draggedRow is null)
                 {
                     return;
                 }
 
-                var y = e.GetPosition(rows).Y;
-                if (!dragging)
+                var move = session.Move(e.GetPosition(rows).Y, stride);
+                if (move.Started)
                 {
-                    if (Math.Abs(y - startY) < SettingsDragThreshold)
-                    {
-                        return;
-                    }
-
-                    dragging = true;
                     draggedRow.Opacity = 0.6;
                 }
 
-                var target = Math.Clamp((int)Math.Floor(y / stride), 0, order.Count - 1);
-                if (target == dragIndex)
+                if (!move.Moved)
                 {
                     return;
                 }
-
-                var movedKey = order[dragIndex];
-                order.RemoveAt(dragIndex);
-                order.Insert(target, movedKey);
 
                 // 行を別の位置へ付け替えるとキャプチャが外れる。 付け替えの間はドラッグを終えず、
                 // 付け替えた後でキャプチャを取り直す（外れたままだと離しても確定できない）
                 reordering = true;
                 try
                 {
-                    rows.RemoveAt(dragIndex);
-                    rows.Insert(target, draggedRow);
+                    rows.RemoveAt(move.FromIndex);
+                    rows.Insert(move.ToIndex, draggedRow);
                 }
                 finally
                 {
                     reordering = false;
                 }
 
-                dragIndex = target;
                 if (grip.FindVisualRoot() is Window owner)
                 {
                     owner.CaptureMouse(grip, OnCaptureLost);
@@ -2271,14 +2211,12 @@ public sealed class ColorSelectorControl : Grid
             });
             grip.OnMouseUp(e =>
             {
-                if (dragIndex < 0)
+                if (!session.IsActive)
                 {
                     return;
                 }
 
-                var moved = dragging;
-                dragIndex = -1;
-                dragging = false;
+                var moved = session.TryComplete(out var orderedKeys);
                 row.Opacity = 1.0;
                 if (grip.FindVisualRoot() is Window owner)
                 {
@@ -2288,7 +2226,7 @@ public sealed class ColorSelectorControl : Grid
                 e.Handled = true;
                 if (moved)
                 {
-                    ApplyTabOrder(order);
+                    ApplyTabOrder(orderedKeys);
                 }
             });
         }
@@ -2306,28 +2244,10 @@ public sealed class ColorSelectorControl : Grid
     /// </remarks>
     internal void SetTabVisible(string key, bool isVisible)
     {
-        EnsureTabSettingsSubscription();
-        var availableTabs = CreateAvailableTabs();
-        var raw = RawTabSettings;
-        var next = raw.WithVisibility(key, isVisible, availableTabs);
-        if (!ReferenceEquals(next, raw))
+        var change = _tabSettingsSession.SetVisibility(Tag, key, isVisible, CreateAvailableTabs(), _tabOrder);
+        if (change is { ShouldLog: true } logged)
         {
-            var before = raw.Normalize(availableTabs, _tabOrder);
-            var after = next.Normalize(availableTabs, _tabOrder);
-            if (!string.Equals(before.ToString(), after.ToString(), StringComparison.Ordinal))
-            {
-                _log.LogSettingChanged("TabSettings", before.ToString(), after.ToString());
-            }
-
-            _changingOwnTabSettings = true;
-            try
-            {
-                SetRawTabSettings(next);
-            }
-            finally
-            {
-                _changingOwnTabSettings = false;
-            }
+            _log.LogSettingChanged("TabSettings", logged.BeforeText!, logged.AfterText!);
         }
 
         RefreshList();
@@ -2337,31 +2257,14 @@ public sealed class ColorSelectorControl : Grid
     /// <param name="orderedKeys">並べ替え後のタブの識別子の並び。</param>
     internal void ApplyTabOrder(IReadOnlyList<string> orderedKeys)
     {
-        EnsureTabSettingsSubscription();
-        var availableTabs = CreateAvailableTabs();
-        var raw = RawTabSettings;
-        var next = raw.WithOrder(orderedKeys, availableTabs);
-        if (ReferenceEquals(next, raw))
+        if (_tabSettingsSession.SetOrder(Tag, orderedKeys, CreateAvailableTabs(), _tabOrder) is not { } change)
         {
             return;
         }
 
-        var before = raw.Normalize(availableTabs, _tabOrder);
-        var after = next.Normalize(availableTabs, _tabOrder);
-        if (string.Equals(before.ToString(), after.ToString(), StringComparison.Ordinal))
+        if (change.ShouldLog)
         {
-            return;
-        }
-
-        _log.LogSettingChanged("TabSettings", before.ToString(), after.ToString());
-        _changingOwnTabSettings = true;
-        try
-        {
-            SetRawTabSettings(next);
-        }
-        finally
-        {
-            _changingOwnTabSettings = false;
+            _log.LogSettingChanged("TabSettings", change.BeforeText!, change.AfterText!);
         }
 
         RefreshList();
@@ -2378,8 +2281,8 @@ public sealed class ColorSelectorControl : Grid
     private static ToggleButton CreateCategoryTab(string text) => new ToggleButton
     {
         Padding = new Thickness(4, 2),
-        Height = CategoryTabHeight,
-        MinHeight = CategoryTabHeight,
+        Height = ColorSelectorMetrics.CategoryTabHeight,
+        MinHeight = ColorSelectorMetrics.CategoryTabHeight,
         HorizontalAlignment = HorizontalAlignment.Stretch,
     }.Content(new TextBlock
     {
@@ -2395,10 +2298,10 @@ public sealed class ColorSelectorControl : Grid
     /// <returns>セグメント ボタン。</returns>
     internal static ToggleButton CreateViewModeButton(string text) => new ToggleButton
     {
-        Width = ViewModeButtonWidth,
-        MinWidth = ViewModeButtonWidth,
-        Height = ViewModeButtonHeight,
-        MinHeight = ViewModeButtonHeight,
+        Width = ColorSelectorMetrics.ViewModeButtonWidth,
+        MinWidth = ColorSelectorMetrics.ViewModeButtonWidth,
+        Height = ColorSelectorMetrics.ViewModeButtonHeight,
+        MinHeight = ColorSelectorMetrics.ViewModeButtonHeight,
         Padding = new Thickness(6, 2),
         HorizontalAlignment = HorizontalAlignment.Center,
     }.Content(new TextBlock
@@ -2411,15 +2314,6 @@ public sealed class ColorSelectorControl : Grid
 
     /// <summary>タブの文言の文字サイズ（DIP。 5 つ並べても「テーマカラー」が収まる大きさ）。</summary>
     private const double CategoryTabFontSize = ColorSelectorMetrics.CategoryTabFontSize;
-
-    /// <summary>タブの高さ（DIP。 WinUI 3 版と同じサイズ感にそろえる）。</summary>
-    private const double CategoryTabHeight = 22;
-
-    /// <summary>リスト表示とタイル表示の切替ボタンの幅（DIP。 WinUI 3 版と同じ）。</summary>
-    private const double ViewModeButtonWidth = 105;
-
-    /// <summary>リスト表示とタイル表示の切替ボタンの高さ（DIP。 WinUI 3 版と同じ）。</summary>
-    private const double ViewModeButtonHeight = 20;
 
     /// <summary>一覧（ポップアップ）の幅を求める。</summary>
     /// <param name="tabs">開くタブ。</param>
@@ -2450,60 +2344,43 @@ public sealed class ColorSelectorControl : Grid
     {
         _ = frameWidth;
         var showTabs = ColorSelectorLayoutMath.ShouldShowTabStrip(tabs.Count, showTabTitles);
-        var width = 0.0;
-        if (showTabs)
-        {
-            width = Math.Max(width, ColorSelectorLayoutMath.ResolveTabStripWidth(tabs, MeasureTabTitle, TabMinimumWidth, ColorSelectorMetrics.TabSpacing, trailingWidth));
-        }
-
-        // **格子 8 列分（256 DIP）を下限にする**: 代表色の行ごとの並び（最大 8 列）でも一覧が縮まない
-        width = Math.Max(width, ColorSelectorLayoutMath.CalculateSwatchGridWidth(ColorSelectorMetrics.MinPopupSwatchColumns));
-
-        foreach (var tab in tabs)
-        {
-            if (tab.IsPicker)
-            {
-                continue;
-            }
-
-            width = tab.IsList
-                ? Math.Max(width, MeasureListContentWidth(tab.Items))
-                : Math.Max(width, ColorSelectorLayoutMath.CalculateSwatchGridWidth(tab.GridColumns));
-        }
-
-        return width;
+        return ColorSelectorLayoutMath.ResolvePopupWidth(
+            0,
+            showTabs,
+            tabs,
+            tab => MeasureListContentWidth(tab.Items),
+            MeasureTabTitle,
+            TabMinimumWidth,
+            ColorSelectorMetrics.TabSpacing,
+            trailingWidth);
     }
 
     /// <summary>タブ 1 つ分の最小幅（DIP。 文言が読める下限）。</summary>
     internal const double MinTabWidth = ColorSelectorMetrics.MinTabWidth;
 
-    /// <summary>標準タブの題名（タブの最低幅を決める）。</summary>
-    private static readonly string[] s_standardTabTitles = ["代表", "色名", "テーマ", "Picker"];
-
     /// <summary>標準タブの題名のうち最も広い幅（すべてのタブの最低幅）。</summary>
     private static readonly Lazy<double> s_standardTabMinWidth =
-        new(static () => s_standardTabTitles.Max(MeasureTabTitle));
+        new(static () => ColorSelectorLayoutMath.ResolveTabMinimumWidth(MeasureTabTitle));
 
     /// <summary>タブの最低幅（標準タブの最大幅と共通の下限の大きい方）を取得する。</summary>
-    private static double TabMinimumWidth => Math.Max(MinTabWidth, s_standardTabMinWidth.Value);
+    private static double TabMinimumWidth => s_standardTabMinWidth.Value;
     /// <summary>タブの題名に必要な幅（DIP）を求める。</summary>
     /// <param name="title">題名。</param>
     /// <returns>幅（DIP。 余白と枠を含む）。</returns>
     private static double MeasureTabTitle(string title)
     {
-        var textWidth = title.Length * CategoryTabFallbackCharacterWidth;
-        if (Application.IsRunning)
+        if (!Application.IsRunning)
         {
-            var probe = new TextBlock
-            {
-                Text = title,
-                FontSize = CategoryTabFontSize,
-            };
-            probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            textWidth = probe.DesiredSize.Width;
+            return ColorSelectorLayoutMath.ApproximateTabTitleWidth(title, CategoryTabFallbackCharacterWidth);
         }
 
-        return textWidth + CategoryTabHorizontalPadding;
+        var probe = new TextBlock
+        {
+            Text = title,
+            FontSize = CategoryTabFontSize,
+        };
+        probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        return probe.DesiredSize.Width + CategoryTabHorizontalPadding;
     }
 
     /// <summary>一覧に並べたときの内容（行と余白）の幅を測る。</summary>
@@ -2543,16 +2420,7 @@ public sealed class ColorSelectorControl : Grid
         _selecting = true;
         try
         {
-            for (var i = 0; i < entries.Count; i++)
-            {
-                if (ColorSelectorPresenter.IsSameColor(entries[i].Value, _selectedColor))
-                {
-                    list.SelectedIndex = i;
-                    return;
-                }
-            }
-
-            list.SelectedIndex = -1;
+            list.SelectedIndex = ColorSelectorPresenter.FindItemIndex(entries, _selectedColor);
         }
         finally
         {

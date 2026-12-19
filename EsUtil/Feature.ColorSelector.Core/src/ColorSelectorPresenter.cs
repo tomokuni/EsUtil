@@ -1,5 +1,7 @@
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Palette;
+using EsUtil.Feature.ColorSelector.Core.Tabs;
+using EsUtil.Feature.ColorSelector.Core.Layout;
 
 namespace EsUtil.Feature.ColorSelector;
 
@@ -19,6 +21,11 @@ public static class ColorSelectorPresenter
     private const string NamedTitle = "色名";
     private const string ThemeTitle = "テーマ";
     private const string PickerTitle = "Picker";
+
+    /// <summary>標準タブの題名（並びは「代表 → 色名 → テーマ → Picker」）。</summary>
+    /// <value>標準タブの題名の一覧。 タブの最低幅を決める計測の対象になる。</value>
+    public static IReadOnlyList<string> StandardTabTitles { get; } =
+        [RepresentativeTitle, NamedTitle, ThemeTitle, PickerTitle];
 
     /// <summary>一覧に並べるタブの識別子の接頭辞（カスタム タブ）。</summary>
     private const string CustomKeyPrefix = ColorSelectorTabKeys.CustomPrefix;
@@ -124,6 +131,34 @@ public static class ColorSelectorPresenter
             representativeViewMode: ColorSelectorViewMode.SwatchGrid,
             namedViewMode: ColorSelectorViewMode.List);
 
+    /// <summary>表示の設定・表示モード・並び順をまとめた指定から、一覧に出すタブを作る。</summary>
+    /// <param name="items">一覧に並べる項目（テーマの色）。</param>
+    /// <param name="customTabs">利用者が追加するタブ。</param>
+    /// <param name="options">タブの構成。</param>
+    /// <returns>表示するタブ。 中身の無いタブは含めない。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="items"/>・<paramref name="customTabs"/>・<paramref name="options"/> が null の場合。</exception>
+    public static IReadOnlyList<ColorSelectorTabSpec> CreateTabs(
+        IReadOnlyList<ColorSelectorItem> items,
+        IReadOnlyList<ColorSelectorCustomTab> customTabs,
+        ColorSelectorTabOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(customTabs);
+        ArgumentNullException.ThrowIfNull(options);
+
+        return CreateTabs(
+            options.ShowCustomTabs,
+            options.ShowThemeColorTab,
+            options.ShowNamedColorTab,
+            options.ShowPickerTab,
+            items,
+            customTabs,
+            options.ShowRepresentativeTab,
+            options.RepresentativeViewMode,
+            options.NamedViewMode,
+            options.NamedSortMode);
+    }
+
     /// <summary>表示の設定、表示モード、項目から一覧に出すタブを作る。</summary>
     /// <param name="showCustomTabs">カスタム タブを表示するかどうか。</param>
     /// <param name="showThemeColorTab">「テーマ」タブを表示するかどうか。</param>
@@ -218,6 +253,200 @@ public static class ColorSelectorPresenter
         return tab.WithColumns(columns);
     }
 
+    /// <summary>一覧のタブの並びから、指定した識別子のタブの位置を探す。</summary>
+    /// <param name="tabs">一覧のタブ。</param>
+    /// <param name="key">タブの識別子。 null 可。</param>
+    /// <returns>見つかった位置。 無い場合は -1。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tabs"/> が null の場合。</exception>
+    public static int FindTabIndex(IReadOnlyList<ColorSelectorTabSpec> tabs, string? key)
+    {
+        ArgumentNullException.ThrowIfNull(tabs);
+        if (key is null)
+        {
+            return -1;
+        }
+
+        for (var i = 0; i < tabs.Count; i++)
+        {
+            if (tabs[i] is not null && string.Equals(tabs[i].Key, key, StringComparison.Ordinal))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>色を選べるタブ（Picker 以外）の先頭の位置を探す。</summary>
+    /// <param name="tabs">一覧のタブ。</param>
+    /// <returns>先頭の位置。 見つからない場合は -1。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tabs"/> が null の場合。</exception>
+    public static int FindColorTabIndex(IReadOnlyList<ColorSelectorTabSpec> tabs)
+    {
+        ArgumentNullException.ThrowIfNull(tabs);
+
+        for (var i = 0; i < tabs.Count; i++)
+        {
+            if (tabs[i] is not null && !tabs[i].IsPicker)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>一覧を開いたときに最初に表示するタブの位置を決める。</summary>
+    /// <param name="tabs">一覧のタブ。</param>
+    /// <param name="lastKey">前回開いたタブの識別子。 null 可。</param>
+    /// <returns>最初に表示するタブの位置。 タブが無い場合は -1。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tabs"/> が null の場合。</exception>
+    /// <remarks>
+    /// <b>前回開いたタブを優先する</b>: ただし Picker のタブは選び直せないため、前回のタブが Picker のときは
+    /// 色を選べる先頭のタブから始める。 前回のタブが無い場合も同じ。 色を選べるタブが無ければ先頭を返す。
+    /// </remarks>
+    public static int ResolveInitialTabIndex(IReadOnlyList<ColorSelectorTabSpec> tabs, string? lastKey)
+    {
+        ArgumentNullException.ThrowIfNull(tabs);
+        if (tabs.Count == 0)
+        {
+            return -1;
+        }
+
+        var lastIndex = FindTabIndex(tabs, lastKey);
+        if (lastIndex >= 0 && !tabs[lastIndex].IsPicker)
+        {
+            return lastIndex;
+        }
+
+        var colorTab = FindColorTabIndex(tabs);
+        return colorTab >= 0 ? colorTab : 0;
+    }
+
+    /// <summary>表示モードの切替を計画する。</summary>
+    /// <param name="tabs">一覧のタブ。</param>
+    /// <param name="activeTabKey">表示中のタブの識別子。</param>
+    /// <param name="mode">切り替える表示モード。</param>
+    /// <param name="representativeViewMode">現在の「代表」タブの表示モード。</param>
+    /// <param name="namedViewMode">現在の「色名」タブの表示モード。</param>
+    /// <returns>切替の計画。 表示中のタブが無い・表示モードを切り替えられないタブの場合は <see langword="null"/>。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tabs"/> が null の場合。</exception>
+    public static ColorSelectorViewModeChange? PlanViewModeChange(
+        IReadOnlyList<ColorSelectorTabSpec> tabs,
+        string? activeTabKey,
+        ColorSelectorViewMode mode,
+        ColorSelectorViewMode representativeViewMode,
+        ColorSelectorViewMode namedViewMode)
+    {
+        ArgumentNullException.ThrowIfNull(tabs);
+
+        var index = FindTabIndex(tabs, activeTabKey);
+        if (index < 0 || tabs[index] is null || !tabs[index].SupportsViewMode)
+        {
+            return null;
+        }
+
+        var tab = tabs[index];
+        var nextRepresentative = string.Equals(tab.Key, ColorSelectorTabKeys.Representative, StringComparison.Ordinal)
+            ? mode
+            : representativeViewMode;
+        var nextNamed = string.Equals(tab.Key, ColorSelectorTabKeys.Named, StringComparison.Ordinal)
+            ? mode
+            : namedViewMode;
+        return new(index, ResolveTabForViewMode(tab, mode), nextRepresentative, nextNamed);
+    }
+
+    /// <summary>一覧の項目から、指定した色と同じカラーコードの項目の位置を探す。</summary>
+    /// <param name="items">一覧の項目。</param>
+    /// <param name="color">探す色（保存値・色名・<c>+{n}%</c> のいずれか）。 null 可。</param>
+    /// <returns>見つかった位置。 無い場合は -1。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="items"/> が null の場合。</exception>
+    public static int FindItemIndex(IReadOnlyList<ColorSelectorItem> items, string? color)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (items[i] is not null && IsSameColor(items[i].Value, color))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>表示中のタブの左から順に探し、色に一致する最初の色名を返す。</summary>
+    /// <param name="color">探す色（保存値・色名・<c>+{n}%</c> のいずれか）。 null 可。</param>
+    /// <param name="tabs">表示中のタブ（左から表示順に並ぶもの）。</param>
+    /// <returns>
+    /// 最初に一致した項目の色名（不透明度があるときは <c>+{n}%</c> を付ける）。 一致しない場合は <see langword="null"/>。
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tabs"/> が null の場合。</exception>
+    /// <remarks>
+    /// <b>色は RGB で比べる</b>: 色名は不透明な色に付いているため、不透明度が違う同じ色相でも同じ色名を使い、
+    /// 不透明度は <see cref="ColorString.FormatWithName"/> が <c>+{n}%</c> として付ける。<br/>
+    /// <b>1 つだけを返す</b>: 同じ色を複数のタブが定義していても、左から最初に見つかったタブの色名だけを使う
+    /// （ツールチップのように列挙しない）。
+    /// </remarks>
+    public static string? ResolveDisplayName(string? color, IReadOnlyList<ColorSelectorTabSpec> tabs)
+    {
+        ArgumentNullException.ThrowIfNull(tabs);
+        if (!ColorString.TryParse(color, out var target, out _))
+        {
+            return null;
+        }
+
+        var hex = ColorString.ToArgbHex(color);
+        foreach (var tab in tabs)
+        {
+            if (tab is null)
+            {
+                continue;
+            }
+
+            foreach (var item in tab.Items)
+            {
+                if (item is null || string.IsNullOrWhiteSpace(item.Label))
+                {
+                    continue;
+                }
+
+                if (ColorString.TryParse(item.Value, out var candidate, out _)
+                    && candidate.R == target.R && candidate.G == target.G && candidate.B == target.B)
+                {
+                    return ColorString.FormatWithName(hex, item.Label);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>入力欄へ出す文字列を決める（表示中のタブの左から優先して色名を探す）。</summary>
+    /// <param name="normalized">保存値（<c>#AARRGGBB</c>）。</param>
+    /// <param name="format">入力欄の表記（<see cref="ColorTextFormat"/>）。</param>
+    /// <param name="tabs">表示中のタブ（左から表示順に並ぶもの）。</param>
+    /// <returns>表示する文字列。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="tabs"/> が null の場合。</exception>
+    /// <remarks>
+    /// <b>色コードだけを見比べなくても意図した色かどうかが分かる</b>: 表示中のタブ（利用者が表示・並び順を設定した後のもの）を
+    /// 左から順に探し、最初に一致した項目の色名で表示する。<br/>
+    /// 不透明度があるときは色名へ <c>+{n}%</c> を足す（色名だけでは不透明度が伝わらない）。
+    /// どのタブにも一致しない色は <see cref="ColorString.ToText"/> の表記に従う。
+    /// </remarks>
+    public static string FormatTabDisplayText(string normalized, ColorTextFormat format, IReadOnlyList<ColorSelectorTabSpec> tabs)
+    {
+        ArgumentNullException.ThrowIfNull(tabs);
+
+        if (format == ColorTextFormat.NameWithAlpha && ResolveDisplayName(normalized, tabs) is { } name)
+        {
+            return name;
+        }
+
+        return ColorString.ToText(normalized, format);
+    }
+
     /// <summary>入力欄へ出す文字列を決める（カスタム タブの色名を優先する）。</summary>
     /// <param name="normalized">保存値（<c>#AARRGGBB</c>）。</param>
     /// <param name="format">入力欄の表記（<see cref="ColorTextFormat"/>）。</param>
@@ -227,6 +456,7 @@ public static class ColorSelectorPresenter
     /// <remarks>
     /// <b>色コードだけを見比べなくても意図した色かどうかが分かる</b>: 利用者が付けた名前（例: 枠線の赤）で表示する。<br/>
     /// 不透明度があるときは色名へ <c>+{n}%</c> を足す（色名だけでは不透明度が伝わらない）。
+    /// 表示中のタブの順序を反映する場合は <see cref="FormatTabDisplayText(string, ColorTextFormat, IReadOnlyList{ColorSelectorTabSpec})"/> を使う。
     /// </remarks>
     public static string FormatDisplayText(
         string normalized, ColorTextFormat format, IReadOnlyList<ColorSelectorCustomTab> customTabs)
@@ -304,6 +534,25 @@ public static class ColorSelectorPresenter
 
         var fallback = ColorString.FormatWithName(hex, null);
         return string.Equals(fallback, hex, StringComparison.OrdinalIgnoreCase) ? hex : $"{hex} （{fallback}）";
+    }
+
+    /// <summary>入力された色文字列を正規化し、検証状態を求める。</summary>
+    /// <param name="text">入力された文字列（色名 / <c>#RRGGBB</c> / <c>#AARRGGBB</c> / カスタム タブの色名 / <c>+{n}%</c>）。 null 可。</param>
+    /// <param name="customTabs">利用者が追加したタブ（色名の出所）。</param>
+    /// <returns>正規化した保存値・有効性・検証状態。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="customTabs"/> が null の場合。</exception>
+    /// <remarks>
+    /// <b>カスタム タブに登録した色名も入力として受け付ける</b>: 入力欄にはその名前が表示されるため、
+    /// 同じ文字列を貼り付けたときに無効と表示されるのは矛盾する。 解析できない入力は正規化しても変えず、
+    /// エラーの有無だけを返す（空文字はエラーなし）。
+    /// </remarks>
+    public static ColorSelectorInputEvaluation EvaluateInput(string? text, IReadOnlyList<ColorSelectorCustomTab> customTabs)
+    {
+        ArgumentNullException.ThrowIfNull(customTabs);
+
+        var normalized = ColorString.ToArgbHex(text, name => ResolveCustomNameValue(name, customTabs));
+        var isValid = ColorValidation.IsValid(text, name => ResolveCustomNameValue(name, customTabs));
+        return new(normalized, isValid, ColorValidation.Determine(text, isValid));
     }
 
     /// <summary>色に一致するカスタム タブの色名を探す。</summary>
@@ -388,6 +637,37 @@ public static class ColorSelectorPresenter
         }
 
         return null;
+    }
+
+    /// <summary>テーマの色の識別子から、一覧の項目と同じ色を解決する。</summary>
+    /// <param name="items">一覧の項目（テーマの色を含む）。</param>
+    /// <param name="key">テーマの色の識別子（例: <c>背景</c>）。 null 可。</param>
+    /// <param name="hex">解決した色（<c>#AARRGGBB</c>）。 見つからない場合は空文字。</param>
+    /// <returns>見つかった場合は <see langword="true"/>。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="items"/> が null の場合。</exception>
+    /// <remarks>
+    /// <b>一覧を作る処理と同じ項目を使う</b>: 別の表を持つと、一覧の表示と解決した色が食い違う。
+    /// </remarks>
+    public static bool TryResolveThemeColor(IReadOnlyList<ColorSelectorItem> items, string? key, out string hex)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        if (key is null)
+        {
+            hex = string.Empty;
+            return false;
+        }
+
+        foreach (var item in items)
+        {
+            if (item is not null && string.Equals(item.ThemeKey, key, StringComparison.Ordinal))
+            {
+                hex = item.Value;
+                return true;
+            }
+        }
+
+        hex = string.Empty;
+        return false;
     }
 
     /// <summary>一覧で項目を選んだときの適用の計画を作る。</summary>

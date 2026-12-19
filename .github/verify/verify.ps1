@@ -503,16 +503,18 @@ if (-not $SkipRepoChecks) {
         'AnnotationPanelKind', 'AnnotationPanelMetrics', 'AnnotationPanelPlacement', 'IAnnotationPanelHost',
         'AnnotationEditorLayout', 'AnnotationEditorText', 'AnnotationPaletteCatalog', 'AnnotationPaletteColor', 'AnnotationSelectionPresenter',
         'AnnotationCaretBlink', 'AnnotationCaretRect', 'AnnotationCompositionPreview', 'AnnotationEditingOutline',
-        'AnnotationMarqueeMetrics', 'AnnotationTextLineIndex', 'AnnotationTextLineLayout', 'AnnotationBubbleEdgeCatalog')
+        'AnnotationMarqueeMetrics', 'AnnotationTextLineIndex', 'AnnotationTextLineLayout', 'AnnotationBubbleEdgeCatalog',
+        'ColorSelectorThemeColors', 'ColorSelectorThemeColor')
     $rxPresenterType = [regex]('\b(' + ($presenterTypes -join '|') + ')\b')
     # 公開面のファサードは提示層を成員として持つ（ファサードは層ではなく窓口のため、走査の対象外にする）
-    $facadeTypes = @('AnnotationCore')
+    $facadeTypes = @('AnnotationCore', 'ColorSelectorPresenter')
     $layerViolations = [System.Collections.Generic.List[string]]::new()
     foreach ($feature in @(
             @{ Name = 'EsUtil/Feature.Loupe.Core'; Namespace = 'EsUtil.Feature.Loupe.Presenter' },
             @{ Name = 'EsUtil/Feature.Marquee.Core'; Namespace = 'EsUtil.Feature.Marquee.Presenter' },
             @{ Name = 'EsUtil/Feature.Thumbnail.Core'; Namespace = 'EsUtil.Feature.Thumbnail.Presenter' },
-            @{ Name = 'EsUtil/Feature.Annotation.Core'; Namespace = 'EsUtil.Feature.Annotation.Presenter' })) {
+            @{ Name = 'EsUtil/Feature.Annotation.Core'; Namespace = 'EsUtil.Feature.Annotation.Presenter' },
+            @{ Name = 'EsUtil/Feature.ColorSelector.Core'; Namespace = 'EsUtil.Feature.ColorSelector.Presenter' })) {
         $srcRoot = Join-Path $repoRoot ($feature.Name + '/src')
         if (-not (Test-Path -LiteralPath $srcRoot)) { continue }
 

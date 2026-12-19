@@ -3,6 +3,7 @@ using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using EsUtil.Feature.ColorSelector;
 using Xunit;
+using EsUtil.Feature.ColorSelector.Core.Tabs;
 
 namespace EsUtil.Ui.MewUI.ColorSelector.Tests;
 

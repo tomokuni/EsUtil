@@ -1,4 +1,4 @@
-namespace EsUtil.Feature.ColorSelector;
+namespace EsUtil.Feature.ColorSelector.Core.Tabs;
 
 /// <summary>一覧のタブの識別子（<see cref="ColorSelectorTabSpec.Key"/> の値）。</summary>
 /// <remarks>タブの並び順（<c>TabOrder</c>）やタブの表示・非表示の設定で使う識別子を単一所有する。</remarks>

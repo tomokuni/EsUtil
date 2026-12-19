@@ -1,4 +1,4 @@
-namespace EsUtil.Feature.ColorSelector;
+namespace EsUtil.Feature.ColorSelector.Core.Layout;
 
 /// <summary>色選択コントロールの 3 UI で共有する寸法の既定値（DIP・列数）。</summary>
 /// <remarks>
@@ -28,6 +28,39 @@ public static class ColorSelectorMetrics
     /// <summary>タブの題名の左右の余白（DIP。 実寸を測れない環境の近似に使う）。</summary>
     public const double CategoryTabHorizontalPadding = 8;
 
+    /// <summary>タブの高さ（DIP）。</summary>
+    public const double CategoryTabHeight = 22;
+
     /// <summary>タブの行の右端に置く設定（歯車）ボタンの幅（DIP。 タブの高さと同じ）。</summary>
     public const double TabSettingsButtonWidth = 22;
+
+    /// <summary>一覧の最大の高さ（DIP）。</summary>
+    public const double ListMaxHeight = 360;
+
+    /// <summary>入力欄の左に重ねる現在色の四角の一辺（DIP）。</summary>
+    public const double CurrentColorSwatchSize = 12;
+
+    /// <summary>現在色の四角の左の余白（DIP）。</summary>
+    public const double CurrentColorSwatchMargin = 7;
+
+    /// <summary>現在色の四角と入力欄の文字の間の余白（DIP）。</summary>
+    public const double CurrentColorSwatchGap = 5;
+
+    /// <summary>格子の色の四角（■）の一辺（DIP）。</summary>
+    public const double SwatchSize = 20;
+
+    /// <summary>表示モードの切替ボタンの幅（DIP）。</summary>
+    public const double ViewModeButtonWidth = 105;
+
+    /// <summary>表示モードの切替ボタンの高さ（DIP）。</summary>
+    public const double ViewModeButtonHeight = 20;
+
+    /// <summary>設定タブの 1 行の高さ（DIP）。</summary>
+    public const double SettingsRowHeight = 26;
+
+    /// <summary>設定タブの行と行の間の余白（DIP）。</summary>
+    public const double SettingsRowSpacing = 2;
+
+    /// <summary>設定タブで行の並び替えを始める移動量（DIP）。</summary>
+    public const double SettingsDragThreshold = 4;
 }

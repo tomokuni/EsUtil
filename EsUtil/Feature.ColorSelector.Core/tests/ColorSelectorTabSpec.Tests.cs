@@ -1,3 +1,4 @@
+using EsUtil.Platform.Core.Palette;
 using Xunit;
 
 namespace EsUtil.Feature.ColorSelector.Tests;
@@ -78,6 +79,34 @@ public class ColorSelectorTabSpecTests
         var tab = new ColorSelectorTabSpec("t", "k", 0, [Item("a"), Item("b"), Item("c")], Rows: rows);
 
         Assert.Same(rows, tab.GridRows);
+    }
+
+    [Theory]
+    [InlineData("representative", false, true)]
+    [InlineData("named", false, true)]
+    [InlineData("custom:枠線", false, true)]
+    [InlineData("theme", false, false)]
+    [InlineData("picker", true, false)]
+    [InlineData("other", false, false)]
+    internal void SupportsViewMode_表示モードを切り替えられるタブかを返す(string key, bool isPicker, bool expected)
+        => Assert.Equal(expected, new ColorSelectorTabSpec("t", key, 0, [], IsPicker: isPicker).SupportsViewMode);
+
+    [Theory]
+    [InlineData("representative", 0, ColorSelectorViewMode.List, ColorSelectorViewMode.SwatchGrid, ColorSelectorViewMode.List)]
+    [InlineData("named", 0, ColorSelectorViewMode.List, ColorSelectorViewMode.SwatchGrid, ColorSelectorViewMode.SwatchGrid)]
+    [InlineData("custom:枠線", 4, ColorSelectorViewMode.List, ColorSelectorViewMode.List, ColorSelectorViewMode.SwatchGrid)]
+    [InlineData("custom:枠線", 0, ColorSelectorViewMode.SwatchGrid, ColorSelectorViewMode.SwatchGrid, ColorSelectorViewMode.List)]
+    [InlineData("theme", 0, ColorSelectorViewMode.SwatchGrid, ColorSelectorViewMode.SwatchGrid, ColorSelectorViewMode.List)]
+    internal void ResolveViewMode_タブの種別に応じた現在の表示モードを返す(
+        string key,
+        int columns,
+        ColorSelectorViewMode representativeMode,
+        ColorSelectorViewMode namedMode,
+        ColorSelectorViewMode expected)
+    {
+        var tab = new ColorSelectorTabSpec("t", key, columns, []);
+
+        Assert.Equal(expected, tab.ResolveViewMode(representativeMode, namedMode));
     }
 
     [Fact]

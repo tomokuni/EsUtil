@@ -1,4 +1,4 @@
-namespace EsUtil.Feature.ColorSelector;
+namespace EsUtil.Feature.ColorSelector.Presenter.Theme;
 
 /// <summary>テーマから解決した 1 色（意味の識別子と保存値）。</summary>
 /// <param name="Key">テーマの色の識別子（例: <c>背景</c>）。</param>

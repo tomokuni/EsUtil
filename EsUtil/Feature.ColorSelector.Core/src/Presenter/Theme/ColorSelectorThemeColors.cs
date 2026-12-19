@@ -1,6 +1,6 @@
 using EsUtil.Platform.Core.Palette;
 
-namespace EsUtil.Feature.ColorSelector;
+namespace EsUtil.Feature.ColorSelector.Presenter.Theme;
 
 /// <summary>テーマの色の共通カタログ（識別子と並び）と、一覧の項目への変換を単一所有する。</summary>
 /// <remarks>
@@ -47,21 +47,24 @@ public static class ColorSelectorThemeColors
 
     /// <summary>テーマの色を一覧の項目へ変換する。</summary>
     /// <param name="color">テーマから解決した色。</param>
-    /// <returns>一覧の項目。 識別子が空、または値が解析できない・透過の場合は <see langword="null"/>。</returns>
-    public static ColorSelectorItem? CreateItem(ColorSelectorThemeColor color)
+    /// <param name="item">一覧の項目。 識別子が空、または値が解析できない・透過の場合は <see langword="null"/>。</param>
+    /// <returns>項目を作れた場合は <see langword="true"/>。</returns>
+    public static bool TryCreateItem(ColorSelectorThemeColor color, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ColorSelectorItem? item)
     {
         if (string.IsNullOrWhiteSpace(color.Key)
             || !ColorString.TryParse(color.Value, out var parsed, out _)
             || parsed.A == 0)
         {
-            return null;
+            item = null;
+            return false;
         }
 
-        return new ColorSelectorItem(
+        item = new ColorSelectorItem(
             GetLabel(color.Key),
             ColorString.ToArgbHex(color.Value),
             ColorSelectorCategory.Theme,
             color.Key);
+        return true;
     }
 
     /// <summary>テーマから解決した色を一覧の項目へ変換する（項目にできない色は飛ばす）。</summary>
@@ -75,7 +78,7 @@ public static class ColorSelectorThemeColors
         var items = new List<ColorSelectorItem>(colors.Count);
         foreach (var color in colors)
         {
-            if (CreateItem(color) is { } item)
+            if (TryCreateItem(color, out var item))
             {
                 items.Add(item);
             }
