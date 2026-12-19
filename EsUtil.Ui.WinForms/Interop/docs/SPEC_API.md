@@ -40,8 +40,8 @@ Windows Forms と EsUtil の型の相互変換が提供する公開 API です�
 | `Imaging.EsBitmapDrawingInterop` | コアの画像 ↔ `System.Drawing.Bitmap` |
 | `Imaging.ImageView` | 画像を描く表示ビュー（`Control` + `OnPaint`） |
 | `Imaging.ImageRenderer` | コアの画像を GDI+ で描く |
-| `Imaging.GdiFill` / `GdiText` / `GdiLabel` | GDI+ の塗り（角丸の輪郭を含む）・文字・ラベル |
-| `EsImageDrawMath`（コア） | 配置の矩形の純粋計算 |
+| `Imaging.GdiFill` / `GdiText` / `GdiLabel` | GDI+ の塗り（角丸の輪郭を含む）・文字（表示倍率を適用した測定・描画を含む）・ラベル |
+| `EsImageDrawMath`（コア） | 配置と切り出しの矩形の純粋計算 |
 | `EsImageDrawMode`（コア） | 配置の仕方（`Fill` / `Uniform`） |
 
 ## 3. 制限事項
@@ -62,5 +62,5 @@ using EsUtil.Ui.WinForms.Interop.Imaging;
 
 PointF point = new EsPoint(10, 20).ToPointF();
 EsPoint back = point.ToEsPoint();
-GdiFill.Rect(graphics, new EsRect(0, 0, 100, 40), System.Drawing.Color.Red);
+GdiFill.FillRect(graphics, new EsRect(0, 0, 100, 40), System.Drawing.Color.Red);
 ```

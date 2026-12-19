@@ -26,4 +26,10 @@ public static class SolidColorBrushCache
     /// <returns>色に対応するブラシ。</returns>
     public static SolidColorBrush GetOrCreate(DrawingColor color)
         => s_brushes.GetOrAdd(color.ToAvaloniaColor());
+
+    /// <summary>パックした ARGB（<c>0xAARRGGBB</c>）に対応するブラシを取得する（同じ色は共有する）。</summary>
+    /// <param name="argb">ブラシへ変換する色（<c>0xAARRGGBB</c>）。</param>
+    /// <returns>色に対応するブラシ。</returns>
+    public static SolidColorBrush GetOrCreate(uint argb)
+        => s_brushes.GetOrAdd(Color.FromUInt32(argb));
 }

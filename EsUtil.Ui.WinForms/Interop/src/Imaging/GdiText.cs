@@ -1,3 +1,4 @@
+using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Ui.WinForms.Interop.Imaging;
@@ -6,7 +7,7 @@ namespace EsUtil.Ui.WinForms.Interop.Imaging;
 /// <remarks>
 /// テキストの実寸は描画に使う API で測らなければ一致しないため、測定と描画を本クラスに集約する。<br/>
 /// レイアウト規則（余白・配置・縦積み）は各コントロールのコアが単一所有し、本クラスは描画のプリミティブのみを提供する。<br/>
-/// 矩形の塗りは <see cref="GdiLabel"/> が単一所有する（本クラスは文字のみ）。<br/>
+/// 矩形の塗りは <see cref="GdiFill"/> が単一所有する（本クラスは文字のみ）。<br/>
 /// <br/>
 /// <b>測定に専用の描画面を使う理由</b>: 描画先の <see cref="Graphics"/> は DPI に応じて拡大されているため、<br/>
 /// そのまま測ると DIP ではなく物理ピクセルの寸法が返る。 測定は基準 DPI（96）の専用描画面で行い、<br/>
@@ -83,6 +84,48 @@ public static class GdiText
 
         graphics.DrawString(
             text, ResolveFont(fontSize), ResolveText(color), new PointF((float)left, (float)top), ResolveFormat());
+    }
+
+    /// <summary>表示倍率を適用してテキストの実寸（幅・行高）を測定する。</summary>
+    /// <param name="text">測定するテキスト。 null 不可。</param>
+    /// <param name="fontSize">フォント サイズ（DIP）。</param>
+    /// <param name="scaling">表示倍率（物理ピクセル / DIP）。 0 以下の場合は 1 として扱う。</param>
+    /// <returns>テキストの実寸（DIP）。</returns>
+    /// <remarks>
+    /// 物理ピクセルで測った寸法を表示倍率で割って DIP へ戻す（描画に使う画素サイズのフォントと一致させる）。
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> が null の場合。</exception>
+    public static EsSize Measure(string text, double fontSize, double scaling)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        var normalized = DpiScaler.NormalizeScaling(scaling);
+        var size = ResolveMeasure().MeasureString(
+            text, ResolveFont(fontSize * normalized), new PointF(0, 0), ResolveFormat());
+        return new EsSize(size.Width / normalized, size.Height / normalized);
+    }
+
+    /// <summary>表示倍率を適用してテキストを左上原点で描画する。</summary>
+    /// <param name="graphics">描画先（DPI の拡大が適用されていてよい）。 null 不可。</param>
+    /// <param name="text">描画するテキスト。 null 不可。</param>
+    /// <param name="left">描画領域の左端（物理ピクセル）。</param>
+    /// <param name="top">描画領域の上端（物理ピクセル。 ベースラインではない）。</param>
+    /// <param name="fontSize">フォント サイズ（DIP）。</param>
+    /// <param name="color">文字色。</param>
+    /// <param name="scaling">表示倍率（物理ピクセル / DIP）。 0 以下の場合は 1 として扱う。</param>
+    /// <remarks>
+    /// フォント サイズを表示倍率で掛けて物理ピクセルの大きさにし、<paramref name="left"/>・<paramref name="top"/> の位置へ描く。
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="graphics"/> または <paramref name="text"/> が null の場合。</exception>
+    public static void Draw(
+        Graphics graphics, string text, double left, double top, double fontSize, Color color, double scaling)
+    {
+        ArgumentNullException.ThrowIfNull(graphics);
+        ArgumentNullException.ThrowIfNull(text);
+
+        var normalized = DpiScaler.NormalizeScaling(scaling);
+        graphics.DrawString(
+            text, ResolveFont(fontSize * normalized), ResolveText(color), new PointF((float)left, (float)top), ResolveFormat());
     }
 
     /// <summary>測定に使う描画面を取得する。</summary>

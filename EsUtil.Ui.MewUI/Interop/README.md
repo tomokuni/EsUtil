@@ -30,8 +30,10 @@ UI フレームワーク非依存の値型と抽象は `EsUtil.Platform.Core` �
 | `Imaging.ImageView` | 画像を描く表示ビュー（`Control` + `OnRender`） |
 | `Imaging.ImageRenderer` | `EsReadOnlyBitmap` を描く層（変換は元画像の変更時だけ） |
 | `Imaging.ImageRenderPlan` | 描画の計画（元矩形・先矩形）の純粋計算 |
-| `Imaging.ImageBinding` | コアの画像を MewUI の `IImage` として保持する |
-| `EsImageDrawMath`（コア） | 配置の矩形の純粋計算 |
+| `Imaging.ImageBinding` | コアの画像を MewUI の `IImage` として保持し、切り出し矩形を描画先へ描く |
+| `Imaging.MewFill` | 矩形・角丸矩形を単色で塗る |
+| `Imaging.MewText` | 1 行の文字を描く（折り返しは扱わない） |
+| `EsImageDrawMath`（コア） | 配置と切り出しの矩形の純粋計算 |
 | `EsImageDrawMode`（コア） | 配置の仕方（`Fill` / `Uniform`） |
 | `Imaging.TextMeasure` | MewUI のテキスト エンジンで実寸を測る |
 
@@ -50,7 +52,7 @@ var key = Aprillz.MewUI.Key.A.ToEsKey();
 `EsUtil.Platform.Core` と `Aprillz.MewUI.Core`（0.23.0 固定） を参照します。 規則は [`.github/依存関係.md`](../../.github/依存関係.md)。
 
 - 描画バックエンド（Direct2D / GDI）はアプリが選びます。 本アセンブリは `IGraphicsContext` だけを使います。
-- テキスト計測はグラフィックス バックエンドの登録が前提です（未登録では例外）。 テストは GDI バックエンドを登録します。
+- テキスト計測と文字の描画はグラフィックス バックエンドの登録が前提です（未登録では例外）。 テストは GDI バックエンドを登録します。
 
 ## 5. テスト
 

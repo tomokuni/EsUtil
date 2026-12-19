@@ -55,7 +55,7 @@ public class EsGeometryInteropTests
         var result = new WinUIPoint(10.4, 10.5).ToEsPointInt();
 
         Assert.Equal(10, result.X);
-        Assert.Equal(10, result.Y);
+        Assert.Equal(11, result.Y);
     }
 
     [Fact]

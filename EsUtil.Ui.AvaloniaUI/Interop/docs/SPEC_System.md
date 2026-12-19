@@ -44,7 +44,7 @@ graph LR
 | `Coord.ScreenConverter` | コントロール ローカルの DIP ↔ 画面物理ピクセル |
 | `Imaging.EsBitmapAdapter` | コアの画像を `IImage` として描く（`Draw` で任意の `DrawingContext` へ描ける） |
 | `Imaging.EsBitmapExtensions` | `ToAvaloniaBitmap` / `ToAvaloniaWriteableBitmap` / `CreateAvaloniaWriteableBitmap` / `ToEsBitmap` / `ToEsReadOnlyBitmap` |
-| `Imaging.SolidColorBrushCache` | `GetOrCreate`（色 → `SolidColorBrush`。 容量制限付き） |
+| `Imaging.SolidColorBrushCache` | `GetOrCreate`（色または `0xAARRGGBB` → `SolidColorBrush`。 容量制限付き） |
 | `Imaging.TextMeasure` | 文字列の実寸（Avalonia のテキスト計測） |
 
 ## 5. 依存関係

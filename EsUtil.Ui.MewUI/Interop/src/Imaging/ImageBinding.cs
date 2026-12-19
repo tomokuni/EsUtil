@@ -1,5 +1,6 @@
 using Aprillz.MewUI;
 using Aprillz.MewUI.Rendering;
+using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 
 namespace EsUtil.Ui.MewUI.Interop.Imaging;
@@ -11,10 +12,10 @@ namespace EsUtil.Ui.MewUI.Interop.Imaging;
 /// 毎フレーム変換するとフレーム時間に画素数分の費用が乗るため、<b>画像が変わったときだけ変換</b>する。<br/>
 /// <b>所有権</b>: 変換した <see cref="ImageSource"/> と <see cref="IImage"/> は本クラスが所有し、
 /// 差し替え時と <see cref="Dispose"/> で解放する。<br/>
-/// <b>派生クラス（<see cref="Aprillz.MewUI.Controls.Control"/>）の寿命</b>: MewUI の要素は破棄の通知を持たないため、
+/// <b>利用するコントロールの寿命</b>: MewUI の要素は破棄の通知を持たないため、
 /// 表示している間は本クラスが保持し続ける（プロセス終了時に OS が回収する）。
 /// </remarks>
-internal sealed class ImageBinding : IDisposable
+public sealed class ImageBinding : IDisposable
 {
     /// <summary>変換済みの元画像（同一性の判定に使う）。</summary>
     private EsReadOnlyBitmap? _source;
@@ -51,6 +52,48 @@ internal sealed class ImageBinding : IDisposable
         _decoded = ImageSource.FromBgraPixels(bitmap.Width, bitmap.Height, bitmap.ReadOnlyPixels, hasAlpha: true);
         _image = _decoded.CreateImage(Application.DefaultGraphicsFactory);
         return _image;
+    }
+
+    /// <summary>元画像の一部を描画先の矩形へ描く。</summary>
+    /// <param name="context">描画先のコンテキスト。</param>
+    /// <param name="source">拡大元の画像。</param>
+    /// <param name="crop">元画像から切り出す矩形（元画像の画素座標）。</param>
+    /// <param name="destination">描画先の矩形（DIP）。</param>
+    /// <param name="display">表示用の射影（寸法が拡大元と一致する場合だけ使う。 省略できる）。</param>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> が null の場合。</exception>
+    public void Draw(
+        IGraphicsContext context, EsReadOnlyBitmap? source, EsRectInt crop, EsRect destination, IImage? display = null)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        // 表示用の射影をそのまま使える場合は切り出しの変換（複製）を作らない
+        var image = display is not null && source is not null && IsUsableProjection(display, source)
+            ? display
+            : Resolve(source);
+        if (image is not { } resolved)
+        {
+            return;
+        }
+
+        context.ImageScaleQuality = ImageScaleQuality.Fast;
+        // 3 引数版は (image, 描画先, 元矩形) の順（引数名で確認）
+        context.DrawImage(
+            resolved,
+            destination.ToMewUIRect(),
+            new Rect(crop.X, crop.Y, crop.Width, crop.Height));
+    }
+
+    private static bool IsUsableProjection(IImage display, EsReadOnlyBitmap source)
+    {
+        try
+        {
+            return EsImageDrawMath.IsSameSize(new EsSizeInt(display.PixelWidth, display.PixelHeight), source.Size);
+        }
+        catch (ObjectDisposedException)
+        {
+            // 破棄済みの射影: 寸法を取得できないため「使えないヒント」として扱う（拡大元から描く）
+            return false;
+        }
     }
 
     /// <summary>保持している画像を解放する。</summary>

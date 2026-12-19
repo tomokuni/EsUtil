@@ -125,7 +125,15 @@
           "Avalonia.Controls.ColorPicker": "[12.1.6, )",
           "EsUtil.Feature.ColorSelector.Core": "[0.13.3, )",
           "EsUtil.Platform.Core": "[0.13.3, )",
+          "EsUtil.Ui.AvaloniaUI.Interop": "[0.13.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
+        }
+      },
+      "esutil.ui.avaloniaui.interop": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.1.6, )",
+          "EsUtil.Platform.Core": "[0.13.3, )"
         }
       },
       "Avalonia.Controls.ColorPicker": {
