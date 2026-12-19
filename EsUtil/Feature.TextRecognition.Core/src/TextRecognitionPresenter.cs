@@ -11,7 +11,7 @@ namespace EsUtil.Feature.TextRecognition;
 /// （本クラスは認識しない。 認識は <see cref="TextRecognitionCore"/> が持つ）。<br/>
 /// <b>文字の位置は UI の実測から決める</b>: 文字の字幅は UI のフォントで決まるため、文字の実寸は
 /// <see cref="ITextRecognitionTextMeasurer"/> から受け取る。 描き始めの位置・選択の矩形・押した位置の判定は
-/// すべて同じ実測を使う（測った位置と描いた位置がずれると、重ねた文字と選択の範囲が一致しない。 実測 2026-12-03）。<br/>
+/// すべて同じ実測を使う（測った位置と描いた位置がずれると、重ねた文字と選択の範囲が一致しない）。<br/>
 /// <b>コントロール化を前提としない</b>: 入力の受付・再描画の予約・要素の配置は UI が行う。<br/>
 /// <b>状態を持たない計算も公開する</b>: <see cref="ResolveDrawPlan(TextRecognitionDocument, EsRect, TextRecognitionTextRange?, ITextRecognitionTextMeasurer?)"/>
 /// と <see cref="TryHitTest(TextRecognitionDocument, EsRect, EsPoint, out TextRecognitionTextPosition, ITextRecognitionTextMeasurer?, TextRecognitionAppearance?)"/> は

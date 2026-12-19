@@ -459,7 +459,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <param name="e">イベントの引数。</param>
     /// <remarks>
     /// <b>認識は背景で終わる</b>: 結果の通知は認識したスレッドから来るため、UI の要素へ触る前に
-    /// UI スレッドへ移す（移さないと「別のスレッドが所有している」例外になる。 実測 2026-12-03）。
+    /// UI スレッドへ移す（移さないと「別のスレッドが所有している」例外になる）。
     /// </remarks>
     private void OnPresentationChanged(object? sender, EventArgs e)
     {

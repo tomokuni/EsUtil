@@ -18,7 +18,7 @@ public sealed partial class StyledTextControl
 {
     /// <summary>選択した文字と貼り付ける文字列を読み書きする Windows のクリップボード。</summary>
     private static readonly EsUtil.Platform.Core.Native.Win.WinClipboard s_clipboard = new();
-    /// <summary>本文の値と編集の状態（規則は提示層が単一所有する）。</summary>
+    /// <summary>本文の値と編集の状態（規則は機能アセンブリの Core が単一所有する）。</summary>
     private TextEditor _editor = new();
 
     /// <summary>ログの出力先（既定は何も出力しない）。</summary>

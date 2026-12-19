@@ -77,7 +77,7 @@ internal sealed class StyledTextFormatBarPopup(StyledTextControl owner)
         SetBar(bar);
 
         // **大きさは外観が単一所有する**: 中身に合わせて広げると、枠と余白の分だけ UI ごとに
-        // 高さが変わる（実測。 他の UI 版は外観の値で固定している）
+        // 高さが変わる（他の UI 版は外観の値で固定している）
         var panelSize = s_appearance.ResolvePanelSize(MeasureBar(bar));
         window.ClientSize = new Size(
             (int)Math.Round(panelSize.Width), (int)Math.Round(panelSize.Height));

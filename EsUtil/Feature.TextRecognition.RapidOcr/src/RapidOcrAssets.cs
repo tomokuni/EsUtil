@@ -8,7 +8,7 @@ namespace EsUtil.Feature.TextRecognition.RapidOcr;
 
 /// <summary>RapidOCR のモデルとネイティブ DLL を、要求されたときに取得する。</summary>
 /// <remarks>
-/// <b>配布物へ含めない</b>: モデル（合計 21 MB）と ONNX Runtime のネイティブ DLL は、利用者の指示で
+/// <b>配布物へ含めない</b>: モデルと ONNX Runtime のネイティブ DLL は、利用者の指示で
 /// <see cref="RapidOcrOptions.ModelDirectory"/> と <see cref="RapidOcrOptions.RuntimeDirectory"/> へ取得する
 /// （リポジトリにも配布物にも入れない）。<br/>
 /// <b>オフラインでは失敗する</b>: 取得できない場合は例外にせず、取得できたところまでの状態を返す
@@ -44,7 +44,7 @@ public static class RapidOcrAssets
     /// <summary>取得に使う HTTP のクライアントを作る。</summary>
     /// <returns>利用者エージェントを設定したクライアント。</returns>
     /// <remarks>
-    /// <b>利用者エージェントは必須</b>である（実測 2026-12-01: 無いと取得元が <c>403</c> を返す）。
+    /// <b>利用者エージェントは必須</b>である。
     /// </remarks>
     private static HttpClient CreateClient()
     {
@@ -78,7 +78,7 @@ public static class RapidOcrAssets
     /// <remarks>
     /// 取得した DLL を先に探し、無ければアプリのフォルダー（同梱されたもの）を探す。
     /// <b>フォルダーの存在だけでは判定しない</b>: <c>runtimes</c> には別のパッケージのフォルダーもあるため、
-    /// 実際に <c>onnxruntime.dll</c> があることを確かめる（実測 2026-12-08）。
+    /// 実際に <c>onnxruntime.dll</c> があることを確かめる。
     /// </remarks>
     public static bool IsRuntimeAvailable(RapidOcrOptions options)
     {

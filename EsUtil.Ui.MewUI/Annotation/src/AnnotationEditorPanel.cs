@@ -724,7 +724,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         }
 
         // **押したウィンドウを有効にしてから動かす**: 有効でないウィンドウでは、押したままの
-        // 移動の通知が届かない（実測。 最初の 1 回だけ動かない）
+        // 移動の通知が届かない（最初の移動だけ反映されない）。
         _isBarDragging = true;
         window.Activate();
         window.DragMove();
@@ -770,7 +770,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         }
 
         // **押したウィンドウを有効にしてから動かす**: 有効でないウィンドウでは、押したままの
-        // 移動の通知が届かない（実測。 最初の 1 回だけ動かない）
+        // 移動の通知が届かない（最初の移動だけ反映されない）。
         window.Activate();
         window.DragMove();
 

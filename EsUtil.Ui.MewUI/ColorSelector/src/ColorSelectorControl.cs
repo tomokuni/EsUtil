@@ -195,7 +195,7 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>一覧のポップアップ（MewUI のポップアップ）。</summary>
     /// <remarks>
     /// <b>内側の操作で閉じない</b>: <c>StaysOpen = false</c> にすると、ポップアップ内のボタンを押しただけで
-    /// フォーカスが動いて閉じてしまう（実測。 表示モードを切り替えられない）。 閉じる条件は
+    /// フォーカスが動いて閉じてしまう（表示モードを切り替えられない）。 閉じる条件は
     /// 所有ウィンドウの外側の押下と、所有ウィンドウの非アクティブ化で自前に行う。
     /// </remarks>
     private readonly Popup _listPopup = new()

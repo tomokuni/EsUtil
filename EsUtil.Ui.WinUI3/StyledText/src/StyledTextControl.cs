@@ -18,7 +18,7 @@ namespace EsUtil.Ui.WinUI3.StyledText;
 /// <b>表示と編集を分けない</b>: 入力欄を重ねる方法では、書式（run 単位の色・太字）が反映されず、
 /// 書式バーを操作するたびにフォーカスと選択が外れる。 本コントロールは本文を <see cref="TextBlock"/> として
 /// 並べ、キー入力のたびに本文を書き換える。<br/>
-/// <b>規則は提示層が単一所有する</b>: 本文の値とキャレット・選択・書式の適用は <see cref="TextEditor"/>（状態は <see cref="TextEditState"/>）、
+/// <b>規則は機能アセンブリの Core が単一所有する</b>: 本文の値とキャレット・選択・書式の適用は <see cref="TextEditor"/>（状態は <see cref="TextEditState"/>）、
 /// キーの割り当ては <see cref="TextEditKeyMap"/>、折り返しと行の配置は <see cref="TextLayout"/> が決める。<br/>
 /// <b>座標は元画像ピクセル</b>である: <see cref="SourceToClientScaling"/> で画面の DIP へ写す。
 /// </remarks>
@@ -31,7 +31,7 @@ public sealed partial class StyledTextControl : Canvas
     /// <summary>キャレットの点滅を進めるタイマー（編集中だけ動かす）。</summary>
     private readonly DispatcherTimer _caretTimer;
 
-    /// <summary>本文の値と編集の状態（規則は提示層が単一所有する）。</summary>
+    /// <summary>本文の値と編集の状態（規則は機能アセンブリの Core が単一所有する）。</summary>
     private TextEditor _editor = new();
 
     /// <summary>選択した文字と貼り付ける文字列を読み書きする Windows のクリップボード。</summary>
@@ -718,7 +718,7 @@ public sealed partial class StyledTextControl : Canvas
     /// <summary>本文・選択範囲・キャレットの要素だけを消す（IME の受け口は残す）。</summary>
     /// <remarks>
     /// <b>受け口を消してはいけない</b>: 子をすべて消すと入力の受け口も木から外れてフォーカスが
-    /// 外れ、変換が始まらなくなる（実測。 ローマ字が変換されず ASCII のまま本文へ入る）。
+    /// 外れ、変換が始まらなくなる（ローマ字が変換されず ASCII のまま本文へ入る）。
     /// 受け口は作り直さずに残し、描画の要素だけを消す。
     /// </remarks>
     private void RemoveVisualChildren()
@@ -975,7 +975,7 @@ public sealed partial class StyledTextControl : Canvas
         SetCaretFromPoint(ToSource(e.GetCurrentPoint(this).Position), (CurrentModifiers() & TextEditModifiers.Shift) != 0);
 
         // **フォーカスは IME の受け口へ残す**: 本コントロールがフォーカスを取ると IME の宛先が
-        // 無くなり、変換が始まらない（実測。 ローマ字が ASCII のまま本文へ入る）。
+        // 無くなり、変換が始まらない（ローマ字が ASCII のまま本文へ入る）。
         // キーは受け口の KeyDown から本文へ転送するため、フォーカスを本コントロールへ戻す必要はない。
         FocusImeSink();
         CapturePointer(e.Pointer);

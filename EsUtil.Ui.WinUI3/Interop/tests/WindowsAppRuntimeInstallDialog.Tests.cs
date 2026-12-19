@@ -16,7 +16,7 @@ public sealed class WindowsAppRuntimeInstallDialogTests
     private static WindowsAppRuntimeInstallPromptRequest CreateRequest()
         => new()
         {
-            RequiredVersion = new Version(2, 6, 4, 0),
+            RequiredVersion = new Version(2, 0, 1, 0),
             DownloadPageUri = new Uri("https://aka.ms/windowsappsdk/example"),
         };
 
@@ -71,7 +71,7 @@ public sealed class WindowsAppRuntimeInstallDialogTests
 
         Assert.Equal(3, dialogs.LastButtonCount);
         Assert.Contains("<a href=\"https://aka.ms/windowsappsdk/example\">", dialogs.LastTaskDialogContent, StringComparison.Ordinal);
-        Assert.Contains("2.6.4.0", dialogs.LastMainInstruction, StringComparison.Ordinal);
+        Assert.Contains("2.0.1.0", dialogs.LastMainInstruction, StringComparison.Ordinal);
     }
 
     /// <summary>案内に出す情報が null の場合は例外になることを検証する。</summary>

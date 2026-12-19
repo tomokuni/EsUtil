@@ -484,7 +484,7 @@ public sealed partial class LoupeControl : Canvas
     private double ApplyClientPixelScaling()
     {
         // ルートの拡大率をそのまま使う（DIP → 物理ピクセルの倍率そのものである）。
-        // 幅で割ると倍率が 1 未満へ潰れ、下限へ丸められて**拡大画像が拡大されすぎる**（実測: 1.25 / 160 = 0.0078）。
+        // 幅で割ると倍率が 1 未満へ潰れ、下限へ丸められて**拡大画像が拡大されすぎる**。
         var resolved = DpiScaler.NormalizeScaling(XamlRoot?.RasterizationScale ?? ClientToPixelScaling);
         if (resolved == ClientToPixelScaling)
         {

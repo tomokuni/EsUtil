@@ -52,10 +52,9 @@ internal static unsafe class WinWicImageCodec
 
     /// <summary>パレットの透明色へ寄せるアルファのしきい値（パーセント）。</summary>
     /// <remarks>
-    /// <b>実測</b>: <c>IWICPalette::InitializeFromBitmap</c> へ透明色の追加を指示しても、
-    /// <c>IWICFormatConverter</c> のしきい値が <c>0.0</c> のままでは<b>透明な画素が透明なパレットの色へ寄りません</b>
-    /// （実測: 市松の透明画像で透明画素 0 / 1024）。 <c>1.0</c> 以上にすると<b>透明な画素がすべて透明の色番号</b>になります
-    /// （実測: 512 / 1024）。 アルファが 1 以上の画素は不透明として扱うため、値は <c>1.0</c> で足ります。
+    /// <b>しきい値は 1.0 を使う</b>: <c>IWICPalette::InitializeFromBitmap</c> と
+    /// <c>IWICFormatConverter</c> の組み合わせでは、透明な画素を透明なパレットの色へ寄せるため
+    /// しきい値を 1.0 以上にする必要がある。アルファが 1 以上の画素は不透明として扱う。
     /// </remarks>
     private const double AlphaThresholdPercent = 1.0;
 
@@ -431,8 +430,8 @@ internal static unsafe class WinWicImageCodec
     /// <param name="container">コンテナ形式の GUID。</param>
     /// <returns>8x8 の画像を書けた場合は true。</returns>
     /// <remarks>
-    /// <b>列挙に現れることと書けることは違う</b>: 実測では JPEG XL のエンコーダーが一覧に現れるが、
-    /// 本ライブラリの画素（BGRA8888）からは書けなかった。 一覧に載せると「一覧の拡張子で保存すれば成功する」
+    /// <b>列挙に現れることと書けることは違う</b>: エンコーダーが一覧に現れても、
+    /// 本ライブラリの画素（BGRA8888）からは書けない場合がある。 一覧に載せると「一覧の拡張子で保存すれば成功する」
     /// という約束が崩れるため、実際に書いて確かめる。<br/>
     /// <b>パレットを要求する形式</b>（GIF など）のために、通常の画素で失敗した場合はインデックス カラーでも試す。<br/>
     /// <b>試す順序はエンコーダーへ問い合わせて決める</b>（パレットが要る形式を固定の一覧で持たない。 形式ごとの
@@ -656,8 +655,8 @@ internal static unsafe class WinWicImageCodec
     /// <returns>生成したビットマップ（呼び出し側が <c>Release()</c> を呼ぶ）。</returns>
     /// <remarks>
     /// <b>アンマネージド領域へ複製します</b>: <c>CreateBitmapFromMemory</c> は<b>渡した領域を参照する</b>
-    /// （コピーしない）ため、マネージド配列のアドレスを渡すと GC の移動で壊れます。 実測でも、
-    /// <c>fixed</c> の中で作って抜けた後に使うと<b>色数が 2 になる</b>などの壊れ方をしました。
+    /// （コピーしない）ため、マネージド配列のアドレスを渡すと GC の移動で壊れます。
+    /// <c>fixed</c> の中で作って抜けた後に使うと壊れた色が出る。
     /// 費用は 1 枚分の複製ですが、<b>壊れた結果を返さないこと</b>を優先します。<br/>
     /// <b>行の余白をそのまま渡せます</b>: <c>cbStride</c> に <paramref name="stride"/> を渡すため、
     /// 密でない並びも受け付けます。

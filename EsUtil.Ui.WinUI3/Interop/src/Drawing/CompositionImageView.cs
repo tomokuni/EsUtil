@@ -13,7 +13,7 @@ namespace EsUtil.Ui.WinUI3.Interop.Drawing;
 /// <summary><see cref="EsReadOnlyBitmap"/> を Composition のサーフェスとして表示するビュー。</summary>
 /// <remarks>
 /// <b>描画を GPU に任せる</b>: 拡大・縮小とクリップは Composition が GPU で行う。 画素処理のコードを持たず、<br/>
-/// 表示のたびに画素を書き換えない（実測: 4096×2304 の取り込みが 41ms、0.25〜12 倍の拡大とパンで 4 秒 241 フレーム）。<br/>
+/// 表示のたびに画素を書き換えない。<br/>
 /// <br/>
 /// <b>元画像の取り込み</b>: 画素を並べた無圧縮 BMP（<see cref="BmpStreamBuilder"/>）を <see cref="LoadedImageSurface"/> へ渡す。<br/>
 /// 符号化と復号の往復を伴わない（WIC も使わない）。<br/>
@@ -75,7 +75,7 @@ public sealed partial class CompositionImageView : Grid
     /// <summary>表示する画像を取得または設定する。</summary>
     /// <value>表示する画像。 null または破棄済みの場合は何も表示しない。</value>
     /// <remarks>
-    /// 設定すると無圧縮 BMP を組み立ててサーフェスへ渡す。 4K で約 41ms かかるため、<br/>
+    /// 設定すると無圧縮 BMP を組み立ててサーフェスへ渡す。<br/>
     /// 連続して差し替える用途（ドラッグ中の更新）には使わない。
     /// </remarks>
     public EsReadOnlyBitmap? Source
@@ -233,7 +233,7 @@ public sealed partial class CompositionImageView : Grid
         var compositor = ElementCompositionPreview.GetElementVisual(this).Compositor;
 
         // BMP は画素の大きさの配列へ組み立てず、サーフェスのストリームへ直接書く
-        // （4K では 33 MB の一時配列と、その複製が 1 枚ずつ減る）
+        // （一時配列と複製を避ける）
         var stream = new InMemoryRandomAccessStream();
 
         // **アダプターはバッファリングするため Flush が要る**（Flush しないとストリームの大きさが 0 のまま）。

@@ -5,7 +5,7 @@ namespace EsUtil.Feature.TextRecognition.RapidOcr.Internal;
 /// <summary>ONNX へ渡すために画素を密な配列へ写した画像（双線形で読める）。</summary>
 /// <remarks>
 /// <b>並びは BGRA</b>である（共通基盤の画像と同じ）。 ONNX へは PaddleOCR と同じ <b>BGR</b> の順で渡す
-/// （実測 2026-12-01: RGB の順で渡すと認識結果が崩れた）。<br/>
+/// 。<br/>
 /// <b>拡大・縮小は双線形で行う</b>（PaddleOCR の <c>cv2.resize</c> に合わせる。 最近傍では小さい文字が崩れる）。
 /// </remarks>
 internal sealed class RapidOcrImage

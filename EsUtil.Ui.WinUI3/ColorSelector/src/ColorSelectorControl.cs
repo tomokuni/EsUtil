@@ -72,9 +72,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>カラーピッカーの幅（DIP）。</summary>
     /// <remarks>
     /// <b>中身の実寸に合わせる</b>: WinUI 3 の <c>ColorPicker</c> は固定幅の格子で描くため、
-    /// これより広くすると**右側に余白が残り**（380 DIP では 68 DIP、344 DIP でも 32 DIP）、
-    /// 狭くすると成分の入力欄が見切れます。
-    /// 実測値（<c>DesiredSize.Width</c>）が 312 DIP です。
+    /// これより広くすると右側に余白が残り、狭くすると成分の入力欄が見切れます。
     /// </remarks>
     private const double PickerWidth = 312;
 
@@ -2552,7 +2550,7 @@ public sealed partial class ColorSelectorControl : UserControl
                     new PopupThemeTransition(),
                 },
                 // 親ウィンドウより大きい一覧を出せるよう、XAML ルートの外へはみ出して表示する
-                // （Windows App SDK 1.4 以降は専用のトップレベル HWND で表示される）
+                // （Windows App SDK では専用のトップレベル HWND で表示される）
                 ShouldConstrainToRootBounds = false,
             };
         }

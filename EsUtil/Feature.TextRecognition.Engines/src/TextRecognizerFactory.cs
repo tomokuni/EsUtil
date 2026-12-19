@@ -121,7 +121,7 @@ public sealed class TextRecognizerFactory : ITextRecognizerFactory
     /// <returns>認識に使うエンジン。</returns>
     /// <remarks>
     /// <b>同じ実装を返し続ける</b>: 呼ぶたびに作り直すと、利用できないエンジンを「1 回だけ」記録する状態が
-    /// 失われ、認識のたびに同じログが出る（実測 2026-12-08）。<br/>
+    /// 失われ、認識のたびに同じログが出る。<br/>
     /// <b>指定したエンジンが使えなくても例外にしない</b>: 指定を先頭にし、後ろへ優先順の残りを並べる。
     /// 認識のときに先頭が使えなければ次のエンジンへ進む（<see cref="OcrEngineChain"/>）。
     /// </remarks>

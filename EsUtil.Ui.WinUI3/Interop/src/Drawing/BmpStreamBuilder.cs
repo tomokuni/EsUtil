@@ -46,7 +46,7 @@ public static class BmpStreamBuilder
     /// <exception cref="ArgumentException"><paramref name="pixels"/> の長さが寸法と一致しない場合。</exception>
     /// <remarks>
     /// <see cref="Build(int, int, ReadOnlySpan{byte})"/> と同じバイト列を、画素の大きさの作業用配列を確保せずに書く<br/>
-    /// （4K では 33 MB の一時配列が 1 枚減る。 画素は 1 回だけ写す）。
+    /// （作業用配列を確保しないため、画素は 1 回だけ写す）。
     /// </remarks>
     public static void Write(Stream destination, int width, int height, ReadOnlySpan<byte> pixels)
     {

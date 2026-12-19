@@ -47,7 +47,7 @@ public sealed class DpiScalerResolveClientScaleTests
         Assert.Equal(1.0, DpiScaler.ResolveClientScale(double.NaN, 100, fallback: 1.25), 3);
         // 倍率が範囲外（∞）の場合も基準値になる
         Assert.Equal(1.0, DpiScaler.ResolveClientScale(double.PositiveInfinity, 100, fallback: 1.25), 3);
-        // 表示領域が確定していれば、保持値が異常でも実測の比（1.0）を使う
+        // 表示領域が確定していれば、保持値が異常でもクライアント領域の比を使う
         Assert.Equal(1.0, DpiScaler.ResolveClientScale(100, 100, fallback: 0.0), 3);
     }
 }

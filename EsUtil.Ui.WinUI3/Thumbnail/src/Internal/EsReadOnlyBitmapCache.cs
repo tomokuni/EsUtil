@@ -20,7 +20,7 @@ internal sealed class EsReadOnlyBitmapCache
     /// <summary>保持する変換結果の上限（件）。</summary>
     /// <remarks>
     /// <see cref="WriteableBitmap"/> は画素の複製を保持するため、上限を置かないと
-    /// 同じ項目の画像を差し替えるたびに古い画素が解放されない（4K の画像 1 枚で 33 MB）。
+    /// 同じ項目の画像を差し替えるたびに古い画素が解放されない。
     /// 1 つの項目が同時に表示する画像は 1 枚であるため、少しの余裕だけを残す。
     /// </remarks>
     private const int Capacity = 4;

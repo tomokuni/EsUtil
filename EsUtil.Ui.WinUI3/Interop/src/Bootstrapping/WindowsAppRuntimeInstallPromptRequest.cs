@@ -8,7 +8,7 @@ namespace EsUtil.Ui.WinUI3.Interop.Bootstrapping;
 public sealed record WindowsAppRuntimeInstallPromptRequest
 {
     /// <summary>必要とする版を取得する。</summary>
-    /// <value>EsUtil の WinUI 3 版が必要とする Windows App Runtime の版（例: <c>2.6.4.0</c>）。</value>
+    /// <value>EsUtil の WinUI 3 版が必要とする Windows App Runtime の版（例: <c>2.0.1.0</c>）。</value>
     public required Version RequiredVersion { get; init; }
 
     /// <summary>インストール済みの最新の版を取得する。</summary>

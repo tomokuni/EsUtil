@@ -16,7 +16,7 @@ namespace EsUtil.Ui.WinUI3.Interop;
 /// （<see cref="EsPoint"/> は <c>double</c> を保持する。 往復で有効桁が <c>float</c> まで落ちる）。<br/>
 /// <br/>
 /// <b>例外（負のサイズ）</b>: <see cref="WinUIRect"/> / <see cref="WinUISize"/> のコンストラクターは<br/>
-/// <b>負の幅・高さを拒否して例外を投げる</b>（実測。 <see cref="EsRect"/> / <see cref="EsSize"/> は負の値を保持できる）。<br/>
+/// <b>負の幅・高さを拒否して例外を投げる</b>（<see cref="EsRect"/> / <see cref="EsSize"/> は負の値を保持できる）。<br/>
 /// そのため本クラスは負のサイズを <b>0 へクランプ</b>する（座標 X / Y は保持される）。<br/>
 /// <br/>
 /// <b>XAML の値型は使わない</b>: 本クラスは WinRT の投影型（<c>Windows.Foundation</c>）だけを扱う<br/>

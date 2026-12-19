@@ -26,8 +26,7 @@ public sealed record TextRecognitionOptions
     /// <summary>拡大したあとの輪郭の強調の強さを取得する。</summary>
     /// <value>既定は <c>0</c>（強調しない）。 0〜2 で、1 は輪郭の差を 2 倍にする。</value>
     /// <remarks>
-    /// <b>拡大でぼけた細い線を戻す</b>（3×3 の平均との差を足すアンシャープ マスク）。 実測では Windows の OCR が
-    /// 小さい文字で大きく改善し（13 ピクセルの文字で 76.5% → 82.6%）、OneOCR と RapidOCR は変わらなかったため、
+    /// <b>拡大でぼけた細い線を戻す</b>（3×3 の平均との差を足すアンシャープ マスク）。
     /// <b>エンジンごとの既定は <c>IOcrEngine.PreferredSharpenAmount</c> が決める</b>（本値はその既定が無いときの値）。
     /// 拡大しない場合（倍率が 1）は適用しない。
     /// </remarks>

@@ -264,7 +264,7 @@ public sealed class TextRecognitionPresenterTests
     }
 
     /// <summary>選択の矩形が測った文字の位置と一致することを確認する。</summary>
-    /// <remarks>文字と選択の範囲が一致しない不具合（実測 2026-12-03）の再発を防ぐ。</remarks>
+    /// <remarks>文字と選択の範囲が一致しない場合の再発を防ぐ。</remarks>
     [Fact]
     internal void ResolveDrawPlan_aligns_selection_with_measured_characters()
     {
@@ -361,8 +361,7 @@ public sealed class TextRecognitionPresenterTests
     /// <summary>ドラッグ中に行の帯の外へ出ても、選択がポインターへ付いてくることを確認する。</summary>
     /// <remarks>
     /// 行の内側だけを対象にすると、斜めにドラッグしたときに選択が途中で止まり、
-    /// ポインターの位置と選択の範囲が食い違う（実測 2026-12-09: 行の高さ 14 DIP の帯を
-    /// 4 DIP 外れただけで選択が止まった）。
+    /// ポインターの位置と選択の範囲が食い違う。
     /// </remarks>
     [Fact]
     internal void ExtendSelection_follows_pointer_outside_line_band()

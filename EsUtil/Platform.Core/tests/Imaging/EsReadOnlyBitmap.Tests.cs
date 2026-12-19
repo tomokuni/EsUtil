@@ -315,7 +315,7 @@ public class EsReadOnlyBitmapTests
 
         using var copy = src.Copy();
 
-        // 読み取り専用同士でも画素は共有しない（Copy は常に複製。 費用は実測: 4K で 5.7 ms / 31 MiB）
+        // 読み取り専用同士でも画素は共有しない（Copy は常に複製）
         Assert.False(SameStorage(src, copy), "読み取り専用の画像の複製が画素を共有しています。");
         Assert.NotSame(src, copy);
         Assert.Equal(src.ReadOnlyPixels.Length, copy.ReadOnlyPixels.Length);

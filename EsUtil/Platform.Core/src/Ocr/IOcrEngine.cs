@@ -21,8 +21,7 @@ public interface IOcrEngine : ITextRecognizer
     /// <summary>このエンジンに適した、拡大したあとの輪郭の強調の強さを取得する。</summary>
     /// <value>強調しない場合は <c>0</c>。 呼び出し側の設定を使う場合は <see langword="null"/>（既定）。</value>
     /// <remarks>
-    /// <b>前処理はエンジンごとに効き方が違う</b>（実測 2026/12/02: Windows の OCR は 13 ピクセルの文字で
-    /// 強調により 76.5% → 82.6% へ改善し、OneOCR と RapidOCR は変わらなかった）。 呼び出し側
+    /// <b>前処理はエンジンごとに効き方が違う</b>。 呼び出し側
     /// （<c>TextRecognitionCore</c>）は本値があればそれを使い、無ければ自分の設定を使う。
     /// </remarks>
     double? PreferredSharpenAmount => null;

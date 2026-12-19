@@ -15,7 +15,7 @@ namespace EsUtil.Feature.TextRecognition.RapidOcr.Internal;
 /// <item><description>確率の地図を 2 値化して文字の領域を求め、元の画像の座標へ戻す。</description></item>
 /// <item><description>領域ごとに高さ 48 ピクセルへ拡大し、認識モデルで文字列へ復号する（CTC・貪欲法）。</description></item>
 /// </list>
-/// <b>セッションは使い回す</b>（生成に 100〜200 ms かかる）。 <see cref="InferenceSession.Run(System.Collections.Generic.IReadOnlyCollection{Microsoft.ML.OnnxRuntime.NamedOnnxValue})"/> は
+/// <b>セッションは使い回す</b>。 <see cref="InferenceSession.Run(System.Collections.Generic.IReadOnlyCollection{Microsoft.ML.OnnxRuntime.NamedOnnxValue})"/> は
 /// 複数のスレッドから呼べるため、生成は <see cref="Lazy{T}"/> で 1 回だけ行う。<br/>
 /// <b>モデルが無い場合は生成しない</b>（<see cref="RapidOcrTextRecognizer.GetAvailability"/> が先に確かめる）。
 /// </remarks>

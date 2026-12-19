@@ -7,9 +7,9 @@ namespace EsUtil.Platform.Core.Tests.Native;
 /// <summary><see cref="WinVirtualKey.KeyToWin32VirtualKey"/>（仮想キーコードの変換表）の単体テスト。</summary>
 /// <remarks>
 /// <b>検証の目的</b>: <c>RegisterHotKey</c> の vk へ渡す値が Win32 の仮想キーコードとして正しいこと。<br/>
-/// 序数（<c>(uint)key</c>）を返すと<b>無言で別のキーが登録される</b>（実測: <c>PrintScreen</c> の序数 89 = <c>0x59</c> = <c>Y</c> が<br/>
-/// 登録されていた）ため、表に無いキーは <c>0</c>（登録できない値）であることを固定する。<br/>
-/// 期待値は Win32 の <c>VK_*</c> 定義（WinUI 3 の <c>Windows.System.VirtualKey</c> は同じ値であることを実測で確認済み）に基づく。
+/// 序数（<c>(uint)key</c>）を返すと<b>無言で別のキーが登録される</b>ため、表に無いキーは
+/// <c>0</c>（登録できない値）であることを固定する。<br/>
+/// 期待値は Win32 の <c>VK_*</c> 定義に基づく。
 /// </remarks>
 public class WinVirtualKeyTests
 {

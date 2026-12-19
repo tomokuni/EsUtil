@@ -14,7 +14,7 @@ namespace EsUtil.Ui.AvaloniaUI.StyledText;
 /// 本文を書き換える（書式はその場で反映される）。<br/>
 /// <b>内容は <see cref="TextEditor"/> が単一所有する</b>: 編集中も <see cref="TextEditor.Text"/> が真の値であり、<see cref="RichTextValue"/> へ写して変更のたびに
 /// <see cref="RichTextChanged"/> を発生させる（ホストは文書へ写すだけでよい）。<br/>
-/// <b>規則は提示層が単一所有する</b>: 本文の値とキャレット・選択・書式の適用は <see cref="TextEditor"/>（状態は <see cref="TextEditState"/>）、
+/// <b>規則は機能アセンブリの Core が単一所有する</b>: 本文の値とキャレット・選択・書式の適用は <see cref="TextEditor"/>（状態は <see cref="TextEditState"/>）、
 /// キーの割り当ては <see cref="TextEditKeyMap"/>、折り返しと行の配置は <see cref="TextLayout"/> が決める。
 /// 本コントロールはフレームワーク固有の描画・入力・IME・クリップボードの配線だけを行う。<br/>
 /// <b>座標は元画像ピクセル</b>である: <see cref="SourceToClientScaling"/> で画面の DIP へ写すため、拡大しても

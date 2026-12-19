@@ -11,14 +11,14 @@ namespace EsUtil.Feature.Thumbnail;
 /// （UI 版ごとに影の濃さ・広がりがずれないようにする）。<br/>
 /// <br/>
 /// <b>4 辺を同じ濃さにする理由</b>: 影を下方向へずらすと上辺だけが薄くなり、画像と影の間に<br/>
-/// 白っぽい隙間が見える（実測で指摘）。 4 辺とも画像の端で最も濃く、外側へ向けて同じ割合で薄くする。<br/>
+/// 白っぽい隙間が見える。 4 辺とも画像の端で最も濃く、外側へ向けて同じ割合で薄くする。<br/>
 /// <br/>
 /// <b>描き方</b>: 濃さの変化は 2 通りで表す。 <see cref="BuildDeviceBands"/> が返す<b>1 画素の帯</b>を<br/>
 /// 単色で塗る（描画 API へ直接塗る UI）か、<see cref="Edges"/> / <see cref="CornerStops"/> の停止点を<br/>
 /// グラデーション ブラシへ写す（要素を並べる UI）。 どちらも<b>同じ濃さの変化</b>になる。<br/>
 /// <b>4 隅の濃さ</b>は<b>画像の隅の頂点からの距離</b>（斜めの距離）で決める。 辺と同じ濃さの変化が<br/>
 /// 斜めにもそのまま続き、四角い塊や濃い点にならない（放射グラデーションの半径・中心は描画 API ごとに<br/>
-/// 解釈が揺れ、隅だけ濃い点や薄い筋として見えた。 実測。 停止点を写す UI は中心を画像の隅の頂点に<br/>
+/// 解釈が揺れ、隅だけ濃い点や薄い筋として見えやすい。 停止点を写す UI は中心を画像の隅の頂点に<br/>
 /// 固定し、半径をぼかしの広がりに合わせる）。<br/>
 /// <br/>
 /// <b>等価性</b>: 値は生成時に確定する（<see cref="Default"/> を共有して使う）。
@@ -28,22 +28,22 @@ public sealed class ThumbnailShadowPlan : IThumbnailShadowPlan
     /// <summary>既定の影の色（50% の灰色 75%）。</summary>
     /// <remarks>
     /// <b>黒を使わない理由</b>: 黒の影は暗色テーマの地色に埋もれて見えない。<br/>
-    /// 50% の灰色は地色へ合成されるため明暗で同じ程度になり、どちらのテーマでも自然に見える（1.21 / 1.27）。
+    /// 50% の灰色は地色へ合成されるため明暗で同じ程度になり、どちらのテーマでも自然に見える。
     /// </remarks>
     internal const uint DefaultColorArgb = 0xC0808080;
 
-    /// <summary>既定の濃さの実測プロファイル（画像の端からの距離 → 不透明度）。</summary>
+    /// <summary>既定の濃さのプロファイル（画像の端からの距離 → 不透明度）。</summary>
     /// <remarks>
-    /// AvaloniaUI の <c>BoxShadow</c>（ぼかし 10 DIP）の明色の画面での実測値（色は除く）。<br/>
+    /// <c>BoxShadow</c> と同じ方向へ、端から外側へ向けて濃度を減らす。<br/>
     /// 添字 0 は距離 1 DIP、以降 1 DIP 刻みで距離 10 DIP まで（それ以降は 0）。
     /// </remarks>
     private static readonly double[] s_defaultProfile =
         [0.245, 0.195, 0.150, 0.112, 0.079, 0.050, 0.033, 0.021, 0.012, 0.005];
 
-    /// <summary>濃さの実測プロファイル。</summary>
+    /// <summary>濃さのプロファイル。</summary>
     private readonly double[] _alphaProfile;
 
-    /// <summary>すべての既定値で影の計画を生成する（実測値。 4 辺・4 隅・余白も同時に確定する）。</summary>
+    /// <summary>すべての既定値で影の計画を生成する（4 辺・4 隅・余白も同時に確定する）。</summary>
     /// <remarks>プロファイルの長さがぼかしの広がり（DIP）になる（1 DIP 刻み）。</remarks>
     public ThumbnailShadowPlan()
         : this(DefaultColorArgb, null)

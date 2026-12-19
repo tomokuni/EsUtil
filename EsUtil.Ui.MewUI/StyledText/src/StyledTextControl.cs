@@ -15,7 +15,7 @@ namespace EsUtil.Ui.MewUI.StyledText;
 /// <b>表示と編集を分けない</b>: 入力欄を重ねる方法では、書式（run 単位の色・太字）が反映されず、
 /// 書式バーを操作するたびにフォーカスと選択が外れる。 本コントロールは本文を自分で描き、キー入力のたびに
 /// 本文を書き換える（書式はその場で反映される）。<br/>
-/// <b>規則は提示層が単一所有する</b>: 本文の値とキャレット・選択・書式の適用は <see cref="TextEditor"/>（状態は <see cref="TextEditState"/>）、
+/// <b>規則は機能アセンブリの Core が単一所有する</b>: 本文の値とキャレット・選択・書式の適用は <see cref="TextEditor"/>（状態は <see cref="TextEditState"/>）、
 /// キーの割り当ては <see cref="TextEditKeyMap"/>、折り返しと行の配置は <see cref="TextLayout"/> が決める。<br/>
 /// <b>座標は元画像ピクセル</b>である: <see cref="SourceToClientScaling"/> で画面の DIP へ写す。
 /// </remarks>
@@ -27,7 +27,7 @@ public sealed partial class StyledTextControl : Panel
     /// <summary>キャレットの点滅を進めるタイマー（編集中だけ動かす）。</summary>
     private readonly DispatcherTimer _caretTimer;
 
-    /// <summary>本文の値と編集の状態（規則は提示層が単一所有する）。</summary>
+    /// <summary>本文の値と編集の状態（規則は機能アセンブリの Core が単一所有する）。</summary>
     private TextEditor _editor = new();
 
     /// <summary>ログの出力先（既定は何も出力しない）。</summary>
@@ -43,7 +43,7 @@ public sealed partial class StyledTextControl : Panel
     public StyledTextControl()
     {
         // **自分でフォーカスを持つ**: MewUI の Panel は既定でフォーカスを持てず、
-        // フォーカスが無いと入力（HandleTextInput）が届かない（実測。 打った文字が本文へ入らない）。
+        // フォーカスが無いと入力（HandleTextInput）が届かない（打った文字が本文へ入らない）。
         Focusable = true;
         IsTabStop = true;
 
