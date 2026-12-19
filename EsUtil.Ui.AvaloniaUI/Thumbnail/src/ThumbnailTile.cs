@@ -186,7 +186,7 @@ internal sealed class ThumbnailTile : Panel
 
         _background.Background = plan.Highlight == ThumbnailHighlightKind.None
             ? null
-            : new SolidColorBrush(Color.FromUInt32(_highlightArgb));
+            : SolidColorBrushCache.GetOrCreate(_highlightArgb);
 
         // 影の有無は計画が決める（強調中に隠す UI がある）
         if (plan.Shadow is ThumbnailShadowPlan shadow)
@@ -223,7 +223,7 @@ internal sealed class ThumbnailTile : Panel
         }
         else
         {
-            _label.Foreground = new SolidColorBrush(Color.FromUInt32(plan.Label.ForegroundArgb));
+            _label.Foreground = SolidColorBrushCache.GetOrCreate(plan.Label.ForegroundArgb);
         }
     }
 

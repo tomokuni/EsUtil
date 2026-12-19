@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
 using EsUtil.Ui.WinForms.Thumbnail.Logging;
+using EsUtil.Platform.Core.Common;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Logging;
@@ -222,10 +223,9 @@ public sealed class ThumbnailControl : ScrollableControl
                 return;
             }
 
-            var previous = field;
             field = value;
             BackColor = value ? s_darkThemeBackground : SystemColors.Window;
-            _log.LogSettingChanged(nameof(IsDarkTheme), previous, value);
+            _log.LogThemeChanged(value);
             Invalidate();
         }
     }
@@ -245,7 +245,7 @@ public sealed class ThumbnailControl : ScrollableControl
 
             var previous = field;
             field = value;
-            _log.LogSettingChangedTrace(nameof(ImageWidth), previous.ToString(System.Globalization.CultureInfo.InvariantCulture), value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            _log.LogSettingChangedTrace(nameof(ImageWidth), NumberText.Format(previous), NumberText.Format(value));
             RefreshLayout();
         }
     } = 96;
@@ -274,7 +274,7 @@ public sealed class ThumbnailControl : ScrollableControl
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public ThumbnailRange VisibleRange
-        => EnsureLayout().VisibleRange(-AutoScrollPosition.Y / CurrentScaling, ClientSize.Height / CurrentScaling);
+        => EnsureLayout().GetVisibleRange(-AutoScrollPosition.Y / CurrentScaling, ClientSize.Height / CurrentScaling);
 
     /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数を取得または設定する。</summary>
     /// <value>スケーリング係数。 DPI の変更時に自動で更新される（描画面の DPI を解決できない場合の代替値）。</value>
@@ -350,7 +350,7 @@ public sealed class ThumbnailControl : ScrollableControl
     /// <summary>項目の外枠の矩形（内容の座標）を取得する。</summary>
     /// <param name="index">項目の添字。</param>
     /// <returns>外枠の矩形。 範囲外の場合は空の矩形。</returns>
-    public EsRect SlotBounds(int index)
+    public EsRect GetSlotBounds(int index)
         => index >= 0 && index < _items.Count ? EnsureLayout().GetSlot(index) : default;
 
     /// <summary>一覧を空にする。</summary>
@@ -442,7 +442,7 @@ public sealed class ThumbnailControl : ScrollableControl
     /// <b>見えている項目だけを描く</b>: 全件を描くと、フォルダーのファイル数に比例して
     /// GDI+ のオブジェクト（<see cref="Font"/> / <see cref="SolidBrush"/>）を作ることになり、
     /// スクロールのたびにその費用がかかる。 範囲は
-    /// <see cref="ThumbnailLayoutResult.VisibleRange"/> が持つ（判定を 2 か所に書かない）。
+    /// <see cref="ThumbnailLayoutResult.GetVisibleRange"/> が持つ（判定を 2 か所に書かない）。
     /// </remarks>
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -457,7 +457,7 @@ public sealed class ThumbnailControl : ScrollableControl
         }
 
         // AutoScrollPosition はスクロール時に負の値になる（内容の座標 = クライアント座標 - スクロール位置）
-        var range = layout.VisibleRange(-AutoScrollPosition.Y / CurrentScaling, ClientSize.Height / CurrentScaling);
+        var range = layout.GetVisibleRange(-AutoScrollPosition.Y / CurrentScaling, ClientSize.Height / CurrentScaling);
         if (range.IsEmpty)
         {
             return;

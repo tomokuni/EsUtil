@@ -30,7 +30,7 @@ UI フレームワークごとに「列数・行の高さ・下端揃え・当�
 ```csharp
 var layout = ThumbnailLayout.Resolve(availableWidth: 800, imageWidth: 96, imageHeights);
 var index = layout.IndexAt(pointerPosition);
-var visible = layout.VisibleRange(scrollOffset, viewportHeight);
+var visible = layout.GetVisibleRange(scrollOffset, viewportHeight);
 ```
 
 - 項目の枠線 = 画像 + 影の余地（`ThumbnailMetrics.SlotInset`） + 名前の行（`ThumbnailMetrics.LabelHeight`）。 枠線の幅で折り返します。
@@ -70,8 +70,9 @@ var plan = presenter.ResolveDrawPlan(layout, index, text, selectedIndex, hovered
 | レベル | 出力例 |
 | --- | --- |
 | Debug | `[Thumbnail] 選択: -1 → 3`（選択の変更。 同じ添字の再設定では出力しない） |
+| Warning | `[Thumbnail] サムネイルを読み込めませんでした: <パス>`（`ThumbnailImageLoader.Load` へロガーを渡した場合） |
 
-`ThumbnailSelection.Logger` へ `ILogger` を設定します（null は `NullLogger`）。 接頭辞は `LogPrefix` で設定します（既定 `[Thumbnail]`）。
+`ThumbnailSelection.Logger` へ `ILogger` を設定します（null は `NullLogger`）。 接頭辞は `LogPrefix` で設定します（既定 `[Thumbnail]`）。 `ThumbnailImageLoader.Load` は静的メソッドのため、ロガーを引数で渡します（null の場合は記録しません）。
 
 ## 7. ドキュメント
 

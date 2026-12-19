@@ -119,7 +119,7 @@ classDiagram
         +ItemCount int
         +SelectedIndex int
         +VisibleRange ThumbnailRange
-        +SlotBounds(index) EsRect
+        +GetSlotBounds(index) EsRect
         +ClearItems()
         +Add(image, caption, toolTip, tag) int
         +SetImage(index, image)
@@ -184,6 +184,6 @@ sequenceDiagram
 - **コアの画像を保持しない**: コントロールは画像の所有権を持ちません（`ClearItems` でも解放しません）。
 - **子の座標はそのまま使う**: 折り返し・行の高さはコアが決めます（XAML のレイアウトに任せません）。
 - **見た目の適用は計測フェーズで行う**: 配置フェーズで子の計測を無効化すると `LayoutCycleException` になります。 `ApplyState` は `ThumbnailCanvas.MeasureOverride` で計測の前に呼びます。
-- **`ImageWidth` の変更は `RefreshLayout()` を呼ぶ**: `Options` / `Appearance` は setter が配置を解き直すため自動で反映されます。
+- **`ImageWidth` の変更も自動で反映する**: `Options` / `Appearance` / `ImageWidth` はいずれも setter が配置を解き直します。
 - **明暗はフレームワークのテーマから読む**: `ActualTheme` を描画のたびに読み、`ActualThemeChanged` で `RefreshLayout()` を呼びます（ホストの指定は不要）。
 - **ログ**: 画像と項目数の変更は本コントロールが記録します（`Logger` / `LogPrefix`。 設定・外観の変更は提示層、選択の変更はコアが記録するため、本コントロールは重複して出力しません）。

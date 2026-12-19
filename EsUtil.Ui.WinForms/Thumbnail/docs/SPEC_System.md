@@ -114,7 +114,7 @@ classDiagram
         +ItemCount int
         +SelectedIndex int
         +VisibleRange ThumbnailRange
-        +SlotBounds(index) Rectangle
+        +GetSlotBounds(index) Rectangle
         +ClearItems()
         +Add(image, caption, toolTip, tag) int
         +SetImage(index, image)

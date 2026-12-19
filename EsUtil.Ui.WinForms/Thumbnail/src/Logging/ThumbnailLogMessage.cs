@@ -59,25 +59,6 @@ internal static partial class ThumbnailLogMessage
     internal static void LogSettingChanged(this ILogger logger, string name, string oldValue, string newValue)
         => logger.LogSettingChangedCore(Prefix, name, oldValue, newValue);
 
-    /// <summary>真偽設定値の変更ログ（同値の再設定では出力しない）。</summary>
-    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="name">設定名。</param>
-    /// <param name="oldValue">変更前の値。</param>
-    /// <param name="newValue">変更後の値。</param>
-    /// <remarks>
-    /// <b>整形は本メソッドが行う</b>: 呼び出し側（UI）に整形と無効なレベルの判定を書かせない
-    /// （規則は <c>.github/ログ規約.md</c> §5）。
-    /// </remarks>
-    internal static void LogSettingChanged(this ILogger logger, string name, bool oldValue, bool newValue)
-    {
-        if (oldValue == newValue || !logger.IsEnabled(LogLevel.Information))
-        {
-            return;
-        }
-
-        logger.LogSettingChangedCore(Prefix, name, oldValue.ToString(), newValue.ToString());
-    }
-
     /// <summary>画像の差し替えを記録する（同じインスタンスの再設定では出力しない）。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="name">設定名（項目の位置を含む名前）。</param>
@@ -126,7 +107,7 @@ internal static partial class ThumbnailLogMessage
         }
 
         // 1 件ずつの追加は一覧の読み込みで件数分出力される（高頻度）ため Trace へ落とす。
-        // 一括のクリアや差し替え（件数が減る・複数変わる）は低頻度のため Debug のままにする
+        // 一括のクリアや差し替え（件数が減る・複数変わる）は低頻度のため Information にする
         var level = newValue == oldValue + 1 ? LogLevel.Trace : LogLevel.Debug;
         if (!logger.IsEnabled(level))
         {
@@ -144,6 +125,24 @@ internal static partial class ThumbnailLogMessage
 
         logger.LogSettingChanged(name, oldText, newText);
     }
+
+    /// <summary>表示テーマの切り替えを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Thumbnail] テーマが変わりました: 暗色={IsDark}</c></remarks>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="isDark">切り替え後のテーマが暗色かどうか。</param>
+    [LoggerMessage(LogLevel.Debug, "{Prefix:l} テーマが変わりました: 暗色={IsDark}")]
+    private static partial void LogThemeChangedCore(this ILogger logger, string prefix, bool isDark);
+
+    /// <summary>表示テーマの切り替えを記録する。</summary>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="isDark">切り替え後のテーマが暗色かどうか。</param>
+    /// <remarks>
+    /// テーマはコントロールの設定ではなく表示の状態である（<see cref="LogSettingChanged"/> では記録しない）。<br/>
+    /// 明暗が変わると背景・ホバー・選択の色が変わるため、切り替わったことを残す。
+    /// </remarks>
+    internal static void LogThemeChanged(this ILogger logger, bool isDark)
+        => logger.LogThemeChangedCore(Prefix, isDark);
 
     /// <summary>画像をログ用の文字列（<c>幅x高さ</c>）へ整形する。</summary>
     /// <param name="image">対象の画像。 null は「画像なし」。</param>

@@ -105,6 +105,7 @@ EsUtil.Ui.AvaloniaUI/Thumbnail/
 ```mermaid
 classDiagram
     class ThumbnailControl {
+        +ScrollChanged event
         +SelectionChanged event
         +ItemActivated event
         +Presentation ThumbnailPresenter
@@ -114,7 +115,7 @@ classDiagram
         +ItemCount int
         +SelectedIndex int
         +VisibleRange ThumbnailRange
-        +SlotBounds(index) EsRect
+        +GetSlotBounds(index) EsRect
         +ClearItems()
         +Add(image, caption, toolTip, tag) int
         +SetImage(index, image)
@@ -166,7 +167,8 @@ sequenceDiagram
 1. `RefreshLayout()` が配置を解き、`ThumbnailPanel` が子の矩形を割り当てます。
 2. ポインターの移動は位置から添字へ変換し、ホバーの項目を切り替えます。
 3. 押下は選択、2 回押しは `ItemActivated` の通知になります。
-4. 各項目は自分の計画（背景・影・画像・名前）を適用します。
+4. スクロールは基底の `ScrollViewer` が行い、変化は `ScrollChanged` で通知します。
+5. 各項目は自分の計画（背景・影・画像・名前）を適用します。
 
 ## 7. 影の描画
 

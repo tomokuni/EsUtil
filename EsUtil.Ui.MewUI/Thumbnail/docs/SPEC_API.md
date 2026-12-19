@@ -50,7 +50,7 @@ MewUI 版のサムネイル一覧コントロールが提供する公開 API の
 | `ItemCount` | property（get） | 項目数 |
 | `SelectedIndex` | property | 選択中の添字。 範囲外と -1 は選択の解除 |
 | `VisibleRange` | property（get） | ビューポートと交差する項目の範囲。 項目が無い場合は空 |
-| `SlotBounds(int index)` | method | 項目の枠線の矩形（内容の座標）。 範囲外は `EsRect.Empty` |
+| `GetSlotBounds(int index)` | method | 項目の枠線の矩形（内容の座標）。 範囲外は `EsRect.Empty` |
 | `ClearItems()` | method | 一覧を空にする |
 | `Add(EsReadOnlyBitmap? image, string caption, string? toolTip = null, object? tag = null)` | method | サムネイルを 1 件追加し、追加した添字を返す |
 | `SetImage(int index, EsReadOnlyBitmap? image)` | method | 項目の画像を差し替える（null は画像を消す）。 範囲外は何もしない |
@@ -101,7 +101,7 @@ var visible = list.VisibleRange;
 
 ## 4. 座標系と単位
 
-- `SlotBounds` の戻り値は**一覧の内容（スクロールする面）の左上を原点とする DIP** です（スクロール位置を含みません）。
+- `GetSlotBounds` の戻り値は**一覧の内容（スクロールする面）の左上を原点とする DIP** です（スクロール位置を含みません）。
 - `ImageWidth` と `Options` の長さは DIP です。
 
 ## 5. 制限事項

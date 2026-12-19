@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Common;
+using EsUtil.Platform.Core.Logging;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
 
@@ -213,7 +214,7 @@ internal static partial class ThumbnailLogMessage
         logger.LogSettingChanged(
             nameof(ThumbnailAppearance.LabelVerticalPadding), oldValue.LabelVerticalPadding, newValue.LabelVerticalPadding);
         logger.LogSettingChanged(
-            nameof(ThumbnailAppearance.BoldSelectedLabel), oldValue.BoldSelectedLabel, newValue.BoldSelectedLabel);
+            nameof(ThumbnailAppearance.IsSelectedLabelBold), oldValue.IsSelectedLabelBold, newValue.IsSelectedLabelBold);
         logger.LogSettingChanged(
             nameof(ThumbnailAppearance.HoverHighlightOpacity),
             oldValue.HoverHighlightOpacity,
@@ -239,6 +240,29 @@ internal static partial class ThumbnailLogMessage
                 logger.LogSettingChanged(nameof(ThumbnailAppearance.Shadow), oldShadow, newShadow);
             }
         }
+    }
+
+    /// <summary>サムネイルの読み込みに失敗したことを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Thumbnail] サムネイルを読み込めませんでした: {Path:l}</c></remarks>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="exception">捕捉した例外。</param>
+    /// <param name="path">読み込もうとしたパス。</param>
+    [LoggerMessage(LogLevel.Warning, "{Prefix:l} サムネイルを読み込めませんでした: {Path:l}")]
+    private static partial void LogLoadFailedCore(this ILogger logger, string prefix, Exception exception, string path);
+
+    /// <summary>サムネイルの読み込みに失敗したことを記録する。</summary>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="exception">捕捉した例外。</param>
+    /// <param name="path">読み込もうとしたパス。</param>
+    internal static void LogLoadFailed(this ILogger logger, Exception exception, string path)
+    {
+        if (!logger.IsEnabled(LogLevel.Warning))
+        {
+            return;
+        }
+
+        logger.LogLoadFailedCore(Prefix, exception, LogText.ToPreview(path));
     }
 
     /// <summary>数値設定値の変更ログ（同値の再設定では出力しない）の本体。</summary>

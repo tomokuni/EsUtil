@@ -105,7 +105,7 @@ public sealed class ThumbnailShadowPlan : IThumbnailShadowPlan
     /// <param name="side">辺。</param>
     /// <returns>辺の計画。</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="side"/> が未定義の場合。</exception>
-    public ThumbnailShadowEdge Edge(ThumbnailShadowSide side)
+    public ThumbnailShadowEdge GetEdge(ThumbnailShadowSide side)
     {
         foreach (var edge in Edges)
         {

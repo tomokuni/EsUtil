@@ -67,7 +67,7 @@ flowchart TD
 | 項目の描画（背景・影・画像・名前） | `ThumbnailTile`（内部） |
 | 内容の配置（レイアウトの結果を子へ割り当てる） | `ThumbnailContent`（内部） |
 | DIP → 物理ピクセルの倍率の解決 | `DpiScaler.ResolveClientScale`（コア） |
-| コアの画像 ⇔ MewUI の画像の変換 | `Internal.MewImageBinding` |
+| コアの画像 ⇔ MewUI の画像の変換 | `Imaging.ImageBinding`（`EsUtil.Ui.MewUI.Interop`） |
 | 影の帯の描画 | `ThumbnailViewport`（`FillRectangle`） |
 
 ### 3.3 設計判断
@@ -86,7 +86,9 @@ flowchart TD
 EsUtil.Ui.MewUI/Thumbnail/
 ├── docs/
 └── src/
-    └── Internal/
+    ├── ThumbnailControl.cs
+    ├── ThumbnailTile.cs
+    └── ThumbnailViewport.cs
 ```
 
 | コンポーネント | 所在 | 内容 |
@@ -95,7 +97,7 @@ EsUtil.Ui.MewUI/Thumbnail/
 | 項目の要素 | `EsUtil.Ui.MewUI/Thumbnail/src/ThumbnailTile.cs` / `ThumbnailViewport.cs` | 描画の層と名前の要素（内部） |
 | イベント引数 | `EsUtil.Ui.MewUI/Thumbnail/src/ThumbnailActivatedEventArgs.cs` | 2 回押しの通知（公開） |
 | 倍率の解決 | `EsUtil/Platform.Core/src/Coord/DpiScaler.cs` | 描画面と割り当て領域から倍率を求める（コアが単一所有。 各 UI は複製しない） |
-| 画像の変換 | `EsUtil.Ui.MewUI/Thumbnail/src/Internal/MewImageBinding.cs` | コアの画像を MewUI の画像として保持する（内部） |
+| 画像の変換 | `EsUtil.Ui.MewUI/Interop/src/Imaging/ImageBinding.cs` | コアの画像を MewUI の画像として保持する（変換ブリッジが単一所有） |
 | 影の描画 | `EsUtil.Ui.MewUI/Thumbnail/src/ThumbnailViewport.cs` | 帯を単色で塗る（内部） |
 
 ### 4.1 可視性
@@ -121,7 +123,7 @@ classDiagram
         +ItemCount int
         +SelectedIndex int
         +VisibleRange ThumbnailRange
-        +SlotBounds(index) EsRect
+        +GetSlotBounds(index) EsRect
         +ClearItems()
         +Add(image, caption, toolTip, tag) int
         +SetImage(index, image)
@@ -172,7 +174,7 @@ sequenceDiagram
 ## 7. 影と画像の描画
 
 - **影**: `ThumbnailViewport` が `BuildDeviceBands` の帯を 1 画素ずつ単色で塗ります。 倍率は描画先の DPI（`DpiScaler`）が解決します。
-- **画像**: コアの画像を MewUI の画像として保持し（`Internal.MewImageBinding`）、`IGraphicsContext.DrawImage` で描きます。 **変換は画像が変わったときだけ**です。
+- **画像**: コアの画像を MewUI の画像として保持し（`Imaging.ImageBinding`）、`IGraphicsContext.DrawImage` で描きます。 **変換は画像が変わったときだけ**です。
 - **名前**: 要素（テキスト）として重ねます。 計画の `Bounds` をそのまま割り当てます。
 
 ## 8. エラー処理ポリシー

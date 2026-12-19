@@ -43,7 +43,7 @@ dotnet run -c Release --project EsUtil.Ui.AvaloniaUI/Thumbnail/sample/EsUtil.Ui.
 | 「末尾へスクロール」ボタン | `ScrollToIndex(ItemCount - 1)` |
 | 「先頭の説明を変える」ボタン | SetCaption(0, ...)（項目のラベルの差し替え） |
 | 「先頭の画像を差し替える」ボタン | SetImage(0, ...)（項目の画像の差し替え） |
-| 「先頭の矩形を状態へ（SlotBounds）」ボタン | SlotBounds(0)（項目の外枠の矩形）を状態の行へ出す |
+| 「先頭の矩形を状態へ（GetSlotBounds）」ボタン | GetSlotBounds(0)（項目の外枠の矩形）を状態の行へ出す |
 | 「可視範囲を状態へ（VisibleRange）」ボタン | VisibleRange（見えている項目の範囲）を状態の行へ出す |
 | 「提示層の状態を出す（Presentation）」ボタン | Presentation（設定と外観）の値を状態の行へ出す |
 | 「表示テーマ」選択（共通の設定行） | `SampleTheme`（コントロールは明暗をフレームワークのテーマから自分で読むため、指定は不要） |
@@ -61,7 +61,7 @@ dotnet run -c Release --project EsUtil.Ui.AvaloniaUI/Thumbnail/sample/EsUtil.Ui.
 - [ ] 項目へマウスを重ねるとホバー帯が付く（表示テーマをダークにすると色が変わる）
 - [ ] 「表示テーマ」をダークにすると背景・ホバー・選択の色が暗色向けに変わる
 - [ ] 「末尾へスクロール」で最後の項目が見える位置へ移動する
-- [ ] 「先頭の矩形を状態へ（SlotBounds）」で矩形が、「可視範囲を状態へ（VisibleRange）」で範囲が状態の行に出る
+- [ ] 「先頭の矩形を状態へ（GetSlotBounds）」で矩形が、「可視範囲を状態へ（VisibleRange）」で範囲が状態の行に出る
 - [ ] 「先頭の説明を変える」「先頭の画像を差し替える」で先頭の項目の見た目が変わる
 - [ ] 「追加」で項目が 1 件増え、状態表示の件数が増える
 - [ ] ウィンドウを縮めても項目が切れず、スクロールで全件へ到達できる
@@ -84,7 +84,7 @@ EsUtil.Ui.AvaloniaUI/Thumbnail/sample/
 1. **起動**: 12 件のサムネイルが折り返して並びます。
 2. **画像の用意**: 画像は `EsUtil.Ui.AvaloniaUI/Thumbnail/sample/Imaging/TestImageFactory.cs` がコアの `EsBitmap` として生成します。 コントロールは Avalonia の画像型（`IImage`）を受け取るため、`EsUtil.Ui.AvaloniaUI.Interop.Imaging` の `EsBitmapAdapter.Adopt` で写しています。
 3. **項目の追加**: `Add(画像, 名前, ツールチップ, tag)` で追加します。 生成に時間がかかる場合は、先に `null` で追加しておき、生成後に `SetImage(添字, 画像)` で差し替えます。
-4. **見えている項目だけを作る**: `VisibleRange`（可視範囲）と `SlotBounds(添字)`（項目の矩形）を使うと、可視範囲の画像だけを遅延生成できます。
+4. **見えている項目だけを作る**: `VisibleRange`（可視範囲）と `GetSlotBounds(添字)`（項目の矩形）を使うと、可視範囲の画像だけを遅延生成できます。
 5. **外観**: `Options` / `Appearance` / `ImageWidth` は設定すると自動で反映されます（`IsDarkTheme` だけは `RefreshLayout()` を呼びます）。
 
 ## 7. 拡張例（描画計画の差し替え）

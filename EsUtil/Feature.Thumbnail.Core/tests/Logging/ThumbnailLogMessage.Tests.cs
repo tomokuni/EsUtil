@@ -118,4 +118,26 @@ public class ThumbnailLogMessageTests
 
         Assert.Empty(logger.Messages);
     }
+
+    /// <summary>サムネイルの読み込み失敗が Warning として書式どおりに記録されることを検証する。</summary>
+    [Fact]
+    internal void LogLoadFailed_接頭辞とパスを含むメッセージを出力する()
+    {
+        var logger = new RecordingLogger();
+        var exception = new InvalidOperationException("壊れています");
+
+        try
+        {
+            ThumbnailLogMessage.Prefix = "[Test]";
+            logger.LogLoadFailed(exception, "C:\\temp\\broken.png");
+        }
+        finally
+        {
+            ThumbnailLogMessage.Prefix = ThumbnailLogMessage.DefaultPrefix;
+        }
+
+        Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
+        Assert.Equal("[Test] サムネイルを読み込めませんでした: C:\\temp\\broken.png", Assert.Single(logger.Messages));
+        Assert.Same(exception, Assert.Single(logger.Exceptions));
+    }
 }

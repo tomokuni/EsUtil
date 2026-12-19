@@ -59,7 +59,7 @@ internal static class MainForm
             SampleSettings.Slider("最大の列数", 0, 0, 16, 1, true, value => thumbnails.Options = thumbnails.Options with { MaximumColumns = (int)value }),
             SampleSettings.Slider("ラベルの文字サイズ", 11, 6, 24, 1, true, value => Apply(appearance with { LabelFontSize = value })),
             SampleSettings.Slider("ラベルの上下の余白", 1, 0, 16, 1, true, value => Apply(appearance with { LabelVerticalPadding = value })),
-            SampleSettings.Check("選択項目（クリックした項目）のラベルを太字にする", true, value => Apply(appearance with { BoldSelectedLabel = value })),
+            SampleSettings.Check("選択項目（クリックした項目）のラベルを太字にする", true, value => Apply(appearance with { IsSelectedLabelBold = value })),
             SampleSettings.Check("ホバーの背景を表示", true, value => Apply(appearance with { ShowHoverBackground = value })),
             SampleSettings.Check("選択の背景を表示", true, value => Apply(appearance with { ShowSelectionBackground = value })),
             SampleSettings.Check("影の表示", true, value => Apply(appearance with { ShowShadow = value })),
@@ -84,15 +84,15 @@ internal static class MainForm
                 ("先頭の画像を消す（SetImage(null)）", () => thumbnails.SetImage(0, null)),
                 ("0 件にする（ClearItems）", ClearAll),
                 ("解決し直す（RefreshLayout）", () => thumbnails.RefreshLayout()),
-                ("先頭の矩形を状態へ（SlotBounds）", ShowSlotBounds),
+                ("先頭の矩形を状態へ（GetSlotBounds）", ShowGetSlotBounds),
                 ("可視範囲を状態へ（VisibleRange）", ShowVisibleRange),
                 ("提示層の状態を出す（Presentation）", ShowPresentation),
                 ("暗色テーマか（IsDarkTheme）", () => status.Text = $"暗色テーマ: {thumbnails.IsDarkTheme}")));
 
-        // 項目の外枠の矩形を状態へ出す（SlotBounds の公開 API）
-        void ShowSlotBounds()
+        // 項目の外枠の矩形を状態へ出す（GetSlotBounds の公開 API）
+        void ShowGetSlotBounds()
         {
-            var bounds = thumbnails.SlotBounds(0);
+            var bounds = thumbnails.GetSlotBounds(0);
             status.Text = $"先頭の矩形: x={bounds.X:0.#} y={bounds.Y:0.#} w={bounds.Width:0.#} h={bounds.Height:0.#}";
         }
 

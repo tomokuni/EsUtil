@@ -51,7 +51,7 @@
 - 項目の追加（`Add`）・画像の差し替え（`SetImage`）・名前の変更（`SetCaption`）・全消去（`ClearItems`）
 - ホバー帯・選択の強調（明暗はフレームワークのテーマ（`ActualTheme`）から自動で読む）
 - 1 回押しの選択（`SelectionChanged`）と 2 回押しの通知（`ItemActivated`）
-- 可視範囲（`VisibleRange`）と項目の矩形（`SlotBounds`）の公開（見えている項目だけを先に作れる）
+- 可視範囲（`VisibleRange`）と項目の矩形（`GetSlotBounds`）の公開（見えている項目だけを先に作れる）
 - 末尾へのスクロール（`ScrollToIndex`）
 - 画像の幅（`ImageWidth`）・配置（`Options`）・外観（`Appearance`）の変更
 - 描画計画の差し替え（`DrawPlanResolver`）
@@ -102,7 +102,7 @@ list.SetImage(index, bitmap);
 
 // 見えている項目を先に作る
 var visible = list.VisibleRange;
-var bounds = list.SlotBounds(index);
+var bounds = list.GetSlotBounds(index);
 ```
 
 - 影は計画の 4 辺の停止点を `LinearGradientBrush`、4 隅の停止点を `RadialGradientBrush` へ写した
@@ -141,12 +141,14 @@ var bounds = list.SlotBounds(index);
 
 ## 9. ログ
 
-画像と項目数の変更を記録します（既定は出力なし）。 **画像の差し替え（`Image[0]`）と画像の幅（`ImageWidth`）は、一覧を表示するたびに項目数分・ページを開くたびに設定されるため Trace**、項目数の増減（一括のクリアを含む）は Information です。
+画像・項目数・テーマの変更を記録します（既定は出力なし）。 **画像の差し替え（`Image[0]`）と画像の幅（`ImageWidth`）は、一覧を表示するたびに項目数分・ページを開くたびに設定されるため Trace**、項目数の増減（一括のクリアを含む）は Information です。
 
 | レベル | 出力例 |
 | --- | --- |
 | Information | `[Thumbnail] 設定: ItemCount 12 → 0`（クリア） |
+| Debug | `[Thumbnail] テーマが変わりました: 暗色=True` |
 | Trace | `[Thumbnail] 設定: ImageWidth 160 → 110` / `[Thumbnail] 設定: Image[0] null → 96x64`（画像の差し替え） / `[Thumbnail] 設定: ItemCount 0 → 1`（1 件ずつの追加） |
+| Warning | `[Thumbnail] 文字の実寸を測れませんでした: 文字数=12 近似値を使います`（テキストエンジンを使えない環境を検出した最初の 1 回だけ） |
 
 `Logger` へ `ILogger` を設定します（null は `NullLogger`）。 接頭辞は `LogPrefix` で設定し、コアと提示層のログの両方に適用します（既定 `[Thumbnail]`）。 設定・外観の変更は提示層、選択の変更はコアが記録します。
 

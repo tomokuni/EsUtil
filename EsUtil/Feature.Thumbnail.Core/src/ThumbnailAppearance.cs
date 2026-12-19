@@ -44,7 +44,7 @@ public sealed record ThumbnailAppearance
     /// <b>選択の強調は標準の体裁とする</b>: 帯だけでは選択が弱いテーマがあるため、名前の太さでも示す。<br/>
     /// 太字は幅が広いため、提示層は省略の判定にも同じ太字を渡す（<see cref="ThumbnailPresenter.ResolveDrawPlan"/>）。
     /// </remarks>
-    public bool BoldSelectedLabel { get; init; } = true;
+    public bool IsSelectedLabelBold { get; init; } = true;
 
     /// <summary>ホバーの帯の不透明度を取得する。</summary>
     /// <value>0〜1。 既定は <c>0.10</c>（テーマの文字色を 10% で敷く）。</value>

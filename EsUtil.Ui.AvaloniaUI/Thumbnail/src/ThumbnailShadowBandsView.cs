@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 
 namespace EsUtil.Ui.AvaloniaUI.Thumbnail;
 
@@ -16,9 +17,6 @@ internal sealed class ThumbnailShadowBandsView : Control
 {
     /// <summary>端数の丸めで生じる隙間を埋めるための内側への寄せ（DIP）。</summary>
     private const double Bias = 0.001;
-
-    /// <summary>色ごとのブラシ（描画のたびに作り直さない）。</summary>
-    private readonly Dictionary<uint, IBrush> _brushes = [];
 
     /// <summary>適用した描画計画。</summary>
     private ThumbnailDrawPlan? _plan;
@@ -62,23 +60,8 @@ internal sealed class ThumbnailShadowBandsView : Control
         var imageY = plan.Image.Y - plan.ShadowArea.Y;
         foreach (var band in shadow.BuildDeviceBands(imageX, imageY, plan.Image.Width, plan.Image.Height, scaling))
         {
-            context.DrawRectangle(Brush(band.Argb), null, ToDip(band, scaling));
+            context.DrawRectangle(SolidColorBrushCache.GetOrCreate(band.Argb), null, ToDip(band, scaling));
         }
-    }
-
-    /// <summary>色のブラシを取得する。</summary>
-    /// <param name="argb">色（<c>0xAARRGGBB</c>）。</param>
-    /// <returns>不変のブラシ。</returns>
-    private IBrush Brush(uint argb)
-    {
-        if (_brushes.TryGetValue(argb, out var brush))
-        {
-            return brush;
-        }
-
-        brush = new SolidColorBrush(Color.FromUInt32(argb)).ToImmutable();
-        _brushes[argb] = brush;
-        return brush;
     }
 
     /// <summary>物理ピクセルの帯を DIP の矩形へ変換する。</summary>

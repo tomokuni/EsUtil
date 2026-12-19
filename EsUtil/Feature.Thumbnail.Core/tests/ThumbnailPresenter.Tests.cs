@@ -194,7 +194,7 @@ public class ThumbnailPresenterTests
     [Fact]
     public void 選択中の名前の太字は外観で止められる()
     {
-        var presenter = new ThumbnailPresenter(appearance: ThumbnailAppearance.Default with { BoldSelectedLabel = false });
+        var presenter = new ThumbnailPresenter(appearance: ThumbnailAppearance.Default with { IsSelectedLabelBold = false });
         var layout = presenter.ResolveLayout(300, 96, [96]);
 
         var selected = presenter.ResolveDrawPlan(layout, 0, "a", selectedIndex: 0, hoveredIndex: -1);

@@ -159,7 +159,7 @@ public sealed class ThumbnailLayoutResult
     /// 行の下端は行の中で同じ値で行の順に増えるため、行の下端で最初の行を決め、<br/>
     /// 行の上端がビューポートの下端に達したら打ち切る（全件は調べない）。
     /// </remarks>
-    public ThumbnailRange VisibleRange(double offsetY, double viewportHeight)
+    public ThumbnailRange GetVisibleRange(double offsetY, double viewportHeight)
     {
         if (_slots.Length == 0)
         {

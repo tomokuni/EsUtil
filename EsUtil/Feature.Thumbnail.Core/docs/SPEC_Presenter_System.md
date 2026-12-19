@@ -118,7 +118,7 @@ classDiagram
     class ThumbnailAppearance {
         +LabelFontSize double
         +LabelVerticalPadding double
-        +BoldSelectedLabel bool
+        +IsSelectedLabelBold bool
         +HighlightedLabelArgb uint
         +ShowShadow bool
         +ShowHoverBackground bool
@@ -174,7 +174,7 @@ sequenceDiagram
     Presenter->>Layout: GetSlot(index) / GetImageRect(index) / GetLabelRect(index)
     Presenter->>Appearance: ShowSelectionBackground / ShowHoverBackground（強調の種類を決める）
     Presenter->>Appearance: Shadow / ShowShadow
-    Presenter->>Appearance: LabelFontSize / BoldSelectedLabel / HighlightedLabelArgb
+    Presenter->>Appearance: LabelFontSize / IsSelectedLabelBold / HighlightedLabelArgb
     Presenter->>Presenter: 層の並びを選ぶ（背景と影の有無で 4 通り）
     Presenter-->>UI: ThumbnailDrawPlan
 ```

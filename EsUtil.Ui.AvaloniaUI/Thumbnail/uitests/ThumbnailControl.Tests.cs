@@ -22,6 +22,15 @@ public class ThumbnailControlTests
     /// <returns>生成した画像。</returns>
     private static EsReadOnlyBitmap CreateBitmap(int width, int height) => EsReadOnlyBitmap.Create(width, height);
 
+    /// <summary>画像の幅の既定値が他の UI 版と同じ 96 DIP であることを検証する。</summary>
+    [Fact]
+    internal void ImageWidth_既定は96()
+    {
+        var control = new ThumbnailControl();
+
+        Assert.Equal(96, control.ImageWidth);
+    }
+
     /// <summary>項目を末尾へ追加し、追加した添字を返すことを検証する。</summary>
     [Fact]
     internal void Add_項目を末尾へ追加する()
@@ -85,12 +94,12 @@ public class ThumbnailControlTests
         var control = new ThumbnailControl();
 
         Assert.True(control.VisibleRange.IsEmpty);
-        Assert.True(control.SlotBounds(0).IsEmpty);
+        Assert.True(control.GetSlotBounds(0).IsEmpty);
     }
 
     /// <summary>計測後の項目の矩形が内容の座標で返ることを検証する。</summary>
     [Fact]
-    internal void SlotBounds_計測後に矩形を返す()
+    internal void GetSlotBounds_計測後に矩形を返す()
     {
         var control = new ThumbnailControl();
         control.Add(null, "a");
@@ -100,10 +109,10 @@ public class ThumbnailControlTests
         window.Show();
         window.UpdateLayout();
 
-        var bounds = control.SlotBounds(0);
+        var bounds = control.GetSlotBounds(0);
         Assert.True(bounds.Width > 0);
         Assert.True(bounds.Height > 0);
-        Assert.True(control.SlotBounds(5).IsEmpty);
+        Assert.True(control.GetSlotBounds(5).IsEmpty);
 
         window.Close();
     }
@@ -136,7 +145,7 @@ public class ThumbnailControlTests
                 "[Test] 設定: ItemCount 2 → 0",
             ],
             logger.Messages);
-        // 一件ずつの追加は高頻度（読み込みで件数分）のため Trace、一括のクリアは低頻度のため Debug
+        // 一件ずつの追加は高頻度（読み込みで件数分）のため Trace、一括のクリアは低頻度のため Information
         Assert.Equal([LogLevel.Trace, LogLevel.Trace, LogLevel.Information], logger.Levels);
     }
 
@@ -194,7 +203,7 @@ public class ThumbnailControlTests
         Assert.Equal(400, control.Bounds.Width);
         Assert.True(control.Viewport.Height > 0, $"Viewport={control.Viewport}");
         Assert.True(control.Extent.Height > control.Viewport.Height, $"Extent={control.Extent} Viewport={control.Viewport}");
-        Assert.False(control.SlotBounds(0).IsEmpty);
+        Assert.False(control.GetSlotBounds(0).IsEmpty);
 
         window.Close();
     }
