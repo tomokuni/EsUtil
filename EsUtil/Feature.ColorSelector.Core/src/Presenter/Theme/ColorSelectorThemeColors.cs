@@ -38,23 +38,23 @@ public static class ColorSelectorThemeColors
     ];
 
     /// <summary>共通の識別子と UI 固有の識別子を解決し、テーマの色の並びを作る。</summary>
-    /// <param name="resolve">識別子から保存値（<c>#AARRGGBB</c>）を解決する関数。 解決できない場合は <see langword="null"/> を返す。 null 不可。</param>
+    /// <param name="resolveColor">識別子から保存値（<c>#AARRGGBB</c>）を解決する関数。 解決できない場合は <see langword="null"/> を返す。 null 不可。</param>
     /// <param name="extraKeys">UI 固有のテーマの色の識別子（共通の色の後ろへ並べる）。 null 不可。</param>
     /// <returns>解決できた色の並び（共通の色の順 → UI 固有の色の順）。</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="resolve"/> または <paramref name="extraKeys"/> が null の場合。</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="resolveColor"/> または <paramref name="extraKeys"/> が null の場合。</exception>
     /// <remarks>
     /// <b>解決できない識別子は並べない</b>（テーマに無い資源や透過の色を空欄で出さない）。
     /// </remarks>
     public static IReadOnlyList<ColorSelectorThemeColor> ResolveColors(
-        Func<string, string?> resolve,
+        Func<string, string?> resolveColor,
         IReadOnlyList<string> extraKeys)
     {
-        ArgumentNullException.ThrowIfNull(resolve);
+        ArgumentNullException.ThrowIfNull(resolveColor);
         ArgumentNullException.ThrowIfNull(extraKeys);
 
         var colors = new List<ColorSelectorThemeColor>(CommonKeys.Count + extraKeys.Count);
-        AddResolved(colors, CommonKeys, resolve);
-        AddResolved(colors, extraKeys, resolve);
+        AddResolved(colors, CommonKeys, resolveColor);
+        AddResolved(colors, extraKeys, resolveColor);
         return colors;
 
         static void AddResolved(List<ColorSelectorThemeColor> target, IReadOnlyList<string> keys, Func<string, string?> resolver)

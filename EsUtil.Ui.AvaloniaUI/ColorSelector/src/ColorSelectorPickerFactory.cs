@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Media;
 using EsUtil.Platform.Core.Palette;
+using EsUtil.Ui.AvaloniaUI.Interop;
 
 namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 
@@ -52,7 +53,7 @@ internal static class ColorSelectorPickerFactory
         var initColor = Colors.White;
         if (ColorString.TryParse(currentColor, out var parsed, out _))
         {
-            initColor = Color.FromArgb(parsed.A, parsed.R, parsed.G, parsed.B);
+            initColor = parsed.ToAvaloniaColor();
         }
 
         // ColorView コントロール
@@ -102,7 +103,7 @@ internal static class ColorSelectorPickerFactory
         colorView.ColorChanged += (_, e) =>
         {
             var formatted = ColorString.ToArgbHex(
-                System.Drawing.Color.FromArgb(e.NewColor.A, e.NewColor.R, e.NewColor.G, e.NewColor.B));
+                e.NewColor.ToDrawingColor());
             applyColor(formatted);
         };
 

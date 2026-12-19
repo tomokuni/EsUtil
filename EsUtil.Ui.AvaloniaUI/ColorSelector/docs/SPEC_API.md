@@ -34,7 +34,7 @@
 
 | メンバー | 型 | 既定値 | 説明 |
 | --- | --- | --- | --- |
-| `SelectedColor` | `string` | `White`（`#FFFFFFFF` へ正規化） | 選択中の色（**保存値** `#AARRGGBB`・TwoWay バインド対応）。 色名や `+{n}%` を設定すると正規化される。 設定すると入力欄・一覧の選択が追従する |
+| `SelectedColor` | `string` | `#FFFFFFFF` | 選択中の色（**保存値** `#AARRGGBB`・TwoWay バインド対応）。 色名や `+{n}%` を設定すると正規化される。 設定すると入力欄・一覧の選択が追従する |
 | `SelectedThemeColor` | `string?` | `null` | 選択中の**テーマの色の識別子**（例: `背景`・TwoWay バインド対応）。 値を持つ間は `SelectedColor` をそのときのテーマの色へ解決し直す（明暗・アクセントの変更に追随する）。 色名・カラーコードを選ぶと `null` に戻る |
 | `ThemeColorKeys` | `IReadOnlyList<string>`（static・get） | UI ごとの一覧 | `SelectedThemeColor` へ設定できる識別子の一覧（並びは一覧と同じ）。 設定画面の選択肢と保存値の検証に使う |
 | `TryResolveThemeColor(string key, out string hex)` | method（public） | - | 識別子（`背景` など）から、そのときのテーマの色（`#AARRGGBB`）を解決する。 その UI に無い色は false（一覧と同じ解決を使う） |

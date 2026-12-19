@@ -18,6 +18,9 @@ using EsUtil.Feature.ColorSelector.Presenter.Theme;
 using EsUtil.Feature.ColorSelector.Core.Picker;
 using EsUtil.Feature.ColorSelector.Core.Tabs;
 using EsUtil.Feature.ColorSelector.Core.Layout;
+using EsUtil.Ui.WinUI3.Interop;
+using EsUtil.Ui.WinUI3.Interop.Coord;
+using EsUtil.Ui.WinUI3.Interop.Imaging;
 
 namespace EsUtil.Ui.WinUI3.ColorSelector;
 
@@ -295,6 +298,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>コントロールを生成する。</summary>
     public ColorSelectorControl()
     {
+        _standardTabMinWidth = new(() => ColorSelectorLayoutMath.ResolveTabMinimumWidth(MeasureTabTitle));
         _tabSettingsSession = new(OnSharedTabSettingsChanged);
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         VerticalContentAlignment = VerticalAlignment.Center;
@@ -835,13 +839,17 @@ public sealed partial class ColorSelectorControl : UserControl
         }
     }
 
+    /// <summary>入力欄の文字サイズ（DIP）を保持する。 未設定は <see cref="double.NaN"/>（テーマの既定値を使う）。</summary>
+    private double _textFontSize = double.NaN;
+
     /// <summary>入力欄の文字サイズ（DIP）を取得または設定する。</summary>
-    /// <value>文字サイズ。 未設定（<see cref="double.NaN"/>）の場合はテーマの既定値を使う。</value>
+    /// <value>文字サイズ。 未設定（<see cref="double.NaN"/>、既定）の場合はテーマの既定値を使う。</value>
     public double TextFontSize
     {
-        get => _combo.FontSize;
+        get => _textFontSize;
         set
         {
+            _textFontSize = value;
             if (double.IsNaN(value))
             {
                 _combo.ClearValue(Control.FontSizeProperty);
@@ -909,41 +917,27 @@ public sealed partial class ColorSelectorControl : UserControl
     // ====================================================================
 
     /// <summary>標準タブの題名のうち最も広い幅（すべてのタブの最低幅）。</summary>
-    private static readonly Lazy<double> s_standardTabMinWidth =
-        new(static () => ColorSelectorLayoutMath.ResolveTabMinimumWidth(MeasureTabTitle));
+    private readonly Lazy<double> _standardTabMinWidth;
 
     /// <summary>タブの最低幅（標準タブの最大幅と共通の下限の大きい方）を取得する。</summary>
-    private static double TabMinimumWidth => s_standardTabMinWidth.Value;
+    private double TabMinimumWidth => _standardTabMinWidth.Value;
 
     /// <summary>タブの題名に必要な幅（DIP）を求める。</summary>
     /// <param name="title">題名。</param>
     /// <returns>幅（DIP。 余白と枠を含む）。</returns>
     /// <remarks>
-    /// <b>実寸で測る</b>: 題名を省略しないため、実際の文字幅を使う。<br/>
-    /// XAML ランタイムを使えない環境（テスト）では文字数からの近似へ切り替える。
+    /// <b>実寸で測る</b>: 題名を省略しないため、実際の文字幅を使う（測定の実装は <see cref="TextMeasure"/> が単一所有する）。<br/>
+    /// XAML ランタイムを使えない環境（テスト）では文字数からの近似へ切り替わり、例外をログへ記録する。
     /// </remarks>
-    private static double MeasureTabTitle(string title)
+    private double MeasureTabTitle(string title)
     {
-        try
+        var size = TextMeasure.Measure(title, CategoryTabFontSize, out var failure);
+        if (failure is not null)
         {
-            var probe = new TextBlock
-            {
-                Text = title,
-                FontSize = CategoryTabFontSize,
-            };
-            probe.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-            return probe.DesiredSize.Width + CategoryTabHorizontalPadding;
-        }
-        catch (System.Runtime.InteropServices.COMException)
-        {
-            // XAML ランタイムを使えない環境では近似幅を使う。
-        }
-        catch (InvalidOperationException)
-        {
-            // XAML ランタイムを使えない環境では近似幅を使う。
+            _log.LogMeasureFallback(failure, title.Length);
         }
 
-        return ColorSelectorLayoutMath.ApproximateTabTitleWidth(title);
+        return size.Width + CategoryTabHorizontalPadding;
     }
 
     /// <summary>一覧に出すタブ（題名・識別子・■ の列数・並べる項目）を作る。</summary>
@@ -1404,7 +1398,7 @@ public sealed partial class ColorSelectorControl : UserControl
             BorderBrush = new SolidColorBrush(s_swatchBorderColor),
             BorderThickness = new Thickness(1),
             Background = new SolidColorBrush(
-                ColorString.TryParse(item.Value, out var color, out _) ? ToWinUIColor(color) : Colors.Transparent),
+                ColorString.TryParse(item.Value, out var color, out _) ? color.ToWinUIColor() : Colors.Transparent),
         };
 
     /// <summary>選んだ色を反映して一覧を閉じる。</summary>
@@ -1449,7 +1443,7 @@ public sealed partial class ColorSelectorControl : UserControl
         _pickerControl = picker;
         if (ColorString.TryParse(_selectedColor, out var color, out _))
         {
-            picker.Color = ToWinUIColor(color);
+            picker.Color = color.ToWinUIColor();
         }
 
         picker.ColorChanged += (_, _) =>
@@ -1461,7 +1455,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
             var selected = picker.Color;
             var value = ColorString.ToArgbHex(
-                DrawingColor.FromArgb(selected.A, selected.R, selected.G, selected.B));
+                selected.ToDrawingColor());
 
             // 変更のたびに記録すると多すぎるため、記録はピッカーを閉じたときの 1 回だけにする
             _pickerLogSession.RunSuppressed(
@@ -1925,7 +1919,7 @@ public sealed partial class ColorSelectorControl : UserControl
         _updatingPickerColor = true;
         try
         {
-            _pickerControl.Color = ToWinUIColor(color);
+            _pickerControl.Color = color.ToWinUIColor();
         }
         finally
         {
@@ -2057,7 +2051,7 @@ public sealed partial class ColorSelectorControl : UserControl
             return;
         }
 
-        _currentColorSwatch.Background = new SolidColorBrush(ToWinUIColor(swatchColor));
+        _currentColorSwatch.Background = new SolidColorBrush(swatchColor.ToWinUIColor());
         _currentColorSwatch.Visibility = Visibility.Visible;
     }
 
@@ -2403,7 +2397,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns><c>#AARRGGBB</c> 形式の文字列。 項目にできない場合は <see langword="null"/>。</returns>
     private static string? ToHexOrNull(Brush? brush)
         => brush is SolidColorBrush { Color.A: > 0 } solid
-            ? ColorString.ToArgbHex(DrawingColor.FromArgb(solid.Color.A, solid.Color.R, solid.Color.G, solid.Color.B))
+            ? ColorString.ToArgbHex(solid.Color.ToDrawingColor())
             : null;
     /// <summary>テーマの資源をブラシとして取得する（テーマごとに 1 回だけ平坦化する）。</summary>
     /// <param name="key">資源のキー。</param>
@@ -2506,12 +2500,6 @@ public sealed partial class ColorSelectorControl : UserControl
         => Application.Current?.Resources["SystemAccentColor"] is Windows.UI.Color accent
             ? new SolidColorBrush(accent)
             : null;
-
-    /// <summary>コアの色を WinUI の色へ写す。</summary>
-    /// <param name="color">コアの色。</param>
-    /// <returns>同じ ARGB を持つ色。</returns>
-    private static Windows.UI.Color ToWinUIColor(DrawingColor color)
-        => Windows.UI.Color.FromArgb(color.A, color.R, color.G, color.B);
 
     /// <summary>ポップアップの表示位置（アンカーの左端からの相対オフセット）を求める。</summary>
     /// <param name="anchorX">アンカーの左端の位置（ウィンドウ内 DIP）。</param>
@@ -2639,8 +2627,8 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             top = 0;
             bottom = 0;
-            var handle = Microsoft.UI.Win32Interop.GetWindowFromWindowId(root.ContentIslandEnvironment.AppWindowId);
-            if (handle == IntPtr.Zero || WinMonitorWorkArea.GetWorkArea(handle) is not { } area)
+            if (!XamlRootInterop.TryGetWindowHandle(root, out var handle)
+                || WinMonitorWorkArea.GetWorkArea(handle) is not { } area)
             {
                 return false;
             }

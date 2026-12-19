@@ -1,3 +1,6 @@
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Input;
+
 namespace EsUtil.Feature.ColorSelector.Core.Layout;
 
 /// <summary>色選択コントロールのレイアウト計算（タブの幅・格子の寸法・入力欄の展開ボタンの判定）。</summary>
@@ -321,9 +324,9 @@ public static class ColorSelectorLayoutMath
     /// <summary>設定タブの行のドラッグを開始したかどうかを判定する。</summary>
     /// <param name="startY">押下した位置（DIP）。</param>
     /// <param name="currentY">現在の位置（DIP）。</param>
-    /// <returns>移動量が <see cref="ColorSelectorMetrics.SettingsDragThreshold"/> 以上の場合は <see langword="true"/>。</returns>
+    /// <returns>移動量が <see cref="DragThreshold.DefaultDistance"/> 以上の場合は <see langword="true"/>。</returns>
     public static bool ShouldStartDrag(double startY, double currentY)
-        => Math.Abs(currentY - startY) >= ColorSelectorMetrics.SettingsDragThreshold;
+        => DragThreshold.IsExceeded(new EsPoint(0, startY), new EsPoint(0, currentY));
 
     /// <summary>押下の位置が右端の展開ボタンの範囲かどうかを判定する。</summary>
     /// <param name="x">入力欄内の押下の位置（DIP）。</param>

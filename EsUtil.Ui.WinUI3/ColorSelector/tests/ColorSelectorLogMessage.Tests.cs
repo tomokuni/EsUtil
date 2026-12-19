@@ -34,4 +34,24 @@ public class ColorSelectorLogMessageTests
         Assert.Contains("#FFFFFFFF", logger.Messages[0], StringComparison.Ordinal);
         Assert.Contains("#FF008000", logger.Messages[0], StringComparison.Ordinal);
     }
+
+    /// <summary>文字の計測を近似へ切り替えたことが Warning として書式どおりに記録されることを検証する。</summary>
+    [Fact]
+    internal void LogMeasureFallback_近似へ切り替えたことを警告として記録する()
+    {
+        var logger = new RecordingLogger();
+
+        try
+        {
+            ColorSelectorLogMessage.Prefix = "[Test]";
+            logger.LogMeasureFallback(new InvalidOperationException("失敗"), 3);
+        }
+        finally
+        {
+            ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
+        }
+
+        Assert.Equal("[Test] 文字の実寸を測れませんでした: 文字数=3 近似値を使います", Assert.Single(logger.Messages));
+        Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
+    }
 }

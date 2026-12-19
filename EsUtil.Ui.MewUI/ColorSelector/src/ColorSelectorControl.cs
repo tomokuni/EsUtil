@@ -5,12 +5,12 @@ using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.MewUI.ColorSelector.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using DrawingColor = System.Drawing.Color;
 using MewColor = Aprillz.MewUI.Color;
 using EsUtil.Feature.ColorSelector.Presenter.Theme;
 using EsUtil.Feature.ColorSelector.Core.Picker;
 using EsUtil.Feature.ColorSelector.Core.Tabs;
 using EsUtil.Feature.ColorSelector.Core.Layout;
+using EsUtil.Ui.MewUI.Interop;
 
 namespace EsUtil.Ui.MewUI.ColorSelector;
 
@@ -862,7 +862,7 @@ public sealed class ColorSelectorControl : Grid
     private void OnTextLostFocus()
     {
         var valid = ColorSelectorPresenter.EvaluateInput(_text.Text, CustomTabs).IsValid;
-        _log.LogLostFocus(_selectedColor, valid);
+        _log.LogLostFocus(_text.Text, valid);
         if (!ColorValidation.ShouldRecover(valid, hasLastValid: true))
         {
             return;
@@ -937,7 +937,7 @@ public sealed class ColorSelectorControl : Grid
     {
         if (ColorString.TryParse(color, out var parsed, out _))
         {
-            _swatch.Background = ToMewColor(parsed);
+            _swatch.Background = parsed.ToMewUIColor();
             _swatch.IsVisible = true;
             return;
         }
@@ -1668,7 +1668,7 @@ public sealed class ColorSelectorControl : Grid
             BorderBrush = MewColor.FromArgb(0x40, 0x80, 0x80, 0x80),
             BorderThickness = 1,
             Background = ColorString.TryParse(item.Value, out var color, out _)
-                ? ToMewColor(color)
+                ? color.ToMewUIColor()
                 : MewColor.Transparent,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
@@ -1931,7 +1931,7 @@ public sealed class ColorSelectorControl : Grid
 
         if (ColorString.TryParse(_selectedColor, out var color, out _))
         {
-            _picker.SelectedColor = ToMewColor(color);
+            _picker.SelectedColor = color.ToMewUIColor();
         }
 
         if (_picker.IsDropDownOpen)
@@ -2053,7 +2053,7 @@ public sealed class ColorSelectorControl : Grid
 
         // 変更のたびに記録すると多すぎるため、記録はピッカーを閉じたときの 1 回だけにする
         _pickerLogSession.RunSuppressed(() => ApplyColor(
-            ColorString.ToArgbHex(DrawingColor.FromArgb(color.A, color.R, color.G, color.B)),
+            ColorString.ToArgbHex(color.ToDrawingColor()),
             raiseChanged: true));
     }
 
@@ -2550,13 +2550,7 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>MewUI の色を保存値（<c>#AARRGGBB</c>）にする。</summary>
     /// <param name="color">色。</param>
     /// <returns><c>#AARRGGBB</c> 形式の文字列。</returns>
-    private static string ToHex(MewColor color) => ColorString.ToArgbHex(DrawingColor.FromArgb(color.A, color.R, color.G, color.B));
-
-    /// <summary>コアの色を MewUI の色へ写す。</summary>
-    /// <param name="color">コアの色。</param>
-    /// <returns>同じ ARGB を持つ MewUI の色。</returns>
-    private static MewColor ToMewColor(DrawingColor color)
-        => MewColor.FromArgb(color.A, color.R, color.G, color.B);
+    private static string ToHex(MewColor color) => ColorString.ToArgbHex(color.ToDrawingColor());
 
     /// <summary>一覧の 1 行（色の四角 + 名前）を作る。</summary>
     /// <param name="fontSize">行の文字サイズ（DIP）。</param>
@@ -2601,7 +2595,7 @@ public sealed class ColorSelectorControl : Grid
 
         text.Text = item.Label;
         swatch.Background = ColorString.TryParse(item.Value, out var color, out _)
-            ? MewColor.FromArgb(color.A, color.R, color.G, color.B)
+            ? color.ToMewUIColor()
             : MewColor.Transparent;
         view.ToolTip(item.ToolTipText);
     }

@@ -18,6 +18,7 @@ using EsUtil.Feature.ColorSelector.Presenter.Theme;
 using EsUtil.Feature.ColorSelector.Core.Picker;
 using EsUtil.Feature.ColorSelector.Core.Tabs;
 using EsUtil.Feature.ColorSelector.Core.Layout;
+using EsUtil.Ui.AvaloniaUI.Interop;
 
 namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 
@@ -56,7 +57,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary><see cref="SelectedColor"/> 依存関係プロパティ。</summary>
     public static readonly StyledProperty<string> SelectedColorProperty =
         AvaloniaProperty.Register<ColorSelectorControl, string>(nameof(SelectedColor),
-            defaultValue: "White", defaultBindingMode: BindingMode.TwoWay);
+            defaultValue: "#FFFFFFFF", defaultBindingMode: BindingMode.TwoWay);
 
     /// <summary><see cref="ColorSortMode"/> 依存関係プロパティ。</summary>
     public static readonly StyledProperty<ColorSortMode> ColorSortModeProperty =
@@ -513,9 +514,6 @@ public sealed partial class ColorSelectorControl : UserControl
         _tabSettingsSession = new(OnSharedTabSettingsChanged);
         InitializeComponent();
 
-        // 入力はコンボボックスの Text（編集可能）で受ける。 プログラムからの変更も同じ経路で同期する
-        // （TextChanged はプログラムからの変更では発火しないため、Text プロパティの変更を直接購読する）
-        _combo.GetObservable(ComboBox.TextProperty).Subscribe(new AnonymousObserver<string?>(OnTextValueChanged));
         _combo.LostFocus += OnTextLostFocus;
 
         // 展開ボタン（右端）の押下は自前で受ける。 標準の一覧を開かせず、タブ付きのフライアウトだけを出す
@@ -540,6 +538,20 @@ public sealed partial class ColorSelectorControl : UserControl
             _lastValidColor = initialColor;
             UpdateTextAndToolTip(initialColor);
             UpdateValidationStatus(initialColor);
+        }
+
+        // 入力はコンボボックスの Text（編集可能）で受ける。 プログラムからの変更も同じ経路で同期する
+        // （TextChanged はプログラムからの変更では発火しないため、Text プロパティの変更を直接購読する）。
+        // 購読は現在値で即座に呼ばれるため、初期化の直後は入力からの変更として扱わない
+        // （扱うと、初期値の設定より先に空の値で SelectedColor が上書きされる）
+        _applying = true;
+        try
+        {
+            _combo.GetObservable(ComboBox.TextProperty).Subscribe(new AnonymousObserver<string?>(OnTextValueChanged));
+        }
+        finally
+        {
+            _applying = false;
         }
 
         ApplyTextSize();
@@ -816,7 +828,7 @@ public sealed partial class ColorSelectorControl : UserControl
         if (ColorString.TryParse(color, out var parsed, out _))
         {
             swatch.Background = new SolidColorBrush(
-                Avalonia.Media.Color.FromArgb(parsed.A, parsed.R, parsed.G, parsed.B));
+                parsed.ToAvaloniaColor());
             swatch.IsVisible = true;
             return;
         }
@@ -1069,6 +1081,9 @@ public sealed partial class ColorSelectorControl : UserControl
         var valid = ColorSelectorPresenter.EvaluateInput(color, CustomTabs).IsValid;
         var hasLastValid = _lastValidColor is not null;
 
+        // 入力欄の値と有効性を、復帰する前の状態で記録する（3 UI で同じ内容にする）
+        Logger.LogLostFocus(color, valid);
+
         // 無効な入力を最終有効値へ復帰するかは純粋関数（ColorValidation.ShouldRecover）で判定する
         if (ColorValidation.ShouldRecover(valid, hasLastValid))
         {
@@ -1081,9 +1096,6 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             UpdateValidationStatusCore(color, valid);
         }
-
-        // ログ用の最終有効性（復帰時は復帰値が有効なため true）
-        Logger.LogLostFocus(color, valid || hasLastValid);
     }
 
     /// <summary>一覧の幅に足す余白（DIP。 枠・項目の左右の余白・スクロール バー）。</summary>
@@ -1936,7 +1948,7 @@ public sealed partial class ColorSelectorControl : UserControl
     private Control CreateSwatch(ColorSelectorItem item, Flyout flyout)
     {
         IBrush brush = ColorString.TryParse(item.Value, out var parsed, out _)
-            ? new SolidColorBrush(Avalonia.Media.Color.FromArgb(parsed.A, parsed.R, parsed.G, parsed.B))
+            ? new SolidColorBrush(parsed.ToAvaloniaColor())
             : Brushes.Transparent;
 
         var button = new Button
@@ -2177,7 +2189,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <returns><c>#AARRGGBB</c> 形式の文字列。 項目にできない場合は <see langword="null"/>。</returns>
     private static string? ToHexOrNull(IBrush? brush)
         => brush is ISolidColorBrush { Color.A: > 0 } solid
-            ? ColorString.ToArgbHex(System.Drawing.Color.FromArgb(solid.Color.A, solid.Color.R, solid.Color.G, solid.Color.B))
+            ? ColorString.ToArgbHex(solid.Color.ToDrawingColor())
             : null;
     /// <summary>テーマの資源をブラシとして取得する。</summary>
     /// <param name="key">資源のキー（Fluent テーマの色の資源）。</param>

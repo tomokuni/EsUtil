@@ -7,7 +7,7 @@ namespace EsUtil.Feature.ColorSelector.Core.Tabs;
 /// どの行を掴んでいるか、しきい値を超えたか、移動先の位置、並び順の更新と確定の可否は本クラスが単一所有する。<br/>
 /// <b>座標は設定タブの行の並びの中での縦位置（DIP）で渡す</b>: 行の高さと行間は
 /// <see cref="ColorSelectorMetrics.SettingsRowHeight"/> と <see cref="ColorSelectorMetrics.SettingsRowSpacing"/>、
-/// しきい値は <see cref="ColorSelectorMetrics.SettingsDragThreshold"/> を使う。
+/// しきい値は <see cref="EsUtil.Platform.Core.Input.DragThreshold.DefaultDistance"/> を使う。
 /// </remarks>
 public sealed class ColorSelectorTabReorderSession
 {

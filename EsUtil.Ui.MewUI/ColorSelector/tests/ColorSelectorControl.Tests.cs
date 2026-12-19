@@ -595,12 +595,12 @@ public class ColorSelectorControlTests
         // 題名と一覧の実寸を基準に、使える幅（300）より広げても題名を省略しない
         var width = ColorSelectorControl.ResolveFlyoutWidth(0, tabs, showTabTitles: true);
 
-        // 親ウィンドウのクライアント幅やポップアップの旧上限（456 DIP）で止めず、題名の行の幅まで広げる
-        Assert.True(width > 456, $"幅 {width} がポップアップの旧上限を超えていない");
+        // 親ウィンドウのクライアント幅やポップアップの固定の上限（456 DIP）で止めず、題名の行の幅まで広げる
+        Assert.True(width > 456, $"幅 {width} がポップアップの固定の上限を超えていない");
     }
 
     /// <summary>格子の列数が多くても一覧の幅は格子の幅まで広がることを検証する。</summary>
-    /// <remarks>親ウィンドウのクライアント領域やポップアップの旧上限（456 DIP）で頭打ちにしない。</remarks>
+    /// <remarks>親ウィンドウのクライアント領域やポップアップの固定の上限（456 DIP）で頭打ちにしない。</remarks>
     [Fact]
     internal void 一覧の幅は格子の列数に合わせて広がる()
     {
@@ -617,7 +617,7 @@ public class ColorSelectorControlTests
         var width = ColorSelectorControl.ResolveFlyoutWidth(0, control.CreateTabs(), showTabTitles: true);
 
         Assert.Equal(columns * ColorSelectorMetrics.SwatchCellSize, width);
-        Assert.True(width > 456, $"幅 {width} がポップアップの旧上限を超えていない");
+        Assert.True(width > 456, $"幅 {width} がポップアップの固定の上限を超えていない");
     }
 
     /// <summary>一覧のタブが分類（代表色 / 色名 / カスタム / Picker）に分かれることを検証する。</summary>
@@ -859,7 +859,7 @@ public class ColorSelectorControlTests
         Assert.Equal("枠線の赤", control.TextEditor.Text);
     }
 
-    /// <summary>入力欄の色名は表示中のタブを左から探し、1 つだけ表示する（ツールチップは従来どおり列挙する）ことを検証する。</summary>
+    /// <summary>入力欄の色名は表示中のタブを左から探し、1 つだけ表示する（ツールチップは一致する複数の色名を列挙する）ことを検証する。</summary>
     [Fact]
     internal void 色名表示_表示中タブの左から最初の色名だけを表示しツールチップは列挙する()
     {
@@ -1303,7 +1303,7 @@ public class ColorSelectorControlTests
         Assert.Equal(LogLevel.Information, Assert.Single(logger.Levels));
     }
 
-    /// <summary>歯車ボタンのチェック（押下）で設定タブが開き、利用可能なタブの行が並ぶことを検証する（UI 操作テストから移した表示不要の範囲）。</summary>
+    /// <summary>歯車ボタンのチェック（押下）で設定タブが開き、利用可能なタブの行が並ぶことを検証する。</summary>
     [Fact]
     internal void 設定タブ_歯車ボタンを押すと設定タブが開く()
     {

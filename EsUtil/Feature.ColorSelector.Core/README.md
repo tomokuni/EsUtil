@@ -28,7 +28,7 @@
 - **タブの表示と並び順の利用者設定**: 各タブの表示・非表示と並び順を（`ColorSelectorTabSettings` / `ColorSelectorTabSetting`）として持ち、利用可能なタブ・API の基準の並び順へ合わせて正規化します（最後の色を選べるタブは非表示にできません）。
 - **`Tag` ごとの共有**: `ColorSelectorTabSettingsStore` が同じ `Tag`（同じプロセス内）のコントロールでタブの設定を共有します（`Tag` が null の場合は共有しません）。
 - **項目**: 代表色・色名・テーマの色・カスタム タブの色を、一覧の項目（`ColorSelectorItem`）へ変換します。
-- **表示テキスト**: 入力欄の色名表示は、表示中のタブ（利用者の表示・並び順の設定を当てはめた後のタブ）を左から順に探し、最初に一致した 1 つの色名だけを表示します（`ResolveDisplayName` / `FormatTabDisplayText`。 ツールチップは従来どおり一致する複数の表示色名を列挙します）。
+- **表示テキスト**: 入力欄の色名表示は、表示中のタブ（利用者の表示・並び順の設定を当てはめた後のタブ）を左から順に探し、最初に一致した 1 つの色名だけを表示します（`ResolveDisplayName` / `FormatTabDisplayText`。 ツールチップは一致する複数の表示色名を列挙します）。
 - **入力の評価**: 入力された色文字列の正規化と検証状態を `EvaluateInput` が単一所有します（カスタム タブに登録した色名も受け付けます）。
 - **適用の計画**: 一覧・カラーピッカーで色を確定したときの適用内容（`ColorSelectorApplyPlan`）を単一所有します。
 - **タブの操作**: タブの検索・初期タブの解決・表示モード切替の計画を `ColorSelectorPresenter`、設定タブのドラッグ状態を `ColorSelectorTabReorderSession` が単一所有します。

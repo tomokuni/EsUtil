@@ -54,6 +54,13 @@
       },
       "esutil.platform.core": {
         "type": "Project"
+      },
+      "esutil.ui.mewui.interop": {
+        "type": "Project",
+        "dependencies": {
+          "Aprillz.MewUI.Core": "[0.23.0, )",
+          "EsUtil.Platform.Core": "[0.13.3, )"
+        }
       }
     }
   }

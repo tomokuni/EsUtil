@@ -58,14 +58,14 @@ graph TD
 | `ColorSelectorItem`（コア） | 一覧の 1 件（表示名・適用値・分類・テーマの色の識別子） |
 | `ColorSelectorCategory`（コア） | 一覧の項目の分類（`Representative` / `Theme` / `Named` / `Custom`） |
 | `ColorSelectorTabSpec`（コア） | 一覧の 1 タブ（題名・識別子・■ の列数・項目・カラーピッカーかどうか・行ごとの項目 `Rows`。 `IsList` は `Columns <= 0`。 `HasRows` / `GridColumns` / `GridRows` が格子の並びを決める）。 表示の設定と中身から作り、空のタブは作らない |
-| `ColorSelectorLogMessage`（内部・`Logging/`） | 変更の記録（`設定: <設定名> <旧> → <新>`）。 `LoggerMessage` ソース生成によるログ定義 |
+| `ColorSelectorLogMessage`（内部・`Logging/`） | 変更の記録（`設定: <設定名> <旧> → <新>`）と文字計測の近似への切り替え（Warning）。 `LoggerMessage` ソース生成によるログ定義 |
 
 ### 5.1 入力欄（標準のコンボボックス + 現在色の四角）
 
 - **標準の要素をそのまま使う**: 入力欄と展開ボタンは `ComboBox`（`IsEditable = true`）であり、自前の枠・▼・… を持たない。 テンプレートの編集用 `TextBox`（`EditableText`）へ `TextChanged` / `LostFocus` を繋ぎ、入力のたびに色を反映し、フォーカス喪失時に無効な入力を戻す。
 - **「■ + 色名」に見せる**: 標準のコンボボックスは文字しか出せないため、12 DIP の `Border`（角の丸み 2・半透明の灰色の 1 DIP の枠線・左の余白 7 DIP・上下の中央・押下は通す）を入力欄の上へ重ね、`UpdateCurrentColorSwatch` が現在色で塗る。 無効な入力の間は隠す（`TryResolveCurrentColorSwatch` が表示の可否を決める）。 文字は四角の右（左から 24 DIP）から始め、上下の中央にそろえる（`ApplyComboLayout`）。
 - **標準の一覧は出さない**: 標準の一覧の展開通知を受け、すぐ閉じて自前のタブ付き Popup を開く。 矢印の右端を押したときは押下を先行して受け、ネイティブの一覧を開かずに自前の Popup を開閉する（開いていれば閉じる）。 **開くのは展開ボタンとキーボードの展開キー（F4 / Alt+↓）だけ**であり、入力欄の本文を押しても開かない（本文は文字を入力する領域であり、押しただけで一覧が出ると入力の邪魔になる）。 F4 の展開キーも先行ハンドラーで受ける。 表示は入力処理が終わってから行い、同じクリックで閉じられないようにする。
-- **表示中のタブの色名を入力欄へ出す**: `FormatTabDisplayText` / `ResolveDisplayName`（表示中のタブを左から順に探し、最初に一致した 1 つの色名だけを表示する。 ツールチップは従来どおり一致する複数のタブの色名を列挙する）。 不透明度は `ColorString.FormatWithName` が決める（`+{n}%` があればその値、無ければアルファ。 100% では足さない）。
+- **表示中のタブの色名を入力欄へ出す**: `FormatTabDisplayText` / `ResolveDisplayName`（表示中のタブを左から順に探し、最初に一致した 1 つの色名だけを表示する。 ツールチップは一致する複数のタブの色名を列挙する）。 不透明度は `ColorString.FormatWithName` が決める（`+{n}%` があればその値、無ければアルファ。 100% では足さない）。
 - **設定タブのドラッグとピッカーのログ状態**: 行の並び替えの状態は `ColorSelectorTabReorderSession`、ピッカーの操作中のログ抑止と閉じたときの変更前後の色は `ColorSelectorPickerLogSession` が持つ。 タブ検索・初期タブ・表示モード切替の計画は `ColorSelectorPresenter` が決める。
 - **色を確定したときの通知**: 一覧の項目とカラーピッカーの変更は同じ適用の計画（`PlanItemSelection` / `PlanPickerSelection`）を使い、`ApplyPlan` が値を反映して `SelectedColorChanged` と必要に応じて `ColorApplied` を発火する。 カラーピッカーはリアルタイムに反映し、OK / キャンセルは表示しない。
 - **検証エラーの強調**は入力欄の枠線へ反映する（`HighlightBorderOnError` が true のときだけ赤くし、それ以外はテーマの枠線へ戻す）。
@@ -86,4 +86,4 @@ graph TD
 
 ## 6. 依存関係
 
-`EsUtil.Feature.ColorSelector.Core`・`EsUtil.Platform.Core` と Windows App SDK、ログ抽象だけを参照します（参照の許可範囲は [`依存関係.md`](../../../.github/依存関係.md)）。
+`EsUtil.Feature.ColorSelector.Core`・`EsUtil.Platform.Core`・`EsUtil.Ui.WinUI3.Interop` と Windows App SDK、ログ抽象だけを参照します（参照の許可範囲は [`依存関係.md`](../../../.github/依存関係.md)）。

@@ -56,4 +56,4 @@ flowchart LR
 
 ## 6. 依存関係
 
-`EsUtil.Feature.ColorSelector.Core`・`EsUtil.Platform.Core` と Avalonia（`Avalonia.Controls.ColorPicker` を含む）、ログ抽象だけを参照します（参照の許可範囲は [`依存関係.md`](../../../.github/依存関係.md)）。 コア（`EsUtil.Feature.ColorSelector.Core`）から提示層への参照は持ちません。
+`EsUtil.Feature.ColorSelector.Core`・`EsUtil.Platform.Core`・`EsUtil.Ui.AvaloniaUI.Interop` と Avalonia（`Avalonia.Controls.ColorPicker` を含む）、ログ抽象だけを参照します（参照の許可範囲は [`依存関係.md`](../../../.github/依存関係.md)）。 コア（`EsUtil.Feature.ColorSelector.Core`）から提示層への参照は持ちません。

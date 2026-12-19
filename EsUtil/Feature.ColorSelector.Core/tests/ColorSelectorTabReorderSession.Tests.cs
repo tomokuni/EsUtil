@@ -2,6 +2,8 @@ using Xunit;
 using EsUtil.Feature.ColorSelector.Core.Tabs;
 using EsUtil.Feature.ColorSelector.Core.Layout;
 
+using EsUtil.Platform.Core.Input;
+
 namespace EsUtil.Feature.ColorSelector.Tests;
 
 /// <summary><see cref="ColorSelectorTabReorderSession"/> の単体テスト（押下・しきい値・移動・確定・取消）。</summary>
@@ -18,7 +20,7 @@ public class ColorSelectorTabReorderSessionTests
         Assert.True(session.IsActive);
         Assert.False(session.IsDragging);
 
-        var move = session.Move(10 + (ColorSelectorMetrics.SettingsDragThreshold / 2), Stride);
+        var move = session.Move(10 + (DragThreshold.DefaultDistance / 2), Stride);
 
         Assert.False(move.Started);
         Assert.False(move.Moved);
@@ -67,7 +69,7 @@ public class ColorSelectorTabReorderSessionTests
         var session = new ColorSelectorTabReorderSession(["a", "b", "c"]);
         session.Begin("b", Stride);
 
-        var same = session.Move(Stride + ColorSelectorMetrics.SettingsDragThreshold, Stride);
+        var same = session.Move(Stride + DragThreshold.DefaultDistance, Stride);
 
         Assert.True(same.Started);
         Assert.False(same.Moved);

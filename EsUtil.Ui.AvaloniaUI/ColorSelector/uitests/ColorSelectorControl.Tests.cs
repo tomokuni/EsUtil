@@ -691,7 +691,7 @@ public class ColorSelectorControlTests
         Assert.False(control.HasValidationError);
     }
 
-    /// <summary>入力欄の色名は表示中のタブを左から探し、1 つだけ表示する（ツールチップは従来どおり列挙する）ことを検証する。</summary>
+    /// <summary>入力欄の色名は表示中のタブを左から探し、1 つだけ表示する（ツールチップは一致する複数の色名を列挙する）ことを検証する。</summary>
     [Fact]
     internal void 色名表示_表示中タブの左から最初の色名だけを表示しツールチップは列挙する()
     {
@@ -2126,6 +2126,7 @@ public class ColorSelectorControlTests
     {
         var control = CreateControl();
 
+        Assert.Equal("#FFFFFFFF", control.SelectedColor);
         Assert.Equal(ColorSortMode.ByHue, control.ColorSortMode);
         Assert.Equal(ColorTextFormat.NameWithAlpha, control.TextFormat);
         Assert.False(control.HasValidationError);

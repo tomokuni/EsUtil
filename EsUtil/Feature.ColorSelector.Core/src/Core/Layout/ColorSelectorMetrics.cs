@@ -61,6 +61,4 @@ public static class ColorSelectorMetrics
     /// <summary>設定タブの行と行の間の余白（DIP）。</summary>
     public const double SettingsRowSpacing = 2;
 
-    /// <summary>設定タブで行の並び替えを始める移動量（DIP）。</summary>
-    public const double SettingsDragThreshold = 4;
 }

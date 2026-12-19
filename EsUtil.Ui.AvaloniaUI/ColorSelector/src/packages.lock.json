@@ -84,6 +84,13 @@
       },
       "esutil.platform.core": {
         "type": "Project"
+      },
+      "esutil.ui.avaloniaui.interop": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.1.6, )",
+          "EsUtil.Platform.Core": "[0.13.3, )"
+        }
       }
     }
   }

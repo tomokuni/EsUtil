@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using EsUtil.Platform.Core.Palette;
+using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.SampleKit;
 using Microsoft.Extensions.Logging;
 using DrawingColor = System.Drawing.Color;
@@ -419,19 +420,14 @@ public sealed class MainWindow : Window
 
         if (ColorString.TryParse(_values[0], out var border, out _))
         {
-            _preview.BorderBrush = new SolidColorBrush(ToAvalonia(border));
+            _preview.BorderBrush = new SolidColorBrush(border.ToAvaloniaColor());
         }
 
         if (ColorString.TryParse(_values[1], out var background, out _))
         {
-            _preview.Background = new SolidColorBrush(ToAvalonia(background));
+            _preview.Background = new SolidColorBrush(background.ToAvaloniaColor());
         }
     }
-
-    /// <summary>コアの色を Avalonia の色へ写す。</summary>
-    /// <param name="color">コアの色。</param>
-    /// <returns>Avalonia の色。</returns>
-    private static Color ToAvalonia(DrawingColor color) => Color.FromArgb(color.A, color.R, color.G, color.B);
 
     /// <summary>すべてのコントロールへ同じ設定を書く。</summary>
     /// <param name="apply">設定する処理。</param>
