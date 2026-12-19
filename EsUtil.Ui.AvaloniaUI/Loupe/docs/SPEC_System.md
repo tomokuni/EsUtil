@@ -42,7 +42,7 @@
 | **言語** | C# 14（.NET 10.0） |
 | **UI フレームワーク** | Avalonia UI 12.1（StyledProperty / DrawingContext / Control / IBrush） |
 | **ターゲットフレームワーク** | net10.0-windows10.0.17763.0 |
-| **ビルドツール** | MSBuild / .NET SDK 10.0 |
+| **ビルドツール** | MSBuild / .NET SDK 11.0.100 |
 | **ログ** | Microsoft.Extensions.Logging（LoggerMessage ソース生成） |
 | **テスト** | xUnit v3 + MTP / Avalonia ヘッドレス |
 | **依存プロジェクト** | `EsUtil.Feature.Loupe.Core`（UI 非依存の計算ロジック）/ `EsUtil.Feature.Loupe.Core`（描画の手順・ラベル計画）/ `EsUtil.Platform.Core`（コア型）/ `EsUtil.Ui.AvaloniaUI.Interop`（幾何・色の変換、テキスト計測、ブラシのキャッシュ）。 製品固有のプラットフォーム層（`Platform.*`）は参照しない（[`.github/依存関係.md`](../../../.github/依存関係.md) §4.1） |

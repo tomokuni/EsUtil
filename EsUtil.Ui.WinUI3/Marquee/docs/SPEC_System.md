@@ -40,11 +40,10 @@
 | --- | --- | --- |
 | 対象フレームワーク | `net10.0-windows10.0.17763.0` | WinUI 3（Windows App SDK）を使う層の割り当て（[`.github/ビルド設定規約.md`](../../../.github/ビルド設定規約.md) §5） |
 | `UseWinUI` | `true` | XAML のコンパイルと WinUI 3 の参照解決を行う |
-| `SupportedOSPlatformVersion` | `10.0.17763.0` | `Microsoft.UI.Input.InputSystemCursor`（カーソル形状の設定）が使える下限 |
 | UI フレームワーク | Windows App SDK 2.0.1 以降（`Microsoft.WindowsAppSDK`） | WinUI 3 のコントロール基盤（`Canvas` / ポインター イベント / `XamlRoot`） |
 | 表示 | WinUI 3 の XAML 要素（`Rectangle` / `Border` / `TextBlock`） | 描画計画の矩形と色をそのまま要素へ写せる |
 | ログ | `Microsoft.Extensions.Logging.Abstractions` | ホストが出力先を注入できる形にする（本コントロールは定義だけを持つ） |
-| P/Invoke | `DllImport`（`user32.dll`） | 画面物理座標 ↔ クライアント座標の変換と、ダブルクリックの時間の上限の取得。 安全でないコードの許可（`AllowUnsafeBlocks`）を必要としない |
+| P/Invoke | `EsUtil.Platform.Core` の `PInvoke`（CsWin32 が生成） | 画面物理座標 ↔ クライアント座標の変換と、ダブルクリックの時間の上限の取得は共通基盤へ委ねる。 UI 層が Win32 を直接宣言しない |
 
 **対応アーキテクチャ**: x64 / x86 / arm64。 自己完結で配置するアプリ（サンプル等）は対象アーキテクチャを明示する必要があります。
 
@@ -99,7 +98,7 @@ flowchart TB
 | 表示倍率を XAML のルートから取る | モニター間の移動で倍率が変わっても枠線・ハンドル・マーカーの画面上の大きさを保つ。 未確定（非数・0 以下）の値は `DpiScaler.NormalizeScaling` で基準値へ寄せる |
 | ダブルクリックを OS の設定値で判定する | WinUI 3 のポインター イベントはクリック数を報告しない。 固定値をコントロールが決めると OS の設定と食い違う |
 | 画面座標の変換だけを Win32 に委ねる | XAML のルートは表示倍率とコンテンツ内の相対座標までしか与えない（nudge でカーソルを動かすには画面物理座標が要る） |
-| `DllImport` を使う（`LibraryImport` ではなく） | `LibraryImport` は安全でないコードの許可（`AllowUnsafeBlocks`）を要求する。 3 つの Win32 API のためにプロジェクト全体で許可しない |
+| Win32 の宣言を共通基盤へ委ねる | 画面座標の変換は `IWindowService` の実装（CsWin32 が生成する `PInvoke`）、ダブルクリックの時間は `IUserPreferenceService` の実装へ委ねる。 WinUI 3 のプロジェクトへ宣言を持たない |
 | 共有する変換・描画のヘルパーは `EsUtil.Ui.WinUI3.Interop` を参照し、WinUI 3 固有の補助だけを `Internal` へ置く | 型変換・ブラシのキャッシュ・テキスト計測は同一 UI の他のコントロールと共有し、重複を作らない（[`.github/依存関係.md`](../../../.github/依存関係.md) §4.1） |
 
 ## 4. コンポーネント構成

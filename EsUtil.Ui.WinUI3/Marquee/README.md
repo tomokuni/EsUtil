@@ -83,7 +83,6 @@
 <PropertyGroup>
   <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
   <UseWinUI>true</UseWinUI>
-  <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
 </PropertyGroup>
 
 <ItemGroup>

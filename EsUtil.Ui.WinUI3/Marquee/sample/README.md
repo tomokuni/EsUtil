@@ -48,7 +48,7 @@ dotnet run --project EsUtil.Ui.WinUI3/Marquee/sample/EsUtil.Ui.WinUI3.Marquee.Sa
 | 項目 | 要件 |
 | --- | --- |
 | OS | Windows 10 バージョン 1809（ビルド 17763）以降 |
-| .NET | .NET 10 SDK |
+| .NET | .NET 11 SDK 11.0.100（対象フレームワークは .NET 10） |
 | 実行時の配置 | 通常のビルドはインストール済みの Windows App SDK ランタイムを使う（`-r` を渡したときだけ同封。 MSIX でのインストールは不要） |
 
 ## 3. 操作方法

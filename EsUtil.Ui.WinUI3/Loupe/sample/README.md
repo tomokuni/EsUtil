@@ -128,7 +128,7 @@ Preview.DrawPlanResolver = static plan => GridLoupePlan.Resolve(in plan);
 
 ## 8. WinUI 3 版サンプルの注意点
 
-- **前提**: WinUI 3（Windows App SDK）の `net10.0-windows10.0.17763.0` のプロジェクトです。 ビルドには .NET 10 SDK と Windows App SDK のパッケージ（NuGet）が必要です。
+- **前提**: WinUI 3（Windows App SDK）の `net10.0-windows10.0.17763.0` のプロジェクトです。 ビルドには .NET 11 SDK 11.0.100 と Windows App SDK のパッケージ（NuGet）が必要です。 対象フレームワークは .NET 10 です。
 - **対応 OS**: Windows 10 バージョン 1809（ビルド 17763）以降です（対象フレームワークが下限を定めます）。
 - **実行形式**: **アンパッケージ**（`WindowsPackageType=None`）で実行します。 プロジェクトは **AnyCPU** で、通常のビルドはインストール済みの Windows App SDK ランタイムを使います。 Windows App SDK を同封する（`WindowsAppSDKSelfContained`。 自己完結）のは `-r` を渡したときだけです（RID の無い AnyCPU では自己完結にできないため、`Condition="'$(RuntimeIdentifier)' != ''"` にしてあります）。
 - **サンプルが確認する項目**: [`3. 操作方法`](#3-操作方法)と[`4. 検証項目（動作確認チェックリスト）`](#4-検証項目動作確認チェックリスト)のとおりです（マウス追従・外観・計画の差し替え・描画完了イベント）。

@@ -70,7 +70,7 @@ dotnet run -c Release --project EsUtil.Ui.AvaloniaUI/Thumbnail/sample/EsUtil.Ui.
 
 ```text
 EsUtil.Ui.AvaloniaUI/Thumbnail/sample/
-├── EsUtil.Ui.AvaloniaUI.Thumbnail.Sample.csproj   # サンプルアプリのプロジェクト（net10.0）
+├── EsUtil.Ui.AvaloniaUI.Thumbnail.Sample.csproj   # サンプルアプリのプロジェクト（net10.0-windows10.0.17763.0）
 ├── app.manifest                 # Windows DPI 設定（PerMonitorV2）
 ├── Program.cs                   # エントリポイント
 ├── App.axaml / App.axaml.cs     # アプリケーション定義（FluentTheme）
