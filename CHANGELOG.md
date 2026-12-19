@@ -9,22 +9,44 @@
 
 ### 破壊的な変更
 
+- **AvaloniaUI 版の `StyledTextFormatBarOptions.MeasureText` を削除しました**。 色の入力欄の幅は描画と同じエンジン（`RichTextPainter.Measure`）で測るようになり、他の UI 版と同じ構成になります（`AnnotationEditorPanel` も参照しなくなりました）。
+- **AvaloniaUI 版の `AnnotationLayerControl` / `StyledTextControl` / `TextRecognitionControl` の公開 `HitTest(Point)` を明示的なインターフェース実装（`ICustomHitTest`）にしました**。 公開メンバーではなくなりましたが、Avalonia のヒット テストは従来どおり動作します（`((ICustomHitTest)control).HitTest(point)` で呼べます）。
+- **MewUI 版の `StyledTextControl` の IME の入口（`CompositionStartIndex` / `IsComposing` / `GetCharRectInWindow` / `HandleTextCompositionStart` / `HandleTextCompositionUpdate` / `HandleTextCompositionEnd` / `HandleTextInput`）を明示的なインターフェース実装（`ITextCompositionClient` / `ITextInputClient`）にしました**。 公開メンバーではなくなり、MewUI のバックエンドからは従来どおり呼ばれます。
+- **公開 API の名前を .NET の慣例（メソッドは動詞、状態の `bool` は述語）に合わせて変更しました**。
+  - `ThumbnailAppearance.BoldSelectedLabel` を `IsSelectedLabelBold` に変更しました（`EsUtil.Feature.Thumbnail.Core`）。
+  - `ThumbnailLayoutResult.VisibleRange(offsetY, viewportHeight)` を `GetVisibleRange` に変更しました。
+  - `ThumbnailShadowPlan.Edge(side)` を `GetEdge` に変更しました。
+  - `ThumbnailControl.SlotBounds(index)` を `GetSlotBounds(index)` に変更しました（4 つの UI 版）。
+  - WinForms の `EsUtil.Ui.WinForms.Interop` の `GdiFill.Rect` / `Rects` / `RoundRect` を `FillRect` / `FillRects` / `FillRoundRect` に変更しました。
 - **色選択のテーマの色の表示名から接頭辞「テーマ: 」を削除し、`ColorSelectorThemeColors.LabelPrefix` と `GetLabel` を削除しました**（AvaloniaUI / MewUI / WinUI 3）。 一覧・入力欄のテーマの色の表示名とツールチップの表示色名は識別子そのまま（例: `背景`）になります。 分類は `ColorSelectorCategory.Theme` が持つため、表示名で分類を判別する必要はありません。
 - **色選択の共通化に伴い、公開型と名前空間を変更しました**。 `ColorSelectorCustomTab` / `ColorSelectorCustomColor` は `EsUtil.Feature.ColorSelector.Core` パッケージの `EsUtil.Feature.ColorSelector` 名前空間へ移りました。 利用側は `EsUtil.Feature.ColorSelector` の参照（`using`）が必要です。 `EsUtil.Ui.<UI>.ColorSelector` は `EsUtil.Feature.ColorSelector.Core` を参照するようになりました。
 - **色選択の内部型を共通コアへ移動しました**。 `ColorSelectorCategory` / `ColorSelectorItem` / `ColorSelectorTabSpec` は `EsUtil.Feature.ColorSelector` の公開型になり、WinUI 3 版の `ColorApplyPlan` は `ColorSelectorApplyPlan` に置き換わりました。
 
 ### 追加
 
+- **`EsUtil.Platform.Core` に画像の切り出しと保存形式の共通 API を追加しました**。 `EsImageDrawMath.ClipToImage`（切り出し矩形を画像の内側へ切り詰め、対応する描画先の矩形を求める）と `EsImageDrawMath.IsSameSize`（表示用の射影と拡大元の寸法比較）を追加し、3 UI のルーペに重複していた `ClipToImage` と射影の寸法判定を一本化しました。 `EsImageMagnifierSampler`（拡大画像を最近傍で切り出す画素計算）を WinUI 3 版ルーペの内部から移しました。 `EsPointJsonConverter` / `EsRectJsonConverter` / `DrawingColorJsonConverter` を `EsRectIntJsonConverter` と同じ保存形式の公開型として追加しました（注釈の内部クラスから移行）。
+- **`EsUtil.Ui.MewUI.Interop` に描画・画像結び付けの共通ヘルパーを追加しました**。 `Imaging.MewFill`（矩形・角丸矩形の塗り）、`Imaging.MewText`（レイアウトをキャッシュする 1 行の文字描画）、`Imaging.ImageBinding`（公開型に変更し、切り出し矩形を描画先へ描く `Draw` と表示用の射影の判定を追加）を追加し、MewUI の Loupe / Marquee / Thumbnail の `Internal/` に重複していたコピーを削除しました。
+- **`EsUtil.Ui.WinUI3.Interop` に画面座標の変換を追加しました**。 `Coord.ScreenConverter`（コントロール ローカルの DIP ↔ 画面物理ピクセル）と `Coord.XamlRootInterop`（`XamlRoot` / ウィンドウ ID からウィンドウ ハンドルを解決する）を追加し、Marquee の内部ヘルパーを移しました（ColorSelector と `OverlayWindowPlacer` も同じ解決処理を使います）。
+- **`EsUtil.Ui.WinForms.Interop` の `GdiText` に表示倍率を適用した `Measure` / `Draw` を追加しました**。 WinForms 版ルーペの内部ヘルパー（`DrawingLabelText`）を削除し、ラベルの実寸測定と描画を `GdiText` に統一しました。
+- **`EsUtil.Ui.AvaloniaUI.Interop` の `SolidColorBrushCache.GetOrCreate(uint argb)` を追加しました**。 パックした ARGB（`0xAARRGGBB`）からブラシを取得できるようにし、サムネイルと文字認識の直接のブラシ生成をキャッシュへ置き換えました。
+
+- **ルーペの表示用の射影（`DisplaySource`）を MewUI / WinForms にも追加しました**。 `LoupeControl.DisplaySource`（MewUI は `IImage?`、WinForms は `Image?`）を追加し、`LoupeControl.DrawPlan` に省略可能な `display` 引数を追加しました。 拡大元と寸法（画素）が一致するときだけ使い、一致しない場合と破棄済みの場合は無視して拡大元から描きます（AvaloniaUI 版と同じ契約。 WinUI 3 版はコアの画像の画素を切り出して `WriteableBitmap` へ書くため持ちません）。
+- **書式付きテキスト コントロールに `HasInputFocus` を追加しました**（AvaloniaUI / MewUI / WinForms。 WinUI 3 版には既にあります）。 キーと IME の宛先が本コントロールにあるかを取得でき、ホストがフォーカスを戻すかの判断に使えます。
+- **AvaloniaUI 版の `ThumbnailControl` に `ScrollChanged` イベントを追加しました**（他の UI 版と同じ `EventHandler`。 基底の `ScrollViewer.ScrollChanged` を隠して中継します）。
+- **MewUI 版の `MarqueeControl` に `IsPointerOver` を追加しました**（基底の `UIElement.IsMouseOver` を返します。 WinUI 3 / WinForms 版と同じ名前で読めます）。
 - **色選択のタブの表示・非表示と並び順を利用者が設定できるようにしました**（AvaloniaUI / MewUI / WinUI 3）。 タブの行の右端に歯車ボタンを置き、押すと設定タブが開きます。 設定タブでは各タブ（カスタム タブを含む）の表示・非表示をチェック ボックスで切り替え、行の左端のつまみのドラッグで並び順を変更でき、並び順は一覧のタブへ反映されます。 最後の色を選べるタブは非表示にできません（Picker だけになると一覧を開けず、設定タブへ戻れなくなるため）。 設定は同じ `Tag` を持つコントロールでは同じプロセス内で共有し、`Tag` が null の場合はインスタンス固有です（永続化しません）。 タブの構成は API でも指定できます。 基準の並び順は `TabOrder`（識別子は `ColorSelectorTabKeys`）、設定タブ（歯車ボタン）の表示は `ShowSettingsTab`、設定タブ内のドラッグ並べ替えの許可は `AllowTabReorder` です。 利用者が設定できるのは API が指定した範囲内で、利用者が並べ替えた並びは API の基準の並びより優先します。 `EsUtil.Feature.ColorSelector.Core` へ `ColorSelectorTabSettings` / `ColorSelectorTabSetting`、`ColorSelectorTabSettingsStore`、`ColorSelectorTabKeys`、`ColorSelectorMetrics.TabSettingsButtonWidth`、`ColorSelectorLayoutMath` の右端のボタン幅（`trailingWidth`）を追加しました。
 - **`EsUtil.Feature.ColorSelector.Core` を追加しました**。 一覧のタブ構成・表示テキスト・適用計画・レイアウト計算・テーマの色の共通カタログを単一所有し、AvaloniaUI / MewUI / WinUI 3 の色選択コントロールが共有します。
+- **失敗・フォールバックの記録を追加しました**。 `ThumbnailImageLoader.Load` に省略可能な `ILogger?` 引数を追加し、読み込み失敗を Warning で記録するようにしました（`EsUtil.Feature.Thumbnail.Core`）。 `EsUtil.Ui.WinUI3.Interop` の `Imaging.TextMeasure.Measure` / `MeasureWrapped` に近似へ切り替えた例外を受け取る `out` オーバーロードを追加し、`OverlayWindowPlacer.MoveClientArea` に枠を測れなかった例外を受け取る省略可能な `onFallback` を追加しました。 `AnnotationLogMessage.LogPositionFallback` を追加しました。
 
 ### 変更
+
+- **UI 層に重複していた描画・変換の補助を Interop とコアへ集約しました**。 UI コントロールは自前の色・座標・キー変換を持たず、同一 UI の `EsUtil.Ui.<UI>.Interop`（色・幾何・キー・画像・描画）と `EsUtil.Platform.Core`（画像の切り出し・ダブルクリック判定・ドラッグ閾値・ログの文字列整形）を呼ぶようにしました。 主な変更: MewUI の StyledText / Annotation / ColorSelector と AvaloniaUI / WinUI 3 の ColorSelector が `EsUtil.Ui.<UI>.Interop` を参照するようになりました（MewUI の `ToMewColor` / `ToColor` / `ToDipPoint` / `ToEsKey`、各 UI の `ToEsRect`・`ToWinUIColor`・`ToAvalonia`、手書きの `Color.FromArgb` / `MewColor.FromArgb` / `DrawingColor.FromArgb` の変換を削除）。 WinUI 3 Marquee のダブルクリック判定を `DoubleClickTracker` に、ColorSelector の行の並び替えの開始閾値を `DragThreshold` に、ARGB 値のパックの手書きを `ToPackedArgb` に、ColumnPacking のログのプレビュー整形を `LogText.ToPreview` に、Thumbnail の設定値ログの数値整形を `NumberText.Format` に置き換えました。
 
 - **各 UI コントロールに重複していた UI 非依存の処理を、機能アセンブリ（コア / 提示層）へ移しました**。 公開 API と挙動は変わりません。
   - **注釈**: キーの割り当て（`AnnotationKeyPolicy`）、右クリックの振り分け（`AnnotationContextMenuPolicy`）、選択枠との選択状態の同期（`AnnotationMarqueeSelection`）、書式バーの接続（`AnnotationFormatBarContext`）、クリップボード操作のログ（`AnnotationClipboard`）、パネル種別ごとの外観の解決（`AnnotationPanelAppearance.Resolve`）を `EsUtil.Feature.Annotation.Core` へ追加し、4 UI は共通処理を呼ぶだけにしました。 矢印キーによる nudge 後に変更を確定する処理を全 UI でそろえました。
   - **複数列の配置**: レイアウトの計算の呼び出し・幅の上限の保持・結果の取得・結果が変わったかの判定を `ColumnPackingLayoutSession` と `ColumnPackingLayoutResult`（`EsUtil.Feature.ColumnPacking.Core`）へ追加し、3 UI のパネルは子要素の計測結果を渡すだけにしました。 項目の寸法が変わったときは計算の実体を作り直します。
   - **サムネイル一覧**: 項目を見える位置へスクロールする計算（`ThumbnailLayoutResult.ResolveScrollOffset`）とツールチップの文言（`ThumbnailToolTipText.Resolve`）を `EsUtil.Feature.Thumbnail.Core` へ追加しました。
-  - **ルーペ / マーキー**: 描画計画を 1 フレーム 1 回だけ解決するキャッシュを `LoupePresenter.ResolveDrawPlanCached` / `InvalidateDrawPlan` と `MarqueePresenter.ResolveDrawPlanCached` / `InvalidateDrawPlan` へ追加し、UI 層からキャッシュの保持を除きました。
+  - **ルーペ / マーキー**: 描画計画を 1 フレーム 1 回だけ解決するキャッシュを `LoupePresenter.GetDrawPlan` / `InvalidateDrawPlan` と `MarqueePresenter.GetDrawPlan` / `InvalidateDrawPlan` へ追加し、UI 層からキャッシュの保持を除きました。
   - **色選択**: 共通のテーマの色と UI 固有のテーマの色をまとめて解決する `ColorSelectorThemeColors.ResolveColors` を追加し、3 UI から収集のループを除きました。
   - **書式付きテキスト**: 書式バーの項目の組み合わせをログ用の文字列にする `TextFormatBarItemVisibility.ToLogText` を追加し、注釈と StyledText のログ整形を統一しました。
 - **色選択コントロールの重複したロジックを削除しました**。 AvaloniaUI / MewUI / WinUI 3 は、タブ構成・表示テキスト・適用計画・レイアウト計算を `EsUtil.Feature.ColorSelector.Core` へ委譲し、フレームワーク固有の入力・描画・テーマ解決だけを持ちます。 テーマの色の並びは `ColorSelectorThemeColors.CommonKeys` を共通の並びとして、UI 固有の色を後ろへ足します。
@@ -35,6 +57,12 @@
 
 ### 修正
 
+- **リリース後に障害を確認できるよう、ログへ記録していなかった経路を記録するようにしました**。 マーキー描画の例外（AvaloniaUI / MewUI / WinForms の `MarqueeLogMessage.LogUpdateError`。 Error。 WinUI 3 も同じ定義へ統一）、文字認識の選択文字コピー失敗（4 UI の `TextRecognitionLogMessage`。 Warning）、WinUI 3 の文字計測の近似への切り替え（Marquee / Loupe / Thumbnail / ColorSelector。 Warning、最初の 1 回だけ）と注釈パネルの位置変換の失敗（Warning）、サムネイル画像の読み込み失敗（Warning）、ルーペ描画中の拡大元画像の破棄（AvaloniaUI / MewUI / WinForms の `LoupeLogMessage.LogSourceDisposed`。 Debug）を記録します。
+- **ログの出力内容を UI・機能をまたいで揃えました**。 色選択のフォーカス喪失ログ（`フォーカスを失いました: 色=… 有効=…`）が、入力欄へ入力された値と有効性を復帰前に記録する形で 3 UI 共通になるよう修正しました（AvaloniaUI は復帰後の値、MewUI は保存値（最後の有効値）を記録しており、WinUI 3 と食い違っていました）。 WinForms 版サムネイルのテーマ切り替えログを、他の UI と同じ `テーマが変わりました: 暗色=…`（Debug）に統一しました（従来は `設定: IsDarkTheme … → …`（Information））。 文字認識のログの書式を、他の機能と同じ「接頭辞 修飾: 内容」形式・日本語の項目名に揃えました。
+- **MewUI / WinUI 3 の Interop の `ToEsPointInt` の丸めを四捨五入（0.5 は 0 から遠い側）に統一しました**。 丸め規則はコアの `EsPointInt.FromEsPoint` が単一所有し、WinForms 版・`LoupeGeometry`・WinUI 3 の `ScreenConverter` と同じ規則になります。
+- **サムネイル一覧の `ImageWidth` の既定値を 4 つの UI 版で 96 DIP に揃えました**（AvaloniaUI / WinUI 3 版は未設定のままだと実効 16 DIP になっていたのを、MewUI / WinForms 版と同じ 96 にしました）。
+- **AvaloniaUI 版の色選択の `SelectedColor` の既定値を `#FFFFFFFF` に揃えました**（`White` だったのを MewUI / WinUI 3 版と同じ正規化済みの値にし、入力欄の購読の初期通知で既定値が空文字へ上書きされる問題も修正しました）。
+- **WinUI 3 版の色選択の `TextFontSize` が未設定のとき `NaN` を返すようにしました**（設定前はコンボ ボックスのフレームワーク既定値を返しており、ドキュメントの「既定 `NaN`（テーマの既定）」と食い違っていました）。
 - **Marquee のマウスダウン・マウスアップでルーペ位置（`MarkerPositionMoved` / `LoupePositionMoved`）を通知しないようにしました**（4 UI 共通）。 始点選択時の nudge のマウスダウン、終点選択時の nudge のマウスアップ、リサイズハンドル押下時のスナップでルーペ中心が飛んだように見えていました。 いずれもポインターが実際に動いたとき（マウスダウン・マウスアップの位置と異なる座標のポインター移動）に通知します。 マウスダウン・マウスアップの位置と同じ座標のポインター移動はポインターが動いていないものとして無視します（`MarqueeSnapshot.IsAwaitingPointerMove`）。 矢印キーによる nudge 中の通知は従来どおりです。
 - **色選択の設定タブで行をドラッグして並び替えるとき、行の付け替えでポインター／マウスのキャプチャが外れて並び順が確定されない問題を修正しました**（AvaloniaUI / MewUI / WinUI 3）。 付け替えの間はドラッグを終えず、付け替えた後でキャプチャを取り直します。 AvaloniaUI のヘッドレス UI テストで、つまみのドラッグにより行が入れ替わりタブの並び順が確定することを検証します。
 - **WinUI 3 の色選択の一覧が画面の下端に寄せたウィンドウで画面の外へ切れる問題を修正しました**。 一覧の反転の判定を親ウィンドウの高さから**モニターの作業領域**（`WinMonitorWorkArea.GetWorkArea` と `TryClientToScreen` で XAML ルート内の DIP へ写す）へ変更し、下に収まらず上に収まる場合は上へ反転、どちらにも収まらない場合は切り詰めずに下へ出すようにしました。 `ResolvePopupOffset` のテストへ作業領域を基準にした境界値を追加しました。

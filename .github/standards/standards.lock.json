@@ -3,7 +3,7 @@
   "generator": "syncStandards.ps1",
   "files": {
     "build.md": "de91d28ce79625f28696ed0df4714b992d1df8ca476b6e07ea28e4ad3b2925a1",
-    "coding.md": "bcbc778d9026e1b8827f9a51fcf44c485c40bad2e43a6b2a85a567dec75386af",
+    "coding.md": "9c95695b9e76f446876b7982af609307fb8e16f9cd4d6f327611b18752a479e8",
     "commits.md": "aedb23e0d19cd0188f4279e1d07ad681ae163c6d24a8268658299f50b4a76dba",
     "documentation.md": "58730e60650eee9016deabfcbe3418a189c1c8707b24528764053f3e2105474d",
     "exceptions.md": "49bb6d68d2f7a109ce71f3053134d494f8cda027a49ff23a1c5d01de8fe1b40c",
