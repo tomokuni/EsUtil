@@ -201,7 +201,7 @@ public sealed class ColorSelectorTabSettings
         return new ColorSelectorTabSettings(list, _orderCustomized);
     }
 
-    /// <summary>利用可能なタブと共有する設定（<c>Tag</c> ごとの設定）で、指定したタブの表示・非表示を変えた設定を返す。</summary>
+    /// <summary>利用可能なタブと共有する設定（グループごとの設定）で、指定したタブの表示・非表示を変えた設定を返す。</summary>
     /// <param name="key">タブの識別子。</param>
     /// <param name="isVisible">表示する場合は <see langword="true"/>。</param>
     /// <param name="availableTabs">このコントロールの利用可能なタブ（最後の色を選べるタブの判定に使う）。</param>
@@ -247,7 +247,7 @@ public sealed class ColorSelectorTabSettings
         return new ColorSelectorTabSettings(list, _orderCustomized);
     }
 
-    /// <summary>利用可能なタブと共有する設定（<c>Tag</c> ごとの設定）で、利用可能なタブを指定した並びへ並べ替えた設定を返す。</summary>
+    /// <summary>利用可能なタブと共有する設定（グループごとの設定）で、利用可能なタブを指定した並びへ並べ替えた設定を返す。</summary>
     /// <param name="orderedKeys">並べたいタブの識別子（列挙した順がそのまま並びになる）。</param>
     /// <param name="availableTabs">このコントロールの利用可能なタブ。</param>
     /// <returns>並べ替えた設定（利用者の並びとして扱う）。 並びが変わらない場合は同じ設定。</returns>
@@ -296,7 +296,7 @@ public sealed class ColorSelectorTabSettings
     /// <remarks>
     /// <b>利用可能なタブへ正規化してから差し替える</b>: 指定に無い利用可能なタブは表示として加え、色を選べるタブが
     /// すべて非表示になる指定は最初の 1 つを表示へ戻します。<br/>
-    /// <b>このコントロールに無いタブの設定は残す</b>: 同じ <c>Tag</c> を共有する別のコントロールのタブを消しません。<br/>
+    /// <b>このコントロールに無いタブの設定は残す</b>: 同じグループを共有する別のコントロールのタブを消しません。<br/>
     /// <b>並び順の扱いは指定の設定に従う</b>: <see cref="Empty"/> を指定すると並び順は未設定へ戻ります。
     /// </remarks>
     internal ColorSelectorTabSettings WithSettings(ColorSelectorTabSettings settings, IReadOnlyList<ColorSelectorTabSpec> availableTabs)

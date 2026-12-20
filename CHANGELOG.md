@@ -5,6 +5,12 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 未リリース
+
+### 破壊的な変更
+
+- **色選択コントロールのタブ設定の共有キーを `TabSettingsGroup`（文字列）へ変更しました**（AvaloniaUI / MewUI / WinUI 3）。 従来は各 UI の標準 `Tag` プロパティを使っていましたが、設定タブの共有に使う専用のプロパティ `ColorSelectorControl.TabSettingsGroup` へ分離しました（`Tag` は共有に使いません）。 同じ文字列を設定したコントロール同士でタブの表示・非表示と並び順を同じプロセス内で共有し、`null` の場合はインスタンス固有です。 あわせて `EsUtil.Feature.ColorSelector.Core` の `ColorSelectorTabSettingsStore` / `ColorSelectorTabSettingsSession` のグループ引数を `string?` に変更し、`UpdateTag` を `UpdateGroup` に変更しました。
+
 ## 0.14.0（2026-12-19）
 
 ### 破壊的な変更

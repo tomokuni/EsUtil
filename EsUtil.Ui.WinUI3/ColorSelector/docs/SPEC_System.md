@@ -40,8 +40,8 @@ graph TD
   Core --> Val["ColorValidation（妥当性）"]
 ```
 
-- **UI 層が持つもの**: 標準のコンボボックスの入力の扱い、**入力欄の左の現在色の四角**（「■ + 色名」）と文字の位置、タブ付きの Popup の開閉、タブの構築（一覧 / 格子 / カラーピッカー）、カスタム タブの色名の表示、ツールチップ（`ToolTipService`）、テーマの色の解決（テーマ資源と `SystemAccentColor`）、`SelectedColorChanged` / `ColorApplied` の発火、タブの設定タブと `Tag` ごとの共有設定の購読。
-- **`EsUtil.Feature.ColorSelector.Core` が持つもの**: 一覧のタブ構成（`ColorSelectorPresenter.CreateTabs`）、表示テキストとツールチップの整形、入力の評価（`EvaluateInput`）、適用の計画（`PlanItemSelection` / `PlanPickerRealtimeSelection`）、一覧の幅の計算（`ColorSelectorLayoutMath.ResolvePopupWidth`）、タブの表示・非表示と並び順の利用者設定（`ColorSelectorTabSettings`）と `Tag` ごとの共有（`ColorSelectorTabSettingsStore`）。
+- **UI 層が持つもの**: 標準のコンボボックスの入力の扱い、**入力欄の左の現在色の四角**（「■ + 色名」）と文字の位置、タブ付きの Popup の開閉、タブの構築（一覧 / 格子 / カラーピッカー）、カスタム タブの色名の表示、ツールチップ（`ToolTipService`）、テーマの色の解決（テーマ資源と `SystemAccentColor`）、`SelectedColorChanged` / `ColorApplied` の発火、タブの設定タブと `TabSettingsGroup` ごとの共有設定の購読。
+- **`EsUtil.Feature.ColorSelector.Core` が持つもの**: 一覧のタブ構成（`ColorSelectorPresenter.CreateTabs`）、表示テキストとツールチップの整形、入力の評価（`EvaluateInput`）、適用の計画（`PlanItemSelection` / `PlanPickerRealtimeSelection`）、一覧の幅の計算（`ColorSelectorLayoutMath.ResolvePopupWidth`）、タブの表示・非表示と並び順の利用者設定（`ColorSelectorTabSettings`）と `TabSettingsGroup` ごとの共有（`ColorSelectorTabSettingsStore`）。
 - **`EsUtil.Platform.Core` が持つもの**: 受理する入力、保存値と表示の形式（`ColorTextFormat`）、色名の表、並び順、妥当性の判定。
 
 ## 4. 例外処理ポリシー
@@ -74,7 +74,7 @@ graph TD
 
 - **タブは作り直す**: タブの数は `ShowCustomTabs` / `ShowRepresentativeTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` / `CustomTabs` で変わるため、固定のタブを持たない。 カスタム タブはコントロールごとの設定から作り、代表色・色名・Picker は項目とタブ定義をコントロール間で共有する。 一覧を開くたびに `CreateTabs`（表示の設定と中身から作る純粋関数）でタブを作り直す。 中身の無いタブは作らない。
 - **並びは「カスタム → 代表 → 色名 → テーマ → Picker」**: カスタム タブは設定で追加した順に先頭へ置き、標準タブはその後に並べる。 API の基準の並び順（`TabOrder`）がある場合はそれを基準にし、利用者が設定タブで並び順を変えた場合はその並びと表示・非表示（`ColorSelectorTabSettings`）を当てはめる。
-- **共有と API の範囲**: 利用者のタブ設定は同じ `Tag` のコントロールで同じプロセス内で共有する（`ColorSelectorTabSettingsStore`。 `Tag` が null の場合はインスタンス固有、永続化しない）。 利用者が設定できるのは API が指定した範囲内（利用可能なタブ・`ShowSettingsTab`・`AllowTabReorder`）で、利用者が並べ替えた並びは API の基準の並びより優先する。 API は `TabSettings` で利用可能なタブの表示・非表示と並び順の実効設定を取得・設定できる（設定はこのコントロールの利用可能なタブへ正規化して共有設定へ書き込む）。
+- **共有と API の範囲**: 利用者のタブ設定は同じ `TabSettingsGroup` のコントロールで同じプロセス内で共有する（`ColorSelectorTabSettingsStore`。 `TabSettingsGroup` が null の場合はインスタンス固有、永続化しない）。 利用者が設定できるのは API が指定した範囲内（利用可能なタブ・`ShowSettingsTab`・`AllowTabReorder`）で、利用者が並べ替えた並びは API の基準の並びより優先する。 API は `TabSettings` で利用可能なタブの表示・非表示と並び順の実効設定を取得・設定できる（設定はこのコントロールの利用可能なタブへ正規化して共有設定へ書き込む）。
 - **タブの右端の歯車ボタンと設定タブ**: タブの行の右端に設定（歯車）ボタンを置き、押すと一覧の本文が設定タブへ切り替わる。 設定タブには利用可能なタブ（非表示のタブとカスタム タブを含む）を並べ、チェック ボックスで表示・非表示を切り替え、行の左端のつまみのドラッグで並び順を変更する。 変更は一覧を作り直して反映する（設定タブは表示したまま）。 最後の色を選べるタブは非表示にしない。
 - **同じタブから開く**: 直近に開いたタブの識別子を覚え、次に開くときはそのタブから始める（そのタブが無くなっていれば先頭）。
 - **タブの題名は 1 つのときだけ省ける**: タブが 2 つ以上あるときは切り替えに必要なので、`ShowTabTitles` に関わらずタブの行を出す。 表示できるタブが 1 つも無ければ一覧を開かない。
