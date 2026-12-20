@@ -24,6 +24,7 @@
 - **結果を JSON へ保存**: `<画像名>.ocr.json`（元画像の拡張子を置き換える）へ保存し、後から表示を再現できます。
 - **重ね表示の描画計画**: 行ごとに描く文字・大きさ（と行の下地の矩形）を UI 非依存の値で返します（Snipping Tool と同じ見た目）。 **画像の位置以外は覆いません**（全面を半透明で覆うと画像が灰色になるため）。 4 つの UI（AvaloniaUI / MewUI / WinUI3 / WinForms）は同じ見た目になります。
 - **文字を選べる**: `TextRecognitionTextMap` が文字ごとの位置を持ち、押した位置の文字・語の選択・複数行にまたがる範囲の文字列を取り出せます。 選択の矩形も描画計画が返すため、UI は矩形を塗るだけで選択を表示できます。 **ドラッグ中は行の帯から外れても選択が付いてきます**（最も近い行へ寄せ、行の外へ出た X は端へ丸めます。 文字の上だけを対象にすると、斜めにドラッグしたとき選択が途中で止まり、ポインターの位置と選択の範囲が食い違うため）。
+- **選択方式は行選択と矩形選択の 2 つ**（`TextRecognitionSelectionMode`。 既定は**行選択方式**）。 行選択方式は、始点の行は始点から行末まで・中間の行は行全体・終点の行は行頭から終点までを選びます。 矩形選択方式は、マウスの押下（始点）と現在位置（終点）を対角とする**元画像ピクセルの矩形**と少しでも重なる文字を文字単位で選びます（単語の間の空白も矩形と重なれば選択とコピーに含めます）。 **文字の判定と選択のハイライトは、重ねて描く文字の実寸（`ITextRecognitionTextMeasurer`）から求めた位置で行います**（OCR の単語の矩形は実際に描いた文字の幅と一致しないため、それで判定すると選択の端がマウスの位置とずれます）。 矩形選択でも**文字の上で押したときだけ選択を始め**、ダブルクリックの語選択・全選択・コピーはどちらの方式でも使えます。 方式を変えると選択は解除されます。 ドラッグ中に描くのは選択した文字のハイライトだけです（矩形の枠線は描きません）。
 - **取り出し方（モード）**: 領域（行ごと）・1 行・表（タブ区切り。 Excel へ貼れる）・単語（指定した位置の語）の 4 種を持ちます。
 
 ## 2. 使い方
@@ -85,7 +86,7 @@ if (core.TryLoadForImage(imagePath, out var loaded))
 
 ## 3. 含まれるもの
 
-`TextRecognitionCore`（認識・保存・読み込み・書式の窓口）・`TextRecognitionPresenter`（結果・選択・表示矩形・実測を持ち、描画計画を解決する提示層の窓口）・`TextRecognitionDocument` / `TextRecognitionDocumentLine`（結果と行）・`TextRecognitionJson`（JSON の書式とパス）・`TextRecognitionOptions`（調整値）・`TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance`（重ね表示の計画・行ごとの文字と大きさ・外観）・`ITextRecognitionTextMeasurer` / `TextRecognitionTextMetrics`（UI が実装する文字の実寸と文字の境界の位置）・`ITextRecognizerFactory`（エンジンを選ぶ手段の契約）・`OcrEngineChain` / `OcrEngineAttempt` / `OcrEngineAttemptOutcome`（複数のエンジンを優先順に試した結果）。
+`TextRecognitionCore`（認識・保存・読み込み・書式の窓口）・`TextRecognitionPresenter`（結果・選択・表示矩形・実測を持ち、描画計画を解決する提示層の窓口）・`TextRecognitionDocument` / `TextRecognitionDocumentLine`（結果と行）・`TextRecognitionJson`（JSON の書式とパス）・`TextRecognitionOptions`（調整値）・`TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance`（重ね表示の計画・行ごとの文字と大きさ・外観）・`TextRecognitionSelectionMode`（ドラッグの選択方式）・`ITextRecognitionTextMeasurer` / `TextRecognitionTextMetrics`（UI が実装する文字の実寸と文字の境界の位置）・`ITextRecognizerFactory`（エンジンを選ぶ手段の契約）・`OcrEngineChain` / `OcrEngineAttempt` / `OcrEngineAttemptOutcome`（複数のエンジンを優先順に試した結果）。
 
 計画は**文字の位置と、その位置へ描く文字列・文字の大きさ・描き始めの位置**を持ちます（UI は矩形を塗って文字を描くだけで、Snipping Tool のように画像の上の同じ位置へ結果が重なります）。 **文字の実寸は UI が測ります**（`ITextRecognitionTextMeasurer`。 字幅は UI のフォントで決まるため、測った位置と描いた位置を一致させるには UI の実測が要ります）。
 

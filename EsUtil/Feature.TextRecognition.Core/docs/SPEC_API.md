@@ -125,21 +125,26 @@
 | `ITextRecognitionTextMeasurer? Measurer { get; set; }` | 文字の実寸を測る仕組み（UI が設定）。 null は文字数で按分した近似。 |
 | `EsRect ImageDisplayRect { get; set; }` | 画像の表示矩形（プレビューの座標・DIP）。 |
 | `TextRecognitionDocument? Document { get; }` / `bool HasDocument` | 表示する結果（未設定は null）。 |
-| `TextRecognitionTextRange? Selection { get; set; }` | 選択の範囲（無い場合は null）。 |
+| `TextRecognitionTextRange? Selection { get; set; }` | 行選択方式の選択の範囲（無い場合は null）。 設定すると矩形選択の範囲は捨てます。 |
+| `EsRectInt? RectangleSelection { get; set; }` | 矩形選択方式の選択の範囲（元画像ピクセル。 無い場合は null）。 設定すると行選択の範囲は捨てます。 |
+| `TextRecognitionSelectionMode SelectionMode { get; set; }` | ドラッグで選択する方式（`Line` = 行選択方式（既定）/ `Rectangle` = 矩形選択方式）。 変更すると選択を解除します。 |
+| `bool HasSelection` | 行選択の範囲が空でないか、矩形選択の範囲（幅・高さ）がある場合に `true`。 |
 | `event EventHandler? Changed` | 結果・選択・外観・表示矩形・実測が変わったときに発生します。 |
 | `void SetDocument(TextRecognitionDocument? document)` / `void Clear()` | 結果を設定します（画像を差し替えたら `Clear`）。 |
 | `TextRecognitionDrawPlan ResolveDrawPlan()` | 保持している結果から描画計画を解決します（無い場合は `Empty`）。 |
 | `bool TryHitTest(EsPoint displayPoint, out TextRecognitionTextPosition position)` | 行の矩形の内側を指したときだけ `true` を返します（余白の操作をホストへ残すため）。 |
-| `bool ContainsSelectionPoint(EsPoint displayPoint)` | 表示座標が選択ハイライトの矩形の内側かを判定します（右クリックメニューの表示条件）。 |
-| `bool TryBeginSelection(EsPoint displayPoint)` / `void BeginSelection(TextRecognitionTextPosition position)` | 表示座標または文字の位置から選択を始めます。 |
-| `void ExtendSelection(EsPoint displayPoint)` / `void ExtendSelection(TextRecognitionTextPosition position)` | ドラッグ中の表示座標または文字の位置まで選択を広げます。 |
-| `bool TrySelectWordAt(EsPoint displayPoint)` / `bool TrySelectWord(TextRecognitionTextPosition position)` | 表示座標または文字の位置の語を選びます。 |
-| `void SelectAll()` / `void ClearSelection()` | 全選択・解除。 |
-| `string GetText()` / `string GetText(TextRecognitionMode mode, EsPointInt? clickPoint = null)` | 選択（無ければ全体）・指定した取り出し方の文字列。 |
+| `bool ContainsSelectionPoint(EsPoint displayPoint)` | 表示座標が選択ハイライトの矩形の内側かを判定します（右クリックメニューの表示条件。 行選択方式と矩形選択方式の両方の選択が対象）。 |
+| `bool TryBeginSelection(EsPoint displayPoint)` / `void BeginSelection(TextRecognitionTextPosition position)` | 表示座標または文字の位置から選択を始めます。 文字の上で押したときだけ `true` を返します（矩形選択方式も同じ）。 矩形選択方式では押した位置（元画像ピクセル）を始点として覚え、ドラッグで矩形を作ります。 |
+| `void ExtendSelection(EsPoint displayPoint)` / `void ExtendSelection(TextRecognitionTextPosition position)` | ドラッグ中の表示座標または文字の位置まで選択を広げます。 矩形選択方式では始点と現在位置を対角とする矩形（元画像ピクセル。 ポインターの画素を含み、画像の外は端へ丸める）にします。 文字の位置を渡す方は行選択方式で使います。 |
+| `bool TrySelectWordAt(EsPoint displayPoint)` / `bool TrySelectWord(TextRecognitionTextPosition position)` | 表示座標または文字の位置の語を選びます（行選択の範囲で表します。 矩形選択方式でも使えます）。 |
+| `void SelectAll()` / `void ClearSelection()` | 全選択（行選択の範囲で表す）・解除（行選択と矩形選択の両方）。 |
+
+**行の配置と文字の実寸は使い回します**: 結果・表示矩形・実測・外観が変わらない間は、前回求めた行の配置と文字の実寸を再利用します（選択の範囲は含めないため、ドラッグ中の選択の更新では文字を測り直しません。 計画そのものは毎回作ります）。 行選択方式のドラッグ・矩形選択方式のドラッグ・コピーする文字列の解決のすべてで同じキャッシュを使います。
+| `string GetText()` / `string GetText(TextRecognitionMode mode, EsPointInt? clickPoint = null)` | 選択（矩形選択があればその文字列、次に行選択、無ければ全体）・指定した取り出し方の文字列。 |
 
 状態を持たない計算も公開します（ホストが保持していない結果を確かめるとき）。
 
-`ResolveDrawPlan(TextRecognitionDocument document, EsRect imageDisplayRect, TextRecognitionTextRange? selection = null, ITextRecognitionTextMeasurer? measurer = null)` が表示座標（DIP）の計画を返します。
+`ResolveDrawPlan(TextRecognitionDocument document, EsRect imageDisplayRect, TextRecognitionTextRange? selection = null, ITextRecognitionTextMeasurer? measurer = null, EsRectInt? rectangleSelection = null)` が表示座標（DIP）の計画を返します（矩形選択の範囲がある場合は矩形を優先します）。
 
 | 計画のメンバー | 内容 |
 | --- | --- |
@@ -172,12 +177,17 @@
 
 | メンバー | 内容 |
 | --- | --- |
-| `TextRecognitionTextMap(document)` | 文字ごとの位置を持ちます（単語の矩形を文字数で按分します）。 |
+| `TextRecognitionTextMap(document)` | 文字ごとの位置を持ちます（単語の矩形を文字数で按分します。 単語の間の空白は両側の単語の間の矩形を持ちます）。 |
 | `HitTest(EsPointInt)` | 画像ピクセルの位置から最も近い文字の間を求めます。 |
 | `SelectWord(position)` / `SelectAll()` | 語・全体の範囲を求めます。 |
 | `GetText(range)` / `Resolve(range)` | 範囲の文字列（行は改行で分ける）と、行ごとの選択矩形を求めます。 |
-| `TextRecognitionTextRange` | 選択の範囲（正規化済み。 空は選択なし）。 |
+| `ResolveRectangle(EsRectInt)` / `GetText(EsRectInt)` | 矩形（元画像ピクセル）と少しでも重なる文字を行ごとに求めます（文字単位。 単語の間の空白も矩形と重なれば含めます。 OCR の単語の矩形で判定）と、その文字列を求めます。 |
+| `GetText(ImmutableArray<TextRecognitionTextSegment>)` | 行ごとの選択（文字の添字の範囲）から文字列を取り出します（描いた文字の実寸で求めた範囲を渡すとき）。 |
+| `TextRecognitionTextRange` | 行選択の範囲（正規化済み。 空は選択なし）。 |
 | `TextRecognitionTextPosition` | 行と、その行の先頭からの文字数（文字の間）を表します。 |
+| `TextRecognitionSelectionMode` | ドラッグで選ぶ方式（`Line` = 行選択方式（既定）/ `Rectangle` = 矩形選択方式）。 |
+
+**行選択方式**は、始点の行は始点から行末まで、中間の行は行全体、終点の行は行頭から終点までを選びます。 **矩形選択方式**は、マウスの押下（始点）と現在位置（終点）を対角とする矩形（元画像ピクセル。 拡大・パンしても同じ文字が選ばれる）と重なる文字を文字単位で選びます。 **矩形選択の文字の判定と選択のハイライトは、重ねて描く文字の実寸（`ITextRecognitionTextMeasurer`）から求めた位置で行います**（OCR の単語の矩形で判定すると、実際に描いた文字の幅とのずれにより選択の端がマウスの位置とずれます）。 文字の上の押下で始め、ダブルクリックの語選択・全選択・コピーはどちらの方式でも使えます。 ドラッグ中に描くのは選択した文字のハイライトだけで、矩形の枠線は描きません。
 
 ### 2.11 `OcrEngineChain`（複数のエンジンを順に試す）
 

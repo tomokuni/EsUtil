@@ -39,6 +39,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     private readonly SolidColorBrush _textBrush = new(Colors.Transparent);
     private readonly SolidColorBrush _borderBrush = new(Colors.Transparent);
     private bool _isSelectingText;
+    private int _refreshQueued;
     private ILogger _log = NullLogger.Instance;
     private string? _logPrefix;
     private readonly MenuFlyout _selectionContextMenu;
@@ -200,8 +201,24 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         set => _presentation.Selection = value;
     }
 
+    /// <summary>矩形選択方式の選択の範囲（元画像ピクセル）を取得または設定する。</summary>
+    /// <value>選択が無い場合は null。</value>
+    public EsRectInt? RectangleSelection
+    {
+        get => _presentation.RectangleSelection;
+        set => _presentation.RectangleSelection = value;
+    }
+
+    /// <summary>ドラッグで選択する方式を取得または設定する。</summary>
+    /// <value>既定は行選択方式（<see cref="TextRecognitionSelectionMode.Line"/>）。</value>
+    public TextRecognitionSelectionMode SelectionMode
+    {
+        get => _presentation.SelectionMode;
+        set => _presentation.SelectionMode = value;
+    }
+
     /// <summary>選択した文字があるかどうかを取得する。</summary>
-    public bool HasSelection => Selection is { IsEmpty: false };
+    public bool HasSelection => _presentation.HasSelection;
 
     /// <summary>重ね表示の外観を取得または設定する。</summary>
     public TextRecognitionAppearance Appearance
@@ -350,9 +367,26 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     /// <summary>状態の変化を計画へ反映する（UI スレッドへ移す）。</summary>
     /// <remarks>
     /// <b>認識は背景で終わる</b>: 結果の通知は認識したスレッドから来るため、UI の要素へ触る前に
-    /// UI スレッドへ移す（移さないと「別のスレッドが所有している」例外になる）。
+    /// UI スレッドへ移す（移さないと「別のスレッドが所有している」例外になる）。<br/>
+    /// <b>連続する変更は 1 回の再計画へまとめる</b>: ドラッグ中の選択の更新はマウスの移動のたびに届くため、
+    /// 変更ごとに積むと再計画の実行が遅れて操作が遅れる（積んでいる間に次の変更が来たら、その 1 回で最新の状態を反映する）。
     /// </remarks>
-    private void OnPresentationChanged(object? sender, EventArgs e) => _ = DispatcherQueue.TryEnqueue(RefreshPlan);
+    private void OnPresentationChanged(object? sender, EventArgs e)
+    {
+        if (Interlocked.Exchange(ref _refreshQueued, 1) != 0)
+        {
+            return;
+        }
+
+        if (!DispatcherQueue.TryEnqueue(() =>
+        {
+            Volatile.Write(ref _refreshQueued, 0);
+            RefreshPlan();
+        }))
+        {
+            Volatile.Write(ref _refreshQueued, 0);
+        }
+    }
 
     /// <summary>計画を作り直す。</summary>
     private void RefreshPlan()
