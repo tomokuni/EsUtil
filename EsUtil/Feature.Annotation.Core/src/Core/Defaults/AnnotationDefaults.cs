@@ -43,10 +43,10 @@ public static class AnnotationDefaults
         DrawingColor.Transparent,
         CornerRadiusDefault);
 
-    /// <summary>吹き出しの既定の外観を取得する（黒い枠・白い内側）。</summary>
+    /// <summary>吹き出しの既定の外観を取得する（赤い枠・クリーム色の内側）。</summary>
     public static AnnotationAppearance BubbleAppearance { get; } = new(
-        DrawingColor.FromArgb(255, 0, 0, 0),
+        DrawingColor.FromArgb(255, 220, 38, 38),
         BorderThicknessDefault,
-        DrawingColor.FromArgb(255, 255, 255, 255),
+        DrawingColor.FromArgb(255, 254, 252, 232),
         CornerRadiusDefault);
 }

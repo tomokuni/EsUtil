@@ -165,6 +165,8 @@
 | `AnnotationDefaults.*Default` | 枠線の太さ・角丸・余白・しっぽの幅・新規作成する注釈の大きさ（`NewItemWidthDefault` / `NewItemHeightDefault`）の既定値（文字は `TextDefaults` が所有する） |
 | `AnnotationLimits` | 各値の安全域と補正（枠線 `1〜64`・角丸 `0〜4096`・余白 `0〜256`・しっぽの幅 `2〜512`）。 文字の安全域は `TextLimits`（`6〜512`）が所有する。 数値入力コントロールへ渡す値のために `…Decimal`（`double` と同じ値）も持つ |
 
+`FrameAppearance` は赤い枠（`#FFDC2626`）・内側は透明、`BubbleAppearance` は赤い枠（`#FFDC2626`）・クリーム色の内側（`#FFFEFCE8`）です。
+
 ## 12. `AnnotationDraftDefaults`（レコード）
 
 **新規作成時の既定値**（設定ページ・サンプルが変える値）。 既存の注釈には影響しません（各注釈が自分の外観・書式を持ちます）。
