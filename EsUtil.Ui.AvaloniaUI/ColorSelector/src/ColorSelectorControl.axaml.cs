@@ -40,7 +40,7 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 /// - 一覧の構成: <see cref="ShowThemeColors"/> / <see cref="ShowRepresentativeTab"/> / <see cref="ShowNamedColorTab"/> / <see cref="ShowThemeColorTab"/> /
 ///   <see cref="ShowPickerTab"/> / <see cref="ShowCustomTabs"/> / <see cref="RepresentativeViewMode"/> /
 ///   <see cref="NamedViewMode"/> / <see cref="ShowTabTitles"/> / <see cref="CustomTabs"/> /
-///   <see cref="TabOrder"/> / <see cref="ShowSettingsTab"/> / <see cref="AllowTabReorder"/><br/>
+///   <see cref="TabOrder"/> / <see cref="TabSettingsGroup"/> / <see cref="ShowSettingsTab"/> / <see cref="AllowTabReorder"/><br/>
 /// - 検証: <see cref="HasValidationError"/> / <see cref="ValidationErrorMessage"/> / <see cref="HighlightBorderOnError"/><br/>
 /// - 外観（入力欄の文字サイズ）: <see cref="TextFontSize"/><br/>
 /// - イベント: <see cref="SelectedColorChanged"/>（同じ色では発生しない） / <see cref="ColorApplied"/>（同じ色を選び直したときも発生する）<br/>
@@ -355,7 +355,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <value>タブの識別子（<see cref="ColorSelectorTabKeys"/>。 カスタム タブは <see cref="ColorSelectorTabKeys.Custom"/>）の並び。 空（既定）の場合は既定の並び順。</value>
     /// <remarks>
     /// <b>API が指定するのは基準の並び順である</b>: 指定しなかったタブは既定の順序のまま末尾へ置く。
-    /// 利用者が設定タブで並べ替えた共有設定（同じ <c>Tag</c>）がある場合は、利用者の並びを優先する。
+    /// 利用者が設定タブで並べ替えた共有設定（同じ <see cref="TabSettingsGroup"/>）がある場合は、利用者の並びを優先する。
     /// 表示・非表示は変えない（<see cref="ShowRepresentativeTab"/> などが決める）。
     /// </remarks>
     public IReadOnlyList<string> TabOrder
@@ -374,11 +374,33 @@ public sealed partial class ColorSelectorControl : UserControl
         }
     }
 
+    /// <summary>タブの表示・非表示と並び順の共有設定をグループ分けするキーを取得または設定する。</summary>
+    /// <value>同じ文字列のコントロール同士で共有する（大文字小文字を区別する）。 null（既定）の場合はインスタンス固有。</value>
+    /// <remarks>
+    /// <b>同じグループのコントロールで共有する</b>: この値が同じコントロールは、設定タブと <see cref="TabSettings"/> の変更を同じプロセス内で共有します（永続化はしません）。<br/>
+    /// <b>変更すると購読を張り直す</b>: 新しいグループの共有設定をすぐに反映し、<see cref="TabSettings"/> の取得結果と開いている一覧を更新します。
+    /// </remarks>
+    public string? TabSettingsGroup
+    {
+        get => _tabSettingsGroup;
+        set
+        {
+            if (string.Equals(_tabSettingsGroup, value, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _tabSettingsGroup = value;
+            _tabSettingsSession.UpdateGroup(value);
+            RefreshOpenList();
+        }
+    }
+
     /// <summary>一覧のタブの表示・非表示と並び順の実効設定を取得または設定する。</summary>
     /// <value>利用可能なタブへ正規化した設定。 表示・非表示の両方を含み、並び順のまま並びます。</value>
     /// <remarks>
-    /// <b>取得は実効値を返す</b>: 現在の利用可能なタブ・同じ <c>Tag</c> の共有設定・<see cref="TabOrder"/> の基準の並び順を当てはめた結果を返します。<br/>
-    /// <b>設定は共有設定へ書き込む</b>: このコントロールの利用可能なタブについて、指定した表示・非表示と並び順を適用し、同じ <c>Tag</c> の他のコントロールへ通知します（<c>Tag</c> が null の場合はインスタンス固有）。 このコントロールに無いタブの設定は残します。<see cref="ColorSelectorTabSettings.Empty"/> を設定すると表示へ戻し、並び順は <see cref="TabOrder"/> の基準（未指定なら既定）へ戻します。<br/>
+    /// <b>取得は実効値を返す</b>: 現在の利用可能なタブ・同じ <see cref="TabSettingsGroup"/> の共有設定・<see cref="TabOrder"/> の基準の並び順を当てはめた結果を返します。<br/>
+    /// <b>設定は共有設定へ書き込む</b>: このコントロールの利用可能なタブについて、指定した表示・非表示と並び順を適用し、同じ <see cref="TabSettingsGroup"/> の他のコントロールへ通知します（<see cref="TabSettingsGroup"/> が null の場合はインスタンス固有）。 このコントロールに無いタブの設定は残します。<see cref="ColorSelectorTabSettings.Empty"/> を設定すると表示へ戻し、並び順は <see cref="TabOrder"/> の基準（未指定なら既定）へ戻します。<br/>
     /// <b>最後の色を選べるタブは隠せない</b>: すべての色を選べるタブを非表示にする指定は、最初の 1 つを表示へ戻します。<br/>
     /// <b>API の範囲を超えない</b>: <see cref="ShowRepresentativeTab"/> などで表示しないタブや <see cref="CustomTabs"/> に無いタブは設定に含まれません。
     /// </remarks>
@@ -389,7 +411,7 @@ public sealed partial class ColorSelectorControl : UserControl
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            if (_tabSettingsSession.SetSettings(Tag, value, CreateAvailableTabs(), _tabOrder) is not { } change)
+            if (_tabSettingsSession.SetSettings(_tabSettingsGroup, value, CreateAvailableTabs(), _tabOrder) is not { } change)
             {
                 return;
             }
@@ -1003,14 +1025,9 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             ApplyTextSize();
         }
-        else if (change.Property == TagProperty)
-        {
-            _tabSettingsSession.UpdateTag(Tag);
-            RefreshOpenList();
-        }
     }
 
-    /// <summary>同じ <c>Tag</c> の別のコントロールが共有設定を変えたときに一覧を作り直す。</summary>
+    /// <summary>同じ <see cref="TabSettingsGroup"/> の別のコントロールが共有設定を変えたときに一覧を作り直す。</summary>
     private void OnSharedTabSettingsChanged()
     {
         if (Dispatcher.UIThread.CheckAccess())
@@ -1027,7 +1044,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <param name="availableTabs">利用可能なタブ。</param>
     /// <returns>正規化した実効設定。</returns>
     private ColorSelectorTabSettings ResolveTabSettings(IReadOnlyList<ColorSelectorTabSpec> availableTabs)
-        => _tabSettingsSession.Normalize(Tag, availableTabs, _tabOrder);
+        => _tabSettingsSession.Normalize(_tabSettingsGroup, availableTabs, _tabOrder);
 
     /// <summary>一覧の右端に置く歯車ボタンの幅（DIP。 歯車ボタンを出さない場合は 0）。</summary>
     private double SettingsTrailingWidth => _showSettingsTab ? SettingsButtonWidth : 0;
@@ -1139,11 +1156,14 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>タブの表示・非表示と並び順の実効設定（利用可能なタブ・API の基準の並び・共有設定を当てはめた結果）。</summary>
     private ColorSelectorTabSettings _tabSettings = ColorSelectorTabSettings.Empty;
 
-    /// <summary>タブ設定のセッション（インスタンス固有の設定・<c>Tag</c> ごとの共有設定の購読）。</summary>
+    /// <summary>タブ設定のセッション（インスタンス固有の設定・<c>TabSettingsGroup</c> ごとの共有設定の購読）。</summary>
     private readonly ColorSelectorTabSettingsSession _tabSettingsSession;
 
     /// <summary>API が指定するタブの基準の並び順。</summary>
     private IReadOnlyList<string> _tabOrder = [];
+
+    /// <summary>タブの表示・非表示と並び順の共有設定をグループ分けするキー（null の場合はインスタンス固有）。</summary>
+    private string? _tabSettingsGroup;
 
     /// <summary>設定タブ（歯車ボタン）を表示するかどうか。</summary>
     private bool _showSettingsTab = true;
@@ -1740,13 +1760,13 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <param name="key">タブの識別子。</param>
     /// <param name="isVisible">表示する場合は <see langword="true"/>。</param>
     /// <remarks>
-    /// <b>共有する生の設定を更新する</b>: <c>Tag</c> がある場合は共有ストア（タグごと）を更新し、
-    /// 同じ <c>Tag</c> の他のコントロールへ通知する。 自分の利用可能なタブだけで正規化した結果は書き戻さない。<br/>
+    /// <b>共有する生の設定を更新する</b>: <c>TabSettingsGroup</c> がある場合は共有ストア（グループごと）を更新し、
+    /// 同じ <c>TabSettingsGroup</c> の他のコントロールへ通知する。 自分の利用可能なタブだけで正規化した結果は書き戻さない。<br/>
     /// <b>最後の色を選べるタブは隠せない</b>: 変更できない場合は元の状態へ戻すため作り直す。
     /// </remarks>
     internal void SetTabVisible(string key, bool isVisible)
     {
-        var change = _tabSettingsSession.SetVisibility(Tag, key, isVisible, CreateAvailableTabs(), _tabOrder);
+        var change = _tabSettingsSession.SetVisibility(_tabSettingsGroup, key, isVisible, CreateAvailableTabs(), _tabOrder);
         if (change is { ShouldLog: true } logged)
         {
             Logger.LogSettingChanged("TabSettings", logged.BeforeText!, logged.AfterText!);
@@ -1759,7 +1779,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <param name="orderedKeys">並べ替え後のタブの識別子の並び。</param>
     internal void ApplyTabOrder(IReadOnlyList<string> orderedKeys)
     {
-        if (_tabSettingsSession.SetOrder(Tag, orderedKeys, CreateAvailableTabs(), _tabOrder) is not { } change)
+        if (_tabSettingsSession.SetOrder(_tabSettingsGroup, orderedKeys, CreateAvailableTabs(), _tabOrder) is not { } change)
         {
             return;
         }

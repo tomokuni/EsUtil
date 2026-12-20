@@ -16,7 +16,7 @@ public class ColorSelectorTabSettingsSessionTests
     ];
 
     [Fact]
-    internal void Normalize_Tagが無ければインスタンス固有の設定を使う()
+    internal void Normalize_グループが無ければインスタンス固有の設定を使う()
     {
         using var session = new ColorSelectorTabSettingsSession(static () => { });
         var tabs = Tabs();
@@ -89,9 +89,9 @@ public class ColorSelectorTabSettingsSessionTests
     }
 
     [Fact]
-    internal void SetSettings_共有Tagでは他のコントロールのタブ設定を残す()
+    internal void SetSettings_共有グループでは他のコントロールのタブ設定を残す()
     {
-        var tag = "ColorSelectorSession.一括.共有." + Guid.NewGuid();
+        var group = "ColorSelectorSession.一括.共有." + Guid.NewGuid();
         using var first = new ColorSelectorTabSettingsSession(static () => { });
         using var second = new ColorSelectorTabSettingsSession(static () => { });
         var firstTabs = Tabs();
@@ -102,27 +102,27 @@ public class ColorSelectorTabSettingsSessionTests
         };
         try
         {
-            second.Normalize(tag, secondTabs, []);
+            second.Normalize(group, secondTabs, []);
             ColorSelectorTabSettingsStore.Set(
-                tag,
-                ColorSelectorTabSettingsStore.Get(tag).WithVisibility("custom:枠線", false, secondTabs));
+                group,
+                ColorSelectorTabSettingsStore.Get(group).WithVisibility("custom:枠線", false, secondTabs));
 
-            var change = first.SetSettings(tag, new ColorSelectorTabSettings([new("picker", true), new("named", false)]), firstTabs, []);
+            var change = first.SetSettings(group, new ColorSelectorTabSettings([new("picker", true), new("named", false)]), firstTabs, []);
 
             Assert.NotNull(change);
-            var secondSettings = second.Normalize(tag, secondTabs, []);
+            var secondSettings = second.Normalize(group, secondTabs, []);
             Assert.False(secondSettings.Entries.Single(entry => entry.Key == "custom:枠線").IsVisible);
         }
         finally
         {
-            ColorSelectorTabSettingsStore.Set(tag, ColorSelectorTabSettings.Empty);
+            ColorSelectorTabSettingsStore.Set(group, ColorSelectorTabSettings.Empty);
         }
     }
 
     [Fact]
-    internal void 共有_Tagが同じセッションへ通知し自分の変更は通知しない()
+    internal void 共有_同じグループのセッションへ通知し自分の変更は通知しない()
     {
-        var tag = "ColorSelectorSession.共有." + Guid.NewGuid();
+        var group = "ColorSelectorSession.共有." + Guid.NewGuid();
         var firstNotified = 0;
         var secondNotified = 0;
         using var first = new ColorSelectorTabSettingsSession(() => firstNotified++);
@@ -130,71 +130,71 @@ public class ColorSelectorTabSettingsSessionTests
         var tabs = Tabs();
         try
         {
-            first.SetVisibility(tag, "named", false, tabs, []);
-            second.Normalize(tag, tabs, []);
+            first.SetVisibility(group, "named", false, tabs, []);
+            second.Normalize(group, tabs, []);
             firstNotified = 0;
             secondNotified = 0;
 
-            var change = first.SetVisibility(tag, "theme", false, tabs, []);
+            var change = first.SetVisibility(group, "theme", false, tabs, []);
 
             Assert.NotNull(change);
             Assert.Equal(0, firstNotified);
             Assert.Equal(1, secondNotified);
-            Assert.Equal("representative=表示, named=非表示, theme=非表示, picker=表示", second.Normalize(tag, tabs, []).ToString());
+            Assert.Equal("representative=表示, named=非表示, theme=非表示, picker=表示", second.Normalize(group, tabs, []).ToString());
         }
         finally
         {
-            ColorSelectorTabSettingsStore.Set(tag, ColorSelectorTabSettings.Empty);
+            ColorSelectorTabSettingsStore.Set(group, ColorSelectorTabSettings.Empty);
         }
     }
 
     [Fact]
-    internal void UpdateTag_Tagを変えると別の共有設定へ切り替わる()
+    internal void UpdateGroup_グループを変えると別の共有設定へ切り替わる()
     {
-        var firstTag = "ColorSelectorSession.切替.A." + Guid.NewGuid();
-        var secondTag = "ColorSelectorSession.切替.B." + Guid.NewGuid();
+        var firstGroup = "ColorSelectorSession.切替.A." + Guid.NewGuid();
+        var secondGroup = "ColorSelectorSession.切替.B." + Guid.NewGuid();
         using var session = new ColorSelectorTabSettingsSession(static () => { });
         var tabs = Tabs();
         try
         {
-            ColorSelectorTabSettingsStore.Set(firstTag, new ColorSelectorTabSettings([new("named", false)]));
-            ColorSelectorTabSettingsStore.Set(secondTag, new ColorSelectorTabSettings([new("theme", false)]));
+            ColorSelectorTabSettingsStore.Set(firstGroup, new ColorSelectorTabSettings([new("named", false)]));
+            ColorSelectorTabSettingsStore.Set(secondGroup, new ColorSelectorTabSettings([new("theme", false)]));
 
-            session.UpdateTag(firstTag);
-            Assert.DoesNotContain("named=表示", session.Normalize(firstTag, tabs, []).ToString(), StringComparison.Ordinal);
+            session.UpdateGroup(firstGroup);
+            Assert.DoesNotContain("named=表示", session.Normalize(firstGroup, tabs, []).ToString(), StringComparison.Ordinal);
 
-            session.UpdateTag(secondTag);
-            Assert.Equal("theme=非表示, representative=表示, named=表示, picker=表示", session.Normalize(secondTag, tabs, []).ToString());
+            session.UpdateGroup(secondGroup);
+            Assert.Equal("theme=非表示, representative=表示, named=表示, picker=表示", session.Normalize(secondGroup, tabs, []).ToString());
         }
         finally
         {
-            ColorSelectorTabSettingsStore.Set(firstTag, ColorSelectorTabSettings.Empty);
-            ColorSelectorTabSettingsStore.Set(secondTag, ColorSelectorTabSettings.Empty);
+            ColorSelectorTabSettingsStore.Set(firstGroup, ColorSelectorTabSettings.Empty);
+            ColorSelectorTabSettingsStore.Set(secondGroup, ColorSelectorTabSettings.Empty);
         }
     }
 
     [Fact]
     internal void Dispose_購読を解除する()
     {
-        var tag = "ColorSelectorSession.破棄." + Guid.NewGuid();
+        var group = "ColorSelectorSession.破棄." + Guid.NewGuid();
         var notified = 0;
         var session = new ColorSelectorTabSettingsSession(() => notified++);
         using var other = new ColorSelectorTabSettingsSession(static () => { });
         var tabs = Tabs();
         try
         {
-            session.UpdateTag(tag);
-            other.Normalize(tag, tabs, []);
+            session.UpdateGroup(group);
+            other.Normalize(group, tabs, []);
             session.Dispose();
             session.Dispose();
 
-            other.SetVisibility(tag, "named", false, tabs, []);
+            other.SetVisibility(group, "named", false, tabs, []);
 
             Assert.Equal(0, notified);
         }
         finally
         {
-            ColorSelectorTabSettingsStore.Set(tag, ColorSelectorTabSettings.Empty);
+            ColorSelectorTabSettingsStore.Set(group, ColorSelectorTabSettings.Empty);
         }
     }
 }

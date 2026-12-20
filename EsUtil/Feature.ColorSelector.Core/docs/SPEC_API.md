@@ -143,28 +143,28 @@
 
 ### 2.7 `ColorSelectorTabSettingsStore` / `ColorSelectorTabKeys`
 
-タブの設定を同じプロセス内の同じ `Tag` のコントロールで共有します（`Tag` は `Equals` と `GetHashCode` で比較し、`null` は共有しません）。 永続化はしません。
+タブの設定を同じプロセス内の同じグループ（`group`。 文字列）のコントロールで共有します（グループは `StringComparer.Ordinal` で比較し、大文字小文字を区別します。 `null` は共有しません）。 永続化はしません。
 
 | メンバー | 役割 |
 | --- | --- |
-| `ColorSelectorTabSettingsStore.Get(tag)` | 指定した `Tag` の共有設定を返します（未設定・`null` は `Empty`）。 |
-| `ColorSelectorTabSettingsStore.Set(tag, settings)` | 共有設定を設定し、その `Tag` を購読しているコントロールへ通知します（`null` の `Tag` は何もしません）。 |
-| `ColorSelectorTabSettingsStore.Subscribe(tag, subscriber, onChanged)` | 変更を購読します（購読者は弱参照で保持します。 `onChanged` は購読者を直接捕まえず引数で受け取る静的ラムダを渡します）。 破棄で購読を解除します。 |
+| `ColorSelectorTabSettingsStore.Get(group)` | 指定したグループの共有設定を返します（未設定・`null` は `Empty`）。 |
+| `ColorSelectorTabSettingsStore.Set(group, settings)` | 共有設定を設定し、そのグループを購読しているコントロールへ通知します（`null` のグループは何もしません）。 |
+| `ColorSelectorTabSettingsStore.Subscribe(group, subscriber, onChanged)` | 変更を購読します（購読者は弱参照で保持します。 `onChanged` は購読者を直接捕まえず引数で受け取る静的ラムダを渡します）。 破棄で購読を解除します。 |
 | `ColorSelectorTabSettingsStore.Clear()` | すべての共有設定を消去し、購読者へ `Empty` を通知します（テスト・ホストの初期化用）。 |
 | `ColorSelectorTabKeys.Representative` / `Named` / `Theme` / `Picker` / `CustomPrefix` / `Custom(title)` | タブの識別子（`representative` / `named` / `theme` / `picker` / `custom:<題名>`）。 |
 
 ### 2.8 `ColorSelectorTabSettingsSession`
 
-コントロール 1 つ分のタブ設定（インスタンス固有の設定・`Tag` ごとの共有設定の購読・変更の適用）を扱います。
+コントロール 1 つ分のタブ設定（インスタンス固有の設定・グループごとの共有設定の購読・変更の適用）を扱います。
 
 | メンバー | 役割 |
 | --- | --- |
-| `ColorSelectorTabSettingsSession(onSharedSettingsChanged)` | セッションを作ります（`onSharedSettingsChanged` は同じ `Tag` の別のコントロールが共有設定を変えたときに呼ばれます）。 |
-| `UpdateTag(tag)` | `Tag` に合わせて共有設定の購読を張り直します（`null` は共有しません）。 |
-| `Normalize(tag, availableTabs, baselineOrder)` | 利用可能なタブへ当てはめた実効設定を返します。 |
-| `SetVisibility(tag, key, isVisible, availableTabs, baselineOrder)` | タブの表示・非表示を変えて生の設定へ適用し、変更結果を返します（設定が変わらない場合は `null`）。 |
-| `SetOrder(tag, orderedKeys, availableTabs, baselineOrder)` | タブの並び順を変えて生の設定へ適用し、変更結果を返します（設定・実効値が変わらない場合は `null`）。 |
-| `SetSettings(tag, settings, availableTabs, baselineOrder)` | タブの表示・非表示と並び順を丸ごと差し替えて生の設定へ適用し、変更結果を返します（生の設定が変わらない場合は `null`。 実効値が変わらない場合は `ShouldLog` が `false`）。 このコントロールに無いタブの設定は残します。 |
+| `ColorSelectorTabSettingsSession(onSharedSettingsChanged)` | セッションを作ります（`onSharedSettingsChanged` は同じグループの別のコントロールが共有設定を変えたときに呼ばれます）。 |
+| `UpdateGroup(group)` | グループに合わせて共有設定の購読を張り直します（`null` は共有しません）。 |
+| `Normalize(group, availableTabs, baselineOrder)` | 利用可能なタブへ当てはめた実効設定を返します。 |
+| `SetVisibility(group, key, isVisible, availableTabs, baselineOrder)` | タブの表示・非表示を変えて生の設定へ適用し、変更結果を返します（設定が変わらない場合は `null`）。 |
+| `SetOrder(group, orderedKeys, availableTabs, baselineOrder)` | タブの並び順を変えて生の設定へ適用し、変更結果を返します（設定・実効値が変わらない場合は `null`）。 |
+| `SetSettings(group, settings, availableTabs, baselineOrder)` | タブの表示・非表示と並び順を丸ごと差し替えて生の設定へ適用し、変更結果を返します（生の設定が変わらない場合は `null`。 実効値が変わらない場合は `ShouldLog` が `false`）。 このコントロールに無いタブの設定は残します。 |
 | `Dispose()` | 共有設定の購読を解除します。 |
 
 ## 3. 契約（利用者が守る・受け取る値）

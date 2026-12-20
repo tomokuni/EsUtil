@@ -49,11 +49,11 @@ public sealed class MainWindow : Window
         ("強調の色", "Orange+75%"),
     ];
 
-    /// <summary>タブの設定を共有する Tag（先頭 2 行で共有する）。</summary>
-    private const string SharedTabTag = "sample-shared";
+    /// <summary>タブの設定を共有する TabSettingsGroup（先頭 2 行で共有する）。</summary>
+    private const string SharedTabSettingsGroup = "sample-shared";
 
-    /// <summary>タブの設定を共有しない行の Tag（先頭 2 行とは別の Tag）。 4 行目は Tag を設定しない（null）。</summary>
-    private const string OtherTabTag = "sample-other";
+    /// <summary>タブの設定を共有しない行の TabSettingsGroup（先頭 2 行とは別のグループ）。 4 行目は設定しない（null）。</summary>
+    private const string OtherTabSettingsGroup = "sample-other";
 
     /// <summary>ログ（Serilog + 非同期表示）。</summary>
     private readonly SampleLogging _logging = new();
@@ -146,14 +146,14 @@ public sealed class MainWindow : Window
         for (var i = 0; i < s_items.Length; i++)
         {
             var (label, initial) = s_items[i];
-            object? tabTag = i < 2 ? SharedTabTag : i == 2 ? OtherTabTag : null;
+            string? tabSettingsGroup = i < 2 ? SharedTabSettingsGroup : i == 2 ? OtherTabSettingsGroup : null;
             var control = new ColorSelectorControl
             {
                 SelectedColor = initial,
                 Width = RowWidth,
                 Logger = logger,
                 LogPrefix = "[ColorSelector]",
-                Tag = tabTag,
+                TabSettingsGroup = tabSettingsGroup,
             };
             _controls[i] = control;
             var index = i;
@@ -344,7 +344,7 @@ public sealed class MainWindow : Window
                     TextWrapping = TextWrapping.Wrap,
                 },
                 SampleSettings.Buttons(("保存値を初期値へ戻す", ResetValues)),
-                SampleSettings.Buttons(("タブ設定を消去（Tag 共有を初期化）", ResetTabSettings)),
+                SampleSettings.Buttons(("タブ設定を消去（TabSettingsGroup の共有を初期化）", ResetTabSettings)),
                 SampleSettings.Buttons(
                     ("先頭をテーマ色へ（SelectedThemeColor）", () => _controls[0].SelectedThemeColor = ColorSelectorControl.ThemeColorKeys[0]),
                     ("テーマ色名を解決（TryResolveThemeColor）", () =>
@@ -439,7 +439,7 @@ public sealed class MainWindow : Window
         }
     }
 
-    /// <summary>Tag ごとの共有タブ設定を消去する（同じ Tag のコントロールは通知を受けて既定へ戻る）。</summary>
+    /// <summary>TabSettingsGroup ごとの共有タブ設定を消去する（同じ TabSettingsGroup のコントロールは通知を受けて既定へ戻る）。</summary>
     private void ResetTabSettings()
     {
         ColorSelectorTabSettingsStore.Clear();

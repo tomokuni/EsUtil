@@ -5,6 +5,12 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 0.15.0（2026-12-20）
+
+### 破壊的な変更
+
+- **色選択コントロールのタブ設定の共有キーを `TabSettingsGroup`（文字列）へ変更しました**（AvaloniaUI / MewUI / WinUI 3）。 従来は各 UI の標準 `Tag` プロパティを使っていましたが、設定タブの共有に使う専用のプロパティ `ColorSelectorControl.TabSettingsGroup` へ分離しました（`Tag` は共有に使いません）。 同じ文字列を設定したコントロール同士でタブの表示・非表示と並び順を同じプロセス内で共有し、`null` の場合はインスタンス固有です。 あわせて `EsUtil.Feature.ColorSelector.Core` の `ColorSelectorTabSettingsStore` / `ColorSelectorTabSettingsSession` のグループ引数を `string?` に変更し、`UpdateTag` を `UpdateGroup` に変更しました。
+
 ## 0.14.0（2026-12-19）
 
 ### 破壊的な変更
@@ -148,7 +154,7 @@
 - **`LogOperationErrorCore` の引数順を `prefix` → `Exception` に統一しました**（`this ILogger` の直後に `prefix` を置く規則に合わせる）。 ログの出力内容は変わりません。
 - **規約を「汎用」と「このリポジトリ固有」に分けました**（`.github/standards/` と `.github/*.md`）。 汎用（コーディング・例外処理・リファクタリング・テスト・文書）は複数のリポジトリで同じ内容を使い、`syncStandards.ps1` で配布してドリフトを検出します（`verify.ps1` の「汎用規約の同期」）。 **利用者に見える API の変化はありません**。
 - **スキルを `dotnet-library-*` へ改名しました**（`.github/skills/`）。 製品名を含めず、別のライブラリ リポジトリへコピーして使えるようにしました。
-- **Pull Request レビューに使うモデルを `MAI Code 2 Flash` と定めました**（[`リファクタリング指針.md`](.github/リファクタリング指針.md) §3）。
+- **Pull Request レビューに使うモデルを `MAI Code 2 Flash` に指定します**（[`リファクタリング指針.md`](.github/リファクタリング指針.md) §3）。
 - **ドキュメントを実装に合わせて更新しました**（`ThumbnailControl.RefreshLayout` / `Validate` / `Context` / `AddText` / `SolidColorBrushCache` / `Logging/` の配置）。
 
 ## 0.11.0（2026-12-08）

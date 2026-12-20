@@ -38,9 +38,9 @@ graph TD
 ```
 
 - **UI 層が持つもの**: 標準のコンボボックス（枠と展開ボタン）と、その文字の位置へ重ねるテキスト入力（編集可の代替）、入力欄の左の**現在色の四角**（「■ + 色名」に見せる）、入力と状態の同期、標準タブ（代表 / 色名 / テーマ / Picker）とカスタム タブを持つポップアップとピッカーの開閉、タブの行の右端の歯車ボタンと設定タブ（タブごとのチェック ボックスと、行の左端のつまみのドラッグによる並び替え）、ツールチップ、テーマの色の解決（MewUI のパレット）、`SelectedColorChanged` と `ColorApplied`（一覧・ピッカーで確定したとき）の発火、一覧のタブの構成（表示の設定と `CustomTabs` から作り直す）と並べ方（列数 0 の一覧 / 1 以上の ■ の格子）・幅の決定。
-- **`EsUtil.Feature.ColorSelector.Core` が持つもの**: 一覧のタブ構成（`ColorSelectorPresenter.CreateTabs`）、表示テキストとツールチップの整形、入力の評価（`EvaluateInput`）、適用の計画（`PlanItemSelection` / `PlanPickerRealtimeSelection`）、一覧の幅の計算（`ColorSelectorLayoutMath.ResolvePopupWidth`）、タブの表示・非表示と並び順の利用者設定（`ColorSelectorTabSettings`）と `Tag` ごとの共有（`ColorSelectorTabSettingsStore`）。
+- **`EsUtil.Feature.ColorSelector.Core` が持つもの**: 一覧のタブ構成（`ColorSelectorPresenter.CreateTabs`）、表示テキストとツールチップの整形、入力の評価（`EvaluateInput`）、適用の計画（`PlanItemSelection` / `PlanPickerRealtimeSelection`）、一覧の幅の計算（`ColorSelectorLayoutMath.ResolvePopupWidth`）、タブの表示・非表示と並び順の利用者設定（`ColorSelectorTabSettings`）と `TabSettingsGroup` ごとの共有（`ColorSelectorTabSettingsStore`）。
 - **`EsUtil.Platform.Core` が持つもの**: 受理する入力、保存値と表示の形式（`ColorTextFormat`）、色名の表、並び順、妥当性の判定。
-- **API が指定する範囲と取得・設定**: 基準の並び順（`TabOrder`）、設定タブ（歯車ボタン）の表示（`ShowSettingsTab`）、ドラッグ並べ替えの許可（`AllowTabReorder`）を API が決め、利用者はその範囲の中でだけ設定できる。 API は `TabSettings` で利用可能なタブの表示・非表示と並び順の実効設定を取得・設定できる（設定はこのコントロールの利用可能なタブへ正規化して共有設定へ書き込む）。 同じ `Tag` のコントロールでは同じプロセス内で設定を共有し、`Tag` が null の場合はインスタンス固有。 永続化しない。
+- **API が指定する範囲と取得・設定**: 基準の並び順（`TabOrder`）、設定タブ（歯車ボタン）の表示（`ShowSettingsTab`）、ドラッグ並べ替えの許可（`AllowTabReorder`）を API が決め、利用者はその範囲の中でだけ設定できる。 API は `TabSettings` で利用可能なタブの表示・非表示と並び順の実効設定を取得・設定できる（設定はこのコントロールの利用可能なタブへ正規化して共有設定へ書き込む）。 同じ `TabSettingsGroup` のコントロールでは同じプロセス内で設定を共有し、`TabSettingsGroup` が null の場合はインスタンス固有。 永続化しない。
 
 ## 4. 例外処理ポリシー
 

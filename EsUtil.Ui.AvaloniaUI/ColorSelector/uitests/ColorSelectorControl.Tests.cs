@@ -1351,17 +1351,17 @@ public class ColorSelectorControlTests
             control.CreateTabs().Select(tab => tab.Key));
     }
 
-    /// <summary>同じ <c>Tag</c> のコントロールでタブの表示・非表示と並び順を共有することを検証する。</summary>
+    /// <summary>同じ <see cref="ColorSelectorControl.TabSettingsGroup"/> のコントロールでタブの表示・非表示と並び順を共有することを検証する。</summary>
     [Fact]
-    internal void 共有_同じTagのコントロールでタブ設定を共有する()
+    internal void 共有_同じTabSettingsGroupのコントロールでタブ設定を共有する()
     {
-        var tag = "ColorSelectorTest.Share." + Guid.NewGuid();
+        var group = "ColorSelectorTest.Share." + Guid.NewGuid();
         var first = CreateControl();
-        first.Tag = tag;
+        first.TabSettingsGroup = group;
         first.ShowThemeColorTab = false;
         first.CustomTabs = [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("赤", "#FFDC2626")])];
         var second = CreateControl();
-        second.Tag = tag;
+        second.TabSettingsGroup = group;
         second.ShowThemeColorTab = false;
         second.CustomTabs = [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("赤", "#FFDC2626")])];
 
@@ -1372,17 +1372,17 @@ public class ColorSelectorControlTests
         Assert.Equal(["picker", "representative", "custom:枠線"], second.CreateTabs().Select(tab => tab.Key));
     }
 
-    /// <summary>別の <c>Tag</c> と <c>Tag</c> なし（null）のコントロールは設定を共有しないことを検証する。</summary>
+    /// <summary>別の <see cref="ColorSelectorControl.TabSettingsGroup"/> と <see cref="ColorSelectorControl.TabSettingsGroup"/> なし（null）のコントロールは設定を共有しないことを検証する。</summary>
     [Fact]
-    internal void 共有_Tagが違うコントロールとは共有せずnullはインスタンス固有にする()
+    internal void 共有_TabSettingsGroupが違うコントロールとは共有せずnullはインスタンス固有にする()
     {
-        var tag = "ColorSelectorTest.Share.A." + Guid.NewGuid();
-        var otherTag = "ColorSelectorTest.Share.B." + Guid.NewGuid();
+        var group = "ColorSelectorTest.Share.A." + Guid.NewGuid();
+        var otherGroup = "ColorSelectorTest.Share.B." + Guid.NewGuid();
         var first = CreateControl();
-        first.Tag = tag;
+        first.TabSettingsGroup = group;
         first.ShowThemeColorTab = false;
         var different = CreateControl();
-        different.Tag = otherTag;
+        different.TabSettingsGroup = otherGroup;
         different.ShowThemeColorTab = false;
         var unsharedA = CreateControl();
         unsharedA.ShowThemeColorTab = false;
@@ -1499,41 +1499,41 @@ public class ColorSelectorControlTests
         Assert.Contains(control.CreateTabs(), tab => tab.Key == "named");
     }
 
-    /// <summary>共有ストアを消去すると、同じ <c>Tag</c> のコントロールのタブ設定が既定へ戻ることを検証する。</summary>
+    /// <summary>共有ストアを消去すると、同じ <see cref="ColorSelectorControl.TabSettingsGroup"/> のコントロールのタブ設定が既定へ戻ることを検証する。</summary>
     [Fact]
     internal void 共有_共有ストアの消去で既定へ戻る()
     {
-        var tag = "ColorSelectorTest.Share.Clear." + Guid.NewGuid();
+        var group = "ColorSelectorTest.Share.Clear." + Guid.NewGuid();
         try
         {
             var control = CreateControl();
-            control.Tag = tag;
+            control.TabSettingsGroup = group;
             control.ShowThemeColorTab = false;
             control.SetTabVisible("named", false);
             Assert.DoesNotContain(control.CreateTabs(), tab => tab.Key == "named");
 
             ColorSelectorTabSettingsStore.Clear();
 
-            Assert.Same(ColorSelectorTabSettings.Empty, ColorSelectorTabSettingsStore.Get(tag));
+            Assert.Same(ColorSelectorTabSettings.Empty, ColorSelectorTabSettingsStore.Get(group));
             Assert.Contains(control.CreateTabs(), tab => tab.Key == "named");
         }
         finally
         {
-            ColorSelectorTabSettingsStore.Set(tag, ColorSelectorTabSettings.Empty);
+            ColorSelectorTabSettingsStore.Set(group, ColorSelectorTabSettings.Empty);
         }
     }
 
-    /// <summary><c>Tag</c> を別の値へ変えると、その <c>Tag</c> の共有設定へ切り替わることを検証する。</summary>
+    /// <summary><see cref="ColorSelectorControl.TabSettingsGroup"/> を別の値へ変えると、そのグループの共有設定へ切り替わることを検証する。</summary>
     [Fact]
-    internal void 共有_Tagを変えると切り替わる()
+    internal void 共有_TabSettingsGroupを変えると切り替わる()
     {
-        var tag = "ColorSelectorTest.Share.Change." + Guid.NewGuid();
+        var group = "ColorSelectorTest.Share.Change." + Guid.NewGuid();
         var control = CreateControl();
         control.ShowThemeColorTab = false;
         control.SetTabVisible("named", false);
         Assert.DoesNotContain(control.CreateTabs(), tab => tab.Key == "named");
 
-        control.Tag = tag;
+        control.TabSettingsGroup = group;
 
         Assert.Contains(control.CreateTabs(), tab => tab.Key == "named");
     }
