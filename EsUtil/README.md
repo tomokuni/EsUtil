@@ -103,6 +103,8 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | `MarqueeControl` | あり | あり（提示 + 外観） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `ThumbnailControl` | あり（配置・選択・可視範囲） | あり（提示 + 外観 + 影） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `LoupeControl` | あり | あり（提示 + 外観） | AvaloniaUI / MewUI / WinUI3 / WinForms |
+| `ZoomViewControl` | あり（状態管理・遷移計算・幾何） | なし（外観 `ZoomViewAppearance` はコアに置く） | AvaloniaUI / MewUI / WinUI3 / WinForms |
+| `SelectionOverlayControl` | あり（`EsUtil.Feature.SelectionOverlay.Core`。 設定・状態・破線の幾何・付加情報ラベルの配置） | あり（同アセンブリ。 子コントロールへ配る値とラベル配置） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `AnnotationLayerControl` / `AnnotationEditorPanel` | あり | あり（提示 + 外観） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `TextRecognitionControl` | あり（`EsUtil.Feature.TextRecognition.Core`。 認識・描画計画・選択・語） | あり（`TextRecognitionPresenter`（計画・選択）と `ITextRecognizerFactory`（エンジンの生成）。 実装は `EsUtil.Feature.TextRecognition.Engines`） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `ColorSelectorControl` | `EsUtil.Feature.ColorSelector.Core`（一覧のタブ構成・表示テキスト・適用計画・レイアウト計算。 色名・色文字列の規則は `Platform.Core` の `Palette`） | あり（同アセンブリ。`ColorSelectorPresenter` がタブ・項目・表示テキスト・適用計画を解決する） | AvaloniaUI / MewUI / WinUI3 |
@@ -125,6 +127,8 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | --- | --- |
 | Marquee | [`EsUtil.Feature.Marquee.Core`](../EsUtil/Feature.Marquee.Core/README.md)（[Core API](../EsUtil/Feature.Marquee.Core/docs/SPEC_API.md) / [Presenter API](../EsUtil/Feature.Marquee.Core/docs/SPEC_Presenter_API.md)） |
 | Loupe | [`EsUtil.Feature.Loupe.Core`](../EsUtil/Feature.Loupe.Core/README.md)（[Core API](../EsUtil/Feature.Loupe.Core/docs/SPEC_API.md) / [Presenter API](../EsUtil/Feature.Loupe.Core/docs/SPEC_Presenter_API.md)） |
+| ZoomView | [`EsUtil.Feature.ZoomView.Core`](../EsUtil/Feature.ZoomView.Core/README.md)（[API](../EsUtil/Feature.ZoomView.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.ZoomView.Core/docs/SPEC_System.md)） |
+| SelectionOverlay | [`EsUtil.Feature.SelectionOverlay.Core`](../EsUtil/Feature.SelectionOverlay.Core/README.md)（[API](../EsUtil/Feature.SelectionOverlay.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.SelectionOverlay.Core/docs/SPEC_System.md)） |
 | Thumbnail | [`EsUtil.Feature.Thumbnail.Core`](../EsUtil/Feature.Thumbnail.Core/README.md)（[Core API](../EsUtil/Feature.Thumbnail.Core/docs/SPEC_API.md) / [Presenter API](../EsUtil/Feature.Thumbnail.Core/docs/SPEC_Presenter_API.md)） |
 | Annotation | [`EsUtil.Feature.Annotation.Core`](../EsUtil/Feature.Annotation.Core/README.md)（[API](../EsUtil/Feature.Annotation.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.Annotation.Core/docs/SPEC_System.md)） |
 | ColorSelector | [`EsUtil.Feature.ColorSelector.Core`](../EsUtil/Feature.ColorSelector.Core/README.md)（[API](../EsUtil/Feature.ColorSelector.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.ColorSelector.Core/docs/SPEC_System.md)） |
@@ -137,6 +141,8 @@ UI 層は [`EsUtil.Ui.AvaloniaUI.ColorSelector`](../EsUtil.Ui.AvaloniaUI/ColorSe
 [`EsUtil.Ui.AvaloniaUI.Marquee`](../EsUtil.Ui.AvaloniaUI/Marquee/README.md) / [`EsUtil.Ui.MewUI.Marquee`](../EsUtil.Ui.MewUI/Marquee/README.md) / [`EsUtil.Ui.WinUI3.Marquee`](../EsUtil.Ui.WinUI3/Marquee/README.md) / [`EsUtil.Ui.WinForms.Marquee`](../EsUtil.Ui.WinForms/Marquee/README.md) /
 [`EsUtil.Ui.AvaloniaUI.Loupe`](../EsUtil.Ui.AvaloniaUI/Loupe/README.md) / [`EsUtil.Ui.MewUI.Loupe`](../EsUtil.Ui.MewUI/Loupe/README.md) / [`EsUtil.Ui.WinUI3.Loupe`](../EsUtil.Ui.WinUI3/Loupe/README.md) / [`EsUtil.Ui.WinForms.Loupe`](../EsUtil.Ui.WinForms/Loupe/README.md) /
 [`EsUtil.Ui.AvaloniaUI.Thumbnail`](../EsUtil.Ui.AvaloniaUI/Thumbnail/README.md) / [`EsUtil.Ui.MewUI.Thumbnail`](../EsUtil.Ui.MewUI/Thumbnail/README.md) / [`EsUtil.Ui.WinUI3.Thumbnail`](../EsUtil.Ui.WinUI3/Thumbnail/README.md) / [`EsUtil.Ui.WinForms.Thumbnail`](../EsUtil.Ui.WinForms/Thumbnail/README.md) /
+[`EsUtil.Ui.AvaloniaUI.ZoomView`](../EsUtil.Ui.AvaloniaUI/ZoomView/README.md) / [`EsUtil.Ui.MewUI.ZoomView`](../EsUtil.Ui.MewUI/ZoomView/README.md) / [`EsUtil.Ui.WinUI3.ZoomView`](../EsUtil.Ui.WinUI3/ZoomView/README.md) / [`EsUtil.Ui.WinForms.ZoomView`](../EsUtil.Ui.WinForms/ZoomView/README.md) /
+[`EsUtil.Ui.AvaloniaUI.SelectionOverlay`](../EsUtil.Ui.AvaloniaUI/SelectionOverlay/README.md) / [`EsUtil.Ui.MewUI.SelectionOverlay`](../EsUtil.Ui.MewUI/SelectionOverlay/README.md) / [`EsUtil.Ui.WinUI3.SelectionOverlay`](../EsUtil.Ui.WinUI3/SelectionOverlay/README.md) / [`EsUtil.Ui.WinForms.SelectionOverlay`](../EsUtil.Ui.WinForms/SelectionOverlay/README.md) /
 [`EsUtil.Ui.AvaloniaUI.TextRecognition`](../EsUtil.Ui.AvaloniaUI/TextRecognition/README.md) / [`EsUtil.Ui.MewUI.TextRecognition`](../EsUtil.Ui.MewUI/TextRecognition/README.md) / [`EsUtil.Ui.WinUI3.TextRecognition`](../EsUtil.Ui.WinUI3/TextRecognition/README.md) / [`EsUtil.Ui.WinForms.TextRecognition`](../EsUtil.Ui.WinForms/TextRecognition/README.md)（文字認識（OCR）の結果の重ね表示）
 [`EsUtil.Ui.AvaloniaUI.StyledText`](../EsUtil.Ui.AvaloniaUI/StyledText/README.md) / [`EsUtil.Ui.MewUI.StyledText`](../EsUtil.Ui.MewUI/StyledText/README.md) / [`EsUtil.Ui.WinUI3.StyledText`](../EsUtil.Ui.WinUI3/StyledText/README.md) / [`EsUtil.Ui.WinForms.StyledText`](../EsUtil.Ui.WinForms/StyledText/README.md) / [`EsUtil.Ui.AvaloniaUI.Annotation`](../EsUtil.Ui.AvaloniaUI/Annotation/README.md) / [`EsUtil.Ui.MewUI.Annotation`](../EsUtil.Ui.MewUI/Annotation/README.md) / [`EsUtil.Ui.WinUI3.Annotation`](../EsUtil.Ui.WinUI3/Annotation/README.md) / [`EsUtil.Ui.WinForms.Annotation`](../EsUtil.Ui.WinForms/Annotation/README.md)、
 共通基盤は [`EsUtil.Platform.Core`](../EsUtil/Platform.Core/README.md) / [`EsUtil.Platform.Core.Windows`](../EsUtil/Platform.Core.Windows/README.md) を参照してください。
@@ -167,6 +173,8 @@ UI 層は [`EsUtil.Ui.AvaloniaUI.ColorSelector`](../EsUtil.Ui.AvaloniaUI/ColorSe
 | `MarqueeControl` | `MarqueeSession` / `MarqueeState`（対話の進行・選択矩形・スナップショット） | ポインター キャプチャ・カーソルの実体・再描画の予約（入力機構と描画資源のため） |
 | `ThumbnailControl` | 選択（`ThumbnailSelection`）・配置と可視範囲（`ThumbnailLayout`）・外観 | ホバー中の項目（ポインターの位置そのもの）・スクロール位置（スクロール バーの機構） |
 | `LoupeControl` | 拡大中心・倍率・種類・余白（`LoupeCore` / `LoupeOptions`）・外観 | 描画面・表示用の射影（ホストが渡す画像と描画資源） |
+| `ZoomViewControl` | ズーム率・Fit 状態・オフセット・外観・スクロールバー（`ZoomViewSession`） | ポインター キャプチャ・DPI の実効倍率・描画面（入力機構と描画資源） |
+| `SelectionOverlayControl` | 設定・モードから導出する状態・選択矩形・ハイライト矩形・ルーペ中心（`SelectionOverlayOptions` / `SelectionOverlayChildValues` / 内包する `MarqueeControl` / `LoupeControl`） | 内包コントロールの生成と重なり順・描画先・DPI スケーリング（入力機構と描画資源） |
 | `AnnotationLayerControl` / `AnnotationEditorPanel` | 文書・選択・変更履歴・本文の編集状態・既定値（`AnnotationEditSession`）・外観 | ポインター キャプチャ・ドラッグ中フラグ・IME の変換中文字列・キャレット点滅タイマー |
 | `TextRecognitionControl` | 描画計画・外観・選択の範囲・語の判定（`TextRecognitionPresenter` / `TextRecognitionTextMap`）・認識（`TextRecognitionCore`） | エンジンの生成（`ITextRecognizerFactory` の実装を渡す）・文字の実寸の測定（`ITextRecognitionTextMeasurer`）・ポインター キャプチャ・ドラッグ中フラグ・押した位置の追跡 |
 | `ColorSelectorControl` | 選択中の色・直近に使ったタブ（分類タブ・カラーピッカーのタブ） | 一覧の開閉・入力途中のテキスト（コントロール化を前提とした処理と入力機構） |

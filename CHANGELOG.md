@@ -19,6 +19,9 @@
 
 ### 追加
 
+- **ズーム・パン可能な画像表示ビューポートの機能（`ZoomView`）を追加しました**。 `EsUtil.Feature.ZoomView.Core`（状態管理・段階ズームとホイール ズーム・パン・スクロールバーの幾何・外観）と、4 UI の `EsUtil.Ui.<UI>.ZoomView`（`ZoomViewControl`）です。 画像の Fit 表示・⊖⊕ の段階ズーム・Ctrl+ホイールのズーム・ドラッグ／ホイールのパン・オーバーレイ スクロールバーを提供し、実効ズーム率と可否を `ZoomChanged` で通知します。
+- **領域選択の複合コントロール（選択矩形 + 暗転マスク + ルーペ）を追加しました**。 `EsUtil.Feature.SelectionOverlay.Core`（設定・モードから導出する状態・ルーペ画像上の選択矩形の破線の幾何・付加情報ラベルの配置）と、4 UI の `EsUtil.Ui.<UI>.SelectionOverlay`（`SelectionOverlayControl`）です。 選択矩形のドラッグ選択・ポインター位置の拡大（ルーペ）・選択範囲のルーペ画像への破線描画・暗転マスク・ハイライト・モード切替・操作／情報ラベルを提供します。
+- **モード設定に従う全角・半角・かな変換エンジンを `EsUtil.Feature.ZenHan.Core` に追加しました**。 `ZenHanConversionOptions`（カテゴリ別の変換方向と置換ルール）、`ZenHanConversionEngine`（正規化・変換ペアの適用・連続スペースの整形・置換ルールの適用）、変換モードの列挙型（`ZenHanConversionMode` / `ZenHanKanaConversionMode` / `ZenHanPunctuationMode` / `ZenHanYenConversionMode` / `ZenHanSpecialConversionMode`）、`ZenHanReplacementRule` です。 アプリの設定モデルから変換方向を写して使えます。
 - **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
 - **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
 - **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
@@ -73,9 +76,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **`EsUtil.Platform.Core` に画像の切り出しと保存形式の共通 API を追加しました**。 `EsImageDrawMath.ClipToImage`（切り出し矩形を画像の内側へ切り詰め、対応する描画先の矩形を求める）と `EsImageDrawMath.IsSameSize`（表示用の射影と拡大元の寸法比較）を追加し、3 UI のルーペに重複していた `ClipToImage` と射影の寸法判定を一本化しました。 `EsImageMagnifierSampler`（拡大画像を最近傍で切り出す画素計算）を WinUI 3 版ルーペの内部から移しました。 `EsPointJsonConverter` / `EsRectJsonConverter` / `DrawingColorJsonConverter` を `EsRectIntJsonConverter` と同じ保存形式の公開型として追加しました（注釈の内部クラスから移行）。
 - **`EsUtil.Ui.MewUI.Interop` に描画・画像結び付けの共通ヘルパーを追加しました**。 `Imaging.MewFill`（矩形・角丸矩形の塗り）、`Imaging.MewText`（レイアウトをキャッシュする 1 行の文字描画）、`Imaging.ImageBinding`（公開型に変更し、切り出し矩形を描画先へ描く `Draw` と表示用の射影の判定を追加）を追加し、MewUI の Loupe / Marquee / Thumbnail の `Internal/` に重複していたコピーを削除しました。
 - **`EsUtil.Ui.WinUI3.Interop` に画面座標の変換を追加しました**。 `Coord.ScreenConverter`（コントロール ローカルの DIP ↔ 画面物理ピクセル）と `Coord.XamlRootInterop`（`XamlRoot` / ウィンドウ ID からウィンドウ ハンドルを解決する）を追加し、Marquee の内部ヘルパーを移しました（ColorSelector と `OverlayWindowPlacer` も同じ解決処理を使います）。
@@ -151,9 +151,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **付加情報の描画手段を 4 UI で同じ形にしました**。 `MarqueeRenderedEventArgs` に `AddRect(x, y, width, height, argb)` と `AddText(x, y, text, fontSize, argb)`、`LoupeRenderedEventArgs` に `AddRect(...)` を追加しました（AvaloniaUI / MewUI / WinUI 3 / WinForms）。 ホストは描画 API の型を書かずに付加情報（操作ラベル・情報ラベルの背景と文字、選択矩形の破線）を追加でき、UI ごとに描画コードを書き分けません（WinUI 3 だけが `AddRect` を持つ状態を解消）。
 - **色を `0xAARRGGBB` の 32 ビット値へ変換する `ToPackedArgb()` を追加しました**（`EsUtil.Platform.Core.Imaging.DrawingColorExtensions` と、各 UI の `Interop` の `ColorInterop`）。 UI の描画 API とイベント引数が受け取る形式への変換を 1 か所に集約し、各コントロールがビット演算を書き写さないようにしました（基底の `Color.ToArgb()` は `int` を返すため、名前を分けています）。
 - **WinForms の `ThumbnailControl` に `ScrollChanged` を追加しました**。 他の UI 版と同じ名前で表示位置の変化を通知します（基底の `ScrollableControl.Scroll` とは別名で、ホストが UI ごとに購読先を書き分けずに済みます）。
@@ -178,9 +175,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **WinForms の `MarqueeControl` に `IsPointerOver` を追加しました**。 他の UI 版がフレームワーク（`IsPointerOver` / `IsMouseOver`）で持つ「ポインターが上にあるか」を WinForms でも公開し、ホストの判定を 4 UI で同じ形にしました。
 - **MewUI と WinUI 3 の `Interop` に `ColorInterop` を追加しました**（コア色型 `System.Drawing.Color` ↔ UI の色型）。 色の変換が幾何の変換（`EsGeometryInterop`）に混ざっていたため、概念ごとの所有者へ分けました（AvaloniaUI の `ColorInterop` と同じ形）。
 
@@ -206,9 +200,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **文字認識の認識率を上げる前処理を実測にもとづいて強化しました**。
@@ -273,9 +264,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **しっぽの辺へ `BubbleEdge.Auto` を追加し、新規作成時の既定を自動にしました**（`AnnotationDefaults.TailEdgeDefault` / `AnnotationDraftDefaults` / `AnnotationDraftDefaultsFactory`）。 自動は**先端のある方向の辺**（本体の中心から見た先端の向きを幅・高さで正規化して比べる）を選び、付け根は先端を辺へ射影した位置に置きます（`BaseOffset` は使いません）。 外観パネルの選択肢は「自動 / 上 / 右 / 下 / 左」になりました（`AnnotationBubbleEdgeCatalog.ToEdge` / `ToIndex`。 保存値の数値は互換のため変えていません）。
@@ -369,9 +357,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **`ColumnPackingPanel.LayoutResultChanged` イベントを追加しました**（AvaloniaUI / MewUI / WinUI 3）。 レイアウト結果（使用幅・最小高さ・列数・列の区切り）が変わったことをホストへ知らせます。 列の上限・間隔・配置の方法を変えるとサイズを変えずに再レイアウトされるため、イベントが無いと状態を出すホストは古い値を出し続けます。
@@ -528,9 +513,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **ColorSelector の入力欄を「■ + 色名」で表示するようにしました**（AvaloniaUI / MewUI / WinUI 3 の 3 UI）。 現在色の四角を入力欄の左に重ね、文字はその右から始めます（標準の入力欄は文字しか出せないため、四角を重ねて表します）。 無効な入力の間は四角を隠します。
@@ -557,9 +539,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **一覧のタブ**は「カスタム → テーマカラー → 色名 → ColorPicker」の順です（`ShowCustomTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` で表示を選べます）。
@@ -570,9 +549,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **ColorSelector に表示とタブの構成を選ぶ設定を追加しました**（AvaloniaUI / MewUI / WinUI 3 の 3 UI で共通）。
@@ -609,9 +585,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **Windows.Graphics.Capture の撮影で、カーソルを含めるかと枠を消すかを設定できるようになりました**（Windows 10 バージョン 2004（ビルド 19041）以降 / Windows 11（ビルド 22000）以降。 判定は `WindowsGraphicsCaptureSupport.IsCursorCaptureSupported` / `IsBorderControlSupported`）。 これらの API は**パッケージの射影（17763）にメンバーが無い**ため、内部インターフェース（`IGraphicsCaptureSession2` / `IGraphicsCaptureSession3`）を COM の IID で問い合わせて設定します。 **パッケージの対象フレームワークは 17763 のまま**で、利用側のプロジェクトも上げる必要はありません。
@@ -668,9 +641,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **Windows.Graphics.Capture で撮影できるようにしました**（`CaptureMethod` で GDI と切り替え。 既定は GDI。 使えない環境は自動で GDI へ退避し、`WindowsGraphicsCaptureSupport` が実行中の環境で使えるかを返します。 カーソル制御は 1903 以降、枠の制御は Windows 11 以降でのみ有効です）。
@@ -706,9 +676,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **`WindowsAppRuntimeBootstrap.IsRequiredVersionSpecified`**: アプリが `RequiredVersion` を指定したかを返します。 **未指定は本アセンブリの下限へフォールバック**するため、アプリはこれで検出して `[WRN]` を記録できます（ライブラリはロガーを持たないため、記録はアプリが行います）。
@@ -733,9 +700,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **`EsUtil.Platform.Core` に OS 機能を追加しました**（いずれも Windows 専用。 本リポジトリ内に利用者が居ない機能も、利用側のアプリで必要になるため公開します）。
@@ -768,9 +732,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **`EsUtil.Ui.WinUI3.Interop` に `Bootstrapping.WindowsAppRuntimeBootstrap` を追加しました**。 Windows App Runtime が無い PC でも起動できるよう、Bootstrapper API（`MddBootstrapInitialize2`）で初期化し、見つからない場合は公式インストーラーを取得して黙って導入します。 導入の方法は `WindowsAppRuntimeBootstrapOptions.InstallMode`（`Download`（既定）/ `BootstrapUi` / `None`）で選べます。 初期化に使う版は参照している `Microsoft.WindowsAppSDK` のパッケージが決めます（ライブラリ側に版を書きません）。 自己完結の配置と MSIX では初期化しません。
@@ -823,9 +784,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **`ColorSelector` に `SelectedThemeColor` と `ThemeColorKeys` を追加しました**（AvaloniaUI / MewUI / WinUI 3）。 一覧で選んだテーマの色を**識別子（例: `背景`）で保持**し、`SelectedColor` をそのときのテーマの色へ解決し直します。 明暗の切替・アクセント色の変更に追随し、入力欄には `テーマ: 背景` と表示します（色名・カラーコードを選ぶと `null` に戻ります）。 利用側は本値を保存すればテーマに追随します（**利用側のアプリでも同じ公開 API で指定できます**。 `ThemeColorKeys` が設定できる識別子の一覧です）。
@@ -865,9 +823,6 @@
 
 ### 追加
 
-- **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
-- **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
-- **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
 - **利用できないエンジンを理由つきで Information へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
 - **`EsUtil.Platform.Core.Imaging.EsImageFile` を追加しました**。 画像ファイルを 1 回だけ読み込み、寸法の取得（`GetSize`）と復号（`Decode`）を同じ内容から行います（パスの読み込みの単一所有者）。

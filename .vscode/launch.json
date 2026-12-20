@@ -349,6 +349,94 @@
             "preLaunchTask": "ビルド（WinForms / Thumbnail）",
             "program": "${workspaceFolder}/EsUtil.Ui.WinForms/Thumbnail/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.Thumbnail.Sample.exe",
             "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/Thumbnail/sample"
+        },
+        {
+            "name": "AvaloniaUI / ZoomView",
+            "presentation": { "group": "AvaloniaUI", "order": 8 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（AvaloniaUI / ZoomView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ZoomView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.ZoomView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ZoomView/sample"
+        },
+        {
+            "name": "MewUI / ZoomView",
+            "presentation": { "group": "MewUI", "order": 8 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（MewUI / ZoomView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/ZoomView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.ZoomView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/ZoomView/sample"
+        },
+        {
+            "name": "WinUI3 / ZoomView",
+            "presentation": { "group": "WinUI3", "order": 8 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinUI3 / ZoomView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/ZoomView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.ZoomView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/ZoomView/sample"
+        },
+        {
+            "name": "WinForms / ZoomView",
+            "presentation": { "group": "WinForms", "order": 8 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinForms / ZoomView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/ZoomView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.ZoomView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/ZoomView/sample"
+        },
+        {
+            "name": "AvaloniaUI / SelectionOverlay",
+            "presentation": { "group": "AvaloniaUI", "order": 9 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（AvaloniaUI / SelectionOverlay）",
+            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/SelectionOverlay/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.SelectionOverlay.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/SelectionOverlay/sample"
+        },
+        {
+            "name": "MewUI / SelectionOverlay",
+            "presentation": { "group": "MewUI", "order": 9 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（MewUI / SelectionOverlay）",
+            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/SelectionOverlay/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.SelectionOverlay.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/SelectionOverlay/sample"
+        },
+        {
+            "name": "WinUI3 / SelectionOverlay",
+            "presentation": { "group": "WinUI3", "order": 9 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinUI3 / SelectionOverlay）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/SelectionOverlay/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.SelectionOverlay.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/SelectionOverlay/sample"
+        },
+        {
+            "name": "WinForms / SelectionOverlay",
+            "presentation": { "group": "WinForms", "order": 9 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinForms / SelectionOverlay）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/SelectionOverlay/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.SelectionOverlay.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/SelectionOverlay/sample"
         }
     ]
 }

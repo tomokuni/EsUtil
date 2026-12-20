@@ -90,6 +90,10 @@ graph LR
 | `EsUtil/Platform.Core/src/Native/Win/WinRecycleBin.cs` | ごみ箱への移動（`SHFileOperationW`。 シェルの確認・進行・エラーのダイアログを出さない） |
 | `EsUtil/Platform.Core/src/Native/Win/WinKnownFolder.cs` | 既知フォルダのパス取得（`SHGetKnownFolderPath`。 `Downloads` / `OneDrive` の名前解決） |
 | `EsUtil/Platform.Core/src/Native/Win/WinFileDialog.cs` | 既定のフォルダを指定できるファイルを開くダイアログ（`IFileOpenDialog` の CsWin32 生成の COM 構造体を使う） |
+| `EsUtil/Platform.Core/src/Native/Win/WinTaskbar.cs` | タスク バー（プライマリ・セカンダリ）の検索と表示・非表示（撮影の間に隠し、アクティブ化せずに戻す） |
+| `EsUtil/Platform.Core/src/Native/Win/WinWindowDpi.cs` | ウィンドウの DPI と表示倍率の照会（`GetDpiForWindow`） |
+| `EsUtil/Platform.Core/src/Native/Win/WinWindowDrag.cs` | 枠なしウィンドウのドラッグ開始（`ReleaseCapture` と `WM_NCLBUTTONDOWN`。 ヒットテストの定数も持つ） |
+| `EsUtil/Platform.Core/src/Native/Win/WinClipboardChangeDetector.cs` | クリップボードのシーケンス番号による変更検出（UI フレームワーク・タイマーに依存しない） |
 | `EsUtil/Platform.Core/src/Native/Win/WinVirtualKey.cs` | `EsKey` → Win32 仮想キーコードの変換表（`RegisterHotKey` に渡す値。 対応表に無いキーは 0） |
 | `EsUtil/Platform.Core/src/Native/ElementFinderResults.cs` | 要素検出の結果（`readonly record struct`） |
 | `EsUtil/Platform.Core/src/NativeMethods.txt` / `NativeMethods.json` | **CsWin32 が生成する Win32 API・定数の唯一の一覧**と、その設定（**宣言を手で書かない**。 `allowMarshaling: false` で COM を構造体として生成する） |
@@ -125,6 +129,9 @@ graph LR
 | `EsUtil/Platform.Core/src/Input/HotKeyParser.cs` | ホットキーの文字列（`"Ctrl + Shift + Q"`）の解釈（修飾キー 1 つ以上・キー名は `EnumCanonical` で解決） |
 | `EsUtil/Platform.Core/src/Input/DoubleClickTracker.cs` | 続けて押された位置と時刻からダブルクリックを判定する（500 ms・4 DIP。 クリック回数を返さない UI が同じ規則を書き写さない） |
 | `EsUtil/Platform.Core/src/Window/EsWindowPlacementMath.cs` | ウィンドウ配置の規則と換算（復元可否・はみ出しの補正・枠の差し引き・DIP ⇔ 画面物理ピクセル）。 **OS を呼ばない** |
+| `EsUtil/Platform.Core/src/Window/MonitorScalingMath.cs` | モニターの表示倍率の解決（矩形の中心を含むモニターの倍率。 **OS を呼ばない**） |
+| `EsUtil/Platform.Core/src/Imaging/ImageColorMath.cs` | 画像の平均色と暗転色のアルファ合成（**OS を呼ばない**） |
+| `EsUtil/Platform.Core/src/Svg/SvgIconFile.cs` | SVG の図形から複数サイズの ICO を組み立てる（画素は `SvgPathRasterizer`、PNG の符号化は `EsImageCodec.Encode`） |
 | `EsUtil/Platform.Core/src/Native/Win/WinVirtualScreen.cs` | 全モニターを包含する仮想スクリーンの矩形と、モニターごとの矩形の照会（`GetSystemMetrics` / `EnumDisplayMonitors`。 ウィンドウ表示前でも安全） |
 | `EsUtil/Platform.Core/src/Capture/VirtualScreenComposition.cs` | モニター単位に撮影した画像を仮想スクリーン 1 枚へ合成する（撮影の実装を問わない。 **OS を呼ばない**） |
 | `EsUtil/Platform.Core/src/Geometry/EsRectInt.cs` | UI フレームワーク非依存の整数矩形（`EsRect` の整数版。 `Contains` / `Intersects` / `Intersect` / `Union` / `Center` / `FromEsRect`） |

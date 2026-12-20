@@ -106,15 +106,16 @@
            Code="DEP0002"
            Text="依存関係違反: EsUtil.Platform.Core.Windows は EsUtil.Platform.Core だけを参照できます（違反: @(_SeBad2->'%(Name)', ', ')）。 規則は .github/依存関係.md §3。" />
 
-    <!-- R3: 機能アセンブリは EsUtil.Platform.Core と、再利用可能な文字の計算層（EsUtil.Feature.StyledText.Core）だけを参照する。
+    <!-- R3: 機能アセンブリは EsUtil.Platform.Core・再利用可能な文字の計算層（EsUtil.Feature.StyledText.Core）・
+         構成部品として内包する別機能の機能アセンブリ（EsUtil.Feature.Marquee.Core / EsUtil.Feature.Loupe.Core）だけを参照する。
          文字認識のコアはエンジンの **実装** を参照しない（生成は EsUtil.Feature.TextRecognition.Engines が持つ）。 -->
     <ItemGroup Condition="'$(_SeIsTestOrSample)' != 'true' And '$(_SeIsFeatureCore)' == 'true'">
       <_SeBad3 Include="@(_SeRef)"
-               Exclude="@(_SeRef->WithMetadataValue('Name', 'EsUtil.Platform.Core'));@(_SeRef->WithMetadataValue('Name', 'EsUtil.Feature.StyledText.Core'))" />
+               Exclude="@(_SeRef->WithMetadataValue('Name', 'EsUtil.Platform.Core'));@(_SeRef->WithMetadataValue('Name', 'EsUtil.Feature.StyledText.Core'));@(_SeRef->WithMetadataValue('Name', 'EsUtil.Feature.Marquee.Core'));@(_SeRef->WithMetadataValue('Name', 'EsUtil.Feature.Loupe.Core'))" />
     </ItemGroup>
     <Error Condition="'@(_SeBad3)' != ''"
            Code="DEP0003"
-           Text="依存関係違反: 機能アセンブリ（EsUtil.Feature.*.Core）は EsUtil.Platform.Core と EsUtil.Feature.StyledText.Core だけを参照できます（違反: @(_SeBad3->'%(Name)', ', ')）。 規則は .github/依存関係.md §3。" />
+           Text="依存関係違反: 機能アセンブリ（EsUtil.Feature.*.Core）は EsUtil.Platform.Core・EsUtil.Feature.StyledText.Core・構成部品の機能アセンブリ（EsUtil.Feature.Marquee.Core / EsUtil.Feature.Loupe.Core）だけを参照できます（違反: @(_SeBad3->'%(Name)', ', ')）。 規則は .github/依存関係.md §3。" />
 
     <!-- R3b: 文字認識のエンジンの実装（EsUtil.Feature.TextRecognition.Engines）は、共通基盤・文字認識のコア・
          エンジンの実装（OneOcr / RapidOcr）だけを参照する（エンジンの生成を単一所有するため）。 -->

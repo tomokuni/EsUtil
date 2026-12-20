@@ -279,6 +279,62 @@
     },
 
     {
+      "label": "ビルド（AvaloniaUI / ZoomView）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.AvaloniaUI/ZoomView/sample/EsUtil.Ui.AvaloniaUI.ZoomView.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（MewUI / ZoomView）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.MewUI/ZoomView/sample/EsUtil.Ui.MewUI.ZoomView.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（WinUI3 / ZoomView）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.WinUI3/ZoomView/sample/EsUtil.Ui.WinUI3.ZoomView.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（WinForms / ZoomView）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.WinForms/ZoomView/sample/EsUtil.Ui.WinForms.ZoomView.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（AvaloniaUI / SelectionOverlay）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.AvaloniaUI/SelectionOverlay/sample/EsUtil.Ui.AvaloniaUI.SelectionOverlay.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（MewUI / SelectionOverlay）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.MewUI/SelectionOverlay/sample/EsUtil.Ui.MewUI.SelectionOverlay.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（WinUI3 / SelectionOverlay）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.WinUI3/SelectionOverlay/sample/EsUtil.Ui.WinUI3.SelectionOverlay.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（WinForms / SelectionOverlay）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.WinForms/SelectionOverlay/sample/EsUtil.Ui.WinForms.SelectionOverlay.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
+    },
+    {
       "label": "テスト実行（全プロジェクト）",
       "type": "shell",
       "command": "dotnet test --solution EsUtil/EsUtil.slnx -c Debug --no-build --filter-not-trait \"Category=UI\"",

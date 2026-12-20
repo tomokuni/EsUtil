@@ -46,4 +46,14 @@
     <Project Path="Interop/src/EsUtil.Ui.WinUI3.Interop.csproj" />
     <Project Path="Interop/tests/EsUtil.Ui.WinUI3.Interop.Tests.csproj" />
   </Folder>
+  <Folder Name="/SelectionOverlay/">
+    <Project Path="SelectionOverlay/sample/EsUtil.Ui.WinUI3.SelectionOverlay.Sample.csproj" />
+    <Project Path="SelectionOverlay/src/EsUtil.Ui.WinUI3.SelectionOverlay.csproj" />
+    <Project Path="SelectionOverlay/tests/EsUtil.Ui.WinUI3.SelectionOverlay.Tests.csproj" />
+  </Folder>
+  <Folder Name="/ZoomView/">
+    <Project Path="ZoomView/sample/EsUtil.Ui.WinUI3.ZoomView.Sample.csproj" />
+    <Project Path="ZoomView/src/EsUtil.Ui.WinUI3.ZoomView.csproj" />
+    <Project Path="ZoomView/tests/EsUtil.Ui.WinUI3.ZoomView.Tests.csproj" />
+  </Folder>
 </Solution>

@@ -79,6 +79,13 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
   - [2.71 `Native.Win.WinRecycleBin`（static class）](#271-nativewinwinrecyclebinstatic-class)
   - [2.72 `Native.Win.WinKnownFolder`（static class）](#272-nativewinwinknownfolderstatic-class)
   - [2.73 `Native.Win.WinFileDialog`（static class）](#273-nativewinwinfiledialogstatic-class)
+  - [2.74 `Native.Win.WinTaskbar`（static class）](#274-nativewinwintaskbarstatic-class)
+  - [2.75 `Native.Win.WinWindowDpi`（static class）](#275-nativewinwinwindowdpistatic-class)
+  - [2.76 `Native.Win.WinWindowDrag`（static class）](#276-nativewinwinwindowdragstatic-class)
+  - [2.77 `Native.Win.WinClipboardChangeDetector`（sealed class）](#277-nativewinwinclipboardchangedetectorsealed-class)
+  - [2.78 `Imaging.ImageColorMath`（static class）](#278-imagingimagecolormathstatic-class)
+  - [2.79 `Window.MonitorScalingMath`（static class）](#279-windowmonitorscalingmathstatic-class)
+  - [2.80 `Svg.SvgIconFile`（static class）](#280-svgsvgiconfilestatic-class)
 - [3. 使用例](#3-使用例)
   - [3.1 幾何と座標変換](#31-幾何と座標変換)
   - [3.2 OS サービスの注入（上位のアプリ）](#32-os-サービスの注入上位のアプリ)
@@ -1045,6 +1052,7 @@ SVG アイコンの**読み込み元**を表し、解析結果を共有します
 | `Decode(ReadOnlySpan<byte>, int, Span<byte>)` | 呼び出し側の領域へ直接書く（画素を複製しない） | はい |
 | `ReadSize(ReadOnlySpan<byte>, int)` | 画素を読まずに寸法だけを返す（確保の前に使う） | はい |
 | `Save(ReadOnlySpan<byte>, EsSizeInt, [int stride,] string, EsImageSaveOptions)` | ファイルへ保存する（拡張子が形式を決める） | はい |
+| `Encode(ReadOnlySpan<byte>, EsSizeInt, EsImageFileFormat)` | 画素を指定形式の画像バイト列へ符号化する（ファイルへは書かない。 ICO に同封する PNG などに使う。 既定は PNG） | はい |
 | `Resize(ReadOnlySpan<byte>, EsSizeInt, int, int, EsImageScalingMode)` | 縮小した画素と寸法を返す（拡大は未サポート。 方法は `EsImageScalingMode` が選ぶ） | はい |
 | `ReduceColors(ReadOnlySpan<byte>, EsSizeInt, int, int, EsDitherMode)` | 指定の色数へ減色した画素を返す（保存と同じパレット） | はい |
 
@@ -1092,9 +1100,9 @@ SVG アイコンの**読み込み元**を表し、解析結果を共有します
 | --- | --- |
 | 換算 | `ToPhysicalPixelPoint(EsPoint, double)` / `ToPhysicalPixelSize(EsSize, double)` / `ToPhysicalLength(double, double)` / `ToDipPoint(EsPointInt, double)` / `ToDipLength(int, double)` |
 | 枠の差し引き | `ToClientLength(double outerDip, int framePixels, double scale)` / `ToClientLength(int outerPixels, int framePixels, double scale)` / `ToOuterPhysicalLength(double clientDip, int framePixels, double scale)` |
-| 復元の規則 | `MinimumVisibleSize`（64） / `IsUsable(EsRectInt?)` / `CanRestore(EsRectInt?, EsRectInt)` / `ToRestorableState(EsWindowState)` / `ClampToVisibleArea(EsRectInt, EsRectInt)` |
+| 復元の規則 | `MinimumVisibleSize`（64） / `IsUsable(EsRectInt?)` / `CanRestore(EsRectInt?, EsRectInt)` / `ToRestorableState(EsWindowState)` / `ClampToVisibleArea(EsRectInt, EsRectInt)` / `ClampToVisibleAreaOrOrigin(EsPoint, EsSize, EsRect)` |
 
-**復元しない 3 つの場合**: 幅・高さが 0 以下（壊れた設定）／表示領域との重なりが 64 ピクセル未満（画面外で起動して操作できない）／保存値が最小化（見えないまま起動する）。 仮想スクリーンの照会は `Native.Win.WinVirtualScreen` が担います（本型は OS を呼びません）。
+**復元しない 3 つの場合**: 幅・高さが 0 以下（壊れた設定）／表示領域との重なりが 64 ピクセル未満（画面外で起動して操作できない）／保存値が最小化（見えないまま起動する）。 仮想スクリーンの照会は `Native.Win.WinVirtualScreen` が担います（本型は OS を呼びません）。 2 つの補正は規則が異なります: `ClampToVisibleArea` は常に表示領域の内側へ収め（はみ出し分を詰める）、`ClampToVisibleAreaOrOrigin` は**少しでも重なれば**はみ出し分だけを詰め、**まったく重ならなければ**原点（0, 0）へ戻します。
 
 ### 2.48 `Geometry.EsRectIntJsonConverter`（sealed class : `JsonConverter<EsRectInt>`）
 
@@ -1407,6 +1415,81 @@ Windows の既知フォルダのパスを `SHGetKnownFolderPath` で取得しま
 - **オーナー ウィンドウを指定します**（デスクトップ アプリでは指定しないとダイアログが出ません）。 `initialFolder` が存在しない場合は無視します。
 - `title` / `filterName` / `filterPattern` が null の場合は `ArgumentNullException` を送出します。 ダイアログを表示できなかった場合は OS の HRESULT から作った `COMException` を送出します。
 - **COM の相互運用は CsWin32 が生成した構造体を使います**（`[ComImport]` / RCW を使わない。 Native AOT でも安全）。
+
+### 2.74 `Native.Win.WinTaskbar`（static class）
+
+タスク バー（プライマリの `Shell_TrayWnd` とセカンダリの `Shell_SecondaryTrayWnd`）の検索と表示の切り替えを単一所有します（画面撮影の間にタスク バーを隠す用途）。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `FindAll` | `static unsafe IReadOnlyList<EsPlatformHandle> FindAll()` | 存在するタスク バーのウィンドウ ハンドルを列挙する（プライマリの次にセカンダリを順に並べる） |
+| `HideAll` | `static IReadOnlyList<EsPlatformHandle> HideAll()` | すべてのタスク バーを隠し、実際に隠した（呼び出し前に表示されていた）ハンドルを返す |
+| `ShowAll` | `static void ShowAll(IEnumerable<EsPlatformHandle> handles)` | 指定したタスク バーをアクティブ化せずに（`SW_SHOWNOACTIVATE`）表示へ戻す |
+
+`ShowAll` の `handles` が null の場合は `ArgumentNullException` を送出します。
+
+### 2.75 `Native.Win.WinWindowDpi`（static class）
+
+ウィンドウの DPI（`GetDpiForWindow`）の照会を単一所有します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `StandardDpi` | `const uint StandardDpi = 96` | 基準の DPI（表示倍率 100%） |
+| `GetDpi` | `static uint GetDpi(EsPlatformHandle handle)` | ウィンドウの DPI を返す（OS が取得できない場合は 96） |
+| `GetScaling` | `static double GetScaling(EsPlatformHandle handle)` | ウィンドウの表示倍率（DPI ÷ 96）を返す |
+
+### 2.76 `Native.Win.WinWindowDrag`（static class）
+
+枠を持たないウィンドウの移動・サイズ変更を OS のドラッグ ループへ委ねる操作（`ReleaseCapture` と `WM_NCLBUTTONDOWN` の送信）を単一所有します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `HtClient` / `HtCaption` / `HtLeft` / `HtRight` / `HtTop` / `HtTopLeft` / `HtTopRight` / `HtBottom` / `HtBottomLeft` / `HtBottomRight` | `const int` | ヒットテストの結果（`HTCLIENT` / `HTCAPTION` / `HTLEFT` などの Win32 の値） |
+| `BeginDrag` | `static void BeginDrag(EsPlatformHandle handle, int hitTest)` | ポインターのキャプチャを解放し、指定したヒットテスト結果で移動またはサイズ変更のドラッグを開始する |
+
+### 2.77 `Native.Win.WinClipboardChangeDetector`（sealed class）
+
+クリップボードのシーケンス番号を監視し、内容の変更を検出します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `RecommendedPollIntervalMilliseconds` | `const int RecommendedPollIntervalMilliseconds = 250` | 推奨するポーリング間隔（ミリ秒） |
+| `HasChanged` | `bool HasChanged()` | 前回の確認からシーケンス番号が変化したかを返す（同じ場合は状態を更新しない） |
+
+- **UI フレームワーク・タイマーに依存しません**: シーケンス番号の読み取りを関数として受け取るため、ヘッドレスで単体テストできます。
+- 呼び出しは同一スレッドから行います（内部状態を排他制御しません）。
+
+### 2.78 `Imaging.ImageColorMath`（static class）
+
+画像の色を要約する純粋計算です（画像の平均色・下地色の上に重ねた色のアルファ合成）。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `SampleDivisor` | `const int SampleDivisor = 40` | 平均色の標本を間引く基準（長辺をこの値で割った間隔でサンプルする） |
+| `Composite` | `static DrawingColor Composite(DrawingColor backdrop, DrawingColor overlay)` | 下地色の上に暗転色を重ねた色を返す（アルファ合成） |
+| `AverageColor` | `static DrawingColor AverageColor(EsReadOnlyBitmap image)` | 画像の平均色を返す（標本を間引いて求める） |
+
+### 2.79 `Window.MonitorScalingMath`（static class）
+
+モニターの表示倍率（サイズ ラベルの表示倍率など）を解決する純粋計算です（OS を呼びません）。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `ResolveScaling` | `static double ResolveScaling(IEnumerable<double> scalings)` | 画面のスケーリング一覧の先頭を正規化して返す（画面が無い場合は基準値 1.0） |
+| `Collect` | `static IReadOnlyList<(EsRectInt Bounds, double Scale)> Collect(IEnumerable<(EsRectInt Bounds, double Scale)> monitors)` | 表示倍率が確定しているモニター（倍率が 0 以下のものを除外）だけを返す |
+| `ResolveForRect` | `static double ResolveForRect(EsRectInt target, IReadOnlyList<(EsRectInt Bounds, double Scale)> monitors, double fallback)` | 対象矩形の中心を含むモニターの表示倍率を返す（無い場合は `fallback`） |
+| `ResolveForSourceRect` | `static double ResolveForSourceRect(EsRect sourceRect, EsPointInt origin, IReadOnlyList<(EsRectInt Bounds, double Scale)> monitors, double fallback)` | 対象座標（画像ピクセル）の矩形を原点の加算と丸めで画面物理座標へ直し、`ResolveForRect` で表示倍率を返す |
+
+### 2.80 `Svg.SvgIconFile`（static class）
+
+SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てます。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `CreateIco` | `static byte[] CreateIco(IReadOnlyList<SvgPathFigure> figures, IReadOnlyList<int> sizes, uint argb)` | 各サイズで図形を描画して PNG に符号化し、PNG を同封した ICO のバイト列を返す |
+
+- **描画と符号化の委譲**: 画素は `SvgPathRasterizer`（表示ツリーに依存しない）、PNG の符号化は `EsImageCodec.Encode`（WIC）が担います。 **Windows 専用**です。
+- `figures` / `sizes` が null の場合は `ArgumentNullException`、`sizes` が空の場合は `ArgumentException`、256 を超えるサイズを含む場合は `ArgumentOutOfRangeException` を送出します。 ICO の幅・高さは 1 バイトで表すため、256 は 0 と書きます。
 
 ## 3. 使用例
 
