@@ -198,6 +198,22 @@ public static class EsImageCodec
         WinWicImageCodec.EncodeToFile(pixels, size.Width, size.Height, stride, filePath, options);
     }
 
+    /// <summary>画素を指定の形式の画像バイト列へエンコードする（ファイルへは書かない）。</summary>
+    /// <param name="pixels">エンコードする画素（BGRA8888・アルファ乗算済み。 行幅は密）。</param>
+    /// <param name="size">画素の寸法。</param>
+    /// <param name="format">エンコードする形式。 既定は PNG。</param>
+    /// <returns>エンコードした画像のバイト列。</returns>
+    /// <exception cref="ArgumentException"><paramref name="pixels"/> の長さが寸法と一致しない場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> が定義されていない値の場合。</exception>
+    /// <exception cref="NotSupportedException"><paramref name="format"/> を書き出すエンコーダーが無い場合。</exception>
+    /// <remarks>ICO へ同封する PNG など、ファイルとして保存せずに画像のバイト列が要る場面で使います。</remarks>
+    public static byte[] Encode(
+        ReadOnlySpan<byte> pixels, EsSizeInt size, EsImageFileFormat format = EsImageFileFormat.Png)
+    {
+        EnsurePixels(pixels, size, size.Width * EsReadOnlyBitmap.BytesPerPixel, nameof(pixels));
+        return WinWicImageCodec.EncodeToMemory(pixels, size.Width, size.Height, format);
+    }
+
     /// <summary>画素を縮小し、密な画素を返す（拡大は未サポート）。</summary>
     /// <param name="pixels">元の画素（BGRA8888・アルファ乗算済み。 行の余白を含んでよい）。</param>
     /// <param name="size">元の寸法。</param>

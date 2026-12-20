@@ -47,7 +47,7 @@ services.AddSingleton<IUserPreferenceService, WinUserPreferenceService>();
 | --- | --- |
 | 窓口（ルート名前空間） | `EsInput` / `EsWindow` / `EsCapture` / `EsColor` / `EsErrors` / `EsCallbacks` / `EsImageCodec`（機能の型へ委譲する薄い入口。 `using EsUtil.Platform.Core;` だけで解釈・正規化・生成ができる） |
 | キーと入力（`Input.*`） | `EsKey` / `EsKeyExtensions` / `HotKeyModifiers` / `HotKeySetting` / `HotKeyParser`（`"Ctrl + Shift + Q"` の解釈）/ `DoubleClickTracker`（クリック回数を返さない UI のダブルクリック判定） |
-| ウィンドウ（`Window.*`） | `EsPlatformHandle`（ネイティブ ハンドル） / `EsWindowState` / `EsWindowPlacementMath`（復元可否・はみ出しの補正・DIP ⇔ 物理ピクセル） |
+| ウィンドウ（`Window.*`） | `EsPlatformHandle`（ネイティブ ハンドル） / `EsWindowState` / `EsWindowPlacementMath`（復元可否・はみ出しの補正・DIP ⇔ 物理ピクセル） / `MonitorScalingMath`（矩形の中心のモニターの表示倍率） / `Native.Win.WinWindowDpi`（ウィンドウの DPI） / `Native.Win.WinWindowDrag`（枠なしウィンドウのドラッグ開始） |
 | キャプチャ（`Capture.*`） | `CaptureType` / `CaptureMethod`（GDI / Windows.Graphics.Capture）/ `WindowsGraphicsCaptureSupport`（実行中の環境で WGC の画面撮影・ウィンドウ撮影・カーソル制御・枠の制御が使えるかを返す。 使えない理由の文言も単一所有） |
 | 小さな共通基盤（`Common.*`） | `EnumCanonical` / `BoundaryCatch` / `CallbackList<T>` / `NumberText` |
 | 幾何 | `EsPoint` / `EsSize` / `EsVector` / `EsRect` とその整数版、`EsThickness` / `EsRounding` / `EsRectInterval` / `EsAxis` / `EsRectIntJsonConverter`（設定ファイルの保存形式） |
@@ -58,13 +58,13 @@ services.AddSingleton<IUserPreferenceService, WinUserPreferenceService>();
 | OS サービス抽象 | `ICaptureService` / `ICursorService` / `IWindowService` / `IElementFinder` / `ICursorOverrideGuard` / `IGlobalHotKeyService<T>` / `IClipboardService` / `IMonitorDpi` / `IWindowFrameMetrics` / `IDialogService` / `IUserPreferenceService` / `ITextRecognizer`（差し替えとテストのため） |
 | Windows 実装 | `Native.Win.*`（Win32 / WIC の P/Invoke と COM。 抽象の実装はホストが生成して注入する。 状態を持たない補助（`WinVirtualScreen` / `WinTaskDialog` / `WinMessageBox` / `WinProcessDpi` など）は静的クラス）。 **`WinCaptureService`（GDI の `BitBlt`）/ `WinGraphicsCaptureService`（Windows.Graphics.Capture）/ `CaptureServiceFactory`（設定値から実装を選ぶ。 使えない環境は GDI）** |
 | クリップボード（Windows 専用） | `IClipboardService`（抽象） / `Native.Win.WinClipboard`（DIB の生データの受け渡し・テキストの読み書き・変更の検出。 開閉とロックの順序を単一所有する） / `Native.Win.WinClipboardImage`（`CF_DIB` の画像としての受け渡し。 DIB の解析・組み立てと書き込みの再試行） / `Native.Win.WinVirtualScreen`（仮想スクリーンの矩形） |
-| シェル（Windows 専用） | `Native.Win.WinRecycleBin`（ごみ箱への移動。 `SHFileOperationW`） / `Native.Win.WinKnownFolder`（既知フォルダのパス。 `SHGetKnownFolderPath`） / `Native.Win.WinFileDialog`（既定のフォルダを指定できるファイルを開くダイアログ。 `IFileOpenDialog`） |
+| シェル（Windows 専用） | `Native.Win.WinRecycleBin`（ごみ箱への移動。 `SHFileOperationW`） / `Native.Win.WinKnownFolder`（既知フォルダのパス。 `SHGetKnownFolderPath`） / `Native.Win.WinFileDialog`（既定のフォルダを指定できるファイルを開くダイアログ。 `IFileOpenDialog`） / `Native.Win.WinTaskbar`（タスク バーの検索・非表示・再表示） |
 | 文字認識（Windows 専用） | `Ocr.ITextRecognizer`（抽象。 利用できる言語・長辺の上限・結果の単語と位置） / `Ocr.TextRecognitionAvailability` / `Ocr.TextRecognitionLanguage` / `Ocr.TextRecognitionResult` / `Ocr.TextRecognitionLine` / `Ocr.TextRecognitionWord` / `Native.Win.WinOcrTextRecognizer`（`Windows.Media.Ocr` の実装。 追加のモデル・ネイティブ DLL を持たない） |
-| 補助 | `DrawingColorExtensions` / `EsImageFileExtensions`（一覧に並べる画像の拡張子の判定） / `EsImageDrawMath`（配置の矩形・切り出し矩形の純粋計算） / `EsImageMagnifierSampler`（ルーペの拡大画像の画素を最近傍で作る） |
+| 補助 | `DrawingColorExtensions` / `EsImageFileExtensions`（一覧に並べる画像の拡張子の判定） / `EsImageDrawMath`（配置の矩形・切り出し矩形の純粋計算） / `EsImageMagnifierSampler`（ルーペの拡大画像の画素を最近傍で作る） / `Imaging.ImageColorMath`（画像の平均色・色のアルファ合成） |
 | 保存形式の JSON | `EsPointJsonConverter` / `EsRectJsonConverter` / `DrawingColorJsonConverter`（既存の `EsRectIntJsonConverter` と同じ `X` / `Y` / `Width` / `Height`、`#AARRGGBB` の保存形式） |
 | 色 | `Palette.ColorNames`（Windows 標準の色名の表と色名 ⇔ 色の相互参照） / `Palette.ColorEntry`（一覧と並び順） / `Palette.ColorString`（色名・16 進・不透明度 % の解析と整形） / `Palette.ColorValidation` / `Palette.ColorSortMode`（色名順・色相順）。 色を選ばせるコントロールと設定ファイルが同じ解釈を共有する |
 | キャッシュ | `Caching.CapacityLimitedCache<TKey, TValue>`（生成にコストがかかる値をキー単位で共有する容量制限付きのキャッシュ。 **各コントロールは複製せず本型を使う**） |
-| SVG | `Svg.SvgIconSource`（読み込み元: 埋め込みリソース・フォルダー・テキスト） / `SvgIcon` / `SvgPathParser` / `SvgPathFigure` / `SvgPathSegment` / `SvgPathRasterizer` / `SvgPathFitMath`（外接矩形を枠いっぱいへ内接させる変換）/ `SvgPathFit` |
+| SVG | `Svg.SvgIconSource`（読み込み元: 埋め込みリソース・フォルダー・テキスト） / `SvgIcon` / `SvgPathParser` / `SvgPathFigure` / `SvgPathSegment` / `SvgPathRasterizer` / `SvgPathFitMath`（外接矩形を枠いっぱいへ内接させる変換）/ `SvgPathFit` / `SvgIconFile`（SVG の図形から複数サイズの ICO を組み立てる） |
 
 各 UI 実装は、自身の型とコア型を相互変換する Interop 層を個別に提供します（本プロジェクトは UI 型を参照しないため、変換は利用側が持ちます）。
 

@@ -109,6 +109,19 @@ internal static unsafe class WinWicImageCodec
     internal static void EncodeToFile(ReadOnlySpan<byte> pixels, int width, int height, string filePath, EsImageSaveOptions options)
         => EncodeToFile(pixels, width, height, width * EsReadOnlyBitmap.BytesPerPixel, filePath, options);
 
+    /// <summary>ピクセル データをメモリ上の画像（PNG など）へエンコードする。</summary>
+    /// <param name="pixels">エンコードするピクセル データ（BGRA8888・アルファ乗算済み）。 行幅は密。</param>
+    /// <param name="width">幅（ピクセル）。</param>
+    /// <param name="height">高さ（ピクセル）。</param>
+    /// <param name="format">保存する形式。</param>
+    /// <returns>エンコードした画像のバイト列。</returns>
+    /// <remarks>ファイルへ書かずに画像のバイト列（ICO へ同封する PNG など）が要る場面で使う。</remarks>
+    internal static byte[] EncodeToMemory(ReadOnlySpan<byte> pixels, int width, int height, EsImageFileFormat format)
+    {
+        var resolved = ResolveFormat(format);
+        return EncodeToBytes(resolved.Container, width, height, default, palette: null, pixels, indexed: false);
+    }
+
     /// <summary>ピクセル データをファイルへエンコードする（行幅を指定できる）。</summary>
     /// <param name="pixels">エンコードするピクセル データ（BGRA8888・アルファ乗算済み）。 借用であり書き換えない。</param>
     /// <param name="width">幅（ピクセル）。</param>

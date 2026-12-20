@@ -130,6 +130,22 @@ SC_SIZE
 SetWindowDisplayAffinity
 WINDOW_DISPLAY_AFFINITY
 
+// --- ウィンドウ（枠なしの移動・DPI・タスク バーの検索） ---
+FindWindowW
+FindWindowExW
+GetDpiForWindow
+ReleaseCapture
+WM_NCLBUTTONDOWN
+HTCAPTION
+HTLEFT
+HTRIGHT
+HTTOP
+HTTOPLEFT
+HTTOPRIGHT
+HTBOTTOM
+HTBOTTOMLEFT
+HTBOTTOMRIGHT
+
 // --- ウィンドウ（拡張スタイル・サブクラス化） ---
 SetWindowLongPtrW
 GetWindowLongPtrW

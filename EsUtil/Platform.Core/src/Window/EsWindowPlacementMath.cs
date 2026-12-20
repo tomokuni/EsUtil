@@ -146,4 +146,44 @@ public static class EsWindowPlacementMath
         var y = Math.Clamp(bounds.Y, visibleArea.Y, Math.Max(visibleArea.Y, visibleArea.Y + visibleArea.Height - bounds.Height));
         return new EsRectInt(x, y, bounds.Width, bounds.Height);
     }
+
+    /// <summary>保存されたウィンドウの左上位置を表示領域の内側へ収める（まったく重ならなければ原点へ戻す）。</summary>
+    /// <param name="position">保存されたウィンドウ左上の位置（DIP）。</param>
+    /// <param name="size">ウィンドウのサイズ（DIP）。</param>
+    /// <param name="visibleArea">表示領域の外接矩形（DIP。 負の座標を含んでよい）。</param>
+    /// <returns>補正後のウィンドウ左上の位置（DIP）。 表示領域と少しも重ならない場合は原点（0, 0）。</returns>
+    /// <remarks>
+    /// <b>2 つの規則の違い</b>: <see cref="ClampToVisibleArea(EsRectInt, EsRectInt)"/> は常に表示領域の内側へ収める
+    /// （画面より小さいウィンドウを画面外から引き戻す）が、本メソッドは<b>少しでも重なれば</b>はみ出し分だけを詰め、
+    /// <b>まったく重ならなければ</b>原点（プライマリ モニターの左上）へ戻す（モニター構成が変わって見えない位置に
+    /// 復元されるのを防ぐ）。 ウィンドウが表示領域より大きい場合は、その軸の表示領域の先頭へ寄せる。
+    /// </remarks>
+    public static EsPoint ClampToVisibleAreaOrOrigin(EsPoint position, EsSize size, EsRect visibleArea)
+    {
+        var intersects = position.X < visibleArea.Right
+            && position.X + size.Width > visibleArea.X
+            && position.Y < visibleArea.Bottom
+            && position.Y + size.Height > visibleArea.Y;
+        if (!intersects)
+        {
+            return new EsPoint(0, 0);
+        }
+
+        return new EsPoint(
+            ClampAxis(position.X, visibleArea.X, visibleArea.Right, size.Width),
+            ClampAxis(position.Y, visibleArea.Y, visibleArea.Bottom, size.Height));
+    }
+
+    /// <summary>指定した軸の座標を表示領域の内側へ収める。</summary>
+    /// <param name="value">補正する座標。</param>
+    /// <param name="min">表示領域の先頭座標。</param>
+    /// <param name="max">表示領域の終端座標。</param>
+    /// <param name="size">その軸のウィンドウ サイズ。</param>
+    /// <returns>補正後の座標。</returns>
+    private static double ClampAxis(double value, double min, double max, double size)
+    {
+        // ウィンドウが表示領域より大きい場合は終端が先頭を下回るため、先頭へ寄せる
+        var last = Math.Max(min, max - size);
+        return Math.Clamp(value, min, last);
+    }
 }
