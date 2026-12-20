@@ -1288,15 +1288,15 @@ Windows.Graphics.Capture で画面をキャプチャする `ICaptureService` の
 | --- | --- | --- |
 | `DefaultInterval` | `static readonly TimeSpan` | ダブルクリックと見なす最大の間隔（500 ms） |
 | `DefaultDistance` | `const double` | ダブルクリックと見なす最大の移動距離（4 DIP） |
-| `Press` | `bool Press(EsPoint position, DateTimeOffset now)` | 押下を受け取り、直前の押下との関係からダブルクリックかを返す（直前の押下は常に更新する） |
+| `IsDoubleClick` | `bool IsDoubleClick(EsPoint position, DateTimeOffset now)` | 押下を受け取り、直前の押下との関係からダブルクリックかを返す（直前の押下は常に更新する） |
 | `Reset` | `void Reset()` | 直前の押下の記録を捨てる（次の押下をダブルクリックと判定しない） |
 
 ```csharp
 using EsUtil.Platform.Core.Input;
 
 var doubleClick = new DoubleClickTracker();
-var first = doubleClick.Press(new EsPoint(10, 10), DateTimeOffset.UtcNow);   // false
-var second = doubleClick.Press(new EsPoint(12, 11), DateTimeOffset.UtcNow);  // true（間隔・距離の内側）
+var first = doubleClick.IsDoubleClick(new EsPoint(10, 10), DateTimeOffset.UtcNow);   // false
+var second = doubleClick.IsDoubleClick(new EsPoint(12, 11), DateTimeOffset.UtcNow);  // true（間隔・距離の内側）
 ```
 
 ### 2.65 `Ocr.*`（文字認識の抽象）
@@ -1306,7 +1306,7 @@ var second = doubleClick.Press(new EsPoint(12, 11), DateTimeOffset.UtcNow);  // 
 | 型 | 内容 |
 | --- | --- |
 | `ITextRecognizer`（interface） | `EngineName`（保存する結果へ残す識別子）/ `MaxImageDimension`（長辺の上限。 0 は上限なし）/ `GetAvailability()` / `RecognizeAsync(EsReadOnlyBitmap, TextRecognitionLanguage, CancellationToken)` |
-| `TextRecognitionAvailability`（record） | `IsAvailable` / `Languages` / `MaxImageDimension` / `UnavailableReason`（利用できない理由。 利用者へそのまま案内できる文言）。 `Unavailable(maxImageDimension, reason)` は利用できない状態 |
+| `TextRecognitionAvailability`（record） | `IsAvailable` / `Languages` / `MaxImageDimension` / `UnavailableReason`（利用できない理由。 利用者へそのまま案内できる文言）。 `CreateUnavailable(maxImageDimension, reason)` は利用できない状態 |
 | `TextRecognitionLanguage`（record） | `LanguageTag`（`ja-JP` 等）/ `DisplayName` |
 | `TextRecognitionResult`（record） | 実際に使われた `LanguageTag` と `Lines`（認識した順） |
 | `TextRecognitionLine`（record） | `Words`（認識した順）・`Bounds`（単語の外接矩形の和）・`Text`（**エンジンが返した行の文字列**。 英語・コードの区切りを保つために残す。 日本語の連結の規則は機能アセンブリが単一所有する） |

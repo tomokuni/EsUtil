@@ -139,4 +139,19 @@ public class LoupeLogMessageTests
         logger.LogUpdateError(new InvalidOperationException("test"));
         logger.LogMeasureFallback(new InvalidOperationException("test"), 4);
     }
+
+
+    /// <summary>ジオメトリの実数は自然な表記で記録する。</summary>
+    [Fact]
+    internal void LogGeometry_実数を自然な表記で記録する()
+    {
+        var logger = new RecordingLogger();
+        var width = 0.1;
+        var height = 0.2;
+
+        logger.LogGeometry(width + height, 12.5, 256, 1.25);
+
+        Assert.Equal("[Loupe] ジオメトリ: 表示=0.3x12.5 (DIP) / 画素=256 / 倍率=1.25", Assert.Single(logger.Messages));
+    }
+
 }

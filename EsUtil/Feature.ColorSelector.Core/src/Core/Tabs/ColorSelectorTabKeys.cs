@@ -22,5 +22,5 @@ public static class ColorSelectorTabKeys
     /// <summary>カスタム タブの識別子を作る。</summary>
     /// <param name="title">カスタム タブの題名。</param>
     /// <returns>識別子（<c>custom:&lt;題名&gt;</c>）。</returns>
-    public static string Custom(string title) => CustomPrefix + title;
+    public static string CreateCustom(string title) => CustomPrefix + title;
 }

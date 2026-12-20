@@ -92,7 +92,7 @@ public class AnnotationEditorPanelTests
     {
         var window = CreateEditor(out var editor, out _, out var bubbleId);
         editor.Layer.Session.SelectItem(bubbleId);
-        editor.Layer.Session.BeginEdit();
+        editor.Layer.Session.TryBeginEdit();
         PumpLayout(editor);
 
         Assert.True(editor.IsEditing);
@@ -115,7 +115,7 @@ public class AnnotationEditorPanelTests
         var window = CreateEditor(out var editor, out _, out var bubbleId);
         editor.ShowFormatBarWhileEditing = false;
         editor.Layer.Session.SelectItem(bubbleId);
-        editor.Layer.Session.BeginEdit();
+        editor.Layer.Session.TryBeginEdit();
         PumpLayout(editor);
 
         editor.TextEditor.Select(0, 2);
@@ -131,7 +131,7 @@ public class AnnotationEditorPanelTests
     {
         var window = CreateEditor(out var editor, out _, out var bubbleId);
         editor.Layer.Session.SelectItem(bubbleId);
-        editor.Layer.Session.BeginEdit();
+        editor.Layer.Session.TryBeginEdit();
         PumpLayout(editor);
         editor.TextEditor.Select(0, 2);
         Assert.True(editor.IsFormatBarOpen);
@@ -168,7 +168,7 @@ public class AnnotationEditorPanelTests
     {
         var window = CreateEditor(out var editor, out _, out var bubbleId);
         editor.Layer.Session.SelectItem(bubbleId);
-        editor.Layer.Session.BeginEdit();
+        editor.Layer.Session.TryBeginEdit();
         PumpLayout(editor);
         editor.TextEditor.Select(0, 2);
         Assert.True(editor.IsFormatBarOpen);

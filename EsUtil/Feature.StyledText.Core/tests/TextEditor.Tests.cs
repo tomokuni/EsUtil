@@ -36,13 +36,13 @@ public sealed class TextEditorTests
 
     /// <summary>キーの割り当てに従って選択範囲の書式を切り替える。</summary>
     [Fact]
-    internal void TryExecute_選択範囲の太字を切り替える()
+    internal void Execute_選択範囲の太字を切り替える()
     {
         var editor = CreateEditor("abcd");
         editor.BeginEdit();
         editor.Select(0, 2);
 
-        var change = editor.TryExecute(TextEditKeyMap.Resolve(TextEditKey.B, TextEditModifiers.Control));
+        var change = editor.Execute(TextEditKeyMap.Resolve(TextEditKey.B, TextEditModifiers.Control));
 
         Assert.True((change & TextEditChange.Text) != 0);
         Assert.True(editor.Text.AllMatch(0, 2, static style => style.IsBold));

@@ -81,7 +81,7 @@ editor.BeginEdit();
 
 // すべての操作は API からも行える（キー入力は同じ API を呼ぶ）
 editor.Select(2, 4);
-editor.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
+editor.TryApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 ```
 
 ## 6. 操作
@@ -116,7 +116,7 @@ editor.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 
 ## 8. ログ
 
-本コントロールは `Logger` / `LogPrefix` を受け取り、コアの `TextLogMessage`（接頭辞 `[StyledText]`）で編集・選択・クリップボード操作を記録します。 生成と設定の変更はコントロールが記録します。 規則は [`.github/ログ規約.md`](../../.github/ログ規約.md)。
+本コントロールは `Logger` / `LogPrefix` を受け取り、コアの `TextLogMessage`（接頭辞 `[StyledText]`）で編集・選択・クリップボード操作を記録します。 生成と設定の変更はコントロールが記録します。 コピー・切り取りでクリップボードへ書き込めなかった場合は `Warning` で記録します（選択文字をコピー・切り取りできませんでした: 理由=…）。 規則は [`.github/ログ規約.md`](../../.github/ログ規約.md)。
 
 ## 9. 未対応
 

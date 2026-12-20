@@ -45,8 +45,8 @@ namespace EsUtil.Ui.WinUI3.ColorSelector;
 /// - 一覧の構成: <see cref="ShowThemeColors"/> / <see cref="ShowRepresentativeTab"/> / <see cref="RepresentativeViewMode"/> /
 ///   <see cref="NamedViewMode"/> / <see cref="ShowCustomTabs"/> / <see cref="ShowThemeColorTab"/> /
 ///   <see cref="ShowNamedColorTab"/> / <see cref="ShowPickerTab"/> / <see cref="ShowTabTitles"/> / <see cref="CustomTabs"/> /
-///   <see cref="TabOrder"/> / <see cref="TabSettingsGroup"/> / <see cref="ShowSettingsTab"/> / <see cref="AllowTabReorder"/><br/>
-/// - 検証: <see cref="HasValidationError"/> / <see cref="ValidationErrorMessage"/> / <see cref="HighlightBorderOnError"/><br/>
+///   <see cref="TabOrder"/> / <see cref="TabSettingsGroup"/> / <see cref="ShowSettingsTab"/> / <see cref="CanReorderTabs"/><br/>
+/// - 検証: <see cref="HasValidationError"/> / <see cref="ValidationErrorMessage"/> / <see cref="ShouldHighlightBorderOnError"/><br/>
 /// - 外観（入力欄の文字サイズ）: <see cref="TextFontSize"/><br/>
 /// - イベント: <see cref="ColorApplied"/>（同じ色を選び直したときも発生する） / <see cref="SelectedColorChanged"/><br/>
 /// - ログ: <see cref="Logger"/> / <see cref="LogPrefix"/>
@@ -216,7 +216,7 @@ public sealed partial class ColorSelectorControl : UserControl
     private bool _showSettingsTab = true;
 
     /// <summary>設定タブで並べ替えを許可するかどうか。</summary>
-    private bool _allowTabReorder = true;
+    private bool _canReorderTabs = true;
 
     /// <summary>タブ設定のセッション（インスタンス固有の設定・<c>TabSettingsGroup</c> ごとの共有設定の購読）。</summary>
     private readonly ColorSelectorTabSettingsSession _tabSettingsSession;
@@ -277,7 +277,7 @@ public sealed partial class ColorSelectorControl : UserControl
     private ColorTextFormat _textFormat = ColorTextFormat.NameWithAlpha;
 
     /// <summary>入力が無効なときに枠線を赤くするかどうか。</summary>
-    private bool _highlightBorderOnError;
+    private bool _shouldHighlightBorderOnError;
 
     /// <summary>選択中のテーマの色の識別子（例: <c>背景</c>）。 テーマの色でない場合は null。</summary>
     private string? _selectedThemeColor;
@@ -726,7 +726,7 @@ public sealed partial class ColorSelectorControl : UserControl
     }
 
     /// <summary>一覧のタブのうち API が指定する基準の並び順を取得または設定する。</summary>
-    /// <value>タブの識別子（<see cref="ColorSelectorTabKeys"/>。 カスタム タブは <see cref="ColorSelectorTabKeys.Custom"/>）の並び。 空（既定）の場合は既定の並び順。</value>
+    /// <value>タブの識別子（<see cref="ColorSelectorTabKeys"/>。 カスタム タブは <see cref="ColorSelectorTabKeys.CreateCustom"/>）の並び。 空（既定）の場合は既定の並び順。</value>
     /// <remarks>
     /// <b>API が指定するのは基準の並び順である</b>: 指定しなかったタブは既定の順序のまま末尾へ置く。
     /// 利用者が設定タブで並べ替えた共有設定（同じ <see cref="TabSettingsGroup"/>）がある場合は、利用者の並びを優先する。
@@ -825,17 +825,17 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>設定タブで行のドラッグによる並べ替えを許可するかどうかを取得または設定する。</summary>
     /// <value>許可する場合は true（既定）。</value>
     /// <remarks>false の場合は並べ替えのつまみ（≡）を出さず、チェック ボックスによる表示・非表示の切り替えだけを使えるようにする。</remarks>
-    public bool AllowTabReorder
+    public bool CanReorderTabs
     {
-        get => _allowTabReorder;
+        get => _canReorderTabs;
         set
         {
-            if (_allowTabReorder == value)
+            if (_canReorderTabs == value)
             {
                 return;
             }
 
-            _allowTabReorder = value;
+            _canReorderTabs = value;
             RefreshOpenList();
         }
     }
@@ -910,12 +910,12 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>入力が無効なときに枠線を赤くするかを取得または設定する。</summary>
     /// <value>true の場合は <see cref="HasValidationError"/> が true の間、入力欄の枠線を赤にする。 既定は false。</value>
-    public bool HighlightBorderOnError
+    public bool ShouldHighlightBorderOnError
     {
-        get => _highlightBorderOnError;
+        get => _shouldHighlightBorderOnError;
         set
         {
-            _highlightBorderOnError = value;
+            _shouldHighlightBorderOnError = value;
             UpdateBorderValidationVisual();
         }
     }
@@ -1464,7 +1464,7 @@ public sealed partial class ColorSelectorControl : UserControl
     {
         _selectedThemeColor = plan.ThemeKey;
         ApplyColor(plan.Value, raiseChanged: true);
-        if (plan.RaiseApplied)
+        if (plan.ShouldRaiseApplied)
         {
             RaiseColorApplied();
         }
@@ -1551,7 +1551,7 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             var key = entry.Key;
             Border? grip = null;
-            if (_allowTabReorder)
+            if (_canReorderTabs)
             {
                 grip = new Border
                 {
@@ -1611,7 +1611,7 @@ public sealed partial class ColorSelectorControl : UserControl
                     return;
                 }
 
-                if (!session.Begin(key, e.GetCurrentPoint(rows).Position.Y))
+                if (!session.TryBegin(key, e.GetCurrentPoint(rows).Position.Y))
                 {
                     return;
                 }
@@ -1628,12 +1628,12 @@ public sealed partial class ColorSelectorControl : UserControl
                 }
 
                 var move = session.Move(e.GetCurrentPoint(rows).Position.Y, stride);
-                if (move.Started)
+                if (move.HasStarted)
                 {
                     draggedRow.Opacity = 0.6;
                 }
 
-                if (!move.Moved)
+                if (!move.HasMoved)
                 {
                     return;
                 }
@@ -2362,7 +2362,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <remarks>強調しない間はテーマの枠線へ戻す（既定の見た目を保つ）。</remarks>
     private void UpdateBorderValidationVisual()
     {
-        if (_highlightBorderOnError && HasValidationError)
+        if (_shouldHighlightBorderOnError && HasValidationError)
         {
             _combo.BorderBrush = new SolidColorBrush(Colors.Red);
         }

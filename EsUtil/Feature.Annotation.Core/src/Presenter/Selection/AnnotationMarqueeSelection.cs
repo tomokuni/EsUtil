@@ -71,7 +71,7 @@ public sealed class AnnotationMarqueeSelection
     /// <b>選択中の注釈が無い・選択が空の間は反映しない</b>: 選択枠が消える途中の値で注釈を動かさない。
     /// 画像の外へは出さない（収める規則は文書の操作が単一所有する）。
     /// </remarks>
-    public bool ApplyBounds(EsRect selectionSourceRect)
+    public bool TryApplyBounds(EsRect selectionSourceRect)
     {
         if (_isApplying || _session.SelectedId is null || selectionSourceRect.IsEmpty)
         {
@@ -81,7 +81,7 @@ public sealed class AnnotationMarqueeSelection
         _isApplying = true;
         try
         {
-            return _session.SetBounds(selectionSourceRect);
+            return _session.TrySetBounds(selectionSourceRect);
         }
         finally
         {

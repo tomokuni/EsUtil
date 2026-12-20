@@ -67,7 +67,7 @@ public sealed class ThumbnailSelection
     /// <param name="index">選択する項目の添字。 負の値は選択の解除として扱う。</param>
     /// <param name="count">項目数。 範囲外の添字は選択の解除として扱う。</param>
     /// <returns>選択が変わった場合は true。</returns>
-    public bool Select(int index, int count)
+    public bool TrySelect(int index, int count)
     {
         var next = index >= 0 && index < count ? index : -1;
         if (next == _index)
@@ -84,5 +84,5 @@ public sealed class ThumbnailSelection
 
     /// <summary>選択を解除する。</summary>
     /// <returns>選択が変わった場合は true。</returns>
-    public bool Clear() => Select(-1, int.MaxValue);
+    public bool TryClear() => TrySelect(-1, int.MaxValue);
 }

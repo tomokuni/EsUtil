@@ -64,7 +64,7 @@ var afterDelete = editor.DeleteAtCaret(forward: false);
 var request = TextEditKeyMap.Resolve(TextEditKey.Left, TextEditModifiers.Shift);
 if (request.Command == TextEditCommand.CaretLeft)
 {
-    editor.MoveCaretByCluster(-1, request.Extend);
+    editor.MoveCaretByCluster(-1, request.ShouldExtend);
 }
 ```
 

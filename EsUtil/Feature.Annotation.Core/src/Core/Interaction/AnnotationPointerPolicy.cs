@@ -45,7 +45,7 @@ public static class AnnotationPointerPolicy
             {
                 if (handleDipRects[i].Contains(dipPoint))
                 {
-                    return HandleKind(i);
+                    return ResolveHandleKind(i);
                 }
             }
         }
@@ -59,7 +59,7 @@ public static class AnnotationPointerPolicy
     /// <param name="index">ハンドルの位置（左上・上・右上・左・右・左下・下・右下の順）。</param>
     /// <returns>操作の種類。</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> が 0〜7 の範囲外の場合。</exception>
-    public static AnnotationPointerKind HandleKind(int index) => index switch
+    public static AnnotationPointerKind ResolveHandleKind(int index) => index switch
     {
         0 => AnnotationPointerKind.ResizeTopLeft,
         1 => AnnotationPointerKind.ResizeTop,

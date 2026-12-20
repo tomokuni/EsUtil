@@ -9,7 +9,7 @@ namespace EsUtil.Feature.ColumnPacking.Core.Layout;
 /// <param name="SegmentsText">列の区切り（各列の末尾の項目の添字を <c>[a,b,c]</c> の形にしたもの）。</param>
 /// <param name="ItemY">項目ごとの Y 座標（DIP。 ログの <c>Trace</c> で使う）。</param>
 /// <param name="ItemLayouts">項目ごとの矩形（配置の座標。 パネルの左上を原点とする DIP）。</param>
-/// <param name="Changed">直前に計算した結果から変わったかどうか。</param>
+/// <param name="HasChanged">直前に計算した結果から変わったかどうか。</param>
 public readonly record struct ColumnPackingLayoutResult(
     double UsedWidth,
     double MinHeight,
@@ -17,7 +17,7 @@ public readonly record struct ColumnPackingLayoutResult(
     string SegmentsText,
     IReadOnlyList<double> ItemY,
     IReadOnlyList<(double X, double Y, double Width, double Height)> ItemLayouts,
-    bool Changed)
+    bool HasChanged)
 {
     /// <summary>数値をログ用の文字列（自然な小数表記）へ整形する。</summary>
     /// <param name="value">整形する値。</param>

@@ -19,7 +19,7 @@ namespace EsUtil.Feature.Annotation.Presenter.Selection;
 /// <b>本文の操作は書式付き文字列の編集層へ委譲する</b>: キャレット・選択・入力・書式の適用は <see cref="TextEditor"/> が単一所有し、
 /// 本クラスは編集対象の本文を選択中の注釈へ揃え、結果を文書へ書き戻す（操作の規則を 2 か所に持たない）。<br/>
 /// <b>1 操作 = 1 手</b>: 変更の直前に履歴へ控え、変更後の文書を積む（<see cref="AnnotationHistory"/>）。
-/// ドラッグのように何度も書き換える操作は <see cref="BeginChange"/> から <see cref="SetBounds"/> の繰り返しで 1 手にまとまる。<br/>
+/// ドラッグのように何度も書き換える操作は <see cref="BeginChange"/> から <see cref="TrySetBounds"/> の繰り返しで 1 手にまとまる。<br/>
 /// <b>通知は購読で受ける</b>: 選択・編集・文書は値の通知であるため <c>event</c> を使わず、<see cref="Subscribe"/> が返す
 /// <see cref="IDisposable"/> で解除する（UI は自分のイベントへ転送する）。<br/>
 /// <b>ログ</b>: 選択・本文の編集・書式の適用・履歴の移動を記録する。 毎フレームの描画計画の解決は記録しない。
@@ -135,7 +135,7 @@ public sealed class AnnotationEditSession
     /// <summary>編集コントロールが書き換えた本文を文書へ書き戻す（1 手として履歴へ積む）。</summary>
     /// <returns>文書が変わった場合は <see langword="true"/>。</returns>
     /// <remarks>本文の操作は編集コントロールが <see cref="Editor"/> へ行うため、本メソッドはその結果を文書へ移すだけである。</remarks>
-    public bool CommitTextEdit() => ReplaceEdit();
+    public bool TryCommitTextEdit() => ReplaceEdit();
 
     /// <summary>書式の適用先の範囲（文字数）を取得する。</summary>
     /// <value>開始位置と長さ（0 起点）。 長さ 0 は選択なし。</value>
@@ -228,7 +228,7 @@ public sealed class AnnotationEditSession
 
     /// <summary>選択中の注釈を削除する。</summary>
     /// <returns>削除した場合は <see langword="true"/>。</returns>
-    public bool DeleteSelected()
+    public bool TryDeleteSelected()
     {
         if (_selectedId is not { } id)
         {
@@ -258,7 +258,7 @@ public sealed class AnnotationEditSession
     /// <returns>置き換えた場合は <see langword="true"/>。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> が <see langword="null"/> の場合。</exception>
     /// <remarks><b>書式は文字位置で引き継ぐ</b>（<see cref="RichText.WithPlainText"/>）。 同じ文字列なら何もしない。</remarks>
-    public bool SetSelectedText(string text)
+    public bool TrySetSelectedText(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
 
@@ -287,7 +287,7 @@ public sealed class AnnotationEditSession
     /// <param name="style">適用する書式。</param>
     /// <returns>既存の文字へ適用した場合は <see langword="true"/>。 以降の入力へ回した場合は <see langword="false"/>。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="style"/> が <see langword="null"/> の場合。</exception>
-    public bool ApplyStyle(TextStyle style)
+    public bool TryApplyStyle(TextStyle style)
     {
         ArgumentNullException.ThrowIfNull(style);
 
@@ -303,7 +303,7 @@ public sealed class AnnotationEditSession
     /// <param name="style">適用する書式。</param>
     /// <returns>適用した場合は <see langword="true"/>。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="style"/> が <see langword="null"/> の場合。</exception>
-    public bool ApplyStyle(int start, int length, TextStyle style)
+    public bool TryApplyStyle(int start, int length, TextStyle style)
     {
         ArgumentNullException.ThrowIfNull(style);
 
@@ -315,7 +315,7 @@ public sealed class AnnotationEditSession
     /// <param name="transform">現在の書式を受け取って新しい書式を返す関数（範囲には 1 度だけ適用する）。</param>
     /// <returns>既存の文字へ適用した場合は <see langword="true"/>。 以降の入力へ回した場合は <see langword="false"/>。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="transform"/> が <see langword="null"/> の場合。</exception>
-    public bool TransformStyle(Func<TextStyle, TextStyle> transform)
+    public bool TryTransformStyle(Func<TextStyle, TextStyle> transform)
     {
         ArgumentNullException.ThrowIfNull(transform);
 
@@ -330,7 +330,7 @@ public sealed class AnnotationEditSession
     /// <param name="transform">現在の書式を受け取って新しい書式を返す関数。</param>
     /// <returns>適用した場合は <see langword="true"/>。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="transform"/> が <see langword="null"/> の場合。</exception>
-    public bool TransformStyle(int start, int length, Func<TextStyle, TextStyle> transform)
+    public bool TryTransformStyle(int start, int length, Func<TextStyle, TextStyle> transform)
     {
         ArgumentNullException.ThrowIfNull(transform);
 
@@ -342,7 +342,7 @@ public sealed class AnnotationEditSession
     /// <param name="transform">現在の外観を受け取って新しい外観を返す関数。</param>
     /// <returns>適用した場合は <see langword="true"/>。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="transform"/> が <see langword="null"/> の場合。</exception>
-    public bool TransformSelectedAppearance(Func<AnnotationAppearance, AnnotationAppearance> transform)
+    public bool TryTransformSelectedAppearance(Func<AnnotationAppearance, AnnotationAppearance> transform)
     {
         ArgumentNullException.ThrowIfNull(transform);
 
@@ -364,7 +364,7 @@ public sealed class AnnotationEditSession
     /// <summary>選択中の吹き出しの本文の余白を差し替える。</summary>
     /// <param name="padding">本文の余白（元画像ピクセル）。</param>
     /// <returns>適用した場合は <see langword="true"/>。</returns>
-    public bool SetSelectedBodyPadding(double padding)
+    public bool TrySetSelectedBodyPadding(double padding)
     {
         if (_document.Find(_selectedId) is not BubbleAnnotation bubble
             || !ApplyChange(document => AnnotationSelectionPresenter.SetBodyPadding(document, bubble.Id, padding)))
@@ -384,7 +384,7 @@ public sealed class AnnotationEditSession
     /// <param name="transform">現在のしっぽを受け取って新しいしっぽを返す関数。</param>
     /// <returns>適用した場合は <see langword="true"/>。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="transform"/> が <see langword="null"/> の場合。</exception>
-    public bool TransformSelectedTail(Func<BubbleTail, BubbleTail> transform)
+    public bool TryTransformSelectedTail(Func<BubbleTail, BubbleTail> transform)
     {
         ArgumentNullException.ThrowIfNull(transform);
 
@@ -404,11 +404,11 @@ public sealed class AnnotationEditSession
 
     /// <summary>選択中の注釈を最前面へ移す。</summary>
     /// <returns>移した場合は <see langword="true"/>。</returns>
-    public bool BringSelectedToFront() => MoveSelectedInOrder(toFront: true);
+    public bool TryBringSelectedToFront() => MoveSelectedInOrder(toFront: true);
 
     /// <summary>選択中の注釈を最背面へ移す。</summary>
     /// <returns>移した場合は <see langword="true"/>。</returns>
-    public bool SendSelectedToBack() => MoveSelectedInOrder(toFront: false);
+    public bool TrySendSelectedToBack() => MoveSelectedInOrder(toFront: false);
 
     /// <summary>選択中の注釈の矩形を差し替える（ドラッグ中の更新）。</summary>
     /// <param name="bounds">新しい矩形（元画像ピクセル）。</param>
@@ -417,7 +417,7 @@ public sealed class AnnotationEditSession
     /// <b>履歴への控えは <see cref="BeginChange"/> が持つ</b>: ドラッグは押下から解放までが 1 手である。
     /// 本メソッドは変更を積むだけであり、控えが無ければ何も積まれない（単独で呼ぶと履歴に残らない）。
     /// </remarks>
-    public bool SetBounds(EsRect bounds)
+    public bool TrySetBounds(EsRect bounds)
     {
         if (_document.Find(_selectedId) is not { } item
             || !SetDocumentWithoutHistory(_document.WithBounds(item.Id, bounds)))
@@ -437,8 +437,8 @@ public sealed class AnnotationEditSession
     /// <param name="tip">新しい先端（元画像ピクセル）。</param>
     /// <param name="margin">画像の端から残す距離（元画像ピクセル。 UI が表示倍率で DIP の距離を換算して渡す）。</param>
     /// <returns>文書が変わった場合は <see langword="true"/>。</returns>
-    /// <remarks>履歴への控えは <see cref="BeginChange"/> が持つ（<see cref="SetBounds"/> と同じ）。</remarks>
-    public bool SetTailTip(EsPoint tip, double margin = 0)
+    /// <remarks>履歴への控えは <see cref="BeginChange"/> が持つ（<see cref="TrySetBounds"/> と同じ）。</remarks>
+    public bool TrySetTailTip(EsPoint tip, double margin = 0)
     {
         if (_document.Find(_selectedId) is not BubbleAnnotation bubble
             || !SetDocumentWithoutHistory(
@@ -468,15 +468,15 @@ public sealed class AnnotationEditSession
     /// <summary>直前の変更を元に戻す。</summary>
     /// <returns>戻した場合は <see langword="true"/>。</returns>
     /// <remarks>本文を編集中は編集を続けたままキャレットを本文の範囲へ収める（戻した結果をその場で直せるようにする）。</remarks>
-    public bool Undo() => MoveHistory(redo: false);
+    public bool TryUndo() => MoveHistory(redo: false);
 
     /// <summary>元に戻した変更をやり直す。</summary>
     /// <returns>やり直した場合は <see langword="true"/>。</returns>
-    public bool Redo() => MoveHistory(redo: true);
+    public bool TryRedo() => MoveHistory(redo: true);
 
     /// <summary>本文の編集を始める（キャレットを本文の末尾へ置く）。</summary>
     /// <returns>編集を始めた場合は <see langword="true"/>。 吹き出しを選んでいない場合は <see langword="false"/>。</returns>
-    public bool BeginEdit()
+    public bool TryBeginEdit()
     {
         if (_document.Find(_selectedId) is not BubbleAnnotation)
         {

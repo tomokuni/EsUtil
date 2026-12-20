@@ -345,13 +345,13 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         UpdateLayoutResultProperties();
     }
 
-    /// <summary><b>ItemsSourceFirst が変更されたときに呼び出されます</b></summary>
+    /// <summary><b>IsItemsSourceFirst が変更されたときに呼び出されます</b></summary>
     /// <remarks>
     /// ベースクラスが子を並べ直した後に実行されます。
     /// </remarks>
-    protected override void OnItemsSourceFirstChangedInternal()
+    protected override void OnIsItemsSourceFirstChangedInternal()
     {
-        base.OnItemsSourceFirstChangedInternal();
+        base.OnIsItemsSourceFirstChangedInternal();
 
         // 並びが変わると位置も変わるため、Layout キャッシュを無効化する
         Layout = null;
@@ -422,7 +422,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     /// <param name="result">計算結果（変化の判定は配置の計算のセッションが行う）。</param>
     private void LogLayoutResultIfChanged(in ColumnPackingLayoutResult result)
     {
-        if (!result.Changed)
+        if (!result.HasChanged)
         {
             return;
         }

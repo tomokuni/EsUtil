@@ -42,7 +42,7 @@ public sealed partial class AnnotationLayerControl
     /// <b>フォーカスは本文コントロールが受け取ります</b>: レイヤーはフォーカスを取りません（入力と IME の
     /// 宛先を 1 つにするため）。 編集セッションを開始するだけです。
     /// </remarks>
-    public bool BeginEdit() => _session.BeginEdit();
+    public bool TryBeginEdit() => _session.TryBeginEdit();
 
     /// <summary>本文の編集を終える（内容は既に文書へ入っている）。</summary>
     public void EndEdit() => _session.EndEdit();

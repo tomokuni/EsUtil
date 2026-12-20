@@ -219,7 +219,7 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     /// <param name="result">計算結果（変化の判定は配置の計算のセッションが行う）。</param>
     private void LogLayoutResultIfChanged(in ColumnPackingLayoutResult result)
     {
-        if (!result.Changed)
+        if (!result.HasChanged)
         {
             return;
         }
@@ -350,7 +350,7 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
         // 派生クラスで全プロパティ変更を監視する場合
         // if (e.Property == ItemsSourceProperty) { ... }
         // if (e.Property == ItemTemplateProperty) { ... }
-        // if (e.Property == ItemsSourceFirstProperty) { ... }
+        // if (e.Property == IsItemsSourceFirstProperty) { ... }
     }
 
     /// <summary><b>ItemsSource が変更されたときに呼び出されます</b></summary>
@@ -381,13 +381,13 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
         UpdateLayoutResultProperties();
     }
 
-    /// <summary><b>ItemsSourceFirst が変更されたときに呼び出されます</b></summary>
+    /// <summary><b>IsItemsSourceFirst が変更されたときに呼び出されます</b></summary>
     /// <remarks>
     /// ベースクラスの RebuildItems() 後に実行されます。<br/>
     /// </remarks>
-    protected override void OnItemsSourceFirstChangedInternal()
+    protected override void OnIsItemsSourceFirstChangedInternal()
     {
-        base.OnItemsSourceFirstChangedInternal();
+        base.OnIsItemsSourceFirstChangedInternal();
 
         // Layout キャッシュを無効化
         Layout = null;

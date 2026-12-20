@@ -19,7 +19,7 @@ public class ColumnPackingLayoutSessionTests
 
         var result = session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);
 
-        Assert.True(result.Changed);
+        Assert.True(result.HasChanged);
         Assert.Equal(2, result.ColumnCount);
         Assert.Equal(4, result.ItemY.Count);
         Assert.Equal(result.UsedWidth, session.GetLastResult()!.Value.UsedWidth);
@@ -57,7 +57,7 @@ public class ColumnPackingLayoutSessionTests
 
         var limited = session.Solve(items, 250, 8, 8, 1, Method.BinarySearch);
         Assert.Equal(1, limited.ColumnCount);
-        Assert.True(limited.Changed);
+        Assert.True(limited.HasChanged);
 
         var rowSpaced = session.Solve(items, 250, 32, 8, 10, Method.BinarySearch);
         Assert.Equal(2, rowSpaced.ColumnCount);
@@ -78,8 +78,8 @@ public class ColumnPackingLayoutSessionTests
         var first = session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);
         var second = session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);
 
-        Assert.True(first.Changed);
-        Assert.False(second.Changed);
+        Assert.True(first.HasChanged);
+        Assert.False(second.HasChanged);
 
         session.Reset();
         Assert.Null(session.GetLastResult());

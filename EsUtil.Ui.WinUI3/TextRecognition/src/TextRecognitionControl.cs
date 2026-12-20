@@ -358,7 +358,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     /// <summary>可用性を測り直す。</summary>
     /// <returns>測り直した可用性。</returns>
     public TextRecognitionAvailability RefreshAvailability()
-        => _core?.RefreshAvailability() ?? TextRecognitionAvailability.Unavailable();
+        => _core?.RefreshAvailability() ?? TextRecognitionAvailability.CreateUnavailable();
 
     /// <inheritdoc />
     public TextRecognitionTextMetrics Measure(string text, double fontSize)

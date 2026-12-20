@@ -9,7 +9,7 @@ namespace EsUtil.Ui.WinForms.Interop.Imaging;
 /// <b>用途</b>: 「割り当てられた領域いっぱいへ 1 枚の画像を敷く」表示に使う。 表示サイズは親のレイアウトに従う<br/>
 /// （本クラス自身は要求サイズを持たない）。<br/>
 /// <br/>
-/// <b>配置方法</b>: <see cref="UniformDraw"/> が false（既定）の場合は領域全体へ引き伸ばし、<br/>
+/// <b>配置方法</b>: <see cref="IsUniformDraw"/> が false（既定）の場合は領域全体へ引き伸ばし、<br/>
 /// true の場合は縦横比を保って中央へ収める（余白は描画しない）。<br/>
 /// <br/>
 /// <b>画素の複製を保持する理由</b>: GDI+ はコアの画素を直接描けないため、<see cref="Source"/> の設定時に<br/>
@@ -67,7 +67,7 @@ public class ImageView : Control
     /// <summary>縦横比を保って領域へ収めるかどうかを取得する。</summary>
     /// <value>true の場合は縦横比を保って中央へ収める。 false の場合は領域全体へ引き伸ばす。 既定値は false。</value>
     /// <remarks>派生クラスが固定値を与える（プロパティにすると、使い分けのない側へ不要な設定面が増える）。</remarks>
-    protected virtual bool UniformDraw => false;
+    protected virtual bool IsUniformDraw => false;
 
     /// <summary>画像を背景として描画する。</summary>
     /// <param name="pevent">描画のイベント引数（描画面を持つ）。</param>
@@ -108,7 +108,7 @@ public class ImageView : Control
     /// 表示の描画手順を <see cref="OnPaint"/> から分離し、ウィンドウ（ハンドル）を生成せずに画素を検証できるようにする。
     /// </remarks>
     internal void RenderTo(Graphics graphics, Size targetSize)
-        => ImageRenderer.Render(graphics, targetSize, _bitmap, UniformDraw ? EsImageDrawMode.Uniform : EsImageDrawMode.Fill);
+        => ImageRenderer.Render(graphics, targetSize, _bitmap, IsUniformDraw ? EsImageDrawMode.Uniform : EsImageDrawMode.Fill);
 
     /// <summary>保持している資源を解放する。</summary>
     /// <param name="disposing">マネージドの資源も解放する場合は true。</param>

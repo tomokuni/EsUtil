@@ -139,7 +139,7 @@ public sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
 
         // **幅はバーが決める**: 置く位置の計算（PreferredWidth）と同じ幅にする（主の幅が違うと切れる）
         _color.Width = ColorSelectorWidth;
-        _color.HighlightBorderOnError = true;
+        _color.ShouldHighlightBorderOnError = true;
         _color.SelectedColorChanged += (_, _) => ApplyColor();
 
         // 高さはコア（TextFormatBarLayout）が単一所有する。 項目ごとに高さが違うと縦位置が揃わない
@@ -309,7 +309,7 @@ public sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
             SelectedColor = color,
             TextFormat = textFormat,
             Width = ColorSelectorWidth,
-            HighlightBorderOnError = true,
+            ShouldHighlightBorderOnError = true,
         };
     /// <summary>現在の書式を表示へ反映する（選択範囲の先頭の書式）。</summary>
     /// <remarks>
@@ -445,7 +445,7 @@ public sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
     /// </remarks>
     private void Apply(Func<TextStyle, TextStyle> change)
     {
-        _context.TransformStyle(change);
+        _context.TryTransformStyle(change);
         RefreshState();
 
         // バーの操作でフォーカスが移るため、本文へ戻して続けて入力できるようにする

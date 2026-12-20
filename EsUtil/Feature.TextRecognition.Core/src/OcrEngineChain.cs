@@ -123,7 +123,7 @@ public sealed class OcrEngineChain : IOcrEngine
             }
         }
 
-        return TextRecognitionAvailability.Unavailable(
+        return TextRecognitionAvailability.CreateUnavailable(
             maxImageDimension,
             reasons.Count > 0 ? string.Join(" / ", reasons) : null);
     }
@@ -143,15 +143,25 @@ public sealed class OcrEngineChain : IOcrEngine
             ? "理由は報告されていません"
             : availability.UnavailableReason;
 
+        bool added;
         lock (_reportedUnavailable)
         {
-            if (!_reportedUnavailable.Add(engine.EngineId))
-            {
-                return;
-            }
+            added = _reportedUnavailable.Add(engine.EngineId);
         }
 
-        _logger.LogEngineUnavailable(engine.EngineId, reason);
+        if (!added)
+        {
+            return;
+        }
+
+        if (!_logger.TryLogEngineUnavailable(engine.EngineId, reason))
+        {
+            // ログのレベルで出力されなかった場合は記録済みにしない（後からレベルを上げたときに理由を記録できるようにする）
+            lock (_reportedUnavailable)
+            {
+                _reportedUnavailable.Remove(engine.EngineId);
+            }
+        }
     }
 
     /// <inheritdoc />

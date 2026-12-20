@@ -185,7 +185,7 @@ public sealed partial class StyledTextControl
             }
 
             ClearImeSink();
-            ReplaceSelection(typed);
+            TryReplaceSelection(typed);
             PlaceImeSink();
         }
 
@@ -240,7 +240,7 @@ public sealed partial class StyledTextControl
         ClearImeSink();
         if (committed.Length > 0)
         {
-            ReplaceSelection(committed);
+            TryReplaceSelection(committed);
         }
 
         PlaceImeSink();

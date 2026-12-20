@@ -12,7 +12,7 @@ namespace EsUtil.Feature.Annotation.Logging;
 /// - Information: 利用者の明示的な操作（注釈ファイルの読み込み・保存）・プロセスで 1 度だけの生成・設定（行間）の変更<br/>
 /// - Debug: 状態の変化（選択・本文の編集・本文の変更・本文の操作（コピー・切り取り・貼り付け）・書式の適用・注釈の削除・重なり順・履歴の移動・パネルの表示・押下と解放）と提示層の生成<br/>
 /// - Trace: 高頻度の値（ドラッグ中の文書の変更・位置と大きさ・しっぽ・外観・本文の余白の変更）<br/>
-/// - Warning: 回復して続行した障害（UI 層のパネルの位置の変換に失敗した場合）<br/>
+/// - Warning: 回復して続行した障害（本文をクリップボードへ書き込めなかった場合・UI 層のパネルの位置の変換に失敗した場合）<br/>
 /// - Error: 公開ファサードの操作で発生した例外<br/>
 /// <b>障害の切り分け</b>: 既定（Information）では操作の記録だけが出る。 利用者から症状の報告を受けたら、
 /// Debug で「どの操作が起きたか」、Trace で「ドラッグが文書へ反映されているか」を確認できる。<br/>
@@ -24,6 +24,9 @@ public static partial class AnnotationLogMessage
 {
     /// <summary>接頭辞の既定値（ホストが設定しない場合に使う）。</summary>
     internal const string DefaultPrefix = "[Annotation]";
+
+    /// <summary>クリップボードへの書き込みが受け付けられなかった理由。</summary>
+    internal const string ClipboardWriteRejectedReason = "クリップボードが書き込みを受け付けませんでした";
 
     /// <summary>適用する接頭辞（ホストが <c>LogPrefix</c> で設定する）。</summary>
     internal static string Prefix { get; set; } = DefaultPrefix;
@@ -112,33 +115,47 @@ public static partial class AnnotationLogMessage
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[Annotation] 読み込み: {FileName} 注釈={Count} 件</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
-    /// <param name="fileName">読み込んだファイルの名前。</param>
+    /// <param name="fileName">読み込んだファイルの名前（先頭 100 文字だけを記録する）。</param>
     /// <param name="count">読み込んだ注釈の件数。</param>
     [LoggerMessage(LogLevel.Information, "{Prefix:l} 読み込み: {FileName:l} 注釈={Count} 件")]
     private static partial void LogDocumentLoadedCore(this ILogger logger, string prefix, string fileName, int count);
 
     /// <summary>注釈ファイルの読み込みを記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="fileName">読み込んだファイルの名前。</param>
+    /// <param name="fileName">読み込んだファイルの名前（先頭 100 文字だけを記録する）。</param>
     /// <param name="count">読み込んだ注釈の件数。</param>
     internal static void LogDocumentLoaded(this ILogger logger, string fileName, int count)
-        => logger.LogDocumentLoadedCore(Prefix, fileName, count);
+    {
+        if (!logger.IsEnabled(LogLevel.Information))
+        {
+            return;
+        }
+
+        logger.LogDocumentLoadedCore(Prefix, LogText.ToPreview(fileName), count);
+    }
 
     /// <summary>注釈ファイルの保存を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[Annotation] 保存: {FileName} 注釈={Count} 件</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
-    /// <param name="fileName">保存したファイルの名前。</param>
+    /// <param name="fileName">保存したファイルの名前（先頭 100 文字だけを記録する）。</param>
     /// <param name="count">保存した注釈の件数。</param>
     [LoggerMessage(LogLevel.Information, "{Prefix:l} 保存: {FileName:l} 注釈={Count} 件")]
     private static partial void LogDocumentSavedCore(this ILogger logger, string prefix, string fileName, int count);
 
     /// <summary>注釈ファイルの保存を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="fileName">保存したファイルの名前。</param>
+    /// <param name="fileName">保存したファイルの名前（先頭 100 文字だけを記録する）。</param>
     /// <param name="count">保存した注釈の件数。</param>
     internal static void LogDocumentSaved(this ILogger logger, string fileName, int count)
-        => logger.LogDocumentSavedCore(Prefix, fileName, count);
+    {
+        if (!logger.IsEnabled(LogLevel.Information))
+        {
+            return;
+        }
+
+        logger.LogDocumentSavedCore(Prefix, LogText.ToPreview(fileName), count);
+    }
 
     /// <summary>注釈の生成を記録する（生成メソッド）。</summary>
     /// <remarks>
@@ -370,15 +387,22 @@ public static partial class AnnotationLogMessage
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[Annotation] 削除: {FileName}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
-    /// <param name="fileName">削除したファイルの名前。</param>
+    /// <param name="fileName">削除したファイルの名前（先頭 100 文字だけを記録する）。</param>
     [LoggerMessage(LogLevel.Information, "{Prefix:l} 削除: {FileName:l}")]
     private static partial void LogCompanionFileRemovedCore(this ILogger logger, string prefix, string fileName);
 
     /// <summary>付随ファイルを削除したことを記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="fileName">削除したファイルの名前。</param>
+    /// <param name="fileName">削除したファイルの名前（先頭 100 文字だけを記録する）。</param>
     internal static void LogCompanionFileRemoved(this ILogger logger, string fileName)
-        => logger.LogCompanionFileRemovedCore(Prefix, fileName);
+    {
+        if (!logger.IsEnabled(LogLevel.Information))
+        {
+            return;
+        }
+
+        logger.LogCompanionFileRemovedCore(Prefix, LogText.ToPreview(fileName));
+    }
 
     /// <summary>設定値の変更を記録する（生成メソッド。 整形済みの値を渡す）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[Annotation] 設定: {Name} {OldValue} → {NewValue}</c></remarks>
@@ -627,6 +651,23 @@ public static partial class AnnotationLogMessage
 
         logger.LogTextOperationCore(Prefix, operation, caret, selectionStart, selectionLength, LogText.ToPreview(text));
     }
+
+    /// <summary>選択文字をクリップボードへ書き込めなかったことを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Annotation] 選択文字を{Operation}できませんでした: 理由={Reason}</c></remarks>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="operation">操作の名前（<c>コピー</c> / <c>切り取り</c>）。</param>
+    /// <param name="reason">書き込めなかった理由。</param>
+    [LoggerMessage(LogLevel.Warning, "{Prefix:l} 選択文字を{Operation:l}できませんでした: 理由={Reason:l}")]
+    private static partial void LogClipboardWriteFailedCore(
+        this ILogger logger, string prefix, string operation, string reason);
+
+    /// <summary>選択文字をクリップボードへ書き込めなかったことを記録する。</summary>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="operation">操作の名前（<c>コピー</c> / <c>切り取り</c>）。</param>
+    /// <param name="reason">書き込めなかった理由。</param>
+    public static void LogClipboardWriteFailed(this ILogger logger, string operation, string reason)
+        => logger.LogClipboardWriteFailedCore(Prefix, operation, reason);
 
     /// <summary>本文の選択範囲の変更を記録する（生成メソッド）。</summary>
     /// <remarks>

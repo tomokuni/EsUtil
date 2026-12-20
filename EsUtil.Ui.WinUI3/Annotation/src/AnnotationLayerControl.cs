@@ -235,17 +235,12 @@ public sealed partial class AnnotationLayerControl : Grid
     /// <summary>指定した位置（DIP）に注釈があるかどうかを判定する。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈の近くにある場合は <see langword="true"/>。</returns>
-    public bool HitTestAt(EsPoint dip) => IsOverAnnotation(dip);
+    public bool IsOverAnnotation(EsPoint dip) => ResolvePointerKind(dip.ToWinUIPoint()) != AnnotationPointerKind.None;
 
     /// <summary>指定した位置（ローカル DIP）に注釈があるかどうかを判定する。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈・ハンドル・しっぽの近くにある場合は <see langword="true"/>。</returns>
     private bool IsOverAnnotation(Windows.Foundation.Point dip) => IsOverAnnotation(new EsPoint(dip.X, dip.Y));
-
-    /// <summary>指定した位置（コアの座標）に注釈があるかどうかを判定する。</summary>
-    /// <param name="dip">位置（ローカル DIP）。</param>
-    /// <returns>注釈・ハンドル・しっぽの近くにある場合は <see langword="true"/>。</returns>
-    private bool IsOverAnnotation(EsPoint dip) => ResolvePointerKind(dip.ToWinUIPoint()) != AnnotationPointerKind.None;
 
     /// <summary>元画像の幅（ピクセル）を取得または設定する。</summary>
     public int SourcePixelWidth { get; set; } = 1;
@@ -295,28 +290,16 @@ public sealed partial class AnnotationLayerControl : Grid
     public ILogger Logger
     {
         get => _core.Logger;
-        set
-        {
-            _core.Logger = value;
-            LoggerChanged?.Invoke(this, EventArgs.Empty);
-        }
+        set => _core.Logger = value;
     }
-
-    internal event EventHandler? LoggerChanged;
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
     /// <value>接頭辞（例: <c>[Annotation]</c>）。 null または空白を設定すると既定値へ戻す。</value>
     public string? LogPrefix
     {
         get => _core.LogPrefix;
-        set
-        {
-            _core.LogPrefix = value;
-            LogPrefixChanged?.Invoke(this, EventArgs.Empty);
-        }
+        set => _core.LogPrefix = value;
     }
-
-    internal event EventHandler? LogPrefixChanged;
     /// <summary>行間の倍率を取得または設定する。</summary>
     public double LineHeightFactor
     {
@@ -420,12 +403,12 @@ public sealed partial class AnnotationLayerControl : Grid
 
     /// <summary>選択中の注釈を削除する。</summary>
     /// <returns>削除した場合は <see langword="true"/>。</returns>
-    public bool DeleteSelected() => _session.DeleteSelected();
+    public bool TryDeleteSelected() => _session.TryDeleteSelected();
 
     /// <summary>選択中の吹き出しの本文を置き換える。</summary>
     /// <param name="text">新しい本文。</param>
     /// <returns>置き換えた場合は <see langword="true"/>。</returns>
-    public bool SetSelectedText(string text) => _session.SetSelectedText(text);
+    public bool TrySetSelectedText(string text) => _session.TrySetSelectedText(text);
 
     /// <summary>選択中の本文へ書式を適用する（<see cref="SelectionStart"/> と <see cref="SelectionLength"/> の範囲）。</summary>
     /// <param name="style">書式。</param>
@@ -434,30 +417,30 @@ public sealed partial class AnnotationLayerControl : Grid
     /// <b>選択が無ければ以降の入力へ回す</b>: 既存の文字は変えず、次に入力する文字へ適用する
     /// （規則は <see cref="TextStyleEdit"/> と <see cref="TextEditState"/> が単一所有する）。
     /// </remarks>
-    public bool ApplyStyle(TextStyle style) => _session.ApplyStyle(style);
+    public bool TryApplyStyle(TextStyle style) => _session.TryApplyStyle(style);
 
     /// <summary>選択中の本文へ書式を適用する。</summary>
     /// <param name="start">開始位置（文字数）。</param>
     /// <param name="length">長さ（0 は全体）。</param>
     /// <param name="style">書式。</param>
     /// <returns>適用した場合は <see langword="true"/>。</returns>
-    public bool ApplyStyle(int start, int length, TextStyle style)
-        => _session.ApplyStyle(start, length, style);
+    public bool TryApplyStyle(int start, int length, TextStyle style)
+        => _session.TryApplyStyle(start, length, style);
 
     /// <summary>選択中の本文の書式を変換する（1 つの属性だけ変える）。</summary>
     /// <param name="start">開始位置（文字数）。</param>
     /// <param name="length">長さ（0 は全体）。</param>
     /// <param name="transform">書式を変える処理。</param>
     /// <returns>適用した場合は <see langword="true"/>。</returns>
-    public bool TransformStyle(int start, int length, Func<TextStyle, TextStyle> transform)
-        => _session.TransformStyle(start, length, transform);
+    public bool TryTransformStyle(int start, int length, Func<TextStyle, TextStyle> transform)
+        => _session.TryTransformStyle(start, length, transform);
 
     /// <summary>選択中の本文の書式を変換する（選択範囲。 選択が無ければ以降の入力へ回す）。</summary>
     /// <param name="transform">書式を変える処理。</param>
     /// <returns>選択範囲へ適用した場合は <see langword="true"/>。 選択が無く以降の入力へ回した場合は <see langword="false"/>。</returns>
     /// <remarks>変換の元になる書式は <see cref="SelectedTextStyle"/>（直前に入力した文字、または選んだ書式）である。</remarks>
-    public bool TransformStyle(Func<TextStyle, TextStyle> transform)
-        => _session.TransformStyle(transform);
+    public bool TryTransformStyle(Func<TextStyle, TextStyle> transform)
+        => _session.TryTransformStyle(transform);
 
     /// <summary>選択中の注釈の外観（枠線・内側・角丸）を取得または設定する。</summary>
     /// <value>外観。 何も選んでいない場合は `null`。 設定するとその注釈の外観を差し替える。</value>
@@ -469,15 +452,15 @@ public sealed partial class AnnotationLayerControl : Grid
         {
             if (value is { } appearance)
             {
-                _ = TransformSelectedAppearance(_ => appearance);
+                _ = TryTransformSelectedAppearance(_ => appearance);
             }
         }
     }
     /// <summary>選択中の注釈の外観を差し替える。</summary>
     /// <param name="transform">外観を変える処理。</param>
     /// <returns>変えた場合は <see langword="true"/>。</returns>
-    public bool TransformSelectedAppearance(Func<AnnotationAppearance, AnnotationAppearance> transform)
-        => _session.TransformSelectedAppearance(transform);
+    public bool TryTransformSelectedAppearance(Func<AnnotationAppearance, AnnotationAppearance> transform)
+        => _session.TryTransformSelectedAppearance(transform);
 
     /// <summary>選択中の吹き出しの本文の余白を取得または設定する（元画像ピクセル）。</summary>
     /// <value>余白。 吹き出しを選んでいない場合は ``null``。 設定するとその吹き出しの余白を変える。</value>
@@ -489,7 +472,7 @@ public sealed partial class AnnotationLayerControl : Grid
         {
             if (value is { } padding)
             {
-                _ = SetSelectedBodyPadding(padding);
+                _ = TrySetSelectedBodyPadding(padding);
             }
         }
     }
@@ -503,7 +486,7 @@ public sealed partial class AnnotationLayerControl : Grid
         {
             if (value is { } width)
             {
-                _ = TransformSelectedTail(tail => tail with { Width = width });
+                _ = TryTransformSelectedTail(tail => tail with { Width = width });
             }
         }
     }
@@ -517,36 +500,36 @@ public sealed partial class AnnotationLayerControl : Grid
         {
             if (value is { } edge)
             {
-                _ = TransformSelectedTail(tail => tail with { BaseEdge = edge });
+                _ = TryTransformSelectedTail(tail => tail with { BaseEdge = edge });
             }
         }
     }
     /// <summary>選択中の吹き出しの本文の余白を設定する。</summary>
     /// <param name="padding">余白（元画像ピクセル）。</param>
     /// <returns>変えた場合は <see langword="true"/>。</returns>
-    public bool SetSelectedBodyPadding(double padding) => _session.SetSelectedBodyPadding(padding);
+    public bool TrySetSelectedBodyPadding(double padding) => _session.TrySetSelectedBodyPadding(padding);
 
     /// <summary>選択中の吹き出しのしっぽを差し替える。</summary>
     /// <param name="transform">しっぽを変える処理。</param>
     /// <returns>変えた場合は <see langword="true"/>。</returns>
     /// <remarks>先端はコア（<see cref="AnnotationDocument.WithTail"/>）が画像の内側へ収める。</remarks>
-    public bool TransformSelectedTail(Func<BubbleTail, BubbleTail> transform) => _session.TransformSelectedTail(transform);
+    public bool TryTransformSelectedTail(Func<BubbleTail, BubbleTail> transform) => _session.TryTransformSelectedTail(transform);
 
     /// <summary>選択中の注釈を最前面へ移す。</summary>
     /// <returns>移した場合は <see langword="true"/>。</returns>
-    public bool BringSelectedToFront() => _session.BringSelectedToFront();
+    public bool TryBringSelectedToFront() => _session.TryBringSelectedToFront();
 
     /// <summary>選択中の注釈を最背面へ移す。</summary>
     /// <returns>移した場合は <see langword="true"/>。</returns>
-    public bool SendSelectedToBack() => _session.SendSelectedToBack();
+    public bool TrySendSelectedToBack() => _session.TrySendSelectedToBack();
 
     /// <summary>変更を元に戻す。</summary>
     /// <returns>戻した場合は <see langword="true"/>。</returns>
-    public bool Undo() => _session.Undo();
+    public bool TryUndo() => _session.TryUndo();
 
     /// <summary>変更をやり直す。</summary>
     /// <returns>やり直した場合は <see langword="true"/>。</returns>
-    public bool Redo() => _session.Redo();
+    public bool TryRedo() => _session.TryRedo();
 
     /// <summary>外観・書式の編集パネルを表示する（右クリックと同じ）。</summary>
     public void ShowStyleEditor() => ShowStyleEditor(isFromPointer: false);

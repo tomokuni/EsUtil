@@ -62,7 +62,7 @@ public sealed class OcrAvailabilityCache
             catch (Exception ex) when (EsErrors.IsRecoverable(ex))
             {
                 // 判定そのものが失敗する環境（OS の機能の欠落など）は「利用できない」として扱う
-                measured = TextRecognitionAvailability.Unavailable();
+                measured = TextRecognitionAvailability.CreateUnavailable();
             }
 
             _value = measured;

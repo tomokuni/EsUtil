@@ -241,7 +241,7 @@ public sealed partial class ThumbnailControl : Grid
     public int SelectedIndex
     {
         get => _selection.Index;
-        set => _selection.Select(value, _items.Count);
+        set => _selection.TrySelect(value, _items.Count);
     }
 
     /// <summary>見えている項目の範囲を取得する。</summary>
@@ -259,7 +259,7 @@ public sealed partial class ThumbnailControl : Grid
     {
         var previous = _items.Count;
         _hoveredIndex = -1;
-        _selection.Clear();
+        _selection.TryClear();
         _items.Clear();
         _canvas.Children.Clear();
         _canvas.Invalidate();
@@ -349,7 +349,7 @@ public sealed partial class ThumbnailControl : Grid
             return;
         }
 
-        _selection.Select(IndexAt(e.GetCurrentPoint(_canvas).Position), _items.Count);
+        _selection.TrySelect(IndexAt(e.GetCurrentPoint(_canvas).Position), _items.Count);
     }
 
     /// <summary>項目が 2 回押されたときに通知する。</summary>
@@ -363,7 +363,7 @@ public sealed partial class ThumbnailControl : Grid
             return;
         }
 
-        _selection.Select(index, _items.Count);
+        _selection.TrySelect(index, _items.Count);
         _log.LogItemActivated(index, _items[index].Tag);
         ItemActivated?.Invoke(this, new ThumbnailActivatedEventArgs(index, _items[index].Tag));
     }

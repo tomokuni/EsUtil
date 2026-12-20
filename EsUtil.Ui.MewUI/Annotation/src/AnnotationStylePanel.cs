@@ -85,7 +85,7 @@ internal sealed class AnnotationStylePanel : ContentControl
         panel.Add(AnnotationEditorControls.ColorRow(
             AnnotationEditorText.BorderColor,
             appearance.Border,
-            color => layer.TransformSelectedAppearance(a => a with { Border = color }),
+            color => layer.TryTransformSelectedAppearance(a => a with { Border = color }),
             layer.ColorTextFormat,
             _configureColorSelector));
         panel.Add(AnnotationEditorControls.NumberRow(
@@ -93,11 +93,11 @@ internal sealed class AnnotationStylePanel : ContentControl
             appearance.BorderThickness,
             AnnotationLimits.BorderThicknessMin,
             AnnotationLimits.BorderThicknessMax,
-            value => layer.TransformSelectedAppearance(a => a with { BorderThickness = value })));
+            value => layer.TryTransformSelectedAppearance(a => a with { BorderThickness = value })));
         panel.Add(AnnotationEditorControls.ColorRow(
             AnnotationEditorText.FillColor,
             appearance.Fill,
-            color => layer.TransformSelectedAppearance(a => a with { Fill = color }),
+            color => layer.TryTransformSelectedAppearance(a => a with { Fill = color }),
             layer.ColorTextFormat,
             _configureColorSelector));
         panel.Add(AnnotationEditorControls.NumberRow(
@@ -105,7 +105,7 @@ internal sealed class AnnotationStylePanel : ContentControl
             appearance.CornerRadius,
             0,
             AnnotationLimits.CornerRadiusMax,
-            value => layer.TransformSelectedAppearance(a => a with { CornerRadius = value })));
+            value => layer.TryTransformSelectedAppearance(a => a with { CornerRadius = value })));
 
         return panel;
     }
@@ -124,18 +124,18 @@ internal sealed class AnnotationStylePanel : ContentControl
             bubble.BodyPadding,
             0,
             AnnotationLimits.BodyPaddingMax,
-            value => layer.SetSelectedBodyPadding(value)));
+            value => layer.TrySetSelectedBodyPadding(value)));
         panel.Add(AnnotationEditorControls.NumberRow(
             AnnotationEditorText.TailWidth,
             bubble.Tail.Width,
             AnnotationLimits.TailWidthMin,
             AnnotationLimits.TailWidthMax,
-            value => layer.TransformSelectedTail(tail => tail with { Width = value })));
+            value => layer.TryTransformSelectedTail(tail => tail with { Width = value })));
         panel.Add(AnnotationEditorControls.ChoiceRow(
             AnnotationBubbleEdgeCatalog.Label,
             [.. AnnotationBubbleEdgeCatalog.Options],
             AnnotationBubbleEdgeCatalog.ToIndex(bubble.Tail.BaseEdge),
-            index => layer.TransformSelectedTail(tail => tail with { BaseEdge = AnnotationBubbleEdgeCatalog.ToEdge(index) })));
+            index => layer.TryTransformSelectedTail(tail => tail with { BaseEdge = AnnotationBubbleEdgeCatalog.ToEdge(index) })));
 
         return panel;
     }
@@ -147,9 +147,9 @@ internal sealed class AnnotationStylePanel : ContentControl
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
         var front = CreateButton(AnnotationEditorText.MoveToFront);
-        front.OnClick(() => layer.BringSelectedToFront());
+        front.OnClick(() => layer.TryBringSelectedToFront());
         var back = CreateButton(AnnotationEditorText.MoveToBack);
-        back.OnClick(() => layer.SendSelectedToBack());
+        back.OnClick(() => layer.TrySendSelectedToBack());
 
         row.Add(front);
         row.Add(back);

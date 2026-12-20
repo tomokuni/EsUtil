@@ -58,7 +58,7 @@ internal static class LoupePainter
                 case LoupeDrawLayer.Pasteboard:
                     // 描画面（ルーペの矩形）だけを塗る。 コンテキスト全体を消す Clear は使わない
                     // （Clear はウィンドウの描画面全体を消すため、背後の撮影画像まで消える）
-                    MewFill.Rect(context, plan.ClientPixelRect, appearance.ResolvePasteboardColor());
+                    MewFill.FillRect(context, plan.ClientPixelRect, appearance.ResolvePasteboardColor());
                     break;
 
                 case LoupeDrawLayer.Image:
@@ -68,13 +68,13 @@ internal static class LoupePainter
                 case LoupeDrawLayer.Crosshair when appearance.ShowCrosshair:
                     for (var index = 0; index < LoupeCrosshairRects.Count; index++)
                     {
-                        MewFill.Rect(context, plan.CrosshairPixelRects[index], appearance.CrossColor);
+                        MewFill.FillRect(context, plan.CrosshairPixelRects[index], appearance.CrossColor);
                     }
 
                     break;
 
                 case LoupeDrawLayer.Border when appearance.ShowBorder:
-                    MewFill.Rects(context, plan.BorderPixelRects, appearance.BorderColor);
+                    MewFill.FillRects(context, plan.BorderPixelRects, appearance.BorderColor);
                     break;
 
                 case LoupeDrawLayer.Label:

@@ -683,20 +683,20 @@ public static class ColorSelectorPresenter
     public static ColorSelectorApplyPlan PlanItemSelection(ColorSelectorItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return new(item.Value, item.ThemeKey, RaiseApplied: true);
+        return new(item.Value, item.ThemeKey, ShouldRaiseApplied: true);
     }
 
     /// <summary>カラーピッカーで確定したときの適用の計画を作る。</summary>
     /// <param name="value">確定した色（<c>#AARRGGBB</c>）。</param>
     /// <returns>適用の計画（テーマの色ではないため識別子は無く、確定を通知する）。</returns>
     public static ColorSelectorApplyPlan PlanPickerSelection(string? value)
-        => new(value, ThemeKey: null, RaiseApplied: true);
+        => new(value, ThemeKey: null, ShouldRaiseApplied: true);
 
     /// <summary>カラーピッカーのリアルタイム変更に対する適用計画を作る。</summary>
     /// <param name="value">変更された色（<c>#AARRGGBB</c>）。</param>
     /// <returns>確定通知を出さず、選択値だけを反映する計画。</returns>
     public static ColorSelectorApplyPlan PlanPickerRealtimeSelection(string? value)
-        => new(value, ThemeKey: null, RaiseApplied: false);
+        => new(value, ThemeKey: null, ShouldRaiseApplied: false);
 
     /// <summary>カスタム タブを一覧のタブ定義へ追加する。</summary>
     /// <param name="tabs">追加先。</param>

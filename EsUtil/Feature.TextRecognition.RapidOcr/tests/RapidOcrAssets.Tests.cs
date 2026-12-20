@@ -16,7 +16,7 @@ public sealed class RapidOcrAssetsTests
             var options = new RapidOcrOptions { ModelDirectory = directory }.Normalize();
             var status = RapidOcrAssets.GetStatus(options);
 
-            Assert.False(status.ModelsAvailable);
+            Assert.False(status.HasModels);
             Assert.Equal(directory, status.ModelDirectory);
             Assert.Equal(Path.Combine(directory, "runtime"), status.RuntimeDirectory);
         }
@@ -43,7 +43,7 @@ public sealed class RapidOcrAssetsTests
             var options = new RapidOcrOptions { ModelDirectory = directory }.Normalize();
             var status = await RapidOcrAssets.DownloadAsync(options, cancellationToken: TestContext.Current.CancellationToken);
 
-            Assert.True(status.ModelsAvailable);
+            Assert.True(status.HasModels);
             Assert.Equal(directory, status.ModelDirectory);
         }
         finally

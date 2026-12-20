@@ -142,7 +142,7 @@ classDiagram
         +HandlePointerPressed(pos, clickCount) void
         +HandlePointerMoved(pos) void
         +HandlePointerReleased(pos) void
-        +HandleKeyDown(key, cursorPos) bool
+        +TryHandleKeyDown(key, cursorPos) bool
         +EndNudge() void
         +SetSelection(rect) void
         +RequestConfirm() / RequestCancel() void
@@ -161,7 +161,7 @@ classDiagram
         +HandlePointerPressed(pos, clickCount) MarqueeFeedback
         +HandlePointerMoved(pos) MarqueeFeedback
         +HandlePointerReleased(pos) MarqueeFeedback
-        +HandleKeyDown(key, cursorPos) MarqueeFeedback
+        +TryHandleKeyDown(key, cursorPos) MarqueeFeedback
         +NudgeByKey(key, cursorPos) MarqueeFeedback
         +EndNudge() MarqueeFeedback
         +SetSelection(rect) MarqueeFeedback
@@ -338,8 +338,8 @@ sequenceDiagram
     Note over Ctl: 矢印キー押下（フォーカス保持時）
     Ctl->>Cur: TryGetCursorScreenPoint(out point)
     Ctl->>Ctl: ScreenToClient → 対象座標（基点の記録）
-    Ctl->>Fac: HandleKeyDown(EsKey, cursorPosition)
-    Fac->>Ses: HandleKeyDown
+    Ctl->>Fac: TryHandleKeyDown(EsKey, cursorPosition)
+    Fac->>Ses: TryHandleKeyDown
     alt nudge 未開始
         Ses->>St: IsNudgeActive = true
         Fac-->>Ctl: 効果（Hide: カーソル非表示）を IMarqueeEffects 経由で適用

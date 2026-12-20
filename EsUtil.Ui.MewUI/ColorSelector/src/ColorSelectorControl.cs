@@ -108,7 +108,7 @@ public sealed class ColorSelectorControl : Grid
     private bool _showSettingsTab = true;
 
     /// <summary>設定タブで並べ替えを許可するかどうか。</summary>
-    private bool _allowTabReorder = true;
+    private bool _canReorderTabs = true;
 
     /// <summary>一覧に設定タブ（歯車ボタンから開くタブ）を表示しているかどうか。</summary>
     private bool _settingsOpen;
@@ -255,7 +255,7 @@ public sealed class ColorSelectorControl : Grid
     private ColorSelectorViewMode _namedViewMode = ColorSelectorViewMode.List;
 
     /// <summary>入力が無効なときに枠線を赤くするかどうか。</summary>
-    private bool _highlightBorderOnError;
+    private bool _shouldHighlightBorderOnError;
 
     /// <summary>選択中のテーマの色の識別子（例: <c>背景</c>）。 テーマの色でない場合は null。</summary>
     private string? _selectedThemeColor;
@@ -645,7 +645,7 @@ public sealed class ColorSelectorControl : Grid
     }
 
     /// <summary>一覧のタブのうち API が指定する基準の並び順を取得または設定する。</summary>
-    /// <value>タブの識別子（<see cref="ColorSelectorTabKeys"/>。 カスタム タブは <see cref="ColorSelectorTabKeys.Custom"/>）の並び。 空（既定）の場合は既定の並び順。</value>
+    /// <value>タブの識別子（<see cref="ColorSelectorTabKeys"/>。 カスタム タブは <see cref="ColorSelectorTabKeys.CreateCustom"/>）の並び。 空（既定）の場合は既定の並び順。</value>
     /// <remarks>
     /// <b>API が指定するのは基準の並び順である</b>: 指定しなかったタブは既定の順序のまま末尾へ置く。
     /// 利用者が設定タブで並べ替えた共有設定（同じ <see cref="TabSettingsGroup"/>）がある場合は、利用者の並びを優先する。
@@ -745,17 +745,17 @@ public sealed class ColorSelectorControl : Grid
     /// <summary>設定タブで行のドラッグによる並べ替えを許可するかどうかを取得または設定する。</summary>
     /// <value>許可する場合は true（既定）。</value>
     /// <remarks>false の場合は並べ替えのつまみ（≡）を出さず、チェック ボックスによる表示・非表示の切り替えだけを使えるようにする。</remarks>
-    public bool AllowTabReorder
+    public bool CanReorderTabs
     {
-        get => _allowTabReorder;
+        get => _canReorderTabs;
         set
         {
-            if (_allowTabReorder == value)
+            if (_canReorderTabs == value)
             {
                 return;
             }
 
-            _allowTabReorder = value;
+            _canReorderTabs = value;
             RefreshOpenList();
         }
     }
@@ -825,12 +825,12 @@ public sealed class ColorSelectorControl : Grid
 
     /// <summary>入力が無効なときに枠線を赤くするかを取得または設定する。</summary>
     /// <value>true の場合は <see cref="HasValidationError"/> が true の間、入力欄（コンボボックス）の枠線を赤にする。 既定は false。</value>
-    public bool HighlightBorderOnError
+    public bool ShouldHighlightBorderOnError
     {
-        get => _highlightBorderOnError;
+        get => _shouldHighlightBorderOnError;
         set
         {
-            _highlightBorderOnError = value;
+            _shouldHighlightBorderOnError = value;
             UpdateBorderValidationVisual();
         }
     }
@@ -1088,7 +1088,7 @@ public sealed class ColorSelectorControl : Grid
     /// </remarks>
     private void UpdateBorderValidationVisual()
     {
-        if (_highlightBorderOnError && HasValidationError)
+        if (_shouldHighlightBorderOnError && HasValidationError)
         {
             _combo.BorderBrush(s_errorColor);
         }
@@ -1752,7 +1752,7 @@ public sealed class ColorSelectorControl : Grid
         HideList();
 
         // 同じ色を選び直したときも通知する（値の変更だけでは足りない用途がある）
-        if (plan.RaiseApplied)
+        if (plan.ShouldRaiseApplied)
         {
             RaiseColorApplied();
         }
@@ -2149,7 +2149,7 @@ public sealed class ColorSelectorControl : Grid
         {
             var key = entry.Key;
             Border? grip = null;
-            if (_allowTabReorder)
+            if (_canReorderTabs)
             {
                 grip = new Border
                 {
@@ -2203,7 +2203,7 @@ public sealed class ColorSelectorControl : Grid
                     return;
                 }
 
-                if (!session.Begin(key, e.GetPosition(rows).Y))
+                if (!session.TryBegin(key, e.GetPosition(rows).Y))
                 {
                     return;
                 }
@@ -2224,12 +2224,12 @@ public sealed class ColorSelectorControl : Grid
                 }
 
                 var move = session.Move(e.GetPosition(rows).Y, stride);
-                if (move.Started)
+                if (move.HasStarted)
                 {
                     draggedRow.Opacity = 0.6;
                 }
 
-                if (!move.Moved)
+                if (!move.HasMoved)
                 {
                     return;
                 }

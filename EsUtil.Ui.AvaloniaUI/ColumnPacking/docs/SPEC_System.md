@@ -19,7 +19,7 @@ Avalonia UI のパネルとして、複数列の配置を要素へ反映する�
 
 **配置の計算は UI 非依存の [`EsUtil.Feature.ColumnPacking.Core`](../../../EsUtil/Feature.ColumnPacking.Core/README.md) が単一所有**します。 本パネルは「幅の上限を渡す」「返ってきた矩形へ子を配置する」「結果をプロパティへ写す」だけを行います。
 
-子は 2 種類あります。 `ItemsSource` + `ItemTemplate` から作る要素と、XAML（またはコード）に直接書いた要素です。 どちらを先に置くかは `ItemsSourceFirst` が決め、並べ直しは `DualSourceItemsManager` が担います。
+子は 2 種類あります。 `ItemsSource` + `ItemTemplate` から作る要素と、XAML（またはコード）に直接書いた要素です。 どちらを先に置くかは `IsItemsSourceFirst` が決め、並べ直しは `DualSourceItemsManager` が担います。
 
 ## 2. 技術スタック
 
@@ -102,7 +102,7 @@ EsUtil.Ui.AvaloniaUI/ColumnPacking/
 
 ## 7. テスト方針
 
-- `DualSourceItemsManager` の状態（`ItemsSourceFirst`・保存の有無・`Reset`）と、`ItemsSource` からの要素生成（null の扱い）を単体テストで検証します。
+- `DualSourceItemsManager` の状態（`IsItemsSourceFirst`・保存の有無・`Reset`）と、`ItemsSource` からの要素生成（null の扱い）を単体テストで検証します。
 - **パネル自身の配置は単体テストで検証しません**（画面のランタイムが必要なため）。 サンプル アプリで確認します。
 
 ## 8. 設計判断

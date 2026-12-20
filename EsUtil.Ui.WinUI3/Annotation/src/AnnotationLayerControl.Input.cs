@@ -250,7 +250,7 @@ public sealed partial class AnnotationLayerControl
         _session.BeginChange();
 
         var source = ToSource(position);
-        var isDoubleClick = _doubleClick.Press(position, DateTimeOffset.UtcNow);
+        var isDoubleClick = _doubleClick.IsDoubleClick(position, DateTimeOffset.UtcNow);
 
         if (IsEditing)
         {
@@ -307,7 +307,7 @@ public sealed partial class AnnotationLayerControl
         if (isDoubleClick && hit is BubbleAnnotation)
         {
             CapturePointerHere(e);
-            BeginEdit();
+            TryBeginEdit();
             e.Handled = true;
             return;
         }
@@ -358,7 +358,7 @@ public sealed partial class AnnotationLayerControl
 
             if (Selected is BubbleAnnotation)
             {
-                _session.SetTailTip(source, TailGrabMarginSource());
+                _session.TrySetTailTip(source, TailGrabMarginSource());
                 InvalidateRender();
             }
 
@@ -456,21 +456,21 @@ public sealed partial class AnnotationLayerControl
         switch (command)
         {
             case AnnotationKeyCommand.Undo:
-                e.Handled = Undo();
+                e.Handled = TryUndo();
                 return;
             case AnnotationKeyCommand.Redo:
-                e.Handled = Redo();
+                e.Handled = TryRedo();
                 return;
             case AnnotationKeyCommand.Delete:
-                e.Handled = DeleteSelected();
+                e.Handled = TryDeleteSelected();
                 return;
             case AnnotationKeyCommand.BeginEdit:
-                BeginEdit();
+                TryBeginEdit();
                 e.Handled = true;
                 return;
             case AnnotationKeyCommand.Nudge:
                 _session.BeginChange();
-                e.Handled = _marquee.HandleKeyDown(key.ToEsKey(), _lastPointerSource);
+                e.Handled = _marquee.TryHandleKeyDown(key.ToEsKey(), _lastPointerSource);
                 _session.CommitChange();
                 InvalidateRender();
                 return;
@@ -621,7 +621,7 @@ public sealed partial class AnnotationLayerControl
         }
 
         // 画像の外へは出さない（収める規則と再入の防止は提示層の AnnotationMarqueeSelection が単一所有する）
-        if (!_marqueeSelection.ApplyBounds(notice.Snapshot.SelectionSourceRect))
+        if (!_marqueeSelection.TryApplyBounds(notice.Snapshot.SelectionSourceRect))
         {
             return;
         }

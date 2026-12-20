@@ -57,7 +57,7 @@ public sealed class DoubleClickTracker
     /// <param name="now">押下の時刻。</param>
     /// <returns>直前の押下から設定した間隔以内かつ距離以内の場合は <see langword="true"/>。</returns>
     /// <remarks>判定のために直前の押下を常に更新する（3 回目の押下は 2 回目との関係で判定する）。</remarks>
-    public bool Press(EsPoint position, DateTimeOffset now)
+    public bool IsDoubleClick(EsPoint position, DateTimeOffset now)
     {
         var isDoubleClick = _hasLast
             && now - _lastAt < _interval

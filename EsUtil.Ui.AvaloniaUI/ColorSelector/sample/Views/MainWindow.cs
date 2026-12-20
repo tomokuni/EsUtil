@@ -289,7 +289,7 @@ public sealed class MainWindow : Window
                     ApplyCustomTabs();
                 }),
                 SampleSettings.Check("設定タブ（歯車）を表示", true, value => SetAll(control => control.ShowSettingsTab = value)),
-                SampleSettings.Check("設定タブの並び替えを許可", true, value => SetAll(control => control.AllowTabReorder = value)),
+                SampleSettings.Check("設定タブの並び替えを許可", true, value => SetAll(control => control.CanReorderTabs = value)),
                 SampleSettings.Choice(
                     "タブの並び順（API）",
                     ["既定", "Picker 先頭", "色名 先頭", "カスタム 先頭"],
@@ -306,7 +306,7 @@ public sealed class MainWindow : Window
                 {
                     foreach (var control in _controls)
                     {
-                        control.HighlightBorderOnError = value;
+                        control.ShouldHighlightBorderOnError = value;
                     }
                 }),
                 SampleSettings.Text("ログ接頭辞", "[ColorSelector]", value =>
@@ -455,8 +455,8 @@ public sealed class MainWindow : Window
         2 => [ColorSelectorTabKeys.Named, ColorSelectorTabKeys.Representative, ColorSelectorTabKeys.Theme, ColorSelectorTabKeys.Picker],
         3 =>
         [
-            ColorSelectorTabKeys.Custom("枠線"),
-            ColorSelectorTabKeys.Custom("内側"),
+            ColorSelectorTabKeys.CreateCustom("枠線"),
+            ColorSelectorTabKeys.CreateCustom("内側"),
             ColorSelectorTabKeys.Representative,
             ColorSelectorTabKeys.Named,
             ColorSelectorTabKeys.Theme,

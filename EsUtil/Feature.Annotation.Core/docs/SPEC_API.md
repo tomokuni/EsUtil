@@ -48,7 +48,7 @@
 | `Load(documentPath)` / `Save(documentPath, document)` | 注釈ファイルの読み書き（UTF-8・BOM なし。 件数を `Information` で記録する） |
 | `SaveForImage(imagePath, document)` | 元画像のパスを指定して書き出す（注釈ファイルのパスは本クラスが決める。 ホストはパスを組み立てない） |
 | `SaveOrRemoveCompanionFiles(imagePath, document, saveComposedImage)` | 注釈が 0 件なら付随ファイルを削除し、あれば注釈ファイルを書いてから合成画像を書き出す（描画は `saveComposedImage` が行う） |
-| `RemoveCompanionFiles(imagePath)` | 注釈ファイルと合成画像を削除する（注釈が 0 件になったときの後始末。 1 つでも消した場合は `true`） |
+| `TryRemoveCompanionFiles(imagePath)` | 注釈ファイルと合成画像を削除する（注釈が 0 件になったときの後始末。 1 つでも消した場合は `true`） |
 
 - **文書の値操作（差し替え・削除・並び順・しっぽの移動）は `AnnotationDocument`** が、**当たり判定は `AnnotationHitTest`** が持ちます（ファサードは入口を集約するだけで、値の操作を写し取らない）。
 - **ログ**: 生成（`Debug`。 ファサードも提示層もプログラムが作るもの）・文書の作成（`Debug`）・文書の読み書きと付随ファイルの削除（`Information`。 利用者の明示的な操作）・注釈の作成（`Debug`）を記録します。 毎フレームの描画計画の解決と当たり判定は記録しません。
@@ -222,15 +222,15 @@
 | `DraftDefaults` | 新規作成時の既定値（既存の注釈には影響しない） |
 | `Subscribe(notify)` | 変更（`Document` / `Selection` / `Editing` / `TextSelection`）の購読。 戻り値の破棄で解除する |
 | `AddFrame(bounds)` / `AddBubble(bounds, text)` | 注釈の追加（画像の内側へ収め、追加した注釈を選択する） |
-| `DeleteSelected()` / `SetSelectedText(text)` | 選択中の注釈の削除・本文の差し替え |
-| `ApplyStyle(...)` / `TransformStyle(...)` | 選択範囲の書式の差し替え・変換（選択が無ければ以降の入力へ回す） |
-| `TransformSelectedAppearance(transform)` / `SetSelectedBodyPadding(padding)` / `TransformSelectedTail(transform)` | 選択中の注釈の外観・余白・しっぽの変更 |
-| `BringSelectedToFront()` / `SendSelectedToBack()` | 重なり順の変更（変わらない場合は `false` を返し、履歴に積まない） |
-| `BeginChange()` / `SetBounds(bounds)` / `SetTailTip(tip)` / `CommitChange()` | ドラッグ 1 手の記録（押下で控え、移動のたびに反映し、最初の変更で 1 手として積む） |
-| `Undo()` / `Redo()` / `CanUndo` / `CanRedo` | 変更履歴（編集中はキャレットを本文の範囲へ収める） |
-| `BeginEdit()` / `EndEdit()` / `IsEditing` | 本文の編集の開始・終了 |
+| `TryDeleteSelected()` / `TrySetSelectedText(text)` | 選択中の注釈の削除・本文の差し替え |
+| `TryApplyStyle(...)` / `TryTransformStyle(...)` | 選択範囲の書式の差し替え・変換（選択が無ければ以降の入力へ回す） |
+| `TryTransformSelectedAppearance(transform)` / `TrySetSelectedBodyPadding(padding)` / `TryTransformSelectedTail(transform)` | 選択中の注釈の外観・余白・しっぽの変更 |
+| `TryBringSelectedToFront()` / `TrySendSelectedToBack()` | 重なり順の変更（変わらない場合は `false` を返し、履歴に積まない） |
+| `BeginChange()` / `TrySetBounds(bounds)` / `TrySetTailTip(tip)` / `CommitChange()` | ドラッグ 1 手の記録（押下で控え、移動のたびに反映し、最初の変更で 1 手として積む） |
+| `TryUndo()` / `TryRedo()` / `CanUndo` / `CanRedo` | 変更履歴（編集中はキャレットを本文の範囲へ収める） |
+| `TryBeginEdit()` / `EndEdit()` / `IsEditing` | 本文の編集の開始・終了 |
 | `Editor` | 本文の値と編集の状態（`TextEditor`。 キャレット・選択・入力・削除・書式）。 UI は同じ実体を本文コントロールへ渡す |
-| `CommitTextEdit()` | 本文コントロールが `Editor` へ加えた変更を文書へ書き戻す（1 手として履歴へ積む） |
+| `TryCommitTextEdit()` | 本文コントロールが `Editor` へ加えた変更を文書へ書き戻す（1 手として履歴へ積む） |
 | `CaretIndex` / `SelectionStart` / `SelectionEnd` / `SelectionLength` / `HasSelection` | 本文のキャレットと選択（`TextEditor` の値） |
 | `TextSelectionRange` | 書式の適用先の範囲（文字数）。 取得だけを行い、指定は `Select` で行う |
 | `Select(start, length)` | 本文の選択範囲を指定する（ホストが本文の入力欄の選択位置を写すときに使う） |
@@ -238,4 +238,4 @@
 | `SelectedTextStyle` / `SelectedTextMatches(match)` | 書式バーの表示値・押下状態 |
 
 - **`AnnotationEditChange` はビットフラグ**です（1 回の操作で文書と選択が同時に変わることがあるため、種類ごとに購読を作らない）。
-- **ログ**: 選択・本文の編集・本文の変更・書式の適用・注釈の削除・重なり順・履歴の移動を記録します。 コピー・切り取り・貼り付けは `StyledTextControl` が `TextLogMessage.LogTextOperation` で成功時に記録します（操作名・キャレット・選択・本文の先頭）。 注釈パネルの `Logger` と `LogPrefix` は本文コントロールへ伝播し、ログの経路を 1 つに揃えます。 毎フレームの描画計画の解決は記録しません。
+- **ログ**: 選択・本文の編集・本文の変更・書式の適用・注釈の削除・重なり順・履歴の移動を記録します。 コピー・切り取り・貼り付けは `AnnotationClipboard` が `AnnotationLogMessage` で記録します（成功時は操作名・キャレット・選択・本文の先頭を `Debug`、クリップボードが書き込みを受け付けなかった場合は `Warning`）。 注釈パネルに埋め込む `StyledTextControl` は独自のログを出さず、注釈のログ定義へ揃えます。 毎フレームの描画計画の解決は記録しません。

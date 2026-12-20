@@ -167,7 +167,7 @@ public sealed class AnnotationPanelController
     /// <b>閉じるのは外側の押下だけ</b>で、ポインタが外れただけでは閉じない。 判定は本メソッドが単一所有する
     /// （4 つの UI 版が「自分のパネルの矩形」と「押した位置」を渡すだけで同じ動作になる）。
     /// </remarks>
-    public bool CloseIfOutside(EsPoint point)
+    public bool TryCloseIfOutside(EsPoint point)
     {
         if (Kind is not { } kind)
         {

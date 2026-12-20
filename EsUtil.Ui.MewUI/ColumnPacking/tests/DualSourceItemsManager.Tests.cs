@@ -6,18 +6,18 @@ namespace EsUtil.Ui.MewUI.ColumnPacking.Tests;
 /// <summary><see cref="DualSourceItemsManager"/> の単体テスト。</summary>
 public class DualSourceItemsManagerTests
 {
-    /// <summary>ItemsSourceFirst_既定は true</summary>
+    /// <summary>IsItemsSourceFirst_既定は true</summary>
     [Fact]
-    internal void ItemsSourceFirst_既定はtrue()
-        => Assert.True(new DualSourceItemsManager().ItemsSourceFirst);
+    internal void IsItemsSourceFirst_既定はtrue()
+        => Assert.True(new DualSourceItemsManager().IsItemsSourceFirst);
 
-    /// <summary>ItemsSourceFirst_設定を反映する</summary>
+    /// <summary>IsItemsSourceFirst_設定を反映する</summary>
     [Fact]
-    internal void ItemsSourceFirst_設定を反映する()
+    internal void IsItemsSourceFirst_設定を反映する()
     {
-        var manager = new DualSourceItemsManager { ItemsSourceFirst = false };
+        var manager = new DualSourceItemsManager { IsItemsSourceFirst = false };
 
-        Assert.False(manager.ItemsSourceFirst);
+        Assert.False(manager.IsItemsSourceFirst);
     }
 
     /// <summary>HasDirectChildItemsStored_初期状態は false</summary>
@@ -99,7 +99,7 @@ public class DualSourceItemsManagerTests
     [Fact]
     internal void RebuildChildren_ItemsSourceFirstがfalseなら直接の子を先に置く()
     {
-        var manager = new DualSourceItemsManager { ItemsSourceFirst = false };
+        var manager = new DualSourceItemsManager { IsItemsSourceFirst = false };
         var direct = new Grid();
         var data = new Grid();
         var target = new Grid();

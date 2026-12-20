@@ -217,7 +217,7 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
 
         if (document.Items.Length == 0)
         {
-            RemoveCompanionFiles(imagePath);
+            TryRemoveCompanionFiles(imagePath);
             return;
         }
 
@@ -242,7 +242,7 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
     /// <b>注釈が 0 件になったときの後始末を単一所有する</b>: 付随ファイルを残すと、画像を開き直したときに
     /// 存在しない注釈が読み込まれる（画像と食い違う）。 削除の失敗は記録して再スローする。
     /// </remarks>
-    public bool RemoveCompanionFiles(string imagePath)
+    public bool TryRemoveCompanionFiles(string imagePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
 
@@ -262,7 +262,7 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
             }
             catch (Exception ex) when (EsErrors.IsRecoverable(ex))
             {
-                _log.LogOperationError(ex, nameof(RemoveCompanionFiles));
+                _log.LogOperationError(ex, nameof(TryRemoveCompanionFiles));
                 throw;
             }
         }

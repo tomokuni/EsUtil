@@ -42,7 +42,7 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(1, 0);
 
-        var updated = editor.ReplaceSelection("X");
+        var updated = editor.TryReplaceSelection("X");
 
         Assert.True(updated);
         Assert.Equal("あXいう", editor.RichTextValue.PlainText);
@@ -60,7 +60,7 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(0, 0);
 
-        Assert.False(editor.DeleteAtCaret(forward: false));
+        Assert.False(editor.TryDeleteAtCaret(forward: false));
         Assert.Equal(0, changed);
     }
 
@@ -72,7 +72,7 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(3, 0);
 
-        editor.DeleteAtCaret(forward: false);
+        editor.TryDeleteAtCaret(forward: false);
 
         Assert.Equal("ab", editor.RichTextValue.PlainText);
     }
@@ -86,13 +86,13 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(1, 1);
 
-        Assert.True(editor.ApplyStyle(bold));
+        Assert.True(editor.TryApplyStyle(bold));
         Assert.True(editor.RichTextValue.StyleAt(1).IsBold);
         Assert.False(editor.RichTextValue.StyleAt(0).IsBold);
 
         var italic = TextDefaults.DefaultStyle with { IsItalic = true };
         editor.Select(0, 0);
-        Assert.False(editor.ApplyStyle(italic));
+        Assert.False(editor.TryApplyStyle(italic));
         Assert.Equal(italic, editor.SelectedTextStyle);
     }
 
@@ -146,7 +146,7 @@ public class StyledTextControlTests
         var editor = CreateEditor("あいうえお");
         var bold = TextDefaults.DefaultStyle with { IsBold = true };
 
-        Assert.True(editor.ApplyStyle(1, 2, bold));
+        Assert.True(editor.TryApplyStyle(1, 2, bold));
         Assert.False(editor.RichTextValue.StyleAt(0).IsBold);
         Assert.True(editor.RichTextValue.StyleAt(1).IsBold);
         Assert.True(editor.RichTextValue.StyleAt(2).IsBold);

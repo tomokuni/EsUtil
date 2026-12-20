@@ -20,7 +20,7 @@ public static class TextLineLayout
     /// <summary>行に含まれる文字数を求める。</summary>
     /// <param name="line">行。</param>
     /// <returns>文字数（区間の数ではない）。</returns>
-    public static int Length(TextLinePlan line)
+    public static int GetLength(TextLinePlan line)
     {
         ArgumentNullException.ThrowIfNull(line);
 
@@ -46,7 +46,7 @@ public static class TextLineLayout
     {
         ArgumentNullException.ThrowIfNull(line);
 
-        var offset = Math.Clamp(offsetInLine, 0, Length(line));
+        var offset = Math.Clamp(offsetInLine, 0, GetLength(line));
         var consumed = 0;
         for (var i = 0; i < line.Segments.Count; i++)
         {
@@ -143,7 +143,7 @@ public static class TextLineLayout
             return consumed + best;
         }
 
-        return Length(line);
+        return GetLength(line);
     }
 
     /// <summary>行のベースライン（元画像ピクセル）を求める。</summary>

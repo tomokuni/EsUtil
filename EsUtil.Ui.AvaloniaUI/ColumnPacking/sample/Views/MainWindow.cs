@@ -114,7 +114,7 @@ public sealed class MainWindow : Window
                         _ => ColumnPacker.Method.Greedy,
                     }),
                 // データから作った子と直接の子（コードで足した要素）の並び順を切り替える
-                SampleSettings.Check("直接の子を後ろに置く", true, value => _panel.ItemsSourceFirst = value),
+                SampleSettings.Check("直接の子を後ろに置く", true, value => _panel.IsItemsSourceFirst = value),
                 SampleSettings.Text("ログ接頭辞", "[ColumnPacking]", value => _panel.LogPrefix = value),
             },
         };

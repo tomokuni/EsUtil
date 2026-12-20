@@ -6,7 +6,7 @@ namespace EsUtil.Ui.WinUI3.StyledText;
 /// 本クラスが <see cref="ITextFormatBarContext"/> を実装し、コントロールの公開 API へ転送する
 /// （ホストごとに同じ接続を書き写すと、適用の規則がずれる）。<br/>
 /// <b>適用の規則はコントロールが単一所有する</b>: 選択が無いときは以降の入力へ回す等の判断は
-/// <see cref="StyledTextControl.ApplyStyle(TextStyle)"/> と <see cref="StyledTextControl.TransformStyle(Func{TextStyle, TextStyle})"/> が持つ。
+/// <see cref="StyledTextControl.TryApplyStyle(TextStyle)"/> と <see cref="StyledTextControl.TryTransformStyle(Func{TextStyle, TextStyle})"/> が持つ。
 /// </remarks>
 /// <param name="control">書式を読み書きする本文コントロール。</param>
 public sealed class StyledTextFormatBarContext(StyledTextControl control) : ITextFormatBarContext
@@ -21,8 +21,8 @@ public sealed class StyledTextFormatBarContext(StyledTextControl control) : ITex
     public bool SelectedTextMatches(Func<TextStyle, bool> match) => control.SelectedTextMatches(match);
 
     /// <inheritdoc/>
-    public bool TransformStyle(Func<TextStyle, TextStyle> transform) => control.TransformStyle(transform);
+    public bool TryTransformStyle(Func<TextStyle, TextStyle> transform) => control.TryTransformStyle(transform);
 
     /// <inheritdoc/>
-    public bool ApplyStyle(TextStyle style) => control.ApplyStyle(style);
+    public bool TryApplyStyle(TextStyle style) => control.TryApplyStyle(style);
 }

@@ -197,7 +197,7 @@ public class ColorSelectorPresenterTests
 
         Assert.Equal("#FFF7F8FA", plan.Value);
         Assert.Equal("背景", plan.ThemeKey);
-        Assert.True(plan.RaiseApplied);
+        Assert.True(plan.ShouldRaiseApplied);
     }
 
     [Fact]
@@ -206,7 +206,7 @@ public class ColorSelectorPresenterTests
         var plan = ColorSelectorPresenter.PlanPickerRealtimeSelection("#FF0000");
 
         Assert.Null(plan.ThemeKey);
-        Assert.False(plan.RaiseApplied);
+        Assert.False(plan.ShouldRaiseApplied);
     }
 
     [Fact]
@@ -216,7 +216,7 @@ public class ColorSelectorPresenterTests
 
         Assert.Equal("#FF0000", plan.Value);
         Assert.Null(plan.ThemeKey);
-        Assert.True(plan.RaiseApplied);
+        Assert.True(plan.ShouldRaiseApplied);
         Assert.Null(ColorSelectorPresenter.PlanPickerSelection(null).Value);
         Assert.Null(ColorSelectorPresenter.PlanPickerRealtimeSelection(null).Value);
     }
@@ -229,7 +229,7 @@ public class ColorSelectorPresenterTests
 
         Assert.Equal("Red", plan.Value);
         Assert.Null(plan.ThemeKey);
-        Assert.True(plan.RaiseApplied);
+        Assert.True(plan.ShouldRaiseApplied);
     }
 
     [Fact]

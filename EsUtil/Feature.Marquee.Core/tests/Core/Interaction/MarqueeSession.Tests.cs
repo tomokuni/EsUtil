@@ -54,7 +54,7 @@ public class MarqueeSessionTests
     // ====================================================================
 
     [Fact]
-    internal void Press_新規選択を開始しSelectionStartedを通知する()
+    internal void IsDoubleClick_新規選択を開始しSelectionStartedを通知する()
     {
         var session = CreateSession(out var notices);
 
@@ -70,7 +70,7 @@ public class MarqueeSessionTests
     }
 
     [Fact]
-    internal void Press_ハンドルヒットでポインターをハンドル点へスナップする()
+    internal void IsDoubleClick_ハンドルヒットでポインターをハンドル点へスナップする()
     {
         var session = CreateSession(out var notices);
         session.SetSelection(new EsRect(50, 50, 100, 80));
@@ -94,7 +94,7 @@ public class MarqueeSessionTests
     }
 
     [Fact]
-    internal void Press_移動ハンドルではポインターをスナップしない()
+    internal void IsDoubleClick_移動ハンドルではポインターをスナップしない()
     {
         var session = CreateSession(out _);
         session.SetSelection(new EsRect(50, 50, 100, 80));
@@ -110,7 +110,7 @@ public class MarqueeSessionTests
     }
 
     [Fact]
-    internal void Press_ダブルクリック_矩形内は確定を通知し選択を破棄する()
+    internal void IsDoubleClick_ダブルクリック_矩形内は確定を通知し選択を破棄する()
     {
         var session = CreateSession(out var notices);
         session.SetSelection(new EsRect(50, 50, 100, 80));
@@ -127,7 +127,7 @@ public class MarqueeSessionTests
     }
 
     [Fact]
-    internal void Press_ダブルクリック_矩形外はキャンセルを通知し選択を維持する()
+    internal void IsDoubleClick_ダブルクリック_矩形外はキャンセルを通知し選択を維持する()
     {
         var session = CreateSession(out var notices);
         session.SetSelection(new EsRect(50, 50, 100, 80));
@@ -143,7 +143,7 @@ public class MarqueeSessionTests
     }
 
     [Fact]
-    internal void Press_nudge中はnudge位置を押下位置としカーソルを再表示する()
+    internal void IsDoubleClick_nudge中はnudge位置を押下位置としカーソルを再表示する()
     {
         var session = CreateSession(out var notices);
 
@@ -160,7 +160,7 @@ public class MarqueeSessionTests
     }
 
     [Fact]
-    internal void Press_nudge中は次の移動でマーカー位置を通知する()
+    internal void IsDoubleClick_nudge中は次の移動でマーカー位置を通知する()
     {
         var session = CreateSession(out var notices);
 
@@ -351,13 +351,13 @@ public class MarqueeSessionTests
     // ====================================================================
 
     [Fact]
-    internal void HandleKeyDown_Escapeでキャンセル要求を通知し選択を破棄する()
+    internal void TryHandleKeyDown_Escapeでキャンセル要求を通知し選択を破棄する()
     {
         var session = CreateSession(out var notices);
         session.SetSelection(new EsRect(50, 50, 100, 80));
         notices.Clear();
 
-        var feedback = session.HandleKeyDown(EsKey.Escape, null);
+        var feedback = session.TryHandleKeyDown(EsKey.Escape, null);
 
         Assert.True(feedback.IsHandled);
         Assert.True(feedback.ShouldRedraw);
@@ -368,13 +368,13 @@ public class MarqueeSessionTests
     [Theory]
     [InlineData(EsKey.Enter)]
     [InlineData(EsKey.Return)]
-    internal void HandleKeyDown_EnterとReturnで確定要求を通知する(EsKey key)
+    internal void TryHandleKeyDown_EnterとReturnで確定要求を通知する(EsKey key)
     {
         var session = CreateSession(out var notices);
         session.SetSelection(new EsRect(50, 50, 100, 80));
         notices.Clear();
 
-        var feedback = session.HandleKeyDown(key, null);
+        var feedback = session.TryHandleKeyDown(key, null);
 
         Assert.True(feedback.IsHandled);
         Assert.Equal([MarqueeNoticeKind.ConfirmRequested], Kinds(notices));
@@ -382,11 +382,11 @@ public class MarqueeSessionTests
     }
 
     [Fact]
-    internal void HandleKeyDown_選択なしのEnterでも処理済みとして扱う()
+    internal void TryHandleKeyDown_選択なしのEnterでも処理済みとして扱う()
     {
         var session = CreateSession(out var notices);
 
-        var feedback = session.HandleKeyDown(EsKey.Enter, null);
+        var feedback = session.TryHandleKeyDown(EsKey.Enter, null);
 
         // 確定要求は発火しないが、キーは処理済み（上位が既定動作へ流さない）
         Assert.True(feedback.IsHandled);
@@ -395,11 +395,11 @@ public class MarqueeSessionTests
     }
 
     [Fact]
-    internal void HandleKeyDown_矢印キーでnudgeしカーソルを非表示にする()
+    internal void TryHandleKeyDown_矢印キーでnudgeしカーソルを非表示にする()
     {
         var session = CreateSession(out var notices);
 
-        var feedback = session.HandleKeyDown(EsKey.Left, new EsPoint(100, 100));
+        var feedback = session.TryHandleKeyDown(EsKey.Left, new EsPoint(100, 100));
 
         Assert.True(feedback.IsHandled);
         Assert.True(feedback.ShouldRedraw);
@@ -411,13 +411,13 @@ public class MarqueeSessionTests
     }
 
     [Fact]
-    internal void HandleKeyDown_選択確定後はnudgeしない()
+    internal void TryHandleKeyDown_選択確定後はnudgeしない()
     {
         var session = CreateSession(out var notices);
         session.SetSelection(new EsRect(50, 50, 100, 80));
         notices.Clear();
 
-        var feedback = session.HandleKeyDown(EsKey.Left, null);
+        var feedback = session.TryHandleKeyDown(EsKey.Left, null);
 
         Assert.False(feedback.IsHandled);
         Assert.False(session.IsNudgeActive);
@@ -425,11 +425,11 @@ public class MarqueeSessionTests
     }
 
     [Fact]
-    internal void HandleKeyDown_矢印キー以外は処理しない()
+    internal void TryHandleKeyDown_矢印キー以外は処理しない()
     {
         var session = CreateSession(out _);
 
-        var feedback = session.HandleKeyDown(EsKey.A, null);
+        var feedback = session.TryHandleKeyDown(EsKey.A, null);
 
         Assert.False(feedback.IsHandled);
         Assert.False(session.IsNudgeActive);
@@ -863,7 +863,7 @@ public class MarqueeSessionTests
     }
 
     [Fact]
-    internal void Press_スケール変換ではヒットテスト半径も対象単位へ換算する()
+    internal void IsDoubleClick_スケール変換ではヒットテスト半径も対象単位へ換算する()
     {
         var session = CreateSession(out _);
         // 表示スケール 2.0（1 DIP = 0.5 対象）にヒット半径 12 DIP を設定する（対象半径 6）

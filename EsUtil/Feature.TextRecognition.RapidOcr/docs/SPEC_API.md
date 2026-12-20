@@ -89,7 +89,7 @@ RapidOCR のモデルとネイティブ DLL を、要求されたときに取得
 
 | 型 | メンバー | 説明 |
 | --- | --- | --- |
-| `RapidOcrAssetStatus` | `ModelsAvailable` / `RuntimeAvailable` / `ModelDirectory` / `RuntimeDirectory` | モデルと辞書が揃っているか、ネイティブ DLL が見つかるか、それぞれの置き場所です。 |
+| `RapidOcrAssetStatus` | `HasModels` / `HasRuntime` / `ModelDirectory` / `RuntimeDirectory` | モデルと辞書が揃っているか、ネイティブ DLL が見つかるか、それぞれの置き場所です。 |
 | `RapidOcrAssetStatus` | `IsReady` / `MissingCount` | 両方が揃っているか / 取得が必要なものの数（モデルが無ければ 3、DLL が無ければ 1）です。 |
 | `RapidOcrDownloadProgress` | `Item` / `CompletedItems` / `TotalItems` / `BytesReceived` / `TotalBytes` | 取得中のファイル名、取得し終えた数、全体の数、受け取ったバイト数、全体のバイト数（不明なら `null`）です。 |
 

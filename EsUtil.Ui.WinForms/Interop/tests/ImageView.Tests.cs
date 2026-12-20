@@ -53,7 +53,7 @@ public sealed class ImageViewTests
         view.Source = bitmap;
 
         Assert.Same(bitmap, view.Source);
-        Assert.True(view.UniformDrawExposed);
+        Assert.True(view.IsUniformDrawExposed);
     }
 
     /// <summary>領域全体へ引き伸ばす配置が指定の領域を覆うことを検証する。</summary>
@@ -116,13 +116,13 @@ public sealed class ImageViewTests
         Assert.Equal(TestHelper.EmptyPixel, target.GetPixel(0, 0));
     }
 
-    /// <summary>縦横比を保つ配置を選ぶ派生クラス（検証用に <see cref="ImageView.UniformDraw"/> を公開する）。</summary>
+    /// <summary>縦横比を保つ配置を選ぶ派生クラス（検証用に <see cref="ImageView.IsUniformDraw"/> を公開する）。</summary>
     private sealed class UniformView : ImageView
     {
         /// <summary>縦横比を保って収める。</summary>
-        protected override bool UniformDraw => true;
+        protected override bool IsUniformDraw => true;
 
         /// <summary>縦横比を保つ指定を公開する（検証用）。</summary>
-        public bool UniformDrawExposed => UniformDraw;
+        public bool IsUniformDrawExposed => IsUniformDraw;
     }
 }

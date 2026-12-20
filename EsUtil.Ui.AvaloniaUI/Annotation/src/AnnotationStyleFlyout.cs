@@ -71,7 +71,7 @@ internal static class AnnotationStyleFlyout
         panel.Children.Add(AnnotationEditorControls.ColorRow(
             AnnotationEditorText.BorderColor,
             appearance.Border,
-            color => owner.TransformSelectedAppearance(a => a with { Border = color }),
+            color => owner.TryTransformSelectedAppearance(a => a with { Border = color }),
             owner.ColorTextFormat,
             configureColorSelector));
         panel.Children.Add(AnnotationEditorControls.NumberRow(
@@ -79,11 +79,11 @@ internal static class AnnotationStyleFlyout
             appearance.BorderThickness,
             AnnotationLimits.BorderThicknessMin,
             AnnotationLimits.BorderThicknessMax,
-            value => owner.TransformSelectedAppearance(a => a with { BorderThickness = value })));
+            value => owner.TryTransformSelectedAppearance(a => a with { BorderThickness = value })));
         panel.Children.Add(AnnotationEditorControls.ColorRow(
             AnnotationEditorText.FillColor,
             appearance.Fill,
-            color => owner.TransformSelectedAppearance(a => a with { Fill = color }),
+            color => owner.TryTransformSelectedAppearance(a => a with { Fill = color }),
             owner.ColorTextFormat,
             configureColorSelector));
         panel.Children.Add(AnnotationEditorControls.NumberRow(
@@ -91,7 +91,7 @@ internal static class AnnotationStyleFlyout
             appearance.CornerRadius,
             0,
             AnnotationLimits.CornerRadiusMax,
-            value => owner.TransformSelectedAppearance(a => a with { CornerRadius = value })));
+            value => owner.TryTransformSelectedAppearance(a => a with { CornerRadius = value })));
 
         return panel;
     }
@@ -110,18 +110,18 @@ internal static class AnnotationStyleFlyout
             bubble.BodyPadding,
             0,
             AnnotationLimits.BodyPaddingMax,
-            value => owner.SetSelectedBodyPadding(value)));
+            value => owner.TrySetSelectedBodyPadding(value)));
         panel.Children.Add(AnnotationEditorControls.NumberRow(
             AnnotationEditorText.TailWidth,
             bubble.Tail.Width,
             AnnotationLimits.TailWidthMin,
             AnnotationLimits.TailWidthMax,
-            value => owner.TransformSelectedTail(tail => tail with { Width = value })));
+            value => owner.TryTransformSelectedTail(tail => tail with { Width = value })));
         panel.Children.Add(AnnotationEditorControls.ChoiceRow(
             AnnotationBubbleEdgeCatalog.Label,
             [.. AnnotationBubbleEdgeCatalog.Options],
             AnnotationBubbleEdgeCatalog.ToIndex(bubble.Tail.BaseEdge),
-            index => owner.TransformSelectedTail(tail => tail with { BaseEdge = AnnotationBubbleEdgeCatalog.ToEdge(index) })));
+            index => owner.TryTransformSelectedTail(tail => tail with { BaseEdge = AnnotationBubbleEdgeCatalog.ToEdge(index) })));
 
         return panel;
     }
@@ -133,9 +133,9 @@ internal static class AnnotationStyleFlyout
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
         var front = new Button { Content = AnnotationEditorText.MoveToFront };
-        front.Click += (_, _) => owner.BringSelectedToFront();
+        front.Click += (_, _) => owner.TryBringSelectedToFront();
         var back = new Button { Content = AnnotationEditorText.MoveToBack };
-        back.Click += (_, _) => owner.SendSelectedToBack();
+        back.Click += (_, _) => owner.TrySendSelectedToBack();
         row.Children.Add(front);
         row.Children.Add(back);
         return row;

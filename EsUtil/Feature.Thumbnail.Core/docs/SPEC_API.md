@@ -108,8 +108,8 @@
 | `Changed` | event | 選択が変わったときに発生する（同じ添字の再設定では発生しない。 引数は `ThumbnailSelectionChangedEventArgs`） |
 | `Index` | property | 選択中の添字（選択が無い場合は -1） |
 | `HasSelection` | property | 選択があるかどうか |
-| `Select(int index, int count)` | method | 選択を設定する。 負の値と範囲外の添字は**選択の解除**として扱う。 選択が変わった場合は true |
-| `Clear()` | method | 選択を解除する。 選択が変わった場合は true |
+| `TrySelect(int index, int count)` | method | 選択を設定する。 負の値と範囲外の添字は**選択の解除**として扱う。 選択が変わった場合は true |
+| `TryClear()` | method | 選択を解除する。 選択が変わった場合は true |
 | `Logger` | property | ログの出力先（null は `NullLogger`）。 選択の変更を本クラスが記録する |
 | `LogPrefix` | property | ログの接頭辞（null または空白は既定値 `[Thumbnail]` へ戻す） |
 
@@ -219,7 +219,7 @@ for (var i = visible.First; i <= visible.Last; i++)
 var index = layout.IndexAt(pointerPosition);
 if (index >= 0)
 {
-    selection.Select(index, layout.Count);
+    selection.TrySelect(index, layout.Count);
 }
 ```
 

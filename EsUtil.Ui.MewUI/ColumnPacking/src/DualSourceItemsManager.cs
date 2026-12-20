@@ -9,9 +9,9 @@ namespace EsUtil.Ui.MewUI.ColumnPacking;
 /// 唯一の真実の源（Single Source of Truth）として機能します。
 /// <br/>
 /// 【特徴】<br/>
-/// • 状態を一元管理（ItemsSourceFirst, DirectChildItems）<br/>
+/// • 状態を一元管理（IsItemsSourceFirst, DirectChildItems）<br/>
 /// • ItemsSource と直接子要素の分離管理<br/>
-/// • 配置順序の制御（ItemsSourceFirst プロパティ）<br/>
+/// • 配置順序の制御（IsItemsSourceFirst プロパティ）<br/>
 /// • 再構築ロジックの一元化<br/>
 /// <br/>
 /// 【MewUI 固有の事情】<br/>
@@ -37,7 +37,7 @@ public class DualSourceItemsManager
     /// true: ItemsSource → 直接子要素<br/>
     /// false: 直接子要素 → ItemsSource
     /// </remarks>
-    private bool _itemsSourceFirst = true;
+    private bool _isItemsSourceFirst = true;
 
     /// <summary><b>直接子要素が保存されたことを示すフラグ</b></summary>
     /// <remarks>
@@ -60,10 +60,10 @@ public class DualSourceItemsManager
     /// <remarks>
     /// デフォルト: true (ItemsSource を先に配置)
     /// </remarks>
-    public bool ItemsSourceFirst
+    public bool IsItemsSourceFirst
     {
-        get => _itemsSourceFirst;
-        set => _itemsSourceFirst = value;
+        get => _isItemsSourceFirst;
+        set => _isItemsSourceFirst = value;
     }
 
     /// <summary><b>ItemsSource が初めて設定されたときの直接子要素を保存します</b></summary>
@@ -148,7 +148,7 @@ public class DualSourceItemsManager
     /// <remarks>
     /// 【処理フロー】<br/>
     /// 1. 対象パネルの子をクリア<br/>
-    /// 2. ItemsSourceFirst に基づいて配置順序を決定<br/>
+    /// 2. IsItemsSourceFirst に基づいて配置順序を決定<br/>
     /// 3. ItemsSource 要素と直接子要素を順に追加<br/>
     /// </remarks>
     /// <param name="targetPanel">要素を追加するパネル</param>
@@ -161,8 +161,8 @@ public class DualSourceItemsManager
         // ターゲットの子をクリアして再構築の準備をする
         targetPanel.Clear();
 
-        // ItemsSourceFirst に従って、ItemsSource の要素と直接の子を順に追加する
-        if (_itemsSourceFirst)
+        // IsItemsSourceFirst に従って、ItemsSource の要素と直接の子を順に追加する
+        if (_isItemsSourceFirst)
         {
             AddAll(targetPanel, itemsSourceElements);
             AddAll(targetPanel, _directChildItems);
@@ -206,8 +206,8 @@ public class DualSourceItemsManager
         // 保存済みフラグを false にリセットする
         _isDirectChildItemsSaved = false;
 
-        // ItemsSourceFirst をデフォルト値 true にリセットする
-        _itemsSourceFirst = true;
+        // IsItemsSourceFirst をデフォルト値 true にリセットする
+        _isItemsSourceFirst = true;
     }
 
     /// <summary>保持している束縛をすべて解放する。</summary>

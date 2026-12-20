@@ -171,7 +171,7 @@ public sealed partial class MarqueeControl
     /// 本コントロールにフォーカスがある場合のみ呼ばれる（他の UI 版のフォーカス非依存 nudge とは異なる）。
     /// </remarks>
     private void OnKeyDown(object sender, KeyRoutedEventArgs e)
-        => e.Handled = _marquee.HandleKeyDown(e.Key.ToEsKey(), CurrentCursorSourcePosition()) || e.Handled;
+        => e.Handled = _marquee.TryHandleKeyDown(e.Key.ToEsKey(), CurrentCursorSourcePosition()) || e.Handled;
 
     /// <summary>フォーカスを失ったときに nudge を終了する。</summary>
     /// <param name="sender">イベント送信元（本コントロール）。</param>
@@ -193,7 +193,7 @@ public sealed partial class MarqueeControl
     /// </remarks>
     private int ResolveClickCount(EsPoint localDip)
     {
-        var isDoubleClick = _doubleClick.Press(localDip, DateTimeOffset.UtcNow);
+        var isDoubleClick = _doubleClick.IsDoubleClick(localDip, DateTimeOffset.UtcNow);
         if (isDoubleClick)
         {
             // ダブルクリックと判定した後は記録を消す（3 回目の押下をさらにダブルクリックとして扱わない）

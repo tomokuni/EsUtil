@@ -11,7 +11,7 @@ namespace EsUtil.Ui.WinUI3.ColumnPacking;
 /// 【特徴】<br/>
 /// • DualSourceItemsManager を内包し、状態を一元管理<br/>
 /// • ItemTemplate による要素生成をサポート<br/>
-/// • ItemsSourceFirst プロパティで配置順序を制御<br/>
+/// • IsItemsSourceFirst プロパティで配置順序を制御<br/>
 /// • DependencyProperty でバインディング対応<br/>
 /// • パネル初期化時に自動的にレイアウト計算をトリガー<br/>
 /// • デバッグ・モニタリング用の補助プロパティを提供<br/>
@@ -32,7 +32,7 @@ namespace EsUtil.Ui.WinUI3.ColumnPacking;
 /// 派生クラスは以下の仮想メソッドをオーバーライドして、DependencyProperty 変更イベントを受け取ります：<br/>
 /// • OnItemsSourceChangedInternal() - ItemsSource 変更時<br/>
 /// • OnItemTemplateChangedInternal() - ItemTemplate 変更時<br/>
-/// • OnItemsSourceFirstChangedInternal() - ItemsSourceFirst 変更時<br/>
+/// • OnIsItemsSourceFirstChangedInternal() - IsItemsSourceFirst 変更時<br/>
 /// • OnDependencyPropertyChangedInternal(DependencyPropertyChangedEventArgs) - 全プロパティ変更<br/>
 /// </remarks>
 public abstract class DualSourceItemsPanel : Panel
@@ -54,7 +54,7 @@ public abstract class DualSourceItemsPanel : Panel
     /// <b>XAML のバインディングが要らない場合はこちらを使う</b>: <see cref="ItemsSource"/> は依存関係プロパティのため、<br/>
     /// Native AOT では managed コレクションを渡せない。 本メソッドは managed のリストをそのまま保持する。<br/>
     /// 要素の生成には <see cref="ItemTemplate"/> を使う（設定順序は問わない）。 呼ぶと子を再構築する<br/>
-    /// （直接の子は初回に保存され、以後 <see cref="ItemsSourceFirst"/> の順序で並ぶ）。
+    /// （直接の子は初回に保存され、以後 <see cref="IsItemsSourceFirst"/> の順序で並ぶ）。
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="items"/> の要素がすべて null ではない場合も含め、例外にはならない。</exception>
     public void SetItems(IEnumerable<object?>? items)
@@ -110,13 +110,13 @@ public abstract class DualSourceItemsPanel : Panel
         nameof(ItemTemplate), typeof(DataTemplate), typeof(DualSourceItemsPanel),
         new PropertyMetadata(null, OnItemTemplateChanged));
 
-    /// <summary><b>ItemsSourceFirst 依存関係プロパティ</b></summary>
+    /// <summary><b>IsItemsSourceFirst 依存関係プロパティ</b></summary>
     /// <remarks>
     /// ItemsSource を先に配置するかどうかを指定します。
     /// </remarks>
-    public static readonly DependencyProperty ItemsSourceFirstProperty = DependencyProperty.Register(
-        nameof(ItemsSourceFirst), typeof(bool), typeof(DualSourceItemsPanel),
-        new PropertyMetadata(true, OnItemsSourceFirstChanged));
+    public static readonly DependencyProperty IsItemsSourceFirstProperty = DependencyProperty.Register(
+        nameof(IsItemsSourceFirst), typeof(bool), typeof(DualSourceItemsPanel),
+        new PropertyMetadata(true, OnIsItemsSourceFirstChanged));
 
     /// <summary><b>ItemsSource プロパティ</b></summary>
     /// <remarks>
@@ -138,7 +138,7 @@ public abstract class DualSourceItemsPanel : Panel
         set => SetValue(ItemTemplateProperty, value);
     }
 
-    /// <summary><b>ItemsSourceFirst プロパティ</b></summary>
+    /// <summary><b>IsItemsSourceFirst プロパティ</b></summary>
     /// <remarks>
     /// ItemsSource を先に配置するか、直接子要素を先に配置するかを取得または設定します。<br/>
     /// デフォルト: true (ItemsSource を先に配置)<br/>
@@ -148,10 +148,10 @@ public abstract class DualSourceItemsPanel : Panel
     /// <see cref="DualSourceItemsManager"/> へは変更通知で伝搬します）。
     /// マネージャーを直接書き換えると並び順が再構築されないため、必ず本プロパティを経由してください。<br/>
     /// </remarks>
-    public bool ItemsSourceFirst
+    public bool IsItemsSourceFirst
     {
-        get => (bool)GetValue(ItemsSourceFirstProperty);
-        set => SetValue(ItemsSourceFirstProperty, value);
+        get => (bool)GetValue(IsItemsSourceFirstProperty);
+        set => SetValue(IsItemsSourceFirstProperty, value);
     }
 
 
@@ -188,18 +188,18 @@ public abstract class DualSourceItemsPanel : Panel
         panel.InvalidateMeasure();
     }
 
-    /// <summary><b>ItemsSourceFirst が変更されたときに呼び出されます</b></summary>
-    private static void OnItemsSourceFirstChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    /// <summary><b>IsItemsSourceFirst が変更されたときに呼び出されます</b></summary>
+    private static void OnIsItemsSourceFirstChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var panel = (DualSourceItemsPanel)d;
 
-        // ItemsManager の ItemsSourceFirst プロパティを新しい値に更新する
-        panel.ItemsManager.ItemsSourceFirst = (bool)e.NewValue;
+        // ItemsManager の IsItemsSourceFirst プロパティを新しい値に更新する
+        panel.ItemsManager.IsItemsSourceFirst = (bool)e.NewValue;
 
         // 派生クラスがプロパティ変更を処理するための拡張ポイントを呼び出す
         panel.OnDependencyPropertyChangedInternal(e);
-        // ItemsSourceFirst 変更専用の内部メソッドを呼び出し、アイテム再構築を行う
-        panel.OnItemsSourceFirstChangedInternal();
+        // IsItemsSourceFirst 変更専用の内部メソッドを呼び出し、アイテム再構築を行う
+        panel.OnIsItemsSourceFirstChangedInternal();
         // レイアウトを無効化して再計算をトリガーする
         panel.InvalidateMeasure();
     }
@@ -230,11 +230,11 @@ public abstract class DualSourceItemsPanel : Panel
         RebuildItems();
     }
 
-    /// <summary><b>ItemsSourceFirst が変更されたときに呼び出される内部メソッド</b></summary>
+    /// <summary><b>IsItemsSourceFirst が変更されたときに呼び出される内部メソッド</b></summary>
     /// <remarks>
     /// 派生クラスでオーバーライド可能<br/>
     /// </remarks>
-    protected virtual void OnItemsSourceFirstChangedInternal()
+    protected virtual void OnIsItemsSourceFirstChangedInternal()
     {
         // RebuildItems メソッドを呼び出して、ItemsSource と直接子要素を再構築する
         RebuildItems();

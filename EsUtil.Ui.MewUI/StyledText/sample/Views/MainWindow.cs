@@ -80,7 +80,7 @@ public static class MainWindow
         properties.Add(SampleSettings.Slider("行間", 1.2, 0.8, 2.0, 0.1, true, value => editor.LineHeightFactor = value));
         properties.Add(SampleSettings.Slider("表示倍率", 1.0, 0.5, 2.0, 0.1, true, value => editor.SourceToClientScaling = value));
         properties.Add(SampleSettings.Slider("文字サイズ", 20, 8, 48, 1, true, value =>
-            editor.ApplyStyle(0, 0, TextDefaults.DefaultStyle with { FontSize = value })));
+            editor.TryApplyStyle(0, 0, TextDefaults.DefaultStyle with { FontSize = value })));
         properties.Add(SampleSettings.Check("入力を受け付ける", true, value => editor.IsInputEnabled = value));
         properties.Add(SampleSettings.Choice("書式バーの出し方", ["自前で埋め込む（カスタム）", "ポップアップで出す"], 0, index => UpdateHosting(index == 1)));
         properties.Add(SampleSettings.Check("編集中に書式バーを自動表示", true, value =>
@@ -115,19 +115,19 @@ public static class MainWindow
             ("上の行へ", () => editor.MoveCaretByLine(-1, extend: false)),
             ("下の行へ", () => editor.MoveCaretByLine(1, extend: false))));
         methods.Add(SampleSettings.Buttons(
-            ("選択を「置換」で置き換え", () => editor.ReplaceSelection("置換")),
-            ("範囲 1〜3 を「範囲」で置き換え", () => editor.ReplaceRange(1, 3, "範囲")),
-            ("前を削除", () => editor.DeleteAtCaret(forward: false)),
-            ("後を削除", () => editor.DeleteAtCaret(forward: true))));
+            ("選択を「置換」で置き換え", () => editor.TryReplaceSelection("置換")),
+            ("範囲 1〜3 を「範囲」で置き換え", () => editor.TryReplaceRange(1, 3, "範囲")),
+            ("前を削除", () => editor.TryDeleteAtCaret(forward: false)),
+            ("後を削除", () => editor.TryDeleteAtCaret(forward: true))));
         methods.Add(SampleSettings.Buttons(
-            ("太字の切替", () => editor.TransformStyle(static style => style with { IsBold = !style.IsBold })),
-            ("斜体の切替", () => editor.TransformStyle(static style => style with { IsItalic = !style.IsItalic })),
-            ("下線の切替", () => editor.TransformStyle(static style => style with { IsUnderline = !style.IsUnderline }))));
+            ("太字の切替", () => editor.TryTransformStyle(static style => style with { IsBold = !style.IsBold })),
+            ("斜体の切替", () => editor.TryTransformStyle(static style => style with { IsItalic = !style.IsItalic })),
+            ("下線の切替", () => editor.TryTransformStyle(static style => style with { IsUnderline = !style.IsUnderline }))));
         methods.Add(SampleSettings.Buttons(
-            ("取り消し線の切替", () => editor.TransformStyle(static style => style with { IsStrike = !style.IsStrike })),
-            ("文字色を変える", () => editor.ApplyStyle(
+            ("取り消し線の切替", () => editor.TryTransformStyle(static style => style with { IsStrike = !style.IsStrike })),
+            ("文字色を変える", () => editor.TryApplyStyle(
                 TextDefaults.DefaultStyle with { Color = System.Drawing.Color.FromArgb(255, 0, 90, 200) })),
-            ("書式を戻す", () => editor.ApplyStyle(TextDefaults.DefaultStyle))));
+            ("書式を戻す", () => editor.TryApplyStyle(TextDefaults.DefaultStyle))));
         methods.Add(SampleSettings.Buttons(
             ("選択をコピー", () => _ = editor.CopyAsync()),
             ("選択を切り取り", () => _ = editor.CutAsync()),

@@ -60,7 +60,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// <summary>パネルを置いた位置（種別ごと。 アプリの画面の左上を原点とする DIP）。</summary>
     /// <remarks>
     /// <b>置いた位置を控える</b>: パネルの根はウィンドウの中にあり、位置は <see cref="Canvas.GetLeft"/>
-    /// から読めません。 外側の押下の判定はこの値を使います（<see cref="AnnotationPanelController.CloseIfOutside"/>）。
+    /// から読めません。 外側の押下の判定はこの値を使います（<see cref="AnnotationPanelController.TryCloseIfOutside"/>）。
     /// </remarks>
     private readonly Dictionary<AnnotationPanelKind, EsPoint> _positions = [];
 
@@ -128,11 +128,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             MeasureText = AnnotationPainter.Measure,
             LineHeightFactor = _layer.LineHeightFactor,
             Editor = _layer.Session.Editor,
-            Logger = _layer.Logger,
-            LogPrefix = _layer.LogPrefix,
         };
-        _layer.LoggerChanged += (_, _) => _textEditor.Logger = _layer.Logger;
-        _layer.LogPrefixChanged += (_, _) => _textEditor.LogPrefix = _layer.LogPrefix;
 
         Children.Add(_layer);
         Children.Add(_textEditor);
@@ -223,25 +219,21 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// （キーと API の両方から同じ処理を呼べるよう、入口だけをここに置きます）。
     /// </remarks>
     public void CopyTextSelection()
-        => _ = CopyTextSelectionAsync();
+        => _ = TryCopyTextSelectionAsync();
 
     /// <summary>選択中の本文をクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
-    public async Task<bool> CopyTextSelectionAsync()
-    {
-        return await _textEditor.TryCopyAsync().ConfigureAwait(true);
-    }
+    public Task<bool> TryCopyTextSelectionAsync()
+        => AnnotationClipboard.TryCopyAsync(_layer.Logger, _layer.Session.Editor, () => _textEditor.TryCopyAsync());
 
     /// <summary>選択中の本文をクリップボードへ切り取る。</summary>
     public void CutTextSelection()
-        => _ = CutTextSelectionAsync();
+        => _ = TryCutTextSelectionAsync();
 
     /// <summary>選択中の本文をクリップボードへ切り取り、成功判定を返す。</summary>
     /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
-    public async Task<bool> CutTextSelectionAsync()
-    {
-        return await _textEditor.TryCutAsync().ConfigureAwait(true);
-    }
+    public Task<bool> TryCutTextSelectionAsync()
+        => AnnotationClipboard.TryCutAsync(_layer.Logger, _layer.Session.Editor, () => _textEditor.TryCutAsync());
 
     /// <summary>クリップボードの文字列をキャレットの位置へ貼り付ける。</summary>
     public void PasteText() => _ = PasteAndLogAsync();
@@ -250,11 +242,10 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// <returns>貼り付けの非同期処理。</returns>
     private async Task PasteAndLogAsync()
     {
-        var inserted = await _textEditor.PasteAsync();
-        if (inserted is null)
-        {
-            return;
-        }
+        await AnnotationClipboard.PasteAsync(
+            _layer.Logger,
+            _layer.Session.Editor,
+            () => _textEditor.PasteAsync()).ConfigureAwait(true);
     }
     /// <summary>注釈の表示と編集を担うレイヤーを取得する。</summary>
     /// <value>画像・文書・選択・元に戻すなどを操作する対象。</value>
@@ -966,7 +957,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     private void OnOutsidePointerPressed(object? sender, PointerPressedEventArgs e)
     {
         _ = sender;
-        _stylePanel.CloseIfOutside(ToOverlayPoint(e.GetPosition(this)));
+        _stylePanel.TryCloseIfOutside(ToOverlayPoint(e.GetPosition(this)));
     }
 
     /// <summary>視覚ツリーへ繋がったときに外側の押下の監視を始める。</summary>
@@ -1186,7 +1177,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             return;
         }
 
-        _layer.Session.CommitTextEdit();
+        _layer.Session.TryCommitTextEdit();
     }
 
     /// <summary>本文コントロールが編集を終えたら、編集セッションも終える。</summary>

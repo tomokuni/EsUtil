@@ -76,7 +76,7 @@ internal static partial class ThumbnailLogMessage
             return;
         }
 
-        logger.LogSettingChangedTrace(name, Describe(oldValue), Describe(newValue));
+        logger.LogSettingChangedTrace(name, oldValue?.ToSizeText() ?? "null", newValue?.ToSizeText() ?? "null");
     }
 
     /// <summary>項目の活性化（ダブルクリック）を記録する。</summary>
@@ -143,13 +143,6 @@ internal static partial class ThumbnailLogMessage
     /// </remarks>
     internal static void LogThemeChanged(this ILogger logger, bool isDark)
         => logger.LogThemeChangedCore(Prefix, isDark);
-
-    /// <summary>画像をログ用の文字列（<c>幅x高さ</c>）へ整形する。</summary>
-    /// <param name="image">対象の画像。 null は「画像なし」。</param>
-    /// <returns><c>幅x高さ</c> 形式の文字列。 null は <c>null</c>。</returns>
-    private static string Describe(EsReadOnlyBitmap? image)
-        => image is null ? "null" : $"{image.Width}x{image.Height}";
-
     /// <summary>文字の実寸をテキストエンジンで測れず、近似値へ切り替えたことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Prefix] 文字の実寸を測れませんでした: 文字数=… 近似値を使います</c>（例外スタックトレース付き）</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>

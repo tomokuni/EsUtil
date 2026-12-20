@@ -652,7 +652,7 @@ public sealed class MarqueeControl : Control
         ArgumentNullException.ThrowIfNull(e);
         base.OnKeyDown(e);
 
-        e.Handled = _marquee.HandleKeyDown(e.KeyCode.ToEsKey(), CurrentCursorSourcePosition()) || e.Handled;
+        e.Handled = _marquee.TryHandleKeyDown(e.KeyCode.ToEsKey(), CurrentCursorSourcePosition()) || e.Handled;
         e.SuppressKeyPress = e.Handled;
     }
 

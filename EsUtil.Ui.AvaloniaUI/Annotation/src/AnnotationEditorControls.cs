@@ -124,7 +124,7 @@ internal static class AnnotationEditorControls
         var selector = new ColorSelectorControl
         {
             SelectedColor = ToHex(initial),
-            HighlightBorderOnError = true,
+            ShouldHighlightBorderOnError = true,
             TextFontSize = 12,
             TextFormat = textFormat,
             Width = FieldWidth,

@@ -252,7 +252,7 @@ public sealed class TextRecognitionCoreTests
 
         /// <inheritdoc />
         public TextRecognitionAvailability RefreshAvailability()
-            => TextRecognitionAvailability.Unavailable();
+            => TextRecognitionAvailability.CreateUnavailable();
 
         /// <inheritdoc />
         public IOcrEngine Create()
@@ -280,7 +280,7 @@ public sealed class TextRecognitionCoreTests
         public TextRecognitionAvailability GetAvailability()
             => available
                 ? new TextRecognitionAvailability(true, [new TextRecognitionLanguage("ja-JP", "日本語")], MaxImageDimension)
-                : TextRecognitionAvailability.Unavailable(MaxImageDimension);
+                : TextRecognitionAvailability.CreateUnavailable(MaxImageDimension);
 
         /// <inheritdoc />
         public Task<TextRecognitionResult?> RecognizeAsync(

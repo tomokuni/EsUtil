@@ -170,19 +170,19 @@ public class ColorSelectorControlTests
     }
 
     [Fact]
-    internal void HighlightBorderOnError_無効な入力でも例外にならない()
+    internal void ShouldHighlightBorderOnError_無効な入力でも例外にならない()
     {
-        var control = new ColorSelectorControl { HighlightBorderOnError = true, SelectedColor = "not-a-color" };
+        var control = new ColorSelectorControl { ShouldHighlightBorderOnError = true, SelectedColor = "not-a-color" };
 
         Assert.True(control.HasValidationError);
     }
 
     [Fact]
-    internal void HighlightBorderOnError_設定した値を保持する()
+    internal void ShouldHighlightBorderOnError_設定した値を保持する()
     {
-        var control = new ColorSelectorControl { HighlightBorderOnError = true };
+        var control = new ColorSelectorControl { ShouldHighlightBorderOnError = true };
 
-        Assert.True(control.HighlightBorderOnError);
+        Assert.True(control.ShouldHighlightBorderOnError);
     }
 
     /// <summary>テーマの色と色名が分類で分かれることを検証する。</summary>
@@ -1298,14 +1298,14 @@ public class ColorSelectorControlTests
         Assert.False(control.SettingsPanel.IsVisible);
     }
 
-    /// <summary>API の <see cref="ColorSelectorControl.AllowTabReorder"/> が false のとき並べ替えのつまみを出さず表示切替だけを使えることを検証する。</summary>
+    /// <summary>API の <see cref="ColorSelectorControl.CanReorderTabs"/> が false のとき並べ替えのつまみを出さず表示切替だけを使えることを検証する。</summary>
     [Fact]
-    internal void AllowTabReorder_falseならつまみを出さず表示切替だけを使える()
+    internal void CanReorderTabs_falseならつまみを出さず表示切替だけを使える()
     {
         var control = new ColorSelectorControl
         {
             ShowThemeColorTab = false,
-            AllowTabReorder = false,
+            CanReorderTabs = false,
             CustomTabs = [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
         };
         control.RefreshList();

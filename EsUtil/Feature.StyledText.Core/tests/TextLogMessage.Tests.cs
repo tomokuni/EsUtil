@@ -61,6 +61,34 @@ public sealed class TextLogMessageTests
         Assert.Equal(LogLevel.Trace, logger.Levels[index]);
     }
 
+    /// <summary>クリップボードへ書き込めなかったコピー・切り取りは Warning で記録する。</summary>
+    [Fact]
+    internal async Task TryCopyAsync_TryCutAsync_書き込み失敗をWarningで記録する()
+    {
+        var logger = new RecordingLogger();
+        var editor = new TextEditor
+        {
+            Logger = logger,
+            Text = RichText.Create("abcd", TextDefaults.DefaultStyle),
+        };
+        editor.BeginEdit();
+        editor.Select(1, 2);
+        logger.Messages.Clear();
+        logger.Levels.Clear();
+
+        Assert.False(await editor.TryCopyAsync(_ => Task.FromResult(false)));
+        Assert.False(await editor.TryCutAsync(_ => Task.FromResult(false)));
+
+        Assert.Equal(2, logger.Messages.Count);
+        Assert.Contains(
+            "選択文字をコピーできませんでした: 理由=クリップボードが書き込みを受け付けませんでした",
+            logger.Messages[0], StringComparison.Ordinal);
+        Assert.Contains(
+            "選択文字を切り取りできませんでした: 理由=クリップボードが書き込みを受け付けませんでした",
+            logger.Messages[1], StringComparison.Ordinal);
+        Assert.All(logger.Levels, level => Assert.Equal(LogLevel.Warning, level));
+    }
+
     /// <summary>書式バーの項目の変更は項目名を並べて記録する。</summary>
     [Fact]
     internal void LogSettingChanged_書式バーの項目名を記録する()

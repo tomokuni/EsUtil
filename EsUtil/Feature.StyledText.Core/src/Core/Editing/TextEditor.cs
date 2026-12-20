@@ -225,7 +225,7 @@ public sealed class TextEditor
     /// <returns>変わった内容（常に <see cref="TextEditChange.Selection"/>）。</returns>
     public TextEditChange MoveCaretByLine(TextLineIndex? lines, int delta, bool extend)
     {
-        _state.MoveByLine(lines, _text.PlainText.Length, delta, extend);
+        _state.TryMoveByLine(lines, _text.PlainText.Length, delta, extend);
         _state.SnapCaretToCluster(_text, extend);
         LogSelection();
         return TextEditChange.Selection;
@@ -387,7 +387,13 @@ public sealed class TextEditor
             return false;
         }
 
-        return await writeText(text).ConfigureAwait(true);
+        var wrote = await writeText(text).ConfigureAwait(true);
+        if (!wrote)
+        {
+            _log.LogClipboardWriteFailed("コピー", TextLogMessage.ClipboardWriteRejectedReason);
+        }
+
+        return wrote;
     }
 
     /// <summary>選択中の文字列をクリップボードへ書き、成功時だけ選択範囲を削除する。</summary>
@@ -417,6 +423,7 @@ public sealed class TextEditor
         var wrote = await writeText(selectedText).ConfigureAwait(true);
         if (!wrote)
         {
+            _log.LogClipboardWriteFailed("切り取り", TextLogMessage.ClipboardWriteRejectedReason);
             return false;
         }
 
@@ -453,9 +460,9 @@ public sealed class TextEditor
     /// <b>クリップボードと編集の終了は実行しない</b>: どちらも UI の仕組みを要するため <see cref="TextEditChange.None"/> を返し、
     /// UI が実行する（本クラスは UI のクリップボードもフォーカスも知らない）。
     /// </remarks>
-    public TextEditChange TryExecute(TextEditRequest request, Func<TextLineIndex?>? resolveLines = null)
+    public TextEditChange Execute(TextEditRequest request, Func<TextLineIndex?>? resolveLines = null)
     {
-        var extend = request.Extend;
+        var extend = request.ShouldExtend;
         switch (request.Command)
         {
             case TextEditCommand.ToggleBold:

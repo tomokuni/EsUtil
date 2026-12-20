@@ -118,7 +118,11 @@ public sealed class StyledTextControl : Control
 
             _editor = value;
             _editor.Logger = _log;
-            _editor.LogPrefix = _logPrefix;
+            // 接頭辞を設定していない場合は編集器の接頭辞へ触れない（プロセス共有の既定値を書き換えない）
+            if (_logPrefix is not null)
+            {
+                _editor.LogPrefix = _logPrefix;
+            }
             Invalidate();
         }
     }
@@ -585,37 +589,37 @@ public sealed class StyledTextControl : Control
     /// <summary>選択範囲を文字列で置き換える（選択が無ければ挿入）。</summary>
     /// <param name="text">挿入する文字列（空なら削除）。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool ReplaceSelection(string text) => IsTextChanged(_editor.ReplaceSelection(text));
+    public bool TryReplaceSelection(string text) => IsTextChanged(_editor.ReplaceSelection(text));
 
     /// <summary>指定した範囲を文字列で置き換える。</summary>
     /// <param name="start">開始位置（文字数）。</param>
     /// <param name="end">終了位置（文字数）。</param>
     /// <param name="text">置き換える文字列（空なら削除）。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool ReplaceRange(int start, int end, string text) => IsTextChanged(_editor.ReplaceRange(start, end, text));
+    public bool TryReplaceRange(int start, int end, string text) => IsTextChanged(_editor.ReplaceRange(start, end, text));
 
     /// <summary>選択範囲、またはキャレットの前後の 1 クラスタを削除する。</summary>
     /// <param name="forward">キャレットの次の文字を削除する場合は <see langword="true"/>。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool DeleteAtCaret(bool forward) => IsTextChanged(_editor.DeleteAtCaret(forward));
+    public bool TryDeleteAtCaret(bool forward) => IsTextChanged(_editor.DeleteAtCaret(forward));
 
     /// <summary>選択範囲の書式を丸ごと適用する（選択が無ければ以降の入力へ回す）。</summary>
     /// <param name="style">適用する書式。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool ApplyStyle(TextStyle style) => IsTextChanged(_editor.ApplyStyle(style));
+    public bool TryApplyStyle(TextStyle style) => IsTextChanged(_editor.ApplyStyle(style));
 
     /// <summary>指定した範囲の書式を丸ごと適用する。</summary>
     /// <param name="start">開始位置（文字数）。</param>
     /// <param name="length">長さ（文字数。 0 以下は本文全体）。</param>
     /// <param name="style">適用する書式。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool ApplyStyle(int start, int length, TextStyle style)
+    public bool TryApplyStyle(int start, int length, TextStyle style)
         => IsTextChanged(_editor.ApplyStyle(start, length, style));
 
     /// <summary>選択範囲の書式を 1 属性だけ変換する（選択が無ければ以降の入力へ回す）。</summary>
     /// <param name="transform">現在の書式を受け取って新しい書式を返す関数。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool TransformStyle(Func<TextStyle, TextStyle> transform)
+    public bool TryTransformStyle(Func<TextStyle, TextStyle> transform)
         => IsTextChanged(_editor.TransformStyle(transform));
 
     /// <summary>指定した範囲の書式を 1 属性だけ変換する。</summary>
@@ -623,7 +627,7 @@ public sealed class StyledTextControl : Control
     /// <param name="length">長さ（文字数。 0 以下は本文全体）。</param>
     /// <param name="transform">現在の書式を受け取って新しい書式を返す関数。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool TransformStyle(int start, int length, Func<TextStyle, TextStyle> transform)
+    public bool TryTransformStyle(int start, int length, Func<TextStyle, TextStyle> transform)
         => IsTextChanged(_editor.TransformStyle(start, length, transform));
 
     /// <summary>選択範囲の文字がすべて条件を満たすかどうかを取得する。</summary>
@@ -708,7 +712,7 @@ public sealed class StyledTextControl : Control
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
         var normalized = EsUtil.Feature.StyledText.Core.Text.TextInput.Normalize(read);
-        ReplaceSelection(normalized);
+        TryReplaceSelection(normalized);
         _log.LogTextOperation("貼り付け", caret, selectionStart, selectionLength, normalized);
         return Task.FromResult<string?>(normalized);
     }
@@ -849,7 +853,7 @@ public sealed class StyledTextControl : Control
                 return true;
         }
 
-        var change = _editor.TryExecute(request, ResolveLineIndex);
+        var change = _editor.Execute(request, ResolveLineIndex);
         if (change == TextEditChange.None)
         {
             return false;
@@ -897,7 +901,7 @@ public sealed class StyledTextControl : Control
             return;
         }
 
-        ReplaceSelection(e.KeyChar.ToString());
+        TryReplaceSelection(e.KeyChar.ToString());
         e.Handled = true;
     }
 
@@ -1157,7 +1161,7 @@ public sealed class StyledTextControl : Control
             SetPreedit(string.Empty);
             if (committed.Length > 0)
             {
-                ReplaceSelection(committed);
+                TryReplaceSelection(committed);
                 _pendingImeChars = committed.Length;
                 PositionCompositionWindow();
                 return;

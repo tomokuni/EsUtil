@@ -107,8 +107,8 @@
 | --- | --- |
 | `Create(lines, plainText)` | 行と本文から対応を作る（行が無い場合は `null`） |
 | `Lines` / `TextLength` | 行の並び（上から下）・本文の文字数 |
-| `LineTextLength(line)` | 行に含まれる文字数（改行は含めない） |
-| `LineStart(lineIndex)` / `LineIndexOf(index)` | 行の開始位置 / 文字位置が入る行 |
+| `GetLineTextLength(line)` | 行に含まれる文字数（改行は含めない） |
+| `GetLineStart(lineIndex)` / `GetLineIndex(index)` | 行の開始位置 / 文字位置が入る行 |
 | `MeasurePrefix(line, count, measureText)` | 行の先頭から指定した文字数までの幅（区間の原点からの距離の積み上げ） |
 | `IndexAt(point, measureText)` | 位置に最も近い文字位置 |
 | `ResolveCaret(index, measureText)` / `ResolveSelectionRects(start, end, measureText)` | キャレットの矩形 / 選択範囲の矩形（行ごとに分割する） |
@@ -123,7 +123,7 @@
 | メンバー | 説明 |
 | --- | --- |
 | `MeasurePrefix`（デリゲート） | 区間と文字数から幅を返す関数（元画像ピクセル） |
-| `Length(line)` | 行に含まれる文字数（区間の数ではない） |
+| `GetLength(line)` | 行に含まれる文字数（区間の数ではない） |
 | `Locate(line, offsetInLine)` | 行の先頭からの文字位置が入る区間と、その区間の先頭からの文字数 |
 | `ResolveX(line, offsetInLine, measurePrefix)` | 行の先頭からの文字位置の X 座標 |
 | `ResolveOffset(line, x, measurePrefix)` | X 座標に最も近い文字位置 |
@@ -184,7 +184,7 @@
 | `TypingStyle` | 以降の入力へ効かせる書式（未設定は `null`） |
 | `MoveTo(index, textLength, extend)` / `MoveToCluster(text, index, extend)` | キャレットを移す（`extend` なら選択を広げる）。 `MoveToCluster` は書記素クラスタの境界へ揃える |
 | `ResolveClusterTarget(direction, extend)` | 前後の 1 クラスタへ動くときの移動先（**選択があるときは選択の端へ畳む**） |
-| `MoveByLine(lines, textLength, delta, extend)` | 上下の行の同じ桁へ移す |
+| `TryMoveByLine(lines, textLength, delta, extend)` | 上下の行の同じ桁へ移す |
 | `MoveToLineEdge(lines, textLength, first, extend)` | 行の先頭・末尾へ移す（行が無ければ本文の先頭・末尾） |
 | `SetCaretFromPoint(lines, point, textLength, extend, measureText)` | 位置に最も近い文字位置へ移す |
 | `SnapCaretToCluster(text, extend)` | キャレットを書記素クラスタの境界へ揃える |
@@ -213,7 +213,7 @@
 | `Select` / `SelectRange` / `SelectAll` / `MoveCaret` / `MoveCaretByCluster` / `MoveCaretByLine` / `MoveCaretToLineEdge` / `SetCaretFromPoint` / `ClampCaret` | キャレットと選択（端は書記素クラスタの境界へ揃える） |
 | `ReplaceSelection` / `ReplaceRange` / `DeleteAtCaret` | 文字列の挿入・置き換え・削除 |
 | `ApplyStyle` / `TransformStyle` / `GetSelectedText` / `SelectedTextMatches` / `SelectedTextStyle` | 書式の適用・選択文字の取得・書式ボタンの状態 |
-| `TryExecute(request, resolveLines)` | キーの割り当てが返した操作のうち本文の操作を実行する（クリップボードと編集の終了は UI が行う） |
+| `Execute(request, resolveLines)` | キーの割り当てが返した操作のうち本文の操作を実行する（クリップボードと編集の終了は UI が行う） |
 | `TryCopyAsync(writeText)` / `TryCutAsync(writeText)` | クリップボードへ選択文字を書き、成功判定を返す。切り取りは待機中に本文・選択・編集状態が変わったら削除しない |
 | `ResolveLines` / `ResolveLineIndex` / `ResolveCaretRect` | 折り返しと行の配置・行と文字位置の対応・キャレットの矩形（元画像ピクセル） |
 | `Logger` / `LogPrefix` | ログの出力先と接頭辞（定義は `TextLogMessage` が単一所有する） |
@@ -230,7 +230,7 @@
 | メンバー | 説明 |
 | --- | --- |
 | `TextEditKeyMap.Resolve(key, modifiers)` | 押されたキーと修飾キーから `TextEditRequest` を解決する（割り当てが無ければ `None`） |
-| `TextEditRequest.Command` / `Extend` / `IsHandled` | 実行する操作 / 選択を広げるか / 操作があるか |
+| `TextEditRequest.Command` / `ShouldExtend` / `IsHandled` | 実行する操作 / 選択を広げるか / 操作があるか |
 | `TextEditKey` | 本層が扱うキー（`A` / `B` / `C` / `I` / `U` / `V` / `X` / `Digit5` / `Escape` / `Enter` / `Back` / `Delete` / `Left` / `Right` / `Up` / `Down` / `Home` / `End`） |
 | `TextEditModifiers` | `Control` / `Shift` / `Alt`（ビットフラグ） |
 | `TextEditCommand` | `SelectAll` / `Copy` / `Cut` / `Paste` / `EndEdit` / `InsertLineBreak` / `DeleteBackward` / `DeleteForward` / `CaretLeft` / `CaretRight` / `CaretUp` / `CaretDown` / `CaretLineStart` / `CaretLineEnd` / `ToggleBold` / `ToggleItalic` / `ToggleUnderline` / `ToggleStrike` |
@@ -328,6 +328,7 @@
 | `LogTextChanged(length, text)` | Debug | `[StyledText] 本文を変更: 文字数={Length} 本文={Preview}` |
 | `LogTextStyleApplied(text, start, length)` | Debug | `[StyledText] 書式を適用: 開始={Start} 長さ={Length} 本文={Preview}` |
 | `LogTextOperation(operation, caret, selectionStart, selectionLength, text)` | Debug | `[StyledText] 操作: {Operation} キャレット={Caret} 選択=({SelectionStart}, {SelectionLength}) 本文={Preview}` |
+| `LogClipboardWriteFailed(operation, reason)` | Warning | `[StyledText] 選択文字を{Operation}できませんでした: 理由={Reason}`（クリップボードへ書き込めなかった。 `operation` は `コピー` / `切り取り`） |
 | `LogTextSelectionChanged(caret, selectionStart, selectionLength)` | Trace | `[StyledText] 本文の選択: キャレット={Caret} 選択=({SelectionStart}, {SelectionLength})` |
 | `LogSettingChanged(name, oldValue, newValue)` | Information | `[StyledText] 設定: {Name} {OldValue} → {NewValue}` |
 

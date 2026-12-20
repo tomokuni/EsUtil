@@ -134,7 +134,7 @@ public sealed class OneOcrEngine : IOcrEngine, IDisposable
         if (files is null)
         {
             _session = null;
-            return TextRecognitionAvailability.Unavailable(
+            return TextRecognitionAvailability.CreateUnavailable(
                 MaxImageDimension,
                 "Snipping Tool（Microsoft.ScreenSketch）が見つかりません");
         }
@@ -142,7 +142,7 @@ public sealed class OneOcrEngine : IOcrEngine, IDisposable
         if (!files.Exists())
         {
             _session = null;
-            return TextRecognitionAvailability.Unavailable(
+            return TextRecognitionAvailability.CreateUnavailable(
                 MaxImageDimension,
                 $"Snipping Tool の OCR のファイルが揃っていません（{files.Directory}）");
         }
@@ -151,7 +151,7 @@ public sealed class OneOcrEngine : IOcrEngine, IDisposable
         if (prepared is null)
         {
             _session = null;
-            return TextRecognitionAvailability.Unavailable(
+            return TextRecognitionAvailability.CreateUnavailable(
                 MaxImageDimension,
                 $"oneocr.dll を読み込める場所へ用意できませんでした（{files.Directory}）");
         }
@@ -159,7 +159,7 @@ public sealed class OneOcrEngine : IOcrEngine, IDisposable
         var session = OneOcrSession.TryCreate(prepared);
         _session = session;
         return session is null
-            ? TextRecognitionAvailability.Unavailable(
+            ? TextRecognitionAvailability.CreateUnavailable(
                 MaxImageDimension,
                 $"oneocr.dll を読み込めませんでした（{prepared.Directory}）")
             : new TextRecognitionAvailability(true, s_languages, MaxImageDimension);

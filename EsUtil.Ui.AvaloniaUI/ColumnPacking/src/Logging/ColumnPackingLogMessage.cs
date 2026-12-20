@@ -30,18 +30,25 @@ internal static partial class ColumnPackingLogMessage
     /// <param name="rowSpace">行間（DIP。 整形済み）。</param>
     /// <param name="columnSpace">列間（DIP。 整形済み）。</param>
     /// <param name="method">配置の方法。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix:l} ファサードを作成しました: ColumnLimit={ColumnLimit}, RowSpace={RowSpace:0.#}, ColumnSpace={ColumnSpace:0.#}, Method={Method:l}")]
+    [LoggerMessage(LogLevel.Debug, "{Prefix:l} ファサードを作成しました: ColumnLimit={ColumnLimit}, RowSpace={RowSpace:l}, ColumnSpace={ColumnSpace:l}, Method={Method:l}")]
     private static partial void LogFacadeCreatedCore(
-        this ILogger logger, string prefix, int columnLimit, double rowSpace, double columnSpace, string method);
+        this ILogger logger, string prefix, int columnLimit, string rowSpace, string columnSpace, string method);
 
     /// <summary>生成（初期設定）を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="columnLimit">列の上限。</param>
-    /// <param name="rowSpace">行間（DIP）。</param>
-    /// <param name="columnSpace">列間（DIP）。</param>
+    /// <param name="rowSpace">行間（DIP。 整形済み）。</param>
+    /// <param name="columnSpace">列間（DIP。 整形済み）。</param>
     /// <param name="method">配置の方法。</param>
     internal static void LogFacadeCreated(this ILogger logger, int columnLimit, double rowSpace, double columnSpace, string method)
-        => logger.LogFacadeCreatedCore(Prefix, columnLimit, rowSpace, columnSpace, method);
+    {
+        if (!logger.IsEnabled(LogLevel.Debug))
+        {
+            return;
+        }
+
+        logger.LogFacadeCreatedCore(Prefix, columnLimit, Format(rowSpace), Format(columnSpace), method);
+    }
 
     /// <summary>プロパティの変更を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[ColumnPacking] 設定: {Name:l} {OldValue:l} → {NewValue:l}</c></remarks>
@@ -103,22 +110,29 @@ internal static partial class ColumnPackingLogMessage
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[ColumnPacking] レイアウト: 使用幅={UsedWidth:0.#} 最小高={MinHeight:0.#} 列数={Columns} セグメント={Segments:l}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
-    /// <param name="usedWidth">使用幅。</param>
-    /// <param name="minHeight">最小の高さ。</param>
+    /// <param name="usedWidth">使用幅（整形済み）。</param>
+    /// <param name="minHeight">最小の高さ（整形済み）。</param>
     /// <param name="columns">列数。</param>
     /// <param name="segments">列の区切り。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix:l} レイアウト: 使用幅={UsedWidth:0.#} 最小高={MinHeight:0.#} 列数={Columns} セグメント={Segments:l}")]
+    [LoggerMessage(LogLevel.Debug, "{Prefix:l} レイアウト: 使用幅={UsedWidth:l} 最小高={MinHeight:l} 列数={Columns} セグメント={Segments:l}")]
     private static partial void LogLayoutChangedCore(
-        this ILogger logger, string prefix, double usedWidth, double minHeight, int columns, string segments);
+        this ILogger logger, string prefix, string usedWidth, string minHeight, int columns, string segments);
 
     /// <summary>レイアウト結果の変化を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="usedWidth">使用幅。</param>
-    /// <param name="minHeight">最小の高さ。</param>
+    /// <param name="usedWidth">使用幅（整形済み）。</param>
+    /// <param name="minHeight">最小の高さ（整形済み）。</param>
     /// <param name="columns">列数。</param>
     /// <param name="segments">列の区切り。</param>
     internal static void LogLayoutChanged(this ILogger logger, double usedWidth, double minHeight, int columns, string segments)
-        => logger.LogLayoutChangedCore(Prefix, usedWidth, minHeight, columns, LogText.ToPreview(segments));
+    {
+        if (!logger.IsEnabled(LogLevel.Debug))
+        {
+            return;
+        }
+
+        logger.LogLayoutChangedCore(Prefix, Format(usedWidth), Format(minHeight), columns, LogText.ToPreview(segments));
+    }
 
     /// <summary>項目ごとの配置を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Trace<br/>出力書式: <c>[ColumnPacking] レイアウト項目: Y={Y:l}</c></remarks>

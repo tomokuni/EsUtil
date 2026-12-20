@@ -19,6 +19,9 @@ public static partial class TextLogMessage
     /// <summary>接頭辞の既定値（ホストが設定しない場合に使う）。</summary>
     internal const string DefaultPrefix = "[StyledText]";
 
+    /// <summary>クリップボードへの書き込みが受け付けられなかった理由。</summary>
+    internal const string ClipboardWriteRejectedReason = "クリップボードが書き込みを受け付けませんでした";
+
     /// <summary>適用する接頭辞（<c>TextEditor.LogPrefix</c> が設定する）。</summary>
     internal static string Prefix { get; set; } = DefaultPrefix;
 
@@ -267,6 +270,23 @@ public static partial class TextLogMessage
 
         logger.LogTextOperationCore(Prefix, operation, caret, selectionStart, selectionLength, LogText.ToPreview(text));
     }
+
+    /// <summary>選択文字をクリップボードへ書き込めなかったことを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[StyledText] 選択文字を{Operation}できませんでした: 理由={Reason}</c></remarks>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="operation">操作の名前（<c>コピー</c> / <c>切り取り</c>）。</param>
+    /// <param name="reason">書き込めなかった理由。</param>
+    [LoggerMessage(LogLevel.Warning, "{Prefix:l} 選択文字を{Operation:l}できませんでした: 理由={Reason:l}")]
+    private static partial void LogClipboardWriteFailedCore(
+        this ILogger logger, string prefix, string operation, string reason);
+
+    /// <summary>選択文字をクリップボードへ書き込めなかったことを記録する。</summary>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="operation">操作の名前（<c>コピー</c> / <c>切り取り</c>）。</param>
+    /// <param name="reason">書き込めなかった理由。</param>
+    public static void LogClipboardWriteFailed(this ILogger logger, string operation, string reason)
+        => logger.LogClipboardWriteFailedCore(Prefix, operation, reason);
 
     /// <summary>書式を適用した範囲の文字を切り出す（本文全体を記録しないため）。</summary>
     /// <param name="text">適用後の本文全体。</param>

@@ -66,7 +66,7 @@ flowchart LR
 
 ### 4.1 本文の書式を変える経路
 
-書式バーと右クリックのフライアウトは、どちらも `TransformStyle(start, length, transform)` を呼びます（1 つの属性だけを変え、色や大きさを保つ）。 適用は 1 文字単位で、run の分割・結合はコアの `RichText.ApplyStyle` が単一所有します。
+書式バーと右クリックのフライアウトは、どちらも `TryTransformStyle(start, length, transform)` を呼びます（1 つの属性だけを変え、色や大きさを保つ）。 適用は 1 文字単位で、run の分割・結合はコアの `RichText.ApplyStyle` が単一所有します。
 
 ### 4.2 元に戻す・やり直す（操作の単位）
 
@@ -76,7 +76,7 @@ flowchart LR
 
 幅（折り返し）は指定どおりの書式で測り、行の高さは斜体を外した書式で測り、描画は行のベースラインで揃えます（区間ごとに縦位置を決めると、斜体にした区間だけが上下へずれ、行の間隔が変わります）。
 
-**ログ**: `AnnotationLayerControl.Logger` / `LogPrefix`（`AnnotationEditorPanel` も同じプロパティを持つ）で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 レベルは頻度で決めます。 `Information` は注釈ファイルの読み書きとファサードの生成、`Debug` は選択・本文の編集・書式の適用・パネルの表示と位置・押下と解放・注釈の追加、`Trace` はドラッグ中の文書の変更、`Error` は公開ファサードの例外です。 定義は `EsUtil.Feature.Annotation.Core` の `AnnotationLogMessage` が単一所有し、本アセンブリは同じロガーをコアと提示層へ渡します（規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md)）。
+**ログ**: `AnnotationLayerControl.Logger` / `LogPrefix`（`AnnotationEditorPanel` も同じプロパティを持つ）で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 レベルは頻度で決めます。 `Information` は注釈ファイルの読み書きとファサードの生成、`Debug` は選択・本文の編集・書式の適用・パネルの表示と位置・押下と解放・注釈の追加、`Trace` はドラッグ中の文書の変更、`Warning` は本文をクリップボードへ書き込めなかった場合（コピー・切り取り）、`Error` は公開ファサードの例外です。 定義は `EsUtil.Feature.Annotation.Core` の `AnnotationLogMessage` が単一所有し、本アセンブリは同じロガーをコアと提示層へ渡します（規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md)）。
 
 ## 5. 依存関係
 

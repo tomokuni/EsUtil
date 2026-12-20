@@ -224,6 +224,40 @@ public sealed class OcrEngineChainTests
         Assert.Equal(2, sink.Count(line => line.StartsWith("[Information]", StringComparison.Ordinal)));
     }
 
+    /// <summary>ログのレベルが無効な間に記録しなかったエンジンは、レベルを上げた後に理由を記録する。</summary>
+    [Fact]
+    internal async Task Reports_unavailable_engine_after_level_raised()
+    {
+        var sink = new List<string>();
+        var logger = new CaptureLogger(sink) { MinimumLevel = LogLevel.Warning };
+        var chain = new OcrEngineChain(
+        [
+            new FakeEngine("rapidocr", available: false, unavailableReason: "必要なファイルがありません"),
+            new FakeEngine("windows-ocr", available: true),
+        ],
+        logger);
+
+        using var image = CreateImage();
+        await chain.RecognizeAsync(
+            image, new TextRecognitionLanguage("ja", "日本語"), TestContext.Current.CancellationToken);
+
+        Assert.DoesNotContain(sink, line => line.Contains("rapidocr", StringComparison.Ordinal));
+
+        logger.MinimumLevel = LogLevel.Information;
+        await chain.RecognizeAsync(
+            image, new TextRecognitionLanguage("ja", "日本語"), TestContext.Current.CancellationToken);
+
+        var information = Assert.Single(
+            sink, line => line.StartsWith("[Information]", StringComparison.Ordinal));
+        Assert.Contains("rapidocr", information, StringComparison.Ordinal);
+        Assert.Contains("必要なファイルがありません", information, StringComparison.Ordinal);
+
+        await chain.RecognizeAsync(
+            image, new TextRecognitionLanguage("ja", "日本語"), TestContext.Current.CancellationToken);
+
+        Assert.Single(sink, line => line.StartsWith("[Information]", StringComparison.Ordinal));
+    }
+
     /// <summary>エンジンが 1 つも無い場合は作れないことを確認する。</summary>
     [Fact]
     internal void Rejects_empty_engines()
@@ -284,7 +318,7 @@ public sealed class OcrEngineChainTests
                     true,
                     [new TextRecognitionLanguage("ja", "日本語")],
                     MaxImageDimension)
-                : TextRecognitionAvailability.Unavailable(MaxImageDimension, unavailableReason);
+                : TextRecognitionAvailability.CreateUnavailable(MaxImageDimension, unavailableReason);
 
         /// <inheritdoc />
         public TextRecognitionAvailability RefreshAvailability()
@@ -322,13 +356,16 @@ public sealed class OcrEngineChainTests
     /// <summary>テスト用のロガー（「[レベル] 本文」の形で 1 行ずつ保持する）。</summary>
     private sealed class CaptureLogger(List<string> sink, List<Exception>? exceptions = null) : ILogger
     {
+        /// <summary>出力する最小レベル（テストの途中で切り替えて、レベルを上げた後の記録を確かめられる）。</summary>
+        public LogLevel MinimumLevel { get; set; } = LogLevel.Trace;
+
         /// <inheritdoc />
         public IDisposable? BeginScope<TState>(TState state)
             where TState : notnull
             => null;
 
         /// <inheritdoc />
-        public bool IsEnabled(LogLevel logLevel) => true;
+        public bool IsEnabled(LogLevel logLevel) => logLevel >= MinimumLevel;
 
         /// <inheritdoc />
         public void Log<TState>(
@@ -338,6 +375,11 @@ public sealed class OcrEngineChainTests
             Exception? exception,
             Func<TState, Exception?, string> formatter)
         {
+            if (!IsEnabled(logLevel))
+            {
+                return;
+            }
+
             if (exception is not null)
             {
                 exceptions?.Add(exception);

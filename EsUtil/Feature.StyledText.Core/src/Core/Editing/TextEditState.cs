@@ -236,18 +236,18 @@ public sealed class TextEditState
     /// <param name="delta">移動する行数。</param>
     /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
     /// <returns>移動した場合は <see langword="true"/>。</returns>
-    public bool MoveByLine(TextLineIndex? lines, int textLength, int delta, bool extend)
+    public bool TryMoveByLine(TextLineIndex? lines, int textLength, int delta, bool extend)
     {
         if (lines is null || lines.Lines.Count == 0)
         {
             return false;
         }
 
-        var lineIndex = lines.LineIndexOf(_caret);
+        var lineIndex = lines.GetLineIndex(_caret);
         var target = Math.Clamp(lineIndex + delta, 0, lines.Lines.Count - 1);
-        var column = _caret - lines.LineStart(lineIndex);
-        var length = TextLineIndex.LineTextLength(lines.Lines[target]);
-        MoveTo(lines.LineStart(target) + Math.Min(column, length), textLength, extend);
+        var column = _caret - lines.GetLineStart(lineIndex);
+        var length = TextLineIndex.GetLineTextLength(lines.Lines[target]);
+        MoveTo(lines.GetLineStart(target) + Math.Min(column, length), textLength, extend);
         return true;
     }
 
@@ -264,9 +264,9 @@ public sealed class TextEditState
             return;
         }
 
-        var lineIndex = lines.LineIndexOf(_caret);
-        var length = TextLineIndex.LineTextLength(lines.Lines[lineIndex]);
-        MoveTo(first ? lines.LineStart(lineIndex) : lines.LineStart(lineIndex) + length, textLength, extend);
+        var lineIndex = lines.GetLineIndex(_caret);
+        var length = TextLineIndex.GetLineTextLength(lines.Lines[lineIndex]);
+        MoveTo(first ? lines.GetLineStart(lineIndex) : lines.GetLineStart(lineIndex) + length, textLength, extend);
     }
 
     /// <summary>位置（元画像ピクセル）に最も近い文字位置へキャレットを移す。</summary>

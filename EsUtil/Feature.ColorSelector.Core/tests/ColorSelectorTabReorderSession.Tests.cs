@@ -16,14 +16,14 @@ public class ColorSelectorTabReorderSessionTests
     {
         var session = new ColorSelectorTabReorderSession(["a", "b", "c"]);
 
-        Assert.True(session.Begin("a", 10));
+        Assert.True(session.TryBegin("a", 10));
         Assert.True(session.IsActive);
         Assert.False(session.IsDragging);
 
         var move = session.Move(10 + (DragThreshold.DefaultDistance / 2), Stride);
 
-        Assert.False(move.Started);
-        Assert.False(move.Moved);
+        Assert.False(move.HasStarted);
+        Assert.False(move.HasMoved);
         Assert.Equal(-1, move.FromIndex);
         Assert.Equal(["a", "b", "c"], session.Order);
     }
@@ -33,11 +33,11 @@ public class ColorSelectorTabReorderSessionTests
     {
         var session = new ColorSelectorTabReorderSession(["a", "b", "c"]);
 
-        Assert.True(session.Begin("a", 0));
+        Assert.True(session.TryBegin("a", 0));
         var started = session.Move(Stride * 1.1, Stride);
 
-        Assert.True(started.Started);
-        Assert.True(started.Moved);
+        Assert.True(started.HasStarted);
+        Assert.True(started.HasMoved);
         Assert.Equal(0, started.FromIndex);
         Assert.Equal(1, started.ToIndex);
         Assert.Equal(["b", "a", "c"], session.Order);
@@ -45,8 +45,8 @@ public class ColorSelectorTabReorderSessionTests
 
         var next = session.Move(Stride * 2.5, Stride);
 
-        Assert.False(next.Started);
-        Assert.True(next.Moved);
+        Assert.False(next.HasStarted);
+        Assert.True(next.HasMoved);
         Assert.Equal(1, next.FromIndex);
         Assert.Equal(2, next.ToIndex);
         Assert.Equal(["b", "c", "a"], session.Order);
@@ -57,8 +57,8 @@ public class ColorSelectorTabReorderSessionTests
     {
         var session = new ColorSelectorTabReorderSession(["a", "b"]);
 
-        Assert.False(session.Begin(null, 0));
-        Assert.False(session.Begin("存在しない", 0));
+        Assert.False(session.TryBegin(null, 0));
+        Assert.False(session.TryBegin("存在しない", 0));
         Assert.False(session.IsActive);
         Assert.Equal(ColorSelectorTabReorderMove.None, session.Move(100, Stride));
     }
@@ -67,22 +67,22 @@ public class ColorSelectorTabReorderSessionTests
     internal void Move_同じ位置や範囲外は端へ丸める()
     {
         var session = new ColorSelectorTabReorderSession(["a", "b", "c"]);
-        session.Begin("b", Stride);
+        session.TryBegin("b", Stride);
 
         var same = session.Move(Stride + DragThreshold.DefaultDistance, Stride);
 
-        Assert.True(same.Started);
-        Assert.False(same.Moved);
+        Assert.True(same.HasStarted);
+        Assert.False(same.HasMoved);
 
         var toTop = session.Move(-100, Stride);
 
-        Assert.True(toTop.Moved);
+        Assert.True(toTop.HasMoved);
         Assert.Equal(0, toTop.ToIndex);
         Assert.Equal(["b", "a", "c"], session.Order);
 
         var toBottom = session.Move(Stride * 10, Stride);
 
-        Assert.True(toBottom.Moved);
+        Assert.True(toBottom.HasMoved);
         Assert.Equal(2, toBottom.ToIndex);
         Assert.Equal(["a", "c", "b"], session.Order);
     }
@@ -91,7 +91,7 @@ public class ColorSelectorTabReorderSessionTests
     internal void TryComplete_ドラッグを開始していれば並び順を返して終了する()
     {
         var session = new ColorSelectorTabReorderSession(["a", "b", "c"]);
-        session.Begin("a", 0);
+        session.TryBegin("a", 0);
         session.Move(Stride * 2.1, Stride);
 
         Assert.True(session.TryComplete(out var order));
@@ -107,7 +107,7 @@ public class ColorSelectorTabReorderSessionTests
     internal void Cancel_状態を解除し並び順を開始前へ戻す()
     {
         var session = new ColorSelectorTabReorderSession(["a", "b", "c"]);
-        session.Begin("a", 0);
+        session.TryBegin("a", 0);
         session.Move(Stride * 1.1, Stride);
         Assert.Equal(["b", "a", "c"], session.Order);
 
@@ -123,7 +123,7 @@ public class ColorSelectorTabReorderSessionTests
     internal void Move_行の間隔が0以下なら例外を送出する()
     {
         var session = new ColorSelectorTabReorderSession(["a", "b"]);
-        session.Begin("a", 0);
+        session.TryBegin("a", 0);
 
         Assert.Throws<ArgumentOutOfRangeException>(() => session.Move(10, 0));
     }

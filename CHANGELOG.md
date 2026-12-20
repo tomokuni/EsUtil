@@ -7,12 +7,25 @@
 
 ## 未リリース
 
+### 破壊的な変更
+
+- **成否を返す公開 API の名前を .NET の慣例（`Try` + 動詞）へ揃えました**。 `AnnotationCore.RemoveCompanionFiles` は `TryRemoveCompanionFiles` にしました。 `AnnotationEditSession` と 4 UI の `AnnotationLayerControl` の `ApplyStyle` / `TransformStyle` / `BeginEdit` / `DeleteSelected` / `BringSelectedToFront` / `SendSelectedToBack` / `SetSelectedText` / `SetSelectedBodyPadding` / `TransformSelectedAppearance` / `TransformSelectedTail` / `Undo` / `Redo` は先頭へ `Try` を付け、`AnnotationEditSession.CommitTextEdit` / `SetBounds` / `SetTailTip` は `TryCommitTextEdit` / `TrySetBounds` / `TrySetTailTip` にしました。 `AnnotationMarqueeSelection.ApplyBounds` は `TryApplyBounds`、`AnnotationPanelController.CloseIfOutside` は `TryCloseIfOutside`、4 UI の `AnnotationEditorPanel.CopyTextSelectionAsync` / `CutTextSelectionAsync` は `TryCopyTextSelectionAsync` / `TryCutTextSelectionAsync` です。 `ITextFormatBarContext` と実装の `ApplyStyle` / `TransformStyle` は `TryApplyStyle` / `TryTransformStyle`、4 UI の `StyledTextControl` の `ApplyStyle` / `TransformStyle` / `ReplaceSelection` / `ReplaceRange` / `DeleteAtCaret` は `Try` 付き、`TextEditState.MoveByLine` は `TryMoveByLine`、`ThumbnailSelection.Select` / `Clear` は `TrySelect` / `TryClear`、`ColorSelectorTabReorderSession.Begin` は `TryBegin` にしました。
+- **`Try` を付けていたが成否の `bool` を返さない `TextEditor.TryExecute` を `Execute` へ改名しました**（戻り値は変更の種類を表す `TextEditChange`）。
+- **同じ役割で異なっていた名前を揃えました**。 `MewFill.Rect` / `Rects` / `RoundRect` は `GdiFill` と同じ `FillRect` / `FillRects` / `FillRoundRect`、`AnnotationPointerPolicy.HandleKind` は `ResolveHandleKind`、`ColorSelectorTabKeys.Custom` は `CreateCustom`、`TextRecognitionAvailability.Unavailable` は `CreateUnavailable`、`SvgPathSegment.Line` / `Cubic` は `CreateLine` / `CreateCubic` にしました。
+- **`bool` のプロパティ名を述語の接頭辞へ揃えました**。 `ColorSelectorApplyPlan.RaiseApplied` は `ShouldRaiseApplied`、`ColorSelectorTabReorderMove.Started` / `Moved` は `HasStarted` / `HasMoved`、`ColumnPackingLayoutResult.Changed` は `HasChanged`、`RapidOcrAssetStatus.ModelsAvailable` / `RuntimeAvailable` は `HasModels` / `HasRuntime` にしました。
+- **`TextLineIndex` / `TextLineLayout` の取得メソッド名を `Get` 始まりへ揃えました**。 `LineTextLength` / `LineStart` / `LineIndexOf` は `GetLineTextLength` / `GetLineStart` / `GetLineIndex`、`TextLineLayout.Length` は `GetLength` にしました。
+- **入力を処理したか・判定結果を返すメソッド名を、成否は `Try`、判定は述語の接頭辞へ揃えました**。 `MarqueeCore.HandleKeyDown` / `MarqueePresenter.HandleKeyDown` / `MarqueeSession.HandleKeyDown` は `TryHandleKeyDown`、`DoubleClickTracker.Press` は `IsDoubleClick`、4 UI の `AnnotationLayerControl.HitTestAt` は `IsOverAnnotation` にしました。
+- **残っていた `bool` のメンバー名を述語の接頭辞へ揃えました**。 `TextEditRequest.Extend` は `ShouldExtend`、3 UI の `DualSourceItemsManager` / `DualSourceItemsPanel` の `ItemsSourceFirst` は `IsItemsSourceFirst`（依存関係プロパティ名は `IsItemsSourceFirstProperty`）、`ColorSelectorControl.AllowTabReorder` は `CanReorderTabs`、`ColorSelectorControl.HighlightBorderOnError` は `ShouldHighlightBorderOnError`、MewUI / WinForms の `Interop` の `ImageView.UniformDraw` は `IsUniformDraw`、AvaloniaUI 版 Loupe サンプルの `MainWindowViewModel.SelectionRectVisible` は `IsSelectionRectVisible` にしました。
+
 ### 追加
 
 - **文字認識の結果の選択方式を選べるようにしました**（`TextRecognitionSelectionMode`。 既定は行選択方式）。 `TextRecognitionPresenter.SelectionMode` と各 UI の `TextRecognitionControl.SelectionMode` で切り替え、矩形選択方式ではマウスの押下（始点）と現在位置（終点）を対角とする元画像ピクセルの矩形と少しでも重なる文字を文字単位で選びます（単語の間の空白も矩形と重なれば選択とコピーに含めます）。 文字の上で押したときだけ選択を始め、ダブルクリックの語選択・全選択・コピーはどちらの方式でも使えます。 選択中の矩形は `RectangleSelection`、選択の有無は `HasSelection` で確かめられます。 `TextRecognitionTextMap` に `ResolveRectangle` / `GetText(EsRectInt)` / `GetText(ImmutableArray<TextRecognitionTextSegment>)` を追加しました。
 
 ### 修正
 
+- **ログの出力内容と整形を揃えました**。 数値は `NumberText` / 各ログ定義の整形関数を通し、Loupe のジオメトリ（`表示=…x…` / `倍率=…`）と文字認識の認識用画像の倍率（`倍率=…`）を自然な表記にしました。 ColumnPacking の生成・レイアウトのログも同じ整形関数を通し、レベルが無効なときは整形しません。 Marquee の文字列プレースホルダーには他のログ定義と同じリテラル指定（`:l`）を付けました。 画像の寸法をログ用に整形する処理は `EsReadOnlyBitmap.ToSizeText` へ統一し（Loupe の AvaloniaUI 版と Thumbnail の 4 UI の重複した整形を削除）、注釈のファイル名（読み込み・保存・削除）は `LogText.ToPreview` で先頭 100 文字へ切り詰めるようにしました。 文字認識の結果の保存・読み込み成功は注釈と同じ `Information` で記録し、読み込み成功のログを追加しました。
+- **リリース後にログレベルを上げて障害を確認できるよう、失敗の記録を補いました**。 文字認識で利用できるエンジンが 1 つも無い場合も、利用できない理由を Warning（`文字認識の言語がありません: 理由=…`）に含めるようにしました。 エンジンごとの `エンジンを利用できません`（Information）はログのレベルで出力されなかった場合に記録済みとせず、後からレベルを上げたときに理由が出力されるようにしました。 StyledText と注釈の本文でコピー・切り取りがクリップボードへ書き込めなかった場合は、文字認識と同じ書式で Warning（`選択文字をコピーできませんでした: 理由=…`）に記録するようにしました。
+- **注釈の本文を編集するときのログの重複と接頭辞の混在を解消しました**。 注釈パネルに埋め込んだ `StyledTextControl` へロガーと接頭辞を渡していたため、同じ編集操作が `[Annotation]` と `[StyledText]` の両方で記録され、共有の接頭辞まで書き換わることがありました。 埋め込み先では `StyledText` のログを出さず、注釈の `AnnotationLogMessage` へ統一し、コピー・切り取り・貼り付けは `AnnotationClipboard` が記録するようにしました（貼り付けのログは呼び出しだけがあって記録されていなかったものを実装しました）。 あわせて `StyledTextControl.Editor` へ編集器を設定したとき、接頭辞を明示していなければ共有の接頭辞へ触れないようにしました。
 - **文字認識の矩形選択で、マウスの位置と選択の始点・終点が一致しない不具合を修正しました**。 矩形と重なる文字の判定を OCR の単語の矩形ではなく、重ねて描く文字の実寸（選択のハイライトを描く位置）から求めた文字の矩形で行うようにしました。 行ごとに描かれる文字の幅が OCR の矩形と異なるため、選択の端が行ごとにばらついていました。
 - **文字認識の結果でドラッグ選択すると、選択の表示がマウスから数秒遅れることがある不具合を修正しました**。 行の配置と文字の実寸を結果・表示矩形・実測・外観が変わらない間は使い回し、ドラッグ中の選択の更新のたびに文字を測り直さないようにしました（行選択方式・矩形選択方式の両方）。 WinUI 3 版は変更ごとに再計画を積んでいたため、連続する変更を 1 回の再計画へまとめるようにしました。
 - **文字認識の結果を矩形選択方式で選んだとき、選択ハイライトの上で右クリックしてもコピーのメニューが開かない不具合を修正しました**（`TextRecognitionPresenter.ContainsSelectionPoint`）。 選択ハイライトの判定が行選択の範囲だけを見ていたため、矩形選択では選択の上と判定されませんでした。 行選択と矩形選択の両方の選択がある場合に内側と判定するようにしました。
@@ -269,7 +282,7 @@
 - **`AnnotationPalette.Configure` を AvaloniaUI でも公開しました**（MewUI / WinUI 3 と同じ公開面にする）。
 - **AvaloniaUI の `AnnotationPalette.GetHex` / `TryGetColor` を削除しました**（コアの `AnnotationPaletteCatalog` と同じ実装の重複で、利用箇所がありませんでした）。
 
-- **注釈の外観・しっぽの変更を `TransformSelectedAppearance` / `TransformSelectedTail` に改名しました**（`AnnotationEditSession` と 4 つの UI 版の `AnnotationLayerControl`）。 関数を受け取って新しい値を返す操作は `TransformStyle` と同じ語に揃えます（同じ役割に同じ名前を使う）。
+- **注釈の外観・しっぽの変更を `TryTransformSelectedAppearance` / `TryTransformSelectedTail` に改名しました**（`AnnotationEditSession` と 4 つの UI 版の `AnnotationLayerControl`）。 関数を受け取って新しい値を返す操作は `TryTransformStyle` と同じ語に揃えます（同じ役割に同じ名前を使う）。
 - **`AnnotationLayerControl.SetPreviewImageRect(rect)` を削除し、`PreviewImageRect` を取得または設定できるプロパティにしました**（4 つの UI 版）。 同じ値を取得するプロパティと設定するメソッドを並べないためです。
 - **AvaloniaUI の `AnnotationLayerControl.Source` を `EsReadOnlyBitmap?` にしました**（従来は `IImage?`）。 拡大元・切り出し元の画像を 4 つの UI 版で同じ契約にするためです（`EsUtil/README.md` §5）。 表示境界の画像しか持たないホストは、コアの画像へ変換してから設定します。
 - **書式付き文字列の編集操作をログへ記録するようにしました**（`TextLogMessage`。 4 つの UI 版の `StyledTextControl` に `Logger` / `LogPrefix` を追加）。 定義はコアが単一所有し、接頭辞は `[StyledText]` です。 本文は先頭 100 文字へ切り詰めて記録します。
@@ -281,8 +294,8 @@
   - `TextEditor.SelectedText()` → `GetSelectedText()`（4 つの UI 版の `StyledTextControl` も同じ）。
   - `TextEditState.Remember(style)` → `SetTypingStyle(style)`。
   - `AnnotationEditSession.TextEditor` → `Editor`（`StyledTextControl.Editor` と同じ名前にする）。
-  - `AnnotationEditSession.ApplySelectedRichText(text)` → `CommitTextEdit()`（共有する編集器の結果を文書へ書き戻す）。
-  - `AnnotationEditSession.MoveSelectedToFront/Back` → `BringSelectedToFront` / `SendSelectedToBack`（`AnnotationDocument.BringToFront` / `SendToBack` と同じ語にする。 4 つの UI 版のレイヤーも同じ）。
+  - `AnnotationEditSession.ApplySelectedRichText(text)` → `TryCommitTextEdit()`（共有する編集器の結果を文書へ書き戻す）。
+  - `AnnotationEditSession.MoveSelectedToFront/Back` → `TryBringSelectedToFront` / `TrySendSelectedToBack`（`AnnotationDocument.BringToFront` / `SendToBack` と同じ語にする。 4 つの UI 版のレイヤーも同じ）。
   - `AnnotationCore.SaveDocument(imagePath, document)` → `SaveForImage(imagePath, document)`（`Save(documentPath, document)` と対にする）。
   - `ThumbnailLayout.ImageHeight` / `ThumbnailPresenter.ImageHeight` → `ResolveImageHeight`（同じ型の `ResolveLayout` / `ResolveMetrics` と語を揃える）。
   - `TextEditor.Begin()` / `End()` → `BeginEdit()` / `EndEdit()`（`TextEditState.Begin(textLength)` / `End()` も同じ。 `IEditableObject` の名前へ揃える）。
@@ -302,7 +315,7 @@
 - **`AnnotationLogMessage.LogOperationError` を公開しました**（UI 層が公開操作の例外を Error で記録して再スローできるようにする。 ログ定義はアセンブリに 1 つという規則を保つ）。
 - **書式バーの表示可否を提示層へ移しました**（`EsUtil.Feature.StyledText.Presenter.Formatting.TextFormatBarVisibility`）。 **表示可否はコアに置かない**規則（`EsUtil/README.md` §3）に合わせるためです。 次の公開 API を削除しました: `TextEditor.ShowFormatBarWhileEditing` / `TextEditor.ShouldShowFormatBar` / `TextEditState.ShouldShowFormatBar(bool)` / `TextEditState.FormatBarMinimumSelectionLength`。 UI コントロール（`StyledTextControl`）の `ShowFormatBarWhileEditing` / `ShouldShowFormatBar` はそのまま使えます（条件は本判定が単一所有する）。
 - **本文の選択と書式の公開面を .NET の慣例へ揃えました**（値の設定で別の操作を起こさない。 `EsUtil/README.md` §9）。
-  - `AnnotationEditSession.SelectedTextStyle` / 4 つの UI の `AnnotationLayerControl.SelectedTextStyle` の setter を削除しました（書式は `ApplyStyle(style)` で適用する）。
+  - `AnnotationEditSession.SelectedTextStyle` / 4 つの UI の `AnnotationLayerControl.SelectedTextStyle` の setter を削除しました（書式は `TryApplyStyle(style)` で適用する）。
   - `AnnotationEditSession.TextSelectionRange` / 4 つの UI の `TextSelectionRange` の setter を削除し、`Select(start, length)` を追加しました（選択は意図を表すメソッドで指定する）。
 - **`AddFrameAt` / `AddBubbleAt` / `HitTestAt` の引数を 4 つの UI 版とも `EsPoint`（ローカル DIP）にしました**（フレームワークの `Point` を公開 API へ出さない。 UI を替えても同じコードで呼べ、座標の意味も 1 つに定まる）。 呼び出し側はフレームワークの点を `new EsPoint(x, y)` で渡します。
 - **同じ役割のメンバー名を 4 つの UI 版で揃えました**（`EsUtil/Feature.*.Core` と各 UI の公開 API。 同じ処理に別名があると、UI を替えたときに読み替えが要る）。
@@ -328,7 +341,7 @@
 - **AvaloniaUI の `AnnotationLayerControl.RenderComposedImage()` の戻り値を `EsBitmap` にしました**（従来は `RenderTargetBitmap`。 4 つの UI 版で同じ型を返し、保存形式の判定とエンコードは `EsBitmap.Save` が単一所有する）。 ホストは画素を写さずにそのまま保存できます。
 - **AvaloniaUI だけが持っていた書式バーの `PaletteColumns` / `ColorWidth` を削除しました**（`AnnotationEditorPanel` と `StyledTextFormatBar`。 他の UI 版には無く、利用箇所も無かったため）。
 - **倍率の名前へ向きを含めました**（4 つの UI 版の `StyledTextControl`）。 `RenderScale` → `SourceToClientScaling`（元画像ピクセル → DIP の倍率であることを名前で示す。 名前の規則は [`命名規約.md`](.github/命名規約.md) が単一所有する）。 注釈レイヤーの内部値 `ViewScale` も同じ名前に揃えました。
-- **書式バーが書式を読み書きする相手のメソッド名を役割が分かる名前にしました**（`ITextFormatBarContext`。 4 つの UI 版）。 `Transform` → `TransformStyle`、`Apply` → `ApplyStyle`（本文コントロールの同じ役割のメソッドと同じ名前にする）。
+- **書式バーが書式を読み書きする相手のメソッド名を役割が分かる名前にしました**（`ITextFormatBarContext`。 4 つの UI 版）。 `Transform` → `TryTransformStyle`、`Apply` → `TryApplyStyle`（本文コントロールの同じ役割のメソッドと同じ名前にする）。
 - **`AnnotationEditorPanel.TextFormat` を `ColorTextFormat` に改名しました**（4 つの UI 版）。 本文の書式（太字・色など）と紛らわしく、同じ役割の `AnnotationLayerControl.ColorTextFormat` と名前が食い違っていたためです。
 - **`AnnotationEditSession.SelectedId` の setter を削除しました**（選択は `Select(id)` で行う。 §9「仕様の状態はプロパティに副作用を持たせない」に合わせる。 4 つの UI の `AnnotationLayerControl.SelectedId` はバインド可能なプロパティとして残る）。
 
@@ -369,11 +382,11 @@
   - **`AnnotationTextEditor` を `AnnotationEditorPanel` へ改名しました**（本文の編集コントロールと名前が紛らわしいため。 役割は変わりません）。
   - **キャレットと選択範囲の見た目を `EsUtil.Feature.StyledText.Core` の `TextEditorAppearance` へ移しました**（4 つの UI 版で同じ見た目にするため）。
 - **文字の書式と行の計算を `EsUtil.Feature.StyledText.Core` として分離しました**。 書式付きの文字列（`RichText` / `TextRun` / `TextStyle`）・折り返しと行の配置（`TextLayout`）・行と文字位置の対応（`TextLineIndex` / `TextLineLayout`）・書記素クラスタの境界（`TextCursor`）・入力の挿入（`TextStyleEdit`）を UI にも特定の機能にも依存しない層へ移しました。 名前空間は `EsUtil.Feature.StyledText` です。 注釈の本文はこの層を使うため、**注釈の機能から文字の型（`AnnotationTextStyle` / `AnnotationTextCursor` / `AnnotationTextLayout` 等）は無くなりました**（同じ型が接頭辞なしで `EsUtil.Feature.StyledText` にあります）。 文字の実寸の計測だけは UI が渡します（描画エンジンによって字幅が違うため）。 折り返し・行の配置・削除の単位を 1 か所で決めるため、4 つの UI 版で同じ位置に折り返し、絵文字（サロゲート ペア）と結合文字を半分に割りません。
-- **注釈の編集状態の入口を `AnnotationEditSession` に集約しました**。 本文の編集状態は `EsUtil.Feature.StyledText.Core` の `TextEditState` へ移し、文書も注釈の識別子も知らない状態機械にしました（文書への書き戻しは編集セッションが担います）。 キーの割り当て（`Control` + B / I / U、`Alt` + `Shift` + 5 の取り消し線、`Escape` と `Control` + `Enter` の終了、矢印と `Shift` の選択の拡張など）も同層の `TextEditKeyMap` が単一所有し、4 つの UI 版は自分のキーの型を写すだけにしました（割り当てを UI ごとに書かないため、UI 版で操作が食い違いません）。 文字の書式の適用は 1 経路になり、文書を受け取る `AnnotationSelectionPresenter.ApplyStyle` / `ResolveTextStyle` は削除しました（書式は `AnnotationEditSession.ApplyStyle` / `TransformStyle` で変えます）。
+- **注釈の編集状態の入口を `AnnotationEditSession` に集約しました**。 本文の編集状態は `EsUtil.Feature.StyledText.Core` の `TextEditState` へ移し、文書も注釈の識別子も知らない状態機械にしました（文書への書き戻しは編集セッションが担います）。 キーの割り当て（`Control` + B / I / U、`Alt` + `Shift` + 5 の取り消し線、`Escape` と `Control` + `Enter` の終了、矢印と `Shift` の選択の拡張など）も同層の `TextEditKeyMap` が単一所有し、4 つの UI 版は自分のキーの型を写すだけにしました（割り当てを UI ごとに書かないため、UI 版で操作が食い違いません）。 文字の書式の適用は 1 経路になり、文書を受け取る `AnnotationSelectionPresenter.ApplyStyle` / `ResolveTextStyle` は削除しました（書式は `AnnotationEditSession.TryApplyStyle` / `TryTransformStyle` で変えます）。
 - **注釈（枠線・吹き出し）のコントロールを追加しました**。 `EsUtil.Feature.Annotation.Core`（Core / Presenter）と 4 つの UI 版（`EsUtil.Ui.AvaloniaUI.Annotation` / `EsUtil.Ui.MewUI.Annotation` / `EsUtil.Ui.WinUI3.Annotation` / `EsUtil.Ui.WinForms.Annotation`）です。 注釈は画像へ焼き込まず `*.annotations.json` として保存でき、保存時に `*.annotated.*`（合成画像）を書き出せます。 選択枠とハンドルは Marquee の提示層を、色の選択は ColorSelector を再利用します。
   - **ファサード**: `AnnotationCore` が文書と注釈の生成・JSON の読み書き・ログを集約し、`AnnotationPresenter` を共有します。 公開面は `EsUtil.Feature.Annotation`（`src/` 直下）です。
   - **ログ**: `Logger` / `LogPrefix` で出力先と接頭辞（既定 `[Annotation]`）を設定します。 ファサードの生成・注釈ファイルの読み書きと付随ファイルの削除（`Information`）・注釈の追加（`Debug`）を記録します。
-  - **保存の入口**: `SaveDocument(imagePath, document)` と `RemoveCompanionFiles(imagePath)` を追加しました。 注釈ファイルのパス・書式・文字コード・削除はコアが単一所有し、ホストは合成画像の描画だけを持ちます（ホストごとに保存の作法がずれません）。 `AnnotationJson.IsCompanionFile` は付随ファイルかどうかの判定です（保存フォルダーの一覧から合成画像を除く用途）。
+  - **保存の入口**: `SaveDocument(imagePath, document)` と `TryRemoveCompanionFiles(imagePath)` を追加しました。 注釈ファイルのパス・書式・文字コード・削除はコアが単一所有し、ホストは合成画像の描画だけを持ちます（ホストごとに保存の作法がずれません）。 `AnnotationJson.IsCompanionFile` は付随ファイルかどうかの判定です（保存フォルダーの一覧から合成画像を除く用途）。
   - **変更の単位**: `AnnotationHistory.BeginChange` / `CommitChange` で 1 操作 = 1 手を型で表します（変更が無い操作は積みません。 UI は押下から解放までを囲むだけです）。
   - **共有する値**: `AnnotationDraftDefaultsFactory`（設定の値 → 新規作成時の既定値）と `AnnotationEditorAppearance`（キャレットと選択範囲の色・太さ）を追加しました。 4 つの UI 版が同じ値を使います。
   - **サンプル**: 4 つの UI 版すべてに動作確認用のサンプル アプリを用意しました（サンプル共通の `SampleShell` と Serilog のログを使います）。

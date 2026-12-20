@@ -66,14 +66,14 @@ public sealed class WinOcrTextRecognizer : IOcrEngine
 
             return items.Count > 0
                 ? new TextRecognitionAvailability(true, items.ToImmutable(), MaxImageDimension)
-                : TextRecognitionAvailability.Unavailable(
+                : TextRecognitionAvailability.CreateUnavailable(
                     MaxImageDimension,
                     "Windows の OCR の言語がありません（言語オプションの光学式文字認識を入れてください）");
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // OCR の機能自体が無い環境（言語パックの欠落以外の理由を含む）は「利用できない」として扱う
-            return TextRecognitionAvailability.Unavailable(
+            return TextRecognitionAvailability.CreateUnavailable(
                 MaxImageDimension,
                 $"Windows の OCR を利用できません（{ex.GetType().Name}）");
         }

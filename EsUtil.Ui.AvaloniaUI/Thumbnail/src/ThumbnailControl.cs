@@ -223,7 +223,7 @@ public sealed class ThumbnailControl : ScrollViewer
     public int SelectedIndex
     {
         get => _selection.Index;
-        set => _selection.Select(value, _panel.Items.Count);
+        set => _selection.TrySelect(value, _panel.Items.Count);
     }
 
     /// <summary>見えている項目の範囲を取得する。</summary>
@@ -242,7 +242,7 @@ public sealed class ThumbnailControl : ScrollViewer
     {
         var previous = _panel.Items.Count;
         _hoveredIndex = -1;
-        _selection.Clear();
+        _selection.TryClear();
         _panel.Clear();
         _log.LogItemCountChanged(previous, 0);
     }
@@ -361,7 +361,7 @@ public sealed class ThumbnailControl : ScrollViewer
             return;
         }
 
-        _selection.Select(_panel.IndexAt(e.GetPosition(_panel)), _panel.Items.Count);
+        _selection.TrySelect(_panel.IndexAt(e.GetPosition(_panel)), _panel.Items.Count);
     }
 
     /// <summary>項目が 2 回押されたときに通知する。</summary>
@@ -375,7 +375,7 @@ public sealed class ThumbnailControl : ScrollViewer
             return;
         }
 
-        _selection.Select(index, _panel.Items.Count);
+        _selection.TrySelect(index, _panel.Items.Count);
         _log.LogItemActivated(index, _panel.Items[index].Tag);
         ItemActivated?.Invoke(this, new ThumbnailActivatedEventArgs(index, _panel.Items[index].Tag));
     }

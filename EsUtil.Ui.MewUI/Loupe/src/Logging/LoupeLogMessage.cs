@@ -1,3 +1,4 @@
+using EsUtil.Platform.Core.Common;
 using EsUtil.Platform.Core.Imaging;
 using Microsoft.Extensions.Logging;
 
@@ -84,10 +85,10 @@ internal static partial class LoupeLogMessage
 
     /// <summary>表示の寸法（割り当て・面・倍率）を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="displayWidth">割り当てられた幅（DIP）。</param>
-    /// <param name="displayHeight">割り当てられた高さ（DIP）。</param>
+    /// <param name="displayWidth">割り当てられた幅（DIP。 整形済み）。</param>
+    /// <param name="displayHeight">割り当てられた高さ（DIP。 整形済み）。</param>
     /// <param name="pixelSize">描画に使う一辺（物理ピクセル）。</param>
-    /// <param name="scaling">表示 DIP → 物理ピクセルの倍率。</param>
+    /// <param name="scaling">表示 DIP → 物理ピクセルの倍率（整形済み）。</param>
     /// <remarks>
     /// LogLevel: Trace<br/>
     /// 出力書式: <c>[Loupe] ジオメトリ: 表示={DisplayWidth}x{DisplayHeight} (DIP) / 画素={PixelSize} / 倍率={Scaling}</c><br/>
@@ -96,7 +97,19 @@ internal static partial class LoupeLogMessage
     /// ログだけで原因を特定できる（UI 層が違っても同じ書式で残す。 全 UI で同じ意味の値が出る）。
     /// </remarks>
     internal static void LogGeometry(this ILogger logger, double displayWidth, double displayHeight, int pixelSize, double scaling)
-        => logger.LogGeometryCore(Prefix, displayWidth, displayHeight, pixelSize, scaling);
+    {
+        if (!logger.IsEnabled(LogLevel.Trace))
+        {
+            return;
+        }
+
+        logger.LogGeometryCore(
+            Prefix,
+            NumberText.Format(displayWidth),
+            NumberText.Format(displayHeight),
+            pixelSize,
+            NumberText.Format(scaling));
+    }
 
     /// <summary>表示の寸法を記録する（生成メソッド）。</summary>
     /// <remarks>
@@ -105,12 +118,12 @@ internal static partial class LoupeLogMessage
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
-    /// <param name="displayWidth">割り当てられた幅（DIP）。</param>
-    /// <param name="displayHeight">割り当てられた高さ（DIP）。</param>
+    /// <param name="displayWidth">割り当てられた幅（DIP。 整形済み）。</param>
+    /// <param name="displayHeight">割り当てられた高さ（DIP。 整形済み）。</param>
     /// <param name="pixelSize">描画に使う一辺（物理ピクセル）。</param>
-    /// <param name="scaling">表示 DIP → 物理ピクセルの倍率。</param>
-    [LoggerMessage(LogLevel.Trace, "{Prefix:l} ジオメトリ: 表示={DisplayWidth}x{DisplayHeight} (DIP) / 画素={PixelSize} / 倍率={Scaling}")]
-    private static partial void LogGeometryCore(this ILogger logger, string prefix, double displayWidth, double displayHeight, int pixelSize, double scaling);
+    /// <param name="scaling">表示 DIP → 物理ピクセルの倍率（整形済み）。</param>
+    [LoggerMessage(LogLevel.Trace, "{Prefix:l} ジオメトリ: 表示={DisplayWidth:l}x{DisplayHeight:l} (DIP) / 画素={PixelSize} / 倍率={Scaling:l}")]
+    private static partial void LogGeometryCore(this ILogger logger, string prefix, string displayWidth, string displayHeight, int pixelSize, string scaling);
     /// <summary>ルーペ描画の例外エラーログ。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>

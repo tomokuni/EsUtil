@@ -202,7 +202,7 @@ public sealed class TextRecognitionCore
         var language = TextRecognitionLanguageSelection.Select(availability.Languages, _options.PreferredLanguageTags);
         if (language is null)
         {
-            _logger.LogUnavailable();
+            _logger.LogUnavailable(availability.UnavailableReason);
             return null;
         }
 
@@ -297,6 +297,7 @@ public sealed class TextRecognitionCore
         try
         {
             document = TextRecognitionJson.Load(documentPath);
+            _logger.LogLoaded(documentPath);
             return true;
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))

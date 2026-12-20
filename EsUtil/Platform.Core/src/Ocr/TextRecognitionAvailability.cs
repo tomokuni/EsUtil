@@ -21,6 +21,6 @@ public sealed record TextRecognitionAvailability(
     /// <param name="maxImageDimension">認識できる画像の長辺の上限（ピクセル）。</param>
     /// <param name="reason">実行できない理由（利用者へ案内できる文言）。</param>
     /// <returns>利用できない状態（言語は空）。</returns>
-    public static TextRecognitionAvailability Unavailable(int maxImageDimension = 0, string? reason = null)
+    public static TextRecognitionAvailability CreateUnavailable(int maxImageDimension = 0, string? reason = null)
         => new(false, [], maxImageDimension, reason);
 }

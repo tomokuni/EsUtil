@@ -34,8 +34,8 @@ public sealed class AnnotationFormatBarContext : ITextFormatBarContext
     public bool SelectedTextMatches(Func<TextStyle, bool> match) => _session.SelectedTextMatches(match);
 
     /// <inheritdoc/>
-    public bool TransformStyle(Func<TextStyle, TextStyle> transform) => _session.TransformStyle(transform);
+    public bool TryTransformStyle(Func<TextStyle, TextStyle> transform) => _session.TryTransformStyle(transform);
 
     /// <inheritdoc/>
-    public bool ApplyStyle(TextStyle style) => _session.ApplyStyle(style);
+    public bool TryApplyStyle(TextStyle style) => _session.TryApplyStyle(style);
 }

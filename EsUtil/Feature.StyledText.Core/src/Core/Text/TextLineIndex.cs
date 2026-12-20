@@ -56,7 +56,7 @@ public sealed class TextLineIndex
         for (var i = 0; i < lines.Count; i++)
         {
             starts[i] = index;
-            index += LineTextLength(lines[i]);
+            index += GetLineTextLength(lines[i]);
             if (index < plainText.Length && plainText[index] == '\n')
             {
                 index++;
@@ -70,21 +70,21 @@ public sealed class TextLineIndex
     /// <param name="line">行。</param>
     /// <returns>文字数。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="line"/> が null の場合。</exception>
-    public static int LineTextLength(TextLinePlan line) => TextLineLayout.Length(line);
+    public static int GetLineTextLength(TextLinePlan line) => TextLineLayout.GetLength(line);
 
     /// <summary>行の開始位置（文字数）を求める。</summary>
     /// <param name="lineIndex">行の位置。</param>
     /// <returns>行の開始位置。</returns>
-    public int LineStart(int lineIndex) => _starts[Math.Clamp(lineIndex, 0, _starts.Length - 1)];
+    public int GetLineStart(int lineIndex) => _starts[Math.Clamp(lineIndex, 0, _starts.Length - 1)];
 
     /// <summary>指定した文字位置が入る行を求める。</summary>
     /// <param name="index">文字位置。</param>
     /// <returns>行の位置。</returns>
-    public int LineIndexOf(int index)
+    public int GetLineIndex(int index)
     {
         for (var i = 0; i < _lines.Count; i++)
         {
-            if (index <= _starts[i] + LineTextLength(_lines[i]))
+            if (index <= _starts[i] + GetLineTextLength(_lines[i]))
             {
                 return i;
             }
@@ -168,9 +168,9 @@ public sealed class TextLineIndex
             return null;
         }
 
-        var lineIndex = LineIndexOf(index);
+        var lineIndex = GetLineIndex(index);
         var line = _lines[lineIndex];
-        var offset = Math.Clamp(index - _starts[lineIndex], 0, LineTextLength(line));
+        var offset = Math.Clamp(index - _starts[lineIndex], 0, GetLineTextLength(line));
         var x = TextLineLayout.ResolveX(line, offset, MakePrefixMeasure(measureText));
         return new TextCaretRect(x, line.Bounds.Y, line.Bounds.Height);
     }
@@ -200,7 +200,7 @@ public sealed class TextLineIndex
             var line = _lines[i];
             var lineStart = _starts[i];
             var from = Math.Max(start, lineStart);
-            var to = Math.Min(end, lineStart + LineTextLength(line));
+            var to = Math.Min(end, lineStart + GetLineTextLength(line));
             if (to <= from)
             {
                 continue;

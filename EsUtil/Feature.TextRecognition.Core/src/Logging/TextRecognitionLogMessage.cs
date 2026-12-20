@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using EsUtil.Platform.Core.Common;
 using EsUtil.Platform.Core.Logging;
 
 namespace EsUtil.Feature.TextRecognition.Core.Logging;
@@ -45,30 +46,48 @@ internal static partial class TextRecognitionLogMessage
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[TextRecognition] 認識用の画像を準備しました: 倍率=… 画像=…x…</c></remarks>
     /// <param name="logger">ロガー。</param>
     /// <param name="prefix">接頭辞。</param>
-    /// <param name="scale">元画像から認識用の画像への倍率。</param>
+    /// <param name="scale">元画像から認識用の画像への倍率（整形済み）。</param>
     /// <param name="width">認識用の画像の幅（ピクセル）。</param>
     /// <param name="height">認識用の画像の高さ（ピクセル）。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix:l} 認識用の画像を準備しました: 倍率={Scale} 画像={Width}x{Height}")]
-    private static partial void LogPreparedCore(this ILogger logger, string prefix, double scale, int width, int height);
+    [LoggerMessage(LogLevel.Debug, "{Prefix:l} 認識用の画像を準備しました: 倍率={Scale:l} 画像={Width}x{Height}")]
+    private static partial void LogPreparedCore(this ILogger logger, string prefix, string scale, int width, int height);
 
     /// <summary>認識へ渡す画像を準備したことを記録する。</summary>
     /// <param name="logger">ロガー。</param>
-    /// <param name="scale">元画像から認識用の画像への倍率。</param>
+    /// <param name="scale">元画像から認識用の画像への倍率（整形済み）。</param>
     /// <param name="width">認識用の画像の幅（ピクセル）。</param>
     /// <param name="height">認識用の画像の高さ（ピクセル）。</param>
     internal static void LogPrepared(this ILogger logger, double scale, int width, int height)
-        => logger.LogPreparedCore(Prefix, scale, width, height);
+    {
+        if (!logger.IsEnabled(LogLevel.Debug))
+        {
+            return;
+        }
+
+        logger.LogPreparedCore(Prefix, NumberText.Format(scale), width, height);
+    }
 
     /// <summary>文字認識の言語が無いことを記録する（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[TextRecognition] 文字認識の言語がありません</c></remarks>
+    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[TextRecognition] 文字認識の言語がありません: 理由={Reason}</c></remarks>
     /// <param name="logger">ロガー。</param>
     /// <param name="prefix">接頭辞。</param>
-    [LoggerMessage(LogLevel.Warning, "{Prefix:l} 文字認識の言語がありません")]
-    private static partial void LogUnavailableCore(this ILogger logger, string prefix);
+    /// <param name="reason">利用できない理由（先頭 100 文字だけを記録する）。</param>
+    [LoggerMessage(LogLevel.Warning, "{Prefix:l} 文字認識の言語がありません: 理由={Reason:l}")]
+    private static partial void LogUnavailableCore(this ILogger logger, string prefix, string reason);
 
     /// <summary>文字認識の言語が無いことを記録する。</summary>
     /// <param name="logger">ロガー。</param>
-    internal static void LogUnavailable(this ILogger logger) => logger.LogUnavailableCore(Prefix);
+    /// <param name="reason">利用できない理由（null・空白の場合は理由が報告されていない旨を記録する）。</param>
+    internal static void LogUnavailable(this ILogger logger, string? reason)
+    {
+        if (!logger.IsEnabled(LogLevel.Warning))
+        {
+            return;
+        }
+
+        var text = string.IsNullOrWhiteSpace(reason) ? "理由は報告されていません" : LogText.ToPreview(reason);
+        logger.LogUnavailableCore(Prefix, text);
+    }
 
     /// <summary>認識の結果が得られなかったことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Warning<br/>出力書式: <c>[TextRecognition] 文字認識の結果が得られませんでした</c></remarks>
@@ -131,8 +150,18 @@ internal static partial class TextRecognitionLogMessage
     /// <param name="logger">ロガー。</param>
     /// <param name="engineId">利用できないエンジンの識別子。</param>
     /// <param name="reason">利用できない理由。</param>
-    internal static void LogEngineUnavailable(this ILogger logger, string engineId, string reason)
-        => logger.LogEngineUnavailableCore(Prefix, engineId, reason);
+    /// <returns>記録した場合は <see langword="true"/>。 ログのレベルが無効で記録しなかった場合は <see langword="false"/>。</returns>
+    /// <remarks>ログのレベルが無効で記録しなかった場合に呼び出し側が「記録済み」にしないよう、記録の成否を返す。</remarks>
+    internal static bool TryLogEngineUnavailable(this ILogger logger, string engineId, string reason)
+    {
+        if (!logger.IsEnabled(LogLevel.Information))
+        {
+            return false;
+        }
+
+        logger.LogEngineUnavailableCore(Prefix, engineId, reason);
+        return true;
+    }
 
     /// <summary>エンジンで文字が取れずに次へ進んだことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[TextRecognition] エンジンの結果に文字がありません: エンジン=…</c></remarks>
@@ -187,6 +216,26 @@ internal static partial class TextRecognitionLogMessage
         logger.LogLoadFailedCore(Prefix, exception, LogText.ToPreview(path));
     }
 
+    /// <summary>認識結果を読み込んだことを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Information<br/>出力書式: <c>[TextRecognition] 文字認識の結果を読み込みました: {Path}</c></remarks>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="prefix">接頭辞。</param>
+    /// <param name="path">読み込んだパス。</param>
+    [LoggerMessage(LogLevel.Information, "{Prefix:l} 文字認識の結果を読み込みました: {Path:l}")]
+    private static partial void LogLoadedCore(this ILogger logger, string prefix, string path);
+
+    /// <summary>認識結果を読み込んだことを記録する。</summary>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="path">読み込んだパス。</param>
+    internal static void LogLoaded(this ILogger logger, string path)
+    {
+        if (!logger.IsEnabled(LogLevel.Information))
+        {
+            return;
+        }
+
+        logger.LogLoadedCore(Prefix, LogText.ToPreview(path));
+    }
     /// <summary>認識結果の保存に失敗したことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Warning<br/>出力書式: <c>[TextRecognition] 文字認識の結果を保存できませんでした: {Path}</c></remarks>
     /// <param name="logger">ロガー。</param>
@@ -211,11 +260,11 @@ internal static partial class TextRecognitionLogMessage
     }
 
     /// <summary>認識結果を保存したことを記録する（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[TextRecognition] 文字認識の結果を保存しました: {Path}</c></remarks>
+    /// <remarks>LogLevel: Information<br/>出力書式: <c>[TextRecognition] 文字認識の結果を保存しました: {Path}</c></remarks>
     /// <param name="logger">ロガー。</param>
     /// <param name="prefix">接頭辞。</param>
     /// <param name="path">書き込んだパス。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix:l} 文字認識の結果を保存しました: {Path:l}")]
+    [LoggerMessage(LogLevel.Information, "{Prefix:l} 文字認識の結果を保存しました: {Path:l}")]
     private static partial void LogSavedCore(this ILogger logger, string prefix, string path);
 
     /// <summary>認識結果を保存したことを記録する。</summary>
@@ -223,7 +272,7 @@ internal static partial class TextRecognitionLogMessage
     /// <param name="path">書き込んだパス。</param>
     internal static void LogSaved(this ILogger logger, string path)
     {
-        if (!logger.IsEnabled(LogLevel.Debug))
+        if (!logger.IsEnabled(LogLevel.Information))
         {
             return;
         }

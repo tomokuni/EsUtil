@@ -360,7 +360,7 @@ internal static class MainWindow
             {
                 foreach (var control in controls)
                 {
-                    control.AllowTabReorder = value;
+                    control.CanReorderTabs = value;
                 }
             }),
             SampleSettings.Choice(
@@ -386,7 +386,7 @@ internal static class MainWindow
             {
                 foreach (var control in controls)
                 {
-                    control.HighlightBorderOnError = value;
+                    control.ShouldHighlightBorderOnError = value;
                 }
             }),
             SampleSettings.Text("ログ接頭辞", "[ColorSelector]", value =>
@@ -487,8 +487,8 @@ internal static class MainWindow
         2 => [ColorSelectorTabKeys.Named, ColorSelectorTabKeys.Representative, ColorSelectorTabKeys.Theme, ColorSelectorTabKeys.Picker],
         3 =>
         [
-            ColorSelectorTabKeys.Custom("枠線"),
-            ColorSelectorTabKeys.Custom("内側"),
+            ColorSelectorTabKeys.CreateCustom("枠線"),
+            ColorSelectorTabKeys.CreateCustom("内側"),
             ColorSelectorTabKeys.Representative,
             ColorSelectorTabKeys.Named,
             ColorSelectorTabKeys.Theme,

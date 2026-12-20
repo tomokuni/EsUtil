@@ -32,8 +32,8 @@ namespace EsUtil.Ui.AvaloniaUI.Annotation;
 /// ハンドルの当たり判定も <b>同じ解決結果（<c>MarqueeDrawPlan</c>）と <c>HandleHitRadius</c> を使う</b>ため、
 /// 「カーソルが変わる範囲」と「押して操作できる範囲」が一致する。<br/>
 /// <b>本文の編集はその場で行う</b>: ダブルクリックまたは Enter で編集を始め、表示中のレイアウトのまま
-/// キャレット・選択範囲を描いて入力する（<see cref="BeginEdit"/>）。 書式は <see cref="TextSelectionRange"/> と
-/// <c>TransformStyle</c> で文字単位に適用し、入力中も反映される。<br/>
+/// キャレット・選択範囲を描いて入力する（<see cref="TryBeginEdit"/>）。 書式は <see cref="TextSelectionRange"/> と
+/// <c>TryTransformStyle</c> で文字単位に適用し、入力中も反映される。<br/>
 /// <b>外観と書式の編集は右クリックのフライアウト</b>（<see cref="ShowStyleEditor"/>）で行う。 サンプルは同じ編集 UI を
 /// 設定ペインから使える（既定値の編集）。<br/>
 /// <b>座標</b>: 注釈は元画像ピクセルで保持し、描画時は表示倍率で写す（画像へ焼き込まない）。
@@ -242,28 +242,16 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     public ILogger Logger
     {
         get => _core.Logger;
-        set
-        {
-            _core.Logger = value;
-            LoggerChanged?.Invoke(this, EventArgs.Empty);
-        }
+        set => _core.Logger = value;
     }
-
-    internal event EventHandler? LoggerChanged;
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
     /// <value>接頭辞（例: <c>[Annotation]</c>）。 null または空白を設定すると既定値へ戻す。</value>
     public string? LogPrefix
     {
         get => _core.LogPrefix;
-        set
-        {
-            _core.LogPrefix = value;
-            LogPrefixChanged?.Invoke(this, EventArgs.Empty);
-        }
+        set => _core.LogPrefix = value;
     }
-
-    internal event EventHandler? LogPrefixChanged;
     /// <summary>行間の倍率を取得または設定する。</summary>
     /// <value>文字の実寸の高さに対する行の高さの比。 既定は 1.25。</value>
     public double LineHeightFactor
@@ -279,7 +267,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// <summary>本文の書式を適用する範囲（文字数）を取得する。</summary>
     /// <value>開始位置と長さ（0 起点）。 長さ 0 は選択なし。</value>
     /// <remarks>
-    /// 右クリックのフライアウトと <see cref="ApplyStyle(TextStyle)"/> は本値の範囲へ適用する。
+    /// 右クリックのフライアウトと <see cref="TryApplyStyle(TextStyle)"/> は本値の範囲へ適用する。
     /// 選択の指定は <see cref="Select(int, int)"/> で行う。
     /// </remarks>
     public (int Start, int Length) TextSelectionRange => _session.TextSelectionRange;
@@ -406,7 +394,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈・ハンドル・しっぽの近くにある場合は <see langword="true"/>。</returns>
     /// <remarks>しっぽ → ハンドル → 本体の優先順は <see cref="AnnotationPointerPolicy"/> が単一所有する。</remarks>
-    public bool HitTestAt(EsPoint dip) => IsOverAnnotation(dip.ToAvaloniaPoint());
+    public bool IsOverAnnotation(EsPoint dip) => IsOverAnnotation(dip.ToAvaloniaPoint());
 
     /// <summary>指定した位置（ローカル DIP）に注釈があるかどうかを判定する。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
@@ -434,7 +422,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
 
     /// <summary>選択中の注釈を削除する。</summary>
     /// <returns>削除した場合は <see langword="true"/>。</returns>
-    public bool DeleteSelected() => _session.DeleteSelected();
+    public bool TryDeleteSelected() => _session.TryDeleteSelected();
 
     /// <summary>選択中の吹き出しの本文を置き換える。</summary>
     /// <param name="text">新しい本文（明示改行は <c>\n</c>）。</param>
@@ -443,7 +431,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// <b>書式は文字位置で引き継ぐ</b>: 先頭から同じ長さの範囲は元の run の書式を保ち、増えた部分は先頭 run の書式にする
     /// （編集のたびにすべての書式が消えないようにする）。
     /// </remarks>
-    public bool SetSelectedText(string text) => _session.SetSelectedText(text);
+    public bool TrySetSelectedText(string text) => _session.TrySetSelectedText(text);
 
     /// <summary>選択中の吹き出しの本文へ書式を適用する（<see cref="TextSelectionRange"/> の範囲）。</summary>
     /// <param name="style">適用する書式。</param>
@@ -452,7 +440,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// 長さ 0 は「全体」へ適用する。 文字単位の書式は run の分割で表す（コアが単一所有する）。
     /// <b>選択が無ければ以降の入力へ回す</b>: 既存の文字は変えず、次に入力する文字へ適用する。
     /// </remarks>
-    public bool ApplyStyle(TextStyle style) => _session.ApplyStyle(style);
+    public bool TryApplyStyle(TextStyle style) => _session.TryApplyStyle(style);
 
     /// <summary>選択中の吹き出しの本文へ、指定した範囲の書式を適用する。</summary>
     /// <param name="start">開始位置（文字数。 0 起点）。</param>
@@ -463,28 +451,28 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// <b>範囲は本文の文字数で数える</b>（入力欄の選択位置をそのまま渡せる）。 範囲の解決と run の分割は
     /// コアの <c>RichText.ApplyStyle</c> が単一所有する。
     /// </remarks>
-    public bool ApplyStyle(int start, int length, TextStyle style)
-        => _session.ApplyStyle(start, length, style);
+    public bool TryApplyStyle(int start, int length, TextStyle style)
+        => _session.TryApplyStyle(start, length, style);
 
     /// <summary>選択中の吹き出しの本文の書式を 1 文字ずつ変換する（変えない属性を保つ）。</summary>
     /// <param name="transform">現在の書式を受け取って新しい書式を返す関数（run ごとに呼ぶ）。</param>
     /// <returns>選択範囲へ適用した場合は <see langword="true"/>。 選択が無く以降の入力へ回した場合は <see langword="false"/>。</returns>
     /// <remarks>
-    /// <b>「太字にする」「色だけ変える」は本メソッドを使う</b>: <see cref="ApplyStyle(TextStyle)"/> は
+    /// <b>「太字にする」「色だけ変える」は本メソッドを使う</b>: <see cref="TryApplyStyle(TextStyle)"/> は
     /// 範囲の書式を丸ごと差し替えるため、指定しなかった属性（色・大きさなど）が既定へ戻る。
     /// 切り替えの判断（太字にする／戻す）は呼び出し側で 1 回だけ行い、その値を transform で書く。<br/>
     /// <b>選択が無ければ以降の入力へ回す</b>: 変換の元になる書式は <see cref="SelectedTextStyle"/> である。
     /// </remarks>
-    public bool TransformStyle(Func<TextStyle, TextStyle> transform)
-        => _session.TransformStyle(transform);
+    public bool TryTransformStyle(Func<TextStyle, TextStyle> transform)
+        => _session.TryTransformStyle(transform);
 
     /// <summary>選択中の吹き出しの本文の、指定した範囲の書式を 1 文字ずつ変換する。</summary>
     /// <param name="start">開始位置（文字数。 0 起点）。</param>
     /// <param name="length">長さ（文字数）。 0 以下は本文全体。</param>
     /// <param name="transform">現在の書式を受け取って新しい書式を返す関数（run ごとに呼ぶ）。</param>
     /// <returns>適用した場合は <see langword="true"/>。</returns>
-    public bool TransformStyle(int start, int length, Func<TextStyle, TextStyle> transform)
-        => _session.TransformStyle(start, length, transform);
+    public bool TryTransformStyle(int start, int length, Func<TextStyle, TextStyle> transform)
+        => _session.TryTransformStyle(start, length, transform);
 
     /// <summary>選択中の注釈の外観（枠線・内側・角丸）を取得または設定する。</summary>
     /// <value>外観。 何も選んでいない場合は `null`。 設定するとその注釈の外観を差し替える。</value>
@@ -496,15 +484,15 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         {
             if (value is { } appearance)
             {
-                _ = TransformSelectedAppearance(_ => appearance);
+                _ = TryTransformSelectedAppearance(_ => appearance);
             }
         }
     }
     /// <summary>選択中の注釈の外観を差し替える。</summary>
     /// <param name="transform">現在の外観を受け取って新しい外観を返す関数。</param>
     /// <returns>適用した場合は <see langword="true"/>。</returns>
-    public bool TransformSelectedAppearance(Func<AnnotationAppearance, AnnotationAppearance> transform)
-        => _session.TransformSelectedAppearance(transform);
+    public bool TryTransformSelectedAppearance(Func<AnnotationAppearance, AnnotationAppearance> transform)
+        => _session.TryTransformSelectedAppearance(transform);
 
     /// <summary>選択中の吹き出しの本文の余白を取得または設定する（元画像ピクセル）。</summary>
     /// <value>余白。 吹き出しを選んでいない場合は <see langword="null"/>。 設定するとその吹き出しの余白を変える。</value>
@@ -515,7 +503,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         {
             if (value is { } padding)
             {
-                _ = SetSelectedBodyPadding(padding);
+                _ = TrySetSelectedBodyPadding(padding);
             }
         }
     }
@@ -529,7 +517,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         {
             if (value is { } width)
             {
-                _ = TransformSelectedTail(tail => tail with { Width = width });
+                _ = TryTransformSelectedTail(tail => tail with { Width = width });
             }
         }
     }
@@ -543,7 +531,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         {
             if (value is { } edge)
             {
-                _ = TransformSelectedTail(tail => tail with { BaseEdge = edge });
+                _ = TryTransformSelectedTail(tail => tail with { BaseEdge = edge });
             }
         }
     }
@@ -551,21 +539,21 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// <summary>選択中の吹き出しの本文の余白を差し替える。</summary>
     /// <param name="padding">本文の余白（元画像ピクセル）。</param>
     /// <returns>適用した場合は <see langword="true"/>。</returns>
-    public bool SetSelectedBodyPadding(double padding) => _session.SetSelectedBodyPadding(padding);
+    public bool TrySetSelectedBodyPadding(double padding) => _session.TrySetSelectedBodyPadding(padding);
 
     /// <summary>選択中の吹き出しのしっぽの太さ・辺を差し替える。</summary>
     /// <param name="transform">現在のしっぽを受け取って新しいしっぽを返す関数。</param>
     /// <returns>適用した場合は <see langword="true"/>。</returns>
-    public bool TransformSelectedTail(Func<BubbleTail, BubbleTail> transform)
-        => _session.TransformSelectedTail(transform);
+    public bool TryTransformSelectedTail(Func<BubbleTail, BubbleTail> transform)
+        => _session.TryTransformSelectedTail(transform);
 
     /// <summary>選択中の注釈を最前面へ移す。</summary>
     /// <returns>移した場合は <see langword="true"/>。</returns>
-    public bool BringSelectedToFront() => _session.BringSelectedToFront();
+    public bool TryBringSelectedToFront() => _session.TryBringSelectedToFront();
 
     /// <summary>選択中の注釈を最背面へ移す。</summary>
     /// <returns>移した場合は <see langword="true"/>。</returns>
-    public bool SendSelectedToBack() => _session.SendSelectedToBack();
+    public bool TrySendSelectedToBack() => _session.TrySendSelectedToBack();
 
     /// <summary>元に戻せるかどうかを取得する。</summary>
     /// <value>変更履歴に戻せる状態がある場合は <see langword="true"/>。</value>
@@ -582,11 +570,11 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// 変更の単位は「追加・削除・移動・サイズ変更・しっぽの移動・外観・書式・重なり順」である
     /// （ドラッグは押下から離すまでで 1 手）。
     /// </remarks>
-    public bool Undo() => _session.Undo();
+    public bool TryUndo() => _session.TryUndo();
 
     /// <summary>元に戻した変更をやり直す。</summary>
     /// <returns>やり直した場合は <see langword="true"/>。</returns>
-    public bool Redo() => _session.Redo();
+    public bool TryRedo() => _session.TryRedo();
 
     /// <summary>外観と書式の編集フライアウトを表示する（右クリック）。</summary>
     /// <remarks>選択中の注釈を編集する。 項目は枠線・吹き出しの外観、本文の書式、重なり順である。</remarks>
@@ -902,7 +890,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
             if (e.ClickCount >= 2 && hit is BubbleAnnotation)
             {
                 CapturePointer(e);
-                BeginEdit();
+                TryBeginEdit();
                 e.Handled = true;
                 return;
             }
@@ -969,7 +957,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
 
             if (Selected is BubbleAnnotation)
             {
-                _session.SetTailTip(source, TailGrabMarginSource());
+                _session.TrySetTailTip(source, TailGrabMarginSource());
                 InvalidateVisual();
             }
 
@@ -1126,17 +1114,17 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         switch (command)
         {
             case AnnotationKeyCommand.Undo:
-                return Undo();
+                return TryUndo();
             case AnnotationKeyCommand.Redo:
-                return Redo();
+                return TryRedo();
             case AnnotationKeyCommand.Delete:
-                return DeleteSelected();
+                return TryDeleteSelected();
             case AnnotationKeyCommand.BeginEdit:
-                BeginEdit();
+                TryBeginEdit();
                 return true;
             case AnnotationKeyCommand.Nudge:
                 _session.BeginChange();
-                var handled = _marquee.HandleKeyDown(key, _lastPointerSource);
+                var handled = _marquee.TryHandleKeyDown(key, _lastPointerSource);
                 _session.CommitChange();
                 InvalidateVisual();
                 return handled;
@@ -1283,7 +1271,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         }
 
         // 画像の外へは出さない（収める規則と再入の防止は提示層の AnnotationMarqueeSelection が単一所有する）
-        if (!_marqueeSelection.ApplyBounds(notice.Snapshot.SelectionSourceRect))
+        if (!_marqueeSelection.TryApplyBounds(notice.Snapshot.SelectionSourceRect))
         {
             return;
         }

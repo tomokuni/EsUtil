@@ -17,8 +17,8 @@ public class TextLineIndexTests
     {
         var index = CreateIndex("1行目\n2行目");
 
-        Assert.Equal(0, index.LineStart(0));
-        Assert.Equal(4, index.LineStart(1));
+        Assert.Equal(0, index.GetLineStart(0));
+        Assert.Equal(4, index.GetLineStart(1));
         Assert.Equal(7, index.TextLength);
     }
 
@@ -28,10 +28,10 @@ public class TextLineIndexTests
     {
         var index = CreateIndex("1行目\n2行目");
 
-        Assert.Equal(0, index.LineIndexOf(0));
-        Assert.Equal(0, index.LineIndexOf(3));
-        Assert.Equal(1, index.LineIndexOf(4));
-        Assert.Equal(1, index.LineIndexOf(7));
+        Assert.Equal(0, index.GetLineIndex(0));
+        Assert.Equal(0, index.GetLineIndex(3));
+        Assert.Equal(1, index.GetLineIndex(4));
+        Assert.Equal(1, index.GetLineIndex(7));
     }
 
     /// <summary>キャレットの位置が行の先頭からの送り幅になることを検証する。</summary>

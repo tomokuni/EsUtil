@@ -1472,13 +1472,13 @@ public class ColorSelectorControlTests
         Assert.False(control.IsSettingsOpen);
     }
 
-    /// <summary>API の <see cref="ColorSelectorControl.AllowTabReorder"/> が false のとき並べ替えのつまみを出さず表示切替だけを使えることを検証する。</summary>
+    /// <summary>API の <see cref="ColorSelectorControl.CanReorderTabs"/> が false のとき並べ替えのつまみを出さず表示切替だけを使えることを検証する。</summary>
     [Fact]
-    internal void AllowTabReorder_falseならつまみを出さず表示切替だけを使える()
+    internal void CanReorderTabs_falseならつまみを出さず表示切替だけを使える()
     {
         var control = CreateControl();
         control.ShowThemeColorTab = false;
-        control.AllowTabReorder = false;
+        control.CanReorderTabs = false;
         control.CustomTabs = [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("赤", "#FFDC2626")])];
 
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
@@ -2159,7 +2159,7 @@ public class ColorSelectorControlTests
         Assert.Equal(ColorTextFormat.NameWithAlpha, control.TextFormat);
         Assert.False(control.HasValidationError);
         Assert.Null(control.ValidationErrorMessage);
-        Assert.False(control.HighlightBorderOnError);
+        Assert.False(control.ShouldHighlightBorderOnError);
         Assert.Equal(double.NaN, control.TextFontSize);
     }
 
@@ -2385,10 +2385,10 @@ public class ColorSelectorControlTests
     // ====================================================================
 
     [Fact]
-    internal void HighlightBorderOnError_エラー時にvalidationErrorクラスが設定される()
+    internal void ShouldHighlightBorderOnError_エラー時にvalidationErrorクラスが設定される()
     {
         var control = CreateControl();
-        control.HighlightBorderOnError = true;
+        control.ShouldHighlightBorderOnError = true;
 
         control.SelectedColor = "NotAColor";
 
@@ -2396,10 +2396,10 @@ public class ColorSelectorControlTests
     }
 
     [Fact]
-    internal void HighlightBorderOnError_エラーでなければvalidationErrorクラスは設定されない()
+    internal void ShouldHighlightBorderOnError_エラーでなければvalidationErrorクラスは設定されない()
     {
         var control = CreateControl();
-        control.HighlightBorderOnError = true;
+        control.ShouldHighlightBorderOnError = true;
 
         control.SelectedColor = "Red";
 
@@ -2407,10 +2407,10 @@ public class ColorSelectorControlTests
     }
 
     [Fact]
-    internal void HighlightBorderOnError_falseではエラーでもvalidationErrorクラスは設定されない()
+    internal void ShouldHighlightBorderOnError_falseではエラーでもvalidationErrorクラスは設定されない()
     {
         var control = CreateControl();
-        control.HighlightBorderOnError = false;
+        control.ShouldHighlightBorderOnError = false;
 
         control.SelectedColor = "NotAColor";
 

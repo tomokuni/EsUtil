@@ -109,16 +109,16 @@ public sealed class AnnotationPanelControllerTests
 
     /// <summary>パネルの外側を押すと閉じ、内側を押しても閉じない。</summary>
     [Fact]
-    internal void CloseIfOutside_外側の押下だけで閉じる()
+    internal void TryCloseIfOutside_外側の押下だけで閉じる()
     {
         var host = new HostSpy();
         var controller = new AnnotationPanelController(host);
         controller.Show(AnnotationPanelKind.StyleEditor, new EsPoint(100, 200));
 
-        Assert.False(controller.CloseIfOutside(new EsPoint(120, 220)));
+        Assert.False(controller.TryCloseIfOutside(new EsPoint(120, 220)));
         Assert.True(controller.IsOpen);
 
-        Assert.True(controller.CloseIfOutside(new EsPoint(20, 20)));
+        Assert.True(controller.TryCloseIfOutside(new EsPoint(20, 20)));
         Assert.False(controller.IsOpen);
         Assert.Equal(1, host.DestroyCount);
     }

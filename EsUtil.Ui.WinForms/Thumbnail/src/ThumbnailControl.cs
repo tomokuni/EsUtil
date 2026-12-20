@@ -264,7 +264,7 @@ public sealed class ThumbnailControl : ScrollableControl
         get => _selection.Index;
         set
         {
-            _selection.Select(value, _items.Count);
+            _selection.TrySelect(value, _items.Count);
             Invalidate();
         }
     }
@@ -364,7 +364,7 @@ public sealed class ThumbnailControl : ScrollableControl
 
         _items.Clear();
         _hoveredIndex = -1;
-        _selection.Clear();
+        _selection.TryClear();
         InvalidateLayout();
         _log.LogItemCountChanged(previous, 0);
     }
@@ -721,7 +721,7 @@ public sealed class ThumbnailControl : ScrollableControl
             return;
         }
 
-        _selection.Select(
+        _selection.TrySelect(
             EnsureLayout().IndexAt(ToContentDip(new Point(e.X, e.Y))),
             _items.Count);
     }
@@ -743,7 +743,7 @@ public sealed class ThumbnailControl : ScrollableControl
             return;
         }
 
-        _selection.Select(index, _items.Count);
+        _selection.TrySelect(index, _items.Count);
         _log.LogItemActivated(index, _items[index].Tag);
         ItemActivated?.Invoke(this, new ThumbnailActivatedEventArgs(index, _items[index].Tag));
     }

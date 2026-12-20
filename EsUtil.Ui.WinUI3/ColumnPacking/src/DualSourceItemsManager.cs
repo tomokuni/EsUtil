@@ -10,9 +10,9 @@ namespace EsUtil.Ui.WinUI3.ColumnPacking;
 /// 唯一の真実の源（Single Source of Truth）として機能します。<br/>
 /// <br/>
 /// 【特徴】<br/>
-/// • 状態を一元管理（ItemsSourceFirst, DirectChildItems）<br/>
+/// • 状態を一元管理（IsItemsSourceFirst, DirectChildItems）<br/>
 /// • ItemsSource と直接子要素の分離管理<br/>
-/// • 配置順序の制御（ItemsSourceFirst プロパティ）<br/>
+/// • 配置順序の制御（IsItemsSourceFirst プロパティ）<br/>
 /// • 再構築ロジックの一元化<br/>
 /// </remarks>
 public class DualSourceItemsManager
@@ -25,7 +25,7 @@ public class DualSourceItemsManager
     /// true: ItemsSource → 直接子要素<br/>
     /// false: 直接子要素 → ItemsSource
     /// </remarks>
-    private bool _itemsSourceFirst = true;
+    private bool _isItemsSourceFirst = true;
 
     /// <summary><b>直接子要素が保存されたかどうかを取得します</b></summary>
     /// <remarks>
@@ -46,10 +46,10 @@ public class DualSourceItemsManager
     /// <remarks>
     /// デフォルト: true (ItemsSource を先に配置)
     /// </remarks>
-    public bool ItemsSourceFirst
+    public bool IsItemsSourceFirst
     {
-        get => _itemsSourceFirst;
-        set => _itemsSourceFirst = value;
+        get => _isItemsSourceFirst;
+        set => _isItemsSourceFirst = value;
     }
 
     /// <summary><b>ItemsSource が初めて設定されたときの直接子要素を保存します</b></summary>
@@ -122,7 +122,7 @@ public class DualSourceItemsManager
     /// <remarks>
     /// 【処理フロー】<br/>
     /// 1. 対象コレクションをクリア<br/>
-    /// 2. ItemsSourceFirst に基づいて配置順序を決定<br/>
+    /// 2. IsItemsSourceFirst に基づいて配置順序を決定<br/>
     /// 3. ItemsSource 要素と直接子要素を順に追加<br/>
     /// </remarks>
     /// <param name="targetCollection">要素を追加するターゲットコレクション</param>
@@ -132,8 +132,8 @@ public class DualSourceItemsManager
         // ターゲットコレクションをクリアして再構築の準備
         targetCollection.Clear();
 
-        // ItemsSourceFirst が true の場合、ItemsSource 要素を先に追加
-        if (_itemsSourceFirst)
+        // IsItemsSourceFirst が true の場合、ItemsSource 要素を先に追加
+        if (_isItemsSourceFirst)
         {
             // ItemsSource 要素を順に追加
             for (int i = 0; i < itemsSourceElements.Count; i++)
@@ -181,7 +181,7 @@ public class DualSourceItemsManager
         _directChildItems.Clear();
         // 保存済みフラグを false にリセット
         _isDirectChildItemsSaved = false;
-        // ItemsSourceFirst をデフォルト値 true にリセット
-        _itemsSourceFirst = true;
+        // IsItemsSourceFirst をデフォルト値 true にリセット
+        _isItemsSourceFirst = true;
     }
 }

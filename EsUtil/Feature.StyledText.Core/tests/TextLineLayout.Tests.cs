@@ -99,9 +99,9 @@ public sealed class TextLineLayoutTests
 
     /// <summary>行の文字数は区間の文字数の合計になる。</summary>
     [Fact]
-    internal void Length_区間の文字数を合計する()
+    internal void GetLength_区間の文字数を合計する()
     {
-        Assert.Equal(6, TextLineLayout.Length(CreateLine(new EsRect(0, 0, 60, 20))));
+        Assert.Equal(6, TextLineLayout.GetLength(CreateLine(new EsRect(0, 0, 60, 20))));
     }
 
     /// <summary>本文の行から当たり判定とキャレットの位置が同じ規則で求まることを検証する。</summary>

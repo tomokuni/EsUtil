@@ -125,7 +125,7 @@ public sealed class TextRecognitionJsonTests
         public int MaxImageDimension => 10000;
 
         /// <inheritdoc />
-        public TextRecognitionAvailability GetAvailability() => TextRecognitionAvailability.Unavailable();
+        public TextRecognitionAvailability GetAvailability() => TextRecognitionAvailability.CreateUnavailable();
 
         /// <inheritdoc />
         public Task<TextRecognitionResult?> RecognizeAsync(

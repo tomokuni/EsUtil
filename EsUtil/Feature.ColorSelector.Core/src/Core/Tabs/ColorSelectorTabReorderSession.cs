@@ -42,7 +42,7 @@ public sealed class ColorSelectorTabReorderSession
     /// <param name="key">掴んだ行の識別子。</param>
     /// <param name="y">押下した位置（行の並びの中での縦位置・DIP）。</param>
     /// <returns>対象の行が見つかり、押下を記録した場合は <see langword="true"/>。</returns>
-    public bool Begin(string? key, double y)
+    public bool TryBegin(string? key, double y)
     {
         if (key is null)
         {

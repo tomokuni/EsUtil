@@ -40,8 +40,8 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 /// - 一覧の構成: <see cref="ShowThemeColors"/> / <see cref="ShowRepresentativeTab"/> / <see cref="ShowNamedColorTab"/> / <see cref="ShowThemeColorTab"/> /
 ///   <see cref="ShowPickerTab"/> / <see cref="ShowCustomTabs"/> / <see cref="RepresentativeViewMode"/> /
 ///   <see cref="NamedViewMode"/> / <see cref="ShowTabTitles"/> / <see cref="CustomTabs"/> /
-///   <see cref="TabOrder"/> / <see cref="TabSettingsGroup"/> / <see cref="ShowSettingsTab"/> / <see cref="AllowTabReorder"/><br/>
-/// - 検証: <see cref="HasValidationError"/> / <see cref="ValidationErrorMessage"/> / <see cref="HighlightBorderOnError"/><br/>
+///   <see cref="TabOrder"/> / <see cref="TabSettingsGroup"/> / <see cref="ShowSettingsTab"/> / <see cref="CanReorderTabs"/><br/>
+/// - 検証: <see cref="HasValidationError"/> / <see cref="ValidationErrorMessage"/> / <see cref="ShouldHighlightBorderOnError"/><br/>
 /// - 外観（入力欄の文字サイズ）: <see cref="TextFontSize"/><br/>
 /// - イベント: <see cref="SelectedColorChanged"/>（同じ色では発生しない） / <see cref="ColorApplied"/>（同じ色を選び直したときも発生する）<br/>
 /// - ログ: <see cref="Logger"/> / <see cref="LogPrefix"/><br/>
@@ -81,9 +81,9 @@ public sealed partial class ColorSelectorControl : UserControl
     public static readonly StyledProperty<string?> ValidationErrorMessageProperty =
         AvaloniaProperty.Register<ColorSelectorControl, string?>(nameof(ValidationErrorMessage));
 
-    /// <summary><see cref="HighlightBorderOnError"/> 依存関係プロパティ。</summary>
-    public static readonly StyledProperty<bool> HighlightBorderOnErrorProperty =
-        AvaloniaProperty.Register<ColorSelectorControl, bool>(nameof(HighlightBorderOnError), defaultValue: false);
+    /// <summary><see cref="ShouldHighlightBorderOnError"/> 依存関係プロパティ。</summary>
+    public static readonly StyledProperty<bool> ShouldHighlightBorderOnErrorProperty =
+        AvaloniaProperty.Register<ColorSelectorControl, bool>(nameof(ShouldHighlightBorderOnError), defaultValue: false);
 
 
     /// <summary><see cref="TextFontSize"/> 依存関係プロパティ。</summary>
@@ -352,7 +352,7 @@ public sealed partial class ColorSelectorControl : UserControl
     private IReadOnlyList<ColorSelectorCustomTab> _customTabs = [];
 
     /// <summary>一覧のタブのうち API が指定する基準の並び順を取得または設定する。</summary>
-    /// <value>タブの識別子（<see cref="ColorSelectorTabKeys"/>。 カスタム タブは <see cref="ColorSelectorTabKeys.Custom"/>）の並び。 空（既定）の場合は既定の並び順。</value>
+    /// <value>タブの識別子（<see cref="ColorSelectorTabKeys"/>。 カスタム タブは <see cref="ColorSelectorTabKeys.CreateCustom"/>）の並び。 空（既定）の場合は既定の並び順。</value>
     /// <remarks>
     /// <b>API が指定するのは基準の並び順である</b>: 指定しなかったタブは既定の順序のまま末尾へ置く。
     /// 利用者が設定タブで並べ替えた共有設定（同じ <see cref="TabSettingsGroup"/>）がある場合は、利用者の並びを優先する。
@@ -451,17 +451,17 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <summary>設定タブで行のドラッグによる並べ替えを許可するかどうかを取得または設定する。</summary>
     /// <value>許可する場合は true（既定）。</value>
     /// <remarks>false の場合は並べ替えのつまみ（≡）を出さず、チェック ボックスによる表示・非表示の切り替えだけを使えるようにする。</remarks>
-    public bool AllowTabReorder
+    public bool CanReorderTabs
     {
-        get => _allowTabReorder;
+        get => _canReorderTabs;
         set
         {
-            if (_allowTabReorder == value)
+            if (_canReorderTabs == value)
             {
                 return;
             }
 
-            _allowTabReorder = value;
+            _canReorderTabs = value;
             RefreshOpenList();
         }
     }
@@ -496,10 +496,10 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>エラー時に枠線を強調するかどうかを取得または設定する。</summary>
     /// <value>true の場合、バリデーションエラー時に外周の枠線が赤くなる。</value>
-    public bool HighlightBorderOnError
+    public bool ShouldHighlightBorderOnError
     {
-        get => GetValue(HighlightBorderOnErrorProperty);
-        set => SetValue(HighlightBorderOnErrorProperty, value);
+        get => GetValue(ShouldHighlightBorderOnErrorProperty);
+        set => SetValue(ShouldHighlightBorderOnErrorProperty, value);
     }
 
     // ====================================================================
@@ -1017,7 +1017,7 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             UpdateTextAndToolTip(SelectedColor);
         }
-        else if (change.Property == HighlightBorderOnErrorProperty)
+        else if (change.Property == ShouldHighlightBorderOnErrorProperty)
         {
             UpdateBorderValidationVisual();
         }
@@ -1169,7 +1169,7 @@ public sealed partial class ColorSelectorControl : UserControl
     private bool _showSettingsTab = true;
 
     /// <summary>設定タブで並べ替えを許可するかどうか。</summary>
-    private bool _allowTabReorder = true;
+    private bool _canReorderTabs = true;
 
     /// <summary>一覧に設定タブ（歯車ボタンから開くタブ）を表示しているかどうか。</summary>
     private bool _settingsOpen;
@@ -1616,7 +1616,7 @@ public sealed partial class ColorSelectorControl : UserControl
         {
             var key = entry.Key;
             Border? grip = null;
-            if (_allowTabReorder)
+            if (_canReorderTabs)
             {
                 grip = new Border
                 {
@@ -1677,7 +1677,7 @@ public sealed partial class ColorSelectorControl : UserControl
                     return;
                 }
 
-                if (!session.Begin(key, e.GetPosition(rows).Y))
+                if (!session.TryBegin(key, e.GetPosition(rows).Y))
                 {
                     return;
                 }
@@ -1694,12 +1694,12 @@ public sealed partial class ColorSelectorControl : UserControl
                 }
 
                 var move = session.Move(e.GetPosition(rows).Y, stride);
-                if (move.Started)
+                if (move.HasStarted)
                 {
                     draggedRow.Opacity = 0.6;
                 }
 
-                if (!move.Moved)
+                if (!move.HasMoved)
                 {
                     return;
                 }
@@ -2058,7 +2058,7 @@ public sealed partial class ColorSelectorControl : UserControl
         SelectedColor = plan.Value ?? item.Value;
         UpdateTextAndToolTip(SelectedColor);
         flyout.Hide();
-        if (plan.RaiseApplied)
+        if (plan.ShouldRaiseApplied)
         {
             RaiseColorApplied();
         }
@@ -2296,12 +2296,12 @@ public sealed partial class ColorSelectorControl : UserControl
     /// <remarks>
     /// <b>Avalonia の標準の方法に対応する</b>: 検証エラーは <c>:error</c> 疑似クラスで表す<br/>
     /// （<c>DataValidationErrors</c> と同じ疑似クラスであり、利用側のテーマ・スタイルが <c>Border:error</c> で装飾できる）。<br/>
-    /// <b>強調の可否は <see cref="HighlightBorderOnError"/> が決める</b>: false の間は疑似クラスも付けない<br/>
+    /// <b>強調の可否は <see cref="ShouldHighlightBorderOnError"/> が決める</b>: false の間は疑似クラスも付けない<br/>
     /// （既定は無効。 有効にすると同梱のスタイルが枠線を赤にする）。
     /// </remarks>
     private void UpdateBorderValidationVisual()
     {
-        var hasError = HighlightBorderOnError && HasValidationError;
+        var hasError = ShouldHighlightBorderOnError && HasValidationError;
         ((IPseudoClasses)_combo.Classes).Set(":error", hasError);
         if (hasError)
         {

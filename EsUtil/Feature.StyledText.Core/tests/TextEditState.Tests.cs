@@ -101,16 +101,16 @@ public sealed class TextEditStateTests
 
     /// <summary>上下の移動は同じ桁を保ち、行の長さを超える場合は行末へ寄せる。</summary>
     [Fact]
-    internal void MoveByLine_同じ桁を保つ()
+    internal void TryMoveByLine_同じ桁を保つ()
     {
         var edit = CreateEdit("abcd\nabcd");
         var lines = CreateLines("abcd\nabcd", "abcd", "abcd");
         edit.MoveTo(3, 9, extend: false);
 
-        edit.MoveByLine(lines, 9, delta: 1, extend: false);
+        edit.TryMoveByLine(lines, 9, delta: 1, extend: false);
         Assert.Equal(8, edit.CaretIndex);
 
-        edit.MoveByLine(lines, 9, delta: -1, extend: false);
+        edit.TryMoveByLine(lines, 9, delta: -1, extend: false);
         Assert.Equal(3, edit.CaretIndex);
     }
 

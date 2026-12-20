@@ -107,11 +107,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             IsTabStop = true,
             MeasureText = StyledText.RichTextPainter.Measure,
             Editor = _layer.Session.Editor,
-            Logger = _layer.Logger,
-            LogPrefix = _layer.LogPrefix,
         };
-        _layer.LoggerChanged += (_, _) => _textEditor.Logger = _layer.Logger;
-        _layer.LogPrefixChanged += (_, _) => _textEditor.LogPrefix = _layer.LogPrefix;
 
         Children.Add(_layer);
         Children.Add(_textEditor);
@@ -192,25 +188,21 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
     /// （キーと API の両方から同じ処理を呼べるよう、入口だけをここに置きます）。
     /// </remarks>
     public void CopyTextSelection()
-        => _ = CopyTextSelectionAsync();
+        => _ = TryCopyTextSelectionAsync();
 
     /// <summary>選択中の本文をクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
-    public async Task<bool> CopyTextSelectionAsync()
-    {
-        return await _textEditor.TryCopyAsync().ConfigureAwait(true);
-    }
+    public Task<bool> TryCopyTextSelectionAsync()
+        => AnnotationClipboard.TryCopyAsync(_layer.Logger, _layer.Session.Editor, () => _textEditor.TryCopyAsync());
 
     /// <summary>選択中の本文をクリップボードへ切り取る。</summary>
     public void CutTextSelection()
-        => _ = CutTextSelectionAsync();
+        => _ = TryCutTextSelectionAsync();
 
     /// <summary>選択中の本文をクリップボードへ切り取り、成功判定を返す。</summary>
     /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
-    public async Task<bool> CutTextSelectionAsync()
-    {
-        return await _textEditor.TryCutAsync().ConfigureAwait(true);
-    }
+    public Task<bool> TryCutTextSelectionAsync()
+        => AnnotationClipboard.TryCutAsync(_layer.Logger, _layer.Session.Editor, () => _textEditor.TryCutAsync());
 
     /// <summary>クリップボードの文字列をキャレットの位置へ貼り付ける。</summary>
     public void PasteText() => _ = PasteAndLogAsync();
@@ -219,11 +211,10 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
     /// <returns>貼り付けの非同期処理。</returns>
     private async Task PasteAndLogAsync()
     {
-        var inserted = await _textEditor.PasteAsync();
-        if (inserted is null)
-        {
-            return;
-        }
+        await AnnotationClipboard.PasteAsync(
+            _layer.Logger,
+            _layer.Session.Editor,
+            () => _textEditor.PasteAsync()).ConfigureAwait(true);
     }
     /// <summary>注釈の表示と編集を担うレイヤーを取得する。</summary>
     public AnnotationLayerControl Layer => _layer;
@@ -716,7 +707,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
 
         _ = sender;
         var position = e.GetCurrentPoint(overlay).Position;
-        _stylePanel.CloseIfOutside(new EsPoint(position.X, position.Y));
+        _stylePanel.TryCloseIfOutside(new EsPoint(position.X, position.Y));
     }
 
     /// <summary>このコントロールの座標（DIP）を重ねた先の座標（DIP）へ変換する。</summary>
@@ -943,7 +934,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             return;
         }
 
-        _layer.Session.CommitTextEdit();
+        _layer.Session.TryCommitTextEdit();
     }
 
     /// <summary>書式バーを作る処理を取得または設定する（独自の GUI へ差し替える入口）。</summary>

@@ -207,7 +207,7 @@ public sealed class ThumbnailControl : Panel
     public int SelectedIndex
     {
         get => _selection.Index;
-        set => _selection.Select(value, _items.Count);
+        set => _selection.TrySelect(value, _items.Count);
     }
 
     /// <summary>見えている項目の範囲を取得する。</summary>
@@ -226,7 +226,7 @@ public sealed class ThumbnailControl : Panel
     {
         var previous = _items.Count;
         _hoveredIndex = -1;
-        _selection.Clear();
+        _selection.TryClear();
         _items.Clear();
         _content.Clear();
         _log.LogItemCountChanged(previous, 0);
@@ -239,7 +239,7 @@ public sealed class ThumbnailControl : Panel
     /// 押しても選択が残る（実測）。 当たり判定はコア（<see cref="ThumbnailLayoutResult.IndexAt"/>）が
     /// 単一所有する。
     /// </remarks>
-    private void SelectAt(EsPoint position) => _selection.Select(
+    private void SelectAt(EsPoint position) => _selection.TrySelect(
         _content.Layout?.IndexAt(position) ?? -1, _items.Count);
 
     /// <summary>項目を 1 件追加する。</summary>
@@ -255,10 +255,10 @@ public sealed class ThumbnailControl : Panel
         var tile = new ThumbnailTile(image, caption, toolTip, tag);
         tile.MouseEnter += _ => SetHovered(index);
         tile.MouseLeave += _ => SetHovered(-1);
-        tile.MouseDown += _ => _selection.Select(index, _items.Count);
+        tile.MouseDown += _ => _selection.TrySelect(index, _items.Count);
         tile.MouseDoubleClick += _ =>
         {
-            _selection.Select(index, _items.Count);
+            _selection.TrySelect(index, _items.Count);
             _log.LogItemActivated(index, tile.Tag);
             ItemActivated?.Invoke(this, new ThumbnailActivatedEventArgs(index, tile.Tag));
         };

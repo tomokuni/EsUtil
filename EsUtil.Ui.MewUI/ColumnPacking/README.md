@@ -40,7 +40,7 @@ flowchart LR
 
 ## 1. 概要
 
-- **2 種類の子**を同時に扱えます。 `ItemsSource` + `ItemTemplate` から作る要素と、XAML（またはコード）に直接書いた子要素です。 どちらを先に置くかは `ItemsSourceFirst` で決まります。
+- **2 種類の子**を同時に扱えます。 `ItemsSource` + `ItemTemplate` から作る要素と、XAML（またはコード）に直接書いた子要素です。 どちらを先に置くかは `IsItemsSourceFirst` で決まります。
 - **列の数は `ColumnLimit` まで**。 幅の上限（親から与えられた幅）に収まるよう、列数が決まります。
 - **レイアウト結果は読み取り専用のプロパティ**（`LayoutUsedWidth` / `LayoutMinHeight` / `LayoutColumnCount` / `LayoutColumnSegments`）で読めます。 バインディングで表示できます。
 
@@ -49,7 +49,7 @@ flowchart LR
 | 機能 | 内容 |
 | --- | --- |
 | 複数列の配置 | 子要素を列へ並べ、最大列高さを最小化します。 |
-| ItemsSource と直接の子 | 両方を同時に並べられます（順序は `ItemsSourceFirst`）。 |
+| ItemsSource と直接の子 | 両方を同時に並べられます（順序は `IsItemsSourceFirst`）。 |
 | 余白の指定 | 行間（`RowSpace`）と列間（`ColumnSpace`）を指定できます。 |
 | 算法の選択 | `Method` で動的計画法・貪欲法・二分探索を選べます（既定は二分探索）。 |
 | 結果の公開 | 使用幅・最大列高さ・列数・列の区切りを読み取り専用のプロパティで公開します。 |
@@ -172,7 +172,7 @@ EsUtil.Ui.MewUI/ColumnPacking/
 
 ## 14. テスト
 
-`tests/`（xUnit v3 + MTP）。 `DualSourceItemsManager` の状態（`ItemsSourceFirst`・保存の有無・リセット）と、`ItemsSource` からの要素生成（`ItemsSource` または `ItemTemplate` が null の場合は空）を検証します。
+`tests/`（xUnit v3 + MTP）。 `DualSourceItemsManager` の状態（`IsItemsSourceFirst`・保存の有無・リセット）と、`ItemsSource` からの要素生成（`ItemsSource` または `ItemTemplate` が null の場合は空）を検証します。
 パネル自身の配置は画面のランタイムを要するため、単体テストでは検証せず、サンプル アプリで確認します（手順は [`../../.github/検証規約.md`](../../.github/検証規約.md)）。
 
 ## 15. ライセンス

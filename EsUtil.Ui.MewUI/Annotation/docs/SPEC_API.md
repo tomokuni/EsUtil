@@ -26,7 +26,7 @@ MewUI 版の注釈レイヤーが公開する API の一覧です。 操作と�
 | `IsFormatBarOpen` | property | 書式バーを表示中かどうか（編集中で 1 文字以上を選んでいる間だけ `true`） |
 | `ColorTextFormat` | `ColorTextFormat` | 書式バーとフライアウトの色の表記（設定へ追随させる）。 値は `AnnotationLayerControl.ColorTextFormat` が単一所有する（バーを作り直しても失われない） |
 | `Logger` / `LogPrefix` | `ILogger` / `string?` | ログの出力先と接頭辞（コア・提示層・本 UI 層で共有する） |
-| `CopyTextSelection()` / `CutTextSelection()` / `CopyTextSelectionAsync()` / `CutTextSelectionAsync()` / `PasteText()` | `void` / `Task<bool>` | 本文の選択範囲をクリップボードとやり取りする（キーの割り当てと同じ処理）。 旧メソッドは互換の `void` ラップ、新しい `Async` メソッドは完了時に成功判定を返し、失敗時は本文とログを変更しない |
+| `CopyTextSelection()` / `CutTextSelection()` / `TryCopyTextSelectionAsync()` / `TryCutTextSelectionAsync()` / `PasteText()` | `void` / `Task<bool>` | 本文の選択範囲をクリップボードとやり取りする（キーの割り当てと同じ処理）。 旧メソッドは互換の `void` ラップ、新しい `Async` メソッドは完了時に成功判定を返し、失敗時は本文を変更せず、クリップボードへの書き込み失敗は `Warning` で記録する |
 | `FormatBarFactory` / `FormatBarOptions` | property | 書式バーの生成（`IStyledTextFormatBarFactory`）と構成（フォント・色・表記）。 生成は表示中でも差し替えられる（作り直して出し直す） |
 | `ConfigureColorSelector` | property | 注釈の色選択（右クリックの外観と書式バー）のタブ構成を利用側アプリから設定する処理（`Action<ColorSelectorControl>?`）。 既定の注釈向け構成へ追加で適用し、`null` で既定へ戻す。 設定すると書式バーを作り直す |
 | `ShowStylePanel(x, y)` / `CloseStylePanel()` / `IsStylePanelOpen` | `void` / `bool` | 外観・重なり順の編集パネルの表示・終了・表示状態（右クリックと同じ） |
@@ -42,7 +42,7 @@ MewUI 版の注釈レイヤーが公開する API の一覧です。 操作と�
 | `Source` / `SourcePixelWidth` / `SourcePixelHeight` | 表示する画像と元画像の画素数 |
 | `ShowImage` | 画像をレイヤーが描くか（`false` の場合は注釈だけを描く） |
 | `PreviewImageRect` / `ImageRectProvider` | 画像の表示矩形（`ImageRectProvider` が優先。 動的なズーム・パンへ追従させる） |
-| `HitTestAt(point)` / `ClearSelection()` | 位置が注釈に当たるか / 選択の解除 |
+| `IsOverAnnotation(point)` / `ClearSelection()` | 位置が注釈に当たるか / 選択の解除 |
 | `Document` / `SelectedId` / `Selected` | 注釈の文書と選択 |
 | `DraftDefaults` | 新規作成時の外観・書式（既存の注釈は各注釈の値で描く） |
 | `HandleSize` / `HandleHitRadius` | 選択枠のハンドルの一辺の大きさ・掴む半径（DIP） |
@@ -53,14 +53,14 @@ MewUI 版の注釈レイヤーが公開する API の一覧です。 操作と�
 | `Presenter` | 描画計画を解決する提示層（ログと接頭辞を共有する） |
 | `Core` | 文書・保存形式・ログの入口（ファサード。 アプリは `Core.Load` / `Core.Save` を使う） |
 | `AddFrame(bounds)` / `AddBubble(bounds, text)` | 注釈の追加（追加した識別子を返す） |
-| `DeleteSelected()` / `SetSelectedText(text)` | 削除と本文の置き換え |
-| `ApplyStyle(...)` / `TransformStyle(...)` | 選択範囲の書式の差し替え・属性だけの変更 |
+| `TryDeleteSelected()` / `TrySetSelectedText(text)` | 削除と本文の置き換え |
+| `TryApplyStyle(...)` / `TryTransformStyle(...)` | 選択範囲の書式の差し替え・属性だけの変更 |
 | `SelectedTextStyle` / `SelectedTextMatches(match)` | 選択範囲の書式（書式バーの現在値）・すべての文字が条件を満たすか（押下状態） |
-| `TransformSelectedAppearance(...)` / `TransformSelectedTail(...)` / `SetSelectedBodyPadding(...)` | 外観・しっぽ・本文の余白の変更（しっぽの辺は **自動** / 上 / 右 / 下 / 左。 既定は自動で、先端のある方向の辺になる） |
-| `BringSelectedToFront()` / `SendSelectedToBack()` | 重なり順の変更 |
-| `Undo()` / `Redo()` / `CanUndo` / `CanRedo` | 元に戻す・やり直す（1 操作 = 1 手） |
+| `TryTransformSelectedAppearance(...)` / `TryTransformSelectedTail(...)` / `TrySetSelectedBodyPadding(...)` | 外観・しっぽ・本文の余白の変更（しっぽの辺は **自動** / 上 / 右 / 下 / 左。 既定は自動で、先端のある方向の辺になる） |
+| `TryBringSelectedToFront()` / `TrySendSelectedToBack()` | 重なり順の変更 |
+| `TryUndo()` / `TryRedo()` / `CanUndo` / `CanRedo` | 元に戻す・やり直す（1 操作 = 1 手） |
 | `ShowStyleEditor()` | 外観・重なり順の編集パネルを要求する（`StyleEditorRequested` を発火する） |
-| `BeginEdit()` / `EndEdit()` / `IsEditing` | 本文のその場編集の開始・終了 |
+| `TryBeginEdit()` / `EndEdit()` / `IsEditing` | 本文のその場編集の開始・終了 |
 | `CaretIndex` / `SelectionStart` / `SelectionEnd` / `SelectionLength` / `HasSelection` / `TextSelectionRange` | キャレットと選択範囲（文字数）。 `TextSelectionRange` は選択位置の写し（長さ 0 は選択なし） |
 | `Select(start, length)` | 本文の選択範囲を指定する（ホストが本文の選択範囲を写す） |
 | `GetSelectedBodyRect()` / `GetSelectedBoundsRect()` | 選択中の本文・注釈の矩形（コアの `EsRect`・DIP）。 本文編集コントロールを重ねる位置と書式バーの位置を決める |

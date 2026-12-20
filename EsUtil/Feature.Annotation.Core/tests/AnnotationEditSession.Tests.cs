@@ -27,11 +27,11 @@ public sealed class AnnotationEditSessionTests
         Assert.Contains(changes, change => (change & AnnotationEditChange.Document) != 0);
         Assert.Contains(changes, change => (change & AnnotationEditChange.Selection) != 0);
 
-        Assert.True(session.Undo());
+        Assert.True(session.TryUndo());
         Assert.Empty(session.Document.Items);
         Assert.Null(session.SelectedId);
 
-        Assert.True(session.Redo());
+        Assert.True(session.TryRedo());
         Assert.Single(session.Document.Items);
     }
 
@@ -42,11 +42,11 @@ public sealed class AnnotationEditSessionTests
         var session = CreateSession();
         var id = session.AddFrame(new EsRect(10, 10, 40, 30));
 
-        Assert.True(session.DeleteSelected());
+        Assert.True(session.TryDeleteSelected());
         Assert.Null(session.SelectedId);
         Assert.Empty(session.Document.Items);
 
-        Assert.True(session.Undo());
+        Assert.True(session.TryUndo());
         session.SelectItem(id);
         Assert.NotNull(session.Selected);
     }
@@ -58,9 +58,9 @@ public sealed class AnnotationEditSessionTests
         var session = CreateSession();
         session.AddFrame(new EsRect(10, 10, 40, 30));
 
-        Assert.False(session.BringSelectedToFront());
+        Assert.False(session.TryBringSelectedToFront());
 
-        Assert.True(session.Undo());
+        Assert.True(session.TryUndo());
         Assert.Empty(session.Document.Items);
     }
 
@@ -70,13 +70,13 @@ public sealed class AnnotationEditSessionTests
     {
         var session = CreateSession();
         session.AddBubble(new EsRect(10, 10, 120, 80), "abcd");
-        Assert.True(session.BeginEdit());
+        Assert.True(session.TryBeginEdit());
 
-        Assert.True(session.SetSelectedText("ab"));
+        Assert.True(session.TrySetSelectedText("ab"));
         Assert.Equal("ab", session.SelectedPlainText);
         Assert.Equal(2, session.CaretIndex);
 
-        Assert.True(session.Undo());
+        Assert.True(session.TryUndo());
         Assert.Equal("abcd", session.SelectedPlainText);
     }
 
@@ -89,7 +89,7 @@ public sealed class AnnotationEditSessionTests
         var second = session.AddFrame(new EsRect(150, 10, 40, 30));
 
         session.SelectItem(first);
-        Assert.True(session.BeginEdit());
+        Assert.True(session.TryBeginEdit());
         Assert.True(session.IsEditing);
 
         session.SelectItem(second);
@@ -106,11 +106,11 @@ public sealed class AnnotationEditSessionTests
         session.AddBubble(new EsRect(10, 10, 200, 80), "abcd");
         session.Editor.MoveCaret(2, extend: false);
 
-        Assert.False(session.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true }));
+        Assert.False(session.TryApplyStyle(TextDefaults.DefaultStyle with { IsBold = true }));
         Assert.False(Assert.IsType<BubbleAnnotation>(session.Selected).Text.StyleAt(2).IsBold);
 
         session.Editor.ReplaceSelection("X");
-        Assert.True(session.CommitTextEdit());
+        Assert.True(session.TryCommitTextEdit());
         Assert.True(Assert.IsType<BubbleAnnotation>(session.Selected).Text.StyleAt(2).IsBold);
     }
 
@@ -120,7 +120,7 @@ public sealed class AnnotationEditSessionTests
     {
         var session = CreateSession();
         session.AddBubble(new EsRect(10, 10, 200, 80), "a😀b");
-        Assert.True(session.BeginEdit());
+        Assert.True(session.TryBeginEdit());
 
         session.Editor.MoveCaret(0, extend: false);
         session.Editor.MoveCaret(session.CaretIndex + 1, extend: false);
@@ -130,7 +130,7 @@ public sealed class AnnotationEditSessionTests
         Assert.Equal(3, session.CaretIndex);
 
         session.Editor.DeleteAtCaret(forward: false);
-        Assert.True(session.CommitTextEdit());
+        Assert.True(session.TryCommitTextEdit());
         Assert.Equal("ab", session.SelectedPlainText);
     }
 
@@ -141,9 +141,9 @@ public sealed class AnnotationEditSessionTests
         var session = CreateSession();
         session.AddFrame(new EsRect(10, 10, 40, 30));
         session.AddBubble(new EsRect(60, 10, 120, 80), "abc");
-        Assert.True(session.BeginEdit());
+        Assert.True(session.TryBeginEdit());
 
-        Assert.True(session.Undo());
+        Assert.True(session.TryUndo());
 
         Assert.Null(session.SelectedId);
         Assert.False(session.IsEditing);
@@ -161,12 +161,12 @@ public sealed class AnnotationEditSessionTests
         var session = new AnnotationEditSession(new AnnotationDocument(400, 300, "shot.png"), () => logger);
         session.AddBubble(new EsRect(10, 10, 120, 80), "abcd");
 
-        Assert.True(session.BeginEdit());
+        Assert.True(session.TryBeginEdit());
         session.Editor.Select(0, 2);
         session.NotifyTextSelectionChanged();
-        session.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
+        session.TryApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
         session.Editor.ReplaceSelection("X");
-        Assert.True(session.CommitTextEdit());
+        Assert.True(session.TryCommitTextEdit());
 
         Assert.Contains(logger.Messages, message => message.Contains("本文の編集: 開始", StringComparison.Ordinal));
         Assert.Contains(
@@ -189,9 +189,9 @@ public sealed class AnnotationEditSessionTests
         session.AddFrame(new EsRect(10, 10, 40, 30));
         var bubbleId = session.AddBubble(new EsRect(60, 10, 120, 80), "abcd");
 
-        Assert.True(session.SetSelectedText("xy"));
-        Assert.True(session.SendSelectedToBack());
-        Assert.True(session.DeleteSelected());
+        Assert.True(session.TrySetSelectedText("xy"));
+        Assert.True(session.TrySendSelectedToBack());
+        Assert.True(session.TryDeleteSelected());
 
         Assert.Contains(logger.Messages, message => message.Contains("本文を変更: 文字数=2 本文=xy", StringComparison.Ordinal));
         Assert.Contains(logger.Messages, message => message.Contains($"重なり順: 最背面へ 識別子={bubbleId}", StringComparison.Ordinal));
@@ -208,7 +208,7 @@ public sealed class AnnotationEditSessionTests
         session.AddBubble(new EsRect(10, 10, 120, 80), "a\r\nb");
         Assert.Equal("a\nb", session.SelectedPlainText);
 
-        Assert.True(session.SetSelectedText("c\r\nd"));
+        Assert.True(session.TrySetSelectedText("c\r\nd"));
         Assert.Equal("c\nd", session.SelectedPlainText);
     }
 
@@ -218,11 +218,11 @@ public sealed class AnnotationEditSessionTests
     {
         var session = CreateSession();
         session.AddBubble(new EsRect(10, 10, 120, 80), "ab");
-        Assert.True(session.BeginEdit());
+        Assert.True(session.TryBeginEdit());
         session.Editor.MoveCaret(2, extend: false);
 
         session.Editor.ReplaceSelection("c\r\nd");
-        Assert.True(session.CommitTextEdit());
+        Assert.True(session.TryCommitTextEdit());
 
         Assert.Equal("abc\nd", session.SelectedPlainText);
         Assert.Equal(5, session.CaretIndex);
@@ -235,12 +235,12 @@ public sealed class AnnotationEditSessionTests
     {
         var session = CreateSession();
         session.AddBubble(new EsRect(10, 10, 120, 80), "abcdef");
-        Assert.True(session.BeginEdit());
+        Assert.True(session.TryBeginEdit());
         session.Editor.Select(0, 6);
         session.Editor.ReplaceSelection("ab");
-        Assert.True(session.CommitTextEdit());
+        Assert.True(session.TryCommitTextEdit());
 
-        Assert.True(session.Undo());
+        Assert.True(session.TryUndo());
         session.Editor.MoveCaret(6, extend: false);
 
         Assert.Equal("abcdef", session.SelectedPlainText);

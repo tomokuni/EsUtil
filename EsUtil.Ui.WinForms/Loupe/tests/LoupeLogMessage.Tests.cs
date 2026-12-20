@@ -129,4 +129,19 @@ public class LoupeLogMessageTests
 
         Assert.Equal("[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした", Assert.Single(logger.Messages));
     }
+
+
+    /// <summary>ジオメトリの実数は自然な表記で記録する。</summary>
+    [Fact]
+    internal void LogGeometry_実数を自然な表記で記録する()
+    {
+        var logger = new RecordingLogger();
+        var width = 0.1;
+        var height = 0.2;
+
+        logger.LogGeometry(width + height, 12.5, 256, 1.25);
+
+        Assert.Equal("[Loupe] ジオメトリ: 表示=0.3x12.5 (DIP) / 画素=256 / 倍率=1.25", Assert.Single(logger.Messages));
+    }
+
 }

@@ -52,7 +52,7 @@ public sealed class MarqueeRenderedEventArgs(IGraphicsContext context, MarqueeDr
             return;
         }
 
-        MewFill.Rect(
+        MewFill.FillRect(
             Context,
             new EsUtil.Platform.Core.Geometry.EsRect(x, y, width, height),
             System.Drawing.Color.FromArgb((int)argb));

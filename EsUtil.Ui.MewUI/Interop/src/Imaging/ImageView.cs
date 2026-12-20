@@ -11,7 +11,7 @@ namespace EsUtil.Ui.MewUI.Interop.Imaging;
 /// <b>用途</b>: 「割り当てられた領域いっぱいへ 1 枚の画像を敷く」表示に使う。 表示サイズは親のレイアウトに従う
 /// （本クラス自身は要求サイズを持たない）。 縦横比から大きさを決める表示は、本クラスを継承して
 /// <c>MeasureContent</c> を上書きする。<br/>
-/// <b>配置方法</b>: <see cref="UniformDraw"/> が false（既定）の場合は領域全体へ引き伸ばし、
+/// <b>配置方法</b>: <see cref="IsUniformDraw"/> が false（既定）の場合は領域全体へ引き伸ばし、
 /// true の場合は縦横比を保って中央へ収める（余白は描画しない）。<br/>
 /// <b>描画</b>: フレームワーク標準の <see cref="Control.OnRender(IGraphicsContext)"/> へ描く。
 /// 配置の計算は <see cref="ImageRenderPlan"/>、描画手順は <see cref="ImageRenderer"/> が単一所有する
@@ -42,10 +42,10 @@ public class ImageView : Control
     /// <summary>縦横比を保って領域へ収めるかどうかを取得する。</summary>
     /// <value>true の場合は縦横比を保って中央へ収める。 false の場合は領域全体へ引き伸ばす。 既定値は false。</value>
     /// <remarks>派生クラスが固定値を与える（プロパティにすると、使い分けのない側へ不要な設定面が増える）。</remarks>
-    protected virtual bool UniformDraw => false;
+    protected virtual bool IsUniformDraw => false;
 
     /// <inheritdoc/>
     protected override void OnRender(IGraphicsContext context)
         => _renderer.Render(
-            context, Source, RenderSize.Width, RenderSize.Height, UniformDraw ? EsImageDrawMode.Uniform : EsImageDrawMode.Fill);
+            context, Source, RenderSize.Width, RenderSize.Height, IsUniformDraw ? EsImageDrawMode.Uniform : EsImageDrawMode.Fill);
 }
