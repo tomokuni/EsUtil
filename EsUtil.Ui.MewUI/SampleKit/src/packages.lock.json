@@ -83,7 +83,7 @@
       "esutil.feature.colorselector.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.14.0, )"
+          "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },
       "esutil.platform.core": {
@@ -93,9 +93,9 @@
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Feature.ColorSelector.Core": "[0.14.0, )",
-          "EsUtil.Platform.Core": "[0.14.0, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.14.0, )",
+          "EsUtil.Feature.ColorSelector.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.15.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -103,7 +103,7 @@
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Platform.Core": "[0.14.0, )"
+          "EsUtil.Platform.Core": "[0.15.0, )"
         }
       },
       "Microsoft.Extensions.Logging.Abstractions": {
