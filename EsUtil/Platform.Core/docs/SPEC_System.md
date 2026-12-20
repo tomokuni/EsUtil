@@ -87,6 +87,9 @@ graph LR
 | `EsUtil/Platform.Core/src/Native/Win/WinClipboard.cs` | `IClipboardService` の Windows 実装（DIB の生データの読み書きとテキストの読み書き、変更の検出。 開く・ロック・解放の順序を単一所有し、解放漏れを作らない） |
 | `EsUtil/Platform.Core/src/Native/Win/WinClipboardImage.cs` | クリップボードとの画像（`CF_DIB`）の受け渡し（読み取り・書き込み・ファイルからの書き込み。 書き込みは他アプリが使用中のとき短い間隔で再試行する） |
 | `EsUtil/Platform.Core/src/Native/Win/WinClipboardDib.cs` | `CF_DIB` の内容の解釈（32 / 24 / 16 / 8 bpp・上下反転・アルファ乗算済みへの変換）と DIB の組み立て（32bpp・圧縮なし・下から上） |
+| `EsUtil/Platform.Core/src/Native/Win/WinRecycleBin.cs` | ごみ箱への移動（`SHFileOperationW`。 シェルの確認・進行・エラーのダイアログを出さない） |
+| `EsUtil/Platform.Core/src/Native/Win/WinKnownFolder.cs` | 既知フォルダのパス取得（`SHGetKnownFolderPath`。 `Downloads` / `OneDrive` の名前解決） |
+| `EsUtil/Platform.Core/src/Native/Win/WinFileDialog.cs` | 既定のフォルダを指定できるファイルを開くダイアログ（`IFileOpenDialog` の CsWin32 生成の COM 構造体を使う） |
 | `EsUtil/Platform.Core/src/Native/Win/WinVirtualKey.cs` | `EsKey` → Win32 仮想キーコードの変換表（`RegisterHotKey` に渡す値。 対応表に無いキーは 0） |
 | `EsUtil/Platform.Core/src/Native/ElementFinderResults.cs` | 要素検出の結果（`readonly record struct`） |
 | `EsUtil/Platform.Core/src/NativeMethods.txt` / `NativeMethods.json` | **CsWin32 が生成する Win32 API・定数の唯一の一覧**と、その設定（**宣言を手で書かない**。 `allowMarshaling: false` で COM を構造体として生成する） |

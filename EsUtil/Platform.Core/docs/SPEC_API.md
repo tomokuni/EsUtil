@@ -76,6 +76,9 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
   - [2.68 `Imaging.EsImageDrawMath`（static class）](#268-imagingesimagedrawmathstatic-class)
   - [2.69 `Imaging.EsImageMagnifierSampler`（static class）](#269-imagingesimagemagnifiersamplerstatic-class)
   - [2.70 `Native.Win.WinClipboardImage`（static class）](#270-nativewinwinclipboardimagestatic-class)
+  - [2.71 `Native.Win.WinRecycleBin`（static class）](#271-nativewinwinrecyclebinstatic-class)
+  - [2.72 `Native.Win.WinKnownFolder`（static class）](#272-nativewinwinknownfolderstatic-class)
+  - [2.73 `Native.Win.WinFileDialog`（static class）](#273-nativewinwinfiledialogstatic-class)
 - [3. 使用例](#3-使用例)
   - [3.1 幾何と座標変換](#31-幾何と座標変換)
   - [3.2 OS サービスの注入（上位のアプリ）](#32-os-サービスの注入上位のアプリ)
@@ -101,7 +104,7 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
 | `.Caching` | `CapacityLimitedCache<TKey, TValue>` | 生成にコストがかかる値をキー単位で共有する容量制限付きのキャッシュ（汎用の単一所有者。 UI コントロールは複製せず本型を使う） |
 | `.Svg` | `SvgIconSource` / `SvgIcon` / `SvgPathParser` / `SvgPathFigure` / `SvgPathSegment` / `SvgPathRasterizer` | SVG アイコンの読み込み元・解析結果・パス データの解析・図形の画素への展開 |
 | `.Native.Win.Wic` | `WinWicFactory`（COM の生成・解放・画素の入出力）/ `WinWicFormats`（OS のエンコーダーから作る形式の一覧）/ `WinWicImageCodec`（符号化・復号） | WIC（windowscodecs）の実装 |
-| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinClipboardImage` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
+| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinClipboardImage` / `WinRecycleBin` / `WinKnownFolder` / `WinFileDialog` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
 
 可視性は public のみを記載します（`internal` は [`SPEC_System.md`](SPEC_System.md) の可視性ポリシーを参照）。
 
@@ -1371,6 +1374,39 @@ Windows の OCR（`Windows.Media.Ocr`）の実装です。 追加のモデル・
 - **読み取る形式**: `BITMAPINFOHEADER`（40 バイトのヘッダー。 パレット・色マスクを含む）の 32 / 24 / 16 / 8 bpp、上下反転の両方。 アルファが 0 の 32bpp の画素は不透明として扱います。 半透明の画素はアルファ乗算済みへ直します（コアの画像の形式に合わせる）。
 - **書き込む向き**: 下から上（`biHeight` が正値）にします。 上から下は規格上は正しいものの、受け取る側が読めないことがあります（実測 2026-11-12: 上から下だと `System.Windows.Forms.Clipboard.GetImage` が null を返し、Avalonia の `TryGetBitmapAsync` も読めなかった）。
 - **失敗を例外にしない**: 他アプリが使用中・画像が無い・解釈できない場合は `false` を返します。 復号の失敗（`TryWriteFile`）も例外にせず `false` で表します（記録は呼び出し側が行います）。
+
+### 2.71 `Native.Win.WinRecycleBin`（static class）
+
+ファイルをごみ箱へ移動する Windows のシェル操作（`SHFileOperationW`）を単一所有します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `TryDelete` | `static bool TryDelete(string filePath)` | ファイルをごみ箱へ移動する（完全削除しない）。 シェルが失敗した、または操作が中止された場合は `false` |
+
+- **シェルの既定 UI を出しません**（`FOF_NOCONFIRMATION` / `FOF_SILENT` / `FOF_NOERRORUI`。 確認は呼び出し側のダイアログが行います）。
+- 失敗は戻り値で表し、例外への変換は呼び出し側が行います。 `filePath` が null の場合は `ArgumentNullException` を送出します。
+
+### 2.72 `Native.Win.WinKnownFolder`（static class）
+
+Windows の既知フォルダのパスを `SHGetKnownFolderPath` で取得します（`Environment.SpecialFolder` に名前が無いフォルダ・別のドライブへ移動されたフォルダの解決に使います）。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `FindPath` | `static string? FindPath(string name)` | 名前（`Downloads` / `OneDrive`。 大文字小文字を区別しない）に対応するパス。 名前を知らない場合・取得できない場合は `null` |
+
+`name` が null の場合は `ArgumentNullException` を送出します。
+
+### 2.73 `Native.Win.WinFileDialog`（static class）
+
+エクスプローラー形式のファイルを開くダイアログ（`IFileOpenDialog`）を単一所有します。 WinRT の `FileOpenPicker` は既定のフォルダを指定できないため、COM の `IFileOpenDialog` を直接使います。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `ShowOpenFile` | `static unsafe string? ShowOpenFile(IntPtr owner, string? initialFolder, string title, string filterName, string filterPattern)` | ファイルを 1 つ選ぶダイアログを表示し、選ばれたファイルのパスを返す。 取り消した場合は `null`。 「すべてのファイル」の選択肢も付けます |
+
+- **オーナー ウィンドウを指定します**（デスクトップ アプリでは指定しないとダイアログが出ません）。 `initialFolder` が存在しない場合は無視します。
+- `title` / `filterName` / `filterPattern` が null の場合は `ArgumentNullException` を送出します。 ダイアログを表示できなかった場合は OS の HRESULT から作った `COMException` を送出します。
+- **COM の相互運用は CsWin32 が生成した構造体を使います**（`[ComImport]` / RCW を使わない。 Native AOT でも安全）。
 
 ## 3. 使用例
 

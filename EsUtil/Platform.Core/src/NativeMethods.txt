@@ -200,3 +200,13 @@ DestroyWindow
 SendMessage
 HWND_NOTOPMOST
 
+
+// --- シェル（ごみ箱・既知フォルダ・ファイルを開くダイアログ） ---
+SHFileOperationW
+SHFILEOPSTRUCTW
+FILEOPERATION_FLAGS
+SHGetKnownFolderPath
+SHCreateItemFromParsingName
+IFileOpenDialog
+IShellItem
+FileOpenDialog
