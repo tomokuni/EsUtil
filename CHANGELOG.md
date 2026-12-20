@@ -148,7 +148,7 @@
 - **`LogOperationErrorCore` の引数順を `prefix` → `Exception` に統一しました**（`this ILogger` の直後に `prefix` を置く規則に合わせる）。 ログの出力内容は変わりません。
 - **規約を「汎用」と「このリポジトリ固有」に分けました**（`.github/standards/` と `.github/*.md`）。 汎用（コーディング・例外処理・リファクタリング・テスト・文書）は複数のリポジトリで同じ内容を使い、`syncStandards.ps1` で配布してドリフトを検出します（`verify.ps1` の「汎用規約の同期」）。 **利用者に見える API の変化はありません**。
 - **スキルを `dotnet-library-*` へ改名しました**（`.github/skills/`）。 製品名を含めず、別のライブラリ リポジトリへコピーして使えるようにしました。
-- **Pull Request レビューに使うモデルを `MAI Code 2 Flash` と定めました**（[`リファクタリング指針.md`](.github/リファクタリング指針.md) §3）。
+- **Pull Request レビューに使うモデルを `MAI Code 2 Flash` に指定します**（[`リファクタリング指針.md`](.github/リファクタリング指針.md) §3）。
 - **ドキュメントを実装に合わせて更新しました**（`ThumbnailControl.RefreshLayout` / `Validate` / `Context` / `AddText` / `SolidColorBrushCache` / `Logging/` の配置）。
 
 ## 0.11.0（2026-12-08）
