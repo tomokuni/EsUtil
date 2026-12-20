@@ -75,6 +75,7 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
   - [2.67 保存形式の JSON コンバーター](#267-保存形式の-json-コンバーター)
   - [2.68 `Imaging.EsImageDrawMath`（static class）](#268-imagingesimagedrawmathstatic-class)
   - [2.69 `Imaging.EsImageMagnifierSampler`（static class）](#269-imagingesimagemagnifiersamplerstatic-class)
+  - [2.70 `Native.Win.WinClipboardImage`（static class）](#270-nativewinwinclipboardimagestatic-class)
 - [3. 使用例](#3-使用例)
   - [3.1 幾何と座標変換](#31-幾何と座標変換)
   - [3.2 OS サービスの注入（上位のアプリ）](#32-os-サービスの注入上位のアプリ)
@@ -100,7 +101,7 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
 | `.Caching` | `CapacityLimitedCache<TKey, TValue>` | 生成にコストがかかる値をキー単位で共有する容量制限付きのキャッシュ（汎用の単一所有者。 UI コントロールは複製せず本型を使う） |
 | `.Svg` | `SvgIconSource` / `SvgIcon` / `SvgPathParser` / `SvgPathFigure` / `SvgPathSegment` / `SvgPathRasterizer` | SVG アイコンの読み込み元・解析結果・パス データの解析・図形の画素への展開 |
 | `.Native.Win.Wic` | `WinWicFactory`（COM の生成・解放・画素の入出力）/ `WinWicFormats`（OS のエンコーダーから作る形式の一覧）/ `WinWicImageCodec`（符号化・復号） | WIC（windowscodecs）の実装 |
-| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
+| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinClipboardImage` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
 
 可視性は public のみを記載します（`internal` は [`SPEC_System.md`](SPEC_System.md) の可視性ポリシーを参照）。
 
@@ -502,9 +503,8 @@ OS 依存のカーソル操作を抽象化します（UI フレームワーク�
 | `TryReadDib` | `bool TryReadDib(uint format, Action<IntPtr> read)` | DIB（`CF_DIB` = 8 など）の先頭ポインターを処理へ渡す。 戻るまでロックしたままにする |
 | `TryReadText` | `bool TryReadText(out string? text)` | テキスト（`CF_UNICODETEXT`）を読む |
 | `TryWriteText` | `bool TryWriteText(string text)` | 既存の内容を消してからテキストを書く |
-| `TryWriteDib` | `static bool TryWriteDib(ReadOnlySpan<byte> dib, IntPtr ownerWindow)` | DIB のバイト列を設定する（開閉・移動可能メモリ・所有権の移動を単一所有） |
 
-**失敗を例外にしない理由**: 他のアプリが使用中で開けない場合・内容が無い場合は `false` を返します（選択操作や監視は続行できます）。 **抽象にする理由**: 「他アプリが使用中」「ロックできない」は実機でしか再現できず、テストでは差し替えが必要です。
+**失敗を例外にしない理由**: 他のアプリが使用中で開けない場合・内容が無い場合は `false` を返します（選択操作や監視は続行できます）。 **抽象にする理由**: 「他アプリが使用中」「ロックできない」は実機でしか再現できず、テストでは差し替えが必要です。 **DIB の書き込み**（`TryWriteDib`）はインターフェイスには含めず、`WinClipboard` の静的メソッドが持ちます（[`2.51`](#251-nativewinwinclipboardsealed-class--iclipboardservice)）。 画像としての読み書きは [`2.70`](#270-nativewinwinclipboardimagestatic-class) を使います。
 
 ### 2.28 `Native.IMonitorDpi`（interface）
 
@@ -1153,7 +1153,7 @@ foreach (var entry in EsColor.GetPalette(ColorSortMode.ByHue)) { /* Name と Col
 クリップボードの読み書きを **寿命の管理ごと** 提供します（`OpenClipboard` → ロック → 解放 → `CloseClipboard` の順序を単一所有し、解放漏れを作りません）。 **失敗は例外にしません**（他アプリが使用中・内容が無い場合は `false`）。 メンバーは [`IClipboardService`](#227-nativeiclipboardserviceinterface) と同じです。
 
 **書き込みのメモリは `GMEM_MOVEABLE` で確保します**（`SetClipboardData` の要求。 固定メモリを渡すと内容が残らない）。 設定に成功したメモリの所有権はシステムへ移り、失敗した場合だけ解放します。
-**DIB の書き込みもこのクラスが持ちます**（`TryWriteDib(ReadOnlySpan<byte> dib, IntPtr ownerWindow)`）。 呼び出し側は DIB のバイト列だけを渡し、クリップボードの開閉・移動可能メモリ・ロック・所有権の移動は本クラスが管理します。
+**DIB の書き込みもこのクラスが持ちます**（`TryWriteDib(ReadOnlySpan<byte> dib, IntPtr ownerWindow)`。 静的メソッド）。 呼び出し側は DIB のバイト列だけを渡し、クリップボードの開閉・移動可能メモリ・ロック・所有権の移動は本クラスが管理します。 DIB の内容の解釈・組み立てと、画像としての読み書きは [`WinClipboardImage`](#270-nativewinwinclipboardimagestatic-class) が持ちます。
 
 ### 2.52 `Imaging.EsImageFile`（sealed class : `IDisposable`）
 
@@ -1356,6 +1356,20 @@ Windows の OCR（`Windows.Media.Ocr`）の実装です。 追加のモデル・
 | `Sample` | `static void Sample(EsReadOnlyBitmap source, EsRectInt cropSourceRect, EsRect drawClientPixelRect, int surfaceSize, Span<byte> destination)` | `destination`（`surfaceSize × surfaceSize × 4` バイト）を透明で埋め、描画先の各画素へ切り出し領域の対応する画素を最近傍で写す。 拡大元の外へ出る画素は書かない |
 
 `source` が null、`surfaceSize` が負、`destination` の長さが一致しない、または `source` が破棄済みの場合は例外を送出します。
+
+### 2.70 `Native.Win.WinClipboardImage`（static class）
+
+クリップボードとの画像の受け渡しを単一所有します（Windows の `CF_DIB` を使います）。 クリップボードの開閉・移動可能メモリ・所有権の移動は `WinClipboard` が担い、本クラスは `CF_DIB` の内容の解釈と組み立て、および書き込みの再試行を担います。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `TryRead` | `static bool TryRead(out EsBitmap? image)` | クリップボードの画像（`CF_DIB`）を読み取り、アルファ乗算済みの BGRA8888 の画像を返す。 画像が無い・解析できない・他アプリが使用中の場合は `false` |
+| `TryWrite` | `static bool TryWrite(EsReadOnlyBitmap image, IntPtr ownerWindow)` | 画像を 32bpp・圧縮なし・下から上の `CF_DIB` として書き込む。 他アプリが使用中の場合は短い間隔で数回試す |
+| `TryWriteFile` | `static bool TryWriteFile(string filePath, IntPtr ownerWindow)` | 画像ファイルを等倍で読み込んで書き込む。 復号できない場合は `false` |
+
+- **読み取る形式**: `BITMAPINFOHEADER`（40 バイトのヘッダー。 パレット・色マスクを含む）の 32 / 24 / 16 / 8 bpp、上下反転の両方。 アルファが 0 の 32bpp の画素は不透明として扱います。 半透明の画素はアルファ乗算済みへ直します（コアの画像の形式に合わせる）。
+- **書き込む向き**: 下から上（`biHeight` が正値）にします。 上から下は規格上は正しいものの、受け取る側が読めないことがあります（実測 2026-11-12: 上から下だと `System.Windows.Forms.Clipboard.GetImage` が null を返し、Avalonia の `TryGetBitmapAsync` も読めなかった）。
+- **失敗を例外にしない**: 他アプリが使用中・画像が無い・解釈できない場合は `false` を返します。 復号の失敗（`TryWriteFile`）も例外にせず `false` で表します（記録は呼び出し側が行います）。
 
 ## 3. 使用例
 

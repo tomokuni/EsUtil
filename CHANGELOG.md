@@ -19,6 +19,7 @@
 
 ### 追加
 
+- **クリップボードとの画像の受け渡し（Windows の `CF_DIB`）を `EsUtil.Platform.Core` の `Native.Win.WinClipboardImage` に追加しました**（`TryRead` / `TryWrite` / `TryWriteFile`）。 DIB の内容の解釈（32 / 24 / 16 / 8 bpp・上下反転）と組み立て（32bpp・圧縮なし・下から上）を担い、他アプリが使用中のときは短い間隔で数回書き込みを試します。 画素はコアの画像の形式（アルファ乗算済みの BGRA8888）へ揃えます。
 - **文字認識の結果の選択方式を選べるようにしました**（`TextRecognitionSelectionMode`。 既定は行選択方式）。 `TextRecognitionPresenter.SelectionMode` と各 UI の `TextRecognitionControl.SelectionMode` で切り替え、矩形選択方式ではマウスの押下（始点）と現在位置（終点）を対角とする元画像ピクセルの矩形と少しでも重なる文字を文字単位で選びます（単語の間の空白も矩形と重なれば選択とコピーに含めます）。 文字の上で押したときだけ選択を始め、ダブルクリックの語選択・全選択・コピーはどちらの方式でも使えます。 選択中の矩形は `RectangleSelection`、選択の有無は `HasSelection` で確かめられます。 `TextRecognitionTextMap` に `ResolveRectangle` / `GetText(EsRectInt)` / `GetText(ImmutableArray<TextRecognitionTextSegment>)` を追加しました。
 
 ### 修正
