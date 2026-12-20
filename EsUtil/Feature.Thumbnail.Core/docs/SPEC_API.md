@@ -18,6 +18,9 @@
   - [2.9 `ThumbnailMetrics`（外観から決まる寸法）](#29-thumbnailmetrics外観から決まる寸法)
   - [2.10 `ThumbnailTextMeasure`（実寸の測定）](#210-thumbnailtextmeasure実寸の測定)
   - [2.11 `ThumbnailImageLoader`（画像ファイルの読み込み）](#211-thumbnailimageloader画像ファイルの読み込み)
+  - [2.12 `ThumbnailPriority`（生成の優先度）](#212-thumbnailpriority生成の優先度)
+  - [2.13 `ThumbnailScheduler`（生成のスケジューラ）](#213-thumbnailscheduler生成のスケジューラ)
+  - [2.14 `ThumbnailPlaceholder`（生成中の代替画像）](#214-thumbnailplaceholder生成中の代替画像)
 - [3. 使用例](#3-使用例)
 - [4. 座標系](#4-座標系)
 - [5. 制限事項](#5-制限事項)
@@ -45,6 +48,9 @@
 | `ThumbnailRange` | readonly record struct | 項目の連続した範囲（両端を含む） |
 | `ThumbnailTextMeasure` | delegate | 名前を折り返して描いたときの実寸を測る関数（UI 層が描画 API で実装する） |
 | `ThumbnailImageLoader` | static class | 画像ファイルを縮小して読み込み、寸法ごとに共有する（Windows 専用。 WIC） |
+| `ThumbnailPriority` | readonly record struct | サムネイル生成の優先度（見えている帯 / 見えていない帯と、帯の中の位置） |
+| `ThumbnailScheduler` | sealed class : `IDisposable` | サムネイル生成を優先度付きで実行するスケジューラ（表示中は並列・非表示は 1 件ずつ） |
+| `ThumbnailPlaceholder` | static class | 生成が終わるまで表示する透明な正方形の代替画像（寸法ごとに 1 枚を共有する） |
 
 ### 2.2 `ThumbnailLayout`（純粋計算）
 
@@ -195,6 +201,43 @@ public delegate EsSize ThumbnailTextMeasure(string text, double maxWidth, double
 - **縮小はデコード時に行います**（原寸のバッファーを確保しません）。 補間と EXIF の向きの扱いは `EsReadOnlyBitmap.Load` が単一所有します。
 - **戻り値はキャッシュが所有します**（呼び出し側は破棄しません）。 上限を超えた値はキャッシュが破棄します。
 - **失敗は例外にしません**（一覧を壊さないため null を返します）。 `logger` を渡した場合は `[Thumbnail] サムネイルを読み込めませんでした: <パス>` を Warning で記録します（例外スタックトレース付き）。
+
+### 2.12 `ThumbnailPriority`（生成の優先度）
+
+サムネイル生成の優先度です（値が小さいほど先に実行します）。 一覧で**見えている項目**（`VisibleBand`）を先に実行し、見えていない項目（`BackgroundBand`）を後に回します。 帯の中は上方（`Index` の小さい方）が先です。
+
+| メンバー | 種別 | 説明 |
+| --- | --- | --- |
+| `ThumbnailPriority(int band, int index)` | ctor | 帯と一覧内の位置から作る |
+| `VisibleBand` / `BackgroundBand` | const | 見えている帯（0）/ 見えていない帯（1） |
+| `Visible(int index)` / `Background(int index)` | static method | 見えている / 見えていない項目の優先度を作る |
+| `FromRange(itemTop, itemBottom, viewportTop, viewportBottom, index)` | static method | 項目の表示範囲と可視領域の重なりから優先度を求める（一部でも重なれば見えている扱い。 端が一致するだけの場合は重ならない） |
+| `Compare(left, right)` | static method | 優先度の比較（小さいほど先） |
+
+### 2.13 `ThumbnailScheduler`（生成のスケジューラ）
+
+サムネイル生成を優先度付きでスケジュールします。 `IsActive` が false のときは 1 件ずつ実行し、1 件ごとに既定 100 ms 待ちます。 true のときは同時実行の上限（既定は CPU 数）まで並列に実行し、待機を入れません。 非表示の待機中に `IsActive` が true になると、次の 1 件が直ちに始まります。
+
+| メンバー | 種別 | 説明 |
+| --- | --- | --- |
+| `ThumbnailScheduler(Action<Exception> onError, int maxParallelism = 0, TimeSpan? idleInterval = null)` | ctor | 生成する。 `maxParallelism` が 0 以下なら `Environment.ProcessorCount`、`idleInterval` を省略すると 100 ms。 `onError` の例外は呼び出し側が記録する |
+| `IsActive` | property | 対象の一覧が表示中か（true で全力、false で低負荷） |
+| `PendingCount` | property | 未実行の要求の件数 |
+| `Enqueue(work)` / `Enqueue(priority, work)` | method | 生成を要求する（`Func<CancellationToken, ValueTask>`）。 優先度を省略すると見えていない項目として積む。 結果の反映は `work` の中で行う |
+| `Reprioritize(request, priority)` | method | 未実行の要求の優先度を変える（実行が始まった・同じ優先度の場合は false） |
+| `Clear()` | method | 未実行の要求を捨て、実行中の要求のトークンをキャンセルする |
+| `Dispose()` | method | 処理ループを止める（冪等） |
+
+- 要求は `ThumbnailScheduler.ThumbnailRequest` として返ります。 1 件の失敗で全体を止めず、`onError` へ渡します（`OperationCanceledException` は中断として扱い渡しません）。
+- `Enqueue` / `Reprioritize` は任意のスレッドから呼べます。 生成処理は背景スレッドで実行されるため、UI への反映は `work` の中で UI スレッドへ marshal してください。
+
+### 2.14 `ThumbnailPlaceholder`（生成中の代替画像）
+
+一覧のサムネイル生成が終わるまで表示する透明な正方形の代替画像を提供します（寸法ごとに 1 枚を共有し、プロセスの生存期間で保持します）。
+
+| メンバー | 種別 | 説明 |
+| --- | --- | --- |
+| `Get(int size)` | static method | 指定寸法（1 未満は 1）の代替画像（`EsReadOnlyBitmap`）を返す。 **借用**であり破棄しない |
 
 ## 3. 使用例
 

@@ -89,6 +89,9 @@ EsUtil/Feature.Thumbnail.Core/
 | 設定 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailOptions.cs` | 既定値と補正（公開） |
 | 選択 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailSelection.cs` | 単一選択の状態と通知（公開） |
 | 範囲 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailRange.cs` | 連続した範囲（公開） |
+| 生成の優先度 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailPriority.cs` | 見えている項目を先に実行する優先度（公開） |
+| 生成のスケジューラ | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailScheduler.cs` | 優先度付きの実行（表示中は並列・非表示は 1 件ずつ・中断）。 公開 |
+| 代替画像 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailPlaceholder.cs` | 生成中の透明な正方形（寸法ごとに共有。 公開） |
 
 ### 4.1 可視性
 

@@ -19,6 +19,7 @@
 
 ### 追加
 
+- **サムネイル生成のスケジューラと代替画像を `EsUtil.Feature.Thumbnail.Core` に追加しました**。 `ThumbnailScheduler`（優先度付きの実行。 表示中は並列・非表示は 1 件ずつ・中断可能）、`ThumbnailPriority`（見えている項目を先に実行する優先度）、`ThumbnailPlaceholder`（生成が終わるまで表示する透明な正方形。 寸法ごとに共有）です。 一覧のサムネイル生成を背景で行うホストが共通に使えます。
 - **Windows のシェル操作のラッパーを `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinRecycleBin.TryDelete`（ごみ箱への移動。 シェルのダイアログは出さない）、`WinKnownFolder.FindPath`（`Downloads` / `OneDrive` の既知フォルダのパス）、`WinFileDialog.ShowOpenFile`（既定のフォルダを指定できるファイルを開くダイアログ）です。 宣言は CsWin32 が生成します。
 - **SVG の図形の外接矩形を正方形の枠いっぱいへ内接させる変換を `EsUtil.Platform.Core` の `Svg.SvgPathFitMath.Resolve` に追加しました**（結果は `SvgPathFit`。 `Scale` / `OffsetX` / `OffsetY`）。 `SvgPathRasterizer` も同じ計算を使い、各 UI が自前の描画 API でアイコンを描くときにも同じ拡大率・位置を使えるようにしました。
 - **クリップボードとの画像の受け渡し（Windows の `CF_DIB`）を `EsUtil.Platform.Core` の `Native.Win.WinClipboardImage` に追加しました**（`TryRead` / `TryWrite` / `TryWriteFile`）。 DIB の内容の解釈（32 / 24 / 16 / 8 bpp・上下反転）と組み立て（32bpp・圧縮なし・下から上）を担い、他アプリが使用中のときは短い間隔で数回書き込みを試します。 画素はコアの画像の形式（アルファ乗算済みの BGRA8888）へ揃えます。

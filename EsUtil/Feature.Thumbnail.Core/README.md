@@ -50,7 +50,7 @@ var plan = presenter.ResolveDrawPlan(layout, index, text, selectedIndex, hovered
 
 ## 3. 含まれるもの
 
-**Core**: `ThumbnailLayout` / `ThumbnailLayoutResult` / `ThumbnailOptions` / `ThumbnailSelection` / `ThumbnailRange` / `ThumbnailMetrics`。
+**Core**: `ThumbnailLayout` / `ThumbnailLayoutResult` / `ThumbnailOptions` / `ThumbnailSelection` / `ThumbnailRange` / `ThumbnailMetrics` / `ThumbnailTextMeasure` / `ThumbnailLabelText` / `ThumbnailImageLoader` / `ThumbnailPriority` / `ThumbnailScheduler` / `ThumbnailPlaceholder`。
 
 **Presenter**: `ThumbnailPresenter` / `ThumbnailAppearance` / `ThumbnailDrawPlan` / `ThumbnailDrawLayer` / `ThumbnailHighlightKind` / `ThumbnailLabelPlan` / `IThumbnailShadowPlan` / `ThumbnailShadowPlan`。
 
