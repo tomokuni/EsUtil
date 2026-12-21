@@ -2,7 +2,7 @@ using EsUtil.Feature.Marquee;
 using EsUtil.Platform.Core.Geometry;
 using DrawingColor = System.Drawing.Color;
 
-namespace EsUtil.Feature.AreaSelector;
+namespace EsUtil.Feature.AreaSelector.Presenter.Label;
 
 /// <summary>複合コントロールが描く付加情報ラベル（操作ラベル・情報ラベル）の配置指示を解決する。</summary>
 /// <remarks>

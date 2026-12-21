@@ -9,7 +9,7 @@ namespace EsUtil.Ui.AvaloniaUI.ZoomView.Tests;
 /// <remarks>
 /// 実効ズーム率（<see cref="ZoomViewControl.ZoomPercent"/>）・<see cref="ZoomViewControl.ZoomFit"/>・
 /// <see cref="ZoomViewControl.IsFit"/>・setter の 0 拒否などの仕様を検証する。<br/>
-/// 計算の本体（<see cref="EsUtil.Feature.ZoomView.ZoomMath"/> / <see cref="EsUtil.Feature.ZoomView.ZoomTransition"/>）は純粋関数として別途テスト済みで、
+/// 計算の本体（<see cref="EsUtil.Feature.ZoomView.Core.Internal.ZoomMath"/> / <see cref="EsUtil.Feature.ZoomView.Core.Internal.ZoomTransition"/>）は純粋関数として別途テスト済みで、
 /// 本テストは ZoomViewControl への適用（実効ズーム率の導出・Fit 移行）を検証する。
 /// </remarks>
 [Collection("AvaloniaHeadless")]

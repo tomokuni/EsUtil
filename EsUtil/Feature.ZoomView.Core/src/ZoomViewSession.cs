@@ -1,5 +1,6 @@
 using EsUtil.Platform.Core.Common;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Feature.ZoomView.Core.Internal;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 

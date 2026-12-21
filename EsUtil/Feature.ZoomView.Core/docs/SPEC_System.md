@@ -81,10 +81,11 @@ EsUtil/Feature.ZoomView.Core/
 │   ├── ZoomViewSession.ScrollBar.cs
 │   ├── ZoomOptions.cs
 │   ├── ZoomViewAppearance.cs
-│   ├── ZoomTransition.cs（内部）
-│   ├── ZoomMath.cs（内部）
-│   ├── ZoomScrollBarGeometry.cs（内部）
-│   ├── ZoomAvailability.cs（内部）
+│   ├── Core/Internal/
+│   │   ├── ZoomTransition.cs
+│   │   ├── ZoomMath.cs
+│   │   ├── ZoomScrollBarGeometry.cs
+│   │   └── ZoomAvailability.cs
 │   ├── ZoomFeedback.cs
 │   ├── ZoomNotice.cs / ZoomNoticeKind.cs
 │   ├── ZoomState.cs

@@ -6,7 +6,7 @@ namespace EsUtil.Feature.AreaSelector.Core.Internal;
 /// <remarks>
 /// <b>本機能だけが使う破線の歩進（意図的な複製）</b>: 破線の刻み・端のクランプ・画素座標の丸めを本クラスが単一所有する。<br/>
 /// 選択矩形の破線オーバーレイの幾何（<see cref="AreaSelectorOutlineRasterizer"/>）が本クラスを使う。<br/>
-/// 画素座標の丸めは <see cref="RoundToPixel"/> が単一所有する（0.5 は切り上げ）。<br/>
+/// 画素座標の丸めは Platform.Core の <see cref="EsPointInt.FromEsPoint"/> が単一所有する（0.5 は切り上げ）。<br/>
 /// 呼び出しは 1 矩形あたり 4 辺であり毎フレームではないため、区間の通知にコールバックを使う。
 /// </remarks>
 internal static class AreaSelectorOutlineDashWalk
@@ -22,7 +22,8 @@ internal static class AreaSelectorOutlineDashWalk
     /// <summary>座標を四捨五入して整数へ直す。</summary>
     /// <param name="value">対象の座標。</param>
     /// <returns>四捨五入した値（0.5 は切り上げ）。</returns>
-    internal static int RoundToPixel(double value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
+    internal static int RoundToPixel(double value)
+        => EsPointInt.FromEsPoint(new EsPoint(value, 0)).X;
 
     /// <summary>1 辺を破線の区間へ分割して通知する。</summary>
     /// <param name="from">始点（画像ピクセル座標）。</param>

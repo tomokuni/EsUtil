@@ -83,8 +83,9 @@ EsUtil/Feature.AreaSelector.Core/
 │   ├── AreaSelectorLabelOptions.cs
 │   ├── AreaSelectorMode.cs
 │   ├── AreaSelectorChildValues.cs
-│   ├── AreaSelectorLabelRenderer.cs
-│   ├── MarqueeHostLabelRenderer.cs
+│   ├── Presenter/Label/
+│   │   ├── AreaSelectorLabelRenderer.cs
+│   │   └── MarqueeHostLabelRenderer.cs
 │   ├── Core/Internal/
 │   │   ├── AreaSelectorState.cs
 │   │   ├── AreaSelectorUsability.cs

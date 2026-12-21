@@ -705,7 +705,7 @@ public sealed partial class ZoomViewControl : Grid
         }
 
         _appliedBackground = color;
-        Background = new SolidColorBrush(Windows.UI.Color.FromArgb(color.A, color.R, color.G, color.B));
+        Background = SolidColorBrushCache.GetOrCreate(color);
     }
 
     /// <summary>オーバーレイ スクロールバーを描画リストへ追加する。</summary>

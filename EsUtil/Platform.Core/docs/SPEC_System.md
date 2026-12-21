@@ -109,7 +109,7 @@ graph LR
 | `EsUtil/Platform.Core/src/Caching/CapacityLimitedCache.cs` | 生成にコストがかかる値をキー単位で共有する容量制限付きのキャッシュ（4 つの UI 版とコントロールが使う。 **各コントロールの `Internal/` に複製を置かない**。 破棄できる値は容量超過・`Clear` で破棄する） |
 | `EsUtil/Platform.Core/src/Svg/SvgIconSource.cs` ほか `src/Svg/` | SVG アイコンの読み込み元（埋め込みリソース・フォルダー・テキスト）と解析（`XDocument`）、パス データの解析、図形の画素への展開 |
 | `EsUtil/Platform.Core/src/Imaging/EsImageFileExtensions.cs` | 一覧に並べる画像ファイルの拡張子の判定（保存できる形式より広い） |
-| `EsUtil/Platform.Core/src/Imaging/EsImageDrawMath.cs` | 画像の配置と切り出しの純粋計算（`ComputeDestination` / `ClipToImage` / `IsSameSize`） |
+| `EsUtil/Platform.Core/src/Imaging/EsImageDrawMath.cs` | 画像の配置と切り出しの純粋計算（`ComputeUniformScale` / `ComputeDestination` / `ClipToImage` / `IsSameSize`） |
 | `EsUtil/Platform.Core/src/Imaging/EsImageMagnifierSampler.cs` | 拡大画像（ルーペの 1 面）を最近傍で切り出す画素計算（`Sample`） |
 | `EsUtil/Platform.Core/src/Coord/ScrollMath.cs` | スクロール範囲・ビューポートサイズの純粋計算とホイール 1 段のスクロール量（`WheelScrollUnit`） |
 | `EsUtil/Platform.Core/src/Coord/DpiScaler.cs` | DIP 値を物理ピクセルへ変換する純粋計算（DPI 基準値・DPI → スケーリング・ポイント換算 `ToPoint`・描画面の実測からの係数解決 `ResolveClientScale` を含む） |

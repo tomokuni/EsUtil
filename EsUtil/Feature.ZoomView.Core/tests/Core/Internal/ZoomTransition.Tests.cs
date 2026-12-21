@@ -1,6 +1,7 @@
 using Xunit;
+using EsUtil.Feature.ZoomView.Core.Internal;
 
-namespace EsUtil.Feature.ZoomView.Tests;
+namespace EsUtil.Feature.ZoomView.Tests.Core.Internal;
 
 /// <summary>ZoomTransition の回帰テスト。</summary>
 /// <remarks>

@@ -1,4 +1,5 @@
 using Xunit;
+using EsUtil.Feature.ZoomView.Core.Internal;
 
 namespace EsUtil.Feature.ZoomView.Tests;
 

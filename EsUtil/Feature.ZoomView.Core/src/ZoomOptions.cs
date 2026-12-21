@@ -1,3 +1,5 @@
+using EsUtil.Feature.ZoomView.Core.Internal;
+
 namespace EsUtil.Feature.ZoomView;
 
 /// <summary>ズーム遷移の設定（不変値・検証付き）。</summary>

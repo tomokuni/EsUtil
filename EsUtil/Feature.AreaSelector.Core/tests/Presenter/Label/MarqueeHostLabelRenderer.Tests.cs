@@ -1,8 +1,9 @@
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Feature.AreaSelector.Presenter.Label;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
 
-namespace EsUtil.Feature.AreaSelector.Tests;
+namespace EsUtil.Feature.AreaSelector.Tests.Presenter.Label;
 
 /// <summary><see cref="MarqueeHostLabelRenderer"/> の単体テスト（体裁の適用 = 配置指示の解決）。</summary>
 /// <remarks>

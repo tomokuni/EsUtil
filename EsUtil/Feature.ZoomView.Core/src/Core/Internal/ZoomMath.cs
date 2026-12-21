@@ -1,7 +1,8 @@
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Imaging;
 
-namespace EsUtil.Feature.ZoomView;
+namespace EsUtil.Feature.ZoomView.Core.Internal;
 
 /// <summary>ズーム表示の幾何計算（純粋関数）。</summary>
 /// <remarks>
@@ -41,13 +42,7 @@ internal static class ZoomMath
     /// 画像サイズが 0 以下またはスケールが 0 以下の場合は 1 として扱う。
     /// </remarks>
     public static double FitScale(EsSize imageSize, EsSize viewportSize)
-    {
-        if (imageSize.Width <= 0 || imageSize.Height <= 0) return 1;
-        var scaleX = viewportSize.Width / imageSize.Width;
-        var scaleY = viewportSize.Height / imageSize.Height;
-        var scale = Math.Min(scaleX, scaleY);
-        return scale > 0 ? scale : 1;
-    }
+        => EsImageDrawMath.ComputeUniformScale(imageSize, viewportSize);
 
     /// <summary>Fit 表示時の実効倍率（%）をクランプなしで計算する。</summary>
     /// <param name="imageSize">元画像サイズ（ピクセル）。</param>

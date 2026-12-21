@@ -1,7 +1,7 @@
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 
-namespace EsUtil.Feature.ZoomView;
+namespace EsUtil.Feature.ZoomView.Core.Internal;
 
 /// <summary>ズームビューのオーバーレイスクロールバーの幾何計算を提供する静的クラス。</summary>
 /// <remarks>

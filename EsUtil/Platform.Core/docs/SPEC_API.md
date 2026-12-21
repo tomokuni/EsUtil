@@ -1355,6 +1355,8 @@ Windows の OCR（`Windows.Media.Ocr`）の実装です。 追加のモデル・
 
 | メンバー | シグネチャ | 説明 |
 | --- | --- | --- |
+| `ComputeUniformScale` | `static double ComputeUniformScale(double sourceWidth, double sourceHeight, double targetWidth, double targetHeight)` | 縦横比を保つ均一な描画スケール（幅・高さのスケールの小さい方）を返します。 無効な寸法では 1 を返します。 |
+| `ComputeUniformScale` | `static double ComputeUniformScale(EsSize sourceSize, EsSize targetSize)` | コアの寸法型を受け取る均一スケールの入口です。 |
 | `ComputeDestination` | `static EsRect ComputeDestination(int sourceWidth, int sourceHeight, int targetWidth, int targetHeight, EsImageDrawMode mode)` | 画像を対象の矩形へ配置する矩形（`Fill` は全面、`Uniform` は縦横比を保って中央寄せ） |
 | `ClipToImage` | `static (EsRectInt Crop, EsRect Draw) ClipToImage(EsSizeInt sourceSize, EsRectInt cropRect, EsRect drawRect)` | 切り出し矩形を画像の内側へ切り詰め、対応する描画先の矩形を求める（交差しない場合は切り出し矩形の幅が 0） |
 | `IsSameSize` | `static bool IsSameSize(EsSizeInt left, EsSizeInt right)` | 2 つの寸法の幅と高さが一致するかを判定する（表示用の射影が拡大元と一致するかの判定に使う） |

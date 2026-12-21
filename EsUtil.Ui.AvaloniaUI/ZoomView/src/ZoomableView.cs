@@ -6,7 +6,9 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Feature.ZoomView.Core.Internal;
 using EsUtil.Ui.AvaloniaUI.Interop;
+using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 
 namespace EsUtil.Ui.AvaloniaUI.ZoomView;
 
@@ -317,7 +319,7 @@ internal sealed class ZoomableView : Panel
     {
         var appearance = _session.Appearance;
         var thickness = appearance.HasScrollBarBorder ? appearance.ScrollBarBorderThickness : 0;
-        var brush = new SolidColorBrush(appearance.ScrollBarBorderColor.ToAvaloniaColor());
+        var brush = SolidColorBrushCache.GetOrCreate(appearance.ScrollBarBorderColor);
         ApplyScrollBarFrame(_verticalScrollBarFrame, _verticalScrollBar, thickness, brush);
         ApplyScrollBarFrame(_horizontalScrollBarFrame, _horizontalScrollBar, thickness, brush);
     }

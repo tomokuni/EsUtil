@@ -1,7 +1,8 @@
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Feature.ZoomView.Core.Internal;
 using Xunit;
 
-namespace EsUtil.Feature.ZoomView.Tests;
+namespace EsUtil.Feature.ZoomView.Tests.Core.Internal;
 
 /// <summary>ZoomMath（ズーム表示の幾何計算・純粋関数）の回帰テスト。</summary>
 /// <remarks>

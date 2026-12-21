@@ -1,4 +1,4 @@
-namespace EsUtil.Feature.ZoomView;
+namespace EsUtil.Feature.ZoomView.Core.Internal;
 
 /// <summary>ズーム遷移の計算ロジック（純粋関数）。</summary>
 /// <remarks>

@@ -1,9 +1,10 @@
 using EsUtil.Feature.Marquee;
+using EsUtil.Feature.AreaSelector.Presenter.Label;
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
 
-namespace EsUtil.Feature.AreaSelector.Tests;
+namespace EsUtil.Feature.AreaSelector.Tests.Presenter.Label;
 
 /// <summary><see cref="AreaSelectorLabelRenderer"/> の単体テスト（付加情報ラベルの配置指示の解決）。</summary>
 /// <remarks>

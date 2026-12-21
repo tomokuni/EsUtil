@@ -1,5 +1,6 @@
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Feature.ZoomView.Core.Internal;
 
 namespace EsUtil.Feature.ZoomView;
 

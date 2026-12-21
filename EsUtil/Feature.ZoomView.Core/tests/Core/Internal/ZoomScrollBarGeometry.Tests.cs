@@ -1,7 +1,8 @@
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Feature.ZoomView.Core.Internal;
 using Xunit;
 
-namespace EsUtil.Feature.ZoomView.Tests;
+namespace EsUtil.Feature.ZoomView.Tests.Core.Internal;
 
 /// <summary><see cref="ZoomScrollBarGeometry"/> の単体テスト（スクロールバーの配置計算）。</summary>
 /// <remarks>純粋計算のみのため、UI 初期化なしの <c>[Fact]</c> で並列検証できる。</remarks>
