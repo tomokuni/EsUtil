@@ -14,7 +14,7 @@
     <!-- 構成部品として内包する選択矩形・ルーペ・ズームビューと、その複合設定を参照する -->
     <ProjectReference Include="..\..\Feature.Marquee.Core\src\EsUtil.Feature.Marquee.Core.csproj" />
     <ProjectReference Include="..\..\Feature.Loupe.Core\src\EsUtil.Feature.Loupe.Core.csproj" />
-    <ProjectReference Include="..\..\Feature.SelectionOverlay.Core\src\EsUtil.Feature.SelectionOverlay.Core.csproj" />
+    <ProjectReference Include="..\..\Feature.AreaSelector.Core\src\EsUtil.Feature.AreaSelector.Core.csproj" />
     <ProjectReference Include="..\..\Feature.ZoomView.Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
   </ItemGroup>
 

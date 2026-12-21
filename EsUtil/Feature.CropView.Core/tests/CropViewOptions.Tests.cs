@@ -1,4 +1,4 @@
-using EsUtil.Feature.SelectionOverlay;
+using EsUtil.Feature.AreaSelector;
 using EsUtil.Feature.ZoomView;
 using Xunit;
 
@@ -13,7 +13,7 @@ public class CropViewOptionsTests
     {
         var options = CropViewOptions.Default;
 
-        Assert.Equal(SelectionOverlayOptions.Default, options.Overlay);
+        Assert.Equal(AreaSelectorOptions.Default, options.AreaSelector);
         Assert.Equal(ZoomOptions.Default, options.Zoom);
         Assert.True(options.IsSelectionEnabled);
         Assert.True(options.ShowLoupe);
@@ -28,18 +28,18 @@ public class CropViewOptionsTests
     [Fact]
     internal void 部分変更_with式は指定した項目だけを差し替える()
     {
-        var overlay = SelectionOverlayOptions.Default with { LoupeOffset = 32.0 };
+        var areaSelector = AreaSelectorOptions.Default with { LoupeOffset = 32.0 };
         var zoom = ZoomOptions.Default.With(maxZoom: 800);
 
         var changed = CropViewOptions.Default with
         {
-            Overlay = overlay,
+            AreaSelector = areaSelector,
             Zoom = zoom,
             IsSelectionEnabled = false,
             ShowLoupe = false,
         };
 
-        Assert.Equal(overlay, changed.Overlay);
+        Assert.Equal(areaSelector, changed.AreaSelector);
         Assert.Same(zoom, changed.Zoom);
         Assert.False(changed.IsSelectionEnabled);
         Assert.False(changed.ShowLoupe);

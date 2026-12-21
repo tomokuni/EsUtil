@@ -37,10 +37,10 @@
     <Project Path="Interop/src/EsUtil.Ui.WinForms.Interop.csproj" />
     <Project Path="Interop/tests/EsUtil.Ui.WinForms.Interop.Tests.csproj" />
   </Folder>
-  <Folder Name="/SelectionOverlay/">
-    <Project Path="SelectionOverlay/sample/EsUtil.Ui.WinForms.SelectionOverlay.Sample.csproj" />
-    <Project Path="SelectionOverlay/src/EsUtil.Ui.WinForms.SelectionOverlay.csproj" />
-    <Project Path="SelectionOverlay/tests/EsUtil.Ui.WinForms.SelectionOverlay.Tests.csproj" />
+  <Folder Name="/AreaSelector/">
+    <Project Path="AreaSelector/sample/EsUtil.Ui.WinForms.AreaSelector.Sample.csproj" />
+    <Project Path="AreaSelector/src/EsUtil.Ui.WinForms.AreaSelector.csproj" />
+    <Project Path="AreaSelector/tests/EsUtil.Ui.WinForms.AreaSelector.Tests.csproj" />
   </Folder>
   <Folder Name="/ZoomView/">
     <Project Path="ZoomView/sample/EsUtil.Ui.WinForms.ZoomView.Sample.csproj" />

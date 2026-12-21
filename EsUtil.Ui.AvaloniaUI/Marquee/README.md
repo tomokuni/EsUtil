@@ -105,7 +105,7 @@ using EsUtil.Platform.Core.Geometry;         // EsPoint / EsSize（コア提供�
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:marquee="clr-namespace:EsUtil.Ui.AvaloniaUI.Marquee;assembly=EsUtil.Ui.AvaloniaUI.Marquee">
     <Canvas>
-        <marquee:MarqueeControl x:Name="SelectionOverlay" />
+        <marquee:MarqueeControl x:Name="AreaSelector" />
     </Canvas>
 </Window>
 ```

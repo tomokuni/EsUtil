@@ -48,10 +48,10 @@
     <Project Path="Interop/src/EsUtil.Ui.MewUI.Interop.csproj" />
     <Project Path="Interop/tests/EsUtil.Ui.MewUI.Interop.Tests.csproj" />
   </Folder>
-  <Folder Name="/SelectionOverlay/">
-    <Project Path="SelectionOverlay/sample/EsUtil.Ui.MewUI.SelectionOverlay.Sample.csproj" />
-    <Project Path="SelectionOverlay/src/EsUtil.Ui.MewUI.SelectionOverlay.csproj" />
-    <Project Path="SelectionOverlay/tests/EsUtil.Ui.MewUI.SelectionOverlay.Tests.csproj" />
+  <Folder Name="/AreaSelector/">
+    <Project Path="AreaSelector/sample/EsUtil.Ui.MewUI.AreaSelector.Sample.csproj" />
+    <Project Path="AreaSelector/src/EsUtil.Ui.MewUI.AreaSelector.csproj" />
+    <Project Path="AreaSelector/tests/EsUtil.Ui.MewUI.AreaSelector.Tests.csproj" />
   </Folder>
   <Folder Name="/ZoomView/">
     <Project Path="ZoomView/sample/EsUtil.Ui.MewUI.ZoomView.Sample.csproj" />

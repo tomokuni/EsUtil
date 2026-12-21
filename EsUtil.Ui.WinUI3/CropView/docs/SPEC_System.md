@@ -19,7 +19,7 @@ EsUtil.Ui.WinUI3.CropView の構造・依存・例外処理の仕様です。 �
 
 | 項目 | 内容 |
 | --- | --- |
-| 目的 | WinUI 3 で画像の表示と領域選択（ズームビュー + 選択矩形 + ルーペ）を提供する |
+| 目的 | WinUI 3 で画像の表示と領域選択（ズームビュー + 領域選択コントロールの薄い複合）を提供する |
 | 提供形態 | クラスライブラリ（`EsUtil.Ui.WinUI3.CropView.dll`） |
 | 想定利用者 | 画像の表示・領域選択を組み込むホスト |
 | 再利用性 | 上位のアプリケーションへ依存しない |
@@ -42,24 +42,26 @@ EsUtil.Ui.WinUI3.CropView の構造・依存・例外処理の仕様です。 �
 flowchart TB
     UI["EsUtil.Ui.WinUI3.CropView"]
     CORE["EsUtil.Feature.CropView.Core"]
-    SO["EsUtil.Feature.SelectionOverlay.Core"]
+    SO["EsUtil.Feature.AreaSelector.Core"]
     ZOOMCORE["EsUtil.Feature.ZoomView.Core"]
     ZV["EsUtil.Ui.WinUI3.ZoomView"]
-    MQ["EsUtil.Ui.WinUI3.Marquee"]
-    LP["EsUtil.Ui.WinUI3.Loupe"]
+    AS["EsUtil.Ui.WinUI3.AreaSelector"]
+    PMC["EsUtil.Feature.Marquee.Core"]
+    PLC["EsUtil.Feature.Loupe.Core"]
     PC["EsUtil.Platform.Core"]
     UI --> CORE
     UI --> SO
     UI --> ZOOMCORE
     UI --> ZV
-    UI --> MQ
-    UI --> LP
+    UI --> AS
+    UI --> PMC
+    UI --> PLC
     UI --> PC
 ```
 
-- 判断・設定・状態は `EsUtil.Feature.CropView.Core` と `EsUtil.Feature.SelectionOverlay.Core` が単一所有します。
-- 本コントロールは設定とモードを内包する選択矩形とルーペへ分配し、ズームビューの表示変換から座標変換ポートを組み立てます。 選択矩形が受け取ったホイールは `ZoomWheelIntent` で解釈してズームビューへ転送します。
-- 破線は `SelectionOutlineRasterizer` の列挙結果を描画先へ追加します。 変換は `EsUtil.Ui.WinUI3.Interop` と `EsUtil.Platform.Core` のヘルパーを使います。
+- 判断・設定・状態は `EsUtil.Feature.CropView.Core` と `EsUtil.Feature.AreaSelector.Core` が単一所有します。
+- 本コントロールは設定（表示スイッチ）を内包する領域選択コントロールへ分配し、ズームビューの表示変換から座標変換ポートを組み立てます。 領域選択コントロールが受け取ったホイールは `ZoomWheelIntent` で解釈してズームビューへ転送します。
+- 描画（破線・ラベル・ルーペ）は `EsUtil.Ui.WinUI3.AreaSelector` が担います。 変換は `EsUtil.Ui.WinUI3.Interop` と `EsUtil.Platform.Core` のヘルパーを使います。
 
 ### 3.2 入力から描画まで
 
@@ -68,15 +70,13 @@ sequenceDiagram
     participant H as ホスト
     participant C as CropViewControl
     participant Z as ZoomViewControl
-    participant M as MarqueeControl
-    participant L as LoupeControl
-    H->>C: Mode / Options / Source
+    participant A as AreaSelectorControl
+    H->>C: Options / Source
     C->>Z: Source / ZoomOptions / ApplyConfig
-    C->>M: Options / Appearance / Visibility / IsHitTestVisible
-    C->>L: Options / PositionOffset / Visibility
+    C->>A: Options / Mode / Visibility / IsHitTestVisible / SetCoordTransform / SetLoupeSource
     Z-->>C: ViewportChanged
-    C->>M: InvalidateRender / RefreshPosition
-    M-->>C: SelectionChanged / LoupePositionMoved / ConfirmRequested / MouseWheel
+    C->>A: NotifyViewportChanged
+    A-->>C: ConfirmRequested / CancelRequested / LoupePositionMoved / LoupeRendered / Wheel
     C->>Z: ZoomByWheel / PanByWheel
     C-->>H: ConfirmRequested / CancelRequested / LoupePositionMoved / LoupeRendered
 ```
@@ -101,30 +101,29 @@ EsUtil.Ui.WinUI3/CropView/
 
 | コンポーネント | 内容 |
 | --- | --- |
-| `CropViewControl` | 公開コントロール。 内包コントロールの配線・設定の分配・通知の転送・描画 |
+| `CropViewControl` | 公開コントロール。 内包コントロールの配線・設定（表示スイッチ）の分配・通知の転送 |
 | `SelectionConfirmedEventArgs` | `ConfirmRequested` のイベント引数（選択矩形） |
 | `LoupePositionEventArgs` | `LoupePositionMoved` のイベント引数（ルーペ中心） |
-| `CropViewLogMessage`（内部） | 公開操作の例外のログ定義（接頭辞 `[CropView]`） |
-| `CropViewChildValues` / `CropViewState`（`EsUtil.Feature.CropView.Core`） | 設定とモードから導出する子コントロールへの値 |
-| `SelectionOverlayLabelRenderer` / `SelectionOutlineRasterizer`（`EsUtil.Feature.SelectionOverlay.Core`） | 付加情報ラベルの配置と破線の幾何 |
+| `CropViewLogMessage`（内部） | ログ定義（接頭辞 `[CropView]`） |
+| `CropViewChildValues` / `CropViewState`（`EsUtil.Feature.CropView.Core`） | 設定から導出する内包する領域選択コントロールへの値 |
+| `AreaSelectorControl`（`EsUtil.Ui.WinUI3.AreaSelector`） | 内包する領域選択コントロール（選択矩形・ルーペ・ラベル・破線の描画） |
 
 ## 5. 依存関係
 
-- `EsUtil.Feature.CropView.Core`（設定・状態・子コントロールへの値）
-- `EsUtil.Feature.SelectionOverlay.Core`（選択矩形・ルーペの複合設定・ラベル・破線の幾何）
+- `EsUtil.Feature.CropView.Core`（設定・状態・内包する領域選択コントロールへの値）
+- `EsUtil.Feature.AreaSelector.Core`（選択矩形・ルーペの複合設定・ラベル・破線の幾何）
 - `EsUtil.Feature.Marquee.Core`（選択矩形の設定・外観・描画計画）
 - `EsUtil.Feature.Loupe.Core`（ルーペの設定・外観・描画計画）
 - `EsUtil.Feature.ZoomView.Core`（ズームの状態・遷移・外観）
 - `EsUtil.Platform.Core`（`EsPoint` / `EsRect` / `EsSize` と `ICoordTransform` / `ICursorService` / `EsReadOnlyBitmap`）
 - `EsUtil.Ui.WinUI3.Interop`（画像・色・幾何の変換と計測）
-- `EsUtil.Ui.WinUI3.Marquee`（内包する選択矩形コントロール）
-- `EsUtil.Ui.WinUI3.Loupe`（内包するルーペ コントロール）
+- `EsUtil.Ui.WinUI3.AreaSelector`（内包する領域選択コントロール）
 - `EsUtil.Ui.WinUI3.ZoomView`（内包するズームビュー コントロール）
 - 許可範囲の規則は [`.github/依存関係.md`](../../../.github/依存関係.md) を参照してください。
 
 ## 6. 例外処理ポリシー
 
-- 公開操作（`SetLoupePosition` / `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel` / `FocusMarquee` / `RequestRedraw`）の例外は `EsErrors.IsRecoverable` の `when` フィルターで捕捉し、`LogOperationError` で記録して再スローします。
+- 公開操作は内包する領域選択コントロールへ委譲するため、例外の捕捉と記録は領域選択コントロールが担います。
 - 内包コントロールへの読み取り・設定は例外にせず、既定値（空の矩形・可否 false）で返します。
 - 共通方針は [`.github/例外処理規約.md`](../../../.github/例外処理規約.md) を参照してください。
 
@@ -132,13 +131,13 @@ EsUtil.Ui.WinUI3/CropView/
 
 | 定義 | 出力 |
 | --- | --- |
-| `EsUtil.Feature.CropView.Core` の `CropViewLogMessage`（内部） | モード変更（Debug） |
-| 本プロジェクトの `CropViewLogMessage`（内部） | 公開操作の例外（Error） |
+| `EsUtil.Feature.CropView.Core` の `CropViewLogMessage`（内部） | 接頭辞の定義（既定 `[CropView]`） |
+| 本プロジェクトの `CropViewLogMessage`（内部） | ログ定義（接頭辞 `[CropView]`） |
 
 接頭辞は `LogPrefix` で両方へ適用します（既定 `[CropView]`）。
 
 ## 8. テスト方針
 
-- コアの設定・状態・子コントロールへの値の解決は `EsUtil.Feature.CropView.Core` のテストが検証します。
+- コアの設定・状態・内包する領域選択コントロールへの値の解決は `EsUtil.Feature.CropView.Core` のテストが検証します。
 - 本プロジェクトのテストが UI 層の責務（設定の分配・状態の同期・イベントの転送・描画・ログ）を検証します。
 - 手動確認は [`uitests/SPEC_ManualTest.md`](../uitests/SPEC_ManualTest.md) を持ちます。

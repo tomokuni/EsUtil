@@ -1,7 +1,7 @@
 using System.Globalization;
 using EsUtil.Feature.Marquee;
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Feature.SelectionOverlay;
+using EsUtil.Feature.AreaSelector;
 using EsUtil.Ui.WinForms.CropView.Sample.Imaging;
 using EsUtil.Ui.WinForms.SampleKit;
 using Microsoft.Extensions.Logging;
@@ -60,18 +60,16 @@ internal static class MainForm
             => view.Options = change(view.Options);
 
         var properties = Column(
-            SampleSettings.Choice("動作モード", ["Crop", "AreaSelect", "None"], (int)CropViewMode.Crop, index =>
-                view.Mode = (CropViewMode)index),
             SampleSettings.Check("選択矩形を使う", true, value => view.IsSelectionEnabled = value),
             SampleSettings.Check("ルーペを表示", true, value => view.ShowLoupe = value),
-            SampleSettings.Slider("ルーペのオフセット", SelectionOverlayOptions.Default.LoupeOffset, 0, 64, 4, true, value =>
-                ApplyOptions(options => options with { Overlay = options.Overlay with { LoupeOffset = value } })),
+            SampleSettings.Slider("ルーペのオフセット", AreaSelectorOptions.Default.LoupeOffset, 0, 64, 4, true, value =>
+                ApplyOptions(options => options with { AreaSelector = options.AreaSelector with { LoupeOffset = value } })),
             SampleSettings.Check("暗転マスクを表示", MarqueeAppearance.Default.ShowOuterMask, value =>
                 view.MarqueeAppearance = view.MarqueeAppearance with { ShowOuterMask = value }),
-            SampleSettings.Check("操作ラベルを表示", SelectionOverlayLabelOptions.Default.ShowOperationLabel, value =>
-                ApplyOptions(options => options with { Overlay = options.Overlay with { Labels = options.Overlay.Labels with { ShowOperationLabel = value } } })),
-            SampleSettings.Check("情報ラベルを表示", SelectionOverlayLabelOptions.Default.ShowInfoLabel, value =>
-                ApplyOptions(options => options with { Overlay = options.Overlay with { Labels = options.Overlay.Labels with { ShowInfoLabel = value } } })),
+            SampleSettings.Check("操作ラベルを表示", AreaSelectorLabelOptions.Default.ShowOperationLabel, value =>
+                ApplyOptions(options => options with { AreaSelector = options.AreaSelector with { Labels = options.AreaSelector.Labels with { ShowOperationLabel = value } } })),
+            SampleSettings.Check("情報ラベルを表示", AreaSelectorLabelOptions.Default.ShowInfoLabel, value =>
+                ApplyOptions(options => options with { AreaSelector = options.AreaSelector with { Labels = options.AreaSelector.Labels with { ShowInfoLabel = value } } })),
             SampleSettings.Check("スクロールバーを表示", true, value =>
                 view.ZoomAppearance = view.ZoomAppearance with { ShowScrollBars = value }),
             SampleSettings.Check("中央寄せ", true, value => view.IsCenterAlign = value),

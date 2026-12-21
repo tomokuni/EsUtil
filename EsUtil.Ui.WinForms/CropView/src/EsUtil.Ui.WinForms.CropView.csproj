@@ -6,7 +6,7 @@
     <RootNamespace>EsUtil.Ui.WinForms.CropView</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Description>画像の表示と領域選択（ズームビュー + 選択矩形 + ルーペ）を組み合わせる WinForms 版の複合コントロール。</Description>
+    <Description>画像の表示と領域選択（ズームビュー + 領域選択コントロール）を組み合わせる WinForms 版の複合コントロール。</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -15,14 +15,13 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\EsUtil\Feature.CropView.Core\src\EsUtil.Feature.CropView.Core.csproj" />
-    <ProjectReference Include="..\..\..\EsUtil\Feature.SelectionOverlay.Core\src\EsUtil.Feature.SelectionOverlay.Core.csproj" />
+    <ProjectReference Include="..\..\..\EsUtil\Feature.AreaSelector.Core\src\EsUtil.Feature.AreaSelector.Core.csproj" />
     <ProjectReference Include="..\..\..\EsUtil\Feature.Marquee.Core\src\EsUtil.Feature.Marquee.Core.csproj" />
     <ProjectReference Include="..\..\..\EsUtil\Feature.Loupe.Core\src\EsUtil.Feature.Loupe.Core.csproj" />
     <ProjectReference Include="..\..\..\EsUtil\Feature.ZoomView.Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
     <ProjectReference Include="..\..\..\EsUtil\Platform.Core\src\EsUtil.Platform.Core.csproj" />
     <ProjectReference Include="..\..\Interop\src\EsUtil.Ui.WinForms.Interop.csproj" />
-    <ProjectReference Include="..\..\Marquee\src\EsUtil.Ui.WinForms.Marquee.csproj" />
-    <ProjectReference Include="..\..\Loupe\src\EsUtil.Ui.WinForms.Loupe.csproj" />
+    <ProjectReference Include="..\..\AreaSelector\src\EsUtil.Ui.WinForms.AreaSelector.csproj" />
     <ProjectReference Include="..\..\ZoomView\src\EsUtil.Ui.WinForms.ZoomView.csproj" />
   </ItemGroup>
 

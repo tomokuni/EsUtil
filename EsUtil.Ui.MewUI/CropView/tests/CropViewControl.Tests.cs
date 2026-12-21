@@ -30,36 +30,17 @@ public class CropViewControlTests
     }
 
     [Fact]
-    internal void 既定値_Cropモードと既定設定で開始する()
+    internal void 既定値_選択とルーペを有効にして開始する()
     {
         var control = new CropViewControl();
 
-        Assert.Equal(CropViewMode.Crop, control.Mode);
         Assert.Equal(CropViewOptions.Default, control.Options);
-        Assert.True(control.Marquee.IsVisible);
-        Assert.True(control.Marquee.IsHitTestVisible);
-    }
-
-    [Fact]
-    internal void Mode_選択矩形とルーペの表示可否を切り替える()
-    {
-        using var source = CreateSource();
-        var control = CreateLaidOut(source);
-        control.SetLoupeSource(source);
-        control.SetLoupePosition(new EsPoint(10, 10));
-        Assert.True(control.Loupe.IsVisible);
-
-        control.Mode = CropViewMode.None;
-
-        Assert.False(control.Marquee.IsVisible);
-        Assert.False(control.Marquee.IsHitTestVisible);
-        Assert.False(control.Loupe.IsVisible);
-
-        control.Mode = CropViewMode.AreaSelect;
-
-        Assert.True(control.Marquee.IsVisible);
-        Assert.True(control.Marquee.IsHitTestVisible);
-        Assert.True(control.Loupe.IsVisible);
+        Assert.True(control.IsSelectionEnabled);
+        Assert.True(control.ShowLoupe);
+        Assert.True(control.AreaSelector.IsVisible);
+        Assert.True(control.AreaSelector.IsHitTestVisible);
+        Assert.Same(control.AreaSelector.Marquee, control.Marquee);
+        Assert.Same(control.AreaSelector.Loupe, control.Loupe);
     }
 
     [Fact]
@@ -69,12 +50,19 @@ public class CropViewControlTests
         var control = CreateLaidOut(source);
         control.SetLoupeSource(source);
         control.SetLoupePosition(new EsPoint(10, 10));
+        Assert.True(control.Loupe.IsVisible);
 
         control.IsSelectionEnabled = false;
 
-        Assert.False(control.Marquee.IsVisible);
-        Assert.False(control.Marquee.IsHitTestVisible);
+        Assert.False(control.AreaSelector.IsVisible);
+        Assert.False(control.AreaSelector.IsHitTestVisible);
         Assert.False(control.Loupe.IsVisible);
+
+        control.IsSelectionEnabled = true;
+
+        Assert.True(control.AreaSelector.IsVisible);
+        Assert.True(control.AreaSelector.IsHitTestVisible);
+        Assert.True(control.Loupe.IsVisible);
     }
 
     [Fact]
@@ -87,6 +75,7 @@ public class CropViewControlTests
 
         control.ShowLoupe = false;
 
+        Assert.True(control.AreaSelector.IsVisible);
         Assert.True(control.Marquee.IsVisible);
         Assert.False(control.Loupe.IsVisible);
     }

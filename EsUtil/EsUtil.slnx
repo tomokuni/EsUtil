@@ -55,9 +55,9 @@
     <Project Path="Feature.ZenHan.Core/src/EsUtil.Feature.ZenHan.Core.csproj" />
     <Project Path="Feature.ZenHan.Core/tests/EsUtil.Feature.ZenHan.Core.Tests.csproj" />
   </Folder>
-  <Folder Name="/Feature.SelectionOverlay.Core/">
-    <Project Path="Feature.SelectionOverlay.Core/src/EsUtil.Feature.SelectionOverlay.Core.csproj" />
-    <Project Path="Feature.SelectionOverlay.Core/tests/EsUtil.Feature.SelectionOverlay.Core.Tests.csproj" />
+  <Folder Name="/Feature.AreaSelector.Core/">
+    <Project Path="Feature.AreaSelector.Core/src/EsUtil.Feature.AreaSelector.Core.csproj" />
+    <Project Path="Feature.AreaSelector.Core/tests/EsUtil.Feature.AreaSelector.Core.Tests.csproj" />
   </Folder>
   <Folder Name="/Feature.ZoomView.Core/">
     <Project Path="Feature.ZoomView.Core/src/EsUtil.Feature.ZoomView.Core.csproj" />

@@ -101,7 +101,7 @@ using EsUtil.Platform.Core.Geometry;   // EsPoint / EsSize
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:marquee="clr-namespace:EsUtil.Ui.AvaloniaUI.Marquee;assembly=EsUtil.Ui.AvaloniaUI.Marquee">
     <Canvas>
-        <marquee:MarqueeControl x:Name="SelectionOverlay" />
+        <marquee:MarqueeControl x:Name="AreaSelector" />
     </Canvas>
 </Window>
 ```

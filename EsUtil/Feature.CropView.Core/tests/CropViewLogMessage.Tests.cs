@@ -1,42 +1,37 @@
 using EsUtil.Feature.CropView.Logging;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace EsUtil.Feature.CropView.Tests;
 
-/// <summary><see cref="CropViewLogMessage"/> の LoggerMessage 生成コード（IsEnabled 両パス）を検証するテスト。</summary>
+/// <summary><see cref="CropViewLogMessage"/> の接頭辞の既定値と設定を検証するテスト。</summary>
 public class CropViewLogMessageTests
 {
-    /// <summary>実ロガー設定時にモードの変更が出力されることを検証する。</summary>
+    /// <summary>既定の接頭辞が CropView の接頭辞であることを検証する。</summary>
     [Fact]
-    internal void 実ロガー設定時にモード変更を記録する()
+    internal void 既定値_接頭辞はCropView()
     {
-        var logger = new RecordingLogger();
-
-        logger.LogModeChanged(nameof(CropViewMode.AreaSelect));
-
-        Assert.Equal("[CropView] Mode: AreaSelect", Assert.Single(logger.Messages));
-        Assert.Equal([LogLevel.Debug], logger.Levels);
+        try
+        {
+            CropViewLogMessage.SetPrefix(null);
+            Assert.Equal("[CropView]", CropViewLogMessage.DefaultPrefix);
+            Assert.Equal(CropViewLogMessage.DefaultPrefix, CropViewLogMessage.Prefix);
+        }
+        finally
+        {
+            CropViewLogMessage.SetPrefix(null);
+        }
     }
 
-    /// <summary>無効ロガーでも安全に実行されることを検証する。</summary>
-    [Fact]
-    internal void 無効ロガーでも安全に実行される()
-        => NullLogger.Instance.LogModeChanged(nameof(CropViewMode.None));
-
-    /// <summary>接頭辞を設定すると出力の先頭が変わり、null で既定値へ戻ることを検証する。</summary>
+    /// <summary>接頭辞を設定すると出力の先頭が変わり、null または空白で既定値へ戻ることを検証する。</summary>
     [Fact]
     internal void 接頭辞を設定できる()
     {
-        var logger = new RecordingLogger();
         try
         {
             CropViewLogMessage.SetPrefix("[Custom]");
-            logger.LogModeChanged(nameof(CropViewMode.Crop));
-            Assert.Equal("[Custom] Mode: Crop", Assert.Single(logger.Messages));
+            Assert.Equal("[Custom]", CropViewLogMessage.Prefix);
 
-            CropViewLogMessage.SetPrefix(null);
+            CropViewLogMessage.SetPrefix("   ");
             Assert.Equal(CropViewLogMessage.DefaultPrefix, CropViewLogMessage.Prefix);
         }
         finally

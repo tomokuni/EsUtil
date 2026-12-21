@@ -31,14 +31,13 @@
 
 ## 1. 概要
 
-MewUI 用の複合コントロール（ズームビュー + 選択矩形 + ルーペ）です。 下から `ZoomViewControl`（画像の表示・ズーム・パン）→ `MarqueeControl`（選択矩形）→ `LoupeControl`（拡大鏡）の順に重ね、内包コントロールの生成・座標変換・イベント購読・状態同期を 1 箇所に集約します。 判断と設定は `EsUtil.Feature.CropView.Core` が単一所有し、本コントロールは入力の受付・効果の適用・通知の転送・描画だけを担います。 スクリーン選択・ウィンドウ選択は含みません（`Crop` / `AreaSelect` / 画像表示のみの `None` に限定します）。
+MewUI 用の複合コントロール（ズームビュー + 領域選択コントロールの薄い複合）です。 下から `ZoomViewControl`（画像の表示・ズーム・パン）→ `AreaSelectorControl`（選択矩形・暗転マスク・ルーペ・ラベル・破線）の順に重ね、座標変換・イベント・ホイール転送の結線だけを 1 箇所に集約します。 描画と設定の解決は領域選択コントロールが単一所有します。 上位のスクリーン選択・ウィンドウ選択は含みません（`IsSelectionEnabled` を false にすると画像表示のみのズームビューとして動きます）。
 
 ## 2. 機能一覧
 
 - 画像の表示・Fit 表示・段階ズーム・Ctrl+ホイールのズーム・ドラッグ／ホイールのパン（内包するズームビュー）
-- ドラッグによる選択矩形の作成・移動・リサイズ（内包する選択矩形）
-- ポインター位置の拡大（内包するルーペ）と、ルーペ画像上の選択矩形の破線（2 色）
-- 動作モードの切替（`Crop` / `AreaSelect` / `None`）
+- ドラッグによる選択矩形の作成・移動・リサイズ（内包する領域選択コントロールの選択矩形）
+- ポインター位置の拡大と、ルーペ画像上の選択矩形の破線（2 色）（内包する領域選択コントロール）
 - 選択矩形を使うかどうか（`IsSelectionEnabled`）とルーペを表示するかどうか（`ShowLoupe`）の切替
 - 選択矩形を使わない間は画像表示のみ（ズームビュー）として動作し、ポインター・ホイールをズームビューが直接受け取る
 - ズームビューの表示変換から組み立てた座標変換の自動設定（ホストの座標変換ポート設定は不要）
@@ -78,7 +77,7 @@ using EsUtil.Ui.MewUI.CropView;
 
 var view = new CropViewControl
 {
-    Mode = CropViewMode.Crop,
+
     Logger = logger,
     LogPrefix = "[CropView]",
     Source = source,
@@ -114,17 +113,16 @@ view.ZoomFit();
 ## 8. カスタマイズ
 
 - **設定**: `Options` へ `CropViewOptions` を設定します（`with` 式で部分変更できます）。
-- **表示スイッチ**: `Mode` / `IsSelectionEnabled` / `ShowLoupe` で選択矩形とルーペの表示を切り替えます。
+- **表示スイッチ**: `IsSelectionEnabled` / `ShowLoupe` で選択矩形とルーペの表示を切り替えます。
 - **外観**: `MarqueeAppearance` / `LoupeAppearance` / `ZoomAppearance` を設定します。
-- **付加情報ラベル**: `OperationTextProvider` と `InfoTextProvider` に文言を与えます（表示可否は `Options.Overlay.Labels`）。
-- **内包コントロール**: `ZoomView` / `Marquee` / `Loupe` を直接参照できます。
+- **付加情報ラベル**: `OperationTextProvider` と `InfoTextProvider` に文言を与えます（表示可否は `Options.AreaSelector.Labels`）。
+- **内包コントロール**: `ZoomView` / `AreaSelector` / `Marquee` / `Loupe` を直接参照できます。
 - **ログ**: `Logger` と `LogPrefix` を設定します。
 
 ## 9. ログ
 
 | レベル | 出力例 |
 | --- | --- |
-| Debug | `[CropView] Mode: AreaSelect`（モード変更） |
 | Error | `[CropView] <操作> で例外が発生`（公開操作の例外） |
 
 出力先とレベルの制御はホストが所有します。

@@ -50,11 +50,11 @@
     <Project Path="Interop/tests/EsUtil.Ui.AvaloniaUI.Interop.Tests.csproj" />
     <Project Path="Interop/uitests/EsUtil.Ui.AvaloniaUI.Interop.UiTests.csproj" />
   </Folder>
-  <Folder Name="/SelectionOverlay/">
-    <Project Path="SelectionOverlay/sample/EsUtil.Ui.AvaloniaUI.SelectionOverlay.Sample.csproj" />
-    <Project Path="SelectionOverlay/src/EsUtil.Ui.AvaloniaUI.SelectionOverlay.csproj" />
-    <Project Path="SelectionOverlay/tests/EsUtil.Ui.AvaloniaUI.SelectionOverlay.Tests.csproj" />
-    <Project Path="SelectionOverlay/uitests/EsUtil.Ui.AvaloniaUI.SelectionOverlay.UiTests.csproj" />
+  <Folder Name="/AreaSelector/">
+    <Project Path="AreaSelector/sample/EsUtil.Ui.AvaloniaUI.AreaSelector.Sample.csproj" />
+    <Project Path="AreaSelector/src/EsUtil.Ui.AvaloniaUI.AreaSelector.csproj" />
+    <Project Path="AreaSelector/tests/EsUtil.Ui.AvaloniaUI.AreaSelector.Tests.csproj" />
+    <Project Path="AreaSelector/uitests/EsUtil.Ui.AvaloniaUI.AreaSelector.UiTests.csproj" />
   </Folder>
   <Folder Name="/ZoomView/">
     <Project Path="ZoomView/sample/EsUtil.Ui.AvaloniaUI.ZoomView.Sample.csproj" />

@@ -37,21 +37,22 @@ EsUtil.Ui.MewUI.CropView の公開 API です。
 
 | メンバー | 内容 |
 | --- | --- |
-| `CropViewControl()` | 内包するズームビュー・選択矩形・ルーペを生成して配線します。 |
+| `CropViewControl()` | 内包するズームビューと領域選択コントロールを生成して配線します。 |
 | `CropViewOptions Options { get; set; }` | 複合コントロールの設定です（既定 `CropViewOptions.Default`）。 同じ値の再設定は何もしません。 |
-| `CropViewMode Mode { get; set; }` | 動作モードです（既定 `Crop`）。 `None` は画像表示のみ（ズームビュー）として動作します。 |
+
 | `bool IsSelectionEnabled { get; set; }` | 選択矩形を使うかどうかです（`Options.IsSelectionEnabled` の読み書き）。 |
 | `bool ShowLoupe { get; set; }` | ルーペを表示するかどうかです（`Options.ShowLoupe` の読み書き）。 |
 | `ZoomViewControl ZoomView { get; }` | 内包するズームビューコントロールです。 |
-| `MarqueeControl Marquee { get; }` | 内包する選択矩形コントロールです。 |
-| `LoupeControl Loupe { get; }` | 内包するルーペコントロールです。 |
+| `AreaSelectorControl AreaSelector { get; }` | 内包する領域選択コントロールです。 |
+| `MarqueeControl Marquee { get; }` | 内包する選択矩形コントロールです（領域選択コントロールの `Marquee`）。 |
+| `LoupeControl Loupe { get; }` | 内包するルーペコントロールです（領域選択コントロールの `Loupe`）。 |
 | `bool HasSelection { get; }` | 選択矩形があるかどうかです。 |
 | `EsRect SelectionSourceRect { get; }` | 現在の選択矩形（対象座標）です。 |
 | `EsReadOnlyBitmap? Source { get; set; }` | 表示する画像です（設定するとルーペの拡大元にも設定）。 null を設定すると選択とルーペを解除します。 |
 | `ZoomViewAppearance ZoomAppearance { get; set; }` | ズームビューの外観です。 |
 | `bool IsCenterAlign { get; set; }` / `double ZoomPercent { get; set; }` | 中央寄せと実効ズーム率（%）です。 |
 | `bool IsFit { get; }` / `bool CanZoomIn { get; }` / `bool CanZoomOut { get; }` | Fit 状態とズーム可否です。 |
-| `MarqueeAppearance MarqueeAppearance { get; set; }` | 選択矩形の外観です。 モードから導出する表示可否は上書きされます。 |
+| `MarqueeAppearance MarqueeAppearance { get; set; }` | 選択矩形の外観です。 選択可否から導出する表示可否は上書きされます。 |
 | `LoupeAppearance LoupeAppearance { get; set; }` | ルーペの外観です。 |
 | `EsPoint? LoupeCenterPoint { get; }` | ルーペ中心（対象座標）です。 未設定時は null です。 |
 | `Func<string?>? OperationTextProvider { get; set; }` | 操作ラベルの文言を与える関数です。 |
@@ -93,7 +94,6 @@ EsUtil.Ui.MewUI.CropView の公開 API です。
 | 型 | 内容 |
 | --- | --- |
 | `CropViewLogMessage`（内部） | 公開操作の例外のログ定義（接頭辞 `[CropView]`）です。 |
-| `CropViewOutlineRenderer`（内部） | ルーペ画像上の選択矩形の破線を描く補助です（WinForms は `CropViewGraphicsRenderer`）。 |
 
 ## 4. 使用例
 
@@ -103,7 +103,7 @@ using EsUtil.Ui.MewUI.CropView;
 
 var control = new CropViewControl
 {
-    Mode = CropViewMode.Crop,
+
     Options = CropViewOptions.Default with { ShowLoupe = true },
     Source = source,
 };
@@ -116,4 +116,4 @@ control.ZoomFit();
 - **画像はホストが所有します**。 コントロールは画像を破棄しません。
 - **スクリーン選択・ウィンドウ選択は対象外です**。 上位の複合コントロールが本コントロールを組み合わせます。
 - **選択の確定後の処理はホストが行います**。 確定・キャンセルはイベントで通知します。
-- **ルーペ画像上の破線は自動で描画します**。 破線の色は `Options.Overlay.SelectionRectColorA` / `SelectionRectColorB` で変更できます。
+- **ルーペ画像上の破線は自動で描画します**。 破線の色は `Options.AreaSelector.SelectionRectColorA` / `SelectionRectColorB` で変更できます。

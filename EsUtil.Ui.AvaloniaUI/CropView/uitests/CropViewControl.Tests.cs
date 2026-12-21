@@ -29,34 +29,18 @@ public class CropViewControlTests
     }
 
     [Fact]
-    internal void コンストラクタ_子コントロールが3つ配置される()
+    internal void コンストラクタ_子コントロールが2つ配置される()
     {
         var control = new CropViewControl();
 
-        Assert.Equal(3, control.Children.Count);
+        Assert.Equal(2, control.Children.Count);
         Assert.Same(control.ZoomView, control.Children[0]);
-        Assert.Same(control.Marquee, control.Children[1]);
-        Assert.Same(control.Loupe, control.Children[2]);
-        Assert.Equal(CropViewMode.Crop, control.Mode);
+        Assert.Same(control.AreaSelector, control.Children[1]);
+        Assert.Same(control.AreaSelector.Marquee, control.Marquee);
+        Assert.Same(control.AreaSelector.Loupe, control.Loupe);
+        Assert.True(control.IsSelectionEnabled);
+        Assert.True(control.ShowLoupe);
         Assert.Equal(CropViewOptions.Default, control.Options);
-    }
-
-    [Theory]
-    [InlineData(CropViewMode.Crop, true, true)]
-    [InlineData(CropViewMode.AreaSelect, true, true)]
-    [InlineData(CropViewMode.None, false, false)]
-    internal void モード_選択矩形とルーペの表示可否を切り替える(CropViewMode mode, bool expectedSelection, bool expectedLoupe)
-    {
-        using var adapter = CreateAdapter();
-        var control = CreateLaidOut(adapter);
-        control.SetLoupeSource(adapter.GetEsBitmap(), adapter);
-        control.SetLoupePosition(new Point(10, 10));
-
-        control.Mode = mode;
-
-        Assert.Equal(expectedSelection, control.Marquee.IsVisible);
-        Assert.Equal(expectedSelection, control.Marquee.IsHitTestVisible);
-        Assert.Equal(expectedLoupe, control.Loupe.IsVisible);
     }
 
     [Fact]
@@ -69,13 +53,14 @@ public class CropViewControlTests
 
         control.IsSelectionEnabled = false;
 
-        Assert.False(control.Marquee.IsVisible);
-        Assert.False(control.Marquee.IsHitTestVisible);
+        Assert.False(control.AreaSelector.IsVisible);
+        Assert.False(control.AreaSelector.IsHitTestVisible);
         Assert.False(control.Loupe.IsVisible);
 
         control.IsSelectionEnabled = true;
 
-        Assert.True(control.Marquee.IsVisible);
+        Assert.True(control.AreaSelector.IsVisible);
+        Assert.True(control.AreaSelector.IsHitTestVisible);
         Assert.True(control.Loupe.IsVisible);
     }
 
@@ -89,6 +74,7 @@ public class CropViewControlTests
 
         control.ShowLoupe = false;
 
+        Assert.True(control.AreaSelector.IsVisible);
         Assert.True(control.Marquee.IsVisible);
         Assert.False(control.Loupe.IsVisible);
     }
@@ -213,6 +199,7 @@ public class CropViewControlTests
         var control = CreateLaidOut();
         control.LogPrefix = "[Custom]";
         Assert.Equal("[Custom]", control.LogPrefix);
+        Assert.Equal("[Custom]", control.AreaSelector.LogPrefix);
         control.LogPrefix = null;
         Assert.Null(control.LogPrefix);
     }

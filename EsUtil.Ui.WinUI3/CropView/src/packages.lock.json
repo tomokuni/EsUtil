@@ -166,12 +166,21 @@
         "resolved": "9.0.0",
         "contentHash": "hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A=="
       },
-      "esutil.feature.cropview.core": {
+      "esutil.feature.areaselector.core": {
         "type": "Project",
         "dependencies": {
           "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
           "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
-          "EsUtil.Feature.SelectionOverlay.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
+        }
+      },
+      "esutil.feature.cropview.core": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
           "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
           "EsUtil.Platform.Core": "[0.15.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
@@ -191,15 +200,6 @@
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
-      "esutil.feature.selectionoverlay.core": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )",
-          "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
-        }
-      },
       "esutil.feature.zoomview.core": {
         "type": "Project",
         "dependencies": {
@@ -209,6 +209,21 @@
       },
       "esutil.platform.core": {
         "type": "Project"
+      },
+      "esutil.ui.winui3.areaselector": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.15.0, )",
+          "EsUtil.Ui.WinUI3.Loupe": "[0.15.0, )",
+          "EsUtil.Ui.WinUI3.Marquee": "[0.15.0, )",
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )",
+          "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
+          "Microsoft.WindowsAppSDK": "[2.0.1, )"
+        }
       },
       "esutil.ui.winui3.interop": {
         "type": "Project",
