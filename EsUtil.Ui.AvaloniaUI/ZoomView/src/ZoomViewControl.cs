@@ -273,6 +273,12 @@ public sealed class ZoomViewControl : Panel
     public Point DisplayedSourceToClient(Point contentPos)
         => Session.DisplayedSourceToClient(contentPos.ToEsPoint()).ToAvaloniaPoint();
 
+    /// <summary>ズーム遷移の設定を適用する（複合コントロールから設定を分配するための内部入口）。</summary>
+    /// <param name="config">新しいズーム遷移の設定。</param>
+    /// <remarks>公開プロパティは持たない（設定は生成時に渡す。 複合コントロールの設定変更からも反映できるよう内部入口だけを持つ）。</remarks>
+    internal void ApplyConfig(ZoomOptions config)
+        => _zoomableView.ApplyFeedback(Session.ApplyConfig(config));
+
     /// <summary>内部ビューポートが所有するセッションを取得する。</summary>
     /// <value>ズームの状態・判断・計算を単一所有するセッション。</value>
     private ZoomViewSession Session => _zoomableView.Session;

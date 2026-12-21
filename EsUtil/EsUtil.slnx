@@ -63,4 +63,8 @@
     <Project Path="Feature.ZoomView.Core/src/EsUtil.Feature.ZoomView.Core.csproj" />
     <Project Path="Feature.ZoomView.Core/tests/EsUtil.Feature.ZoomView.Core.Tests.csproj" />
   </Folder>
+  <Folder Name="/Feature.CropView.Core/">
+    <Project Path="Feature.CropView.Core/src/EsUtil.Feature.CropView.Core.csproj" />
+    <Project Path="Feature.CropView.Core/tests/EsUtil.Feature.CropView.Core.Tests.csproj" />
+  </Folder>
 </Solution>

@@ -25,6 +25,18 @@
     <!-- 内部手順（モードから導出する状態・選択の可否・破線の幾何・ログ定義）は、UI 実装（描画の補助）と
          単体テストだけに公開する。 -->
     <InternalsVisibleTo Include="EsUtil.Feature.SelectionOverlay.Core.Tests" />
+    <!-- 構成部品として参照する CropView（コアと 4 UI）と、その単体テストへも公開する。 -->
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.Core" />
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.Core.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.CropView" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.CropView" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinForms.CropView" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.CropView" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.CropView.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.CropView.UiTests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.CropView.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinForms.CropView.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.CropView.Tests" />
     <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.SelectionOverlay" />
     <InternalsVisibleTo Include="EsUtil.Ui.MewUI.SelectionOverlay" />
     <InternalsVisibleTo Include="EsUtil.Ui.WinForms.SelectionOverlay" />

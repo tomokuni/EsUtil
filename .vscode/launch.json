@@ -437,6 +437,50 @@
             "preLaunchTask": "ビルド（WinForms / SelectionOverlay）",
             "program": "${workspaceFolder}/EsUtil.Ui.WinForms/SelectionOverlay/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.SelectionOverlay.Sample.exe",
             "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/SelectionOverlay/sample"
+        },
+        {
+            "name": "AvaloniaUI / CropView",
+            "presentation": { "group": "AvaloniaUI", "order": 10 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（AvaloniaUI / CropView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/CropView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.CropView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/CropView/sample"
+        },
+        {
+            "name": "MewUI / CropView",
+            "presentation": { "group": "MewUI", "order": 10 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（MewUI / CropView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/CropView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.CropView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/CropView/sample"
+        },
+        {
+            "name": "WinUI3 / CropView",
+            "presentation": { "group": "WinUI3", "order": 10 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinUI3 / CropView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/CropView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.CropView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/CropView/sample"
+        },
+        {
+            "name": "WinForms / CropView",
+            "presentation": { "group": "WinForms", "order": 10 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinForms / CropView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/CropView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.CropView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/CropView/sample"
         }
     ]
 }

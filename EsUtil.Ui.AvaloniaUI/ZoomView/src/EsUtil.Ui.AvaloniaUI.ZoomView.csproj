@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.ZoomView.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.CropView" />
     <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.ZoomView.UiTests" />
   </ItemGroup>
 

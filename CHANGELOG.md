@@ -19,6 +19,7 @@
 
 ### 追加
 
+- **画像表示と領域選択の複合コントロール（CropView）を追加しました**。 `EsUtil.Feature.CropView.Core`（設定・モードから導出する状態・子コントロールへの値の解決）と、4 UI の `EsUtil.Ui.<UI>.CropView`（`CropViewControl`）です。 ズームビュー・選択矩形・ルーペを 1 つにまとめ、選択矩形とルーペを使うモード（`Crop` / `AreaSelect`）と画像表示のみのモード（`None`）、選択矩形を使うかどうか（`IsSelectionEnabled`）・ルーペを表示するかどうか（`ShowLoupe`）を切り替えられます。 座標変換はズームビューの表示変換から自動で組み立てます。
 - **ズーム・パン可能な画像表示ビューポートの機能（`ZoomView`）を追加しました**。 `EsUtil.Feature.ZoomView.Core`（状態管理・段階ズームとホイール ズーム・パン・スクロールバーの幾何・外観）と、4 UI の `EsUtil.Ui.<UI>.ZoomView`（`ZoomViewControl`）です。 画像の Fit 表示・⊖⊕ の段階ズーム・Ctrl+ホイールのズーム・ドラッグ／ホイールのパン・オーバーレイ スクロールバーを提供し、実効ズーム率と可否を `ZoomChanged` で通知します。
 - **領域選択の複合コントロール（選択矩形 + 暗転マスク + ルーペ）を追加しました**。 `EsUtil.Feature.SelectionOverlay.Core`（設定・モードから導出する状態・ルーペ画像上の選択矩形の破線の幾何・付加情報ラベルの配置）と、4 UI の `EsUtil.Ui.<UI>.SelectionOverlay`（`SelectionOverlayControl`）です。 選択矩形のドラッグ選択・ポインター位置の拡大（ルーペ）・選択範囲のルーペ画像への破線描画・暗転マスク・ハイライト・モード切替・操作／情報ラベルを提供します。
 - **モード設定に従う全角・半角・かな変換エンジンを `EsUtil.Feature.ZenHan.Core` に追加しました**。 `ZenHanConversionOptions`（カテゴリ別の変換方向と置換ルール）、`ZenHanConversionEngine`（正規化・変換ペアの適用・連続スペースの整形・置換ルールの適用）、変換モードの列挙型（`ZenHanConversionMode` / `ZenHanKanaConversionMode` / `ZenHanPunctuationMode` / `ZenHanYenConversionMode` / `ZenHanSpecialConversionMode`）、`ZenHanReplacementRule` です。 アプリの設定モデルから変換方向を写して使えます。

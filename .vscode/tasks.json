@@ -347,6 +347,34 @@
       "command": "dotnet test --solution EsUtil/EsUtil.slnx -c Debug --no-build --filter-class \"${input:testFilter}\"",
       "group": "test",
       "problemMatcher": []
+    },
+    {
+      "label": "ビルド（AvaloniaUI / CropView）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.AvaloniaUI/CropView/sample/EsUtil.Ui.AvaloniaUI.CropView.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（MewUI / CropView）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.MewUI/CropView/sample/EsUtil.Ui.MewUI.CropView.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（WinUI3 / CropView）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.WinUI3/CropView/sample/EsUtil.Ui.WinUI3.CropView.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "ビルド（WinForms / CropView）",
+      "detail": "サンプルの起動構成（launch.json）の preLaunchTask。 変更のあったプロジェクトだけを増分ビルドする",
+      "type": "shell",
+      "command": "dotnet build EsUtil.Ui.WinForms/CropView/sample/EsUtil.Ui.WinForms.CropView.Sample.csproj --nologo -nodeReuse:false",
+      "problemMatcher": "$msCompile"
     }
   ],
   "inputs": [

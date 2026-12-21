@@ -47,4 +47,9 @@
     <Project Path="ZoomView/src/EsUtil.Ui.WinForms.ZoomView.csproj" />
     <Project Path="ZoomView/tests/EsUtil.Ui.WinForms.ZoomView.Tests.csproj" />
   </Folder>
+  <Folder Name="/CropView/">
+    <Project Path="CropView/sample/EsUtil.Ui.WinForms.CropView.Sample.csproj" />
+    <Project Path="CropView/src/EsUtil.Ui.WinForms.CropView.csproj" />
+    <Project Path="CropView/tests/EsUtil.Ui.WinForms.CropView.Tests.csproj" />
+  </Folder>
 </Solution>

@@ -62,4 +62,10 @@
     <Project Path="ZoomView/tests/EsUtil.Ui.AvaloniaUI.ZoomView.Tests.csproj" />
     <Project Path="ZoomView/uitests/EsUtil.Ui.AvaloniaUI.ZoomView.UiTests.csproj" />
   </Folder>
+  <Folder Name="/CropView/">
+    <Project Path="CropView/sample/EsUtil.Ui.AvaloniaUI.CropView.Sample.csproj" />
+    <Project Path="CropView/src/EsUtil.Ui.AvaloniaUI.CropView.csproj" />
+    <Project Path="CropView/tests/EsUtil.Ui.AvaloniaUI.CropView.Tests.csproj" />
+    <Project Path="CropView/uitests/EsUtil.Ui.AvaloniaUI.CropView.UiTests.csproj" />
+  </Folder>
 </Solution>

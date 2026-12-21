@@ -101,6 +101,11 @@ public sealed partial class ZoomViewControl : Grid
     /// <value>セッション。 ホストは本プロパティを使わず、コントロールの公開 API を使用する。</value>
     internal ZoomViewSession Session => _session;
 
+    /// <summary>ズーム遷移の設定を適用する（複合コントロールから設定を分配するための内部入口）。</summary>
+    /// <param name="config">新しいズーム遷移の設定。</param>
+    /// <remarks>設定は生成時に渡す。 複合コントロールの設定変更からも反映できるよう内部入口だけを持つ。</remarks>
+    internal void ApplyConfig(ZoomOptions config) => Apply(_session.ApplyConfig(config));
+
     /// <summary>画像の周囲へ付ける影を設定する。</summary>
     /// <param name="blurRadius">ぼかしの半径（DIP）。</param>
     /// <param name="argb">影の色（<c>0xAARRGGBB</c>）。</param>

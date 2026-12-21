@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="EsUtil.Ui.MewUI.ZoomView.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.CropView" />
   </ItemGroup>
 
   <ItemGroup>

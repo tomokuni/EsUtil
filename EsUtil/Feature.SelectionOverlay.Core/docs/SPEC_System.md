@@ -129,7 +129,7 @@ EsUtil/Feature.SelectionOverlay.Core/
 ## 7. 可視性ポリシー
 
 - 公開面（設定・列挙型・子コントロールへの値・ラベルの配置）は `public` です。
-- 内部手順（`SelectionOverlayState` / `SelectionUsability` / `SelectionOutlineRasterizer` / `SelectionOutlineDashWalk` / `SelectionOverlayCursorService` / `SelectionOverlayLogMessage`）は `internal` です。 UI 実装（4 UI）とテストへ `InternalsVisibleTo` で公開します。
+- 内部手順（`SelectionOverlayState` / `SelectionUsability` / `SelectionOutlineRasterizer` / `SelectionOutlineDashWalk` / `SelectionOverlayCursorService` / `SelectionOverlayLogMessage`）は `internal` です。 UI 実装（4 UI）・CropView の実装と Core・テストへ `InternalsVisibleTo` で公開します。
 
 ## 8. テスト方針
 
