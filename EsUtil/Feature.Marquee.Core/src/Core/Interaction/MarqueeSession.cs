@@ -461,10 +461,12 @@ internal sealed class MarqueeSession
 
     /// <summary>選択状態と nudge 状態を初期化する。</summary>
     /// <returns>UI 層が適用する効果（再描画。 nudge 中だった場合はカーソルの再表示）。</returns>
+    /// <remarks>空矩形の SelectionChanged を通知し、ホストが選択解除とルーペの破線の消去を同期できるようにする。</remarks>
     internal MarqueeFeedback Reset()
     {
         var feedback = WithNudgeEnded(new MarqueeFeedback { ShouldRedraw = true });
         _state.Reset();
+        NotifyState(MarqueeNoticeKind.SelectionChanged);
         return feedback;
     }
 

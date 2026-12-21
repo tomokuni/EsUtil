@@ -166,6 +166,7 @@ public sealed class AreaSelectorControl : Panel
     /// （ホストがプロバイダで与える）。<br/>
     /// - Select: 選択矩形とルーペ（Options.ShowLoupe が true のとき）を表示し、選択矩形が入力を受け取る。<br/>
     /// - Highlight: 選択矩形 / ルーペを無効にし、入力を受け取らない（ハイライト表示のみ）。
+    /// Highlight へ切り替えたときは既存の選択矩形をクリアする。
     /// </remarks>
     public AreaSelectorMode Mode
     {
@@ -175,6 +176,10 @@ public sealed class AreaSelectorControl : Panel
             if (_mode == value) return;
             _mode = value;
             ApplyOptions();
+            if (!AreaSelectorState.Resolve(_mode, _options).UsesSelection)
+            {
+                ClearSelection();
+            }
             Logger.LogModeChanged(value.ToString());
         }
     }
@@ -244,11 +249,13 @@ public sealed class AreaSelectorControl : Panel
     /// <remarks>
     /// MarqueeControl.SetSelection へ委譲する。 SelectionChanged が発火し、ルーペ画像上の破線も追従する。<br/>
     /// マウス操作による選択（Marquee 自身が状態を管理）とは独立した、外部からの復元用 API。<br/>
-    /// 選択として成立するかどうかの判定はコアの <c>AreaSelectorUsability</c> が単一所有する。
+    /// 選択として成立するかどうかの判定はコアの <c>AreaSelectorUsability</c> が単一所有する。<br/>
+    /// Highlight モードでは選択を設定せず、現在の選択状態をクリアする。
     /// </remarks>
     public void SetSelection(Rect rect)
     {
-        if (AreaSelectorUsability.IsUsable(rect.Width, rect.Height))
+        var state = AreaSelectorState.Resolve(_mode, _options);
+        if (state.UsesSelection && AreaSelectorUsability.IsUsable(rect.Width, rect.Height))
         {
             _marquee.SetSelection(rect.ToEsRect());
         }
@@ -259,12 +266,14 @@ public sealed class AreaSelectorControl : Panel
     }
 
     /// <summary>選択状態をクリアして全面暗転（注目なし）に戻す。</summary>
-    /// <remarks>セッションの選択状態と nudge をまとめて初期化する（状態の初期化はセッションが単一所有する）。</remarks>
+    /// <remarks>セッションの選択状態と nudge をまとめて初期化し、選択矩形とルーペの破線を再描画する（空矩形の通知も行う）。</remarks>
     public void ClearSelection()
     {
         try
         {
             _marquee.ClearSelection();
+            _marquee.InvalidateRender();
+            _loupe.InvalidateRender();
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {

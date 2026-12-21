@@ -72,7 +72,7 @@
 | `HandlePointerPressed(EsPoint, int)` / `HandlePointerMoved(EsPoint)` / `HandlePointerReleased(EsPoint)` | method | ポインター入力の通知（対象座標） |
 | `TryHandleKeyDown(EsKey, EsPoint?)` | method | キー入力の通知。 処理済みの真偽を返す（`Escape` / `Enter`（`Return` 含む）/ 矢印キー） |
 | `EndNudge()` | method | nudge の終了（フォーカス喪失で使用） |
-| `SetSelection(EsRect)` / `ClearSelection()` | method | 選択の復元・対話状態の初期化 |
+| `SetSelection(EsRect)` / `ClearSelection()` | method | 選択の復元・対話状態の初期化。 `ClearSelection()` は空矩形の `SelectionChanged` と再描画を通知する |
 | `RequestConfirm()` / `RequestCancel()` | method | 確定/キャンセルの要求（キー・ダブルクリックと同一経路） |
 | `CreateRequest(EsSize)` | method | 幾何 1 フレーム分の入力（`MarqueeRenderRequest`）の生成（設定・状態と、描画時に決まる値） |
 | `ResolveGeometry(MarqueeRenderRequest)` | method | 1 フレーム分の幾何（`MarqueeGeometry`）の解決 |

@@ -634,7 +634,7 @@ public sealed partial class MarqueeControl : Panel
     }
 
     /// <summary>選択状態と nudge 状態を初期化する。</summary>
-    /// <remarks>状態の初期化はコア（ファサード）が担う（再描画される）。</remarks>
+    /// <remarks>状態の初期化はコア（ファサード）が担う。空矩形の <see cref="SelectionChanged"/> と再描画を通知する。</remarks>
     public void ClearSelection()
     {
         try

@@ -76,7 +76,7 @@
 | --- | --- |
 | `SetCoordTransform(ICoordTransform?)` | 対象 ↔ ローカル DIP の座標変換ポートを設定します。 `null` は等価変換（1 対象ピクセル = 1 DIP・無制限）です。 変換関数は呼び出しごとに評価されるため、ズーム・スクロールの変化を反映できます |
 | `SetSelection(EsRect)` | 選択矩形を外部状態から復元します。 境界が有効な場合は境界内へクリップしてから設定し、`SelectionChanged` を発火します |
-| `ClearSelection()` | 選択状態と nudge 状態を初期化します。 nudge 中だった場合はカーソルを再表示します |
+| `ClearSelection()` | 選択状態と nudge 状態を初期化します。 nudge 中だった場合はカーソルを再表示し、空矩形の `SelectionChanged` と再描画を通知します |
 | `RequestConfirm()` | 確定要求を処理します（Enter キーと同じ条件。 ドラッグ中は無視し、選択確定後のみ `ConfirmRequested` を発火します） |
 | `RequestCancel()` | キャンセル要求を処理します（Escape キーと同じ条件。 選択を破棄してから `CancelRequested` を発火します） |
 | `TryGetCurrentLoupePosition(out EsPoint)` | 追従位置（ルーペ中心。 対象座標）を実カーソルから取り直します。 追従していない場合（ドラッグ中・nudge 中）とポインターがコントロールの外にある場合は `false` を返します |

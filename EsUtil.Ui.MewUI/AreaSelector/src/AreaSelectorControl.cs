@@ -152,6 +152,7 @@ public sealed class AreaSelectorControl : Panel
     /// <remarks>
     /// - Select: 選択矩形とルーペ（Options.ShowLoupe が true のとき）を表示し、選択矩形が入力を受け取る。<br/>
     /// - Highlight: 選択矩形とルーペを無効にし、入力を受け取らない（ハイライト表示のみ）。
+    /// Highlight へ切り替えたときは既存の選択矩形をクリアする。
     /// </remarks>
     public AreaSelectorMode Mode
     {
@@ -165,6 +166,10 @@ public sealed class AreaSelectorControl : Panel
 
             _mode = value;
             ApplyOptions();
+            if (!AreaSelectorState.Resolve(_mode, _options).UsesSelection)
+            {
+                ClearSelection();
+            }
             Logger.LogModeChanged(value.ToString());
         }
     }
@@ -396,12 +401,14 @@ public sealed class AreaSelectorControl : Panel
     /// <remarks>
     /// ドラッグ選択コントロールへ委譲する（状態の更新と通知はセッションが担う）。<br/>
     /// 選択として成立するかどうかの判定はコアの <c>AreaSelectorUsability</c> が単一所有する。<br/>
-    /// 破線（ルーペ画像上の選択枠）は選択変更の通知を受けてルーペが再描画する。
+    /// 破線（ルーペ画像上の選択枠）は選択変更の通知を受けてルーペが再描画する。<br/>
+    /// Highlight モードでは選択を設定せず、現在の選択状態をクリアする。
     /// </remarks>
     public void SetSelection(EsRect rect)
     {
-        // 選択として成立しないサイズは選択なしとして扱う（判断はコアが単一所有する）
-        if (AreaSelectorUsability.IsUsable(rect.Width, rect.Height))
+        var state = AreaSelectorState.Resolve(_mode, _options);
+        // 選択を使うモードかつ成立するサイズだけ設定する（判断はコアが単一所有する）
+        if (state.UsesSelection && AreaSelectorUsability.IsUsable(rect.Width, rect.Height))
         {
             _marquee.SetSelection(rect);
         }
@@ -412,12 +419,14 @@ public sealed class AreaSelectorControl : Panel
     }
 
     /// <summary>選択状態をクリアして全面暗転（注目なし）に戻す。</summary>
-    /// <remarks>セッションの選択状態と nudge をまとめて初期化する（状態の初期化はセッションが単一所有する）。</remarks>
+    /// <remarks>セッションの選択状態と nudge をまとめて初期化し、選択矩形とルーペの破線を再描画する（空矩形の通知も行う）。</remarks>
     public void ClearSelection()
     {
         try
         {
             _marquee.ClearSelection();
+            _marquee.InvalidateRender();
+            _loupe.InvalidateRender();
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {

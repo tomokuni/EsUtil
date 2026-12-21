@@ -550,9 +550,10 @@ public class MarqueeSessionTests
     [Fact]
     internal void Reset_全状態を初期化する()
     {
-        var session = CreateSession(out _);
+        var session = CreateSession(out var notices);
         session.Press(new EsPoint(10, 10), clickCount: 1);
         session.Move(new EsPoint(80, 80));
+        notices.Clear();
 
         var feedback = session.Reset();
 
@@ -560,6 +561,8 @@ public class MarqueeSessionTests
         Assert.False(session.IsDragging);
         Assert.False(session.IsNudgeActive);
         Assert.True(feedback.ShouldRedraw);
+        Assert.Equal([MarqueeNoticeKind.SelectionChanged], Kinds(notices));
+        Assert.Equal(default, notices[0].Snapshot.SelectionSourceRect);
     }
 
     [Fact]

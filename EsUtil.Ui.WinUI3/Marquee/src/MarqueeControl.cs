@@ -427,7 +427,7 @@ public sealed partial class MarqueeControl : Canvas
     }
 
     /// <summary>選択状態と nudge 状態を初期化する。</summary>
-    /// <remarks>nudge 中だった場合はカーソルを再表示する（非表示残留の防止。 状態の初期化はコアが担う）。</remarks>
+    /// <remarks>nudge 中だった場合はカーソルを再表示する（非表示残留の防止。 状態の初期化はコアが担う。空矩形の <see cref="SelectionChanged"/> と再描画を通知する）。</remarks>
     public void ClearSelection()
     {
         try

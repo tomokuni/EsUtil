@@ -84,6 +84,34 @@ public sealed class AreaSelectorControlTests
         Assert.False(control.HasSelection);
     }
 
+    /// <summary>ハイライト モードへ切り替えると既存の選択矩形をクリアすることを検証する。</summary>
+    [Fact]
+    internal void モード_Highlightへ切り替えると選択をクリアする()
+    {
+        using var control = new AreaSelectorControl();
+        control.SetSelection(new EsRect(10, 20, 30, 40));
+
+        control.Mode = AreaSelectorMode.Highlight;
+
+        Assert.False(control.HasSelection);
+        Assert.Equal(default, control.SelectionSourceRect);
+    }
+
+    /// <summary>ハイライト モードでは選択矩形を設定しないことを検証する。</summary>
+    [Fact]
+    internal void SetSelection_Highlightモードでは選択を設定しない()
+    {
+        using var control = new AreaSelectorControl
+        {
+            Mode = AreaSelectorMode.Highlight
+        };
+
+        control.SetSelection(new EsRect(10, 20, 30, 40));
+
+        Assert.False(control.HasSelection);
+        Assert.Equal(default, control.SelectionSourceRect);
+    }
+
     /// <summary>選択のクリアが選択状態を初期化することを検証する。</summary>
     [Fact]
     internal void ClearSelection_選択を消す()

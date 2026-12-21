@@ -96,7 +96,7 @@ Avalonia 版と同一の挙動になります。
 | --- | --- | --- |
 | `SetCoordTransform(ICoordTransform?)` | - | 対象 ↔ ローカル DIP の変換ポートを設定する。 null の場合は等価変換（1 対象ピクセル = 1 DIP・境界なし） |
 | `SetSelection(EsRect)` | - | 選択矩形を外部状態から復元する。 `Options.ClampToSourceBounds` が有効な場合は境界内へクリップしてから設定する |
-| `ClearSelection()` | - | 選択状態と nudge 状態を初期化する（nudge 中だった場合はカーソルを再表示する） |
+| `ClearSelection()` | - | 選択状態と nudge 状態を初期化する（nudge 中だった場合はカーソルを再表示し、空矩形の `SelectionChanged` と再描画を通知する） |
 | `RequestConfirm()` | - | 確定要求を処理する（Enter と同じ条件）。 ドラッグ中・未選択では何もしない |
 | `RequestCancel()` | - | キャンセル要求を処理する（Escape と同じ条件）。 選択を破棄した後にイベントを発火する |
 | `InvalidateRender()` | - | 表示（パン・ズーム・表示サイズ）の変化へ追従する（再描画と配置の再評価。 選択の状態は変更しない） |

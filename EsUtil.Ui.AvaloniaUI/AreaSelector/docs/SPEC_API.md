@@ -39,7 +39,7 @@ EsUtil.Ui.AvaloniaUI.AreaSelector の公開 API です。
 | --- | --- |
 | `AreaSelectorControl()` | 内包する選択矩形とルーペを生成して配線します。 |
 | `AreaSelectorOptions Options { get; set; }` | 複合コントロールの設定です（既定 `AreaSelectorOptions.Default`）。 `ShowLoupe` で `Select` のときのルーペの表示可否を切り替えます。 同じ値の再設定は何もしません。 |
-| `AreaSelectorMode Mode { get; set; }` | 動作モードです（既定 `Select`）。 `Select` はドラッグ選択 + ルーペ（`ShowLoupe` が true のとき）、`Highlight` は既定領域のハイライト表示のみです。 |
+| `AreaSelectorMode Mode { get; set; }` | 動作モードです（既定 `Select`）。 `Select` はドラッグ選択 + ルーペ（`ShowLoupe` が true のとき）、`Highlight` は既定領域のハイライト表示のみです。 `Highlight` へ切り替えると既存の選択矩形をクリアします。 |
 | `bool HasSelection { get; }` | 選択矩形があるかどうかです。 |
 | `Avalonia.Rect SelectionSourceRect { get; }` | 現在の選択矩形（対象座標）です。 |
 | `Avalonia.Rect? HighlightSourceRect { get; set; }` | ハイライト矩形（対象座標）です。 null は表示しないことを意味します。 |
@@ -62,7 +62,7 @@ EsUtil.Ui.AvaloniaUI.AreaSelector の公開 API です。
 | `void SetLoupePosition(Avalonia.Point sourcePos)` | ルーペの中心位置（対象座標）を設定して表示を開始します。 |
 | `void SetLoupeSource(EsReadOnlyBitmap? source, IImage? display = null)` | 拡大元画像と表示用の射影（Avalonia の `IImage`）を設定します。 |
 | `void ClearLoupe()` | ルーペを非表示にして拡大元画像と中心を解放します。 |
-| `void SetSelection(Avalonia.Rect rect)` | 選択矩形をプログラム的に設定します（成立しない寸法は選択解除）。 |
+| `void SetSelection(Avalonia.Rect rect)` | 選択矩形をプログラム的に設定します（成立しない寸法は選択解除）。 `Highlight` モードでは選択を設定せず、現在の選択状態をクリアします。 |
 | `void ClearSelection()` | 選択状態をクリアします。 |
 | `void RequestConfirm()` / `void RequestCancel()` | 確定・キャンセルを要求します（Enter / Escape 相当）。 |
 | `void FocusMarquee()` | 選択矩形コントロールへフォーカスを設定します。 |

@@ -294,7 +294,7 @@ marquee.Appearance = MarqueeAppearance.Default with { BorderColor = Colors.White
 | メソッド | 説明 |
 | --- | --- |
 | `SetSelection(EsRect)` | 選択矩形を対象座標で復元する（`SelectionChanged` で通知。 `Options.ClampToSourceBounds` 有効時は境界内へクリップ） |
-| `ClearSelection()` | 選択状態と nudge 状態を初期化する |
+| `ClearSelection()` | 選択状態と nudge 状態を初期化し、空矩形の `SelectionChanged` と再描画を通知する |
 | `SetCoordTransform(ICoordTransform?)` | 対象↔DIP 座標変換ポートを設定する（null = 等価変換） |
 | `InvalidateRender()` | 表示（パン・ズーム・表示サイズ）の変化へ追従する（再描画とルーペ位置の再計算を要求。 選択の状態は変更しない） |
 | `InvalidateRender()` | 描画内容の再解決と、図形・ラベルの再描画を要求する（**描画に関わる変更の唯一の入口**。 図形は子の描画層が描くため、親の無効化だけでは更新されない） |
