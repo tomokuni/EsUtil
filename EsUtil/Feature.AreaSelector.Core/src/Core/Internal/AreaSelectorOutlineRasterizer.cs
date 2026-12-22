@@ -81,7 +81,7 @@ internal static class AreaSelectorOutlineRasterizer
     /// <b>絞り込みをコアが単一所有する</b>: 破線は 1 ピクセル刻みで列挙されるため、選択矩形が大きいと<br/>
     /// 1 フレームで数千個になる。 ルーペの外は見えないため、可視域との交差と面の外の除外を行ってから返す<br/>
     /// （各 UI が同じ絞り込みを書き写すと、UI によって重さと破線の端が変わる）。<br/>
-    /// 倍率が <see cref="MinimumScale"/> 未満の場合は空を返す（<see cref="EnumerateDashes"/> が単一所有する判断）。
+    /// 倍率が <see cref="MinimumScale"/> 未満の場合は空を返す（既定の破線列挙が単一所有する判断）。
     /// </remarks>
     public static IReadOnlyList<Dash> EnumerateVisibleDashes(
         EsRect selectionSourceRect, EsPoint captureTopLeft, double scale, int pixelSize)
@@ -96,7 +96,6 @@ internal static class AreaSelectorOutlineRasterizer
         {
             return [];
         }
-
         var visible = new List<Dash>(8);
         foreach (var dash in EnumerateDashes(selectionSourceRect.Intersect(visibleSource), captureTopLeft, scale, pixelSize))
         {
@@ -111,6 +110,83 @@ internal static class AreaSelectorOutlineRasterizer
         }
 
         return visible;
+    }
+
+    /// <summary>ルーペに写る破線を呼び出し側が保持する一覧へ再利用して列挙する。</summary>
+    /// <param name="selectionSourceRect">選択矩形（対象座標系）。</param>
+    /// <param name="captureTopLeft">ルーペの切り出し領域の左上（対象座標系）。</param>
+    /// <param name="scale">対象座標 → ルーペ画像ピクセル座標の変換係数。</param>
+    /// <param name="pixelSize">ルーペ画像の一辺のサイズ（ピクセル）。</param>
+    /// <param name="destination">再利用する一覧。 メソッド実行前に内容をクリアする。</param>
+    internal static void EnumerateVisibleDashes(
+        EsRect selectionSourceRect,
+        EsPoint captureTopLeft,
+        double scale,
+        int pixelSize,
+        List<Dash> destination)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        destination.Clear();
+
+        if (scale <= 0 || pixelSize <= 0)
+        {
+            return;
+        }
+
+        var visibleSource = new EsRect(captureTopLeft.X, captureTopLeft.Y, pixelSize / scale, pixelSize / scale);
+        if (!selectionSourceRect.Intersects(visibleSource))
+        {
+            return;
+        }
+
+        var clipped = selectionSourceRect.Intersect(visibleSource);
+        EnumerateDashes(clipped, captureTopLeft, scale, pixelSize, destination);
+
+        for (var i = destination.Count - 1; i >= 0; i--)
+        {
+            var dash = destination[i];
+            if (dash.Bounds.X + dash.Bounds.Width <= 0
+                || dash.Bounds.Y + dash.Bounds.Height <= 0
+                || dash.Bounds.X >= pixelSize
+                || dash.Bounds.Y >= pixelSize)
+            {
+                destination.RemoveAt(i);
+            }
+        }
+    }
+
+    /// <summary>破線を呼び出し側が保持する一覧へ再利用して列挙する。</summary>
+    private static void EnumerateDashes(
+        EsRect selectionSourceRect,
+        EsPoint captureTopLeft,
+        double scale,
+        int pixelSize,
+        List<Dash> destination)
+    {
+        if (scale < MinimumScale)
+        {
+            return;
+        }
+
+        double x = (selectionSourceRect.X - captureTopLeft.X) * scale;
+        double y = (selectionSourceRect.Y - captureTopLeft.Y) * scale;
+        double coveredWidth = PixelCount(selectionSourceRect.Width, selectionSourceRect.Interval) * scale;
+        double coveredHeight = PixelCount(selectionSourceRect.Height, selectionSourceRect.Interval) * scale;
+
+        double left = x - 1;
+        double top = y - 1;
+        double right = x + coveredWidth;
+        double bottom = y + coveredHeight;
+
+        if (right < 0 || bottom < 0 || left > pixelSize || top > pixelSize)
+        {
+            return;
+        }
+
+        AppendEdge(destination, new EsPoint(left, top), new EsPoint(right, top));
+        AppendEdge(destination, new EsPoint(left, bottom), new EsPoint(right, bottom));
+        AppendEdge(destination, new EsPoint(left, top), new EsPoint(left, bottom));
+        AppendEdge(destination, new EsPoint(right, top), new EsPoint(right, bottom));
     }
 
     /// <summary>矩形の幅が覆う画素数を取得する。</summary>

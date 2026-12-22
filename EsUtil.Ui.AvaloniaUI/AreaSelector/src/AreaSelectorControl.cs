@@ -74,6 +74,9 @@ public sealed class AreaSelectorControl : Panel
     /// <summary>ルーペコントロール（外観・表示状態の真のソース）。</summary>
     private readonly LoupeControl _loupe = new() { ZIndex = 70, IsHitTestVisible = false };
 
+    /// <summary>ルーペへ描く選択矩形破線の再利用キャッシュ。</summary>
+    private readonly AreaSelectorOutlineCache _outlineCache = new();
+
     /// <summary>設定（選択矩形・暗転マスク・ルーペ・選択矩形破線の外観）。</summary>
     private AreaSelectorOptions _options = AreaSelectorOptions.Default;
 
@@ -273,8 +276,6 @@ public sealed class AreaSelectorControl : Panel
         try
         {
             _marquee.ClearSelection();
-            _marquee.InvalidateRender();
-            _loupe.InvalidateRender();
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
@@ -710,7 +711,12 @@ public sealed class AreaSelectorControl : Panel
                 e.Content.ZoomLevel,
                 e.Content.ClientPixelSize,
                 _options.SelectionRectColorA,
-                _options.SelectionRectColorB);
+                _options.SelectionRectColorB,
+                _outlineCache.Resolve(
+                    _marquee.SelectionSourceRect,
+                    topLeft,
+                    e.Content.ZoomLevel,
+                    e.Content.ClientPixelSize));
         }
 
         // ホスト（上位 AP）へルーペ描画完了を中継する（外部提供矩形の描画用）

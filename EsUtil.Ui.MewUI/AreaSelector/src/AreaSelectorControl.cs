@@ -73,6 +73,9 @@ public sealed class AreaSelectorControl : Panel
     /// <summary>ルーペコントロール（表示位置は本クラスが配置する）。</summary>
     private readonly LoupeControl _loupe = new() { IsHitTestVisible = false, IsVisible = false };
 
+    /// <summary>ルーペへ描く選択矩形破線の再利用キャッシュ。</summary>
+    private readonly AreaSelectorOutlineCache _outlineCache = new();
+
     /// <summary>設定（選択矩形・暗転マスク・ルーペ・選択矩形破線の外観）。</summary>
     private AreaSelectorOptions _options = AreaSelectorOptions.Default;
 
@@ -426,8 +429,6 @@ public sealed class AreaSelectorControl : Panel
         try
         {
             _marquee.ClearSelection();
-            _marquee.InvalidateRender();
-            _loupe.InvalidateRender();
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
@@ -699,7 +700,12 @@ public sealed class AreaSelectorControl : Panel
             scale,
             clientPixelSize,
             _options.SelectionRectColorA,
-            _options.SelectionRectColorB);
+            _options.SelectionRectColorB,
+            _outlineCache.Resolve(
+                _marquee.SelectionSourceRect,
+                captureTopLeft,
+                scale,
+                clientPixelSize));
     }
 
     /// <summary>ルーペ位置の更新（ドラッグ選択からの通知）を処理する。</summary>

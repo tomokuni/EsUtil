@@ -11,6 +11,21 @@ namespace EsUtil.Feature.AreaSelector.Tests;
 /// </remarks>
 public class AreaSelectorOutlineRasterizerTests
 {
+    /// <summary>同じ入力では破線の再利用一覧を返し、再確保しないことを検証する。</summary>
+    [Fact]
+    internal void OutlineCache_同じ入力では同じ一覧を再利用する()
+    {
+        var cache = new EsUtil.Feature.AreaSelector.Core.Internal.AreaSelectorOutlineCache();
+        var selection = new EsRect(10, 10, 20, 20);
+        var captureTopLeft = new EsPoint(0, 0);
+
+        var first = cache.Resolve(selection, captureTopLeft, 4.0, 200);
+        var second = cache.Resolve(selection, captureTopLeft, 4.0, 200);
+
+        Assert.NotEmpty(first);
+        Assert.Same(first, second);
+    }
+
     // ====================================================================
     // 破線の列挙（EnumerateDashes）
     // ====================================================================

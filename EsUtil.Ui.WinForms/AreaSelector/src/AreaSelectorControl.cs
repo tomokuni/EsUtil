@@ -52,6 +52,9 @@ public sealed class AreaSelectorControl : Control
     /// <summary>ルーペコントロール（表示位置は本クラスが配置する）。</summary>
     private readonly LoupeControl _loupe = new();
 
+    /// <summary>ルーペへ描く選択矩形破線の再利用キャッシュ。</summary>
+    private readonly AreaSelectorOutlineCache _outlineCache = new();
+
     /// <summary>直前にルーペを置いた領域（残像を消すために使う）。 未配置は <see cref="Rectangle.Empty"/>。</summary>
     private Rectangle _lastLoupeBounds = Rectangle.Empty;
 
@@ -454,8 +457,6 @@ public sealed class AreaSelectorControl : Control
         try
         {
             _marquee.ClearSelection();
-            _marquee.InvalidateRender();
-            _loupe.InvalidateRender();
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
@@ -558,7 +559,12 @@ public sealed class AreaSelectorControl : Control
             scale,
             clientPixelSize,
             _options.SelectionRectColorA,
-            _options.SelectionRectColorB);
+            _options.SelectionRectColorB,
+            _outlineCache.Resolve(
+                _marquee.SelectionSourceRect,
+                captureTopLeft,
+                scale,
+                clientPixelSize));
     }
 
     /// <summary>子コントロールを配置する（ルーペはコアの解決結果の位置とサイズで置く）。</summary>

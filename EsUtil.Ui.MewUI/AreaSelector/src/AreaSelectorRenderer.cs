@@ -22,7 +22,7 @@ internal static class AreaSelectorRenderer
     /// <param name="pixelSize">ルーペ画像の一辺のサイズ（ピクセル）。</param>
     /// <param name="colorA">破線の色 A（描画開始色）。</param>
     /// <param name="colorB">破線の色 B（色 A と交互に使用する）。</param>
-    /// <remarks>可視域へ絞った列挙は <see cref="AreaSelectorOutlineRasterizer.EnumerateVisibleDashes"/> が単一所有する。</remarks>
+    /// <remarks>可視域へ絞った列挙は破線ラスタライザーが単一所有する。</remarks>
     public static void DrawSelectionRect(
         IGraphicsContext context,
         EsRect selectionSourceRect,
@@ -31,13 +31,35 @@ internal static class AreaSelectorRenderer
         int pixelSize,
         DrawingColor colorA,
         DrawingColor colorB)
+        => DrawSelectionRect(
+            context,
+            selectionSourceRect,
+            captureTopLeft,
+            scale,
+            pixelSize,
+            colorA,
+            colorB,
+            dashes: null);
+
+    /// <summary>再利用する破線を指定して選択矩形を描画する。</summary>
+    internal static void DrawSelectionRect(
+        IGraphicsContext context,
+        EsRect selectionSourceRect,
+        EsPoint captureTopLeft,
+        double scale,
+        int pixelSize,
+        DrawingColor colorA,
+        DrawingColor colorB,
+        IReadOnlyList<AreaSelectorOutlineRasterizer.Dash>? dashes)
     {
         ArgumentNullException.ThrowIfNull(context);
 
         var mewA = colorA.ToMewUIColor();
         var mewB = colorB.ToMewUIColor();
 
-        foreach (var dash in AreaSelectorOutlineRasterizer.EnumerateVisibleDashes(selectionSourceRect, captureTopLeft, scale, pixelSize))
+        dashes ??= AreaSelectorOutlineRasterizer.EnumerateVisibleDashes(
+            selectionSourceRect, captureTopLeft, scale, pixelSize);
+        foreach (var dash in dashes)
         {
             context.FillRectangle(dash.Bounds.ToMewUIRect(), dash.IsColorA ? mewA : mewB);
         }

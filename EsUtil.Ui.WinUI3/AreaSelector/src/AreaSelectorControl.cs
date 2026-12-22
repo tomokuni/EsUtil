@@ -57,6 +57,9 @@ public sealed partial class AreaSelectorControl : Panel
     /// <summary>ルーペコントロール（表示位置は本クラスが配置する）。</summary>
     private readonly LoupeControl _loupe = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
 
+    /// <summary>ルーペへ描く選択矩形破線の再利用キャッシュ。</summary>
+    private readonly AreaSelectorOutlineCache _outlineCache = new();
+
     /// <summary>設定（選択矩形・暗転マスク・ルーペ・選択矩形破線の外観）。</summary>
     private AreaSelectorOptions _options = AreaSelectorOptions.Default;
 
@@ -411,8 +414,6 @@ public sealed partial class AreaSelectorControl : Panel
         try
         {
             _marquee.ClearSelection();
-            _marquee.InvalidateRender();
-            _loupe.InvalidateRender();
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
@@ -762,8 +763,12 @@ public sealed partial class AreaSelectorControl : Panel
         // **ルーペに写る範囲へ絞った列挙はコアが単一所有する**（4 UI で同じ範囲・同じ破線になる）。
         // 破線は 1 ピクセル刻みで列挙されるため、選択矩形が大きいと 1 フレームで数千個になる
         // （実測 2026-10-25: 1000×800 の選択・4 倍で約 7200 個）。 ルーペの外は見えないので落とす。
-        foreach (var dash in AreaSelectorOutlineRasterizer.EnumerateVisibleDashes(
-            _marquee.SelectionSourceRect, topLeft, e.Content.ZoomLevel, e.Content.ClientPixelSize))
+        var dashes = _outlineCache.Resolve(
+            _marquee.SelectionSourceRect,
+            topLeft,
+            e.Content.ZoomLevel,
+            e.Content.ClientPixelSize);
+        foreach (var dash in dashes)
         {
             var color = dash.IsColorA ? _options.SelectionRectColorA : _options.SelectionRectColorB;
             e.AddRect(dash.Bounds.X, dash.Bounds.Y, dash.Bounds.Width, dash.Bounds.Height, color.ToPackedArgb());

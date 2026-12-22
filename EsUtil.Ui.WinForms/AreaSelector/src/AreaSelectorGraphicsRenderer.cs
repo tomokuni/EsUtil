@@ -34,11 +34,32 @@ internal static class AreaSelectorGraphicsRenderer
         int pixelSize,
         Color colorA,
         Color colorB)
+        => DrawSelectionRect(
+            graphics,
+            selectionSourceRect,
+            captureTopLeft,
+            scale,
+            pixelSize,
+            colorA,
+            colorB,
+            dashes: null);
+
+    /// <summary>再利用する破線を指定して選択矩形を描画する。</summary>
+    internal static void DrawSelectionRect(
+        Graphics graphics,
+        EsRect selectionSourceRect,
+        EsPoint captureTopLeft,
+        double scale,
+        int pixelSize,
+        Color colorA,
+        Color colorB,
+        IReadOnlyList<AreaSelectorOutlineRasterizer.Dash>? dashes)
     {
         ArgumentNullException.ThrowIfNull(graphics);
 
-        foreach (var dash in AreaSelectorOutlineRasterizer.EnumerateVisibleDashes(
-            selectionSourceRect, captureTopLeft, scale, pixelSize))
+        dashes ??= AreaSelectorOutlineRasterizer.EnumerateVisibleDashes(
+            selectionSourceRect, captureTopLeft, scale, pixelSize);
+        foreach (var dash in dashes)
         {
             GdiFill.FillRect(graphics, dash.Bounds, dash.IsColorA ? colorA : colorB);
         }

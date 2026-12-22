@@ -59,7 +59,11 @@ public class ImageView : Control
             }
 
             _source = value;
-            ReplaceBitmap(value is { IsDisposed: false } source ? EsBitmapDrawingInterop.ToDrawingBitmap(source) : null);
+            ReplaceBitmap(null);
+            if (value is { IsDisposed: false } source)
+            {
+                _bitmap = EsBitmapDrawingInterop.ToDrawingBitmap(source);
+            }
             Invalidate();
         }
     }

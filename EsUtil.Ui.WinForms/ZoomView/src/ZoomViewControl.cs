@@ -135,7 +135,11 @@ public sealed class ZoomViewControl : Control
             }
 
             _source = value;
-            ReplaceBitmap(value is { IsDisposed: false } source ? EsBitmapDrawingInterop.ToDrawingBitmap(source) : null);
+            ReplaceBitmap(null);
+            if (value is { IsDisposed: false } source)
+            {
+                _sourceBitmap = EsBitmapDrawingInterop.ToDrawingBitmap(source);
+            }
             Apply(_session.SetSource(_sourceBitmap is not null, SourceSize));
         }
     }

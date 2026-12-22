@@ -40,6 +40,9 @@ public sealed class CropViewControl : Control
     /// <summary>ホストが与えた選択矩形の外観（表示可否を導出する前の素材）。</summary>
     private MarqueeAppearance _hostAppearance = MarqueeAppearance.Default;
 
+    /// <summary>設定・画像・内包コントロールへ適用する値を統合する状態。</summary>
+    private readonly CropViewSession _session = new();
+
     /// <summary>ログの出力先。</summary>
     private ILogger _logger = NullLogger.Instance;
 
@@ -217,8 +220,19 @@ public sealed class CropViewControl : Control
         set
         {
             _zoomView.Source = value;
+            var change = _session.SetSource(
+                value,
+                value is { IsDisposed: false } source
+                    ? new EsSize(source.Size.Width, source.Size.Height)
+                    : default,
+                value is { IsDisposed: false });
 
-            if (value is null)
+            if (!change.IsChanged)
+            {
+                return;
+            }
+
+            if (change.ShouldClearSelection)
             {
                 _areaSelector.ClearSelection();
                 _areaSelector.ClearLoupe();
@@ -226,7 +240,15 @@ public sealed class CropViewControl : Control
                 return;
             }
 
-            _areaSelector.SetLoupeSource(value);
+            if (change.ShouldClearLoupeSource)
+            {
+                _areaSelector.ClearLoupe();
+            }
+            else if (change.LoupeSource is { } loupeSource)
+            {
+                _areaSelector.SetLoupeSource(loupeSource);
+            }
+
             _areaSelector.RequestRedraw();
         }
     }
@@ -434,7 +456,7 @@ public sealed class CropViewControl : Control
     /// <summary>設定を内包コントロールへ分配する。</summary>
     private void ApplyOptions()
     {
-        var values = CropViewChildValues.Resolve(_options, _hostAppearance);
+        var values = _session.SetOptions(_options, _hostAppearance);
 
         _areaSelector.MarqueeAppearance = _hostAppearance;
         _areaSelector.Options = values.AreaSelector;
