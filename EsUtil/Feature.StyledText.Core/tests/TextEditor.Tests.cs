@@ -1,3 +1,4 @@
+using EsUtil.Platform.Core.Geometry;
 using Xunit;
 
 namespace EsUtil.Feature.StyledText.Core.Tests;
@@ -6,6 +7,26 @@ namespace EsUtil.Feature.StyledText.Core.Tests;
 /// <remarks>UI を介さずに、4 つの UI 版が共有する本文の操作を固定する。</remarks>
 public sealed class TextEditorTests
 {
+    /// <summary>同じ入力の折り返しを再利用し、本文・領域・係数の変更時だけ解き直すことを確認する。</summary>
+    [Fact]
+    internal void ResolveLines_同じ入力は再利用し変更時だけ解き直す()
+    {
+        var editor = CreateEditor("abcd");
+        var body = new EsSize(300, 100);
+        var first = editor.ResolveLines(body, FixedTextMetrics.Measure, 1);
+        var repeated = editor.ResolveLines(body, FixedTextMetrics.Measure, 1);
+        var changedBody = editor.ResolveLines(new EsSize(600, 100), FixedTextMetrics.Measure, 1);
+        var changedFactor = editor.ResolveLines(body, FixedTextMetrics.Measure, 1.5);
+
+        Assert.Same(first, repeated);
+        Assert.NotSame(first, changedBody);
+        Assert.NotSame(first, changedFactor);
+
+        editor.Text = RichText.Create("xy", TextDefaults.DefaultStyle);
+        var changedText = editor.ResolveLines(body, FixedTextMetrics.Measure, 1);
+        Assert.NotSame(changedBody, changedText);
+    }
+
     /// <summary>選択は書記素クラスタの境界へ揃える。</summary>
     [Fact]
     internal void Select_サロゲートペアの内側を選ばない()

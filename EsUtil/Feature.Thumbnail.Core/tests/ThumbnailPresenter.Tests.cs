@@ -6,6 +6,19 @@ namespace EsUtil.Feature.Thumbnail.Tests;
 /// <summary>影の計画・描画計画（状態と層）の単体テスト。</summary>
 public class ThumbnailPresenterTests
 {
+    /// <summary>同じ入力の配置を再利用し、項目の高さが変わったときだけ解き直すことを確認する。</summary>
+    [Fact]
+    internal void ResolveLayout_同じ入力は再利用し変更時だけ解き直す()
+    {
+        var presenter = new ThumbnailPresenter();
+        var first = presenter.ResolveLayout(300, 96, [96, 96]);
+        var repeated = presenter.ResolveLayout(300, 96, [96, 96]);
+        var changed = presenter.ResolveLayout(300, 96, [96, 192]);
+
+        Assert.Same(first, repeated);
+        Assert.NotSame(first, changed);
+    }
+
     /// <summary>影の既定の濃さが計画どおりであることを検証する。</summary>
     [Fact]
     public void 影の濃さは既定計画と一致する()

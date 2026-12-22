@@ -1,3 +1,4 @@
+using System.Buffers;
 using EsUtil.Platform.Core.Imaging;
 using DrawingColor = System.Drawing.Color;
 
@@ -106,7 +107,7 @@ internal static class OcrImageScaler
     /// <param name="amount">強調の強さ（0〜2）。</param>
     /// <remarks>
     /// <b>色とアルファを別々に扱う</b>: 画素はアルファ乗算済みの BGRA であるため、色だけを強調する
-    /// （アルファまで強めると縁が透ける）。 元の画素を読んでから書くため、1 行分の複製を使う。
+    /// （アルファまで強めると縁が透ける）。 元の画素を別のバッファへ保持し、参照中に書き換えない。
     /// </remarks>
     private static void Sharpen(EsBitmap image, double amount)
     {
@@ -114,34 +115,42 @@ internal static class OcrImageScaler
         var height = image.Height;
         var stride = image.Stride;
         var pixels = image.Pixels;
-        var source = new byte[stride * height];
-        pixels.CopyTo(source);
-
-        var size = ((SharpenRadius * 2) + 1);
-        var divisor = size * size;
-        for (var y = 0; y < height; y++)
+        var sourceLength = stride * height;
+        var source = ArrayPool<byte>.Shared.Rent(sourceLength);
+        try
         {
-            for (var x = 0; x < width; x++)
-            {
-                var index = (y * stride) + (x * 4);
-                for (var channel = 0; channel < 3; channel++)
-                {
-                    var sum = 0;
-                    for (var dy = -SharpenRadius; dy <= SharpenRadius; dy++)
-                    {
-                        var sy = Math.Clamp(y + dy, 0, height - 1);
-                        for (var dx = -SharpenRadius; dx <= SharpenRadius; dx++)
-                        {
-                            var sx = Math.Clamp(x + dx, 0, width - 1);
-                            sum += source[(sy * stride) + (sx * 4) + channel];
-                        }
-                    }
+            pixels.CopyTo(source.AsSpan(0, sourceLength));
 
-                    var center = source[index + channel];
-                    var value = center + (amount * (center - (sum / (double)divisor)));
-                    pixels[index + channel] = (byte)Math.Clamp((int)Math.Round(value), 0, 255);
+            var size = ((SharpenRadius * 2) + 1);
+            var divisor = size * size;
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    var index = (y * stride) + (x * 4);
+                    for (var channel = 0; channel < 3; channel++)
+                    {
+                        var sum = 0;
+                        for (var dy = -SharpenRadius; dy <= SharpenRadius; dy++)
+                        {
+                            var sy = Math.Clamp(y + dy, 0, height - 1);
+                            for (var dx = -SharpenRadius; dx <= SharpenRadius; dx++)
+                            {
+                                var sx = Math.Clamp(x + dx, 0, width - 1);
+                                sum += source[(sy * stride) + (sx * 4) + channel];
+                            }
+                        }
+
+                        var center = source[index + channel];
+                        var value = center + (amount * (center - (sum / (double)divisor)));
+                        pixels[index + channel] = (byte)Math.Clamp((int)Math.Round(value), 0, 255);
+                    }
                 }
             }
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(source, clearArray: false);
         }
     }
 

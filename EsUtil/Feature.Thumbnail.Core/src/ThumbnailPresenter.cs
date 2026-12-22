@@ -66,6 +66,27 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
     /// <summary>生成の記録を出力済みかどうか（ロガーの初回設定時に 1 度だけ出力する）。</summary>
     private bool _createdLogged;
 
+    /// <summary>配置の解決を直列化して同一入力だけを再利用するロック。</summary>
+    private readonly Lock _layoutCacheLock = new();
+
+    /// <summary>直前に解決した配置。</summary>
+    private ThumbnailLayoutResult? _layoutCacheResult;
+
+    /// <summary>直前の利用可能幅。</summary>
+    private double _layoutCacheAvailableWidth;
+
+    /// <summary>直前の画像幅。</summary>
+    private double _layoutCacheImageWidth;
+
+    /// <summary>直前の項目ごとの画像高さ。</summary>
+    private double[] _layoutCacheImageHeights = [];
+
+    /// <summary>直前の計算設定。</summary>
+    private ThumbnailOptions _layoutCacheOptions = ThumbnailOptions.Default;
+
+    /// <summary>直前の外観から決まる寸法。</summary>
+    private ThumbnailMetrics _layoutCacheMetrics = ThumbnailMetrics.Zero;
+
     /// <summary>計算に必要な設定を取得または設定する。</summary>
     /// <value>設定。 null は設定できない（<see cref="ThumbnailOptions.Default"/> を使う）。</value>
     /// <remarks>
@@ -78,13 +99,17 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
         set
         {
             var next = value ?? ThumbnailOptions.Default;
-            if (ReferenceEquals(next, _options))
+            ThumbnailOptions previous;
+            lock (_layoutCacheLock)
             {
-                return;
-            }
+                if (ReferenceEquals(next, _options))
+                {
+                    return;
+                }
 
-            var previous = _options;
-            _options = next;
+                previous = _options;
+                _options = next;
+            }
             _log.LogOptionsChanged(previous, next);
         }
     }
@@ -101,13 +126,17 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
         set
         {
             var next = value ?? ThumbnailAppearance.Default;
-            if (ReferenceEquals(next, _appearance))
+            ThumbnailAppearance previous;
+            lock (_layoutCacheLock)
             {
-                return;
-            }
+                if (ReferenceEquals(next, _appearance))
+                {
+                    return;
+                }
 
-            var previous = _appearance;
-            _appearance = next;
+                previous = _appearance;
+                _appearance = next;
+            }
             _log.LogAppearanceChanged(previous, next);
         }
     }
@@ -165,7 +194,35 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
     /// 影の算法や文字サイズを差し替えても、項目の大きさが自動で追従する。
     /// </remarks>
     public ThumbnailLayoutResult ResolveLayout(double availableWidth, double imageWidth, ReadOnlySpan<double> imageHeights)
-        => ThumbnailLayout.Resolve(availableWidth, imageWidth, imageHeights, _options, ResolveMetrics());
+    {
+        lock (_layoutCacheLock)
+        {
+            var metrics = ResolveMetrics();
+            var result = _layoutCacheResult;
+            if (result is not null
+                && double.Equals(_layoutCacheAvailableWidth, availableWidth)
+                && double.Equals(_layoutCacheImageWidth, imageWidth)
+                && ReferenceEquals(_layoutCacheOptions, _options)
+                && _layoutCacheMetrics == metrics
+                && _layoutCacheImageHeights.Length == imageHeights.Length
+                && _layoutCacheImageHeights.AsSpan().SequenceEqual(imageHeights))
+            {
+                return result;
+            }
+
+            var snapshot = new double[imageHeights.Length];
+            imageHeights.CopyTo(snapshot);
+            result = ThumbnailLayout.Resolve(availableWidth, imageWidth, imageHeights, _options, metrics);
+
+            _layoutCacheAvailableWidth = availableWidth;
+            _layoutCacheImageWidth = imageWidth;
+            _layoutCacheImageHeights = snapshot;
+            _layoutCacheOptions = _options;
+            _layoutCacheMetrics = metrics;
+            _layoutCacheResult = result;
+            return result;
+        }
+    }
 
     /// <summary>外観から決まる寸法（影の余白・名前の行の高さ）を求める。</summary>
     /// <returns>配置の計算へ渡す寸法。</returns>

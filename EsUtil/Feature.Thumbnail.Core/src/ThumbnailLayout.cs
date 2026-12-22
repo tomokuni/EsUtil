@@ -1,3 +1,4 @@
+using System.Buffers;
 using EsUtil.Feature.Thumbnail.Core.Internal;
 using EsUtil.Platform.Core.Geometry;
 
@@ -68,58 +69,67 @@ public static class ThumbnailLayout
         columns = Math.Min(columns, count);
 
         var rows = ((count - 1) / columns) + 1;
-        var rowHeights = new double[rows];
-        for (var i = 0; i < count; i++)
+        var rowHeights = ArrayPool<double>.Shared.Rent(rows);
+        var rowTops = ArrayPool<double>.Shared.Rent(rows);
+        try
         {
-            var height = imageHeights[i];
-            var row = i / columns;
-            rowHeights[row] = Math.Max(rowHeights[row], height);
-        }
-
-        for (var row = 0; row < rows; row++)
-        {
-            rowHeights[row] += (inset * 2) + labelHeight;
-        }
-
-        var slots = new EsRect[count];
-        var images = new EsRect[count];
-        var labels = new EsRect[count];
-
-        // 行の送り（行間を含む）。 最後の行の後ろには行間を入れない
-        var rowTops = new double[rows];
-        var y = padding;
-        for (var row = 0; row < rows; row++)
-        {
-            rowTops[row] = y;
-            y += rowHeights[row];
-            if (row < rows - 1)
+            rowHeights.AsSpan(0, rows).Clear();
+            for (var i = 0; i < count; i++)
             {
-                y += settings.RowSpace;
+                var height = imageHeights[i];
+                var row = i / columns;
+                rowHeights[row] = Math.Max(rowHeights[row], height);
             }
-        }
 
-        for (var i = 0; i < count; i++)
+            for (var row = 0; row < rows; row++)
+            {
+                rowHeights[row] += (inset * 2) + labelHeight;
+            }
+
+            var slots = new EsRect[count];
+            var images = new EsRect[count];
+            var labels = new EsRect[count];
+
+            // 行の送り（行間を含む）。 最後の行の後ろには行間を入れない
+            var y = padding;
+            for (var row = 0; row < rows; row++)
+            {
+                rowTops[row] = y;
+                y += rowHeights[row];
+                if (row < rows - 1)
+                {
+                    y += settings.RowSpace;
+                }
+            }
+
+            for (var i = 0; i < count; i++)
+            {
+                var row = i / columns;
+                var column = i % columns;
+                var imageHeight = imageHeights[i];
+                var slotHeight = (inset * 2) + imageHeight + labelHeight;
+                var slotX = padding + (column * stride);
+
+                // 行内で下端を揃える（名前の 1 文字目の高さが行内で揃う）
+                var slotY = rowTops[row] + (rowHeights[row] - slotHeight);
+                slots[i] = new EsRect(slotX, slotY, slotWidth, slotHeight);
+
+                var imageY = slotY + inset;
+                images[i] = new EsRect(slotX + inset, imageY, width, imageHeight);
+                labels[i] = new EsRect(slotX + inset, imageY + imageHeight, width, labelHeight);
+            }
+
+            var contentWidth = (padding * 2) + (columns * slotWidth) + ((columns - 1) * settings.ColumnSpace);
+            var contentHeight = y + padding;
+
+            return new ThumbnailLayoutResult(
+                width, slotWidth, columns, new EsSize(contentWidth, contentHeight), slots, images, labels);
+        }
+        finally
         {
-            var row = i / columns;
-            var column = i % columns;
-            var imageHeight = imageHeights[i];
-            var slotHeight = (inset * 2) + imageHeight + labelHeight;
-            var slotX = padding + (column * stride);
-
-            // 行内で下端を揃える（名前の 1 文字目の高さが行内で揃う）
-            var slotY = rowTops[row] + (rowHeights[row] - slotHeight);
-            slots[i] = new EsRect(slotX, slotY, slotWidth, slotHeight);
-
-            var imageY = slotY + inset;
-            images[i] = new EsRect(slotX + inset, imageY, width, imageHeight);
-            labels[i] = new EsRect(slotX + inset, imageY + imageHeight, width, labelHeight);
+            ArrayPool<double>.Shared.Return(rowHeights, clearArray: false);
+            ArrayPool<double>.Shared.Return(rowTops, clearArray: false);
         }
-
-        var contentWidth = (padding * 2) + (columns * slotWidth) + ((columns - 1) * settings.ColumnSpace);
-        var contentHeight = y + padding;
-
-        return new ThumbnailLayoutResult(
-            width, slotWidth, columns, new EsSize(contentWidth, contentHeight), slots, images, labels);
     }
 
     /// <summary>画像の表示高さを求める（幅を固定し、縦横比を保つ）。</summary>

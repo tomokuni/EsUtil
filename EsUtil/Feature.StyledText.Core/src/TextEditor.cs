@@ -34,6 +34,21 @@ public sealed class TextEditor
     /// <summary>本文・選択・編集状態の変更世代（切り取りの待機中に変化したかを判定する）。</summary>
     private long _revision;
 
+    /// <summary>直前に解決した折り返しの本文。</summary>
+    private RichText? _layoutText;
+
+    /// <summary>直前に解決した本文領域。</summary>
+    private EsSize _layoutBodySize;
+
+    /// <summary>直前に解決した行間係数。</summary>
+    private double _layoutLineHeightFactor;
+
+    /// <summary>直前に解決した文字の実寸測定関数。</summary>
+    private Func<string, TextStyle, EsSize>? _layoutMeasureText;
+
+    /// <summary>直前に解決した行の並び。</summary>
+    private IReadOnlyList<TextLinePlan>? _layoutLines;
+
     /// <summary>編集している本文を取得または設定する。</summary>
     /// <value>表示・編集する本文。 設定すると編集位置を本文の範囲へ収める。</value>
     /// <exception cref="ArgumentNullException">設定する値が <see langword="null"/> の場合。</exception>
@@ -516,11 +531,43 @@ public sealed class TextEditor
             return [];
         }
 
-        return TextLayout.ResolveLines(
+        var cacheableText = string.IsNullOrEmpty(_preeditText);
+        if (cacheableText
+            && ReferenceEquals(_layoutText, _text)
+            && _layoutBodySize == bodySize
+            && _layoutLineHeightFactor == lineHeightFactor
+            && IsSameMeasureText(_layoutMeasureText, measureText))
+        {
+            return _layoutLines!;
+        }
+
+        var lines = TextLayout.ResolveLines(
             DisplayText,
             new EsRect(0, 0, bodySize.Width, bodySize.Height),
             measureText,
             lineHeightFactor);
+        _layoutText = cacheableText ? _text : null;
+        _layoutBodySize = bodySize;
+        _layoutLineHeightFactor = lineHeightFactor;
+        _layoutMeasureText = measureText;
+        _layoutLines = lines;
+        return _layoutLines;
+    }
+
+    /// <summary>文字の実寸測定関数が同じ対象・メンバーを指すか判定する。</summary>
+    /// <param name="left">前回の関数。</param>
+    /// <param name="right">今回の関数。</param>
+    /// <returns>同じ対象とメンバーなら true。</returns>
+    private static bool IsSameMeasureText(
+        Func<string, TextStyle, EsSize>? left,
+        Func<string, TextStyle, EsSize> right)
+    {
+        if (left is null)
+        {
+            return false;
+        }
+
+        return ReferenceEquals(left.Target, right.Target) && left.Method == right.Method;
     }
 
     /// <summary>行と文字位置の対応を作る（表示と同じ本文で作る）。</summary>

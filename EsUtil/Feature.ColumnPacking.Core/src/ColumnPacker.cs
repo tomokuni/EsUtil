@@ -14,10 +14,9 @@ public partial class ColumnPacker
         _strategyFactory ??= new LayoutStrategyFactory(
             _items, _space, _columnLimit, _metricsCache);
 
-    /// <summary><b>抽象メソッド：具体的なレイアウト計算ロジックを実装します</b></summary>
+    /// <summary>現在のレイアウト戦略へ計算を委譲する。</summary>
     /// <param name="widthLimit">幅の制限値</param>
     /// <returns>計算されたレイアウト結果</returns>
-    /// <exception cref="NotImplementedException">実装されていない場合</exception>
     internal StrategyResult SolveCore(double widthLimit)
     {
         // Strategy を取得して Solve を呼び出す
