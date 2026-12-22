@@ -8,6 +8,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core;
 using EsUtil.Feature.AreaSelector.Logging;
+using EsUtil.Platform.Core.Native;
 using EsUtil.Feature.AreaSelector.Core.Internal;
 using EsUtil.Ui.MewUI.Interop;
 using EsUtil.Ui.MewUI.Interop.Imaging;
@@ -67,7 +68,7 @@ namespace EsUtil.Ui.MewUI.AreaSelector;
 public sealed class AreaSelectorControl : Panel
 {
     /// <summary>ドラッグ選択コントロール（選択矩形・ハンドル・nudge と、外側の装飾（暗転マスク・枠・ラベル）の描画）。</summary>
-    private readonly MarqueeControl _marquee = new(new AreaSelectorCursorService()) { IsHitTestVisible = true };
+    private readonly MarqueeControl _marquee = new(new NeverHideCursorService()) { IsHitTestVisible = true };
 
     /// <summary>ルーペコントロール（表示位置は本クラスが配置する）。</summary>
     private readonly LoupeControl _loupe = new() { IsHitTestVisible = false, IsVisible = false };

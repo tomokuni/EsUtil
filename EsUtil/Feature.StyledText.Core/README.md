@@ -27,7 +27,7 @@
 
 ```csharp
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Defaults;
+using EsUtil.Feature.StyledText;
 using EsUtil.Feature.StyledText.Core.Text;
 using EsUtil.Feature.StyledText.Core.Editing;
 using EsUtil.Platform.Core.Geometry;

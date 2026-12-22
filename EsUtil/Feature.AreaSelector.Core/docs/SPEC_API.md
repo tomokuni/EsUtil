@@ -93,7 +93,7 @@
 | `AreaSelectorUsability`（内部） | 選択矩形として成立する寸法（幅・高さがともに正）を判定します。 |
 | `AreaSelectorOutlineRasterizer`（内部） | 選択矩形の 4 辺の破線を列挙し、可視域へ絞ります。 |
 | `AreaSelectorOutlineDashWalk`（内部） | 1 辺を破線の区間へ分割します（区間の端のクランプと画素座標の丸め）。 |
-| `AreaSelectorCursorService`（内部） | カーソルを動かさず隠さないカーソル サービスです。 |
+| `EsUtil.Platform.Core.Native.NeverHideCursorService`（公開） | カーソルを動かさず隠さないカーソル サービスです。 |
 | `AreaSelectorLogMessage`（内部） | モード変更のログ定義（接頭辞 `[AreaSelector]`）です。 |
 
 ## 3. 使用例

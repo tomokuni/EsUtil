@@ -6,6 +6,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core;
 using EsUtil.Feature.AreaSelector.Logging;
+using EsUtil.Platform.Core.Native;
 using EsUtil.Feature.AreaSelector.Core.Internal;
 using EsUtil.Ui.WinForms.Interop.Imaging;
 using EsUtil.Ui.WinForms.Loupe;
@@ -46,7 +47,7 @@ namespace EsUtil.Ui.WinForms.AreaSelector;
 public sealed class AreaSelectorControl : Control
 {
     /// <summary>ドラッグ選択コントロール（選択矩形・ハンドル・nudge と、外側の装飾（暗転マスク・枠・ラベル）の描画）。</summary>
-    private readonly MarqueeControl _marquee = new(new AreaSelectorCursorService());
+    private readonly MarqueeControl _marquee = new(new NeverHideCursorService());
 
     /// <summary>ルーペコントロール（表示位置は本クラスが配置する）。</summary>
     private readonly LoupeControl _loupe = new();

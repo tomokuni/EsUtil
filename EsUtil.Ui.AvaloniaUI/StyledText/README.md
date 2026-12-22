@@ -64,7 +64,7 @@ dotnet add package EsUtil.Ui.AvaloniaUI.StyledText
 
 ```csharp
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Defaults;
+using EsUtil.Feature.StyledText;
 using EsUtil.Ui.AvaloniaUI.StyledText;
 
 var editor = new StyledTextControl

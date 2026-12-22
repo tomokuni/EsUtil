@@ -9,6 +9,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core;
 using EsUtil.Feature.AreaSelector.Logging;
+using EsUtil.Platform.Core.Native;
 using EsUtil.Feature.AreaSelector.Core.Internal;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
@@ -68,7 +69,7 @@ public sealed class AreaSelectorControl : Panel
 {
 
     /// <summary>ドラッグ選択コントロール（選択矩形・ハンドル・nudge と、外側の装飾（暗転マスク・枠・ラベル）の描画）。</summary>
-    private readonly MarqueeControl _marquee = new(new AreaSelectorCursorService()) { IsHitTestVisible = true, ZIndex = 60, ClipToBounds = true };
+    private readonly MarqueeControl _marquee = new(new NeverHideCursorService()) { IsHitTestVisible = true, ZIndex = 60, ClipToBounds = true };
 
     /// <summary>ルーペコントロール（外観・表示状態の真のソース）。</summary>
     private readonly LoupeControl _loupe = new() { ZIndex = 70, IsHitTestVisible = false };

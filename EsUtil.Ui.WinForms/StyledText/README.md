@@ -64,7 +64,7 @@ dotnet add package EsUtil.Ui.WinForms.StyledText
 
 ```csharp
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Defaults;
+using EsUtil.Feature.StyledText;
 using EsUtil.Ui.WinForms.StyledText;
 
 var editor = new StyledTextControl

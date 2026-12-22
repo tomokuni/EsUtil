@@ -86,6 +86,10 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
   - [2.78 `Imaging.ImageColorMath`（static class）](#278-imagingimagecolormathstatic-class)
   - [2.79 `Window.MonitorScalingMath`（static class）](#279-windowmonitorscalingmathstatic-class)
   - [2.80 `Svg.SvgIconFile`（static class）](#280-svgsvgiconfilestatic-class)
+  - [2.81 `Common.DebounceTimer`（sealed class : IDisposable）](#281-commondebouncetimersealed-class--idisposable)
+  - [2.82 `Native.NeverHideCursorService`（sealed class : ICursorService）](#282-nativeneverhidecursorservicesealed-class--icursorservice)
+  - [2.83 `Native.IClipboardChangeMonitor`（interface : IDisposable）](#283-nativeiclipboardchangemonitorinterface--idisposable)
+  - [2.84 `Native.Win.PollingClipboardChangeMonitor`（sealed class : IClipboardChangeMonitor）](#284-nativewinpollingclipboardchangemonitorsealed-class--iclipboardchangemonitor)
 - [3. 使用例](#3-使用例)
   - [3.1 幾何と座標変換](#31-幾何と座標変換)
   - [3.2 OS サービスの注入（上位のアプリ）](#32-os-サービスの注入上位のアプリ)
@@ -101,17 +105,17 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
 | `.Input` | `EsKey` / `EsKeyExtensions` / `HotKeyModifiers` / `HotKeySetting` / `HotKeyParser` / `DoubleClickTracker` | キーとホットキー（正規化・文字列の解釈を含む）と、クリック回数を返さない UI 向けのダブルクリックの判定 |
 | `.Window` | `EsPlatformHandle` / `EsWindowState` / `EsWindowPlacementMath` | ネイティブ ハンドル・表示状態・ウィンドウ配置の規則（復元可否・はみ出しの補正・DIP ⇔ 物理ピクセル） |
 | `.Capture` | `CaptureType` / `CaptureMethod` / `WindowsGraphicsCaptureSupport` | キャプチャ種別・画面の取得方式・Windows.Graphics.Capture を実行中の環境で使えるかの判定 |
-| `.Common` | `BoundaryCatch` / `CallbackList<T>` / `EnumCanonical` / `NumberText` | 機能に閉じない小さな基盤（境界の判定・購読の一覧・別名を持つ列挙の解決・数値の自然な表記） |
+| `.Common` | `BoundaryCatch` / `CallbackList<T>` / `DebounceTimer` / `EnumCanonical` / `NumberText` | 機能に閉じない小さな基盤（境界の判定・購読の一覧・連続要求の遅延実行・別名を持つ列挙の解決・数値の自然な表記） |
 | `.Geometry` | `EsPoint` / `EsSize` / `EsVector` / `EsRect` とその整数版、`EsThickness` / `EsRounding` / `EsRectInterval` / `EsAxis` / `EsRectIntJsonConverter` / `EsPointJsonConverter` / `EsRectJsonConverter` | DIP 相当の幾何値型と領域の規則、幾何値の JSON の保存形式 |
 | `.Coord` | `ICoordTransform` / `CoordTransform` / `ScrollMath` / `DpiScaler` / `CoordTransformExtensions` | 座標系の変換ポートとスクロール・DPI・ポイント換算の純粋計算（OS を呼ばない） |
 | `.Imaging` | `EsReadOnlyBitmap` / `EsBitmap` / `EsPixmap` / `DrawingColorExtensions` / `EsImageSaveOptions` / `EsImageFileFormat` / `EsImageScalingMode` / `EsDitherMode` / `EsImageFileExtensions` / `EsImageDrawMath` / `EsImageMagnifierSampler` / `DrawingColorJsonConverter` | 読み取り専用・書き換え可能な画像と 0 コピーのビュー、保存の指定、縮小と減色の品質、描画色の判定と JSON の保存形式、画像の配置と切り出しの計算、拡大画像の画素の切り出し、一覧に並べる画像の拡張子の判定 |
 | `.Palette` | `ColorNames` / `ColorEntry` / `ColorString` / `ColorValidation` / `ColorValidationState` / `ColorSortMode` / `ColorTextFormat` | 色名（Windows 標準）の表と色名 ⇔ 色の相互参照、色文字列（色名・16 進・不透明度 %）の解析と整形、入力の妥当性、一覧の並び順、入力欄の表記 |
 | `.Ocr` | `ITextRecognizer` / `TextRecognitionAvailability` / `TextRecognitionLanguage` / `TextRecognitionResult` / `TextRecognitionLine` / `TextRecognitionWord` | 文字認識の抽象（利用できる言語・長辺の上限・結果の単語と位置）。 位置は画像ピクセル |
-| `.Native`（`ICursorClipper`） | `Clip(EsRectInt)` が返すスコープを破棄すると解除する（選択中にポインターを範囲へ閉じ込める） | 実装は `Native.Win.WinCursorClipper`（`ClipCursor`）。 空の範囲では何もしない |
+| `.Native`（カーソル・クリップボード） | `ICursorService` / `NeverHideCursorService` / `IClipboardService` / `IClipboardChangeMonitor` / `ICursorClipper` | OS サービスの抽象と、カーソルを動かさず隠さないラップ・クリップボード変更監視の抽象。 実装は `Native.Win.*` |
 | `.Caching` | `CapacityLimitedCache<TKey, TValue>` | 生成にコストがかかる値をキー単位で共有する容量制限付きのキャッシュ（汎用の単一所有者。 UI コントロールは複製せず本型を使う） |
 | `.Svg` | `SvgIconSource` / `SvgIcon` / `SvgPathParser` / `SvgPathFigure` / `SvgPathSegment` / `SvgPathRasterizer` | SVG アイコンの読み込み元・解析結果・パス データの解析・図形の画素への展開 |
 | `.Native.Win.Wic` | `WinWicFactory`（COM の生成・解放・画素の入出力）/ `WinWicFormats`（OS のエンコーダーから作る形式の一覧）/ `WinWicImageCodec`（符号化・復号） | WIC（windowscodecs）の実装 |
-| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinClipboardImage` / `WinRecycleBin` / `WinKnownFolder` / `WinFileDialog` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
+| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `PollingClipboardChangeMonitor` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinClipboardImage` / `WinRecycleBin` / `WinKnownFolder` / `WinFileDialog` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
 
 可視性は public のみを記載します（`internal` は [`SPEC_System.md`](SPEC_System.md) の可視性ポリシーを参照）。
 
@@ -1492,6 +1496,50 @@ SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組
 
 - **描画と符号化の委譲**: 画素は `SvgPathRasterizer`（表示ツリーに依存しない）、PNG の符号化は `EsImageCodec.Encode`（WIC）が担います。 **Windows 専用**です。
 - `figures` / `sizes` が null の場合は `ArgumentNullException`、`sizes` が空の場合は `ArgumentException`、256 を超えるサイズを含む場合は `ArgumentOutOfRangeException` を送出します。 ICO の幅・高さは 1 バイトで表すため、256 は 0 と書きます。
+
+### 2.81 `Common.DebounceTimer`（sealed class : IDisposable）
+
+連続した要求を短い間隔へまとめ、最後の要求だけを遅延実行する共通タイマーです。 同期処理とキャンセル可能な非同期処理の両方を受け取れます。
+
+| メンバー | 説明 |
+| --- | --- |
+| `Request` | 保留中の実行をキャンセルし、指定した遅延時間後に最後の要求だけを実行します |
+| `CancelPending` | 保留中の実行をキャンセルします |
+| `RunNow` / `RunNowAsync` | 保留中の実行をキャンセルして直ちに処理します |
+| `Dispose` | 保留中の実行をキャンセルしてリソースを破棄します |
+
+設定保存やフォルダー再列挙の遅延など、製品ごとの保存処理とデバウンス制御を二重に定義しない入口です。
+
+### 2.82 `Native.NeverHideCursorService`（sealed class : ICursorService）
+
+カーソル位置の取得だけを委ね、移動と表示/非表示の切替を抑止するカーソル サービスです。 nudge 中にカーソルを隠したり動かしたりすると利用者の操作位置がずれるため、複合コントロールと撮影オーバーレイで共通の実装を使います。
+
+| メンバー | 説明 |
+| --- | --- |
+| `TryGetCursorScreenPoint` | 内部のカーソル サービスへ委任します |
+| `TrySetCursorScreenPoint` | 常に移動せず `false` を返します |
+| `ShowCursor` | 表示状態を変更せず無視します |
+
+### 2.83 `Native.IClipboardChangeMonitor`（interface : IDisposable）
+
+クリップボードの内容変更を通知する監視の抽象です。 通知を UI フレームワークへ公開せず、利用側が UI スレッドへ委譲します。
+
+| メンバー | 説明 |
+| --- | --- |
+| `Changed` | クリップボードの内容が変化したときに発火します |
+| `Dispose` | ポーリングやOSイベントの購読を停止します |
+
+### 2.84 `Native.Win.PollingClipboardChangeMonitor`（sealed class : IClipboardChangeMonitor）
+
+`IClipboardService.SequenceNumber` を定期的に確認し、シーケンス番号が変化したときだけ `Changed` を発火する Windows 実装です。
+
+| メンバー | 説明 |
+| --- | --- |
+| コンストラクタ | `IClipboardService` とポーリング間隔を受け取ります。間隔を省略した場合は 250ms を使います |
+| `Changed` | シーケンス番号の変化ごとに発火します |
+| `Dispose` | ポーリング タイマーを破棄します |
+
+通知はシステム スレッドから届くため、内容の読み取りと表示更新は利用側が UI スレッドへ委譲します。
 
 ## 3. 使用例
 

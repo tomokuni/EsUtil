@@ -93,7 +93,7 @@ dotnet run --project EsUtil.Ui.MewUI/StyledText/sample/EsUtil.Ui.MewUI.StyledTex
 
 ```csharp
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Defaults;
+using EsUtil.Feature.StyledText;
 using EsUtil.Ui.MewUI.StyledText;
 
 var editor = new StyledTextControl

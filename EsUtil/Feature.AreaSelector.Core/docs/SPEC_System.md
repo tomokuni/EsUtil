@@ -91,7 +91,6 @@ EsUtil/Feature.AreaSelector.Core/
 │   │   ├── AreaSelectorUsability.cs
 │   │   ├── AreaSelectorOutlineRasterizer.cs
 │   │   ├── AreaSelectorOutlineDashWalk.cs
-│   │   └── AreaSelectorCursorService.cs
 │   └── Logging/
 │       └── AreaSelectorLogMessage.cs
 └── tests/
@@ -107,7 +106,6 @@ EsUtil/Feature.AreaSelector.Core/
 | `AreaSelectorUsability`（内部） | 選択矩形の可否判定 |
 | `AreaSelectorOutlineRasterizer`（内部） | 選択矩形の破線の列挙と可視域への絞り込み |
 | `AreaSelectorOutlineDashWalk`（内部） | 1 辺の破線の区間分割と画素座標の丸め |
-| `AreaSelectorCursorService`（内部） | カーソル状態を変えないカーソル サービス |
 | `AreaSelectorLogMessage`（内部） | モード変更のログ定義（`[AreaSelector]`） |
 
 ## 5. 依存関係
@@ -130,7 +128,7 @@ EsUtil/Feature.AreaSelector.Core/
 ## 7. 可視性ポリシー
 
 - 公開面（設定・列挙型・子コントロールへの値・ラベルの配置）は `public` です。
-- 内部手順（`AreaSelectorState` / `AreaSelectorUsability` / `AreaSelectorOutlineRasterizer` / `AreaSelectorOutlineDashWalk` / `AreaSelectorCursorService` / `AreaSelectorLogMessage`）は `internal` です。 UI 実装（4 UI）・CropView の実装と Core・テストへ `InternalsVisibleTo` で公開します。
+- 内部手順（`AreaSelectorState` / `AreaSelectorUsability` / `AreaSelectorOutlineRasterizer` / `AreaSelectorOutlineDashWalk` / `AreaSelectorLogMessage`）は `internal` です。 カーソルの抑止は `EsUtil.Platform.Core.Native.NeverHideCursorService`（公開）を使います。 UI 実装（4 UI）・CropView の実装と Core・テストへ `InternalsVisibleTo` で公開します。
 
 ## 8. テスト方針
 

@@ -129,7 +129,7 @@ stateDiagram-v2
 | `EsUtil/Feature.Marquee.Core/src/Core/Interaction/MarqueeCursorActions.cs` | `MarqueeCursorActions` | internal | 要求するカーソル操作のフラグ |
 | `EsUtil/Feature.Marquee.Core/src/Core/Interaction/MarqueeCaptureAction.cs` | `MarqueeCaptureAction` | internal | 要求するポインターキャプチャの操作 |
 | `EsUtil/Feature.Marquee.Core/src/IMarqueeEffects.cs` | `IMarqueeEffects` | public | 効果の適用先（フォーカス・再描画・カーソル操作・カーソル形状・ポインターキャプチャ・座標変換） |
-| `EsUtil/Feature.Marquee.Core/src/Core/Contract/MarqueeEffectsBase.cs` | `MarqueeEffectsBase` | public abstract | 効果の既定実装（全メンバーが virtual の空実装） |
+| `EsUtil/Feature.Marquee.Core/src/MarqueeEffectsBase.cs` | `MarqueeEffectsBase` | public abstract | 効果の既定実装（全メンバーが virtual の空実装） |
 | `EsUtil/Feature.Marquee.Core/src/MarqueeHitTarget.cs` | `MarqueeHitTarget` | public | ヒット対象 |
 | `EsUtil/Feature.Marquee.Core/src/MarqueeCursorKind.cs` | `MarqueeCursorKind` | public | カーソル形状の種別 |
 | `EsUtil/Feature.Marquee.Core/src/MarqueeInteractionState.cs` | `MarqueeInteractionState` | public | 対話状態 |
