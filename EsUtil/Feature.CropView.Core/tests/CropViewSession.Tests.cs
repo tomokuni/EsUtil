@@ -29,8 +29,8 @@ public class CropViewSessionTests
         var session = new CropViewSession();
         using var source = CreateImage(10, 20);
 
-        session.SetSource(source, new EsSize(10, 20), hasSource: true);
-        var change = session.SetSource(null, default, hasSource: false);
+        session.SetSource(source, new EsSize(10, 20));
+        var change = session.SetSource(null, default);
 
         Assert.True(change.IsChanged);
         Assert.True(change.ShouldClearSelection);
@@ -44,9 +44,9 @@ public class CropViewSessionTests
     {
         var session = new CropViewSession();
         using var source = CreateImage(10, 20);
-        session.SetSource(source, new EsSize(10, 20), hasSource: true);
+        session.SetSource(source, new EsSize(10, 20));
 
-        var change = session.SetSource(null, new EsSize(10, 20), hasSource: true);
+        var change = session.SetSource(null, new EsSize(10, 20));
 
         Assert.True(change.IsChanged);
         Assert.False(change.ShouldClearSelection);
@@ -60,8 +60,8 @@ public class CropViewSessionTests
         var session = new CropViewSession();
         using var source = CreateImage(10, 20);
 
-        session.SetSource(source, new EsSize(10, 20), hasSource: true);
-        var change = session.SetSource(source, new EsSize(10, 20), hasSource: true);
+        session.SetSource(source, new EsSize(10, 20));
+        var change = session.SetSource(source, new EsSize(10, 20));
 
         Assert.False(change.IsChanged);
     }

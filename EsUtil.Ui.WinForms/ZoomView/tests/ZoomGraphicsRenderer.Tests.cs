@@ -51,7 +51,7 @@ public sealed class ZoomGraphicsRendererTests
         var session = CreateSession(image, 200);
         session.SetZoom(100);
         // 1 ノッチ（48 DIP）を実効倍率 1.0 で除した 48 コンテンツ座標ぶんパンする
-        session.PanByWheel(new EsVector(0, 1), shift: false);
+        session.PanByWheel(new EsVector(0, 1), EsAxis.Y);
         using var target = TestHelper.CreateTarget(200, 200);
 
         ZoomGraphicsRenderer.Render(target.Graphics, bitmap, session);
@@ -69,7 +69,7 @@ public sealed class ZoomGraphicsRendererTests
         using var bitmap = EsBitmapDrawingInterop.ToDrawingBitmap(image);
         var session = new ZoomViewSession();
         session.SetViewport(new EsSize(100, 100));
-        session.SetSource(hasSource: true, new EsSize(0, 0));
+        session.SetSource(new EsSize(0, 0));
         using var target = TestHelper.CreateTarget(100, 100);
 
         ZoomGraphicsRenderer.Render(target.Graphics, bitmap, session);
@@ -147,7 +147,7 @@ public sealed class ZoomGraphicsRendererTests
     {
         var session = new ZoomViewSession();
         session.SetViewport(new EsSize(viewportSize, viewportSize));
-        session.SetSource(hasSource: true, new EsSize(image.Width, image.Height));
+        session.SetSource(new EsSize(image.Width, image.Height));
         return session;
     }
 }

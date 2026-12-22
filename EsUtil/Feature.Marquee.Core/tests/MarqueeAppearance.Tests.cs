@@ -145,19 +145,16 @@ public class MarqueeAppearanceTests
 
     /// <summary>サイズラベルの表示可否が設定値と注目矩形の有無の両方で決まることを検証する。</summary>
     /// <param name="showSizeLabel">表示の設定値。</param>
-    /// <param name="hasFocusRect">注目矩形があるかどうか。</param>
     /// <param name="expected">描画するかどうか。</param>
-    /// <remarks>ラベルの基準点は注目矩形の左上であり、文言も矩形の寸法から作るため、矩形が無いときは描画しない。</remarks>
+    /// <remarks>注目矩形の有無は描画計画が解決するため、本テストは外観の表示設定だけを検証する。</remarks>
     [Theory]
-    [InlineData(true, true, true)]
-    [InlineData(true, false, false)]
-    [InlineData(false, true, false)]
-    [InlineData(false, false, false)]
-    internal void ShouldShowSizeLabel_設定値と矩形の有無で決まる(bool showSizeLabel, bool hasFocusRect, bool expected)
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    internal void ShouldShowSizeLabel_設定値で決まる(bool showSizeLabel, bool expected)
     {
         var appearance = MarqueeAppearance.Default with { ShowSizeLabel = showSizeLabel };
 
-        Assert.Equal(expected, appearance.ShouldShowSizeLabel(hasFocusRect));
+        Assert.Equal(expected, appearance.ShouldShowSizeLabel());
     }
 
     /// <summary>カーソル座標ラベルの表示可否が設定値で決まることを検証する。</summary>

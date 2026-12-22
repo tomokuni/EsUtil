@@ -54,15 +54,15 @@
 | `ZoomFeedback SetFixedZoom(double zoomPercent)` | 実効ズーム率を固定倍率として設定します（0 以下は無視し、範囲へクランプします）。 |
 | `ZoomFeedback ZoomIn()` / `ZoomFeedback ZoomOut()` | ⊖⊕ の段階レベルへ移動します。 移動先がなければ何もしません。 |
 | `ZoomFeedback ZoomFit()` | Fit 表示へ戻します。 |
-| `ZoomFeedback ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)` | Ctrl+ホイールのズームを適用します。 |
-| `ZoomFeedback SetSource(bool hasSource, EsSize sourceSize)` | 画像の設定を反映し、Fit 表示へリセットします。 |
+| `ZoomFeedback ZoomByWheel(ZoomDirection direction, EsPoint? pointerPosition = null)` | Ctrl+ホイールのズームを適用します。 |
+| `ZoomFeedback SetSource(EsSize sourceSize)` | 画像の設定を反映し、Fit 表示へリセットします。 |
 | `ZoomFeedback SetViewport(EsSize viewportSize)` | ビューポートのサイズを反映します。 |
-| `ZoomFeedback SetCenterAlign(bool centerAlign)` | 中央寄せ／左上寄せを反映します。 |
+| `ZoomFeedback SetCenterAlign(ZoomAlignment alignment)` | 中央寄せ／左上寄せを反映します。 |
 | `ZoomFeedback SetAppearance(ZoomViewAppearance appearance)` | 外観を反映します。 |
 | `ZoomFeedback ApplyConfig(ZoomOptions config)` | ズーム遷移の設定を反映します。 |
 | `ZoomFeedback SetOffset(EsVector offset)` | パン位置を設定します（範囲へクランプします）。 |
 | `ZoomFeedback PanBy(EsVector delta)` | 指定量だけパンします。 |
-| `ZoomFeedback PanByWheel(EsVector delta, bool shift)` | ホイールの回転量でパンします。 |
+| `ZoomFeedback PanByWheel(EsVector delta, EsAxis axis)` | ホイールの回転量でパンします。 |
 | `ZoomFeedback Press(EsPoint position)` | ドラッグ パンを開始します。 |
 | `ZoomFeedback Move(EsPoint position)` | ドラッグ中のポインター位置を反映します。 |
 | `ZoomFeedback Release()` | ドラッグ パンを終了します。 |
@@ -110,6 +110,10 @@
 | `ZoomNotice` | 通知の種別と通知時点の値（`State` / `ImageRect`）です。 |
 | `ZoomFeedback` | セッションから UI 層へ返す効果（`ShouldRedraw` / `ShouldCapturePointer` / `ShouldReleasePointer`）です。 |
 | `ZoomWheelIntent` | ホイール入力の割り当て（ズーム／パン）です。 `Resolve` で決めます。 |
+| `ZoomDirection` | ホイールのズーム方向（`In` / `Out`）です。 |
+| `ZoomWheelAction` | ホイール操作の割り当て（`Pan` / `Zoom`）です。 |
+| `ZoomWheelModifiers` | ホイール修飾キー（`Control` / `Shift`）です。 |
+| `ZoomAlignment` | ビューポートより小さい軸の配置（`Start` / `Center`）です。 |
 | `ZoomScrollBar` | スクロールバー 1 本のトラックとサムの矩形です。 |
 | `ZoomScrollBarMetrics` | 標準スクロールバー部品へ写す最大オフセット・表示範囲・可否です。 |
 
@@ -122,9 +126,9 @@ using EsUtil.Platform.Core.Geometry;
 var session = new ZoomViewSession(ZoomOptions.Default with { WheelFactor = 1.25 });
 session.Subscribe(notice => Console.WriteLine($"Zoom={notice.State.ZoomPercent:0.#}%"));
 session.SetViewport(new EsSize(800, 600));
-session.SetSource(hasSource: true, new EsSize(2000, 1500));
+session.SetSource(new EsSize(2000, 1500));
 session.ZoomIn();
-session.PanByWheel(new EsVector(0, 1), shift: false);
+session.PanByWheel(new EsVector(0, 1), EsAxis.Y);
 ```
 
 ## 4. 制限事項

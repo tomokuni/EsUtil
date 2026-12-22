@@ -88,8 +88,8 @@ public class ColorSelectorTabSpecTests
     [InlineData("theme", false, false)]
     [InlineData("picker", true, false)]
     [InlineData("other", false, false)]
-    internal void SupportsViewMode_表示モードを切り替えられるタブかを返す(string key, bool isPicker, bool expected)
-        => Assert.Equal(expected, new ColorSelectorTabSpec("t", key, 0, [], IsPicker: isPicker).SupportsViewMode);
+    internal void CanSwitchViewMode_表示モードを切り替えられるタブかを返す(string key, bool isPicker, bool expected)
+        => Assert.Equal(expected, new ColorSelectorTabSpec("t", key, 0, [], IsPicker: isPicker).CanSwitchViewMode);
 
     [Theory]
     [InlineData("representative", 0, ColorSelectorViewMode.List, ColorSelectorViewMode.SwatchGrid, ColorSelectorViewMode.List)]

@@ -103,7 +103,7 @@ public sealed class AnnotationEditSessionTests
     {
         var session = CreateSession();
         session.AddBubble(new EsRect(10, 10, 200, 80), "abcd");
-        session.Editor.MoveCaret(2, extend: false);
+        session.Editor.MoveCaret(2, TextSelectionMode.Move);
 
         Assert.False(session.TryApplyStyle(TextDefaults.DefaultStyle with { IsBold = true }));
         Assert.False(Assert.IsType<BubbleAnnotation>(session.Selected).Text.StyleAt(2).IsBold);
@@ -121,14 +121,14 @@ public sealed class AnnotationEditSessionTests
         session.AddBubble(new EsRect(10, 10, 200, 80), "a😀b");
         Assert.True(session.TryBeginEdit());
 
-        session.Editor.MoveCaret(0, extend: false);
-        session.Editor.MoveCaret(session.CaretIndex + 1, extend: false);
+        session.Editor.MoveCaret(0, TextSelectionMode.Move);
+        session.Editor.MoveCaret(session.CaretIndex + 1, TextSelectionMode.Move);
         Assert.Equal(1, session.CaretIndex);
 
-        session.Editor.MoveCaret(session.CaretIndex + 1, extend: false);
+        session.Editor.MoveCaret(session.CaretIndex + 1, TextSelectionMode.Move);
         Assert.Equal(3, session.CaretIndex);
 
-        session.Editor.DeleteAtCaret(forward: false);
+        session.Editor.DeleteAtCaret(TextDeleteDirection.Backward);
         Assert.True(session.TryCommitTextEdit());
         Assert.Equal("ab", session.SelectedPlainText);
     }
@@ -218,7 +218,7 @@ public sealed class AnnotationEditSessionTests
         var session = CreateSession();
         session.AddBubble(new EsRect(10, 10, 120, 80), "ab");
         Assert.True(session.TryBeginEdit());
-        session.Editor.MoveCaret(2, extend: false);
+        session.Editor.MoveCaret(2, TextSelectionMode.Move);
 
         session.Editor.ReplaceSelection("c\r\nd");
         Assert.True(session.TryCommitTextEdit());
@@ -240,7 +240,7 @@ public sealed class AnnotationEditSessionTests
         Assert.True(session.TryCommitTextEdit());
 
         Assert.True(session.TryUndo());
-        session.Editor.MoveCaret(6, extend: false);
+        session.Editor.MoveCaret(6, TextSelectionMode.Move);
 
         Assert.Equal("abcdef", session.SelectedPlainText);
         Assert.Equal(6, session.CaretIndex);

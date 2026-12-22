@@ -308,7 +308,7 @@ internal static class MainWindow
 
         // 位置が注釈に当たるかを状態へ出す（当たり判定の公開 API）
         void ShowHitTest() =>
-            status.Text = $"位置 (200, 200) は注釈に当たる: {layer.IsOverAnnotation(new EsPoint(200, 200))}";
+            status.Text = $"位置 (200, 200) は注釈に当たる: {layer.HitTest(new EsPoint(200, 200))}";
 
         void SaveAnnotations()
         {

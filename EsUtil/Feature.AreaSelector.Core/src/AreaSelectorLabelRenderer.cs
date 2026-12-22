@@ -55,7 +55,7 @@ public static class AreaSelectorLabelRenderer
         var padding = appearance.LabelPadding;
 
         // サイズラベルが描かれている場合はその下へ積む（重なりを避ける）
-        if (appearance.ShouldShowSizeLabel(hasFocusRect: true))
+        if (appearance.ShouldShowSizeLabel())
         {
             y = NextTop(y, appearance.SizeLabelFontSize, padding);
         }

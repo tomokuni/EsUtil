@@ -259,13 +259,12 @@ public sealed partial class ZoomViewSession(ZoomOptions? config = null)
     public bool IsDraggingScrollBar => _scrollBarDragging is not null;
 
     /// <summary>コンテンツ（画像）の設定を反映する。</summary>
-    /// <param name="hasSource">画像が設定されているかどうか。</param>
     /// <param name="sourceSize">元画像のサイズ（コンテンツ座標）。</param>
     /// <returns>UI が適用する効果（再描画）。</returns>
     /// <remarks>画像の差し替えは座標系が変わるため、Fit 表示（ズーム率 0・オフセット 0）へリセットする。</remarks>
-    public ZoomFeedback SetSource(bool hasSource, EsSize sourceSize)
+    public ZoomFeedback SetSource(EsSize sourceSize)
     {
-        _hasSource = hasSource;
+        _hasSource = sourceSize.Width > 0 && sourceSize.Height > 0;
         _sourceSize = sourceSize;
         _zoomPercent = 0;
         _offset = default;
@@ -304,11 +303,12 @@ public sealed partial class ZoomViewSession(ZoomOptions? config = null)
     }
 
     /// <summary>画像の中央寄せ／左上寄せを反映する。</summary>
-    /// <param name="centerAlign">中央寄せする場合は true。</param>
+    /// <param name="alignment">画像の配置方法。</param>
     /// <returns>UI が適用する効果（再描画）。</returns>
     /// <remarks>同じ値の再設定では何もしない（不要な再通知を避ける）。</remarks>
-    public ZoomFeedback SetCenterAlign(bool centerAlign)
+    public ZoomFeedback SetCenterAlign(ZoomAlignment alignment)
     {
+        var centerAlign = alignment == ZoomAlignment.Center;
         if (_centerAlign == centerAlign)
         {
             return default;

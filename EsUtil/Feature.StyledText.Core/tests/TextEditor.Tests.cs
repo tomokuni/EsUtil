@@ -56,7 +56,7 @@ public sealed class TextEditorTests
         editor.BeginEdit();
         editor.Select(1, 0);
 
-        var change = editor.DeleteAtCaret(forward: true);
+        var change = editor.DeleteAtCaret(TextDeleteDirection.Forward);
 
         Assert.Equal(TextEditChange.Text | TextEditChange.Selection, change);
         Assert.Equal("acd", editor.Text.PlainText);

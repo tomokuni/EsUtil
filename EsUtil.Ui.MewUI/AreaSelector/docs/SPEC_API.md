@@ -46,6 +46,7 @@ EsUtil.Ui.MewUI.AreaSelector の公開 API です。
 | `bool ShowOuterMask { get; }` | 暗転マスクを描くかどうかです。 |
 | `EsPoint? LoupeCenterPoint { get; }` | ルーペ中心（対象座標）です。 未設定時は null です。 |
 | `EsReadOnlyBitmap? LoupeSource { get; }` | ルーペの拡大元画像です。 |
+| `IImage? LoupeDisplaySource { get; }` | ルーペの表示用射影です。 |
 | `bool IsLoupeVisible { get; }` | ルーペを表示中かどうかです。 |
 | `MarqueeAppearance MarqueeAppearance { get; set; }` | 選択矩形コントロールの外観です。 モードから導出する表示可否は上書きされます。 |
 | `LoupeAppearance LoupeAppearance { get; set; }` | ルーペの外観です。 |
@@ -63,7 +64,7 @@ EsUtil.Ui.MewUI.AreaSelector の公開 API です。
 | `event EventHandler<LoupeRenderedEventArgs>? LoupeRendered` | ルーペ描画完了イベントです。 |
 | `void SetCoordTransform(ICoordTransform? port)` | 座標変換ポートを内包コントロールへ設定します。 |
 | `void SetLoupePosition(EsPoint sourcePos)` | ルーペの中心位置（対象座標）を設定して表示を開始します。 |
-| `void SetLoupeSource(EsReadOnlyBitmap? source)` | 拡大元の画像を設定します。 |
+| `void SetLoupeSource(EsReadOnlyBitmap? source, IImage? display = null)` | 拡大元の画像と表示用の射影を設定します。 |
 | `void ClearLoupe()` | ルーペを非表示にして拡大元画像と中心を解放します。 |
 | `void SetSelection(EsRect rect)` | 選択矩形をプログラム的に設定します（成立しない寸法は選択解除）。 `Highlight` モードでは選択を設定せず、現在の選択状態をクリアします。 |
 | `void ClearSelection()` | 選択状態をクリアします。 |

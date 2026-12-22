@@ -58,6 +58,9 @@ public sealed class AreaSelectorControl : Control
     /// <summary>ルーペの表示用GDI+ビットマップを共有するリース。</summary>
     private DrawingBitmapLease? _loupeDisplayLease;
 
+    /// <summary>ルーペへ直接指定された表示用の射影。</summary>
+    private Image? _loupeDisplaySource;
+
     /// <summary>ルーペへ描く選択矩形破線の再利用キャッシュ。</summary>
     private readonly AreaSelectorOutlineCache _outlineCache = new();
 
@@ -227,6 +230,9 @@ public sealed class AreaSelectorControl : Control
 
     /// <summary>ルーペの拡大元画像を取得する。</summary>
     public EsReadOnlyBitmap? LoupeSource => _loupe.Source;
+
+    /// <summary>ルーペの表示用射影を取得する。</summary>
+    public Image? LoupeDisplaySource => _loupe.DisplaySource;
 
     /// <summary>ルーペを表示中かどうかを取得する。</summary>
     public bool IsLoupeVisible => _loupe.Visible;
@@ -504,22 +510,29 @@ public sealed class AreaSelectorControl : Control
         }
     }
 
-    /// <summary>ルーペの拡大元画像を設定する。</summary>
+    /// <summary>ルーペの拡大元画像と表示用の射影を設定する。</summary>
     /// <param name="source">拡大元の画像。 null の場合は解除する。</param>
+    /// <param name="display">表示用の射影（省略可）。 尺寸が一致する場合に 0 コピーで描ける WinForms の画像。</param>
     /// <remarks>画像を設定しただけでは表示しない（表示開始は <see cref="SetLoupePosition"/> が担う）。 解除時は表示も解除する。</remarks>
-    public void SetLoupeSource(EsReadOnlyBitmap? source)
+    public void SetLoupeSource(EsReadOnlyBitmap? source, Image? display = null)
     {
-        if (ReferenceEquals(_loupeSource, source))
+        if (ReferenceEquals(_loupeSource, source) && ReferenceEquals(_loupeDisplaySource, display))
         {
             return;
         }
 
         _loupeSource = source;
+        _loupeDisplaySource = display;
         _loupeDisplayLease?.Dispose();
-        _loupeDisplayLease = source is { IsDisposed: false } available
-            ? EsBitmapDrawingInterop.AcquireDrawingBitmap(available)
-            : null;
-        _loupe.DisplaySource = _loupeDisplayLease?.Bitmap;
+        _loupeDisplayLease = null;
+        _loupe.DisplaySource = display;
+        if (display is null)
+        {
+            _loupeDisplayLease = source is { IsDisposed: false } available
+                ? EsBitmapDrawingInterop.AcquireDrawingBitmap(available)
+                : null;
+            _loupe.DisplaySource = _loupeDisplayLease?.Bitmap;
+        }
         _loupe.Source = source;
 
         // 拡大元画像とルーペ中心がそろったときに表示する（表示可否の判断はコアが単一所有する）。
@@ -532,6 +545,7 @@ public sealed class AreaSelectorControl : Control
     public void ClearLoupe()
     {
         _loupeSource = null;
+        _loupeDisplaySource = null;
         _loupeDisplayLease?.Dispose();
         _loupeDisplayLease = null;
         _loupe.DisplaySource = null;
@@ -894,6 +908,7 @@ public sealed class AreaSelectorControl : Control
         {
             _loupeDisplayLease?.Dispose();
             _loupeDisplayLease = null;
+            _loupeDisplaySource = null;
             _loupeSource = null;
         }
 

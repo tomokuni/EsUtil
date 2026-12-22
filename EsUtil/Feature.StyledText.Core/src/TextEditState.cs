@@ -101,11 +101,11 @@ public sealed class TextEditState
     /// <summary>キャレットを指定位置へ移す。</summary>
     /// <param name="index">移動先（文字数。 範囲外は本文の範囲へ丸める）。</param>
     /// <param name="textLength">本文の文字数。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
-    public void MoveTo(int index, int textLength, bool extend)
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
+    public void MoveTo(int index, int textLength, TextSelectionMode selectionMode)
     {
         _caret = Math.Clamp(index, 0, Math.Max(0, textLength));
-        if (!extend)
+        if (selectionMode == TextSelectionMode.Move)
         {
             _anchor = _caret;
         }
@@ -159,13 +159,13 @@ public sealed class TextEditState
     /// <summary>キャレットを指定位置へ移す（書記素クラスタの境界へ揃える）。</summary>
     /// <param name="text">本文。</param>
     /// <param name="index">移動先（文字数。 範囲外は本文の範囲へ丸める）。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> が null の場合。</exception>
     /// <remarks>
     /// <b>向きで揃える側を変える</b>: 前方（キャレットより前）へは手前の境界へ、後方へは次の境界へ揃える
     /// （どちらもキャレットがクラスタを飛び越さない）。
     /// </remarks>
-    public void MoveToCluster(RichText text, int index, bool extend)
+    public void MoveToCluster(RichText text, int index, TextSelectionMode selectionMode)
     {
         ArgumentNullException.ThrowIfNull(text);
 
@@ -174,14 +174,14 @@ public sealed class TextEditState
         target = target < _caret
             ? TextCursor.SnapBackward(plain, target)
             : TextCursor.SnapForward(plain, target);
-        MoveTo(target, plain.Length, extend);
+        MoveTo(target, plain.Length, selectionMode);
     }
 
     /// <summary>キャレットを書記素クラスタの境界へ揃える（行の移動で境界の内側に落ちたとき）。</summary>
     /// <param name="text">本文。</param>
-    /// <param name="extend">選択の起点を保つ場合は <see langword="true"/>。</param>
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> が null の場合。</exception>
-    public void SnapCaretToCluster(RichText text, bool extend)
+    public void SnapCaretToCluster(RichText text, TextSelectionMode selectionMode)
     {
         ArgumentNullException.ThrowIfNull(text);
 
@@ -189,7 +189,7 @@ public sealed class TextEditState
         var snapped = TextCursor.SnapBackward(plain, _caret);
         if (snapped != _caret)
         {
-            MoveTo(snapped, plain.Length, extend);
+            MoveTo(snapped, plain.Length, selectionMode);
         }
     }
 
@@ -209,20 +209,20 @@ public sealed class TextEditState
 
     /// <summary>1 クラスタ分の移動でキャレットが向かう位置を求める。</summary>
     /// <param name="direction">移動する向き（負は左・上、正は右・下）。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
     /// <returns>向かう位置（本文の範囲へ丸めるのは呼び出し側）。</returns>
     /// <remarks>
     /// <b>選択を広げない移動は選択を畳む</b>: 選択があるときに矢印キーを押すと、キャレットは選択の端へ移る
     /// （文字を 1 つ飛び越さない）。 標準的な入力の作法に合わせる。
     /// </remarks>
-    public int ResolveClusterTarget(int direction, bool extend)
+    public int ResolveClusterTarget(int direction, TextSelectionMode selectionMode)
     {
         if (direction == 0)
         {
             return _caret;
         }
 
-        if (extend || !HasSelection)
+        if (selectionMode == TextSelectionMode.Extend || !HasSelection)
         {
             return _caret + direction;
         }
@@ -233,9 +233,9 @@ public sealed class TextEditState
     /// <summary>キャレットを上下の行の同じ桁へ移す。</summary>    /// <param name="lines">本文の行（無い場合は行の移動をしない）。</param>
     /// <param name="textLength">本文の文字数。</param>
     /// <param name="delta">移動する行数。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
     /// <returns>移動した場合は <see langword="true"/>。</returns>
-    public bool TryMoveByLine(TextLineIndex? lines, int textLength, int delta, bool extend)
+    public bool TryMoveByLine(TextLineIndex? lines, int textLength, int delta, TextSelectionMode selectionMode)
     {
         if (lines is null || lines.Lines.Count == 0)
         {
@@ -246,45 +246,49 @@ public sealed class TextEditState
         var target = Math.Clamp(lineIndex + delta, 0, lines.Lines.Count - 1);
         var column = _caret - lines.GetLineStart(lineIndex);
         var length = TextLineIndex.GetLineTextLength(lines.Lines[target]);
-        MoveTo(lines.GetLineStart(target) + Math.Min(column, length), textLength, extend);
+        MoveTo(lines.GetLineStart(target) + Math.Min(column, length), textLength, selectionMode);
         return true;
     }
 
     /// <summary>キャレットを行の先頭・末尾へ移す（行が無い場合は本文の先頭・末尾へ移す）。</summary>
     /// <param name="lines">本文の行（無い場合は行の移動をしない）。</param>
     /// <param name="textLength">本文の文字数。</param>
-    /// <param name="first">行の先頭へ移す場合は <see langword="true"/>。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
-    public void MoveToLineEdge(TextLineIndex? lines, int textLength, bool first, bool extend)
+    /// <param name="edge">行の先頭または末尾。</param>
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
+    public void MoveToLineEdge(TextLineIndex? lines, int textLength, TextLineEdge edge, TextSelectionMode selectionMode)
     {
         if (lines is null || lines.Lines.Count == 0)
         {
-            MoveTo(first ? 0 : textLength, textLength, extend);
+            MoveTo(edge == TextLineEdge.Start ? 0 : textLength, textLength, selectionMode);
             return;
         }
 
         var lineIndex = lines.GetLineIndex(_caret);
         var length = TextLineIndex.GetLineTextLength(lines.Lines[lineIndex]);
-        MoveTo(first ? lines.GetLineStart(lineIndex) : lines.GetLineStart(lineIndex) + length, textLength, extend);
+        MoveTo(edge == TextLineEdge.Start
+            ? lines.GetLineStart(lineIndex)
+            : lines.GetLineStart(lineIndex) + length,
+            textLength,
+            selectionMode);
     }
 
     /// <summary>位置（元画像ピクセル）に最も近い文字位置へキャレットを移す。</summary>
     /// <param name="lines">本文の行。</param>
     /// <param name="point">位置（元画像ピクセル）。</param>
     /// <param name="textLength">本文の文字数。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
     /// <param name="measureText">文字列と書式から実寸を測る関数。</param>
     public void SetCaretFromPoint(
         TextLineIndex lines,
         EsPoint point,
         int textLength,
-        bool extend,
+        TextSelectionMode selectionMode,
         Func<string, TextStyle, EsSize> measureText)
     {
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(measureText);
 
-        MoveTo(lines.IndexAt(point, measureText), textLength, extend);
+        MoveTo(lines.IndexAt(point, measureText), textLength, selectionMode);
     }
 
     /// <summary>キャレットと選択の起点を本文の範囲へ収める（履歴から戻したときなど）。</summary>
@@ -368,10 +372,10 @@ public sealed class TextEditState
 
     /// <summary>選択範囲、またはキャレットの前後の 1 クラスタを削除した本文を返す。</summary>
     /// <param name="text">本文。</param>
-    /// <param name="forward">キャレットの次の文字を削除する場合は <see langword="true"/>。</param>
+    /// <param name="direction">キャレットの前方または後方を削除する方向。</param>
     /// <returns>削除した本文（変化が無い場合は同じ実体）。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> が null の場合。</exception>
-    public RichText Delete(RichText text, bool forward)
+    public RichText Delete(RichText text, TextDeleteDirection direction)
     {
         ArgumentNullException.ThrowIfNull(text);
 
@@ -381,7 +385,10 @@ public sealed class TextEditState
         }
 
         // **削除の単位は書記素クラスタ**である: サロゲート ペア・結合文字を半分に割ると文字列が壊れる。
-        var (start, length) = TextCursor.ResolveDelete(text.PlainText, _caret, forward);
+        var (start, length) = TextCursor.ResolveDelete(
+            text.PlainText,
+            _caret,
+            direction);
         if (length <= 0)
         {
             AdvanceRevision();

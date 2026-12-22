@@ -186,7 +186,7 @@
 | `ResolveClusterTarget(direction, extend)` | 前後の 1 クラスタへ動くときの移動先（**選択があるときは選択の端へ畳む**） |
 | `TryMoveByLine(lines, textLength, delta, extend)` | 上下の行の同じ桁へ移す |
 | `MoveToLineEdge(lines, textLength, first, extend)` | 行の先頭・末尾へ移す（行が無ければ本文の先頭・末尾） |
-| `SetCaretFromPoint(lines, point, textLength, extend, measureText)` | 位置に最も近い文字位置へ移す |
+| `SetCaretFromPoint(lines, point, textLength, selectionMode, measureText)` | 位置に最も近い文字位置へ移す |
 | `SnapCaretToCluster(text, extend)` | キャレットを書記素クラスタの境界へ揃える |
 | `Select(start, length, textLength)` / `Select(text, start, length)` / `SelectAll(text)` | 選択範囲の指定（本文を渡す版は端を書記素クラスタの境界へ揃える） / 本文全体の選択 |
 | `Clamp(textLength)` | 選択範囲を本文の範囲へ収める |
@@ -230,10 +230,13 @@
 | メンバー | 説明 |
 | --- | --- |
 | `TextEditKeyMap.Resolve(key, modifiers)` | 押されたキーと修飾キーから `TextEditRequest` を解決する（割り当てが無ければ `None`） |
-| `TextEditRequest.Command` / `ShouldExtend` / `IsHandled` | 実行する操作 / 選択を広げるか / 操作があるか |
+| `TextEditRequest.Command` / `SelectionMode` / `IsHandled` | 実行する操作 / キャレット移動後の選択範囲の扱い / 操作があるか |
 | `TextEditKey` | 本層が扱うキー（`A` / `B` / `C` / `I` / `U` / `V` / `X` / `Digit5` / `Escape` / `Enter` / `Back` / `Delete` / `Left` / `Right` / `Up` / `Down` / `Home` / `End`） |
 | `TextEditModifiers` | `Control` / `Shift` / `Alt`（ビットフラグ） |
 | `TextEditCommand` | `SelectAll` / `Copy` / `Cut` / `Paste` / `EndEdit` / `InsertLineBreak` / `DeleteBackward` / `DeleteForward` / `CaretLeft` / `CaretRight` / `CaretUp` / `CaretDown` / `CaretLineStart` / `CaretLineEnd` / `ToggleBold` / `ToggleItalic` / `ToggleUnderline` / `ToggleStrike` |
+| `TextSelectionMode` | キャレット移動後の選択範囲（`Move` / `Extend`）です。 |
+| `TextLineEdge` | 行端の移動先（`Start` / `End`）です。 |
+| `TextDeleteDirection` | 削除方向（`Backward` / `Forward`）です。 |
 
 | キー | 操作 |
 | --- | --- |

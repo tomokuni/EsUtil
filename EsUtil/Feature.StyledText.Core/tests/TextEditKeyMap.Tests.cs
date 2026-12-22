@@ -18,7 +18,7 @@ public class TextEditKeyMapTests
         var request = TextEditKeyMap.Resolve(key, TextEditModifiers.Control);
 
         Assert.Equal(expected, request.Command);
-        Assert.False(request.ShouldExtend);
+        Assert.Equal(TextSelectionMode.Move, request.SelectionMode);
     }
 
     /// <summary>Shift を伴う Control + 文字キーは装飾の切替にしないことを検証する。</summary>
@@ -52,11 +52,11 @@ public class TextEditKeyMapTests
     internal void 移動のキーはShiftで選択を広げる(TextEditKey key, TextEditCommand expected)
     {
         Assert.Equal(expected, TextEditKeyMap.Resolve(key, TextEditModifiers.None).Command);
-        Assert.False(TextEditKeyMap.Resolve(key, TextEditModifiers.None).ShouldExtend);
+        Assert.Equal(TextSelectionMode.Move, TextEditKeyMap.Resolve(key, TextEditModifiers.None).SelectionMode);
 
         var extending = TextEditKeyMap.Resolve(key, TextEditModifiers.Shift);
         Assert.Equal(expected, extending.Command);
-        Assert.True(extending.ShouldExtend);
+        Assert.Equal(TextSelectionMode.Extend, extending.SelectionMode);
     }
 
     /// <summary>削除と改行と終了は選択を広げないことを検証する。</summary>
@@ -70,7 +70,7 @@ public class TextEditKeyMapTests
         var request = TextEditKeyMap.Resolve(key, TextEditModifiers.Shift);
 
         Assert.Equal(expected, request.Command);
-        Assert.False(request.ShouldExtend);
+        Assert.Equal(TextSelectionMode.Move, request.SelectionMode);
     }
 
     /// <summary>Control + Enter で編集を終えることを検証する。</summary>

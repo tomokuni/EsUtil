@@ -180,9 +180,11 @@ public sealed class CropViewControl : Control
     /// <param name="sourcePos">ルーペ中心（対象座標）。</param>
     public void SetLoupePosition(EsPoint sourcePos) => _areaSelector.SetLoupePosition(sourcePos);
 
-    /// <summary>ルーペの拡大元画像を設定する。</summary>
+    /// <summary>ルーペの拡大元画像と表示用の射影を設定する。</summary>
     /// <param name="source">拡大元の画像。 null の場合は解除する。</param>
-    public void SetLoupeSource(EsReadOnlyBitmap? source) => _areaSelector.SetLoupeSource(source);
+    /// <param name="display">表示用の射影（省略可）。 尺寸が一致する場合に 0 コピーで描ける WinForms の画像。</param>
+    public void SetLoupeSource(EsReadOnlyBitmap? source, Image? display = null)
+        => _areaSelector.SetLoupeSource(source, display);
 
     /// <summary>ルーペを非表示にして後片付けする（拡大元画像・中心を解放する）。</summary>
     public void ClearLoupe() => _areaSelector.ClearLoupe();
@@ -194,6 +196,10 @@ public sealed class CropViewControl : Control
     /// <summary>ルーペの拡大元画像を取得する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public EsReadOnlyBitmap? LoupeSource => _areaSelector.LoupeSource;
+
+    /// <summary>ルーペの表示用射影を取得する。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Image? LoupeDisplaySource => _areaSelector.LoupeDisplaySource;
 
     /// <summary>ルーペを表示中かどうかを取得する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -217,8 +223,7 @@ public sealed class CropViewControl : Control
                 value,
                 value is { IsDisposed: false } source
                     ? new EsSize(source.Size.Width, source.Size.Height)
-                    : default,
-                value is { IsDisposed: false });
+                    : default);
 
             if (!change.IsChanged)
             {
@@ -303,11 +308,11 @@ public sealed class CropViewControl : Control
     public void EndPan() => _zoomView.EndPan();
 
     /// <summary>ホイールの回転量をズームビューへパン操作として転送する。</summary>
-    public void PanByWheel(EsVector delta, bool shift) => _zoomView.PanByWheel(delta, shift);
+    public void PanByWheel(EsVector delta, EsAxis axis) => _zoomView.PanByWheel(delta, axis);
 
     /// <summary>ホイール操作によるズームをズームビューへ適用する。</summary>
-    public void ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)
-        => _zoomView.ZoomByWheel(zoomIn, pointerPosition);
+    public void ZoomByWheel(ZoomDirection direction, EsPoint? pointerPosition = null)
+        => _zoomView.ZoomByWheel(direction, pointerPosition);
 
     /// <summary>画像の表示矩形（ビューポート座標・DIP）を取得する。</summary>
     public EsRect ResolveImageRectViewport() => _zoomView.ResolveImageRectViewport();
@@ -496,21 +501,23 @@ public sealed class CropViewControl : Control
         ArgumentNullException.ThrowIfNull(e);
 
         var delta = e.Delta / (double)SystemInformation.MouseWheelScrollDelta;
-        var intent = ZoomWheelIntent.Resolve(
-            (ModifierKeys & Keys.Control) != 0, (ModifierKeys & Keys.Shift) != 0, delta);
+        var intentModifiers = ZoomWheelModifiers.None
+            | ((ModifierKeys & Keys.Control) != 0 ? ZoomWheelModifiers.Control : ZoomWheelModifiers.None)
+            | ((ModifierKeys & Keys.Shift) != 0 ? ZoomWheelModifiers.Shift : ZoomWheelModifiers.None);
+        var intent = ZoomWheelIntent.Resolve(intentModifiers, delta);
 
-        if (intent.IsZoom)
+        if (intent.Action == ZoomWheelAction.Zoom)
         {
             var scaling = _zoomView.ResolveClientScaling();
             _zoomView.ZoomByWheel(
-                intent.ZoomIn,
+                intent.Direction,
                 new EsPoint(
                     DpiScaler.ToDip(e.Location.X, scaling),
                     DpiScaler.ToDip(e.Location.Y, scaling)));
         }
         else
         {
-            _zoomView.PanByWheel(new EsVector(0, delta), intent.ScrollHorizontal);
+            _zoomView.PanByWheel(new EsVector(0, delta), intent.PanAxis);
         }
     }
 

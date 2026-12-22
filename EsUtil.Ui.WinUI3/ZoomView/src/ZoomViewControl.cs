@@ -164,7 +164,7 @@ public sealed partial class ZoomViewControl : Grid
             }
 
             _source = value;
-            Apply(_session.SetSource(value is not null, SourceSize));
+            Apply(_session.SetSource(SourceSize));
         }
     }
 
@@ -181,7 +181,7 @@ public sealed partial class ZoomViewControl : Grid
             }
 
             _centerAlign = value;
-            Apply(_session.SetCenterAlign(value));
+            Apply(_session.SetCenterAlign(value ? ZoomAlignment.Center : ZoomAlignment.Start));
         }
     }
 
@@ -312,13 +312,13 @@ public sealed partial class ZoomViewControl : Grid
 
     /// <summary>ホイールの回転量でパンする（回転量から移動量への換算を単一所有する）。</summary>
     /// <param name="delta">ホイールの回転量（X = 横 / Y = 縦。 1 ノッチ = 1.0）。</param>
-    /// <param name="shift">Shift 併用かどうか（縦回転を横パンとして扱う）。</param>
+    /// <param name="axis">パンする軸（X なら縦回転を横パンとして扱う）。</param>
     /// <remarks>ホストが他のコントロール（選択オーバーレイ等）で受けたホイールを転送する場合にも使用する。</remarks>
-    public void PanByWheel(EsVector delta, bool shift)
+    public void PanByWheel(EsVector delta, EsAxis axis)
     {
         try
         {
-            Apply(_session.PanByWheel(delta, shift));
+            Apply(_session.PanByWheel(delta, axis));
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
@@ -329,11 +329,11 @@ public sealed partial class ZoomViewControl : Grid
     }
 
     /// <summary>Ctrl+ホイールのズームを適用する（ホイール操作の公開 API）。</summary>
-    /// <param name="zoomIn">true = ズームイン / false = ズームアウト。</param>
+    /// <param name="direction">ズームインまたはズームアウトの方向。</param>
     /// <param name="pointerPosition">ズーム中心とする位置（DIP）。 null の場合はビューポート中心。</param>
     /// <remarks>ホストが他のコントロールで受けたホイールを転送する場合にも使用する。</remarks>
-    public void ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)
-        => Apply(_session.ZoomByWheel(zoomIn, pointerPosition));
+    public void ZoomByWheel(ZoomDirection direction, EsPoint? pointerPosition = null)
+        => Apply(_session.ZoomByWheel(direction, pointerPosition));
 
     /// <summary>ズームインする（⊖⊕ ボタン。 次のレベルへ移動する）。</summary>
     /// <remarks>移動先がなければ何もしない（現在のズーム率を維持する）。</remarks>
@@ -505,21 +505,21 @@ public sealed partial class ZoomViewControl : Grid
         var isHorizontal = point.Properties.IsHorizontalMouseWheel;
         var modifiers = e.KeyModifiers;
 
-        var intent = ZoomWheelIntent.Resolve(
-            (modifiers & VirtualKeyModifiers.Control) != 0,
-            (modifiers & VirtualKeyModifiers.Shift) != 0,
-            delta);
-        if (intent.IsZoom)
+        var intentModifiers = ZoomWheelModifiers.None
+            | ((modifiers & VirtualKeyModifiers.Control) != 0 ? ZoomWheelModifiers.Control : ZoomWheelModifiers.None)
+            | ((modifiers & VirtualKeyModifiers.Shift) != 0 ? ZoomWheelModifiers.Shift : ZoomWheelModifiers.None);
+        var intent = ZoomWheelIntent.Resolve(intentModifiers, delta);
+        if (intent.Action == ZoomWheelAction.Zoom)
         {
-            ZoomByWheel(intent.ZoomIn, point.Position.ToEsPoint());
+            ZoomByWheel(intent.Direction, point.Position.ToEsPoint());
         }
         else if (isHorizontal)
         {
-            PanByWheel(new EsVector(delta, 0), intent.ScrollHorizontal);
+            PanByWheel(new EsVector(delta, 0), intent.PanAxis);
         }
         else
         {
-            PanByWheel(new EsVector(0, delta), intent.ScrollHorizontal);
+            PanByWheel(new EsVector(0, delta), intent.PanAxis);
         }
 
         e.Handled = true;

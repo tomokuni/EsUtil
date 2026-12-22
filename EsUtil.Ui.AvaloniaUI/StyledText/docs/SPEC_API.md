@@ -45,12 +45,12 @@
 | `IsEditing` / `BeginEdit()` / `EndEdit()` | 編集の状態（開始時のキャレットは本文の末尾）。 本文を押すと編集が始まり、押した位置へキャレットを置く |
 | `CaretIndex` / `SelectionStart` / `SelectionEnd` / `SelectionLength` / `HasSelection` | キャレットと選択 |
 | `Select(start, length)` / `SelectAll()` | 選択範囲の指定（端は書記素クラスタの境界へ揃える） |
-| `MoveCaret(index, extend)` | キャレットの移動（書記素クラスタの境界へ丸める） |
-| `MoveCaretByCluster(direction, extend)` | 前後の 1 クラスタへ移動（選択は端へ畳む） |
-| `MoveCaretByLine(delta, extend)` / `MoveCaretToLineEdge(first, extend)` | 上下の行・行の先頭と末尾 |
-| `SetCaretFromPoint(point, extend)` | 位置（元画像ピクセル）に最も近い文字位置 |
+| `MoveCaret(index, selectionMode)` | キャレットの移動（書記素クラスタの境界へ丸める） |
+| `MoveCaretByCluster(direction, selectionMode)` | 前後の 1 クラスタへ移動（選択は端へ畳む） |
+| `MoveCaretByLine(delta, selectionMode)` / `MoveCaretToLineEdge(edge, selectionMode)` | 上下の行・行の先頭と末尾 |
+| `SetCaretFromPoint(point, selectionMode)` | 位置（元画像ピクセル）に最も近い文字位置 |
 | `TryReplaceSelection(text)` / `TryReplaceRange(start, end, text)` | 文字列の挿入・置き換え |
-| `TryDeleteAtCaret(forward)` | 選択範囲、または前後の 1 クラスタの削除 |
+| `TryDeleteAtCaret(direction)` | 選択範囲、または前後の 1 クラスタの削除 |
 | `TryApplyStyle(style)` / `TryApplyStyle(start, length, style)` | 選択範囲（指定範囲）の書式の差し替え |
 | `TryTransformStyle(transform)` / `TryTransformStyle(start, length, transform)` | 1 属性だけの変換 |
 | `SelectedTextStyle` / `SelectedTextMatches(match)` | 書式バーへ表示する値・押下状態 |

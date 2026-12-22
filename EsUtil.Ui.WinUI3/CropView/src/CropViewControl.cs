@@ -209,8 +209,7 @@ public sealed partial class CropViewControl : Panel
                 value,
                 value is { IsDisposed: false } source
                     ? new EsSize(source.Size.Width, source.Size.Height)
-                    : default,
-                value is { IsDisposed: false });
+                    : default);
 
             if (!change.IsChanged)
             {
@@ -289,11 +288,11 @@ public sealed partial class CropViewControl : Panel
     public void EndPan() => _zoomView.EndPan();
 
     /// <summary>ホイールの回転量をズームビューへパン操作として転送する。</summary>
-    public void PanByWheel(EsVector delta, bool shift) => _zoomView.PanByWheel(delta, shift);
+    public void PanByWheel(EsVector delta, EsAxis axis) => _zoomView.PanByWheel(delta, axis);
 
     /// <summary>ホイール操作によるズームをズームビューへ適用する。</summary>
-    public void ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)
-        => _zoomView.ZoomByWheel(zoomIn, pointerPosition);
+    public void ZoomByWheel(ZoomDirection direction, EsPoint? pointerPosition = null)
+        => _zoomView.ZoomByWheel(direction, pointerPosition);
 
     /// <summary>画像の表示矩形（ビューポート座標・DIP）を取得する。</summary>
     public EsRect ResolveImageRectViewport() => _zoomView.ResolveImageRectViewport();
@@ -460,22 +459,22 @@ public sealed partial class CropViewControl : Panel
         var point = e.GetCurrentPoint(_areaSelector);
         var delta = point.Properties.MouseWheelDelta / WheelDeltaPerNotch;
         var modifiers = e.KeyModifiers;
-        var intent = ZoomWheelIntent.Resolve(
-            (modifiers & VirtualKeyModifiers.Control) != 0,
-            (modifiers & VirtualKeyModifiers.Shift) != 0,
-            delta);
+        var intentModifiers = ZoomWheelModifiers.None
+            | ((modifiers & VirtualKeyModifiers.Control) != 0 ? ZoomWheelModifiers.Control : ZoomWheelModifiers.None)
+            | ((modifiers & VirtualKeyModifiers.Shift) != 0 ? ZoomWheelModifiers.Shift : ZoomWheelModifiers.None);
+        var intent = ZoomWheelIntent.Resolve(intentModifiers, delta);
 
-        if (intent.IsZoom)
+        if (intent.Action == ZoomWheelAction.Zoom)
         {
-            _zoomView.ZoomByWheel(intent.ZoomIn, TranslatePositionFrom(_areaSelector, point.Position.ToEsPoint()));
+            _zoomView.ZoomByWheel(intent.Direction, TranslatePositionFrom(_areaSelector, point.Position.ToEsPoint()));
         }
         else if (point.Properties.IsHorizontalMouseWheel)
         {
-            _zoomView.PanByWheel(new EsVector(delta, 0), intent.ScrollHorizontal);
+            _zoomView.PanByWheel(new EsVector(delta, 0), intent.PanAxis);
         }
         else
         {
-            _zoomView.PanByWheel(new EsVector(0, delta), intent.ScrollHorizontal);
+            _zoomView.PanByWheel(new EsVector(0, delta), intent.PanAxis);
         }
 
         e.Handled = true;

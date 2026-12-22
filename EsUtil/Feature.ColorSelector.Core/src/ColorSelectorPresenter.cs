@@ -345,7 +345,7 @@ public static class ColorSelectorPresenter
         ArgumentNullException.ThrowIfNull(tabs);
 
         var index = FindTabIndex(tabs, activeTabKey);
-        if (index < 0 || tabs[index] is null || !tabs[index].SupportsViewMode)
+        if (index < 0 || tabs[index] is null || !tabs[index].CanSwitchViewMode)
         {
             return null;
         }

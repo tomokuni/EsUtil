@@ -388,12 +388,12 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈・ハンドル・しっぽの近くにある場合は <see langword="true"/>。</returns>
     /// <remarks>しっぽ → ハンドル → 本体の優先順は <see cref="AnnotationPointerPolicy"/> が単一所有する。</remarks>
-    public bool IsOverAnnotation(EsPoint dip) => IsOverAnnotation(dip.ToAvaloniaPoint());
+    public bool HitTest(EsPoint dip) => HitTest(dip.ToAvaloniaPoint());
 
     /// <summary>指定した位置（ローカル DIP）に注釈があるかどうかを判定する。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈・ハンドル・しっぽの近くにある場合は <see langword="true"/>。</returns>
-    private bool IsOverAnnotation(Point dip) => ResolvePointerKind(dip) != AnnotationPointerKind.None;
+    private bool HitTest(Point dip) => ResolvePointerKind(dip) != AnnotationPointerKind.None;
 
     /// <summary>選択と本文の編集を解除する（注釈の外をクリックしたとき）。</summary>
     public void ClearSelection() => _session.SelectItem(null);
@@ -934,7 +934,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         }
 
         // 注釈の上に無い間は、プレビューのホバー表示（座標・自動切り出しの強調）へ位置を渡す
-        if (!IsOverAnnotation(position))
+        if (!HitTest(position))
         {
             RaisePreviewGesture(AnnotationPreviewGesture.Hover, position, 1, 0, e.KeyModifiers);
         }

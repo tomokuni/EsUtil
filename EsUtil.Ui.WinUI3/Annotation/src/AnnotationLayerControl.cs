@@ -228,12 +228,12 @@ public sealed partial class AnnotationLayerControl : Grid
     /// <summary>指定した位置（DIP）に注釈があるかどうかを判定する。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈の近くにある場合は <see langword="true"/>。</returns>
-    public bool IsOverAnnotation(EsPoint dip) => ResolvePointerKind(dip.ToWinUIPoint()) != AnnotationPointerKind.None;
+    public bool HitTest(EsPoint dip) => ResolvePointerKind(dip.ToWinUIPoint()) != AnnotationPointerKind.None;
 
     /// <summary>指定した位置（ローカル DIP）に注釈があるかどうかを判定する。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈・ハンドル・しっぽの近くにある場合は <see langword="true"/>。</returns>
-    private bool IsOverAnnotation(Windows.Foundation.Point dip) => IsOverAnnotation(new EsPoint(dip.X, dip.Y));
+    private bool HitTest(Windows.Foundation.Point dip) => HitTest(new EsPoint(dip.X, dip.Y));
 
     /// <summary>元画像の幅（ピクセル）を取得または設定する。</summary>
     public int SourcePixelWidth { get; set; } = 1;

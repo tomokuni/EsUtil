@@ -210,7 +210,7 @@ public sealed partial class AnnotationLayerControl : Control
     /// <summary>指定した位置（DIP）に注釈があるかどうかを判定する。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈の近くにある場合は <see langword="true"/>。</returns>
-    public bool IsOverAnnotation(EsPoint dip) => ResolvePointerKind(dip) != AnnotationPointerKind.None;
+    public bool HitTest(EsPoint dip) => ResolvePointerKind(dip) != AnnotationPointerKind.None;
 
     /// <summary>元画像の幅（ピクセル）を取得または設定する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]

@@ -28,12 +28,12 @@ public sealed class TextEditStateTests
     internal void MoveTo_選択を広げるかどうかで起点が変わる()
     {
         var edit = CreateEdit("abcd");
-        edit.MoveTo(1, 4, extend: false);
-        edit.MoveTo(3, 4, extend: true);
+        edit.MoveTo(1, 4, TextSelectionMode.Move);
+        edit.MoveTo(3, 4, TextSelectionMode.Extend);
 
         Assert.Equal((1, 2), edit.SelectionRange);
 
-        edit.MoveTo(0, 4, extend: false);
+        edit.MoveTo(0, 4, TextSelectionMode.Move);
         Assert.Equal((0, 0), edit.SelectionRange);
     }
 
@@ -68,18 +68,18 @@ public sealed class TextEditStateTests
     }
 
     /// <summary>選択が無いときの削除は前後の 1 文字だけを消す。</summary>
-    /// <param name="forward">キャレットの次の文字を削除する場合は <see langword="true"/>。</param>
+    /// <param name="direction">削除方向。</param>
     /// <param name="expected">期待する本文。</param>
     [Theory]
-    [InlineData(false, "acd")]
-    [InlineData(true, "abd")]
-    internal void Delete_前後の1文字を消す(bool forward, string expected)
+    [InlineData(TextDeleteDirection.Backward, "acd")]
+    [InlineData(TextDeleteDirection.Forward, "abd")]
+    internal void Delete_前後の1文字を消す(TextDeleteDirection direction, string expected)
     {
         var text = CreateText("abcd");
         var edit = CreateEdit("abcd");
-        edit.MoveTo(2, 4, extend: false);
+        edit.MoveTo(2, 4, TextSelectionMode.Move);
 
-        var updated = edit.Delete(text, forward);
+        var updated = edit.Delete(text, direction);
 
         Assert.Equal(expected, updated.PlainText);
     }
@@ -90,12 +90,12 @@ public sealed class TextEditStateTests
     {
         var text = CreateText("abcd");
         var edit = CreateEdit("abcd");
-        edit.MoveTo(0, 4, extend: false);
+        edit.MoveTo(0, 4, TextSelectionMode.Move);
 
-        Assert.Same(text, edit.Delete(text, forward: false));
+        Assert.Same(text, edit.Delete(text, TextDeleteDirection.Backward));
 
-        edit.MoveTo(4, 4, extend: false);
-        Assert.Same(text, edit.Delete(text, forward: true));
+        edit.MoveTo(4, 4, TextSelectionMode.Move);
+        Assert.Same(text, edit.Delete(text, TextDeleteDirection.Forward));
     }
 
     /// <summary>上下の移動は同じ桁を保ち、行の長さを超える場合は行末へ寄せる。</summary>
@@ -104,12 +104,12 @@ public sealed class TextEditStateTests
     {
         var edit = CreateEdit("abcd\nabcd");
         var lines = CreateLines("abcd\nabcd", "abcd", "abcd");
-        edit.MoveTo(3, 9, extend: false);
+        edit.MoveTo(3, 9, TextSelectionMode.Move);
 
-        edit.TryMoveByLine(lines, 9, delta: 1, extend: false);
+        edit.TryMoveByLine(lines, 9, delta: 1, TextSelectionMode.Move);
         Assert.Equal(8, edit.CaretIndex);
 
-        edit.TryMoveByLine(lines, 9, delta: -1, extend: false);
+        edit.TryMoveByLine(lines, 9, delta: -1, TextSelectionMode.Move);
         Assert.Equal(3, edit.CaretIndex);
     }
 
@@ -119,15 +119,15 @@ public sealed class TextEditStateTests
     {
         var lines = CreateLines("abcd\nabcd", "abcd", "abcd");
         var edit = CreateEdit("abcd\nabcd");
-        edit.MoveTo(2, 9, extend: false);
+        edit.MoveTo(2, 9, TextSelectionMode.Move);
 
-        edit.MoveToLineEdge(lines, 9, first: true, extend: false);
+        edit.MoveToLineEdge(lines, 9, TextLineEdge.Start, TextSelectionMode.Move);
         Assert.Equal(0, edit.CaretIndex);
 
-        edit.MoveToLineEdge(lines, 9, first: false, extend: false);
+        edit.MoveToLineEdge(lines, 9, TextLineEdge.End, TextSelectionMode.Move);
         Assert.Equal(4, edit.CaretIndex);
 
-        edit.MoveToLineEdge(null, 9, first: false, extend: false);
+        edit.MoveToLineEdge(null, 9, TextLineEdge.End, TextSelectionMode.Move);
         Assert.Equal(9, edit.CaretIndex);
     }
 
@@ -138,7 +138,7 @@ public sealed class TextEditStateTests
         var bold = TextDefaults.DefaultStyle with { IsBold = true };
         var text = CreateText("abcd");
         var edit = CreateEdit("abcd");
-        edit.MoveTo(4, 4, extend: false);
+        edit.MoveTo(4, 4, TextSelectionMode.Move);
 
         var updated = edit.ApplyStyle(text, bold);
 
@@ -204,13 +204,13 @@ public sealed class TextEditStateTests
         Assert.Equal((1, 2), edit.SelectionRange);
 
         // キャレットより前は手前の境界へ、後ろは次の境界へ揃える
-        edit.MoveToCluster(text, 2, extend: false);
+        edit.MoveToCluster(text, 2, TextSelectionMode.Move);
         Assert.Equal(1, edit.CaretIndex);
 
-        edit.MoveToCluster(text, 2, extend: false);
+        edit.MoveToCluster(text, 2, TextSelectionMode.Move);
         Assert.Equal(3, edit.CaretIndex);
 
-        edit.MoveToCluster(text, 3, extend: false);
+        edit.MoveToCluster(text, 3, TextSelectionMode.Move);
         Assert.Equal(3, edit.CaretIndex);
     }
 

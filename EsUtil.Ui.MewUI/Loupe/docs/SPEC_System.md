@@ -133,7 +133,7 @@ classDiagram
         <<EsUtil.Feature.Loupe.Core>>
         +int BorderThickness
         +bool ShowCrosshair / ShowBorder / ShowCoordLabel / ShowPasteboard
-        +ShouldShowCoordLabel(hasCenter) bool
+        +ShouldShowCoordLabel(centerPoint) bool
         +Color PasteboardColor
         +Color CrossColor
         +Color BorderColor

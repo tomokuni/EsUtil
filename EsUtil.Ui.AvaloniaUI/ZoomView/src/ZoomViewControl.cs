@@ -119,7 +119,8 @@ public sealed class ZoomViewControl : Panel
     public bool IsCenterAlign
     {
         get => Session.IsCenterAlign;
-        set => _zoomableView.ApplyFeedback(Session.SetCenterAlign(value));
+        set => _zoomableView.ApplyFeedback(Session.SetCenterAlign(
+            value ? ZoomAlignment.Center : ZoomAlignment.Start));
     }
 
     /// <summary>現在の実効ズーム率（%）を取得または設定する。</summary>
@@ -202,22 +203,22 @@ public sealed class ZoomViewControl : Panel
 
     /// <summary>ホイールの回転量でパンする（回転量から移動量への換算を単一所有する）。</summary>
     /// <param name="delta">ホイールの回転量（X = 横 / Y = 縦。 1 ノッチ = 1.0）。</param>
-    /// <param name="shift">Shift 併用かどうか（縦回転を横パンとして扱う）。</param>
+    /// <param name="axis">パンする軸（X なら縦回転を横パンとして扱う）。</param>
     /// <remarks>
     /// 本コントロール上でホイールが発生した場合と、ホストが他のコントロール（選択オーバーレイ等）で<br/>
     /// 受けたホイールを転送する場合の双方が本メソッドを使用する（換算則の二重所有を作らない）。
     /// </remarks>
-    public void PanByWheel(EsVector delta, bool shift)
-        => _zoomableView.ApplyFeedback(Session.PanByWheel(delta, shift));
+    public void PanByWheel(EsVector delta, EsAxis axis)
+        => _zoomableView.ApplyFeedback(Session.PanByWheel(delta, axis));
 
     /// <summary>Ctrl+ホイールのズームを適用する（ホイール操作の公開 API）。</summary>
-    /// <param name="zoomIn">true = ズームイン / false = ズームアウト。</param>
+    /// <param name="direction">ズームインまたはズームアウトの方向。</param>
     /// <param name="pointerPosition">ズーム中心とする位置（ビューポート座標）。 null の場合はビューポート中心。</param>
     /// <remarks>
     /// 本コントロール上でホイールが発生した場合と、ホストが他のコントロールで受けたホイールを転送する場合の双方が使用する。
     /// </remarks>
-    public void ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)
-        => _zoomableView.ApplyFeedback(Session.ZoomByWheel(zoomIn, pointerPosition));
+    public void ZoomByWheel(ZoomDirection direction, EsPoint? pointerPosition = null)
+        => _zoomableView.ApplyFeedback(Session.ZoomByWheel(direction, pointerPosition));
 
     /// <summary>重ねた要素から転送されたドラッグのパンを開始する。</summary>
     /// <param name="position">ポインタ位置（このコントロールの座標）。</param>

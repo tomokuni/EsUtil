@@ -201,44 +201,44 @@ public sealed class TextEditor
 
     /// <summary>キャレットを指定位置へ移す（書記素クラスタの境界へ揃える）。</summary>
     /// <param name="index">移動先（文字数）。 範囲外は本文の範囲へ丸める。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
     /// <returns>変わった内容（常に <see cref="TextEditChange.Selection"/>）。</returns>
-    public TextEditChange MoveCaret(int index, bool extend)
+    public TextEditChange MoveCaret(int index, TextSelectionMode selectionMode)
     {
-        _state.MoveToCluster(_text, index, extend);
+        _state.MoveToCluster(_text, index, selectionMode);
         LogSelection();
         return TextEditChange.Selection;
     }
 
     /// <summary>キャレットを前後の 1 クラスタへ移す（選択があるときは選択の端へ畳む）。</summary>
     /// <param name="direction">移動する向き（負は左、正は右）。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
     /// <returns>変わった内容（常に <see cref="TextEditChange.Selection"/>）。</returns>
-    public TextEditChange MoveCaretByCluster(int direction, bool extend)
-        => MoveCaret(_state.ResolveClusterTarget(direction, extend), extend);
+    public TextEditChange MoveCaretByCluster(int direction, TextSelectionMode selectionMode)
+        => MoveCaret(_state.ResolveClusterTarget(direction, selectionMode), selectionMode);
 
     /// <summary>キャレットを上下の行の同じ桁へ移す。</summary>
     /// <param name="lines">本文の行（無い場合は移動しない）。</param>
     /// <param name="delta">移動する行数。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
     /// <returns>変わった内容（常に <see cref="TextEditChange.Selection"/>）。</returns>
-    public TextEditChange MoveCaretByLine(TextLineIndex? lines, int delta, bool extend)
+    public TextEditChange MoveCaretByLine(TextLineIndex? lines, int delta, TextSelectionMode selectionMode)
     {
-        _state.TryMoveByLine(lines, _text.PlainText.Length, delta, extend);
-        _state.SnapCaretToCluster(_text, extend);
+        _state.TryMoveByLine(lines, _text.PlainText.Length, delta, selectionMode);
+        _state.SnapCaretToCluster(_text, selectionMode);
         LogSelection();
         return TextEditChange.Selection;
     }
 
     /// <summary>キャレットを行の先頭・末尾へ移す。</summary>
     /// <param name="lines">本文の行（無い場合は本文の先頭・末尾へ移す）。</param>
-    /// <param name="first">行の先頭へ移す場合は <see langword="true"/>。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
+    /// <param name="edge">行の先頭または末尾。</param>
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
     /// <returns>変わった内容（常に <see cref="TextEditChange.Selection"/>）。</returns>
-    public TextEditChange MoveCaretToLineEdge(TextLineIndex? lines, bool first, bool extend)
+    public TextEditChange MoveCaretToLineEdge(TextLineIndex? lines, TextLineEdge edge, TextSelectionMode selectionMode)
     {
-        _state.MoveToLineEdge(lines, _text.PlainText.Length, first, extend);
-        _state.SnapCaretToCluster(_text, extend);
+        _state.MoveToLineEdge(lines, _text.PlainText.Length, edge, selectionMode);
+        _state.SnapCaretToCluster(_text, selectionMode);
         LogSelection();
         return TextEditChange.Selection;
     }
@@ -246,17 +246,17 @@ public sealed class TextEditor
     /// <summary>位置（元画像ピクセル）に最も近い文字位置へキャレットを移す。</summary>
     /// <param name="lines">本文の行。</param>
     /// <param name="point">位置（元画像ピクセル）。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
     /// <param name="measureText">文字列と書式から実寸を測る関数。</param>
     /// <returns>変わった内容（常に <see cref="TextEditChange.Selection"/>）。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="lines"/> または <paramref name="measureText"/> が null の場合。</exception>
     public TextEditChange SetCaretFromPoint(
-        TextLineIndex lines, EsPoint point, bool extend, Func<string, TextStyle, EsSize> measureText)
+        TextLineIndex lines, EsPoint point, TextSelectionMode selectionMode, Func<string, TextStyle, EsSize> measureText)
     {
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(measureText);
 
-        _state.SetCaretFromPoint(lines, point, _text.PlainText.Length, extend, measureText);
+        _state.SetCaretFromPoint(lines, point, _text.PlainText.Length, selectionMode, measureText);
         LogSelection();
         return TextEditChange.Selection;
     }
@@ -266,7 +266,7 @@ public sealed class TextEditor
     public TextEditChange ClampCaret()
     {
         _state.Clamp(_text.PlainText.Length);
-        _state.SnapCaretToCluster(_text, extend: true);
+        _state.SnapCaretToCluster(_text, TextSelectionMode.Extend);
         LogSelection();
         return TextEditChange.Selection;
     }
@@ -295,9 +295,10 @@ public sealed class TextEditor
     }
 
     /// <summary>選択範囲、またはキャレットの前後の 1 クラスタを削除する。</summary>
-    /// <param name="forward">キャレットの次の文字を削除する場合は <see langword="true"/>。</param>
+    /// <param name="direction">キャレットの前方または後方を削除する方向。</param>
     /// <returns>変わった内容。 本文が変わらない場合は <see cref="TextEditChange.Selection"/>。</returns>
-    public TextEditChange DeleteAtCaret(bool forward) => CommitText(_state.Delete(_text, forward));
+    public TextEditChange DeleteAtCaret(TextDeleteDirection direction)
+        => CommitText(_state.Delete(_text, direction));
 
     /// <summary>選択範囲の書式を丸ごと適用する（選択が無ければ以降の入力へ回す）。</summary>
     /// <param name="style">適用する書式。</param>
@@ -461,7 +462,7 @@ public sealed class TextEditor
     /// </remarks>
     public TextEditChange Execute(TextEditRequest request, Func<TextLineIndex?>? resolveLines = null)
     {
-        var extend = request.ShouldExtend;
+        var selectionMode = request.SelectionMode;
         switch (request.Command)
         {
             case TextEditCommand.ToggleBold:
@@ -475,21 +476,21 @@ public sealed class TextEditor
             case TextEditCommand.InsertLineBreak:
                 return ReplaceSelection("\n");
             case TextEditCommand.DeleteBackward:
-                return DeleteAtCaret(forward: false);
+                return DeleteAtCaret(TextDeleteDirection.Backward);
             case TextEditCommand.DeleteForward:
-                return DeleteAtCaret(forward: true);
+                return DeleteAtCaret(TextDeleteDirection.Forward);
             case TextEditCommand.CaretLeft:
-                return MoveCaretByCluster(-1, extend);
+                return MoveCaretByCluster(-1, selectionMode);
             case TextEditCommand.CaretRight:
-                return MoveCaretByCluster(1, extend);
+                return MoveCaretByCluster(1, selectionMode);
             case TextEditCommand.CaretUp:
-                return MoveCaretByLine(resolveLines?.Invoke(), -1, extend);
+                return MoveCaretByLine(resolveLines?.Invoke(), -1, selectionMode);
             case TextEditCommand.CaretDown:
-                return MoveCaretByLine(resolveLines?.Invoke(), 1, extend);
+                return MoveCaretByLine(resolveLines?.Invoke(), 1, selectionMode);
             case TextEditCommand.CaretLineStart:
-                return MoveCaretToLineEdge(resolveLines?.Invoke(), first: true, extend);
+                return MoveCaretToLineEdge(resolveLines?.Invoke(), TextLineEdge.Start, selectionMode);
             case TextEditCommand.CaretLineEnd:
-                return MoveCaretToLineEdge(resolveLines?.Invoke(), first: false, extend);
+                return MoveCaretToLineEdge(resolveLines?.Invoke(), TextLineEdge.End, selectionMode);
             case TextEditCommand.SelectAll:
                 return SelectAll();
             default:

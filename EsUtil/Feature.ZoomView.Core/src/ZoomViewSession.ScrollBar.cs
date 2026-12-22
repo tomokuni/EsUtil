@@ -25,13 +25,13 @@ public sealed partial class ZoomViewSession
             : (null, null);
 
     /// <summary>指定軸のスクロールバー同期値（最大オフセット・表示範囲・可否）を計算する。</summary>
-    /// <param name="vertical">垂直軸の場合は true（水平軸は false）。</param>
+    /// <param name="axis">スクロールバーの軸。</param>
     /// <returns>スクロールバー同期値。 画像未設定・スケール未確定時はスクロール不可。</returns>
     /// <remarks>
     /// 標準のスクロールバー部品を持つ UI が <c>Maximum</c> / <c>ViewportSize</c> / <c>IsVisible</c> へ写すための値である。<br/>
     /// 算出式（<c>ScrollMath</c>）を UI 層へ漏らさないための入口として本メソッドが単一所有する。
     /// </remarks>
-    public ZoomScrollBarMetrics ScrollMetrics(bool vertical)
+    public ZoomScrollBarMetrics ScrollMetrics(EsAxis axis)
     {
         var scale = EffectiveScale;
         if (!_hasSource || scale <= 0)
@@ -39,6 +39,7 @@ public sealed partial class ZoomViewSession
             return new ZoomScrollBarMetrics(0, 0, IsScrollable: false);
         }
 
+        var vertical = axis == EsAxis.Y;
         var maxOffset = vertical
             ? ScrollMath.MaxOffset(_sourceSize.Height, _viewportSize.Height, scale)
             : ScrollMath.MaxOffset(_sourceSize.Width, _viewportSize.Width, scale);

@@ -51,8 +51,8 @@ EsUtil.Ui.MewUI.ZoomView の公開 API です。
 | `EsSize DisplaySize { get; }` | 画像の表示サイズを返します。 |
 | ``EsRect ResolveImageRectViewport()`` | 画像の表示矩形を返します。 |
 | ``EsPoint ClientToDisplayedSource(EsPoint viewportPos)`` / ``EsPoint DisplayedSourceToClient(EsPoint contentPos)`` | 画像表示矩形の原点基準で座標変換します。 |
-| ``PanByWheel(EsVector delta, bool shift)`` | ホイールの回転量でパンします。 |
-| ``ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)`` | ホイールによるズームを適用します。 |
+| ``PanByWheel(EsVector delta, EsAxis axis)`` | ホイールの回転量でパンします。 |
+| ``ZoomByWheel(ZoomDirection direction, EsPoint? pointerPosition = null)`` | ホイールによるズームを適用します。 |
 | ``BeginPan(EsPoint position)`` / ``PanTo(EsPoint position)`` / ``EndPan()`` | 重ねた要素から転送されたドラッグ パンを操作します。 |
 | `ZoomIn()` / `ZoomOut()` / `ZoomFit()` | 段階ズームと Fit 表示を行います。 |
 

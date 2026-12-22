@@ -497,38 +497,38 @@ public sealed partial class StyledTextControl : Canvas
 
     /// <summary>キャレットを指定位置へ移す。</summary>
     /// <param name="index">移動先（文字数）。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
-    public void MoveCaret(int index, bool extend) => ApplyChange(_editor.MoveCaret(index, extend));
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
+    public void MoveCaret(int index, TextSelectionMode selectionMode) => ApplyChange(_editor.MoveCaret(index, selectionMode));
 
     /// <summary>キャレットを前後の 1 クラスタへ移す（選択があるときは選択の端へ畳む）。</summary>
     /// <param name="direction">移動する向き（負は左、正は右）。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
-    public void MoveCaretByCluster(int direction, bool extend)
-        => ApplyChange(_editor.MoveCaretByCluster(direction, extend));
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
+    public void MoveCaretByCluster(int direction, TextSelectionMode selectionMode)
+        => ApplyChange(_editor.MoveCaretByCluster(direction, selectionMode));
 
     /// <summary>キャレットを上下の行の同じ桁へ移す。</summary>
     /// <param name="delta">移動する行数。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
-    public void MoveCaretByLine(int delta, bool extend)
-        => ApplyChange(_editor.MoveCaretByLine(ResolveLineIndex(), delta, extend));
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
+    public void MoveCaretByLine(int delta, TextSelectionMode selectionMode)
+        => ApplyChange(_editor.MoveCaretByLine(ResolveLineIndex(), delta, selectionMode));
 
     /// <summary>キャレットを行の先頭・末尾へ移す。</summary>
-    /// <param name="first">行の先頭へ移す場合は <see langword="true"/>。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
-    public void MoveCaretToLineEdge(bool first, bool extend)
-        => ApplyChange(_editor.MoveCaretToLineEdge(ResolveLineIndex(), first, extend));
+    /// <param name="edge">行の先頭または末尾。</param>
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
+    public void MoveCaretToLineEdge(TextLineEdge edge, TextSelectionMode selectionMode)
+        => ApplyChange(_editor.MoveCaretToLineEdge(ResolveLineIndex(), edge, selectionMode));
 
     /// <summary>位置（元画像ピクセル）に最も近い文字位置へキャレットを移す。</summary>
     /// <param name="point">位置（元画像ピクセル）。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
-    public void SetCaretFromPoint(EsPoint point, bool extend)
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
+    public void SetCaretFromPoint(EsPoint point, TextSelectionMode selectionMode)
     {
         if (ResolveLineIndex() is not { } index)
         {
             return;
         }
 
-        ApplyChange(_editor.SetCaretFromPoint(index, point, extend, MeasureText));
+        ApplyChange(_editor.SetCaretFromPoint(index, point, selectionMode, MeasureText));
     }
 
     /// <summary>選択範囲を文字列で置き換える（選択が無ければ挿入）。</summary>
@@ -544,9 +544,9 @@ public sealed partial class StyledTextControl : Canvas
     public bool TryReplaceRange(int start, int end, string text) => IsTextChanged(_editor.ReplaceRange(start, end, text));
 
     /// <summary>選択範囲、またはキャレットの前後の 1 クラスタを削除する。</summary>
-    /// <param name="forward">キャレットの次の文字を削除する場合は <see langword="true"/>。</param>
+    /// <param name="direction">キャレットの前方または後方を削除する方向。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool TryDeleteAtCaret(bool forward) => IsTextChanged(_editor.DeleteAtCaret(forward));
+    public bool TryDeleteAtCaret(TextDeleteDirection direction) => IsTextChanged(_editor.DeleteAtCaret(direction));
 
     /// <summary>選択範囲の書式を丸ごと適用する（選択が無ければ以降の入力へ回す）。</summary>
     /// <param name="style">適用する書式。</param>
@@ -1009,7 +1009,11 @@ public sealed partial class StyledTextControl : Canvas
 
         // **押下で編集を始める**: 利用者は「編集を開始」を押さずに本文へ書き始められる
         BeginEdit();
-        SetCaretFromPoint(ToSource(e.GetCurrentPoint(this).Position), (CurrentModifiers() & TextEditModifiers.Shift) != 0);
+        SetCaretFromPoint(
+            ToSource(e.GetCurrentPoint(this).Position),
+            (CurrentModifiers() & TextEditModifiers.Shift) != 0
+                ? TextSelectionMode.Extend
+                : TextSelectionMode.Move);
 
         // **フォーカスは IME の受け口へ残す**: 本コントロールがフォーカスを取ると IME の宛先が
         // 無くなり、変換が始まらない（ローマ字が ASCII のまま本文へ入る）。
@@ -1027,7 +1031,7 @@ public sealed partial class StyledTextControl : Canvas
         _ = sender;
         if (IsInputEnabled && IsEditing && e.Pointer.IsInContact)
         {
-            SetCaretFromPoint(ToSource(e.GetCurrentPoint(this).Position), extend: true);
+            SetCaretFromPoint(ToSource(e.GetCurrentPoint(this).Position), TextSelectionMode.Extend);
         }
     }
 

@@ -209,6 +209,9 @@ public sealed class AreaSelectorControl : Panel
     /// <summary>ルーペの拡大元画像を取得する。</summary>
     public EsReadOnlyBitmap? LoupeSource => _loupe.Source;
 
+    /// <summary>ルーペの表示用射影を取得する。</summary>
+    public IImage? LoupeDisplaySource => _loupe.DisplaySource;
+
     /// <summary>ルーペを表示中かどうかを取得する。</summary>
     public bool IsLoupeVisible => _loupe.IsVisible;
 
@@ -483,12 +486,14 @@ public sealed class AreaSelectorControl : Panel
         UpdateLoupeVisibility();
     }
 
-    /// <summary>ルーペの拡大元画像を設定する。</summary>
+    /// <summary>ルーペの拡大元画像と表示用の射影を設定する。</summary>
     /// <param name="source">拡大元の画像。 null の場合は解除する。</param>
+    /// <param name="display">表示用の射影（省略可）。 尺寸が一致する場合に 0 コピーで描ける MewUI の画像。</param>
     /// <remarks>画像を設定しただけでは表示しない（表示開始は <see cref="SetLoupePosition"/> が担う）。 解除時は表示も解除する。</remarks>
-    public void SetLoupeSource(EsReadOnlyBitmap? source)
+    public void SetLoupeSource(EsReadOnlyBitmap? source, IImage? display = null)
     {
         _loupe.Source = source;
+        _loupe.DisplaySource = display;
 
         // 拡大元画像とルーペ中心がそろったときに表示する（表示可否の判断はコアが単一所有する）。
         UpdateLoupeVisibility();
@@ -500,6 +505,7 @@ public sealed class AreaSelectorControl : Panel
     public void ClearLoupe()
     {
         _loupe.Source = null;
+        _loupe.DisplaySource = null;
         _loupe.CenterPoint = null;
         // 表示可否の判断はコアが単一所有するため、ここでは問い合わせるだけにする
         UpdateLoupeVisibility();

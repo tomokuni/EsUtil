@@ -242,7 +242,7 @@ public class ZoomViewControlTests
         var before = view.ResolveImageRectViewport();
 
         // 1 ノッチ = 48 DIP。 実効倍率 1.0 のため表示位置が 48 上へ移動する
-        view.PanByWheel(new EsVector(0, 1), shift: false);
+        view.PanByWheel(new EsVector(0, 1), EsAxis.Y);
 
         var after = view.ResolveImageRectViewport();
         Assert.Equal(before.Y - 48.0, after.Y);
@@ -257,7 +257,7 @@ public class ZoomViewControlTests
         var before = view.ResolveImageRectViewport();
 
         // 実効倍率 2.0 のため 48 DIP ÷ 2 = 24 コンテンツ座標＝画面では 48 DIP 上へ移動する（画面上の移動量は一定）
-        view.PanByWheel(new EsVector(0, 1), shift: false);
+        view.PanByWheel(new EsVector(0, 1), EsAxis.Y);
 
         var after = view.ResolveImageRectViewport();
         Assert.Equal(before.Y - 48.0, after.Y);
@@ -269,7 +269,7 @@ public class ZoomViewControlTests
         var view = CreatePannableView();
         var before = view.ResolveImageRectViewport();
 
-        view.PanByWheel(new EsVector(0, 1), shift: true);
+        view.PanByWheel(new EsVector(0, 1), EsAxis.X);
 
         var after = view.ResolveImageRectViewport();
         Assert.Equal(before.X - 48.0, after.X);
@@ -283,7 +283,7 @@ public class ZoomViewControlTests
         var before = view.ResolveImageRectViewport();
 
         // 横 2 ノッチ = 96 DIP
-        view.PanByWheel(new EsVector(2, 0), shift: false);
+        view.PanByWheel(new EsVector(2, 0), EsAxis.Y);
 
         var after = view.ResolveImageRectViewport();
         Assert.Equal(before.X - 96.0, after.X);
@@ -295,7 +295,7 @@ public class ZoomViewControlTests
     {
         var view = CreatePannableView();
 
-        view.ZoomByWheel(zoomIn: true);
+        view.ZoomByWheel(ZoomDirection.In);
 
         // 100% × WheelFactor（1.1）= 110%
         Assert.Equal(110, view.ZoomPercent);
@@ -306,7 +306,7 @@ public class ZoomViewControlTests
     {
         var view = CreatePannableView();
 
-        view.ZoomByWheel(zoomIn: false);
+        view.ZoomByWheel(ZoomDirection.Out);
 
         // 100% ÷ WheelFactor（1.1）→ 四捨五入して 91%
         Assert.Equal(91, view.ZoomPercent);
@@ -319,7 +319,7 @@ public class ZoomViewControlTests
         var before = view.ResolveImageRectViewport();
 
         // ビューポート座標 (0, 0) をズーム中心にする（左下を中心に拡大するため原点が左上へ寄る）
-        view.ZoomByWheel(zoomIn: true, new EsPoint(0, 0));
+        view.ZoomByWheel(ZoomDirection.In, new EsPoint(0, 0));
 
         var after = view.ResolveImageRectViewport();
         Assert.Equal(110, view.ZoomPercent);
@@ -334,7 +334,7 @@ public class ZoomViewControlTests
         var view = CreatePannableView();
         var before = view.ResolveImageRectViewport();
 
-        view.ZoomByWheel(zoomIn: true);
+        view.ZoomByWheel(ZoomDirection.In);
 
         // ビューポート中心 (200, 100) の対象座標が不変に保たれる
         var after = view.ResolveImageRectViewport();
@@ -350,7 +350,7 @@ public class ZoomViewControlTests
         var maxZoom = EsUtil.Feature.ZoomView.ZoomOptions.Default.MaxZoom;
         view.ZoomPercent = maxZoom;
 
-        view.ZoomByWheel(zoomIn: true);
+        view.ZoomByWheel(ZoomDirection.In);
 
         // 上限では移動しない（Fit へも移行しない）
         Assert.Equal(maxZoom, view.ZoomPercent);

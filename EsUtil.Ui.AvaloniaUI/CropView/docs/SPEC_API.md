@@ -75,7 +75,7 @@ EsUtil.Ui.AvaloniaUI.CropView の公開 API です。
 | `void SetLoupeSource(EsReadOnlyBitmap? source, IImage? display = null)` | ルーペの拡大元を設定します。 |
 | `void ZoomIn()` / `void ZoomOut()` / `void ZoomFit()` | ズーム操作です。 |
 | `void BeginPan(EsPoint position)` / `void PanTo(EsPoint position)` / `void EndPan()` | ドラッグのパンを転送します。 |
-| `void PanByWheel(EsVector delta, bool shift)` / `void ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)` | ホイール操作をズームビューへ適用します。 |
+| `void PanByWheel(EsVector delta, EsAxis axis)` / `void ZoomByWheel(ZoomDirection direction, EsPoint? pointerPosition = null)` | ホイール操作をズームビューへ適用します。 |
 | `EsRect ResolveImageRectViewport()` | 画像の表示矩形を取得します。 |
 | `EsPoint ClientToSource(EsPoint clientPos)` / `EsPoint SourceToClient(EsPoint sourcePos)` | 表示座標と対象座標を変換します。 |
 

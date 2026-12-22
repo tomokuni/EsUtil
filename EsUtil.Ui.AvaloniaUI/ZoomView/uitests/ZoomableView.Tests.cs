@@ -163,7 +163,7 @@ public class ZoomableViewTests
         var view = CreateView(CreateBitmap(400, 400));
         view.Session.SetZoom(100);
 
-        view.Session.PanByWheel(new EsVector(0, 1), shift: false);
+        view.Session.PanByWheel(new EsVector(0, 1), EsAxis.Y);
 
         Assert.Equal(48.0, view.VerticalScrollBar.Value, 3);
     }

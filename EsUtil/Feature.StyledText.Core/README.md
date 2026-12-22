@@ -49,7 +49,7 @@ var caret = index?.ResolveCaret(4, (value, style) => Measure(value, style));
 
 // 4. 入力・削除（変更の単位は書記素クラスタ）
 var inserted = TextStyleEdit.Insert(text, start: 4, length: 0, inserted: "とても", typingStyle: null);
-var (deleteStart, deleteLength) = TextCursor.ResolveDelete(inserted.PlainText, caret: 4, forward: false);
+var (deleteStart, deleteLength) = TextCursor.ResolveDelete(inserted.PlainText, caret: 4, TextDeleteDirection.Backward);
 
 // 5. 文字の位置をクラスタの境界へ揃える
 var snapped = TextCursor.SnapBackward(text.PlainText, 3);
@@ -58,13 +58,13 @@ var snapped = TextCursor.SnapBackward(text.PlainText, 3);
 var editor = new TextEditor { Text = text };
 editor.BeginEdit();
 _ = editor.ReplaceSelection("追記");
-var afterDelete = editor.DeleteAtCaret(forward: false);
+var afterDelete = editor.DeleteAtCaret(TextDeleteDirection.Backward);
 
 // 7. キーの割り当ては本層が決める（UI は自分のキーの型から写して実行するだけ）
 var request = TextEditKeyMap.Resolve(TextEditKey.Left, TextEditModifiers.Shift);
 if (request.Command == TextEditCommand.CaretLeft)
 {
-    editor.MoveCaretByCluster(-1, request.ShouldExtend);
+    editor.MoveCaretByCluster(-1, request.SelectionMode);
 }
 ```
 

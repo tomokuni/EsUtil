@@ -52,6 +52,7 @@ EsUtil.Ui.WinForms.CropView の公開 API です。
 | `LoupeAppearance LoupeAppearance { get; set; }` | ルーペの外観です。 |
 | `EsPoint? LoupeCenterPoint { get; }` | ルーペ中心（対象座標）です。 未設定時は null です。 |
 | `EsReadOnlyBitmap? LoupeSource { get; }` | ルーペの拡大元画像です。 |
+| `Image? LoupeDisplaySource { get; }` | ルーペの表示用射影です。 |
 | `bool IsLoupeVisible { get; }` | ルーペを表示中かどうかです。 |
 | `Func<string?>? OperationTextProvider { get; set; }` | 操作ラベルの文言を与える関数です。 |
 | `Func<string?>? InfoTextProvider { get; set; }` | 情報ラベルの文言を与える関数です。 |
@@ -70,10 +71,10 @@ EsUtil.Ui.WinForms.CropView の公開 API です。
 | `void RequestConfirm()` / `void RequestCancel()` | 確定・キャンセルを要求します。 |
 | `void FocusMarquee()` / `void InvalidateRender()` | 選択矩形へフォーカスを設定し、再描画を要求します。 |
 | `void SetLoupePosition(EsPoint sourcePos)` / `void ClearLoupe()` | ルーペ中心を設定し、ルーペを破棄します。 |
-| `void SetLoupeSource(EsReadOnlyBitmap? source)` | ルーペの拡大元を設定します。 |
+| `void SetLoupeSource(EsReadOnlyBitmap? source, Image? display = null)` | ルーペの拡大元と表示用の射影を設定します。 |
 | `void ZoomIn()` / `void ZoomOut()` / `void ZoomFit()` | ズーム操作です。 |
 | `void BeginPan(EsPoint position)` / `void PanTo(EsPoint position)` / `void EndPan()` | ドラッグのパンを転送します。 |
-| `void PanByWheel(EsVector delta, bool shift)` / `void ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)` | ホイール操作をズームビューへ適用します。 |
+| `void PanByWheel(EsVector delta, EsAxis axis)` / `void ZoomByWheel(ZoomDirection direction, EsPoint? pointerPosition = null)` | ホイール操作をズームビューへ適用します。 |
 | `EsRect ResolveImageRectViewport()` | 画像の表示矩形を取得します。 |
 | `EsPoint ClientToSource(EsPoint clientPos)` / `EsPoint SourceToClient(EsPoint sourcePos)` | 表示座標と対象座標を変換します。 |
 

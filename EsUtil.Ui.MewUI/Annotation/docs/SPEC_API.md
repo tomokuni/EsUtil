@@ -42,7 +42,7 @@ MewUI 版の注釈レイヤーが公開する API の一覧です。 操作と�
 | `Source` / `SourcePixelWidth` / `SourcePixelHeight` | 表示する画像と元画像の画素数 |
 | `ShowImage` | 画像をレイヤーが描くか（`false` の場合は注釈だけを描く） |
 | `PreviewImageRect` / `ImageRectProvider` | 画像の表示矩形（`ImageRectProvider` が優先。 動的なズーム・パンへ追従させる） |
-| `IsOverAnnotation(point)` / `ClearSelection()` | 位置が注釈に当たるか / 選択の解除 |
+| `HitTest(point)` / `ClearSelection()` | 位置が注釈に当たるか / 選択の解除 |
 | `Document` / `SelectedId` / `Selected` | 注釈の文書と選択 |
 | `DraftDefaults` | 新規作成時の外観・書式（既存の注釈は各注釈の値で描く） |
 | `HandleSize` / `HandleHitRadius` | 選択枠のハンドルの一辺の大きさ・掴む半径（DIP） |

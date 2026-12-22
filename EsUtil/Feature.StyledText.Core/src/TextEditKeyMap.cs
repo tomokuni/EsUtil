@@ -20,6 +20,7 @@ public static class TextEditKeyMap
         var control = (modifiers & TextEditModifiers.Control) != 0;
         var shift = (modifiers & TextEditModifiers.Shift) != 0;
         var alt = (modifiers & TextEditModifiers.Alt) != 0;
+        var selectionMode = shift ? TextSelectionMode.Extend : TextSelectionMode.Move;
 
         // 装飾（一般的な表記に合わせる。 取り消し線だけは Alt + Shift + 5）
         if (control && !shift && !alt)
@@ -27,52 +28,52 @@ public static class TextEditKeyMap
             switch (key)
             {
                 case TextEditKey.B:
-                    return new TextEditRequest(TextEditCommand.ToggleBold, false);
+                    return new TextEditRequest(TextEditCommand.ToggleBold, TextSelectionMode.Move);
                 case TextEditKey.I:
-                    return new TextEditRequest(TextEditCommand.ToggleItalic, false);
+                    return new TextEditRequest(TextEditCommand.ToggleItalic, TextSelectionMode.Move);
                 case TextEditKey.U:
-                    return new TextEditRequest(TextEditCommand.ToggleUnderline, false);
+                    return new TextEditRequest(TextEditCommand.ToggleUnderline, TextSelectionMode.Move);
             }
         }
 
         if (alt && shift && !control && key == TextEditKey.Digit5)
         {
-            return new TextEditRequest(TextEditCommand.ToggleStrike, false);
+            return new TextEditRequest(TextEditCommand.ToggleStrike, TextSelectionMode.Move);
         }
 
         // 選択を広げるのは移動のキーだけである（削除・改行・終了は広げない）
         switch (key)
         {
             case TextEditKey.Escape:
-                return new TextEditRequest(TextEditCommand.EndEdit, false);
+                return new TextEditRequest(TextEditCommand.EndEdit, TextSelectionMode.Move);
             case TextEditKey.Enter:
                 return control
-                    ? new TextEditRequest(TextEditCommand.EndEdit, false)
-                    : new TextEditRequest(TextEditCommand.InsertLineBreak, false);
+                    ? new TextEditRequest(TextEditCommand.EndEdit, TextSelectionMode.Move)
+                    : new TextEditRequest(TextEditCommand.InsertLineBreak, TextSelectionMode.Move);
             case TextEditKey.Back:
-                return new TextEditRequest(TextEditCommand.DeleteBackward, false);
+                return new TextEditRequest(TextEditCommand.DeleteBackward, TextSelectionMode.Move);
             case TextEditKey.Delete:
-                return new TextEditRequest(TextEditCommand.DeleteForward, false);
+                return new TextEditRequest(TextEditCommand.DeleteForward, TextSelectionMode.Move);
             case TextEditKey.Left:
-                return new TextEditRequest(TextEditCommand.CaretLeft, shift);
+                return new TextEditRequest(TextEditCommand.CaretLeft, selectionMode);
             case TextEditKey.Right:
-                return new TextEditRequest(TextEditCommand.CaretRight, shift);
+                return new TextEditRequest(TextEditCommand.CaretRight, selectionMode);
             case TextEditKey.Up:
-                return new TextEditRequest(TextEditCommand.CaretUp, shift);
+                return new TextEditRequest(TextEditCommand.CaretUp, selectionMode);
             case TextEditKey.Down:
-                return new TextEditRequest(TextEditCommand.CaretDown, shift);
+                return new TextEditRequest(TextEditCommand.CaretDown, selectionMode);
             case TextEditKey.Home:
-                return new TextEditRequest(TextEditCommand.CaretLineStart, shift);
+                return new TextEditRequest(TextEditCommand.CaretLineStart, selectionMode);
             case TextEditKey.End:
-                return new TextEditRequest(TextEditCommand.CaretLineEnd, shift);
+                return new TextEditRequest(TextEditCommand.CaretLineEnd, selectionMode);
             case TextEditKey.A when control:
-                return new TextEditRequest(TextEditCommand.SelectAll, false);
+                return new TextEditRequest(TextEditCommand.SelectAll, TextSelectionMode.Move);
             case TextEditKey.C when control:
-                return new TextEditRequest(TextEditCommand.Copy, false);
+                return new TextEditRequest(TextEditCommand.Copy, TextSelectionMode.Move);
             case TextEditKey.X when control:
-                return new TextEditRequest(TextEditCommand.Cut, false);
+                return new TextEditRequest(TextEditCommand.Cut, TextSelectionMode.Move);
             case TextEditKey.V when control:
-                return new TextEditRequest(TextEditCommand.Paste, false);
+                return new TextEditRequest(TextEditCommand.Paste, TextSelectionMode.Move);
             default:
                 return default;
         }

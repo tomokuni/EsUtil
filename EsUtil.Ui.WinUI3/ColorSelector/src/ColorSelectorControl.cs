@@ -1145,7 +1145,7 @@ public sealed partial class ColorSelectorControl : UserControl
             panel.Children.Add(tabStrip);
         }
 
-        if (tabs.Any(static tab => tab.SupportsViewMode))
+        if (tabs.Any(static tab => tab.CanSwitchViewMode))
         {
             panel.Children.Add(viewModeSegment);
         }
@@ -1220,7 +1220,7 @@ public sealed partial class ColorSelectorControl : UserControl
                 slots[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
             }
 
-            var showViewModeSegment = tabs[index].SupportsViewMode;
+            var showViewModeSegment = tabs[index].CanSwitchViewMode;
             viewModeSegment.Visibility = showViewModeSegment ? Visibility.Visible : Visibility.Collapsed;
             if (showViewModeSegment)
             {

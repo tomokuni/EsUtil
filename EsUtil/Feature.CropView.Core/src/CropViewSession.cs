@@ -55,13 +55,13 @@ public sealed class CropViewSession
     /// <summary>表示する画像を更新し、ルーペと選択の同期計画を返す。</summary>
     /// <param name="loupeSource">ルーペの拡大元画像。 画像がない場合またはUI表示がコア画像へ変換できない場合は null。</param>
     /// <param name="sourceSize">表示中の元画像のサイズ。</param>
-    /// <param name="hasSource">表示する画像があるかどうか。</param>
     /// <returns>画像とルーペ・選択の同期計画。</returns>
     public CropViewSourceChange SetSource(
         EsReadOnlyBitmap? loupeSource,
-        EsSize sourceSize,
-        bool hasSource)
+        EsSize sourceSize)
     {
+        var hasSource = sourceSize.Width > 0
+            && sourceSize.Height > 0;
         var loupeChanged = !ReferenceEquals(_loupeSource, loupeSource);
         var sizeChanged = _sourceSize != sourceSize;
         var hasSourceChanged = _hasSource != hasSource;

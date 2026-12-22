@@ -83,19 +83,19 @@ public sealed partial class ZoomViewSession
     public ZoomFeedback ZoomFit() => SetZoom(0, _pointerPosition);
 
     /// <summary>Ctrl+ホイールのズームを適用する。</summary>
-    /// <param name="zoomIn">true = ズームイン / false = ズームアウト。</param>
+    /// <param name="direction">ズームインまたはズームアウトの方向。</param>
     /// <param name="pointerPosition">ズーム中心とする位置（ビューポート座標）。 null の場合はビューポート中心。</param>
     /// <returns>UI が適用する効果（移動先がある場合のみ再描画）。</returns>
     /// <remarks>
     /// 本コントロール上でホイールが発生した場合と、ホストが他のコントロールで受けたホイールを転送する場合の双方が使用する。<br/>
     /// ズーム中心は呼び出しの間だけ保持する（次回のボタン・スライダ操作はビューポート中心でズームする）。
     /// </remarks>
-    public ZoomFeedback ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)
+    public ZoomFeedback ZoomByWheel(ZoomDirection direction, EsPoint? pointerPosition = null)
     {
         _pointerPosition = pointerPosition;
         try
         {
-            return zoomIn
+            return direction == ZoomDirection.In
                 ? ApplyZoomStep((current, fitZoom) => ZoomTransition.WheelZoomIn(current, fitZoom, _config), Logger.LogZoomInWheel)
                 : ApplyZoomStep((current, fitZoom) => ZoomTransition.WheelZoomOut(current, fitZoom, _config), Logger.LogZoomOutWheel);
         }

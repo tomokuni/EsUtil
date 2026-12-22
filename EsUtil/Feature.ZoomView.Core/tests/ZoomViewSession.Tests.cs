@@ -19,7 +19,7 @@ public class ZoomViewSessionTests
     {
         var session = new ZoomViewSession();
         session.SetViewport(viewportSize);
-        session.SetSource(hasSource: true, imageSize);
+        session.SetSource(imageSize);
         return session;
     }
 
@@ -52,7 +52,7 @@ public class ZoomViewSessionTests
         var kinds = new List<ZoomNoticeKind>();
         session.Subscribe(notice => kinds.Add(notice.Kind));
 
-        var feedback = session.SetSource(hasSource: true, new EsSize(100, 100));
+        var feedback = session.SetSource(new EsSize(100, 100));
 
         Assert.Equal([ZoomNoticeKind.ZoomChanged, ZoomNoticeKind.ViewportChanged], kinds);
         Assert.True(feedback.ShouldRedraw);
@@ -290,7 +290,7 @@ public class ZoomViewSessionTests
         var session = CreateSession(new EsSize(400, 400), new EsSize(200, 200));
         session.SetZoom(200); // 実効倍率 2.0
 
-        session.PanByWheel(new EsVector(0, 1), shift: false);
+        session.PanByWheel(new EsVector(0, 1), EsAxis.Y);
 
         // 48 / 2.0 = 24 コンテンツ座標
         Assert.Equal(24.0, session.Offset.Y, 6);
@@ -303,7 +303,7 @@ public class ZoomViewSessionTests
         var session = CreateSession(new EsSize(400, 400), new EsSize(200, 200));
         session.SetZoom(100);
 
-        session.PanByWheel(new EsVector(0, 1), shift: true);
+        session.PanByWheel(new EsVector(0, 1), EsAxis.X);
 
         Assert.Equal(48.0, session.Offset.X, 6);
         Assert.Equal(0.0, session.Offset.Y, 6);
@@ -434,7 +434,7 @@ public class ZoomViewSessionTests
         session.Logger = logger;
         session.SetZoom(100);
 
-        session.ZoomByWheel(zoomIn: true, new EsPoint(100, 100));
+        session.ZoomByWheel(ZoomDirection.In, new EsPoint(100, 100));
 
         // 100 × 1.1 = 110
         Assert.Equal(110.0, session.ZoomPercent, 6);
@@ -450,7 +450,7 @@ public class ZoomViewSessionTests
         session.SetOffset(new EsVector(300, 300));
 
         var before = session.ClientToSource(new EsPoint(50, 50));
-        session.ZoomByWheel(zoomIn: true, new EsPoint(50, 50));
+        session.ZoomByWheel(ZoomDirection.In, new EsPoint(50, 50));
         var after = session.ClientToSource(new EsPoint(50, 50));
 
         Assert.Equal(before.X, after.X, 6);
@@ -563,7 +563,7 @@ public class ZoomViewSessionTests
     internal void ImageOrigin_左上寄せは原点が0になる()
     {
         var session = CreateSession(new EsSize(400, 200), new EsSize(200, 200));
-        session.SetCenterAlign(centerAlign: false);
+        session.SetCenterAlign(ZoomAlignment.Start);
 
         var origin = session.ImageOrigin;
 
@@ -638,7 +638,7 @@ public class ZoomViewSessionTests
         var session = CreateSession(new EsSize(400, 400), new EsSize(200, 200));
         session.SetZoom(200);
 
-        var vertical = session.ScrollMetrics(vertical: true);
+        var vertical = session.ScrollMetrics(EsAxis.Y);
 
         Assert.True(vertical.IsScrollable);
         Assert.Equal(300.0, vertical.MaxOffset, 6); // 400 − 200 / 2
@@ -651,7 +651,7 @@ public class ZoomViewSessionTests
     {
         var session = CreateSession(new EsSize(400, 400), new EsSize(200, 200));
 
-        Assert.False(session.ScrollMetrics(vertical: true).IsScrollable);
+        Assert.False(session.ScrollMetrics(EsAxis.Y).IsScrollable);
     }
 
     /// <summary>画像未設定時はスクロール不可であることを検証する。</summary>
@@ -660,7 +660,7 @@ public class ZoomViewSessionTests
     {
         var session = new ZoomViewSession();
 
-        Assert.False(session.ScrollMetrics(vertical: false).IsScrollable);
+        Assert.False(session.ScrollMetrics(EsAxis.X).IsScrollable);
     }
 
     /// <summary>スクロールバーがスクロール可能な軸にのみ生成されることを検証する。</summary>
@@ -763,8 +763,8 @@ public class ZoomViewSessionTests
         var count = 0;
         session.Subscribe(_ => count++);
 
-        var changed = session.SetCenterAlign(centerAlign: false);
-        var same = session.SetCenterAlign(centerAlign: false);
+        var changed = session.SetCenterAlign(ZoomAlignment.Start);
+        var same = session.SetCenterAlign(ZoomAlignment.Start);
 
         Assert.Equal(1, count);
         Assert.True(changed.ShouldRedraw);

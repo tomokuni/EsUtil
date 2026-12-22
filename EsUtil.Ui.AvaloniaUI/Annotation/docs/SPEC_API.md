@@ -48,7 +48,7 @@
 | `SourcePixelWidth` / `SourcePixelHeight` | property | 元画像の画素数（縦横比を保って中央へ表示する） |
 | `ShowImage` | property | 画像をレイヤーが描くか（`false` の場合は注釈だけを描く） |
 | `PreviewImageRect` / `ImageRectProvider` | property / method | 画像の表示矩形（`ImageRectProvider` が優先。 動的なズーム・パンへ追従させる） |
-| `IsOverAnnotation(EsPoint dip)` / `ClearSelection()` | method | 位置（ローカル DIP）が注釈に当たるか / 選択の解除 |
+| `HitTest(EsPoint dip)` / `ClearSelection()` | method | 位置（ローカル DIP）が注釈に当たるか / 選択の解除 |
 | `Document` | property | 注釈の文書。 差し替えると選択を解除する |
 | `SelectedId` / `Selected` | property | 選択中の注釈（識別子・実体） |
 | `DraftDefaults` | property | 新規作成時の既定値（`AnnotationDraftDefaults`。 既存の注釈は変わらない） |

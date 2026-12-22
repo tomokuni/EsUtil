@@ -110,7 +110,7 @@
 
 | 型 | 役割 |
 | --- | --- |
-| `ColorSelectorTabSpec` | 一覧の 1 タブ（題名・識別子・列数・項目・Picker か・行ごとの項目）。 `IsList` / `HasRows` / `GridColumns` / `GridRows` / `WithColumns` / `SupportsViewMode` / `ResolveViewMode` を持ちます。 |
+| `ColorSelectorTabSpec` | 一覧の 1 タブ（題名・識別子・列数・項目・Picker か・行ごとの項目）。 `IsList` / `HasRows` / `GridColumns` / `GridRows` / `WithColumns` / `CanSwitchViewMode` / `ResolveViewMode` を持ちます。 |
 | `ColorSelectorItem` | 一覧の 1 件（表示名・適用値・分類・テーマの識別子）。 `ToolTipText` は `#AARRGGBB （表示色名+n%）` のツールチップ表記を返します（不透明度 100% では `+n%` を省きます）。 |
 | `ColorSelectorCategory` | 項目の分類（`Representative` / `Theme` / `Named` / `Custom`）。 |
 | `ColorSelectorCustomTab` | 利用者が追加するタブ（題名・色の並び・列数、または行ごとの色）。 `IsList` を持ちます。 題名はタブの識別子（`custom:<題名>`）になるため、同じ一覧では一意である必要があります。 |
@@ -180,7 +180,7 @@
 - **API の基準の並び順と利用者の並び**: API が指定する `baselineOrder` は利用者が並べ替えていないタブにだけ効きます。 利用者が並べ替えた後は利用者の並びを優先し、API の基準の並びは使いません。
 - **共有設定は生のまま保持する**: 共有ストアはコントロールごとに利用可能なタブが違うため正規化せず、各コントロールが自分の利用可能なタブへ当てはめて使います。 共有設定を更新するときは `WithVisibility(..., availableTabs)` / `WithOrder(..., availableTabs)` を使い、他コントロールにしかないタブの設定を消さないようにします。
 - **入力の評価**: 入力された色文字列の正規化と検証は `EvaluateInput` が単一所有します。 カスタム タブに登録した色名も有効な入力として扱い、解析できない入力は正規化しても変えず、エラーの有無だけを返します（空文字はエラーなし）。
-- **表示モード**: リスト表示とタイル表示を切り替えられるタブかは `ColorSelectorTabSpec.SupportsViewMode`（代表・色名・カスタム タブ）、現在の表示モードは `ColorSelectorTabSpec.ResolveViewMode`、切替の計画は `PlanViewModeChange` が単一所有します。
+- **表示モード**: リスト表示とタイル表示を切り替えられるタブかは `ColorSelectorTabSpec.CanSwitchViewMode`（代表・色名・カスタム タブ）、現在の表示モードは `ColorSelectorTabSpec.ResolveViewMode`、切替の計画は `PlanViewModeChange` が単一所有します。
 - **初期タブ**: 一覧を開いたときの初期タブは `ResolveInitialTabIndex` が決めます（前回のタブを優先し、前回が無い・Picker の場合は色を選べる先頭のタブ）。
 - **設定タブのドラッグ**: 行の並び替えの状態は `ColorSelectorTabReorderSession` が単一所有します。 UI はポインターのキャプチャ・行の付け替え・透過度だけを扱います。
 - **一覧の幅**: タブごとの内容幅の集計は `ResolvePopupContentWidth`、タブの行と内容を合わせた幅は `ResolvePopupWidth` が単一所有します（UI は文字の実寸や行の計測結果だけを渡します）。

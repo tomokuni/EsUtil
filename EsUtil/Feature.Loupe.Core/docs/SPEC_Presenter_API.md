@@ -87,7 +87,7 @@
 | メンバー | 説明 |
 | --- | --- |
 | `Default` | すべての項目を既定値にした外観 |
-| `ShouldShowCoordLabel(bool hasCenterPoint)` | 中心座標ラベルを描画するかを判定（`ShowCoordLabel` かつ拡大中心あり） |
+| `ShouldShowCoordLabel(EsPoint? centerPoint)` | 中心座標ラベルを描画するかを判定（`ShowCoordLabel` かつ拡大中心あり） |
 
 ### 2.4 `LoupeDrawPlan` のメンバー
 

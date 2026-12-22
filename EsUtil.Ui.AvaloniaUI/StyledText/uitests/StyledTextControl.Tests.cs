@@ -58,7 +58,7 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(0, 0);
 
-        Assert.False(editor.TryDeleteAtCaret(forward: false));
+        Assert.False(editor.TryDeleteAtCaret(TextDeleteDirection.Backward));
         Assert.Equal(0, changed);
     }
 
@@ -70,7 +70,7 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(3, 0);
 
-        editor.TryDeleteAtCaret(forward: false);
+        editor.TryDeleteAtCaret(TextDeleteDirection.Backward);
 
         Assert.Equal("ab", editor.RichTextValue.PlainText);
     }
@@ -102,10 +102,10 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(3, 0);
 
-        editor.MoveCaretByCluster(-1, extend: false);
+        editor.MoveCaretByCluster(-1, TextSelectionMode.Move);
         Assert.Equal(1, editor.CaretIndex);
 
-        editor.MoveCaretByCluster(-1, extend: false);
+        editor.MoveCaretByCluster(-1, TextSelectionMode.Move);
         Assert.Equal(0, editor.CaretIndex);
     }
 
@@ -117,7 +117,7 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(1, 3);
 
-        editor.MoveCaretByCluster(-1, extend: false);
+        editor.MoveCaretByCluster(-1, TextSelectionMode.Move);
 
         Assert.Equal(1, editor.CaretIndex);
         Assert.False(editor.HasSelection);

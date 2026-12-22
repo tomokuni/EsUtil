@@ -245,13 +245,13 @@ public sealed class ZoomViewControl : Control
 
     /// <summary>ホイールの回転量でパンする（回転量から移動量への換算を単一所有する）。</summary>
     /// <param name="delta">ホイールの回転量（X = 横 / Y = 縦。 1 ノッチ = 1.0）。</param>
-    /// <param name="shift">Shift 併用かどうか（縦回転を横パンとして扱う）。</param>
+    /// <param name="axis">パンする軸（X なら縦回転を横パンとして扱う）。</param>
     /// <remarks>ホストが他のコントロール（選択オーバーレイ等）で受けたホイールを転送する場合にも使用する。</remarks>
-    public void PanByWheel(EsVector delta, bool shift)
+    public void PanByWheel(EsVector delta, EsAxis axis)
     {
         try
         {
-            Apply(_session.PanByWheel(delta, shift));
+            Apply(_session.PanByWheel(delta, axis));
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
@@ -262,11 +262,11 @@ public sealed class ZoomViewControl : Control
     }
 
     /// <summary>Ctrl+ホイールのズームを適用する（ホイール操作の公開 API）。</summary>
-    /// <param name="zoomIn">true = ズームイン / false = ズームアウト。</param>
+    /// <param name="direction">ズームインまたはズームアウトの方向。</param>
     /// <param name="pointerPosition">ズーム中心とする位置（DIP）。 null の場合はビューポート中心。</param>
     /// <remarks>ホストが他のコントロールで受けたホイールを転送する場合にも使用する。</remarks>
-    public void ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)
-        => Apply(_session.ZoomByWheel(zoomIn, pointerPosition));
+    public void ZoomByWheel(ZoomDirection direction, EsPoint? pointerPosition = null)
+        => Apply(_session.ZoomByWheel(direction, pointerPosition));
 
     /// <summary>ズームインする（⊖⊕ ボタン。 次のレベルへ移動する）。</summary>
     /// <remarks>移動先がなければ何もしない（現在のズーム率を維持する）。</remarks>
@@ -443,14 +443,17 @@ public sealed class ZoomViewControl : Control
     {
         base.OnMouseWheel(e);
 
-        var intent = ZoomWheelIntent.Resolve(e.ControlKey, e.ShiftKey, e.Delta.Y);
-        if (intent.IsZoom)
+        var modifiers = ZoomWheelModifiers.None
+            | (e.ControlKey ? ZoomWheelModifiers.Control : ZoomWheelModifiers.None)
+            | (e.ShiftKey ? ZoomWheelModifiers.Shift : ZoomWheelModifiers.None);
+        var intent = ZoomWheelIntent.Resolve(modifiers, e.Delta.Y);
+        if (intent.Action == ZoomWheelAction.Zoom)
         {
-            ZoomByWheel(intent.ZoomIn, e.GetPosition(this).ToEsPoint());
+            ZoomByWheel(intent.Direction, e.GetPosition(this).ToEsPoint());
         }
         else
         {
-            PanByWheel(new EsVector(e.Delta.X, e.Delta.Y), intent.ScrollHorizontal);
+            PanByWheel(new EsVector(e.Delta.X, e.Delta.Y), intent.PanAxis);
         }
 
         e.Handled = true;
@@ -491,10 +494,11 @@ public sealed class ZoomViewControl : Control
     }
 
     /// <summary>画像が変更されたときにセッションへ通知する。</summary>
-    private void OnSourceChanged() => Apply(_session.SetSource(Source is not null, SourceSize));
+    private void OnSourceChanged() => Apply(_session.SetSource(SourceSize));
 
     /// <summary>中央寄せの変更をセッションへ通知する。</summary>
-    private void OnCenterAlignChanged() => Apply(_session.SetCenterAlign(IsCenterAlign));
+    private void OnCenterAlignChanged() => Apply(_session.SetCenterAlign(
+        IsCenterAlign ? ZoomAlignment.Center : ZoomAlignment.Start));
 
     /// <summary>元画像のサイズ（コンテンツ座標）を取得する。</summary>
     /// <returns>元画像のサイズ。 画像未設定時は default。</returns>

@@ -179,8 +179,9 @@ internal sealed class ZoomableView : Panel
             _source = value;
             UpdateImageSource();
             ApplyFeedback(_session.SetSource(
-                value is { IsDisposed: false },
-                value is { IsDisposed: false } source ? source.Size.ToEsSize() : default));
+                value is { IsDisposed: false } source
+                    ? source.Size.ToEsSize()
+                    : default));
         }
     }
 
@@ -406,8 +407,8 @@ internal sealed class ZoomableView : Panel
         _isSyncingScrollBars = true;
         try
         {
-            SyncScrollBar(_verticalScrollBar, _session.ScrollMetrics(vertical: true), _session.Offset.Y);
-            SyncScrollBar(_horizontalScrollBar, _session.ScrollMetrics(vertical: false), _session.Offset.X);
+            SyncScrollBar(_verticalScrollBar, _session.ScrollMetrics(EsAxis.Y), _session.Offset.Y);
+            SyncScrollBar(_horizontalScrollBar, _session.ScrollMetrics(EsAxis.X), _session.Offset.X);
         }
         finally
         {
@@ -533,15 +534,17 @@ internal sealed class ZoomableView : Panel
     private void OnPointerWheelChanged(object? sender, PointerWheelEventArgs e)
     {
         var position = e.GetPosition(this).ToEsPoint();
-        var intent = ZoomWheelIntent.Resolve(
-            (e.KeyModifiers & KeyModifiers.Control) != 0, (e.KeyModifiers & KeyModifiers.Shift) != 0, e.Delta.Y);
-        if (intent.IsZoom)
+        var modifiers = ZoomWheelModifiers.None
+            | ((e.KeyModifiers & KeyModifiers.Control) != 0 ? ZoomWheelModifiers.Control : ZoomWheelModifiers.None)
+            | ((e.KeyModifiers & KeyModifiers.Shift) != 0 ? ZoomWheelModifiers.Shift : ZoomWheelModifiers.None);
+        var intent = ZoomWheelIntent.Resolve(modifiers, e.Delta.Y);
+        if (intent.Action == ZoomWheelAction.Zoom)
         {
-            ApplyFeedback(_session.ZoomByWheel(intent.ZoomIn, position));
+            ApplyFeedback(_session.ZoomByWheel(intent.Direction, position));
         }
         else
         {
-            ApplyFeedback(_session.PanByWheel(new EsVector(e.Delta.X, e.Delta.Y), intent.ScrollHorizontal));
+            ApplyFeedback(_session.PanByWheel(new EsVector(e.Delta.X, e.Delta.Y), intent.PanAxis));
         }
 
         e.Handled = true;

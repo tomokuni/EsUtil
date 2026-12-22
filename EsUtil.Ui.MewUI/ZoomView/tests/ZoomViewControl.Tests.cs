@@ -166,7 +166,7 @@ public class ZoomViewControlTests
         using var _ = image;
 
         control.ZoomPercent = 200;
-        control.PanByWheel(new EsVector(0, 1), shift: false);
+        control.PanByWheel(new EsVector(0, 1), EsAxis.Y);
         Assert.True(control.ResolveImageRectViewport().Y < 0); // パンで画像が上へ移動している
 
         control.ZoomFit();
@@ -189,7 +189,7 @@ public class ZoomViewControlTests
         control.ZoomPercent = 100;
 
         var before = control.ResolveImageRectViewport();
-        control.PanByWheel(new EsVector(0, 1), shift: false);
+        control.PanByWheel(new EsVector(0, 1), EsAxis.Y);
 
         // 実効倍率 1.0 のため 48 コンテンツ座標ぶん移動する（画像は上へ）
         Assert.Equal(before.Y - 48.0, control.ResolveImageRectViewport().Y, 3);
@@ -204,7 +204,7 @@ public class ZoomViewControlTests
         control.ZoomPercent = 100;
 
         var before = control.ResolveImageRectViewport();
-        control.PanByWheel(new EsVector(0, 1), shift: true);
+        control.PanByWheel(new EsVector(0, 1), EsAxis.X);
 
         Assert.Equal(before.X - 48.0, control.ResolveImageRectViewport().X, 3);
         Assert.Equal(before.Y, control.ResolveImageRectViewport().Y, 3);
@@ -218,7 +218,7 @@ public class ZoomViewControlTests
         using var _ = image;
 
         var before = control.ResolveImageRectViewport();
-        control.PanByWheel(new EsVector(0, 1), shift: false);
+        control.PanByWheel(new EsVector(0, 1), EsAxis.Y);
 
         Assert.Equal(before, control.ResolveImageRectViewport());
     }
@@ -234,7 +234,7 @@ public class ZoomViewControlTests
         var count = 0;
         control.ViewportChanged += (_, _) => count++;
 
-        control.PanByWheel(new EsVector(0, 1), shift: false);
+        control.PanByWheel(new EsVector(0, 1), EsAxis.Y);
 
         Assert.True(count > 0);
     }
@@ -311,8 +311,8 @@ public class ZoomViewControlTests
         using var _ = image;
         control.ZoomPercent = 200;
 
-        var horizontal = control.Session.ScrollMetrics(vertical: false);
-        var vertical = control.Session.ScrollMetrics(vertical: true);
+        var horizontal = control.Session.ScrollMetrics(EsAxis.X);
+        var vertical = control.Session.ScrollMetrics(EsAxis.Y);
 
         Assert.True(horizontal.IsScrollable);
         Assert.True(vertical.IsScrollable);
@@ -326,6 +326,6 @@ public class ZoomViewControlTests
         var (control, image) = CreateWithImage(400, 400, 200, 200);
         using var _ = image;
 
-        Assert.False(control.Session.ScrollMetrics(vertical: true).IsScrollable);
+        Assert.False(control.Session.ScrollMetrics(EsAxis.Y).IsScrollable);
     }
 }

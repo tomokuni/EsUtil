@@ -1831,7 +1831,7 @@ public sealed class ColorSelectorControl : Grid
             _tabSlots[i].IsVisible(i == index);
         }
 
-        var showViewModeSegment = tab.SupportsViewMode;
+        var showViewModeSegment = tab.CanSwitchViewMode;
         _viewModeSegment.IsVisible(showViewModeSegment);
         if (showViewModeSegment)
         {

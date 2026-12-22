@@ -119,14 +119,14 @@ public static class TextCursor
     /// <summary>削除する範囲（1 クラスタ分）を求める。</summary>
     /// <param name="text">本文。</param>
     /// <param name="caret">キャレットの位置（文字数）。</param>
-    /// <param name="forward">キャレットの次のクラスタを削除する場合は <see langword="true"/>。</param>
+    /// <param name="direction">キャレットの前方または後方を削除する方向。</param>
     /// <returns>削除する範囲（開始位置と長さ）。 削除する文字が無い場合は長さ 0。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> が null の場合。</exception>
     /// <remarks>
     /// <b>サロゲート ペア・結合文字を半分に割らない</b>: 削除は常にクラスタ単位で行う。
     /// キャレットがクラスタの内側にある場合は、そのクラスタを削除する。
     /// </remarks>
-    public static (int Start, int Length) ResolveDelete(string text, int caret, bool forward)
+    public static (int Start, int Length) ResolveDelete(string text, int caret, TextDeleteDirection direction)
     {
         ArgumentNullException.ThrowIfNull(text);
 
@@ -136,7 +136,7 @@ public static class TextCursor
         }
 
         var position = Math.Clamp(caret, 0, text.Length);
-        if (forward)
+        if (direction == TextDeleteDirection.Forward)
         {
             var start = SnapBackward(text, position);
             return start >= text.Length ? (0, 0) : (start, Next(text, start) - start);

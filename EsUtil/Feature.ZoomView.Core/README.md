@@ -36,7 +36,7 @@ session.SetSource(hasSource: true, new EsSize(3200, 2400));
 session.ZoomIn();
 
 // Ctrl+ホイール相当（指定位置をズーム中心にする）
-session.ZoomByWheel(zoomIn: true, new EsPoint(400, 300));
+session.ZoomByWheel(ZoomDirection.In, new EsPoint(400, 300));
 
 // 表示矩形（ビューポート座標）を取得し、オーバーレイの位置決めに使う
 var rect = session.ImageRect;

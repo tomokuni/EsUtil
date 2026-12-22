@@ -38,17 +38,17 @@ public sealed partial class ZoomViewSession
 
     /// <summary>ホイールの回転量でパンする（回転量から移動量への換算を単一所有する）。</summary>
     /// <param name="delta">ホイールの回転量（X = 横 / Y = 縦。 1 ノッチ = 1.0）。</param>
-    /// <param name="shift">Shift 併用かどうか（縦回転を横パンとして扱う）。</param>
+    /// <param name="axis">パンする軸（横なら縦回転を横パンとして扱う）。</param>
     /// <returns>UI が適用する効果（変化した場合のみ再描画）。</returns>
     /// <remarks>
     /// 移動量は DIP で計算し、実効倍率で除してコンテンツ座標へ変換する（ズーム中も画面上の移動量が一定になる）。<br/>
     /// 本コントロール上でホイールが発生した場合と、ホストが他のコントロール（選択オーバーレイ等）で受けた<br/>
     /// ホイールを転送する場合の双方が本メソッドを使用する（換算則の二重所有を作らない）。
     /// </remarks>
-    public ZoomFeedback PanByWheel(EsVector delta, bool shift)
+    public ZoomFeedback PanByWheel(EsVector delta, EsAxis axis)
     {
-        var dx = shift ? delta.Y * ScrollMath.WheelScrollUnit : delta.X * ScrollMath.WheelScrollUnit;
-        var dy = shift ? 0 : delta.Y * ScrollMath.WheelScrollUnit;
+        var dx = axis == EsAxis.X ? delta.Y * ScrollMath.WheelScrollUnit : delta.X * ScrollMath.WheelScrollUnit;
+        var dy = axis == EsAxis.X ? 0 : delta.Y * ScrollMath.WheelScrollUnit;
         var scale = EffectiveScale;
         return PanBy(new EsVector(dx / scale, dy / scale));
     }

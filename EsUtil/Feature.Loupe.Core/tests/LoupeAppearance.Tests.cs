@@ -1,4 +1,5 @@
 using Xunit;
+using EsUtil.Platform.Core.Geometry;
 using DrawingColor = System.Drawing.Color;
 
 
@@ -70,7 +71,7 @@ public class LoupeAppearanceTests
     {
         var paint = new LoupeAppearance { ShowCoordLabel = show };
 
-        Assert.Equal(expected, paint.ShouldShowCoordLabel(hasCenter));
+        Assert.Equal(expected, paint.ShouldShowCoordLabel(hasCenter ? new EsPoint(1, 1) : null));
     }
 
     /// <summary>ペーストボード（画像外）の既定が不透明の中性グレーであることを検証する。</summary>

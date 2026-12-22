@@ -103,21 +103,21 @@ public static class MainWindow
             ("すべて選択", () => editor.SelectAll())));
         methods.Add(SampleSettings.Buttons(
             ("先頭 5 文字を選択", () => editor.Select(0, 5)),
-            ("キャレットを先頭へ", () => editor.MoveCaret(0, extend: false)),
-            ("キャレットを末尾へ", () => editor.MoveCaret(int.MaxValue, extend: false)),
-            ("位置 (0,0) からキャレット", () => editor.SetCaretFromPoint(new EsPoint(0, 0), extend: false))));
+            ("キャレットを先頭へ", () => editor.MoveCaret(0, TextSelectionMode.Move)),
+            ("キャレットを末尾へ", () => editor.MoveCaret(int.MaxValue, TextSelectionMode.Move)),
+            ("位置 (0,0) からキャレット", () => editor.SetCaretFromPoint(new EsPoint(0, 0), TextSelectionMode.Move))));
         methods.Add(SampleSettings.Buttons(
-            ("前の 1 文字へ", () => editor.MoveCaretByCluster(-1, extend: false)),
-            ("次の 1 文字へ", () => editor.MoveCaretByCluster(1, extend: false)),
-            ("行頭へ", () => editor.MoveCaretToLineEdge(first: true, extend: false)),
-            ("行末へ", () => editor.MoveCaretToLineEdge(first: false, extend: false)),
-            ("上の行へ", () => editor.MoveCaretByLine(-1, extend: false)),
-            ("下の行へ", () => editor.MoveCaretByLine(1, extend: false))));
+            ("前の 1 文字へ", () => editor.MoveCaretByCluster(-1, TextSelectionMode.Move)),
+            ("次の 1 文字へ", () => editor.MoveCaretByCluster(1, TextSelectionMode.Move)),
+            ("行頭へ", () => editor.MoveCaretToLineEdge(TextLineEdge.Start, TextSelectionMode.Move)),
+            ("行末へ", () => editor.MoveCaretToLineEdge(TextLineEdge.End, TextSelectionMode.Move)),
+            ("上の行へ", () => editor.MoveCaretByLine(-1, TextSelectionMode.Move)),
+            ("下の行へ", () => editor.MoveCaretByLine(1, TextSelectionMode.Move))));
         methods.Add(SampleSettings.Buttons(
             ("選択を「置換」で置き換え", () => editor.TryReplaceSelection("置換")),
             ("範囲 1〜3 を「範囲」で置き換え", () => editor.TryReplaceRange(1, 3, "範囲")),
-            ("前を削除", () => editor.TryDeleteAtCaret(forward: false)),
-            ("後を削除", () => editor.TryDeleteAtCaret(forward: true))));
+            ("前を削除", () => editor.TryDeleteAtCaret(TextDeleteDirection.Backward)),
+            ("後を削除", () => editor.TryDeleteAtCaret(TextDeleteDirection.Forward))));
         methods.Add(SampleSettings.Buttons(
             ("太字の切替", () => editor.TryTransformStyle(static style => style with { IsBold = !style.IsBold })),
             ("斜体の切替", () => editor.TryTransformStyle(static style => style with { IsItalic = !style.IsItalic })),

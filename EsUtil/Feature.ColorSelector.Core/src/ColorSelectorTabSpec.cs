@@ -28,7 +28,7 @@ public sealed record ColorSelectorTabSpec(
 
     /// <summary>リスト表示とタイル表示を切り替えられるタブかを取得する。</summary>
     /// <value>代表・色名・カスタム タブの場合は <see langword="true"/>。 テーマ・Picker は <see langword="false"/>。</value>
-    public bool SupportsViewMode => !IsPicker && (string.Equals(Key, ColorSelectorTabKeys.Representative, StringComparison.Ordinal)
+    public bool CanSwitchViewMode => !IsPicker && (string.Equals(Key, ColorSelectorTabKeys.Representative, StringComparison.Ordinal)
         || string.Equals(Key, ColorSelectorTabKeys.Named, StringComparison.Ordinal)
         || Key.StartsWith(ColorSelectorTabKeys.CustomPrefix, StringComparison.Ordinal));
 
