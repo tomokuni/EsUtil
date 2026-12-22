@@ -124,25 +124,51 @@ public sealed class CropViewControl : Control
     // 公開 API: 内包コントロール
     // ====================================================================
 
-    /// <summary>内包するズームビューコントロールを取得する。</summary>
-    /// <value>画像の表示・ズーム・パンを担うコントロール。</value>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public ZoomViewControl ZoomView => _zoomView;
+    /// <summary>内包するズームビューをテストと構成部品へ限定して参照する。</summary>
+    internal ZoomViewControl ZoomView => _zoomView;
 
-    /// <summary>内包する領域選択コントロールを取得する。</summary>
-    /// <value>選択矩形・ハンドル・暗転マスク・ラベル・ルーペを担うコントロール。</value>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public AreaSelectorControl AreaSelector => _areaSelector;
+    /// <summary>内包する領域選択コントロールをテストと構成部品へ限定して参照する。</summary>
+    internal AreaSelectorControl AreaSelector => _areaSelector;
 
-    /// <summary>内包する選択矩形コントロールを取得する。</summary>
-    /// <value>領域選択コントロールが内包する選択矩形コントロール。</value>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public MarqueeControl Marquee => _areaSelector.Marquee;
+    /// <summary>内包する選択矩形コントロールをテストへ限定して参照する。</summary>
+    internal MarqueeControl Marquee => _areaSelector.Marquee;
 
-    /// <summary>内包するルーペコントロールを取得する。</summary>
-    /// <value>領域選択コントロールが内包するルーペコントロール。</value>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public LoupeControl Loupe => _areaSelector.Loupe;
+    /// <summary>内包するルーペコントロールをテストへ限定して参照する。</summary>
+    internal LoupeControl Loupe => _areaSelector.Loupe;
+
+    /// <summary>ズームビューへ構成処理を適用する。</summary>
+    /// <param name="apply">ズームビューへ適用する処理。</param>
+    public void UseZoomView(Action<ZoomViewControl> apply)
+    {
+        ArgumentNullException.ThrowIfNull(apply);
+        apply(_zoomView);
+    }
+
+    /// <summary>領域選択コントロールを再描画対象として通知する。</summary>
+    public void NotifyAreaSelectorViewportChanged() => _areaSelector.NotifyViewportChanged();
+
+    /// <summary>領域選択コントロールへ付加ラベルのプロバイダを一括適用する。</summary>
+    public void ApplyAreaSelectorLabelProviders(
+        Func<string?>? sizeLabelOverrideProvider,
+        Func<EsRect, double>? sizeLabelDisplayScalingProvider,
+        Func<string?>? operationTextProvider,
+        Func<string?>? infoTextProvider)
+    {
+        _areaSelector.SizeLabelOverrideProvider = sizeLabelOverrideProvider;
+        _areaSelector.SizeLabelDisplayScalingProvider = sizeLabelDisplayScalingProvider;
+        _areaSelector.OperationTextProvider = operationTextProvider;
+        _areaSelector.InfoTextProvider = infoTextProvider;
+    }
+
+    /// <summary>領域選択コントロールを最前面へ移動する。</summary>
+    public void BringAreaSelectorToFront() => _areaSelector.BringToFront();
+
+    /// <summary>領域選択コントロールを再描画する。</summary>
+    public void RequestAreaSelectorRedraw() => _areaSelector.RequestRedraw();
+
+    /// <summary>領域選択コントロールのレイアウトを再実行する。</summary>
+    public void PerformAreaSelectorLayout() => _areaSelector.PerformLayout();
+
 
     // ====================================================================
     // 公開 API: 選択状態・操作
@@ -309,6 +335,36 @@ public sealed class CropViewControl : Control
     /// <summary>重ねた要素から転送されたドラッグのパンを終了する。</summary>
     public void EndDragPan() => _zoomView.EndDragPan();
 
+    /// <summary>ホストが受けたホイール操作をズームビューへ転送する。</summary>
+    public void ForwardWheel(EsVector delta, bool shift, bool zoomIn, EsPoint position)
+        => _zoomView.ForwardWheel(delta, shift, zoomIn, position);
+
+    /// <summary>ホイールの回転量をズームビューへパン操作として転送する。</summary>
+    public void PanByWheel(EsVector delta, bool shift) => _zoomView.PanByWheel(delta, shift);
+
+    /// <summary>ホイール操作によるズームをズームビューへ適用する。</summary>
+    public void ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)
+        => _zoomView.ZoomByWheel(zoomIn, pointerPosition);
+
+    /// <summary>画像の表示矩形（ビューポート座標・DIP）を取得する。</summary>
+    public EsRect ImageRectViewport() => _zoomView.ImageRectViewport();
+
+    /// <summary>クライアント座標からピクセルへ変換する倍率を取得する。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public double ResolveClientScaling() => _zoomView.ResolveClientScaling();
+
+    /// <summary>現在のクライアント DPIを取得する。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public int ResolveDeviceDpi() => _zoomView.DeviceDpi;
+
+    /// <summary>画像の周囲へ描く処理をズームビューへ設定する。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Action<Graphics, RectangleF, double>? SurroundRenderer
+    {
+        get => _zoomView.SurroundRenderer;
+        set => _zoomView.SurroundRenderer = value;
+    }
+
     /// <summary>ビューポート座標をコンテンツ座標（対象座標）へ変換する。</summary>
     /// <param name="clientPos">ビューポート座標（DIP）。</param>
     /// <returns>コンテンツ座標（対象座標）。</returns>
@@ -384,6 +440,10 @@ public sealed class CropViewControl : Control
         get => _areaSelector.SizeLabelDisplayScalingProvider;
         set => _areaSelector.SizeLabelDisplayScalingProvider = value;
     }
+
+    /// <summary>暗転マスクを描くかどうかを取得する。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool ShowOuterMask => _areaSelector.ShowOuterMask;
 
     /// <summary>DPI スケーリング係数（対象座標 / ローカル DIP の倍率）。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]

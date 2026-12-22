@@ -109,6 +109,34 @@ public class ThumbnailImageLoaderTests : IDisposable
         Assert.Same(first, second);
     }
 
+    /// <summary>復号前はキャッシュに無く、復号後はキャッシュから取得できることを検証する。</summary>
+    [Fact]
+    internal void TryGetCached_復号前後で取得可否が変わる()
+    {
+        var path = WriteImage(400, 200, Color.Red);
+
+        Assert.False(ThumbnailImageLoader.TryGetCached(path, 100, Capacity, out var before));
+        Assert.Null(before);
+
+        var loaded = ThumbnailImageLoader.Load(path, 100, Capacity);
+        Assert.True(ThumbnailImageLoader.TryGetCached(path, 100, Capacity, out var after));
+        Assert.Same(loaded, after);
+    }
+
+    [Fact]
+    internal void TryGetCached_ファイル状態の取得に失敗したらWarningで記録する()
+    {
+        var logger = new RecordingLogger();
+
+        var cached = ThumbnailImageLoader.TryGetCached("\0", 100, Capacity, out var bitmap, logger);
+
+        Assert.False(cached);
+        Assert.Null(bitmap);
+        Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
+        Assert.Contains("サムネイルを読み込めませんでした", Assert.Single(logger.Messages), StringComparison.Ordinal);
+        Assert.NotNull(Assert.Single(logger.Exceptions));
+    }
+
     [Fact]
     internal void Load_サイズが異なれば別のインスタンスを返す()
     {
