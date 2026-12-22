@@ -25,10 +25,11 @@
     - [5.1.9 LogPrefix](#519-logprefix)
     - [5.1.10 CenterPointProvider（描画の直前の拡大中心の取り直し）](#5110-centerpointprovider描画の直前の拡大中心の取り直し)
   - [5.2 メソッド](#52-メソッド)
-    - [5.2.1 InvalidateRender](#521-invalidaterender)
-    - [5.2.2 SetCoordTransform](#522-setcoordtransform)
-    - [5.2.3 RefreshPosition](#523-refreshposition)
-    - [5.2.4 DrawPlan（既定の描画の提供）](#524-drawplan既定の描画の提供)
+    - [5.2.1 ResolveLayout](#521-resolvelayout)
+    - [5.2.2 InvalidateRender](#522-invalidaterender)
+    - [5.2.3 SetCoordTransform](#523-setcoordtransform)
+    - [5.2.4 RefreshPosition](#524-refreshposition)
+    - [5.2.5 DrawPlan（既定の描画の提供）](#525-drawplan既定の描画の提供)
   - [5.3 表示位置・サイズの自己計算（座標変換ポート方式）](#53-表示位置サイズの自己計算座標変換ポート方式)
     - [5.3.1 PositionOffset](#531-positionoffset)
   - [5.4 イベント](#54-イベント)
@@ -358,7 +359,15 @@ loupe.CenterPointProvider = () => marquee.TryGetCurrentLoupePosition(out var pos
 
 ### 5.2 メソッド
 
-#### 5.2.1 InvalidateRender
+#### 5.2.1 ResolveLayout
+
+```csharp
+LoupeLayout ResolveLayout(EsSize parentSize)
+```
+
+親領域のサイズ（DIP）から表示レイアウト（表示サイズと表示位置）を解決します。 拡大中心が未設定、または親領域が表示サイズを収められない場合は位置が `null` になります。 計算はコアのファサード（`LoupeCore.ResolveLayout`）へ委譲します。
+
+#### 5.2.2 InvalidateRender
 
 ```csharp
 void InvalidateRender()
@@ -377,7 +386,7 @@ void InvalidateRender()
 loupe.InvalidateRender();
 ```
 
-#### 5.2.2 SetCoordTransform
+#### 5.2.3 SetCoordTransform
 
 ```csharp
 void SetCoordTransform(ICoordTransform? port)
@@ -387,7 +396,7 @@ void SetCoordTransform(ICoordTransform? port)
 
 変換関数は呼び出し毎に評価されるため、ウィンドウサイズ変更・ズーム・スクロール等のレイアウト変化に追従できます。 表示位置・サイズは本ポートから自己計算されます（イベント時の DIP キャッシュは使わない）。
 
-#### 5.2.3 RefreshPosition
+#### 5.2.4 RefreshPosition
 
 ```csharp
 void RefreshPosition()
@@ -397,7 +406,7 @@ void RefreshPosition()
 
 座標変換ポートは呼び出し毎に最新の表示状態を評価するため、パン・ズーム等のレイアウト非変更なビューポート変化時にホスト（上位 AP）が呼び出すことで、再計算だけで追従できます。
 
-#### 5.2.4 DrawPlan（既定の描画の提供）
+#### 5.2.5 DrawPlan（既定の描画の提供）
 
 ```csharp
 static void DrawPlan(DrawingContext context, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, IImage? display = null)

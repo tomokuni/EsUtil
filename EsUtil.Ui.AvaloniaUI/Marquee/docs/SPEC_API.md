@@ -220,6 +220,10 @@ control.ClearSelection();           // 状態と nudge の初期化
 | `Options` | `MarqueeOptions` | `MarqueeOptions.Default` | 選択矩形の**計算に必要な設定**（寸法・対話パラメータ）。 変更すると再描画され、対話パラメータはコア（ファサード）へ伝搬する（**色・表示可否は含まない**） |
 | `Appearance` | `MarqueeAppearance` | `MarqueeAppearance.Default` | **外観（色・フォントサイズ・枠線の太さ・表示可否）の設定**。 変更すると次の描画で提示層が新しい外観で描画計画を解決する |
 | `SizeLabelOverrideProvider` | `Func<string?>?` | `null` | サイズラベル（1 行目）の文言を描画時に評価するプロバイダ。 **文言はホストが与える**（コアは特定の文言を持たない。 文言の生成は上位のアプリが担う）。 null または空文字を返す場合は自動生成の文言を使う。 変更すると保持している描画内容を破棄して再描画を要求する |
+| `HighlightSourceRect` | `EsRect?` | `null` | ハイライトする矩形（対象座標）。 指定がある場合は選択矩形より優先して注目矩形になります |
+| `ClientToSourceScaling` | `double` | `1.0` | 座標変換ポートが未設定のときに使う対象座標 / ローカル DIP の倍率。 安全域へ補正されます |
+| `DisplayScaleScaling` | `double` | `0 以下` | サイズラベルの表示スケーリング係数。 未設定の場合は `ClientToSourceScaling` と同値として扱います |
+| `SizeLabelDisplayScalingProvider` | `Func<EsRect, double>?` | `null` | 矩形ごとの表示スケーリング係数を解決する関数。 null の場合は `DisplayScaleScaling` を使います |
 
 `MarqueeOptions` の項目（既定値は本型が単一所有する。 すべて `init` のみで不変）:
 

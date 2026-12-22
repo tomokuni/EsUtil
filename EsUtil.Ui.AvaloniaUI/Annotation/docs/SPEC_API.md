@@ -54,8 +54,6 @@
 | `DraftDefaults` | property | 新規作成時の既定値（`AnnotationDraftDefaults`。 既存の注釈は変わらない） |
 | `ColorTextFormat` | property | 色の入力欄へ出す表記（色名 + 不透明度 / カラーコード）。 `AnnotationEditorPanel.ColorTextFormat` が同じ値を写す |
 | `Logger` / `LogPrefix` | property | ログの出力先と接頭辞（コア・提示層・本 UI 層で共有する） |
-| `Presenter` | property | 描画計画を解決する提示層（ログと接頭辞を共有する） |
-| `Core` | property | 文書・保存形式・ログの入口（ファサード。 アプリは `Core.Load` / `Core.Save` を使う） |
 | `LineHeightFactor` | property | 行間の倍率（既定 1.25） |
 | `HandleHitRadius` / `HandleSize` | property | ハンドルを掴む半径・見えている一辺の大きさ（DIP。 描画と当たり判定で同じ値を共有する） |
 | `HandleBorderThickness` | property | ハンドルの枠線の太さ（DIP。 既定は 1.5） |

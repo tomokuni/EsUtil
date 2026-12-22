@@ -53,6 +53,7 @@ EsUtil.Ui.WinUI3.CropView の公開 API です。
 | `EsPoint? LoupeCenterPoint { get; }` | ルーペ中心（対象座標）です。 未設定時は null です。 |
 | `EsReadOnlyBitmap? LoupeSource { get; }` | ルーペの拡大元画像です。 |
 | `bool IsLoupeVisible { get; }` | ルーペを表示中かどうかです。 |
+| `bool ShowOuterMask { get; }` | 選択矩形の外側マスクを表示するかどうかです（内包する領域選択コントロールの状態から取得します）。 |
 | `Func<string?>? OperationTextProvider { get; set; }` | 操作ラベルの文言を与える関数です。 |
 | `Func<string?>? InfoTextProvider { get; set; }` | 情報ラベルの文言を与える関数です。 |
 | `Func<string?>? SizeLabelOverrideProvider { get; set; }` | サイズラベルの文言を上書きする関数です。 |
@@ -75,6 +76,7 @@ EsUtil.Ui.WinUI3.CropView の公開 API です。
 | `void BeginPan(EsPoint position)` / `void PanTo(EsPoint position)` / `void EndPan()` | ドラッグのパンを転送します。 |
 | `void PanByWheel(EsVector delta, EsAxis axis)` / `void ZoomByWheel(ZoomDirection direction, EsPoint? pointerPosition = null)` | ホイール操作をズームビューへ適用します。 |
 | `EsRect ResolveImageRectViewport()` | 画像の表示矩形を取得します。 |
+| `void SetShadow(double blurRadius, uint argb)` / `void ClearShadow()` | 画像の周囲の影を設定・解除します（WinUI 3 固有の描画設定）。 |
 | `EsPoint ClientToSource(EsPoint clientPos)` / `EsPoint SourceToClient(EsPoint sourcePos)` | 表示座標と対象座標を変換します。 |
 
 ### 3.2 `SelectionConfirmedEventArgs`

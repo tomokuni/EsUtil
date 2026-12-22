@@ -54,6 +54,7 @@ EsUtil.Ui.WinForms.CropView の公開 API です。
 | `EsReadOnlyBitmap? LoupeSource { get; }` | ルーペの拡大元画像です。 |
 | `Image? LoupeDisplaySource { get; }` | ルーペの表示用射影です。 |
 | `bool IsLoupeVisible { get; }` | ルーペを表示中かどうかです。 |
+| `bool ShowOuterMask { get; }` | 選択矩形の外側マスクを表示するかどうかです（内包する領域選択コントロールの状態から取得します）。 |
 | `Func<string?>? OperationTextProvider { get; set; }` | 操作ラベルの文言を与える関数です。 |
 | `Func<string?>? InfoTextProvider { get; set; }` | 情報ラベルの文言を与える関数です。 |
 | `Func<string?>? SizeLabelOverrideProvider { get; set; }` | サイズラベルの文言を上書きする関数です。 |
@@ -76,6 +77,9 @@ EsUtil.Ui.WinForms.CropView の公開 API です。
 | `void BeginPan(EsPoint position)` / `void PanTo(EsPoint position)` / `void EndPan()` | ドラッグのパンを転送します。 |
 | `void PanByWheel(EsVector delta, EsAxis axis)` / `void ZoomByWheel(ZoomDirection direction, EsPoint? pointerPosition = null)` | ホイール操作をズームビューへ適用します。 |
 | `EsRect ResolveImageRectViewport()` | 画像の表示矩形を取得します。 |
+| `double ResolveClientScaling()` | クライアント領域のDIP→物理ピクセル倍率を取得します。 |
+| `int ResolveDeviceDpi()` | 現在のデバイスDPIを取得します。 |
+| `Action<Graphics, RectangleF, double>? SurroundRenderer { get; set; }` | 画像の周囲へ描くUI固有の処理を設定します（内包するズームビューへ委譲します）。 |
 | `EsPoint ClientToSource(EsPoint clientPos)` / `EsPoint SourceToClient(EsPoint sourcePos)` | 表示座標と対象座標を変換します。 |
 
 ### 3.2 `SelectionConfirmedEventArgs`
