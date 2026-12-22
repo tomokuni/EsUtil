@@ -78,7 +78,6 @@ internal sealed class MarqueeSession
 
     /// <summary>現在の設定（寸法・対話パラメータ）。</summary>
     /// <value>反映済みの設定。 既定は <see cref="MarqueeOptions.Default"/>。</value>
-    /// <remarks>本クラスは対話パラメータのみを使用する（外観は UI 層が描画時に読む）。</remarks>
     internal MarqueeOptions Options { get; private set; } = MarqueeOptions.Default;
 
     /// <summary>現在の選択矩形（対象座標）。</summary>
@@ -128,24 +127,6 @@ internal sealed class MarqueeSession
     /// <returns>ローカル DIP 座標。</returns>
     internal EsPoint ToDip(EsPoint source) => _state.Port.ToDip(source);
 
-    // ====================================================================
-    // 入力の通知（UI 層 → コア）
-    // ====================================================================
-
-    /// <summary>ポインター押下（左ボタン）を通知する。</summary>
-    /// <param name="position">押下位置（対象座標）。</param>
-    /// <param name="clickCount">クリック数（2 以上 = ダブルクリック）。</param>
-    /// <returns>UI 層が適用する効果（フォーカス取得・再描画・カーソル操作）。</returns>
-    /// <remarks>
-    /// 処理フロー:<br/>
-    /// 1. nudge 中なら nudge を終了し、押下位置を nudge 後の始点に置き換える（ずれの防止）。<br/>
-    ///    マーカー位置（ルーペ中心）はここでは通知しない（マウスダウンで更新するとルーペが飛んだように見えるため、次のポインター移動で通知する）。<br/>
-    /// 2. ダブルクリックは選択矩形の内側なら確定要求、外側ならキャンセル要求を通知して終了する。<br/>
-    /// 3. ハンドルにヒットした場合はリサイズ / 移動を開始する（移動以外はポインターをハンドル点へスナップする）。<br/>
-    ///    マーカー位置（ルーペ中心）はここでは通知しない（マウスダウンで更新するとルーペが飛んだように見えるため、次のポインター移動で通知する）。<br/>
-    /// 4. ヒットしない場合は新規選択を開始する。<br/>
-    /// ハンドルが無い場合も <c>ドラッグ開始: ハンドル=None</c> として記録する（新規選択のドラッグ開始も同じ経過として扱う）。
-    /// </remarks>
     internal MarqueeFeedback Press(EsPoint position, int clickCount)
     {
         // 押下位置と同じ座標のポインター移動（押下直後・保持中に届く同じ座標の移動）では追従位置を更新しない
@@ -210,14 +191,6 @@ internal sealed class MarqueeSession
     /// <summary>ポインター移動を通知する。</summary>
     /// <param name="position">マウス位置（対象座標）。</param>
     /// <returns>UI 層が適用する効果（再描画・カーソル形状）。</returns>
-    /// <remarks>
-    /// 処理フロー:<br/>
-    /// 1. nudge 終了直後のエコー移動は、選択矩形を上書きせずカーソル形状のみ更新する（抑制は 1 回で解除する）。<br/>
-    /// 2. マウス位置を通知し、カーソル形状を更新する。<br/>
-    /// 3. nudge 中は選択矩形・マウス位置を更新しない（エコー移動で nudge の結果が戻るのを防ぐ）。<br/>
-    /// 4. ドラッグ中は選択矩形を更新し、変更通知と追従位置（動いている側のハンドル）を通知する。<br/>
-    /// 5. ドラッグ中でなければホバー位置を追従位置として通知する。
-    /// </remarks>
     internal MarqueeFeedback Move(EsPoint position)
     {
         var hitRadius = ToSourceRadius();
@@ -273,13 +246,6 @@ internal sealed class MarqueeSession
     /// <summary>ポインター解放（左ボタン）を通知する。</summary>
     /// <param name="position">解放位置（対象座標）。</param>
     /// <returns>UI 層が適用する効果（再描画・カーソル操作）。</returns>
-    /// <remarks>
-    /// 処理フロー:<br/>
-    /// 1. ドラッグ中だった場合はドラッグを終了し、最小サイズ未満なら選択を破棄してキャンセル、それ以外は確定を通知する。<br/>
-    /// 2. nudge 中だった場合はカーソルを nudge 位置へ戻して再表示し、その位置への直後の移動（エコー）を抑制する。<br/>
-    ///    マーカー位置（ルーペ中心）はここでは通知しない（マウスアップで更新するとルーペが飛んだように見えるため、次のポインター移動で通知する）。<br/>
-    /// nudge 位置はドラッグ終了処理の前に求める（終了処理がドラッグ状態を解除するため、後から求めると固定コーナーを返す）。
-    /// </remarks>
     internal MarqueeFeedback Release(EsPoint position)
     {
         // 解放位置と同じ座標のポインター移動（解放直後に届く同じ座標の移動）では追従位置を更新しない
@@ -375,16 +341,6 @@ internal sealed class MarqueeSession
     /// <param name="key">押下されたキー。</param>
     /// <param name="cursorPosition">押下時点のカーソル位置（対象座標）。 取得できない場合は null。</param>
     /// <returns>UI 層が適用する効果（処理済み・再描画・カーソル操作）。</returns>
-    /// <remarks>
-    /// 処理フロー:<br/>
-    /// 1. 領域作成後はマウス押下中のみ許可する（ドラッグ完了後の nudge は無効）。<br/>
-    /// 2. 矢印キー以外は処理しない。<br/>
-    /// 3. 押下時点のカーソル位置を記録する（基点の精度向上。 未移動時に基点が原点になり飛ぶのを防ぐ）。<br/>
-    /// 4. 未選択・未ドラッグで nudge セッション開始時のみ基点をカーソル位置へ同期する。<br/>
-    /// 5. nudge セッションを開始する（カーソル非表示・十字マーカー表示）。<br/>
-    /// 6. 1 対象ピクセル単位の整数加算で矩形を更新し、変更通知と追従位置を通知する。<br/>
-    /// nudge 中（2 回目以降）は基点を再同期しない（座標変換の丸め誤差・スクロール追従で移動が相殺されるのを防ぐ）。
-    /// </remarks>
     internal MarqueeFeedback NudgeByKey(EsKey key, EsPoint? cursorPosition)
     {
         if (_state.HasSelection && !_state.IsMouseDown)

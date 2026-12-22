@@ -17,16 +17,6 @@ public sealed partial class MarqueeCore
     /// <summary>描画 1 フレーム分の幾何（選択矩形・注目矩形・ハンドル・マーカー）を解決する。</summary>
     /// <param name="request">描画の入力（設定・状態と描画時に決まる値）。</param>
     /// <returns>描画の幾何（注目矩形は DIP で終点の加算も解決済み、ハンドルとマーカーは DIP）。</returns>
-    /// <remarks>
-    /// 処理フロー:<br/>
-    /// 1. 座標変換ポートを 1 回だけ解決する（未指定時は倍率から生成する）。<br/>
-    /// 2. 注目矩形（ハイライト優先 → 選択）を 1 回だけ解決し、DIP へ変換する（終点の加算は矩形の <see cref="EsRect.Interval"/> が決める）。<br/>
-    /// 3. ハンドル（選択がある場合のみ）とマーカー（nudge 中のみ）を解決する。<br/>
-    /// 4. マウス位置の DIP 変換も済ませて返す（提示層が座標変換ポートを持たないようにする）。<br/>
-    /// <br/>
-    /// 寸法（ハンドルの一辺と枠線の太さ・マーカーの長さ）は設定から読む（本コアは固定値を持たない）。<br/>
-    /// 表示可否（ハンドル・ラベルを描くか）は描画実装が外観を見て判断するため、本メソッドは常に値があれば幾何を返す。
-    /// </remarks>
     public static MarqueeGeometry ResolveGeometry(in MarqueeRenderRequest request)
     {
         var port = request.ResolvedPort;

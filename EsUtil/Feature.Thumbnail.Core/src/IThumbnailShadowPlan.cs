@@ -10,7 +10,7 @@ namespace EsUtil.Feature.Thumbnail;
 /// <br/>
 /// <b>UI が使うもの</b>: 描画 API へ直接塗る UI（AvaloniaUI / MewUI / WinForms）は <see cref="BuildDeviceBands"/> の結果を<br/>
 /// 単色の矩形として塗る。 要素を並べる UI（WinUI3 の一覧）は <see cref="Edges"/> と <see cref="CornerStops"/> を<br/>
-/// グラデーション ブラシへ写す（1 画素の帯を 1 要素ずつ置くと 1 件あたり数百個になり、一覧の初回描画が待たされる）。<br/>
+/// グラデーション ブラシへ写す（影の濃さは停止点で表現する）。<br/>
 /// <br/>
 /// <b>座標系</b>: <see cref="BuildDeviceBands"/> の入出力は DIP（入力）と物理ピクセル（出力）である。<br/>
 /// <b>余白</b>: <see cref="Insets"/> は画像の外側へ確保する余白であり、レイアウトの項目の大きさに反映される<br/>

@@ -126,12 +126,6 @@ public class DualSourceItemsManager
     }
 
     /// <summary><b>ItemsSource と直接子要素を結合して、指定されたコレクションに追加します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 対象コレクションをクリア<br/>
-    /// 2. IsItemsSourceFirst に基づいて配置順序を決定<br/>
-    /// 3. ItemsSource 要素と直接子要素を順に追加<br/>
-    /// </remarks>
     /// <param name="targetCollection">要素を追加するターゲットコレクション</param>
     /// <param name="itemsSourceElements">ItemsSource から生成された要素</param>
     public void RebuildChildren(Controls targetCollection, IReadOnlyList<Control> itemsSourceElements)

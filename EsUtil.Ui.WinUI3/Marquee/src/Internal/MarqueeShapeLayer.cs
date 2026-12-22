@@ -11,10 +11,6 @@ namespace EsUtil.Ui.WinUI3.Marquee.Internal;
 /// 本クラスは受け取った矩形を <see cref="Rectangle"/> として反映するだけで、計算・判断を持たない。<br/>
 /// <br/>
 /// <b>単位</b>: 矩形は計画に DIP で解決済みであるため、要素へはそのままの値で配置する（換算しない）。<br/>
-/// <br/>
-/// <b>要素を使い回す</b>: 反映のたびに要素を作ると、パンのたびに数百の要素が割り当てられる。<br/>
-/// 件数が足りないときだけ追加し、余った要素は隠す。
-/// <para/>
 /// <b>本コントロールだけが使う複製</b>（独立パッケージのため。 .github/依存関係.md §4.1）。
 /// </remarks>
 internal sealed partial class MarqueeShapeLayer : Canvas
@@ -85,8 +81,6 @@ internal sealed partial class MarqueeShapeLayer : Canvas
                 rectangle.Height = height;
             }
 
-            // 色は ARGB ごとに 1 つだけ作る（毎フレーム作ると WinRT の割り当てが積み上がり、
-            // ドラッグ中の描画が重くなる）
             var brush = SolidColorBrushCache.GetOrCreate(item.Color);
             if (!ReferenceEquals(rectangle.Fill, brush))
             {

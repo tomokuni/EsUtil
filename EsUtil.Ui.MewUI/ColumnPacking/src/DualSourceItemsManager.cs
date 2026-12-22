@@ -145,12 +145,6 @@ public class DualSourceItemsManager
     }
 
     /// <summary><b>ItemsSource と直接子要素を結合して、指定されたパネルへ追加します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 対象パネルの子をクリア<br/>
-    /// 2. IsItemsSourceFirst に基づいて配置順序を決定<br/>
-    /// 3. ItemsSource 要素と直接子要素を順に追加<br/>
-    /// </remarks>
     /// <param name="targetPanel">要素を追加するパネル</param>
     /// <param name="itemsSourceElements">ItemsSource から生成された要素</param>
     public void RebuildChildren(Panel targetPanel, IReadOnlyList<FrameworkElement> itemsSourceElements)

@@ -22,12 +22,6 @@ public sealed class WinClipboardChangeDetector(Func<uint> readSequence)
 
     /// <summary>前回の確認からクリップボードの内容が変化したかを判定します。</summary>
     /// <returns>変化している場合は true。</returns>
-    /// <remarks>処理フロー: <br/>
-    /// 1. 現在のシーケンス番号を取得<br/>
-    /// 2. 前回値と同じ場合は false を返却（状態は更新しない）<br/>
-    /// 3. 異なる場合は前回値を更新して true を返却<br/><br/>
-    /// 注意点: <br/>
-    /// - 呼び出しは同一スレッドから行ってください（内部状態を排他制御しません）</remarks>
     public bool HasChanged()
     {
         var current = _readSequence();

@@ -59,16 +59,6 @@ public partial class ColumnPacker
 
 
     /// <summary><b>コンストラクタ：パラメータを受け取ってフィールド変数に格納します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. パラメータ検証<br/>
-    /// 2. Size配列変換<br/>
-    /// 3. フィールド初期化<br/>
-    /// 4. ColumnMetricsCache作成<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// 検証失敗時はArgumentExceptionをスロー。<br/>
-    /// </remarks>
     /// <param name="items">各アイテムの (幅, 高さ) リスト（必須、非空、順序維持）</param>
     /// <param name="space">行間スペース (Row) と列間スペース (Column)（非負）</param>
     /// <param name="columnLimit">使用可能な列数の上限（デフォルト: 10、正の値）</param>
@@ -92,18 +82,6 @@ public partial class ColumnPacker
 
 
     /// <summary><b>最適なマルチカラムレイアウトを計算します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. パラメータ検証<br/>
-    /// 2. フォールバック判定（最大アイテム幅チェック）<br/>
-    /// 3. 空リスト判定<br/>
-    /// 4. レイアウト計算（メイン処理）<br/>
-    /// 5. 出力値の検証<br/>
-    /// 6. 結果を返却<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// Template Method パターンを使用。<br/>
-    /// </remarks>
     /// <param name="widthLimit">使用可能な幅の上限（必須、正の値）<br/>列配置の総幅（列間スペース含む）はこの値を超えてはいけません<br/>制約：widthLimit > 0.0</param>
     /// <returns>
     /// (UsedWidth, MinHeight) タプル<br/>
@@ -144,14 +122,6 @@ public partial class ColumnPacker
 
 
     /// <summary><b>最大アイテム幅が widthLimit を超えるかどうかを判定します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 最大幅をキャッシュ（ItemsMaxWidth）から取得する（未計算の場合はそこで計算される）<br/>
-    /// 2. widthLimit と比較<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// 超える場合、単列配置にフォールバック。<br/>
-    /// </remarks>
     /// <param name="widthLimit">幅の上限</param>
     /// <returns>最大幅 > widthLimit の場合 true</returns>
     internal bool ExceedsWidthLimit(double widthLimit)
@@ -161,14 +131,6 @@ public partial class ColumnPacker
     }
 
     /// <summary><b>レイアウト計算結果の正当性を検証します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 使用幅が制限を超えないかチェック<br/>
-    /// 2. 最大列高さが単列より劣化していないかチェック<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// 検証失敗時はInvalidOperationExceptionをスロー。<br/>
-    /// </remarks>
     /// <param name="widthLimit">幅の制限値</param>
     /// <exception cref="InvalidOperationException">
     /// 検証失敗時に発生（詳細メッセージ付き）<br/>
@@ -195,15 +157,6 @@ public partial class ColumnPacker
 
 
     /// <summary><b>単列レイアウト結果を計算して返します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 単列配置のメトリクスを計算<br/>
-    /// 2. セグメントを構築<br/>
-    /// 3. 結果を返却<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// フォールバック用として使用。<br/>
-    /// </remarks>
     /// <returns>
     /// (UsedWidth, MinHeight) タプル：全アイテムを 1 つの列として配置した結果<br/>
     /// <br/>
@@ -247,15 +200,6 @@ public partial class ColumnPacker
     }
 
     /// <summary><b>レイアウト計算結果に基づいて、各アイテムの描画座標とサイズを計算します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 各列の幅を計算<br/>
-    /// 2. 各列の X 座標を計算<br/>
-    /// 3. 各アイテムの座標とサイズを計算<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// セグメントの妥当性をチェック。<br/>
-    /// </remarks>
     /// <returns>各アイテムの位置情報 (X, Y, Width, Height) を表す配列</returns>
     /// <exception cref="ArgumentNullException">segments が null の場合</exception>
     /// <exception cref="ArgumentException">segments にアイテム数を超える index が含まれる場合</exception>
@@ -368,13 +312,6 @@ public partial class ColumnPacker
 
 
     /// <summary><b>キャッシュをクリアします</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. ColumnMetricsCache をクリア<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// Strategy インスタンスはそのまま。<br/>
-    /// </remarks>
     internal void ClearMetrics()
     {
         // ColumnMetricsCache をクリアする

@@ -34,14 +34,6 @@ internal static class ColorSelectorPickerFactory
     /// <param name="onTabChanged">カラーピッカーのタブが変わったときに、その索引を知らせる処理。</param>
     /// <param name="availableWidth">一覧の中身に使える幅（DIP。 0 以下は既定の最小幅）。</param>
     /// <returns>カラーピッカーを含む要素。</returns>
-    /// <remarks>
-    /// 処理フロー:<br/>
-    /// 1. 初期色を解析して ColorView を構築する（固定サイズは設定しない。 タブを収めるためテーマの自然なサイズに任せる）。<br/>
-    /// 2. 色変更イベントをリアルタイム反映へ配線する。<br/>
-    /// 3. 要素を返し、別ポップアップへ載せる（一覧のポップアップとは重ねない）。<br/>
-    /// <b>タブの選択を覚える</b>: カラーピッカー自身のタブ（スペクトル / パレット / 成分）も前回の位置から開く
-    /// （開くたびに先頭へ戻ると、続けて同じタブを使うときに切り替えの手間がかかる）。
-    /// </remarks>
     internal static Control CreateContent(
         string currentColor,
         Action<string> applyColor,

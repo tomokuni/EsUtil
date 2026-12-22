@@ -5,16 +5,6 @@ using Windows.UI;
 namespace EsUtil.Ui.WinUI3.Thumbnail.Internal;
 
 /// <summary>影を「4 辺の線形グラデーション」と「4 隅の放射グラデーション」で塗るブラシ一式。</summary>
-/// <remarks>
-/// <b>要素を 8 個にするため</b>: 影の計画は 1 画素の帯（<see cref="IThumbnailShadowPlan.BuildDeviceBands"/>）も<br/>
-/// 返すが、帯を 1 要素ずつ置くと 1 件あたり数百個になる。<br/>
-/// 計画が持つ停止点<br/>
-/// （<see cref="IThumbnailShadowPlan.Edges"/> と <see cref="IThumbnailShadowPlan.CornerStops"/>）を<br/>
-/// グラデーション ブラシへ写すと、要素 8 個で同じ濃さの変化になる。<br/>
-/// <br/>
-/// <b>ブラシは項目間で共有する</b>: 濃さの変化は画像の位置・大きさに依存しないため、同じ計画なら<br/>
-/// 一覧のすべての項目で同じブラシを使える（最後に使った 1 組だけを保持する。 UI スレッド専用）。
-/// </remarks>
 internal sealed class ThumbnailShadowBrushes
 {
     /// <summary>最後に生成したブラシ一式。</summary>

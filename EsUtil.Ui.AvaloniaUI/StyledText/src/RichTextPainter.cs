@@ -84,10 +84,6 @@ internal static class RichTextPainter
     /// <summary>色をブラシへ変換する。</summary>
     /// <param name="color">色。</param>
     /// <returns>単色のブラシ。</returns>
-    /// <remarks>
-    /// <b>変換とキャッシュは同一 UI の変換ブリッジが単一所有する</b>: 毎フレーム区間ごとに作ると
-    /// <c>SolidColorBrush</c> の割り当てが積み上がる。 同じ色は同じ実体を共有する。
-    /// </remarks>
     internal static IBrush ToBrush(DrawingColor color)
         => EsUtil.Ui.AvaloniaUI.Interop.Imaging.SolidColorBrushCache.GetOrCreate(color);
 

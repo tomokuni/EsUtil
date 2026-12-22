@@ -9,14 +9,6 @@ namespace EsUtil.Feature.ColumnPacking.Core.Internal;
 internal readonly record struct Size(double Width, double Height)
 {
     /// <summary><b>IReadOnlyList から 配列に変換します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. Size 配列を新規作成<br/>
-    /// 2. 各タプルを Size に変換して代入<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// 入力が null の場合、例外が発生します。<br/>
-    /// </remarks>
     /// <param name="items">（幅, 高さ）タプルのリスト</param>
     /// <returns>Size 配列</returns>
     public static Size[] ToSizeArray(IReadOnlyList<(double Width, double Height)> items)
@@ -33,14 +25,6 @@ internal readonly record struct Size(double Width, double Height)
     }
 
     /// <summary><b>ReadOnlySpan から 配列に変換します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. Size 配列を新規作成<br/>
-    /// 2. 各タプルを Size に変換して代入<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// ReadOnlySpan を使用して範囲アクセス。<br/>
-    /// </remarks>
     /// <param name="items">（幅, 高さ）タプルのリスト</param>
     /// <returns>Size 配列</returns>
     public static Size[] ToSizeArray(ReadOnlySpan<(double Width, double Height)> items)

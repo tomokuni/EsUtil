@@ -11,9 +11,6 @@ namespace EsUtil.Ui.WinUI3.Interop.Drawing;
 /// 単一所有する。 本クラスは受け取った矩形を要素へ<see cref="Rectangle"/>／<see cref="Border"/> として反映するだけで、<br/>
 /// 計算・判断を持たない。<br/>
 /// <br/>
-/// <b>要素を使い回す</b>: 反映のたびに要素を作ると、パンのたびに数百の要素が割り当てられる。<br/>
-/// 件数が足りないときだけ追加し、余った要素は <see cref="UIElement.Visibility"/> で隠す。<br/>
-/// <br/>
 /// <b>座標</b>: 本クラスは <see cref="Canvas"/> を継承するため、子要素の位置は <c>Canvas.Left</c> / <c>Canvas.Top</c> で表す。<br/>
 /// 矩形の単位（DIP か物理ピクセルか）は呼び出し側が決める（本クラスは変換しない）。
 /// </remarks>

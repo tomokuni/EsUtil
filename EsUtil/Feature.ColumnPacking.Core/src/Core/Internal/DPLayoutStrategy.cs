@@ -5,31 +5,6 @@ using static EsUtil.Feature.ColumnPacking.ColumnPacker;
 namespace EsUtil.Feature.ColumnPacking.Core.Internal;
 
 /// <summary><b>動的計画法（DP）を実装する Strategy クラス</b></summary>
-/// <remarks>
-/// 【概要】<br/>
-/// ストリップ梱包問題の最適解を保証する動的計画法（DP）を実装した Strategy クラスです。<br/>
-/// 品質100%を達成しますが、計算量 O(n² × m) で速度が遅いため、小～中規模データ向けです。<br/>
-/// <br/>
-/// 【ポイント】<br/>
-/// • コンストラクタで共有の ColumnMetricsCache を受け取る<br/>
-/// • Solve() 内で _metricsCache.GetMetrics() を使用<br/>
-/// • 前回実行時のメトリクスキャッシュがあれば自動的に再利用<br/>
-/// <br/>
-/// 【実装の詳細】<br/>
-/// DPテーブルを使用して最適な列分割を計算します。<br/>
-/// <br/>
-/// 【制約】<br/>
-/// n（アイテム数）とm（列数上限）の積が大きい場合、計算時間が長くなります。<br/>
-/// メモリ使用量は O(n × m) です。<br/>
-/// <br/>
-/// 【注意点】<br/>
-/// 小～中規模データ向けで、大規模データでは Greedy を推奨。<br/>
-/// 品質は100%ですが、速度は遅いです。<br/>
-/// <br/>
-/// 【使用例】<br/>
-/// var strategy = new DPLayoutStrategy(items, space, 10, cache);<br/>
-/// var result = strategy.Solve(100.0);<br/>
-/// </remarks>
 /// <param name="items">アイテム配列</param>
 /// <param name="space">行間・列間スペース</param>
 /// <param name="columnLimit">列数上限</param>
@@ -45,14 +20,6 @@ internal sealed class DPLayoutStrategy(
     public string StrategyName { get; init; } = "DynamicProgramming";
 
     /// <summary><b>DP 法でレイアウトを計算します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. CalculateDPLayout を呼び出し<br/>
-    /// 2. 結果を返却<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// widthLimit は正の値であることを前提とします。<br/>
-    /// </remarks>
     /// <param name="widthLimit">幅の制限値</param>
     /// <returns>計算されたレイアウト結果</returns>
     public StrategyResult Solve(double widthLimit)
@@ -64,14 +31,6 @@ internal sealed class DPLayoutStrategy(
 
 
     /// <summary><b>戦略固有のメトリクス情報を返却します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. キーが StrategyName で型が string の場合、StrategyName を返却<br/>
-    /// 2. それ以外は default を返却<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// 主にデバッグやログ用に使用されます。<br/>
-    /// </remarks>
     public T? GetMetadata<T>(MetadataKey key) where T : IEquatable<T>
     {
         // キーが StrategyName で型が string の場合、StrategyName を返却する
@@ -84,16 +43,6 @@ internal sealed class DPLayoutStrategy(
 
 
     /// <summary><b>DP 法の具体的な計算ロジックを実装します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. DPテーブル確保<br/>
-    /// 2. DPテーブル埋充<br/>
-    /// 3. 最適解復元<br/>
-    /// 4. メモリ解放<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// アイテム数が0の場合、空の結果を返します。<br/>
-    /// </remarks>
     /// <param name="widthLimit">幅の制限値</param>
     /// <returns>（有効性フラグ、最適レイアウト結果）タプル</returns>
     internal (bool valid, StrategyResult result) CalculateDPLayout(double widthLimit)
@@ -123,15 +72,6 @@ internal sealed class DPLayoutStrategy(
     }
 
     /// <summary><b>DP テーブルを埋充します（メトリクスキャッシュ経由で遅延計算）</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. テーブル初期化<br/>
-    /// 2. ベースケース設定<br/>
-    /// 3. DP埋充ループで各状態を計算<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// 幅制限を超える場合は遷移をスキップします。<br/>
-    /// </remarks>
     /// <param name="dp">DP テーブル</param>
     /// <param name="n">アイテム数</param>
     /// <param name="widthLimit">幅の制限値</param>
@@ -220,14 +160,6 @@ internal sealed class DPLayoutStrategy(
     }
 
     /// <summary><b>DP テーブルから最適解を見つけます</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 各列数で状態を確認<br/>
-    /// 2. 高さと幅を比較して最適を選択<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// 無効な状態はスキップします。<br/>
-    /// </remarks>
     /// <param name="dp">DP テーブル</param>
     /// <param name="n">アイテム数</param>
     /// <returns>最適な列数（見つからない場合は -1）</returns>
@@ -263,12 +195,6 @@ internal sealed class DPLayoutStrategy(
     }
 
     /// <summary><b>DP テーブルから ColumnSegments を復元します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 最適列数を見つける<br/>
-    /// 2. バックトレースでセグメント復元<br/>
-    /// 3. 結果構築<br/>
-    /// </remarks>
     /// <param name="dp">DP テーブル</param>
     /// <param name="n">アイテム数</param>
     /// <returns>（有効性フラグ、最適レイアウト結果）タプル</returns>
@@ -320,27 +246,14 @@ internal sealed class DPLayoutStrategy(
     }
 
     /// <summary><b>DP テーブルの各状態を表すレコード構造体</b></summary>
-    /// <remarks>
-    /// 【概要】<br/>
-    /// DP計算の状態を保持します。<br/>
-    /// <br/>
-    /// 【制約】<br/>
-    /// Height が正の無限大の場合、無効状態（<see cref="Invalid"/>）。<br/>
-    /// </remarks>
     internal readonly record struct DpState(double Height, double Width, int BreakIndex)
     {
         /// <summary><b>無効な状態を取得します</b></summary>
-        /// <remarks>テーブルの初期値（まだ遷移が無い状態）として使います。</remarks>
         public static DpState Invalid => new(double.PositiveInfinity, 0.0, -1);
 
         /// <summary><b>この DP 状態が有効かどうかを判定します</b></summary>
         public bool IsValid => !double.IsPositiveInfinity(Height);
 
-        /// <summary><b>DpState インスタンスを作成します</b></summary>
-        /// <remarks>
-        /// 【処理フロー】<br/>
-        /// 1. パラメータを渡してインスタンス生成<br/>
-        /// </remarks>
         /// <param name="height">最大列高さ。</param>
         /// <param name="width">総幅。</param>
         /// <param name="breakIndex">分割位置。</param>

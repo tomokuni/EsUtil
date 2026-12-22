@@ -207,7 +207,6 @@ public class ColumnPackingPanel : DualSourceItemsPanel
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
     /// <value>接頭辞（例: <c>[ColumnPacking]</c>）。 null または空白を設定すると既定値へ戻す。</value>
-    /// <remarks>接頭辞は本層のログ定義（<see cref="ColumnPackingLogMessage"/>）が保持する（アセンブリで 1 つ）。</remarks>
     public string? LogPrefix
     {
         get => _logPrefix;
@@ -218,18 +217,6 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         }
     }
 
-    /// <summary><b>測定をオーバーライドします</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 子要素がない場合は (0, 0) を返す<br/>
-    /// 2. 各子要素を無限サイズで測定（自然サイズ取得）<br/>
-    /// 3. ColumnPacker.Solve() で最適レイアウトを計算<br/>
-    /// 4. 計算結果から必要なサイズ（MinHeight, UsedWidth）を返す<br/>
-    /// <br/>
-    /// 【幅の扱い】<br/>
-    /// 幅の上限が確定しないパス（無限大・0 以下）では、直前に確定した幅で計算する。<br/>
-    /// 幅がまだ分からない最初のパスでは列数の制約が無いため 1 列（<c>SolveSingleColumnLayout</c>）として扱う。
-    /// </remarks>
     /// <param name="availableSize">利用可能なサイズ</param>
     /// <returns>パネルが必要とするサイズ</returns>
     protected override Size MeasureContent(Size availableSize)
@@ -271,15 +258,6 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     }
 
     /// <summary><b>配置をオーバーライドします</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 子要素がない場合は終了<br/>
-    /// 2. MeasureContent で計算済みの結果をそのまま使う<br/>
-    /// 3. GetLastItemLayouts() で各子要素の座標を取得し、Arrange() で配置する<br/>
-    /// <br/>
-    /// 【座標】<br/>
-    /// 計算結果はパネルの左上を原点とする DIP であるため、割り当てられた矩形（ウィンドウ絶対座標）の左上を加算する。
-    /// </remarks>
     /// <param name="bounds">本パネルへ割り当てられた矩形（ウィンドウ絶対座標・DIP）。</param>
     protected override void ArrangeContent(Rect bounds)
     {

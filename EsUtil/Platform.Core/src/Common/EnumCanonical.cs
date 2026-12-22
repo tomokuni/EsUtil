@@ -24,12 +24,6 @@ public static class EnumCanonical
     /// <param name="source">変換元の値。</param>
     /// <param name="target">解決した値。 解決できなかった場合は <c>default</c>。</param>
     /// <returns>解決できた場合は true。</returns>
-    /// <remarks>
-    /// 処理フロー:<br/>
-    /// 1. <see cref="Enum.IsDefined{T}(T)"/> で未定義値（数値文字列で作られた値等）を除外する<br/>
-    /// 2. <paramref name="source"/> の名前（代表名）で <typeparamref name="TTarget"/> のメンバーを解決する<br/>
-    /// 3. 名前が一致しなければ false（<paramref name="target"/> は <c>default</c>）
-    /// </remarks>
     public static bool TryParse<TSource, TTarget>(TSource source, out TTarget target)
         where TSource : struct, Enum
         where TTarget : struct, Enum

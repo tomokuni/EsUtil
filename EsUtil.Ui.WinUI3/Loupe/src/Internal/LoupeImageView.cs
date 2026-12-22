@@ -41,10 +41,6 @@ internal sealed partial class LoupeImageView : Grid
     private byte[] _buffer = [];
 
     /// <summary>画像の画素へ書き込むストリーム（画像の寸法が変わったときだけ作り直す）。</summary>
-    /// <remarks>
-    /// <c>PixelBuffer.AsStream()</c> は呼ぶたびに新しいストリームを作る。 ルーペはポインター移動のたびに
-    /// 書き込むため、ストリームを保持して先頭へ戻して使い回す。
-    /// </remarks>
     private Stream? _pixelStream;
 
     /// <summary>拡大画像の表示層を初期化する。</summary>

@@ -5,26 +5,6 @@ using static EsUtil.Feature.ColumnPacking.ColumnPacker;
 namespace EsUtil.Feature.ColumnPacking.Core.Internal;
 
 /// <summary><b>バイナリサーチ法によるレイアウト最適化を実装する Strategy クラス</b></summary>
-/// <remarks>
-/// 【概要】<br/>
-/// ストリップ梱包問題の近似解をバイナリサーチで求める変形バイナリサーチ法を実装した Strategy クラスです。<br/>
-/// Greedyの結果を初期値として使用し、品質99%+を達成しますが、最適解を保証しません。<br/>
-/// <br/>
-/// 【実装の詳細】<br/>
-/// 変形バイナリサーチで高さを探索し、TryFitColumns で配置判定を行います。<br/>
-/// <br/>
-/// 【制約】<br/>
-/// options.MaxIterations で反復回数を制限。<br/>
-/// widthLimit と heightLimit は正の値。<br/>
-/// <br/>
-/// 【注意点】<br/>
-/// Greedyの結果を活用するため、単独使用より組み合わせ推奨。<br/>
-/// 品質は99%+ですが、最適解を保証しません。<br/>
-/// <br/>
-/// 【使用例】<br/>
-/// var strategy = new BinarySearchLayoutStrategy(items, space, 10, options, cache);<br/>
-/// var result = strategy.Solve(100.0);<br/>
-/// </remarks>
 /// <param name="items">アイテム配列</param>
 /// <param name="space">行間・列間スペース</param>
 /// <param name="columnLimit">列数上限</param>
@@ -45,15 +25,6 @@ internal sealed class BinarySearchLayoutStrategy(
     public int LastIterationCount { get; private set; }
 
     /// <summary><b>BinarySearch 法でレイアウトを計算します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. Greedyで初期上限を取得<br/>
-    /// 2. CalculateBinarySearchLayoutで探索<br/>
-    /// 3. 結果を返却<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// widthLimit は正の値であることを前提とします。<br/>
-    /// </remarks>
     /// <param name="widthLimit">幅の制限値。</param>
     /// <returns>計算されたレイアウト結果。</returns>
     public StrategyResult Solve(double widthLimit)
@@ -72,15 +43,6 @@ internal sealed class BinarySearchLayoutStrategy(
 
 
     /// <summary><b>戦略固有のメトリクス情報を返却します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. キーが StrategyName で型が string の場合、StrategyName を返却<br/>
-    /// 2. キーが BinarySearchIterationCount で型が int の場合、LastIterationCount を返却<br/>
-    /// 3. それ以外は default を返却<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// 主にデバッグやログ用に使用されます。<br/>
-    /// </remarks>
     public T? GetMetadata<T>(MetadataKey key) where T : IEquatable<T>
     {
         // キーが StrategyName で型が string の場合、StrategyName を返却する
@@ -97,16 +59,6 @@ internal sealed class BinarySearchLayoutStrategy(
 
 
     /// <summary><b>変形バイナリサーチ法で最適な高さを探索します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. Greedy結果で初期化<br/>
-    /// 2. 下限探索<br/>
-    /// 3. バイナリサーチで最適高さ探索<br/>
-    /// 4. 結果返却<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// initUpper が不十分な場合、単列高さに調整します。<br/>
-    /// </remarks>
     /// <param name="widthLimit">幅の制限値</param>
     /// <param name="initUpper">探索する高さの上限値</param>
     /// <returns>最適レイアウト結果。</returns>
@@ -233,12 +185,6 @@ internal sealed class BinarySearchLayoutStrategy(
     }
 
     /// <summary><b>指定の高さで全アイテムが配置可能かどうかを判定します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 各列を構築しながらアイテムを詰め込む<br/>
-    /// 2. 高さ制限を超えたら列を終了<br/>
-    /// 3. 全アイテムが配置可能かチェック<br/>
-    /// </remarks>
     /// <param name="widthLimit">幅の制限値。</param>
     /// <param name="heightLimit">各列の高さの制限値。</param>
     /// <param name="outSegmentsBuffer">構築した列セグメントを格納するバッファ。</param>

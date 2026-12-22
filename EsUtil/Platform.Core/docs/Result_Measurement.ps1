@@ -314,14 +314,14 @@ internal static class Program
     /// <summary>ばらつきの目安を取る仕事の寸法（生成と縮小を続けて 2 度、計測の先頭と末尾で測る）。</summary>
     private static readonly SizeCase s_stabilitySize = new("1920x1080", 1920, 1080);
 
-    /// <summary>サンプル画像に使う寸法（実施前を等倍で表示できる大きさ。 計測の寸法は大きすぎて表示できない）。</summary>
+    /// <summary>サンプル画像に使う寸法（元画像を等倍で表示できる大きさ。 計測の寸法は大きすぎて表示できない）。</summary>
     /// <remarks>
     /// <b>この寸法にする理由</b>: 縮小先は計測と同じ長辺 <see cref="ResizeMaxSize"/> にしたいが、
     /// 640x360 から縮めると**ちょうど 2 倍**になり、補間の違いが画素の差として現れにくくなります
     /// 割り切れない比（2.5 倍）にするため 800x450 にしています。
     /// </remarks>
     private static readonly SizeCase s_sampleSize = new("800x450", 800, 450);
-    /// <summary>サンプル画像で拡大する領域（実施前の左上からの位置と大きさ。 勾配の折り返しをまたぐ）。</summary>
+    /// <summary>サンプル画像で拡大する領域（元画像の左上からの位置と大きさ。 勾配の折り返しをまたぐ）。</summary>
     private static readonly EsRectInt s_sampleRegion = new(230, 120, 80, 45);
 
     /// <summary>縮小の結果を拡大する領域（結果の左上からの位置と大きさ。 縮小で差が出る細かい模様の側）。</summary>
@@ -799,10 +799,10 @@ internal static class Program
         return new FileInfo(path).Length;
     }
 
-    /// <summary>サンプル画像（実施前と実施後）を保存する（Windows 専用の符号化）。</summary>
+    /// <summary>サンプル画像（元画像と処理結果）を保存する（Windows 専用の符号化）。</summary>
     /// <remarks>
     /// <b>画像を作る理由</b>: 縮小と減色の見え方は数値（所要・PSNR）では分かりません。
-    /// <b>計測と同じ生成関数・同じ縮小先</b>を使い、実施前と実施後を並べて見られるようにします。
+    /// <b>計測と同じ生成関数・同じ縮小先</b>を使い、元画像と処理結果を並べて見られるようにします。
     /// 手で作った画像を置かないのは、計測条件と食い違うためです（.github/ドキュメント規約.md §1）。
     /// </remarks>
     [SupportedOSPlatform("windows")]
@@ -1151,29 +1151,29 @@ internal static class Program
         s_report.Add("<!-- markdownlint-enable MD060 -->");
     }
 
-    /// <summary>縮小と減色のサンプル（実施前と実施後）を出力する。</summary>
+    /// <summary>縮小と減色のサンプル（元画像と処理結果）を出力する。</summary>
     /// <remarks>計測スクリプトが同じフォルダの `sample/` へ置いた画像を参照します（.github/ドキュメント規約.md §1）。</remarks>
     private static void AppendSamples(int number)
     {
         AddHeading($"## {number}. 縮小と減色のサンプル");
-        AddText($"計測に使った画像（折り返す勾配）で、**実施前と実施後**を並べます（所要や PSNR では分からない見え方を確かめるためです）。 サンプルの元画像は **{s_sampleSize.Label}** です（計測の {s_sizes[0].Label} のままでは実施前を等倍で表示できないため）。 **縮小先は計測と同じ長辺 {ResizeMaxSize}**、**減色は同じ寸法のまま**です。 画像は計測スクリプトが生成します（手で作った画像は置きません）。");
+        AddText($"計測に使った画像（折り返す勾配）で、**元画像と処理結果**を並べます（所要や PSNR では分からない見え方を確かめるためです）。 サンプルの元画像は **{s_sampleSize.Label}** です（計測の {s_sizes[0].Label} のままでは元画像を等倍で表示できないため）。 **縮小先は計測と同じ長辺 {ResizeMaxSize}**、**減色は同じ寸法のまま**です。 画像は計測スクリプトが生成します（手で作った画像は置きません）。");
         AddText($"**縮小の粗さは縮小の比率で変わります**。 サンプルの比（{s_sampleSize.Width / (double)ResizeMaxSize:F1} 倍）は計測（{s_sizes[0].Width / (double)ResizeMaxSize:F0} 倍）より小さいため、{EsImageScalingMode.EsNearestNeighbor}（最近傍）の粗さは**計測より小さく出ます**。");
 
-        AddHeading($"### {number}.1 縮小（実施前 → 実施後）");
+        AddHeading($"### {number}.1 縮小（元画像 → 処理結果）");
         var target = ResizeTarget(s_sampleSize, ResizeMaxSize);
-        AddText($"実施前は {s_sampleSize.Label} です。 **実施前だけを等倍で示し**、その下へ**実施後 3 つを同じ大きさ**（長辺 {ResizeMaxSize} → {target.Width}x{target.Height}）で並べます（**縮小の見え方は同じ大きさ同士で比べる**ためです）。");
-        AddImages([("実施前", "sample/before.png")]);
+        AddText($"元画像は {s_sampleSize.Label} です。 **元画像だけを等倍で示し**、その下へ**処理結果 3 つを同じ大きさ**（長辺 {ResizeMaxSize} → {target.Width}x{target.Height}）で並べます（**縮小の見え方は同じ大きさ同士で比べる**ためです）。");
+        AddImages([("元画像", "sample/before.png")]);
         AddImages(
             [
-                .. s_sampleModes.Select(m => ($"実施後 {m}", $"sample/resize-{m.ToString().ToLowerInvariant()}.png")),
+                .. s_sampleModes.Select(m => ($"処理結果 {m}", $"sample/resize-{m.ToString().ToLowerInvariant()}.png")),
             ]);
         AddText($"縮小先の長辺は**計測と同じ {ResizeMaxSize}** です。 元画像を **{s_sampleSize.Label}**（計測は {s_sizes[0].Label}）にしているため、比は **{s_sampleSize.Width / (double)ResizeMaxSize:F1} 倍**です。 元画像を 640x360 にすると**ちょうど 2 倍**になり、補間の違いが画素の差として現れにくくなります。 3 つの違いを見るため、**割り切れない比**にしています。");
 
         AddHeading($"### {number}.2 縮小の拡大（{string.Join(" / ", s_sampleModes.Select(static m => m.ToString()))}）");
-        AddText($"実施後の**1 画素を {SampleMagnification}×{SampleMagnification} で写した**ものです（実施後の ({s_resizeZoomRegion.X}, {s_resizeZoomRegion.Y}) から {s_resizeZoomRegion.Width}x{s_resizeZoomRegion.Height} の領域。 **実施前は上の表**を参照）。 縮小の違いは細かい模様に出るため、拡大すると**{EsImageScalingMode.EsNearestNeighbor}（最近傍）の階段**（元の模様を飛ばして拾うため）と、**{EsImageScalingMode.EsBilinear}・{EsImageScalingMode.EsBox} のなだらかさ**が見えます。");
+        AddText($"処理結果の**1 画素を {SampleMagnification}×{SampleMagnification} で写した**ものです（処理結果の ({s_resizeZoomRegion.X}, {s_resizeZoomRegion.Y}) から {s_resizeZoomRegion.Width}x{s_resizeZoomRegion.Height} の領域。 **元画像は上の表**を参照）。 縮小の違いは細かい模様に出るため、拡大すると**{EsImageScalingMode.EsNearestNeighbor}（最近傍）の階段**（元の模様を飛ばして拾うため）と、**{EsImageScalingMode.EsBilinear}・{EsImageScalingMode.EsBox} のなだらかさ**が見えます。");
         AddImages(
             [
-                .. s_sampleModes.Select(m => ($"実施後 {m}（拡大）", $"sample/zoom/resize-{m.ToString().ToLowerInvariant()}.png")),
+                .. s_sampleModes.Select(m => ($"処理結果 {m}（拡大）", $"sample/zoom/resize-{m.ToString().ToLowerInvariant()}.png")),
             ]);
 
         for (var i = 0; i < s_qualityColors.Length; i++)
@@ -1182,22 +1182,22 @@ internal static class Program
             var qualitySection = 8 + (2 * i);
             var zoomSection = qualitySection + 1;
 
-            AddHeading($"### {number}.{3 + (2 * i)} 減色（{colors} 色・実施前 → 実施後）");
-            AddText($"実施前は {s_sampleSize.Label}（全色）です。 実施後は同じ寸法のまま {colors} 色へ減色した結果です。 縮小していないため、**減色だけの違い**が分かります。 所要は §7、1 画素ごとの差は §7.{qualitySection} です。");
+            AddHeading($"### {number}.{3 + (2 * i)} 減色（{colors} 色・元画像 → 処理結果）");
+            AddText($"元画像は {s_sampleSize.Label}（全色）です。 処理結果は同じ寸法のまま {colors} 色へ減色した結果です。 縮小していないため、**減色だけの違い**が分かります。 所要は §7、1 画素ごとの差は §7.{qualitySection} です。");
             AddImages(
                 [
-                    ("実施前", "sample/before.png"),
-                    ("実施後（ディザなし）", $"sample/reduce-{colors}-none.png"),
-                    ("実施後（ディザあり）", $"sample/reduce-{colors}-dither.png"),
+                    ("元画像", "sample/before.png"),
+                    ("処理結果（ディザなし）", $"sample/reduce-{colors}-none.png"),
+                    ("処理結果（ディザあり）", $"sample/reduce-{colors}-dither.png"),
                 ]);
 
             AddHeading($"### {number}.{4 + (2 * i)} 減色の拡大（{colors} 色）");
-            AddText($"上の表の**1 画素を {SampleMagnification}×{SampleMagnification} で写した**ものです（実施前の ({s_sampleRegion.X}, {s_sampleRegion.Y}) から {s_sampleRegion.Width}x{s_sampleRegion.Height} の領域）。 **ディザの粒**（色を混ぜて中間色に見せる点）が見えます。 縞の出にくさは §7.{zoomSection} です。");
+            AddText($"上の表の**1 画素を {SampleMagnification}×{SampleMagnification} で写した**ものです（元画像の ({s_sampleRegion.X}, {s_sampleRegion.Y}) から {s_sampleRegion.Width}x{s_sampleRegion.Height} の領域）。 **ディザの粒**（色を混ぜて中間色に見せる点）が見えます。 縞の出にくさは §7.{zoomSection} です。");
             AddImages(
                 [
-                    ("実施前（拡大）", "sample/zoom/before.png"),
-                    ("実施後（ディザなし・拡大）", $"sample/zoom/reduce-{colors}-none.png"),
-                    ("実施後（ディザあり・拡大）", $"sample/zoom/reduce-{colors}-dither.png"),
+                    ("元画像（拡大）", "sample/zoom/before.png"),
+                    ("処理結果（ディザなし・拡大）", $"sample/zoom/reduce-{colors}-none.png"),
+                    ("処理結果（ディザあり・拡大）", $"sample/zoom/reduce-{colors}-dither.png"),
                 ]);
         }
     }

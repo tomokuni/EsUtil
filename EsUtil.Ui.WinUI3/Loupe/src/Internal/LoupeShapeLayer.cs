@@ -11,10 +11,7 @@ namespace EsUtil.Ui.WinUI3.Loupe.Internal;
 /// 本クラスは受け取った矩形を <see cref="Rectangle"/> として反映するだけで、計算・判断を持たない。<br/>
 /// <br/>
 /// <b>単位</b>: 矩形は<b>物理ピクセル</b>で受け取り、<c>pixelToDip</c> の係数で DIP へ換算して配置する<br/>
-/// （描画計画が物理ピクセルで解決されているため、換算は 1 か所に閉じる）。<br/>
-/// <br/>
-/// <b>要素を使い回す</b>: 反映のたびに要素を作ると、パンのたびに数百の要素が割り当てられる。<br/>
-/// 件数が足りないときだけ追加し、余った要素は隠す。
+/// （描画計画が物理ピクセルで解決されているため、換算は 1 か所に閉じる）。
 /// </remarks>
 internal sealed partial class LoupeShapeLayer : Canvas
 {
@@ -55,7 +52,6 @@ internal sealed partial class LoupeShapeLayer : Canvas
             SetTop(rectangle, item.Bounds.Y * pixelToDip);
             rectangle.Width = item.Bounds.Width * pixelToDip;
             rectangle.Height = item.Bounds.Height * pixelToDip;
-            // 色は ARGB ごとに 1 つだけ作る（毎フレーム作ると WinRT の割り当てが積み上がる）
             var brush = SolidColorBrushCache.GetOrCreate(item.Color);
             if (!ReferenceEquals(rectangle.Fill, brush))
             {

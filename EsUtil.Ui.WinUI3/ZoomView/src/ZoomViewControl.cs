@@ -658,9 +658,7 @@ public sealed partial class ZoomViewControl : Grid
 
     /// <summary>画像とスクロールバーの表示をセッションの値へ合わせる。</summary>
     /// <remarks>
-    /// <b>画像は差し替わったときだけ渡す</b>: 無圧縮 BMP の組み立てには 4K で約 41ms かかるため、<br/>
-    /// パンのたびに渡し直すと操作が重くなる（セッションは画像の差し替えを通知しないため、保持値で判定する）。<br/>
-    /// <b>スクロールバーは毎回作り直す</b>: 矩形は数十件であり、要素は <see cref="RectShapeLayer"/> が使い回す。<br/>
+    /// <b>画像は差し替わったときだけ渡す</b>: セッションは画像の差し替えを通知しないため、保持値で判定する。<br/>
     /// 表示の順序（下地 → 画像 → スクロールバー）は子要素の順序と背景が単一所有する。
     /// </remarks>
     private void Refresh()
@@ -684,7 +682,6 @@ public sealed partial class ZoomViewControl : Grid
 
     /// <summary>下地の色を反映する。</summary>
     /// <param name="color">下地の色。</param>
-    /// <remarks>同じ色ではブラシを作り直さない（DPI の変更などで更新が続くため）。</remarks>
     private void ApplyBackground(DrawingColor color)
     {
         if (_appliedBackground == color)

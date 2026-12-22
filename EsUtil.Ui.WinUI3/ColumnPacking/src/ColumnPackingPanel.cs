@@ -396,13 +396,6 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
 
 
     /// <summary><b>測定をオーバーライドします</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 子要素がない場合：(0, 0) を返す<br/>
-    /// 2. 各子要素を無限サイズで測定（自然サイズ取得）<br/>
-    /// 3. ColumnPacking.Solve() で最適レイアウトを計算<br/>
-    /// 4. 計算結果から必要なサイズ（MinHeight, UsedWidth）を返す<br/>
-    /// </remarks>
     /// <param name="availableSize">利用可能なサイズ</param>
     /// <returns>パネルが必要とするサイズ</returns>
     protected override Size MeasureOverride(Size availableSize)
@@ -440,13 +433,6 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     }
 
     /// <summary><b>配置をオーバーライドします</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 子要素がない場合：終了<br/>
-    /// 2. MeasureOverride で計算済みのキャッシュを活用<br/>
-    /// 3. GetItemLayouts() で各子要素の座標を取得<br/>
-    /// 4. Arrange() で各要素を配置<br/>
-    /// </remarks>
     /// <param name="finalSize">最終的に割り当てられたサイズ</param>
     /// <returns>実際に使用したサイズ</returns>
     protected override Size ArrangeOverride(Size finalSize)

@@ -3,44 +3,6 @@ using EsUtil.Feature.ColumnPacking.Core.Internal;
 namespace EsUtil.Feature.ColumnPacking;
 
 /// <summary><b>垂直マルチカラムレイアウト最適化クラス</b></summary>
-/// <remarks>
-/// 【概要】<br/>
-/// 複数のアイテムを複数の列に配置し、最大列高さ（MinHeight）を最小化する
-/// ストリップ梱包問題（Strip Packing Problem）の変種を解くクラスです。<br/>
-/// <br/>
-/// 【提供機能】<br/>
-/// • 動的計画法（Dynamic Programming）：O(n² × m) - 最適解保証（品質 100%）、品質最優先、小～中規模データ向け<br/>
-/// • Greedy 法：O(n × m) - 高速計算（品質 95%+）、速度重視、大規模データ向け<br/>
-/// • バイナリサーチ法（BinarySearch）：O(n × log(h)) - バランス型（品質 99%+）、品質と速度のバランス、最も推奨<br/>
-/// <br/>
-/// 【計算式】<br/>
-/// • 列の高さ = Σ(アイテム高さ) + (アイテム数 - 1) × space.Row<br/>
-/// • 列の幅 = max(アイテム幅)<br/>
-/// • MinHeight = max(全列の高さ) ← 最小化対象<br/>
-/// • UsedWidth = Σ(列幅) + (列数 - 1) × space.Column<br/>
-/// <br/>
-/// 【特徴】<br/>
-/// • 浮動小数点演算に特化（double 型）<br/>
-/// • 入力値と出力値の厳密検証<br/>
-/// • Template Method パターンで前後処理を分離<br/>
-/// <br/>
-/// 【実装の詳細】<br/>
-/// LayoutStrategyBase を継承し、Strategy パターンでアルゴリズムを切り替え。<br/>
-/// Factory パターンで Strategy を生成。<br/>
-/// <br/>
-/// 【制約】<br/>
-/// アイテム数は0以上、幅・高さは正の値。<br/>
-/// columnLimit は正の整数。<br/>
-/// <br/>
-/// 【注意点】<br/>
-/// 最大アイテム幅がwidthLimitを超える場合、単列配置にフォールバック。<br/>
-/// 結果の検証を自動で行います。<br/>
-/// <br/>
-/// 【使用例】<br/>
-/// var engine = new ColumnPacker(items, (1.0, 2.0), 10);<br/>
-/// engine.CurrentMethod = Method.BinarySearch;<br/>
-/// var (width, height) = engine.Solve(100.0);<br/>
-/// </remarks>
 public partial class ColumnPacker
 {
 
@@ -48,14 +10,6 @@ public partial class ColumnPacker
     internal LayoutStrategyFactory? _strategyFactory;
 
     /// <summary><b>Strategy Factory を遅延初期化して返却します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 初回呼び出しで LayoutStrategyFactory を生成<br/>
-    /// 2. 以降は同じインスタンスを再利用<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// ColumnMetricsCache を共有します。<br/>
-    /// </remarks>
     internal LayoutStrategyFactory StrategyFactory =>
         _strategyFactory ??= new LayoutStrategyFactory(
             _items, _space, _columnLimit, _metricsCache);
@@ -73,13 +27,6 @@ public partial class ColumnPacker
 
 
     /// <summary><b>BinarySearch 用のオプションを取得または設定します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. StrategyFactory の BinarySearchOptions を取得または設定<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// オプション変更で Strategy がリセットされます。<br/>
-    /// </remarks>
     public BinarySearchOptions CurrentBinarySearchOptions
     {
         get => StrategyFactory.CurrentBinarySearchOptions;
@@ -87,13 +34,6 @@ public partial class ColumnPacker
     }
 
     /// <summary><b>使用するレイアウト計算アルゴリズムを取得または設定します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. StrategyFactory の CurrentMethod を取得または設定<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// Solve メソッドで使用されます。<br/>
-    /// </remarks>
     public Method CurrentMethod
     {
         get => StrategyFactory.CurrentMethod;
@@ -115,14 +55,6 @@ public partial class ColumnPacker
 
 
     /// <summary><b>最後の BinarySearch Solve() 実行時の反復回数を取得します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. null 条件付き代入（C# 14）で CurrentMethod を BinarySearch に設定（未初期化なら何もしない）<br/>
-    /// 2. null 条件付きアクセスで Strategy を取得してメタデータを取得<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// Strategy が未生成、または BinarySearch 以外の場合、null を返します。<br/>
-    /// </remarks>
     /// <returns>最後の BinarySearch 実行時の反復回数</returns>
     internal int? GetBinarySearchIterationCount()
     {
