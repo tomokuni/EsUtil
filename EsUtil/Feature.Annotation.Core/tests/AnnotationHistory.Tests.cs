@@ -77,17 +77,20 @@ public class AnnotationHistoryTests
         Assert.Equal(new EsRect(0, 0, 10, 10), restored.Items[0].Bounds);
     }
 
-    /// <summary>保持数を超えたら古い記録から捨てることを検証する。</summary>
+    /// <summary>推定保持量を超えたら古い記録から捨てることを検証する。</summary>
     [Fact]
-    internal void Record_保持数を超えたら古い記録を捨てる()
+    internal void Record_保持量を超えたら古い記録を捨てる()
     {
-        var history = new AnnotationHistory(capacity: 2);
         var document = new AnnotationDocument(100, 100);
+        var memoryBytes = AnnotationHistory.EstimateRetainedBytes(document);
+        var history = new AnnotationHistory(maxRetainedBytes: memoryBytes * 2);
+
         history.Record(document);
         history.Record(document);
         history.Record(document);
 
         Assert.Equal(2, history.UndoCount);
+        Assert.True(history.RetainedMemoryBytes <= history.MaxRetainedBytes);
     }
 
     /// <summary>履歴が空のときは何も返さないことを検証する。</summary>

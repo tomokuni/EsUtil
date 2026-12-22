@@ -46,15 +46,18 @@ public sealed class AnnotationEditSession
     /// <summary>編集セッションを初期化する。</summary>
     /// <param name="document">最初の文書。</param>
     /// <param name="logger">ログの出力先を返す関数（省略すると出力しない）。 ホストのロガーを設定のたびに読む。</param>
-    /// <param name="historyCapacity">変更履歴の保持数（1 未満は 1）。</param>
+    /// <param name="maxRetainedBytes">変更履歴の推定保持上限（バイト）。</param>
     /// <exception cref="ArgumentNullException"><paramref name="document"/> が <see langword="null"/> の場合。</exception>
-    public AnnotationEditSession(AnnotationDocument document, Func<ILogger>? logger = null, int historyCapacity = AnnotationHistory.DefaultCapacity)
+    public AnnotationEditSession(
+        AnnotationDocument document,
+        Func<ILogger>? logger = null,
+        long maxRetainedBytes = AnnotationHistory.DefaultMaxRetainedBytes)
     {
         ArgumentNullException.ThrowIfNull(document);
 
         _document = document;
         _logger = logger;
-        _history = new AnnotationHistory(historyCapacity);
+        _history = new AnnotationHistory(maxRetainedBytes);
     }
 
     /// <summary>文書を取得または設定する。</summary>

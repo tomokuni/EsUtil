@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace EsUtil.Feature.Annotation;
 
 /// <summary>注釈の変更履歴（元に戻す・やり直す）。</summary>
@@ -8,23 +10,31 @@ namespace EsUtil.Feature.Annotation;
 /// <see cref="BeginChange"/> を呼び、変更し終えたら <see cref="CommitChange"/> を呼ぶ（ドラッグのように
 /// 何度も書き換える操作は 1 手にまとまる）。<br/>
 /// <b>新しい変更でやり直しは消える</b>（一般的な編集の履歴と同じ）。
+/// <b>保持量は推定バイト数で制限する</b>: 保存形式の UTF-8 バイト数と文書・注釈の管理オーバーヘッドを
+/// 推定して古い履歴から捨てる（件数だけで上限を決めない）。
 /// </remarks>
-public sealed class AnnotationHistory(int capacity = AnnotationHistory.DefaultCapacity)
+public sealed class AnnotationHistory(long maxRetainedBytes = AnnotationHistory.DefaultMaxRetainedBytes)
 {
-    /// <summary>履歴の既定の保持数。</summary>
-    public const int DefaultCapacity = 50;
+    /// <summary>履歴の既定の保持上限（バイト）。</summary>
+    public const long DefaultMaxRetainedBytes = 64L * 1024 * 1024;
 
-    /// <summary>元に戻すための文書（末尾が直近）。</summary>
-    private readonly List<AnnotationDocument> _undo = [];
+    /// <summary>元に戻すための履歴（末尾が直近）。</summary>
+    private readonly List<Entry> _undo = [];
 
-    /// <summary>やり直すための文書（末尾が直近）。</summary>
-    private readonly List<AnnotationDocument> _redo = [];
+    /// <summary>やり直すための履歴（末尾が直近）。</summary>
+    private readonly List<Entry> _redo = [];
 
     /// <summary>操作の開始時に控えた文書（操作が終わるまで積まない）。</summary>
     private AnnotationDocument? _pending;
 
-    /// <summary>保持する変更の数を取得する。</summary>
-    public int Capacity { get; } = Math.Max(1, capacity);
+    /// <summary>履歴の保持上限（バイト）を取得する。</summary>
+    public long MaxRetainedBytes { get; } = Math.Max(1, maxRetainedBytes);
+
+    /// <summary>元に戻す履歴とやり直す履歴の推定保持量（バイト）を取得する。</summary>
+    public long RetainedMemoryBytes => _undoMemoryBytes + _redoMemoryBytes;
+
+    private long _undoMemoryBytes;
+    private long _redoMemoryBytes;
 
     /// <summary>元に戻せるかどうかを取得する。</summary>
     public bool CanUndo => _undo.Count > 0;
@@ -88,13 +98,12 @@ public sealed class AnnotationHistory(int capacity = AnnotationHistory.DefaultCa
     {
         ArgumentNullException.ThrowIfNull(document);
 
-        _undo.Add(document);
-        if (_undo.Count > Capacity)
-        {
-            _undo.RemoveAt(0);
-        }
-
+        var entry = new Entry(document, EstimateRetainedBytes(document));
+        _undo.Add(entry);
+        _undoMemoryBytes += entry.MemoryBytes;
+        TrimUndo();
         _redo.Clear();
+        _redoMemoryBytes = 0;
     }
 
     /// <summary>1 手戻した文書を返す。</summary>
@@ -109,10 +118,15 @@ public sealed class AnnotationHistory(int capacity = AnnotationHistory.DefaultCa
             return null;
         }
 
-        var previous = _undo[^1];
+        var previousEntry = _undo[^1];
         _undo.RemoveAt(_undo.Count - 1);
-        _redo.Add(current);
-        return previous;
+        _undoMemoryBytes -= previousEntry.MemoryBytes;
+
+        var redoEntry = new Entry(current, EstimateRetainedBytes(current));
+        _redo.Add(redoEntry);
+        _redoMemoryBytes += redoEntry.MemoryBytes;
+        TrimRedo();
+        return previousEntry.Document;
     }
 
     /// <summary>1 手やり直した文書を返す。</summary>
@@ -127,10 +141,15 @@ public sealed class AnnotationHistory(int capacity = AnnotationHistory.DefaultCa
             return null;
         }
 
-        var next = _redo[^1];
+        var nextEntry = _redo[^1];
         _redo.RemoveAt(_redo.Count - 1);
-        _undo.Add(current);
-        return next;
+        _redoMemoryBytes -= nextEntry.MemoryBytes;
+
+        var undoEntry = new Entry(current, EstimateRetainedBytes(current));
+        _undo.Add(undoEntry);
+        _undoMemoryBytes += undoEntry.MemoryBytes;
+        TrimUndo();
+        return nextEntry.Document;
     }
 
     /// <summary>履歴を空にする。</summary>
@@ -139,5 +158,41 @@ public sealed class AnnotationHistory(int capacity = AnnotationHistory.DefaultCa
         _pending = null;
         _undo.Clear();
         _redo.Clear();
+        _undoMemoryBytes = 0;
+        _redoMemoryBytes = 0;
     }
+
+    /// <summary>履歴へ保持する文書の推定保持量（バイト）を求める。</summary>
+    /// <param name="document">対象の文書。</param>
+    /// <returns>保存形式のUTF-8バイト数に管理オーバーヘッドを加えた推定量。</returns>
+    internal static long EstimateRetainedBytes(AnnotationDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        var jsonBytes = Encoding.UTF8.GetByteCount(AnnotationJson.Serialize(document));
+        var itemBytes = (long)Math.Max(0, document.Items.Length) * 256;
+        return checked(jsonBytes + itemBytes + 1024);
+    }
+
+    private void TrimUndo()
+    {
+        while (_undoMemoryBytes > MaxRetainedBytes && _undo.Count > 0)
+        {
+            var oldest = _undo[0];
+            _undo.RemoveAt(0);
+            _undoMemoryBytes -= oldest.MemoryBytes;
+        }
+    }
+
+    private void TrimRedo()
+    {
+        while (_redoMemoryBytes > MaxRetainedBytes && _redo.Count > 0)
+        {
+            var oldest = _redo[0];
+            _redo.RemoveAt(0);
+            _redoMemoryBytes -= oldest.MemoryBytes;
+        }
+    }
+
+    private readonly record struct Entry(AnnotationDocument Document, long MemoryBytes);
 }

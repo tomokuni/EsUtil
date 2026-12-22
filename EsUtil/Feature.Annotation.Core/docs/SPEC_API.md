@@ -184,7 +184,7 @@
 
 | メンバー | 説明 |
 | --- | --- |
-| `Capacity` / `UndoCount` / `RedoCount` | 保持数（既定 50）と、戻せる・やり直せる回数 |
+| `MaxRetainedBytes` / `RetainedMemoryBytes` / `UndoCount` / `RedoCount` | 推定保持上限・元に戻すとやり直す履歴の推定保持量・戻せる・やり直せる回数 |
 | `CanUndo` / `CanRedo` | 戻せる・やり直せるかどうか |
 | `BeginChange(document)` / `CommitChange(document)` | 操作の開始で直前の文書を控え、終了で 1 手として積む（控え中の再呼び出しは何もしない） |
 | `CancelChange()` | 控えを捨てる（操作を取り消したとき） |

@@ -73,7 +73,7 @@ var composedPath = AnnotationJson.GetComposedPath(imagePath);   // <画像名>.a
 | `AnnotationHitTest` | 選択としっぽの当たり判定（最前面から探す） |
 | `AnnotationJson` | JSON 文字列への変換・保存パスの解決・付随ファイルの判定（ファイル入出力は `AnnotationCore`） |
 | `AnnotationDefaults` / `AnnotationLimits` | 既定値と安全域（設定・JSON・入力の共通の補正） |
-| `AnnotationHistory` | 変更履歴（元に戻す・やり直す。 1 操作を `BeginChange` / `CommitChange` で囲むと 1 手にまとまる。 不変の文書をそのまま積む） |
+| `AnnotationHistory` | 変更履歴（元に戻す・やり直す。 1 操作を `BeginChange` / `CommitChange` で囲むと 1 手にまとまる。 推定保持量で古い履歴を捨て、不変の文書を保持する） |
 | `AnnotationDraftDefaultsFactory` / `AnnotationEditorAppearance` | 層と 4 UI が共有する値（設定からの既定値の組み立て・本文の編集中の見た目） |
 
 ## 3. 構成（名前空間とフォルダ）
