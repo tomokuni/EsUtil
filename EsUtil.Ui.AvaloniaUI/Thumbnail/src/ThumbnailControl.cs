@@ -505,6 +505,7 @@ public sealed class ThumbnailControl : ScrollViewer
         private readonly List<ThumbnailItem> _items = [];
         private readonly Dictionary<int, ThumbnailTile> _visibleTiles = [];
         private readonly List<ThumbnailTile> _tilePool = [];
+        private double[] _heights = [];
         private int _tileReuseCount;
 
         public List<ThumbnailItem> Items => _items;
@@ -590,7 +591,12 @@ public sealed class ThumbnailControl : ScrollViewer
         protected override Size MeasureOverride(Size availableSize)
         {
             var width = double.IsInfinity(availableSize.Width) ? Bounds.Width : availableSize.Width;
-            var heights = new double[_items.Count];
+            if (_heights.Length != _items.Count)
+            {
+                _heights = new double[_items.Count];
+            }
+
+            var heights = _heights;
             for (var i = 0; i < _items.Count; i++)
             {
                 var item = _items[i];

@@ -284,7 +284,7 @@ public sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
         _isRefreshing = true;
         try
         {
-            var index = _fonts.ToList().IndexOf(style.FontFamily);
+            var index = FindFontIndex(style.FontFamily);
             _font.SelectedIndex = index >= 0 ? index : -1;
             _font.Text = style.FontFamily;
             _size.Value = (decimal)style.FontSize;
@@ -304,8 +304,19 @@ public sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
         {
             _isRefreshing = false;
         }
+    }
 
-        InvalidateMeasure();
+    private int FindFontIndex(string family)
+    {
+        for (var i = 0; i < _fonts.Count; i++)
+        {
+            if (string.Equals(_fonts[i], family, StringComparison.Ordinal))
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     /// <summary>書式バーへ届いた本文の編集キーを本文へ転送する（カーソル移動・選択の変更を保つ）。</summary>

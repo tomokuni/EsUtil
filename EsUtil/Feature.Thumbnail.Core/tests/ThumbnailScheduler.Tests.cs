@@ -116,6 +116,71 @@ public class ThumbnailSchedulerTests
     }
 
     [Fact]
+    internal async Task 表示と非表示を往復すると並列枠が復帰する()
+    {
+        var gate = new SemaphoreSlim(0);
+        var firstStarted = false;
+        var firstCompleted = false;
+        var secondStarted = false;
+        using var scheduler = new ThumbnailScheduler(static _ => { }, maxParallelism: 1);
+        scheduler.IsActive = true;
+
+        scheduler.Enqueue(async token =>
+        {
+            Volatile.Write(ref firstStarted, true);
+            await gate.WaitAsync(token);
+            Volatile.Write(ref firstCompleted, true);
+        });
+
+        Assert.True(await WaitUntilAsync(() => Volatile.Read(ref firstStarted)));
+
+        scheduler.IsActive = false;
+        gate.Release();
+        Assert.True(await WaitUntilAsync(() => Volatile.Read(ref firstCompleted)));
+
+        scheduler.IsActive = true;
+        scheduler.Enqueue(token =>
+        {
+            Volatile.Write(ref secondStarted, true);
+            return ValueTask.CompletedTask;
+        });
+
+        Assert.True(await WaitUntilAsync(() => Volatile.Read(ref secondStarted), timeoutSeconds: 1));
+    }
+
+    [Fact]
+    internal async Task 実行中に表示へ切り替えても並列枠を二重解放しない()
+    {
+        var gate = new SemaphoreSlim(0);
+        var firstStarted = false;
+        var firstCompleted = false;
+        var secondStarted = false;
+        using var scheduler = new ThumbnailScheduler(static _ => { }, maxParallelism: 1);
+        scheduler.IsActive = false;
+
+        scheduler.Enqueue(async token =>
+        {
+            Volatile.Write(ref firstStarted, true);
+            await gate.WaitAsync(token);
+            Volatile.Write(ref firstCompleted, true);
+        });
+
+        Assert.True(await WaitUntilAsync(() => Volatile.Read(ref firstStarted)));
+
+        scheduler.IsActive = true;
+        gate.Release();
+        Assert.True(await WaitUntilAsync(() => Volatile.Read(ref firstCompleted)));
+
+        scheduler.Enqueue(token =>
+        {
+            Volatile.Write(ref secondStarted, true);
+            return ValueTask.CompletedTask;
+        });
+
+        Assert.True(await WaitUntilAsync(() => Volatile.Read(ref secondStarted), timeoutSeconds: 1));
+    }
+
+    [Fact]
     internal async Task Clearは未実行の要求を捨てる()
     {
         var started = new List<int>();

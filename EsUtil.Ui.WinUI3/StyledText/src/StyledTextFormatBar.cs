@@ -328,7 +328,7 @@ public sealed partial class StyledTextFormatBar : ContentControl, IStyledTextFor
             _underline.IsChecked = _context.SelectedTextMatches(static candidate => candidate.IsUnderline);
             _strike.IsChecked = _context.SelectedTextMatches(static candidate => candidate.IsStrike);
 
-            var index = _fonts.ToList().IndexOf(style.FontFamily);
+            var index = FindFontIndex(style.FontFamily);
             _font.SelectedIndex = index >= 0 ? index : 0;
             _size.Value = style.FontSize;
             _color.SelectedColor = style.Color.ToHexText();
@@ -337,6 +337,19 @@ public sealed partial class StyledTextFormatBar : ContentControl, IStyledTextFor
         {
             _refreshing = false;
         }
+    }
+
+    private int FindFontIndex(string family)
+    {
+        for (var i = 0; i < _fonts.Count; i++)
+        {
+            if (string.Equals(_fonts[i], family, StringComparison.Ordinal))
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     /// <summary>装飾を切り替える（選択範囲の本文へ適用する）。</summary>

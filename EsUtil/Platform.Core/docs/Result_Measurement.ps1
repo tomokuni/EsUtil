@@ -166,7 +166,7 @@ $projectFile = @'
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -1910,7 +1910,7 @@ if ($LASTEXITCODE -ne 0) {
     throw '計測プログラムのビルドに失敗しました。'
 }
 
-$assembly = Join-Path $workspace "bin/$Configuration/net10.0/Measurement.dll"
+$assembly = Join-Path $workspace "bin/$Configuration/net10.0-windows10.0.17763.0/Measurement.dll"
 
 # プロセッサの名前は CIM から取り、計測プログラムへ環境変数で渡す（.NET からは取れないため）
 $cpuName = '不明'

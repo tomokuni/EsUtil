@@ -2497,7 +2497,7 @@ public sealed partial class ColorSelectorControl : UserControl
         foreach (var entry in application.Resources)
         {
             if (entry.Key is string key
-                && !cache.ContainsKey(key)
+                && !cache.TryGetValue(key, out _)
                 && ToBrush(entry.Value) is { } brush)
             {
                 cache[key] = brush;
@@ -2522,7 +2522,7 @@ public sealed partial class ColorSelectorControl : UserControl
                 foreach (var entry in themeDictionary)
                 {
                     if (entry.Key is string key
-                        && !cache.ContainsKey(key)
+                        && !cache.TryGetValue(key, out _)
                         && ToBrush(entry.Value) is { } brush)
                     {
                         cache[key] = brush;

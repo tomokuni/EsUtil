@@ -322,7 +322,7 @@ public sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
         _isRefreshing = true;
         try
         {
-            var index = _fonts.ToList().IndexOf(style.FontFamily);
+            var index = FindFontIndex(style.FontFamily);
             _font.SelectedIndex = index >= 0 ? index : -1;
             SetFontText(style.FontFamily);
             _size.Value = style.FontSize;
@@ -338,8 +338,19 @@ public sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
         {
             _isRefreshing = false;
         }
+    }
 
-        InvalidateMeasure();
+    private int FindFontIndex(string family)
+    {
+        for (var i = 0; i < _fonts.Count; i++)
+        {
+            if (string.Equals(_fonts[i], family, StringComparison.Ordinal))
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     /// <summary>装飾の切り替えボタンを作る。</summary>

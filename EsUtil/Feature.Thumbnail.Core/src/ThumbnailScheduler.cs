@@ -114,21 +114,22 @@ public sealed class ThumbnailScheduler : IDisposable
     {
         ArgumentNullException.ThrowIfNull(work);
 
-        var request = new ThumbnailRequest(Volatile.Read(ref _generationId), work, priority, _generation.Token);
         lock (_queueLock)
         {
             if (_dispose.IsCancellationRequested)
             {
-                return request;
+                return new ThumbnailRequest(
+                    Volatile.Read(ref _generationId), work, priority, _generation.Token);
             }
 
+            var request = new ThumbnailRequest(
+                Volatile.Read(ref _generationId), work, priority, _generation.Token);
             _queue.Enqueue(request, priority);
             request.IsQueued = true;
             Interlocked.Increment(ref _pending);
+            _signal.Release();
+            return request;
         }
-
-        _signal.Release();
-        return request;
     }
 
     /// <summary>未実行の要求の優先度を変える（一覧の見え方が変わったときに呼ぶ）。</summary>
@@ -173,11 +174,12 @@ public sealed class ThumbnailScheduler : IDisposable
     /// </remarks>
     public void Clear()
     {
-        Interlocked.Increment(ref _generationId);
-        Interlocked.Exchange(ref _generation, new CancellationTokenSource()).Cancel();
-
         lock (_queueLock)
         {
+            Interlocked.Increment(ref _generationId);
+            var previous = Interlocked.Exchange(ref _generation, new CancellationTokenSource());
+            previous.Cancel();
+
             while (_queue.TryDequeue(out var drained, out _))
             {
                 drained.IsQueued = false;
@@ -262,12 +264,12 @@ public sealed class ThumbnailScheduler : IDisposable
                     if (active)
                     {
                         // 全力: 完了を待たずに次を開始する（同時実行の上限まで）
-                        _ = ExecuteAsync(item, token);
+                        _ = ExecuteAsync(item, releaseSlot: true, token);
                     }
                     else
                     {
                         // 低負荷: 1 件ずつ実行し、間に待機を入れる
-                        await ExecuteAsync(item, token).ConfigureAwait(false);
+                        await ExecuteAsync(item, releaseSlot: false, token).ConfigureAwait(false);
                         await WaitIdleAsync(token).ConfigureAwait(false);
                     }
 
@@ -305,9 +307,10 @@ public sealed class ThumbnailScheduler : IDisposable
 
     /// <summary>1 件の要求を実行する（失敗は <c>onError</c> へ渡す）。</summary>
     /// <param name="item">実行する要求。</param>
+    /// <param name="releaseSlot">実行開始時に並列枠を確保した場合は true。</param>
     /// <param name="token">破棄でキャンセルされるトークン。</param>
     /// <returns>実行が終わるまで完了しないタスク。</returns>
-    private async Task ExecuteAsync(ThumbnailRequest item, CancellationToken token)
+    private async Task ExecuteAsync(ThumbnailRequest item, bool releaseSlot, CancellationToken token)
     {
         try
         {
@@ -326,7 +329,7 @@ public sealed class ThumbnailScheduler : IDisposable
         }
         finally
         {
-            if (IsActive)
+            if (releaseSlot)
             {
                 _slots.Release();
             }

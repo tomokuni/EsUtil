@@ -44,6 +44,9 @@ public sealed class ThumbnailControl : ScrollableControl
     /// <summary>最後に解決した配置（無効な場合は null）。</summary>
     private ThumbnailLayoutResult? _layout;
 
+    /// <summary>配置解決に再利用する項目ごとの表示高さ。</summary>
+    private double[] _heights = [];
+
     /// <summary>描画に使うフォントのキャッシュ（キーは「pt の 1/100 単位の大きさ + 太字か」）。</summary>
     /// <remarks>
     /// <see cref="Font"/> の生成は 1 件ごとに GDI+ のオブジェクトを作るため、項目数に比例した費用になる。
@@ -815,7 +818,12 @@ public sealed class ThumbnailControl : ScrollableControl
             return cached;
         }
 
-        var heights = new double[_items.Count];
+        if (_heights.Length != _items.Count)
+        {
+            _heights = new double[_items.Count];
+        }
+
+        var heights = _heights;
         for (var i = 0; i < _items.Count; i++)
         {
             heights[i] = _items[i].ImageHeight;

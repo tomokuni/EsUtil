@@ -10,6 +10,20 @@ namespace EsUtil.Feature.StyledText.Core.Tests;
 /// </remarks>
 public class RichTextTests
 {
+    /// <summary>PlainText を繰り返し取得しても同じ文字列を再利用することを検証する。</summary>
+    [Fact]
+    internal void PlainText_繰り返し取得しても同じ文字列を再利用する()
+    {
+        var bold = TextDefaults.DefaultStyle with { IsBold = true };
+        var text = RichText.Create("あいう", TextDefaults.DefaultStyle).ApplyStyle(1, 1, bold);
+
+        var first = text.PlainText;
+        var second = text.PlainText;
+
+        Assert.Same(first, second);
+        Assert.Equal("あいう", second);
+    }
+
     /// <summary>範囲の途中だけ書式を変えると run が 3 つへ分かれることを検証する。</summary>
     [Fact]
     internal void ApplyStyle_範囲の途中はrunを分割する()

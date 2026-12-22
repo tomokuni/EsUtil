@@ -458,6 +458,7 @@ public sealed class ThumbnailControl : Panel
     {
         private readonly Dictionary<int, ThumbnailTile> _visibleTiles = [];
         private readonly List<ThumbnailTile> _tilePool = [];
+        private double[] _heights = [];
         private int _tileReuseCount;
 
         /// <summary>最後に解決した配置。</summary>
@@ -520,7 +521,12 @@ public sealed class ThumbnailControl : Panel
                 ? owner.Bounds.Size.Width
                 : availableSize.Width;
 
-            var heights = new double[owner._items.Count];
+            if (_heights.Length != owner._items.Count)
+            {
+                _heights = new double[owner._items.Count];
+            }
+
+            var heights = _heights;
             for (var i = 0; i < owner._items.Count; i++)
             {
                 var image = owner._items[i].Image;

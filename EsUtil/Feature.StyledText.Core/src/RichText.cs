@@ -10,6 +10,9 @@ namespace EsUtil.Feature.StyledText;
 /// </remarks>
 public sealed class RichText
 {
+    /// <summary>書式を除いた本文の文字列（実体は初回だけ生成する）。</summary>
+    private string? _plainText;
+
     /// <summary>文字を持たない <see cref="RichText"/> を取得する。</summary>
     public static RichText Empty { get; } = new([]);
 
@@ -49,7 +52,38 @@ public sealed class RichText
 
     /// <summary>書式を除いた文字列を取得する。</summary>
     /// <value>run を連結した文字列。</value>
-    public string PlainText => string.Concat(Runs.Select(run => run.Text));
+    public string PlainText
+    {
+        get
+        {
+            if (_plainText is not null)
+            {
+                return _plainText;
+            }
+
+            if (Runs.Length == 0)
+            {
+                return _plainText = string.Empty;
+            }
+
+            var length = 0;
+            foreach (var run in Runs)
+            {
+                length += run.Text.Length;
+            }
+
+            _plainText = string.Create(length, Runs, static (span, runs) =>
+            {
+                var offset = 0;
+                foreach (var run in runs)
+                {
+                    run.Text.AsSpan().CopyTo(span[offset..]);
+                    offset += run.Text.Length;
+                }
+            });
+            return _plainText;
+        }
+    }
 
     /// <summary>単一の書式の文字列から生成する。</summary>
     /// <param name="text">文字列。</param>
@@ -221,7 +255,7 @@ public sealed class RichText
             }
         }
 
-        return Runs.LastOrDefault()?.Style ?? TextStyle.Default;
+        return Runs.Length == 0 ? TextStyle.Default : Runs[^1].Style;
     }
 
     /// <summary>指定された範囲の文字がすべて条件を満たすかどうかを返す。</summary>

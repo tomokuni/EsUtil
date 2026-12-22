@@ -1,4 +1,5 @@
 using EsUtil.Feature.Marquee;
+using System.Buffers;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using Microsoft.UI.Xaml;
@@ -84,10 +85,17 @@ public sealed partial class AnnotationLayerControl
         }
 
         var bitmap = new WriteableBitmap(source.Width, source.Height);
-        var pixels = source.ReadOnlyPixels.ToArray();
-        using (var stream = bitmap.PixelBuffer.AsStream())
+        var pixels = source.ReadOnlyPixels;
+        var rented = ArrayPool<byte>.Shared.Rent(pixels.Length);
+        try
         {
-            stream.Write(pixels, 0, pixels.Length);
+            pixels.CopyTo(rented);
+            using var stream = bitmap.PixelBuffer.AsStream();
+            stream.Write(rented.AsSpan(0, pixels.Length));
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(rented);
         }
 
         _imageBitmap = bitmap;
