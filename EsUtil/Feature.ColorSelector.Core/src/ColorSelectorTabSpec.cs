@@ -1,5 +1,4 @@
 using EsUtil.Platform.Core.Palette;
-using EsUtil.Feature.ColorSelector.Core.Tabs;
 
 namespace EsUtil.Feature.ColorSelector;
 

@@ -1,10 +1,7 @@
 using Xunit;
 using Microsoft.Extensions.Logging;
 using EsUtil.Feature.Annotation.Logging;
-using EsUtil.Feature.Annotation.Presenter.Editor;
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Editing;
-using EsUtil.Feature.StyledText.Core.Defaults;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Feature.Annotation.Core.Tests;

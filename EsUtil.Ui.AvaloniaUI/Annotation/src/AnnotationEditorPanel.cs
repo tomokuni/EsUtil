@@ -11,10 +11,8 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Feature.Annotation.Logging;
-using EsUtil.Feature.Annotation.Presenter.Editor;
-using EsUtil.Feature.Annotation.Presenter.Panel;
 using EsUtil.Ui.AvaloniaUI.StyledText;
-using EsUtil.Feature.StyledText.Presenter.Formatting;
+using EsUtil.Feature.StyledText;
 using EsUtil.Ui.AvaloniaUI.ColorSelector;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation;
@@ -103,7 +101,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             CreateColorInput = (color, textFormat) => AnnotationEditorControls.CreateSelector(
                 EsUtil.Platform.Core.Imaging.DrawingColorExtensions.TryParseHexText(color, out var parsed)
                     ? parsed
-                    : EsUtil.Feature.StyledText.Core.Defaults.TextDefaults.DefaultStyle.Color,
+                    : EsUtil.Feature.StyledText.TextDefaults.DefaultStyle.Color,
                 textFormat: textFormat,
                 configureColorSelector: _configureColorSelector),
         };

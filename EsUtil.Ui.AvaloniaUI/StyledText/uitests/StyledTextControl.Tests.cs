@@ -5,8 +5,6 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Xunit;
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Defaults;
-using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Ui.AvaloniaUI.StyledText.Tests;
@@ -346,7 +344,7 @@ public class StyledTextControlTests
     [Fact]
     internal void Editor_共有した実体の本文を使う()
     {
-        var shared = new EsUtil.Feature.StyledText.Core.Editing.TextEditor
+        var shared = new EsUtil.Feature.StyledText.TextEditor
         {
             Text = RichText.Create("共有", TextDefaults.DefaultStyle),
         };

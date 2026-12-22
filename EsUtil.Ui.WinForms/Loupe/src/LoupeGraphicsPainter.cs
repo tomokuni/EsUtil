@@ -141,9 +141,9 @@ internal static class LoupeGraphicsPainter
             return;
         }
 
-        using var brush = new DrawingBrush(color);
         var previous = graphics.SmoothingMode;
         graphics.SmoothingMode = DrawingSmoothingMode.None;
+        using var brush = new DrawingBrush(color);
         try
         {
             for (var index = 0; index < LoupeCrosshairRects.Count; index++)
@@ -168,9 +168,9 @@ internal static class LoupeGraphicsPainter
             return;
         }
 
-        using var brush = new DrawingBrush(color);
         var previous = graphics.SmoothingMode;
         graphics.SmoothingMode = DrawingSmoothingMode.None;
+        using var brush = new DrawingBrush(color);
         try
         {
             for (var index = 0; index < rects.Count; index++)

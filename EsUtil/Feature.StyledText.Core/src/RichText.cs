@@ -1,6 +1,4 @@
 using System.Collections.Immutable;
-using EsUtil.Feature.StyledText.Core.Defaults;
-using EsUtil.Feature.StyledText.Core.Text;
 
 namespace EsUtil.Feature.StyledText;
 

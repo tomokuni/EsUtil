@@ -1,6 +1,4 @@
 using Xunit;
-using EsUtil.Feature.ColorSelector.Core.Tabs;
-using EsUtil.Feature.ColorSelector.Core.Layout;
 
 using EsUtil.Platform.Core.Input;
 

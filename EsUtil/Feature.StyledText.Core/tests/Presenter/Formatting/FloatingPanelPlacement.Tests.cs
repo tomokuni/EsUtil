@@ -1,4 +1,3 @@
-using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
 

@@ -10,7 +10,6 @@ using Avalonia.VisualTree;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.AvaloniaUI.ColorSelector;
-using EsUtil.Feature.StyledText.Core.Defaults;
 
 namespace EsUtil.Ui.AvaloniaUI.StyledText;
 

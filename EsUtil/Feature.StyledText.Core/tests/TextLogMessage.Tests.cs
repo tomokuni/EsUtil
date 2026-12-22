@@ -1,7 +1,5 @@
 using EsUtil.Platform.Core.Logging;
-using EsUtil.Feature.StyledText.Core.Editing;
 using EsUtil.Feature.StyledText.Logging;
-using EsUtil.Feature.StyledText.Presenter.Formatting;
 using Microsoft.Extensions.Logging;
 using Xunit;
 

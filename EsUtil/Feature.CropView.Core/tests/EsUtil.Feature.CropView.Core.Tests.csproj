@@ -17,8 +17,4 @@
     <ProjectReference Include="..\src\EsUtil.Feature.CropView.Core.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Using Include="EsUtil.Feature.CropView" />
-  </ItemGroup>
-
 </Project>

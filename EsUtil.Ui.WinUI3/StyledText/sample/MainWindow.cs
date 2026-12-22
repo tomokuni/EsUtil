@@ -1,4 +1,3 @@
-using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Ui.WinUI3.SampleKit;
 using Microsoft.Extensions.Logging;

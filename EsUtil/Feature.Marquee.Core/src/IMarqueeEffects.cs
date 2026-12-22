@@ -42,7 +42,7 @@ public interface IMarqueeEffects
     /// <b>失敗しても選択操作は続行する</b>: 移動は表示上の追従であり、失敗は値で返して呼び出し側が記録する。<br/>
     /// <b>「操作しない」を <see langword="false"/> にしない理由</b>: 未対応は正常な状態であり、失敗として記録すると
     /// 既定実装のまま矢印キーを押すたびに警告が出る。<br/>
-    /// 既定実装（<see cref="Core.Contract.MarqueeEffectsBase"/>）は移動しない（null）。
+    /// 既定実装（<see cref="MarqueeEffectsBase"/>）は移動しない（null）。
     /// </remarks>
     bool? TryMoveCursor(EsPointInt screenPoint);
 
@@ -50,7 +50,7 @@ public interface IMarqueeEffects
     /// <param name="show">表示する場合は <see langword="true"/>、隠す場合は <see langword="false"/>。</param>
     /// <remarks>
     /// <b>非表示と表示は対で呼ばれる</b>（OS の表示カウンタを増減する実装では、片方だけだとカウンタがずれる）。<br/>
-    /// 既定実装（<see cref="Core.Contract.MarqueeEffectsBase"/>）は何もしない。
+    /// 既定実装（<see cref="MarqueeEffectsBase"/>）は何もしない。
     /// </remarks>
     void ShowCursor(bool show);
 }

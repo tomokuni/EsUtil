@@ -13,11 +13,6 @@ using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.MewUI.Interop;
-using EsUtil.Feature.Annotation.Core.Contract;
-using EsUtil.Feature.Annotation.Core.Defaults;
-using EsUtil.Feature.Annotation.Core.Geometry;
-using EsUtil.Feature.Annotation.Core.Interaction;
-using EsUtil.Feature.Annotation.Presenter.Selection;
 
 namespace EsUtil.Ui.MewUI.Annotation;
 
@@ -773,4 +768,3 @@ public sealed partial class AnnotationLayerControl : Panel
         public void SetSelection(EsRect rect) => owner._marquee.SetSelection(rect);
     }
 }
-

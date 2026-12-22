@@ -4,7 +4,6 @@ using Aprillz.MewUI.Text;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.MewUI.ColorSelector;
-using EsUtil.Feature.StyledText.Core.Defaults;
 
 namespace EsUtil.Ui.MewUI.StyledText;
 

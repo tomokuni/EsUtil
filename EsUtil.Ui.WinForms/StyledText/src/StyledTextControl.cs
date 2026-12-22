@@ -711,7 +711,7 @@ public sealed class StyledTextControl : Control
         var caret = CaretIndex;
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
-        var normalized = EsUtil.Feature.StyledText.Core.Text.TextInput.Normalize(read);
+        var normalized = EsUtil.Feature.StyledText.TextInput.Normalize(read);
         TryReplaceSelection(normalized);
         _log.LogTextOperation("貼り付け", caret, selectionStart, selectionLength, normalized);
         return Task.FromResult<string?>(normalized);

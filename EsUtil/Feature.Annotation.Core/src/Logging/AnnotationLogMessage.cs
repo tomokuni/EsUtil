@@ -581,7 +581,7 @@ public static partial class AnnotationLogMessage
     /// <returns>範囲の文字。 範囲が無い場合は本文全体。</returns>
     private static string ResolveRangeText(string text, int start, int length)
     {
-        if (EsUtil.Feature.StyledText.Core.Text.TextStyleEdit.ResolveRange(start, length) is not { } range)
+        if (EsUtil.Feature.StyledText.TextStyleEdit.ResolveRange(start, length) is not { } range)
         {
             return text;
         }

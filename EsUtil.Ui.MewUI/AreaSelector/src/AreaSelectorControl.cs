@@ -9,7 +9,6 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core;
 using EsUtil.Feature.AreaSelector.Logging;
 using EsUtil.Feature.AreaSelector.Core.Internal;
-using EsUtil.Feature.AreaSelector.Presenter.Label;
 using EsUtil.Ui.MewUI.Interop;
 using EsUtil.Ui.MewUI.Interop.Imaging;
 using EsUtil.Ui.MewUI.Loupe;
@@ -764,4 +763,3 @@ public sealed class AreaSelectorControl : Panel
         }
     }
 }
-

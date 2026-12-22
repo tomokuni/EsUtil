@@ -6,10 +6,6 @@ using EsUtil.Ui.MewUI.ColorSelector.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using MewColor = Aprillz.MewUI.Color;
-using EsUtil.Feature.ColorSelector.Presenter.Theme;
-using EsUtil.Feature.ColorSelector.Core.Picker;
-using EsUtil.Feature.ColorSelector.Core.Tabs;
-using EsUtil.Feature.ColorSelector.Core.Layout;
 using EsUtil.Ui.MewUI.Interop;
 
 namespace EsUtil.Ui.MewUI.ColorSelector;

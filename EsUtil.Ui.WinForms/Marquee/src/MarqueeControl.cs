@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using EsUtil.Ui.WinForms.Marquee.Logging;
-using EsUtil.Feature.Marquee.Core.Contract;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;

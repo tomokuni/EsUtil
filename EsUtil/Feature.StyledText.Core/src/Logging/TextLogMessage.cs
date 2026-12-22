@@ -1,5 +1,3 @@
-using EsUtil.Feature.StyledText.Core.Text;
-using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Platform.Core.Logging;
 using EsUtil.Platform.Core.Common;
 using Microsoft.Extensions.Logging;

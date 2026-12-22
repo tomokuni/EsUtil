@@ -1,5 +1,4 @@
 using DrawingColor = System.Drawing.Color;
-using EsUtil.Feature.StyledText.Core.Defaults;
 
 namespace EsUtil.Feature.StyledText;
 

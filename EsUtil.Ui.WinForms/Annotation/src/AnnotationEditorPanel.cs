@@ -3,10 +3,8 @@ using Microsoft.Extensions.Logging;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using EsUtil.Platform.Core.Palette;
-using EsUtil.Feature.Annotation.Presenter.Editor;
-using EsUtil.Feature.Annotation.Presenter.Panel;
 using EsUtil.Feature.Annotation.Logging;
-using EsUtil.Feature.StyledText.Presenter.Formatting;
+using EsUtil.Feature.StyledText;
 using EsUtil.Ui.WinForms.StyledText;
 using EsUtil.Ui.WinForms.Interop.Native;
 

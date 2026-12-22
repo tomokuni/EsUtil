@@ -1,5 +1,4 @@
-using EsUtil.Feature.Annotation.Presenter.Editor;
-using EsUtil.Feature.StyledText.Core.Defaults;
+using EsUtil.Feature.StyledText;
 
 using EsUtil.Ui.WinForms.StyledText;
 

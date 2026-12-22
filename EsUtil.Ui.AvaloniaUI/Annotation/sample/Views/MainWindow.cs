@@ -4,12 +4,9 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.AvaloniaUI.Annotation.Sample.Imaging;
 using EsUtil.Ui.AvaloniaUI.SampleKit;
 using Microsoft.Extensions.Logging;
-using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Feature.Marquee;
 using EsUtil.Feature.StyledText;
 using EsUtil.Ui.AvaloniaUI.ColorSelector;
-using EsUtil.Feature.StyledText.Core.Defaults;
-using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Platform.Core.Palette;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation.Sample.Views;

@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
-using EsUtil.Feature.Marquee.Core.Contract;
 using static EsUtil.Feature.Marquee.MarqueeCore.Limits;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;

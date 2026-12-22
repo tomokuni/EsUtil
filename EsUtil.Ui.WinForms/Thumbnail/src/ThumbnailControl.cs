@@ -144,9 +144,7 @@ public sealed class ThumbnailControl : ScrollableControl
     /// <summary>提示層（設定・外観・描画計画の解決）を取得する。</summary>
     /// <value>本コントロールが使う提示層。 ロガーと接頭辞は本コントロールから伝搬する。</value>
     /// <remarks>設定と外観は <see cref="Options"/> / <see cref="Appearance"/> を通して本プロパティの実体が保持する。</remarks>
-    [Browsable(false)]
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public ThumbnailPresenter Presentation => _presenter;
+    internal ThumbnailPresenter Presentation => _presenter;
 
     /// <summary>計算に必要な設定を取得または設定する。</summary>
     /// <value>設定。 既定は <see cref="ThumbnailOptions.Default"/>。</value>

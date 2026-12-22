@@ -10,14 +10,7 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Palette;
 using System.ComponentModel;
 using EsUtil.Ui.WinForms.Interop.Imaging;
-using EsUtil.Feature.Annotation.Core.Contract;
-using EsUtil.Feature.Annotation.Core.Defaults;
-using EsUtil.Feature.Annotation.Core.Geometry;
-using EsUtil.Feature.Annotation.Core.Interaction;
-using EsUtil.Feature.Annotation.Presenter.Selection;
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Text;
-using EsUtil.Feature.StyledText.Core.Editing;
 
 namespace EsUtil.Ui.WinForms.Annotation;
 
@@ -847,4 +840,3 @@ public sealed partial class AnnotationLayerControl : Control
     /// <summary><see cref="DocumentChanged"/> を発生させる。</summary>
     private void RaiseDocumentChanged() => DocumentChanged?.Invoke(this, EventArgs.Empty);
 }
-

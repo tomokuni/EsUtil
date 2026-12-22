@@ -3,10 +3,7 @@ using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Platform.Core.Geometry;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using EsUtil.Feature.Annotation.Core.Geometry;
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Text;
-using EsUtil.Feature.StyledText.Core.Defaults;
 
 namespace EsUtil.Feature.Annotation;
 

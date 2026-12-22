@@ -17,8 +17,4 @@
     <ProjectReference Include="..\src\EsUtil.Feature.AreaSelector.Core.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Using Include="EsUtil.Feature.AreaSelector" />
-  </ItemGroup>
-
 </Project>

@@ -1,5 +1,4 @@
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Feature.StyledText;
 
 namespace EsUtil.Feature.Annotation;

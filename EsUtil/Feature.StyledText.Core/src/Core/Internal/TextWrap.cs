@@ -1,7 +1,5 @@
 using System.Collections.Immutable;
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Feature.StyledText.Core.Defaults;
-using EsUtil.Feature.StyledText.Core.Text;
 
 namespace EsUtil.Feature.StyledText.Core.Internal;
 

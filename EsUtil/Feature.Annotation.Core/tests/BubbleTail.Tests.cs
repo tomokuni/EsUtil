@@ -1,6 +1,5 @@
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
-using EsUtil.Feature.Annotation.Core.Defaults;
 
 namespace EsUtil.Feature.Annotation.Core.Tests;
 
@@ -119,4 +118,3 @@ public class BubbleTailTests
         Assert.Equal(50, (from.X + to.X) / 2, 3);
     }
 }
-

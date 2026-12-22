@@ -81,7 +81,7 @@ public sealed class ThumbnailControl : Panel
     public event EventHandler<ThumbnailActivatedEventArgs>? ItemActivated;
 
     /// <summary>提示層（設定・外観・描画計画）を取得する。</summary>
-    public ThumbnailPresenter Presentation { get; }
+    internal ThumbnailPresenter Presentation { get; }
 
     /// <summary>ログの出力先を取得または設定する。</summary>
     /// <value>ロガー。 null を設定すると <see cref="NullLogger"/> になる。</value>

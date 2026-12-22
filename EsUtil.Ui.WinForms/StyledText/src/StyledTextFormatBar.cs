@@ -1,4 +1,3 @@
-using EsUtil.Feature.StyledText.Core.Defaults;
 using EsUtil.Platform.Core.Palette;
 
 namespace EsUtil.Ui.WinForms.StyledText;

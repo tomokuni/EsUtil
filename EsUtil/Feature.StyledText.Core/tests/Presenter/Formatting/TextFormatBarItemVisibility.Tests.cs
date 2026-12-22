@@ -1,4 +1,3 @@
-using EsUtil.Feature.StyledText.Presenter.Formatting;
 using Xunit;
 
 namespace EsUtil.Feature.StyledText.Core.Tests.Presenter.Formatting;

@@ -8,7 +8,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Windows.Graphics;
 using DrawingColor = System.Drawing.Color;
-using EsUtil.Feature.ColorSelector.Core.Tabs;
 
 namespace EsUtil.Ui.WinUI3.ColorSelector.Sample.Views;
 

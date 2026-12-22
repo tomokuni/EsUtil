@@ -7,7 +7,6 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core;
 using EsUtil.Feature.AreaSelector.Logging;
 using EsUtil.Feature.AreaSelector.Core.Internal;
-using EsUtil.Feature.AreaSelector.Presenter.Label;
 using EsUtil.Ui.WinForms.Interop.Imaging;
 using EsUtil.Ui.WinForms.Loupe;
 using EsUtil.Ui.WinForms.Marquee;

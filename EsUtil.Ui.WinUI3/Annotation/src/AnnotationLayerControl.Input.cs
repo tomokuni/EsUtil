@@ -8,10 +8,6 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.System;
-using EsUtil.Feature.Annotation.Core.Contract;
-using EsUtil.Feature.Annotation.Core.Defaults;
-using EsUtil.Feature.Annotation.Core.Interaction;
-using EsUtil.Feature.Annotation.Presenter.Drawing;
 using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Ui.WinUI3.Interop;
 
@@ -640,4 +636,3 @@ public sealed partial class AnnotationLayerControl
         public void SetSelection(EsRect rect) => owner._marquee.SetSelection(rect);
     }
 }
-

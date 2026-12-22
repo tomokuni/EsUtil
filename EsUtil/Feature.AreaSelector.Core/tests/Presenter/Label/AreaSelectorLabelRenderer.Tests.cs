@@ -1,5 +1,4 @@
 using EsUtil.Feature.Marquee;
-using EsUtil.Feature.AreaSelector.Presenter.Label;
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
 using DrawingColor = System.Drawing.Color;

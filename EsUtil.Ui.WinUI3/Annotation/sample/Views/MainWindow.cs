@@ -5,12 +5,9 @@ using EsUtil.Ui.WinUI3.SampleKit;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Feature.Marquee;
 using EsUtil.Feature.StyledText;
 using EsUtil.Ui.WinUI3.ColorSelector;
-using EsUtil.Feature.StyledText.Core.Defaults;
-using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Platform.Core.Palette;
 
 namespace EsUtil.Ui.WinUI3.Annotation.Sample.Views;

@@ -13,14 +13,8 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using EsUtil.Platform.Core.Palette;
-using EsUtil.Feature.Annotation.Core.Contract;
-using EsUtil.Feature.Annotation.Core.Geometry;
-using EsUtil.Feature.Annotation.Core.Interaction;
-using EsUtil.Feature.Annotation.Presenter.Drawing;
-using EsUtil.Feature.Annotation.Presenter.Selection;
 using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Defaults;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation;
 
@@ -1490,4 +1484,3 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// <summary><see cref="DocumentChanged"/> を発生させる。</summary>
     private void RaiseDocumentChanged() => DocumentChanged?.Invoke(this, EventArgs.Empty);
 }
-

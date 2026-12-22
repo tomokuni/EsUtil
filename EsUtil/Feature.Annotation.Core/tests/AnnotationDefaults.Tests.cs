@@ -1,4 +1,3 @@
-using EsUtil.Feature.Annotation.Core.Defaults;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
 

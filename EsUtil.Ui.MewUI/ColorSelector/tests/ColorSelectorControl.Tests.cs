@@ -5,8 +5,6 @@ using EsUtil.Platform.Core.Palette;
 using Microsoft.Extensions.Logging;
 using Xunit;
 using MewColor = Aprillz.MewUI.Color;
-using EsUtil.Feature.ColorSelector.Core.Tabs;
-using EsUtil.Feature.ColorSelector.Core.Layout;
 
 namespace EsUtil.Ui.MewUI.ColorSelector.Tests;
 

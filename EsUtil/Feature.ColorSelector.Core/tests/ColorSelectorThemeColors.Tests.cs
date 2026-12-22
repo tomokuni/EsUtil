@@ -1,5 +1,4 @@
 using Xunit;
-using EsUtil.Feature.ColorSelector.Presenter.Theme;
 
 namespace EsUtil.Feature.ColorSelector.Tests;
 

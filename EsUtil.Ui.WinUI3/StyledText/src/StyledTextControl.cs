@@ -660,7 +660,7 @@ public sealed partial class StyledTextControl : Canvas
         var caret = CaretIndex;
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
-        var normalized = EsUtil.Feature.StyledText.Core.Text.TextInput.Normalize(text);
+        var normalized = EsUtil.Feature.StyledText.TextInput.Normalize(text);
         TryReplaceSelection(normalized);
         _log.LogTextOperation("貼り付け", caret, selectionStart, selectionLength, normalized);
         return normalized;

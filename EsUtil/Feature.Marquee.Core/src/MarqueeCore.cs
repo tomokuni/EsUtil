@@ -71,7 +71,7 @@ public sealed partial class MarqueeCore
     /// 生成時の設定を 1 度だけ出力する規則を兼ねる）。 注入しない場合は出力先が未設定のため、<br/>
     /// <see cref="Logger"/> が初めて設定された時点で生成の記録を出力する（<see cref="LogCreatedOnce"/>）。<br/>
     /// <b>カーソル操作は効果の実装が担う</b>（<see cref="IMarqueeEffects.TryMoveCursor"/> / <see cref="IMarqueeEffects.ShowCursor"/>）。
-    /// 既定実装（<see cref="Core.Contract.MarqueeEffectsBase"/>）は操作しないため、UI 初期化なしの検証ができる。
+    /// 既定実装（<see cref="MarqueeEffectsBase"/>）は操作しないため、UI 初期化なしの検証ができる。
     /// </remarks>
     public MarqueeCore(
         IMarqueeEffects effects,

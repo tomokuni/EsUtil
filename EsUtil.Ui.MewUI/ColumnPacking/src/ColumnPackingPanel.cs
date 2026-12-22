@@ -1,8 +1,6 @@
 using Aprillz.MewUI;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-
-using EsUtil.Feature.ColumnPacking.Core.Layout;
 using static EsUtil.Feature.ColumnPacking.ColumnPacker;
 
 namespace EsUtil.Ui.MewUI.ColumnPacking;

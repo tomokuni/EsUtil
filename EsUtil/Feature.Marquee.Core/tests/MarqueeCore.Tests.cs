@@ -1,4 +1,3 @@
-using EsUtil.Feature.Marquee.Core.Contract;
 using EsUtil.Feature.Marquee.Core.Interaction;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;

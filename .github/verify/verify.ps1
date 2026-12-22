@@ -518,6 +518,18 @@ if (-not $SkipRepoChecks) {
         $srcRoot = Join-Path $repoRoot ($feature.Name + '/src')
         if (-not (Test-Path -LiteralPath $srcRoot)) { continue }
 
+        # src/ 直下の公開型は公開面のファサードまたは可搬な値であり、提示層の内部型ではない。
+        # 公開面へ移した型を Presenter 型として誤判定しないため、型名を走査して除外する。
+        $publicRootTypes = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        foreach ($file in @(Get-ChildItem -LiteralPath $srcRoot -File -Filter '*.cs')) {
+            $rootText = [IO.File]::ReadAllText($file.FullName, $enc)
+            foreach ($match in [regex]::Matches(
+                    $rootText,
+                    '(?m)^\s*public\s+(?:(?:sealed|partial|readonly|abstract|static|unsafe|ref)\s+)*(?:(?:record\s+)?(?:class|struct|interface|enum)|delegate)\s+([A-Za-z_]\w*)')) {
+                [void]$publicRootTypes.Add($match.Groups[1].Value)
+            }
+        }
+
         # コア側のファイル = src/Core 配下と、提示層の型を宣言していない src 直下のファイル
         $coreFiles = [System.Collections.Generic.List[System.IO.FileInfo]]::new()
         foreach ($file in @(Get-ChildItem -LiteralPath (Join-Path $srcRoot 'Core') -Recurse -File -Filter '*.cs' -ErrorAction SilentlyContinue)) {
@@ -533,7 +545,17 @@ if (-not $SkipRepoChecks) {
 
         foreach ($file in $coreFiles) {
             $text = [IO.File]::ReadAllText($file.FullName, $enc)
-            if ($text.Contains($feature.Namespace, [StringComparison]::Ordinal) -or $rxPresenterType.IsMatch($text)) {
+            $violates = $text.Contains($feature.Namespace, [StringComparison]::Ordinal)
+            if (-not $violates) {
+                foreach ($match in $rxPresenterType.Matches($text)) {
+                    $typeName = $match.Groups[1].Value
+                    if (-not $publicRootTypes.Contains($typeName)) {
+                        $violates = $true
+                        break
+                    }
+                }
+            }
+            if ($violates) {
                 $layerViolations.Add(("{0}: 提示層（{1}）を参照している" -f
                         $file.FullName.Substring($repoRoot.Length + 1).Replace('\', '/'), $feature.Namespace))
             }

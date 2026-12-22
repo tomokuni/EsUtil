@@ -1,4 +1,3 @@
-using EsUtil.Feature.ColumnPacking.Core.Layout;
 using Xunit;
 using static EsUtil.Feature.ColumnPacking.ColumnPacker;
 

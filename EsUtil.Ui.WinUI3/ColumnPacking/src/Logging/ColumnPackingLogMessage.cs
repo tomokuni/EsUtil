@@ -1,5 +1,5 @@
 using System.Globalization;
-using EsUtil.Feature.ColumnPacking.Core.Layout;
+using EsUtil.Feature.ColumnPacking;
 using EsUtil.Platform.Core.Logging;
 using Microsoft.Extensions.Logging;
 

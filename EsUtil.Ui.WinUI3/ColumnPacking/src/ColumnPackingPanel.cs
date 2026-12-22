@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml;
 using Windows.Foundation;
 
 using EsUtil.Feature.ColumnPacking;
-using EsUtil.Feature.ColumnPacking.Core.Layout;
 using static EsUtil.Feature.ColumnPacking.ColumnPacker;
 
 namespace EsUtil.Ui.WinUI3.ColumnPacking;

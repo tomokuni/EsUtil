@@ -5,12 +5,9 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.MewUI.Annotation.Sample.Imaging;
 using EsUtil.Ui.MewUI.SampleKit;
 using Microsoft.Extensions.Logging;
-using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Feature.Marquee;
 using EsUtil.Feature.StyledText;
 using EsUtil.Ui.MewUI.ColorSelector;
-using EsUtil.Feature.StyledText.Core.Defaults;
-using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Platform.Core.Palette;
 
 namespace EsUtil.Ui.MewUI.Annotation.Sample.Views;
