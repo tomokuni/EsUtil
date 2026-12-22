@@ -76,7 +76,7 @@ API は `AnnotationEditorPanel` の `Layer`（`AnnotationLayerControl`）と `An
 | # | 操作（API / GUI） | 期待結果 | 実施日 | 判定 | 実施結果 |
 | --- | --- | --- | --- | --- | --- |
 | 27 | API: `layer.EndEdit()` / GUI: 注釈の外をクリックする | 編集が終わり、変更が文書へ入る（元に戻すで戻せる） | 2026/11/27 | 〇 |  |
-| 28 | API: `layer.Core.SaveForImage` と読み込み / GUI: 保存して開き直す | 編集した内容と書式が残る | 2026/11/27 | 〇 |  |
+| 28 | API: `layer.SaveDocumentForImage` と `layer.LoadDocument` / GUI: 保存して開き直す | 編集した内容と書式が残る | 2026/11/27 | 〇 |  |
 | 29 | API: `layer.SelectedId = otherId` / GUI: 編集中に別の吹き出しを選ぶ | 前の本文の変更が確定し、新しい吹き出しの本文が表示される | 2026/11/27 | 〇 |  |
 
 ### 1.6 図形の追加と選択
@@ -132,7 +132,7 @@ API は `AnnotationEditorPanel` の `Layer`（`AnnotationLayerControl`）と `An
 | # | 操作（API / GUI） | 期待結果 | 実施日 | 判定 | 実施結果 |
 | --- | --- | --- | --- | --- | --- |
 | 58 | API: `layer.RenderComposedImage()` / GUI: 保存する | 元画像ピクセルの 1:1 で合成され、選択枠・ハンドル・キャレットが描かれない | 2026/11/27 | 〇 |  |
-| 59 | API: `layer.Core.SaveForImage` と `layer.Core.Load` | 外観・本文・書式・しっぽが往復する | 2026/11/27 | 〇 |  |
+| 59 | API: `layer.SaveDocumentForImage` と `layer.LoadDocument` | 外観・本文・書式・しっぽが往復する | 2026/11/27 | 〇 |  |
 | 60 | GUI: 注釈が 0 件の状態で保存する | 付随ファイルが作られず、既にあれば削除される | 2026/11/27 | 〇 |  |
 | 61 | GUI: 画像を差し替える | 注釈が空になり、前の画像の注釈が残らない | 2026/11/27 | 〇 |  |
 

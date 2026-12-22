@@ -1,3 +1,4 @@
+using EsUtil.Feature.Thumbnail.Core.Internal;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Feature.Thumbnail;
@@ -34,6 +35,8 @@ public static class ThumbnailLayout
         ThumbnailOptions? options = null,
         ThumbnailMetrics metrics = default)
     {
+        ThumbnailLayoutValidator.ThrowIfNegative(imageHeights);
+
         var settings = options ?? ThumbnailOptions.Default;
         var width = Math.Max(settings.MinimumImageWidth, imageWidth);
         var inset = metrics.SlotInset;
@@ -69,11 +72,6 @@ public static class ThumbnailLayout
         for (var i = 0; i < count; i++)
         {
             var height = imageHeights[i];
-            if (height < 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(imageHeights), height, "画像の高さは 0 以上である必要があります。");
-            }
-
             var row = i / columns;
             rowHeights[row] = Math.Max(rowHeights[row], height);
         }

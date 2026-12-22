@@ -1473,6 +1473,47 @@ Add-Result 'フォルダ' ($emptyDirs.Count -eq 0 -and $orphanBins.Count -eq 0) 
 $emptyDirs | Select-Object -First 5 | ForEach-Object { "      $($_.FullName.Substring($repoRoot.Length + 1))" }
 $orphanBins | Select-Object -First 5 | ForEach-Object { "      $($_.FullName.Substring($repoRoot.Length + 1))" }
 
+# Feature.*.Core は公開面を src/ 直下へ置き、Core / Presenter の内部手順を src/Core / src/Presenter へ分ける。
+# コアだけを持つ機能は Presenter を要求しない（規則は .github/命名規約.md §1・EsUtil/README.md §2）。
+$featureLayerIssues = [System.Collections.Generic.List[string]]::new()
+$featureRoot = Join-Path $repoRoot 'EsUtil'
+$presenterFeatures = @(
+    'Feature.Loupe.Core',
+    'Feature.Marquee.Core',
+    'Feature.Thumbnail.Core',
+    'Feature.Annotation.Core',
+    'Feature.AreaSelector.Core',
+    'Feature.StyledText.Core',
+    'Feature.TextRecognition.Core',
+    'Feature.ColorSelector.Core')
+foreach ($feature in @(Get-ChildItem -LiteralPath $featureRoot -Directory -Filter 'Feature.*.Core')) {
+    $srcRoot = Join-Path $feature.FullName 'src'
+    if (-not (Test-Path -LiteralPath $srcRoot)) { continue }
+    if (-not (Test-Path -LiteralPath (Join-Path $srcRoot 'Core'))) {
+        $featureLayerIssues.Add(("{0} に src/Core がありません" -f $feature.Name))
+    }
+    if ($presenterFeatures -contains $feature.Name -and -not (Test-Path -LiteralPath (Join-Path $srcRoot 'Presenter'))) {
+        $featureLayerIssues.Add(("{0} に src/Presenter がありません" -f $feature.Name))
+    }
+}
+Add-Result 'Featureの層フォルダ' ($featureLayerIssues.Count -eq 0) "不足 $($featureLayerIssues.Count) 件"
+$featureLayerIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
+# UI の公開プロパティへ Core / Presenter / Presentation を露出しない（コントロール自身をファサードにする）。
+$uiPublicLayerLeaks = [System.Collections.Generic.List[string]]::new()
+foreach ($file in @($allCs | Where-Object {
+        $_.FullName -match '[\\/]EsUtil\.Ui\.[^\\/]+[\\/][^\\/]+[\\/]src[\\/]' })) {
+    $text = [IO.File]::ReadAllText($file.FullName, $enc)
+    foreach ($match in [regex]::Matches(
+            $text,
+            '(?m)^\s*public\s+[^\r\n;{}]+\s+(Core|Presenter|Presentation)\s*(?:=>|\{)')) {
+        $relative = $file.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+        $uiPublicLayerLeaks.Add(("{0}: {1} を公開している" -f $relative, $match.Groups[1].Value))
+    }
+}
+Add-Result 'UI公開の層漏れ' ($uiPublicLayerLeaks.Count -eq 0) "漏れ $($uiPublicLayerLeaks.Count) 件"
+$uiPublicLayerLeaks | Select-Object -First 10 | ForEach-Object { "      $_" }
+
 # 10a) ソリューションの網羅（起点フォルダ直下のプロジェクトは、すべてそのソリューションに入れる）
 #      入れ忘れると、ビルド・テスト・パッケージ作成が静かにそのプロジェクトを飛ばす
 #      （実測 2026-10-26: Interop が 4 つの UI ソリューションから漏れ、テストは 26 プロジェクト・

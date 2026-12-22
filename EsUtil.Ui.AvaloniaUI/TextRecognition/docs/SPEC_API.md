@@ -28,7 +28,6 @@
 | メンバー | 型 | 既定 | 内容 |
 | --- | --- | --- | --- |
 | `Factory` | `ITextRecognizerFactory?` | `null` | エンジンを選ぶ仕組み（ホストが渡す）。 null は認識できない（表示だけを行う）。 コンストラクターでも設定できる。 |
-| `Presentation` | `TextRecognitionPresenter` | 専用の 1 つ | 表示の状態（結果・選択・表示矩形・実測）。 |
 | `Source` | `EsReadOnlyBitmap?` | `null` | 認識する画像。 差し替えると結果と選択を捨てる。 |
 | `ImageDisplayRect` | `EsRect` | 空 | 画像の表示矩形（プレビューの座標・DIP）。 |
 | `Engine` | `TextRecognitionEngine` | `Auto` | 指定するエンジン（`Factory` の指定を委譲する）。 |

@@ -1,4 +1,5 @@
 using EsUtil.Feature.Thumbnail.Logging;
+using EsUtil.Feature.Thumbnail.Presenter.Drawing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -177,19 +178,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
     /// 1 行に収まる名前でも高さを変えない（行内の下端揃えで名前の位置が揃う）。
     /// </remarks>
     public ThumbnailMetrics ResolveMetrics()
-    {
-        var shadowInset = 0.0;
-        if (_appearance.ShowShadow && _appearance.Shadow is { } shadow)
-        {
-            var insets = shadow.Insets;
-            shadowInset = Math.Max(Math.Max(insets.Left, insets.Top), Math.Max(insets.Right, insets.Bottom));
-        }
-
-        return new ThumbnailMetrics(
-            shadowInset,
-            ThumbnailLabelText.ResolveHeight(_appearance.LabelFontSize, ThumbnailLabelText.MaxLines)
-                + (_appearance.LabelVerticalPadding * 2));
-    }
+        => ThumbnailPresenterLayout.ResolveMetrics(_appearance);
 
     /// <summary>1 件分の描画計画を解決する。</summary>
     /// <param name="layout">配置の結果。</param>

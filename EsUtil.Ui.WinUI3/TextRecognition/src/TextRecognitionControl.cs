@@ -135,9 +135,6 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         }
     }
 
-    /// <summary>表示の状態（結果・選択・表示矩形・実測・描画計画）を取得する。</summary>
-    public TextRecognitionPresenter Presentation => _presentation;
-
     /// <summary>認識する画像を取得または設定する。</summary>
     /// <value>null の場合は認識しない。 破棄は設定した側が行う。</value>
     /// <remarks>差し替えると前の結果と選択を捨てる（結果は画像に属する）。</remarks>

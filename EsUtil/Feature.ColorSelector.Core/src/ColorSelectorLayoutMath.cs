@@ -1,5 +1,5 @@
-using EsUtil.Platform.Core.Geometry;
-using EsUtil.Platform.Core.Input;
+using EsUtil.Feature.ColorSelector.Core.Internal;
+using EsUtil.Feature.ColorSelector.Presenter.Drawing;
 
 namespace EsUtil.Feature.ColorSelector;
 
@@ -267,17 +267,7 @@ public static class ColorSelectorLayoutMath
         double verticalOffset,
         double rowHeight,
         double visibleHeight)
-    {
-        if (itemCount <= 0)
-        {
-            return (-1, -1);
-        }
-
-        var first = Math.Max(0, (int)(verticalOffset / rowHeight) - 2);
-        var visibleRowCount = (int)Math.Ceiling(visibleHeight / rowHeight) + 4;
-        var last = Math.Min(itemCount - 1, first + visibleRowCount);
-        return (first, last);
-    }
+        => ColorSelectorVisibleRowRange.Resolve(itemCount, verticalOffset, rowHeight, visibleHeight);
 
     /// <summary>標準タブの題名のうち最も広い幅を、タブ 1 つ分の最低幅として求める。</summary>
     /// <param name="measureTabTitle">題名の幅（DIP）を測る関数。 null の場合は文字数から近似する。</param>
@@ -308,26 +298,14 @@ public static class ColorSelectorLayoutMath
     /// <returns>移動先の位置（0 始まり）。 行が無い場合は -1。</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="rowStride"/> が 0 以下の場合。</exception>
     public static int ResolveDropIndex(double y, double rowStride, int itemCount)
-    {
-        if (rowStride <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(rowStride), rowStride, "行の間隔は正の値である必要があります。");
-        }
-
-        if (itemCount <= 0)
-        {
-            return -1;
-        }
-
-        return Math.Clamp((int)Math.Floor(y / rowStride), 0, itemCount - 1);
-    }
+        => ColorSelectorTabLayout.ResolveDropIndex(y, rowStride, itemCount);
 
     /// <summary>設定タブの行のドラッグを開始したかどうかを判定する。</summary>
     /// <param name="startY">押下した位置（DIP）。</param>
     /// <param name="currentY">現在の位置（DIP）。</param>
-    /// <returns>移動量が <see cref="DragThreshold.DefaultDistance"/> 以上の場合は <see langword="true"/>。</returns>
+    /// <returns>移動量が <see cref="EsUtil.Platform.Core.Input.DragThreshold.DefaultDistance"/> 以上の場合は <see langword="true"/>。</returns>
     public static bool ShouldStartDrag(double startY, double currentY)
-        => DragThreshold.IsExceeded(new EsPoint(0, startY), new EsPoint(0, currentY));
+        => ColorSelectorTabLayout.ShouldStartDrag(startY, currentY);
 
     /// <summary>押下の位置が右端の展開ボタンの範囲かどうかを判定する。</summary>
     /// <param name="x">入力欄内の押下の位置（DIP）。</param>
@@ -335,7 +313,7 @@ public static class ColorSelectorLayoutMath
     /// <param name="toggleWidth">展開ボタンの操作領域の幅（DIP。 右端からの距離）。</param>
     /// <returns>展開ボタンの範囲なら <see langword="true"/>。</returns>
     public static bool IsInToggleArea(double x, double width, double toggleWidth)
-        => x >= width - toggleWidth;
+        => ColorSelectorTabLayout.IsInToggleArea(x, width, toggleWidth);
 
     /// <summary>展開ボタンの操作領域の幅（DIP。 右端からの距離）を求める。</summary>
     /// <param name="overlayWidth">標準テンプレートの展開操作領域の幅（DIP。 取得できないときは 0）。</param>
@@ -343,5 +321,5 @@ public static class ColorSelectorLayoutMath
     /// <param name="fallbackToggleWidth">標準テンプレートから取得できないときに使う幅（DIP）。</param>
     /// <returns>操作領域の幅（DIP）。</returns>
     public static double ResolveToggleWidth(double overlayWidth, double overlayRightMargin, double fallbackToggleWidth)
-        => overlayWidth > 0 ? overlayWidth + overlayRightMargin : fallbackToggleWidth;
+        => ColorSelectorTabLayout.ResolveToggleWidth(overlayWidth, overlayRightMargin, fallbackToggleWidth);
 }

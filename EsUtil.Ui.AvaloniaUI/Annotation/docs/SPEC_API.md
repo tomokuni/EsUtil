@@ -30,7 +30,7 @@
 | `ShowStylePanel(x, y)` / `CloseStylePanel()` / `IsStylePanelOpen` | method / property | 外観・重なり順の編集パネルの表示・終了・表示状態 |
 | `AvailableArea` / `CreatePanel(...)` / `MovePanel(...)` / `DestroyPanel(...)` / `GetPanelPosition(...)` / `GetPanelSize(...)` | property / method | 提示層（`IAnnotationPanelHost`）がパネルを置く領域を問い合わせ、作成・移動・破棄する入口 |
 
-- 描画計画の提示層とファサードは `Layer.Presenter` / `Layer.Core` で参照します。
+- 文書と注釈の生成・保存・読み込みは `Layer.CreateDocument` / `Layer.CreateFrame` / `Layer.CreateBubble` / `Layer.LoadDocument` / `Layer.SaveDocument` / `Layer.SaveDocumentForImage` / `Layer.SaveOrRemoveCompanionFiles` / `Layer.TryRemoveCompanionFiles` を使います。
 
 - **書式バーは内側で出し入れします**（`Layer.EditingChanged` と `Layer.TextSelectionChanged` を購読し、**1 文字以上を選んでいる間だけ**出す）。 ホストがバーを置く必要はありません。
 - **配置**: レイヤーは与えられた領域いっぱい、書式バーは**本文に被さらない位置**（本文の上・下・左右の外側）へ出す。 バーの大きさは**中身に合わせる**（説明の行と「完了」は置かない）。

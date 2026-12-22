@@ -50,7 +50,7 @@ internal static class MainForm
         layer.SourcePixelWidth = image.Width;
         layer.SourcePixelHeight = image.Height;
 
-        var core = layer.Core;
+        var core = layer;
         var document = core.CreateDocument(image.Width, image.Height, "sample.png");
         document = document.Add(core.CreateFrame(document, new EsRect(60, 60, 340, 220)));
         document = document.Add(core.CreateBubble(
@@ -349,7 +349,7 @@ internal static class MainForm
                 return;
             }
 
-            layer.Document = core.Load(path);
+            layer.Document = core.LoadDocument(path);
             UpdateStatus();
         }
     }

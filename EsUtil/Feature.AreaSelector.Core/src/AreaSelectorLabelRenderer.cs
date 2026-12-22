@@ -1,4 +1,5 @@
 using EsUtil.Feature.Marquee;
+using EsUtil.Feature.AreaSelector.Presenter.Drawing;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Feature.AreaSelector;
@@ -57,7 +58,7 @@ public static class AreaSelectorLabelRenderer
         // サイズラベルが描かれている場合はその下へ積む（重なりを避ける）
         if (appearance.ShouldShowSizeLabel())
         {
-            y = NextTop(y, appearance.SizeLabelFontSize, padding);
+            y = AreaSelectorLabelLayout.ResolveNextTop(y, appearance.SizeLabelFontSize, padding);
         }
 
         var placements = new List<MarqueeLabelPlacement>(2);
@@ -73,7 +74,7 @@ public static class AreaSelectorLabelRenderer
                 labels.OperationBackgroundColor,
                 padding,
                 measureText));
-            y = NextTop(y, labels.OperationFontSize, padding);
+            y = AreaSelectorLabelLayout.ResolveNextTop(y, labels.OperationFontSize, padding);
         }
 
         if (labels.ShowInfoLabel && infoText is { Length: > 0 })
@@ -91,15 +92,4 @@ public static class AreaSelectorLabelRenderer
         return placements;
     }
 
-    /// <summary>縦積みしたラベルの次の行の上端を求める。</summary>
-    /// <param name="top">現在の行の上端（DIP）。</param>
-    /// <param name="lineHeight">現在の行の高さ（DIP。 フォントサイズ等）。</param>
-    /// <param name="padding">上下の内側余白（DIP）。 0 以上。</param>
-    /// <returns>次の行の上端（DIP。 現在の行の高さ + 内側余白 × 2 だけ下）。</returns>
-    /// <remarks>
-    /// ラベルを同じ間隔で縦に積む規則を本クラスが単一所有する（行送りを各 UI へ書かせない）。<br/>
-    /// <b>行送り ≠ 背景の下端</b>: 背景は基準点（アンカー）から求め、行送りは基準点の間隔である。
-    /// </remarks>
-    private static double NextTop(double top, double lineHeight, double padding)
-        => top + lineHeight + padding * 2;
 }

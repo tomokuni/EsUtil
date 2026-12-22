@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using EsUtil.Feature.TextRecognition.Presenter.Drawing;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Feature.TextRecognition;
@@ -19,12 +20,6 @@ namespace EsUtil.Feature.TextRecognition;
 /// </remarks>
 public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearance = null)
 {
-    /// <summary>文字の大きさの下限（DIP）。</summary>
-    private const double MinFontSize = 0.1;
-
-    /// <summary>文字の大きさの上限（DIP）。</summary>
-    private const double MaxFontSize = 512;
-
     /// <summary>認識した行の高さを元文字の大きさへ写す比（拡大は行わず、はみ出す場合だけ縮小する）。</summary>
     private const double TextFontScale = 0.72;
 
@@ -731,12 +726,12 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
                 continue;
             }
 
-            var fontSize = Math.Clamp(line.Bounds.Height * scaleY * TextFontScale, MinFontSize, MaxFontSize);
+            var fontSize = TextRecognitionTextFit.ClampFontSize(line.Bounds.Height * scaleY * TextFontScale);
             var metrics = measurer is null
                 ? TextRecognitionTextMetrics.Estimate(line.Text.Length, new EsSize(textRect.Width, fontSize))
-                : Normalize(measurer.Measure(line.Text, fontSize), line.Text.Length, textRect.Width);
+                : TextRecognitionTextFit.Normalize(measurer.Measure(line.Text, fontSize), line.Text.Length, textRect.Width);
 
-            (fontSize, metrics) = FitText(
+            (fontSize, metrics) = TextRecognitionTextFit.FitText(
                 measurer,
                 line.Text,
                 fontSize,
@@ -969,64 +964,6 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
         }
 
         return best;
-    }
-
-    /// <summary>測った実寸を文字数と表示の幅へ合わせる。</summary>
-    /// <param name="metrics">測った実寸。</param>
-    /// <param name="length">行の文字数。</param>
-    /// <param name="width">行の幅（表示座標）。</param>
-    /// <returns>文字数と幅を合わせた実寸。</returns>
-    /// <remarks>
-    /// <b>文字数が合わない場合は按分へ切り替える</b>（UI の実測が空・短い場合に、選択の矩形が行の外へ出ないようにする）。
-    /// </remarks>
-    private static TextRecognitionTextMetrics Normalize(TextRecognitionTextMetrics metrics, int length, double width)
-    {
-        if (length <= 0 || metrics.Offsets.IsDefaultOrEmpty || metrics.Length != length)
-        {
-            return TextRecognitionTextMetrics.Estimate(length, new EsSize(width, metrics.Size.Height));
-        }
-
-        return metrics;
-    }
-
-    /// <summary>文字を拡大せず、ハイライト矩形へ収まる大きさへ縮小する。</summary>
-    /// <param name="measurer">文字の実寸を測る仕組み。</param>
-    /// <param name="text">表示する文字列。</param>
-    /// <param name="fontSize">元の文字の大きさ（DIP）。</param>
-    /// <param name="width">収める幅（DIP）。</param>
-    /// <param name="height">収める高さ（DIP）。</param>
-    /// <param name="metrics">最初に測った実寸。</param>
-    /// <returns>縮小後の文字の大きさと実寸。</returns>
-    private static (double FontSize, TextRecognitionTextMetrics Metrics) FitText(
-        ITextRecognitionTextMeasurer? measurer,
-        string text,
-        double fontSize,
-        double width,
-        double height,
-        TextRecognitionTextMetrics metrics)
-    {
-        var resolvedFontSize = fontSize;
-        var resolvedMetrics = metrics;
-
-        for (var i = 0; i < 12; i++)
-        {
-            var shrink = Math.Min(
-                1,
-                Math.Min(
-                    width / Math.Max(resolvedMetrics.Size.Width, 0.0001),
-                    height / Math.Max(resolvedMetrics.Size.Height, 0.0001)));
-            if (shrink >= 1)
-            {
-                break;
-            }
-
-            resolvedFontSize = Math.Max(MinFontSize, resolvedFontSize * shrink);
-            resolvedMetrics = measurer is null
-                ? TextRecognitionTextMetrics.Estimate(text.Length, new EsSize(width, resolvedFontSize))
-                : Normalize(measurer.Measure(text, resolvedFontSize), text.Length, width);
-        }
-
-        return (resolvedFontSize, resolvedMetrics);
     }
 
     /// <summary>表示座標の位置から、認識した単語の矩形で文字の間を求める（実測が無いときの近似）。</summary>

@@ -1,3 +1,5 @@
+using EsUtil.Feature.StyledText.Presenter.Drawing;
+
 namespace EsUtil.Feature.StyledText;
 
 /// <summary>書式バーの項目の並び順と寸法（単一所有）。</summary>
@@ -108,15 +110,8 @@ public static class TextFormatBarLayout
     /// <param name="item">項目。</param>
     /// <param name="colorSelectorWidth">色の入力欄の幅（DIP）。</param>
     /// <returns>幅（DIP）。</returns>
-    private static double ResolveItemWidth(TextFormatBarItem item, double colorSelectorWidth) => item switch
-    {
-        TextFormatBarItem.Bold or TextFormatBarItem.Italic or TextFormatBarItem.Underline or TextFormatBarItem.Strike
-            => TextEditorLayout.ToggleWidth,
-        TextFormatBarItem.Font => FontSelectorWidth,
-        TextFormatBarItem.Size => SizeSelectorWidth,
-        TextFormatBarItem.Color => colorSelectorWidth,
-        _ => 0,
-    };
+    private static double ResolveItemWidth(TextFormatBarItem item, double colorSelectorWidth)
+        => TextFormatBarLayoutHelper.ResolveItemWidth(item, colorSelectorWidth);
 
     /// <summary>色の入力欄の幅（DIP）を求める（カラーコードだけを収める）。</summary>
     /// <param name="measureText">文字列と書式から実寸を測る関数（UI が渡す）。</param>

@@ -539,7 +539,12 @@ if (-not $SkipRepoChecks) {
             $declaration = [regex]::Match(
                 [IO.File]::ReadAllText($file.FullName, $enc),
                 '(?m)^\s*(?:(?:public|internal|private|protected|file|static|sealed|abstract|partial|readonly)\s+)*(?:class|struct|interface|enum|record(?:\s+(?:class|struct))?)\s+([A-Za-z_]\w*)')
-            if ($declaration.Success -and ($presenterTypes -contains $declaration.Groups[1].Value -or $facadeTypes -contains $declaration.Groups[1].Value)) { continue }
+            if ($declaration.Success) {
+                $declaredType = $declaration.Groups[1].Value
+                if ($presenterTypes -contains $declaredType -or $facadeTypes -contains $declaredType -or $publicRootTypes.Contains($declaredType)) {
+                    continue
+                }
+            }
             $coreFiles.Add($file)
         }
 

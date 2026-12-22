@@ -268,12 +268,6 @@ public sealed partial class AnnotationLayerControl : Grid
     /// <remarks>文字を置く要素と同じエンジンで測る（<c>StyledText.RichTextPainter.Measure</c>）。</remarks>
     private static EsSize MeasureText(string text, TextStyle style) => StyledText.RichTextPainter.Measure(text, style);
 
-    /// <summary>文書・保存形式・ログの入口（本コントロールが使う唯一のファサード）を取得する。</summary>
-    /// <value>本コントロールとロガーを共有するファサード。</value>
-    public AnnotationCore Core => _core;
-    /// <summary>描画計画を解決する提示層を取得する。</summary>
-    /// <value>本コントロールが使用する提示層（ロガーと接頭辞を共有する）。</value>
-    public AnnotationPresenter Presenter => _presenter;
     /// <summary>ログの出力先を取得または設定する。</summary>
     /// <value>ロガー。 null を設定すると出力しない。</value>
     /// <remarks>
@@ -303,6 +297,64 @@ public sealed partial class AnnotationLayerControl : Grid
             InvalidateRender();
         }
     }
+
+    /// <summary>注釈の文書を生成する。</summary>
+    /// <param name="imageWidth">元画像の幅（ピクセル）。</param>
+    /// <param name="imageHeight">元画像の高さ（ピクセル）。</param>
+    /// <param name="imageFileName">元画像のファイル名。 null 可。</param>
+    /// <returns>注釈を持たない文書。</returns>
+    public AnnotationDocument CreateDocument(int imageWidth, int imageHeight, string? imageFileName = null)
+        => _core.CreateDocument(imageWidth, imageHeight, imageFileName);
+
+    /// <summary>枠線の注釈を生成する（文書へは追加しない）。</summary>
+    /// <param name="document">対象の文書。</param>
+    /// <param name="bounds">枠線の矩形（元画像ピクセル）。</param>
+    /// <param name="defaults">新規作成時の既定値。</param>
+    /// <returns>画像の内側に収まった枠線。</returns>
+    public FrameAnnotation CreateFrame(AnnotationDocument document, EsRect bounds, AnnotationDraftDefaults? defaults = null)
+        => _core.CreateFrame(document, bounds, defaults);
+
+    /// <summary>吹き出しの注釈を生成する（文書へは追加しない）。</summary>
+    /// <param name="document">対象の文書。</param>
+    /// <param name="bounds">吹き出しの矩形（元画像ピクセル）。</param>
+    /// <param name="text">吹き出しの本文。</param>
+    /// <param name="defaults">新規作成時の既定値。</param>
+    /// <param name="tail">しっぽの位置と形。 null 可。</param>
+    /// <returns>画像の内側に収まった吹き出し。</returns>
+    public BubbleAnnotation CreateBubble(
+        AnnotationDocument document,
+        EsRect bounds,
+        RichText text,
+        AnnotationDraftDefaults? defaults = null,
+        BubbleTail? tail = null)
+        => _core.CreateBubble(document, bounds, text, defaults, tail);
+
+    /// <summary>注釈ファイルを読み込む。</summary>
+    /// <param name="documentPath">注釈ファイルのパス。</param>
+    /// <returns>読み込んだ文書。</returns>
+    public AnnotationDocument LoadDocument(string documentPath) => _core.Load(documentPath);
+
+    /// <summary>文書を注釈ファイルへ書き出す。</summary>
+    /// <param name="documentPath">注釈ファイルのパス。</param>
+    /// <param name="document">書き出す文書。</param>
+    public void SaveDocument(string documentPath, AnnotationDocument document) => _core.Save(documentPath, document);
+
+    /// <summary>元画像のパスから注釈ファイルへ書き出す。</summary>
+    /// <param name="imagePath">元画像のパス。</param>
+    /// <param name="document">書き出す文書。</param>
+    public void SaveDocumentForImage(string imagePath, AnnotationDocument document) => _core.SaveForImage(imagePath, document);
+
+    /// <summary>注釈の付随ファイルを書き出すか削除する。</summary>
+    /// <param name="imagePath">元画像のパス。</param>
+    /// <param name="document">書き出す文書。</param>
+    /// <param name="saveComposedImage">合成画像を書き出す処理。</param>
+    public void SaveOrRemoveCompanionFiles(string imagePath, AnnotationDocument document, Action saveComposedImage)
+        => _core.SaveOrRemoveCompanionFiles(imagePath, document, saveComposedImage);
+
+    /// <summary>元画像に付随する注釈ファイルと合成画像を削除する。</summary>
+    /// <param name="imagePath">元画像のパス。</param>
+    /// <returns>1 つ以上を削除した場合は true。</returns>
+    public bool TryRemoveCompanionFiles(string imagePath) => _core.TryRemoveCompanionFiles(imagePath);
 
     /// <summary>選択枠のハンドルの一辺の大きさ（DIP）を取得または設定する。</summary>
     public double HandleSize

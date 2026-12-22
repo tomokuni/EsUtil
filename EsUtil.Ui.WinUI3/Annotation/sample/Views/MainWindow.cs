@@ -60,7 +60,7 @@ public sealed class MainWindow : Window
         layer.SourcePixelWidth = _image.Width;
         layer.SourcePixelHeight = _image.Height;
 
-        var core = layer.Core;
+        var core = layer;
         var document = core.CreateDocument(_image.Width, _image.Height, "sample.png");
         document = document.Add(core.CreateFrame(document, new EsRect(60, 60, 340, 220)));
         document = document.Add(core.CreateBubble(
@@ -347,7 +347,7 @@ public sealed class MainWindow : Window
                 return;
             }
 
-            layer.Document = core.Load(path);
+            layer.Document = core.LoadDocument(path);
             UpdateStatus();
         }
     }

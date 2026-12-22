@@ -76,7 +76,7 @@ API は `AnnotationEditorPanel` の `Layer`（`AnnotationLayerControl`）と `An
 | # | 操作（API / GUI） | 期待結果 | 実施日 | 判定 | 実施結果 |
 | --- | --- | --- | --- | --- | --- |
 | 27 | API: `layer.EndEdit()` / GUI: 注釈の外をクリックする | 編集が終わり、変更が文書へ入る（元に戻すで戻せる） | 2026/11/28 | 〇 | 編集中に注釈の外（別の吹き出し）を押すとログに「本文の編集: 終了 キャレット=0」と「パネル: FormatBar 終了」が出て編集が終わった |
-| 28 | API: `layer.Core.SaveForImage` と読み込み / GUI: 保存して開き直す | 編集した内容と書式が残る | 2026/11/28 | 〇 | 「注釈を保存」で esutil-annotation-sample.annotations.json（注釈 1 件）が作られ、「注釈を読み込む」で「注釈=1 件」が読み戻った |
+| 28 | API: `layer.SaveDocumentForImage` と `layer.LoadDocument` / GUI: 保存して開き直す | 編集した内容と書式が残る | 2026/11/28 | 〇 | 「注釈を保存」で esutil-annotation-sample.annotations.json（注釈 1 件）が作られ、「注釈を読み込む」で「注釈=1 件」が読み戻った |
 | 29 | API: `layer.SelectedId = otherId` / GUI: 編集中に別の吹き出しを選ぶ | 前の本文の変更が確定し、新しい吹き出しの本文が表示される | 2026/11/28 | 〇 | 編集中に別の吹き出しを押すと、前の本文の変更が確定して「本文の編集: 終了」が出たあと「選択: 種別=Bubble」で新しい吹き出しが選ばれた |
 
 ### 1.6 図形の追加と選択
@@ -132,7 +132,7 @@ API は `AnnotationEditorPanel` の `Layer`（`AnnotationLayerControl`）と `An
 | # | 操作（API / GUI） | 期待結果 | 実施日 | 判定 | 実施結果 |
 | --- | --- | --- | --- | --- | --- |
 | 58 | API: `layer.RenderComposedImage()` / GUI: 保存する | 元画像ピクセルの 1:1 で合成され、選択枠・ハンドル・キャレットが描かれない | 2026/11/28 | 〇 | 「合成画像を保存」を押すと %TEMP%\\esutil-annotation-sample.annotated.png が作られ、画像は元の 960×640 と同じ大きさだった |
-| 59 | API: `layer.Core.SaveForImage` と `layer.Core.Load` | 外観・本文・書式・しっぽが往復する | 2026/11/28 | 〇 |  |
+| 59 | API: `layer.SaveDocumentForImage` と `layer.LoadDocument` | 外観・本文・書式・しっぽが往復する | 2026/11/28 | 〇 |  |
 | 60 | GUI: 注釈が 0 件の状態で保存する | 付随ファイルが作られず、既にあれば削除される | 2026/11/28 | 〇 | 注釈を 0 件にして「注釈を保存」を押すと、ログに「削除: esutil-annotation-sample.annotations.json」と「削除: …annotated.png」が出て、付随ファイルが削除された |
 | 61 | GUI: 画像を差し替える | 注釈が空になり、前の画像の注釈が残らない | 2026/11/29 | 〇 | 「画像を差し替える（注釈を消す）」を押すと状態が「画像を差し替えました。 注釈=0 件」になり、画像の範囲を 4 画素おきに数えて前の枠線・吹き出しの画素が 0 になった（差し替えた画像は白紙なので全面が地の色） |
 
