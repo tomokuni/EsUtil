@@ -327,37 +327,45 @@ public partial record ConvertPairs : IEnumerable<(string Source, string Target)>
         /// <remarks>変換する文字が 1 つも無い場合に文字列を作り直さないよう、最初に走査して有無を確かめます。</remarks>
         private static string ApplyChars(string text, Dictionary<char, string> chars)
         {
-            var first = -1;
+            var outputLength = text.Length;
+            var changed = false;
             for (var i = 0; i < text.Length; i++)
             {
-                if (chars.ContainsKey(text[i]))
+                if (chars.TryGetValue(text[i], out var replacement))
                 {
-                    first = i;
-                    break;
+                    if (replacement.Length != 1 || replacement[0] != text[i])
+                    {
+                        changed = true;
+                    }
+
+                    outputLength += replacement.Length - 1;
                 }
             }
 
-            if (first < 0)
+            if (!changed)
             {
                 return text;
             }
 
-            var builder = new StringBuilder(text.Length + 16);
-            builder.Append(text, 0, first);
-            for (var i = first; i < text.Length; i++)
-            {
-                var c = text[i];
-                if (chars.TryGetValue(c, out var replacement))
+            return string.Create(
+                outputLength,
+                (Text: text, Chars: chars),
+                static (span, state) =>
                 {
-                    builder.Append(replacement);
-                }
-                else
-                {
-                    builder.Append(c);
-                }
-            }
-
-            return builder.ToString();
+                    var position = 0;
+                    foreach (var c in state.Text)
+                    {
+                        if (state.Chars.TryGetValue(c, out var replacement))
+                        {
+                            replacement.AsSpan().CopyTo(span[position..]);
+                            position += replacement.Length;
+                        }
+                        else
+                        {
+                            span[position++] = c;
+                        }
+                    }
+                });
         }
     }
 

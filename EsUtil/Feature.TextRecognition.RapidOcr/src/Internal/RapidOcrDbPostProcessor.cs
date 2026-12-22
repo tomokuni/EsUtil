@@ -1,3 +1,4 @@
+using System.Buffers;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Feature.TextRecognition.RapidOcr.Internal;
@@ -27,79 +28,95 @@ internal static class RapidOcrDbPostProcessor
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(width, 0);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(height, 0);
 
-        var mask = new bool[width * height];
-        for (var y = 0; y < height; y++)
+        var pixelCount = width * height;
+        var mask = ArrayPool<bool>.Shared.Rent(pixelCount);
+        var visited = ArrayPool<bool>.Shared.Rent(pixelCount);
+        var stack = ArrayPool<int>.Shared.Rent(pixelCount);
+        try
         {
-            for (var x = 0; x < width; x++)
-            {
-                mask[(y * width) + x] = probability(x, y) > threshold;
-            }
-        }
+            var maskSpan = mask.AsSpan(0, pixelCount);
+            var visitedSpan = visited.AsSpan(0, pixelCount);
+            visitedSpan.Clear();
 
-        var visited = new bool[width * height];
-        var boxes = new List<RapidOcrTextBox>();
-        var stack = new Stack<(int X, int Y)>();
-        for (var y = 0; y < height; y++)
-        {
-            for (var x = 0; x < width; x++)
+            for (var y = 0; y < height; y++)
             {
-                var start = (y * width) + x;
-                if (!mask[start] || visited[start])
+                for (var x = 0; x < width; x++)
                 {
-                    continue;
+                    maskSpan[(y * width) + x] = probability(x, y) > threshold;
                 }
+            }
 
-                stack.Clear();
-                stack.Push((x, y));
-                visited[start] = true;
-                int minX = x, minY = y, maxX = x, maxY = y;
-                double sum = 0;
-                var count = 0;
-
-                while (stack.Count > 0)
+            var boxes = new List<RapidOcrTextBox>();
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
                 {
-                    var (currentX, currentY) = stack.Pop();
-                    sum += probability(currentX, currentY);
-                    count++;
-                    minX = Math.Min(minX, currentX);
-                    minY = Math.Min(minY, currentY);
-                    maxX = Math.Max(maxX, currentX);
-                    maxY = Math.Max(maxY, currentY);
-
-                    for (var offsetY = -1; offsetY <= 1; offsetY++)
+                    var start = (y * width) + x;
+                    if (!maskSpan[start] || visitedSpan[start])
                     {
-                        for (var offsetX = -1; offsetX <= 1; offsetX++)
+                        continue;
+                    }
+
+                    var stackCount = 0;
+                    stack[stackCount++] = start;
+                    visitedSpan[start] = true;
+                    int minX = x, minY = y, maxX = x, maxY = y;
+                    double sum = 0;
+                    var count = 0;
+
+                    while (stackCount > 0)
+                    {
+                        var index = stack[--stackCount];
+                        var currentY = index / width;
+                        var currentX = index - (currentY * width);
+                        sum += probability(currentX, currentY);
+                        count++;
+                        minX = Math.Min(minX, currentX);
+                        minY = Math.Min(minY, currentY);
+                        maxX = Math.Max(maxX, currentX);
+                        maxY = Math.Max(maxY, currentY);
+
+                        for (var offsetY = -1; offsetY <= 1; offsetY++)
                         {
-                            var nextX = currentX + offsetX;
-                            var nextY = currentY + offsetY;
-                            if (nextX < 0 || nextY < 0 || nextX >= width || nextY >= height)
+                            for (var offsetX = -1; offsetX <= 1; offsetX++)
                             {
-                                continue;
-                            }
+                                var nextX = currentX + offsetX;
+                                var nextY = currentY + offsetY;
+                                if (nextX < 0 || nextY < 0 || nextX >= width || nextY >= height)
+                                {
+                                    continue;
+                                }
 
-                            var next = (nextY * width) + nextX;
-                            if (!mask[next] || visited[next])
-                            {
-                                continue;
-                            }
+                                var next = (nextY * width) + nextX;
+                                if (!maskSpan[next] || visitedSpan[next])
+                                {
+                                    continue;
+                                }
 
-                            visited[next] = true;
-                            stack.Push((nextX, nextY));
+                                visitedSpan[next] = true;
+                                stack[stackCount++] = next;
+                            }
                         }
                     }
-                }
 
-                if (maxX - minX + 1 < MinimumComponentSize || maxY - minY + 1 < MinimumComponentSize)
-                {
-                    continue;
-                }
+                    if (maxX - minX + 1 < MinimumComponentSize || maxY - minY + 1 < MinimumComponentSize)
+                    {
+                        continue;
+                    }
 
-                var expanded = Expand(minX, minY, maxX - minX + 1, maxY - minY + 1, unclipRatio, width, height);
-                boxes.Add(new RapidOcrTextBox(expanded, count > 0 ? sum / count : 0));
+                    var expanded = Expand(minX, minY, maxX - minX + 1, maxY - minY + 1, unclipRatio, width, height);
+                    boxes.Add(new RapidOcrTextBox(expanded, count > 0 ? sum / count : 0));
+                }
             }
-        }
 
-        return SortReadingOrder(boxes);
+            return SortReadingOrder(boxes);
+        }
+        finally
+        {
+            ArrayPool<bool>.Shared.Return(mask, clearArray: false);
+            ArrayPool<bool>.Shared.Return(visited, clearArray: false);
+            ArrayPool<int>.Shared.Return(stack, clearArray: false);
+        }
     }
 
     /// <summary>領域を面積と周長から広げる（<c>unclip</c> と同じ計算）。</summary>
@@ -141,34 +158,50 @@ internal static class RapidOcrDbPostProcessor
             return boxes;
         }
 
-        var ordered = boxes
-            .OrderBy(box => box.Bounds.Y)
-            .ThenBy(box => box.Bounds.X)
-            .ToList();
+        boxes.Sort(YThenXComparer.Instance);
+        var rowStart = 0;
+        var rowTop = boxes[0].Bounds.Y;
+        var rowHeight = boxes[0].Bounds.Height;
 
-        var result = new List<RapidOcrTextBox>(ordered.Count);
-        var row = new List<RapidOcrTextBox>();
-        var rowTop = ordered[0].Bounds.Y;
-        var rowHeight = ordered[0].Bounds.Height;
-
-        foreach (var box in ordered)
+        for (var i = 1; i < boxes.Count; i++)
         {
+            var box = boxes[i];
             var sameRow = Math.Abs(box.Bounds.Y - rowTop) <= Math.Max(1, rowHeight / 2.0);
-            if (!sameRow && row.Count > 0)
+            if (!sameRow)
             {
-                row.Sort((left, right) => left.Bounds.X.CompareTo(right.Bounds.X));
-                result.AddRange(row);
-                row.Clear();
+                boxes.Sort(rowStart, i - rowStart, XComparer.Instance);
+                rowStart = i;
                 rowTop = box.Bounds.Y;
                 rowHeight = box.Bounds.Height;
             }
-
-            row.Add(box);
-            rowHeight = Math.Max(rowHeight, box.Bounds.Height);
+            else
+            {
+                rowHeight = Math.Max(rowHeight, box.Bounds.Height);
+            }
         }
 
-        row.Sort((left, right) => left.Bounds.X.CompareTo(right.Bounds.X));
-        result.AddRange(row);
-        return result;
+        boxes.Sort(rowStart, boxes.Count - rowStart, XComparer.Instance);
+        return boxes;
+    }
+
+    private sealed class YThenXComparer : IComparer<RapidOcrTextBox>
+    {
+        internal static readonly YThenXComparer Instance = new();
+
+        public int Compare(RapidOcrTextBox left, RapidOcrTextBox right)
+        {
+            var y = left.Bounds.Y.CompareTo(right.Bounds.Y);
+            return y != 0 ? y : left.Bounds.X.CompareTo(right.Bounds.X);
+        }
+    }
+
+    private sealed class XComparer : IComparer<RapidOcrTextBox>
+    {
+        internal static readonly XComparer Instance = new();
+
+        public int Compare(RapidOcrTextBox left, RapidOcrTextBox right)
+        {
+            return left.Bounds.X.CompareTo(right.Bounds.X);
+        }
     }
 }

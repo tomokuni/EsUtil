@@ -168,6 +168,16 @@ public class ConvertPairsTests
         Assert.Equal("", pairs.Convert(""));
     }
 
+    /// <summary>同じ文字へ写す対応だけを含む場合は元の文字列を返すことを確認する。</summary>
+    [Fact]
+    internal void Convert_同じ文字への対応だけなら同一文字列を返す()
+    {
+        var original = "abc";
+        var pairs = new ConvertPairs([("a", "a"), ("b", "b")]);
+
+        Assert.Same(original, pairs.Convert(original));
+    }
+
     /// <summary>2 文字以上の変換元を含む場合は長い並びを優先することを検証する。</summary>
     /// <remarks>
     /// かなと濁点の合成のように 2 文字以上の変換元がある場合、1 文字ずつ置き換えると「かな + 濁点」の

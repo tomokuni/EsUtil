@@ -79,6 +79,8 @@ public class ColumnPackingLayoutSessionTests
 
         Assert.True(first.HasChanged);
         Assert.False(second.HasChanged);
+        Assert.Same(first.ItemLayouts, second.ItemLayouts);
+        Assert.Same(first.ItemY, second.ItemY);
 
         session.Reset();
         Assert.Null(session.GetLastResult());

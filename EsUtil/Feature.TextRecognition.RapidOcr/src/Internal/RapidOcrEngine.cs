@@ -71,7 +71,7 @@ internal sealed class RapidOcrEngine : IDisposable
         ArgumentNullException.ThrowIfNull(image);
         cancellationToken.ThrowIfCancellationRequested();
 
-        var source = RapidOcrImage.CopyFrom(image);
+        var source = RapidOcrImage.From(image);
         var scale = Math.Min(1.0, _options.DetectionInputLimit / (double)Math.Max(source.Width, source.Height));
         var inputWidth = Math.Max(32, (int)Math.Round(source.Width * scale / 32) * 32);
         var inputHeight = Math.Max(32, (int)Math.Round(source.Height * scale / 32) * 32);

@@ -1,4 +1,4 @@
-using System.Text;
+using System.Buffers;
 
 namespace EsUtil.Feature.TextRecognition.RapidOcr.Internal;
 
@@ -23,39 +23,49 @@ internal static class RapidOcrCtcDecoder
         ArgumentNullException.ThrowIfNull(logits);
         ArgumentNullException.ThrowIfNull(dictionary);
 
-        var builder = new StringBuilder();
-        var previous = -1;
-        double score = 0;
-        var kept = 0;
-
-        for (var step = 0; step < timeSteps; step++)
+        var characters = ArrayPool<char>.Shared.Rent(Math.Max(1, timeSteps));
+        try
         {
-            var best = 0;
-            var bestValue = float.MinValue;
-            for (var index = 0; index < classCount; index++)
+            var previous = -1;
+            double score = 0;
+            var kept = 0;
+
+            for (var step = 0; step < timeSteps; step++)
             {
-                var value = logits(step, index);
-                if (value > bestValue)
+                var best = 0;
+                var bestValue = float.MinValue;
+                for (var index = 0; index < classCount; index++)
                 {
-                    bestValue = value;
-                    best = index;
+                    var value = logits(step, index);
+                    if (value > bestValue)
+                    {
+                        bestValue = value;
+                        best = index;
+                    }
                 }
+
+                if (best != 0 && best != previous)
+                {
+                    var character = dictionary.Resolve(best);
+                    if (character != char.MinValue)
+                    {
+                        characters[kept++] = character;
+                        score += bestValue;
+                    }
+                }
+
+                previous = best;
             }
 
-            if (best != 0 && best != previous)
-            {
-                var character = dictionary.Resolve(best);
-                if (character != char.MinValue)
-                {
-                    builder.Append(character);
-                    score += bestValue;
-                    kept++;
-                }
-            }
-
-            previous = best;
+            var text = kept == 0
+                ? string.Empty
+                : string.Create(kept, (Characters: characters, Kept: kept), static (span, state) =>
+                    state.Characters.AsSpan(0, state.Kept).CopyTo(span));
+            return (text, kept > 0 ? score / kept : 0);
         }
-
-        return (builder.ToString(), kept > 0 ? score / kept : 0);
+        finally
+        {
+            ArrayPool<char>.Shared.Return(characters, clearArray: false);
+        }
     }
 }

@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace EsUtil.Feature.ColumnPacking;
 
 /// <summary>複数列の配置の計算（<see cref="ColumnPacker"/>）の呼び出しと結果の保持を単一所有する。</summary>
@@ -25,8 +27,23 @@ public sealed class ColumnPackingLayoutSession
     /// </remarks>
     private double _lastWidthLimit;
 
-    /// <summary>直近に返した結果の署名（同じ結果を繰り返し記録しないための比較キー）。</summary>
-    private string? _lastSignature;
+    /// <summary>直近に返した使用幅の表示値。</summary>
+    private string? _lastUsedText;
+
+    /// <summary>直近に返した最小高さの表示値。</summary>
+    private string? _lastMinHeightText;
+
+    /// <summary>直近に取得した列の区切り配列。</summary>
+    private (int StartIndex, int EndIndex)[]? _lastSegments;
+
+    /// <summary>直近に取得した列の区切りの文字列表現。</summary>
+    private string? _lastSegmentsText;
+
+    /// <summary>直近に取得した項目の座標配列。</summary>
+    private IReadOnlyList<(double X, double Y, double Width, double Height)>? _lastLayouts;
+
+    /// <summary>直近に取得した項目の Y 座標配列。</summary>
+    private IReadOnlyList<double>? _lastItemY;
 
     /// <summary>直近の計算に使った配置の実体を取得または設定する（未計算は <see langword="null"/>）。</summary>
     /// <value>配置の実体。 <see langword="null"/> を設定すると破棄する（次の計算で作り直す）。</value>
@@ -41,6 +58,8 @@ public sealed class ColumnPackingLayoutSession
             _layout = value;
             _items = null;
             _configuration = null;
+            _lastWidthLimit = 0;
+            ClearLastResult();
         }
     }
 
@@ -50,6 +69,8 @@ public sealed class ColumnPackingLayoutSession
         _layout = null;
         _items = null;
         _configuration = null;
+        _lastWidthLimit = 0;
+        ClearLastResult();
     }
 
     /// <summary>幅の上限を決める（確定しないパスでは直前に確定した幅を使う）。</summary>
@@ -144,34 +165,115 @@ public sealed class ColumnPackingLayoutSession
         return true;
     }
 
+    /// <summary>2 つの列の区切り配列が同じかどうかを判定する。</summary>
+    private static bool MatchSegments(
+        (int StartIndex, int EndIndex)[] known,
+        (int StartIndex, int EndIndex)[] segments)
+    {
+        if (known.Length != segments.Length)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < known.Length; i++)
+        {
+            if (known[i] != segments[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>直近の結果に保持した配列と表示値を破棄する。</summary>
+    private void ClearLastResult()
+    {
+        _lastUsedText = null;
+        _lastMinHeightText = null;
+        _lastSegments = null;
+        _lastSegmentsText = null;
+        _lastLayouts = null;
+        _lastItemY = null;
+    }
+
     /// <summary>直近の計算結果を組み立てる。</summary>
     /// <param name="size">使用幅と最小の高さ。</param>
-    /// <param name="trackChange">結果の変化を判定して署名を更新する場合は <see langword="true"/>。</param>
+    /// <param name="trackChange">結果の変化を判定して表示値を更新する場合は <see langword="true"/>。</param>
     /// <returns>計算結果。</returns>
     private ColumnPackingLayoutResult BuildResult((double UsedWidth, double MinHeight) size, bool trackChange)
     {
         var layout = _layout!;
         var segments = layout.GetLastColumnSegments();
-        var segmentsText = "[" + string.Join(",", segments.Select(static segment => segment.EndIndex)) + "]";
-        var signature = string.Join(
-            "/",
-            ColumnPackingLayoutResult.FormatValue(size.UsedWidth),
-            ColumnPackingLayoutResult.FormatValue(size.MinHeight),
-            segmentsText);
-        var changed = trackChange && !string.Equals(signature, _lastSignature, StringComparison.Ordinal);
+        var oldUsedText = _lastUsedText;
+        var oldMinHeightText = _lastMinHeightText;
+        var oldSegmentsText = _lastSegmentsText;
+        string segmentsText;
+        if (_lastSegments is not null
+            && MatchSegments(_lastSegments, segments)
+            && _lastSegmentsText is not null)
+        {
+            segmentsText = _lastSegmentsText;
+        }
+        else
+        {
+            segmentsText = BuildSegmentsText(segments);
+            _lastSegments = segments;
+            _lastSegmentsText = segmentsText;
+        }
+
+        var usedText = ColumnPackingLayoutResult.FormatValue(size.UsedWidth);
+        var minHeightText = ColumnPackingLayoutResult.FormatValue(size.MinHeight);
+        var changed = trackChange
+            && (!string.Equals(usedText, oldUsedText, StringComparison.Ordinal)
+                || !string.Equals(minHeightText, oldMinHeightText, StringComparison.Ordinal)
+                || !string.Equals(segmentsText, oldSegmentsText, StringComparison.Ordinal));
         if (changed)
         {
-            _lastSignature = signature;
+            _lastUsedText = usedText;
+            _lastMinHeightText = minHeightText;
+            _lastSegmentsText = segmentsText;
         }
 
         IReadOnlyList<(double X, double Y, double Width, double Height)> layouts = layout.GetLastItemLayouts();
-        var itemY = new double[layouts.Count];
-        for (var i = 0; i < layouts.Count; i++)
+        IReadOnlyList<double> itemY;
+        if (ReferenceEquals(layouts, _lastLayouts) && _lastItemY is not null)
         {
-            itemY[i] = layouts[i].Y;
+            itemY = _lastItemY;
+        }
+        else
+        {
+            var itemYArray = new double[layouts.Count];
+            for (var i = 0; i < layouts.Count; i++)
+            {
+                itemYArray[i] = layouts[i].Y;
+            }
+
+            _lastLayouts = layouts;
+            itemY = Array.AsReadOnly(itemYArray);
+            _lastItemY = itemY;
         }
 
         return new ColumnPackingLayoutResult(
             size.UsedWidth, size.MinHeight, segments.Length, segmentsText, itemY, layouts, changed);
+    }
+
+    /// <summary>列の区切りを文字列へ組み立てる。</summary>
+    private static string BuildSegmentsText((int StartIndex, int EndIndex)[] segments)
+    {
+        var builder = new StringBuilder(segments.Length * 4 + 2);
+        builder.Append('[');
+        for (var i = 0; i < segments.Length; i++)
+        {
+            if (i > 0)
+            {
+                builder.Append(',');
+            }
+
+            builder.Append(segments[i].EndIndex);
+        }
+
+        builder.Append(']');
+        return builder.ToString();
     }
 }

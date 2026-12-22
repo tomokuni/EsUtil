@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Buffers;
 using System.Runtime.InteropServices.WindowsRuntime;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -105,16 +106,25 @@ public sealed class WinOcrTextRecognizer : IOcrEngine
         }
 
         image.ThrowIfDisposed();
-        var pixels = image.ReadOnlyPixels.ToArray();
-        using var bitmap = SoftwareBitmap.CreateCopyFromBuffer(
-            pixels.AsBuffer(),
-            BitmapPixelFormat.Bgra8,
-            image.Width,
-            image.Height,
-            BitmapAlphaMode.Premultiplied);
+        var source = image.ReadOnlyPixels;
+        var pixels = ArrayPool<byte>.Shared.Rent(source.Length);
+        try
+        {
+            source.CopyTo(pixels);
+            using var bitmap = SoftwareBitmap.CreateCopyFromBuffer(
+                pixels.AsBuffer(),
+                BitmapPixelFormat.Bgra8,
+                image.Width,
+                image.Height,
+                BitmapAlphaMode.Premultiplied);
 
-        var result = await engine.RecognizeAsync(bitmap).AsTask(cancellationToken).ConfigureAwait(false);
-        return ToResult(result, engine.RecognizerLanguage.LanguageTag, image.Width, image.Height);
+            var result = await engine.RecognizeAsync(bitmap).AsTask(cancellationToken).ConfigureAwait(false);
+            return ToResult(result, engine.RecognizerLanguage.LanguageTag, image.Width, image.Height);
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(pixels, clearArray: false);
+        }
     }
 
     /// <summary>OS の認識結果を共通基盤の結果へ写す。</summary>

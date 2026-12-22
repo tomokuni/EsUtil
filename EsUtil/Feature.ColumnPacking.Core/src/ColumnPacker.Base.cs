@@ -45,6 +45,18 @@ public partial class ColumnPacker
     /// <summary><b>フィールド変数：列メトリクスのキャッシュ（複数アルゴリズム実行間で共用）</b></summary>
     internal readonly ColumnMetricsCache _metricsCache;
 
+    /// <summary>直近に取得した項目の座標配列の元の結果。</summary>
+    private ColumnSegment[]? _cachedItemLayoutsSource;
+
+    /// <summary>直近に取得した項目の座標配列の使用幅。</summary>
+    private double _cachedItemLayoutsUsedWidth;
+
+    /// <summary>直近に取得した項目の座標配列の最小高さ。</summary>
+    private double _cachedItemLayoutsMinHeight;
+
+    /// <summary>直近に取得した項目の座標配列。</summary>
+    private IReadOnlyList<(double X, double Y, double Width, double Height)>? _cachedItemLayouts;
+
 
     /// <summary><b>コンストラクタ：パラメータを受け取ってフィールド変数に格納します</b></summary>
     /// <remarks>
@@ -249,9 +261,18 @@ public partial class ColumnPacker
     /// <exception cref="ArgumentException">segments にアイテム数を超える index が含まれる場合</exception>
     public IReadOnlyList<(double X, double Y, double Width, double Height)> GetLastItemLayouts()
     {
+        var segments = _lastSolveResult.ColumnSegments;
+        if (_cachedItemLayouts is not null
+            && _cachedItemLayoutsSource is not null
+            && _cachedItemLayoutsUsedWidth == _lastSolveResult.UsedWidth
+            && _cachedItemLayoutsMinHeight == _lastSolveResult.MinHeight
+            && MatchSegments(_cachedItemLayoutsSource, segments))
+        {
+            return _cachedItemLayouts;
+        }
+
         // 結果配列を初期化する
         var result = new (double X, double Y, double Width, double Height)[_items.Length];
-        var segments = _lastSolveResult.ColumnSegments;
 
         // 【段階 1】各列の幅を計算
         int segmentCount = segments.Length;
@@ -318,8 +339,31 @@ public partial class ColumnPacker
             }
         }
 
+        _cachedItemLayoutsSource = segments;
+        _cachedItemLayoutsUsedWidth = _lastSolveResult.UsedWidth;
+        _cachedItemLayoutsMinHeight = _lastSolveResult.MinHeight;
+        _cachedItemLayouts = Array.AsReadOnly(result);
         // 結果を返却する
-        return result;
+        return _cachedItemLayouts;
+    }
+
+    /// <summary>2 つの列の区切りが同じかどうかを判定する。</summary>
+    private static bool MatchSegments(ColumnSegment[] left, ColumnSegment[] right)
+    {
+        if (left.Length != right.Length)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < left.Length; i++)
+        {
+            if (left[i].StartIndex != right[i].StartIndex || left[i].EndIndex != right[i].EndIndex)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
 

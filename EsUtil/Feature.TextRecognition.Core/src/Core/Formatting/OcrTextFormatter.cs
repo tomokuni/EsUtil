@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Ocr;
 
@@ -15,12 +14,8 @@ namespace EsUtil.Feature.TextRecognition.Core.Formatting;
 /// そのまま使うと「文 字 認 識」になる。 開き括弧の後・閉じ括弧の前・詰めの句読点・結合文字では空白を入れない。<br/>
 /// <b>表は単語の位置から行・列を推定する</b>: Excel へ貼れるタブ区切り（TSV）にする。
 /// </remarks>
-internal static partial class OcrTextFormatter
+internal static class OcrTextFormatter
 {
-    /// <summary>連続する空白を 1 つに畳む正規表現。</summary>
-    [GeneratedRegex(@"[ ]{2,}", RegexOptions.NonBacktracking)]
-    private static partial Regex RepeatedSpacesRegex();
-
     /// <summary>表の行・列の境界に使う許容差（ピクセル）。</summary>
     /// <remarks>小さな重なりで隣のセルが同じ行・列へ吸収されないよう、両端から半分ずつ詰める。</remarks>
     private const double BoundsTolerance = 6;
@@ -97,16 +92,57 @@ internal static partial class OcrTextFormatter
     /// <returns>改行を空白にし、連続する空白を 1 つにした文字列。</returns>
     internal static string CollapseToSingleLine(string text)
     {
-        if (string.IsNullOrWhiteSpace(text))
+        var source = text.AsSpan().Trim();
+        if (source.IsEmpty)
         {
             return string.Empty;
         }
 
-        var collapsed = text
-            .Replace("\r\n", " ", StringComparison.Ordinal)
-            .Replace('\n', ' ')
-            .Replace('\r', ' ');
-        return RepeatedSpacesRegex().Replace(collapsed, " ").Trim();
+        var outputLength = 0;
+        var pendingSpace = false;
+        foreach (var c in source)
+        {
+            if (c is '\r' or '\n' or ' ')
+            {
+                if (outputLength > 0 && !pendingSpace)
+                {
+                    outputLength++;
+                    pendingSpace = true;
+                }
+            }
+            else
+            {
+                outputLength++;
+                pendingSpace = false;
+            }
+        }
+
+        var start = text.AsSpan().IndexOf(source);
+        return string.Create(
+            outputLength,
+            (Text: text, Start: start, Length: source.Length),
+            static (span, state) =>
+            {
+                var position = 0;
+                var pendingSpace = false;
+                var source = state.Text.AsSpan(state.Start, state.Length);
+                foreach (var c in source)
+                {
+                    if (c is '\r' or '\n' or ' ')
+                    {
+                        if (position > 0 && !pendingSpace)
+                        {
+                            span[position++] = ' ';
+                            pendingSpace = true;
+                        }
+                    }
+                    else
+                    {
+                        span[position++] = c;
+                        pendingSpace = false;
+                    }
+                }
+            });
     }
 
     /// <summary>表としてタブ区切りにする（表モード）。</summary>
