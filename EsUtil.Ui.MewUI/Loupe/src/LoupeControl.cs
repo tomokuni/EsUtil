@@ -2,6 +2,7 @@ using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using Aprillz.MewUI.Rendering;
 using static EsUtil.Feature.Loupe.LoupeCore.Limits;
+using EsUtil.Feature.Loupe.Core.Internal;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -132,6 +133,9 @@ public sealed class LoupeControl : Panel
     /// （本コントロールは公開プロパティで受け取った値を転送し、返された描画計画を描画・配置へ使うだけ）。
     /// </remarks>
     private readonly LoupePresenter _presenter;
+
+    /// <summary>選択矩形の破線更新要求をフレームへ集約する内部状態。</summary>
+    private readonly LoupeSelectionRefreshCoalescer _selectionRefresh = new();
 
     // ====================================================================
     // 見た目のカスタマイズ（描画計画の差し替えと既定描画の可否）
@@ -332,6 +336,42 @@ public sealed class LoupeControl : Panel
     /// 4 つの UI 版で同じ名前の入口である（Marquee・Annotation のコントロールも同じ）。
     /// </remarks>
     public void InvalidateRender() => InvalidateVisual();
+
+    /// <summary>選択破線の再描画要求回数（テストと実測用）。</summary>
+    internal int SelectionRefreshRequestCount => _selectionRefresh.RequestCount;
+
+    /// <summary>選択破線の再描画実行回数（テストと実測用）。</summary>
+    internal int SelectionRefreshExecutionCount => _selectionRefresh.ExecutionCount;
+
+    /// <summary>選択矩形の破線だけが変わったことをフレームへ集約して再描画する。</summary>
+    internal void RequestSelectionRefresh()
+    {
+        if (!_selectionRefresh.Request())
+        {
+            return;
+        }
+
+        if (Application.IsRunning && Application.Current is { } app && app.Dispatcher is { } dispatcher)
+        {
+            dispatcher.BeginInvoke(DispatcherPriority.Input, ExecuteSelectionRefresh);
+            return;
+        }
+
+        ExecuteSelectionRefresh();
+    }
+
+    /// <summary>集約した選択破線の再描画を実行する。</summary>
+    private void ExecuteSelectionRefresh()
+    {
+        if (!IsVisible)
+        {
+            _selectionRefresh.Cancel();
+            return;
+        }
+
+        _selectionRefresh.Complete();
+        InvalidateVisual();
+    }
 
     /// <summary>ルーペコントロールを初期化する。</summary>
     /// <remarks>

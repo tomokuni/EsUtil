@@ -20,8 +20,8 @@ namespace EsUtil.Ui.WinForms.ZoomView;
 /// 本コントロールが <see cref="DpiScaler"/> で DIP へ換算してからセッションへ渡す（逆に描画は DIP の値を<br/>
 /// 描画面のスケーリングで拡大して写す）。<br/>
 /// <br/>
-/// <b>中間ビットマップを持たない</b>: 取得済みの画像は <see cref="Source"/> の設定時に 1 度だけ GDI+ のビットマップへ複製し、<br/>
-/// 描画のたびに複製しない（GDI+ はコアの画素を直接描けないため。 複製は全面の画素のコピーであり高価になる）。<br/>
+/// <b>GDI+ビットマップは共有リースで保持する</b>: 取得済みの画像は <see cref="Source"/> の設定時に共有リースを取得し、<br/>
+/// 同一ソースを使うコントロール間ではビットマップを共有する。描画のたびに複製しない。リースが0になった時点で解放する。<br/>
 /// <br/>
 /// <b>スクロールバーはオーバーレイとして自前描画する</b>（スクロール可否・配置・太さはコアが確定する）。
 /// </remarks>
@@ -33,8 +33,8 @@ public sealed class ZoomViewControl : Control
     /// <summary>表示する画像（コアの画像。 所有権はホストにある）。</summary>
     private EsReadOnlyBitmap? _source;
 
-    /// <summary>描画に使う GDI+ のビットマップ（<see cref="Source"/> の設定時に 1 度だけ作る）。</summary>
-    private Bitmap? _sourceBitmap;
+    /// <summary>描画に使う GDI+ ビットマップの共有リース（<see cref="Source"/> の設定時に取得する）。</summary>
+    private DrawingBitmapLease? _sourceBitmapLease;
 
     /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数（DPI の通知から保持する値）。</summary>
     private double _clientToPixelScaling = DpiScaler.StandardScaling;
@@ -120,8 +120,8 @@ public sealed class ZoomViewControl : Control
     /// <summary>表示する画像（ズーム対象）を取得または設定する。</summary>
     /// <value>ズーム対象の画像。 null または破棄済みの場合は何も表示しない。 設定すると Fit 表示へリセットする。</value>
     /// <remarks>
-    /// 設定すると GDI+ のビットマップへ複製し直し、直前の複製を破棄する（同じインスタンスの再設定では複製しない）。<br/>
-    /// 画像の所有権はホストにある（本コントロールは複製だけを所有し、引数の画像は破棄しない）。
+    /// 設定すると GDI+ のビットマップ共有リースを取得し直し、直前のリースを解放する（同じインスタンスの再設定では取得しない）。<br/>
+    /// 画像の所有権はホストにある（本コントロールはリースだけを保持し、引数の画像は破棄しない）。
     /// </remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public EsReadOnlyBitmap? Source
@@ -135,12 +135,12 @@ public sealed class ZoomViewControl : Control
             }
 
             _source = value;
-            ReplaceBitmap(null);
+            ReplaceBitmapLease(null);
             if (value is { IsDisposed: false } source)
             {
-                _sourceBitmap = EsBitmapDrawingInterop.ToDrawingBitmap(source);
+                _sourceBitmapLease = EsBitmapDrawingInterop.AcquireDrawingBitmap(source);
             }
-            Apply(_session.SetSource(_sourceBitmap is not null, SourceSize));
+            Apply(_session.SetSource(_sourceBitmapLease is not null, SourceSize));
         }
     }
 
@@ -444,7 +444,7 @@ public sealed class ZoomViewControl : Control
         e.Graphics.ScaleTransform((float)scaling, (float)scaling);
         try
         {
-            ZoomGraphicsRenderer.Render(e.Graphics, _sourceBitmap, _session);
+            ZoomGraphicsRenderer.Render(e.Graphics, _sourceBitmapLease?.Bitmap, _session);
             DrawScrollBars(e.Graphics, appearance);
         }
         finally
@@ -575,7 +575,7 @@ public sealed class ZoomViewControl : Control
     {
         if (disposing)
         {
-            ReplaceBitmap(null);
+            ReplaceBitmapLease(null);
         }
 
         base.Dispose(disposing);
@@ -694,12 +694,12 @@ public sealed class ZoomViewControl : Control
         feedback.ApplyPointer(() => Capture = true, () => Capture = false);
     }
 
-    /// <summary>表示に使うビットマップを差し替える（直前の複製を破棄する）。</summary>
-    /// <param name="bitmap">新しいビットマップ。 null の場合は複製を破棄して描画しない。</param>
-    private void ReplaceBitmap(Bitmap? bitmap)
+    /// <summary>表示に使うビットマップのリースを差し替える（直前のリースを解放する）。</summary>
+    /// <param name="lease">新しいビットマップのリース。 null の場合はリースを解放して描画しない。</param>
+    private void ReplaceBitmapLease(DrawingBitmapLease? lease)
     {
-        var previous = _sourceBitmap;
-        _sourceBitmap = bitmap;
+        var previous = _sourceBitmapLease;
+        _sourceBitmapLease = lease;
         previous?.Dispose();
     }
 }

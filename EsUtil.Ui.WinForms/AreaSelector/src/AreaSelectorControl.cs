@@ -52,6 +52,12 @@ public sealed class AreaSelectorControl : Control
     /// <summary>ルーペコントロール（表示位置は本クラスが配置する）。</summary>
     private readonly LoupeControl _loupe = new();
 
+    /// <summary>ルーペへ設定した拡大元画像。</summary>
+    private EsReadOnlyBitmap? _loupeSource;
+
+    /// <summary>ルーペの表示用GDI+ビットマップを共有するリース。</summary>
+    private DrawingBitmapLease? _loupeDisplayLease;
+
     /// <summary>ルーペへ描く選択矩形破線の再利用キャッシュ。</summary>
     private readonly AreaSelectorOutlineCache _outlineCache = new();
 
@@ -99,9 +105,9 @@ public sealed class AreaSelectorControl : Control
         _loupe.BringToFront();
 
         // ── 配線 ──
-        // 選択矩形の変更は、ルーペ画像上の破線を描き直すためにルーペの再描画を要求する
+        // 選択矩形の変更は、ルーペ画像上の破線を描き直すためにルーペの再描画をフレームへ集約する
         // （選択矩形の描画自体と外側の装飾はドラッグ選択コントロールがセッションから直接読んで描画する）。
-        _marquee.SelectionChanged += (_, _) => _loupe.Invalidate();
+        _marquee.SelectionChanged += (_, _) => _loupe.RequestSelectionRefresh();
         _marquee.LoupePositionMoved += (_, e) => OnLoupePositionMoved(e.Point);
         _marquee.ConfirmRequested += (_, e) => RaiseConfirmRequested(e.Rect);
         _marquee.CancelRequested += (_, _) => RaiseCancelRequested();
@@ -258,6 +264,12 @@ public sealed class AreaSelectorControl : Control
     /// <summary>内包するルーペコントロールを取得する。</summary>
     /// <value>拡大鏡を描画するコントロール。 配置の検証にも使用する。</value>
     public LoupeControl Loupe => _loupe;
+
+    /// <summary>ルーペ選択破線の再描画要求回数（テストと実測用）。</summary>
+    internal int LoupeSelectionRefreshRequestCount => _loupe.SelectionRefreshRequestCount;
+
+    /// <summary>ルーペ選択破線の再描画実行回数（テストと実測用）。</summary>
+    internal int LoupeSelectionRefreshExecutionCount => _loupe.SelectionRefreshExecutionCount;
 
     /// <summary>操作ラベル（アプリ固有の付加情報）の文言を描画時に生成するデリゲート。</summary>
     /// <value>描画のたびに評価される関数。 null または空文字を返す場合は描かない。</value>
@@ -491,6 +503,17 @@ public sealed class AreaSelectorControl : Control
     /// <remarks>画像を設定しただけでは表示しない（表示開始は <see cref="SetLoupePosition"/> が担う）。 解除時は表示も解除する。</remarks>
     public void SetLoupeSource(EsReadOnlyBitmap? source)
     {
+        if (ReferenceEquals(_loupeSource, source))
+        {
+            return;
+        }
+
+        _loupeSource = source;
+        _loupeDisplayLease?.Dispose();
+        _loupeDisplayLease = source is { IsDisposed: false } available
+            ? EsBitmapDrawingInterop.AcquireDrawingBitmap(available)
+            : null;
+        _loupe.DisplaySource = _loupeDisplayLease?.Bitmap;
         _loupe.Source = source;
 
         // 拡大元画像とルーペ中心がそろったときに表示する（表示可否の判断はコアが単一所有する）。
@@ -502,6 +525,10 @@ public sealed class AreaSelectorControl : Control
     /// <remarks>セッション終了時の後片付けに使用する（表示状態・中心・拡大元画像をまとめて破棄する）。</remarks>
     public void ClearLoupe()
     {
+        _loupeSource = null;
+        _loupeDisplayLease?.Dispose();
+        _loupeDisplayLease = null;
+        _loupe.DisplaySource = null;
         _loupe.Source = null;
         _loupe.CenterPoint = null;
         // 表示可否の判断はコアが単一所有するため、ここでは問い合わせるだけにする
@@ -852,5 +879,18 @@ public sealed class AreaSelectorControl : Control
     {
         var handler = LoupePositionMoved;
         handler?.Invoke(this, new LoupePositionEventArgs(sourcePos));
+    }
+
+    /// <summary>ルーペの表示用GDI+ビットマップのリースを解放する。</summary>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _loupeDisplayLease?.Dispose();
+            _loupeDisplayLease = null;
+            _loupeSource = null;
+        }
+
+        base.Dispose(disposing);
     }
 }

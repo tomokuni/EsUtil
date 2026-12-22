@@ -43,7 +43,7 @@ namespace EsUtil.Ui.MewUI.AreaSelector;
 /// - <see cref="LoupeControl"/>: 拡大鏡（中心 = 対象座標、表示位置はコアの計算で本クラスが配置する）。<br/>
 /// <br/>
 /// <b>配線（本クラス内で完結）</b>:<br/>
-/// - 選択矩形の変更 → ルーペ画像上の破線を描き直すためにルーペを再描画する（選択矩形自体はドラッグ選択コントロールが描く）。<br/>
+/// - 選択矩形の変更 → ルーペ画像上の破線を描き直すためにルーペを再描画をフレームへ集約する（選択矩形自体はドラッグ選択コントロールが描く）。<br/>
 /// - ルーペ位置の通知 → ルーペの中心を更新し、表示位置を再計算する。<br/>
 /// - 確定・キャンセル・ズーム要求 → ホストへ中継する（独自のイベント引数形式）。<br/>
 /// <br/>
@@ -100,9 +100,9 @@ public sealed class AreaSelectorControl : Panel
         Add(_loupe);
 
         // ── 配線 ──
-        // 選択矩形の変更は、ルーペ画像上の破線を描き直すためにルーペの再描画を要求する
+        // 選択矩形の変更は、ルーペ画像上の破線を描き直すためにルーペの再描画をフレームへ集約する
         // （選択矩形の描画自体と外側の装飾はドラッグ選択コントロールがセッションから直接読んで描画する）。
-        _marquee.SelectionChanged += (_, _) => _loupe.InvalidateVisual();
+        _marquee.SelectionChanged += (_, _) => _loupe.RequestSelectionRefresh();
         _marquee.LoupePositionMoved += (_, e) => OnLoupePositionMoved(e.Point);
         _marquee.ConfirmRequested += (_, e) => RaiseConfirmRequested(e.Rect);
         _marquee.CancelRequested += (_, _) => RaiseCancelRequested();
@@ -244,6 +244,12 @@ public sealed class AreaSelectorControl : Panel
     /// <summary>内包するルーペコントロールを取得する。</summary>
     /// <value>拡大鏡を描画するコントロール。 配置の検証にも使用する。</value>
     public LoupeControl Loupe => _loupe;
+
+    /// <summary>ルーペ選択破線の再描画要求回数（テストと実測用）。</summary>
+    internal int LoupeSelectionRefreshRequestCount => _loupe.SelectionRefreshRequestCount;
+
+    /// <summary>ルーペ選択破線の再描画実行回数（テストと実測用）。</summary>
+    internal int LoupeSelectionRefreshExecutionCount => _loupe.SelectionRefreshExecutionCount;
 
     /// <summary>操作ラベル（アプリ固有の付加情報）の文言を描画時に生成するデリゲート。</summary>
     /// <value>描画のたびに評価される関数。 null または空文字を返す場合は描かない。</value>

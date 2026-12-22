@@ -359,7 +359,7 @@ public sealed class ThumbnailControl : ScrollableControl
         var previous = _items.Count;
         foreach (var item in _items)
         {
-            item.Image?.Dispose();
+            item.ReleaseImage();
         }
 
         _items.Clear();
@@ -772,7 +772,7 @@ public sealed class ThumbnailControl : ScrollableControl
         {
             foreach (var item in _items)
             {
-                item.Image?.Dispose();
+                item.ReleaseImage();
             }
 
             _items.Clear();
@@ -853,8 +853,14 @@ public sealed class ThumbnailControl : ScrollableControl
         /// <summary>受け取った画像（真実。 所有しない）。</summary>
         public EsReadOnlyBitmap? Source { get; private set; } = image;
 
-        /// <summary>表示用の画像（本項目が所有する。 GDI+ で描くためにコアの画像から作る）。</summary>
-        public Bitmap? Image { get; private set; } = ToDrawingBitmap(image);
+        /// <summary>表示用の GDI+ ビットマップを共有するリース。</summary>
+        private DrawingBitmapLease? _imageLease =
+            image is { IsDisposed: false } available
+                ? EsBitmapDrawingInterop.AcquireDrawingBitmap(available)
+                : null;
+
+        /// <summary>表示用の画像。</summary>
+        public Bitmap? Image => _imageLease?.Bitmap;
 
         /// <summary>表示する名前。</summary>
         public string Caption { get; set; } = caption;
@@ -883,9 +889,18 @@ public sealed class ThumbnailControl : ScrollableControl
         /// <param name="value">新しい画像。 null の場合は画像を消す。</param>
         public void SetImage(EsReadOnlyBitmap? value)
         {
-            Image?.Dispose();
+            ReleaseImage();
             Source = value;
-            Image = ToDrawingBitmap(value);
+            _imageLease = value is { IsDisposed: false } available
+                ? EsBitmapDrawingInterop.AcquireDrawingBitmap(available)
+                : null;
+        }
+
+        /// <summary>表示用の GDI+ ビットマップのリースを解放する。</summary>
+        public void ReleaseImage()
+        {
+            _imageLease?.Dispose();
+            _imageLease = null;
         }
 
         /// <summary>画像の縦横比から表示高さを求め直す。</summary>
@@ -895,10 +910,5 @@ public sealed class ThumbnailControl : ScrollableControl
                 ? imageWidth
                 : ThumbnailPresenter.ResolveImageHeight(imageWidth, Source.Width, Source.Height);
 
-        /// <summary>コアの画像を GDI+ の画像へ変換する（変換は Interop が単一所有する）。</summary>
-        /// <param name="source">コアの画像。 null は画像なし。</param>
-        /// <returns>GDI+ の画像。 null は画像なし。</returns>
-        private static Bitmap? ToDrawingBitmap(EsReadOnlyBitmap? source)
-            => source is null ? null : EsBitmapDrawingInterop.ToDrawingBitmap(source);
     }
 }

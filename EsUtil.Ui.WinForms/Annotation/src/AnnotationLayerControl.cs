@@ -78,7 +78,7 @@ public sealed partial class AnnotationLayerControl : Control
     private double _clientToPixelScaling = DpiScaler.StandardScaling;
 
     /// <summary>表示用に変換した画像（差し替え時に解放する）。</summary>
-    private Bitmap? _image;
+    private DrawingBitmapLease? _imageLease;
 
     /// <summary>注釈レイヤーを初期化する。</summary>
     public AnnotationLayerControl()
@@ -137,8 +137,10 @@ public sealed partial class AnnotationLayerControl : Control
             }
 
             _source = value;
-            _image?.Dispose();
-            _image = value is { IsDisposed: false } bitmap ? EsBitmapDrawingInterop.ToDrawingBitmap(bitmap) : null;
+            _imageLease?.Dispose();
+            _imageLease = value is { IsDisposed: false } bitmap
+                ? EsBitmapDrawingInterop.AcquireDrawingBitmap(bitmap)
+                : null;
             Invalidate();
         }
     }
@@ -670,7 +672,7 @@ public sealed partial class AnnotationLayerControl : Control
             using (var graphics = Graphics.FromImage(bitmap))
             {
                 graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                if (_image is { } image)
+                if (_imageLease?.Bitmap is { } image)
                 {
                     graphics.DrawImage(image, new Rectangle(0, 0, width, height));
                 }
@@ -816,8 +818,8 @@ public sealed partial class AnnotationLayerControl : Control
     {
         if (disposing)
         {
-            _image?.Dispose();
-            _image = null;
+            _imageLease?.Dispose();
+            _imageLease = null;
         }
 
         base.Dispose(disposing);

@@ -10,7 +10,6 @@ using EsUtil.Ui.WinForms.Interop.Imaging;
 using EsUtil.Ui.WinForms.TextRecognition.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using DrawingBitmap = System.Drawing.Bitmap;
 using DrawingBrush = System.Drawing.SolidBrush;
 using DrawingFont = System.Drawing.Font;
 
@@ -44,7 +43,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     private ITextRecognizerFactory? _factory;
     private TextRecognitionDrawPlan _plan = TextRecognitionDrawPlan.Empty;
     private EsReadOnlyBitmap? _source;
-    private DrawingBitmap? _image;
+    private DrawingBitmapLease? _imageLease;
     private EsRect? _sourceBounds;
     private bool _isSelectingText;
     private double _clientToPixelScaling = DpiScaler.StandardScaling;
@@ -148,7 +147,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
     /// <summary>認識する画像を取得または設定する。</summary>
     /// <value>null の場合は認識せず、画像も描かない。 破棄は設定した側が行う。</value>
-    /// <remarks><b>複製は設定したときだけ</b>行う（描画のたびに全面を複製しない）。</remarks>
+    /// <remarks><b>GDI+ ビットマップは設定したときだけリースを取得する</b>（描画のたびに複製しない。同一ソースは共有する）。</remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public EsReadOnlyBitmap? Source
     {
@@ -162,8 +161,10 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
             _core?.InvalidateRecognitionRequests();
             _source = value;
-            _image?.Dispose();
-            _image = value is null ? null : EsBitmapDrawingInterop.ToDrawingBitmap(value);
+            _imageLease?.Dispose();
+            _imageLease = value is { IsDisposed: false } available
+                ? EsBitmapDrawingInterop.AcquireDrawingBitmap(available)
+                : null;
             _presentation.Clear();
             Invalidate();
         }
@@ -441,7 +442,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
                 graphics.FillRectangle(background, 0, 0, clientSize.Width / scaling, clientSize.Height / scaling);
             }
 
-            if (_image is { } image && _sourceBounds is { } area)
+            if (_imageLease?.Bitmap is { } image && _sourceBounds is { } area)
             {
                 ImageRenderer.DrawScaled(graphics, image, area);
             }
@@ -699,8 +700,8 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             }
 
             _fonts.Clear();
-            _image?.Dispose();
-            _image = null;
+            _imageLease?.Dispose();
+            _imageLease = null;
         }
 
         base.Dispose(disposing);

@@ -87,7 +87,7 @@ public sealed partial class AreaSelectorControl : Panel
         Children.Add(_loupe);
 
         // ── 配線 ──
-        // 選択矩形の変更は、ルーペ画像上の破線を描き直すためにルーペの再描画を要求する
+        // 選択矩形の変更は、ルーペ画像上の破線を描き直すためにルーペの再描画をフレームへ集約する
         // （選択矩形の描画自体と外側の装飾はドラッグ選択コントロールがセッションから直接読んで描画する）。
         _marquee.SelectionChanged += OnMarqueeSelectionChanged;
         _marquee.LoupePositionMoved += OnMarqueeLoupePositionMoved;
@@ -231,6 +231,12 @@ public sealed partial class AreaSelectorControl : Panel
     /// <summary>内包するルーペコントロールを取得する。</summary>
     /// <value>拡大鏡を描画するコントロール。 配置の検証にも使用する。</value>
     public LoupeControl Loupe => _loupe;
+
+    /// <summary>ルーペ選択破線の再描画要求回数（テストと実測用）。</summary>
+    internal int LoupeSelectionRefreshRequestCount => _loupe.SelectionRefreshRequestCount;
+
+    /// <summary>ルーペ選択破線の再描画実行回数（テストと実測用）。</summary>
+    internal int LoupeSelectionRefreshExecutionCount => _loupe.SelectionRefreshExecutionCount;
 
     /// <summary>操作ラベル（アプリ固有の付加情報）の文言を描画時に生成するデリゲート。</summary>
     /// <value>描画のたびに評価される関数。 null または空文字を返す場合は描かない。</value>
@@ -614,7 +620,7 @@ public sealed partial class AreaSelectorControl : Panel
     /// <summary>選択矩形の変更を処理する（ルーペ画像上の破線の再描画）。</summary>
     /// <param name="sender">イベントの送信元（ドラッグ選択コントロール）。</param>
     /// <param name="e">選択矩形の情報。</param>
-    private void OnMarqueeSelectionChanged(object? sender, SelectionRectEventArgs e) => _loupe.InvalidateRender();
+    private void OnMarqueeSelectionChanged(object? sender, SelectionRectEventArgs e) => _loupe.RequestSelectionRefresh();
 
     /// <summary>ルーペ位置の通知を処理する（ホストへの転送）。</summary>
     /// <param name="sender">イベントの送信元（ドラッグ選択コントロール）。</param>

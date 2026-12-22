@@ -1,4 +1,5 @@
 using static EsUtil.Feature.Loupe.LoupeCore.Limits;
+using EsUtil.Feature.Loupe.Core.Internal;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -56,6 +57,9 @@ public sealed partial class LoupeControl : Canvas
     /// （本コントロールは公開プロパティで受け取った値を転送し、返された描画計画を描画へ使うだけ）。
     /// </remarks>
     private readonly LoupePresenter _presenter;
+
+    /// <summary>選択矩形の破線更新要求をフレームへ集約する内部状態。</summary>
+    private readonly LoupeSelectionRefreshCoalescer _selectionRefresh = new();
 
     /// <summary>拡大元の 100% 画像（<see cref="Source"/> の保持値）。</summary>
     private EsReadOnlyBitmap? _source;
@@ -123,6 +127,47 @@ public sealed partial class LoupeControl : Canvas
     /// 要素で描くため、描画の無効化ではなく同じ更新手順を直接呼ぶ。
     /// </remarks>
     public void InvalidateRender() => ApplyVisual();
+
+    /// <summary>選択破線の再描画要求回数（テストと実測用）。</summary>
+    internal int SelectionRefreshRequestCount => _selectionRefresh.RequestCount;
+
+    /// <summary>選択破線の再描画実行回数（テストと実測用）。</summary>
+    internal int SelectionRefreshExecutionCount => _selectionRefresh.ExecutionCount;
+
+    /// <summary>選択矩形の破線だけが変わったことをフレームへ集約して再描画する。</summary>
+    internal void RequestSelectionRefresh()
+    {
+        if (!_selectionRefresh.Request())
+        {
+            return;
+        }
+
+        if (DispatcherQueue is { } queue)
+        {
+            if (!queue.TryEnqueue(
+                Microsoft.UI.Dispatching.DispatcherQueuePriority.Normal,
+                ExecuteSelectionRefresh))
+            {
+                ExecuteSelectionRefresh();
+            }
+            return;
+        }
+
+        ExecuteSelectionRefresh();
+    }
+
+    /// <summary>集約した選択破線の再描画を実行する。</summary>
+    private void ExecuteSelectionRefresh()
+    {
+        if (Visibility != Visibility.Visible)
+        {
+            _selectionRefresh.Cancel();
+            return;
+        }
+
+        _selectionRefresh.Complete();
+        ApplyVisual();
+    }
     /// <summary>ルーペの描画完了を通知するイベント（追加描画の入力先と描画計画を渡す）。</summary>
     /// <remarks>
     /// 描画計画と、追加描画を受け取る矩形の列（<see cref="LoupeRenderedEventArgs.AddRect"/>）を通知する。<br/>

@@ -25,6 +25,10 @@
     <!-- 内部手順（配置の幾何・描画入力の導出）はファサード（Loupe）の実装詳細であり、
          単体テストにのみ公開する（UI 実装・ホストは参照しない）。 -->
     <InternalsVisibleTo Include="EsUtil.Feature.Loupe.Core.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.Loupe" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.Loupe" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.Loupe" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinForms.Loupe" />
   </ItemGroup>
 
   <!-- 状態機械は持たない（公開面はファサードとその契約）。他アセンブリへの InternalsVisibleTo はテストのみ。 -->

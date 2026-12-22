@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
 using static EsUtil.Feature.Loupe.LoupeCore.Limits;
+using EsUtil.Feature.Loupe.Core.Internal;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -94,6 +95,9 @@ public sealed class LoupeControl : Panel
     /// </remarks>
     private readonly LoupePresenter _presenter;
 
+    /// <summary>選択矩形の破線更新要求をフレームへ集約する内部状態。</summary>
+    private readonly LoupeSelectionRefreshCoalescer _selectionRefresh = new();
+
     /// <summary>表示位置（RenderTransform）のインスタンス（座標更新時は値を書き換えて再利用する）。</summary>
     private readonly TranslateTransform _positionTransform = new();
 
@@ -105,6 +109,12 @@ public sealed class LoupeControl : Panel
 
     /// <summary>再描画の要求を実行キューへポスト済みかどうか（true の間は追加要求を 1 回のポストへ結合する）。</summary>
     private bool _renderQueued;
+
+    /// <summary>選択破線の再描画要求回数（テストと実測用）。</summary>
+    internal int SelectionRefreshRequestCount => _selectionRefresh.RequestCount;
+
+    /// <summary>選択破線の再描画実行回数（テストと実測用）。</summary>
+    internal int SelectionRefreshExecutionCount => _selectionRefresh.ExecutionCount;
 
     // ====================================================================
     // 見た目のカスタマイズ（描画計画の差し替えと既定描画の可否）
@@ -602,6 +612,15 @@ public sealed class LoupeControl : Panel
         QueueRender();
     }
 
+    /// <summary>選択矩形の破線だけが変わったことをフレームへ集約して再描画する。</summary>
+    internal void RequestSelectionRefresh()
+    {
+        if (_selectionRefresh.Request())
+        {
+            QueueRender();
+        }
+    }
+
     /// <summary>描画面の再描画を要求する（実行キューへのポストを 1 回へ結合する）。</summary>
     /// <remarks>
     /// <b>ポストは 1 回だけ</b>である（このジョブの中で拡大中心の取り直し（<see cref="RefreshCenterPoint"/>）と<br/>
@@ -622,6 +641,7 @@ public sealed class LoupeControl : Panel
         Dispatcher.UIThread.Post(
             () =>
             {
+                _selectionRefresh.Complete();
                 RefreshCenterPoint();
                 _renderQueued = false;
                 _renderLayer.InvalidateVisual();
@@ -718,6 +738,7 @@ public sealed class LoupeControl : Panel
         }
 
         // 保留中の要求を破棄する（非表示のまま描画フェーズを迎えても描かれない）
+        _selectionRefresh.Cancel();
         _renderQueued = false;
     }
 

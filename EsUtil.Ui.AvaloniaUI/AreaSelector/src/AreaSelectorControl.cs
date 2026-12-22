@@ -117,7 +117,7 @@ public sealed class AreaSelectorControl : Panel
         Children.Add(_loupe);
 
         // ── 配線 ──
-        // 選択矩形の変更は、ルーペ画像上の破線を描き直すためにルーペの再生成を要求する
+        // 選択矩形の変更は、ルーペ画像上の破線を描き直すためにルーペの再描画をフレームへ集約する
         // （選択矩形の描画自体と外側の装飾は選択矩形コントロールがセッションから直接読んで描画する）。
         _marquee.SelectionChanged += OnSelectionChanged;
         _marquee.LoupePositionMoved += OnLoupePositionMoved;
@@ -534,6 +534,12 @@ public sealed class AreaSelectorControl : Panel
     /// <value>拡大鏡を描画するコントロール。 Source 設定・テスト用の入口にもなる。</value>
     public LoupeControl Loupe => _loupe;
 
+    /// <summary>ルーペ選択破線の再描画要求回数（テストと実測用）。</summary>
+    internal int LoupeSelectionRefreshRequestCount => _loupe.SelectionRefreshRequestCount;
+
+    /// <summary>ルーペ選択破線の再描画実行回数（テストと実測用）。</summary>
+    internal int LoupeSelectionRefreshExecutionCount => _loupe.SelectionRefreshExecutionCount;
+
     /// <summary>内包する選択矩形コントロールを取得する。</summary>
     /// <value>選択矩形・ハンドル・暗転マスク・ラベルを描画するコントロール。</value>
     public MarqueeControl Marquee => _marquee;
@@ -604,7 +610,7 @@ public sealed class AreaSelectorControl : Panel
     /// 値の決定（設定の写しとモードから導出する項目の上書き）は <see cref="AreaSelectorChildValues"/>（本層）が<br/>
     /// 単一所有する（モードの解釈はコアが単一所有する）。<br/>
     /// ハイライト（ホストが与える実行時状態）は設定値に含まれないため、現在値を渡して引き継ぐ。<br/>
-    /// 適用後は選択矩形の再描画、ルーペの再配置・再生成を要求する（選択状態・ルーペ中心は維持される）。<br/>
+    /// 適用後は選択矩形の再描画、ルーペの再配置・再描画を要求する（選択状態・ルーペ中心は維持される）。<br/>
     /// ルーペの再生成は、選択矩形破線の色がルーペの設定（<c>LoupeOptions</c>）に含まれず、<br/>
     /// プロパティ通知では再生成されないため。
     /// </remarks>
@@ -626,19 +632,19 @@ public sealed class AreaSelectorControl : Panel
         UpdateLoupeVisibility();
 
         _marquee.InvalidateRender();
-        // 破線の表示可否はルーペのプロパティに現れないため、既存の Bitmap から破線を消す（または描く）ために再生成を要求する
+        // 破線の表示可否はルーペのプロパティに現れないため、既存の Bitmap から破線を消す（または描く）ために再描画を要求する
         _loupe.InvalidateRender();
     }
 
-    /// <summary>選択矩形の変更時に、ルーペ画像上の破線を描き直すために再生成を要求する（SelectionChanged）。</summary>
+    /// <summary>選択矩形の変更時に、ルーペ画像上の破線を描き直すために再描画をフレームへ集約する（SelectionChanged）。</summary>
     /// <param name="sender">イベント送信元（MarqueeControl）。</param>
     /// <param name="e">選択矩形イベント（Rect は対象座標）。</param>
     /// <remarks>
     /// 選択矩形の描画そのものは選択矩形コントロールがセッションから直接読んで行うため、本クラスでの同期は不要である。<br/>
-    /// 破線はルーペの Bitmap へ焼き込まれるため、選択矩形が変わるたびに再生成を要求する。
+    /// 破線はルーペの Bitmap へ焼き込まれるため、連続する選択変更はフレーム単位へ集約して再描画する。
     /// </remarks>
     private void OnSelectionChanged(object? sender, SelectionRectEventArgs e)
-        => _loupe.InvalidateRender();
+        => _loupe.RequestSelectionRefresh();
 
     /// <summary>描画完了時にホスト固有の付加情報（操作ラベル・情報ラベル）を描画する。</summary>
     /// <param name="sender">イベント送信元（選択矩形コントロール）。</param>

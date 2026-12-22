@@ -13,8 +13,8 @@ namespace EsUtil.Ui.WinForms.Interop.Imaging;
 /// true の場合は縦横比を保って中央へ収める（余白は描画しない）。<br/>
 /// <br/>
 /// <b>画素の複製を保持する理由</b>: GDI+ はコアの画素を直接描けないため、<see cref="Source"/> の設定時に<br/>
-/// 1 度だけ <see cref="EsBitmapDrawingInterop.ToDrawingBitmap"/> で複製し、破棄まで保持する<br/>
-/// （描画のたびに全面を複製すると、描画の費用が複製の費用に支配される）。<br/>
+/// <see cref="EsBitmapDrawingInterop.AcquireDrawingBitmap"/> のリースを取得し、同一ソースと共有する。<br/>
+/// 描画のたびに全面を複製しない。リースが不要になった時点で共有ビットマップを解放する。<br/>
 /// <br/>
 /// <b>透明の下地</b>: 本クラスは子コントロールを重ねられるよう、自身の描画の前に下地を塗らない<br/>
 /// （親の描画をそのまま残す。 画像の無い部分は親が見える）。
@@ -25,7 +25,7 @@ public class ImageView : Control
     private EsReadOnlyBitmap? _source;
 
     /// <summary>表示に使う GDI+ のビットマップ（<see cref="Source"/> の設定時に 1 度だけ作る）。</summary>
-    private Bitmap? _bitmap;
+    private DrawingBitmapLease? _bitmapLease;
 
     /// <summary>表示ビューを初期化する。</summary>
     /// <remarks>
@@ -44,8 +44,8 @@ public class ImageView : Control
     /// <summary>表示する画像を取得または設定する。</summary>
     /// <value>表示する画像。 null または破棄済みの場合は何も描画しない（下地のみ）。</value>
     /// <remarks>
-    /// 設定すると GDI+ のビットマップへ複製し直し、直前の複製を破棄する（同じインスタンスの再設定では複製しない）。<br/>
-    /// 画像の所有権はホストにある（本クラスは複製だけを所有し、引数の画像は破棄しない）。
+    /// 設定すると GDI+ のビットマップ共有リースを取得し直し、直前のリースを解放する（同じインスタンスの再設定では取得しない）。<br/>
+    /// 画像の所有権はホストにある（本コントロールはリースだけを保持し、引数の画像は破棄しない）。
     /// </remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public EsReadOnlyBitmap? Source
@@ -59,10 +59,10 @@ public class ImageView : Control
             }
 
             _source = value;
-            ReplaceBitmap(null);
+            ReplaceBitmapLease(null);
             if (value is { IsDisposed: false } source)
             {
-                _bitmap = EsBitmapDrawingInterop.ToDrawingBitmap(source);
+                _bitmapLease = EsBitmapDrawingInterop.AcquireDrawingBitmap(source);
             }
             Invalidate();
         }
@@ -84,7 +84,7 @@ public class ImageView : Control
     {
         ArgumentNullException.ThrowIfNull(pevent);
 
-        if (_bitmap is null)
+        if (_bitmapLease is null)
         {
             base.OnPaintBackground(pevent);
             return;
@@ -112,7 +112,11 @@ public class ImageView : Control
     /// 表示の描画手順を <see cref="OnPaint"/> から分離し、ウィンドウ（ハンドル）を生成せずに画素を検証できるようにする。
     /// </remarks>
     internal void RenderTo(Graphics graphics, Size targetSize)
-        => ImageRenderer.Render(graphics, targetSize, _bitmap, IsUniformDraw ? EsImageDrawMode.Uniform : EsImageDrawMode.Fill);
+        => ImageRenderer.Render(
+            graphics,
+            targetSize,
+            _bitmapLease?.Bitmap,
+            IsUniformDraw ? EsImageDrawMode.Uniform : EsImageDrawMode.Fill);
 
     /// <summary>保持している資源を解放する。</summary>
     /// <param name="disposing">マネージドの資源も解放する場合は true。</param>
@@ -121,19 +125,18 @@ public class ImageView : Control
     {
         if (disposing)
         {
-            _bitmap?.Dispose();
-            _bitmap = null;
+            ReplaceBitmapLease(null);
         }
 
         base.Dispose(disposing);
     }
 
     /// <summary>表示に使うビットマップを差し替える（直前の複製を破棄する）。</summary>
-    /// <param name="bitmap">新しいビットマップ。 null の場合は複製を破棄して描画しない。</param>
-    private void ReplaceBitmap(Bitmap? bitmap)
+    /// <param name="lease">新しいビットマップのリース。 null の場合はリースを解放して描画しない。</param>
+    private void ReplaceBitmapLease(DrawingBitmapLease? lease)
     {
-        var previous = _bitmap;
-        _bitmap = bitmap;
+        var previous = _bitmapLease;
+        _bitmapLease = lease;
         previous?.Dispose();
     }
 }

@@ -43,7 +43,7 @@ public sealed partial class AnnotationLayerControl
             graphics.ScaleTransform((float)scaling, (float)scaling);
 
             var (scale, offset) = ResolveImageTransform();
-            if (ShowImage && _image is { } image)
+            if (ShowImage && _imageLease?.Bitmap is { } image)
             {
                 graphics.DrawImage(
                     image,

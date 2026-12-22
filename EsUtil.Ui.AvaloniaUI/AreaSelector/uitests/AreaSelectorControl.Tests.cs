@@ -44,6 +44,37 @@ public class AreaSelectorControlTests
         Assert.Contains(control.Loupe, control.Children);
     }
 
+    [Fact]
+    internal void SelectionChanged_ルーペ再描画をフレームへ集約する()
+    {
+        var control = new AreaSelectorControl();
+
+        for (var i = 0; i < 100; i++)
+        {
+            control.SetSelection(new Rect(i, i, 100 + i, 100 + i));
+        }
+
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(100, control.LoupeSelectionRefreshRequestCount);
+        Assert.Equal(1, control.LoupeSelectionRefreshExecutionCount);
+    }
+
+    [Fact]
+    internal void SelectionChanged_ルーペが非表示になった保留要求を実行しない()
+    {
+        var control = new AreaSelectorControl();
+        control.Loupe.IsVisible = true;
+
+        control.SetSelection(new Rect(10, 10, 100, 100));
+        control.Loupe.IsVisible = false;
+
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(1, control.LoupeSelectionRefreshRequestCount);
+        Assert.Equal(0, control.LoupeSelectionRefreshExecutionCount);
+    }
+
     // ====================================================================
     // Mode（モード別の描画モード・可視性・全面暗転）
     // ====================================================================
