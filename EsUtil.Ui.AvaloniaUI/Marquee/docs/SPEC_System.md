@@ -361,4 +361,4 @@ sequenceDiagram
 | レベル | メソッド | 出力内容 |
 | --- | --- | --- |
 | `Error` | `MarqueeLogMessage.LogOperationError` | 公開操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm`）を委譲した際の例外（スタックトレース付きで再スローする） |
-| `Error` | `MarqueeLogMessage.LogUpdateError` | 描画の更新で発生した例外（スタックトレース付き。 そのフレームの描画を打ち切って継続する） |
+| `Warning` | `MarqueeLogMessage.LogUpdateError` | 描画の更新で発生した例外（スタックトレース付き。 そのフレームの描画を打ち切って継続する） |

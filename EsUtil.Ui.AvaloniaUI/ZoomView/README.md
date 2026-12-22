@@ -77,7 +77,8 @@ using EsUtil.Ui.AvaloniaUI.ZoomView;
 
 var zoomView = new ZoomViewControl
 {
-    Source = new EsBitmapAdapter(source) // コアの画像（EsReadOnlyBitmap）をアダプタで包む,
+    Source = sourceReadOnlyBitmap,
+    DisplaySource = displayImage, // 表示用の射影（省略可能）
     Logger = logger,
     LogPrefix = "[ZoomView]",
 };
@@ -107,7 +108,7 @@ zoomView.ZoomFit();     // Fit 表示へ戻す
 | 項目 | 内容 |
 | --- | --- |
 | 基底クラス | `Avalonia.Controls.Panel` |
-| 入力元の画像の型 | Avalonia の `IImage` |
+| 入力元の画像の型 | コアの `EsReadOnlyBitmap`（表示用の射影は省略可能な `IImage`） |
 | 描画 | Skia（`DrawingContext` と標準 `ScrollBar`） |
 | テーマ | テーマはフレームワークから読む（表示テーマの切替に自動で追随する） |
 | スクロールバー | Skia（`DrawingContext` と標準 `ScrollBar`） |
@@ -133,7 +134,7 @@ zoomView.ZoomFit();     // Fit 表示へ戻す
 
 - **画像の編集・保存**: 表示のみを行います。
 - **キーボード操作**: 用意していません（ホストが公開メソッドを呼びます）。
-- **画像の形式**: Avalonia の `IImage` を受け取ります（他の画像型はホストが変換します）。
+- **画像の形式**: コアの `EsReadOnlyBitmap` を `Source` へ渡します。 表示用の射影は `DisplaySource` に `IImage` を省略可能で渡せます。
 
 ## 11. サンプルアプリケーション
 

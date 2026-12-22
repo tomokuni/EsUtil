@@ -238,7 +238,7 @@ public sealed partial class MarqueeCore
             var previous = _coordPort;
             _coordPort = port;
             _session.SetPort(port);
-            _effects.RequestRedraw();
+            _effects.InvalidateRender();
             Logger.LogCoordTransformChanged(previous, port);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))

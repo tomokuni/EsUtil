@@ -49,8 +49,8 @@ public sealed class DebounceTimer : IDisposable
             _pending?.Cancel();
             _pending?.Dispose();
             _pending = new CancellationTokenSource();
-            var token = _pending.Token;
-            _ = RunAsync(token);
+            var pending = _pending;
+            _ = RunAsync(pending);
         }
     }
 
@@ -106,16 +106,39 @@ public sealed class DebounceTimer : IDisposable
     }
 
     /// <summary>遅延時間経過後に処理を実行します。</summary>
-    private async Task RunAsync(CancellationToken cancellationToken)
+    private async Task RunAsync(CancellationTokenSource pending)
     {
         try
         {
-            await Task.Delay(_delay, cancellationToken).ConfigureAwait(false);
-            await _action(cancellationToken).ConfigureAwait(false);
+            await Task.Delay(_delay, pending.Token).ConfigureAwait(false);
+
+            Task actionTask;
+            lock (_lock)
+            {
+                if (_disposed || !ReferenceEquals(_pending, pending) || pending.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                actionTask = _action(pending.Token);
+            }
+
+            await actionTask.ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
             // 後続の要求または Dispose により遅延実行がキャンセルされた場合は正常終了です。
+        }
+        finally
+        {
+            lock (_lock)
+            {
+                if (ReferenceEquals(_pending, pending))
+                {
+                    pending.Dispose();
+                    _pending = null;
+                }
+            }
         }
     }
 

@@ -267,6 +267,18 @@ public sealed class ColorSelectorControl : Grid
     /// </remarks>
     public event EventHandler? ColorApplied;
 
+    /// <summary>現在の有効な色を確定し、<see cref="ColorApplied"/> を発生させる。</summary>
+    /// <remarks>入力が無効な場合は何もしない。同じ色を選び直したときにも確定通知を発生させる。</remarks>
+    public void RequestApply()
+    {
+        if (HasValidationError)
+        {
+            return;
+        }
+
+        RaiseColorApplied();
+    }
+
     /// <summary>コントロールを生成する。</summary>
     /// <remarks>
     /// <b>入力欄は標準のコンボボックス + 文字入力</b>: コンボボックスが枠と展開ボタンを描き、

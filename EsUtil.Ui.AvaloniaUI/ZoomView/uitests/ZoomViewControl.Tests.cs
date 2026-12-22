@@ -1,5 +1,6 @@
 using Avalonia;
-using Avalonia.Media;
+using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Geometry;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using Xunit;
 
@@ -16,8 +17,8 @@ namespace EsUtil.Ui.AvaloniaUI.ZoomView.Tests;
 public class ZoomViewControlTests
 {
     /// <summary>テスト用の画像（指定サイズ・白の単色）を生成する。</summary>
-    private static EsBitmapAdapter CreateBitmap(int w, int h)
-        => EsBitmapExtensions.CreateAvaloniaImage(w, h, Colors.White);
+    private static EsReadOnlyBitmap CreateBitmap(int w, int h)
+        => EsReadOnlyBitmap.Create(w, h, System.Drawing.Color.White);
 
     /// <summary>テスト用の ZoomViewControl（画像を設定済み）を生成する。</summary>
     private static ZoomViewControl CreateView()
@@ -47,13 +48,14 @@ public class ZoomViewControlTests
     }
 
     [Fact]
-    internal void 画像がWriteableBitmapではなくIImageでもFit実効倍率が計算される()
+    internal void 表示用射影がIImageでもFit実効倍率が計算される()
     {
-        // Source が Bitmap でない IImage（EsBitmapAdapter。 WriteableBitmap を生成しない）でも、
-        // IImage.Size（DIP）から Fit 実効倍率を計算することを検証する。
+        using var source = EsReadOnlyBitmap.Create(1000, 500, System.Drawing.Color.White);
+        using var adapter = new EsBitmapAdapter(source);
         var view = new ZoomViewControl
         {
-            Source = EsBitmapExtensions.CreateAvaloniaImage(1000, 500, Colors.White)
+            Source = source,
+            DisplaySource = adapter
         };
         view.Measure(new Size(400, 200));
         view.Arrange(new Rect(0, 0, 400, 200));
@@ -172,7 +174,7 @@ public class ZoomViewControlTests
         view.ZoomPercent = 20;
 
         // 中央寄せ原点（ビューポート座標） = (400 − 200) / 2 = 100、(200 − 100) / 2 = 50
-        var rect = view.ImageRectViewport();
+        var rect = view.ResolveImageRectViewport();
         Assert.Equal(100.0, rect.X);
         Assert.Equal(50.0, rect.Y);
         Assert.Equal(200.0, rect.Width);
@@ -194,7 +196,7 @@ public class ZoomViewControlTests
         view.ZoomPercent = 20;
 
         // 左上寄せなら原点は (0, 0)
-        var rect = view.ImageRectViewport();
+        var rect = view.ResolveImageRectViewport();
         Assert.Equal(0.0, rect.X);
         Assert.Equal(0.0, rect.Y);
     }
@@ -215,7 +217,7 @@ public class ZoomViewControlTests
         view.ZoomPercent = 100;
 
         // 横方向はパン位置（オフセット 0 → x=0）が優先、縦方向のみ中央寄せ: y = (200 − 100) / 2 = 50
-        var rect = view.ImageRectViewport();
+        var rect = view.ResolveImageRectViewport();
         Assert.Equal(0.0, rect.X);
         Assert.Equal(50.0, rect.Y);
     }
@@ -237,12 +239,12 @@ public class ZoomViewControlTests
     internal void PanByWheel_縦の回転量で表示位置を移動する()
     {
         var view = CreatePannableView();
-        var before = view.ImageRectViewport();
+        var before = view.ResolveImageRectViewport();
 
         // 1 ノッチ = 48 DIP。 実効倍率 1.0 のため表示位置が 48 上へ移動する
-        view.PanByWheel(new Vector(0, 1), shift: false);
+        view.PanByWheel(new EsVector(0, 1), shift: false);
 
-        var after = view.ImageRectViewport();
+        var after = view.ResolveImageRectViewport();
         Assert.Equal(before.Y - 48.0, after.Y);
         Assert.Equal(before.X, after.X);
     }
@@ -252,12 +254,12 @@ public class ZoomViewControlTests
     {
         var view = CreatePannableView();
         view.ZoomPercent = 200;
-        var before = view.ImageRectViewport();
+        var before = view.ResolveImageRectViewport();
 
         // 実効倍率 2.0 のため 48 DIP ÷ 2 = 24 コンテンツ座標＝画面では 48 DIP 上へ移動する（画面上の移動量は一定）
-        view.PanByWheel(new Vector(0, 1), shift: false);
+        view.PanByWheel(new EsVector(0, 1), shift: false);
 
-        var after = view.ImageRectViewport();
+        var after = view.ResolveImageRectViewport();
         Assert.Equal(before.Y - 48.0, after.Y);
     }
 
@@ -265,11 +267,11 @@ public class ZoomViewControlTests
     internal void PanByWheel_Shift併用は横へ移動する()
     {
         var view = CreatePannableView();
-        var before = view.ImageRectViewport();
+        var before = view.ResolveImageRectViewport();
 
-        view.PanByWheel(new Vector(0, 1), shift: true);
+        view.PanByWheel(new EsVector(0, 1), shift: true);
 
-        var after = view.ImageRectViewport();
+        var after = view.ResolveImageRectViewport();
         Assert.Equal(before.X - 48.0, after.X);
         Assert.Equal(before.Y, after.Y);
     }
@@ -278,12 +280,12 @@ public class ZoomViewControlTests
     internal void PanByWheel_Shiftなしの横回転も横へ移動する()
     {
         var view = CreatePannableView();
-        var before = view.ImageRectViewport();
+        var before = view.ResolveImageRectViewport();
 
         // 横 2 ノッチ = 96 DIP
-        view.PanByWheel(new Vector(2, 0), shift: false);
+        view.PanByWheel(new EsVector(2, 0), shift: false);
 
-        var after = view.ImageRectViewport();
+        var after = view.ResolveImageRectViewport();
         Assert.Equal(before.X - 96.0, after.X);
         Assert.Equal(before.Y, after.Y);
     }
@@ -314,12 +316,12 @@ public class ZoomViewControlTests
     internal void ZoomByWheel_指定した位置をズーム中心にする()
     {
         var view = CreatePannableView();
-        var before = view.ImageRectViewport();
+        var before = view.ResolveImageRectViewport();
 
         // ビューポート座標 (0, 0) をズーム中心にする（左下を中心に拡大するため原点が左上へ寄る）
-        view.ZoomByWheel(zoomIn: true, new Point(0, 0));
+        view.ZoomByWheel(zoomIn: true, new EsPoint(0, 0));
 
-        var after = view.ImageRectViewport();
+        var after = view.ResolveImageRectViewport();
         Assert.Equal(110, view.ZoomPercent);
         // 中心 (0, 0) の対象座標が不変であることを、位置の移動量で検証する
         Assert.Equal(0.0, after.X);
@@ -330,12 +332,12 @@ public class ZoomViewControlTests
     internal void ZoomByWheel_位置を省略するとビューポート中心をズーム中心にする()
     {
         var view = CreatePannableView();
-        var before = view.ImageRectViewport();
+        var before = view.ResolveImageRectViewport();
 
         view.ZoomByWheel(zoomIn: true);
 
         // ビューポート中心 (200, 100) の対象座標が不変に保たれる
-        var after = view.ImageRectViewport();
+        var after = view.ResolveImageRectViewport();
         Assert.Equal(110, view.ZoomPercent);
         Assert.Equal(before.X - 20.0, after.X, 6);
         Assert.Equal(before.Y - 10.0, after.Y, 6);

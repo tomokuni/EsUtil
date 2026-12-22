@@ -752,6 +752,35 @@ public class ColorSelectorControlTests
         Assert.False(swatch.IsVisible);
     }
 
+    /// <summary>有効な色をプログラムから確定すると適用通知を発火することを検証する。</summary>
+    [Fact]
+    internal void RequestApply_有効な色を確定すると適用通知が来る()
+    {
+        var control = CreateControl();
+        control.SelectedColor = "Red";
+        var applied = 0;
+        control.ColorApplied += (_, _) => applied++;
+
+        control.RequestApply();
+        control.RequestApply();
+
+        Assert.Equal(2, applied);
+    }
+
+    /// <summary>無効な色をプログラムから確定しても適用通知が来ないことを検証する。</summary>
+    [Fact]
+    internal void RequestApply_無効な色では適用通知が来ない()
+    {
+        var control = CreateControl();
+        var applied = 0;
+        control.ColorApplied += (_, _) => applied++;
+
+        control.SelectedColor = "NotAColor";
+        control.RequestApply();
+
+        Assert.Equal(0, applied);
+    }
+
     /// <summary>一覧で同じ色を選び直しても <see cref="ColorSelectorControl.ColorApplied"/> が発生することを検証する。</summary>
     /// <remarks>
     /// 文字単位で色が混ざった範囲を一律にそろえる用途では、値の変更（同じ値では通知されない）だけでは足りない。

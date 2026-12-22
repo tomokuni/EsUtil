@@ -82,7 +82,8 @@ var view = new CropViewControl
     Logger = logger,
     LogPrefix = "[CropView]",
 };
-view.Source = new EsBitmapAdapter(source);
+view.Source = sourceReadOnlyBitmap;
+view.DisplaySource = displayImage; // 表示用の射影（省略可能）
 view.ConfirmRequested += (_, e) =>
 {
     // e.SelectionSourceRect
@@ -107,7 +108,7 @@ view.ZoomFit();
 | 項目 | 内容 |
 | --- | --- |
 | 基底クラス | `Avalonia.Controls.Panel` |
-| 画像の型（`Source`） | Avalonia の `IImage`（`EsBitmapAdapter` を設定するとコア画像をルーペへ自動設定） |
+| 画像の型（`Source`） | コアの `EsReadOnlyBitmap`（表示用の射影は省略可能な `IImage`） |
 | 座標型 | `Avalonia.Rect` / `Avalonia.Point` |
 | 描画 | Skia（`DrawingContext`） |
 

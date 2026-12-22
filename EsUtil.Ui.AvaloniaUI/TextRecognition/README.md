@@ -133,8 +133,8 @@ control.Plan = presenter.ResolveDrawPlan();
 | レベル | 記録する内容 |
 | --- | --- |
 | Error | 文字認識に失敗した |
-| Warning | 言語が無い（利用できない理由を含む）・結果が得られない・エンジンで認識できない・結果を読み込めない・結果を保存できない・選択文字をコピーできない |
-| Information | エンジンを利用できない・結果を読み込んだ・結果を保存した |
+| Warning | 言語が無い（利用できない理由を含む）・エンジンを利用できない・結果が得られない・エンジンで認識できない・結果を読み込めない・結果を保存できない・選択文字をコピーできない |
+| Information | 結果を読み込んだ・結果を保存した |
 | Debug | 認識した・認識用の画像を準備した・エンジンを飛ばした・結果に文字が無い |
 
 接頭辞は `LogPrefix` で設定します。 ログ基盤（出力先・レベルの制御）はホストが所有します。 定義はコア（`EsUtil.Feature.TextRecognition.Core` の `TextRecognitionLogMessage`）と本 UI 層（`EsUtil.Ui.AvaloniaUI.TextRecognition` の `TextRecognitionLogMessage`。 選択文字のコピー失敗のみ）が持ちます。

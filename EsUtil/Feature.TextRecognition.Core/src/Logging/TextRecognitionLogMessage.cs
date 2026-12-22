@@ -137,12 +137,12 @@ internal static partial class TextRecognitionLogMessage
         => logger.LogEngineSkippedCore(Prefix, engineId);
 
     /// <summary>エンジンを利用できないことを記録する（生成メソッド。 初回の判定時だけ出す）。</summary>
-    /// <remarks>LogLevel: Information<br/>出力書式: <c>[TextRecognition] エンジンを利用できません: エンジン=… 理由=…</c></remarks>
+    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[TextRecognition] エンジンを利用できません: エンジン=… 理由=…</c></remarks>
     /// <param name="logger">ロガー。</param>
     /// <param name="prefix">接頭辞。</param>
     /// <param name="engineId">利用できないエンジンの識別子。</param>
     /// <param name="reason">利用できない理由。</param>
-    [LoggerMessage(LogLevel.Information, "{Prefix:l} エンジンを利用できません: エンジン={EngineId:l} 理由={Reason:l}")]
+    [LoggerMessage(LogLevel.Warning, "{Prefix:l} エンジンを利用できません: エンジン={EngineId:l} 理由={Reason:l}")]
     private static partial void LogEngineUnavailableCore(
         this ILogger logger, string prefix, string engineId, string reason);
 
@@ -154,7 +154,7 @@ internal static partial class TextRecognitionLogMessage
     /// <remarks>ログのレベルが無効で記録しなかった場合に呼び出し側が「記録済み」にしないよう、記録の成否を返す。</remarks>
     internal static bool TryLogEngineUnavailable(this ILogger logger, string engineId, string reason)
     {
-        if (!logger.IsEnabled(LogLevel.Information))
+        if (!logger.IsEnabled(LogLevel.Warning))
         {
             return false;
         }

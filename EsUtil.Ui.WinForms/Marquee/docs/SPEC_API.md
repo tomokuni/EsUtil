@@ -190,7 +190,7 @@
 | `DefaultPrefix` | 接頭辞の既定値（`[Marquee]`）。 |
 | `Prefix` | 適用する接頭辞（`MarqueeControl.LogPrefix` が設定する）。 |
 | `LogOperationError(ILogger, Exception, string)` | 公開操作の例外を `Error` として記録する（出力書式は `[Marquee] {Operation} で例外が発生`）。 |
-| `LogUpdateError(ILogger, Exception)` | 描画の例外を `Error` として記録する（出力書式は `[Marquee] 描画の更新で例外が発生`）。 |
+| `LogUpdateError(ILogger, Exception)` | 描画の例外を `Warning` として記録する（出力書式は `[Marquee] 描画の更新で例外が発生`）。 |
 
 ### 6.3 描画に使うスケーリング係数の解決（コア）
 

@@ -56,7 +56,7 @@ public class MarqueeLogMessageTests
         Assert.Equal("[Marquee] ClearSelection で例外が発生", Assert.Single(logger.Messages));
     }
 
-    /// <summary>描画の例外を Error として書式どおりに記録することを検証する。</summary>
+    /// <summary>描画の例外を Warning として書式どおりに記録することを検証する。</summary>
     [Fact]
     internal void LogUpdateError_描画の例外を記録する()
     {
@@ -75,7 +75,7 @@ public class MarqueeLogMessageTests
             MarqueeLogMessage.Prefix = original;
         }
 
-        Assert.Equal(LogLevel.Error, Assert.Single(logger.Levels));
+        Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
         Assert.Equal("[Test] 描画の更新で例外が発生", Assert.Single(logger.Messages));
         Assert.Same(exception, Assert.Single(logger.Exceptions));
     }

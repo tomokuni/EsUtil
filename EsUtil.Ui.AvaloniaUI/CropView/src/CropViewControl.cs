@@ -11,11 +11,10 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using EsUtil.Ui.AvaloniaUI.Loupe;
-using EsUtil.Ui.AvaloniaUI.Marquee;
 using EsUtil.Ui.AvaloniaUI.ZoomView;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using AreaSelectorControl = EsUtil.Ui.AvaloniaUI.AreaSelector.AreaSelectorControl;
+using EsUtil.Ui.AvaloniaUI.AreaSelector;
 using CoreLogMessage = EsUtil.Feature.CropView.Logging.CropViewLogMessage;
 using UiLogMessage = EsUtil.Ui.AvaloniaUI.CropView.Logging.CropViewLogMessage;
 
@@ -73,8 +72,8 @@ public sealed class CropViewControl : Panel
     public CropViewControl()
     {
         _coordTransform = new CoordTransform(
-            dip => _zoomView.ClientToDisplayedSource(dip.ToAvaloniaPoint()).ToEsPoint(),
-            source => _zoomView.DisplayedSourceToClient(source.ToAvaloniaPoint()).ToEsPoint(),
+            dip => _zoomView.ClientToDisplayedSource(dip),
+            source => _zoomView.DisplayedSourceToClient(source),
             () => _sourceSize.Width > 0 && _sourceSize.Height > 0 ? _sourceSize : null);
 
         Children.Add(_zoomView);
@@ -146,37 +145,6 @@ public sealed class CropViewControl : Panel
     /// <summary>内包する領域選択コントロールをテストと構成部品へ限定して参照する。</summary>
     internal AreaSelectorControl AreaSelector => _areaSelector;
 
-    /// <summary>内包する選択矩形コントロールをテストへ限定して参照する。</summary>
-    internal MarqueeControl Marquee => _areaSelector.Marquee;
-
-    /// <summary>内包するルーペコントロールをテストへ限定して参照する。</summary>
-    internal LoupeControl Loupe => _areaSelector.Loupe;
-
-    /// <summary>ズームビューへ構成処理を適用する。</summary>
-    /// <param name="apply">ズームビューへ適用する処理。</param>
-    public void UseZoomView(Action<ZoomViewControl> apply)
-    {
-        ArgumentNullException.ThrowIfNull(apply);
-        apply(_zoomView);
-    }
-
-    /// <summary>領域選択コントロールを再描画対象として通知する。</summary>
-    public void NotifyAreaSelectorViewportChanged() => _areaSelector.NotifyViewportChanged();
-
-    /// <summary>領域選択コントロールへ付加ラベルのプロバイダを一括適用する。</summary>
-    public void ApplyAreaSelectorLabelProviders(
-        Func<string?>? sizeLabelOverrideProvider,
-        Func<EsRect, double>? sizeLabelDisplayScalingProvider,
-        Func<string?>? operationTextProvider,
-        Func<string?>? infoTextProvider)
-    {
-        _areaSelector.SizeLabelOverrideProvider = sizeLabelOverrideProvider;
-        _areaSelector.SizeLabelDisplayScalingProvider = sizeLabelDisplayScalingProvider;
-        _areaSelector.OperationTextProvider = operationTextProvider;
-        _areaSelector.InfoTextProvider = infoTextProvider;
-    }
-
-
     // ====================================================================
     // 公開 API: 選択状態・操作
     // ====================================================================
@@ -187,7 +155,7 @@ public sealed class CropViewControl : Panel
 
     /// <summary>現在の選択矩形（対象座標）を取得する。</summary>
     /// <value>選択矩形。 未選択時は 0x0 の空矩形。</value>
-    public Rect SelectionSourceRect => _areaSelector.SelectionSourceRect;
+    public EsRect SelectionSourceRect => _areaSelector.SelectionSourceRect;
 
     /// <summary>Enter キーまたは <see cref="RequestConfirm"/> による確定要求イベント。</summary>
     public event EventHandler<SelectionConfirmedEventArgs>? ConfirmRequested;
@@ -211,7 +179,7 @@ public sealed class CropViewControl : Panel
     /// <summary>選択矩形をプログラム的に設定する。</summary>
     /// <param name="rect">選択矩形（対象座標）。</param>
     /// <remarks>成立しない寸法（幅または高さが 0 以下）は選択解除として扱う。</remarks>
-    public void SetSelection(Rect rect) => _areaSelector.SetSelection(rect);
+    public void SetSelection(EsRect rect) => _areaSelector.SetSelection(rect);
 
     /// <summary>選択状態をクリアする。</summary>
     public void ClearSelection() => _areaSelector.ClearSelection();
@@ -220,7 +188,7 @@ public sealed class CropViewControl : Panel
     public void FocusMarquee() => _areaSelector.FocusMarquee();
 
     /// <summary>選択オーバーレイ（暗転マスク・選択矩形）の再描画を要求する。</summary>
-    public void RequestRedraw() => _areaSelector.RequestRedraw();
+    public void InvalidateRender() => _areaSelector.InvalidateRender();
 
     // ====================================================================
     // 公開 API: ルーペ
@@ -229,7 +197,7 @@ public sealed class CropViewControl : Panel
     /// <summary>ルーペの中心位置（対象座標）を設定して表示を開始する。</summary>
     /// <param name="sourcePos">ルーペ中心（対象座標）。</param>
     /// <remarks>拡大元画像が未設定の間は表示しない（<see cref="SetLoupeSource"/> の後に呼び出す）。</remarks>
-    public void SetLoupePosition(Point sourcePos) => _areaSelector.SetLoupePosition(sourcePos);
+    public void SetLoupePosition(EsPoint sourcePos) => _areaSelector.SetLoupePosition(sourcePos);
 
     /// <summary>ルーペの拡大元画像と表示用の射影を設定する。</summary>
     /// <param name="source">拡大元のコア画像。 null で解除する。</param>
@@ -242,16 +210,16 @@ public sealed class CropViewControl : Panel
     public void ClearLoupe() => _areaSelector.ClearLoupe();
 
     /// <summary>ルーペ中心（対象座標）。 未設定時は null。</summary>
-    public Point? LoupeCenterPoint => _areaSelector.LoupeCenterPoint;
+    public EsPoint? LoupeCenterPoint => _areaSelector.LoupeCenterPoint;
 
     /// <summary>ルーペの拡大元画像を取得する。</summary>
-    public EsReadOnlyBitmap? LoupeSource => _areaSelector.Loupe.Source;
+    public EsReadOnlyBitmap? LoupeSource => _areaSelector.LoupeSource;
 
     /// <summary>ルーペの表示用射影を取得する。</summary>
-    public IImage? LoupeDisplaySource => _areaSelector.Loupe.DisplaySource;
+    public IImage? LoupeDisplaySource => _areaSelector.LoupeDisplaySource;
 
     /// <summary>ルーペを表示中かどうかを取得する。</summary>
-    public bool IsLoupeVisible => _areaSelector.Loupe.IsVisible;
+    public bool IsLoupeVisible => _areaSelector.IsLoupeVisible;
 
     // ====================================================================
     // 公開 API: 画像・ズームビュー
@@ -264,15 +232,21 @@ public sealed class CropViewControl : Panel
     /// それ以外の画像はルーペの拡大元を <see cref="SetLoupeSource"/> で設定する。<br/>
     /// null を設定すると選択を解除し、ルーペの拡大元も解除する。
     /// </remarks>
-    public IImage? Source
+    public EsReadOnlyBitmap? Source
     {
         get => _zoomView.Source;
         set
         {
             _zoomView.Source = value;
-            var loupeSource = value is EsBitmapAdapter adapter ? adapter.GetEsBitmap() : null;
-            var sourceSize = value is { } image ? image.Size.ToEsSize() : default;
-            var change = _session.SetSource(loupeSource, sourceSize, value is not null);
+            if (value is null || value.IsDisposed)
+            {
+                _zoomView.DisplaySource = null;
+            }
+
+            var source = value is null || value.IsDisposed ? null : value;
+            var sourceSize = source?.Size.ToEsSize() ?? default;
+            var change = _session.SetSource(source, sourceSize, source is not null);
+
             _sourceSize = change.SourceSize;
 
             if (!change.IsChanged)
@@ -284,7 +258,7 @@ public sealed class CropViewControl : Panel
             {
                 _areaSelector.ClearSelection();
                 _areaSelector.ClearLoupe();
-                _areaSelector.RequestRedraw();
+                _areaSelector.InvalidateRender();
                 return;
             }
 
@@ -292,12 +266,30 @@ public sealed class CropViewControl : Panel
             {
                 _areaSelector.ClearLoupe();
             }
-            else if (change.LoupeSource is { } source)
+            else if (change.LoupeSource is { } loupeSource)
             {
-                _areaSelector.SetLoupeSource(source, value);
+                _areaSelector.SetLoupeSource(loupeSource, DisplaySource);
             }
 
-            _areaSelector.RequestRedraw();
+            _areaSelector.InvalidateRender();
+        }
+    }
+
+    /// <summary>表示用の射影を取得または設定する（省略可能）。</summary>
+    /// <value>拡大元と寸法が一致するときだけ使われる表示用の射影。</value>
+    /// <remarks>
+    /// ルーペの拡大元は <see cref="Source"/> が保持するコア画像であり、本プロパティは表示の射影だけを置き換える。
+    /// </remarks>
+    public IImage? DisplaySource
+    {
+        get => _zoomView.DisplaySource;
+        set
+        {
+            _zoomView.DisplaySource = value;
+            if (LoupeSource is { } loupeSource)
+            {
+                _areaSelector.SetLoupeSource(loupeSource, value);
+            }
         }
     }
 
@@ -343,40 +335,36 @@ public sealed class CropViewControl : Panel
 
     /// <summary>重ねた要素から転送されたドラッグのパンを開始する。</summary>
     /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
-    public void BeginPan(Point position) => _zoomView.BeginPan(position);
+    public void BeginPan(EsPoint position) => _zoomView.BeginPan(position);
 
     /// <summary>重ねた要素から転送されたドラッグ中のポインタ位置を反映する。</summary>
     /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
-    public void PanTo(Point position) => _zoomView.PanTo(position);
+    public void PanTo(EsPoint position) => _zoomView.PanTo(position);
 
     /// <summary>重ねた要素から転送されたドラッグのパンを終了する。</summary>
     public void EndPan() => _zoomView.EndPan();
 
-    /// <summary>ホストが受けたホイール操作をズームビューへ転送する。</summary>
-    public void ForwardWheel(Vector delta, bool shift, bool zoomIn, Point position)
-        => _zoomView.ForwardWheel(delta, shift, zoomIn, position);
-
     /// <summary>ホイールの回転量をズームビューへパン操作として転送する。</summary>
-    public void PanByWheel(Vector delta, bool shift) => _zoomView.PanByWheel(delta, shift);
+    public void PanByWheel(EsVector delta, bool shift) => _zoomView.PanByWheel(delta, shift);
 
     /// <summary>ホイール操作によるズームをズームビューへ適用する。</summary>
-    public void ZoomByWheel(bool zoomIn, Point? pointerPosition = null)
+    public void ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)
         => _zoomView.ZoomByWheel(zoomIn, pointerPosition);
 
     /// <summary>画像の表示矩形（ビューポート座標・DIP）を取得する。</summary>
-    public Rect ImageRectViewport() => _zoomView.ImageRectViewport();
+    public EsRect ResolveImageRectViewport() => _zoomView.ResolveImageRectViewport();
 
     /// <summary>ビューポート座標をコンテンツ座標（対象座標）へ変換する。</summary>
     /// <param name="clientPos">ビューポート座標（DIP）。</param>
     /// <returns>コンテンツ座標（対象座標）。</returns>
     /// <remarks>内包するズームビューの表示変換（Fit 中央寄せを含む）へ委譲する。</remarks>
-    public Point ClientToSource(Point clientPos) => _zoomView.ClientToDisplayedSource(clientPos);
+    public EsPoint ClientToSource(EsPoint clientPos) => _zoomView.ClientToDisplayedSource(clientPos);
 
     /// <summary>コンテンツ座標（対象座標）をビューポート座標へ変換する。</summary>
     /// <param name="sourcePos">コンテンツ座標（対象座標）。</param>
     /// <returns>ビューポート座標（DIP）。</returns>
     /// <remarks>内包するズームビューの表示変換（Fit 中央寄せを含む）へ委譲する。</remarks>
-    public Point SourceToClient(Point sourcePos) => _zoomView.DisplayedSourceToClient(sourcePos);
+    public EsPoint SourceToClient(EsPoint sourcePos) => _zoomView.DisplayedSourceToClient(sourcePos);
 
     /// <summary>ズーム率が変更されたときに発火する。</summary>
     /// <remarks><see cref="ZoomViewControl.ZoomChanged"/> を中継する。</remarks>
@@ -523,15 +511,18 @@ public sealed class CropViewControl : Panel
         }
         else
         {
-            _zoomView.PanByWheel(new EsVector(e.Delta.X, e.Delta.Y).ToAvaloniaVector(), intent.ScrollHorizontal);
+            _zoomView.PanByWheel(new EsVector(e.Delta.X, e.Delta.Y), intent.ScrollHorizontal);
         }
 
         e.Handled = true;
     }
 
     /// <summary>領域選択コントロールのローカル座標をズームビューのローカル座標へ変換する。</summary>
-    private Point ToViewportPosition(EsPoint areaPosition)
-        => _areaSelector.TranslatePoint(areaPosition.ToAvaloniaPoint(), _zoomView) ?? areaPosition.ToAvaloniaPoint();
+    private EsPoint ToViewportPosition(EsPoint areaPosition)
+    {
+        var translated = _areaSelector.TranslatePoint(areaPosition.ToAvaloniaPoint(), _zoomView);
+        return translated?.ToEsPoint() ?? areaPosition;
+    }
 
     /// <summary>ズームビューのビューポート変化へ追従する。</summary>
     private void OnZoomViewportChanged(object? sender, EventArgs e)
@@ -541,7 +532,7 @@ public sealed class CropViewControl : Panel
     }
 
     /// <summary>確定要求イベントを発火する。</summary>
-    private void RaiseConfirmRequested(Rect rect)
+    private void RaiseConfirmRequested(EsRect rect)
     {
         if (ConfirmRequested is { } handler)
         {
@@ -559,7 +550,7 @@ public sealed class CropViewControl : Panel
     }
 
     /// <summary>ルーペ中心更新イベントを発火する。</summary>
-    private void RaiseLoupePositionMoved(Point position)
+    private void RaiseLoupePositionMoved(EsPoint position)
     {
         if (LoupePositionMoved is { } handler)
         {

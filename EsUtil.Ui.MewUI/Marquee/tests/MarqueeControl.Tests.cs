@@ -635,7 +635,7 @@ public class MarqueeControlTests
         public void RequestFocus() { }
 
         /// <inheritdoc/>
-        public void RequestRedraw() { }
+        public void InvalidateRender() { }
 
         /// <inheritdoc/>
         public void SetCursorShape(MarqueeCursorKind kind) { }

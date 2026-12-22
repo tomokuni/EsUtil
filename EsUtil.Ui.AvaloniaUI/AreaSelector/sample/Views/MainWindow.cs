@@ -1,5 +1,4 @@
 using System.Globalization;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -103,7 +102,7 @@ public sealed class MainWindow : Window
             Children =
             {
                 SampleSettings.Buttons(
-                    ("選択矩形を設定（SetSelection）", () => _overlay.SetSelection(new Rect(100, 100, 300, 200))),
+                    ("選択矩形を設定（SetSelection）", () => _overlay.SetSelection(new EsRect(100, 100, 300, 200))),
                     ("選択をクリア（ClearSelection）", () => _overlay.ClearSelection()),
                     ("確定を要求（RequestConfirm）", () => _overlay.RequestConfirm()),
                     ("キャンセルを要求（RequestCancel）", () => _overlay.RequestCancel()),

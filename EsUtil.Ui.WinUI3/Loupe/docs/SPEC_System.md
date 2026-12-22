@@ -261,7 +261,7 @@ sequenceDiagram
 | Trace | `[Loupe] ジオメトリ: 表示={幅}x{高} (DIP) / 画素={一辺} / 倍率={倍率}` | 本プロジェクトの `LoupeLogMessage`（割り当てと面の対応。 DPI の解釈がずれたときの特定用） |
 | Information | `[Loupe] 設定: {名前} {前} → {後}` | コア（設定値・環境値・拡大中心）と提示層（外観） |
 | Warning | `[Loupe] 文字の実寸を測れませんでした: 文字数={数} 近似値を使います` | 本プロジェクトの `LoupeLogMessage`（テキストエンジンを使えない環境を検出した最初の 1 回だけ） |
-| Error | `[Loupe] 描画の更新で例外が発生` | 本プロジェクトの `LoupeLogMessage`（描画の例外） |
+| Warning | `[Loupe] 描画の更新で例外が発生` | 本プロジェクトの `LoupeLogMessage`（例外スタック付き。 描画の例外。 アプリは継続する） |
 | Error | `[Loupe] {操作} で例外が発生` | 本プロジェクトの `LoupeLogMessage`（公開 API の例外） |
 
 接頭辞は `LogPrefix` が本 UI 層・コア・提示層のログに適用し、全層のログが同じ接頭辞になります。 出力先とレベルの制御はホスト（利用側のアプリ）が所有します。

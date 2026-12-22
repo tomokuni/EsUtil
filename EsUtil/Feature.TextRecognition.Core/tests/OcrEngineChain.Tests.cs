@@ -90,7 +90,7 @@ public sealed class OcrEngineChainTests
 
         Assert.NotNull(result);
         Assert.Contains(lines, line =>
-            line.StartsWith("[Information]", StringComparison.Ordinal)
+            line.StartsWith("[Warning]", StringComparison.Ordinal)
             && line.Contains("rapidocr", StringComparison.Ordinal));
         Assert.Contains(lines, line =>
             line.StartsWith("[Debug]", StringComparison.Ordinal)
@@ -190,7 +190,7 @@ public sealed class OcrEngineChainTests
         Assert.Equal(0.6, chain.PreferredSharpenAmount);
     }
 
-    /// <summary>利用できないエンジンを Information で 1 回だけ記録し、理由とともに次のエンジンへ進むことを確認する。</summary>
+    /// <summary>利用できないエンジンを Warning で 1 回だけ記録し、理由とともに次のエンジンへ進むことを確認する。</summary>
     /// <remarks>
     /// <b>毎回は出さない</b>（認識のたびに記録すると、使えないエンジンがある環境でログが埋まる）。 測り直したときは
     /// 状態が変わり得るため、記録し直す。
@@ -212,16 +212,16 @@ public sealed class OcrEngineChainTests
         await chain.RecognizeAsync(
             image, new TextRecognitionLanguage("ja", "日本語"), TestContext.Current.CancellationToken);
 
-        var information = sink.Where(line => line.StartsWith("[Information]", StringComparison.Ordinal)).ToArray();
-        Assert.Single(information);
-        Assert.Contains("rapidocr", information[0], StringComparison.Ordinal);
-        Assert.Contains("必要なファイルがありません", information[0], StringComparison.Ordinal);
+        var warnings = sink.Where(line => line.StartsWith("[Warning]", StringComparison.Ordinal)).ToArray();
+        Assert.Single(warnings);
+        Assert.Contains("rapidocr", warnings[0], StringComparison.Ordinal);
+        Assert.Contains("必要なファイルがありません", warnings[0], StringComparison.Ordinal);
 
         _ = chain.RefreshAvailability();
         await chain.RecognizeAsync(
             image, new TextRecognitionLanguage("ja", "日本語"), TestContext.Current.CancellationToken);
 
-        Assert.Equal(2, sink.Count(line => line.StartsWith("[Information]", StringComparison.Ordinal)));
+        Assert.Equal(2, sink.Count(line => line.StartsWith("[Warning]", StringComparison.Ordinal)));
     }
 
     /// <summary>ログのレベルが無効な間に記録しなかったエンジンは、レベルを上げた後に理由を記録する。</summary>
@@ -229,7 +229,7 @@ public sealed class OcrEngineChainTests
     internal async Task Reports_unavailable_engine_after_level_raised()
     {
         var sink = new List<string>();
-        var logger = new CaptureLogger(sink) { MinimumLevel = LogLevel.Warning };
+        var logger = new CaptureLogger(sink) { MinimumLevel = LogLevel.Error };
         var chain = new OcrEngineChain(
         [
             new FakeEngine("rapidocr", available: false, unavailableReason: "必要なファイルがありません"),
@@ -243,19 +243,19 @@ public sealed class OcrEngineChainTests
 
         Assert.DoesNotContain(sink, line => line.Contains("rapidocr", StringComparison.Ordinal));
 
-        logger.MinimumLevel = LogLevel.Information;
+        logger.MinimumLevel = LogLevel.Warning;
         await chain.RecognizeAsync(
             image, new TextRecognitionLanguage("ja", "日本語"), TestContext.Current.CancellationToken);
 
-        var information = Assert.Single(
-            sink, line => line.StartsWith("[Information]", StringComparison.Ordinal));
-        Assert.Contains("rapidocr", information, StringComparison.Ordinal);
-        Assert.Contains("必要なファイルがありません", information, StringComparison.Ordinal);
+        var warning = Assert.Single(
+            sink, line => line.StartsWith("[Warning]", StringComparison.Ordinal));
+        Assert.Contains("rapidocr", warning, StringComparison.Ordinal);
+        Assert.Contains("必要なファイルがありません", warning, StringComparison.Ordinal);
 
         await chain.RecognizeAsync(
             image, new TextRecognitionLanguage("ja", "日本語"), TestContext.Current.CancellationToken);
 
-        Assert.Single(sink, line => line.StartsWith("[Information]", StringComparison.Ordinal));
+        Assert.Single(sink, line => line.StartsWith("[Warning]", StringComparison.Ordinal));
     }
 
     /// <summary>エンジンが 1 つも無い場合は作れないことを確認する。</summary>

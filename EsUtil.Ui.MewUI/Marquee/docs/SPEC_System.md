@@ -152,7 +152,7 @@ classDiagram
     }
     class IMarqueeEffects {
         <<EsUtil.Feature.Marquee.Core / UI が実装>>
-        +RequestFocus() / RequestRedraw()
+        +RequestFocus() / InvalidateRender()
         +SetCursorShape(kind) / SetPointerCapture(capture)
         +ToScreenPoint(sourcePoint) EsPointInt
     }

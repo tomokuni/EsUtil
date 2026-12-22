@@ -20,7 +20,7 @@ public class MarqueeEffectsBaseTests
 
         // 例外を投げず、画面座標の変換は既定値を返す
         effects.RequestFocus();
-        effects.RequestRedraw();
+        effects.InvalidateRender();
         effects.SetCursorShape(MarqueeCursorKind.DiagonalNWSE);
         effects.SetPointerCapture(false);
         Assert.Equal(default, effects.ToScreenPoint(new EsPoint(10, 20)));
@@ -61,6 +61,6 @@ public class MarqueeEffectsBaseTests
     private sealed class RedrawOnly(Action requestRedraw) : MarqueeEffectsBase
     {
         /// <summary>再描画を要求する。</summary>
-        public override void RequestRedraw() => requestRedraw();
+        public override void InvalidateRender() => requestRedraw();
     }
 }

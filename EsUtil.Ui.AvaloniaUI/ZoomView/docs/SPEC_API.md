@@ -26,7 +26,8 @@ EsUtil.Ui.AvaloniaUI.ZoomView の公開 API です。
 ## 2. 前提条件
 
 - **座標系**: 入力座標と表示矩形はコントロールのローカル DIP です。 画像内座標は元画像ピクセルで、`ClientToDisplayedSource` / `DisplayedSourceToClient` で相互変換します。
-- **画像**: `Source` には `Avalonia.Media.IImage?` を渡します。 設定すると Fit 表示へリセットします。
+- **拡大元画像**: `Source` にはコアの読み取り専用画像 `EsReadOnlyBitmap?` を渡します。
+- **表示用の射影**: `DisplaySource` には `Avalonia.Media.IImage?` を省略可能で渡します。 拡大元と寸法が一致するときだけ使われます。 未指定のときは拡大元から表示用の射影を作ります。
 - **ズーム率**: パーセント（100 = 等倍）。 `ZoomPercent` の setter は 0 より大きい値だけを受け付け、`ZoomOptions` の範囲へクランプします。 Fit へ戻すには `ZoomFit()` を使います。
 
 ## 3. 公開 API
@@ -41,20 +42,20 @@ EsUtil.Ui.AvaloniaUI.ZoomView の公開 API です。
 | `string? LogPrefix { get; set; }` | ログの接頭辞です（既定 `[ZoomView]`）。 |
 | `event EventHandler<ZoomChangedEventArgs>? ZoomChanged` | 実効ズーム率・Fit 状態・可否の変化を通知します。 |
 | `event EventHandler? ViewportChanged` | パン・ズーム・サイズ変更などのビューポート変化を通知します。 |
-| `Source` | 表示する画像です。 null の場合は何も表示しません。 |
+| `EsReadOnlyBitmap? Source` | 拡大元の画像です。 null の場合は何も表示しません。 設定すると Fit 表示へリセットします。 |
+| `IImage? DisplaySource` | 表示用の射影です。 省略可能で、拡大元と寸法が一致するときだけ使います。 |
 | `bool IsCenterAlign { get; set; }` | 画像がビューポートより小さい軸を中央寄せします（既定 true）。 |
 | `double ClientToPixelScaling { get; set; }` | 表示 DIP を物理ピクセルへ変換する倍率です（通常は自動更新）。 |
 | `ZoomViewAppearance Appearance { get; set; }` | 外観（下地・スクロールバー）です。 |
 | `double ZoomPercent { get; set; }` | 実効ズーム率（%）です。 setter は 0 以下を無視します。 |
 | `bool IsFit { get; }` | Fit 表示中かどうかです。 |
 | `bool CanZoomIn { get; }` / `bool CanZoomOut { get; }` | ズームイン・ズームアウトの可否です。 |
-| `EsSize DisplaySize()` | 画像の表示サイズを返します。 |
-| ``Rect ImageRectViewport()`` | 画像の表示矩形を返します。 |
-| ``Point ClientToDisplayedSource(Point viewportPos)`` / ``Point DisplayedSourceToClient(Point contentPos)`` | 画像表示矩形の原点基準で座標変換します。 |
-| ``PanByWheel(Vector delta, bool shift)`` | ホイールの回転量でパンします。 |
-| ``ZoomByWheel(bool zoomIn, Point? pointerPosition = null)`` | ホイールによるズームを適用します。 |
-| ``BeginPan(Point position)`` / ``PanTo(Point position)`` / ``EndPan()`` | 重ねた要素から転送されたドラッグ パンを操作します。 |
-| ``ForwardWheel(Vector delta, bool shift, bool zoomIn, Point position)`` | 重ねた要素から転送されたホイール操作を反映します。 |
+| `EsSize DisplaySize { get; }` | 画像の表示サイズを返します。 |
+| ``EsRect ResolveImageRectViewport()`` | 画像の表示矩形を返します。 |
+| ``EsPoint ClientToDisplayedSource(EsPoint viewportPos)`` / ``EsPoint DisplayedSourceToClient(EsPoint contentPos)`` | 画像表示矩形の原点基準で座標変換します。 |
+| ``PanByWheel(EsVector delta, bool shift)`` | ホイールの回転量でパンします。 |
+| ``ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)`` | ホイールによるズームを適用します。 |
+| ``BeginPan(EsPoint position)`` / ``PanTo(EsPoint position)`` / ``EndPan()`` | 重ねた要素から転送されたドラッグ パンを操作します。 |
 | `ZoomIn()` / `ZoomOut()` / `ZoomFit()` | 段階ズームと Fit 表示を行います。 |
 
 その他の公開メンバー: `SurroundRenderer` はなし。
@@ -75,7 +76,8 @@ using EsUtil.Ui.AvaloniaUI.ZoomView;
 using EsUtil.Feature.ZoomView;
 
 var control = new ZoomViewControl();
-control.Source = image;
+control.Source = sourceReadOnlyBitmap;
+control.DisplaySource = displayImage; // 省略可能
 control.Logger = logger;
 control.ZoomChanged += (_, e) => Console.WriteLine(e.ZoomPercent);
 control.ZoomIn();

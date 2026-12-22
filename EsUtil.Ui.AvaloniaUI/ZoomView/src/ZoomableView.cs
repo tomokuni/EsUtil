@@ -5,7 +5,9 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Imaging;
 using EsUtil.Feature.ZoomView.Core.Internal;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
@@ -35,6 +37,15 @@ internal sealed class ZoomableView : Panel
 
     /// <summary>ズームの状態・判断・計算を単一所有するセッション。</summary>
     private readonly ZoomViewSession _session = new();
+
+    /// <summary>拡大元の読み取り専用画像。</summary>
+    private EsReadOnlyBitmap? _source;
+
+    /// <summary>表示用の射影（省略可能）。</summary>
+    private IImage? _displaySource;
+
+    /// <summary>拡大元から作る既定の表示用射影。</summary>
+    private EsBitmapAdapter? _sourceAdapter;
 
     /// <summary>画像表示コントロール（RenderTransform でズーム・パン）。</summary>
     private readonly Image _image = new()
@@ -155,14 +166,109 @@ internal sealed class ZoomableView : Panel
     /// <summary>表示する画像（ズーム対象）を取得または設定する。</summary>
     /// <value>表示する画像。 null の場合は何も表示しない。 設定すると Fit 表示へリセットする。</value>
     /// <remarks>画像のサイズ（コンテンツ座標）もここでセッションへ通知する（UI がサイズ型を変換する唯一の箇所）。</remarks>
-    public IImage? Source
+    public EsReadOnlyBitmap? Source
     {
-        get => _image.Source;
+        get => _source;
         set
         {
-            _image.Source = value;
-            ApplyFeedback(_session.SetSource(value is not null, value is null ? default : value.Size.ToEsSize()));
+            if (ReferenceEquals(_source, value))
+            {
+                return;
+            }
+
+            _source = value;
+            UpdateImageSource();
+            ApplyFeedback(_session.SetSource(
+                value is { IsDisposed: false },
+                value is { IsDisposed: false } source ? source.Size.ToEsSize() : default));
         }
+    }
+
+    /// <summary>表示用の射影（省略可能）。</summary>
+    /// <value>拡大元と寸法が一致するときだけ使う。</value>
+    public IImage? DisplaySource
+    {
+        get => _displaySource;
+        set
+        {
+            if (ReferenceEquals(_displaySource, value))
+            {
+                return;
+            }
+
+            _displaySource = value;
+            UpdateImageSource();
+        }
+    }
+
+    /// <summary>表示用の射影を拡大元の寸法へ合わせて更新する。</summary>
+    private void UpdateImageSource()
+    {
+        if (_source is not { IsDisposed: false } source)
+        {
+            _image.Source = null;
+            DisposeSourceAdapter();
+            return;
+        }
+
+        if (_displaySource is { } display && TryGetDisplaySize(display, out var displaySize)
+            && displaySize.Width == source.Width
+            && displaySize.Height == source.Height)
+        {
+            _image.Source = display;
+            DisposeSourceAdapter();
+            return;
+        }
+
+        _image.Source = ResolveSourceAdapter(source);
+    }
+
+    /// <summary>表示用の射影の寸法を安全に取得する。</summary>
+    private static bool TryGetDisplaySize(IImage display, out Size size)
+    {
+        try
+        {
+            size = display.Size;
+            return true;
+        }
+        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+        {
+            // 表示用の射影だけが失敗してよい経路であり、拡大元から既定の射影へフォールバックする。
+            size = default;
+            return false;
+        }
+    }
+
+    /// <summary>拡大元から作った既定の表示用射影を破棄する。</summary>
+    private void DisposeSourceAdapter()
+    {
+        _sourceAdapter?.Dispose();
+        _sourceAdapter = null;
+    }
+
+    /// <summary>拡大元に対応する表示用射影を再利用または生成する。</summary>
+    private EsBitmapAdapter ResolveSourceAdapter(EsReadOnlyBitmap source)
+    {
+        if (_sourceAdapter is { } adapter)
+        {
+            try
+            {
+                if (ReferenceEquals(adapter.GetEsBitmap(), source))
+                {
+                    return adapter;
+                }
+            }
+            catch (ObjectDisposedException)
+            {
+                // 真実の寿命が先に終わっているため、新しい表示用射影を作る。
+            }
+        }
+
+        var previous = _sourceAdapter;
+        var next = new EsBitmapAdapter(source);
+        _sourceAdapter = next;
+        previous?.Dispose();
+        return next;
     }
 
     /// <summary>セッションが返した効果を適用する（再描画のみ）。</summary>
@@ -213,7 +319,7 @@ internal sealed class ZoomableView : Panel
     /// </remarks>
     private void ApplyImageLayout()
     {
-        if (_image.Source is not { } source)
+        if (_source is not { IsDisposed: false } source)
         {
             return;
         }

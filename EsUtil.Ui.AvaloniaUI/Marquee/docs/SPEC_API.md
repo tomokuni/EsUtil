@@ -274,7 +274,7 @@ control.ClearSelection();           // 状態と nudge の初期化
 | `Logger` | `ILogger` | 操作ログ用ロガー（既定は `NullLogger`。 出力先・レベル制御はホストアプリケーションが所有） |
 | `LogPrefix` | `string?` | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値 `[Marquee]` へ戻す。 本 UI 層・コア・提示層のログに適用する） |
 
-操作ログの書式・レベルは MewUI 版と同一です。 ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Logger`）が保持します。 Debug で操作（マウス押下 / マウス解放 / ダブルクリック / ドラッグ開始 / キー押下 / 確定が要求されました / キャンセルが要求されました）を、Information で**設定の変更**（`[Marquee] 設定: {名前} {前} → {後}`。 変化した項目だけ）を、Trace で位置の記録を出力します。 本プロジェクト自身は、公開操作を提示層へ委譲した際の例外（`MarqueeLogMessage.LogOperationError`。 Error）と描画の例外（`MarqueeLogMessage.LogUpdateError`。 Error）だけを定義します。
+操作ログの書式・レベルは MewUI 版と同一です。 ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Logger`）が保持します。 Debug で操作（マウス押下 / マウス解放 / ダブルクリック / ドラッグ開始 / キー押下 / 確定が要求されました / キャンセルが要求されました）を、Information で**設定の変更**（`[Marquee] 設定: {名前} {前} → {後}`。 変化した項目だけ）を、Trace で位置の記録を出力します。 本プロジェクト自身は、公開操作を提示層へ委譲した際の例外（`MarqueeLogMessage.LogOperationError`。 Error）と描画の例外（`MarqueeLogMessage.LogUpdateError`。 Warning）だけを定義します。
 
 #### 5.1.4 描画
 

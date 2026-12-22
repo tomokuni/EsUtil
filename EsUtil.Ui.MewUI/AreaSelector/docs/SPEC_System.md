@@ -113,7 +113,7 @@ EsUtil.Ui.MewUI/AreaSelector/
 
 ## 6. 例外処理ポリシー
 
-- 公開操作（`SetLoupePosition` / `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel` / `FocusMarquee` / `RequestRedraw`）の例外は `EsErrors.IsRecoverable` の `when` フィルターで捕捉し、`LogOperationError` で記録して再スローします。
+- 公開操作（`SetLoupePosition` / `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel` / `FocusMarquee` / `InvalidateRender`）の例外は `EsErrors.IsRecoverable` の `when` フィルターで捕捉し、`LogOperationError` で記録して再スローします。
 - 内包コントロールへの読み取り・設定は例外にせず、既定値（空の矩形・可否 false）で返します。
 - 共通方針は [`.github/例外処理規約.md`](../../../.github/例外処理規約.md) を参照してください。
 

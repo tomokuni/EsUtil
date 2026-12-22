@@ -24,7 +24,7 @@ internal sealed class AnnotationMarqueeEffects : IMarqueeEffects
     public void RequestFocus() => _owner.Focus();
 
     /// <summary>再描画を要求する。</summary>
-    public void RequestRedraw() => _owner.Invalidate();
+    public void InvalidateRender() => _owner.Invalidate();
 
     /// <summary>カーソル形状を設定する。</summary>
     /// <param name="kind">Marquee のカーソル種別。</param>

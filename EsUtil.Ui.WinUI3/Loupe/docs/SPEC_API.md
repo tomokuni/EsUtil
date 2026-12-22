@@ -183,7 +183,7 @@ if (layout.Position is { } position)
 
 | 状況 | 挙動 |
 | --- | --- |
-| 描画中の例外 | アプリを落とさない。 `Logger` へ Error（`[Loupe] 描画の更新で例外が発生`）を記録し、そのフレームの描画を中断する（次の描画で復帰する） |
+| 描画中の例外 | アプリを落とさない。 `Logger` へ Warning（`[Loupe] 描画の更新で例外が発生`）を記録し、そのフレームの描画を中断する（次の描画で復帰する） |
 | 描画中に拡大元画像が破棄された場合 | 拡大画像の層だけを描かずに戻る（画像外の色のみが残る） |
 | `SetCoordTransform` の例外 | Error（`[Loupe] SetCoordTransform で例外が発生`）を記録して再送出する |
 
@@ -207,7 +207,7 @@ if (layout.Position is { } position)
 | --- | --- | --- |
 | Information | `[Loupe] 設定: Source {前} → {後}` | 本プロジェクトの `LoupeLogMessage`（拡大元画像） |
 | Information | `[Loupe] 設定: {名前} {前} → {後}` | コア（設定値・環境値・拡大中心）と提示層（外観） |
-| Error | `[Loupe] 描画の更新で例外が発生` | 本プロジェクトの `LoupeLogMessage`（描画の例外） |
+| Warning | `[Loupe] 描画の更新で例外が発生` | 本プロジェクトの `LoupeLogMessage`（描画の例外） |
 | Error | `[Loupe] {操作} で例外が発生` | 本プロジェクトの `LoupeLogMessage`（公開 API の例外） |
 | Warning | `[Loupe] 文字の実寸を測れませんでした: 文字数={数} 近似値を使います` | 本プロジェクトの `LoupeLogMessage`（テキストエンジンを使えない環境を検出した最初の 1 回だけ） |
 

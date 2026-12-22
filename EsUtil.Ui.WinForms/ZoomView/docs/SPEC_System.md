@@ -103,7 +103,7 @@ EsUtil.Ui.WinForms/ZoomView/
 
 ## 6. 例外処理ポリシー
 
-- 公開操作（`ZoomIn` / `ZoomOut` / `ZoomFit` / `DisplaySize` / `ImageRectViewport` / `PanByWheel` / 座標変換）の例外は `EsErrors.IsRecoverable` の `when` フィルターで捕捉し、`LogOperationError` で記録して再スローします（境界の例外処理）。
+- 公開操作（`ZoomIn` / `ZoomOut` / `ZoomFit` / `DisplaySize` / `ResolveImageRectViewport` / `PanByWheel` / 座標変換）の例外は `EsErrors.IsRecoverable` の `when` フィルターで捕捉し、`LogOperationError` で記録して再スローします（境界の例外処理）。
 - 入力や状態の誤り（画像未設定・スケール未確定）は例外にせず、既定値（空の矩形・可否 false）で返します。
 - 共通方針は [`.github/例外処理規約.md`](../../../.github/例外処理規約.md) を参照してください。
 

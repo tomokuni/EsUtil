@@ -117,11 +117,11 @@ internal static class LoupePainter
 
             images.Draw(context, source, cropRect, drawRect, display);
         }
-        catch (ObjectDisposedException)
+        catch (ObjectDisposedException ex)
         {
             // 描画中にソースが破棄された: 画像の層を描かずに戻る（ペーストボードのみが残る）
             // ホストの状態と競合する経路であり、調査できるよう記録する（静的入口からの描画では記録しない）
-            logger?.LogSourceDisposed();
+            logger?.LogSourceDisposed(ex);
         }
     }
 

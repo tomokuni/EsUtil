@@ -187,14 +187,14 @@ MarqueeControl は 3 つの座標系を使い分けます。
 ## 10. ログ
 
 `Logger` プロパティへ `ILogger` を設定すると、操作ログを出力します（既定は出力なし）。 書式・レベルは Avalonia 版と同一です。  
-ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Logger`）が保持します。 本プロジェクトは、公開操作を委譲した際の例外（`EsUtil.Ui.MewUI.Marquee.Logging.MarqueeLogMessage.LogOperationError`。 Error）と描画の例外（`EsUtil.Ui.MewUI.Marquee.Logging.MarqueeLogMessage.LogUpdateError`。 Error）のみを定義します。
+ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Logger`）が保持します。 本プロジェクトは、公開操作を委譲した際の例外（`EsUtil.Ui.MewUI.Marquee.Logging.MarqueeLogMessage.LogOperationError`。 Error）と描画の例外（`EsUtil.Ui.MewUI.Marquee.Logging.MarqueeLogMessage.LogUpdateError`。 Warning）のみを定義します。
 
 | レベル | 出力内容 |
 | --- | --- |
 | Debug | マウス押下 / マウス解放 / ダブルクリック / ドラッグ開始 / キー押下 / 確定が要求されました / キャンセルが要求されました |
 | Trace | MouseDown 直前の位置 / MouseUp 直後の位置 |
 | Error | 公開操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm`）を委譲した際の例外（本プロジェクト） |
-| Error | 描画の更新で発生した例外（本プロジェクト。 描画は打ち切って継続する） |
+| Warning | 描画の更新で発生した例外（本プロジェクト。 描画は打ち切って継続する） |
 
 定義は機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）、本プロジェクト（`EsUtil.Ui.MewUI.Marquee.Logging.MarqueeLogMessage`。 公開操作の例外と描画の例外のみ）が持ちます。
 

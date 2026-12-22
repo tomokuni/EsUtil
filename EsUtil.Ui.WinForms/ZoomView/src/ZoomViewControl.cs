@@ -210,23 +210,26 @@ public sealed class ZoomViewControl : Control
 
     /// <summary>画像の表示サイズ（ビューポート座標・DIP）を取得する。</summary>
     /// <returns>表示サイズ。 画像未設定時は default。</returns>
-    public EsSize DisplaySize()
+    public EsSize DisplaySize
     {
-        try
+        get
         {
-            return _session.DisplaySize;
-        }
-        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
-        {
-            // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(DisplaySize));
-            throw;
+            try
+            {
+                return _session.DisplaySize;
+            }
+            catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+            {
+                // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
+                Logger.LogOperationError(ex, nameof(DisplaySize));
+                throw;
+            }
         }
     }
 
     /// <summary>画像の表示矩形（ビューポート座標・DIP）を取得する。</summary>
     /// <returns>画像の表示矩形。 画像未設定時は default。</returns>
-    public EsRect ImageRectViewport()
+    public EsRect ResolveImageRectViewport()
     {
         try
         {
@@ -235,7 +238,7 @@ public sealed class ZoomViewControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(ImageRectViewport));
+            Logger.LogOperationError(ex, nameof(ResolveImageRectViewport));
             throw;
         }
     }
@@ -350,9 +353,8 @@ public sealed class ZoomViewControl : Control
     }
 
     /// <summary>重ねた要素から転送されたドラッグのパンを開始する。</summary>
-    /// <param name="position">ポインタ位置（クライアント座標の DIP）。</param>
-    /// <remarks>注釈レイヤーが入力を透過する間も、背面のパンを成立させるために使用する。</remarks>
-    public void BeginDragPan(EsPoint position)
+    /// <param name="position">ポインター位置（クライアント座標の DIP）。</param>
+    public void BeginPan(EsPoint position)
     {
         Apply(_session.TryBeginScrollBarDrag(position)
             ? new ZoomFeedback { ShouldCapturePointer = true }
@@ -361,7 +363,7 @@ public sealed class ZoomViewControl : Control
 
     /// <summary>重ねた要素から転送されたドラッグ中のポインタ位置を反映する。</summary>
     /// <param name="position">ポインタ位置（クライアント座標の DIP）。</param>
-    public void DragPan(EsPoint position)
+    public void PanTo(EsPoint position)
     {
         var feedback = _session.IsDraggingScrollBar
             ? _session.UpdateScrollBarDrag(position)
@@ -373,29 +375,13 @@ public sealed class ZoomViewControl : Control
     }
 
     /// <summary>重ねた要素から転送されたドラッグのパンを終了する。</summary>
-    public void EndDragPan()
+    public void EndPan()
     {
         var feedback = _session.IsDraggingScrollBar ? _session.ReleaseScrollBarDrag() : _session.Release();
         if (feedback != default)
         {
             Apply(feedback);
         }
-    }
-
-    /// <summary>重ねた要素から転送されたホイールの操作を反映する。</summary>
-    /// <param name="delta">ホイールの移動量。</param>
-    /// <param name="shift">Shift キーが押されているかどうか。</param>
-    /// <param name="zoomIn">拡大するかどうか（Ctrl 併用時）。</param>
-    /// <param name="position">ポインタ位置（クライアント座標の DIP）。</param>
-    public void ForwardWheel(EsVector delta, bool shift, bool zoomIn, EsPoint position)
-    {
-        if (zoomIn)
-        {
-            ZoomByWheel(delta.Y > 0, position);
-            return;
-        }
-
-        PanByWheel(delta, shift);
     }
 
     /// <summary>描画に使うスケーリング係数（DIP → 物理ピクセル）を解決する。</summary>

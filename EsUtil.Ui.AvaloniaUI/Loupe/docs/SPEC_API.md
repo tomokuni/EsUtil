@@ -197,7 +197,7 @@ loupe.DisplaySource = displayBitmap;               // 表示用の射影（ホ�
 
 **拡大元の型はコアの具象型です**（MewUI 版 / WinUI3 版 / WinForms 版と同じ契約）。 表示境界の画像（`Bitmap` / `EsBitmapAvaloniaAdapter` 等）は**そのままでは設定できません**。 ホストがコアの画像へ変換してから設定します（`ToEsBitmap()` で複製し、`SetReadOnly()` の後に `EsReadOnlyBitmap.FromBitmap()` で読み取り専用の面へ渡します）。
 
-**所有権はホストにあります**: 本コントロールは設定された画像を破棄しません。 破棄済みの画像を設定した場合と描画中に破棄された場合は、そのフレームの画像の層は描かず（下地のみ）、破棄されたことを `LoupeControl.Logger` へ Debug で記録します（例外は伝播せず、アプリを落としません）。
+**所有権はホストにあります**: 本コントロールは設定された画像を破棄しません。 破棄済みの画像を設定した場合と描画中に破棄された場合は、そのフレームの画像の層は描かず（下地のみ）、破棄されたことを `LoupeControl.Logger` へ Warning で記録します（例外は伝播せず、アプリを落としません）。
 
 #### 5.1.2 DisplaySource
 
@@ -498,7 +498,7 @@ StyledProperty は同ファイルに定義されます（Avalonia のバイン�
 
 描画エラー（ホストが付加情報を描くハンドラーの例外等）は `Logger` へ記録され、アプリは落ちません（そのフレームは下地までで終わり、例外は呼び出し元へ伝播しません）。
 
-`Logger` へ設定したロガーは**コアへも伝搬**します。 設定（`Options`）・環境値（`ClientToPixelScaling`）・拡大中心（`CenterPoint`）の変更ログはコアが出力し、本コントロールは `Source` の変更（Information）・描画の例外（Error）・描画中に拡大元が破棄されたこと（Debug）を出力します。
+`Logger` へ設定したロガーは**コアへも伝搬**します。 設定（`Options`）・環境値（`ClientToPixelScaling`）・拡大中心（`CenterPoint`）の変更ログはコアが出力し、本コントロールは `Source` の変更（Information）・描画の例外（Warning）・描画中に拡大元が破棄されたこと（Warning）を出力します。
 
 ## 7. ライフサイクルと所有権
 

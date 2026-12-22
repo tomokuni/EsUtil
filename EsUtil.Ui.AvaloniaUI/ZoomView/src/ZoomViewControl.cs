@@ -1,10 +1,9 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core;
+using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.AvaloniaUI.ZoomView.Logging;
-using EsUtil.Ui.AvaloniaUI.Interop;
 using Microsoft.Extensions.Logging;
 
 namespace EsUtil.Ui.AvaloniaUI.ZoomView;
@@ -86,10 +85,18 @@ public sealed class ZoomViewControl : Panel
 
     /// <summary>表示する画像（ズーム対象）を取得または設定する。</summary>
     /// <value>ズーム対象の画像。 null の場合は何も表示しない。 設定すると Fit 表示へリセットする。</value>
-    public IImage? Source
+    public EsReadOnlyBitmap? Source
     {
         get => _zoomableView.Source;
         set => _zoomableView.Source = value;
+    }
+
+    /// <summary>表示用の射影を取得または設定する（省略可能）。</summary>
+    /// <value>拡大元と寸法が一致するときだけ使われる表示用の射影。</value>
+    public IImage? DisplaySource
+    {
+        get => _zoomableView.DisplaySource;
+        set => _zoomableView.DisplaySource = value;
     }
 
     /// <summary>外観（スクロールバーの色）を取得または設定する。</summary>
@@ -200,8 +207,8 @@ public sealed class ZoomViewControl : Panel
     /// 本コントロール上でホイールが発生した場合と、ホストが他のコントロール（選択オーバーレイ等）で<br/>
     /// 受けたホイールを転送する場合の双方が本メソッドを使用する（換算則の二重所有を作らない）。
     /// </remarks>
-    public void PanByWheel(Vector delta, bool shift)
-        => _zoomableView.ApplyFeedback(Session.PanByWheel(new EsVector(delta.X, delta.Y), shift));
+    public void PanByWheel(EsVector delta, bool shift)
+        => _zoomableView.ApplyFeedback(Session.PanByWheel(delta, shift));
 
     /// <summary>Ctrl+ホイールのズームを適用する（ホイール操作の公開 API）。</summary>
     /// <param name="zoomIn">true = ズームイン / false = ズームアウト。</param>
@@ -209,69 +216,55 @@ public sealed class ZoomViewControl : Panel
     /// <remarks>
     /// 本コントロール上でホイールが発生した場合と、ホストが他のコントロールで受けたホイールを転送する場合の双方が使用する。
     /// </remarks>
-    public void ZoomByWheel(bool zoomIn, Point? pointerPosition = null)
-        => _zoomableView.ApplyFeedback(Session.ZoomByWheel(zoomIn, pointerPosition?.ToEsPoint()));
+    public void ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)
+        => _zoomableView.ApplyFeedback(Session.ZoomByWheel(zoomIn, pointerPosition));
 
     /// <summary>重ねた要素から転送されたドラッグのパンを開始する。</summary>
     /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
     /// <remarks>スクロールバーのサム・トラック上ならスクロールバーのドラッグを優先する（判断はコア）。</remarks>
-    public void BeginPan(Point position)
+    public void BeginPan(EsPoint position)
     {
-        var point = position.ToEsPoint();
-        _zoomableView.ApplyFeedback(Session.TryBeginScrollBarDrag(point)
+        _zoomableView.ApplyFeedback(Session.TryBeginScrollBarDrag(position)
             ? new ZoomFeedback { ShouldCapturePointer = true }
-            : Session.Press(point));
+            : Session.Press(position));
     }
 
     /// <summary>重ねた要素から転送されたドラッグ中のポインタ位置を反映する。</summary>
     /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
-    public void PanTo(Point position)
+    public void PanTo(EsPoint position)
         => _zoomableView.ApplyFeedback(Session.IsDraggingScrollBar
-            ? Session.UpdateScrollBarDrag(position.ToEsPoint())
-            : Session.Move(position.ToEsPoint()));
+            ? Session.UpdateScrollBarDrag(position)
+            : Session.Move(position));
 
     /// <summary>重ねた要素から転送されたドラッグのパンを終了する。</summary>
     public void EndPan()
         => _zoomableView.ApplyFeedback(Session.IsDraggingScrollBar ? Session.ReleaseScrollBarDrag() : Session.Release());
 
-    /// <summary>重ねた要素から転送されたホイールの操作を反映する。</summary>
-    /// <param name="delta">ホイールの移動量。</param>
-    /// <param name="shift">Shift キーが押されているかどうか。</param>
-    /// <param name="zoomIn">拡大するかどうか（Ctrl 併用時）。</param>
-    /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
-    public void ForwardWheel(Vector delta, bool shift, bool zoomIn, Point position)
-    {
-        if (zoomIn)
-        {
-            ZoomByWheel(delta.Y > 0, position);
-            return;
-        }
-
-        PanByWheel(delta, shift);
-    }
-
     /// <summary>画像の表示矩形（ビューポート座標・DIP）を取得する。</summary>
     /// <returns>画像の表示矩形。 画像未設定時は空。</returns>
     /// <remarks>ホストが重ねるオーバーレイの位置決めに使用する（値はコアが確定する）。</remarks>
-    public Rect ImageRectViewport()
+    public EsRect ResolveImageRectViewport()
     {
-        var rect = Session.ImageRect;
-        return rect.ToAvaloniaRect();
+        return Session.ImageRect;
     }
+
+    /// <summary>画像の表示サイズ（ビューポート座標・DIP）を取得する。</summary>
+    /// <returns>表示サイズ。 画像未設定時は既定値。</returns>
+    public EsSize DisplaySize => Session.DisplaySize;
 
     /// <summary>ビューポート座標をコンテンツ座標（元画像ピクセル）へ変換する（画像表示矩形の原点基準）。</summary>
     /// <param name="viewportPos">ビューポート座標（DIP）。</param>
     /// <returns>コンテンツ座標（元画像ピクセル）。</returns>
     /// <remarks>Fit 中央寄せの原点補正を含む。 変換はコアのセッションへ委譲する。</remarks>
-    public Point ClientToDisplayedSource(Point viewportPos)
-        => Session.ClientToDisplayedSource(viewportPos.ToEsPoint()).ToAvaloniaPoint();
+    public EsPoint ClientToDisplayedSource(EsPoint viewportPos)
+        => Session.ClientToDisplayedSource(viewportPos);
 
     /// <summary>コンテンツ座標（元画像ピクセル）をビューポート座標へ変換する（画像表示矩形の原点基準）。</summary>
     /// <param name="contentPos">コンテンツ座標（元画像ピクセル）。</param>
     /// <returns>ビューポート座標（DIP）。</returns>
     /// <remarks>Fit 中央寄せの原点補正を含む。 変換はコアのセッションへ委譲する。</remarks>
-    public Point DisplayedSourceToClient(Point contentPos)
-        => Session.DisplayedSourceToClient(contentPos.ToEsPoint()).ToAvaloniaPoint();
+    public EsPoint DisplayedSourceToClient(EsPoint contentPos)
+        => Session.DisplayedSourceToClient(contentPos);
 
     /// <summary>ズーム遷移の設定を適用する（複合コントロールから設定を分配するための内部入口）。</summary>
     /// <param name="config">新しいズーム遷移の設定。</param>

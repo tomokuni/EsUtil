@@ -1,6 +1,7 @@
 using Avalonia;
-using Avalonia.Media;
 using EsUtil.Feature.ZoomView;
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using Xunit;
 
@@ -11,16 +12,35 @@ namespace EsUtil.Ui.AvaloniaUI.CropView.Tests;
 public class CropViewControlTests
 {
     /// <summary>テスト用の画像アダプタを生成する。</summary>
+    private static EsReadOnlyBitmap CreateSource(int width = 1000, int height = 500)
+        => EsReadOnlyBitmap.Create(width, height, System.Drawing.Color.White);
+
+    /// <summary>テスト用の表示用アダプタを生成する。</summary>
     private static EsBitmapAdapter CreateAdapter(int width = 1000, int height = 500)
-        => EsBitmapExtensions.CreateAvaloniaImage(width, height, Colors.White);
+        => new EsBitmapAdapter(CreateSource(width, height));
 
     /// <summary>レイアウトを確定させたコントロールを生成する。</summary>
-    private static CropViewControl CreateLaidOut(EsBitmapAdapter? source = null, double width = 400, double height = 200)
+    private static CropViewControl CreateLaidOut(EsReadOnlyBitmap? source = null, double width = 400, double height = 200)
     {
         var control = new CropViewControl();
         if (source is not null)
         {
             control.Source = source;
+        }
+
+        control.Measure(new Size(width, height));
+        control.Arrange(new Rect(0, 0, width, height));
+        return control;
+    }
+
+    /// <summary>表示用アダプタ付きでレイアウトを確定させたコントロールを生成する。</summary>
+    private static CropViewControl CreateLaidOut(EsBitmapAdapter? source, double width = 400, double height = 200)
+    {
+        var control = new CropViewControl();
+        if (source is not null)
+        {
+            control.Source = source.GetEsBitmap();
+            control.DisplaySource = source;
         }
 
         control.Measure(new Size(width, height));
@@ -36,8 +56,6 @@ public class CropViewControlTests
         Assert.Equal(2, control.Children.Count);
         Assert.Same(control.ZoomView, control.Children[0]);
         Assert.Same(control.AreaSelector, control.Children[1]);
-        Assert.Same(control.AreaSelector.Marquee, control.Marquee);
-        Assert.Same(control.AreaSelector.Loupe, control.Loupe);
         Assert.True(control.IsSelectionEnabled);
         Assert.True(control.ShowLoupe);
         Assert.Equal(CropViewOptions.Default, control.Options);
@@ -49,19 +67,19 @@ public class CropViewControlTests
         using var adapter = CreateAdapter();
         var control = CreateLaidOut(adapter);
         control.SetLoupeSource(adapter.GetEsBitmap(), adapter);
-        control.SetLoupePosition(new Point(10, 10));
+        control.SetLoupePosition(new EsPoint(10, 10));
 
         control.IsSelectionEnabled = false;
 
         Assert.False(control.AreaSelector.IsVisible);
         Assert.False(control.AreaSelector.IsHitTestVisible);
-        Assert.False(control.Loupe.IsVisible);
+        Assert.False(control.IsLoupeVisible);
 
         control.IsSelectionEnabled = true;
 
         Assert.True(control.AreaSelector.IsVisible);
         Assert.True(control.AreaSelector.IsHitTestVisible);
-        Assert.True(control.Loupe.IsVisible);
+        Assert.True(control.IsLoupeVisible);
     }
 
     [Fact]
@@ -70,26 +88,28 @@ public class CropViewControlTests
         using var adapter = CreateAdapter();
         var control = CreateLaidOut(adapter);
         control.SetLoupeSource(adapter.GetEsBitmap(), adapter);
-        control.SetLoupePosition(new Point(10, 10));
+        control.SetLoupePosition(new EsPoint(10, 10));
 
         control.ShowLoupe = false;
 
         Assert.True(control.AreaSelector.IsVisible);
-        Assert.True(control.Marquee.IsVisible);
-        Assert.False(control.Loupe.IsVisible);
+        Assert.True(control.IsSelectionEnabled);
+        Assert.False(control.IsLoupeVisible);
     }
 
     [Fact]
-    internal void Source_EsBitmapAdapterでルーペの拡大元を自動設定する()
+    internal void Sourceと表示用射影でルーペの拡大元を設定する()
     {
-        using var adapter = CreateAdapter();
+        using var source = CreateSource();
+        using var adapter = new EsBitmapAdapter(source);
         var control = CreateLaidOut();
-        control.SetLoupePosition(new Point(10, 10));
+        control.SetLoupePosition(new EsPoint(10, 10));
 
-        control.Source = adapter;
+        control.Source = source;
+        control.DisplaySource = adapter;
 
-        Assert.Same(adapter.GetEsBitmap(), control.Loupe.Source);
-        Assert.True(control.Loupe.IsVisible);
+        Assert.Same(source, control.LoupeSource);
+        Assert.True(control.IsLoupeVisible);
     }
 
     [Fact]
@@ -97,16 +117,16 @@ public class CropViewControlTests
     {
         using var adapter = CreateAdapter();
         var control = CreateLaidOut(adapter);
-        control.SetSelection(new Rect(10, 10, 100, 80));
-        control.SetLoupePosition(new Point(20, 20));
-        Assert.True(control.Loupe.IsVisible);
+        control.SetSelection(new EsRect(10, 10, 100, 80));
+        control.SetLoupePosition(new EsPoint(20, 20));
+        Assert.True(control.IsLoupeVisible);
 
         control.Source = null;
 
         Assert.False(control.HasSelection);
         Assert.Null(control.LoupeCenterPoint);
-        Assert.False(control.Loupe.IsVisible);
-        Assert.Null(control.Loupe.Source);
+        Assert.False(control.IsLoupeVisible);
+        Assert.Null(control.LoupeSource);
     }
 
     [Fact]
@@ -114,15 +134,15 @@ public class CropViewControlTests
     {
         var control = CreateLaidOut();
 
-        control.SetSelection(new Rect(10, 20, 30, 40));
+        control.SetSelection(new EsRect(10, 20, 30, 40));
 
         Assert.True(control.HasSelection);
-        Assert.Equal(new Rect(10, 20, 30, 40), control.SelectionSourceRect);
+        Assert.Equal(new EsRect(10, 20, 30, 40), control.SelectionSourceRect);
 
-        control.SetSelection(new Rect(10, 20, 0, 40));
+        control.SetSelection(new EsRect(10, 20, 0, 40));
         Assert.False(control.HasSelection);
 
-        control.SetSelection(new Rect(10, 20, 30, 40));
+        control.SetSelection(new EsRect(10, 20, 30, 40));
         control.ClearSelection();
         Assert.False(control.HasSelection);
     }
@@ -131,14 +151,14 @@ public class CropViewControlTests
     internal void RequestConfirm_確定要求を中継する()
     {
         var control = CreateLaidOut();
-        control.SetSelection(new Rect(10, 20, 30, 40));
+        control.SetSelection(new EsRect(10, 20, 30, 40));
         SelectionConfirmedEventArgs? received = null;
         control.ConfirmRequested += (_, e) => received = e;
 
         control.RequestConfirm();
 
         Assert.NotNull(received);
-        Assert.Equal(new Rect(10, 20, 30, 40), received!.SelectionSourceRect);
+        Assert.Equal(new EsRect(10, 20, 30, 40), received!.SelectionSourceRect);
     }
 
     [Fact]
@@ -184,7 +204,7 @@ public class CropViewControlTests
         var control = CreateLaidOut(adapter, 400, 200);
 
         // Fit 表示（40%）ではビューポート (200,100) はコンテンツ (500,250) に対応する
-        var source = control.ClientToSource(new Point(200, 100));
+        var source = control.ClientToSource(new EsPoint(200, 100));
         Assert.Equal(500, source.X, 3);
         Assert.Equal(250, source.Y, 3);
 

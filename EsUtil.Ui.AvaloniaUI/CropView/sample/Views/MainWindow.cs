@@ -1,9 +1,9 @@
 using System.Globalization;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using EsUtil.Feature.Marquee;
 using EsUtil.Feature.AreaSelector;
+using EsUtil.Platform.Core.Geometry;
 using EsUtil.Ui.AvaloniaUI.CropView.Sample.Imaging;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using EsUtil.Ui.AvaloniaUI.SampleKit;
@@ -47,7 +47,8 @@ public sealed class MainWindow : Window
         logger.LogInformation("サンプルを起動しました。");
 
         _adapter = new EsBitmapAdapter(_source);
-        _view.Source = _adapter;
+        _view.Source = _source;
+        _view.DisplaySource = _adapter;
         _view.Logger = logger;
         _view.LogPrefix = "[CropView]";
         _view.OperationTextProvider = () => "確定: Enter / キャンセル: Escape";
@@ -98,7 +99,7 @@ public sealed class MainWindow : Window
             Children =
             {
                 SampleSettings.Buttons(
-                    ("選択矩形を設定（SetSelection）", () => { _view.SetSelection(new Rect(100, 100, 300, 200)); }),
+                    ("選択矩形を設定（SetSelection）", () => { _view.SetSelection(new EsRect(100, 100, 300, 200)); }),
                     ("選択をクリア（ClearSelection）", () => _view.ClearSelection()),
                     ("確定を要求（RequestConfirm）", () => _view.RequestConfirm()),
                     ("キャンセルを要求（RequestCancel）", () => _view.RequestCancel()),

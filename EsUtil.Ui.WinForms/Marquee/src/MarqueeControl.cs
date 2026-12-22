@@ -487,7 +487,7 @@ public sealed class MarqueeControl : Control
     /// <summary>描画内容の再解決と再描画を要求する（描画に関わる変更の唯一の入口）。</summary>
     /// <remarks>
     /// 保持している描画計画を破棄し、次の解決で最新の状態を反映する。<br/>
-    /// 設定・実行時状態の変更、コアからの再描画要求（<see cref="IMarqueeEffects.RequestRedraw"/>）は本メソッドへ集約する。
+    /// 設定・実行時状態の変更、コアからの再描画要求（<see cref="IMarqueeEffects.InvalidateRender"/>）は本メソッドへ集約する。
     /// </remarks>
     public void InvalidateRender()
     {
@@ -963,7 +963,7 @@ public sealed class MarqueeControl : Control
 
         /// <summary>再描画を要求する。</summary>
         /// <remarks>要求の集約は <see cref="MarqueeControl.InvalidateRender"/> が単一所有する。</remarks>
-        public override void RequestRedraw() => owner.InvalidateRender();
+        public override void InvalidateRender() => owner.InvalidateRender();
 
         /// <summary>カーソル形状をコアが示す種別に応じて更新する。</summary>
         /// <param name="kind">カーソル形状の種別（コア提供）。</param>

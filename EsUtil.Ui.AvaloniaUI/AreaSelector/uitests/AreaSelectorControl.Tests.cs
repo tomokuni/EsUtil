@@ -16,7 +16,6 @@ using Xunit;
 using BindingFlags = System.Reflection.BindingFlags;
 using DrawingColor = System.Drawing.Color;
 using Point = Avalonia.Point;
-using Rect = Avalonia.Rect;
 
 namespace EsUtil.Ui.AvaloniaUI.AreaSelector.Tests;
 
@@ -51,7 +50,7 @@ public class AreaSelectorControlTests
 
         for (var i = 0; i < 100; i++)
         {
-            control.SetSelection(new Rect(i, i, 100 + i, 100 + i));
+            control.SetSelection(new EsRect(i, i, 100 + i, 100 + i));
         }
 
         Dispatcher.UIThread.RunJobs();
@@ -66,7 +65,7 @@ public class AreaSelectorControlTests
         var control = new AreaSelectorControl();
         control.Loupe.IsVisible = true;
 
-        control.SetSelection(new Rect(10, 10, 100, 100));
+        control.SetSelection(new EsRect(10, 10, 100, 100));
         control.Loupe.IsVisible = false;
 
         Dispatcher.UIThread.RunJobs();
@@ -370,7 +369,7 @@ public class AreaSelectorControlTests
     internal void SetSelection_選択状態がレンダラーとルーペへ反映される()
     {
         var control = new AreaSelectorControl();
-        var rect = new Rect(100, 200, 400, 300);
+        var rect = new EsRect(100, 200, 400, 300);
 
         control.SetSelection(rect);
 
@@ -383,7 +382,7 @@ public class AreaSelectorControlTests
     {
         var control = new AreaSelectorControl();
 
-        control.SetSelection(new Rect(0, 0, 0, 0));
+        control.SetSelection(new EsRect(0, 0, 0, 0));
 
         Assert.Equal(default, control.SelectionSourceRect);
         Assert.False(control.HasSelection);
@@ -393,7 +392,7 @@ public class AreaSelectorControlTests
     internal void ClearSelection_選択状態がクリアされる()
     {
         var control = new AreaSelectorControl();
-        control.SetSelection(new Rect(10, 10, 50, 40));
+        control.SetSelection(new EsRect(10, 10, 50, 40));
 
         control.ClearSelection();
 
@@ -409,10 +408,10 @@ public class AreaSelectorControlTests
     internal void SelectionChanged_選択矩形がレンダラーへ同期される()
     {
         var control = new AreaSelectorControl();
-        var rect = new Rect(20, 30, 100, 80);
+        var rect = new EsRect(20, 30, 100, 80);
 
         // MarqueeCore.SetSelection → SelectionChanged 発火 → 複合コントロールがレンダラーへ同期
-        control.Marquee.SetSelection(rect.ToEsRect());
+        control.Marquee.SetSelection(rect);
 
         Assert.Equal(rect, control.SelectionSourceRect);
         Assert.True(control.HasSelection);
@@ -423,12 +422,12 @@ public class AreaSelectorControlTests
     {
         var control = new AreaSelectorControl();
         control.Marquee.SetSelection(new EsRect(10, 10, 50, 40));
-        Rect? confirmed = null;
+        EsRect? confirmed = null;
         control.ConfirmRequested += (_, e) => confirmed = e.SelectionSourceRect;
 
         control.RequestConfirm();
 
-        Assert.Equal(new Rect(10, 10, 50, 40), confirmed);
+        Assert.Equal(new EsRect(10, 10, 50, 40), confirmed);
     }
 
     [Fact]
@@ -487,13 +486,13 @@ public class AreaSelectorControlTests
         window.Show();
 
         // Source 未設定の間は表示しない（下地だけが見えるのを避ける仕様）
-        control.SetLoupePosition(new Point(960, 540));
+        control.SetLoupePosition(new EsPoint(960, 540));
         Assert.False(control.Loupe.IsVisible);
         Assert.Equal(new EsPoint(960, 540), control.Loupe.CenterPoint);
 
         // Source 設定後に再呼び出しすると表示される
         control.Loupe.Source = CreateLoupeSource();
-        control.SetLoupePosition(new Point(960, 540));
+        control.SetLoupePosition(new EsPoint(960, 540));
         Assert.True(control.Loupe.IsVisible);
         Assert.Equal(new EsPoint(960, 540), control.Loupe.CenterPoint);
 
@@ -510,7 +509,7 @@ public class AreaSelectorControlTests
         window.Show();
 
         control.Loupe.Source = CreateLoupeSource();
-        control.SetLoupePosition(new Point(50, 60));
+        control.SetLoupePosition(new EsPoint(50, 60));
 
         // 配置フェーズ（ArrangeOverride）でラベル要素が更新される
         Dispatcher.UIThread.RunJobs();
@@ -545,7 +544,7 @@ public class AreaSelectorControlTests
         var window = new Window { Content = new Panel { Children = { control } } };
         window.Show();
         control.Loupe.Source = CreateLoupeSource();
-        control.SetLoupePosition(new Point(5, 5));
+        control.SetLoupePosition(new EsPoint(5, 5));
 
         var rendered = 0;
         void OnRendered(object? sender, EventArgs e) => rendered++;
@@ -591,7 +590,7 @@ public class AreaSelectorControlTests
         var window = new Window { Content = new Panel { Children = { control } } };
         window.Show();
         control.Loupe.Source = CreateLoupeSource();
-        control.SetLoupePosition(new Point(5, 5));
+        control.SetLoupePosition(new EsPoint(5, 5));
 
         var rendered = 0;
         void OnRendered(object? sender, EventArgs e) => rendered++;
@@ -627,7 +626,7 @@ public class AreaSelectorControlTests
         var window = new Window { Content = new Panel { Children = { control } } };
         window.Show();
         control.Loupe.Source = CreateLoupeSource();
-        control.SetLoupePosition(new Point(5, 5));
+        control.SetLoupePosition(new EsPoint(5, 5));
 
         var rendered = 0;
         void OnRendered(object? sender, EventArgs e) => rendered++;
@@ -640,7 +639,7 @@ public class AreaSelectorControlTests
             rendered = 0;
 
             // 選択矩形のみの変更（ルーペの中心・外観・サイズは不変）
-            control.SetSelection(new Rect(1, 1, 5, 5));
+            control.SetSelection(new EsRect(1, 1, 5, 5));
 
             await PumpUntilAsync(() => rendered > 0, control.Loupe);
             Assert.True(rendered > 0, "選択矩形のみの変更でルーペが再描画されませんでした");
@@ -738,7 +737,7 @@ public class AreaSelectorControlTests
     }
 
     // ====================================================================
-    // HasSelection / SelectionSourceRect / RequestRedraw / NotifyViewportChanged
+    // HasSelection / SelectionSourceRect / InvalidateRender / NotifyViewportChanged
     // ====================================================================
 
     [Fact]
@@ -753,7 +752,7 @@ public class AreaSelectorControlTests
         // 選択時: HasSelection = true かつ矩形が同期される（MarqueeCore.SetSelection → SelectionChanged → 同期）
         control.Marquee.SetSelection(new EsRect(10, 10, 50, 40));
         Assert.True(control.HasSelection);
-        Assert.Equal(new Rect(10, 10, 50, 40), control.SelectionSourceRect);
+        Assert.Equal(new EsRect(10, 10, 50, 40), control.SelectionSourceRect);
     }
 
     [Fact]
@@ -762,11 +761,11 @@ public class AreaSelectorControlTests
         var control = new AreaSelectorControl();
 
         // プログラム的な選択設定（復元・テスト用）→ SelectionChanged 発火 → 暗転マスクとルーペが同期される
-        control.SetSelection(new Rect(10, 10, 50, 40));
+        control.SetSelection(new EsRect(10, 10, 50, 40));
 
         Assert.True(control.HasSelection);
-        Assert.Equal(new Rect(10, 10, 50, 40), control.SelectionSourceRect);
-        Assert.Equal(new Rect(10, 10, 50, 40), control.SelectionSourceRect);
+        Assert.Equal(new EsRect(10, 10, 50, 40), control.SelectionSourceRect);
+        Assert.Equal(new EsRect(10, 10, 50, 40), control.SelectionSourceRect);
     }
 
     [Fact]
@@ -775,7 +774,7 @@ public class AreaSelectorControlTests
         var control = new AreaSelectorControl();
 
         // 例外なく再描画を要求できる
-        control.RequestRedraw();
+        control.InvalidateRender();
     }
 
     [Fact]
@@ -789,7 +788,7 @@ public class AreaSelectorControlTests
 
         // 選択状態は維持される（再描画要求のみ）
         Assert.True(control.HasSelection);
-        Assert.Equal(new Rect(10, 10, 50, 40), control.SelectionSourceRect);
+        Assert.Equal(new EsRect(10, 10, 50, 40), control.SelectionSourceRect);
     }
 
     /// <summary>ウィンドウ経由（実ヒットテスト）のドラッグでキャプチャ用の選択が成立することを検証する。</summary>
@@ -818,7 +817,7 @@ public class AreaSelectorControlTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.True(control.HasSelection, "Select のドラッグが内包する Marquee へ届いていない");
-        Assert.Equal(new Rect(120, 120, 160, 160), control.SelectionSourceRect);
+        Assert.Equal(new EsRect(120, 120, 160, 160, EsRectInterval.Closed), control.SelectionSourceRect);
         window.Close();
     }
 
@@ -848,7 +847,7 @@ public class AreaSelectorControlTests
         Assert.Equal(new EsPoint(100, 200), control.Loupe.CenterPoint);
         Assert.True(control.Loupe.IsVisible);
         Assert.NotNull(received);
-        Assert.Equal(new Point(100, 200), received!.Position);
+        Assert.Equal(new EsPoint(100, 200), received!.Position);
 
         window.Close();
     }
@@ -908,7 +907,7 @@ public class AreaSelectorControlTests
         window.Show();
         try
         {
-            control.SetSelection(new Rect(10, 10, 50, 40));
+            control.SetSelection(new EsRect(10, 10, 50, 40));
             Assert.True(control.HasSelection);
 
             // 矩形外クリック（ポインター押下 → 新規選択開始 = SelectionStarted 発火）で選択状態がクリアされる。
@@ -997,7 +996,7 @@ public class AreaSelectorControlTests
         var control = new AreaSelectorControl();
         var display = EsBitmapExtensions.CreateAvaloniaImage(10, 10, Colors.Transparent);
         control.SetLoupeSource(display.GetEsBitmap(), display);
-        control.SetLoupePosition(new Point(10, 10));
+        control.SetLoupePosition(new EsPoint(10, 10));
         Assert.True(control.Loupe.IsVisible);
 
         // 拡大元画像を解除すると表示を続けない（表示可否はコアが判断する）
@@ -1016,7 +1015,7 @@ public class AreaSelectorControlTests
         window.Show();
         var display = EsBitmapExtensions.CreateAvaloniaImage(10, 10, Colors.Transparent);
         control.SetLoupeSource(display.GetEsBitmap(), display);
-        control.SetLoupePosition(new Point(10, 10));
+        control.SetLoupePosition(new EsPoint(10, 10));
         Assert.True(control.Loupe.IsVisible);
 
         control.ClearLoupe();
@@ -1037,8 +1036,8 @@ public class AreaSelectorControlTests
         window.Show();
 
         Assert.Null(control.LoupeCenterPoint);
-        control.SetLoupePosition(new Point(100, 200));
-        Assert.Equal(new Point(100, 200), control.LoupeCenterPoint);
+        control.SetLoupePosition(new EsPoint(100, 200));
+        Assert.Equal(new EsPoint(100, 200), control.LoupeCenterPoint);
         window.Close();
     }
 
@@ -1067,10 +1066,10 @@ public class AreaSelectorControlTests
         Assert.Null(control.HighlightSourceRect);
 
         // 設定時: 外側の装飾（MarqueeControl）へ反映される
-        control.HighlightSourceRect = new Rect(100, 50, 1920, 1080);
+        control.HighlightSourceRect = new EsRect(100, 50, 1920, 1080);
         control.DisplayScaleScaling = 1.5;
 
-        Assert.Equal(new Rect(100, 50, 1920, 1080), control.HighlightSourceRect);
+        Assert.Equal(new EsRect(100, 50, 1920, 1080), control.HighlightSourceRect);
         Assert.Equal(1.5, control.DisplayScaleScaling);
         // コントロール経由の getter も検証する（暗転マスクへの委譲）
         Assert.Equal(1.5, control.DisplayScaleScaling);

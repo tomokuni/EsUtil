@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
+using EsUtil.Platform.Core.Imaging;
 using Xunit;
 
 namespace EsUtil.Ui.AvaloniaUI.ZoomView.Tests;
@@ -23,20 +23,29 @@ public class ZoomableViewTests
     /// <param name="width">幅（ピクセル）。</param>
     /// <param name="height">高さ（ピクセル）。</param>
     /// <returns>生成した画像。</returns>
-    private static EsBitmapAdapter CreateBitmap(int width, int height)
-        => EsBitmapExtensions.CreateAvaloniaImage(width, height, Colors.White);
+    private static EsReadOnlyBitmap CreateBitmap(int width, int height)
+        => EsReadOnlyBitmap.Create(width, height, System.Drawing.Color.White);
 
     /// <summary>ビューポートを確定させたビューポートを生成する。</summary>
-    /// <param name="image">表示する画像。 null の場合は設定しない。</param>
+    /// <param name="source">拡大元の読み取り専用画像。 null の場合は設定しない。</param>
+    /// <param name="displaySource">表示用の射影。 null の場合は省略する。</param>
     /// <param name="viewportWidth">ビューポートの幅（DIP）。</param>
     /// <param name="viewportHeight">ビューポートの高さ（DIP）。</param>
     /// <returns>生成したビューポート。</returns>
-    private static ZoomableView CreateView(IImage? image = null, double viewportWidth = 200, double viewportHeight = 200)
+    private static ZoomableView CreateView(
+        EsReadOnlyBitmap? source = null,
+        IImage? displaySource = null,
+        double viewportWidth = 200,
+        double viewportHeight = 200)
     {
         var view = new ZoomableView();
-        if (image is not null)
+        if (source is not null)
         {
-            view.Source = image;
+            view.Source = source;
+        }
+        if (displaySource is not null)
+        {
+            view.DisplaySource = displaySource;
         }
 
         view.Measure(new Size(viewportWidth, viewportHeight));

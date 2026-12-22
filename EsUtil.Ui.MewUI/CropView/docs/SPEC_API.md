@@ -42,10 +42,6 @@ EsUtil.Ui.MewUI.CropView の公開 API です。
 
 | `bool IsSelectionEnabled { get; set; }` | 選択矩形を使うかどうかです（`Options.IsSelectionEnabled` の読み書き）。 |
 | `bool ShowLoupe { get; set; }` | ルーペを表示するかどうかです（`Options.ShowLoupe` の読み書き）。 |
-| `ZoomViewControl ZoomView { get; }` | 内包するズームビューコントロールです。 |
-| `AreaSelectorControl AreaSelector { get; }` | 内包する領域選択コントロールです。 |
-| `MarqueeControl Marquee { get; }` | 内包する選択矩形コントロールです（領域選択コントロールの `Marquee`）。 |
-| `LoupeControl Loupe { get; }` | 内包するルーペコントロールです（領域選択コントロールの `Loupe`）。 |
 | `bool HasSelection { get; }` | 選択矩形があるかどうかです。 |
 | `EsRect SelectionSourceRect { get; }` | 現在の選択矩形（対象座標）です。 |
 | `EsReadOnlyBitmap? Source { get; set; }` | 表示する画像です（設定するとルーペの拡大元にも設定）。 null を設定すると選択とルーペを解除します。 |
@@ -55,6 +51,8 @@ EsUtil.Ui.MewUI.CropView の公開 API です。
 | `MarqueeAppearance MarqueeAppearance { get; set; }` | 選択矩形の外観です。 選択可否から導出する表示可否は上書きされます。 |
 | `LoupeAppearance LoupeAppearance { get; set; }` | ルーペの外観です。 |
 | `EsPoint? LoupeCenterPoint { get; }` | ルーペ中心（対象座標）です。 未設定時は null です。 |
+| `EsReadOnlyBitmap? LoupeSource { get; }` | ルーペの拡大元画像です。 |
+| `bool IsLoupeVisible { get; }` | ルーペを表示中かどうかです。 |
 | `Func<string?>? OperationTextProvider { get; set; }` | 操作ラベルの文言を与える関数です。 |
 | `Func<string?>? InfoTextProvider { get; set; }` | 情報ラベルの文言を与える関数です。 |
 | `Func<string?>? SizeLabelOverrideProvider { get; set; }` | サイズラベルの文言を上書きする関数です。 |
@@ -70,11 +68,13 @@ EsUtil.Ui.MewUI.CropView の公開 API です。
 | `event EventHandler? ViewportChanged` | ビューポート変化のイベントです。 |
 | `void SetSelection(EsRect rect)` / `void ClearSelection()` | 選択矩形を設定・クリアします（成立しない寸法はクリア）。 |
 | `void RequestConfirm()` / `void RequestCancel()` | 確定・キャンセルを要求します。 |
-| `void FocusMarquee()` / `void RequestRedraw()` | 選択矩形へフォーカスを設定し、再描画を要求します。 |
+| `void FocusMarquee()` / `void InvalidateRender()` | 選択矩形へフォーカスを設定し、再描画を要求します。 |
 | `void SetLoupePosition(EsPoint sourcePos)` / `void ClearLoupe()` | ルーペ中心を設定し、ルーペを破棄します。 |
 | `void SetLoupeSource(EsReadOnlyBitmap? source)` | ルーペの拡大元を設定します。 |
 | `void ZoomIn()` / `void ZoomOut()` / `void ZoomFit()` | ズーム操作です。 |
 | `void BeginPan(EsPoint position)` / `void PanTo(EsPoint position)` / `void EndPan()` | ドラッグのパンを転送します。 |
+| `void PanByWheel(EsVector delta, bool shift)` / `void ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)` | ホイール操作をズームビューへ適用します。 |
+| `EsRect ResolveImageRectViewport()` | 画像の表示矩形を取得します。 |
 | `EsPoint ClientToSource(EsPoint clientPos)` / `EsPoint SourceToClient(EsPoint sourcePos)` | 表示座標と対象座標を変換します。 |
 
 ### 3.2 `SelectionConfirmedEventArgs`

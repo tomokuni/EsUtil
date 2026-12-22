@@ -671,7 +671,7 @@ public sealed partial class AnnotationLayerControl
         public override void RequestFocus() => owner.Focus();
 
         /// <inheritdoc/>
-        public override void RequestRedraw() => owner.InvalidateVisual();
+        public override void InvalidateRender() => owner.InvalidateVisual();
 
         /// <inheritdoc/>
         public override void SetCursorShape(MarqueeCursorKind kind)

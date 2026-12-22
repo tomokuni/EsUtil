@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Media;
+using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using EsUtil.Ui.AvaloniaUI.SampleKit;
 using EsUtil.Ui.AvaloniaUI.ZoomView.Sample.Imaging;
@@ -28,8 +29,11 @@ public sealed class MainWindow : Window
     /// <summary>ズームビュー コントロール。</summary>
     private readonly ZoomViewControl _zoomView = new();
 
-    /// <summary>テスト画像（アダプタが破棄する）。</summary>
-    private readonly EsBitmapAdapter _source;
+    /// <summary>テスト画像（拡大元）。</summary>
+    private readonly EsReadOnlyBitmap _source;
+
+    /// <summary>テスト画像の表示用射影。</summary>
+    private readonly EsBitmapAdapter _displaySource;
 
     /// <summary>状態の表示。</summary>
     private readonly TextBlock _status = new() { FontSize = 11, TextWrapping = TextWrapping.Wrap, Text = "待機中..." };
@@ -40,8 +44,10 @@ public sealed class MainWindow : Window
         var logger = _logging.Logger;
         logger.LogInformation("サンプルを起動しました。");
 
-        _source = new EsBitmapAdapter(TestImageFactory.Create(ImageWidth, ImageHeight));
+        _source = TestImageFactory.Create(ImageWidth, ImageHeight);
+        _displaySource = new EsBitmapAdapter(_source);
         _zoomView.Source = _source;
+        _zoomView.DisplaySource = _displaySource;
         _zoomView.Logger = logger;
         _zoomView.LogPrefix = "[ZoomView]";
         _zoomView.ZoomChanged += (_, _) => UpdateStatus();
@@ -105,6 +111,7 @@ public sealed class MainWindow : Window
 
         Closed += (_, _) =>
         {
+            _displaySource.Dispose();
             _source.Dispose();
             _logging.Dispose();
         };

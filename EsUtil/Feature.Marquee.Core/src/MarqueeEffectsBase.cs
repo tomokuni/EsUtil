@@ -22,7 +22,7 @@ namespace EsUtil.Feature.Marquee;
 /// <code>
 /// private sealed class Effects(MyControl owner) : MarqueeEffectsBase
 /// {
-///     public override void RequestRedraw() => owner.InvalidateVisual();
+///     public override void InvalidateRender() => owner.InvalidateVisual();
 /// }
 /// </code>
 /// </example>
@@ -36,7 +36,7 @@ public abstract class MarqueeEffectsBase : IMarqueeEffects
 
     /// <summary>再描画を要求する（既定では何もしない）。</summary>
     /// <remarks>ラベルを UI 要素として配置するコントロールは、再描画と併せて配置の再計算も要求する。</remarks>
-    public virtual void RequestRedraw()
+    public virtual void InvalidateRender()
     {
     }
 

@@ -167,13 +167,13 @@ public class ZoomViewControlTests
 
         control.ZoomPercent = 200;
         control.PanByWheel(new EsVector(0, 1), shift: false);
-        Assert.True(control.ImageRectViewport().Y < 0); // パンで画像が上へ移動している
+        Assert.True(control.ResolveImageRectViewport().Y < 0); // パンで画像が上へ移動している
 
         control.ZoomFit();
 
         Assert.True(control.IsFit);
         // Fit では画像（400x400）がビューポート（200x200）へ収まり、原点は 0 に戻る
-        Assert.Equal(0.0, control.ImageRectViewport().Y, 3);
+        Assert.Equal(0.0, control.ResolveImageRectViewport().Y, 3);
     }
 
     // ====================================================================
@@ -188,11 +188,11 @@ public class ZoomViewControlTests
         using var _ = image;
         control.ZoomPercent = 100;
 
-        var before = control.ImageRectViewport();
+        var before = control.ResolveImageRectViewport();
         control.PanByWheel(new EsVector(0, 1), shift: false);
 
         // 実効倍率 1.0 のため 48 コンテンツ座標ぶん移動する（画像は上へ）
-        Assert.Equal(before.Y - 48.0, control.ImageRectViewport().Y, 3);
+        Assert.Equal(before.Y - 48.0, control.ResolveImageRectViewport().Y, 3);
     }
 
     /// <summary>Shift 併用のホイールが縦回転を横パンとして扱うことを検証する。</summary>
@@ -203,11 +203,11 @@ public class ZoomViewControlTests
         using var _ = image;
         control.ZoomPercent = 100;
 
-        var before = control.ImageRectViewport();
+        var before = control.ResolveImageRectViewport();
         control.PanByWheel(new EsVector(0, 1), shift: true);
 
-        Assert.Equal(before.X - 48.0, control.ImageRectViewport().X, 3);
-        Assert.Equal(before.Y, control.ImageRectViewport().Y, 3);
+        Assert.Equal(before.X - 48.0, control.ResolveImageRectViewport().X, 3);
+        Assert.Equal(before.Y, control.ResolveImageRectViewport().Y, 3);
     }
 
     /// <summary>Fit 表示中はパンしても移動しないことを検証する。</summary>
@@ -217,10 +217,10 @@ public class ZoomViewControlTests
         var (control, image) = CreateWithImage(400, 400, 200, 200);
         using var _ = image;
 
-        var before = control.ImageRectViewport();
+        var before = control.ResolveImageRectViewport();
         control.PanByWheel(new EsVector(0, 1), shift: false);
 
-        Assert.Equal(before, control.ImageRectViewport());
+        Assert.Equal(before, control.ResolveImageRectViewport());
     }
 
     /// <summary>パンが <c>ViewportChanged</c> を発火することを検証する。</summary>
@@ -250,7 +250,7 @@ public class ZoomViewControlTests
         var (control, image) = CreateWithImage(400, 200, 200, 200);
         using var _ = image;
 
-        var size = control.DisplaySize();
+        var size = control.DisplaySize;
 
         Assert.True(size.Width <= 200, $"幅: {size.Width}");
         Assert.True(size.Height <= 200, $"高さ: {size.Height}");
@@ -272,11 +272,11 @@ public class ZoomViewControlTests
 
     /// <summary>画像未設定時の表示矩形が空であることを検証する。</summary>
     [Fact]
-    internal void ImageRectViewport_画像なしは空になる()
+    internal void ResolveImageRectViewport_画像なしは空になる()
     {
         var control = CreateLaidOut();
 
-        var rect = control.ImageRectViewport();
+        var rect = control.ResolveImageRectViewport();
 
         Assert.Equal(0, rect.Width);
         Assert.Equal(0, rect.Height);

@@ -1,4 +1,4 @@
-using Avalonia;
+using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Ui.AvaloniaUI.AreaSelector;
 
@@ -13,9 +13,9 @@ namespace EsUtil.Ui.AvaloniaUI.AreaSelector;
 /// <b>record ではなく class</b>: イベント引数は <see cref="EventArgs"/> 派生にする（CA1711・CA1003。<br/>
 /// C# の <c>record</c> は <see cref="EventArgs"/> を継承できないため class とする）。
 /// </remarks>
-public sealed class LoupePositionEventArgs(Point position) : EventArgs
+public sealed class LoupePositionEventArgs(EsPoint position) : EventArgs
 {
     /// <summary>ルーペ中心（対象座標）を取得する。</summary>
     /// <value>ドラッグ中のポインター位置。</value>
-    public Point Position { get; } = position;
+    public EsPoint Position { get; } = position;
 }

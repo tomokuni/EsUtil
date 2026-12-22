@@ -730,7 +730,7 @@ public class AreaSelectorControlTests
     {
         var control = new AreaSelectorControl();
 
-        control.RequestRedraw();
+        control.InvalidateRender();
 
         Assert.True(control.ShowOuterMask);
     }

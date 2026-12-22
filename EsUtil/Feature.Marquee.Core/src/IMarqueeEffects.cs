@@ -16,7 +16,7 @@ public interface IMarqueeEffects
     void RequestFocus();
 
     /// <summary>再描画を要求する。</summary>
-    void RequestRedraw();
+    void InvalidateRender();
 
     /// <summary>カーソル形状を設定する。</summary>
     /// <param name="kind">カーソル形状の種別（UI 層が自 UI のカーソル型へ写像する）。</param>

@@ -128,7 +128,7 @@ public sealed class OcrEngineChain : IOcrEngine
             reasons.Count > 0 ? string.Join(" / ", reasons) : null);
     }
 
-    /// <summary>エンジンを利用できないことを、エンジンごとに 1 回だけ Information で記録する。</summary>
+    /// <summary>エンジンを利用できないことを、エンジンごとに 1 回だけ Warning で記録する。</summary>
     /// <param name="engine">利用できないエンジン。</param>
     /// <param name="availability">そのエンジンの可用性（理由を含む）。</param>
     /// <remarks>

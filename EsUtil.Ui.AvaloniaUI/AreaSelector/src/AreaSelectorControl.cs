@@ -121,7 +121,7 @@ public sealed class AreaSelectorControl : Panel
         // （選択矩形の描画自体と外側の装飾は選択矩形コントロールがセッションから直接読んで描画する）。
         _marquee.SelectionChanged += OnSelectionChanged;
         _marquee.LoupePositionMoved += OnLoupePositionMoved;
-        _marquee.ConfirmRequested += (_, e) => RaiseConfirmRequested(e.Rect.ToAvaloniaRect());
+        _marquee.ConfirmRequested += (_, e) => RaiseConfirmRequested(e.Rect);
         _marquee.CancelRequested += (_, _) => RaiseCancelRequested();
 
         // サイズラベルとカーソル座標ラベルは選択矩形コントロールがテキスト要素として配置する。
@@ -198,7 +198,7 @@ public sealed class AreaSelectorControl : Panel
 
     /// <summary>現在の選択矩形（対象座標）。 未選択時は 0x0 の空矩形。</summary>
     /// <remarks>選択状態の真のソースは選択矩形コントロールのセッションであり、本プロパティはその読み取りを委譲するだけである。</remarks>
-    public Rect SelectionSourceRect => _marquee.SelectionSourceRect.ToAvaloniaRect();
+    public EsRect SelectionSourceRect => _marquee.SelectionSourceRect;
 
     /// <summary>Enter キーまたは RequestConfirm による確定要求イベント（選択確定後のみ発火）。</summary>
     public event EventHandler<SelectionConfirmedEventArgs>? ConfirmRequested;
@@ -256,12 +256,12 @@ public sealed class AreaSelectorControl : Panel
     /// 選択として成立するかどうかの判定はコアの <c>AreaSelectorUsability</c> が単一所有する。<br/>
     /// Highlight モードでは選択を設定せず、現在の選択状態をクリアする。
     /// </remarks>
-    public void SetSelection(Rect rect)
+    public void SetSelection(EsRect rect)
     {
         var state = AreaSelectorState.Resolve(_mode, _options);
         if (state.UsesSelection && AreaSelectorUsability.IsUsable(rect.Width, rect.Height))
         {
-            _marquee.SetSelection(rect.ToEsRect());
+            _marquee.SetSelection(rect);
         }
         else
         {
@@ -435,10 +435,10 @@ public sealed class AreaSelectorControl : Panel
     /// （カーソル右下 + オフセット + 親領域内への補正）。 配置前（Parent 未接続）の呼び出しは無視される。<br/>
     /// <b>拡大元画像が未設定の間は表示しない</b>（未設定の下地（ペーストボード）を見せない。 Source 設定後に呼び出し直すことで表示される）。
     /// </remarks>
-    public void SetLoupePosition(Point sourcePos)
+    public void SetLoupePosition(EsPoint sourcePos)
     {
         if (_loupe.Parent is null) return;
-        UpdateLoupePosition(sourcePos.ToEsPoint());
+        UpdateLoupePosition(sourcePos);
     }
 
     /// <summary>ルーペの中心位置（対象座標）を設定して表示可否を更新する。</summary>
@@ -480,7 +480,7 @@ public sealed class AreaSelectorControl : Panel
 
     /// <summary>選択オーバーレイ（暗転マスク・ハイライト・選択矩形）の再描画を要求する。</summary>
     /// <remarks>ハイライト等の状態を変更した後に呼び出す。</remarks>
-    public void RequestRedraw()
+    public void InvalidateRender()
     {
         try
         {
@@ -489,7 +489,7 @@ public sealed class AreaSelectorControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(RequestRedraw));
+            Logger.LogOperationError(ex, nameof(InvalidateRender));
             throw;
         }
     }
@@ -528,11 +528,20 @@ public sealed class AreaSelectorControl : Panel
 
     /// <summary>ルーペ中心（対象座標）。 未設定時は null。</summary>
     /// <remarks>ルーペの表示状態の確認（テスト・座標検証）に使用する。</remarks>
-    public Point? LoupeCenterPoint => _loupe.CenterPoint is { } center ? center.ToAvaloniaPoint() : null;
+    public EsPoint? LoupeCenterPoint => _loupe.CenterPoint;
+
+    /// <summary>ルーペの拡大元画像を取得する。</summary>
+    public EsReadOnlyBitmap? LoupeSource => _loupe.Source;
+
+    /// <summary>ルーペの表示用射影を取得する。</summary>
+    public IImage? LoupeDisplaySource => _loupe.DisplaySource;
+
+    /// <summary>ルーペを表示中かどうかを取得する。</summary>
+    public bool IsLoupeVisible => _loupe.IsVisible;
 
     /// <summary>内包するルーペコントロールを取得する。</summary>
     /// <value>拡大鏡を描画するコントロール。 Source 設定・テスト用の入口にもなる。</value>
-    public LoupeControl Loupe => _loupe;
+    internal LoupeControl Loupe => _loupe;
 
     /// <summary>ルーペ選択破線の再描画要求回数（テストと実測用）。</summary>
     internal int LoupeSelectionRefreshRequestCount => _loupe.SelectionRefreshRequestCount;
@@ -542,7 +551,7 @@ public sealed class AreaSelectorControl : Panel
 
     /// <summary>内包する選択矩形コントロールを取得する。</summary>
     /// <value>選択矩形・ハンドル・暗転マスク・ラベルを描画するコントロール。</value>
-    public MarqueeControl Marquee => _marquee;
+    internal MarqueeControl Marquee => _marquee;
 
     // ====================================================================
     // 公開 API: ハイライト状態（Highlight 用）
@@ -553,10 +562,10 @@ public sealed class AreaSelectorControl : Panel
     /// 選択矩形コントロールのハイライト矩形（実行時状態）へ委譲する（変更は自動で再描画される）。<br/>
     /// <b>null が「ハイライトしない」を意味する</b>（有効フラグは持たない。 ハイライトをやめる場合は null にする）。
     /// </remarks>
-    public Rect? HighlightSourceRect
+    public EsRect? HighlightSourceRect
     {
-        get => _marquee.HighlightSourceRect?.ToAvaloniaRect();
-        set => _marquee.HighlightSourceRect = value?.ToEsRect();
+        get => _marquee.HighlightSourceRect;
+        set => _marquee.HighlightSourceRect = value;
     }
 
     /// <summary>暗転マスク（注目矩形の外側・注目なしの全面）を描くかどうかを取得する。</summary>
@@ -764,7 +773,7 @@ public sealed class AreaSelectorControl : Panel
 
     /// <summary>確定要求イベントを発火する。</summary>
     /// <param name="rect">確定した選択矩形（対象座標）。</param>
-    private void RaiseConfirmRequested(Rect rect)
+    private void RaiseConfirmRequested(EsRect rect)
     {
         if (ConfirmRequested is { } handler)
         {
@@ -789,7 +798,7 @@ public sealed class AreaSelectorControl : Panel
     {
         if (LoupePositionMoved is { } handler)
         {
-            handler(this, new LoupePositionEventArgs(sourcePos.ToAvaloniaPoint()));
+            handler(this, new LoupePositionEventArgs(sourcePos));
         }
     }
 

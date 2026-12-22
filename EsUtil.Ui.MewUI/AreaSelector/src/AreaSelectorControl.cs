@@ -206,6 +206,12 @@ public sealed class AreaSelectorControl : Panel
     /// <remarks>中心の真のソースはルーペコントロールへ集約し、本プロパティはその参照のみを返す。</remarks>
     public EsPoint? LoupeCenterPoint => _loupe.CenterPoint;
 
+    /// <summary>ルーペの拡大元画像を取得する。</summary>
+    public EsReadOnlyBitmap? LoupeSource => _loupe.Source;
+
+    /// <summary>ルーペを表示中かどうかを取得する。</summary>
+    public bool IsLoupeVisible => _loupe.IsVisible;
+
     /// <summary>選択矩形コントロールの外観（描画にだけ必要な設定）を取得または設定する。</summary>
     /// <value>外観の単一値。 既定は <see cref="MarqueeAppearance.Default"/>。</value>
     /// <remarks>
@@ -239,11 +245,11 @@ public sealed class AreaSelectorControl : Panel
 
     /// <summary>内包するドラッグ選択コントロールを取得する。</summary>
     /// <value>選択矩形・ハンドル・暗転マスク・ラベルを描画するコントロール。 設定は <see cref="Options"/> 経由で設定する。</value>
-    public MarqueeControl Marquee => _marquee;
+    internal MarqueeControl Marquee => _marquee;
 
     /// <summary>内包するルーペコントロールを取得する。</summary>
     /// <value>拡大鏡を描画するコントロール。 配置の検証にも使用する。</value>
-    public LoupeControl Loupe => _loupe;
+    internal LoupeControl Loupe => _loupe;
 
     /// <summary>ルーペ選択破線の再描画要求回数（テストと実測用）。</summary>
     internal int LoupeSelectionRefreshRequestCount => _loupe.SelectionRefreshRequestCount;
@@ -502,7 +508,7 @@ public sealed class AreaSelectorControl : Panel
 
     /// <summary>選択オーバーレイ（暗転マスク・ハイライト・選択矩形）の再描画を要求する。</summary>
     /// <remarks>ハイライト等の状態を変更した後に呼び出す。</remarks>
-    public void RequestRedraw()
+    public void InvalidateRender()
     {
         try
         {
@@ -511,7 +517,7 @@ public sealed class AreaSelectorControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(RequestRedraw));
+            Logger.LogOperationError(ex, nameof(InvalidateRender));
             throw;
         }
     }

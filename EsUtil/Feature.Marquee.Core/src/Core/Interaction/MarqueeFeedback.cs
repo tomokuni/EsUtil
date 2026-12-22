@@ -93,7 +93,7 @@ internal readonly record struct MarqueeFeedback
 
         if (ShouldRedraw)
         {
-            effects.RequestRedraw();
+            effects.InvalidateRender();
         }
     }
 }

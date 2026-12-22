@@ -38,6 +38,7 @@
 | `double? LayoutMinHeight { get; }` | 直前の配置の最大列高さ（最小化された値）。 未計算の間は null。 |
 | `int? LayoutColumnCount { get; }` | 直前の配置の列数。 未計算の間は null。 |
 | `string? LayoutColumnSegments { get; }` | 直前の配置の列の区切り（`0-4, 5-9, …` 形式）。 未計算の間は null。 |
+| `event EventHandler? LayoutResultChanged` | レイアウト結果が解決されるたびに通知します。 |
 | `protected ColumnPacker? Layout { get; set; }` | 直前の配置に使った計算のインスタンス（派生クラス向け）。 |
 | `protected override Size MeasureOverride(Size availableSize)` | 幅の上限から配置を計算します。 |
 | `protected override Size ArrangeOverride(Size finalSize)` | 計算した矩形へ子を配置します。 |

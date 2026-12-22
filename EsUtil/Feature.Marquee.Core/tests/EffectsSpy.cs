@@ -22,7 +22,7 @@ internal sealed class EffectsSpy : IMarqueeEffects
     public void RequestFocus() => Calls.Add("focus");
 
     /// <inheritdoc/>
-    public void RequestRedraw() => Calls.Add("redraw");
+    public void InvalidateRender() => Calls.Add("redraw");
 
     /// <inheritdoc/>
     public void SetCursorShape(MarqueeCursorKind kind) => Calls.Add($"cursor:{kind}");

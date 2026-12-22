@@ -3,6 +3,7 @@ using EsUtil.Ui.AvaloniaUI.Loupe;
 using EsUtil.Feature.Marquee;
 using EsUtil.Ui.AvaloniaUI.Marquee;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Geometry;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using Xunit;
 
@@ -48,7 +49,7 @@ public class AreaSelectorControlStateTests
         var control = new AreaSelectorControl();
         control.SetLoupeSource(CreateSource());
         // 表示開始は SetLoupePosition が担う（中心が未設定の間は表示しない）
-        control.SetLoupePosition(new Avalonia.Point(5, 6));
+        control.SetLoupePosition(new EsPoint(5, 6));
 
         control.Mode = mode;
 
@@ -60,7 +61,7 @@ public class AreaSelectorControlStateTests
     internal void モード_Highlightへ切り替えると選択をクリアする()
     {
         var control = new AreaSelectorControl();
-        control.SetSelection(new Avalonia.Rect(10, 20, 30, 40));
+        control.SetSelection(new EsRect(10, 20, 30, 40));
 
         control.Mode = AreaSelectorMode.Highlight;
 
@@ -77,7 +78,7 @@ public class AreaSelectorControlStateTests
             Mode = AreaSelectorMode.Highlight
         };
 
-        control.SetSelection(new Avalonia.Rect(10, 20, 30, 40));
+        control.SetSelection(new EsRect(10, 20, 30, 40));
 
         Assert.False(control.HasSelection);
         Assert.Equal(default, control.SelectionSourceRect);
@@ -103,12 +104,12 @@ public class AreaSelectorControlStateTests
     {
         var control = new AreaSelectorControl();
         control.SetLoupeSource(CreateSource());
-        control.SetLoupePosition(new Avalonia.Point(5, 6));
+        control.SetLoupePosition(new EsPoint(5, 6));
 
         control.Mode = AreaSelectorMode.Highlight;
         control.Mode = AreaSelectorMode.Select;
 
-        Assert.Equal(new Avalonia.Point(5, 6), control.LoupeCenterPoint);
+        Assert.Equal(new EsPoint(5, 6), control.LoupeCenterPoint);
         Assert.True(control.Loupe.IsVisible);
     }
 
@@ -118,7 +119,7 @@ public class AreaSelectorControlStateTests
     {
         var control = new AreaSelectorControl();
         control.SetLoupeSource(CreateSource());
-        control.SetLoupePosition(new Avalonia.Point(5, 6));
+        control.SetLoupePosition(new EsPoint(5, 6));
         Assert.True(control.Loupe.IsVisible);
 
         control.Options = AreaSelectorOptions.Default with { ShowLoupe = false };

@@ -155,7 +155,7 @@ classDiagram
         +RequestConfirm()
         +RequestCancel()
         +InvalidateRender()
-        +RequestRedraw()
+        +InvalidateRender()
     }
     class MarqueeControl_Input {
         <<partial>>
@@ -192,7 +192,7 @@ classDiagram
     class MarqueeEffectsBase {
         <<abstract>>
         +RequestFocus()
-        +RequestRedraw()
+        +InvalidateRender()
         +SetCursorShape()
         +SetPointerCapture()
         +ToScreenPoint()
@@ -318,7 +318,7 @@ flowchart TB
 | 状況 | 扱い |
 | --- | --- |
 | 公開ファサードの操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm`）で下位の層が例外を投げた | `BoundaryCatch.IsRecoverable` で判定して `MarqueeLogMessage.LogOperationError` へ記録し、`throw` で呼び出し側へ伝搬します（スタックトレースは `throw;` で保つ） |
-| 描画の更新で例外が発生した | 境界として捕捉して `MarqueeLogMessage.LogUpdateError` へ記録し、次回の更新まで描画を打ち切ります（アプリは継続します） |
+| 描画の更新で例外が発生した | 境界として捕捉して `MarqueeLogMessage.LogUpdateError` へ `Warning` で記録し、次回の更新まで描画を打ち切ります（アプリは継続します） |
 | 文字の実寸をテキストエンジンで測れなかった | 近似値へ切り替え、最初の 1 回だけ `MarqueeLogMessage.LogMeasureFallback` へ Warning で記録します（アプリは継続します） |
 | 画面座標の変換に失敗した（ウィンドウ未特定・`ScreenToClient` の失敗） | 例外にせず、等価変換（入力をそのまま使う）か `false` を返します |
 | カーソル位置を取得できない | `TryGetCurrentLoupePosition` が `false` を返し、nudge の基点を記録しません |

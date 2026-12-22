@@ -45,6 +45,8 @@ EsUtil.Ui.WinUI3.AreaSelector の公開 API です。
 | `EsRect? HighlightSourceRect { get; set; }` | ハイライト矩形（対象座標）です。 null は表示しないことを意味します。 |
 | `bool ShowOuterMask { get; }` | 暗転マスクを描くかどうかです。 |
 | `EsPoint? LoupeCenterPoint { get; }` | ルーペ中心（対象座標）です。 未設定時は null です。 |
+| `EsReadOnlyBitmap? LoupeSource { get; }` | ルーペの拡大元画像です。 |
+| `bool IsLoupeVisible { get; }` | ルーペを表示中かどうかです。 |
 | `MarqueeAppearance MarqueeAppearance { get; set; }` | 選択矩形コントロールの外観です。 モードから導出する表示可否は上書きされます。 |
 | `LoupeAppearance LoupeAppearance { get; set; }` | ルーペの外観です。 |
 | `Func<string?>? OperationTextProvider { get; set; }` | 操作ラベルの文言を与える関数です。 |
@@ -58,6 +60,7 @@ EsUtil.Ui.WinUI3.AreaSelector の公開 API です。
 | `event EventHandler<SelectionConfirmedEventArgs>? ConfirmRequested` | 確定要求のイベントです。 |
 | `event EventHandler? CancelRequested` | キャンセル要求のイベントです。 |
 | `event EventHandler<LoupePositionEventArgs>? LoupePositionMoved` | ルーペ中心の更新イベントです。 |
+| `event EventHandler<LoupeRenderedEventArgs>? LoupeRendered` | ルーペ描画完了イベントです。 |
 | `void SetCoordTransform(ICoordTransform? port)` | 座標変換ポートを内包コントロールへ設定します。 |
 | `void SetLoupePosition(EsPoint sourcePos)` | ルーペの中心位置（対象座標）を設定して表示を開始します。 |
 | `void SetLoupeSource(EsReadOnlyBitmap? source)` | 拡大元の画像を設定します。 |
@@ -66,7 +69,7 @@ EsUtil.Ui.WinUI3.AreaSelector の公開 API です。
 | `void ClearSelection()` | 選択状態をクリアします。 |
 | `void RequestConfirm()` / `void RequestCancel()` | 確定・キャンセルを要求します（Enter / Escape 相当）。 |
 | `void FocusMarquee()` | 選択矩形コントロールへフォーカスを設定します。 |
-| `void RequestRedraw()` | 選択オーバーレイの再描画を要求します。 |
+| `void InvalidateRender()` | 選択オーバーレイの再描画を要求します。 |
 | `void NotifyViewportChanged()` | 表示の変化へ追従させます。 |
 
 ### 3.2 `SelectionConfirmedEventArgs`

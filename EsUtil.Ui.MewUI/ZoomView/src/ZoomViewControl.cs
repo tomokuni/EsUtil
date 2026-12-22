@@ -174,23 +174,26 @@ public sealed class ZoomViewControl : Control
 
     /// <summary>画像の表示サイズ（ビューポート座標・DIP）を取得する。</summary>
     /// <returns>表示サイズ。 画像未設定時は default。</returns>
-    public EsSize DisplaySize()
+    public EsSize DisplaySize
     {
-        try
+        get
         {
-            return _session.DisplaySize;
-        }
-        catch (Exception ex) when (EsErrors.IsRecoverable(ex))
-        {
-            // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(DisplaySize));
-            throw;
+            try
+            {
+                return _session.DisplaySize;
+            }
+            catch (Exception ex) when (EsErrors.IsRecoverable(ex))
+            {
+                // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
+                Logger.LogOperationError(ex, nameof(DisplaySize));
+                throw;
+            }
         }
     }
 
     /// <summary>画像の表示矩形（ビューポート座標・DIP）を取得する。</summary>
     /// <returns>画像の表示矩形。 画像未設定時は default。</returns>
-    public EsRect ImageRectViewport()
+    public EsRect ResolveImageRectViewport()
     {
         try
         {
@@ -199,7 +202,7 @@ public sealed class ZoomViewControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(ImageRectViewport));
+            Logger.LogOperationError(ex, nameof(ResolveImageRectViewport));
             throw;
         }
     }
@@ -396,22 +399,6 @@ public sealed class ZoomViewControl : Control
         {
             Apply(feedback);
         }
-    }
-
-    /// <summary>重ねた要素から転送されたホイールの操作を反映する。</summary>
-    /// <param name="delta">ホイールの移動量。</param>
-    /// <param name="shift">Shift キーが押されているかどうか。</param>
-    /// <param name="zoomIn">拡大するかどうか（Ctrl 併用時）。</param>
-    /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
-    public void ForwardWheel(Vector delta, bool shift, bool zoomIn, EsPoint position)
-    {
-        if (zoomIn)
-        {
-            Apply(_session.ZoomByWheel(delta.Y > 0, position));
-            return;
-        }
-
-        Apply(_session.PanByWheel(new EsVector(delta.X, delta.Y), shift));
     }
 
     /// <summary>ドラッグ中は掴んだ位置がポインタに追従するようパンする（スクロールバーのドラッグも処理する）。</summary>

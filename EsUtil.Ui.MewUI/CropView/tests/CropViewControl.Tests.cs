@@ -39,8 +39,6 @@ public class CropViewControlTests
         Assert.True(control.ShowLoupe);
         Assert.True(control.AreaSelector.IsVisible);
         Assert.True(control.AreaSelector.IsHitTestVisible);
-        Assert.Same(control.AreaSelector.Marquee, control.Marquee);
-        Assert.Same(control.AreaSelector.Loupe, control.Loupe);
     }
 
     [Fact]
@@ -50,19 +48,19 @@ public class CropViewControlTests
         var control = CreateLaidOut(source);
         control.SetLoupeSource(source);
         control.SetLoupePosition(new EsPoint(10, 10));
-        Assert.True(control.Loupe.IsVisible);
+        Assert.True(control.IsLoupeVisible);
 
         control.IsSelectionEnabled = false;
 
         Assert.False(control.AreaSelector.IsVisible);
         Assert.False(control.AreaSelector.IsHitTestVisible);
-        Assert.False(control.Loupe.IsVisible);
+        Assert.False(control.IsLoupeVisible);
 
         control.IsSelectionEnabled = true;
 
         Assert.True(control.AreaSelector.IsVisible);
         Assert.True(control.AreaSelector.IsHitTestVisible);
-        Assert.True(control.Loupe.IsVisible);
+        Assert.True(control.IsLoupeVisible);
     }
 
     [Fact]
@@ -76,8 +74,8 @@ public class CropViewControlTests
         control.ShowLoupe = false;
 
         Assert.True(control.AreaSelector.IsVisible);
-        Assert.True(control.Marquee.IsVisible);
-        Assert.False(control.Loupe.IsVisible);
+        Assert.True(control.IsSelectionEnabled);
+        Assert.False(control.IsLoupeVisible);
     }
 
     [Fact]
@@ -92,8 +90,8 @@ public class CropViewControlTests
 
         Assert.False(control.HasSelection);
         Assert.Null(control.LoupeCenterPoint);
-        Assert.False(control.Loupe.IsVisible);
-        Assert.Null(control.Loupe.Source);
+        Assert.False(control.IsLoupeVisible);
+        Assert.Null(control.LoupeSource);
     }
 
     [Fact]

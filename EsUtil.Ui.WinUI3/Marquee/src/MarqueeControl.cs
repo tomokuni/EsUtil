@@ -580,7 +580,7 @@ public sealed partial class MarqueeControl : Canvas
 
         /// <summary>再描画を要求する。</summary>
         /// <remarks>要求の集約は <see cref="MarqueeControl.InvalidateRender"/> が単一所有する。</remarks>
-        public override void RequestRedraw() => owner.InvalidateRender();
+        public override void InvalidateRender() => owner.InvalidateRender();
 
         /// <summary>カーソル形状をコアが示す種別に応じて更新する。</summary>
         /// <param name="kind">カーソル形状の種別（コア提供）。</param>

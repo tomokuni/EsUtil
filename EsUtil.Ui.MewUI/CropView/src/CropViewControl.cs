@@ -9,7 +9,6 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.MewUI.Interop;
 using EsUtil.Ui.MewUI.Loupe;
-using EsUtil.Ui.MewUI.Marquee;
 using EsUtil.Ui.MewUI.ZoomView;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -123,37 +122,6 @@ public sealed class CropViewControl : Panel
     /// <summary>内包する領域選択コントロールをテストと構成部品へ限定して参照する。</summary>
     internal AreaSelectorControl AreaSelector => _areaSelector;
 
-    /// <summary>内包する選択矩形コントロールをテストへ限定して参照する。</summary>
-    internal MarqueeControl Marquee => _areaSelector.Marquee;
-
-    /// <summary>内包するルーペコントロールをテストへ限定して参照する。</summary>
-    internal LoupeControl Loupe => _areaSelector.Loupe;
-
-    /// <summary>ズームビューへ構成処理を適用する。</summary>
-    /// <param name="apply">ズームビューへ適用する処理。</param>
-    public void UseZoomView(Action<ZoomViewControl> apply)
-    {
-        ArgumentNullException.ThrowIfNull(apply);
-        apply(_zoomView);
-    }
-
-    /// <summary>領域選択コントロールを再描画対象として通知する。</summary>
-    public void NotifyAreaSelectorViewportChanged() => _areaSelector.NotifyViewportChanged();
-
-    /// <summary>領域選択コントロールへ付加ラベルのプロバイダを一括適用する。</summary>
-    public void ApplyAreaSelectorLabelProviders(
-        Func<string?>? sizeLabelOverrideProvider,
-        Func<EsRect, double>? sizeLabelDisplayScalingProvider,
-        Func<string?>? operationTextProvider,
-        Func<string?>? infoTextProvider)
-    {
-        _areaSelector.SizeLabelOverrideProvider = sizeLabelOverrideProvider;
-        _areaSelector.SizeLabelDisplayScalingProvider = sizeLabelDisplayScalingProvider;
-        _areaSelector.OperationTextProvider = operationTextProvider;
-        _areaSelector.InfoTextProvider = infoTextProvider;
-    }
-
-
     // ====================================================================
     // 公開 API: 選択状態・操作
     // ====================================================================
@@ -193,7 +161,7 @@ public sealed class CropViewControl : Panel
     public void FocusMarquee() => _areaSelector.FocusMarquee();
 
     /// <summary>選択オーバーレイ（暗転マスク・選択矩形）の再描画を要求する。</summary>
-    public void RequestRedraw() => _areaSelector.RequestRedraw();
+    public void InvalidateRender() => _areaSelector.InvalidateRender();
 
     // ====================================================================
     // 公開 API: ルーペ
@@ -212,6 +180,12 @@ public sealed class CropViewControl : Panel
 
     /// <summary>ルーペ中心（対象座標）。 未設定時は null。</summary>
     public EsPoint? LoupeCenterPoint => _areaSelector.LoupeCenterPoint;
+
+    /// <summary>ルーペの拡大元画像を取得する。</summary>
+    public EsReadOnlyBitmap? LoupeSource => _areaSelector.LoupeSource;
+
+    /// <summary>ルーペを表示中かどうかを取得する。</summary>
+    public bool IsLoupeVisible => _areaSelector.IsLoupeVisible;
 
     // ====================================================================
     // 公開 API: 画像・ズームビュー
@@ -242,7 +216,7 @@ public sealed class CropViewControl : Panel
             {
                 _areaSelector.ClearSelection();
                 _areaSelector.ClearLoupe();
-                _areaSelector.RequestRedraw();
+                _areaSelector.InvalidateRender();
                 return;
             }
 
@@ -255,7 +229,7 @@ public sealed class CropViewControl : Panel
                 _areaSelector.SetLoupeSource(loupeSource);
             }
 
-            _areaSelector.RequestRedraw();
+            _areaSelector.InvalidateRender();
         }
     }
 
@@ -309,10 +283,6 @@ public sealed class CropViewControl : Panel
     /// <summary>重ねた要素から転送されたドラッグのパンを終了する。</summary>
     public void EndPan() => _zoomView.EndPan();
 
-    /// <summary>ホストが受けたホイール操作をズームビューへ転送する。</summary>
-    public void ForwardWheel(Vector delta, bool shift, bool zoomIn, EsPoint position)
-        => _zoomView.ForwardWheel(delta, shift, zoomIn, position);
-
     /// <summary>ホイールの回転量をズームビューへパン操作として転送する。</summary>
     public void PanByWheel(EsVector delta, bool shift) => _zoomView.PanByWheel(delta, shift);
 
@@ -321,7 +291,7 @@ public sealed class CropViewControl : Panel
         => _zoomView.ZoomByWheel(zoomIn, pointerPosition);
 
     /// <summary>画像の表示矩形（ビューポート座標・DIP）を取得する。</summary>
-    public EsRect ImageRectViewport() => _zoomView.ImageRectViewport();
+    public EsRect ResolveImageRectViewport() => _zoomView.ResolveImageRectViewport();
 
     /// <summary>画像の周囲へ描く処理をズームビューへ設定する。</summary>
     public Action<IGraphicsContext, EsRect, double>? SurroundRenderer

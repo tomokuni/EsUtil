@@ -6,7 +6,6 @@ using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.WinForms.Loupe;
-using EsUtil.Ui.WinForms.Marquee;
 using EsUtil.Ui.WinForms.ZoomView;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -130,46 +129,6 @@ public sealed class CropViewControl : Control
     /// <summary>内包する領域選択コントロールをテストと構成部品へ限定して参照する。</summary>
     internal AreaSelectorControl AreaSelector => _areaSelector;
 
-    /// <summary>内包する選択矩形コントロールをテストへ限定して参照する。</summary>
-    internal MarqueeControl Marquee => _areaSelector.Marquee;
-
-    /// <summary>内包するルーペコントロールをテストへ限定して参照する。</summary>
-    internal LoupeControl Loupe => _areaSelector.Loupe;
-
-    /// <summary>ズームビューへ構成処理を適用する。</summary>
-    /// <param name="apply">ズームビューへ適用する処理。</param>
-    public void UseZoomView(Action<ZoomViewControl> apply)
-    {
-        ArgumentNullException.ThrowIfNull(apply);
-        apply(_zoomView);
-    }
-
-    /// <summary>領域選択コントロールを再描画対象として通知する。</summary>
-    public void NotifyAreaSelectorViewportChanged() => _areaSelector.NotifyViewportChanged();
-
-    /// <summary>領域選択コントロールへ付加ラベルのプロバイダを一括適用する。</summary>
-    public void ApplyAreaSelectorLabelProviders(
-        Func<string?>? sizeLabelOverrideProvider,
-        Func<EsRect, double>? sizeLabelDisplayScalingProvider,
-        Func<string?>? operationTextProvider,
-        Func<string?>? infoTextProvider)
-    {
-        _areaSelector.SizeLabelOverrideProvider = sizeLabelOverrideProvider;
-        _areaSelector.SizeLabelDisplayScalingProvider = sizeLabelDisplayScalingProvider;
-        _areaSelector.OperationTextProvider = operationTextProvider;
-        _areaSelector.InfoTextProvider = infoTextProvider;
-    }
-
-    /// <summary>領域選択コントロールを最前面へ移動する。</summary>
-    public void BringAreaSelectorToFront() => _areaSelector.BringToFront();
-
-    /// <summary>領域選択コントロールを再描画する。</summary>
-    public void RequestAreaSelectorRedraw() => _areaSelector.RequestRedraw();
-
-    /// <summary>領域選択コントロールのレイアウトを再実行する。</summary>
-    public void PerformAreaSelectorLayout() => _areaSelector.PerformLayout();
-
-
     // ====================================================================
     // 公開 API: 選択状態・操作
     // ====================================================================
@@ -211,7 +170,7 @@ public sealed class CropViewControl : Control
     public void FocusMarquee() => _areaSelector.FocusMarquee();
 
     /// <summary>選択オーバーレイ（暗転マスク・選択矩形）の再描画を要求する。</summary>
-    public void RequestRedraw() => _areaSelector.RequestRedraw();
+    public void InvalidateRender() => _areaSelector.InvalidateRender();
 
     // ====================================================================
     // 公開 API: ルーペ
@@ -231,6 +190,14 @@ public sealed class CropViewControl : Control
     /// <summary>ルーペ中心（対象座標）。 未設定時は null。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public EsPoint? LoupeCenterPoint => _areaSelector.LoupeCenterPoint;
+
+    /// <summary>ルーペの拡大元画像を取得する。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public EsReadOnlyBitmap? LoupeSource => _areaSelector.LoupeSource;
+
+    /// <summary>ルーペを表示中かどうかを取得する。</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool IsLoupeVisible => _areaSelector.IsLoupeVisible;
 
     // ====================================================================
     // 公開 API: 画像・ズームビュー
@@ -262,7 +229,7 @@ public sealed class CropViewControl : Control
             {
                 _areaSelector.ClearSelection();
                 _areaSelector.ClearLoupe();
-                _areaSelector.RequestRedraw();
+                _areaSelector.InvalidateRender();
                 return;
             }
 
@@ -275,7 +242,7 @@ public sealed class CropViewControl : Control
                 _areaSelector.SetLoupeSource(loupeSource);
             }
 
-            _areaSelector.RequestRedraw();
+            _areaSelector.InvalidateRender();
         }
     }
 
@@ -324,20 +291,16 @@ public sealed class CropViewControl : Control
     /// <summary>Fit 表示（ビューポートに収まる自動倍率）へ戻す。</summary>
     public void ZoomFit() => _zoomView.ZoomFit();
 
-    /// <summary>重ねた要素から転送されたドラッグのパンを開始する。</summary>
-    /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
-    public void BeginDragPan(EsPoint position) => _zoomView.BeginDragPan(position);
+    /// <summary>重ねた要素から転送されたドラッグのパンを開始する（共通 API 名）。</summary>
+    /// <param name="position">ポインター位置（このコントロールの座標）。</param>
+    public void BeginPan(EsPoint position) => _zoomView.BeginPan(position);
 
-    /// <summary>重ねた要素から転送されたドラッグ中のポインタ位置を反映する。</summary>
-    /// <param name="position">ポインタ位置（このコントロールの座標）。</param>
-    public void DragPan(EsPoint position) => _zoomView.DragPan(position);
+    /// <summary>重ねた要素から転送されたドラッグ中のパン位置を反映する（共通 API 名）。</summary>
+    /// <param name="position">ポインター位置（このコントロールの座標）。</param>
+    public void PanTo(EsPoint position) => _zoomView.PanTo(position);
 
-    /// <summary>重ねた要素から転送されたドラッグのパンを終了する。</summary>
-    public void EndDragPan() => _zoomView.EndDragPan();
-
-    /// <summary>ホストが受けたホイール操作をズームビューへ転送する。</summary>
-    public void ForwardWheel(EsVector delta, bool shift, bool zoomIn, EsPoint position)
-        => _zoomView.ForwardWheel(delta, shift, zoomIn, position);
+    /// <summary>重ねた要素から転送されたドラッグのパンを終了する（共通 API 名）。</summary>
+    public void EndPan() => _zoomView.EndPan();
 
     /// <summary>ホイールの回転量をズームビューへパン操作として転送する。</summary>
     public void PanByWheel(EsVector delta, bool shift) => _zoomView.PanByWheel(delta, shift);
@@ -347,7 +310,7 @@ public sealed class CropViewControl : Control
         => _zoomView.ZoomByWheel(zoomIn, pointerPosition);
 
     /// <summary>画像の表示矩形（ビューポート座標・DIP）を取得する。</summary>
-    public EsRect ImageRectViewport() => _zoomView.ImageRectViewport();
+    public EsRect ResolveImageRectViewport() => _zoomView.ResolveImageRectViewport();
 
     /// <summary>クライアント座標からピクセルへ変換する倍率を取得する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]

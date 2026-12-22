@@ -128,11 +128,11 @@ internal static partial class LoupeLogMessage
     [LoggerMessage(LogLevel.Trace, "{Prefix:l} ジオメトリ: 表示={DisplayWidth:l}x{DisplayHeight:l} (DIP) / 画素={PixelSize} / 倍率={Scaling:l}")]
     private static partial void LogGeometryCore(this ILogger logger, string prefix, string displayWidth, string displayHeight, int pixelSize, string scaling);
     /// <summary>ルーペ描画の例外エラーログ（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Error<br/>出力書式: <c>[Loupe] 描画の更新で例外が発生</c>（例外スタックトレース付き）</remarks>
+    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Loupe] 描画の更新で例外が発生</c>（例外スタックトレース付き）</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
     /// <param name="exception">発生した例外。</param>
-    [LoggerMessage(LogLevel.Error, "{Prefix:l} 描画の更新で例外が発生")]
+    [LoggerMessage(LogLevel.Warning, "{Prefix:l} 描画の更新で例外が発生")]
     private static partial void LogUpdateErrorCore(this ILogger logger, string prefix, Exception exception);
 
     /// <summary>ルーペ描画の例外エラーログ。</summary>
@@ -143,15 +143,17 @@ internal static partial class LoupeLogMessage
         => logger.LogUpdateErrorCore(Prefix, exception);
 
     /// <summary>描画中に拡大元の画像が破棄されたことを記録する（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした</c></remarks>
+    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした</c>（例外スタックトレース付き）</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix:l} 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした")]
-    private static partial void LogSourceDisposedCore(this ILogger logger, string prefix);
+    /// <param name="exception">発生した例外。</param>
+    [LoggerMessage(LogLevel.Warning, "{Prefix:l} 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした")]
+    private static partial void LogSourceDisposedCore(this ILogger logger, string prefix, Exception exception);
 
     /// <summary>描画中に拡大元の画像が破棄されたことを記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="exception">発生した例外。</param>
     /// <remarks>ホストが描画中に画像を破棄した競合を、描画を実行する UI 層が記録する（画像の層は描かずに継続する）。</remarks>
-    internal static void LogSourceDisposed(this ILogger logger)
-        => logger.LogSourceDisposedCore(Prefix);
+    internal static void LogSourceDisposed(this ILogger logger, Exception exception)
+        => logger.LogSourceDisposedCore(Prefix, exception);
 }

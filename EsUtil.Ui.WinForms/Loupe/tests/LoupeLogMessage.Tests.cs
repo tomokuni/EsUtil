@@ -79,10 +79,13 @@ public class LoupeLogMessageTests
     {
         var logger = new RecordingLogger();
 
-        logger.LogUpdateError(new InvalidOperationException("失敗"));
+        var exception = new InvalidOperationException("失敗");
+        logger.LogUpdateError(exception);
 
         // メッセージ本体は例外本文を含まない（例外は構造化ログのフィールドとして渡す）
         Assert.Equal("[Loupe] 描画の更新で例外が発生", Assert.Single(logger.Messages));
+        Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
+        Assert.Same(exception, Assert.Single(logger.Exceptions));
     }
 
     /// <summary>操作の例外ログが操作名と接頭辞を含むことを検証する。</summary>
@@ -119,15 +122,18 @@ public class LoupeLogMessageTests
         return read;
     }
 
-    /// <summary>描画中に拡大元の画像が破棄されたことは Debug で記録する。</summary>
+    /// <summary>描画中に拡大元の画像が破棄されたことは Warning で記録する。</summary>
     [Fact]
-    internal void LogSourceDisposed_破棄されたことをDebugで記録する()
+    internal void LogSourceDisposed_破棄されたことをWarningで記録する()
     {
         var logger = new RecordingLogger();
 
-        logger.LogSourceDisposed();
+        var exception = new ObjectDisposedException("source");
+        logger.LogSourceDisposed(exception);
 
         Assert.Equal("[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした", Assert.Single(logger.Messages));
+        Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
+        Assert.Same(exception, Assert.Single(logger.Exceptions));
     }
 
 

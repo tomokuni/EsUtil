@@ -17,16 +17,17 @@ public sealed class MarqueeLogMessageTests
     internal void DefaultPrefix_規約の接頭辞を持つ()
         => Assert.Equal("[Marquee]", MarqueeLogMessage.DefaultPrefix);
 
-    /// <summary>描画の例外が接頭辞を含む Error として出力されることを検証する。</summary>
+    /// <summary>描画の例外が接頭辞を含む Warning として出力されることを検証する。</summary>
     [Fact]
     internal void LogUpdateError_描画の例外を出力する()
     {
         var logger = new RecordingLogger();
+        var exception = new InvalidOperationException("失敗");
 
         try
         {
             MarqueeLogMessage.Prefix = "[Test]";
-            logger.LogUpdateError(new InvalidOperationException("失敗"));
+            logger.LogUpdateError(exception);
         }
         finally
         {
@@ -34,6 +35,7 @@ public sealed class MarqueeLogMessageTests
         }
 
         Assert.Equal("[Test] 描画の更新で例外が発生", logger.Messages[0]);
-        Assert.Equal(LogLevel.Error, logger.Levels[0]);
+        Assert.Equal(LogLevel.Warning, logger.Levels[0]);
+        Assert.Same(exception, logger.Exceptions[0]);
     }
 }

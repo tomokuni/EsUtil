@@ -110,10 +110,13 @@ public class LoupeLogMessageTests
     {
         var logger = new RecordingLogger();
 
-        logger.LogUpdateError(new InvalidOperationException("失敗"));
+        var exception = new InvalidOperationException("失敗");
+        logger.LogUpdateError(exception);
 
         // メッセージ本体は例外本文を含まない（例外は構造化ログのフィールドとして渡す）
         Assert.Equal("[Loupe] 描画の更新で例外が発生", Assert.Single(logger.Messages));
+        Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
+        Assert.Same(exception, Assert.Single(logger.Exceptions));
     }
 
     /// <summary>操作例外のログが操作名を出力することを検証する。</summary>

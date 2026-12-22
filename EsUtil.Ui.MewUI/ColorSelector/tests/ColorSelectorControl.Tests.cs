@@ -87,6 +87,32 @@ public class ColorSelectorControlTests
     }
 
     [Fact]
+    internal void RequestApply_有効な色を確定するとColorAppliedが発火する()
+    {
+        var control = new ColorSelectorControl { SelectedColor = "Red" };
+        var applied = 0;
+        control.ColorApplied += (_, _) => applied++;
+
+        control.RequestApply();
+        control.RequestApply();
+
+        Assert.Equal(2, applied);
+    }
+
+    [Fact]
+    internal void RequestApply_無効な色では確定通知を発火しない()
+    {
+        var control = new ColorSelectorControl();
+        var applied = 0;
+        control.ColorApplied += (_, _) => applied++;
+
+        control.SelectedColor = "NotAColor";
+        control.RequestApply();
+
+        Assert.Equal(0, applied);
+    }
+
+    [Fact]
     internal void SelectedColor_無効な値はエラーになる()
     {
         var control = new ColorSelectorControl { SelectedColor = "NotAColor" };

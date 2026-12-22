@@ -27,9 +27,9 @@ EsUtil.Ui.AvaloniaUI.CropView の公開 API です。
 
 ## 2. 前提条件
 
-- **座標系**: 選択矩形・ルーペ中心は対象座標（画像ピクセル等）です。 座標変換は内包するズームビューの表示変換（Fit 中央寄せを含む）から本コントロールが自動で組み立てます（ホストの座標変換ポート設定は不要です）。 イベント引数の `SelectionSourceRect` は `Avalonia.Rect`、`Position` は `Avalonia.Point` です（対象座標）。
+- **座標系**: 選択矩形・ルーペ中心は対象座標（画像ピクセル等）です。 座標変換は内包するズームビューの表示変換（Fit 中央寄せを含む）から本コントロールが自動で組み立てます（ホストの座標変換ポート設定は不要です）。 イベント引数の `SelectionSourceRect` は `EsRect`、`Position` は `EsPoint` です（対象座標）。
 - **単位**: オフセット・フォント サイズは DIP です。
-- **拡大元画像**: `EsBitmapAdapter` を設定するとコア画像を自動で使います。 それ以外は `SetLoupeSource` で設定します。 未設定の間はルーペを表示しません。
+- **拡大元画像**: `Source` に `EsReadOnlyBitmap?` を渡します。 表示用の射影は省略可能な `DisplaySource` に `IImage?` を渡します。 未設定の間はルーペを表示しません。
 
 ## 3. 公開 API
 
@@ -42,19 +42,19 @@ EsUtil.Ui.AvaloniaUI.CropView の公開 API です。
 
 | `bool IsSelectionEnabled { get; set; }` | 選択矩形を使うかどうかです（`Options.IsSelectionEnabled` の読み書き）。 |
 | `bool ShowLoupe { get; set; }` | ルーペを表示するかどうかです（`Options.ShowLoupe` の読み書き）。 |
-| `ZoomViewControl ZoomView { get; }` | 内包するズームビューコントロールです。 |
-| `AreaSelectorControl AreaSelector { get; }` | 内包する領域選択コントロールです。 |
-| `MarqueeControl Marquee { get; }` | 内包する選択矩形コントロールです（領域選択コントロールの `Marquee`）。 |
-| `LoupeControl Loupe { get; }` | 内包するルーペコントロールです（領域選択コントロールの `Loupe`）。 |
 | `bool HasSelection { get; }` | 選択矩形があるかどうかです。 |
-| `Avalonia.Rect SelectionSourceRect { get; }` | 現在の選択矩形（対象座標）です。 |
-| `IImage? Source { get; set; }` | 表示する画像です（`EsBitmapAdapter` を設定するとコア画像をルーペへ自動設定）。 null を設定すると選択とルーペを解除します。 |
+| `EsRect SelectionSourceRect { get; }` | 現在の選択矩形（対象座標）です。 |
+| `EsReadOnlyBitmap? Source { get; set; }` | 表示する拡大元画像です。 null を設定すると選択とルーペを解除します。 |
+| `IImage? DisplaySource { get; set; }` | 表示用の射影です。 省略可能で、拡大元と寸法が一致するときだけ使います。 |
 | `ZoomViewAppearance ZoomAppearance { get; set; }` | ズームビューの外観です。 |
 | `bool IsCenterAlign { get; set; }` / `double ZoomPercent { get; set; }` | 中央寄せと実効ズーム率（%）です。 |
 | `bool IsFit { get; }` / `bool CanZoomIn { get; }` / `bool CanZoomOut { get; }` | Fit 状態とズーム可否です。 |
 | `MarqueeAppearance MarqueeAppearance { get; set; }` | 選択矩形の外観です。 選択可否から導出する表示可否は上書きされます。 |
 | `LoupeAppearance LoupeAppearance { get; set; }` | ルーペの外観です。 |
-| `Avalonia.Point? LoupeCenterPoint { get; }` | ルーペ中心（対象座標）です。 未設定時は null です。 |
+| `EsPoint? LoupeCenterPoint { get; }` | ルーペ中心（対象座標）です。 未設定時は null です。 |
+| `EsReadOnlyBitmap? LoupeSource { get; }` | ルーペの拡大元画像です。 |
+| `IImage? LoupeDisplaySource { get; }` | ルーペの表示用射影です。 |
+| `bool IsLoupeVisible { get; }` | ルーペを表示中かどうかです。 |
 | `Func<string?>? OperationTextProvider { get; set; }` | 操作ラベルの文言を与える関数です。 |
 | `Func<string?>? InfoTextProvider { get; set; }` | 情報ラベルの文言を与える関数です。 |
 | `Func<string?>? SizeLabelOverrideProvider { get; set; }` | サイズラベルの文言を上書きする関数です。 |
@@ -68,26 +68,28 @@ EsUtil.Ui.AvaloniaUI.CropView の公開 API です。
 | `event EventHandler<LoupeRenderedEventArgs>? LoupeRendered` | ルーペ描画完了イベントです。 |
 | `event EventHandler<ZoomChangedEventArgs>? ZoomChanged` | ズーム率の変更イベントです（内包するズームビューから中継）。 |
 | `event EventHandler? ViewportChanged` | ビューポート変化のイベントです。 |
-| `void SetSelection(Avalonia.Rect rect)` / `void ClearSelection()` | 選択矩形を設定・クリアします（成立しない寸法はクリア）。 |
+| `void SetSelection(EsRect rect)` / `void ClearSelection()` | 選択矩形を設定・クリアします（成立しない寸法はクリア）。 |
 | `void RequestConfirm()` / `void RequestCancel()` | 確定・キャンセルを要求します。 |
-| `void FocusMarquee()` / `void RequestRedraw()` | 選択矩形へフォーカスを設定し、再描画を要求します。 |
-| `void SetLoupePosition(Avalonia.Point sourcePos)` / `void ClearLoupe()` | ルーペ中心を設定し、ルーペを破棄します。 |
+| `void FocusMarquee()` / `void InvalidateRender()` | 選択矩形へフォーカスを設定し、再描画を要求します。 |
+| `void SetLoupePosition(EsPoint sourcePos)` / `void ClearLoupe()` | ルーペ中心を設定し、ルーペを破棄します。 |
 | `void SetLoupeSource(EsReadOnlyBitmap? source, IImage? display = null)` | ルーペの拡大元を設定します。 |
 | `void ZoomIn()` / `void ZoomOut()` / `void ZoomFit()` | ズーム操作です。 |
-| `void BeginPan(Avalonia.Point position)` / `void PanTo(Avalonia.Point position)` / `void EndPan()` | ドラッグのパンを転送します。 |
-| `Avalonia.Point ClientToSource(Avalonia.Point clientPos)` / `Avalonia.Point SourceToClient(Avalonia.Point sourcePos)` | 表示座標と対象座標を変換します。 |
+| `void BeginPan(EsPoint position)` / `void PanTo(EsPoint position)` / `void EndPan()` | ドラッグのパンを転送します。 |
+| `void PanByWheel(EsVector delta, bool shift)` / `void ZoomByWheel(bool zoomIn, EsPoint? pointerPosition = null)` | ホイール操作をズームビューへ適用します。 |
+| `EsRect ResolveImageRectViewport()` | 画像の表示矩形を取得します。 |
+| `EsPoint ClientToSource(EsPoint clientPos)` / `EsPoint SourceToClient(EsPoint sourcePos)` | 表示座標と対象座標を変換します。 |
 
 ### 3.2 `SelectionConfirmedEventArgs`
 
 | メンバー | 内容 |
 | --- | --- |
-| `Avalonia.Rect SelectionSourceRect { get; }` | 確定した選択矩形（対象座標）です。 |
+| `EsRect SelectionSourceRect { get; }` | 確定した選択矩形（対象座標）です。 |
 
 ### 3.3 `LoupePositionEventArgs`
 
 | メンバー | 内容 |
 | --- | --- |
-| `Avalonia.Point Position { get; }` | ルーペ中心（対象座標）です。 |
+| `EsPoint Position { get; }` | ルーペ中心（対象座標）です。 |
 
 ### 3.4 内部の型（内部）
 
@@ -104,10 +106,10 @@ using EsUtil.Ui.AvaloniaUI.CropView;
 
 var control = new CropViewControl
 {
-
     Options = CropViewOptions.Default with { ShowLoupe = true },
 };
-control.Source = new EsBitmapAdapter(source);
+control.Source = sourceReadOnlyBitmap;
+control.DisplaySource = displayImage; // 省略可能
 control.ConfirmRequested += (_, e) => Console.WriteLine(e.SelectionSourceRect);
 control.ZoomFit();
 ```
