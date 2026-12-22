@@ -21,7 +21,7 @@ namespace EsUtil.Ui.WinForms.Loupe;
 /// <b>設定</b>: <see cref="Options"/>（コアの <c>LoupeOptions</c> が単一所有する表示サイズ・拡大率）。<br/>
 /// <b>環境</b>: <see cref="ClientToPixelScaling"/>（DPI 追従）。<br/>
 /// <b>描画</b>: <see cref="OnPaint"/> が描画計画（<see cref="LoupeDrawPlan"/>）を解決し、GDI+ で直接描く<br/>
-/// （中間ビットマップを持たない）。 数値の安全域への補正は <c>LoupeOptions</c>（コア）が、<br/>
+/// （全体の中間ビットマップは持たない。 切り出し領域だけを <see cref="LoupeRegionCache"/> が再利用する）。 数値の安全域への補正は <c>LoupeOptions</c>（コア）が、<br/>
 /// 描画サイズの決定は <c>LoupePresenter.ResolveDrawPlan</c>（描画層）が、寸法値（枠線の太さ・フォントサイズ）と<br/>
 /// ラベル表示の可否は <c>LoupeAppearance</c>（描画層）が単一所有する。<br/>
 /// <br/>
@@ -59,6 +59,9 @@ public sealed class LoupeControl : Control
 
     /// <summary>選択矩形の破線更新要求をフレームへ集約する内部状態。</summary>
     private readonly LoupeSelectionRefreshCoalescer _selectionRefresh = new();
+
+    /// <summary>拡大画像の切り出し領域を再利用するGDI+ビットマップのキャッシュ。</summary>
+    private readonly LoupeRegionCache _regionCache = new();
 
     /// <summary>ルーペコントロールを初期化する。</summary>
     /// <remarks>
@@ -109,6 +112,7 @@ public sealed class LoupeControl : Control
 
             var previous = field;
             field = value;
+            _regionCache.Clear();
             Logger.LogSourceChanged(previous, value);
             Invalidate();
         }
@@ -501,7 +505,13 @@ public sealed class LoupeControl : Control
         try
         {
             // 描画の手順（層の順序と描画 API への写し）は LoupeGraphicsPainter が単一所有する
-            LoupeGraphicsPainter.Paint(e.Graphics, Source, in plan, DisplaySource, logger: Logger);
+            LoupeGraphicsPainter.Paint(
+                e.Graphics,
+                Source,
+                in plan,
+                DisplaySource,
+                logger: Logger,
+                regionCache: _regionCache);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
@@ -537,5 +547,17 @@ public sealed class LoupeControl : Control
         base.OnDpiChangedAfterParent(e);
         ApplyClientPixelScaling();
         Invalidate();
+    }
+
+    /// <summary>保持している切り出しビットマップを解放する。</summary>
+    /// <param name="disposing">マネージド リソースを解放する場合は true。</param>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _regionCache.Dispose();
+        }
+
+        base.Dispose(disposing);
     }
 }

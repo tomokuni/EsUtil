@@ -128,12 +128,12 @@ public class LoupeControlTests
             : (b << 16) | (g << 8) | r;
     }
 
-    /// <summary>エラーログが記録されるまで描画フレームを進める。</summary>
+    /// <summary>警告ログが記録されるまで描画フレームを進める。</summary>
     /// <param name="control">対象のコントロール（ウィンドウへ接続されていること）。</param>
-    /// <param name="sink">エラーの有無を確認するロガー。</param>
-    private static async Task WaitForErrorAsync(LoupeControl control, TestHelper.ListLogger sink)
+    /// <param name="sink">警告の有無を確認するロガー。</param>
+    private static async Task WaitForWarningAsync(LoupeControl control, TestHelper.ListLogger sink)
     {
-        for (var i = 0; i < 50 && !sink.HasError; i++)
+        for (var i = 0; i < 50 && !sink.HasWarning; i++)
         {
             Dispatcher.UIThread.RunJobs();
             TopLevel.GetTopLevel(control)?.CaptureRenderedFrame();
@@ -717,7 +717,7 @@ public class LoupeControlTests
     // ====================================================================
 
     [Fact]
-    internal async Task 描画経路の例外はログへ記録され描画を継続する()
+    internal async Task 描画経路の例外はWarningで記録され描画を継続する()
     {
         var control = CreateControl();
         var sink = new TestHelper.ListLogger();
@@ -730,14 +730,14 @@ public class LoupeControlTests
         control.Rendered += static (_, _) => throw new InvalidOperationException("付加情報の描画に失敗");
         var window = TestHelper.ShowInWindow(control);
 
-        await WaitForErrorAsync(control, sink);
+        await WaitForWarningAsync(control, sink);
 
-        Assert.True(sink.HasError);
+        Assert.True(sink.HasWarning);
         window.Close();
     }
 
     [Fact]
-    internal async Task InvalidateRender_描画経路の例外もログへ記録される()
+    internal async Task InvalidateRender_描画経路の例外もWarningで記録される()
     {
         var control = CreateControl();
         var sink = new TestHelper.ListLogger();
@@ -749,9 +749,9 @@ public class LoupeControlTests
 
         // 明示的な再描画要求（InvalidateRender）経由の描画失敗もログへ記録される
         control.InvalidateRender();
-        await WaitForErrorAsync(control, sink);
+        await WaitForWarningAsync(control, sink);
 
-        Assert.True(sink.HasError);
+        Assert.True(sink.HasWarning);
         window.Close();
     }
 

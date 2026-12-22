@@ -176,6 +176,9 @@ public static class TestHelper
         /// <summary>Error レベルのログが記録されたか。</summary>
         public bool HasError { get; private set; }
 
+        /// <summary>Warning レベルのログが記録されたか。</summary>
+        public bool HasWarning { get; private set; }
+
         /// <inheritdoc />
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 
@@ -211,6 +214,11 @@ public static class TestHelper
             if (logLevel == LogLevel.Error)
             {
                 HasError = true;
+            }
+
+            if (logLevel == LogLevel.Warning)
+            {
+                HasWarning = true;
             }
         }
     }
