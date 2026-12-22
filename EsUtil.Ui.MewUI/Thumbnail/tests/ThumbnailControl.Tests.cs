@@ -1,6 +1,7 @@
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.MewUI.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
+using Aprillz.MewUI;
 using Xunit;
 
 namespace EsUtil.Ui.MewUI.Thumbnail.Tests;
@@ -141,6 +142,33 @@ public class ThumbnailControlTests
         Assert.Equal(
             ["[Test] 設定: Image[0] null → 8x6", "[Test] 設定: Image[0] 8x6 → null"],
             logger.Messages);
+    }
+
+    /// <summary>レイアウト後は全項目の要素ではなく可視範囲近傍だけ保持することを検証する。</summary>
+    [Fact]
+    internal void Add_大量項目は可視要素だけ保持する()
+    {
+        GdiBackend.Register();
+        var control = new ThumbnailControl();
+        for (var i = 0; i < 100; i++)
+        {
+            control.Add(null, $"item-{i}");
+        }
+
+        control.Measure(new Size(300, 200));
+        control.Arrange(new Rect(0, 0, 300, 200));
+
+        Assert.True(control.VirtualItemCount > 0);
+        Assert.True(control.VirtualItemCount < control.ItemCount);
+
+        control.ScrollToIndex(90);
+        control.Measure(new Size(300, 200));
+        control.Arrange(new Rect(0, 0, 300, 200));
+
+        Assert.True(control.VirtualItemCount > 0);
+        Assert.True(control.VirtualItemCount < control.ItemCount);
+        Assert.True(control.VirtualTileReuseCount > 0,
+            $"スクロール後のVirtualTileReuseCount={control.VirtualTileReuseCount}, VisibleRange={control.VisibleRange.First}-{control.VisibleRange.Last}");
     }
 
     /// <summary>null のロガーを設定しても例外にしないことを検証する。</summary>

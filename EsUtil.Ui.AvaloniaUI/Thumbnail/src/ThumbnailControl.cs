@@ -73,7 +73,11 @@ public sealed class ThumbnailControl : ScrollViewer
         _panel.DoubleTapped += OnDoubleTapped;
 
         // 基底の ScrollChanged は引数がフレームワーク固有の型であるため、独自の ScrollChanged（他の UI と同じ EventHandler）へ中継する
-        ((ScrollViewer)this).ScrollChanged += (_, _) => ScrollChanged?.Invoke(this, EventArgs.Empty);
+        ((ScrollViewer)this).ScrollChanged += (_, _) =>
+        {
+            _panel.RefreshVirtualItems();
+            ScrollChanged?.Invoke(this, EventArgs.Empty);
+        };
 
         // テーマはフレームワークが切り替える（明暗で色が変わるため、切り替わったら解決し直す）
         ActualThemeVariantChanged += (_, _) => OnThemeChanged();
@@ -218,6 +222,15 @@ public sealed class ThumbnailControl : ScrollViewer
     /// <summary>項目数を取得する。</summary>
     public int ItemCount => _panel.Items.Count;
 
+    /// <summary>現在保持する可視要素数（テスト用）。</summary>
+    internal int VirtualItemCount => _panel.VisibleTileCount;
+
+    /// <summary>再利用待ちの要素数（テスト用）。</summary>
+    internal int VirtualTilePoolCount => _panel.VirtualTilePoolCount;
+
+    /// <summary>プールから再利用した要素数（テスト用）。</summary>
+    internal int VirtualTileReuseCount => _panel.VirtualTileReuseCount;
+
     /// <summary>選択中の添字を取得または設定する。</summary>
     /// <value>項目の添字。 選択が無い場合は -1。</value>
     public int SelectedIndex
@@ -255,12 +268,8 @@ public sealed class ThumbnailControl : ScrollViewer
     /// <returns>追加した項目の添字。</returns>
     public int Add(EsReadOnlyBitmap? image, string caption, string? toolTip = null, object? tag = null)
     {
-        var tile = new ThumbnailTile(image, caption, toolTip, tag)
-        {
-            ImageWidth = ImageWidth,
-        };
         var previous = _panel.Items.Count;
-        _panel.Add(tile);
+        _panel.Add(new ThumbnailItem(image, caption, toolTip, tag));
         ApplyState(_panel.Items.Count - 1);
         _log.LogItemCountChanged(previous, _panel.Items.Count);
         return _panel.Items.Count - 1;
@@ -276,9 +285,13 @@ public sealed class ThumbnailControl : ScrollViewer
             return;
         }
 
-        var tile = _panel.Items[index];
-        var previous = tile.CurrentImage;
-        tile.SetImage(image);
+        var item = _panel.Items[index];
+        var previous = item.Image;
+        item.Image = image;
+        item.ImageHeight = image is null
+            ? ImageWidth
+            : ThumbnailPresenter.ResolveImageHeight(ImageWidth, image.Width, image.Height);
+        _panel.UpdateVisibleItem(index);
         _panel.InvalidateMeasure();
         _log.LogImageChanged($"Image[{index}]", previous, image);
     }
@@ -294,7 +307,8 @@ public sealed class ThumbnailControl : ScrollViewer
         }
 
         var previous = _panel.Items[index].Caption;
-        _panel.Items[index].SetCaption(caption);
+        _panel.Items[index].Caption = caption;
+        _panel.UpdateVisibleItem(index);
         ApplyState(index);
         _log.LogSettingChangedTrace(
             $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption));
@@ -304,8 +318,14 @@ public sealed class ThumbnailControl : ScrollViewer
     /// <param name="index">項目の添字。</param>
     public void ScrollToIndex(int index)
     {
+        var viewportHeight = Viewport.Height;
+        if (viewportHeight <= 0)
+        {
+            viewportHeight = Bounds.Height;
+        }
+
         if (_panel.Layout is not { } layout
-            || layout.ResolveScrollOffset(index, Offset.Y, Viewport.Height) is not { } offsetY)
+            || layout.ResolveScrollOffset(index, Offset.Y, viewportHeight) is not { } offsetY)
         {
             return;
         }
@@ -318,10 +338,7 @@ public sealed class ThumbnailControl : ScrollViewer
     public void RefreshLayout()
     {
         _panel.InvalidateMeasure();
-        foreach (var tile in _panel.Items)
-        {
-            tile.InvalidateMeasure();
-        }
+        _panel.RefreshVirtualItems();
     }
 
     /// <summary>ポインターが項目の上を移動したときにホバーを切り替える。</summary>
@@ -389,9 +406,15 @@ public sealed class ThumbnailControl : ScrollViewer
             return;
         }
 
-        var tile = _panel.Items[index];
+        var tile = _panel.GetVisibleTile(index);
+        if (tile is null)
+        {
+            return;
+        }
+
+        var item = _panel.Items[index];
         var plan = Presentation.ResolveDrawPlan(
-            layout, index, tile.Caption, _selection.Index, _hoveredIndex, MeasureText);
+            layout, index, item.Caption, _selection.Index, _hoveredIndex, MeasureText);
         plan = DrawPlanResolver?.Invoke(plan) ?? plan;
 
         // 帯の色は UI のテーマが決める（文字色はラベルが継承している実効値、アクセントはテーマの資源）
@@ -406,7 +429,7 @@ public sealed class ThumbnailControl : ScrollViewer
     /// <remarks>ラベルは文字色を継承しているため、その実効値を読む（テーマの切替に自動で追随する）。</remarks>
     private uint ResolveTextColorArgb()
     {
-        if (_panel.Items.Count > 0 && _panel.Items[0].LabelForeground is { } brush)
+        if (_panel.FirstVisibleLabelForeground is { } brush)
         {
             return ToArgb(brush);
         }
@@ -466,76 +489,135 @@ public sealed class ThumbnailControl : ScrollViewer
         RefreshLayout();
     }
 
-    /// <summary>項目を並べるパネル（配置はコアの計算に従う）。</summary>
+    /// <summary>サムネイル項目の保持データ。</summary>
+    private sealed class ThumbnailItem(EsReadOnlyBitmap? image, string caption, string? toolTip, object? tag)
+    {
+        public EsReadOnlyBitmap? Image { get; set; } = image;
+        public string Caption { get; set; } = caption;
+        public string? ToolTip { get; set; } = toolTip;
+        public object? Tag { get; set; } = tag;
+        public double ImageHeight { get; set; }
+    }
+
+    /// <summary>項目を並べるパネル（メタデータは全件、UI要素は可視範囲近傍だけを保持する）。</summary>
     private sealed class ThumbnailPanel(ThumbnailControl owner) : Panel
     {
-        /// <summary>並べた項目（並び順）。</summary>
-        private readonly List<ThumbnailTile> _items = [];
+        private readonly List<ThumbnailItem> _items = [];
+        private readonly Dictionary<int, ThumbnailTile> _visibleTiles = [];
+        private readonly List<ThumbnailTile> _tilePool = [];
+        private int _tileReuseCount;
 
-        /// <summary>並べた項目（並び順）を取得する。</summary>
-        public List<ThumbnailTile> Items => _items;
-
-        /// <summary>画像の幅（DIP）を取得または設定する。</summary>
+        public List<ThumbnailItem> Items => _items;
         public double ImageWidth { get; set; } = 96;
-
-        /// <summary>最後に解決した配置。</summary>
         public ThumbnailLayoutResult? Layout { get; private set; }
 
-        /// <summary>一覧を空にする。</summary>
+        public int VisibleTileCount => _visibleTiles.Count;
+
+        public int VirtualTilePoolCount => _tilePool.Count;
+
+        public int VirtualTileReuseCount => _tileReuseCount;
+
+        public IBrush? FirstVisibleLabelForeground
+        {
+            get
+            {
+                foreach (var tile in _visibleTiles.Values)
+                {
+                    if (tile.LabelForeground is { } brush)
+                    {
+                        return brush;
+                    }
+                }
+
+                return null;
+            }
+        }
+
         public void Clear()
         {
+            foreach (var tile in _visibleTiles.Values)
+            {
+                tile.SetImage(null);
+                Children.Remove(tile);
+                _tilePool.Add(tile);
+            }
+
+            _visibleTiles.Clear();
             _items.Clear();
-            Children.Clear();
             Layout = null;
             InvalidateMeasure();
         }
 
-        /// <summary>項目を追加する。</summary>
-        /// <param name="tile">項目の要素。</param>
-        public void Add(ThumbnailTile tile)
+        public void Add(ThumbnailItem item)
         {
-            _items.Add(tile);
-            Children.Add(tile);
+            _items.Add(item);
             InvalidateMeasure();
         }
 
-        /// <summary>位置にある項目の添字を求める。</summary>
-        /// <param name="position">パネルの座標。</param>
-        /// <returns>項目の添字。 該当が無い場合は -1。</returns>
         public int IndexAt(Point position)
             => Layout?.IndexAt(new EsUtil.Platform.Core.Geometry.EsPoint(position.X, position.Y)) ?? -1;
 
-        /// <summary>配置を解決して子要素を計測する。</summary>
-        /// <param name="availableSize">利用可能なサイズ。</param>
-        /// <returns>内容の寸法。</returns>
+        public ThumbnailTile? GetVisibleTile(int index)
+            => _visibleTiles.TryGetValue(index, out var tile) ? tile : null;
+
+        public void UpdateVisibleItem(int index)
+        {
+            if (!_visibleTiles.TryGetValue(index, out var tile))
+            {
+                return;
+            }
+
+            if (index < 0 || index >= _items.Count)
+            {
+                return;
+            }
+
+            var item = _items[index];
+            tile.ImageWidth = ImageWidth;
+            tile.SetContent(item.Image, item.Caption, item.ToolTip, item.Tag);
+        }
+
+        public void RefreshVirtualItems()
+        {
+            if (Layout is not { } layout)
+            {
+                return;
+            }
+
+            SynchronizeVirtualItems(layout);
+        }
+
         protected override Size MeasureOverride(Size availableSize)
         {
             var width = double.IsInfinity(availableSize.Width) ? Bounds.Width : availableSize.Width;
             var heights = new double[_items.Count];
             for (var i = 0; i < _items.Count; i++)
             {
-                _items[i].ImageWidth = ImageWidth;
-                heights[i] = _items[i].ImageHeight;
+                var item = _items[i];
+                heights[i] = item.Image == null
+                    ? ImageWidth
+                    : ThumbnailPresenter.ResolveImageHeight(ImageWidth, item.Image.Width, item.Image.Height);
+                item.ImageHeight = heights[i];
             }
 
             var layout = owner.Presentation.ResolveLayout(width, ImageWidth, heights);
             Layout = layout;
 
-            for (var i = 0; i < _items.Count; i++)
-            {
-                var slot = layout.GetSlot(i);
+            SynchronizeVirtualItems(layout, availableSize.Height);
 
-                // 見た目は計測の前に適用する（配置で子の計測を無効化するとレイアウト サイクルになる）
-                owner.ApplyState(i);
-                _items[i].Measure(new Size(slot.Width, slot.Height));
+            foreach (var pair in _visibleTiles)
+            {
+                if (pair.Key >= 0 && pair.Key < _items.Count)
+                {
+                    owner.ApplyState(pair.Key);
+                    var slot = layout.GetSlot(pair.Key);
+                    pair.Value.Measure(new Size(slot.Width, slot.Height));
+                }
             }
 
             return new Size(layout.ContentSize.Width, layout.ContentSize.Height);
         }
 
-        /// <summary>子要素を配置する。</summary>
-        /// <param name="finalSize">最終的なサイズ。</param>
-        /// <returns>配置したサイズ。</returns>
         protected override Size ArrangeOverride(Size finalSize)
         {
             if (Layout is not { } layout)
@@ -543,13 +625,113 @@ public sealed class ThumbnailControl : ScrollViewer
                 return finalSize;
             }
 
-            for (var i = 0; i < _items.Count; i++)
+            SynchronizeVirtualItems(layout, finalSize.Height);
+
+            foreach (var pair in _visibleTiles)
             {
-                var slot = layout.GetSlot(i);
-                _items[i].Arrange(new Rect(slot.X, slot.Y, slot.Width, slot.Height));
+                if (pair.Key >= 0 && pair.Key < _items.Count)
+                {
+                    var slot = layout.GetSlot(pair.Key);
+                    pair.Value.Arrange(new Rect(slot.X, slot.Y, slot.Width, slot.Height));
+                }
             }
 
             return finalSize;
+        }
+
+        private void SynchronizeVirtualItems(ThumbnailLayoutResult layout, double? viewportHeight = null)
+        {
+            if (_items.Count == 0)
+            {
+                foreach (var tile in _visibleTiles.Values)
+                {
+                    tile.SetImage(null);
+                    Children.Remove(tile);
+                    _tilePool.Add(tile);
+                }
+
+                _visibleTiles.Clear();
+                return;
+            }
+
+            var viewport = viewportHeight ?? owner.Viewport.Height;
+            if (viewport <= 0)
+            {
+                viewport = owner.Bounds.Height;
+            }
+            var visible = layout.GetVisibleRange(owner.Offset.Y, viewport);
+            if (visible.IsEmpty)
+            {
+                foreach (var tile in _visibleTiles.Values)
+                {
+                    tile.SetImage(null);
+                    Children.Remove(tile);
+                    _tilePool.Add(tile);
+                }
+
+                _visibleTiles.Clear();
+                return;
+            }
+
+            var buffer = Math.Max(1, layout.Columns);
+            var first = Math.Max(0, visible.First - buffer);
+            var last = Math.Min(_items.Count - 1, visible.Last + buffer);
+
+            for (var i = _visibleTiles.Count - 1; i >= 0; i--)
+            {
+                var pair = _visibleTiles.ElementAt(i);
+                if (pair.Key >= first && pair.Key <= last)
+                {
+                    continue;
+                }
+
+                pair.Value.SetImage(null);
+                Children.Remove(pair.Value);
+                _tilePool.Add(pair.Value);
+                _visibleTiles.Remove(pair.Key);
+            }
+
+            for (var i = first; i <= last; i++)
+            {
+                if (_visibleTiles.TryGetValue(i, out var tile))
+                {
+                    UpdateVisibleTile(i, tile);
+                    continue;
+                }
+
+                var item = _items[i];
+                tile = _tilePool.Count > 0
+                    ? _tilePool[^1]
+                    : null;
+                if (tile is not null)
+                {
+                    _tilePool.RemoveAt(_tilePool.Count - 1);
+                    _tileReuseCount++;
+                }
+                else
+                {
+                    tile = new ThumbnailTile(item.Image, item.Caption, item.ToolTip, item.Tag);
+                }
+
+                tile.ImageWidth = ImageWidth;
+                tile.SetContent(item.Image, item.Caption, item.ToolTip, item.Tag);
+                Children.Add(tile);
+                _visibleTiles[i] = tile;
+                owner.ApplyState(i);
+            }
+        }
+
+        private void UpdateVisibleTile(int index, ThumbnailTile tile)
+        {
+            if (index < 0 || index >= _items.Count)
+            {
+                return;
+            }
+
+            var item = _items[index];
+            tile.ImageWidth = ImageWidth;
+            tile.SetContent(item.Image, item.Caption, item.ToolTip, item.Tag);
+            owner.ApplyState(index);
         }
     }
 }

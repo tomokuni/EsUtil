@@ -117,6 +117,40 @@ public class ThumbnailControlTests
         window.Close();
     }
 
+    /// <summary>大量項目では可視範囲近傍だけの要素を保持することを検証する。</summary>
+    [Fact]
+    internal async Task Add_大量項目は可視要素だけ保持する()
+    {
+        var control = new ThumbnailControl { ImageWidth = 96 };
+        for (var i = 0; i < 100; i++)
+        {
+            control.Add(null, "item" + i);
+        }
+
+        var window = new Window { Width = 400, Height = 300, Content = control };
+        window.Show();
+        window.UpdateLayout();
+        await Task.Delay(TimeSpan.FromMilliseconds(50), TestContext.Current.CancellationToken);
+        window.UpdateLayout();
+
+        Assert.True(control.VirtualItemCount > 0, $"VirtualItemCount={control.VirtualItemCount}");
+        Assert.True(control.VirtualItemCount < control.ItemCount,
+            $"VirtualItemCount={control.VirtualItemCount}, ItemCount={control.ItemCount}");
+
+        control.ScrollToIndex(90);
+        window.UpdateLayout();
+        await Task.Delay(TimeSpan.FromMilliseconds(50), TestContext.Current.CancellationToken);
+        window.UpdateLayout();
+
+        Assert.True(control.VirtualItemCount > 0,
+            $"スクロール後のVirtualItemCount={control.VirtualItemCount}");
+        Assert.True(control.VirtualItemCount < control.ItemCount,
+            $"スクロール後のVirtualItemCount={control.VirtualItemCount}, ItemCount={control.ItemCount}");
+
+        window.Close();
+    }
+
+
     /// <summary>項目数の変更がログへ記録されることを検証する。</summary>
     [Fact]
     internal void Add_と_ClearItems_は項目数を記録する()

@@ -39,7 +39,7 @@ internal sealed class ThumbnailTile : Panel
         => new() { Text = text, MaxWidth = ToolTipMaxWidth, TextWrapping = TextWrapping.Wrap };
 
     /// <summary>利用者が渡したツールヒントの本文（null または空は名前だけを出す）。</summary>
-    private readonly string? _toolTip;
+    private string? _toolTip;
 
     /// <summary>サムネイル 1 件分の要素を生成する。</summary>
     /// <param name="image">表示する画像。 null の場合は画像を描かない。</param>
@@ -65,6 +65,9 @@ internal sealed class ThumbnailTile : Panel
     /// <summary>表示する名前を取得する。</summary>
     public string Caption { get; private set; }
 
+    /// <summary>プールされた要素が現在表示する項目の添字。</summary>
+    public int VirtualIndex { get; set; } = -1;
+
     /// <summary>表示する画像を取得する。</summary>
     public EsReadOnlyBitmap? Source => _viewport.Source;
 
@@ -87,6 +90,15 @@ internal sealed class ThumbnailTile : Panel
         _label.Text = caption;
         UpdateToolTip();
         InvalidateMeasure();
+    }
+
+    /// <summary>プールされた要素へ項目の内容を差し替える。</summary>
+    public void SetContent(EsReadOnlyBitmap? image, string caption, string? toolTip, object? tag)
+    {
+        Tag = tag;
+        _toolTip = toolTip;
+        SetImage(image);
+        SetCaption(caption);
     }
 
     /// <summary>ツールヒントの内容を名前と本文から組み立て直す。</summary>
