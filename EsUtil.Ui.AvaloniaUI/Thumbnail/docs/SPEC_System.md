@@ -71,7 +71,7 @@ flowchart TD
 - **`ScrollViewer` を継承する**: スクロール・ビューポート・ホイール操作を自前で実装しないためです（MewUI の `ScrollViewer` は sealed のため同じ形にできません）。
 - **テーマは `StyleKeyOverride` で `ScrollViewer` のものを借りる**: 上書きしないと Avalonia は**派生クラス自身の型**でテーマを探し、`ScrollViewer` のテンプレートが見つからないため内容が表示されず、スクロールもできません（`Extent` / `Viewport` が 0 のままになる。 実測）。
 - **入力は位置から判定する**: 子要素のヒット テストに依存すると、影・名前の要素の有無や `IsHitTestVisible` の設定で当たり判定が変わります。 `IndexAt` を使い、入力の経路を 1 つにします。
-- **影は要素に任せる（既定の算法だけ）**: 既定の `ThumbnailShadowPlan` は Avalonia の `BoxShadow` の実測値から作られており、`BoxShadow` に描かせれば 4 辺・4 隅がそのまま正しく出ます。
+- **影は要素に任せる（既定の算法だけ）**: 既定の `ThumbnailShadowPlan` は `BoxShadow` の計画値から帯を組み立て、`BoxShadow` に描かせれば 4 辺・4 隅が正しく出ます。
 - **差し替えた算法は帯を塗る**: `BoxShadow` は計画の値（色・ぼかし）しか受け取れないため、別の算法の帯は `ThumbnailShadowBandsView` が 1 画素の帯として塗ります（全 UI で同じ結果にするため）。
 - **要素は計算を持たない**: `ThumbnailTile` は計画の矩形をそのまま写します。 計算を要素へ置くと、UI ごとに並びがずれる原因になります。
 - **配置は計測のたびに解く**: `MeasureOverride` が `ResolveLayout` を呼ぶため、幅が確定した後の呼び直しは不要です（`RefreshLayout()` は計測を伴わない変更に使います）。

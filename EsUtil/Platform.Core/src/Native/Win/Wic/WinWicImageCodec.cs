@@ -65,7 +65,7 @@ internal static unsafe class WinWicImageCodec
     /// </remarks>
     private const int HeifMinimumSize = 8;
 
-    /// <summary>HEIF のコンテナ形式の GUID（実測値）。</summary>
+    /// <summary>HEIF のコンテナ形式の GUID。</summary>
     /// <remarks>
     /// <b><c>wincodec.h</c> に無い</b>: HEIF のコーデック拡張（Store アプリ）が登録する GUID であり、
     /// 本環境の列挙（<c>CreateComponentEnumerator</c>）で得た値を持つ。 <b>この形式だけは寸法の下限がある</b>ため、
@@ -787,7 +787,7 @@ internal static unsafe class WinWicImageCodec
     /// <exception cref="Win32Exception">エンコード（WIC）が失敗した場合。</exception>
     /// <remarks>
     /// <b>メモリ ストリームへ書いてからファイルへ書く理由</b>: COM の解放は明示するが、
-    /// WIC にファイルを開かせると解放までファイルが開いたままになる（実測: 直後の削除が共有違反で失敗した）。
+    /// WIC にファイルを開かせると解放までファイルが開いたままになる。
     /// メモリ ストリームならファイルは呼び出し側が開いて閉じるため、直後から削除も上書きもできる。<br/>
     /// <b>エンコーダーのキャッシュは <c>NoCache</c> を使う</b>: メモリ ストリームでは
     /// <c>CacheInMemory</c>（0）も <c>CacheTempFile</c>（1）も <c>WINCODEC_ERR_UNSUPPORTEDOPERATION</c>
@@ -1084,7 +1084,7 @@ internal static unsafe class WinWicImageCodec
     /// <summary>アルファ乗算済みの BGRA を 32bpp の RGBA（乗算なし）へ直す。</summary>
     /// <param name="pixels">アルファ乗算済みの画素（BGRA）。</param>
     /// <returns>RGBA の画素。</returns>
-    /// <remarks>RGBA を要求するエンコーダー（実測: JPEG XL）向けに、乗算を解いてから並びを入れ替える。</remarks>
+    /// <remarks>RGBA を要求するエンコーダー向けに、乗算を解いてから並びを入れ替える。</remarks>
     private static byte[] ToRgba32(ReadOnlySpan<byte> pixels)
     {
         var straight = Unpremultiply(pixels);
@@ -1515,7 +1515,7 @@ internal static unsafe class WinWicImageCodec
     /// <exception cref="ArgumentException">ファイルが存在しない場合、または読み込めない場合。</exception>
     /// <remarks>
     /// <b>WIC にファイルを開かせない理由</b>: COM の解放は GC の時期に依存するため、WIC にファイルを開かせると
-    /// <b>解放までファイルを掴んだまま</b>になる（実測: 削除が共有違反で失敗した）。
+    /// <b>解放までファイルを掴んだまま</b>になる。
     /// <see cref="File"/> で読めば開いた直後に閉じるため、読み込み中でも削除も上書きもできる。
     /// </remarks>
     internal static byte[] ReadAllBytes(string filePath)

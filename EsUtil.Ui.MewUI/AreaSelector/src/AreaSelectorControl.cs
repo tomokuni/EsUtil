@@ -251,10 +251,10 @@ public sealed class AreaSelectorControl : Panel
     /// <value>拡大鏡を描画するコントロール。 配置の検証にも使用する。</value>
     internal LoupeControl Loupe => _loupe;
 
-    /// <summary>ルーペ選択破線の再描画要求回数（テストと実測用）。</summary>
+    /// <summary>ルーペ選択破線の再描画要求回数（テスト用）。</summary>
     internal int LoupeSelectionRefreshRequestCount => _loupe.SelectionRefreshRequestCount;
 
-    /// <summary>ルーペ選択破線の再描画実行回数（テストと実測用）。</summary>
+    /// <summary>ルーペ選択破線の再描画実行回数（テスト用）。</summary>
     internal int LoupeSelectionRefreshExecutionCount => _loupe.SelectionRefreshExecutionCount;
 
     /// <summary>操作ラベル（アプリ固有の付加情報）の文言を描画時に生成するデリゲート。</summary>

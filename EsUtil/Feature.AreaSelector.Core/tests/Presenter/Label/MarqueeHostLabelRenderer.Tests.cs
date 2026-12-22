@@ -19,7 +19,7 @@ public class MarqueeHostLabelRendererTests
     /// <summary>背景色（黒・不透明）。</summary>
     private static readonly DrawingColor s_background = DrawingColor.FromArgb(255, 0, 0, 0);
 
-    /// <summary>測定に使う固定の実寸（テキストの実測値を模した値）。</summary>
+    /// <summary>測定に使うテスト用の固定寸法。</summary>
     private static readonly EsSize s_measured = new(40.0, 14.0);
 
     /// <summary>実寸を固定で返す測定関数。</summary>

@@ -197,7 +197,7 @@ public sealed class LoupeControl : Control
     /// <value>スケーリング係数。 範囲外・非有限は 0.1〜8.0 または既定値へ補正される。 既定は 1.0（ハンドル生成後は DPI に追随）。</value>
     /// <remarks>
     /// 保持・補正・変更の記録はコア（ファサード）が単一所有する（本プロパティは補正済みの値を転送し、補正済みの値を返す）。<br/>
-    /// <b>DPI からは自動で追随する</b>: ハンドルの生成時と DPI の変更時に、実測した倍率へ更新される<br/>
+    /// <b>DPI からは自動で追随する</b>: ハンドルの生成時と DPI の変更時に、解決した倍率へ更新される<br/>
     /// （ホストが明示設定した値もそのときに上書きされる。 <see cref="ApplyClientPixelScaling"/>）。<br/>
     /// 本値は DIP で書かれた寸法（枠線の太さ・ラベル）の換算に効く（表示位置・表示サイズは <see cref="ResolveLayout"/> が決める）。
     /// </remarks>
@@ -349,10 +349,10 @@ public sealed class LoupeControl : Control
     /// </remarks>
     public void InvalidateRender() => Invalidate();
 
-    /// <summary>選択破線の再描画要求回数（テストと実測用）。</summary>
+    /// <summary>選択破線の再描画要求回数（テスト用）。</summary>
     internal int SelectionRefreshRequestCount => _selectionRefresh.RequestCount;
 
-    /// <summary>選択破線の再描画実行回数（テストと実測用）。</summary>
+    /// <summary>選択破線の再描画実行回数（テスト用）。</summary>
     internal int SelectionRefreshExecutionCount => _selectionRefresh.ExecutionCount;
 
     /// <summary>選択矩形の破線だけが変わったことをフレームへ集約して再描画する。</summary>
@@ -420,7 +420,7 @@ public sealed class LoupeControl : Control
     public static void DrawPlan(Graphics graphics, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, Image? display = null)
         => LoupeGraphicsPainter.Paint(graphics, source, in plan, display);
 
-    /// <summary>描画面の実測からスケーリング係数を解決し、保持値へも反映する。</summary>
+    /// <summary>描画面の割り当てからスケーリング係数を解決し、保持値へも反映する。</summary>
     /// <returns>描画に使うスケーリング係数（保持値へ反映済みの値）。</returns>
     /// <remarks>
     /// <b>なぜ DPI の換算値だけでなく描画面の実測を通すか</b>: DPI の変更通知は<b>追加直後のコントロールへ届かないことがある</b><br/>
@@ -431,7 +431,7 @@ public sealed class LoupeControl : Control
     /// WinForms のクライアント領域は物理ピクセルであり独立した DIP の寸法を持たないため、DIP 換算は DPI に依る<br/>
     /// （比を通すのは、描画面と DIP の対応が崩れた場合（未確定・0 割り）に既定値へ落とすためである）。<br/>
     /// <b>本メソッドは internal である</b>: 保持値の更新はハンドルの生成時と DPI の変更時に自動で行われ、<br/>
-    /// ホストが明示的に呼ぶ必要はない（単体テストが描画面の実測を再現するために参照する）。
+    /// ホストが明示的に呼ぶ必要はない（単体テストが描画面の割り当てを再現するために参照する）。
     /// </remarks>
     internal double ApplyClientPixelScaling()
     {

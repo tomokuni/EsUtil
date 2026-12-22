@@ -77,7 +77,7 @@ graph LR
 | `EsUtil/Platform.Core/src/Native/EsDialogResult.cs` | メッセージ ボックスで押されたボタン（はい / いいえ / キャンセル。 閉じられた場合もキャンセル） |
 | `EsUtil/Platform.Core/src/Native/IUserPreferenceService.cs` | OS のユーザー設定（ダブルクリックと見なす時間）の抽象 |
 | `EsUtil/Platform.Core/src/Native/Win/WinMonitorDpi.cs` | `IMonitorDpi` の Windows 実装（4 つの UI 版が使う単一所有。 WinForms 版の `MonitorDpi` も本クラスへ委譲する） |
-| `EsUtil/Platform.Core/src/Native/Win/WinWindowFrame.cs` | `IWindowFrameMetrics` の Windows 実装（枠の太さの実測。 最小サイズの計算に使う） |
+| `EsUtil/Platform.Core/src/Native/Win/WinWindowFrame.cs` | `IWindowFrameMetrics` の Windows 実装（枠の太さの解決。 最小サイズの計算に使う） |
 | `EsUtil/Platform.Core/src/Native/Win/WinAppUserModelId.cs` | プロセスのアプリ ユーザー モデル ID の設定（タスク バーのグループ分け。 値はアプリが決める） |
 | `EsUtil/Platform.Core/src/Native/Win/WinMessageBox.cs` | XAML などの初期化前に使えるエラー表示と、はい / いいえ / キャンセルの確認（起動できない理由・導入手順を利用者へ示す） |
 | `EsUtil/Platform.Core/src/Native/Win/WinTaskDialog.cs` | 起動前の案内 UI（ComCtl32 v6 のタスク ダイアログ。 使えない環境では `false` を返し、呼び出し側がメッセージ ボックスへ落ちる） |
@@ -112,7 +112,7 @@ graph LR
 | `EsUtil/Platform.Core/src/Imaging/EsImageDrawMath.cs` | 画像の配置と切り出しの純粋計算（`ComputeUniformScale` / `ComputeDestination` / `ClipToImage` / `IsSameSize`） |
 | `EsUtil/Platform.Core/src/Imaging/EsImageMagnifierSampler.cs` | 拡大画像（ルーペの 1 面）を最近傍で切り出す画素計算（`Sample`） |
 | `EsUtil/Platform.Core/src/Coord/ScrollMath.cs` | スクロール範囲・ビューポートサイズの純粋計算とホイール 1 段のスクロール量（`WheelScrollUnit`） |
-| `EsUtil/Platform.Core/src/Coord/DpiScaler.cs` | DIP 値を物理ピクセルへ変換する純粋計算（DPI 基準値・DPI → スケーリング・ポイント換算 `ToPoint`・描画面の実測からの係数解決 `ResolveClientScale` を含む） |
+| `EsUtil/Platform.Core/src/Coord/DpiScaler.cs` | DIP 値を物理ピクセルへ変換する純粋計算（DPI 基準値・DPI → スケーリング・ポイント換算 `ToPoint`・描画面からの係数解決 `ResolveClientScale` を含む） |
 | `EsUtil/Platform.Core/src/Coord/CoordTransformExtensions.cs` | 座標変換ポート未設定（null）を等価変換として解決する |
 | `EsUtil/Platform.Core/src/Coord/ICoordTransform.cs` | ローカル DIP と対象座標の変換ポート（`ToSource` / `ToDip` / `SourceArea`） |
 | `EsUtil/Platform.Core/src/Coord/CoordTransform.cs` | 変換ポートの具象実装（`Func` 委譲・`Identity` / `ClientToSource`）。 **原点基準の等方スケーリングの純粋計算も単一所有する**（`MultiplyPoint` / `DividePoint` は internal） |
@@ -196,13 +196,13 @@ graph LR
 | 項目 | 内容 |
 | --- | --- |
 | 初期化 | 初回に `CoInitializeEx` と `CoCreateInstance`（`CLSID_WICImagingFactory`）を 1 回だけ呼ぶ。 **スレッドは増えない**（GDI+ の `GdiplusStartup` が起こす表示設定の通知スレッドに相当するものが無い） |
-| 既に COM が初期化済みのプロセス | `CoInitializeEx` は `RPC_E_CHANGED_MODE`（`0x80010106`）を返すが、**成功として続行する**（実測で問題なく動作した） |
-| Native AOT | **`[ComImport]` と `Marshal.GetObjectForIUnknown` は使えない**（実測: `NotSupportedException: COM Interop requires ComWrapper instance registered for marshalling.`）。 **`[GeneratedComInterface]` も vtable の位置を宣言順で決めるため取り違えやすい**（実測: 生成時は動くが、手書きの宣言は位置がずれて `0xC0000005` で落ちた）。 そのため **CsWin32 が `wincodec.h` から生成した型（関数ポインター）を使う**（`allowMarshaling: false` が必要。 実行時マーシャリングを使わない） |
-| COM の解放 | **`Marshal.ReleaseComObject` / `Marshal.FinalReleaseComObject` は使えない**（実測: `NotSupportedException: COM Interop is not supported on this platform.`）。 生成された `Release()` を `try/finally` で**明示的に呼ぶ**。 **WIC にファイルを開かせない**（解放までファイルが開いたままになるため。 メモリ ストリームを使い、ファイルは `System.IO.File` が開いて閉じる） |
-| エンコーダーのキャッシュ | **`WICBitmapEncoderNoCache`（2）を使う**（実測: メモリ ストリームでは `WICBitmapEncoderCacheInMemory`（0）も `WICBitmapEncoderCacheTempFile`（1）も `WINCODEC_ERR_UNSUPPORTEDOPERATION` = `0x88982F81` で初期化に失敗した） |
-| EXIF の向き | デコードしたフレームの `/app1/ifd/{ushort=274}`（無ければ `/ifd/...`・`/...`）を読み、**`IWICBitmapFlipRotator` で回転してから縮小する**（縮小してから回転すると丸め誤差の入り方が変わり、WinUI 3 版の `ExifOrientationMode.RespectExifOrientation` と画素が一致しない）。 **読みに行く前に `IWICMetadataQueryReader::GetEnumerator` で先頭の階層（`/app1` など）を確かめる**（無い名前を読むと WIC が `WINCODEC_ERR_PROPERTYNOTFOUND` = `0x88982F40` を返し、生成されたラッパーが例外を投げるため。 実測: PNG の読み込みで例外 0 件） |
-| 戻される画素形式 | アルファ乗算済みの BGRA（`GUID_WICPixelFormat32bppPBGRA`）を要求しても、**エンコーダーは別の形式を返す**（実測: PNG / TIFF / DDS はアルファ乗算なしの BGRA、JPEG は 24bpp の BGR、HEIF は 32bpp の BGR、JPEG XL は RGBA。 BMP だけが要求どおり）。 返された形式に合わせて並びを直してから書く |
-| 書き込み時の並びの変換 | **自前で行う**（画素の複製を 1 パスで済ませるため）。 変換器（`IWICFormatConverter`）を使うこともできる（`CreateBitmapFromMemory` で画素の源を作る。 CsWin32 の生成物では Native AOT でも動作することを実測）が、その場合は 1 枚分の `IWICBitmap` が余計に要る |
+| 既に COM が初期化済みのプロセス | `CoInitializeEx` は `RPC_E_CHANGED_MODE`（`0x80010106`）を返すが、**成功として続行する** |
+| Native AOT | **`[ComImport]` と `Marshal.GetObjectForIUnknown` は使えない**。 **`[GeneratedComInterface]` も vtable の位置を宣言順で決めるため取り違えやすい**。 そのため **CsWin32 が `wincodec.h` から生成した型（関数ポインター）を使う**（`allowMarshaling: false` が必要。 実行時マーシャリングを使わない） |
+| COM の解放 | **`Marshal.ReleaseComObject` / `Marshal.FinalReleaseComObject` は使えない**。 生成された `Release()` を `try/finally` で**明示的に呼ぶ**。 **WIC にファイルを開かせない**（解放までファイルが開いたままになるため。 メモリ ストリームを使い、ファイルは `System.IO.File` が開いて閉じる） |
+| エンコーダーのキャッシュ | **`WICBitmapEncoderNoCache`（2）を使う** |
+| EXIF の向き | デコードしたフレームの `/app1/ifd/{ushort=274}`（無ければ `/ifd/...`・`/...`）を読み、**`IWICBitmapFlipRotator` で回転してから縮小する**（縮小してから回転すると丸め誤差の入り方が変わり、WinUI 3 版の `ExifOrientationMode.RespectExifOrientation` と画素が一致しない）。 **読みに行く前に `IWICMetadataQueryReader::GetEnumerator` で先頭の階層（`/app1` など）を確かめる**（無い名前を読むと WIC が `WINCODEC_ERR_PROPERTYNOTFOUND` を返し、生成されたラッパーが例外を投げるため） |
+| 戻される画素形式 | アルファ乗算済みの BGRA（`GUID_WICPixelFormat32bppPBGRA`）を要求しても、**エンコーダーは別の形式を返す**。 返された形式に合わせて並びを直してから書く |
+| 書き込み時の並びの変換 | **自前で行う**（画素の複製を 1 パスで済ませるため）。 変換器（`IWICFormatConverter`）を使うこともできる（`CreateBitmapFromMemory` で画素の源を作る）。 その場合は 1 枚分の `IWICBitmap` が余計に要る |
 
 **外部パッケージ（`System.Drawing.Common` 等）は参照しません**。 WIC は OS の一部であるため、配布物も追加も要りません。 形式の網羅性は [`SPEC_API.md`](SPEC_API.md) の該当節が持ちます。
 
@@ -218,12 +218,12 @@ graph LR
 
 | 項目 | 内容 |
 | --- | --- |
-| アーキテクチャ固有の API | `SetWindowLongPtrW` は **`NativeMethods.txt` へ `SetWindowLongPtrW` と書くだけでは生成できない**（実測: `SetWindowLongPtr` は存在せず、`SetWindowLongPtrW` は `PInvoke005`「AnyCPU 不可」）。 csproj の `<CsWin32PlatformTarget>x64</CsWin32PlatformTarget>` で `PInvoke.SetWindowLongPtr`（`nint`）が生成される（本ライブラリは IL（AnyCPU）であり、x64 / arm64 のどちらのプロセスでも動く。 生成するのは 64 ビット共通の宣言だけに固定する） |
+| アーキテクチャ固有の API | `SetWindowLongPtrW` は **`NativeMethods.txt` へ `SetWindowLongPtrW` と書くだけでは生成できない**。 csproj の `<CsWin32PlatformTarget>x64</CsWin32PlatformTarget>` で `PInvoke.SetWindowLongPtr`（`nint`）が生成される（本ライブラリは IL（AnyCPU）であり、x64 / arm64 のどちらのプロセスでも動く。 生成するのは 64 ビット共通の宣言だけに固定する） |
 | 手書きが残る唯一の箇所 | **`d3d11.dll` の 2 件（`D3D11CreateDevice` / `CreateDirect3D11DeviceFromDXGIDevice`）だけ**（メタデータに DLL が無いため。 §7.3.2）。 それ以外の Win32 / COM は CsWin32 が生成する（§7.3.1） |
 | `CA1416` | **抑止しない**。 下限は対象フレームワーク（`net10.0-windows10.0.17763.0`）が宣言する。 **版なしの `"windows"` は下限を満たさず警告になる** |
 | `LibraryImport` の引数 | CsWin32 の列挙型を引数に取る `LibraryImport` は `SYSLIB1051` で拒否される。 手書きする 2 件（§7.3.2）の引数は `IntPtr` / `int` / `uint` で受ける |
 | サブクラス化 | **`SetWindowSubclass` / `DefSubclassProc` / `RemoveWindowSubclass`（comctl32）を使う**。 `SetWindowLongPtr(GWLP_WNDPROC)` は元のプロシージャを自前で保存・復元する必要があり、他のサブクラス化（ビジュアル スタイル等）と共存できない |
-| comctl32 v6 の要否 | **実測: アクティベーション コンテキスト（comctl32 v6）が無いプロセスでも動作する**（`SetWindowSubclass` が TRUE を返し、サブクラス プロシージャが実際に呼ばれた）。 そのためライブラリ側でマニフェストを要求しない |
+| comctl32 v6 の要否 | アクティベーション コンテキスト（comctl32 v6）が無いプロセスでも動作する。 そのためライブラリ側でマニフェストを要求しない |
 | コールバックの保持 | サブクラス プロシージャは**静的な `[UnmanagedCallersOnly]` の関数ポインター 1 本**（`WinSubclass.Procedure`）に集約し、インスタンスは `dwRefData` の文脈（`GCHandle`）で渡す（メッセージごとにデリゲートを作らない。 同上の理由で使用後に解放する）。 識別値（`uIdSubclass`）は **`WinSubclass.NextId()` が採番するプロセス全体の連番**にする（登録キーは「プロシージャと識別値の組」であり、プロシージャを全コンポーネントで共有するため、クラス内の連番では同じウィンドウへの登録が衝突する） |
 | 解除 | 明示的な破棄（`Dispose`）に加え、**`WM_NCDESTROY` でも解除する**（解除しないと comctl32 がサブクラス プロシージャへの参照を保持し続ける）。 解除と同時に**文脈（`GCHandle`）を解放する**（解放しないとインスタンスが回収されない） |
 
@@ -247,11 +247,11 @@ graph LR
 
 **`d3d11.dll` は Win32 メタデータに含まれない**ため、CsWin32 では生成できません。 この 2 件（`D3D11CreateDevice` / `CreateDirect3D11DeviceFromDXGIDevice`）だけを `EsUtil/Platform.Core/src/Native/Win/WinGraphicsCaptureService.cs` が `[LibraryImport]` で宣言します。
 
-| 方法 | 実測結果 | 判定 |
+| 方法 | 特徴 | 判定 |
 | --- | --- | --- |
-| **`[LibraryImport]`**（ソース生成） | 0x00000000 で成功。 `partial` な型が要る（`SYSLIB1050`） | **採用**。 宣言が型付きで残り（IntelliSense・XML doc・引数検査）、マーシャリングもソース生成される |
-| `[DllImport]`（実行時マーシャリング） | 動作はするが、**`EntryPoint` を省くとメソッド名で探して `EntryPointNotFoundException`**。 実行時マーシャリングは AOT で制限がある | 使わない（AOT 互換を保証できない） |
-| `NativeLibrary.GetExport` + **関数ポインター** | 0x00000000 で成功（`delegate* unmanaged[Stdcall]<...>`） | 可能だが**宣言が型として残らない**（IntelliSense・XML doc・引数検査が無い）。 引数がすべて blittable な場合だけ使える |
+| **`[LibraryImport]`**（ソース生成） | `partial` な型が必要（`SYSLIB1050`） | **採用**。 宣言が型付きで残り（IntelliSense・XML doc・引数検査）、マーシャリングもソース生成される |
+| `[DllImport]`（実行時マーシャリング） | **`EntryPoint` を省くとメソッド名で検索する**。 実行時マーシャリングは AOT で制限がある | 使わない（AOT 互換を保証できない） |
+| `NativeLibrary.GetExport` + **関数ポインター** | 関数ポインターで直接呼ぶ（`delegate* unmanaged[Stdcall]<...>`） | 可能だが**宣言が型として残らない**（IntelliSense・XML doc・引数検査が無い）。 引数がすべて blittable な場合だけ使える |
 
 - **`SYSLIB1054`（`DllImport` を使うなという指摘）は .NET 10 + `IsAotCompatible` では出ません**。 それでも **AOT 互換のため `[LibraryImport]`** を使います（`DllImport` は実行時マーシャリングに依存する）。
 - **引数は blittable な型で受けます**（`IntPtr` / `int` / `uint`）。 CsWin32 の列挙型を引数に取る `[LibraryImport]` は `SYSLIB1051` で拒否されるためです。

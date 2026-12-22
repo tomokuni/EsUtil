@@ -52,7 +52,7 @@ Avalonia UI 用のズーム・パン可能な画像表示ビューポートで�
 | 対応 OS | Windows 専用。 Windows 10 バージョン 1809（ビルド 17763）以降 |
 | UI フレームワーク | Avalonia 12.1 以降 |
 | 言語 | C# 14（.NET 10） |
-| Native AOT | 対応（`dotnet publish -p:PublishAot=true -r win-x64` で発行したサンプルが起動することを実測） |
+| Native AOT | 対応（`dotnet publish -p:PublishAot=true -r win-x64` で発行できます） |
 
 ## 4. インストール
 

@@ -5,7 +5,7 @@ namespace EsUtil.Feature.StyledText.Core.Tests;
 /// <summary>テスト用の文字の実寸（1 文字 = 文字サイズの半分の幅、行の高さ = 文字サイズ）。</summary>
 /// <remarks>
 /// 実寸の計測は描画 API に依存するため本層から切り離してある。 テストでは決まった比率で測り、
-/// 折り返しの位置だけを検証する（フォントの実測値に依存させない）。
+/// 折り返しの位置だけを検証する（フォント固有の寸法に依存させない）。
 /// </remarks>
 internal static class FixedTextMetrics
 {

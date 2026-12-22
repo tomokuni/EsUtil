@@ -66,7 +66,7 @@ public sealed record ThumbnailAppearance
 
     /// <summary>強調（ホバー・選択）中の名前の色を取得する。</summary>
     /// <value>色（<c>0xAARRGGBB</c>）。 既定は <c>0</c>（UI の標準の文字色を使う）。</value>
-    /// <remarks>0 以外を指定すると、ホバー・選択中の名前をこの色で描く（WinForms 版の実測値はアクセント色）。</remarks>
+    /// <remarks>0 以外を指定すると、ホバー・選択中の名前をこの色で描く。</remarks>
     public uint HighlightedLabelArgb { get; init; }
 
     /// <summary>項目の影を描くかどうかを取得する。</summary>

@@ -10,10 +10,10 @@ namespace EsUtil.Platform.Core.Native.Win;
 /// <remarks>
 /// <b>WinRT の <c>FileOpenPicker</c> は既定のフォルダを指定できない</b>（<c>SuggestedStartLocation</c> は
 /// ライブラリ単位のみ）。 保存フォルダを既定にするため、COM の <c>IFileOpenDialog</c> を直接使う。<br/>
-/// <b>オーナー ウィンドウは必須</b>: デスクトップ アプリでは指定しないとダイアログが出ない（実測 2026-11-20）。<br/>
+/// <b>オーナー ウィンドウは必須</b>: デスクトップ アプリでは指定しないとダイアログが出ない。<br/>
 /// <b>COM の相互運用は <c>[ComImport]</c> / RCW を使わず、CsWin32 が生成した COM の構造体を使う</b>: WinUI 3 の配布物 (AOT) では
 /// <c>[ComImport]</c> インターフェースのキャストが <c>CsWinRT1033</c> / <c>IL2050</c> / <c>IL2072</c> で拒否される
-/// （実測 2026-11-30: 公開ビルドの AOT が失敗した）。 生成された vtable の呼び出しは AOT でも安全である。<br/>
+/// 生成された vtable の呼び出しは AOT でも安全である。<br/>
 /// <b>宣言は CsWin32 が生成する</b>（<c>NativeMethods.txt</c> の <c>FileOpenDialog</c> / <c>IFileOpenDialog</c> / <c>IShellItem</c> / <c>SHCreateItemFromParsingName</c>）。
 /// </remarks>
 public static class WinFileDialog

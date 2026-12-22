@@ -6,7 +6,7 @@ using Windows.Win32.Foundation;
 
 namespace EsUtil.Platform.Core.Native.Win;
 
-/// <summary>ウィンドウの外寸とクライアント領域の差（枠の太さ）を実測する（Windows 実装）。</summary>
+/// <summary>ウィンドウの外寸とクライアント領域の差（枠の太さ）を解決する（Windows 実装）。</summary>
 /// <remarks>
 /// <b>なぜ必要か</b>: 最小サイズ・既定サイズは<b>クライアント領域</b>の DIP で決めるが、UI フレームワークが
 /// 受け付けるのは<b>外寸</b>である。 枠の太さは環境（テーマ・DPI・OS のバージョン）で変わるため定数にできず、

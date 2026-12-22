@@ -129,7 +129,7 @@ internal static class WinClipboardDib
     /// <returns>DIB のバイト列（32bpp・圧縮なし・下から上）。 組み立てられない場合は空。</returns>
     /// <remarks>
     /// <b>下から上（<c>biHeight</c> が正値）にする</b>: 上から下（負値）は規格上は正しいが、
-    /// 受け取る側が対応していないことがある（実測 2026-11-12: 上から下だと <c>System.Windows.Forms.Clipboard.GetImage</c> が null を返し、
+    /// 受け取る側が対応していないことがある（上から下だと <c>System.Windows.Forms.Clipboard.GetImage</c> が null を返し、
     /// Avalonia の <c>TryGetBitmapAsync</c> も読めなかった。 下から上にすると両方で読めた）。<br/>
     /// <b>乗算を解いてから組む</b>: DIB の画素はアルファ乗算を前提としないため、コアの画像（乗算済み）を乗算なしの BGRA8888 へ直す。
     /// </remarks>

@@ -45,7 +45,7 @@
 - **外観の指定**: `Appearance`（`TextRecognitionAppearance`）で認識ハイライト・選択ハイライト・文字・枠線の色と太さを指定します（選択ハイライトの既定色は薄い紫 `#993399FF`。 既定の外観は `TextRecognitionAppearance.Default`）。
 - **角丸ハイライトと透明度**: 認識ハイライトを角丸で描き、ハイライト色・テキスト色のアルファ値で透明度を指定します。
 - **文字の選択とコピー**: マウスのドラッグとダブルクリックで選び、複数行の選択にも対応し、Ctrl+C または選択ハイライト上のコンテキストメニューの「コピー」で選択文字をコピーします。 **選択方式は行選択と矩形選択の 2 つ**（`SelectionMode`。 既定は行選択）で、行選択は始点行の始点〜行末・中間の行は行全体・終点行は行頭〜終点、矩形選択はドラッグの始点と終点を対角とする矩形（元画像ピクセル）と重なる文字を文字単位で選びます（単語間の空白も矩形内なら含めます）。 **行選択のドラッグ中は行の帯から外れても選択が付いてきます**（最も近い行へ寄せ、行の外へ出た X は端へ丸めます）。 ダブルクリックの語選択・全選択・コピーはどちらの方式でも使えます。
-- **文字を読める形で置く**: 行の領域の内側へ、計画の `TextX` / `TextY` から描きます（位置はコアが実測して決めるため、UI 側で中央へ寄せません）。 コントロール自身が `ITextRecognitionTextMeasurer` を実装します（描画と同じ仕組みで測るため、選択の範囲と文字が一致します）。
+- **文字を読める形で置く**: 行の領域の内側へ、計画の `TextX` / `TextY` から描きます（位置はコアが文字の実寸から決めるため、UI 側で中央へ寄せません）。 コントロール自身が `ITextRecognitionTextMeasurer` を実装します（描画と同じ仕組みで測るため、選択の範囲と文字が一致します）。
 - **選択と文字列**: `SelectionMode` / `Selection` / `RectangleSelection` / `HasSelection` / `TryBeginSelection` / `ExtendSelection` / `TrySelectWordAt` / `SelectAll` / `ClearSelection` と `GetText`（選択が無ければ全体）を持ちます。
 - **保存と読み込み**: `SaveForImage` / `TryLoadForImage`（`<画像名>.ocr.json`）。
 - **行が無ければ何もしない**: `Plan` が空の場合は描画しません。
@@ -113,7 +113,7 @@ control.Plan = presenter.ResolveDrawPlan();
 4 つの UI 版で**同じ公開 API**（`Source` / `ImageDisplayRect` / `Engine` / `RecognizeAsync` / `Document` / `Selection` / `Plan` / `Appearance` / `GetText` ほか）を持ちます。
 
 - 描画は WinUI 3 の描画 API（XAML の要素）で計画の矩形を塗り、文字を描きます（画像はホストが表示し、その上へ重ねます）。
-- 文字の実寸計測は `TextBlock` の実測で文字ごとの幅を測り、合計を実寸の幅へ合わせます（文字の境界は「全体の幅 - 後ろ側の文字列の幅」で求めます）。
+- 文字の実寸計測は `TextBlock` の実寸測定で文字ごとの幅を測り、合計を実寸の幅へ合わせます（文字の境界は「全体の幅 - 後ろ側の文字列の幅」で求めます）。
 
 ## 7. カスタマイズ
 

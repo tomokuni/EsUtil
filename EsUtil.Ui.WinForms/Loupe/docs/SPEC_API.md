@@ -74,7 +74,7 @@
 | `EsPoint? CenterPoint { get; set; }` | `null` | 拡大中心（元画像ピクセル座標）。 設定すると描画計画を破棄して再描画します |
 | `LoupeOptions Options { get; set; }` | `LoupeOptions.Default` | 設定（表示サイズ（DIP）・拡大率）。 値の補正はコアの型が行います |
 | `LoupeAppearance Appearance { get; set; }` | `LoupeAppearance.Default` | 外観（色・枠線の太さ・表示可否・ラベルの体裁） |
-| `double ClientToPixelScaling { get; set; }` | `1.0` | DIP → 物理ピクセルの係数。 0.1〜8.0 へ補正（非有限は既定値）。 ハンドルの生成時と DPI の変更時に実測値へ更新されます |
+| `double ClientToPixelScaling { get; set; }` | `1.0` | DIP → 物理ピクセルの係数。 0.1〜8.0 へ補正（非有限は既定値）。 ハンドルの生成時と DPI の変更時に解決値へ更新されます |
 | `double PositionOffset { get; set; }` | `0` | ルーペ中心からの右下オフセット（DIP）。 位置の計算はコアが行います |
 | `Func<LoupeDrawPlan, LoupeDrawPlan>? DrawPlanResolver { get; set; }` | `null` | 描画計画の差し替え（純粋関数）。 設定すると保持中の計画を破棄します |
 | `ILogger Logger { get; set; }` | `NullLogger` | ログの出力先（null は `NullLogger`）。 本 UI 層・コア・提示層のログに使います |

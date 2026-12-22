@@ -4,7 +4,7 @@ namespace EsUtil.Feature.Thumbnail;
 
 /// <summary>画像の周囲へ落とす影の計画（描く範囲・濃さ・帯）。</summary>
 /// <remarks>
-/// <b>影の算法の差し替え点である</b>: 既定の実装は <see cref="ThumbnailShadowPlan"/>（実測値）。
+/// <b>影の算法の差し替え点である</b>: 既定の実装は <see cref="ThumbnailShadowPlan"/>。
 /// 別の算法（ぼかしを使う・影をずらす・描かない等）は本インターフェースを実装して
 /// <see cref="ThumbnailAppearance.Shadow"/> へ渡す。<br/>
 /// <br/>

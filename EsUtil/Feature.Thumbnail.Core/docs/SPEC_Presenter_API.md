@@ -40,7 +40,7 @@
 | `ThumbnailLabelPlan` | readonly record struct | 名前の計画（文言・矩形・体裁） |
 | `ThumbnailDrawLayer` | enum | 描く層とその順序 |
 | `IThumbnailShadowPlan` | interface | 影の算法の差し替え点 |
-| `ThumbnailShadowPlan` | sealed class | 既定の影の計画（実測値） |
+| `ThumbnailShadowPlan` | sealed class | 既定の影の計画 |
 | `ThumbnailShadowEdge` | sealed class | 1 辺分の影の計画 |
 | `ThumbnailShadowSide` | enum | 影を落とす辺 |
 | `ThumbnailShadowStop` | readonly record struct | グラデーションの停止点 |
@@ -154,8 +154,8 @@
 
 | メンバー | 種別 | 説明 |
 | --- | --- | --- |
-| `ThumbnailShadowPlan()` | ctor | 既定値（実測プロファイル）で生成する |
-| `ThumbnailShadowPlan(uint colorArgb, IReadOnlyList<double>? alphaProfile)` | ctor | 色と濃さのプロファイルを指定して生成する。 `alphaProfile` が null の場合は実測値。 **空の場合は `ArgumentException`** |
+| `ThumbnailShadowPlan()` | ctor | 既定値のプロファイルで生成する |
+| `ThumbnailShadowPlan(uint colorArgb, IReadOnlyList<double>? alphaProfile)` | ctor | 色と濃さのプロファイルを指定して生成する。 `alphaProfile` が null の場合は既定値。 **空の場合は `ArgumentException`** |
 | `Default` | static property | 既定の計画（4 辺・4 隅・余白が確定済み） |
 | `GetEdge(ThumbnailShadowSide side)` | method | 指定した辺の計画 |
 | `AlphaAtDistance(double distance)` | method | 画像の端から `distance` DIP 外側の不透明度 |
@@ -225,5 +225,5 @@ foreach (var layer in plan.Layers)
 
 - **本層は描画 API を持ちません**（キャンバスの抽象も作りません）。 帯を塗る・画像を描く・文字を置くのは UI 層です。
 - **テキストの実寸測定は行いません**（`FontSize` と矩形を渡すだけです。 実寸は描画 API でしか測れません）。
-- **影の濃さは実測値です**（`ThumbnailShadowPlan` の既定は AvaloniaUI の `BoxShadow` を写した値。 別の見た目にする場合は `IThumbnailShadowPlan` を差し替えます）。
+- **影の濃さは既定のプロファイルで指定します**（別の見た目にする場合は `IThumbnailShadowPlan` を差し替えます）。
 - **`Edges` / `CornerStops` は要素で描く UI のための値です**（帯を塗る UI は使いません）。

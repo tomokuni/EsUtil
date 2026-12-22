@@ -10,10 +10,10 @@ internal sealed class LoupeSelectionRefreshCoalescer
     /// <summary>現在、フレーム実行待ちの要求があるかどうか。</summary>
     private bool _pending;
 
-    /// <summary>SelectionChangedから受けた更新要求の回数（実測用）。</summary>
+    /// <summary>SelectionChangedから受けた更新要求の回数（テスト用）。</summary>
     internal int RequestCount { get; private set; }
 
-    /// <summary>フレームへ集約されて実際に実行された更新回数（実測用）。</summary>
+    /// <summary>フレームへ集約されて実際に実行された更新回数（テスト用）。</summary>
     internal int ExecutionCount { get; private set; }
 
     /// <summary>更新要求を登録する。</summary>

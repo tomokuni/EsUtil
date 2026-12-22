@@ -59,7 +59,7 @@ internal readonly record struct AreaSelectorState(bool UsesSelection, bool IsLou
     /// <returns>表示する場合は true。</returns>
     /// <remarks>
     /// <b>ルーペ表示中はカーソル位置の座標ラベルを出さない</b>: ルーペは中心座標ラベルを自分の左上へ出すため、
-    /// 同じ座標が 2 か所に重なって読めなくなる（実測 2026-11-21）。 ルーペはカーソルの右下へ置かれるため、
+    /// 同じ座標が 2 か所に重なって読めなくなる。 ルーペはカーソルの右下へ置かれるため、
     /// カーソル横のラベルは必ずルーペの左上へ重なる。
     /// </remarks>
     public static bool ShouldShowCursorCoordLabel(bool showLabel, bool isLoupeVisible)

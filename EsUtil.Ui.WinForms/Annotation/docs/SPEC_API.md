@@ -51,11 +51,12 @@ WinForms 版の注釈レイヤーが公開する API の一覧です。 操作�
 | `Logger` / `LogPrefix` | ログの出力先と接頭辞（コア・提示層・本 UI 層で共有する） |
 | `Presenter` | 描画計画を解決する提示層（ログと接頭辞を共有する） |
 | `Core` | 文書・保存形式・ログの入口（ファサード。 アプリは `Core.Load` / `Core.Save` を使う） |
-| `AddFrame(bounds)` / `AddBubble(bounds, text)` | 注釈の追加（追加した識別子を返す） |
+| `AddFrame(bounds)` / `AddBubble(bounds, text)` / `AddFrameAt(dip)` / `AddBubbleAt(dip)` | 注釈の追加（追加した識別子を返す。 `At` は指定位置を左上にする既定の矩形を作る） |
 | `TryDeleteSelected()` / `TrySetSelectedText(text)` | 削除と本文の置き換え |
 | `TryApplyStyle(...)` / `TryTransformStyle(...)` | 選択範囲の書式の差し替え・属性だけの変更 |
 | `SelectedTextStyle` / `SelectedTextMatches(match)` | 選択範囲の書式（書式バーの現在値）・すべての文字が条件を満たすか |
 | `TryTransformSelectedAppearance(...)` / `TryTransformSelectedTail(...)` / `TrySetSelectedBodyPadding(...)` | 外観・しっぽ・本文の余白の変更（しっぽの辺は **自動** / 上 / 右 / 下 / 左。 既定は自動で、先端のある方向の辺になる） |
+| `SelectedAppearance` / `SelectedBodyPadding` / `SelectedTailWidth` / `SelectedTailBaseEdge` | 選択中の注釈の外観、本文余白、しっぽの幅と辺（吹き出し以外・選択なしでは `null`） |
 | `TryBringSelectedToFront()` / `TrySendSelectedToBack()` | 重なり順の変更 |
 | `TryUndo()` / `TryRedo()` / `CanUndo` / `CanRedo` | 元に戻す・やり直す（1 操作 = 1 手） |
 | `TryBeginEdit()` / `EndEdit()` / `IsEditing` | 本文のその場編集の開始・終了（入力欄を重ねず、キャレットと選択範囲を描く） |

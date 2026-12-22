@@ -91,7 +91,7 @@ public static class EsBitmapExtensions
     /// <returns>生成された画像（書き換え可能）。 所有権は呼び出し側へ移る。</returns>
     /// <remarks>
     /// <c>Bitmap.CopyPixels</c>（ネイティブ memcpy 相当）で、コアのピクセル バッファへ直接コピーする。<br/>
-    /// 中間バッファ（byte[]）を介さないため高速・低アロケーション。 PNG エンコード/デコードや System.Drawing を経由しない（可逆）。
+    /// 中間バッファ（byte[]）を介さず、PNG エンコード/デコードや System.Drawing を経由しない（可逆）。
     /// </remarks>
     public static unsafe EsBitmap ToEsBitmap(this Bitmap bitmap)
     {
@@ -141,7 +141,7 @@ public static class EsBitmapExtensions
             var dst = (byte*)fb.Address;
             if (srcStride == dstStride)
             {
-                // ストライドが同一の場合は連続領域なので、行単位ではなく全領域を 1 回でコピーする（高速化）
+                // ストライドが同一の場合は連続領域として扱い、全領域を 1 回でコピーする
                 var totalBytes = rowBytes * height;
                 Buffer.MemoryCopy(src, dst, totalBytes, totalBytes);
             }

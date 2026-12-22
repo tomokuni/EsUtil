@@ -629,7 +629,7 @@ public readonly record struct ElementFinderResults(
 | `EsBitmap` | **書き換え可能**な画像（画像を**作る・書き込む**側） | `Pixels` / `SetPixel` / `TrySetPixel` / `Clear` / `SetReadOnly` |
 | `EsPixmap` | 画像の一部を指す **0 コピーの読み取りビュー**（切り出しの複製を避ける） | **無し**（読み取り専用のビュー） |
 
-**兄弟にする理由（継承にしない）**: 継承にすると**未凍結の画素を読み取り専用として暗黙に渡せてしまいます**（upcast は無料のため）。 受け取った側は「内容が変わらない」ことを前提にしますが、渡した側が書き続ければ画素は変わり、**約束が静かに破れます**。 兄弟ならその経路が型で消え、読み取り専用として渡すには **`FromBitmap`（凍結済みなら 0 コピー・未凍結なら複製）** を通すしかありません。 これは実測した Skia と同じ構造です（`SKImage` と `SKBitmap` は兄弟で、共有は `SKImage.FromBitmap` が凍結状態で判断します）。 代償は**無料の upcast が無いこと**であり、`FromBitmap` を 1 回呼ぶ必要があります。
+**兄弟にする理由（継承にしない）**: 継承にすると**未凍結の画素を読み取り専用として暗黙に渡せてしまいます**（upcast は無料のため）。 受け取った側は「内容が変わらない」ことを前提にしますが、渡した側が書き続ければ画素は変わり、**約束が静かに破れます**。 兄弟ならその経路が型で消え、読み取り専用として渡すには **`FromBitmap`（凍結済みなら 0 コピー・未凍結なら複製）** を通すしかありません。 代償は**無料の upcast が無いこと**であり、`FromBitmap` を 1 回呼ぶ必要があります。
 
 **型が保証すること／保証しないこと（重要）**: 読み取り専用の型は「**この型では書けない**」ことを保証し、「**内容が変わらない**」ことは保証しません。 この 2 つは別の保証であり、**型で保証できるのは前者だけ**です。 後者を得る入口が `EsReadOnlyBitmap.FromBitmap` です。
 
@@ -641,7 +641,7 @@ public readonly record struct ElementFinderResults(
 - **前者は 1 つの型では得られません**: 型が 1 つだけだと、受け取った側が「書かない」ことを**コンパイラは何も見ていない**ため、守っているかどうかは実装を読むまで分かりません（実行時のフラグで止めても、凍結前に書かれた分は静かに通ります）。 受け取る公開 API が多数あるため、**入口で保証できる**ことの価値が大きいと判断しています。
 - **後者は型では得られません**（C# は upcast を検出できないため）: 書き換え可能な参照を手放していない限り、別の箇所から書けます。 したがって**相手へ渡す入口は `FromBitmap` です**。
 
-**相手へ渡す入口は `EsReadOnlyBitmap.FromBitmap`（Skia の `SKImage.FromBitmap` と同じ規則）**: 元の凍結状態で動作を分けます（実測: 凍結していない `SKBitmap` からは**複製**し、凍結済みなら**共有**します）。
+**相手へ渡す入口は `EsReadOnlyBitmap.FromBitmap`**: 元の凍結状態で動作を分けます（凍結済みなら共有し、未凍結なら複製します）。
 
 | 元の状態 | 動作 | 費用 | 何が保証されるか |
 | --- | --- | --- | --- |
@@ -665,13 +665,13 @@ public readonly record struct ElementFinderResults(
 | `ReadOnlyPixels` / `GetPixel` / `Width` 等の読み取り | 可能 | 凍結は読み取りを妨げない |
 | 凍結の**前に取得したビュー**（`Span`） | 書ける | 取得時にしか判定できない（`Span` は raw なビューであり、取得後に無効化できない）。 Skia の `GetPixels` / `GetPixelSpan` も同じ |
 | `Copy` / `Create` / `CreateFilled` / `Load` / `InstallPixels` / `FromPixelCopy` / `ToPixmap` | 可能 | **新しい実体（またはビュー）を作る入口**であり、凍結した実体の画素は変わらない |
-| **同じメモリを `InstallPixels` で借用した別の実体** | 書ける | **凍結を迂回できる**（凍結は実体の画素領域ごとであり、生のメモリは呼び出し側のもの。 実測: 借用した実体の書き込みで凍結した実体の画素が変わった） |
+| **同じメモリを `InstallPixels` で借用した別の実体** | 書ける | **凍結を迂回できる**（凍結は実体の画素領域ごとであり、生のメモリは呼び出し側のもの） |
 
 - **「同じメモリの別実体」を作らないのが規則です**: 同じ画素を書き換えたい場合は `EsBitmap.FromReadOnlyBitmap`（複製）を使います。 借用（`InstallPixels`）は**外部が確保したメモリ**（他フレームワークのビットマップ・アンマネージドの領域）を渡すための入口であり、**本ライブラリの画像のアドレスを渡し直す用途には使いません**（凍結も読み取り専用の約束も迂回できてしまうため）。
 
 **凍結（`SetReadOnly` / `IsReadOnly`）**: `SetReadOnly` を呼ぶと、以後の書き込みの入口（`Pixels` / `SetPixel` / `TrySetPixel` / `Clear`）が `InvalidOperationException` を投げます。 読み取り専用の型の `IsReadOnly` は常に true（書き込みの入口が無いため）、書き換え可能な型は凍結の状態を返します。
 
-- **凍結後の書き込みを例外にする理由（実測に基づく）**: Skia の `SetImmutable` は**宣言のみで強制しません**。 実測では、凍結した `SKBitmap` から 0 コピーで共有した `SKImage` があるのに `SetPixel` が例外なく書けて**共有先の画素が変わり**、`GetPixelSpan` 経由の書き込みも届き、`InstallPixels` は**フラグ自体を false へ戻します**（不変の約束が守られなければ、不変を前提にした画像が静かに壊れます）。 本ライブラリは型（書き込みの入口が無い）と実行時（凍結後の**取得**を拒否）の二重で守ります。
+- **凍結後の書き込みを例外にする理由**: 不変を宣言するだけでは、同じ画素を指す実体の書き込みを防げない場合があります。 本ライブラリは型（書き込みの入口が無い）と実行時（凍結後の**取得**を拒否）の二重で守ります。
 - **「読み取り専用として渡す」と「凍結する」を分ける理由**: 渡すだけで凍結すると、生成した画像へ切り出し・保存を呼んだ後に書き続けられなくなります。 凍結は**書き終えた時点**で明示的に行います。
 
 **共有と寿命（参照を数える）**: 同じ画素を指す複数の実体は、バッファの `SafeHandle` に参照を 1 つ取って解放します。 したがって**先に元を破棄しても画素は有効なまま**であり、最後の 1 つが解放します（二重 `Dispose` でも 2 回目は解放しません）。
@@ -730,7 +730,7 @@ public readonly record struct ElementFinderResults(
 | static | `FromPixmap` | あり（`EsReadOnlyBitmap`） | あり（`EsBitmap`） | ビュー → 画像（**常に複製**。 ビューの行幅を考慮して行ごとに写す） |
 
 - **対称の規則**: 2 つの型は**同じ名前・同じ意味のメンバー**を持ちます（`なし` は書き込み不可能であることを表します）。 **書き込みに関するものだけ**（`Pixels` / `SetPixel` / `TrySetPixel` / `Clear` / `SetReadOnly`）が書き換え可能な型にあります。 **メンバーの並び順も同一**であり、書き込みのメンバーを足す位置だけが違います（並び順の規則は [`.github/コーディング規約.md`](../../../.github/コーディング規約.md) §5 の「メンバーの並び順」が単一所有します）。
-- **変換の向きだけは型ごとに 1 つです**: `FromBitmap`（読み取り専用の型）と `FromReadOnlyBitmap`（書き換え可能な型）は、それぞれ「もう一方の型から自分を作る」入口です（実測: Skia も `SKImage.FromBitmap` / `SKBitmap.FromImage` と同じ形です）。 **役割は同じではありません**（前者は凍結状態で 0 コピーと複製を選び、後者は常に複製します）。
+- **変換の向きだけは型ごとに 1 つです**: `FromBitmap`（読み取り専用の型）と `FromReadOnlyBitmap`（書き換え可能な型）は、それぞれ「もう一方の型から自分を作る」入口です。 **役割は同じではありません**（前者は凍結状態で 0 コピーと複製を選び、後者は常に複製します）。
 - **読み取り専用の型にも `Create` を置く理由**: 相互変換とテストが**どちらの権利の画像も作る**ためです（片方だけ別の書き方になると、変換を読むたびに「なぜ違うのか」を調べることになります）。 透明の画像は読み取り専用では書き込めないため用途は限られますが、`Create(w, h, color)` と `CreateFilled` はそのまま使えます。
 - **`CreateFilled` と `InstallPixels` は引数以外も違います**（どちらも「画素を持つ画像を作る」入口ですが、役割が別です）:
 
@@ -789,30 +789,29 @@ public readonly record struct ElementFinderResults(
 | 観点 | 本ライブラリ | Skia（`SKImage` / `SKBitmap`） | Avalonia | WinUI 3（WinAppSDK） | Win2D（`CanvasBitmap`） | System.Drawing |
 | --- | --- | --- | --- | --- | --- | --- |
 | 読み取り専用の表し方 | **兄弟**（互いに派生しない） | **兄弟型**（共通の親は `SKObject` のみ） | **継承**（`WriteableBitmap : Bitmap`） | **継承**（`WriteableBitmap : BitmapSource`）＋**単一型**（`SoftwareBitmap` はロックモードで切替） | 単一型（読み書き両方） | **継承**（`Bitmap : Image`） |
-| 不変の表明 | `SetReadOnly()` / `IsReadOnly`（**凍結後の「取得」は例外**） | `SetImmutable()` / `IsImmutable`（**宣言のみで強制しない**。 実測: 凍結後も `SetPixel` が書けて共有先の画素が変わり、`GetPixelSpan` の書き込みも届き、`InstallPixels` はフラグを false に戻す） | 無し（`Bitmap` に書き込みの入口は無いが「不変」の表明ではない） | 型（`BitmapSource`） | 無し | 無し |
+| 不変の表明 | `SetReadOnly()` / `IsReadOnly`（**凍結後の「取得」は例外**） | `SetImmutable()` / `IsImmutable`（宣言のみで強制しない実装がある） | 無し（`Bitmap` に書き込みの入口は無いが「不変」の表明ではない） | 型（`BitmapSource`） | 無し | 無し |
 | ピクセルへの書き込み | `Pixels`（`Span<byte>`） | `SKBitmap.GetPixelSpan()` | `Lock()` → `ILockedFramebuffer`（**借用のオブジェクト**） | `WriteableBitmap.PixelBuffer`（`IBuffer`。 直接は書けない） | `SetPixelBytes`（**常に複製**） | `LockBits` |
-| 外部メモリの借用の入口 | `InstallPixels`（両方の型に同じ名前）。 複製は `FromPixelCopy` と**名前で区別** | `InstallPixels`（複製の `FromPixelCopy` と**名前で区別**。 実測: `PeekPixels` が元アドレスを指す） | `WriteableBitmap(PixelFormat, AlphaFormat, IntPtr, …)` | `SoftwareBitmap.LockBuffer()` → `BitmapBuffer` → `CreateReference()`（`IDisposable` の連鎖） | 無し | `Bitmap(IntPtr, …)` |
+| 外部メモリの借用の入口 | `InstallPixels`（両方の型に同じ名前）。 複製は `FromPixelCopy` と**名前で区別** | `InstallPixels`（複製の `FromPixelCopy` と**名前で区別**） | `WriteableBitmap(PixelFormat, AlphaFormat, IntPtr, …)` | `SoftwareBitmap.LockBuffer()` → `BitmapBuffer` → `CreateReference()`（`IDisposable` の連鎖） | 無し | `Bitmap(IntPtr, …)` |
 | 読み取り専用 → 書き換え可能 | **複製**（費用は画素数に比例） | 複製（`SKBitmap.FromImage` は複製。 凍結済みなら逆向きの共有が 0 コピー） | 複製（静的変換も無く、`WriteableBitmap` を作って `CopyPixels`） | **即時の複製**（`CreateCopyFromBuffer` / `Convert`。 メソッド名が複製を明示） | 複製 | 複製（`Clone`） |
 | 生ポインタの公開 | 無し（`ReadOnlyPixels` / `Pixels` を `fixed` で取る） | 有り（`GetPixels()`） | 有り（`ILockedFramebuffer.Address`） | 無し | 無し（`byte[]` のみ） | 有り（`Scan0`） |
 | 0 コピーの切り出し | `ToPixmap`（**0 コピー**。 行幅は元のストライドのまま。 縮小・減色の対象にもなる） | `SKBitmap.ExtractSubset`（**複製しないビュー**。 縮小の `SKBitmap.ScalePixels` / `SKPixmap.ScalePixels` も併存する）/ `SKImage.Subset`（複製） | `CroppedBitmap`（**複製しない射影**だが**元の破棄で無効**） | 無し | 無し | `Clone(部分矩形)` は複製 / `Clone(全域)` はビュー（実体化は複製） |
 | ピクセル形式の自由度 | **連続 BGRA8888・Premul に固定**（借用も連続のみ） | 任意の `RowBytes`・多数の `ColorType` / `AlphaType` | 数種 | 多数 | 多数 | 多数 |
 | 破棄 | `IDisposable`（両方の型） | `SKObject : IDisposable` | `IDisposable`（`Bitmap` が宣言） | `SoftwareBitmap : IClosable`（表示型は GC） | `IDisposable` | `Image : IDisposable` |
 
-- **出典**: SkiaSharp / Avalonia / System.Drawing は各アセンブリで実測（リフレクション＋アドレス比較）。 WinUI 3 / Win2D は Microsoft Learn のクラスリファレンス（`WriteableBitmap` / `SoftwareBitmap` / `CanvasBitmap` / `CanvasRenderTarget`）と Windows App SDK のイメージング解説です。
+- **出典**: SkiaSharp / Avalonia / System.Drawing / WinUI 3 / Win2D は各フレームワークのクラスリファレンスと公開 API を参照します。
 - **借用と複製を名前で分ける点は Skia と同じです（優劣ではなく一致）**: `InstallPixels`（借用）/ `FromPixelCopy`（複製）という名前にしており（**両方の型で同じ名前**）、Skia の付け方と一致します。 **描画を担う上位の層は、読み取り専用の画像を非所有ビュー（複製なし）として描画 API へ渡します**（`ToPixmap` と同じ性質の入口です）。
 - **読み取り専用の表し方は Skia と同じです（兄弟型）**: 本ライブラリも互いに派生しない 2 型にし、変換は `FromBitmap` / `FromReadOnlyBitmap` の 2 つだけです（Skia は `SKImage.FromBitmap` / `SKBitmap.FromImage`）。 **兄弟にした理由**は §2.39 を参照（継承だと未凍結の画素を読み取り専用として暗黙に渡せてしまうため）。
 - **遅延コピー（読み取り専用の画像と画素を共有し、最初の書き込みで複製する仕組み）は持ちません**: 本ライブラリの書き換え可能な画像は寸法と色から生成し、`EsBitmap.FromReadOnlyBitmap` は画素を複製します。 0 コピーの共有は凍結と `FromBitmap`（凍結済みなら共有・未凍結なら複製）で得られるため、書き込み可能なビューを渡す入口（`Pixels`）と組み合わせると**いつ複製されたか分からない隠れた確保**になります（[2.39](#239-画像型の設計上の判断兄弟と借用を選んだ理由)）。
-- **凍結は Skia の `SetImmutable` と同じ役割ですが、実行時に強制します**: Skia の凍結は呼び出し側の**宣言**であり（実測: 凍結後も `SetPixel` が例外なく書けて共有先の画素が変わり、`GetPixelSpan` の書き込みも届き、`InstallPixels` はフラグを false に戻す）、守られなければ不変を前提にした画像が静かに壊れます。 本ライブラリは凍結後の**取得**を拒否します（凍結の前に取得したビューは残ります。 これは Skia と同じ原理的な限界です）。
+- **凍結は Skia の `SetImmutable` と同じ役割ですが、実行時に強制します**: 不変を宣言するだけでは、共有先の画素が変わる実装があり得ます。本ライブラリは凍結後の**取得**を拒否します（凍結の前に取得したビューは残ります）。
 - **借用の入口を公開する点は WinUI 3 / Win2D と違います**: 借用は**借用先の寿命に依存する契約**を増やします（Avalonia の表示用のビューは元の破棄で無効化されます）が、複製の費用（画素数に比例）を避ける手段として有効なため、**名前で複製と区別したうえで公開します**。
 - **書き込みの期間は型で表しません**: Avalonia の `Lock()` は借用オブジェクトの寿命で「借用している間」を表しますが、本ライブラリは `Pixels`（`Span<byte>`）を返します。 `Span` は `ref struct` のため**フィールドに保持できません**が、ローカルに置いたまま破棄すれば不正な書き込みになる点は Avalonia と同じです（借用中の破棄を型で防ぐ手段は、調査したどのフレームワークにもありません）。
 - **Skia の `SKImage` が持つ能力（遅延デコード・GPU テクスチャ・ゼロコピーの部分ビュー）は持ちません**: Skia の `SKImage` は符号化データのまま寸法だけを持つことができ（画素を読み出さない）、`SKBitmap.Decode` は画素を全て読み込みます。 本ライブラリの画像は**常に CPU 上のフル バッファ**であり、2 型の違いは権利の表明だけです（メモリと速度は同一）。 遅延デコードが要る場面は、読み込みを遅らせる側（呼び出し側）で行います。
 
 **速度と画質の傾向（数値なしの結論。 実測値は [`Result_Measurement.md`](Result_Measurement.md) が単一所有します）**:
 
-- **切り出しは他フレームワークと同等以上に速く**（**画素を複製しない経路が最速**であり、コアでは `ToPixmap` がこれに当たります。 複製する切り出しは行ごとのコピーだけであり、ネイティブの複製 API と並びます）、**縮小は WIC に任せているため自前実装より遅い**です（所要は [`Result_Measurement.md`](Result_Measurement.md) §11.3）。
-- **同じ系統の中では `WicHighQualityCubic` が最も遅く**（`WicFant` より遅い）、`WicNearestNeighbor` と `WicLinear` はほぼ同じです（WIC のスケーラーはどの補間でも元画像を走査するため）。 **`Es` で始まる方法は速い**です（縮小先に必要な画素だけを読むため）。 実測は [`Result_Measurement.md`](Result_Measurement.md) §11.3。
-- **`High`（WIC の Fant）は画素の面積平均に最も近く**（誤差は最大 1。 実測は [`Result_Measurement.md`](Result_Measurement.md) §11.3）、**読み込み時の縮小と同じ補間**です（経路によって画質が変わりません）。
-- **縮小で `High` より画質が上になる実装を段階へ加えません**: 立方畳み込み（`Cubic` / `HighQualityCubic` 相当）は**元の画素の範囲を外れる値（リンギング）**を生じ、**4 倍以上の縮小では `Mid`（双線形）より誤差が大きくなります**（実測は [`Result_Measurement.md`](Result_Measurement.md) §11.3）。 立方畳み込みが意味を持つのは**拡大**であり、`Resize` は拡大を行いません。
+- **切り出しは画素を複製しない経路と複製する経路に分かれます**。 複製しない経路は `ToPixmap` を使い、複製する切り出しは行ごとのコピーを行います。
+- **縮小は WIC のスケーラーと本ライブラリのスケーラーから選べます**。 補間方式の所要と画質は [`Result_Measurement.md`](Result_Measurement.md) が単一所有します。
+- **縮小で追加の立方畳み込み段階は設けません**。 拡大には対応しません。
 - **費用の内訳は順に「中間画像を作らないこと」「色形式を変換しないこと」「補間の支持幅」**です。 縮小は WIC のスケーラーへ直接渡すため、コア側では中間画像も画素形式の変換も作りません。
 - **`EsPixmap`（0 コピーのビュー）は、大きな画像の一部だけを対象にする場合に有利**です（**縮小は実体化の複製が費用の大半**であるため差が大きく、**減色は計算が支配的**であるため差は小さい）。 `GetPixel` は行幅を持つ分だけ画像型より遅くなりますが、**切り出しの複製が要りません**。
 - **同じ操作の速さは型で変わりません**（`Crop` / `Resize` / `ReduceColors` / `Save` は同じ内部実装へ転送するため）。 差が出るのは**入口の有無**と**複製するか共有するか**だけです。
@@ -825,7 +824,7 @@ public readonly record struct ElementFinderResults(
 | --- | --- | --- | --- |
 | `EsReadOnlyBitmap` / `EsBitmap` | `Save` | `void Save(string filePath)` | 画像をファイルへ保存する（**形式は拡張子が決める**。 2 型が同じ手順で保存する） |
 | `EsReadOnlyBitmap` / `EsBitmap` | `Save` | `void Save(string filePath, EsImageSaveOptions options)` | 保存の形式とオプションを指定して保存する（**形式の指定は拡張子より優先され、拡張子が無ければ補完する**。 下記） |
-| `EsReadOnlyBitmap` / `EsBitmap` | `SupportedFileExtensions` | `static IReadOnlyList<string> SupportedFileExtensions { get; }` | 保存に使える拡張子（**実行環境で書き出せる形式だけ**。 一覧は OS のエンコーダーから作り、試し書きが通った形式に限る。 この環境では 19 拡張子（`.bmp` / `.dib` / `.rle` / `.gif` / `.jpeg` / `.jpe` / `.jpg` / `.jfif` / `.exif` / `.png` / `.tiff` / `.tif` / `.wdp` / `.jxr` / `.dds` / `.heic` / `.heif` / `.hif` / `.jxl`）） |
+| `EsReadOnlyBitmap` / `EsBitmap` | `SupportedFileExtensions` | `static IReadOnlyList<string> SupportedFileExtensions { get; }` | 保存に使える拡張子（**実行環境で書き出せる形式だけ**。 一覧は OS のエンコーダーから作り、試し書きが通った形式に限る） |
 | `EsReadOnlyBitmap` | `Load` | `static EsReadOnlyBitmap Load(string filePath)` | ファイルから**読み取り専用の**画像を読み込む（形式は内容から判別する。 所有権は呼び出し側へ移る） |
 | `EsBitmap` | `Load` | `static EsBitmap Load(string filePath)` | ファイルから**書き換え可能な**画像として読み込む（所有権は呼び出し側へ移る） |
 | `EsReadOnlyBitmap` | `Load` | `static EsReadOnlyBitmap Load(string filePath, int maxSize)` | ファイルから**読み取り専用の**画像を**長辺が `maxSize` を超えないように縮小して**読み込む（WIC のスケーラーでデコードしながら縮小する。 0 以下は元の寸法。 拡大はしない） |
@@ -874,16 +873,16 @@ public readonly record struct ElementFinderResults(
 - **公開するオプションは品質だけにします**: WIC の JPEG / JPEG XR エンコーダーは `IPropertyBag2` の `ImageQuality`（0.0〜1.0 の実数）で品質を受け取ります。 公開面は 0〜100 の整数 1 つに留めます（**効果が確認できた値だけを公開する**方針。 [`.github/コーディング規約.md`](../../../.github/コーディング規約.md) の YAGNI）。
 
 - **オプションの値は形式ごとに検証します**: 使えない形式へ設定すると `NotSupportedException`、JPEG の品質が 0〜100 の範囲外なら `ArgumentOutOfRangeException`、**減色しない保存（`ColorCount` が `null` かつ GIF 以外）へ `Dither` を設定すると `InvalidOperationException`** です（黙って無視すると「設定したのに効かない」ことに気付かないため。 また上限へ丸めると、呼び出し側が指定した値と実際の出力が食い違います）。 検証は **COM の起動より前**に行うため、拒否された呼び出しは WIC を起動しません。
-- **形式の網羅性は OS に委ねます**: 固定の一覧を持たず、`IWICImagingFactory::CreateComponentEnumerator` で登録済みのエンコーダーを列挙してコンテナ GUID と拡張子を受け取ります。 そのうえで **8x8 の試し書きが通った形式だけ**を `SupportedFileExtensions` に残します（列挙に現れても本ライブラリの画素から書けない組み合わせがあるため。 実測では 19 拡張子すべてが書けました）。 **コーデック拡張（Store アプリ）が入っていない環境では、その形式は一覧から外れます**（保存時に `NotSupportedException`）。 WebP は**デコーダーは OS にあるがエンコーダーが無い**ため一覧に入りません（読み込みは可能）。
+- **形式の網羅性は OS に委ねます**: 固定の一覧を持たず、`IWICImagingFactory::CreateComponentEnumerator` で登録済みのエンコーダーを列挙してコンテナ GUID と拡張子を受け取ります。 そのうえで **8x8 の試し書きが通った形式だけ**を `SupportedFileExtensions` に残します（列挙に現れても本ライブラリの画素から書けない組み合わせがあるため）。 **コーデック拡張（Store アプリ）が入っていない環境では、その形式は一覧から外れます**（保存時に `NotSupportedException`）。 WebP は**デコーダーは OS にあるがエンコーダーが無い**ため一覧に入りません（読み込みは可能）。
 - **減色（パレット化）を指定できます**: `EsImageSaveOptions.ColorCount` を指定すると、保存の前に
   `EsReadOnlyBitmap.ReduceColors`（`ReduceColors(int, EsDitherMode)`。 両方の型が同じ名前のメンバーを持ちます）と同じ計算で減色し、**8bpp のインデックス カラー（パレット付き）として**書きます。 **`Dither` はこの計算へそのまま渡します**（段階の意味は `EsImageQuality` / `EsDitherMode` の備考が単一所有します。 減色しない保存へ指定すると `InvalidOperationException` です）。
 
   - **32bpp のまま減色しても意味がありません**: WIC のエンコーダーは 32bpp の入力をパレット画像にしません
     （減色の効果は圧縮率の向上だけであり、BMP では 1 バイトも減りません）。 **8bpp のインデックス カラーとして渡すと
-    パレット画像になります**（実測で確認した 3 形式。 BMP / PNG / GIF）。
+    パレット画像になります**。
   - **BMP の圧縮方式は公開しません**（WIC の BMP エンコーダーへ圧縮の指定を渡していないため、常に無圧縮です）。 減色した BMP も無圧縮のままです。
-  - **GIF は指定が無くても常に量子化して書きます**: GIF はパレットが必須の形式です。 自前の量子化は透明な画素を透明なパレットの色へ割り当てるため**透過が保たれ**、副次的に**ファイルも小さく画質も良くなります**（実測値は [`Result_Measurement.md`](Result_Measurement.md) を参照）。
-- **減色を受け付けない形式へ指定すると例外になります**（`NotSupportedException`）。 可否は**エンコーダーの返答で決まります**（8bpp のインデックス カラーを要求して、`SetPixelFormat` が別の形式を返したら書けません）。 実測では **JPEG が受け付けません**（パレットを持てない）。 **TIFF / DDS / BMP / PNG / GIF は受け付けます**（TIFF もパレット画像として保存できます）。
+  - **GIF は指定が無くても常に量子化して書きます**: GIF はパレットが必須の形式です。 自前の量子化は透明な画素を透明なパレットの色へ割り当てるため**透過が保たれ**ます（結果は [`Result_Measurement.md`](Result_Measurement.md) を参照）。
+- **減色を受け付けない形式へ指定すると例外になります**（`NotSupportedException`）。 可否は**エンコーダーの返答で決まります**（8bpp のインデックス カラーを要求して、`SetPixelFormat` が別の形式を返したら書けません）。
   - **透過の扱い**: **形式ごとに保存できるアルファが違います**。 減色はアルファも色の一部として扱うため（4 段階に量子化）、**透明な画素は透明なパレットの色へ寄ります**。
 
     | 形式 | 減色しない場合 | 減色した場合 | 理由 |
@@ -915,18 +914,18 @@ public readonly record struct ElementFinderResults(
     また効果は形式と内容に強く依存します（写真風の画像ほど小さくなります）。 明示した場合だけ行います。
 - **エンコード・デコードは WIC（`windowscodecs.dll` の COM）を直接呼びます**（宣言は CsWin32 が `wincodec.h` から生成します（`EsUtil/Platform.Core/src/NativeMethods.txt`）。 呼び出しの補助（生成・解放・画素の入出力）は `EsUtil/Platform.Core/src/Native/Win/Wic/WinWicFactory.cs`、形式の一覧は `WinWicFormats.cs`、符号化・復号は `WinWicImageCodec.cs` が単一所有し、入口は `EsImageCodec.cs` です）。 **外部パッケージを参照しません**（Windows に標準で入る OS コンポーネントだけを使います）。
 - **本機能は Windows 専用です**: WIC は Windows にのみ存在します。 公開メンバー（`Save` / `Load` / `SupportedFileExtensions`）は `SupportedOSPlatform("windows")` で限定します。 本ソリューションは Windows デスクトップ専用アプリのため実害はありません（コアは可搬な層ですが、`EsUtil/Platform.Core/src/Native` だけが Windows に依存します）。
-- **COM の宣言は CsWin32 が生成します（vtable を手で並べません）**: 生成された型は vtable を**関数ポインターの表**として持つため、**メソッドの位置を数え間違えません**（実測: 手書きの宣言は位置がずれて `0xC0000005` で落ちました）。 生成には `allowMarshaling: false`（`EsUtil/Platform.Core/src/NativeMethods.json`）が必要です（既定のモードでは COM インターフェイスが**マネージド クラス**として生成され、ポインターで扱えません）。 この設定では `string` を受け取る補助が消えるため、`PCWSTR` / `Span<char>` を使います。
-- **COM の初期化は `WinWicFactory` が単一所有します**（プロセスで 1 回だけ `CoInitializeEx` を呼び、`CLSID_WICImagingFactory` を都度生成します）。 **`RPC_E_CHANGED_MODE`（`0x80010106`）は成功として扱います**（既に別のモデルで初期化済みのプロセスでも動作することを実測で確認しています）。 **プロセス全体に及ぶ副作用はありません**（スレッドは増えず、解放されない参照カウントも取りません）。
+- **COM の宣言は CsWin32 が生成します（vtable を手で並べません）**: 生成された型は vtable を**関数ポインターの表**として持つため、**メソッドの位置を数え間違えません**。 生成には `allowMarshaling: false`（`EsUtil/Platform.Core/src/NativeMethods.json`）が必要です（既定のモードでは COM インターフェイスが**マネージド クラス**として生成され、ポインターで扱えません）。 この設定では `string` を受け取る補助が消えるため、`PCWSTR` / `Span<char>` を使います。
+- **COM の初期化は `WinWicFactory` が単一所有します**（プロセスで 1 回だけ `CoInitializeEx` を呼び、`CLSID_WICImagingFactory` を都度生成します）。 **`RPC_E_CHANGED_MODE`（`0x80010106`）は成功として扱います**。 **プロセス全体に及ぶ副作用はありません**（スレッドは増えず、解放されない参照カウントも取りません）。
 - **初期化を前倒しする公開 API は持ちません**: 初期化は `WinWicFactory`（`internal`）が単一所有するため、ホストからは呼べません。 初期化のコストは最初の `Save` / `Load` が負担します。
 - **`[ComImport]` も `[GeneratedComInterface]` も使いません**: `[ComImport]` は Native AOT で `NotSupportedException` になります。 `[GeneratedComInterface]` は動きますが、**vtable の位置を宣言順で決める**ため、使わないメソッドを位置合わせで並べる必要があり、**取り違えると `0xC0000005` になります**。 CsWin32 の生成物はこの誤りを構造的に防ぎます。
-- **COM の解放は明示します（GC に任せません）**: Native AOT では `Marshal.ReleaseComObject` / `Marshal.FinalReleaseComObject` が使えないため、生成された `Release()` を `try/finally` で呼びます（GC 任せにすると解放の時期を読めない）。 **WIC にファイルを開かせません**（`IWICStream::InitializeFromFilename` を使うと解放までファイルが開いたままになり、保存直後の削除が `IOException` になった）。 読み書きは**メモリ ストリーム**（`CreateStreamOnHGlobal`）で行い、ファイルは `System.IO.File` が開いて閉じます（直後から削除も上書きもできることを実測）。
+- **COM の解放は明示します（GC に任せません）**: Native AOT では `Marshal.ReleaseComObject` / `Marshal.FinalReleaseComObject` が使えないため、生成された `Release()` を `try/finally` で呼びます（GC 任せにすると解放の時期を読めない）。 **WIC にファイルを開かせません**（`IWICStream::InitializeFromFilename` を使うと解放までファイルが開いたままになるため）。 読み書きは**メモリ ストリーム**（`CreateStreamOnHGlobal`）で行い、ファイルは `System.IO.File` が開いて閉じます。
 - **エンコーダーのキャッシュは `NoCache` を使います**: メモリ ストリームでは `WICBitmapEncoderCacheInMemory`（0）も `WICBitmapEncoderCacheTempFile`（1）も `WINCODEC_ERR_UNSUPPORTEDOPERATION`（`0x88982F81`）で初期化に失敗し、`WICBitmapEncoderNoCache`（2）だけが成功します（列挙値は `wincodec.h` の定義どおり）。
-- **形式の一覧は OS から取ります（固定の一覧を持ちません）**: `IWICImagingFactory::CreateComponentEnumerator`（`WICEncoder`）で登録済みのエンコーダーを列挙し、**コンテナ GUID と拡張子を OS から受け取ります**。 そのうえで **8x8 の試し書きが通った形式だけ**を一覧へ残します（列挙に現れても、本ライブラリの画素（BGRA8888）から書けない組み合わせがあるため）。 結果は初回のアクセスで 1 度だけ調べます。 この環境では `.bmp` / `.dib` / `.rle` / `.gif` / `.jpeg` / `.jpe` / `.jpg` / `.jfif` / `.exif` / `.png` / `.tiff` / `.tif` / `.wdp` / `.jxr` / `.dds` / `.heic` / `.heif` / `.hif` / `.jxl` の 19 拡張子が並びます。 **パレットを要求する形式は、エンコーダーへの問い合わせ（`IWICBitmapFrameEncode::SetPixelFormat` が返す形式）で見分けてからインデックス カラーで試します**: そのようなエンコーダーは通常の画素を必ず拒否するため、逆の順で試すと**捕捉して捨てる例外が 1 プロセスに 1 回発生**し、デバッガーが利用側のアプリの不具合のように表示します。 **形式ごとの対応を固定の一覧で持ちません**（OS とコーデック拡張で変わるため）。
+- **形式の一覧は OS から取ります（固定の一覧を持ちません）**: `IWICImagingFactory::CreateComponentEnumerator`（`WICEncoder`）で登録済みのエンコーダーを列挙し、**コンテナ GUID と拡張子を OS から受け取ります**。 そのうえで **8x8 の試し書きが通った形式だけ**を一覧へ残します（列挙に現れても、本ライブラリの画素（BGRA8888）から書けない組み合わせがあるため）。 結果は初回のアクセスで 1 度だけ調べます。 **パレットを要求する形式は、エンコーダーへの問い合わせ（`IWICBitmapFrameEncode::SetPixelFormat` が返す形式）で見分けてからインデックス カラーで試します**。 **形式ごとの対応を固定の一覧で持ちません**（OS とコーデック拡張で変わるため）。
 - **エンコーダーが返した画素形式に合わせて並びを直します**: アルファ乗算済みの BGRA（`GUID_WICPixelFormat32bppPBGRA`）を要求しても、PNG / TIFF / DDS はアルファ乗算なしの BGRA、JPEG は 24bpp の BGR、HEIF は 32bpp の BGR、JPEG XL は RGBA を返します。 エンコーダーは形式を変換しないため、**返された形式に合わせてから書きます**（BMP だけは要求どおりなのでコピーを作りません）。
 - **本機能はプロセス全体に及ぶ副作用を持ちません**: GDI+ の `GdiplusStartup` が起こす「バックグラウンド スレッド +1」「解放されない参照カウント」「初回の遅延」は **WIC では起きません**。 判断の記録は [`SPEC_System.md`](SPEC_System.md) §7.1 を参照してください。
-- **Native AOT**: 本機能は CsWin32 の生成物（関数ポインター）だけを使い、**実行時マーシャリングを使いません**（`IWICImagingFactory::CreateBitmapFromMemory` と `IWICPalette` / `IWICFormatConverter` の減色も AOT で動作することを実測）。
+- **Native AOT**: 本機能は CsWin32 の生成物（関数ポインター）だけを使い、**実行時マーシャリングを使いません**。
 - **HEIF は 8x8 未満の画像を書けません**: 8x8 以上は往復できますが、8x7 / 8x6 / 4x4 は保存自体は成功するものの**読み戻すと `0x80070057`** になります（HEVC の最小の符号化単位）。 読めないファイルを作らないため、保存の前に `NotSupportedException` にします。
-- **JPEG XR と HEIF のピクセル形式は実測で決めています**: JPEG XR は `32bppPBGRA` をそのまま受け付けます（往復の誤差は非可逆の範囲。 可逆の指定は公開していません）。 HEIF のエンコーダーは `32bppBGR`（アルファ無し）を要求するため、**透過は失われます**（`32bppPBGRA` を要求すると `SetPixelFormat` が `32bppBGR` を返す）。 並びの変換は自前の 1 パスで行います（画素の複製を WIC の変換器へ回すと 1 枚分の `IWICBitmap` が余計に要るため）。
+- **JPEG XR と HEIF のピクセル形式は形式ごとに解決します**: JPEG XR は `32bppPBGRA` を受け付けます（往復の誤差は非可逆の範囲。 可逆の指定は公開していません）。 HEIF のエンコーダーは `32bppBGR`（アルファ無し）を要求するため、**透過は失われます**（`32bppPBGRA` を要求すると `SetPixelFormat` が `32bppBGR` を返す）。 並びの変換は自前の 1 パスで行います（画素の複製を WIC の変換器へ回すと 1 枚分の `IWICBitmap` が余計に要るため）。
 
 - **速度**: 本ライブラリは WIC だけを使います（読み込み・保存の所要は [`Result_Measurement.md`](Result_Measurement.md) が単一所有します）。
 
@@ -1337,11 +1336,11 @@ Windows の OCR（`Windows.Media.Ocr`）の実装です。 追加のモデル・
 | メンバー | シグネチャ | 説明 |
 | --- | --- | --- |
 | `EngineName` | `string`（取得のみ） | `Windows.Media.Ocr` |
-| `MaxImageDimension` | `int`（取得のみ） | `OcrEngine.MaxImageDimension`（実測 10000） |
+| `MaxImageDimension` | `int`（取得のみ） | `OcrEngine.MaxImageDimension` |
 | `GetAvailability` | `TextRecognitionAvailability GetAvailability()` | 使える言語と上限。 **OCR の機能が無い環境でも例外にせず「利用できない」を返す** |
 | `RecognizeAsync` | `Task<TextRecognitionResult?> RecognizeAsync(EsReadOnlyBitmap image, TextRecognitionLanguage language, CancellationToken cancellationToken = default)` | 認識する。 言語を解決できない場合は `null`。 取り消しは `OperationCanceledException` |
 
-**日本語のエンジンでも英数字を認識できます**（実測 2026-11-30）。 日本語の行は単語が 1 文字ずつ返ることがあり、行の文字列の組み立ては機能アセンブリ（`EsUtil.Feature.TextRecognition.Core`）が行います。
+**日本語のエンジンでも英数字を認識できます**。 日本語の行は単語が 1 文字ずつ返ることがあり、行の文字列の組み立ては機能アセンブリ（`EsUtil.Feature.TextRecognition.Core`）が行います。
 
 ### 2.67 保存形式の JSON コンバーター
 
@@ -1386,7 +1385,7 @@ Windows の OCR（`Windows.Media.Ocr`）の実装です。 追加のモデル・
 | `TryWriteFile` | `static bool TryWriteFile(string filePath, IntPtr ownerWindow)` | 画像ファイルを等倍で読み込んで書き込む。 復号できない場合は `false` |
 
 - **読み取る形式**: `BITMAPINFOHEADER`（40 バイトのヘッダー。 パレット・色マスクを含む）の 32 / 24 / 16 / 8 bpp、上下反転の両方。 アルファが 0 の 32bpp の画素は不透明として扱います。 半透明の画素はアルファ乗算済みへ直します（コアの画像の形式に合わせる）。
-- **書き込む向き**: 下から上（`biHeight` が正値）にします。 上から下は規格上は正しいものの、受け取る側が読めないことがあります（実測 2026-11-12: 上から下だと `System.Windows.Forms.Clipboard.GetImage` が null を返し、Avalonia の `TryGetBitmapAsync` も読めなかった）。
+- **書き込む向き**: 下から上（`biHeight` が正値）にします。 上から下は規格上は正しいものの、受け取る側が読めないことがあります。
 - **失敗を例外にしない**: 他アプリが使用中・画像が無い・解釈できない場合は `false` を返します。 復号の失敗（`TryWriteFile`）も例外にせず `false` で表します（記録は呼び出し側が行います）。
 
 ### 2.71 `Native.Win.WinRecycleBin`（static class）

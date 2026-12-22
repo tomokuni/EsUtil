@@ -128,10 +128,10 @@ public sealed partial class LoupeControl : Canvas
     /// </remarks>
     public void InvalidateRender() => ApplyVisual();
 
-    /// <summary>選択破線の再描画要求回数（テストと実測用）。</summary>
+    /// <summary>選択破線の再描画要求回数（テスト用）。</summary>
     internal int SelectionRefreshRequestCount => _selectionRefresh.RequestCount;
 
-    /// <summary>選択破線の再描画実行回数（テストと実測用）。</summary>
+    /// <summary>選択破線の再描画実行回数（テスト用）。</summary>
     internal int SelectionRefreshExecutionCount => _selectionRefresh.ExecutionCount;
 
     /// <summary>選択矩形の破線だけが変わったことをフレームへ集約して再描画する。</summary>

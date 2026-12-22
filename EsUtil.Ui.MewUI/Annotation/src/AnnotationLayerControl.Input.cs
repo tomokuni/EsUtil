@@ -29,7 +29,7 @@ public sealed partial class AnnotationLayerControl
         base.OnRender(context);
 
         // **測定と描画で同じ DPI を使う**: 文字のレイアウトは DPI によって送りが変わる。 画面の倍率を
-        // 渡さないと、描画（実機の DPI）と測定（96 固定）で 1 文字あたり約 6.7% 食い違い、
+        // 渡さないと、描画（実機の DPI）と測定（96 固定）の値がずれ、
         // 長い文字列ほど文字とキャレットがずれる。
         StyledText.RichTextPainter.DpiScale = context.DpiScale;
 

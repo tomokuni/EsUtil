@@ -7,7 +7,7 @@ namespace EsUtil.Feature.StyledText.Core.Tests;
 /// <summary><see cref="TextLineIndex"/> の仕様テスト（キャレット・選択範囲・位置の対応）。</summary>
 /// <remarks>
 /// 実寸の測定は固定の計測関数（<see cref="FixedTextMetrics"/>。 1 文字 = 文字サイズ × 0.5）で行い、
-/// 位置の計算だけを検証する（フォントの実測値に依存させない）。
+/// 位置の計算だけを検証する（フォント固有の寸法に依存させない）。
 /// </remarks>
 public class TextLineIndexTests
 {

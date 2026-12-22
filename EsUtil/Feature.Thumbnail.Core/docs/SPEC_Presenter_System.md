@@ -92,7 +92,7 @@ EsUtil/Feature.Thumbnail.Core/
 | 名前の計画 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailLabelPlan.cs` | 文言・矩形・体裁（公開） |
 | 層 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailDrawLayer.cs` | 層と順序（公開） |
 | 影の差し替え点 | `EsUtil/Feature.Thumbnail.Core/src/IThumbnailShadowPlan.cs` | 影の算法の契約（公開） |
-| 既定の影 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailShadowPlan.cs` | 実測値のプロファイルと帯の生成（公開） |
+| 既定の影 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailShadowPlan.cs` | 既定の濃さプロファイルと帯の生成（公開） |
 | 影の値型 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailShadowEdge.cs` ほか | 辺・停止点・帯・余白（公開） |
 
 ### 4.1 可視性

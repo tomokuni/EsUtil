@@ -110,10 +110,10 @@ public sealed class LoupeControl : Panel
     /// <summary>再描画の要求を実行キューへポスト済みかどうか（true の間は追加要求を 1 回のポストへ結合する）。</summary>
     private bool _renderQueued;
 
-    /// <summary>選択破線の再描画要求回数（テストと実測用）。</summary>
+    /// <summary>選択破線の再描画要求回数（テスト用）。</summary>
     internal int SelectionRefreshRequestCount => _selectionRefresh.RequestCount;
 
-    /// <summary>選択破線の再描画実行回数（テストと実測用）。</summary>
+    /// <summary>選択破線の再描画実行回数（テスト用）。</summary>
     internal int SelectionRefreshExecutionCount => _selectionRefresh.ExecutionCount;
 
     // ====================================================================

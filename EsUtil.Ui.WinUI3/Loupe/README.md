@@ -61,7 +61,7 @@
 | 対象フレームワーク | `net10.0-windows10.0.17763.0`（Windows App SDK 2.0.1 以降） |
 | 対応 OS | Windows 10 バージョン 1809（ビルド 17763）以降 |
 | 言語 | C# 14（.NET 10） |
-| Native AOT | 対応（`dotnet publish -p:PublishAot=true -r win-x64` で発行したサンプルが起動することを実測） |
+| Native AOT | 対応（`dotnet publish -p:PublishAot=true -r win-x64` で発行できます） |
 
 ---
 

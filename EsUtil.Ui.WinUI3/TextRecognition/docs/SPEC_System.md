@@ -46,7 +46,7 @@ flowchart LR
 | `TextRecognitionTextMeasurer` | UI（`internal`） | `TextBlock` の実測で文字ごとの幅を測り、合計を実寸の幅へ合わせる。 文字列と大きさごとに結果を覚える。 |
 | `TextRecognitionShapePlan` / `TextRecognitionShape` / `TextRecognitionShapeKind` | UI（`internal`） | 計画から XAML の要素の並びを解決する（行の下地 → 選択 → 枠線 → 文字）。 |
 
-**文字は行の領域の内側へ、計画の `TextX` / `TextY` から描きます**（位置はコアが実測して決めるため、UI 側で中央へ寄せません。 UI が寄せると選択の矩形と文字がずれます。 実測 2026-12-03）。
+**文字は行の領域の内側へ、計画の `TextX` / `TextY` から描きます**（位置はコアが実寸の測定から決めるため、UI 側で中央へ寄せません。 UI が寄せると選択の矩形と文字がずれます）。
 
 ## 5. 依存関係
 

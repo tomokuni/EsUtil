@@ -238,10 +238,10 @@ public sealed partial class AreaSelectorControl : Panel
     /// <value>拡大鏡を描画するコントロール。 配置の検証にも使用する。</value>
     internal LoupeControl Loupe => _loupe;
 
-    /// <summary>ルーペ選択破線の再描画要求回数（テストと実測用）。</summary>
+    /// <summary>ルーペ選択破線の再描画要求回数（テスト用）。</summary>
     internal int LoupeSelectionRefreshRequestCount => _loupe.SelectionRefreshRequestCount;
 
-    /// <summary>ルーペ選択破線の再描画実行回数（テストと実測用）。</summary>
+    /// <summary>ルーペ選択破線の再描画実行回数（テスト用）。</summary>
     internal int LoupeSelectionRefreshExecutionCount => _loupe.SelectionRefreshExecutionCount;
 
     /// <summary>操作ラベル（アプリ固有の付加情報）の文言を描画時に生成するデリゲート。</summary>
@@ -543,8 +543,7 @@ public sealed partial class AreaSelectorControl : Panel
         }
 
         // **大きさを明示する**: Canvas の子は配置の矩形ではなく自分の要求サイズで並ぶため、
-        // Arrange だけでは意図した大きさにならないことがある（実測 2026-10-25: ルーペだけが
-        // 指定（160 DIP）より小さい 128 DIP で表示された）。 Width / Height は要求サイズより優先される。
+        // Arrange だけでは意図した大きさにならないことがある。 Width / Height は要求サイズより優先される。
         _loupe.Width = layout.ClientSize;
         _loupe.Height = layout.ClientSize;
         _loupe.Arrange(new Rect(position.X, position.Y, layout.ClientSize, layout.ClientSize));
@@ -774,7 +773,7 @@ public sealed partial class AreaSelectorControl : Panel
 
         // **ルーペに写る範囲へ絞った列挙はコアが単一所有する**（4 UI で同じ範囲・同じ破線になる）。
         // 破線は 1 ピクセル刻みで列挙されるため、選択矩形が大きいと 1 フレームで数千個になる
-        // （実測 2026-10-25: 1000×800 の選択・4 倍で約 7200 個）。 ルーペの外は見えないので落とす。
+        // ルーペの外は見えないので落とす。
         var dashes = _outlineCache.Resolve(
             _marquee.SelectionSourceRect,
             topLeft,

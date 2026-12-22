@@ -79,7 +79,7 @@ public sealed class ColorSelectorControl : Grid
     private const double PopupEdgePadding = 6;
 
     /// <summary>一覧の幅に足す余白（DIP。 枠と、行の文字が端に接しないための余裕）。</summary>
-    /// <remarks>行の実寸と項目の余白は実測値であり、端数だけで足りない分を本値が補う。</remarks>
+    /// <remarks>行の寸法と項目の余白から幅を解決し、端数だけで足りない分を本値が補う。</remarks>
     private const double ListWidthAllowance = 8.0;
 
     /// <summary>テーマの文字サイズを解決できない場合に使う文字サイズ（DIP）。</summary>

@@ -21,7 +21,7 @@ public static class WinKnownFolder
     /// <b>載せるのはプロファイルの外へ移せるフォルダだけ</b>にする: <c>Downloads</c> と <c>OneDrive</c> は別のドライブへ
     /// 移動できるため、名前から解決しないと誤ったパスになる。 スクリーンショット・カメラ ロールなどの
     /// ピクチャ / ビデオの下のフォルダは、ピクチャ / ビデオのフォルダ（<see cref="Environment.SpecialFolder"/>）から
-    /// 辿れるため、ここには載せない（この環境ではフォルダ ID の取得に失敗するものがある。 実測 2026-12-12）。
+    /// 辿れるため、ここには載せない（環境によってフォルダ ID の取得に失敗する場合がある）。
     /// </remarks>
     private static readonly Dictionary<string, Guid> s_folderIds = new(StringComparer.OrdinalIgnoreCase)
     {

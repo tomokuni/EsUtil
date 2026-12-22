@@ -6,9 +6,9 @@ namespace EsUtil.Feature.Thumbnail.Tests;
 /// <summary>影の計画・描画計画（状態と層）の単体テスト。</summary>
 public class ThumbnailPresenterTests
 {
-    /// <summary>影の濃さが実測値と一致することを検証する。</summary>
+    /// <summary>影の既定の濃さが計画どおりであることを検証する。</summary>
     [Fact]
-    public void 影の濃さは実測値と一致する()
+    public void 影の濃さは既定計画と一致する()
     {
         var shadow = ThumbnailShadowPlan.Default;
 

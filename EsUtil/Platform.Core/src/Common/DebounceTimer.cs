@@ -14,6 +14,8 @@ public sealed class DebounceTimer : IDisposable
     private readonly Func<CancellationToken, Task> _action;
     private readonly TimeSpan _delay;
     private CancellationTokenSource? _pending;
+    private long _generation;
+    private long _delayedActionGeneration = -1;
     private bool _disposed;
 
     /// <summary>同期処理を遅延実行するデバウンスタイマーを初期化します。</summary>
@@ -50,7 +52,9 @@ public sealed class DebounceTimer : IDisposable
             _pending?.Dispose();
             _pending = new CancellationTokenSource();
             var pending = _pending;
-            _ = RunAsync(pending);
+            _generation++;
+            _delayedActionGeneration = -1;
+            _ = RunAsync(pending, _generation);
         }
     }
 
@@ -59,6 +63,8 @@ public sealed class DebounceTimer : IDisposable
     {
         lock (_lock)
         {
+            _generation++;
+            _delayedActionGeneration = -1;
             _pending?.Cancel();
             _pending?.Dispose();
             _pending = null;
@@ -68,26 +74,40 @@ public sealed class DebounceTimer : IDisposable
     /// <summary>保留中の実行をキャンセルし、処理を同期的に直ちに実行します。</summary>
     public void RunNow()
     {
+        bool shouldRun;
         lock (_lock)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
+            shouldRun = _delayedActionGeneration != _generation;
+            _generation++;
+            _delayedActionGeneration = -1;
             CancelPendingCore();
         }
 
-        _action(CancellationToken.None).GetAwaiter().GetResult();
+        if (shouldRun)
+        {
+            _action(CancellationToken.None).GetAwaiter().GetResult();
+        }
     }
 
     /// <summary>保留中の実行をキャンセルし、処理をキャンセル可能な非同期操作として直ちに実行します。</summary>
     /// <param name="cancellationToken">実行のキャンセル トークン。</param>
     public async Task RunNowAsync(CancellationToken cancellationToken = default)
     {
+        bool shouldRun;
         lock (_lock)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
+            shouldRun = _delayedActionGeneration != _generation;
+            _generation++;
+            _delayedActionGeneration = -1;
             CancelPendingCore();
         }
 
-        await _action(cancellationToken).ConfigureAwait(false);
+        if (shouldRun)
+        {
+            await _action(cancellationToken).ConfigureAwait(false);
+        }
     }
 
     /// <inheritdoc/>
@@ -101,12 +121,14 @@ public sealed class DebounceTimer : IDisposable
             }
 
             _disposed = true;
+            _generation++;
+            _delayedActionGeneration = -1;
             CancelPendingCore();
         }
     }
 
     /// <summary>遅延時間経過後に処理を実行します。</summary>
-    private async Task RunAsync(CancellationTokenSource pending)
+    private async Task RunAsync(CancellationTokenSource pending, long generation)
     {
         try
         {
@@ -115,11 +137,15 @@ public sealed class DebounceTimer : IDisposable
             Task actionTask;
             lock (_lock)
             {
-                if (_disposed || !ReferenceEquals(_pending, pending) || pending.IsCancellationRequested)
+                if (_disposed ||
+                    _generation != generation ||
+                    !ReferenceEquals(_pending, pending) ||
+                    pending.IsCancellationRequested)
                 {
                     return;
                 }
 
+                _delayedActionGeneration = generation;
                 actionTask = _action(pending.Token);
             }
 

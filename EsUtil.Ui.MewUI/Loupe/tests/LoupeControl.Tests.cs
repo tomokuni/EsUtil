@@ -228,7 +228,7 @@ public class LoupeControlTests
         // 文言はコアの EsPoint.Format が単一所有する（本コントロールは要 素へ写すだけ）
         Assert.Equal("(12, 34)", LabelText(control));
 
-        // 幅は実測値（本コントロールが MewUI のエンジンで測ってコアへ渡す）と内側余白から決まる
+        // 幅は本コントロールが MewUI のエンジンで測ってコアへ渡す寸法と内側余白から決まる
         var measured = TextMeasure.Measure("(12, 34)", control.Appearance.CoordLabelFontSize);
         Assert.True(LabelElement(control).Bounds.Width > measured.Width);
     }

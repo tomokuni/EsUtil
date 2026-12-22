@@ -27,7 +27,7 @@ public class AreaSelectorLabelRendererTests
     /// <summary>注目矩形の左上（DIP）。</summary>
     private static readonly EsPoint s_focusTopLeft = new(20, 30);
 
-    /// <summary>測定に使う固定の実寸（テキストの実測値を模した値）。</summary>
+    /// <summary>測定に使うテスト用の固定寸法。</summary>
     private static readonly EsSize s_measuredSize = new(40.0, 14.0);
 
     /// <summary>検証用の付加情報ラベルの外観を生成する（既定を検証用の色・寸法に差し替える）。</summary>

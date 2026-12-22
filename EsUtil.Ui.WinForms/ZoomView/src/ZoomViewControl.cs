@@ -154,7 +154,7 @@ public sealed class ZoomViewControl : Control
     }
 
     /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数を取得または設定する。</summary>
-    /// <value>スケーリング係数。 DPI 変更時に自動更新される（描画面から実測できない場合の代替値）。</value>
+    /// <value>スケーリング係数。 DPI 変更時に自動更新される（描画面から係数を解決できない場合の代替値）。</value>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public double ClientToPixelScaling
     {

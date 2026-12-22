@@ -52,6 +52,29 @@ public class DebounceTimerTests
         Assert.Equal(1, count);
     }
 
+    /// <summary>遅延実行が開始済みの場合は直後に重複実行しないことを検証します。</summary>
+    [Fact]
+    internal async Task RunNowAsync_遅延実行の開始後は重複実行しない()
+    {
+        var count = 0;
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var timer = new DebounceTimer(
+            () =>
+            {
+                Interlocked.Increment(ref count);
+                started.TrySetResult();
+            },
+            TimeSpan.FromMilliseconds(10));
+
+        timer.Request();
+        await started.Task.WaitAsync(TestContext.Current.CancellationToken);
+
+        await timer.RunNowAsync(TestContext.Current.CancellationToken);
+        await Task.Delay(TimeSpan.FromMilliseconds(30), TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, count);
+    }
+
     /// <summary>Dispose の後は要求を拒否します。</summary>
     [Fact]
     internal void Request_Dispose後は拒否する()

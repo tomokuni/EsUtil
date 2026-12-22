@@ -7,7 +7,7 @@ namespace EsUtil.Feature.Annotation.Core.Tests;
 /// <summary><see cref="AnnotationPresenter"/> の仕様テスト（折り返し・しっぽ・行の配置）。</summary>
 /// <remarks>
 /// 折り返しと行の配置は 4 つの UI 版で共有するため、固定の計測関数（<see cref="FixedTextMetrics"/>）で
-/// 結果の位置を固定する（フォントの実測値に依存させない）。
+/// 結果の位置を固定する（フォント固有の寸法に依存させない）。
 /// </remarks>
 public class AnnotationPresenterTests
 {

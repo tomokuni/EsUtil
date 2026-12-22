@@ -52,7 +52,7 @@ public sealed class ThumbnailShadowPlan : IThumbnailShadowPlan
 
     /// <summary>影の計画を生成する。</summary>
     /// <param name="colorArgb">影の色（<c>0xAARRGGBB</c>）。 透過度は停止点が上書きする。</param>
-    /// <param name="alphaProfile">濃さのプロファイル（距離 1 DIP 以降の不透明度）。 null の場合は実測値。</param>
+    /// <param name="alphaProfile">濃さのプロファイル（距離 1 DIP 以降の不透明度）。 null の場合は既定値。</param>
     /// <exception cref="ArgumentException"><paramref name="alphaProfile"/> が空の場合。</exception>
     /// <remarks>ぼかしの広がりはプロファイルの長さで決まる（1 DIP 刻み）。</remarks>
     public ThumbnailShadowPlan(uint colorArgb, IReadOnlyList<double>? alphaProfile)
@@ -75,7 +75,7 @@ public sealed class ThumbnailShadowPlan : IThumbnailShadowPlan
         CornerStops = CreateCornerStops();
     }
 
-    /// <summary>既定の影の計画（実測値）を取得する。</summary>
+    /// <summary>既定の影の計画を取得する。</summary>
     public static ThumbnailShadowPlan Default { get; } = new();
 
     /// <summary>影のぼかしの広がり（DIP）を取得する。</summary>

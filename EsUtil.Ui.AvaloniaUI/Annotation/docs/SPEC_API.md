@@ -64,12 +64,13 @@
 | `Select(start, length)` | method | 本文の選択範囲を指定する（ホストが本文の選択範囲を写す） |
 | `SelectedTextStyle` | property | 選択中の本文の書式（範囲の先頭の文字。 フライアウトの初期表示） |
 | `SelectedTextMatches(match)` | method | 選択範囲の**すべての文字**が条件を満たすか（書式バーの押下状態。 選択が無ければキャレットの位置で判定） |
-| `AddFrame(bounds)` / `AddBubble(bounds, text)` | method | 注釈を追加し、追加した注釈を選択する（戻り値は識別子） |
+| `AddFrame(bounds)` / `AddBubble(bounds, text)` / `AddFrameAt(dip)` / `AddBubbleAt(dip)` | method | 注釈を追加し、追加した注釈を選択する（戻り値は識別子。 `At` は指定位置を左上にする既定の矩形を作る） |
 | `TryDeleteSelected()` | method | 選択中の注釈を削除する |
 | `TrySetSelectedText(text)` | method | 選択中の吹き出しの本文を置き換える（**書式は文字位置で引き継ぐ**） |
 | `TryApplyStyle(style)` / `TryApplyStyle(start, length, style)` / `TryTransformStyle(transform)` / `TryTransformStyle(start, length, transform)` | method | 本文へ書式を適用する（`TextSelectionRange` の範囲、または指定した範囲。 **文字単位**。 長さ 0 は全体）。 `TryApplyStyle` は**書式を丸ごと差し替える**、`TryTransformStyle` は**指定した属性だけを書く**（他の属性を保つ） |
 | `TryTransformSelectedAppearance(transform)` | method | 外観（枠線・内側・角丸）を差し替える |
 | `TrySetSelectedBodyPadding(padding)` / `TryTransformSelectedTail(transform)` | method | 吹き出しの本文の余白・しっぽ（幅・辺）を差し替える（辺は **自動** / 上 / 右 / 下 / 左。 既定は自動で、先端のある方向の辺になる） |
+| `SelectedAppearance` / `SelectedBodyPadding` / `SelectedTailWidth` / `SelectedTailBaseEdge` | property | 選択中の注釈の外観、本文余白、しっぽの幅と辺（吹き出し以外・選択なしでは `null`） |
 | `TryBringSelectedToFront()` / `TrySendSelectedToBack()` | method | 重なり順を変える |
 | `TryUndo()` / `TryRedo()` / `CanUndo` / `CanRedo` | method / property | 元に戻す・やり直す（変更の単位は 1 操作。 ドラッグは押下から離すまでで 1 手。 選択は識別子で引き継ぐ） |
 | `ShowStyleEditor()` | method | 外観・書式・重なり順の編集フライアウトを表示する（右クリックと同じ） |

@@ -30,7 +30,7 @@ public sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
     /// <summary>取り消し線のショートカット（一般的な表記に合わせる）。</summary>
     internal const string StrikeShortcut = "Alt+Shift+5";
 
-    /// <summary>色の幅を測れなかったときの幅（DIP。 実測値の近似）。</summary>
+    /// <summary>色の幅を測れなかったときの幅（DIP）。</summary>
     private const double ColorSelectorWidthFallback = 96;
 
     /// <summary>書式を読み書きする相手（ホストが渡す）。</summary>
