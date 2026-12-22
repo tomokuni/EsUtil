@@ -76,7 +76,15 @@ public static partial class TextLogMessage
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
     public static void LogSettingChanged(this ILogger logger, string name, string oldValue, string newValue)
-        => logger.LogSettingChangedCore(Prefix, name, oldValue, newValue);
+    {
+        if (string.Equals(oldValue, newValue, StringComparison.Ordinal)
+            || !logger.IsEnabled(LogLevel.Information))
+        {
+            return;
+        }
+
+        logger.LogSettingChangedCore(Prefix, name, oldValue, newValue);
+    }
 
     /// <summary>設定値の変更（真偽値）を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
@@ -84,7 +92,14 @@ public static partial class TextLogMessage
     /// <param name="oldValue">変更前の値。</param>
     /// <param name="newValue">変更後の値。</param>
     public static void LogSettingChanged(this ILogger logger, string name, bool oldValue, bool newValue)
-        => logger.LogSettingChangedCore(Prefix, name, oldValue.ToString(), newValue.ToString());
+    {
+        if (oldValue == newValue || !logger.IsEnabled(LogLevel.Information))
+        {
+            return;
+        }
+
+        logger.LogSettingChangedCore(Prefix, name, oldValue.ToString(), newValue.ToString());
+    }
 
     /// <summary>設定値（書式バーに出す項目）の変更を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
@@ -95,7 +110,7 @@ public static partial class TextLogMessage
     public static void LogSettingChanged(
         this ILogger logger, string name, TextFormatBarItemVisibility oldValue, TextFormatBarItemVisibility newValue)
     {
-        if (!logger.IsEnabled(LogLevel.Information))
+        if (oldValue.Equals(newValue) || !logger.IsEnabled(LogLevel.Information))
         {
             return;
         }

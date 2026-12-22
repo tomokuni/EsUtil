@@ -1,6 +1,7 @@
 using EsUtil.Platform.Core.Common;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Feature.ZoomView.Core.Internal;
+using EsUtil.Feature.ZoomView.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -264,11 +265,14 @@ public sealed partial class ZoomViewSession(ZoomOptions? config = null)
     /// <remarks>画像の差し替えは座標系が変わるため、Fit 表示（ズーム率 0・オフセット 0）へリセットする。</remarks>
     public ZoomFeedback SetSource(EsSize sourceSize)
     {
+        var previousSize = _sourceSize;
         _hasSource = sourceSize.Width > 0 && sourceSize.Height > 0;
         _sourceSize = sourceSize;
         _zoomPercent = 0;
         _offset = default;
         Invalidate();
+
+        Logger.LogSourceChanged(previousSize, sourceSize);
 
         RaiseZoomChanged();
         RaiseViewportChanged();
@@ -289,8 +293,10 @@ public sealed partial class ZoomViewSession(ZoomOptions? config = null)
             return default;
         }
 
+        var previousSize = _viewportSize;
         _viewportSize = viewportSize;
         Invalidate();
+        Logger.LogViewportChanged(previousSize, viewportSize);
 
         // Fit 中は実効倍率（＝通知する実効ズーム率）が変わるため、ズーム状態も通知する
         if (IsFit)
@@ -314,7 +320,9 @@ public sealed partial class ZoomViewSession(ZoomOptions? config = null)
             return default;
         }
 
+        var previous = _centerAlign;
         _centerAlign = centerAlign;
+        Logger.LogCenterAlignChanged(previous, centerAlign);
         RaiseViewportChanged();
         return new ZoomFeedback { ShouldRedraw = true };
     }

@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Logging;
 using EsUtil.Feature.ZoomView.Core.Internal;
+using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Common;
 
 namespace EsUtil.Feature.ZoomView.Logging;
 
@@ -23,6 +25,86 @@ internal static partial class ZoomViewLogMessage
     /// <returns>四捨五入した整数（%）。</returns>
     /// <remarks>ログは人が読む値のため、小数を持つズーム率（Fit 実効倍率・ホイール倍率の結果）は整数へ丸める。</remarks>
     internal static int Percent(double zoomPercent) => (int)Math.Round(zoomPercent);
+
+    /// <summary>元画像のサイズをログ用の文字列へ整形する。</summary>
+    /// <param name="size">元画像のサイズ（コンテンツ座標）。</param>
+    /// <returns>幅と高さの文字列。 未設定は <c>0x0</c>。</returns>
+    private static string FormatSize(EsSize size)
+        => $"{NumberText.Format(size.Width)}x{NumberText.Format(size.Height)}";
+
+    /// <summary>パン位置をログ用の文字列へ整形する。</summary>
+    /// <param name="offset">パン位置（コンテンツ座標）。</param>
+    /// <returns>パン位置の文字列。</returns>
+    private static string FormatOffset(EsVector offset)
+        => $"({NumberText.Format(offset.X)}, {NumberText.Format(offset.Y)})";
+
+    /// <summary>元画像のサイズが変わったことを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] 設定: Source {OldSize} → {NewSize}</c></remarks>
+    [LoggerMessage(LogLevel.Information, "{Prefix:l} 設定: Source {OldSize:l} → {NewSize:l}")]
+    private static partial void LogSourceChangedCore(
+        this ILogger logger, string prefix, string oldSize, string newSize);
+
+    /// <summary>元画像のサイズが変わったことを記録する。</summary>
+    internal static void LogSourceChanged(this ILogger logger, EsSize oldSize, EsSize newSize)
+    {
+        if (oldSize == newSize || !logger.IsEnabled(LogLevel.Information))
+        {
+            return;
+        }
+
+        logger.LogSourceChangedCore(Prefix, FormatSize(oldSize), FormatSize(newSize));
+    }
+
+    /// <summary>ビューポートのサイズが変わったことを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[ZoomView] ビューポート: {OldSize} → {NewSize}</c></remarks>
+    [LoggerMessage(LogLevel.Debug, "{Prefix:l} ビューポート: {OldSize:l} → {NewSize:l}")]
+    private static partial void LogViewportChangedCore(
+        this ILogger logger, string prefix, string oldSize, string newSize);
+
+    /// <summary>ビューポートのサイズが変わったことを記録する。</summary>
+    internal static void LogViewportChanged(this ILogger logger, EsSize oldSize, EsSize newSize)
+    {
+        if (oldSize == newSize || !logger.IsEnabled(LogLevel.Debug))
+        {
+            return;
+        }
+
+        logger.LogViewportChangedCore(Prefix, FormatSize(oldSize), FormatSize(newSize));
+    }
+
+    /// <summary>中央寄せの設定が変わったことを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] 設定: IsCenterAlign {OldValue} → {NewValue}</c></remarks>
+    [LoggerMessage(LogLevel.Information, "{Prefix:l} 設定: IsCenterAlign {OldValue} → {NewValue}")]
+    private static partial void LogCenterAlignChangedCore(
+        this ILogger logger, string prefix, bool oldValue, bool newValue);
+
+    /// <summary>中央寄せの設定が変わったことを記録する。</summary>
+    internal static void LogCenterAlignChanged(this ILogger logger, bool oldValue, bool newValue)
+    {
+        if (oldValue == newValue || !logger.IsEnabled(LogLevel.Information))
+        {
+            return;
+        }
+
+        logger.LogCenterAlignChangedCore(Prefix, oldValue, newValue);
+    }
+
+    /// <summary>パン位置が変わったことを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Trace<br/>出力書式: <c>[ZoomView] パン: {OldOffset} → {NewOffset}</c></remarks>
+    [LoggerMessage(LogLevel.Trace, "{Prefix:l} パン: {OldOffset:l} → {NewOffset:l}")]
+    private static partial void LogOffsetChangedCore(
+        this ILogger logger, string prefix, string oldOffset, string newOffset);
+
+    /// <summary>パン位置が変わったことを記録する。</summary>
+    internal static void LogOffsetChanged(this ILogger logger, EsVector oldOffset, EsVector newOffset)
+    {
+        if (oldOffset == newOffset || !logger.IsEnabled(LogLevel.Trace))
+        {
+            return;
+        }
+
+        logger.LogOffsetChangedCore(Prefix, FormatOffset(oldOffset), FormatOffset(newOffset));
+    }
 
     /// <summary>ズームイン（⊖⊕ ボタン）の実行前後を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] ZoomIn: {Current}% -&gt; {Target}%</c></remarks>

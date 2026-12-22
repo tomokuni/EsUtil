@@ -58,6 +58,25 @@ public class ZoomViewSessionTests
         Assert.True(feedback.ShouldRedraw);
     }
 
+    /// <summary>画像・ビューポート・中央寄せ・パンの変更を診断ログへ記録することを検証する。</summary>
+    [Fact]
+    internal void 設定変更_診断に要る状態を記録する()
+    {
+        var logger = new RecordingLogger();
+        var session = new ZoomViewSession { Logger = logger };
+
+        session.SetSource(new EsSize(400, 400));
+        session.SetViewport(new EsSize(200, 200));
+        session.SetCenterAlign(ZoomAlignment.Start);
+        session.SetZoom(200);
+        session.SetOffset(new EsVector(10, 20));
+
+        Assert.Contains(logger.Messages, message => message.Contains("設定: Source", StringComparison.Ordinal));
+        Assert.Contains(logger.Messages, message => message.Contains("ビューポート:", StringComparison.Ordinal));
+        Assert.Contains(logger.Messages, message => message.Contains("設定: IsCenterAlign", StringComparison.Ordinal));
+        Assert.Contains(logger.Messages, message => message.Contains("パン:", StringComparison.Ordinal));
+    }
+
     /// <summary>画像未設定・ビューポート未確定時は Fit 実効倍率がフォールバック（100%）であることを検証する。</summary>
     [Fact]
     internal void FitZoomPercent_未確定はフォールバックを使う()

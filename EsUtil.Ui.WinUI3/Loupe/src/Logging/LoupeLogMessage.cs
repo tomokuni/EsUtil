@@ -23,7 +23,7 @@ internal static partial class LoupeLogMessage
 
     /// <summary>公開ファサードの操作で例外が発生したことを記録する（生成メソッド）。</summary>
     /// <remarks>
-    /// LogLevel: Warning<br/>
+    /// LogLevel: Error<br/>
     /// 出力書式: <c>[Loupe] {Operation:l} で例外が発生</c>（例外スタックトレース付き）<br/>
     /// 接頭辞は既定値が <c>[Loupe]</c> であり、<c>Prefix</c> で設定できる。<br/>
     /// </remarks>

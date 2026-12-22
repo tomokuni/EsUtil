@@ -405,6 +405,7 @@ public sealed class CropViewControl : Panel
         set
         {
             _logger = value ?? NullLogger.Instance;
+            _session.Logger = _logger;
             _areaSelector.Logger = _logger;
             _zoomView.Logger = _logger;
         }
@@ -419,6 +420,7 @@ public sealed class CropViewControl : Panel
             _logPrefix = value;
             CoreLogMessage.SetPrefix(value);
             UiLogMessage.SetPrefix(value);
+            _session.LogPrefix = value;
             _areaSelector.LogPrefix = value;
             _zoomView.LogPrefix = value;
         }

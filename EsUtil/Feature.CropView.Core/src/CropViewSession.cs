@@ -1,6 +1,9 @@
 using EsUtil.Feature.Marquee;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Feature.CropView.Logging;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace EsUtil.Feature.CropView;
 
@@ -11,6 +14,9 @@ namespace EsUtil.Feature.CropView;
 /// </remarks>
 public sealed class CropViewSession
 {
+    /// <summary>ログの出力先（未設定は出力なし）。</summary>
+    private ILogger _log = NullLogger.Instance;
+
     /// <summary>現在の設定。</summary>
     private CropViewOptions _options = CropViewOptions.Default;
 
@@ -25,6 +31,26 @@ public sealed class CropViewSession
 
     /// <summary>表示する画像があるかどうか。</summary>
     private bool _hasSource;
+
+    /// <summary>ログの出力先を取得または設定する。</summary>
+    public ILogger Logger
+    {
+        get => _log;
+        set => _log = value ?? NullLogger.Instance;
+    }
+
+    /// <summary>ログの接頭辞を取得または設定する。</summary>
+    public string? LogPrefix
+    {
+        get => _logPrefix;
+        set
+        {
+            _logPrefix = value;
+            CropViewLogMessage.SetPrefix(value);
+        }
+    }
+
+    private string? _logPrefix;
 
     /// <summary>現在の設定を取得する。</summary>
     public CropViewOptions Options => _options;
@@ -47,8 +73,17 @@ public sealed class CropViewSession
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(appearance);
 
+        var previousOptions = _options;
         _options = options;
         _appearance = appearance;
+        Logger.LogSettingChanged(
+            nameof(CropViewOptions.IsSelectionEnabled),
+            previousOptions.IsSelectionEnabled.ToString(),
+            options.IsSelectionEnabled.ToString());
+        Logger.LogSettingChanged(
+            nameof(CropViewOptions.ShowLoupe),
+            previousOptions.ShowLoupe.ToString(),
+            options.ShowLoupe.ToString());
         return CropViewChildValues.Resolve(_options, _appearance);
     }
 
@@ -60,6 +95,7 @@ public sealed class CropViewSession
         EsReadOnlyBitmap? loupeSource,
         EsSize sourceSize)
     {
+        var previousSize = _sourceSize;
         var hasSource = sourceSize.Width > 0
             && sourceSize.Height > 0;
         var loupeChanged = !ReferenceEquals(_loupeSource, loupeSource);
@@ -70,6 +106,8 @@ public sealed class CropViewSession
         _loupeSource = loupeSource;
         _sourceSize = hasSource ? sourceSize : default;
         _hasSource = hasSource;
+
+        Logger.LogSourceChanged(previousSize, _sourceSize);
 
         return new CropViewSourceChange(
             isChanged,

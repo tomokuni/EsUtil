@@ -55,6 +55,7 @@ public sealed class OcrAvailabilityCacheTests
 
         Assert.False(cache.Current.IsAvailable);
         Assert.Empty(cache.Current.Languages);
+        Assert.Contains("InvalidOperationException", cache.Current.UnavailableReason, StringComparison.Ordinal);
     }
 
     /// <summary>同時に呼ばれても判定は 1 回だけであることを確認する。</summary>

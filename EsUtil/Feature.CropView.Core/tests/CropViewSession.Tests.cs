@@ -8,6 +8,21 @@ namespace EsUtil.Feature.CropView.Tests;
 /// <summary><see cref="CropViewSession"/> の状態同期を検証する。</summary>
 public class CropViewSessionTests
 {
+    /// <summary>画像サイズと選択・ルーペの設定が診断ログへ記録されることを検証する。</summary>
+    [Fact]
+    internal void SetSource_設定と画像サイズを記録する()
+    {
+        var logger = new RecordingLogger();
+        var session = new CropViewSession { Logger = logger };
+
+        session.SetSource(null, new EsSize(10, 20));
+
+        Assert.Contains(logger.Messages, message =>
+            message.Contains("設定: Source", StringComparison.Ordinal)
+            && message.Contains("10x20", StringComparison.Ordinal));
+        Assert.Contains(logger.Levels, level => level == Microsoft.Extensions.Logging.LogLevel.Information);
+    }
+
     /// <summary>設定と外観から内包コントロールへ適用する値を解決する。</summary>
     [Fact]
     internal void SetOptions_子コントロールへ適用する値を解決する()

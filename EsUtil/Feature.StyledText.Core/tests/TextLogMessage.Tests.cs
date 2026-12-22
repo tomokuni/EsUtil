@@ -103,4 +103,16 @@ public sealed class TextLogMessageTests
             m => m.Contains("設定: FormatBarItems", StringComparison.Ordinal) && m.Contains("Color", StringComparison.Ordinal));
         Assert.Equal(LogLevel.Information, logger.Levels[^1]);
     }
+
+    /// <summary>文字列と真偽の設定が同値の再設定ではログを出さないことを検証する。</summary>
+    [Fact]
+    internal void LogSettingChanged_同値では出力しない()
+    {
+        var logger = new RecordingLogger();
+
+        logger.LogSettingChanged("Name", "same", "same");
+        logger.LogSettingChanged("IsEditing", true, true);
+
+        Assert.Empty(logger.Messages);
+    }
 }

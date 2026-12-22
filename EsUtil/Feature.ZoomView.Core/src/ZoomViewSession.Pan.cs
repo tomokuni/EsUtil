@@ -1,6 +1,7 @@
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Feature.ZoomView.Core.Internal;
+using EsUtil.Feature.ZoomView.Logging;
 
 namespace EsUtil.Feature.ZoomView;
 
@@ -25,7 +26,9 @@ public sealed partial class ZoomViewSession
             return default;
         }
 
+        var previous = _offset;
         _offset = clamped;
+        Logger.LogOffsetChanged(previous, clamped);
         RaiseViewportChanged();
         return new ZoomFeedback { ShouldRedraw = true };
     }
