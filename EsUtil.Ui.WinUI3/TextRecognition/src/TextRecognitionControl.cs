@@ -186,7 +186,11 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     public bool IsAvailable => _core?.Availability.IsAvailable ?? false;
 
     /// <summary>認識した結果を取得する。</summary>
-    public TextRecognitionDocument? Document => _presentation.Document;
+    public TextRecognitionDocument? Document
+    {
+        get => _presentation.Document;
+        set => _presentation.SetDocument(value);
+    }
 
     /// <summary>認識した結果を持っているかどうかを取得する。</summary>
     public bool HasDocument => _presentation.HasDocument;

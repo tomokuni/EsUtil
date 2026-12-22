@@ -42,31 +42,7 @@ internal static class AreaSelectorOutlineDashWalk
         EsPoint from, EsPoint to, bool dashed, int dashLength, int gapLength, Action<Span> sink)
     {
         ArgumentNullException.ThrowIfNull(sink);
-
-        var horizontal = Math.Abs(to.Y - from.Y) < Math.Abs(to.X - from.X);
-        var length = horizontal ? to.X - from.X : to.Y - from.Y;
-        var start = horizontal ? from.X : from.Y;
-        var fixedCoord = horizontal ? from.Y : from.X;
-        var sign = length >= 0 ? 1 : -1;
-        var distance = Math.Abs(length);
-        var step = dashed ? dashLength + gapLength : 1;
-
-        var index = 0;
-        for (double pos = 0; pos < distance; pos += step)
-        {
-            var segmentStart = start + (sign * pos);
-            var segmentEnd = start + (sign * (dashed ? Math.Min(pos + dashLength, distance) : pos + 1));
-            var first = RoundToPixel(segmentStart);
-            var last = RoundToPixel(segmentEnd);
-
-            // 負の方向へ向かう辺（退化した辺）はダッシュを生成しない（色の通し番号も消費しない）
-            if (last < first)
-            {
-                continue;
-            }
-
-            sink(new Span(horizontal, first, last, fixedCoord, index));
-            index++;
-        }
+        EsPixelDashWalk.ForEach(from, to, dashed, dashLength, gapLength, span =>
+            sink(new Span(span.Horizontal, span.From, span.To, span.FixedCoord, span.Index)));
     }
 }

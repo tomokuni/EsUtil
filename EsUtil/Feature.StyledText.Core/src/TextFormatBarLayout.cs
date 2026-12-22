@@ -130,4 +130,25 @@ public static class TextFormatBarLayout
         var hexWidth = measureText(HexTextForMeasure, style).Width;
         return Math.Ceiling(ColorSwatchIndent + hexWidth + ColorToggleWidth + HexTextSlack);
     }
+
+    /// <summary>色フィールドの幅を、色名・カラーコードと装飾の実寸から求める。</summary>
+    /// <param name="measureText">文字列の送り幅を測る関数。</param>
+    /// <param name="nameReferenceText">色名欄の基準となる文字列。</param>
+    /// <param name="hexReferenceText">カラーコード欄の基準となる文字列。</param>
+    /// <returns>色フィールドの幅（DIP）。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="measureText"/> が null の場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="nameReferenceText"/> または <paramref name="hexReferenceText"/> が空白の場合。</exception>
+    public static double ResolveColorFieldWidth(
+        Func<string, double> measureText,
+        string nameReferenceText,
+        string hexReferenceText)
+    {
+        ArgumentNullException.ThrowIfNull(measureText);
+        ArgumentException.ThrowIfNullOrWhiteSpace(nameReferenceText);
+        ArgumentException.ThrowIfNullOrWhiteSpace(hexReferenceText);
+
+        var nameWidth = measureText(nameReferenceText);
+        var hexWidth = measureText(hexReferenceText);
+        return Math.Ceiling(ColorSwatchIndent + Math.Max(nameWidth, hexWidth) + ColorToggleWidth + HexTextSlack);
+    }
 }

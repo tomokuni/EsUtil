@@ -275,6 +275,8 @@
 - **出す項目が無い間は出しません**（すべて非表示にすると、操作できない枠だけが本文に重なる）。
 - **自動表示の設定は UI コントロールが持ちます**（`StyledTextControl.ShowFormatBarWhileEditing`。 既定は `true`）。 ホストが独自のバーを出す場合は `false` にします。
 
+`TextFormatBarLayout.ResolveColorFieldWidth(measureText, nameReferenceText, hexReferenceText)` は、色名とカラーコードの広いほう、色の四角、展開ボタン、内部余白を合計して色フィールドの幅を求めます。 縦横の寸法は UI が測った文字の送り幅を使い、四角・ボタン・余白の値は提示層が単一所有します。 利用側が数値を並べて幅を再現しないため、書式バーと設定ページの色フィールドで幅がずれません。
+
 ## 17. `TextFormatBarItemVisibility`（レコード）
 
 **書式バーに出す項目の組み合わせの単一所有**です（提示層 `EsUtil.Feature.StyledText.Presenter.Formatting`。 4 つの UI 版の書式バーが共有する）。

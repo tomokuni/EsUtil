@@ -33,7 +33,7 @@
 | `Engine` | `TextRecognitionEngine` | `Auto` | 指定するエンジン（`Factory` の指定を委譲する）。 |
 | `ActiveEngine` / `ActiveEngineName` | `TextRecognitionEngine` / `string` | - | 実際に使うエンジンと表示名。 |
 | `IsAvailable` | `bool` | `false` | 認識を実行できるかどうか（`Factory` が無い場合は `false`）。 |
-| `Document` / `HasDocument` | `TextRecognitionDocument?` / `bool` | `null` / `false` | 認識した結果。 |
+| `Document` / `HasDocument` | `TextRecognitionDocument?` / `bool` | `null` / `false` | 認識した結果。 `Document = document` / `Document = null` で設定・解除できる。 |
 | `Selection` | `TextRecognitionTextRange?` | `null` | 行選択方式の選択の範囲。 |
 | `RectangleSelection` | `EsRectInt?` | `null` | 矩形選択方式の選択の範囲（元画像ピクセル）。 |
 | `SelectionMode` | `TextRecognitionSelectionMode` | `Line` | ドラッグで選択する方式（`Line` = 行選択方式 / `Rectangle` = 矩形選択方式）。 変更すると選択を解除する。 |

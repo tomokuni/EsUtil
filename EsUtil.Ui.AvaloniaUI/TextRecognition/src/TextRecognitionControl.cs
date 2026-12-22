@@ -191,7 +191,11 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
     /// <summary>認識した結果を取得する。</summary>
     /// <value>未認識の場合は null。</value>
-    public TextRecognitionDocument? Document => _presentation.Document;
+    public TextRecognitionDocument? Document
+    {
+        get => _presentation.Document;
+        set => _presentation.SetDocument(value);
+    }
 
     /// <summary>認識した結果を持っているかどうかを取得する。</summary>
     public bool HasDocument => _presentation.HasDocument;

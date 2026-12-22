@@ -392,6 +392,8 @@ public readonly record struct EsRectInt(int X, int Y, int Width, int Height);
 | `FromTuple` / `ToTuple` | `static Xxx FromTuple((...))` / `(...) ToTuple()` | タプルとの相互変換（全 3 型） |
 | EsSizeInt.ToSizeText | `string ToSizeText()` | 「幅x高さ」形式の表示用文字列（例: `1920x1080`）。 ログ・ステータス表示の書式を単一所有し、画像型（`EsBitmap` / `EsReadOnlyBitmap` / `EsPixmap`）は本メソッドへ委譲する |
 
+矩形の辺を破線へ分割する処理は `Geometry.EsPixelDashWalk` と `Geometry.EsPixelDashSpan` が単一所有します。 `EsPixelDashWalk.ForEach(from, to, dashed, dashLength, gapLength, sink)` は水平・垂直・固定座標・通し番号を含む区間を通知し、負方向へ向かう辺と退化した辺は通知しません。 `EsPixelDashSpan` は `Horizontal` / `From` / `To` / `FixedCoord` / `Index` を持つ区間の値です。 画素座標の丸めは `EsPointInt.FromEsPoint` が所有します（`0.5` は切り上げ）。 破線の刻みを機能ごとに複製しないため、領域選択・外部矩形の重ね表示・ルーペ画像のオーバーレイが同じ区間列を使います。
+
 ### 2.17 `Geometry.EsThickness`（readonly record struct）
 
 ```csharp
