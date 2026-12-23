@@ -30,6 +30,8 @@ namespace EsUtil.Platform.Core.Native.Win;
 /// <br/>
 /// <b>Direct3D の宣言だけは CsWin32 を使わない</b>: <c>d3d11.dll</c> は Win32 メタデータに含まれないため、
 /// 本クラスが <c>[LibraryImport]</c> で宣言する（[`.github/ビルド設定規約.md`](../../../../.github/ビルド設定規約.md) §7 の例外）。
+/// <br/>
+/// <b>所有する状態</b>: フォールバック回数はインスタンス固有で、D3Dデバイス・コンテキスト・ステージングテクスチャはクラス内で共有する。
 /// </remarks>
 public sealed unsafe partial class WinGraphicsCaptureService(bool includeCursor = true, bool hideBorder = true) : ICaptureService
 {
@@ -86,16 +88,16 @@ public sealed unsafe partial class WinGraphicsCaptureService(bool includeCursor 
     /// <summary>共有する WinRT のデバイス（WGC が要求する型）。</summary>
     private static IDirect3DDevice? s_winrtDevice;
 
-    /// <summary>撮影フレームのステージング テクスチャを直列化して再利用するロック。</summary>
+    /// <summary>ステージング テクスチャの取得と交換を直列化するロック。</summary>
     private static readonly Lock s_stagingTextureLock = new();
 
-    /// <summary>再利用中のステージング テクスチャ。</summary>
+    /// <summary>現在保持するステージング テクスチャ。</summary>
     private static IntPtr s_stagingTexture;
 
-    /// <summary>再利用中のステージング テクスチャの幅。</summary>
+    /// <summary>現在保持するステージング テクスチャの幅。</summary>
     private static int s_stagingWidth;
 
-    /// <summary>再利用中のステージング テクスチャの高さ。</summary>
+    /// <summary>現在保持するステージング テクスチャの高さ。</summary>
     private static int s_stagingHeight;
 
     /// <summary>撮影できないときに委譲する GDI の実装。</summary>
@@ -342,7 +344,7 @@ public sealed unsafe partial class WinGraphicsCaptureService(bool includeCursor 
 
             lock (s_stagingTextureLock)
             {
-                var staging = GetStagingTexture(monitorBounds.Width, monitorBounds.Height);
+                var staging = ResolveStagingTexture(monitorBounds.Width, monitorBounds.Height);
                 CopyResource(staging, texture);
 
                 var target = EsBitmap.Create(monitorBounds.Width, monitorBounds.Height);
@@ -415,9 +417,9 @@ public sealed unsafe partial class WinGraphicsCaptureService(bool includeCursor 
     /// <summary>指定の寸法でステージング テクスチャを取得する。</summary>
     /// <param name="width">幅。</param>
     /// <param name="height">高さ。</param>
-    /// <returns>再利用または生成したステージング テクスチャ。</returns>
+    /// <returns>寸法に対応するステージング テクスチャ。</returns>
     /// <remarks><see cref="s_stagingTextureLock"/> を保持した状態で呼ぶ。</remarks>
-    private static IntPtr GetStagingTexture(int width, int height)
+    private static IntPtr ResolveStagingTexture(int width, int height)
     {
         if (s_stagingTexture != IntPtr.Zero
             && s_stagingWidth == width
