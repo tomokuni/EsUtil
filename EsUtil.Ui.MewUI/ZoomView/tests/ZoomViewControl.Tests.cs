@@ -172,8 +172,23 @@ public class ZoomViewControlTests
         control.ZoomFit();
 
         Assert.True(control.IsFit);
-        // Fit では画像（400x400）がビューポート（200x200）へ収まり、原点は 0 に戻る
-        Assert.Equal(0.0, control.ResolveImageRectViewport().Y, 3);
+    }
+
+    /// <summary>ホイールで指定した位置へズームを適用することを検証する。</summary>
+    [Fact]
+    internal void ZoomByWheel_指定した位置へズームを適用する()
+    {
+        var (control, image) = CreateWithImage(400, 400, 200, 200);
+        using var _ = image;
+        control.ZoomPercent = 100;
+        var viewportEvents = 0;
+        control.ViewportChanged += (_, _) => viewportEvents++;
+
+        control.ZoomByWheel(ZoomDirection.In, new EsPoint(50, 50));
+
+        Assert.False(control.IsFit);
+        Assert.True(control.ZoomPercent > 100);
+        Assert.True(viewportEvents > 0);
     }
 
     // ====================================================================

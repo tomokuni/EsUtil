@@ -89,6 +89,23 @@ public class LoupeControlTests
         Assert.Equal(LoupeAppearance.CoordLabelFontSizeDefault, control.Appearance.CoordLabelFontSize);
     }
 
+    /// <summary>座標ラベルの角丸半径が安全域へ補正されることを検証する。</summary>
+    [Fact]
+    internal void 座標ラベルの角丸半径が安全域へ補正される()
+    {
+        var control = new LoupeControl
+        {
+            Appearance = LoupeAppearance.Default with { CoordLabelCornerRadius = LoupeAppearance.CoordLabelCornerRadiusMin },
+        };
+        Assert.Equal(LoupeAppearance.CoordLabelCornerRadiusMin, control.Appearance.CoordLabelCornerRadius);
+
+        control.Appearance = control.Appearance with
+        {
+            CoordLabelCornerRadius = LoupeAppearance.CoordLabelCornerRadiusMax + 1,
+        };
+        Assert.Equal(LoupeAppearance.CoordLabelCornerRadiusMax, control.Appearance.CoordLabelCornerRadius);
+    }
+
     /// <summary>枠線の太さが安全域へ補正されることを検証する。</summary>
     [Fact]
     internal void 枠線の太さが安全域へ補正される()
