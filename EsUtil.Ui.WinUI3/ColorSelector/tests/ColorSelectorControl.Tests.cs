@@ -11,7 +11,6 @@ namespace EsUtil.Ui.WinUI3.ColorSelector.Tests;
 /// 一覧のタブ・表示テキスト・幅の計算は Core（<c>EsUtil.Feature.ColorSelector.Core</c>）のテストが検証する。<br/>
 /// 実際の入力と表示はサンプル アプリと手動確認書（<c>uitests/SPEC_ManualTest.md</c>）で確認する。
 /// </remarks>
-[Collection(ColorSelectorLogPrefix.Name)]
 public class ColorSelectorControlTests
 {
     // ====================================================================
@@ -96,8 +95,6 @@ public class ColorSelectorControlTests
     internal void ログの書式は共通である()
     {
         var logger = new RecordingLogger();
-        var prefix = ColorSelectorLogMessage.Prefix;
-        ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
         try
         {
             logger.LogSettingChanged("SelectedColor", "#FFFFFFFF", "#80FF0000");
@@ -107,7 +104,6 @@ public class ColorSelectorControlTests
         }
         finally
         {
-            ColorSelectorLogMessage.Prefix = prefix;
         }
     }
 }

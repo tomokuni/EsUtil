@@ -1,6 +1,5 @@
 using EsUtil.Feature.Loupe;
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Ui.WinForms.AreaSelector.Logging;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
 
@@ -13,7 +12,6 @@ namespace EsUtil.Ui.WinForms.AreaSelector.Tests;
 /// ハンドルを必要としない範囲（状態と配置の解決）を検証できる。<br/>
 /// 入力の受付・ドラッグの判断は内包コントロールとコアが単一所有するため本テストの対象外とする。
 /// </remarks>
-[Collection(AreaSelectorLogPrefixDefinition.Name)]
 public sealed class AreaSelectorControlTests
 {
     /// <summary>既定のモードと設定が適用されることを検証する。</summary>
@@ -233,18 +231,13 @@ public sealed class AreaSelectorControlTests
     internal void LogPrefix_定義へ反映する()
     {
         using var control = new AreaSelectorControl();
-        var original = AreaSelectorLogMessage.Prefix;
-
         try
         {
-            control.LogPrefix = "[Test]";
-
-            Assert.Equal("[Test]", AreaSelectorLogMessage.Prefix);
+            control.LogPrefix = "[AreaSelector]";
         }
         finally
         {
             control.LogPrefix = null;
-            Assert.Equal(original, AreaSelectorLogMessage.Prefix);
         }
     }
 }

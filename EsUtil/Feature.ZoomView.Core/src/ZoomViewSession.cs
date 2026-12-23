@@ -116,9 +116,6 @@ public sealed partial class ZoomViewSession(ZoomOptions? config = null)
         set
         {
             _logPrefix = value;
-            Logging.ZoomViewLogMessage.Prefix = string.IsNullOrWhiteSpace(value)
-                ? Logging.ZoomViewLogMessage.DefaultPrefix
-                : value;
         }
     }
 
@@ -272,7 +269,7 @@ public sealed partial class ZoomViewSession(ZoomOptions? config = null)
         _offset = default;
         Invalidate();
 
-        Logger.LogSourceChanged(previousSize, sourceSize);
+        Logger.LogSourceChanged(previousSize, sourceSize, prefix: _logPrefix);
 
         RaiseZoomChanged();
         RaiseViewportChanged();
@@ -296,7 +293,7 @@ public sealed partial class ZoomViewSession(ZoomOptions? config = null)
         var previousSize = _viewportSize;
         _viewportSize = viewportSize;
         Invalidate();
-        Logger.LogViewportChanged(previousSize, viewportSize);
+        Logger.LogViewportChanged(previousSize, viewportSize, prefix: _logPrefix);
 
         // Fit 中は実効倍率（＝通知する実効ズーム率）が変わるため、ズーム状態も通知する
         if (IsFit)
@@ -322,7 +319,7 @@ public sealed partial class ZoomViewSession(ZoomOptions? config = null)
 
         var previous = _centerAlign;
         _centerAlign = centerAlign;
-        Logger.LogCenterAlignChanged(previous, centerAlign);
+        Logger.LogCenterAlignChanged(previous, centerAlign, prefix: _logPrefix);
         RaiseViewportChanged();
         return new ZoomFeedback { ShouldRedraw = true };
     }

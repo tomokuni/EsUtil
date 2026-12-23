@@ -1907,7 +1907,7 @@ public class ColorSelectorControlTests
     {
         var control = CreateControl();
 
-        control.LogPrefix = "[Test]";
+        control.LogPrefix = "[ColorSelector]";
         control.LogPrefix = null;
 
         Assert.Null(control.LogPrefix);
@@ -1938,7 +1938,7 @@ public class ColorSelectorControlTests
         var logger = new RecordingLogger();
         var control = CreateControl();
         control.Logger = logger;
-        control.LogPrefix = "[TestColor]";
+        control.LogPrefix = "[ColorSelector]";
         try
         {
             logger.Messages.Clear();
@@ -1947,7 +1947,7 @@ public class ColorSelectorControlTests
             control.SelectedColor = "#FFDC2626";
 
             var message = Assert.Single(logger.Messages);
-            Assert.StartsWith("[TestColor] 設定: SelectedColor ", message, StringComparison.Ordinal);
+            Assert.StartsWith("[ColorSelector] 設定: SelectedColor ", message, StringComparison.Ordinal);
             Assert.EndsWith("→ #FFDC2626", message, StringComparison.Ordinal);
             Assert.Equal(LogLevel.Information, Assert.Single(logger.Levels));
         }
@@ -1962,8 +1962,6 @@ public class ColorSelectorControlTests
     internal void Log_一覧を開いた記録の書式とレベルが共通である()
     {
         var logger = new RecordingLogger();
-        var prefix = ColorSelectorLogMessage.Prefix;
-        ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
         try
         {
             logger.LogOpenList("#FFA9A9A9");
@@ -1973,7 +1971,6 @@ public class ColorSelectorControlTests
         }
         finally
         {
-            ColorSelectorLogMessage.Prefix = prefix;
         }
     }
 
@@ -2111,8 +2108,6 @@ public class ColorSelectorControlTests
     internal void Log_ピッカーを開いた記録の書式とレベルが共通である()
     {
         var logger = new RecordingLogger();
-        var prefix = ColorSelectorLogMessage.Prefix;
-        ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
         try
         {
             logger.LogOpenPicker("#FFA9A9A9");
@@ -2122,7 +2117,6 @@ public class ColorSelectorControlTests
         }
         finally
         {
-            ColorSelectorLogMessage.Prefix = prefix;
         }
     }
 
@@ -2131,8 +2125,6 @@ public class ColorSelectorControlTests
     internal void Log_設定の変更はnullを文字列として記録する()
     {
         var logger = new RecordingLogger();
-        var prefix = ColorSelectorLogMessage.Prefix;
-        ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
         try
         {
             logger.LogSettingChanged("SelectedColor", "#FFA9A9A9", "#FFDC2626");
@@ -2148,7 +2140,6 @@ public class ColorSelectorControlTests
         }
         finally
         {
-            ColorSelectorLogMessage.Prefix = prefix;
         }
     }
 
@@ -2157,8 +2148,6 @@ public class ColorSelectorControlTests
     internal void Log_フォーカス喪失の記録の書式とレベルが共通である()
     {
         var logger = new RecordingLogger();
-        var prefix = ColorSelectorLogMessage.Prefix;
-        ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
         try
         {
             logger.LogLostFocus("#FFA9A9A9", valid: false);
@@ -2168,7 +2157,6 @@ public class ColorSelectorControlTests
         }
         finally
         {
-            ColorSelectorLogMessage.Prefix = prefix;
         }
     }
 

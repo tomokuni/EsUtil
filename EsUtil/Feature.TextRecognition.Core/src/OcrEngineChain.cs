@@ -26,6 +26,9 @@ public sealed class OcrEngineChain : IOcrEngine
     /// <summary>試行の記録に使うロガー（未設定は何も記録しない）。</summary>
     private readonly ILogger _logger;
 
+    /// <summary>ログの接頭辞を取得または設定する。</summary>
+    internal string? LogPrefix { get; set; }
+
     /// <summary>利用できないことを既に記録したエンジン（同じ理由を毎回出さない）。</summary>
     private readonly HashSet<string> _reportedUnavailable = new(StringComparer.Ordinal);
 
@@ -154,7 +157,7 @@ public sealed class OcrEngineChain : IOcrEngine
             return;
         }
 
-        if (!_logger.TryLogEngineUnavailable(engine.EngineId, reason))
+        if (!_logger.TryLogEngineUnavailable(engine.EngineId, reason, prefix: LogPrefix))
         {
             // ログのレベルで出力されなかった場合は記録済みにしない（後からレベルを上げたときに理由を記録できるようにする）
             lock (_reportedUnavailable)
@@ -201,7 +204,7 @@ public sealed class OcrEngineChain : IOcrEngine
             {
                 attempts.Add(new OcrEngineAttempt(engine.EngineId, OcrEngineAttemptOutcome.Skipped));
                 ReportUnavailable(engine, availability);
-                _logger.LogEngineSkipped(engine.EngineId);
+                _logger.LogEngineSkipped(engine.EngineId, prefix: LogPrefix);
                 continue;
             }
 
@@ -219,14 +222,14 @@ public sealed class OcrEngineChain : IOcrEngine
             {
                 // 1 つのエンジンの失敗で全体を止めない（次のエンジンへ進む。 原因は記録して切り分けられるようにする）
                 attempts.Add(new OcrEngineAttempt(engine.EngineId, OcrEngineAttemptOutcome.Failed));
-                _logger.LogEngineFailed(ex, engine.EngineId);
+                _logger.LogEngineFailed(ex, engine.EngineId, prefix: LogPrefix);
                 continue;
             }
 
             if (result is null || result.Lines.IsDefaultOrEmpty)
             {
                 attempts.Add(new OcrEngineAttempt(engine.EngineId, OcrEngineAttemptOutcome.NoText));
-                _logger.LogEngineNoText(engine.EngineId);
+                _logger.LogEngineNoText(engine.EngineId, prefix: LogPrefix);
                 continue;
             }
 

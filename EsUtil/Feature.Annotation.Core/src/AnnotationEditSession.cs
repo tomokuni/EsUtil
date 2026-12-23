@@ -34,6 +34,9 @@ public sealed class AnnotationEditSession
     /// <summary>ログの出力先を返す関数（未設定は出力しない。 ホストのロガーを設定のたびに読む）。</summary>
     private readonly Func<ILogger>? _logger;
 
+    /// <summary>ログの接頭辞を取得または設定する。</summary>
+    public string? LogPrefix { get; set; }
+
     /// <summary>注釈の文書。</summary>
     private AnnotationDocument _document;
 
@@ -178,7 +181,7 @@ public sealed class AnnotationEditSession
         _selectedId = id;
         ResetEditor();
         _lastTextSelection = default;
-        (_logger?.Invoke() ?? NullLogger.Instance).LogSelectionChanged(ResolveKind(id), id);
+        (_logger?.Invoke() ?? NullLogger.Instance).LogSelectionChanged(ResolveKind(id), id, prefix: LogPrefix);
         Notify(AnnotationEditChange.Selection | AnnotationEditChange.TextSelection);
     }
 
@@ -200,7 +203,8 @@ public sealed class AnnotationEditSession
     public string AddFrame(EsRect bounds)
     {
         var frame = AnnotationGeometry.CreateFrame(bounds, DraftDefaults.FrameAppearance, ImageSize);
-        (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationCreated(AnnotationKind.Frame, frame.Id, frame.Bounds);
+        (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationCreated(
+            AnnotationKind.Frame, frame.Id, frame.Bounds, prefix: LogPrefix);
         ApplyChange(document => document.Add(frame));
         SelectItem(frame.Id);
         return frame.Id;
@@ -219,7 +223,8 @@ public sealed class AnnotationEditSession
         var defaults = DraftDefaults;
         var bubble = AnnotationGeometry.CreateBubble(
             bounds, RichText.Create(TextInput.Normalize(text), defaults.TextStyle), defaults, ImageSize);
-        (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationCreated(AnnotationKind.Bubble, bubble.Id, bubble.Bounds);
+        (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationCreated(
+            AnnotationKind.Bubble, bubble.Id, bubble.Bounds, prefix: LogPrefix);
         ApplyChange(document => document.Add(bubble));
         SelectItem(bubble.Id);
         return bubble.Id;
@@ -247,7 +252,8 @@ public sealed class AnnotationEditSession
             return false;
         }
 
-        (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationRemoved(kind, id, removed.Bounds, text);
+        (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationRemoved(
+            kind, id, removed.Bounds, text, prefix: LogPrefix);
         SelectItem(null);
         return true;
     }
@@ -276,7 +282,7 @@ public sealed class AnnotationEditSession
 
         // **操作の内容と値を残す**（差し替え後の本文の先頭。 本文は大きくなりうるため整形はログ定義が持つ）
         var updated = SelectedPlainText;
-        (_logger?.Invoke() ?? NullLogger.Instance).LogTextChanged(updated.Length, updated);
+        (_logger?.Invoke() ?? NullLogger.Instance).LogTextChanged(updated.Length, updated, prefix: LogPrefix);
 
         NotifyTextSelectionChanged();
         return true;
@@ -354,7 +360,7 @@ public sealed class AnnotationEditSession
 
         if (_document.Find(item.Id) is { } updated)
         {
-            (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationAppearanceChanged(updated.Appearance);
+            (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationAppearanceChanged(updated.Appearance, prefix: LogPrefix);
         }
 
         return true;
@@ -373,7 +379,7 @@ public sealed class AnnotationEditSession
 
         if (_document.Find(bubble.Id) is BubbleAnnotation updated)
         {
-            (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationBodyPaddingChanged(updated.BodyPadding);
+            (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationBodyPaddingChanged(updated.BodyPadding, prefix: LogPrefix);
         }
 
         return true;
@@ -395,7 +401,7 @@ public sealed class AnnotationEditSession
 
         if (_document.Find(bubble.Id) is BubbleAnnotation updated)
         {
-            (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationTailChanged(updated.Tail);
+            (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationTailChanged(updated.Tail, prefix: LogPrefix);
         }
 
         return true;
@@ -426,7 +432,7 @@ public sealed class AnnotationEditSession
 
         if (_document.Find(item.Id) is { } updated)
         {
-            (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationBoundsChanged(updated.Bounds);
+            (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationBoundsChanged(updated.Bounds, prefix: LogPrefix);
         }
 
         return true;
@@ -448,7 +454,7 @@ public sealed class AnnotationEditSession
 
         if (_document.Find(bubble.Id) is BubbleAnnotation updated)
         {
-            (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationTailChanged(updated.Tail);
+            (_logger?.Invoke() ?? NullLogger.Instance).LogAnnotationTailChanged(updated.Tail, prefix: LogPrefix);
         }
 
         return true;
@@ -531,7 +537,7 @@ public sealed class AnnotationEditSession
             return false;
         }
 
-        (_logger?.Invoke() ?? NullLogger.Instance).LogOrderChanged(toFront, id);
+        (_logger?.Invoke() ?? NullLogger.Instance).LogOrderChanged(toFront, id, prefix: LogPrefix);
         return true;
     }
 
@@ -601,12 +607,12 @@ public sealed class AnnotationEditSession
         if (!string.Equals(bubble.Text.PlainText, updated.PlainText, StringComparison.Ordinal))
         {
             // **操作の内容と値を残す**（入力・削除・貼り付けのどれか、変更後の本文の先頭）
-            logger.LogTextChanged(updated.PlainText.Length, updated.PlainText);
+            logger.LogTextChanged(updated.PlainText.Length, updated.PlainText, prefix: LogPrefix);
         }
 
         if (styleRange is { } range)
         {
-            logger.LogTextStyleApplied(updated.PlainText, range.Start, range.Length);
+            logger.LogTextStyleApplied(updated.PlainText, range.Start, range.Length, prefix: LogPrefix);
         }
 
         _lastTextSelection = (_editor.SelectionStart, _editor.SelectionLength);
@@ -640,7 +646,8 @@ public sealed class AnnotationEditSession
             ClampCaret();
         }
 
-        (_logger?.Invoke() ?? NullLogger.Instance).LogHistoryMoved(redo, _history.UndoCount, _history.RedoCount);
+        (_logger?.Invoke() ?? NullLogger.Instance).LogHistoryMoved(
+            redo, _history.UndoCount, _history.RedoCount, prefix: LogPrefix);
         _lastTextSelection = (_editor.SelectionStart, _editor.SelectionLength);
         Notify(AnnotationEditChange.Document | AnnotationEditChange.TextSelection);
         return true;
@@ -691,7 +698,11 @@ public sealed class AnnotationEditSession
 
         _lastTextSelection = current;
         (_logger?.Invoke() ?? NullLogger.Instance).LogTextSelectionChanged(
-            _editor.CaretIndex, _editor.SelectionStart, _editor.SelectionLength, SelectedPlainText);
+            _editor.CaretIndex,
+            _editor.SelectionStart,
+            _editor.SelectionLength,
+            SelectedPlainText,
+            prefix: LogPrefix);
         Notify(AnnotationEditChange.TextSelection);
     }
 
@@ -700,7 +711,12 @@ public sealed class AnnotationEditSession
     {
         _lastTextSelection = (_editor.SelectionStart, _editor.SelectionLength);
         (_logger?.Invoke() ?? NullLogger.Instance).LogEditingChanged(
-            editing: true, _editor.CaretIndex, _editor.SelectionStart, _editor.SelectionLength, SelectedPlainText);
+            editing: true,
+            _editor.CaretIndex,
+            _editor.SelectionStart,
+            _editor.SelectionLength,
+            SelectedPlainText,
+            prefix: LogPrefix);
         Notify(AnnotationEditChange.Editing | AnnotationEditChange.TextSelection);
     }
 
@@ -709,11 +725,16 @@ public sealed class AnnotationEditSession
     {
         _lastTextSelection = (_editor.SelectionStart, _editor.SelectionLength);
         (_logger?.Invoke() ?? NullLogger.Instance).LogEditingChanged(
-            editing: false, _editor.CaretIndex, _editor.SelectionStart, _editor.SelectionLength, SelectedPlainText);
+            editing: false,
+            _editor.CaretIndex,
+            _editor.SelectionStart,
+            _editor.SelectionLength,
+            SelectedPlainText,
+            prefix: LogPrefix);
         Notify(AnnotationEditChange.Editing | AnnotationEditChange.TextSelection);
     }
 
     /// <summary>文書の変更を Trace で記録する（ドラッグの 1 歩ごとに届くため）。</summary>
     private void LogDocumentChanged()
-        => (_logger?.Invoke() ?? NullLogger.Instance).LogDocumentChanged(_document.Items.Length);
+        => (_logger?.Invoke() ?? NullLogger.Instance).LogDocumentChanged(_document.Items.Length, prefix: LogPrefix);
 }

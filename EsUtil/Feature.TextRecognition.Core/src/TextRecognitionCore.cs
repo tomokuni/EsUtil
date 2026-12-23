@@ -81,7 +81,19 @@ public sealed class TextRecognitionCore
     }
 
     /// <summary>認識に使う手段を取得する（エンジンの指定が変われば作り直す）。</summary>
-    private ITextRecognizer Recognizer => _fixedRecognizer ?? _factory!.Create();
+    private ITextRecognizer Recognizer
+    {
+        get
+        {
+            var recognizer = _fixedRecognizer ?? _factory!.Create();
+            if (recognizer is OcrEngineChain chain)
+            {
+                chain.LogPrefix = LogPrefix;
+            }
+
+            return recognizer;
+        }
+    }
 
     /// <summary>指定するエンジンを取得または設定する。</summary>
     /// <value>既定は <see cref="TextRecognitionEngine.Auto"/>（優先順に利用できるものを試す）。</value>
@@ -166,16 +178,13 @@ public sealed class TextRecognitionCore
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
     /// <value>接頭辞（例: <c>[TextRecognition]</c>）。 null または空白を設定すると既定値へ戻す。</value>
-    /// <remarks>接頭辞はアセンブリ単位で 1 つのため、設定すると本アセンブリのすべてのログに効く。</remarks>
+    /// <remarks>接頭辞は本インスタンスのログへ明示的に渡され、別インスタンスへ波及しない。</remarks>
     public string? LogPrefix
     {
         get;
         set
         {
             field = value;
-            TextRecognitionLogMessage.Prefix = string.IsNullOrWhiteSpace(value)
-                ? TextRecognitionLogMessage.DefaultPrefix
-                : value;
         }
     }
 
@@ -202,7 +211,7 @@ public sealed class TextRecognitionCore
         var language = TextRecognitionLanguageSelection.Select(availability.Languages, _options.PreferredLanguageTags);
         if (language is null)
         {
-            _logger.LogUnavailable(availability.UnavailableReason);
+            _logger.LogUnavailable(availability.UnavailableReason, prefix: LogPrefix);
             return null;
         }
 
@@ -213,14 +222,14 @@ public sealed class TextRecognitionCore
             var sharpen = (recognizer as IOcrEngine)?.PreferredSharpenAmount ?? _options.SharpenAmount;
             prepared = OcrImagePreparation.Prepare(
                 image, mode, _options, recognizer.MaxImageDimension, sharpen);
-            _logger.LogPrepared(prepared.ScaleX, prepared.Image.Width, prepared.Image.Height);
+            _logger.LogPrepared(prepared.ScaleX, prepared.Image.Width, prepared.Image.Height, prefix: LogPrefix);
 
             prepared.Image.SetReadOnly();
             using var readOnly = EsReadOnlyBitmap.FromBitmap(prepared.Image);
             var result = await recognizer.RecognizeAsync(readOnly, language, cancellationToken).ConfigureAwait(false);
             if (result is null)
             {
-                _logger.LogNotRecognized();
+                _logger.LogNotRecognized(prefix: LogPrefix);
                 return null;
             }
 
@@ -237,7 +246,13 @@ public sealed class TextRecognitionCore
             var engineName = result.EngineName.Length > 0 ? result.EngineName : EngineName;
             var document = new TextRecognitionDocument(
                 image.Width, image.Height, result.LanguageTag, engineName, lines);
-            _logger.LogRecognized(engineName, lines.Length, result.LanguageTag, image.Width, image.Height);
+            _logger.LogRecognized(
+                engineName,
+                lines.Length,
+                result.LanguageTag,
+                image.Width,
+                image.Height,
+                prefix: LogPrefix);
             return document;
         }
         catch (OperationCanceledException)
@@ -247,7 +262,7 @@ public sealed class TextRecognitionCore
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            _logger.LogFailed(ex, recognizer.EngineName, image.Width, image.Height);
+            _logger.LogFailed(ex, recognizer.EngineName, image.Width, image.Height, prefix: LogPrefix);
             return null;
         }
         finally
@@ -297,12 +312,12 @@ public sealed class TextRecognitionCore
         try
         {
             document = TextRecognitionJson.Load(documentPath);
-            _logger.LogLoaded(documentPath);
+            _logger.LogLoaded(documentPath, prefix: LogPrefix);
             return true;
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            _logger.LogLoadFailed(ex, documentPath);
+            _logger.LogLoadFailed(ex, documentPath, prefix: LogPrefix);
             return false;
         }
     }
@@ -320,11 +335,11 @@ public sealed class TextRecognitionCore
         try
         {
             TextRecognitionJson.Save(documentPath, document);
-            _logger.LogSaved(documentPath);
+            _logger.LogSaved(documentPath, prefix: LogPrefix);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            _logger.LogSaveFailed(ex, documentPath);
+            _logger.LogSaveFailed(ex, documentPath, prefix: LogPrefix);
             throw;
         }
     }

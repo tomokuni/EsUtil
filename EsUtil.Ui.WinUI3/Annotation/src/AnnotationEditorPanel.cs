@@ -195,7 +195,11 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
     /// <summary>選択中の本文をクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
     public Task<bool> TryCopyAsync()
-        => AnnotationClipboard.TryCopyAsync(_layer.Logger, _layer.Session.Editor, () => _textEditor.TryCopyAsync());
+        => AnnotationClipboard.TryCopyAsync(
+            _layer.Logger,
+            _layer.Session.Editor,
+            () => _textEditor.TryCopyAsync(),
+            _layer.LogPrefix);
 
     /// <summary>選択中の本文をクリップボードへ切り取る。</summary>
     /// <returns>切り取り操作の完了待ち。</returns>
@@ -207,7 +211,11 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
     /// <summary>選択中の本文をクリップボードへ切り取り、成功判定を返す。</summary>
     /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
     public Task<bool> TryCutAsync()
-        => AnnotationClipboard.TryCutAsync(_layer.Logger, _layer.Session.Editor, () => _textEditor.TryCutAsync());
+        => AnnotationClipboard.TryCutAsync(
+            _layer.Logger,
+            _layer.Session.Editor,
+            () => _textEditor.TryCutAsync(),
+            _layer.LogPrefix);
 
     /// <summary>クリップボードの文字列をキャレットの位置へ貼り付ける。</summary>
     /// <returns>貼り付け操作の完了待ち。</returns>
@@ -223,7 +231,8 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
         await AnnotationClipboard.PasteAsync(
             _layer.Logger,
             _layer.Session.Editor,
-            () => _textEditor.PasteAsync()).ConfigureAwait(true);
+            () => _textEditor.PasteAsync(),
+            _layer.LogPrefix).ConfigureAwait(true);
     }
     /// <summary>注釈の表示と編集を担うレイヤーを取得する。</summary>
     public AnnotationLayerControl Layer => _layer;
@@ -241,7 +250,12 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
     public string? LogPrefix
     {
         get => _layer.LogPrefix;
-        set => _layer.LogPrefix = value;
+        set
+        {
+            _layer.LogPrefix = value;
+            _formatBarPanel.LogPrefix = value;
+            _stylePanel.LogPrefix = value;
+        }
     }
     /// <summary>本文を編集中かどうかを取得する。</summary>
     /// <value>編集中の場合は <see langword="true"/>。 書式バーは 1 文字以上を選んでいる間だけ出る。</value>
@@ -262,7 +276,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             if (previous != value)
             {
                 _textEditor.ShowFormatBarWhileEditing = value;
-                _layer.Logger.LogSettingChanged(nameof(ShowFormatBarWhileEditing), previous, value);
+                _layer.Logger.LogSettingChanged(nameof(ShowFormatBarWhileEditing), previous, value, prefix: _layer.LogPrefix);
             }
 
             UpdateFormatBarVisibility();
@@ -285,7 +299,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             }
 
             _layer.Logger.LogSettingChanged(
-                nameof(ColorTextFormat), _layer.ColorTextFormat.ToString(), value.ToString());
+                nameof(ColorTextFormat), _layer.ColorTextFormat.ToString(), value.ToString(), prefix: _layer.LogPrefix);
             _layer.ColorTextFormat = value;
             _formatBar.TextFormat = value;
         }
@@ -747,7 +761,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
             // ツリーへ繋がっていない間は変換できない。 位置はそのまま使う（見えないより出すほうがよい）
-            Logger.LogPositionFallback(ex);
+            Logger.LogPositionFallback(ex, prefix: _layer.LogPrefix);
             return Round(new EsPoint(point.X, point.Y));
         }
     }
@@ -966,7 +980,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             }
 
             _layer.Logger.LogSettingChanged(
-                nameof(FormatBarFactory), _formatBarFactory.GetType().Name, value.GetType().Name);
+                nameof(FormatBarFactory), _formatBarFactory.GetType().Name, value.GetType().Name, prefix: _layer.LogPrefix);
             _formatBarFactory = value;
             RebuildFormatBar();
         }
@@ -992,7 +1006,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             _layer.Logger.LogSettingChanged(
                 nameof(ConfigureColorSelector),
                 _configureColorSelector?.GetType().Name ?? "既定",
-                value?.GetType().Name ?? "既定");
+                value?.GetType().Name ?? "既定", prefix: _layer.LogPrefix);
             _configureColorSelector = value;
             _stylePanel.Close();
             RebuildFormatBar();
@@ -1028,7 +1042,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             }
 
             _layer.Logger.LogSettingChanged(
-                nameof(FormatBarItems), _formatBarItems.ToLogText(), value.ToLogText());
+                nameof(FormatBarItems), _formatBarItems.ToLogText(), value.ToLogText(), prefix: _layer.LogPrefix);
             _formatBarItems = value;
             _textEditor.FormatBarItems = value;
             RebuildFormatBar();

@@ -115,7 +115,7 @@ public sealed partial class MarqueeCore
         {
             _session.Logger = value;
             LogCreatedOnce();
-            Logger.LogLoggerAttached();
+            Logger.LogLoggerAttached(prefix: LogPrefix);
         }
     }
 
@@ -128,7 +128,7 @@ public sealed partial class MarqueeCore
         set
         {
             field = value;
-            MarqueeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? MarqueeLogMessage.DefaultPrefix : value;
+            _session.LogPrefix = value;
         }
     }
 
@@ -163,7 +163,7 @@ public sealed partial class MarqueeCore
         {
             if (ChangeTracking.SetIfChanged(ref _dipToSourceScaling, CoerceClientToSourceScaling(value), out var previous))
             {
-                Logger.LogSettingChanged(nameof(ClientToSourceScaling), previous, _dipToSourceScaling);
+                Logger.LogSettingChanged(nameof(ClientToSourceScaling), previous, _dipToSourceScaling, prefix: LogPrefix);
             }
         }
     }
@@ -185,7 +185,7 @@ public sealed partial class MarqueeCore
         {
             if (ChangeTracking.SetIfChanged(ref field, value, out var previous))
             {
-                Logger.LogHighlightSourceRectChanged(previous, value);
+                Logger.LogHighlightSourceRectChanged(previous, value, prefix: LogPrefix);
             }
         }
     }
@@ -239,12 +239,12 @@ public sealed partial class MarqueeCore
             _coordPort = port;
             _session.SetPort(port);
             _effects.InvalidateRender();
-            Logger.LogCoordTransformChanged(previous, port);
+            Logger.LogCoordTransformChanged(previous, port, prefix: LogPrefix);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: LogPrefix);
             throw;
         }
     }
@@ -417,7 +417,7 @@ public sealed partial class MarqueeCore
             return false;
         }
 
-        Logger.LogInputIgnored(operation);
+        Logger.LogInputIgnored(operation, prefix: LogPrefix);
         return true;
     }
 
@@ -433,7 +433,7 @@ public sealed partial class MarqueeCore
         // カーソル移動は表示上の追従であり、失敗しても選択操作は続行する（値で返された失敗をここで記録する）
         if (feedback.ApplyCursor(_effects) == MarqueeCursorMoveResult.Failure)
         {
-            Logger.LogCursorMoveFailed(feedback.CursorSourcePosition);
+            Logger.LogCursorMoveFailed(feedback.CursorSourcePosition, prefix: LogPrefix);
         }
 
         feedback.ApplyVisual(_effects);
@@ -458,7 +458,7 @@ public sealed partial class MarqueeCore
         }
 
         _createdLogged = true;
-        Logger.LogFacadeCreated(_session.Options.HandleSize, _session.Options.MinSelectionSize);
+        Logger.LogFacadeCreated(_session.Options.HandleSize, _session.Options.MinSelectionSize, prefix: LogPrefix);
     }
 
 

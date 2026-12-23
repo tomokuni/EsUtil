@@ -414,7 +414,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
             if (change.ShouldLog)
             {
-                Logger.LogSettingChanged("TabSettings", change.BeforeText!, change.AfterText!);
+                Logger.LogSettingChanged("TabSettings", change.BeforeText!, change.AfterText!, prefix: _logPrefix);
             }
 
             RefreshOpenList();
@@ -559,7 +559,6 @@ public sealed partial class ColorSelectorControl : UserControl
         set
         {
             _logPrefix = value;
-            ColorSelectorLogMessage.Prefix = value ?? ColorSelectorLogMessage.DefaultPrefix;
         }
     }
 
@@ -725,7 +724,7 @@ public sealed partial class ColorSelectorControl : UserControl
         };
         flyout.ShowAt(_combo);
 
-        Logger.LogOpenList(SelectedColor);
+        Logger.LogOpenList(SelectedColor, prefix: _logPrefix);
     }
 
     /// <summary>タブ付きの一覧を開閉する（テストおよび内部配線用）。</summary>
@@ -780,7 +779,7 @@ public sealed partial class ColorSelectorControl : UserControl
         }
 
         _flyout?.Hide();
-        Logger.LogOpenPicker(SelectedColor);
+        Logger.LogOpenPicker(SelectedColor, prefix: _logPrefix);
         _pickerLogSession.Begin(SelectedColor);
 
         var border = new Border
@@ -850,7 +849,7 @@ public sealed partial class ColorSelectorControl : UserControl
     {
         if (_pickerLogSession.TryComplete(SelectedColor, out var start, out var end))
         {
-            Logger.LogSettingChanged(nameof(SelectedColor), start, end);
+            Logger.LogSettingChanged(nameof(SelectedColor), start, end, prefix: _logPrefix);
         }
     }
 
@@ -985,7 +984,7 @@ public sealed partial class ColorSelectorControl : UserControl
             // ピッカーの操作中は変更のたびに記録しない（閉じたときに 1 回だけ記録する）
             if (!_pickerLogSession.IsLogSuppressed)
             {
-                Logger.LogSettingChanged(nameof(SelectedColor), (string)change.OldValue!, color);
+                Logger.LogSettingChanged(nameof(SelectedColor), (string)change.OldValue!, color, prefix: _logPrefix);
             }
 
             RaiseSelectedColorChanged();
@@ -1139,7 +1138,7 @@ public sealed partial class ColorSelectorControl : UserControl
         var hasLastValid = _lastValidColor is not null;
 
         // 入力欄の値と有効性を、復帰する前の状態で記録する（3 UI で同じ内容にする）
-        Logger.LogLostFocus(color, valid);
+        Logger.LogLostFocus(color, valid, prefix: _logPrefix);
 
         // 無効な入力を最終有効値へ復帰するかは純粋関数（ColorValidation.ShouldRecover）で判定する
         if (ColorValidation.ShouldRecover(valid, hasLastValid))
@@ -1777,7 +1776,7 @@ public sealed partial class ColorSelectorControl : UserControl
         var change = _tabSettingsSession.SetVisibility(_tabSettingsGroup, key, isVisible, CreateAvailableTabs(), _tabOrder);
         if (change is { ShouldLog: true } logged)
         {
-            Logger.LogSettingChanged("TabSettings", logged.BeforeText!, logged.AfterText!);
+            Logger.LogSettingChanged("TabSettings", logged.BeforeText!, logged.AfterText!, prefix: _logPrefix);
         }
 
         RefreshOpenList();
@@ -1794,7 +1793,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
         if (change.ShouldLog)
         {
-            Logger.LogSettingChanged("TabSettings", change.BeforeText!, change.AfterText!);
+            Logger.LogSettingChanged("TabSettings", change.BeforeText!, change.AfterText!, prefix: _logPrefix);
         }
 
         RefreshOpenList();

@@ -36,6 +36,7 @@ public static class ThumbnailImageLoader
     /// <param name="maxSize">サムネイルの長辺の上限（ピクセル）。 0 以下は 1 として扱う。</param>
     /// <param name="capacity">キャッシュの最大保持数（一覧が表示する件数を渡す）。 1 未満は 1 として扱う。</param>
     /// <param name="logger">読み込みの失敗を記録するロガー。 null の場合は記録しない。</param>
+    /// <param name="logPrefix">ログの接頭辞。未指定または空白の場合は既定値を使う。</param>
     /// <returns>サムネイル画像。 読み込めない場合は null。</returns>
     /// <remarks>
     /// 1. 画像の拡張子でなければ読み込まずに null を返す。<br/>
@@ -47,7 +48,12 @@ public static class ThumbnailImageLoader
     /// バッファーへ触れる）。
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="filePath"/> が null の場合。</exception>
-    public static EsReadOnlyBitmap? Load(string filePath, int maxSize, int capacity, ILogger? logger = null)
+    public static EsReadOnlyBitmap? Load(
+        string filePath,
+        int maxSize,
+        int capacity,
+        ILogger? logger = null,
+        string? logPrefix = null)
     {
         ArgumentNullException.ThrowIfNull(filePath);
         logger ??= NullLogger.Instance;
@@ -66,7 +72,7 @@ public static class ThumbnailImageLoader
             var result = s_cache.GetOrAdd(key);
             if (result.Error is not null)
             {
-                logger.LogLoadFailed(result.Error, filePath);
+                logger.LogLoadFailed(result.Error, filePath, prefix: logPrefix);
             }
 
             return result.Bitmap;
@@ -74,7 +80,7 @@ public static class ThumbnailImageLoader
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // アクセス拒否・削除競合など、ファイルの状態による失敗は「表示できない」として扱う
-            logger.LogLoadFailed(ex, filePath);
+            logger.LogLoadFailed(ex, filePath, prefix: logPrefix);
             return null;
         }
     }
@@ -85,6 +91,7 @@ public static class ThumbnailImageLoader
     /// <param name="capacity">キャッシュの最大保持数。 1 未満は 1 として扱う。</param>
     /// <param name="bitmap">キャッシュにあるサムネイル。 無い場合は null。</param>
     /// <param name="logger">キャッシュの参照に失敗した場合に記録するロガー。 null の場合は記録しない。</param>
+    /// <param name="logPrefix">ログの接頭辞。未指定または空白の場合は既定値を使う。</param>
     /// <returns>キャッシュにある場合は true。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="filePath"/> が null の場合。</exception>
     public static bool TryGetCached(
@@ -92,7 +99,8 @@ public static class ThumbnailImageLoader
         int maxSize,
         int capacity,
         out EsReadOnlyBitmap? bitmap,
-        ILogger? logger = null)
+        ILogger? logger = null,
+        string? logPrefix = null)
     {
         ArgumentNullException.ThrowIfNull(filePath);
         logger ??= NullLogger.Instance;
@@ -115,7 +123,7 @@ public static class ThumbnailImageLoader
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 更新日時の取得に失敗してもキャッシュ判定だけを失敗として扱い、一覧の表示を続ける
-            logger.LogLoadFailed(ex, filePath);
+            logger.LogLoadFailed(ex, filePath, prefix: logPrefix);
             bitmap = null;
             return false;
         }

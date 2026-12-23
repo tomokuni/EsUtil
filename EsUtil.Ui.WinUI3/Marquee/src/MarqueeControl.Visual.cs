@@ -76,7 +76,7 @@ public sealed partial class MarqueeControl
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 表示の例外はアプリを落とさずログへ記録する（要素は中途半端な状態になりうるが、次の更新で復帰する）
-            Logger.LogUpdateError(ex);
+            Logger.LogUpdateError(ex, prefix: _logPrefix);
         }
     }
 
@@ -115,7 +115,7 @@ public sealed partial class MarqueeControl
         var size = TextMeasure.Measure(text, fontSize, out var failure);
         if (failure is not null)
         {
-            Logger.LogMeasureFallback(failure, text.Length);
+            Logger.LogMeasureFallback(failure, text.Length, prefix: _logPrefix);
         }
 
         return size;

@@ -132,9 +132,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         set
         {
             _logPrefix = value;
-            TextRecognitionLogMessage.Prefix = string.IsNullOrWhiteSpace(value)
-                ? TextRecognitionLogMessage.DefaultPrefix
-                : value;
             if (_core is not null)
             {
                 _core.LogPrefix = value;
@@ -369,7 +366,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             return Task.FromResult(true);
         }
 
-        _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason);
+        _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason, prefix: _logPrefix);
         return Task.FromResult(false);
     }
 

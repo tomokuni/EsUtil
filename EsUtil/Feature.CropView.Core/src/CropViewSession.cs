@@ -46,7 +46,6 @@ public sealed class CropViewSession
         set
         {
             _logPrefix = value;
-            CropViewLogMessage.SetPrefix(value);
         }
     }
 
@@ -79,11 +78,13 @@ public sealed class CropViewSession
         Logger.LogSettingChanged(
             nameof(CropViewOptions.IsSelectionEnabled),
             previousOptions.IsSelectionEnabled.ToString(),
-            options.IsSelectionEnabled.ToString());
+            options.IsSelectionEnabled.ToString(),
+            prefix: _logPrefix);
         Logger.LogSettingChanged(
             nameof(CropViewOptions.ShowLoupe),
             previousOptions.ShowLoupe.ToString(),
-            options.ShowLoupe.ToString());
+            options.ShowLoupe.ToString(),
+            prefix: _logPrefix);
         return CropViewChildValues.Resolve(_options, _appearance);
     }
 
@@ -107,7 +108,7 @@ public sealed class CropViewSession
         _sourceSize = hasSource ? sourceSize : default;
         _hasSource = hasSource;
 
-        Logger.LogSourceChanged(previousSize, _sourceSize);
+        Logger.LogSourceChanged(previousSize, _sourceSize, prefix: _logPrefix);
 
         return new CropViewSourceChange(
             isChanged,

@@ -52,6 +52,7 @@ internal static class LoupeGraphicsPainter
     /// <param name="display">表示用の射影（ホストが表示に使っている画像。 省略可）。 拡大元と寸法が一致する場合だけ使う。</param>
     /// <param name="logger">描画中に画像が破棄されたことを記録するロガー（省略時は記録しない）。</param>
     /// <param name="regionCache">切り出し領域のGDI+ビットマップのキャッシュ（省略時は毎回複製する）。</param>
+    /// <param name="logPrefix">ログの接頭辞。未指定または空白の場合は既定値を使う。</param>
     /// <exception cref="ArgumentNullException"><paramref name="graphics"/> が null の場合。</exception>
     /// <remarks>
     /// <b>層ごとに外観の表示可否（<c>Show*</c>）を見て描く</b>: 計画は表示可否で値を消さないため、<br/>
@@ -66,7 +67,8 @@ internal static class LoupeGraphicsPainter
         in LoupeDrawPlan plan,
         DrawingImage? display = null,
         ILogger? logger = null,
-        LoupeRegionCache? regionCache = null)
+        LoupeRegionCache? regionCache = null,
+        string? logPrefix = null)
     {
         ArgumentNullException.ThrowIfNull(graphics);
 
@@ -84,7 +86,7 @@ internal static class LoupeGraphicsPainter
                         break;
 
                     case LoupeDrawLayer.Image:
-                        PaintMagnifiedImage(graphics, source, in plan, display, logger, regionCache);
+                        PaintMagnifiedImage(graphics, source, in plan, display, logger, regionCache, logPrefix);
                         break;
 
                     case LoupeDrawLayer.Crosshair when appearance.ShowCrosshair:
@@ -204,13 +206,15 @@ internal static class LoupeGraphicsPainter
     /// 描画中にソースが破棄された場合（<see cref="ObjectDisposedException"/>）は何も描かずに戻る<br/>
     /// （ホストの状態と競合しても描画を継続できる。 画像外のみが残る）。
     /// </remarks>
+    /// <param name="logPrefix">ログの接頭辞。未指定または空白の場合は既定値を使う。</param>
     private static void PaintMagnifiedImage(
         DrawingGraphics graphics,
         EsReadOnlyBitmap? source,
         in LoupeDrawPlan plan,
         DrawingImage? display,
         ILogger? logger,
-        LoupeRegionCache? regionCache)
+        LoupeRegionCache? regionCache,
+        string? logPrefix)
     {
         if (source is null || plan.MagnifiedImage is not { } image)
         {
@@ -271,7 +275,7 @@ internal static class LoupeGraphicsPainter
         {
             // 描画中にソースが破棄された: 画像の層を描かずに戻る（ペーストボードのみが残る）
             // ホストの状態と競合する経路であり、調査できるよう記録する（静的入口からの描画では記録しない）
-            logger?.LogSourceDisposed(ex);
+            logger?.LogSourceDisposed(ex, prefix: logPrefix);
         }
     }
 

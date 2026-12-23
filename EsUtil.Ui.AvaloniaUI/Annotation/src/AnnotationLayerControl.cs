@@ -238,7 +238,11 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     public string? LogPrefix
     {
         get => _core.LogPrefix;
-        set => _core.LogPrefix = value;
+        set
+        {
+            _core.LogPrefix = value;
+            _session.LogPrefix = value;
+        }
     }
     /// <summary>行間の倍率を取得または設定する。</summary>
     /// <value>文字の実寸の高さに対する行の高さの比。 既定は 1.25。</value>
@@ -746,7 +750,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(RenderComposedImage));
+            Logger.LogOperationError(ex, nameof(RenderComposedImage), prefix: _core.LogPrefix);
             throw;
         }
     }
@@ -859,7 +863,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
         base.OnPointerPressed(e);
 
         var point = e.GetCurrentPoint(this);
-        _core.Logger.LogPointerPressed(ToSource(point.Position), 1);
+        _core.Logger.LogPointerPressed(ToSource(point.Position), 1, prefix: _core.LogPrefix);
 
         // 押下をホストへ知らせる（表示中のメニューを外側の押下で閉じるために使う）
         RaisePreviewGesture(
@@ -1060,7 +1064,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
 
         // 押下中に固定した変換を解除する
         ReleaseTransform();
-        _core.Logger.LogPointerReleased(ToSource(e.GetPosition(this)), _session.SelectedId is not null);
+        _core.Logger.LogPointerReleased(ToSource(e.GetPosition(this)), _session.SelectedId is not null, prefix: _core.LogPrefix);
 
         if (_isDraggingTail)
         {

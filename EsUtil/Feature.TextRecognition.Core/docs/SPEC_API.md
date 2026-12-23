@@ -49,7 +49,7 @@
 | `void SaveForImage(string imagePath, TextRecognitionDocument document)` | `<画像名>.ocr.json` を書きます。 失敗は記録して再スローします。 |
 | `static string FormatText(TextRecognitionDocument document, TextRecognitionMode mode, EsPointInt? clickPoint = null)` | 結果から取り出す文字列を組み立てます（行・1 行・表・単語）。 |
 | `ILogger Logger { get; set; }` | ログの出力先（null は何も記録しない）。 設定するとエンジンの実装へも伝搬します。 |
-| `string? LogPrefix { get; set; }` | ログの接頭辞（既定 `[TextRecognition]`。 アセンブリ単位で 1 つ。 null・空白は既定値へ戻す）。 |
+| `string? LogPrefix { get; set; }` | ログの接頭辞（既定 `[TextRecognition]`。 本インスタンスへ渡し、他インスタンスへ波及しない。 null・空白は既定値へ戻す）。 |
 
 ### 2.2 `ITextRecognizerFactory`（エンジンを選ぶ手段）
 

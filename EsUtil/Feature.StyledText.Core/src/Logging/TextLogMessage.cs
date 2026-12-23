@@ -17,11 +17,12 @@ public static partial class TextLogMessage
     /// <summary>接頭辞の既定値（ホストが設定しない場合に使う）。</summary>
     internal const string DefaultPrefix = "[StyledText]";
 
+    private static string ResolvePrefix(string? prefix)
+        => string.IsNullOrWhiteSpace(prefix) ? DefaultPrefix : prefix;
+
     /// <summary>クリップボードへの書き込みが受け付けられなかった理由。</summary>
     internal const string ClipboardWriteRejectedReason = "クリップボードが書き込みを受け付けませんでした";
 
-    /// <summary>適用する接頭辞（<c>TextEditor.LogPrefix</c> が設定する）。</summary>
-    internal static string Prefix { get; set; } = DefaultPrefix;
 
     /// <summary>コントロールの生成を記録する（生成メソッド）。</summary>
     /// <remarks>
@@ -29,7 +30,7 @@ public static partial class TextLogMessage
     /// <c>[StyledText] コントロールを作成: 倍率={Scaling} 行間={LineHeightFactor} 書式バー={Hosting}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="scaling">元画像ピクセルから DIP への倍率（整形済み）。</param>
     /// <param name="lineHeightFactor">行間の倍率（整形済み）。</param>
     /// <param name="hosting">書式バーの置き方。</param>
@@ -44,8 +45,9 @@ public static partial class TextLogMessage
     /// <param name="sourceToClientScaling">元画像ピクセルから DIP への倍率。</param>
     /// <param name="lineHeightFactor">行間の倍率。</param>
     /// <param name="hosting">書式バーの置き方。</param>
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
     public static void LogControlCreated(
-        this ILogger logger, double sourceToClientScaling, double lineHeightFactor, TextFormatBarHosting hosting)
+        this ILogger logger, double sourceToClientScaling, double lineHeightFactor, TextFormatBarHosting hosting, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
@@ -53,7 +55,7 @@ public static partial class TextLogMessage
         }
 
         logger.LogControlCreatedCore(
-            Prefix,
+            ResolvePrefix(prefix),
             NumberText.Format(sourceToClientScaling),
             NumberText.Format(lineHeightFactor),
             hosting.ToString());
@@ -62,7 +64,7 @@ public static partial class TextLogMessage
     /// <summary>設定値の変更を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[StyledText] 設定: {Name} {OldValue} → {NewValue}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="name">変更された設定名。</param>
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
@@ -75,7 +77,8 @@ public static partial class TextLogMessage
     /// <param name="name">変更された設定名。</param>
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
-    public static void LogSettingChanged(this ILogger logger, string name, string oldValue, string newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogSettingChanged(this ILogger logger, string name, string oldValue, string newValue, string? prefix = null)
     {
         if (string.Equals(oldValue, newValue, StringComparison.Ordinal)
             || !logger.IsEnabled(LogLevel.Information))
@@ -83,7 +86,7 @@ public static partial class TextLogMessage
             return;
         }
 
-        logger.LogSettingChangedCore(Prefix, name, oldValue, newValue);
+        logger.LogSettingChangedCore(ResolvePrefix(prefix), name, oldValue, newValue);
     }
 
     /// <summary>設定値の変更（真偽値）を記録する。</summary>
@@ -91,14 +94,15 @@ public static partial class TextLogMessage
     /// <param name="name">変更された設定名。</param>
     /// <param name="oldValue">変更前の値。</param>
     /// <param name="newValue">変更後の値。</param>
-    public static void LogSettingChanged(this ILogger logger, string name, bool oldValue, bool newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogSettingChanged(this ILogger logger, string name, bool oldValue, bool newValue, string? prefix = null)
     {
         if (oldValue == newValue || !logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogSettingChangedCore(Prefix, name, oldValue.ToString(), newValue.ToString());
+        logger.LogSettingChangedCore(ResolvePrefix(prefix), name, oldValue.ToString(), newValue.ToString());
     }
 
     /// <summary>設定値（書式バーに出す項目）の変更を記録する。</summary>
@@ -107,21 +111,22 @@ public static partial class TextLogMessage
     /// <param name="oldValue">変更前の項目。</param>
     /// <param name="newValue">変更後の項目。</param>
     /// <remarks>出す項目の名前を並べて記録する（型名では何が出るか読めない）。</remarks>
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
     public static void LogSettingChanged(
-        this ILogger logger, string name, TextFormatBarItemVisibility oldValue, TextFormatBarItemVisibility newValue)
+        this ILogger logger, string name, TextFormatBarItemVisibility oldValue, TextFormatBarItemVisibility newValue, string? prefix = null)
     {
         if (oldValue.Equals(newValue) || !logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogSettingChangedCore(Prefix, name, oldValue.ToLogText(), newValue.ToLogText());
+        logger.LogSettingChangedCore(ResolvePrefix(prefix), name, oldValue.ToLogText(), newValue.ToLogText());
     }
 
     /// <summary>本文の編集を開始したことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[StyledText] 編集を開始: キャレット={Caret} 本文={Preview}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="caret">開始位置（文字数）。</param>
     /// <param name="preview">本文の先頭（整形済み）。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} 編集を開始: キャレット={Caret} 本文={Preview:l}")]
@@ -131,14 +136,15 @@ public static partial class TextLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="caret">開始位置（文字数）。</param>
     /// <param name="text">本文（先頭 100 文字だけを記録する）。</param>
-    public static void LogEditingStarted(this ILogger logger, int caret, string text)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogEditingStarted(this ILogger logger, int caret, string text, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogEditingStartedCore(Prefix, caret, LogText.ToPreview(text));
+        logger.LogEditingStartedCore(ResolvePrefix(prefix), caret, LogText.ToPreview(text));
     }
 
     /// <summary>本文の編集を終了したことを記録する（生成メソッド）。</summary>
@@ -147,7 +153,7 @@ public static partial class TextLogMessage
     /// <c>[StyledText] 編集を終了: キャレット={Caret} 選択=({SelectionStart}, {SelectionLength})</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="caret">終了時のキャレットの位置（文字数）。</param>
     /// <param name="selectionStart">終了時の選択範囲の開始位置（文字数）。</param>
     /// <param name="selectionLength">終了時の選択範囲の長さ（文字数）。</param>
@@ -162,8 +168,9 @@ public static partial class TextLogMessage
     /// <param name="caret">終了時のキャレットの位置（文字数）。</param>
     /// <param name="selectionStart">終了時の選択範囲の開始位置（文字数）。</param>
     /// <param name="selectionLength">終了時の選択範囲の長さ（文字数）。</param>
-    public static void LogEditingEnded(this ILogger logger, int caret, int selectionStart, int selectionLength)
-        => logger.LogEditingEndedCore(Prefix, caret, selectionStart, selectionLength);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogEditingEnded(this ILogger logger, int caret, int selectionStart, int selectionLength, string? prefix = null)
+        => logger.LogEditingEndedCore(ResolvePrefix(prefix), caret, selectionStart, selectionLength);
 
     /// <summary>本文の選択範囲の変更を記録する（生成メソッド）。</summary>
     /// <remarks>
@@ -171,7 +178,7 @@ public static partial class TextLogMessage
     /// <c>[StyledText] 本文の選択: キャレット={Caret} 選択=({SelectionStart}, {SelectionLength})</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="caret">キャレットの位置（文字数）。</param>
     /// <param name="selectionStart">選択範囲の開始位置（文字数）。</param>
     /// <param name="selectionLength">選択範囲の長さ（文字数）。</param>
@@ -186,14 +193,15 @@ public static partial class TextLogMessage
     /// <param name="caret">キャレットの位置（文字数）。</param>
     /// <param name="selectionStart">選択範囲の開始位置（文字数）。</param>
     /// <param name="selectionLength">選択範囲の長さ（文字数）。</param>
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
     public static void LogTextSelectionChanged(
-        this ILogger logger, int caret, int selectionStart, int selectionLength)
-        => logger.LogTextSelectionChangedCore(Prefix, caret, selectionStart, selectionLength);
+        this ILogger logger, int caret, int selectionStart, int selectionLength, string? prefix = null)
+        => logger.LogTextSelectionChangedCore(ResolvePrefix(prefix), caret, selectionStart, selectionLength);
 
     /// <summary>本文の変更を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[StyledText] 本文を変更: 文字数={Length} 本文={Preview}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="length">変更後の本文の文字数。</param>
     /// <param name="preview">変更後の本文の先頭（整形済み）。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} 本文を変更: 文字数={Length} 本文={Preview:l}")]
@@ -203,14 +211,15 @@ public static partial class TextLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="length">変更後の本文の文字数。</param>
     /// <param name="text">変更後の本文（先頭 100 文字だけを記録する）。</param>
-    public static void LogTextChanged(this ILogger logger, int length, string text)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogTextChanged(this ILogger logger, int length, string text, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogTextChangedCore(Prefix, length, LogText.ToPreview(text));
+        logger.LogTextChangedCore(ResolvePrefix(prefix), length, LogText.ToPreview(text));
     }
 
     /// <summary>本文の書式の適用を記録する（生成メソッド）。</summary>
@@ -219,7 +228,7 @@ public static partial class TextLogMessage
     /// <c>[StyledText] 書式を適用: 開始={Start} 長さ={Length} 本文={Preview}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="start">適用する範囲の開始位置（文字数）。</param>
     /// <param name="length">適用する範囲の長さ（文字数）。</param>
     /// <param name="preview">適用した範囲の文字（整形済み）。</param>
@@ -232,14 +241,15 @@ public static partial class TextLogMessage
     /// <param name="text">適用後の本文全体。</param>
     /// <param name="start">適用する範囲の開始位置（文字数）。</param>
     /// <param name="length">適用する範囲の長さ（文字数。 0 以下は本文全体）。</param>
-    public static void LogTextStyleApplied(this ILogger logger, string text, int start, int length)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogTextStyleApplied(this ILogger logger, string text, int start, int length, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogTextStyleAppliedCore(Prefix, start, length, LogText.ToPreview(ResolveRangeText(text, start, length)));
+        logger.LogTextStyleAppliedCore(ResolvePrefix(prefix), start, length, LogText.ToPreview(ResolveRangeText(text, start, length)));
     }
 
     /// <summary>クリップボード操作（コピー・切り取り・貼り付け）を記録する（生成メソッド）。</summary>
@@ -248,7 +258,7 @@ public static partial class TextLogMessage
     /// <c>[StyledText] 操作: {Operation} キャレット={Caret} 選択=({SelectionStart}, {SelectionLength}) 本文={Preview}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="operation">操作の名前（<c>コピー</c> / <c>切り取り</c> / <c>貼り付け</c>）。</param>
     /// <param name="caret">操作時のキャレットの位置（文字数）。</param>
     /// <param name="selectionStart">操作時の選択範囲の開始位置（文字数）。</param>
@@ -273,21 +283,22 @@ public static partial class TextLogMessage
     /// <param name="selectionStart">操作時の選択範囲の開始位置（文字数）。</param>
     /// <param name="selectionLength">操作時の選択範囲の長さ（文字数）。</param>
     /// <param name="text">操作の対象または結果の文字列（先頭 100 文字だけを記録する）。</param>
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
     public static void LogTextOperation(
-        this ILogger logger, string operation, int caret, int selectionStart, int selectionLength, string text)
+        this ILogger logger, string operation, int caret, int selectionStart, int selectionLength, string text, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogTextOperationCore(Prefix, operation, caret, selectionStart, selectionLength, LogText.ToPreview(text));
+        logger.LogTextOperationCore(ResolvePrefix(prefix), operation, caret, selectionStart, selectionLength, LogText.ToPreview(text));
     }
 
     /// <summary>選択文字をクリップボードへ書き込めなかったことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Warning<br/>出力書式: <c>[StyledText] 選択文字を{Operation}できませんでした: 理由={Reason}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="operation">操作の名前（<c>コピー</c> / <c>切り取り</c>）。</param>
     /// <param name="reason">書き込めなかった理由。</param>
     [LoggerMessage(LogLevel.Warning, "{Prefix:l} 選択文字を{Operation:l}できませんでした: 理由={Reason:l}")]
@@ -298,8 +309,9 @@ public static partial class TextLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="operation">操作の名前（<c>コピー</c> / <c>切り取り</c>）。</param>
     /// <param name="reason">書き込めなかった理由。</param>
-    public static void LogClipboardWriteFailed(this ILogger logger, string operation, string reason)
-        => logger.LogClipboardWriteFailedCore(Prefix, operation, reason);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogClipboardWriteFailed(this ILogger logger, string operation, string reason, string? prefix = null)
+        => logger.LogClipboardWriteFailedCore(ResolvePrefix(prefix), operation, reason);
 
     /// <summary>書式を適用した範囲の文字を切り出す（本文全体を記録しないため）。</summary>
     /// <param name="text">適用後の本文全体。</param>

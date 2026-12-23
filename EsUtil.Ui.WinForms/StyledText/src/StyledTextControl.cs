@@ -139,7 +139,7 @@ public sealed class StyledTextControl : Control
         {
             _log = value ?? NullLogger.Instance;
             _editor.Logger = _log;
-            _log.LogControlCreated(SourceToClientScaling, LineHeightFactor, FormatBarHosting);
+            _log.LogControlCreated(SourceToClientScaling, LineHeightFactor, FormatBarHosting, prefix: _logPrefix);
         }
     }
 
@@ -195,7 +195,7 @@ public sealed class StyledTextControl : Control
                 return;
             }
 
-            _log.LogSettingChanged(nameof(ShowFormatBarWhileEditing), _showFormatBarWhileEditing, value);
+            _log.LogSettingChanged(nameof(ShowFormatBarWhileEditing), _showFormatBarWhileEditing, value, prefix: _logPrefix);
             _showFormatBarWhileEditing = value;
             UpdateFormatBarHost();
         }
@@ -231,7 +231,7 @@ public sealed class StyledTextControl : Control
                 return;
             }
 
-            _log.LogSettingChanged(nameof(FormatBarItems), _formatBarItems, items);
+            _log.LogSettingChanged(nameof(FormatBarItems), _formatBarItems, items, prefix: _logPrefix);
             _formatBarItems = items;
             RebuildFormatBar();
             UpdateFormatBarHost();
@@ -255,7 +255,7 @@ public sealed class StyledTextControl : Control
                 return;
             }
 
-            _log.LogSettingChanged(nameof(FormatBarHosting), _formatBarHosting.ToString(), value.ToString());
+            _log.LogSettingChanged(nameof(FormatBarHosting), _formatBarHosting.ToString(), value.ToString(), prefix: _logPrefix);
             _formatBarHosting = value;
             if (value != TextFormatBarHosting.Popup)
             {
@@ -663,7 +663,7 @@ public sealed class StyledTextControl : Control
             selectedText => Task.FromResult(s_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
         if (wrote)
         {
-            _log.LogTextOperation("コピー", caret, selectionStart, selectionLength, text);
+            _log.LogTextOperation("コピー", caret, selectionStart, selectionLength, text, prefix: _logPrefix);
         }
 
         return wrote;
@@ -693,7 +693,7 @@ public sealed class StyledTextControl : Control
             selectedText => Task.FromResult(s_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
         if (cut)
         {
-            _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text);
+            _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text, prefix: _logPrefix);
         }
 
         return cut;
@@ -713,7 +713,7 @@ public sealed class StyledTextControl : Control
         var selectionLength = SelectionLength;
         var normalized = EsUtil.Feature.StyledText.TextInput.Normalize(read);
         TryReplaceSelection(normalized);
-        _log.LogTextOperation("貼り付け", caret, selectionStart, selectionLength, normalized);
+        _log.LogTextOperation("貼り付け", caret, selectionStart, selectionLength, normalized, prefix: _logPrefix);
         return Task.FromResult<string?>(normalized);
     }
 

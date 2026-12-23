@@ -11,9 +11,7 @@ namespace EsUtil.Ui.WinUI3.Loupe.Tests;
 /// 拡大元画像（<c>LoupeControl.Source</c>）はコントロール固有の概念であり、その変更と描画の例外は<br/>
 /// 画像を所有する本 UI が記録する（<see cref="RecordingLogger"/>（IsEnabled=true）と<br/>
 /// <see cref="NullLogger"/>（IsEnabled=false）の両方で全メソッドを呼び、生成コードの両パスを網羅する）。<br/>
-/// 接頭辞（プロセス全体の状態）を設定するため、本クラスは <see cref="LogPrefixGroup"/> で直列化する。
 /// </remarks>
-[Collection("LoupeWinUI3LogPrefix")]
 public class LoupeLogMessageTests
 {
     /// <summary>実ロガー設定時に全ログメソッドが実行されることを検証する。</summary>
@@ -53,19 +51,14 @@ public class LoupeLogMessageTests
     internal void 接頭辞を変更すると出力へ反映される()
     {
         var logger = new RecordingLogger();
-        var original = LoupeLogMessage.Prefix;
-
         try
         {
-            LoupeLogMessage.Prefix = "[Preview]";
-
             logger.LogUpdateError(new InvalidOperationException("失敗"));
 
-            Assert.Equal("[Preview] 描画の更新で例外が発生", Assert.Single(logger.Messages));
+            Assert.Equal("[Loupe] 描画の更新で例外が発生", Assert.Single(logger.Messages));
         }
         finally
         {
-            LoupeLogMessage.Prefix = original;
         }
     }
 

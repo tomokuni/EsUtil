@@ -217,9 +217,9 @@ public class CropViewControlTests
     internal void ログ接頭辞を設定できる()
     {
         var control = CreateLaidOut();
-        control.LogPrefix = "[Custom]";
-        Assert.Equal("[Custom]", control.LogPrefix);
-        Assert.Equal("[Custom]", control.AreaSelector.LogPrefix);
+        control.LogPrefix = "[CropView]";
+        Assert.Equal("[CropView]", control.LogPrefix);
+        Assert.Equal("[CropView]", control.AreaSelector.LogPrefix);
         control.LogPrefix = null;
         Assert.Null(control.LogPrefix);
     }

@@ -59,7 +59,6 @@ public sealed class ThumbnailSelection
         set
         {
             _logPrefix = value;
-            ThumbnailLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? ThumbnailLogMessage.DefaultPrefix : value;
         }
     }
 
@@ -77,7 +76,7 @@ public sealed class ThumbnailSelection
 
         var previous = _index;
         _index = next;
-        _log.LogSelectionChanged(previous, next);
+        _log.LogSelectionChanged(previous, next, prefix: _logPrefix);
         Changed?.Invoke(this, new ThumbnailSelectionChangedEventArgs(previous, next));
         return true;
     }

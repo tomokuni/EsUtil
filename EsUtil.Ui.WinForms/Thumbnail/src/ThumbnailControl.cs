@@ -138,7 +138,6 @@ public sealed class ThumbnailControl : ScrollableControl
         set
         {
             _logPrefix = value;
-            ThumbnailLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? ThumbnailLogMessage.DefaultPrefix : value;
             _presenter.LogPrefix = value;
             _selection.LogPrefix = value;
         }
@@ -226,7 +225,7 @@ public sealed class ThumbnailControl : ScrollableControl
 
             field = value;
             BackColor = value ? s_darkThemeBackground : SystemColors.Window;
-            _log.LogThemeChanged(value);
+            _log.LogThemeChanged(value, prefix: _logPrefix);
             Invalidate();
         }
     }
@@ -246,7 +245,7 @@ public sealed class ThumbnailControl : ScrollableControl
 
             var previous = field;
             field = value;
-            _log.LogSettingChangedTrace(nameof(ImageWidth), NumberText.Format(previous), NumberText.Format(value));
+            _log.LogSettingChangedTrace(nameof(ImageWidth), NumberText.Format(previous), NumberText.Format(value), prefix: _logPrefix);
             RefreshLayout();
         }
     } = 96;
@@ -367,7 +366,7 @@ public sealed class ThumbnailControl : ScrollableControl
         _hoveredIndex = -1;
         _selection.TryClear();
         InvalidateLayout();
-        _log.LogItemCountChanged(previous, 0);
+        _log.LogItemCountChanged(previous, 0, prefix: _logPrefix);
     }
 
     /// <summary>サムネイルを 1 件追加する。</summary>
@@ -383,7 +382,7 @@ public sealed class ThumbnailControl : ScrollableControl
         var previous = _items.Count;
         _items.Add(item);
         InvalidateLayout();
-        _log.LogItemCountChanged(previous, _items.Count);
+        _log.LogItemCountChanged(previous, _items.Count, prefix: _logPrefix);
         return _items.Count - 1;
     }
 
@@ -402,7 +401,7 @@ public sealed class ThumbnailControl : ScrollableControl
         item.SetImage(image);
         item.UpdateHeight(ImageWidth);
         InvalidateLayout();
-        _log.LogImageChanged($"Image[{index}]", previous, image);
+        _log.LogImageChanged($"Image[{index}]", previous, image, prefix: _logPrefix);
     }
 
     /// <summary>項目の名前を差し替える。</summary>
@@ -416,7 +415,7 @@ public sealed class ThumbnailControl : ScrollableControl
             _items[index].SetCaption(caption);
             Invalidate();
             _log.LogSettingChangedTrace(
-                $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption));
+                $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption), prefix: _logPrefix);
         }
     }
 
@@ -745,7 +744,7 @@ public sealed class ThumbnailControl : ScrollableControl
         }
 
         _selection.TrySelect(index, _items.Count);
-        _log.LogItemActivated(index, _items[index].Tag);
+        _log.LogItemActivated(index, _items[index].Tag, prefix: _logPrefix);
         ItemActivated?.Invoke(this, new ThumbnailActivatedEventArgs(index, _items[index].Tag));
     }
 

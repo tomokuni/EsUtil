@@ -1,4 +1,3 @@
-using EsUtil.Feature.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -6,7 +5,6 @@ using Xunit;
 namespace EsUtil.Feature.Thumbnail.Tests;
 
 /// <summary>単一選択の規則（範囲・通知・変更の検出）と選択のログの単体テスト。</summary>
-[Collection(ThumbnailLogPrefix.Name)]
 public class ThumbnailSelectionTests
 {
     /// <summary>範囲内の添字を選択できることを検証する。</summary>
@@ -100,23 +98,17 @@ public class ThumbnailSelectionTests
     [Fact]
     internal void TrySelect_選択の変更を記録する()
     {
-        var original = ThumbnailLogMessage.Prefix;
         var logger = new RecordingLogger();
-        var selection = new ThumbnailSelection { Logger = logger };
-
-        try
+        var selection = new ThumbnailSelection
         {
-            selection.LogPrefix = "[Test]";
-            selection.TrySelect(3, 5);
-            selection.TryClear();
-        }
-        finally
-        {
-            selection.LogPrefix = original;
-        }
+            Logger = logger,
+            LogPrefix = "[Thumbnail]",
+        };
+        selection.TrySelect(3, 5);
+        selection.TryClear();
 
         Assert.Equal(
-            ["[Test] 選択: -1 → 3", "[Test] 選択: 3 → -1"],
+            ["[Thumbnail] 選択: -1 → 3", "[Thumbnail] 選択: 3 → -1"],
             logger.Messages);
         Assert.All(logger.Levels, level => Assert.Equal(LogLevel.Debug, level));
     }
@@ -142,6 +134,5 @@ public class ThumbnailSelectionTests
         var selection = new ThumbnailSelection { LogPrefix = " " };
 
         Assert.Equal(" ", selection.LogPrefix);
-        Assert.Equal(ThumbnailLogMessage.DefaultPrefix, ThumbnailLogMessage.Prefix);
     }
 }

@@ -134,7 +134,7 @@ public sealed partial class StyledTextControl : Control, Avalonia.Rendering.ICus
                 return;
             }
 
-            _log.LogSettingChanged(nameof(FormatBarItems), _formatBarItems, items);
+            _log.LogSettingChanged(nameof(FormatBarItems), _formatBarItems, items, prefix: _logPrefix);
             _formatBarItems = items;
             RebuildFormatBar();
             UpdateFormatBarHost();
@@ -159,7 +159,7 @@ public sealed partial class StyledTextControl : Control, Avalonia.Rendering.ICus
                 return;
             }
 
-            _log.LogSettingChanged(nameof(FormatBarHosting), _formatBarHosting.ToString(), value.ToString());
+            _log.LogSettingChanged(nameof(FormatBarHosting), _formatBarHosting.ToString(), value.ToString(), prefix: _logPrefix);
             _formatBarHosting = value;
             if (value != TextFormatBarHosting.Popup)
             {

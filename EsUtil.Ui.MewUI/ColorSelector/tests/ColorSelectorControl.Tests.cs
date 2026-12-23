@@ -13,7 +13,6 @@ namespace EsUtil.Ui.MewUI.ColorSelector.Tests;
 /// ウィンドウを開かずに生成・プロパティ設定だけで検証できる範囲に限定する（入力はサンプルで手動確認する）。
 /// 色文字列の解釈そのものはコアのテストが検証する（本クラスは UI との同期を見る）。
 /// </remarks>
-[Collection(ColorSelectorLogPrefix.Name)]
 public class ColorSelectorControlTests
 {
     [Fact]

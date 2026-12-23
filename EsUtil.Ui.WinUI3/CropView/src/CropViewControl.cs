@@ -15,8 +15,6 @@ using Microsoft.UI.Xaml.Input;
 using Windows.Foundation;
 using Windows.System;
 using AreaSelectorControl = EsUtil.Ui.WinUI3.AreaSelector.AreaSelectorControl;
-using CoreLogMessage = EsUtil.Feature.CropView.Logging.CropViewLogMessage;
-using UiLogMessage = EsUtil.Ui.WinUI3.CropView.Logging.CropViewLogMessage;
 
 namespace EsUtil.Ui.WinUI3.CropView;
 
@@ -417,8 +415,6 @@ public sealed partial class CropViewControl : Panel
         set
         {
             _logPrefix = value;
-            CoreLogMessage.SetPrefix(value);
-            UiLogMessage.SetPrefix(value);
             _session.LogPrefix = value;
             _areaSelector.LogPrefix = value;
             _zoomView.LogPrefix = value;

@@ -26,6 +26,9 @@ public sealed class AnnotationPanelController
     /// <summary>ログの出力先を返す関数（未設定は出力しない。 ホストのロガーを設定のたびに読む）。</summary>
     private readonly Func<ILogger>? _logger;
 
+    /// <summary>ログの接頭辞を取得または設定する。</summary>
+    public string? LogPrefix { get; set; }
+
     /// <summary>ドラッグ開始時のパネルの左上（DIP）。</summary>
     private EsPoint _dragOrigin;
 
@@ -108,7 +111,7 @@ public sealed class AnnotationPanelController
         }
 
         _host.MovePanel(kind, position);
-        (_logger?.Invoke() ?? NullLogger.Instance).LogPanelMoved(kind.ToString(), position);
+        (_logger?.Invoke() ?? NullLogger.Instance).LogPanelMoved(kind.ToString(), position, prefix: LogPrefix);
     }
 
     /// <summary>位置を指定してパネルを表示する。</summary>
@@ -123,7 +126,7 @@ public sealed class AnnotationPanelController
         if (IsOpen && Kind == kind)
         {
             _host.MovePanel(kind, position);
-            (_logger?.Invoke() ?? NullLogger.Instance).LogPanelMoved(kind.ToString(), position);
+            (_logger?.Invoke() ?? NullLogger.Instance).LogPanelMoved(kind.ToString(), position, prefix: LogPrefix);
             return;
         }
 
@@ -136,12 +139,12 @@ public sealed class AnnotationPanelController
 
         // **置いた位置と置ける領域を残す**: パネルが切れる・画面の外へ出るといった不具合は、
         // 位置と領域の値から切り分けられる（表示のたびの 1 件であり、頻度は低い）。
-        logger.LogPanelPlaced(kind.ToString(), position, _host.AvailableArea);
+        logger.LogPanelPlaced(kind.ToString(), position, _host.AvailableArea, prefix: LogPrefix);
 
         _host.CreatePanel(kind, _appearance, position);
         IsOpen = true;
         Kind = kind;
-        logger.LogPanelVisibility(kind.ToString(), visible: true);
+        logger.LogPanelVisibility(kind.ToString(), visible: true, prefix: LogPrefix);
     }
 
     /// <summary>パネルを閉じる（出ていなければ何もしない）。</summary>
@@ -157,7 +160,8 @@ public sealed class AnnotationPanelController
         Kind = null;
         IsDragging = false;
         _host.RemovePanel(kind);
-        (_logger?.Invoke() ?? NullLogger.Instance).LogPanelVisibility(kind.ToString(), visible: false);
+        (_logger?.Invoke() ?? NullLogger.Instance).LogPanelVisibility(
+            kind.ToString(), visible: false, prefix: LogPrefix);
     }
 
     /// <summary>パネルの外側を押されたときに閉じる。</summary>
@@ -247,7 +251,7 @@ public sealed class AnnotationPanelController
         }
 
         _host.MovePanel(kind, moved);
-        (_logger?.Invoke() ?? NullLogger.Instance).LogPanelMoved(kind.ToString(), moved);
+        (_logger?.Invoke() ?? NullLogger.Instance).LogPanelMoved(kind.ToString(), moved, prefix: LogPrefix);
     }
 
     /// <summary>パネルのドラッグを終える。</summary>

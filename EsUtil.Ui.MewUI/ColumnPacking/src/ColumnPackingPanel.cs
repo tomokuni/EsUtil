@@ -213,7 +213,6 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         set
         {
             _logPrefix = value;
-            ColumnPackingLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? ColumnPackingLogMessage.DefaultPrefix : value;
         }
     }
 
@@ -343,7 +342,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         }
 
         _createdLogged = true;
-        _log.LogFacadeCreated(ColumnLimit, RowSpace, ColumnSpace, Method.ToString());
+        _log.LogFacadeCreated(ColumnLimit, RowSpace, ColumnSpace, Method.ToString(), prefix: _logPrefix);
     }
 
     /// <summary>配置に効くプロパティの変更を処理する。</summary>
@@ -355,7 +354,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     /// </remarks>
     private void OnLayoutPropertyChanged(string name, object? oldValue, object? newValue)
     {
-        _log.LogSettingChanged(name, oldValue, newValue);
+        _log.LogSettingChanged(name, oldValue, newValue, prefix: _logPrefix);
 
         // レイアウト キャッシュを無効化し、公開している結果も戻してから測り直す
         Layout = null;
@@ -403,7 +402,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
             return;
         }
 
-        _log.LogLayoutChanged(result.UsedWidth, result.MinHeight, result.ColumnCount, result.SegmentsText);
-        _log.LogLayoutItems(result.ItemY);
+        _log.LogLayoutChanged(result.UsedWidth, result.MinHeight, result.ColumnCount, result.SegmentsText, prefix: _logPrefix);
+        _log.LogLayoutItems(result.ItemY, prefix: _logPrefix);
     }
 }

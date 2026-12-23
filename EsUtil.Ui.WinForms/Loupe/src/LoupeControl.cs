@@ -113,7 +113,7 @@ public sealed class LoupeControl : Control
             var previous = field;
             field = value;
             _regionCache.Clear();
-            Logger.LogSourceChanged(previous, value);
+            Logger.LogSourceChanged(previous, value, prefix: LogPrefix);
             Invalidate();
         }
     }
@@ -290,7 +290,6 @@ public sealed class LoupeControl : Control
         set
         {
             field = value;
-            LoupeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? LoupeLogMessage.DefaultPrefix : value;
             _presenter.LogPrefix = value;
         }
     }
@@ -332,7 +331,7 @@ public sealed class LoupeControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: LogPrefix);
             throw;
         }
     }
@@ -501,7 +500,12 @@ public sealed class LoupeControl : Control
         // 割り当て（DIP）と面（物理ピクセル）の対応を、他 UI と同じ書式で 1 行だけ残す
         var dipSize = DpiScaler.ToDip(
             new EsSize(ClientSize.Width, ClientSize.Height), plan.ClientToPixelScaling);
-        Logger.LogGeometry(dipSize.Width, dipSize.Height, plan.ClientPixelSize, plan.ClientToPixelScaling);
+        Logger.LogGeometry(
+            dipSize.Width,
+            dipSize.Height,
+            plan.ClientPixelSize,
+            plan.ClientToPixelScaling,
+            prefix: LogPrefix);
         try
         {
             // 描画の手順（層の順序と描画 API への写し）は LoupeGraphicsPainter が単一所有する
@@ -511,12 +515,13 @@ public sealed class LoupeControl : Control
                 in plan,
                 DisplaySource,
                 logger: Logger,
-                regionCache: _regionCache);
+                regionCache: _regionCache,
+                logPrefix: LogPrefix);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 描画の例外はアプリを落とさずログへ記録する（描画面は中途半端な状態になりうるが、次の描画で復帰する）
-            Logger.LogUpdateError(ex);
+            Logger.LogUpdateError(ex, prefix: LogPrefix);
             return;
         }
 

@@ -52,7 +52,7 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
             _log = value ?? NullLogger.Instance;
             Presenter.Logger = _log;
             LogFacadeCreatedOnce();
-            _log.LogLoggerAttached();
+            _log.LogLoggerAttached(prefix: _logPrefix);
         }
     }
 
@@ -65,7 +65,6 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
         set
         {
             _logPrefix = value;
-            AnnotationLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? AnnotationLogMessage.DefaultPrefix : value;
             Presenter.LogPrefix = value;
         }
     }
@@ -77,7 +76,7 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
     /// <returns>注釈を持たない文書。</returns>
     public AnnotationDocument CreateDocument(int imageWidth, int imageHeight, string? imageFileName = null)
     {
-        _log.LogDocumentCreated(imageWidth, imageHeight);
+        _log.LogDocumentCreated(imageWidth, imageHeight, prefix: _logPrefix);
         return new(imageWidth, imageHeight, imageFileName);
     }
 
@@ -94,7 +93,7 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
 
         var resolved = defaults ?? AnnotationDraftDefaults.Default;
         var frame = AnnotationGeometry.CreateFrame(bounds, resolved.FrameAppearance, document.ImageSize);
-        _log.LogAnnotationCreated(AnnotationKind.Frame, frame.Id, frame.Bounds);
+        _log.LogAnnotationCreated(AnnotationKind.Frame, frame.Id, frame.Bounds, prefix: _logPrefix);
         return frame;
     }
 
@@ -122,7 +121,7 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
 
         var resolved = defaults ?? AnnotationDraftDefaults.Default;
         var bubble = AnnotationGeometry.CreateBubble(bounds, text, resolved, document.ImageSize, tail);
-        _log.LogAnnotationCreated(AnnotationKind.Bubble, bubble.Id, bubble.Bounds);
+        _log.LogAnnotationCreated(AnnotationKind.Bubble, bubble.Id, bubble.Bounds, prefix: _logPrefix);
         return bubble;
     }
 
@@ -140,12 +139,12 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
         try
         {
             var document = AnnotationJson.Load(documentPath);
-            _log.LogDocumentLoaded(Path.GetFileName(documentPath), document.Items.Length);
+            _log.LogDocumentLoaded(Path.GetFileName(documentPath), document.Items.Length, prefix: _logPrefix);
             return document;
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            _log.LogOperationError(ex, nameof(Load));
+            _log.LogOperationError(ex, nameof(Load), prefix: _logPrefix);
             throw;
         }
     }
@@ -165,11 +164,11 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
         try
         {
             AnnotationJson.Save(documentPath, document);
-            _log.LogDocumentSaved(Path.GetFileName(documentPath), document.Items.Length);
+            _log.LogDocumentSaved(Path.GetFileName(documentPath), document.Items.Length, prefix: _logPrefix);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            _log.LogOperationError(ex, nameof(Save));
+            _log.LogOperationError(ex, nameof(Save), prefix: _logPrefix);
             throw;
         }
     }
@@ -227,7 +226,7 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            _log.LogOperationError(ex, nameof(SaveOrRemoveCompanionFiles));
+            _log.LogOperationError(ex, nameof(SaveOrRemoveCompanionFiles), prefix: _logPrefix);
             throw;
         }
     }
@@ -255,12 +254,12 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
                 }
 
                 File.Delete(path);
-                _log.LogCompanionFileRemoved(Path.GetFileName(path));
+                _log.LogCompanionFileRemoved(Path.GetFileName(path), prefix: _logPrefix);
                 removed = true;
             }
             catch (Exception ex) when (EsErrors.IsRecoverable(ex))
             {
-                _log.LogOperationError(ex, nameof(TryRemoveCompanionFiles));
+                _log.LogOperationError(ex, nameof(TryRemoveCompanionFiles), prefix: _logPrefix);
                 throw;
             }
         }
@@ -277,6 +276,6 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
         }
 
         _createdLogged = true;
-        _log.LogFacadeCreated(Presenter.LineHeightFactor);
+        _log.LogFacadeCreated(Presenter.LineHeightFactor, prefix: _logPrefix);
     }
 }

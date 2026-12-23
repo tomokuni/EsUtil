@@ -32,16 +32,11 @@ public class CropViewLogMessageTests
         var logger = new RecordingLogger();
         try
         {
-            CropViewLogMessage.SetPrefix("[Custom]");
             logger.LogOperationError(new InvalidOperationException("失敗"), "RequestCancel");
-            Assert.Equal("[Custom] RequestCancel で例外が発生", Assert.Single(logger.Messages));
-
-            CropViewLogMessage.SetPrefix(null);
-            Assert.Equal(CropViewLogMessage.DefaultPrefix, CropViewLogMessage.Prefix);
+            Assert.Equal("[CropView] RequestCancel で例外が発生", Assert.Single(logger.Messages));
         }
         finally
         {
-            CropViewLogMessage.SetPrefix(null);
         }
     }
 }

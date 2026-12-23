@@ -146,7 +146,7 @@ public sealed partial class LoupePresenter
         set
         {
             field = value;
-            LoupeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? LoupeLogMessage.DefaultPrefix : value;
+            _core.LogPrefix = value;
         }
     }
 
@@ -165,7 +165,7 @@ public sealed partial class LoupePresenter
         {
             if (ChangeTracking.SetIfChanged(ref _appearance, value, out var previous))
             {
-                Logger.LogAppearanceChanged(previous, value);
+                Logger.LogAppearanceChanged(previous, value, prefix: LogPrefix);
             }
         }
     }
@@ -180,7 +180,7 @@ public sealed partial class LoupePresenter
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: LogPrefix);
             throw;
         }
     }
@@ -241,7 +241,7 @@ public sealed partial class LoupePresenter
         }
 
         _createdLogged = true;
-        _core.Logger.LogPresenterCreated(Appearance);
+        _core.Logger.LogPresenterCreated(Appearance, prefix: LogPrefix);
     }
 
     /// <summary>描く層だけを描画順に並べる。</summary>

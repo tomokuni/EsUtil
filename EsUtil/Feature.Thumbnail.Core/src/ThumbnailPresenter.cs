@@ -110,7 +110,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
                 previous = _options;
                 _options = next;
             }
-            _log.LogOptionsChanged(previous, next);
+            _log.LogOptionsChanged(previous, next, prefix: _logPrefix);
         }
     }
 
@@ -137,7 +137,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
                 previous = _appearance;
                 _appearance = next;
             }
-            _log.LogAppearanceChanged(previous, next);
+            _log.LogAppearanceChanged(previous, next, prefix: _logPrefix);
         }
     }
 
@@ -154,7 +154,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
         {
             _log = value ?? NullLogger.Instance;
             LogPresenterCreatedOnce();
-            _log.LogLoggerAttached();
+            _log.LogLoggerAttached(prefix: _logPrefix);
         }
     }
 
@@ -167,7 +167,6 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
         set
         {
             _logPrefix = value;
-            ThumbnailLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? ThumbnailLogMessage.DefaultPrefix : value;
         }
     }
 
@@ -180,7 +179,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
         }
 
         _createdLogged = true;
-        _log.LogPresenterCreated(Options, Appearance);
+        _log.LogPresenterCreated(Options, Appearance, prefix: _logPrefix);
     }
 
     /// <summary>一覧の配置を解決する。</summary>

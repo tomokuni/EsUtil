@@ -13,8 +13,6 @@ using EsUtil.Ui.MewUI.ZoomView;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using AreaSelectorControl = EsUtil.Ui.MewUI.AreaSelector.AreaSelectorControl;
-using CoreLogMessage = EsUtil.Feature.CropView.Logging.CropViewLogMessage;
-using UiLogMessage = EsUtil.Ui.MewUI.CropView.Logging.CropViewLogMessage;
 
 namespace EsUtil.Ui.MewUI.CropView;
 
@@ -418,8 +416,6 @@ public sealed class CropViewControl : Panel
         set
         {
             _logPrefix = value;
-            CoreLogMessage.SetPrefix(value);
-            UiLogMessage.SetPrefix(value);
             _session.LogPrefix = value;
             _areaSelector.LogPrefix = value;
             _zoomView.LogPrefix = value;

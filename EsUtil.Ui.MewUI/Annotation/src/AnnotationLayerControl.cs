@@ -255,7 +255,11 @@ public sealed partial class AnnotationLayerControl : Panel
     public string? LogPrefix
     {
         get => _core.LogPrefix;
-        set => _core.LogPrefix = value;
+        set
+        {
+            _core.LogPrefix = value;
+            _session.LogPrefix = value;
+        }
     }
     /// <summary>行間の倍率を取得または設定する。</summary>
     public double LineHeightFactor
@@ -660,7 +664,7 @@ public sealed partial class AnnotationLayerControl : Panel
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(RenderComposedImage));
+            Logger.LogOperationError(ex, nameof(RenderComposedImage), prefix: _core.LogPrefix);
             throw;
         }
     }

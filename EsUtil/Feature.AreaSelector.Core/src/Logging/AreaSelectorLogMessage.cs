@@ -13,19 +13,14 @@ internal static partial class AreaSelectorLogMessage
     /// <summary>接頭辞の既定値（ホストが設定しない場合に使う）。</summary>
     internal const string DefaultPrefix = "[AreaSelector]";
 
-    /// <summary>適用する接頭辞（ホストが <c>LogPrefix</c> で設定する）。</summary>
-    internal static string Prefix { get; set; } = DefaultPrefix;
+    private static string ResolvePrefix(string? prefix)
+        => string.IsNullOrWhiteSpace(prefix) ? DefaultPrefix : prefix;
 
-    /// <summary>接頭辞を設定する（null または空白の場合は既定値へ戻す）。</summary>
-    /// <param name="value">設定する接頭辞。</param>
-    /// <remarks>空白の扱いを単一所有する（UI ごとに同じ三項演算を書くと規則がずれる）。</remarks>
-    internal static void SetPrefix(string? value)
-        => Prefix = string.IsNullOrWhiteSpace(value) ? DefaultPrefix : value;
 
     /// <summary>動作モードの変更を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[AreaSelector] Mode: {Mode:l}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="mode">変更後の動作モード。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} Mode: {Mode:l}")]
     private static partial void LogModeChangedCore(this ILogger logger, string prefix, string mode);
@@ -33,6 +28,7 @@ internal static partial class AreaSelectorLogMessage
     /// <summary>動作モードの変更を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="mode">変更後の動作モード。</param>
-    internal static void LogModeChanged(this ILogger logger, string mode)
-        => logger.LogModeChangedCore(Prefix, mode);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogModeChanged(this ILogger logger, string mode, string? prefix = null)
+        => logger.LogModeChangedCore(ResolvePrefix(prefix), mode);
 }

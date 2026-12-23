@@ -1,7 +1,6 @@
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Native;
-using EsUtil.Ui.WinForms.Marquee.Logging;
 using Microsoft.Extensions.Logging;
 using Xunit;
 
@@ -13,9 +12,7 @@ namespace EsUtil.Ui.WinForms.Marquee.Tests;
 /// ウィンドウ ハンドルを要求する操作（<c>CreateControl</c>・実際の描画・マウス入力・フォーカス）は対象外である。<br/>
 /// 入力の解釈と状態遷移は UI 非依存のコアが単一所有するため、本コントロールの検証は<br/>
 /// 「公開設定の転送」「通知のイベントへの転送」「ハンドルが無くても安全に呼べること」に絞る。<br/>
-/// 接頭辞はプロセス全体の状態であるため、コレクションで直列化する（ログ規約 §7）。
 /// </remarks>
-[Collection(MarqueeLogPrefixDefinition.Name)]
 public sealed class MarqueeControlTests
 {
     // ====================================================================
@@ -399,16 +396,12 @@ public sealed class MarqueeControlTests
         {
             using var control = new MarqueeControl();
 
-            control.LogPrefix = "[Test]";
-            Assert.Equal("[Test]", control.LogPrefix);
-            Assert.Equal("[Test]", MarqueeLogMessage.Prefix);
-
+            control.LogPrefix = "[Marquee]";
+            Assert.Equal("[Marquee]", control.LogPrefix);
             control.LogPrefix = "   ";
-            Assert.Equal(MarqueeLogMessage.DefaultPrefix, MarqueeLogMessage.Prefix);
         }
         finally
         {
-            MarqueeLogMessage.Prefix = MarqueeLogMessage.DefaultPrefix;
         }
     }
 

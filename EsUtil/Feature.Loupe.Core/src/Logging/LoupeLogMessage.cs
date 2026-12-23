@@ -31,14 +31,15 @@ internal static partial class LoupeLogMessage
     /// <summary>接頭辞の既定値（ホストが設定しない場合に使う）。</summary>
     internal const string DefaultPrefix = "[Loupe]";
 
-    /// <summary>適用する接頭辞（ホストが <c>LogPrefix</c> で設定する）。</summary>
-    internal static string Prefix { get; set; } = DefaultPrefix;
+    private static string ResolvePrefix(string? prefix)
+        => string.IsNullOrWhiteSpace(prefix) ? DefaultPrefix : prefix;
+
 
     /// <summary>公開ファサードの操作で例外が発生したことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Error<br/>出力書式: <c>[Loupe] {Operation:l} で例外が発生</c>（例外スタックトレース付き）</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="exception">発生した例外。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="operation">操作名（<c>nameof(操作)</c>）。</param>
     [LoggerMessage(LogLevel.Error, "{Prefix:l} {Operation:l} で例外が発生")]
     private static partial void LogOperationErrorCore(this ILogger logger, string prefix, Exception exception, string operation);
@@ -48,8 +49,9 @@ internal static partial class LoupeLogMessage
     /// <param name="exception">発生した例外。</param>
     /// <param name="operation">操作名（<c>nameof(操作)</c>）。</param>
     /// <remarks>公開ファサードが例外を集約して記録し、上位へ伝搬するために使う（[`例外処理規約.md`] §4）。</remarks>
-    internal static void LogOperationError(this ILogger logger, Exception exception, string operation)
-        => logger.LogOperationErrorCore(Prefix, exception, operation);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogOperationError(this ILogger logger, Exception exception, string operation, string? prefix = null)
+        => logger.LogOperationErrorCore(ResolvePrefix(prefix), exception, operation);
 
     /// <summary>ファサードの生成（生成時の設定）を記録する。</summary>
     /// <remarks>
@@ -60,7 +62,7 @@ internal static partial class LoupeLogMessage
     /// どちらの経路でも生成時の設定を 1 度だけ記録し、どの設定で生成されたファサードからのログかを追えるようにする）。
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="requestedSize">生成時の要求サイズ（DIP）。</param>
     /// <param name="zoomLevel">生成時の拡大率。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} ファサードを作成しました: RequestedSize={RequestedSize}, ZoomLevel={ZoomLevel}")]
@@ -70,8 +72,9 @@ internal static partial class LoupeLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="requestedSize">生成時の要求サイズ（DIP）。</param>
     /// <param name="zoomLevel">生成時の拡大率。</param>
-    internal static void LogFacadeCreated(this ILogger logger, int requestedSize, int zoomLevel)
-        => logger.LogFacadeCreatedCore(Prefix, requestedSize, zoomLevel);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogFacadeCreated(this ILogger logger, int requestedSize, int zoomLevel, string? prefix = null)
+        => logger.LogFacadeCreatedCore(ResolvePrefix(prefix), requestedSize, zoomLevel);
 
     /// <summary>提示層の生成を記録する（生成メソッド）。</summary>
     /// <remarks>
@@ -80,7 +83,7 @@ internal static partial class LoupeLogMessage
     /// 撮影のたびに作られるため Debug で記録する（規則の所有者は <c>.github/ログ規約.md</c> §2・§6）。
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="borderThickness">枠線の太さ（整形済み）。</param>
     /// <param name="showCrosshair">十字線を描くかどうか。</param>
     /// <param name="showBorder">枠線を描くかどうか。</param>
@@ -99,7 +102,8 @@ internal static partial class LoupeLogMessage
     /// <summary>提示層の生成を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="appearance">生成時の外観。</param>
-    internal static void LogPresenterCreated(this ILogger logger, LoupeAppearance appearance)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogPresenterCreated(this ILogger logger, LoupeAppearance appearance, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
@@ -107,7 +111,7 @@ internal static partial class LoupeLogMessage
         }
 
         logger.LogPresenterCreatedCore(
-            Prefix,
+            ResolvePrefix(prefix),
             NumberText.Format(appearance.BorderThickness),
             appearance.ShowCrosshair,
             appearance.ShowBorder,
@@ -120,7 +124,7 @@ internal static partial class LoupeLogMessage
     /// ログの出力を開始した契機を残す（以降の設定変更のログがどの時点から有効かを追えるようにする）。
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="attachedPrefix">接続時点の接頭辞（整形済み）。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} ロガーを接続しました: 接頭辞={AttachedPrefix:l}")]
     private static partial void LogLoggerAttachedCore(
@@ -128,13 +132,14 @@ internal static partial class LoupeLogMessage
 
     /// <summary>出力先（ロガー）の設定を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    internal static void LogLoggerAttached(this ILogger logger)
-        => logger.LogLoggerAttachedCore(Prefix, Prefix);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogLoggerAttached(this ILogger logger, string? prefix = null)
+        => logger.LogLoggerAttachedCore(ResolvePrefix(prefix), ResolvePrefix(prefix));
 
     /// <summary>設定値変更のログ（変更前後）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[Loupe] 設定: {Name:l} {OldValue:l} → {NewValue:l}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="name">設定名。</param>
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
@@ -146,18 +151,19 @@ internal static partial class LoupeLogMessage
     /// <param name="name">設定名。</param>
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
-    internal static void LogSettingChanged(this ILogger logger, string name, string oldValue, string newValue)
-        => logger.LogSettingChangedCore(Prefix, name, oldValue, newValue);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogSettingChanged(this ILogger logger, string name, string oldValue, string newValue, string? prefix = null)
+        => logger.LogSettingChangedCore(ResolvePrefix(prefix), name, oldValue, newValue);
 
     /// <summary>頻度の高い設定値変更のログ（変更前後。 最も低いレベルで出力する）。</summary>
     /// <remarks>
-    /// LogLevel: Trace（書式は <see cref="LogSettingChanged(ILogger, string, string, string)"/> と同一）<br/>
+    /// LogLevel: Trace（書式は LogSettingChanged と同一）<br/>
     /// マウス移動ごとに変わる値（拡大中心）が使う（既定の出力では溢れさせない）。
     /// LogLevel: Trace<br/>
     /// 出力書式: <c>[Loupe] 設定: {Name:l} {OldValue:l} → {NewValue:l}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="name">設定名。</param>
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
@@ -169,12 +175,13 @@ internal static partial class LoupeLogMessage
     /// <param name="name">設定名。</param>
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
-    internal static void LogSettingChangedTrace(this ILogger logger, string name, string oldValue, string newValue)
-        => logger.LogSettingChangedTraceCore(Prefix, name, oldValue, newValue);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogSettingChangedTrace(this ILogger logger, string name, string oldValue, string newValue, string? prefix = null)
+        => logger.LogSettingChangedTraceCore(ResolvePrefix(prefix), name, oldValue, newValue);
 
     /// <summary>整数設定値の変更ログ（同値の再設定では出力しない）。</summary>
     /// <remarks>
-    /// <see cref="LogSettingChanged(ILogger, string, string, string)"/> と同じ書式で出力する。<br/>
+    /// LogSettingChanged と同じ書式で出力する。<br/>
     /// 「変化したときだけ出力する」判断と数値の文字列化は <see cref="LogSettingChangedIfChanged"/> が単一所有する<br/>
     /// （外観設定の再適用でログが溢れるのを防ぐ規則）。
     /// </remarks>
@@ -182,35 +189,38 @@ internal static partial class LoupeLogMessage
     /// <param name="name">設定名。</param>
     /// <param name="oldValue">変更前の値。</param>
     /// <param name="newValue">変更後の値。</param>
-    internal static void LogSettingChanged(this ILogger logger, string name, int oldValue, int newValue)
-        => logger.LogSettingChangedIfChanged(name, oldValue, newValue);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogSettingChanged(this ILogger logger, string name, int oldValue, int newValue, string? prefix = null)
+        => logger.LogSettingChangedIfChanged(name, oldValue, newValue, prefix);
 
     /// <summary>実数設定値の変更ログ（同値の再設定では出力しない）。</summary>
-    /// <remarks><see cref="LogSettingChanged(ILogger, string, int, int)"/> の実数版（書式・規則とも同一）。</remarks>
+    /// <remarks>LogSettingChanged の実数版（書式・規則とも同一）。</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="name">設定名。</param>
     /// <param name="oldValue">変更前の値。</param>
     /// <param name="newValue">変更後の値。</param>
-    internal static void LogSettingChanged(this ILogger logger, string name, double oldValue, double newValue)
-        => logger.LogSettingChangedIfChanged(name, oldValue, newValue);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogSettingChanged(this ILogger logger, string name, double oldValue, double newValue, string? prefix = null)
+        => logger.LogSettingChangedIfChanged(name, oldValue, newValue, prefix);
 
     /// <summary>真偽設定値の変更ログ（同値の再設定では出力しない）。</summary>
     /// <remarks>
-    /// <see cref="LogSettingChanged(ILogger, string, int, int)"/> の真偽版。<br/>
+    /// LogSettingChanged の真偽版。<br/>
     /// <c>bool</c> は <see cref="IFormattable"/> を実装しないため本体の汎用版へは委譲できない（書式は型の標準表記）。
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="name">設定名。</param>
     /// <param name="oldValue">変更前の値。</param>
     /// <param name="newValue">変更後の値。</param>
-    internal static void LogSettingChanged(this ILogger logger, string name, bool oldValue, bool newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogSettingChanged(this ILogger logger, string name, bool oldValue, bool newValue, string? prefix = null)
     {
         if (oldValue == newValue || !logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogSettingChanged(name, oldValue.ToString(), newValue.ToString());
+        logger.LogSettingChanged(name, oldValue.ToString(), newValue.ToString(), prefix: prefix);
     }
 
     /// <summary>色設定値の変更ログ（同値の再設定では出力しない）。</summary>
@@ -222,14 +232,15 @@ internal static partial class LoupeLogMessage
     /// 同値の判定は成分（<see cref="DrawingColor.ToArgb"/>）で行う。 色の <c>==</c> は生成経路（名前付き色か<br/>
     /// ARGB 生成か）の違いでも不一致になるため、同じ色に「変更なし」のログが出てしまうのを防ぐ。
     /// </remarks>
-    internal static void LogSettingChanged(this ILogger logger, string name, DrawingColor oldValue, DrawingColor newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogSettingChanged(this ILogger logger, string name, DrawingColor oldValue, DrawingColor newValue, string? prefix = null)
     {
         if (oldValue.ToArgb() == newValue.ToArgb() || !logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogSettingChanged(name, oldValue.ToHexText(), newValue.ToHexText());
+        logger.LogSettingChanged(name, oldValue.ToHexText(), newValue.ToHexText(), prefix: prefix);
     }
 
     /// <summary>外観（<see cref="LoupeAppearance"/>）の変更ログ（変化した項目だけを出力する）。</summary>
@@ -242,22 +253,23 @@ internal static partial class LoupeLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="oldValue">変更前の外観。</param>
     /// <param name="newValue">変更後の外観。</param>
-    internal static void LogAppearanceChanged(this ILogger logger, LoupeAppearance oldValue, LoupeAppearance newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogAppearanceChanged(this ILogger logger, LoupeAppearance oldValue, LoupeAppearance newValue, string? prefix = null)
     {
-        logger.LogSettingChanged(nameof(LoupeAppearance.PasteboardColor), oldValue.PasteboardColor, newValue.PasteboardColor);
-        logger.LogSettingChanged(nameof(LoupeAppearance.BorderColor), oldValue.BorderColor, newValue.BorderColor);
-        logger.LogSettingChanged(nameof(LoupeAppearance.CrossColor), oldValue.CrossColor, newValue.CrossColor);
-        logger.LogSettingChanged(nameof(LoupeAppearance.CoordLabelColor), oldValue.CoordLabelColor, newValue.CoordLabelColor);
+        logger.LogSettingChanged(nameof(LoupeAppearance.PasteboardColor), oldValue.PasteboardColor, newValue.PasteboardColor, prefix: prefix);
+        logger.LogSettingChanged(nameof(LoupeAppearance.BorderColor), oldValue.BorderColor, newValue.BorderColor, prefix: prefix);
+        logger.LogSettingChanged(nameof(LoupeAppearance.CrossColor), oldValue.CrossColor, newValue.CrossColor, prefix: prefix);
+        logger.LogSettingChanged(nameof(LoupeAppearance.CoordLabelColor), oldValue.CoordLabelColor, newValue.CoordLabelColor, prefix: prefix);
         logger.LogSettingChanged(
-            nameof(LoupeAppearance.CoordLabelBackgroundColor), oldValue.CoordLabelBackgroundColor, newValue.CoordLabelBackgroundColor);
-        logger.LogSettingChanged(nameof(LoupeAppearance.CoordLabelFontSize), oldValue.CoordLabelFontSize, newValue.CoordLabelFontSize);
+            nameof(LoupeAppearance.CoordLabelBackgroundColor), oldValue.CoordLabelBackgroundColor, newValue.CoordLabelBackgroundColor, prefix: prefix);
+        logger.LogSettingChanged(nameof(LoupeAppearance.CoordLabelFontSize), oldValue.CoordLabelFontSize, newValue.CoordLabelFontSize, prefix: prefix);
         logger.LogSettingChanged(
-            nameof(LoupeAppearance.CoordLabelCornerRadius), oldValue.CoordLabelCornerRadius, newValue.CoordLabelCornerRadius);
-        logger.LogSettingChanged(nameof(LoupeAppearance.CoordLabelOffset), oldValue.CoordLabelOffset, newValue.CoordLabelOffset);
-        logger.LogSettingChanged(nameof(LoupeAppearance.ShowCrosshair), oldValue.ShowCrosshair, newValue.ShowCrosshair);
-        logger.LogSettingChanged(nameof(LoupeAppearance.ShowBorder), oldValue.ShowBorder, newValue.ShowBorder);
-        logger.LogSettingChanged(nameof(LoupeAppearance.BorderThickness), oldValue.BorderThickness, newValue.BorderThickness);
-        logger.LogSettingChanged(nameof(LoupeAppearance.ShowCoordLabel), oldValue.ShowCoordLabel, newValue.ShowCoordLabel);
+            nameof(LoupeAppearance.CoordLabelCornerRadius), oldValue.CoordLabelCornerRadius, newValue.CoordLabelCornerRadius, prefix: prefix);
+        logger.LogSettingChanged(nameof(LoupeAppearance.CoordLabelOffset), oldValue.CoordLabelOffset, newValue.CoordLabelOffset, prefix: prefix);
+        logger.LogSettingChanged(nameof(LoupeAppearance.ShowCrosshair), oldValue.ShowCrosshair, newValue.ShowCrosshair, prefix: prefix);
+        logger.LogSettingChanged(nameof(LoupeAppearance.ShowBorder), oldValue.ShowBorder, newValue.ShowBorder, prefix: prefix);
+        logger.LogSettingChanged(nameof(LoupeAppearance.BorderThickness), oldValue.BorderThickness, newValue.BorderThickness, prefix: prefix);
+        logger.LogSettingChanged(nameof(LoupeAppearance.ShowCoordLabel), oldValue.ShowCoordLabel, newValue.ShowCoordLabel, prefix: prefix);
     }
     /// <summary>数値設定値の変更ログ（同値の再設定では出力しない）の本体。</summary>
     /// <typeparam name="T">数値の型（整数・実数）。</typeparam>
@@ -269,7 +281,8 @@ internal static partial class LoupeLogMessage
     /// 「同値なら出力しない」判定と、カルチャに依存しない数値の文字列化を単一所有する<br/>
     /// （整数版・実数版が同じ規則を別々に持つと、片方だけ非カルチャ非依存のまま残る）。
     /// </remarks>
-    private static void LogSettingChangedIfChanged<T>(this ILogger logger, string name, T oldValue, T newValue)
+    /// <param name="prefix">ログの接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    private static void LogSettingChangedIfChanged<T>(this ILogger logger, string name, T oldValue, T newValue, string? prefix)
         where T : struct, IEquatable<T>, IFormattable
     {
         if (oldValue.Equals(newValue) || !logger.IsEnabled(LogLevel.Information))
@@ -280,7 +293,8 @@ internal static partial class LoupeLogMessage
         logger.LogSettingChanged(
             name,
             NumberText.Format(oldValue),
-            NumberText.Format(newValue));
+            NumberText.Format(newValue),
+            prefix: prefix);
     }
 
     /// <summary>拡大中心（対象座標）の変更ログ（同値の再設定では出力しない）。</summary>
@@ -293,14 +307,15 @@ internal static partial class LoupeLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="oldValue">変更前の拡大中心（未設定は null）。</param>
     /// <param name="newValue">変更後の拡大中心（未設定は null）。</param>
-    internal static void LogCenterPointChanged(this ILogger logger, EsPoint? oldValue, EsPoint? newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogCenterPointChanged(this ILogger logger, EsPoint? oldValue, EsPoint? newValue, string? prefix = null)
     {
         if (oldValue == newValue || !logger.IsEnabled(LogLevel.Trace))
         {
             return;
         }
 
-        logger.LogSettingChangedTrace("CenterPoint", FormatPoint(oldValue), FormatPoint(newValue));
+        logger.LogSettingChangedTrace("CenterPoint", FormatPoint(oldValue), FormatPoint(newValue), prefix: prefix);
     }
 
     /// <summary>座標変換ポートの設定変更を記録する（同値の再設定では出力しない）。</summary>
@@ -311,20 +326,21 @@ internal static partial class LoupeLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="oldValue">変更前の座標変換ポート（未設定は null）。</param>
     /// <param name="newValue">変更後の座標変換ポート（未設定は null）。</param>
-    internal static void LogCoordTransformChanged(this ILogger logger, ICoordTransform? oldValue, ICoordTransform? newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogCoordTransformChanged(this ILogger logger, ICoordTransform? oldValue, ICoordTransform? newValue, string? prefix = null)
     {
         if (ReferenceEquals(oldValue, newValue) || !logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogCoordTransformChangedCore(Prefix, FormatPort(oldValue), FormatPort(newValue));
+        logger.LogCoordTransformChangedCore(ResolvePrefix(prefix), FormatPort(oldValue), FormatPort(newValue));
     }
 
     /// <summary>座標変換ポートの変更を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Loupe] 設定: CoordTransform {OldValue} → {NewValue}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="oldValue">変更前のポート。</param>
     /// <param name="newValue">変更後のポート。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} 設定: CoordTransform {OldValue:l} → {NewValue:l}")]
@@ -341,10 +357,11 @@ internal static partial class LoupeLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="oldValue">変更前の設定。</param>
     /// <param name="newValue">変更後の設定。</param>
-    internal static void LogOptionsChanged(this ILogger logger, LoupeOptions oldValue, LoupeOptions newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogOptionsChanged(this ILogger logger, LoupeOptions oldValue, LoupeOptions newValue, string? prefix = null)
     {
-        logger.LogSettingChanged(nameof(LoupeOptions.RequestedSize), oldValue.RequestedSize, newValue.RequestedSize);
-        logger.LogSettingChanged(nameof(LoupeOptions.ZoomLevel), oldValue.ZoomLevel, newValue.ZoomLevel);
+        logger.LogSettingChanged(nameof(LoupeOptions.RequestedSize), oldValue.RequestedSize, newValue.RequestedSize, prefix: prefix);
+        logger.LogSettingChanged(nameof(LoupeOptions.ZoomLevel), oldValue.ZoomLevel, newValue.ZoomLevel, prefix: prefix);
     }
 
     /// <summary>拡大中心（対象座標）を文字列化する。</summary>

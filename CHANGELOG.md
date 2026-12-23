@@ -36,6 +36,7 @@
 
 ### 修正
 
+- **ログの接頭辞が複数インスタンス間で競合しないようにしました**。 各コントロール・ファサード・提示層が接頭辞をインスタンスで保持し、ログ定義へ引数として渡します。 `AreaSelectorControl` は内包する `Marquee` / `Loupe`へ接頭辞を伝播し、`CropViewControl`経由でも子コントロールへ一貫して届きます。
 - **領域選択の複合コントロール（`AreaSelectorControl`）を `Highlight` モードへ切り替えると既存の選択矩形が残る不具合を修正しました**（4 つの UI 版）。 モード切替時と `SetSelection` 呼び出し時に、選択矩形を使うモードかどうかをコアの状態へ委ねて判定し、ハイライト表示で選択矩形やルーペを有効にしません。
 - **ログの出力内容と整形を揃えました**。 数値は `NumberText` / 各ログ定義の整形関数を通し、Loupe のジオメトリ（`表示=…x…` / `倍率=…`）と文字認識の認識用画像の倍率（`倍率=…`）を自然な表記にしました。 ColumnPacking の生成・レイアウトのログも同じ整形関数を通し、レベルが無効なときは整形しません。 Marquee の文字列プレースホルダーには他のログ定義と同じリテラル指定（`:l`）を付けました。 画像の寸法をログ用に整形する処理は `EsReadOnlyBitmap.ToSizeText` へ統一し（Loupe の AvaloniaUI 版と Thumbnail の 4 UI の重複した整形を削除）、注釈のファイル名（読み込み・保存・削除）は `LogText.ToPreview` で先頭 100 文字へ切り詰めるようにしました。 文字認識の結果の保存・読み込み成功は注釈と同じ `Information` で記録し、読み込み成功のログを追加しました。
 - **リリース後にログレベルを上げて障害を確認できるよう、失敗の記録を補いました**。 文字認識で利用できるエンジンが 1 つも無い場合も、利用できない理由を Warning（`文字認識の言語がありません: 理由=…`）に含めるようにしました。 エンジンごとの `エンジンを利用できません`（Warning）はログのレベルで出力されなかった場合に記録済みとせず、後からレベルを上げたときに理由が出力されるようにしました。 StyledText と注釈の本文でコピー・切り取りがクリップボードへ書き込めなかった場合は、文字認識と同じ書式で Warning（`選択文字をコピーできませんでした: 理由=…`）に記録するようにしました。
@@ -232,7 +233,7 @@
 - **ロガーを保持するプロパティの名前を `Log` から `Logger` へ統一しました**（すべてのファサードと UI コントロール。 例: `MarqueeCore.Logger` / `LoupeControl.Logger`）。 `Log` は「記録そのもの」を表す名詞であり、書き込む主体（`ILogger`）を表さないためです。 接頭辞は従来どおり `LogPrefix` です。
 - **選択の解除を `ClearSelection()` に統一しました**（`MarqueeCore` / `MarqueePresenter` / 4 つの UI 版の `MarqueeControl`。 旧 `ResetSelection()`）。 「選んでいない状態にする」操作は .NET の `Clear` の語彙に合わせます。 通知やイベントの名前は変わりません。
 - **文字認識の結果の読み込みを `Try` パターンにしました**（`TextRecognitionCore.TryLoadForImage(imagePath, out document)`。 旧: `null` を返す）。 成否を `bool` で返し、結果を出力引数で受け取ります（.NET の `TryParse` と同じ形）。
-- **`TextRecognitionCore` へ `Logger` と `LogPrefix` を追加しました**（他のファサードと同じく、生成後にも出力先と接頭辞を設定できます）。 `LogPrefix` は `static` ではなくインスタンスのプロパティになりました。
+- **`TextRecognitionCore` へ `Logger` と `LogPrefix` を追加しました**（他のファサードと同じく、生成後にも出力先と接頭辞を設定できます）。 `LogPrefix` はインスタンスごとのプロパティで、ログ定義へ引数として渡します。
 - **`MarqueeControl.ClientToPixelScaling` を削除しました**（MewUI / WinUI 3 / WinForms。 WinForms は内部の実装詳細へ降格）。 Marquee の描画計画は DIP で完結し（`MarqueeDrawPlan` の矩形はすべて DIP）、入力も 3 UI は DIP、WinForms だけが物理ピクセルのため自前で換算します。 **値を使わないまま公開していた**ため、4 つの UI の公開面を `ClientToSourceScaling` / `DisplayScaleScaling` に揃えました。 **`LoupeControl.ClientToPixelScaling` は残します**（拡大画像を物理ピクセル解像度で切り出すために 4 つの UI すべてで必要です）。
 - **文字認識のファサードを 2 つに戻しました**（他機能と同じ形）。
   - `TextRecognitionCore` … 認識・保存・読み込み・書式

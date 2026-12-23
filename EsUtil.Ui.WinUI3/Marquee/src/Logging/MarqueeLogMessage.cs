@@ -15,14 +15,15 @@ internal static partial class MarqueeLogMessage
     /// <summary>接頭辞の既定値（ホストが設定しない場合に使う）。</summary>
     internal const string DefaultPrefix = "[Marquee]";
 
-    /// <summary>適用する接頭辞（ホストが <c>LogPrefix</c> で設定する）。</summary>
-    internal static string Prefix { get; set; } = DefaultPrefix;
+    private static string ResolvePrefix(string? prefix)
+        => string.IsNullOrWhiteSpace(prefix) ? DefaultPrefix : prefix;
+
 
     /// <summary>公開ファサードの操作で例外が発生したことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Error<br/>出力書式: <c>[Marquee] {Operation:l} で例外が発生</c>（例外スタックトレース付き）</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="exception">発生した例外。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="operation">操作名（<c>nameof(操作)</c>）。</param>
     [LoggerMessage(LogLevel.Error, "{Prefix:l} {Operation:l} で例外が発生")]
     private static partial void LogOperationErrorCore(this ILogger logger, string prefix, Exception exception, string operation);
@@ -32,13 +33,14 @@ internal static partial class MarqueeLogMessage
     /// <param name="exception">発生した例外。</param>
     /// <param name="operation">操作名（<c>nameof(操作)</c>）。</param>
     /// <remarks>公開ファサードが例外を集約して記録し、上位へ伝搬するために使う（[`例外処理規約.md`] §4）。</remarks>
-    internal static void LogOperationError(this ILogger logger, Exception exception, string operation)
-        => logger.LogOperationErrorCore(Prefix, exception, operation);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogOperationError(this ILogger logger, Exception exception, string operation, string? prefix = null)
+        => logger.LogOperationErrorCore(ResolvePrefix(prefix), exception, operation);
 
     /// <summary>マーキーの描画の更新で例外が発生したことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Marquee] 描画の更新で例外が発生</c>（例外スタックトレース付き）</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="exception">発生した例外。</param>
     [LoggerMessage(LogLevel.Warning, "{Prefix:l} 描画の更新で例外が発生")]
     private static partial void LogUpdateErrorCore(this ILogger logger, string prefix, Exception exception);
@@ -47,13 +49,14 @@ internal static partial class MarqueeLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="exception">発生した例外。</param>
     /// <remarks>描画の例外はアプリを落とさず記録し、そのフレームの描画を打ち切る（描画を実行する UI 層が記録する）。</remarks>
-    internal static void LogUpdateError(this ILogger logger, Exception exception)
-        => logger.LogUpdateErrorCore(Prefix, exception);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogUpdateError(this ILogger logger, Exception exception, string? prefix = null)
+        => logger.LogUpdateErrorCore(ResolvePrefix(prefix), exception);
 
     /// <summary>文字の実寸をテキストエンジンで測れず、近似値へ切り替えたことを記録する（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Prefix] 文字の実寸を測れませんでした: 文字数=… 近似値を使います</c>（例外スタックトレース付き）</remarks>
+    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Marquee] 文字の実寸を測れませんでした: 文字数=… 近似値を使います</c>（例外スタックトレース付き）</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="exception">発生した例外。</param>
     /// <param name="length">測ろうとした文字数。</param>
     [LoggerMessage(LogLevel.Warning, "{Prefix:l} 文字の実寸を測れませんでした: 文字数={Length} 近似値を使います")]
@@ -64,6 +67,7 @@ internal static partial class MarqueeLogMessage
     /// <param name="exception">発生した例外。</param>
     /// <param name="length">測ろうとした文字数。</param>
     /// <remarks>近似への切り替えは最初の 1 回だけ通知される（呼び出し側は通知されたときだけ記録する）。</remarks>
-    internal static void LogMeasureFallback(this ILogger logger, Exception exception, int length)
-        => logger.LogMeasureFallbackCore(Prefix, exception, length);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogMeasureFallback(this ILogger logger, Exception exception, int length, string? prefix = null)
+        => logger.LogMeasureFallbackCore(ResolvePrefix(prefix), exception, length);
 }

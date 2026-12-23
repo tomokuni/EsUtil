@@ -14,8 +14,9 @@ internal static partial class TextRecognitionLogMessage
     /// <summary>接頭辞の既定値（ホストが設定しない場合に使う）。</summary>
     internal const string DefaultPrefix = "[TextRecognition]";
 
-    /// <summary>適用する接頭辞（ホストが <c>LogPrefix</c> で設定する。 コアのログ定義と同じ値を使う）。</summary>
-    internal static string Prefix { get; set; } = DefaultPrefix;
+    private static string ResolvePrefix(string? prefix)
+        => string.IsNullOrWhiteSpace(prefix) ? DefaultPrefix : prefix;
+
 
     /// <summary>クリップボードを利用できない理由（例外を伴わないコピー失敗）。</summary>
     internal const string ClipboardUnavailableReason = "クリップボードを利用できません";
@@ -26,7 +27,7 @@ internal static partial class TextRecognitionLogMessage
     /// <summary>選択文字のコピーで例外が発生したことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Warning<br/>出力書式: <c>[TextRecognition] 選択文字をコピーできませんでした</c>（例外スタックトレース付き）</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="exception">発生した例外。</param>
     [LoggerMessage(LogLevel.Warning, "{Prefix:l} 選択文字をコピーできませんでした")]
     private static partial void LogCopyFailedCore(this ILogger logger, string prefix, Exception exception);
@@ -34,13 +35,14 @@ internal static partial class TextRecognitionLogMessage
     /// <summary>選択文字のコピーで例外が発生したことを記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="exception">発生した例外。</param>
-    internal static void LogCopyFailed(this ILogger logger, Exception exception)
-        => logger.LogCopyFailedCore(Prefix, exception);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogCopyFailed(this ILogger logger, Exception exception, string? prefix = null)
+        => logger.LogCopyFailedCore(ResolvePrefix(prefix), exception);
 
     /// <summary>選択文字のコピーがクリップボードに受け付けられなかったことを記録する（生成メソッド。 例外を伴わない失敗）。</summary>
     /// <remarks>LogLevel: Warning<br/>出力書式: <c>[TextRecognition] 選択文字をコピーできませんでした: 理由=…</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="reason">コピーできなかった理由。</param>
     [LoggerMessage(LogLevel.Warning, "{Prefix:l} 選択文字をコピーできませんでした: 理由={Reason:l}")]
     private static partial void LogCopyRejectedCore(this ILogger logger, string prefix, string reason);
@@ -48,6 +50,7 @@ internal static partial class TextRecognitionLogMessage
     /// <summary>選択文字のコピーがクリップボードに受け付けられなかったことを記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="reason">コピーできなかった理由。</param>
-    internal static void LogCopyRejected(this ILogger logger, string reason)
-        => logger.LogCopyRejectedCore(Prefix, reason);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogCopyRejected(this ILogger logger, string reason, string? prefix = null)
+        => logger.LogCopyRejectedCore(ResolvePrefix(prefix), reason);
 }

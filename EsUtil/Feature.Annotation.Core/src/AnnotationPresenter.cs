@@ -50,7 +50,7 @@ public sealed class AnnotationPresenter
 
             var previous = _lineHeightFactor;
             _lineHeightFactor = resolved;
-            _log.LogSettingChanged(nameof(LineHeightFactor), previous, resolved);
+            _log.LogSettingChanged(nameof(LineHeightFactor), previous, resolved, prefix: _logPrefix);
         }
     }
 
@@ -81,7 +81,6 @@ public sealed class AnnotationPresenter
         set
         {
             _logPrefix = value;
-            AnnotationLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? AnnotationLogMessage.DefaultPrefix : value;
         }
     }
 
@@ -94,7 +93,7 @@ public sealed class AnnotationPresenter
         }
 
         _createdLogged = true;
-        _log.LogPresenterCreated(_lineHeightFactor);
+        _log.LogPresenterCreated(_lineHeightFactor, prefix: _logPrefix);
     }
 
     /// <summary>描画計画を解決する。</summary>

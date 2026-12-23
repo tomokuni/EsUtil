@@ -229,7 +229,7 @@ public sealed class LoupeControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: _logPrefix);
             throw;
         }
     }
@@ -301,7 +301,12 @@ public sealed class LoupeControl : Panel
         // テキストは描画層が文言と基準点を渡し、要素として置くか画像として描くかは本層が決める
         // （実寸は要素の大きさ（親から割り当てられたサイズ）を基準に測る）
         var plan = ResolvePlan(finalSize.Width);
-        Logger.LogGeometry(finalSize.Width, finalSize.Height, plan.ClientPixelSize, plan.ClientToPixelScaling);
+        Logger.LogGeometry(
+            finalSize.Width,
+            finalSize.Height,
+            plan.ClientPixelSize,
+            plan.ClientToPixelScaling,
+            prefix: _logPrefix);
         SyncLabels(plan.Label);
 
         return base.ArrangeOverride(finalSize);
@@ -414,7 +419,10 @@ public sealed class LoupeControl : Panel
     {
         SourceProperty.Changed.AddClassHandler<LoupeControl>(static (o, e) =>
         {
-            o.Logger.LogSourceChanged(e.GetOldValue<EsReadOnlyBitmap?>(), e.GetNewValue<EsReadOnlyBitmap?>());
+            o.Logger.LogSourceChanged(
+                e.GetOldValue<EsReadOnlyBitmap?>(),
+                e.GetNewValue<EsReadOnlyBitmap?>(),
+                prefix: o.LogPrefix);
             o.InvalidateRender();
         });
         // 表示用の射影は表示（0 コピーのヒント）だけを変えるため、再描画だけを要求する
@@ -678,7 +686,6 @@ public sealed class LoupeControl : Panel
         set
         {
             _logPrefix = value;
-            LoupeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? LoupeLogMessage.DefaultPrefix : value;
             _presenter.LogPrefix = value;
         }
     }
@@ -772,7 +779,14 @@ public sealed class LoupeControl : Panel
             {
                 // 拡大元はホストが渡したコア画像である（切り出し元の寸法はその型が与える）
                 // 表示用の射影は「寸法が一致するときだけ使われる」ヒントであり、無くても描ける
-                LoupeContextPainter.Paint(context, in plan, Source?.Size, display: DisplaySource, source: Source, logger: Logger);
+                LoupeContextPainter.Paint(
+                    context,
+                    in plan,
+                    Source?.Size,
+                    display: DisplaySource,
+                    source: Source,
+                    logger: Logger,
+                    logPrefix: _logPrefix);
 
                 // ホストが付加情報（選択矩形の破線等）を描くための入口（ルーペの内容の上へ重ねる）
                 RaiseRendered(context, in plan);
@@ -781,7 +795,7 @@ public sealed class LoupeControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 描画の例外は記録して、そのフレームは下地までで終える（アプリを落とさない）
-            Logger.LogUpdateError(ex);
+            Logger.LogUpdateError(ex, prefix: _logPrefix);
         }
     }
 

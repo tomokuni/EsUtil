@@ -17,8 +17,9 @@ internal static partial class ZoomViewLogMessage
     /// <summary>接頭辞の既定値（ホストが設定しない場合に使う）。</summary>
     internal const string DefaultPrefix = "[ZoomView]";
 
-    /// <summary>適用する接頭辞（ホストが <c>LogPrefix</c> で設定する）。</summary>
-    internal static string Prefix { get; set; } = DefaultPrefix;
+    private static string ResolvePrefix(string? prefix)
+        => string.IsNullOrWhiteSpace(prefix) ? DefaultPrefix : prefix;
+
 
     /// <summary>ズーム率（%）をログ用の整数へ丸める。</summary>
     /// <param name="zoomPercent">ズーム率（%）。</param>
@@ -45,14 +46,18 @@ internal static partial class ZoomViewLogMessage
         this ILogger logger, string prefix, string oldSize, string newSize);
 
     /// <summary>元画像のサイズが変わったことを記録する。</summary>
-    internal static void LogSourceChanged(this ILogger logger, EsSize oldSize, EsSize newSize)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="oldSize">パラメーター。</param>
+    /// <param name="newSize">パラメーター。</param>
+    internal static void LogSourceChanged(this ILogger logger, EsSize oldSize, EsSize newSize, string? prefix = null)
     {
         if (oldSize == newSize || !logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogSourceChangedCore(Prefix, FormatSize(oldSize), FormatSize(newSize));
+        logger.LogSourceChangedCore(ResolvePrefix(prefix), FormatSize(oldSize), FormatSize(newSize));
     }
 
     /// <summary>ビューポートのサイズが変わったことを記録する（生成メソッド）。</summary>
@@ -62,14 +67,18 @@ internal static partial class ZoomViewLogMessage
         this ILogger logger, string prefix, string oldSize, string newSize);
 
     /// <summary>ビューポートのサイズが変わったことを記録する。</summary>
-    internal static void LogViewportChanged(this ILogger logger, EsSize oldSize, EsSize newSize)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="oldSize">パラメーター。</param>
+    /// <param name="newSize">パラメーター。</param>
+    internal static void LogViewportChanged(this ILogger logger, EsSize oldSize, EsSize newSize, string? prefix = null)
     {
         if (oldSize == newSize || !logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogViewportChangedCore(Prefix, FormatSize(oldSize), FormatSize(newSize));
+        logger.LogViewportChangedCore(ResolvePrefix(prefix), FormatSize(oldSize), FormatSize(newSize));
     }
 
     /// <summary>中央寄せの設定が変わったことを記録する（生成メソッド）。</summary>
@@ -79,14 +88,18 @@ internal static partial class ZoomViewLogMessage
         this ILogger logger, string prefix, bool oldValue, bool newValue);
 
     /// <summary>中央寄せの設定が変わったことを記録する。</summary>
-    internal static void LogCenterAlignChanged(this ILogger logger, bool oldValue, bool newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="oldValue">パラメーター。</param>
+    /// <param name="newValue">パラメーター。</param>
+    internal static void LogCenterAlignChanged(this ILogger logger, bool oldValue, bool newValue, string? prefix = null)
     {
         if (oldValue == newValue || !logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogCenterAlignChangedCore(Prefix, oldValue, newValue);
+        logger.LogCenterAlignChangedCore(ResolvePrefix(prefix), oldValue, newValue);
     }
 
     /// <summary>パン位置が変わったことを記録する（生成メソッド）。</summary>
@@ -96,20 +109,24 @@ internal static partial class ZoomViewLogMessage
         this ILogger logger, string prefix, string oldOffset, string newOffset);
 
     /// <summary>パン位置が変わったことを記録する。</summary>
-    internal static void LogOffsetChanged(this ILogger logger, EsVector oldOffset, EsVector newOffset)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="oldOffset">パラメーター。</param>
+    /// <param name="newOffset">パラメーター。</param>
+    internal static void LogOffsetChanged(this ILogger logger, EsVector oldOffset, EsVector newOffset, string? prefix = null)
     {
         if (oldOffset == newOffset || !logger.IsEnabled(LogLevel.Trace))
         {
             return;
         }
 
-        logger.LogOffsetChangedCore(Prefix, FormatOffset(oldOffset), FormatOffset(newOffset));
+        logger.LogOffsetChangedCore(ResolvePrefix(prefix), FormatOffset(oldOffset), FormatOffset(newOffset));
     }
 
     /// <summary>ズームイン（⊖⊕ ボタン）の実行前後を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] ZoomIn: {Current}% -&gt; {Target}%</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="current">変更前の実効ズーム率（%。 丸め済み）。</param>
     /// <param name="target">変更後のズーム率（%。 丸め済み）。</param>
     [LoggerMessage(LogLevel.Information, "{Prefix:l} ZoomIn: {Current}% -> {Target}%")]
@@ -120,20 +137,21 @@ internal static partial class ZoomViewLogMessage
     /// <param name="current">変更前の実効ズーム率（%）。</param>
     /// <param name="target">変更後のズーム率（%）。</param>
     /// <remarks>丸め（四捨五入）は本メソッドが単一所有する（呼び出し側は生値を渡す）。</remarks>
-    internal static void LogZoomIn(this ILogger logger, double current, double target)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogZoomIn(this ILogger logger, double current, double target, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogZoomInCore(Prefix, Percent(current), Percent(target));
+        logger.LogZoomInCore(ResolvePrefix(prefix), Percent(current), Percent(target));
     }
 
     /// <summary>ズームアウト（⊖⊕ ボタン）の実行前後を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] ZoomOut: {Current}% -&gt; {Target}%</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="current">変更前の実効ズーム率（%。 丸め済み）。</param>
     /// <param name="target">変更後のズーム率（%。 丸め済み）。</param>
     [LoggerMessage(LogLevel.Information, "{Prefix:l} ZoomOut: {Current}% -> {Target}%")]
@@ -143,20 +161,21 @@ internal static partial class ZoomViewLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="current">変更前の実効ズーム率（%）。</param>
     /// <param name="target">変更後のズーム率（%）。</param>
-    internal static void LogZoomOut(this ILogger logger, double current, double target)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogZoomOut(this ILogger logger, double current, double target, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogZoomOutCore(Prefix, Percent(current), Percent(target));
+        logger.LogZoomOutCore(ResolvePrefix(prefix), Percent(current), Percent(target));
     }
 
     /// <summary>Ctrl+ホイールのズームインの実行前後を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] ZoomInWheel: {Current}% -&gt; {Target}%</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="current">変更前の実効ズーム率（%。 丸め済み）。</param>
     /// <param name="target">変更後のズーム率（%。 丸め済み）。</param>
     [LoggerMessage(LogLevel.Information, "{Prefix:l} ZoomInWheel: {Current}% -> {Target}%")]
@@ -166,20 +185,21 @@ internal static partial class ZoomViewLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="current">変更前の実効ズーム率（%）。</param>
     /// <param name="target">変更後のズーム率（%）。</param>
-    internal static void LogZoomInWheel(this ILogger logger, double current, double target)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogZoomInWheel(this ILogger logger, double current, double target, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogZoomInWheelCore(Prefix, Percent(current), Percent(target));
+        logger.LogZoomInWheelCore(ResolvePrefix(prefix), Percent(current), Percent(target));
     }
 
     /// <summary>Ctrl+ホイールのズームアウトの実行前後を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] ZoomOutWheel: {Current}% -&gt; {Target}%</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="current">変更前の実効ズーム率（%。 丸め済み）。</param>
     /// <param name="target">変更後のズーム率（%。 丸め済み）。</param>
     [LoggerMessage(LogLevel.Information, "{Prefix:l} ZoomOutWheel: {Current}% -> {Target}%")]
@@ -189,13 +209,14 @@ internal static partial class ZoomViewLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="current">変更前の実効ズーム率（%）。</param>
     /// <param name="target">変更後のズーム率（%）。</param>
-    internal static void LogZoomOutWheel(this ILogger logger, double current, double target)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogZoomOutWheel(this ILogger logger, double current, double target, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogZoomOutWheelCore(Prefix, Percent(current), Percent(target));
+        logger.LogZoomOutWheelCore(ResolvePrefix(prefix), Percent(current), Percent(target));
     }
 }

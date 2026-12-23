@@ -228,7 +228,7 @@ public sealed partial class AnnotationLayerControl
 
         var point = e.GetCurrentPoint(this);
         var position = new EsPoint(point.Position.X, point.Position.Y);
-        _core.Logger.LogPointerPressed(ToSource(position), 1);
+        _core.Logger.LogPointerPressed(ToSource(position), 1, prefix: _core.LogPrefix);
 
         // 押下をホストへ知らせる（表示中のメニューを外側の押下で閉じるために使う）
         RaisePreviewGesture(AnnotationPreviewGesture.Press, point.Position, 1, 0);
@@ -413,7 +413,7 @@ public sealed partial class AnnotationLayerControl
 
         var point = e.GetCurrentPoint(this);
         var source = ToSource(new EsPoint(point.Position.X, point.Position.Y));
-        _core.Logger.LogPointerReleased(source, _session.SelectedId is not null);
+        _core.Logger.LogPointerReleased(source, _session.SelectedId is not null, prefix: _core.LogPrefix);
 
         if (_isSelectingText)
         {

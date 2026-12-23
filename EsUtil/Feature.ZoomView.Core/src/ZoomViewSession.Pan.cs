@@ -28,7 +28,7 @@ public sealed partial class ZoomViewSession
 
         var previous = _offset;
         _offset = clamped;
-        Logger.LogOffsetChanged(previous, clamped);
+        Logger.LogOffsetChanged(previous, clamped, prefix: _logPrefix);
         RaiseViewportChanged();
         return new ZoomFeedback { ShouldRedraw = true };
     }

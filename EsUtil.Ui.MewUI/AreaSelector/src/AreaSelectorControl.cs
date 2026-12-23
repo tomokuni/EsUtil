@@ -7,20 +7,18 @@ using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core;
-using EsUtil.Feature.AreaSelector.Logging;
 using EsUtil.Platform.Core.Native;
+using EsUtil.Feature.AreaSelector.Logging;
 using EsUtil.Feature.AreaSelector.Core.Internal;
 using EsUtil.Ui.MewUI.Interop;
 using EsUtil.Ui.MewUI.Interop.Imaging;
 using EsUtil.Ui.MewUI.Loupe;
 using EsUtil.Ui.MewUI.Marquee;
+using EsUtil.Ui.MewUI.AreaSelector.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 
-using EsUtil.Ui.MewUI.AreaSelector.Logging;
-using CoreLogMessage = EsUtil.Feature.AreaSelector.Logging.AreaSelectorLogMessage;
-using UiLogMessage = EsUtil.Ui.MewUI.AreaSelector.Logging.AreaSelectorLogMessage;
 namespace EsUtil.Ui.MewUI.AreaSelector;
 
 /// <summary>領域選択の複合コントロール（選択矩形 + 暗転マスク + ルーペの組み立て・配線・状態同期を 1 箇所に集約）。</summary>
@@ -177,7 +175,7 @@ public sealed class AreaSelectorControl : Panel
             {
                 ClearSelection();
             }
-            Logger.LogModeChanged(value.ToString());
+            Logger.LogModeChanged(value.ToString(), prefix: _logPrefix);
         }
     }
 
@@ -366,8 +364,8 @@ public sealed class AreaSelectorControl : Panel
         set
         {
             _logPrefix = value;
-            CoreLogMessage.SetPrefix(value);
-            UiLogMessage.SetPrefix(value);
+            _marquee.LogPrefix = value;
+            _loupe.LogPrefix = value;
         }
     }
 
@@ -383,7 +381,7 @@ public sealed class AreaSelectorControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(RequestConfirm));
+            Logger.LogOperationError(ex, nameof(RequestConfirm), prefix: _logPrefix);
             throw;
         }
     }
@@ -398,7 +396,7 @@ public sealed class AreaSelectorControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(RequestCancel));
+            Logger.LogOperationError(ex, nameof(RequestCancel), prefix: _logPrefix);
             throw;
         }
     }
@@ -413,7 +411,7 @@ public sealed class AreaSelectorControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(FocusMarquee));
+            Logger.LogOperationError(ex, nameof(FocusMarquee), prefix: _logPrefix);
             throw;
         }
     }
@@ -451,7 +449,7 @@ public sealed class AreaSelectorControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(ClearSelection));
+            Logger.LogOperationError(ex, nameof(ClearSelection), prefix: _logPrefix);
             throw;
         }
     }
@@ -471,7 +469,7 @@ public sealed class AreaSelectorControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetLoupePosition));
+            Logger.LogOperationError(ex, nameof(SetLoupePosition), prefix: _logPrefix);
             throw;
         }
     }
@@ -526,7 +524,7 @@ public sealed class AreaSelectorControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(InvalidateRender));
+            Logger.LogOperationError(ex, nameof(InvalidateRender), prefix: _logPrefix);
             throw;
         }
     }

@@ -126,7 +126,6 @@ public sealed class ThumbnailControl : Panel
         set
         {
             _logPrefix = value;
-            ThumbnailLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? ThumbnailLogMessage.DefaultPrefix : value;
             Presentation.LogPrefix = value;
             _selection.LogPrefix = value;
         }
@@ -208,7 +207,7 @@ public sealed class ThumbnailControl : Panel
 
             var previous = field;
             field = value;
-            _log.LogSettingChangedTrace(nameof(ImageWidth), NumberText.Format(previous), NumberText.Format(value));
+            _log.LogSettingChangedTrace(nameof(ImageWidth), NumberText.Format(previous), NumberText.Format(value), prefix: _logPrefix);
             RefreshLayout();
         }
     } = 96;
@@ -252,7 +251,7 @@ public sealed class ThumbnailControl : Panel
         _selection.TryClear();
         _items.Clear();
         _content.Clear();
-        _log.LogItemCountChanged(previous, 0);
+        _log.LogItemCountChanged(previous, 0, prefix: _logPrefix);
     }
 
     /// <summary>項目の添字を取得する（押下位置の項目を求める）。</summary>
@@ -277,7 +276,7 @@ public sealed class ThumbnailControl : Panel
         var index = _items.Count;
         _items.Add(new ThumbnailItem(image, caption, toolTip, tag));
         _content.InvalidateMeasure();
-        _log.LogItemCountChanged(index, _items.Count);
+        _log.LogItemCountChanged(index, _items.Count, prefix: _logPrefix);
         return index;
     }
 
@@ -299,7 +298,7 @@ public sealed class ThumbnailControl : Panel
             : ThumbnailLayout.ResolveImageHeight(ImageWidth, image.Width, image.Height);
         _content.UpdateVisibleItem(index);
         _content.InvalidateMeasure();
-        _log.LogImageChanged($"Image[{index}]", previous, image);
+        _log.LogImageChanged($"Image[{index}]", previous, image, prefix: _logPrefix);
     }
 
     /// <summary>項目の名前を差し替える。</summary>
@@ -314,7 +313,7 @@ public sealed class ThumbnailControl : Panel
             _content.UpdateVisibleItem(index);
             ApplyState(index);
             _log.LogSettingChangedTrace(
-                $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption));
+                $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption), prefix: _logPrefix);
         }
     }
 
@@ -382,7 +381,7 @@ public sealed class ThumbnailControl : Panel
         {
             _themeApplied = true;
             _appliedDarkTheme = isDark;
-            _log.LogThemeChanged(isDark);
+            _log.LogThemeChanged(isDark, prefix: _logPrefix);
         }
 
         var plan = Presentation.ResolveDrawPlan(
@@ -668,7 +667,7 @@ public sealed class ThumbnailControl : Panel
                 }
 
                 owner._selection.TrySelect(index, owner._items.Count);
-                owner._log.LogItemActivated(index, owner._items[index].Tag);
+                owner._log.LogItemActivated(index, owner._items[index].Tag, prefix: owner.LogPrefix);
                 owner.ActivateItem(index);
             };
         }

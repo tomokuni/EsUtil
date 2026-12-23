@@ -69,13 +69,17 @@ public sealed partial class ZoomViewSession
     /// <returns>UI が適用する効果（移動先がある場合のみ再描画）。</returns>
     /// <remarks>移動先がなければ何もしない（現在のズーム率を維持する）。 ログも出力しない。</remarks>
     public ZoomFeedback ZoomIn()
-        => ApplyZoomStep((current, fitZoom) => ZoomTransition.NextLevel(current, fitZoom, _config), Logger.LogZoomIn);
+        => ApplyZoomStep(
+            (current, fitZoom) => ZoomTransition.NextLevel(current, fitZoom, _config),
+            (current, target) => Logger.LogZoomIn(current, target, prefix: _logPrefix));
 
     /// <summary>ズームアウトする（⊖⊕ ボタン）。</summary>
     /// <returns>UI が適用する効果（移動先がある場合のみ再描画）。</returns>
     /// <remarks>移動先がなければ何もしない（現在のズーム率を維持する）。 ログも出力しない。</remarks>
     public ZoomFeedback ZoomOut()
-        => ApplyZoomStep((current, fitZoom) => ZoomTransition.PrevLevel(current, fitZoom, _config), Logger.LogZoomOut);
+        => ApplyZoomStep(
+            (current, fitZoom) => ZoomTransition.PrevLevel(current, fitZoom, _config),
+            (current, target) => Logger.LogZoomOut(current, target, prefix: _logPrefix));
 
     /// <summary>Fit 表示（ビューポートに収まる自動倍率）へ戻す。</summary>
     /// <returns>UI が適用する効果（再描画）。</returns>
@@ -96,8 +100,12 @@ public sealed partial class ZoomViewSession
         try
         {
             return direction == ZoomDirection.In
-                ? ApplyZoomStep((current, fitZoom) => ZoomTransition.WheelZoomIn(current, fitZoom, _config), Logger.LogZoomInWheel)
-                : ApplyZoomStep((current, fitZoom) => ZoomTransition.WheelZoomOut(current, fitZoom, _config), Logger.LogZoomOutWheel);
+                ? ApplyZoomStep(
+                    (current, fitZoom) => ZoomTransition.WheelZoomIn(current, fitZoom, _config),
+                    (current, target) => Logger.LogZoomInWheel(current, target, prefix: _logPrefix))
+                : ApplyZoomStep(
+                    (current, fitZoom) => ZoomTransition.WheelZoomOut(current, fitZoom, _config),
+                    (current, target) => Logger.LogZoomOutWheel(current, target, prefix: _logPrefix));
         }
         finally
         {

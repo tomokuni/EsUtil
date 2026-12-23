@@ -14,8 +14,9 @@ internal static partial class ColorSelectorLogMessage
     /// <summary>接頭辞の既定値（ホストが設定しない場合に使う）。</summary>
     internal const string DefaultPrefix = "[ColorSelector]";
 
-    /// <summary>適用する接頭辞（ホストが <see cref="ColorSelectorControl.LogPrefix"/> で設定する）。</summary>
-    internal static string Prefix { get; set; } = DefaultPrefix;
+    private static string ResolvePrefix(string? prefix)
+        => string.IsNullOrWhiteSpace(prefix) ? DefaultPrefix : prefix;
+
 
     /// <summary>設定の変更を記録する。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[ColorSelector] 設定: {Name:l} {OldValue:l} → {NewValue:l}</c></remarks>
@@ -33,20 +34,21 @@ internal static partial class ColorSelectorLogMessage
     /// <param name="name">設定名。</param>
     /// <param name="oldValue">変更前の値。</param>
     /// <param name="newValue">変更後の値。</param>
-    internal static void LogSettingChanged(this ILogger logger, string name, string? oldValue, string? newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogSettingChanged(this ILogger logger, string name, string? oldValue, string? newValue, string? prefix = null)
     {
         if (string.Equals(oldValue, newValue, StringComparison.Ordinal))
         {
             return;
         }
 
-        logger.LogSettingChangedCore(Prefix, name, oldValue ?? "null", newValue ?? "null");
+        logger.LogSettingChangedCore(ResolvePrefix(prefix), name, oldValue ?? "null", newValue ?? "null");
     }
 
     /// <summary>一覧のポップアップを開いたことを記録する。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[ColorSelector] 一覧を開きました: 色={Color:l}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="color">現在の選択色。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} 一覧を開きました: 色={Color:l}")]
     private static partial void LogOpenListCore(this ILogger logger, string prefix, string color);
@@ -54,13 +56,14 @@ internal static partial class ColorSelectorLogMessage
     /// <summary>一覧のポップアップを開いたことを記録する（接頭辞を付ける）。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="color">現在の選択色。</param>
-    internal static void LogOpenList(this ILogger logger, string color)
-        => logger.LogOpenListCore(Prefix, color);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogOpenList(this ILogger logger, string color, string? prefix = null)
+        => logger.LogOpenListCore(ResolvePrefix(prefix), color);
 
     /// <summary>カラーピッカーを開いたことを記録する。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[ColorSelector] 色の選択を開きました: 色={Color:l}</c><br/>一覧とピッカーは別の操作であるため、開いたことを別のメッセージで残す（他 UI と書式を揃える）。</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="color">現在の選択色。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} 色の選択を開きました: 色={Color:l}")]
     private static partial void LogOpenPickerCore(this ILogger logger, string prefix, string color);
@@ -68,13 +71,14 @@ internal static partial class ColorSelectorLogMessage
     /// <summary>カラーピッカーを開いたことを記録する（接頭辞を付ける）。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="color">現在の選択色。</param>
-    internal static void LogOpenPicker(this ILogger logger, string color)
-        => logger.LogOpenPickerCore(Prefix, color);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogOpenPicker(this ILogger logger, string color, string? prefix = null)
+        => logger.LogOpenPickerCore(ResolvePrefix(prefix), color);
 
     /// <summary>フォーカス喪失時の入力を記録する。</summary>
     /// <remarks>LogLevel: Trace<br/>出力書式: <c>[ColorSelector] フォーカスを失いました: 色={Color:l} 有効={Valid}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="color">現在の色。</param>
     /// <param name="valid">色が有効かどうか。</param>
     [LoggerMessage(LogLevel.Trace, "{Prefix:l} フォーカスを失いました: 色={Color:l} 有効={Valid}")]
@@ -84,6 +88,7 @@ internal static partial class ColorSelectorLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="color">現在の色。</param>
     /// <param name="valid">色が有効かどうか。</param>
-    internal static void LogLostFocus(this ILogger logger, string color, bool valid)
-        => logger.LogLostFocusCore(Prefix, color, valid);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogLostFocus(this ILogger logger, string color, bool valid, string? prefix = null)
+        => logger.LogLostFocusCore(ResolvePrefix(prefix), color, valid);
 }

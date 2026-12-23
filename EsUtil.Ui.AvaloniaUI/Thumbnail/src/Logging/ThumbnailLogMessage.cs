@@ -18,13 +18,14 @@ internal static partial class ThumbnailLogMessage
     /// <summary>接頭辞の既定値（ホストが設定しない場合に使う）。</summary>
     internal const string DefaultPrefix = "[Thumbnail]";
 
-    /// <summary>適用する接頭辞（ホストが <c>LogPrefix</c> で設定する）。</summary>
-    internal static string Prefix { get; set; } = DefaultPrefix;
+    private static string ResolvePrefix(string? prefix)
+        => string.IsNullOrWhiteSpace(prefix) ? DefaultPrefix : prefix;
+
 
     /// <summary>設定変更のログ（生成メソッド）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[Thumbnail] 設定: {Name:l} {OldValue:l} → {NewValue:l}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="name">設定名。</param>
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
@@ -35,7 +36,7 @@ internal static partial class ThumbnailLogMessage
     /// <summary>高頻度の設定変更のログ（生成メソッド）。</summary>
     /// <remarks>LogLevel: Trace<br/>出力書式: <c>[Thumbnail] 設定: {Name:l} {OldValue:l} → {NewValue:l}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="name">設定名。</param>
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
@@ -48,16 +49,18 @@ internal static partial class ThumbnailLogMessage
     /// <param name="name">設定名。</param>
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
-    internal static void LogSettingChangedTrace(this ILogger logger, string name, string oldValue, string newValue)
-        => logger.LogSettingChangedTraceCore(Prefix, name, oldValue, newValue);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogSettingChangedTrace(this ILogger logger, string name, string oldValue, string newValue, string? prefix = null)
+        => logger.LogSettingChangedTraceCore(ResolvePrefix(prefix), name, oldValue, newValue);
 
     /// <summary>設定変更のログ（整形済みの値を渡す）。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="name">設定名。</param>
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
-    internal static void LogSettingChanged(this ILogger logger, string name, string oldValue, string newValue)
-        => logger.LogSettingChangedCore(Prefix, name, oldValue, newValue);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogSettingChanged(this ILogger logger, string name, string oldValue, string newValue, string? prefix = null)
+        => logger.LogSettingChangedCore(ResolvePrefix(prefix), name, oldValue, newValue);
 
     /// <summary>画像の差し替えを記録する（同じインスタンスの再設定では出力しない）。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
@@ -65,20 +68,25 @@ internal static partial class ThumbnailLogMessage
     /// <param name="oldValue">変更前の画像（未設定は null）。</param>
     /// <param name="newValue">変更後の画像（未設定は null）。</param>
     /// <remarks>LogLevel: Trace（一覧の項目ごとに繰り返されるため。 規則の所有者は <c>.github/ログ規約.md</c> §2）。<br/>「別のインスタンスに差し替わったか」の判断（参照の同一性）を本メソッドが単一所有する。</remarks>
-    internal static void LogImageChanged(this ILogger logger, string name, EsReadOnlyBitmap? oldValue, EsReadOnlyBitmap? newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogImageChanged(this ILogger logger, string name, EsReadOnlyBitmap? oldValue, EsReadOnlyBitmap? newValue, string? prefix = null)
     {
         if (ReferenceEquals(oldValue, newValue) || !logger.IsEnabled(LogLevel.Trace))
         {
             return;
         }
 
-        logger.LogSettingChangedTrace(name, oldValue?.ToSizeText() ?? "null", newValue?.ToSizeText() ?? "null");
+        logger.LogSettingChangedTrace(
+            name,
+            oldValue?.ToSizeText() ?? "null",
+            newValue?.ToSizeText() ?? "null",
+            prefix: prefix);
     }
 
     /// <summary>項目の活性化（ダブルクリック）を記録する。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[Thumbnail] 活性化: 添字={Index} タグ={Tag:l}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="index">活性化した項目の添字。</param>
     /// <param name="tag">項目のタグ（未設定は null）。</param>
     [LoggerMessage(LogLevel.Information, "{Prefix:l} 活性化: 添字={Index} タグ={Tag:l}")]
@@ -88,14 +96,16 @@ internal static partial class ThumbnailLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="index">活性化した項目の添字。</param>
     /// <param name="tag">項目のタグ（未設定は null）。</param>
-    internal static void LogItemActivated(this ILogger logger, int index, object? tag)
-        => logger.LogItemActivatedCore(Prefix, index, tag?.ToString() ?? "null");
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogItemActivated(this ILogger logger, int index, object? tag, string? prefix = null)
+        => logger.LogItemActivatedCore(ResolvePrefix(prefix), index, tag?.ToString() ?? "null");
 
     /// <summary>項目数の変更を記録する（同数では出力しない）。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="oldValue">変更前の項目数。</param>
     /// <param name="newValue">変更後の項目数。</param>
-    internal static void LogItemCountChanged(this ILogger logger, int oldValue, int newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogItemCountChanged(this ILogger logger, int oldValue, int newValue, string? prefix = null)
     {
         if (oldValue == newValue)
         {
@@ -115,17 +125,17 @@ internal static partial class ThumbnailLogMessage
         var newText = newValue.ToString(CultureInfo.InvariantCulture);
         if (level == LogLevel.Trace)
         {
-            logger.LogSettingChangedTrace(name, oldText, newText);
+            logger.LogSettingChangedTrace(name, oldText, newText, prefix: prefix);
             return;
         }
 
-        logger.LogSettingChanged(name, oldText, newText);
+        logger.LogSettingChanged(name, oldText, newText, prefix: prefix);
     }
 
     /// <summary>表示テーマの切り替えを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Thumbnail] テーマが変わりました: 暗色={IsDark}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="isDark">切り替え後のテーマが暗色かどうか。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} テーマが変わりました: 暗色={IsDark}")]
     private static partial void LogThemeChangedCore(this ILogger logger, string prefix, bool isDark);
@@ -137,6 +147,7 @@ internal static partial class ThumbnailLogMessage
     /// テーマはコントロールの設定ではなくフレームワークの状態である（<see cref="LogSettingChanged"/> では記録しない）。<br/>
     /// 明暗が変わると背景・ホバー・選択の色が変わるため、切り替わったことを残す。
     /// </remarks>
-    internal static void LogThemeChanged(this ILogger logger, bool isDark)
-        => logger.LogThemeChangedCore(Prefix, isDark);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogThemeChanged(this ILogger logger, bool isDark, string? prefix = null)
+        => logger.LogThemeChangedCore(ResolvePrefix(prefix), isDark);
 }

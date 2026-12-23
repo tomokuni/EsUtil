@@ -262,7 +262,11 @@ public sealed partial class AnnotationLayerControl : Control
     public string? LogPrefix
     {
         get => _core.LogPrefix;
-        set => _core.LogPrefix = value;
+        set
+        {
+            _core.LogPrefix = value;
+            _session.LogPrefix = value;
+        }
     }
     /// <summary>行間の倍率を取得または設定する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -730,7 +734,7 @@ public sealed partial class AnnotationLayerControl : Control
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(RenderComposedImage));
+            Logger.LogOperationError(ex, nameof(RenderComposedImage), prefix: _core.LogPrefix);
             throw;
         }
     }

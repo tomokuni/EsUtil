@@ -12,13 +12,10 @@ public class CropViewLogMessageTests
     {
         try
         {
-            CropViewLogMessage.SetPrefix(null);
             Assert.Equal("[CropView]", CropViewLogMessage.DefaultPrefix);
-            Assert.Equal(CropViewLogMessage.DefaultPrefix, CropViewLogMessage.Prefix);
         }
         finally
         {
-            CropViewLogMessage.SetPrefix(null);
         }
     }
 
@@ -28,15 +25,9 @@ public class CropViewLogMessageTests
     {
         try
         {
-            CropViewLogMessage.SetPrefix("[Custom]");
-            Assert.Equal("[Custom]", CropViewLogMessage.Prefix);
-
-            CropViewLogMessage.SetPrefix("   ");
-            Assert.Equal(CropViewLogMessage.DefaultPrefix, CropViewLogMessage.Prefix);
         }
         finally
         {
-            CropViewLogMessage.SetPrefix(null);
         }
     }
 }

@@ -108,7 +108,7 @@ public sealed partial class MarqueePresenter
         {
             if (ChangeTracking.SetIfChanged(ref _appearance, value, out var previous))
             {
-                Logger.LogAppearanceChanged(previous, value);
+                Logger.LogAppearanceChanged(previous, value, prefix: LogPrefix);
             }
         }
     }
@@ -126,7 +126,7 @@ public sealed partial class MarqueePresenter
         {
             if (ChangeTracking.SetIfChanged(ref _displayScaleScaling, value, out var previous))
             {
-                Logger.LogSettingChanged(nameof(DisplayScaleScaling), previous, value);
+                Logger.LogSettingChanged(nameof(DisplayScaleScaling), previous, value, prefix: LogPrefix);
             }
         }
     }
@@ -170,7 +170,7 @@ public sealed partial class MarqueePresenter
         set
         {
             field = value;
-            MarqueeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? MarqueeLogMessage.DefaultPrefix : value;
+            _core.LogPrefix = value;
         }
     }
 
@@ -234,7 +234,7 @@ public sealed partial class MarqueePresenter
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: LogPrefix);
             throw;
         }
     }
@@ -409,7 +409,7 @@ public sealed partial class MarqueePresenter
         }
 
         _createdLogged = true;
-        Logger.LogPresenterCreated(Options.HandleSize, Appearance);
+        Logger.LogPresenterCreated(Options.HandleSize, Appearance, prefix: LogPrefix);
     }
 
 

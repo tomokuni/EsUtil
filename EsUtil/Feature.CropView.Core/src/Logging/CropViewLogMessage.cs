@@ -14,14 +14,9 @@ internal static partial class CropViewLogMessage
     /// <summary>接頭辞の既定値（ホストが設定しない場合に使う）。</summary>
     internal const string DefaultPrefix = "[CropView]";
 
-    /// <summary>適用する接頭辞（ホストが <c>LogPrefix</c> で設定する）。</summary>
-    internal static string Prefix { get; set; } = DefaultPrefix;
+    private static string ResolvePrefix(string? prefix)
+        => string.IsNullOrWhiteSpace(prefix) ? DefaultPrefix : prefix;
 
-    /// <summary>接頭辞を設定する（null または空白の場合は既定値へ戻す）。</summary>
-    /// <param name="value">設定する接頭辞。</param>
-    /// <remarks>空白の扱いを単一所有する（UI ごとに同じ三項演算を書くと規則がずれる）。</remarks>
-    internal static void SetPrefix(string? value)
-        => Prefix = string.IsNullOrWhiteSpace(value) ? DefaultPrefix : value;
 
     /// <summary>設定を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[CropView] 設定: {Name:l} {OldValue:l} → {NewValue:l}</c></remarks>
@@ -30,8 +25,13 @@ internal static partial class CropViewLogMessage
         this ILogger logger, string prefix, string name, string oldValue, string newValue);
 
     /// <summary>設定を記録する。</summary>
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="name">パラメーター。</param>
+    /// <param name="oldValue">パラメーター。</param>
+    /// <param name="newValue">パラメーター。</param>
     internal static void LogSettingChanged(
-        this ILogger logger, string name, string oldValue, string newValue)
+        this ILogger logger, string name, string oldValue, string newValue, string? prefix = null)
     {
         if (string.Equals(oldValue, newValue, StringComparison.Ordinal)
             || !logger.IsEnabled(LogLevel.Information))
@@ -39,7 +39,7 @@ internal static partial class CropViewLogMessage
             return;
         }
 
-        logger.LogSettingChangedCore(Prefix, name, oldValue, newValue);
+        logger.LogSettingChangedCore(ResolvePrefix(prefix), name, oldValue, newValue);
     }
 
     /// <summary>表示する画像のサイズが変わったことを記録する（生成メソッド）。</summary>
@@ -49,14 +49,18 @@ internal static partial class CropViewLogMessage
         this ILogger logger, string prefix, string oldSize, string newSize);
 
     /// <summary>表示する画像のサイズが変わったことを記録する。</summary>
-    internal static void LogSourceChanged(this ILogger logger, EsSize oldSize, EsSize newSize)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="oldSize">パラメーター。</param>
+    /// <param name="newSize">パラメーター。</param>
+    internal static void LogSourceChanged(this ILogger logger, EsSize oldSize, EsSize newSize, string? prefix = null)
     {
         if (oldSize == newSize || !logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogSourceChangedCore(Prefix, FormatSize(oldSize), FormatSize(newSize));
+        logger.LogSourceChangedCore(ResolvePrefix(prefix), FormatSize(oldSize), FormatSize(newSize));
     }
 
     private static string FormatSize(EsSize size)

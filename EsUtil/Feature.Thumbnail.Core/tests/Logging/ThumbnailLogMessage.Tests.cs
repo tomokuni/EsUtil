@@ -6,7 +6,6 @@ namespace EsUtil.Feature.Thumbnail.Tests.Logging;
 
 /// <summary>選択のログ定義（接頭辞・レベル・書式）の単体テスト。</summary>
 /// <remarks>ログは UI 初期化なしで検証できる（LoggerMessage の定義は UI フレームワークに依存しない）。</remarks>
-[Collection(ThumbnailLogPrefix.Name)]
 public class ThumbnailLogMessageTests
 {
     /// <summary>既定の接頭辞が規約の値であることを検証する。</summary>
@@ -22,16 +21,14 @@ public class ThumbnailLogMessageTests
 
         try
         {
-            ThumbnailLogMessage.Prefix = "[Test]";
             logger.LogSelectionChanged(-1, 2);
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = ThumbnailLogMessage.DefaultPrefix;
         }
 
         Assert.Equal(LogLevel.Debug, Assert.Single(logger.Levels));
-        Assert.Equal("[Test] 選択: -1 → 2", Assert.Single(logger.Messages));
+        Assert.Equal("[Thumbnail] 選択: -1 → 2", Assert.Single(logger.Messages));
     }
 
     /// <summary>同値の再設定では記録しないことを検証する。</summary>
@@ -53,18 +50,16 @@ public class ThumbnailLogMessageTests
 
         try
         {
-            ThumbnailLogMessage.Prefix = "[Test]";
             logger.LogOptionsChanged(
                 ThumbnailOptions.Default,
                 ThumbnailOptions.Default with { RowSpace = 4, MaximumColumns = 3 });
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = ThumbnailLogMessage.DefaultPrefix;
         }
 
         Assert.Equal(
-            ["[Test] 設定: RowSpace 8 → 4", "[Test] 設定: MaximumColumns 0 → 3"],
+            ["[Thumbnail] 設定: RowSpace 8 → 4", "[Thumbnail] 設定: MaximumColumns 0 → 3"],
             logger.Messages);
         Assert.All(logger.Levels, level => Assert.Equal(LogLevel.Information, level));
     }
@@ -89,21 +84,19 @@ public class ThumbnailLogMessageTests
 
         try
         {
-            ThumbnailLogMessage.Prefix = "[Test]";
             logger.LogAppearanceChanged(
                 before,
                 before with { LabelFontSize = 13, HighlightedLabelArgb = 0xFF0078D4, Shadow = null });
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = ThumbnailLogMessage.DefaultPrefix;
         }
 
         Assert.Equal(
             [
-                "[Test] 設定: LabelFontSize 11 → 13",
-                "[Test] 設定: HighlightedLabelArgb 0x00000000 → 0xFF0078D4",
-                "[Test] 設定: Shadow ThumbnailShadowPlan → null",
+                "[Thumbnail] 設定: LabelFontSize 11 → 13",
+                "[Thumbnail] 設定: HighlightedLabelArgb 0x00000000 → 0xFF0078D4",
+                "[Thumbnail] 設定: Shadow ThumbnailShadowPlan → null",
             ],
             logger.Messages);
     }
@@ -128,16 +121,14 @@ public class ThumbnailLogMessageTests
 
         try
         {
-            ThumbnailLogMessage.Prefix = "[Test]";
             logger.LogLoadFailed(exception, "C:\\temp\\broken.png");
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = ThumbnailLogMessage.DefaultPrefix;
         }
 
         Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
-        Assert.Equal("[Test] サムネイルを読み込めませんでした: C:\\temp\\broken.png", Assert.Single(logger.Messages));
+        Assert.Equal("[Thumbnail] サムネイルを読み込めませんでした: C:\\temp\\broken.png", Assert.Single(logger.Messages));
         Assert.Same(exception, Assert.Single(logger.Exceptions));
     }
 }

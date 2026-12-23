@@ -19,13 +19,14 @@ internal static partial class ColumnPackingLogMessage
     /// <summary>接頭辞の既定値（ホストが設定しない場合に使う）。</summary>
     internal const string DefaultPrefix = "[ColumnPacking]";
 
-    /// <summary>適用する接頭辞（ホストが <c>LogPrefix</c> で設定する）。</summary>
-    internal static string Prefix { get; set; } = DefaultPrefix;
+    private static string ResolvePrefix(string? prefix)
+        => string.IsNullOrWhiteSpace(prefix) ? DefaultPrefix : prefix;
+
 
     /// <summary>生成（初期設定）を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[ColumnPacking] ファサードを作成しました: ColumnLimit={ColumnLimit}, RowSpace={RowSpace:0.#}, ColumnSpace={ColumnSpace:0.#}, Method={Method:l}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="columnLimit">列の上限。</param>
     /// <param name="rowSpace">行間（DIP。 整形済み）。</param>
     /// <param name="columnSpace">列間（DIP。 整形済み）。</param>
@@ -40,20 +41,21 @@ internal static partial class ColumnPackingLogMessage
     /// <param name="rowSpace">行間（DIP。 整形済み）。</param>
     /// <param name="columnSpace">列間（DIP。 整形済み）。</param>
     /// <param name="method">配置の方法。</param>
-    internal static void LogFacadeCreated(this ILogger logger, int columnLimit, double rowSpace, double columnSpace, string method)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogFacadeCreated(this ILogger logger, int columnLimit, double rowSpace, double columnSpace, string method, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogFacadeCreatedCore(Prefix, columnLimit, Format(rowSpace), Format(columnSpace), method);
+        logger.LogFacadeCreatedCore(ResolvePrefix(prefix), columnLimit, Format(rowSpace), Format(columnSpace), method);
     }
 
     /// <summary>プロパティの変更を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[ColumnPacking] 設定: {Name:l} {OldValue:l} → {NewValue:l}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="name">プロパティ名。</param>
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
@@ -66,14 +68,15 @@ internal static partial class ColumnPackingLogMessage
     /// <param name="name">プロパティ名。</param>
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
-    internal static void LogSettingChanged(this ILogger logger, string name, string oldValue, string newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogSettingChanged(this ILogger logger, string name, string oldValue, string newValue, string? prefix = null)
     {
         if (string.Equals(oldValue, newValue, StringComparison.Ordinal))
         {
             return;
         }
 
-        logger.LogSettingChangedCore(Prefix, name, oldValue, newValue);
+        logger.LogSettingChangedCore(ResolvePrefix(prefix), name, oldValue, newValue);
     }
 
     /// <summary>プロパティの変更を記録する（同値では出力しない。 値の型は問わない）。</summary>
@@ -85,14 +88,15 @@ internal static partial class ColumnPackingLogMessage
     /// <b>整形は本メソッドが行う</b>: 呼び出し側（UI）に整形と無効なレベルの判定を書かせない
     /// （規則は <c>.github/ログ規約.md</c> §5）。 同値の判定は値の <c>Equals</c> で行う。
     /// </remarks>
-    internal static void LogSettingChanged(this ILogger logger, string name, object? oldValue, object? newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogSettingChanged(this ILogger logger, string name, object? oldValue, object? newValue, string? prefix = null)
     {
         if (Equals(oldValue, newValue) || !logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogSettingChangedCore(Prefix, name, FormatSettingValue(oldValue), FormatSettingValue(newValue));
+        logger.LogSettingChangedCore(ResolvePrefix(prefix), name, FormatSettingValue(oldValue), FormatSettingValue(newValue));
     }
 
     /// <summary>プロパティの値をログ用の文字列へ整形する。</summary>
@@ -109,7 +113,7 @@ internal static partial class ColumnPackingLogMessage
     /// <summary>レイアウト結果の変化を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[ColumnPacking] レイアウト: 使用幅={UsedWidth:0.#} 最小高={MinHeight:0.#} 列数={Columns} セグメント={Segments:l}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="usedWidth">使用幅（整形済み）。</param>
     /// <param name="minHeight">最小の高さ（整形済み）。</param>
     /// <param name="columns">列数。</param>
@@ -124,20 +128,21 @@ internal static partial class ColumnPackingLogMessage
     /// <param name="minHeight">最小の高さ（整形済み）。</param>
     /// <param name="columns">列数。</param>
     /// <param name="segments">列の区切り。</param>
-    internal static void LogLayoutChanged(this ILogger logger, double usedWidth, double minHeight, int columns, string segments)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogLayoutChanged(this ILogger logger, double usedWidth, double minHeight, int columns, string segments, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogLayoutChangedCore(Prefix, Format(usedWidth), Format(minHeight), columns, LogText.ToPreview(segments));
+        logger.LogLayoutChangedCore(ResolvePrefix(prefix), Format(usedWidth), Format(minHeight), columns, LogText.ToPreview(segments));
     }
 
     /// <summary>項目ごとの配置を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Trace<br/>出力書式: <c>[ColumnPacking] レイアウト項目: Y={Y:l}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="y">項目ごとの Y 座標（整形済み）。</param>
     [LoggerMessage(LogLevel.Trace, "{Prefix:l} レイアウト項目: Y={Y:l}")]
     private static partial void LogLayoutItemsCore(this ILogger logger, string prefix, string y);
@@ -149,7 +154,8 @@ internal static partial class ColumnPackingLogMessage
     /// <b>整形（文字列化）は本メソッドが <c>IsEnabled</c> でゲートしてから行う</b>: 引数は呼び出し前に評価されるため、<br/>
     /// 呼び出し側で整形すると Trace が無効でも費用がかかる（呼び出し側に <c>IsEnabled</c> を書かない規則。 ログ規約 §5）。
     /// </remarks>
-    internal static void LogLayoutItems(this ILogger logger, IReadOnlyList<double> itemY)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogLayoutItems(this ILogger logger, IReadOnlyList<double> itemY, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Trace))
         {
@@ -157,7 +163,7 @@ internal static partial class ColumnPackingLogMessage
         }
 
         logger.LogLayoutItemsCore(
-            Prefix,
+            ResolvePrefix(prefix),
             LogText.ToPreview(string.Join(", ", itemY.Select(static value => Format(value)))));
     }
 

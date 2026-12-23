@@ -10,8 +10,6 @@ using EsUtil.Ui.WinForms.ZoomView;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using AreaSelectorControl = EsUtil.Ui.WinForms.AreaSelector.AreaSelectorControl;
-using CoreLogMessage = EsUtil.Feature.CropView.Logging.CropViewLogMessage;
-using UiLogMessage = EsUtil.Ui.WinForms.CropView.Logging.CropViewLogMessage;
 
 namespace EsUtil.Ui.WinForms.CropView;
 
@@ -459,8 +457,6 @@ public sealed class CropViewControl : Control
         set
         {
             _logPrefix = value;
-            CoreLogMessage.SetPrefix(value);
-            UiLogMessage.SetPrefix(value);
             _session.LogPrefix = value;
             _areaSelector.LogPrefix = value;
             _zoomView.LogPrefix = value;

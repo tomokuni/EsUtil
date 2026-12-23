@@ -719,7 +719,7 @@ public sealed class ColorSelectorControl : Grid
 
             if (change.ShouldLog)
             {
-                _log.LogSettingChanged("TabSettings", change.BeforeText!, change.AfterText!);
+                _log.LogSettingChanged("TabSettings", change.BeforeText!, change.AfterText!, prefix: _logPrefix);
             }
 
             RefreshList();
@@ -867,7 +867,6 @@ public sealed class ColorSelectorControl : Grid
         set
         {
             _logPrefix = value;
-            ColorSelectorLogMessage.Prefix = value ?? ColorSelectorLogMessage.DefaultPrefix;
         }
     }
 
@@ -925,7 +924,7 @@ public sealed class ColorSelectorControl : Grid
     private void OnTextLostFocus()
     {
         var valid = ColorSelectorPresenter.EvaluateInput(_text.Text, CustomTabs).IsValid;
-        _log.LogLostFocus(_text.Text, valid);
+        _log.LogLostFocus(_text.Text, valid, prefix: _logPrefix);
         if (!ColorValidation.ShouldRecover(valid, hasLastValid: true))
         {
             return;
@@ -972,7 +971,7 @@ public sealed class ColorSelectorControl : Grid
         // ピッカーの操作中は変更のたびに記録しない（閉じたときに 1 回だけ記録する）
         if (!_pickerLogSession.IsLogSuppressed)
         {
-            _log.LogSettingChanged(nameof(SelectedColor), _selectedColor, normalized);
+            _log.LogSettingChanged(nameof(SelectedColor), _selectedColor, normalized, prefix: _logPrefix);
         }
 
         // **無効な入力は保存値にしない**: 最後の有効値を残す（保存値まで無効な文字列にすると、
@@ -1201,7 +1200,7 @@ public sealed class ColorSelectorControl : Grid
 
         ShowListPopup();
 
-        _log.LogOpenList(_selectedColor);
+        _log.LogOpenList(_selectedColor, prefix: _logPrefix);
     }
 
     /// <summary>一覧の枠（地色・枠線・角の丸み）をコンボボックスと同じ値にする。</summary>
@@ -1991,7 +1990,7 @@ public sealed class ColorSelectorControl : Grid
         OpenPickerDeferred();
 
         // ピッカーを開いたことを残す（一覧を開いたログと対。 他 UI と同じ書式）
-        _log.LogOpenPicker(_selectedColor);
+        _log.LogOpenPicker(_selectedColor, prefix: _logPrefix);
 
     }
 
@@ -2056,7 +2055,7 @@ public sealed class ColorSelectorControl : Grid
         _pickerOpenObserved = false;
         if (_pickerLogSession.TryComplete(_selectedColor, out var start, out var end))
         {
-            _log.LogSettingChanged(nameof(SelectedColor), start, end);
+            _log.LogSettingChanged(nameof(SelectedColor), start, end, prefix: _logPrefix);
         }
     }
 
@@ -2298,7 +2297,7 @@ public sealed class ColorSelectorControl : Grid
         var change = _tabSettingsSession.SetVisibility(_tabSettingsGroup, key, isVisible, CreateAvailableTabs(), _tabOrder);
         if (change is { ShouldLog: true } logged)
         {
-            _log.LogSettingChanged("TabSettings", logged.BeforeText!, logged.AfterText!);
+            _log.LogSettingChanged("TabSettings", logged.BeforeText!, logged.AfterText!, prefix: _logPrefix);
         }
 
         RefreshList();
@@ -2315,7 +2314,7 @@ public sealed class ColorSelectorControl : Grid
 
         if (change.ShouldLog)
         {
-            _log.LogSettingChanged("TabSettings", change.BeforeText!, change.AfterText!);
+            _log.LogSettingChanged("TabSettings", change.BeforeText!, change.AfterText!, prefix: _logPrefix);
         }
 
         RefreshList();

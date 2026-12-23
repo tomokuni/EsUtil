@@ -1042,6 +1042,22 @@ foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|te
 Add-Result 'ログ定義の doc' ($logDocIssues.Count -eq 0) "レベル・出力書式の記載漏れ $($logDocIssues.Count) 件"
 $logDocIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
+# 8l-2) ログの接頭辞をインスタンスで所有する（可変な static Prefix を再導入しない）
+$logPrefixIssues = [System.Collections.Generic.List[string]]::new()
+foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })) {
+    $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+    $lines = Get-Lines $f.FullName
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match 'internal\s+static\s+string\s+Prefix\s*\{' -or
+            $lines[$i] -match '[A-Za-z0-9_.]+LogMessage\.Prefix\s*=' -or
+            $lines[$i] -match '[A-Za-z0-9_.]+LogMessage\.SetPrefix\s*\(') {
+            $logPrefixIssues.Add(("{0}:{1}  可変な静的接頭辞を検出: {2}" -f $rel, ($i + 1), $lines[$i].Trim()))
+        }
+    }
+}
+Add-Result 'ログ接頭辞のインスタンス所有' ($logPrefixIssues.Count -eq 0) "静的 Prefix / SetPrefix $($logPrefixIssues.Count) 件"
+$logPrefixIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
 # 8m) コードの抑止は ビルド設定規約.md の「付録 A 抑止の一覧」にあるものだけ（規約が例外の所有者）
 # 規則文書が無いリポジトリ（規則をまだ持たない）では、この検査だけを省略する（他の検査は動かす）。
 $buildRulesPath = Join-Path $repoRoot '.github/ビルド設定規約.md'

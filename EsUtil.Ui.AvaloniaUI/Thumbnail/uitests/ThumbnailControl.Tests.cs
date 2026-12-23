@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using EsUtil.Platform.Core.Imaging;
 using Avalonia.Themes.Fluent;
-using EsUtil.Ui.AvaloniaUI.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
 using Xunit;
 
@@ -156,11 +155,9 @@ public class ThumbnailControlTests
     internal void Add_と_ClearItems_は項目数を記録する()
     {
         var logger = new RecordingLogger();
-        var original = ThumbnailLogMessage.Prefix;
-
         try
         {
-            var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Test]" };
+            var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Thumbnail]" };
             logger.Messages.Clear();
             logger.Levels.Clear();
             control.Add(null, "a");
@@ -169,14 +166,13 @@ public class ThumbnailControlTests
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = original;
         }
 
         Assert.Equal(
             [
-                "[Test] 設定: ItemCount 0 → 1",
-                "[Test] 設定: ItemCount 1 → 2",
-                "[Test] 設定: ItemCount 2 → 0",
+                "[Thumbnail] 設定: ItemCount 0 → 1",
+                "[Thumbnail] 設定: ItemCount 1 → 2",
+                "[Thumbnail] 設定: ItemCount 2 → 0",
             ],
             logger.Messages);
         // 一件ずつの追加は高頻度（読み込みで件数分）のため Trace、一括のクリアは低頻度のため Information
@@ -188,11 +184,9 @@ public class ThumbnailControlTests
     internal void SetImage_画像の差し替えを記録する()
     {
         var logger = new RecordingLogger();
-        var original = ThumbnailLogMessage.Prefix;
-
         try
         {
-            var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Test]" };
+            var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Thumbnail]" };
             control.Add(null, "a");
             logger.Messages.Clear();
 
@@ -201,11 +195,10 @@ public class ThumbnailControlTests
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = original;
         }
 
         Assert.Equal(
-            ["[Test] 設定: Image[0] null → 8x6", "[Test] 設定: Image[0] 8x6 → null"],
+            ["[Thumbnail] 設定: Image[0] null → 8x6", "[Thumbnail] 設定: Image[0] 8x6 → null"],
             logger.Messages);
     }
 

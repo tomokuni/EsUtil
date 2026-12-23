@@ -324,7 +324,6 @@ public sealed partial class MarqueeControl : Canvas
         set
         {
             _logPrefix = value;
-            MarqueeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? MarqueeLogMessage.DefaultPrefix : value;
             _marquee.LogPrefix = value;
         }
     }
@@ -401,7 +400,7 @@ public sealed partial class MarqueeControl : Canvas
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: _logPrefix);
             throw;
         }
     }
@@ -420,7 +419,7 @@ public sealed partial class MarqueeControl : Canvas
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(SetSelection));
+            Logger.LogOperationError(ex, nameof(SetSelection), prefix: _logPrefix);
             throw;
         }
     }
@@ -435,7 +434,7 @@ public sealed partial class MarqueeControl : Canvas
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(ClearSelection));
+            Logger.LogOperationError(ex, nameof(ClearSelection), prefix: _logPrefix);
             throw;
         }
     }
@@ -453,7 +452,7 @@ public sealed partial class MarqueeControl : Canvas
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(RequestCancel));
+            Logger.LogOperationError(ex, nameof(RequestCancel), prefix: _logPrefix);
             throw;
         }
     }
@@ -471,7 +470,7 @@ public sealed partial class MarqueeControl : Canvas
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(RequestConfirm));
+            Logger.LogOperationError(ex, nameof(RequestConfirm), prefix: _logPrefix);
             throw;
         }
     }

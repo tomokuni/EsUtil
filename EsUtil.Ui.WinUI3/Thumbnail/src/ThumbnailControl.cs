@@ -148,7 +148,6 @@ public sealed partial class ThumbnailControl : Grid
         set
         {
             _logPrefix = value;
-            ThumbnailLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? ThumbnailLogMessage.DefaultPrefix : value;
             Presentation.LogPrefix = value;
             _selection.LogPrefix = value;
         }
@@ -241,7 +240,7 @@ public sealed partial class ThumbnailControl : Grid
 
             var previous = field;
             field = value;
-            _log.LogSettingChangedTrace(nameof(ImageWidth), NumberText.Format(previous), NumberText.Format(value));
+            _log.LogSettingChangedTrace(nameof(ImageWidth), NumberText.Format(previous), NumberText.Format(value), prefix: _logPrefix);
             InvalidateMeasure();
             RefreshLayout();
         }
@@ -286,7 +285,7 @@ public sealed partial class ThumbnailControl : Grid
         _items.Clear();
         _canvas.Clear();
         _canvas.Invalidate();
-        _log.LogItemCountChanged(previous, 0);
+        _log.LogItemCountChanged(previous, 0, prefix: _logPrefix);
     }
 
     /// <summary>サムネイルを 1 件追加する。</summary>
@@ -301,7 +300,7 @@ public sealed partial class ThumbnailControl : Grid
         var previous = _items.Count;
         _items.Add(new ThumbnailItem(image, caption, toolTip, tag));
         _canvas.Invalidate();
-        _log.LogItemCountChanged(previous, _items.Count);
+        _log.LogItemCountChanged(previous, _items.Count, prefix: _logPrefix);
         return _items.Count - 1;
     }
 
@@ -324,7 +323,7 @@ public sealed partial class ThumbnailControl : Grid
         _canvas.UpdateVisibleItem(index);
         _canvas.Invalidate();
         InvalidateMeasure();
-        _log.LogImageChanged($"Image[{index}]", previous, image);
+        _log.LogImageChanged($"Image[{index}]", previous, image, prefix: _logPrefix);
     }
 
     /// <summary>項目の名前を差し替える。</summary>
@@ -339,7 +338,7 @@ public sealed partial class ThumbnailControl : Grid
             _canvas.UpdateVisibleItem(index);
             ApplyState(index);
             _log.LogSettingChangedTrace(
-                $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption));
+                $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption), prefix: _logPrefix);
         }
     }
 
@@ -400,7 +399,7 @@ public sealed partial class ThumbnailControl : Grid
         }
 
         _selection.TrySelect(index, _items.Count);
-        _log.LogItemActivated(index, _items[index].Tag);
+        _log.LogItemActivated(index, _items[index].Tag, prefix: _logPrefix);
         ItemActivated?.Invoke(this, new ThumbnailActivatedEventArgs(index, _items[index].Tag));
     }
 
@@ -462,7 +461,7 @@ public sealed partial class ThumbnailControl : Grid
         var size = TextMeasure.MeasureWrapped(text, fontSize, isBold, maxWidth, out var failure);
         if (failure is not null)
         {
-            _log.LogMeasureFallback(failure, text.Length);
+            _log.LogMeasureFallback(failure, text.Length, prefix: _logPrefix);
         }
 
         return size;
@@ -483,7 +482,7 @@ public sealed partial class ThumbnailControl : Grid
     /// <summary>テーマが切り替わったときに見た目を解決し直す。</summary>
     private void OnThemeChanged()
     {
-        _log.LogThemeChanged(IsDarkTheme);
+        _log.LogThemeChanged(IsDarkTheme, prefix: _logPrefix);
         RefreshLayout();
     }
 

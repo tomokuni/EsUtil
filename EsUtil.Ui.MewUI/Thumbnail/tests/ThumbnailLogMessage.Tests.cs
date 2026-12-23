@@ -6,10 +6,8 @@ namespace EsUtil.Ui.MewUI.Thumbnail.Tests;
 
 /// <summary><see cref="ThumbnailLogMessage"/>（MewUI 版）の単体テスト。</summary>
 /// <remarks>
-/// 接頭辞は定義クラスの <c>static</c> プロパティ（プロセス全体の状態）であるため、<br/>
 /// 設定するテストはコレクションで直列化し、<c>try</c> / <c>finally</c> で既定値へ戻す（ログ規約 §7）。
 /// </remarks>
-[Collection(ThumbnailLogPrefix.Name)]
 public class ThumbnailLogMessageTests
 {
     /// <summary>既定の接頭辞が規約の値であることを検証する。</summary>
@@ -25,17 +23,15 @@ public class ThumbnailLogMessageTests
 
         try
         {
-            ThumbnailLogMessage.Prefix = "[Test]";
             using var before = EsUtil.Platform.Core.Imaging.EsReadOnlyBitmap.Create(4, 3);
             using var after = EsUtil.Platform.Core.Imaging.EsReadOnlyBitmap.Create(8, 6);
             logger.LogImageChanged("Image[2]", before, after);
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = ThumbnailLogMessage.DefaultPrefix;
         }
 
-        Assert.Equal("[Test] 設定: Image[2] 4x3 → 8x6", Assert.Single(logger.Messages));
+        Assert.Equal("[Thumbnail] 設定: Image[2] 4x3 → 8x6", Assert.Single(logger.Messages));
         Assert.Equal(LogLevel.Trace, Assert.Single(logger.Levels));
     }
 
@@ -59,15 +55,13 @@ public class ThumbnailLogMessageTests
 
         try
         {
-            ThumbnailLogMessage.Prefix = "[Test]";
             logger.LogItemCountChanged(3, 4);
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = ThumbnailLogMessage.DefaultPrefix;
         }
 
-        Assert.Equal("[Test] 設定: ItemCount 3 → 4", Assert.Single(logger.Messages));
+        Assert.Equal("[Thumbnail] 設定: ItemCount 3 → 4", Assert.Single(logger.Messages));
         Assert.Equal(LogLevel.Trace, Assert.Single(logger.Levels));
     }
 
@@ -102,15 +96,13 @@ public class ThumbnailLogMessageTests
 
         try
         {
-            ThumbnailLogMessage.Prefix = "[Test]";
             logger.LogItemActivated(2, "tag-2");
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = ThumbnailLogMessage.DefaultPrefix;
         }
 
-        Assert.Equal("[Test] 活性化: 添字=2 タグ=tag-2", Assert.Single(logger.Messages));
+        Assert.Equal("[Thumbnail] 活性化: 添字=2 タグ=tag-2", Assert.Single(logger.Messages));
         Assert.Equal(LogLevel.Information, Assert.Single(logger.Levels));
     }
 

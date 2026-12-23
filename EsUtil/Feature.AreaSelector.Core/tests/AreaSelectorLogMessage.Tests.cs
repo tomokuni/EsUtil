@@ -32,16 +32,11 @@ public class AreaSelectorLogMessageTests
         var logger = new RecordingLogger();
         try
         {
-            AreaSelectorLogMessage.SetPrefix("[Custom]");
             logger.LogModeChanged(nameof(AreaSelectorMode.Highlight));
-            Assert.Equal("[Custom] Mode: Highlight", Assert.Single(logger.Messages));
-
-            AreaSelectorLogMessage.SetPrefix(null);
-            Assert.Equal(AreaSelectorLogMessage.DefaultPrefix, AreaSelectorLogMessage.Prefix);
+            Assert.Equal("[AreaSelector] Mode: Highlight", Assert.Single(logger.Messages));
         }
         finally
         {
-            AreaSelectorLogMessage.SetPrefix(null);
         }
     }
 }

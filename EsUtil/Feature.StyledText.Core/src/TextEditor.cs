@@ -116,7 +116,6 @@ public sealed class TextEditor
         set
         {
             _logPrefix = value;
-            TextLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? TextLogMessage.DefaultPrefix : value;
         }
     }
 
@@ -160,7 +159,7 @@ public sealed class TextEditor
         _state.BeginEdit(_text.PlainText.Length);
         _preeditText = string.Empty;
         AdvanceRevision();
-        _log.LogEditingStarted(_state.CaretIndex, _text.PlainText);
+        _log.LogEditingStarted(_state.CaretIndex, _text.PlainText, prefix: _logPrefix);
         return TextEditChange.Editing | TextEditChange.Selection;
     }
 
@@ -176,7 +175,7 @@ public sealed class TextEditor
         _state.EndEdit();
         _preeditText = string.Empty;
         AdvanceRevision();
-        _log.LogEditingEnded(_state.CaretIndex, _state.SelectionStart, _state.SelectionLength);
+        _log.LogEditingEnded(_state.CaretIndex, _state.SelectionStart, _state.SelectionLength, prefix: _logPrefix);
         return TextEditChange.Editing | TextEditChange.Selection;
     }
 
@@ -405,7 +404,7 @@ public sealed class TextEditor
         var wrote = await writeText(text).ConfigureAwait(true);
         if (!wrote)
         {
-            _log.LogClipboardWriteFailed("コピー", TextLogMessage.ClipboardWriteRejectedReason);
+            _log.LogClipboardWriteFailed("コピー", TextLogMessage.ClipboardWriteRejectedReason, prefix: _logPrefix);
         }
 
         return wrote;
@@ -438,7 +437,7 @@ public sealed class TextEditor
         var wrote = await writeText(selectedText).ConfigureAwait(true);
         if (!wrote)
         {
-            _log.LogClipboardWriteFailed("切り取り", TextLogMessage.ClipboardWriteRejectedReason);
+            _log.LogClipboardWriteFailed("切り取り", TextLogMessage.ClipboardWriteRejectedReason, prefix: _logPrefix);
             return false;
         }
 
@@ -610,7 +609,7 @@ public sealed class TextEditor
         var change = Commit(updated);
         if ((change & TextEditChange.Text) != 0)
         {
-            _log.LogTextChanged(Text.PlainText.Length, Text.PlainText);
+            _log.LogTextChanged(Text.PlainText.Length, Text.PlainText, prefix: _logPrefix);
         }
 
         return change;
@@ -624,7 +623,7 @@ public sealed class TextEditor
     {
         if ((change & TextEditChange.Text) != 0)
         {
-            _log.LogTextStyleApplied(Text.PlainText, start, length);
+            _log.LogTextStyleApplied(Text.PlainText, start, length, prefix: _logPrefix);
         }
     }
 
@@ -632,7 +631,7 @@ public sealed class TextEditor
     private void LogSelection()
     {
         AdvanceRevision();
-        _log.LogTextSelectionChanged(_state.CaretIndex, _state.SelectionStart, _state.SelectionLength);
+        _log.LogTextSelectionChanged(_state.CaretIndex, _state.SelectionStart, _state.SelectionLength, prefix: _logPrefix);
     }
 
     /// <summary>変更後の本文を書き戻す。</summary>

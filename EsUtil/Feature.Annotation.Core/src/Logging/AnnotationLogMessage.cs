@@ -25,18 +25,19 @@ public static partial class AnnotationLogMessage
     /// <summary>接頭辞の既定値（ホストが設定しない場合に使う）。</summary>
     internal const string DefaultPrefix = "[Annotation]";
 
+    private static string ResolvePrefix(string? prefix)
+        => string.IsNullOrWhiteSpace(prefix) ? DefaultPrefix : prefix;
+
     /// <summary>クリップボードへの書き込みが受け付けられなかった理由。</summary>
     internal const string ClipboardWriteRejectedReason = "クリップボードが書き込みを受け付けませんでした";
 
-    /// <summary>適用する接頭辞（ホストが <c>LogPrefix</c> で設定する）。</summary>
-    internal static string Prefix { get; set; } = DefaultPrefix;
 
     /// <summary>ファサードの生成を記録する（生成メソッド）。</summary>
     /// <remarks>
     /// LogLevel: Debug<br/>出力書式: <c>[Annotation] ファサードを作成しました: 行間={LineHeightFactor}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="lineHeightFactor">行間の倍率（整形済み）。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} ファサードを作成しました: 行間={LineHeightFactor:l}")]
     private static partial void LogFacadeCreatedCore(
@@ -45,14 +46,15 @@ public static partial class AnnotationLogMessage
     /// <summary>ファサードの生成を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="lineHeightFactor">生成時の行間の倍率。</param>
-    internal static void LogFacadeCreated(this ILogger logger, double lineHeightFactor)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogFacadeCreated(this ILogger logger, double lineHeightFactor, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogFacadeCreatedCore(Prefix, NumberText.Format(lineHeightFactor));
+        logger.LogFacadeCreatedCore(ResolvePrefix(prefix), NumberText.Format(lineHeightFactor));
     }
 
     /// <summary>提示層の生成を記録する（生成メソッド）。</summary>
@@ -60,7 +62,7 @@ public static partial class AnnotationLogMessage
     /// LogLevel: Debug<br/>出力書式: <c>[Annotation] 提示層を作成しました: 行間={LineHeightFactor}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="lineHeightFactor">行間の倍率（整形済み）。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} 提示層を作成しました: 行間={LineHeightFactor:l}")]
     private static partial void LogPresenterCreatedCore(
@@ -69,14 +71,15 @@ public static partial class AnnotationLogMessage
     /// <summary>提示層の生成を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="lineHeightFactor">生成時の行間の倍率。</param>
-    internal static void LogPresenterCreated(this ILogger logger, double lineHeightFactor)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogPresenterCreated(this ILogger logger, double lineHeightFactor, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogPresenterCreatedCore(Prefix, NumberText.Format(lineHeightFactor));
+        logger.LogPresenterCreatedCore(ResolvePrefix(prefix), NumberText.Format(lineHeightFactor));
     }
 
     /// <summary>出力先（ロガー）の設定を記録する（生成メソッド）。</summary>
@@ -84,7 +87,7 @@ public static partial class AnnotationLogMessage
     /// LogLevel: Debug<br/>出力書式: <c>[Annotation] ロガーを接続しました: 接頭辞={AttachedPrefix}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="attachedPrefix">接続時点の接頭辞（整形済み）。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} ロガーを接続しました: 接頭辞={AttachedPrefix:l}")]
     private static partial void LogLoggerAttachedCore(
@@ -92,13 +95,14 @@ public static partial class AnnotationLogMessage
 
     /// <summary>出力先（ロガー）の設定を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    internal static void LogLoggerAttached(this ILogger logger)
-        => logger.LogLoggerAttachedCore(Prefix, Prefix);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogLoggerAttached(this ILogger logger, string? prefix = null)
+        => logger.LogLoggerAttachedCore(ResolvePrefix(prefix), ResolvePrefix(prefix));
 
     /// <summary>注釈の文書の生成を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Annotation] 文書を作成: {Width}x{Height}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="width">元画像の幅（ピクセル）。</param>
     /// <param name="height">元画像の高さ（ピクセル）。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} 文書を作成: {Width}x{Height}")]
@@ -108,13 +112,14 @@ public static partial class AnnotationLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="width">元画像の幅（ピクセル）。</param>
     /// <param name="height">元画像の高さ（ピクセル）。</param>
-    internal static void LogDocumentCreated(this ILogger logger, int width, int height)
-        => logger.LogDocumentCreatedCore(Prefix, width, height);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogDocumentCreated(this ILogger logger, int width, int height, string? prefix = null)
+        => logger.LogDocumentCreatedCore(ResolvePrefix(prefix), width, height);
 
     /// <summary>注釈ファイルの読み込みを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[Annotation] 読み込み: {FileName} 注釈={Count} 件</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="fileName">読み込んだファイルの名前（先頭 100 文字だけを記録する）。</param>
     /// <param name="count">読み込んだ注釈の件数。</param>
     [LoggerMessage(LogLevel.Information, "{Prefix:l} 読み込み: {FileName:l} 注釈={Count} 件")]
@@ -124,20 +129,21 @@ public static partial class AnnotationLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="fileName">読み込んだファイルの名前（先頭 100 文字だけを記録する）。</param>
     /// <param name="count">読み込んだ注釈の件数。</param>
-    internal static void LogDocumentLoaded(this ILogger logger, string fileName, int count)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogDocumentLoaded(this ILogger logger, string fileName, int count, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogDocumentLoadedCore(Prefix, LogText.ToPreview(fileName), count);
+        logger.LogDocumentLoadedCore(ResolvePrefix(prefix), LogText.ToPreview(fileName), count);
     }
 
     /// <summary>注釈ファイルの保存を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[Annotation] 保存: {FileName} 注釈={Count} 件</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="fileName">保存したファイルの名前（先頭 100 文字だけを記録する）。</param>
     /// <param name="count">保存した注釈の件数。</param>
     [LoggerMessage(LogLevel.Information, "{Prefix:l} 保存: {FileName:l} 注釈={Count} 件")]
@@ -147,14 +153,15 @@ public static partial class AnnotationLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="fileName">保存したファイルの名前（先頭 100 文字だけを記録する）。</param>
     /// <param name="count">保存した注釈の件数。</param>
-    internal static void LogDocumentSaved(this ILogger logger, string fileName, int count)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogDocumentSaved(this ILogger logger, string fileName, int count, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogDocumentSavedCore(Prefix, LogText.ToPreview(fileName), count);
+        logger.LogDocumentSavedCore(ResolvePrefix(prefix), LogText.ToPreview(fileName), count);
     }
 
     /// <summary>注釈の生成を記録する（生成メソッド）。</summary>
@@ -163,7 +170,7 @@ public static partial class AnnotationLogMessage
     /// <c>[Annotation] 注釈を作成: 種別={Kind} 識別子={Id} 位置=({X}, {Y}) 大きさ=({Width}, {Height})</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="kind">注釈の種別。</param>
     /// <param name="id">生成した注釈の識別子。</param>
     /// <param name="x">左上の X（整形済み）。</param>
@@ -181,7 +188,8 @@ public static partial class AnnotationLogMessage
     /// <param name="kind">注釈の種別。</param>
     /// <param name="id">生成した注釈の識別子。</param>
     /// <param name="bounds">生成した注釈の矩形（元画像ピクセル）。</param>
-    internal static void LogAnnotationCreated(this ILogger logger, AnnotationKind kind, string id, EsRect bounds)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogAnnotationCreated(this ILogger logger, AnnotationKind kind, string id, EsRect bounds, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
@@ -189,7 +197,7 @@ public static partial class AnnotationLogMessage
         }
 
         logger.LogAnnotationCreatedCore(
-            Prefix,
+            ResolvePrefix(prefix),
             kind.ToString(),
             id,
             NumberText.Format(bounds.X),
@@ -204,7 +212,7 @@ public static partial class AnnotationLogMessage
     /// <c>[Annotation] 注釈を削除: 種別={Kind} 識別子={Id} 位置=({X}, {Y}) 大きさ=({Width}, {Height}) 本文={Preview}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="kind">注釈の種別。</param>
     /// <param name="id">削除した注釈の識別子。</param>
     /// <param name="x">左上の X（整形済み）。</param>
@@ -224,8 +232,9 @@ public static partial class AnnotationLogMessage
     /// <param name="id">削除した注釈の識別子。</param>
     /// <param name="bounds">削除した注釈の矩形（元画像ピクセル）。</param>
     /// <param name="text">削除した吹き出しの本文（枠線は空）。 先頭 100 文字だけを記録する。</param>
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
     internal static void LogAnnotationRemoved(
-        this ILogger logger, AnnotationKind kind, string id, EsRect bounds, string text)
+        this ILogger logger, AnnotationKind kind, string id, EsRect bounds, string text, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
@@ -233,7 +242,7 @@ public static partial class AnnotationLogMessage
         }
 
         logger.LogAnnotationRemovedCore(
-            Prefix,
+            ResolvePrefix(prefix),
             kind.ToString(),
             id,
             NumberText.Format(bounds.X),
@@ -246,7 +255,7 @@ public static partial class AnnotationLogMessage
     /// <summary>重なり順の変更を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Annotation] 重なり順: {Action} 識別子={Id}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="action">移動の向き（<c>最前面へ</c> / <c>最背面へ</c>）。</param>
     /// <param name="id">移動した注釈の識別子。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} 重なり順: {Action:l} 識別子={Id:l}")]
@@ -256,13 +265,14 @@ public static partial class AnnotationLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="toFront">最前面へ移した場合は <see langword="true"/>。</param>
     /// <param name="id">移動した注釈の識別子。</param>
-    internal static void LogOrderChanged(this ILogger logger, bool toFront, string id)
-        => logger.LogOrderChangedCore(Prefix, toFront ? "最前面へ" : "最背面へ", id);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogOrderChanged(this ILogger logger, bool toFront, string id, string? prefix = null)
+        => logger.LogOrderChangedCore(ResolvePrefix(prefix), toFront ? "最前面へ" : "最背面へ", id);
 
     /// <summary>注釈の位置と大きさの変更を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Trace<br/>出力書式: <c>[Annotation] 位置と大きさ: 位置=({X}, {Y}) 大きさ=({Width}, {Height})</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="x">左上の X（元画像ピクセル。 整形済み）。</param>
     /// <param name="y">左上の Y（元画像ピクセル。 整形済み）。</param>
     /// <param name="width">幅（元画像ピクセル。 整形済み）。</param>
@@ -274,7 +284,8 @@ public static partial class AnnotationLogMessage
     /// <summary>注釈の位置と大きさの変更を記録する（ドラッグの 1 歩ごとに届くため Trace とする）。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="bounds">変更後の矩形（元画像ピクセル）。</param>
-    internal static void LogAnnotationBoundsChanged(this ILogger logger, EsRect bounds)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogAnnotationBoundsChanged(this ILogger logger, EsRect bounds, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Trace))
         {
@@ -282,7 +293,7 @@ public static partial class AnnotationLogMessage
         }
 
         logger.LogAnnotationBoundsChangedCore(
-            Prefix,
+            ResolvePrefix(prefix),
             NumberText.Format(bounds.X),
             NumberText.Format(bounds.Y),
             NumberText.Format(bounds.Width),
@@ -295,7 +306,7 @@ public static partial class AnnotationLogMessage
     /// <c>[Annotation] しっぽ: 先端=({X}, {Y}) 辺={Edge} 付け根={Offset} 幅={Width}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="x">先端の X（元画像ピクセル。 整形済み）。</param>
     /// <param name="y">先端の Y（元画像ピクセル。 整形済み）。</param>
     /// <param name="edge">付け根の辺。</param>
@@ -310,7 +321,8 @@ public static partial class AnnotationLogMessage
     /// <summary>しっぽの変更を記録する（ドラッグの 1 歩ごとに届くため Trace とする）。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="tail">変更後のしっぽ。</param>
-    internal static void LogAnnotationTailChanged(this ILogger logger, BubbleTail tail)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogAnnotationTailChanged(this ILogger logger, BubbleTail tail, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Trace))
         {
@@ -318,7 +330,7 @@ public static partial class AnnotationLogMessage
         }
 
         logger.LogAnnotationTailChangedCore(
-            Prefix,
+            ResolvePrefix(prefix),
             NumberText.Format(tail.Tip.X),
             NumberText.Format(tail.Tip.Y),
             tail.BaseEdge.ToString(),
@@ -332,7 +344,7 @@ public static partial class AnnotationLogMessage
     /// <c>[Annotation] 外観: 枠線={Border} 太さ={Thickness} 内側={Fill} 角丸={Corner}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="border">枠線の色（<c>#AARRGGBB</c>）。</param>
     /// <param name="thickness">枠線の太さ（整形済み）。</param>
     /// <param name="fill">内側の色（<c>#AARRGGBB</c>）。</param>
@@ -346,7 +358,8 @@ public static partial class AnnotationLogMessage
     /// <summary>外観の変更を記録する（スライダーの操作中は 1 歩ごとに届くため Trace とする）。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="appearance">変更後の外観。</param>
-    internal static void LogAnnotationAppearanceChanged(this ILogger logger, AnnotationAppearance appearance)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogAnnotationAppearanceChanged(this ILogger logger, AnnotationAppearance appearance, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Trace))
         {
@@ -354,7 +367,7 @@ public static partial class AnnotationLogMessage
         }
 
         logger.LogAnnotationAppearanceChangedCore(
-            Prefix,
+            ResolvePrefix(prefix),
             ColorString.ToArgbHex(appearance.Border),
             NumberText.Format(appearance.BorderThickness),
             ColorString.ToArgbHex(appearance.Fill),
@@ -364,7 +377,7 @@ public static partial class AnnotationLogMessage
     /// <summary>本文の余白の変更を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Trace<br/>出力書式: <c>[Annotation] 本文の余白: {Padding}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="padding">余白（元画像ピクセル。 整形済み）。</param>
     [LoggerMessage(LogLevel.Trace, "{Prefix:l} 本文の余白: {Padding:l}")]
     private static partial void LogAnnotationBodyPaddingChangedCore(
@@ -373,20 +386,21 @@ public static partial class AnnotationLogMessage
     /// <summary>本文の余白の変更を記録する（スライダーの操作中は 1 歩ごとに届くため Trace とする）。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="padding">余白（元画像ピクセル）。</param>
-    internal static void LogAnnotationBodyPaddingChanged(this ILogger logger, double padding)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogAnnotationBodyPaddingChanged(this ILogger logger, double padding, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Trace))
         {
             return;
         }
 
-        logger.LogAnnotationBodyPaddingChangedCore(Prefix, NumberText.Format(padding));
+        logger.LogAnnotationBodyPaddingChangedCore(ResolvePrefix(prefix), NumberText.Format(padding));
     }
 
     /// <summary>付随ファイルを削除したことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[Annotation] 削除: {FileName}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="fileName">削除したファイルの名前（先頭 100 文字だけを記録する）。</param>
     [LoggerMessage(LogLevel.Information, "{Prefix:l} 削除: {FileName:l}")]
     private static partial void LogCompanionFileRemovedCore(this ILogger logger, string prefix, string fileName);
@@ -394,20 +408,21 @@ public static partial class AnnotationLogMessage
     /// <summary>付随ファイルを削除したことを記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="fileName">削除したファイルの名前（先頭 100 文字だけを記録する）。</param>
-    internal static void LogCompanionFileRemoved(this ILogger logger, string fileName)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogCompanionFileRemoved(this ILogger logger, string fileName, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogCompanionFileRemovedCore(Prefix, LogText.ToPreview(fileName));
+        logger.LogCompanionFileRemovedCore(ResolvePrefix(prefix), LogText.ToPreview(fileName));
     }
 
     /// <summary>設定値の変更を記録する（生成メソッド。 整形済みの値を渡す）。</summary>
     /// <remarks>LogLevel: Information<br/>出力書式: <c>[Annotation] 設定: {Name} {OldValue} → {NewValue}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="name">変更された設定名。</param>
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
@@ -420,8 +435,9 @@ public static partial class AnnotationLogMessage
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
     /// <remarks>列挙や組み合わせなど、数値・真偽で表せない設定値を記録するために UI 層からも使う。</remarks>
-    public static void LogSettingChanged(this ILogger logger, string name, string oldValue, string newValue)
-        => logger.LogSettingChangedCore(Prefix, name, oldValue, newValue);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogSettingChanged(this ILogger logger, string name, string oldValue, string newValue, string? prefix = null)
+        => logger.LogSettingChangedCore(ResolvePrefix(prefix), name, oldValue, newValue);
 
     /// <summary>実数設定値の変更を記録する（同値の再設定では出力しない）。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
@@ -429,18 +445,19 @@ public static partial class AnnotationLogMessage
     /// <param name="oldValue">変更前の値。</param>
     /// <param name="newValue">変更後の値。</param>
     /// <remarks>
-    /// 書式は <see cref="LogSettingChanged(ILogger, string, string, string)"/> と同一であり、
+    /// 書式は LogSettingChanged と同一であり、
     /// 「変化したときだけ出力する」判定と数値の整形を本メソッドが単一所有する
     /// （呼び出し側に整形と無効なレベルの判定を書かせない。 規則は <c>.github/ログ規約.md</c> §5）。
     /// </remarks>
-    internal static void LogSettingChanged(this ILogger logger, string name, double oldValue, double newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogSettingChanged(this ILogger logger, string name, double oldValue, double newValue, string? prefix = null)
     {
         if (oldValue.Equals(newValue) || !logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogSettingChangedCore(Prefix, name, NumberText.Format(oldValue), NumberText.Format(newValue));
+        logger.LogSettingChangedCore(ResolvePrefix(prefix), name, NumberText.Format(oldValue), NumberText.Format(newValue));
     }
 
     /// <summary>真偽の設定値の変更を記録する（同値の再設定では出力しない）。</summary>
@@ -448,21 +465,22 @@ public static partial class AnnotationLogMessage
     /// <param name="name">変更された設定名。</param>
     /// <param name="oldValue">変更前の値。</param>
     /// <param name="newValue">変更後の値。</param>
-    public static void LogSettingChanged(this ILogger logger, string name, bool oldValue, bool newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogSettingChanged(this ILogger logger, string name, bool oldValue, bool newValue, string? prefix = null)
     {
         if (oldValue == newValue || !logger.IsEnabled(LogLevel.Information))
         {
             return;
         }
 
-        logger.LogSettingChangedCore(Prefix, name, oldValue.ToString(), newValue.ToString());
+        logger.LogSettingChangedCore(ResolvePrefix(prefix), name, oldValue.ToString(), newValue.ToString());
     }
 
     /// <summary>公開ファサードの操作で例外が発生したことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Error<br/>出力書式: <c>[Annotation] {Operation} で例外が発生</c>（例外スタックトレース付き）</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="exception">発生した例外。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="operation">操作名（<c>nameof(操作)</c>）。</param>
     [LoggerMessage(LogLevel.Error, "{Prefix:l} {Operation:l} で例外が発生")]
     private static partial void LogOperationErrorCore(this ILogger logger, string prefix, Exception exception, string operation);
@@ -471,12 +489,13 @@ public static partial class AnnotationLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="exception">発生した例外。</param>
     /// <param name="operation">操作名（<c>nameof(操作)</c>）。</param>
-    public static void LogOperationError(this ILogger logger, Exception exception, string operation)
-        => logger.LogOperationErrorCore(Prefix, exception, operation);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogOperationError(this ILogger logger, Exception exception, string operation, string? prefix = null)
+        => logger.LogOperationErrorCore(ResolvePrefix(prefix), exception, operation);
     /// <summary>注釈の選択の変更を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Annotation] 選択: 種別={Kind} 識別子={Id}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="kind">選択した注釈の種別（解除は <c>none</c>）。</param>
     /// <param name="id">選択した注釈の識別子（解除は <c>none</c>）。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} 選択: 種別={Kind:l} 識別子={Id:l}")]
@@ -486,8 +505,9 @@ public static partial class AnnotationLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="kind">選択した注釈の種別。 解除は <see langword="null"/>。</param>
     /// <param name="id">選択した注釈の識別子。 解除は <see langword="null"/>。</param>
-    public static void LogSelectionChanged(this ILogger logger, AnnotationKind? kind, string? id)
-        => logger.LogSelectionChangedCore(Prefix, kind?.ToString() ?? "none", id ?? "none");
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogSelectionChanged(this ILogger logger, AnnotationKind? kind, string? id, string? prefix = null)
+        => logger.LogSelectionChangedCore(ResolvePrefix(prefix), kind?.ToString() ?? "none", id ?? "none");
 
     /// <summary>本文の編集の開始・終了を記録する（生成メソッド）。</summary>
     /// <remarks>
@@ -495,7 +515,7 @@ public static partial class AnnotationLogMessage
     /// <c>[Annotation] 本文の編集: {State} キャレット={Caret} 選択=({SelectionStart}, {SelectionLength}) 本文={Preview}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="state">状態（<c>開始</c> / <c>終了</c>）。</param>
     /// <param name="caret">キャレットの位置（文字数）。</param>
     /// <param name="selectionStart">選択範囲の開始位置（文字数）。</param>
@@ -514,8 +534,9 @@ public static partial class AnnotationLogMessage
     /// <param name="selectionStart">選択範囲の開始位置（文字数）。</param>
     /// <param name="selectionLength">選択範囲の長さ（文字数）。</param>
     /// <param name="text">本文（先頭 100 文字だけを記録する）。</param>
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
     public static void LogEditingChanged(
-        this ILogger logger, bool editing, int caret, int selectionStart, int selectionLength, string text)
+        this ILogger logger, bool editing, int caret, int selectionStart, int selectionLength, string text, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
@@ -523,13 +544,13 @@ public static partial class AnnotationLogMessage
         }
 
         logger.LogEditingChangedCore(
-            Prefix, editing ? "開始" : "終了", caret, selectionStart, selectionLength, LogText.ToPreview(text));
+            ResolvePrefix(prefix), editing ? "開始" : "終了", caret, selectionStart, selectionLength, LogText.ToPreview(text));
     }
 
     /// <summary>履歴の移動（元に戻す・やり直す）を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Annotation] 履歴: {Action} 戻せる={UndoCount} やり直せる={RedoCount}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="action">移動の向き（<c>元に戻す</c> / <c>やり直す</c>）。</param>
     /// <param name="undoCount">移動後に戻せる回数。</param>
     /// <param name="redoCount">移動後にやり直せる回数。</param>
@@ -542,8 +563,9 @@ public static partial class AnnotationLogMessage
     /// <param name="redo">やり直した場合は <see langword="true"/>。</param>
     /// <param name="undoCount">移動後に戻せる回数。</param>
     /// <param name="redoCount">移動後にやり直せる回数。</param>
-    internal static void LogHistoryMoved(this ILogger logger, bool redo, int undoCount, int redoCount)
-        => logger.LogHistoryMovedCore(Prefix, redo ? "やり直す" : "元に戻す", undoCount, redoCount);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogHistoryMoved(this ILogger logger, bool redo, int undoCount, int redoCount, string? prefix = null)
+        => logger.LogHistoryMovedCore(ResolvePrefix(prefix), redo ? "やり直す" : "元に戻す", undoCount, redoCount);
 
     /// <summary>本文の書式の適用を記録する（生成メソッド）。</summary>
     /// <remarks>
@@ -551,7 +573,7 @@ public static partial class AnnotationLogMessage
     /// <c>[Annotation] 書式を適用: 開始={Start} 長さ={Length} 本文={Preview}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="start">適用する範囲の開始位置（文字数）。</param>
     /// <param name="length">適用する範囲の長さ（文字数）。</param>
     /// <param name="preview">適用した範囲の文字（整形済み）。</param>
@@ -564,14 +586,15 @@ public static partial class AnnotationLogMessage
     /// <param name="text">適用後の本文全体。</param>
     /// <param name="start">適用する範囲の開始位置（文字数）。</param>
     /// <param name="length">適用する範囲の長さ（文字数。 0 以下は本文全体）。</param>
-    public static void LogTextStyleApplied(this ILogger logger, string text, int start, int length)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogTextStyleApplied(this ILogger logger, string text, int start, int length, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogTextStyleAppliedCore(Prefix, start, length, LogText.ToPreview(ResolveRangeText(text, start, length)));
+        logger.LogTextStyleAppliedCore(ResolvePrefix(prefix), start, length, LogText.ToPreview(ResolveRangeText(text, start, length)));
     }
 
     /// <summary>書式を適用した範囲の文字を切り出す（本文全体を記録しないため）。</summary>
@@ -596,7 +619,7 @@ public static partial class AnnotationLogMessage
     /// LogLevel: Debug<br/>出力書式: <c>[Annotation] 本文を変更: 文字数={Length} 本文={Preview}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="length">変更後の本文の文字数。</param>
     /// <param name="preview">変更後の本文の先頭（整形済み）。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} 本文を変更: 文字数={Length} 本文={Preview:l}")]
@@ -606,14 +629,15 @@ public static partial class AnnotationLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="length">変更後の本文の文字数。</param>
     /// <param name="text">変更後の本文（先頭 100 文字だけを記録する）。</param>
-    public static void LogTextChanged(this ILogger logger, int length, string text)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogTextChanged(this ILogger logger, int length, string text, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogTextChangedCore(Prefix, length, LogText.ToPreview(text));
+        logger.LogTextChangedCore(ResolvePrefix(prefix), length, LogText.ToPreview(text));
     }
 
     /// <summary>本文の操作（コピー・切り取り・貼り付け）を記録する（生成メソッド）。</summary>
@@ -622,7 +646,7 @@ public static partial class AnnotationLogMessage
     /// <c>[Annotation] 操作: {Operation} キャレット={Caret} 選択=({SelectionStart}, {SelectionLength}) 本文={Preview}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="operation">操作の名前（<c>コピー</c> / <c>切り取り</c> / <c>貼り付け</c>）。</param>
     /// <param name="caret">操作時のキャレットの位置（文字数）。</param>
     /// <param name="selectionStart">操作時の選択範囲の開始位置（文字数）。</param>
@@ -641,21 +665,22 @@ public static partial class AnnotationLogMessage
     /// <param name="selectionStart">操作時の選択範囲の開始位置（文字数）。</param>
     /// <param name="selectionLength">操作時の選択範囲の長さ（文字数）。</param>
     /// <param name="text">操作の対象または結果の文字列（先頭 100 文字だけを記録する）。</param>
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
     public static void LogTextOperation(
-        this ILogger logger, string operation, int caret, int selectionStart, int selectionLength, string text)
+        this ILogger logger, string operation, int caret, int selectionStart, int selectionLength, string text, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogTextOperationCore(Prefix, operation, caret, selectionStart, selectionLength, LogText.ToPreview(text));
+        logger.LogTextOperationCore(ResolvePrefix(prefix), operation, caret, selectionStart, selectionLength, LogText.ToPreview(text));
     }
 
     /// <summary>選択文字をクリップボードへ書き込めなかったことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Annotation] 選択文字を{Operation}できませんでした: 理由={Reason}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="operation">操作の名前（<c>コピー</c> / <c>切り取り</c>）。</param>
     /// <param name="reason">書き込めなかった理由。</param>
     [LoggerMessage(LogLevel.Warning, "{Prefix:l} 選択文字を{Operation:l}できませんでした: 理由={Reason:l}")]
@@ -666,8 +691,9 @@ public static partial class AnnotationLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="operation">操作の名前（<c>コピー</c> / <c>切り取り</c>）。</param>
     /// <param name="reason">書き込めなかった理由。</param>
-    public static void LogClipboardWriteFailed(this ILogger logger, string operation, string reason)
-        => logger.LogClipboardWriteFailedCore(Prefix, operation, reason);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogClipboardWriteFailed(this ILogger logger, string operation, string reason, string? prefix = null)
+        => logger.LogClipboardWriteFailedCore(ResolvePrefix(prefix), operation, reason);
 
     /// <summary>本文の選択範囲の変更を記録する（生成メソッド）。</summary>
     /// <remarks>
@@ -675,7 +701,7 @@ public static partial class AnnotationLogMessage
     /// <c>[Annotation] 本文の選択: キャレット={Caret} 選択=({SelectionStart}, {SelectionLength}) 本文={Preview}</c>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="caret">キャレットの位置（文字数）。</param>
     /// <param name="selectionStart">選択範囲の開始位置（文字数）。</param>
     /// <param name="selectionLength">選択範囲の長さ（文字数）。</param>
@@ -692,22 +718,23 @@ public static partial class AnnotationLogMessage
     /// <param name="selectionStart">選択範囲の開始位置（文字数）。</param>
     /// <param name="selectionLength">選択範囲の長さ（文字数）。</param>
     /// <param name="text">本文（先頭 100 文字だけを記録する）。</param>
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
     public static void LogTextSelectionChanged(
-        this ILogger logger, int caret, int selectionStart, int selectionLength, string text)
+        this ILogger logger, int caret, int selectionStart, int selectionLength, string text, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Trace))
         {
             return;
         }
 
-        logger.LogTextSelectionChangedCore(Prefix, caret, selectionStart, selectionLength, LogText.ToPreview(text));
+        logger.LogTextSelectionChangedCore(ResolvePrefix(prefix), caret, selectionStart, selectionLength, LogText.ToPreview(text));
     }
 
 
     /// <summary>フローティング パネルの表示・終了を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Annotation] パネル: {Kind} {State}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="kind">パネルの種別。</param>
     /// <param name="state">状態（<c>表示</c> / <c>終了</c>）。</param>
     [LoggerMessage(LogLevel.Debug, "{Prefix:l} パネル: {Kind:l} {State:l}")]
@@ -717,14 +744,15 @@ public static partial class AnnotationLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="kind">パネルの種別（<c>nameof</c> で渡す）。</param>
     /// <param name="visible">表示した場合は <see langword="true"/>。</param>
-    public static void LogPanelVisibility(this ILogger logger, string kind, bool visible)
-        => logger.LogPanelVisibilityCore(Prefix, kind, visible ? "表示" : "終了");
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogPanelVisibility(this ILogger logger, string kind, bool visible, string? prefix = null)
+        => logger.LogPanelVisibilityCore(ResolvePrefix(prefix), kind, visible ? "表示" : "終了");
 
     /// <summary>パネルを置いた位置を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Annotation] パネル: {Kind} 位置=({X}, {Y}) 領域=({AreaX}, {AreaY}, {AreaWidth}, {AreaHeight})</c><br/>
     /// 置ける領域も残す（パネルが切れる・画面の外へ出るといった不具合の切り分けに要る）。</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="kind">パネルの種別。</param>
     /// <param name="x">左上の X（整形済み）。</param>
     /// <param name="y">左上の Y（整形済み）。</param>
@@ -754,7 +782,8 @@ public static partial class AnnotationLogMessage
     /// <b>整形の前に有効かどうかを判定する</b>: 座標の整形は文字列を確保するため、無効なレベルでは行わない
     /// （規則は <c>.github/コーディング規約.md</c> §7）。
     /// </remarks>
-    public static void LogPanelPlaced(this ILogger logger, string kind, EsPoint position, EsRect available)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogPanelPlaced(this ILogger logger, string kind, EsPoint position, EsRect available, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
@@ -762,7 +791,7 @@ public static partial class AnnotationLogMessage
         }
 
         logger.LogPanelPlacedCore(
-            Prefix,
+            ResolvePrefix(prefix),
             kind,
             NumberText.Format(position.X),
             NumberText.Format(position.Y),
@@ -775,7 +804,7 @@ public static partial class AnnotationLogMessage
     /// <summary>パネルを移動した位置を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Trace<br/>出力書式: <c>[Annotation] パネル移動: {Kind} 位置=({X}, {Y})</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="kind">パネルの種別。</param>
     /// <param name="x">左上の X（整形済み）。</param>
     /// <param name="y">左上の Y（整形済み）。</param>
@@ -786,20 +815,21 @@ public static partial class AnnotationLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="kind">パネルの種別（<c>nameof</c> で渡す）。</param>
     /// <param name="position">左上の位置（DIP）。</param>
-    internal static void LogPanelMoved(this ILogger logger, string kind, EsPoint position)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogPanelMoved(this ILogger logger, string kind, EsPoint position, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Trace))
         {
             return;
         }
 
-        logger.LogPanelMovedCore(Prefix, kind, NumberText.Format(position.X), NumberText.Format(position.Y));
+        logger.LogPanelMovedCore(ResolvePrefix(prefix), kind, NumberText.Format(position.X), NumberText.Format(position.Y));
     }
 
     /// <summary>注釈への押下を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Annotation] 押下: 位置=({X}, {Y}) クリック回数={ClickCount}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="x">押下した位置の X（元画像ピクセル。 整形済み）。</param>
     /// <param name="y">押下した位置の Y（元画像ピクセル。 整形済み）。</param>
     /// <param name="clickCount">クリック回数。</param>
@@ -814,20 +844,21 @@ public static partial class AnnotationLogMessage
     /// <b>整形の前に有効かどうかを判定する</b>: 座標の整形は文字列を確保するため、無効なレベルでは行わない
     /// （規則は <c>.github/コーディング規約.md</c> §7）。
     /// </remarks>
-    public static void LogPointerPressed(this ILogger logger, EsPoint point, int clickCount)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogPointerPressed(this ILogger logger, EsPoint point, int clickCount, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogPointerPressedCore(Prefix, NumberText.Format(point.X), NumberText.Format(point.Y), clickCount);
+        logger.LogPointerPressedCore(ResolvePrefix(prefix), NumberText.Format(point.X), NumberText.Format(point.Y), clickCount);
     }
 
     /// <summary>注釈からの解放を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Annotation] 解放: 位置=({X}, {Y}) 選択あり={HasSelection}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="x">解放した位置の X（元画像ピクセル。 整形済み）。</param>
     /// <param name="y">解放した位置の Y（元画像ピクセル。 整形済み）。</param>
     /// <param name="hasSelection">選択がある場合 <c>true</c>。</param>
@@ -842,21 +873,22 @@ public static partial class AnnotationLogMessage
     /// <b>整形の前に有効かどうかを判定する</b>: 座標の整形は文字列を確保するため、無効なレベルでは行わない
     /// （規則は <c>.github/コーディング規約.md</c> §7）。
     /// </remarks>
-    public static void LogPointerReleased(this ILogger logger, EsPoint point, bool hasSelection)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogPointerReleased(this ILogger logger, EsPoint point, bool hasSelection, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogPointerReleasedCore(Prefix, NumberText.Format(point.X), NumberText.Format(point.Y), hasSelection);
+        logger.LogPointerReleasedCore(ResolvePrefix(prefix), NumberText.Format(point.X), NumberText.Format(point.Y), hasSelection);
     }
 
     /// <summary>ドラッグ中の文書の変更を記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Trace<br/>出力書式: <c>[Annotation] 文書を変更: 注釈={Count} 件</c><br/>
     /// ドラッグの 1 歩ごとに届くため Trace で記録する（既定では出力しない）。</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="count">注釈の件数。</param>
     [LoggerMessage(LogLevel.Trace, "{Prefix:l} 文書を変更: 注釈={Count} 件")]
     private static partial void LogDocumentChangedCore(this ILogger logger, string prefix, int count);
@@ -864,13 +896,14 @@ public static partial class AnnotationLogMessage
     /// <summary>ドラッグ中の文書の変更を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="count">注釈の件数。</param>
-    public static void LogDocumentChanged(this ILogger logger, int count)
-        => logger.LogDocumentChangedCore(Prefix, count);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogDocumentChanged(this ILogger logger, int count, string? prefix = null)
+        => logger.LogDocumentChangedCore(ResolvePrefix(prefix), count);
 
     /// <summary>パネルの位置の変換に失敗したことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Annotation] パネルの位置を変換できませんでした: 変換前の座標を使います</c>（例外スタックトレース付き）</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="exception">発生した例外。</param>
     [LoggerMessage(LogLevel.Warning, "{Prefix:l} パネルの位置を変換できませんでした: 変換前の座標を使います")]
     private static partial void LogPositionFallbackCore(this ILogger logger, string prefix, Exception exception);
@@ -879,6 +912,7 @@ public static partial class AnnotationLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="exception">発生した例外。</param>
     /// <remarks>変換できない間は変換前の座標を使う（見えないより出すほうがよい）。 記録は変換を実行する UI 層が行う。</remarks>
-    public static void LogPositionFallback(this ILogger logger, Exception exception)
-        => logger.LogPositionFallbackCore(Prefix, exception);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogPositionFallback(this ILogger logger, Exception exception, string? prefix = null)
+        => logger.LogPositionFallbackCore(ResolvePrefix(prefix), exception);
 }

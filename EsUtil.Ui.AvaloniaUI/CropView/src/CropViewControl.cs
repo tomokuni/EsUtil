@@ -15,8 +15,6 @@ using EsUtil.Ui.AvaloniaUI.ZoomView;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using EsUtil.Ui.AvaloniaUI.AreaSelector;
-using CoreLogMessage = EsUtil.Feature.CropView.Logging.CropViewLogMessage;
-using UiLogMessage = EsUtil.Ui.AvaloniaUI.CropView.Logging.CropViewLogMessage;
 
 namespace EsUtil.Ui.AvaloniaUI.CropView;
 
@@ -476,8 +474,6 @@ public sealed class CropViewControl : Panel
         set
         {
             _logPrefix = value;
-            CoreLogMessage.SetPrefix(value);
-            UiLogMessage.SetPrefix(value);
             _session.LogPrefix = value;
             _areaSelector.LogPrefix = value;
             _zoomView.LogPrefix = value;

@@ -136,7 +136,6 @@ public sealed class ThumbnailControl : ScrollViewer
         set
         {
             _logPrefix = value;
-            ThumbnailLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? ThumbnailLogMessage.DefaultPrefix : value;
             Presentation.LogPrefix = value;
             _selection.LogPrefix = value;
         }
@@ -214,7 +213,7 @@ public sealed class ThumbnailControl : ScrollViewer
 
             var previous = _panel.ImageWidth;
             _panel.ImageWidth = value;
-            _log.LogSettingChangedTrace(nameof(ImageWidth), NumberText.Format(previous), NumberText.Format(value));
+            _log.LogSettingChangedTrace(nameof(ImageWidth), NumberText.Format(previous), NumberText.Format(value), prefix: _logPrefix);
             _panel.InvalidateMeasure();
         }
     }
@@ -257,7 +256,7 @@ public sealed class ThumbnailControl : ScrollViewer
         _hoveredIndex = -1;
         _selection.TryClear();
         _panel.Clear();
-        _log.LogItemCountChanged(previous, 0);
+        _log.LogItemCountChanged(previous, 0, prefix: _logPrefix);
     }
 
     /// <summary>サムネイルを 1 件追加する。</summary>
@@ -271,7 +270,7 @@ public sealed class ThumbnailControl : ScrollViewer
         var previous = _panel.Items.Count;
         _panel.Add(new ThumbnailItem(image, caption, toolTip, tag));
         ApplyState(_panel.Items.Count - 1);
-        _log.LogItemCountChanged(previous, _panel.Items.Count);
+        _log.LogItemCountChanged(previous, _panel.Items.Count, prefix: _logPrefix);
         return _panel.Items.Count - 1;
     }
 
@@ -293,7 +292,7 @@ public sealed class ThumbnailControl : ScrollViewer
             : ThumbnailPresenter.ResolveImageHeight(ImageWidth, image.Width, image.Height);
         _panel.UpdateVisibleItem(index);
         _panel.InvalidateMeasure();
-        _log.LogImageChanged($"Image[{index}]", previous, image);
+        _log.LogImageChanged($"Image[{index}]", previous, image, prefix: _logPrefix);
     }
 
     /// <summary>項目の名前を差し替える。</summary>
@@ -311,7 +310,7 @@ public sealed class ThumbnailControl : ScrollViewer
         _panel.UpdateVisibleItem(index);
         ApplyState(index);
         _log.LogSettingChangedTrace(
-            $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption));
+            $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption), prefix: _logPrefix);
     }
 
     /// <summary>項目を表示領域へスクロールする。</summary>
@@ -393,7 +392,7 @@ public sealed class ThumbnailControl : ScrollViewer
         }
 
         _selection.TrySelect(index, _panel.Items.Count);
-        _log.LogItemActivated(index, _panel.Items[index].Tag);
+        _log.LogItemActivated(index, _panel.Items[index].Tag, prefix: _logPrefix);
         ItemActivated?.Invoke(this, new ThumbnailActivatedEventArgs(index, _panel.Items[index].Tag));
     }
 
@@ -485,7 +484,7 @@ public sealed class ThumbnailControl : ScrollViewer
     /// <summary>テーマが切り替わったときに見た目を解決し直す。</summary>
     private void OnThemeChanged()
     {
-        _log.LogThemeChanged(IsDarkTheme);
+        _log.LogThemeChanged(IsDarkTheme, prefix: _logPrefix);
         RefreshLayout();
     }
 

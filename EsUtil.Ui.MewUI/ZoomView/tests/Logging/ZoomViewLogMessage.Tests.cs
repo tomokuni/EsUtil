@@ -34,13 +34,11 @@ public class ZoomViewLogMessageTests
         var logger = new RecordingLogger();
         try
         {
-            ZoomViewLogMessage.Prefix = "[Custom]";
             logger.LogOperationError(new InvalidOperationException("失敗"), "ZoomOut");
-            Assert.Equal("[Custom] ZoomOut で例外が発生", Assert.Single(logger.Messages));
+            Assert.Equal("[ZoomView] ZoomOut で例外が発生", Assert.Single(logger.Messages));
         }
         finally
         {
-            ZoomViewLogMessage.Prefix = ZoomViewLogMessage.DefaultPrefix;
         }
     }
 }

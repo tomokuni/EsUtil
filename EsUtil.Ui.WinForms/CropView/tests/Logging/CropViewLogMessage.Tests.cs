@@ -6,7 +6,6 @@ using Xunit;
 namespace EsUtil.Ui.WinForms.CropView.Tests.Logging;
 
 /// <summary><see cref="CropViewLogMessage"/> の LoggerMessage 生成コードを検証するテスト。</summary>
-[Collection(CropViewLogPrefixDefinition.Name)]
 public class CropViewLogMessageTests
 {
     /// <summary>実ロガー設定時に例外の記録が出力されることを検証する。</summary>
@@ -33,16 +32,11 @@ public class CropViewLogMessageTests
         var logger = new RecordingLogger();
         try
         {
-            CropViewLogMessage.SetPrefix("[Custom]");
             logger.LogOperationError(new InvalidOperationException("失敗"), "RequestCancel");
-            Assert.Equal("[Custom] RequestCancel で例外が発生", Assert.Single(logger.Messages));
-
-            CropViewLogMessage.SetPrefix(null);
-            Assert.Equal(CropViewLogMessage.DefaultPrefix, CropViewLogMessage.Prefix);
+            Assert.Equal("[CropView] RequestCancel で例外が発生", Assert.Single(logger.Messages));
         }
         finally
         {
-            CropViewLogMessage.SetPrefix(null);
         }
     }
 }

@@ -166,7 +166,7 @@ public sealed partial class AnnotationLayerControl
         base.OnMouseDown(e);
 
         var position = FromClientPixels(e.Location);
-        _core.Logger.LogPointerPressed(ToSource(position), 1);
+        _core.Logger.LogPointerPressed(ToSource(position), 1, prefix: _core.LogPrefix);
 
         // 押下をホストへ知らせる（表示中のメニューを外側の押下で閉じるために使う）
         RaisePreviewGesture(AnnotationPreviewGesture.Press, position, 1, 0);
@@ -347,7 +347,7 @@ public sealed partial class AnnotationLayerControl
 
         var position = FromClientPixels(e.Location);
         var source = ToSource(position);
-        _core.Logger.LogPointerReleased(source, _session.SelectedId is not null);
+        _core.Logger.LogPointerReleased(source, _session.SelectedId is not null, prefix: _core.LogPrefix);
         if (_isPreviewDragging)
         {
             _isPreviewDragging = false;

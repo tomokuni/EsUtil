@@ -800,7 +800,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
             if (change.ShouldLog)
             {
-                _log.LogSettingChanged("TabSettings", change.BeforeText!, change.AfterText!);
+                _log.LogSettingChanged("TabSettings", change.BeforeText!, change.AfterText!, prefix: _logPrefix);
             }
 
             RefreshOpenList();
@@ -952,7 +952,6 @@ public sealed partial class ColorSelectorControl : UserControl
         set
         {
             _logPrefix = value;
-            ColorSelectorLogMessage.Prefix = value ?? ColorSelectorLogMessage.DefaultPrefix;
         }
     }
 
@@ -989,7 +988,7 @@ public sealed partial class ColorSelectorControl : UserControl
         var size = TextMeasure.Measure(title, CategoryTabFontSize, out var failure);
         if (failure is not null)
         {
-            _log.LogMeasureFallback(failure, title.Length);
+            _log.LogMeasureFallback(failure, title.Length, prefix: _logPrefix);
         }
 
         return size.Width + CategoryTabHorizontalPadding;
@@ -1486,7 +1485,7 @@ public sealed partial class ColorSelectorControl : UserControl
     /// </remarks>
     private FrameworkElement CreatePickerContent()
     {
-        _log.LogOpenPicker(_selectedColor);
+        _log.LogOpenPicker(_selectedColor, prefix: _logPrefix);
 
         var picker = new ColorPicker
         {
@@ -1711,7 +1710,7 @@ public sealed partial class ColorSelectorControl : UserControl
         var change = _tabSettingsSession.SetVisibility(_tabSettingsGroup, key, isVisible, CreateAvailableTabs(), _tabOrder);
         if (change is { ShouldLog: true } logged)
         {
-            _log.LogSettingChanged("TabSettings", logged.BeforeText!, logged.AfterText!);
+            _log.LogSettingChanged("TabSettings", logged.BeforeText!, logged.AfterText!, prefix: _logPrefix);
         }
 
         RefreshOpenList();
@@ -1728,7 +1727,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
         if (change.ShouldLog)
         {
-            _log.LogSettingChanged("TabSettings", change.BeforeText!, change.AfterText!);
+            _log.LogSettingChanged("TabSettings", change.BeforeText!, change.AfterText!, prefix: _logPrefix);
         }
 
         RefreshOpenList();
@@ -1965,7 +1964,7 @@ public sealed partial class ColorSelectorControl : UserControl
     {
         if (_pickerLogSession.TryComplete(_selectedColor, out var start, out var end))
         {
-            _log.LogSettingChanged(nameof(SelectedColor), start, end);
+            _log.LogSettingChanged(nameof(SelectedColor), start, end, prefix: _logPrefix);
         }
     }
 
@@ -2006,7 +2005,7 @@ public sealed partial class ColorSelectorControl : UserControl
         PrepareListPopupContent();
         UpdateSelectionInViews();
 
-        _log.LogOpenList(_selectedColor);
+        _log.LogOpenList(_selectedColor, prefix: _logPrefix);
         _listPopup.ShowAt(_combo);
     }
 
@@ -2161,7 +2160,7 @@ public sealed partial class ColorSelectorControl : UserControl
         // 無効な入力を戻せない（実測）。
         var text = _editableBox?.Text ?? _combo.Text;
         var valid = ColorSelectorPresenter.EvaluateInput(text, CustomTabs).IsValid;
-        _log.LogLostFocus(text, valid);
+        _log.LogLostFocus(text, valid, prefix: _logPrefix);
         if (ColorValidation.ShouldRecover(valid, hasLastValid: true))
         {
             ApplyColor(_selectedColor, raiseChanged: false);
@@ -2208,7 +2207,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
         if (!_pickerLogSession.IsLogSuppressed)
         {
-            _log.LogSettingChanged(nameof(SelectedColor), _selectedColor, normalized);
+            _log.LogSettingChanged(nameof(SelectedColor), _selectedColor, normalized, prefix: _logPrefix);
         }
         // **無効な入力は保存値にしない**: 最後の有効値を残す（保存値まで無効な文字列にすると、
         // フォーカスを外したときに戻す先が無くなる。実測）。

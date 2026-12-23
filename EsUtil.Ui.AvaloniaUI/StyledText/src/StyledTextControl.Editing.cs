@@ -72,7 +72,7 @@ public sealed partial class StyledTextControl
         {
             _log = value ?? NullLogger.Instance;
             _editor.Logger = _log;
-            _log.LogControlCreated(SourceToClientScaling, LineHeightFactor, FormatBarHosting);
+            _log.LogControlCreated(SourceToClientScaling, LineHeightFactor, FormatBarHosting, prefix: _logPrefix);
         }
     }
 
@@ -129,7 +129,7 @@ public sealed partial class StyledTextControl
                 return;
             }
 
-            _log.LogSettingChanged(nameof(ShowFormatBarWhileEditing), _showFormatBarWhileEditing, value);
+            _log.LogSettingChanged(nameof(ShowFormatBarWhileEditing), _showFormatBarWhileEditing, value, prefix: _logPrefix);
             _showFormatBarWhileEditing = value;
             UpdateFormatBarHost();
         }
@@ -321,7 +321,7 @@ public sealed partial class StyledTextControl
             selectedText => Task.Run(() => s_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
         if (wrote)
         {
-            _log.LogTextOperation("コピー", caret, selectionStart, selectionLength, text);
+            _log.LogTextOperation("コピー", caret, selectionStart, selectionLength, text, prefix: _logPrefix);
         }
 
         return wrote;
@@ -351,7 +351,7 @@ public sealed partial class StyledTextControl
             selectedText => Task.Run(() => s_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
         if (cut)
         {
-            _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text);
+            _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text, prefix: _logPrefix);
         }
 
         return cut;
@@ -375,7 +375,7 @@ public sealed partial class StyledTextControl
         var selectionLength = SelectionLength;
         var normalized = EsUtil.Feature.StyledText.TextInput.Normalize(text);
         TryReplaceSelection(normalized);
-        _log.LogTextOperation("貼り付け", caret, selectionStart, selectionLength, normalized);
+        _log.LogTextOperation("貼り付け", caret, selectionStart, selectionLength, normalized, prefix: _logPrefix);
         return normalized;
     }
 

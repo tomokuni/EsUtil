@@ -205,7 +205,6 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         set
         {
             _logPrefix = value;
-            ColumnPackingLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? ColumnPackingLogMessage.DefaultPrefix : value;
         }
     }
 
@@ -338,7 +337,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         }
 
         _createdLogged = true;
-        _log.LogFacadeCreated(ColumnLimit, RowSpace, ColumnSpace, Method.ToString());
+        _log.LogFacadeCreated(ColumnLimit, RowSpace, ColumnSpace, Method.ToString(), prefix: _logPrefix);
     }
 
     /// <summary>プロパティの変更をログへ記録する。</summary>
@@ -353,7 +352,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
             : change.Property == ColumnSpaceProperty ? nameof(ColumnSpace)
             : change.Property == MethodProperty ? nameof(Method)
             : "unknown";
-        _log.LogSettingChanged(name, change.OldValue, change.NewValue);
+        _log.LogSettingChanged(name, change.OldValue, change.NewValue, prefix: _logPrefix);
     }
 
 
@@ -396,7 +395,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
             return;
         }
 
-        _log.LogLayoutChanged(result.UsedWidth, result.MinHeight, result.ColumnCount, result.SegmentsText);
-        _log.LogLayoutItems(result.ItemY);
+        _log.LogLayoutChanged(result.UsedWidth, result.MinHeight, result.ColumnCount, result.SegmentsText, prefix: _logPrefix);
+        _log.LogLayoutItems(result.ItemY, prefix: _logPrefix);
     }
 }

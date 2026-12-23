@@ -51,7 +51,8 @@ public sealed class LoupeControl : Panel
     public static readonly MewProperty<EsReadOnlyBitmap?> SourceProperty =
         MewProperty<EsReadOnlyBitmap?>.Register<LoupeControl>(
             nameof(Source), null, MewPropertyOptions.AffectsRender,
-            changed: static (o, oldValue, newValue) => o.Logger.LogSourceChanged(oldValue, newValue));
+            changed: static (o, oldValue, newValue) =>
+                o.Logger.LogSourceChanged(oldValue, newValue, prefix: o.LogPrefix));
 
     /// <summary><see cref="DisplaySource"/> プロパティ（表示用の射影。 省略可）。</summary>
     public static readonly MewProperty<IImage?> DisplaySourceProperty =
@@ -316,7 +317,7 @@ public sealed class LoupeControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: LogPrefix);
             throw;
         }
     }
@@ -461,7 +462,6 @@ public sealed class LoupeControl : Panel
         set
         {
             field = value;
-            LoupeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? LoupeLogMessage.DefaultPrefix : value;
             _presenter.LogPrefix = value;
         }
     }
@@ -504,7 +504,12 @@ public sealed class LoupeControl : Panel
         // （表示サイズは要素の大きさ（ホストが描画層のレイアウト結果で配置したサイズ）である）
         // 実寸は配置（本ルート）と描画（OnPaintSurface）の両方で同じ値を使う必要があるため、同じ測定関数を渡す
         var plan = ResolvePlan(bounds.Size.Width);
-        Logger.LogGeometry(bounds.Size.Width, bounds.Size.Height, plan.ClientPixelSize, plan.ClientToPixelScaling);
+        Logger.LogGeometry(
+            bounds.Size.Width,
+            bounds.Size.Height,
+            plan.ClientPixelSize,
+            plan.ClientToPixelScaling,
+            prefix: LogPrefix);
         SyncLabels(plan.Label, bounds);
     }
 
@@ -659,7 +664,7 @@ public sealed class LoupeControl : Panel
             {
                 // 描画の手順（層の順序と描画 API への写し）は LoupePainter が単一所有する
                 // （画像の結び付けは本コントロールが所有するものを渡す＝変換はソースが変わったときだけ）
-                LoupePainter.Paint(context, Source, in plan, _images, DisplaySource, logger: Logger);
+                LoupePainter.Paint(context, Source, in plan, _images, DisplaySource, logger: Logger, logPrefix: LogPrefix);
 
                 // ホストが付加情報（選択矩形の破線等）を描く入口（同じ座標系で描けるよう内側で通知する）
                 Rendered?.Invoke(this, new LoupeRenderedEventArgs(context, plan));
@@ -672,7 +677,7 @@ public sealed class LoupeControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 描画の例外はアプリを落とさずログへ記録する（描画面は中途半端な状態になりうるが、次の描画で復帰する）
-            Logger.LogUpdateError(ex);
+            Logger.LogUpdateError(ex, prefix: LogPrefix);
         }
     }
 }

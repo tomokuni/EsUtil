@@ -125,9 +125,6 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         set
         {
             _logPrefix = value;
-            TextRecognitionLogMessage.Prefix = string.IsNullOrWhiteSpace(value)
-                ? TextRecognitionLogMessage.DefaultPrefix
-                : value;
             if (_core is not null)
             {
                 _core.LogPrefix = value;
@@ -336,7 +333,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
 
         if (!_clipboard.TryWriteText(text))
         {
-            _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason);
+            _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason, prefix: _logPrefix);
             return Task.FromResult(false);
         }
 

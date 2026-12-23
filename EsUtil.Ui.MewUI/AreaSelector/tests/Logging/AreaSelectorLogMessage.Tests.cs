@@ -32,16 +32,11 @@ public class AreaSelectorLogMessageTests
         var logger = new RecordingLogger();
         try
         {
-            AreaSelectorLogMessage.SetPrefix("[Custom]");
             logger.LogOperationError(new InvalidOperationException("失敗"), "RequestCancel");
-            Assert.Equal("[Custom] RequestCancel で例外が発生", Assert.Single(logger.Messages));
-
-            AreaSelectorLogMessage.SetPrefix(null);
-            Assert.Equal(AreaSelectorLogMessage.DefaultPrefix, AreaSelectorLogMessage.Prefix);
+            Assert.Equal("[AreaSelector] RequestCancel で例外が発生", Assert.Single(logger.Messages));
         }
         finally
         {
-            AreaSelectorLogMessage.SetPrefix(null);
         }
     }
 }

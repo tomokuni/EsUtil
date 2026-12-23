@@ -217,7 +217,7 @@ public sealed partial class LoupeControl : Canvas
                 return;
             }
 
-            Logger.LogSourceChanged(previous, value);
+            Logger.LogSourceChanged(previous, value, prefix: LogPrefix);
             ApplyVisual();
         }
     }
@@ -387,7 +387,6 @@ public sealed partial class LoupeControl : Canvas
         set
         {
             field = value;
-            LoupeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? LoupeLogMessage.DefaultPrefix : value;
             _presenter.LogPrefix = value;
         }
     }
@@ -408,7 +407,7 @@ public sealed partial class LoupeControl : Canvas
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: LogPrefix);
             throw;
         }
     }
@@ -456,7 +455,12 @@ public sealed partial class LoupeControl : Canvas
             var plan = ResolvePlan(ActualWidth);
 
             // 割り当て（DIP）と面（物理ピクセル）の対応を残す（DPI の解釈がずれた場合にログだけで特定できる）
-            Logger.LogGeometry(ActualWidth, ActualHeight, plan.ClientPixelSize, plan.ClientToPixelScaling);
+            Logger.LogGeometry(
+                ActualWidth,
+                ActualHeight,
+                plan.ClientPixelSize,
+                plan.ClientToPixelScaling,
+                prefix: LogPrefix);
 
             // 層の順序と描画内容は LoupeVisualLayer が計画に従って写す。
             // 下地の色はテーマで決まり有限であるため、同じ色のブラシを使い回す（更新のたびに作らない）
@@ -471,7 +475,7 @@ public sealed partial class LoupeControl : Canvas
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 表示の例外はアプリを落とさずログへ記録する（要素は中途半端な状態になりうるが、次の更新で復帰する）
-            Logger.LogUpdateError(ex);
+            Logger.LogUpdateError(ex, prefix: LogPrefix);
         }
     }
 
@@ -561,7 +565,7 @@ public sealed partial class LoupeControl : Canvas
         var size = TextMeasure.Measure(text, fontSize, out var failure);
         if (failure is not null)
         {
-            Logger.LogMeasureFallback(failure, text.Length);
+            Logger.LogMeasureFallback(failure, text.Length, prefix: LogPrefix);
         }
 
         return size;
