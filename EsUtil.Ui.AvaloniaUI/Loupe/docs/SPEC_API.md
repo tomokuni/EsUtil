@@ -337,7 +337,7 @@ Avalonia標準の `Visual.IsVisible` を使用します。 初期値は `false`�
 | --- | --- |
 | 型 | `string?` |
 | 既定値 | `null`（定義クラスの既定は `[Loupe]`） |
-| 用途 | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値へ戻す）。 本 UI 層・コア・提示層のログに適用する。 **プロセス（アセンブリ）内の全インスタンスで共有する**（同じ実行で 2 つ目のルーペへ別の接頭辞を設定すると、1 つ目のルーペのログもその接頭辞になる） |
+| 用途 | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値へ戻す）。 本 UI 層・コア・提示層のログに適用する。 **接頭辞はコントロールのインスタンスごとに保持し、別のインスタンスへ影響しない** |
 
 #### 5.1.10 CenterPointProvider（描画の直前の拡大中心の取り直し）
 
@@ -564,7 +564,7 @@ private void InitializeLoupe(Panel panel, EsReadOnlyBitmap source, IImage? displ
     _loupe.IsVisible = true;
 }
 
-private void UpdateLoupe(Point imagePixelPoint, Point displayPoint)
+private void UpdateLoupe(EsPoint imagePixelPoint, EsPoint displayPoint)
 {
     _loupe.CenterPoint = imagePixelPoint;
     Canvas.SetLeft(_loupe, displayPoint.X);

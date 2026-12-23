@@ -109,7 +109,7 @@ view.ZoomFit();
 | --- | --- |
 | 基底クラス | `Avalonia.Controls.Panel` |
 | 画像の型（`Source`） | コアの `EsReadOnlyBitmap`（表示用の射影は省略可能な `IImage`） |
-| 座標型 | `Avalonia.Rect` / `Avalonia.Point` |
+| 座標型 | コアの `EsRect` / `EsPoint`（対象座標） |
 | 描画 | Skia（`DrawingContext`） |
 
 ## 8. カスタマイズ

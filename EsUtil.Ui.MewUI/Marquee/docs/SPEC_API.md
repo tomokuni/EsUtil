@@ -182,7 +182,6 @@ marquee.Rendered += (_, e) =>
 
 | 項目 | 差異 |
 | --- | --- |
-| イベント引数の座標 | コア型（`EsPoint` / `EsRect`）で公開する（Avalonia 版は Avalonia の `Point` / `Rect`） |
 | マウスダウン・アップのイベント | 持たない（基底 `UIElement` の同名メンバーが同じ情報を提供するため、本コントロールでは公開しない） |
 | 表示の変化への追従 | ホストが `InvalidateRender()` を呼ぶ（自己完結する UI 層の処理） |
 | nudge のキー入力 | フォーカス依存（Avalonia 版は `TopLevel` を購読してフォーカス非依存） |

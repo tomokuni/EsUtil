@@ -104,7 +104,7 @@ overlay.SetLoupePosition(new EsPoint(400, 300));
 | 項目 | 内容 |
 | --- | --- |
 | 基底クラス | `Avalonia.Controls.Panel` |
-| 座標型 | イベント引数は Avalonia の `Rect` / `Point` |
+| 座標型 | イベント引数はコアの `EsRect` / `EsPoint`（対象座標） |
 | 描画 | Skia（`DrawingContext`） |
 | テーマ | テーマはフレームワークから読む（表示テーマの切替に自動で追随する） |
 
