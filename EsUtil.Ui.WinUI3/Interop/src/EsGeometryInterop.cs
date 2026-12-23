@@ -72,6 +72,18 @@ public static class EsGeometryInterop
     /// <returns>コアのサイズ。</returns>
     public static EsSize ToEsSize(this WinUISize size) => new(size.Width, size.Height);
 
+    /// <summary><see cref="EsSizeInt"/> を WinUI 3 のサイズ型へ変換する。</summary>
+    /// <param name="size">変換元の整数サイズ。</param>
+    /// <returns>WinUI 3 のサイズ。</returns>
+    public static WinUISize ToWinUISize(this EsSizeInt size)
+        => new(size.Width, size.Height);
+
+    /// <summary>WinUI 3 のサイズ型を <see cref="EsSizeInt"/> へ変換する。</summary>
+    /// <param name="size">変換元のサイズ。</param>
+    /// <returns>四捨五入した整数サイズ。</returns>
+    public static EsSizeInt ToEsSizeInt(this WinUISize size)
+        => EsSizeInt.FromEsSize(new EsSize(size.Width, size.Height));
+
     /// <summary><see cref="EsVector"/> を WinUI 3 のベクター型へ変換する。</summary>
     /// <param name="vector">変換元のベクター。</param>
     /// <returns>WinUI 3 のベクター（拡大・縮小の変換は <c>float</c> で表現される）。</returns>

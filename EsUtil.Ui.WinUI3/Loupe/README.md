@@ -214,7 +214,6 @@ EsUtil.Ui.WinUI3/Loupe/
     ├── EsUtil.Ui.WinUI3.Loupe.Tests.csproj
     ├── TestHelper.cs                   # テスト共通（テスト画像の生成）
     ├── RecordingLogger.cs              # ログ収集（テスト用）
-    ├── LogPrefixGroup.cs               # ログの接頭辞を設定するテストの直列化
     ├── LoupeShapePlan.Tests.cs         # 矩形の並び（形状の計画）の検証
     ├── LoupeLogMessage.Tests.cs        # ログの出力書式
     └── LoupeRenderedEventArgs.Tests.cs # 描画完了通知の引数

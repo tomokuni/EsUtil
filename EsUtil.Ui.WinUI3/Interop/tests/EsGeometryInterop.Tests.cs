@@ -79,6 +79,15 @@ public class EsGeometryInteropTests
     }
 
     [Fact]
+    internal void EsSizeInt_往復変換できる()
+    {
+        var es = new EsSizeInt(128, 64);
+
+        Assert.Equal(new WinUISize(128, 64), es.ToWinUISize());
+        Assert.Equal(es, new WinUISize(128, 64).ToEsSizeInt());
+    }
+
+    [Fact]
     internal void EsVector_往復変換で値が一致する()
     {
         var es = new EsVector(-3, 7.25);

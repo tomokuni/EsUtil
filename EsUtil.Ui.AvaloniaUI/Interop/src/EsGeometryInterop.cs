@@ -30,6 +30,17 @@ public static class EsGeometryInterop
     /// <returns>コアのサイズ。</returns>
     public static EsSize ToEsSize(this Size size) => new(size.Width, size.Height);
 
+    /// <summary><see cref="EsSizeInt"/> を Avalonia のサイズ型へ変換する。</summary>
+    /// <param name="size">変換元の整数サイズ。</param>
+    /// <returns>Avalonia のサイズ。</returns>
+    public static Size ToAvaloniaSize(this EsSizeInt size) => new(size.Width, size.Height);
+
+    /// <summary>Avalonia のサイズ型を <see cref="EsSizeInt"/> へ変換する。</summary>
+    /// <param name="size">変換元のサイズ。</param>
+    /// <returns>四捨五入した整数サイズ。</returns>
+    public static EsSizeInt ToEsSizeInt(this Size size)
+        => EsSizeInt.FromEsSize(new EsSize(size.Width, size.Height));
+
     /// <summary><see cref="EsVector"/> を Avalonia のベクター型へ変換する。</summary>
     /// <param name="vector">変換元のベクター。</param>
     /// <returns>Avalonia のベクター。</returns>
