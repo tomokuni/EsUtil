@@ -6,6 +6,8 @@ using WinUIColor = Windows.UI.Color;
 using WinUIPoint = Windows.Foundation.Point;
 using WinUIRect = Windows.Foundation.Rect;
 using WinUISize = Windows.Foundation.Size;
+using WinUIPointInt32 = Windows.Graphics.PointInt32;
+using WinUIRectInt32 = Windows.Graphics.RectInt32;
 
 namespace EsUtil.Ui.WinUI3.Interop.Tests;
 
@@ -47,6 +49,15 @@ public class EsGeometryInteropTests
         var es = new EsPointInt(-1920, 1080);
 
         Assert.Equal(new WinUIPoint(-1920, 1080), es.ToWinUIPoint());
+    }
+
+    [Fact]
+    internal void EsPointInt_PointInt32へ往復変換できる()
+    {
+        var es = new EsPointInt(-1920, 1080);
+
+        Assert.Equal(new WinUIPointInt32(-1920, 1080), es.ToPointInt32());
+        Assert.Equal(es, new WinUIPointInt32(-1920, 1080).ToEsPointInt());
     }
 
     [Fact]
@@ -118,6 +129,15 @@ public class EsGeometryInteropTests
         var es = new EsRect(10, 20, 300, 400);
 
         Assert.Equal(es, es.ToWinUIRect().ToEsRect());
+    }
+
+    [Fact]
+    internal void EsRectInt_RectInt32へ往復変換できる()
+    {
+        var es = new EsRectInt(-1920, -200, 3840, 2160);
+
+        Assert.Equal(new WinUIRectInt32(-1920, -200, 3840, 2160), es.ToRectInt32());
+        Assert.Equal(es, new WinUIRectInt32(-1920, -200, 3840, 2160).ToEsRectInt());
     }
 
     // ====================================================================

@@ -3,6 +3,8 @@ using System.Numerics;
 using WinUIPoint = Windows.Foundation.Point;
 using WinUIRect = Windows.Foundation.Rect;
 using WinUISize = Windows.Foundation.Size;
+using WinUIPointInt32 = Windows.Graphics.PointInt32;
+using WinUIRectInt32 = Windows.Graphics.RectInt32;
 
 namespace EsUtil.Ui.WinUI3.Interop;
 
@@ -47,6 +49,18 @@ public static class EsGeometryInterop
     public static EsPointInt ToEsPointInt(this WinUIPoint point)
         => EsPointInt.FromEsPoint(point.ToEsPoint());
 
+    /// <summary><see cref="EsPointInt"/> を WinUI 3 の整数座標型へ変換する。</summary>
+    /// <param name="point">変換元の画面物理ピクセル座標。</param>
+    /// <returns>WinUI 3 の整数座標。値は損失しない。</returns>
+    public static WinUIPointInt32 ToPointInt32(this EsPointInt point)
+        => new(point.X, point.Y);
+
+    /// <summary>WinUI 3 の整数座標型を <see cref="EsPointInt"/>へ変換する。</summary>
+    /// <param name="point">変換元の整数座標。</param>
+    /// <returns>コアの画面物理ピクセル座標。</returns>
+    public static EsPointInt ToEsPointInt(this WinUIPointInt32 point)
+        => new(point.X, point.Y);
+
     /// <summary><see cref="EsSize"/> を WinUI 3 のサイズ型へ変換する。</summary>
     /// <param name="size">変換元のサイズ。</param>
     /// <returns>WinUI 3 のサイズ（負の幅・高さは 0 へクランプされる）。</returns>
@@ -82,4 +96,16 @@ public static class EsGeometryInterop
     /// <param name="rect">変換元の矩形。</param>
     /// <returns>コアの矩形。</returns>
     public static EsRect ToEsRect(this WinUIRect rect) => new(rect.X, rect.Y, rect.Width, rect.Height);
+
+    /// <summary><see cref="EsRectInt"/>を WinUI 3 の整数矩形型へ変換する。</summary>
+    /// <param name="rect">変換元の画面物理ピクセル矩形。</param>
+    /// <returns>WinUI 3 の整数矩形。値は損失しない。</returns>
+    public static WinUIRectInt32 ToRectInt32(this EsRectInt rect)
+        => new(rect.X, rect.Y, rect.Width, rect.Height);
+
+    /// <summary>WinUI 3 の整数矩形型を<see cref="EsRectInt"/>へ変換する。</summary>
+    /// <param name="rect">変換元の整数矩形。</param>
+    /// <returns>コアの画面物理ピクセル矩形。</returns>
+    public static EsRectInt ToEsRectInt(this WinUIRectInt32 rect)
+        => new(rect.X, rect.Y, rect.Width, rect.Height);
 }

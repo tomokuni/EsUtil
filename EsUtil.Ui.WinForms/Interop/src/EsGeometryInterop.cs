@@ -82,6 +82,16 @@ public static class EsGeometryInterop
     /// <returns>コアのサイズ。</returns>
     public static EsSize ToEsSize(this Size size) => new(size.Width, size.Height);
 
+    /// <summary>整数サイズを GDI+ の整数サイズへ変換する。</summary>
+    /// <param name="size">変換元の整数サイズ。</param>
+    /// <returns>GDI+ の整数サイズ。</returns>
+    public static Size ToSize(this EsSizeInt size) => new(size.Width, size.Height);
+
+    /// <summary>GDI+ の整数サイズを整数サイズへ変換する。</summary>
+    /// <param name="size">変換元の GDI+ の整数サイズ。</param>
+    /// <returns>コアの整数サイズ。</returns>
+    public static EsSizeInt ToEsSizeInt(this Size size) => new(size.Width, size.Height);
+
     /// <summary><see cref="EsVector"/> を GDI+ の座標型へ変換する。</summary>
     /// <param name="vector">変換元のベクター。</param>
     /// <returns>GDI+ の座標（単精度へ丸められる）。</returns>
