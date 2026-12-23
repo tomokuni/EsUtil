@@ -37,15 +37,15 @@ internal sealed class EffectsSpy : IMarqueeEffects
     /// <summary><see cref="ShowCursor"/> に渡された値の履歴（呼び出し順）。</summary>
     public List<bool> ShowCalls { get; } = [];
 
-    /// <summary><see cref="TryMoveCursor"/> に渡された移動先の履歴（呼び出し順）。</summary>
+    /// <summary><see cref="MoveCursor"/> に渡された移動先の履歴（呼び出し順）。</summary>
     public List<EsPointInt> MovedPoints { get; } = [];
 
     /// <inheritdoc/>
-    public bool? TryMoveCursor(EsPointInt screenPoint)
+    public MarqueeCursorMoveResult MoveCursor(EsPointInt screenPoint)
     {
         MovedPoints.Add(screenPoint);
         Calls.Add($"move:{screenPoint.X},{screenPoint.Y}");
-        return true;
+        return MarqueeCursorMoveResult.Success;
     }
 
     /// <inheritdoc/>

@@ -701,8 +701,10 @@ public sealed partial class AnnotationLayerControl
         }
 
         /// <inheritdoc/>
-        public override bool? TryMoveCursor(EsPointInt screenPoint)
-            => owner._cursor.TrySetCursorScreenPoint(screenPoint);
+        public override MarqueeCursorMoveResult MoveCursor(EsPointInt screenPoint)
+            => owner._cursor.TrySetCursorScreenPoint(screenPoint)
+                ? MarqueeCursorMoveResult.Success
+                : MarqueeCursorMoveResult.Failure;
 
         /// <inheritdoc/>
         /// <remarks>

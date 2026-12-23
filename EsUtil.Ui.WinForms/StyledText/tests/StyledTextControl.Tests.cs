@@ -188,7 +188,7 @@ public class StyledTextControlTests
         var editor = new StyledTextControl
         {
             Editor = shared,
-            MeasureText = FixedTextMetrics.Measure,
+            TextMeasurer = FixedTextMetrics.Measure,
         };
 
         editor.BeginEdit();
@@ -207,7 +207,7 @@ public class StyledTextControlTests
             RichTextValue = RichText.Create(text, TextDefaults.DefaultStyle),
             Width = 300,
             Height = 100,
-            MeasureText = FixedTextMetrics.Measure,
+            TextMeasurer = FixedTextMetrics.Measure,
         };
 
     /// <summary>選択が無いときの Ctrl+B が以降の入力だけを太字にすることを検証する。</summary>

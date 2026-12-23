@@ -24,11 +24,11 @@
 | `IsFormatBarOpen` | property | 書式バーを表示中かどうか（編集中で 1 文字以上を選んでいる間だけ `true`） |
 | `ColorTextFormat` | property | 書式バーと右クリックのフライアウトの色の表記（色名 + 不透明度 / カラーコード）。 カラーコードは `#AARRGGBB`。 値は `AnnotationLayerControl.ColorTextFormat` が単一所有する（バーを作り直しても失われない） |
 | `Logger` / `LogPrefix` | property | ログの出力先と接頭辞（コア・提示層・本 UI 層で共有する。 既定 `[Annotation]`） |
-| `CopyTextSelection()` / `CutTextSelection()` / `TryCopyTextSelectionAsync()` / `TryCutTextSelectionAsync()` / `PasteText()` | method | 本文の選択範囲をクリップボードとやり取りする（キーの割り当てと同じ処理）。 旧メソッドは互換の `void` ラップ、新しい `Async` メソッドは完了時に成功判定を返し、失敗時は本文を変更せず、クリップボードへの書き込み失敗は `Warning` で記録する |
+| `CopyAsync()` / `CutAsync()` / `TryCopyAsync()` / `TryCutAsync()` / `PasteAsync()` | method | 本文の選択範囲をクリップボードとやり取りする（キーの割り当てと同じ処理）。 旧メソッドは互換の `void` ラップ、新しい `Async` メソッドは完了時に成功判定を返し、失敗時は本文を変更せず、クリップボードへの書き込み失敗は `Warning` で記録する |
 | `FormatBarFactory` / `FormatBarOptions` | property | 書式バーの生成（`IStyledTextFormatBarFactory`）と構成（フォント・色・表記）。 生成は表示中でも差し替えられる（作り直して出し直す） |
 | `ConfigureColorSelector` | property | 注釈の色選択（右クリックの外観と書式バー）のタブ構成を利用側アプリから設定する処理（`Action<ColorSelectorControl>?`）。 既定の注釈向け構成へ追加で適用し、`null` で既定へ戻す。 設定すると書式バーを作り直す |
 | `ShowStylePanel(x, y)` / `CloseStylePanel()` / `IsStylePanelOpen` | method / property | 外観・重なり順の編集パネルの表示・終了・表示状態 |
-| `AvailableArea` / `CreatePanel(...)` / `MovePanel(...)` / `DestroyPanel(...)` / `GetPanelPosition(...)` / `GetPanelSize(...)` | property / method | 提示層（`IAnnotationPanelHost`）がパネルを置く領域を問い合わせ、作成・移動・破棄する入口 |
+| `AvailableArea` / `CreatePanel(...)` / `MovePanel(...)` / `RemovePanel(...)` / `GetPanelPosition(...)` / `GetPanelSize(...)` | property / method | 提示層（`IAnnotationPanelHost`）がパネルを置く領域を問い合わせ、作成・移動・除去する入口 |
 
 - 文書と注釈の生成・保存・読み込みは `Layer.CreateDocument` / `Layer.CreateFrame` / `Layer.CreateBubble` / `Layer.LoadDocument` / `Layer.SaveDocument` / `Layer.SaveDocumentForImage` / `Layer.SaveOrRemoveCompanionFiles` / `Layer.TryRemoveCompanionFiles` を使います。
 

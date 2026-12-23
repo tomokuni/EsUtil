@@ -70,7 +70,7 @@ public sealed partial class MarqueeCore
     /// <b>ロガーを注入した場合は、その場で生成の記録を出力する</b>（コンストラクター呼び出しの記録と、<br/>
     /// 生成時の設定を 1 度だけ出力する規則を兼ねる）。 注入しない場合は出力先が未設定のため、<br/>
     /// <see cref="Logger"/> が初めて設定された時点で生成の記録を出力する（<see cref="LogCreatedOnce"/>）。<br/>
-    /// <b>カーソル操作は効果の実装が担う</b>（<see cref="IMarqueeEffects.TryMoveCursor"/> / <see cref="IMarqueeEffects.ShowCursor"/>）。
+    /// <b>カーソル操作は効果の実装が担う</b>（<see cref="IMarqueeEffects.MoveCursor"/> / <see cref="IMarqueeEffects.ShowCursor"/>）。
     /// 既定実装（<see cref="MarqueeEffectsBase"/>）は操作しないため、UI 初期化なしの検証ができる。
     /// </remarks>
     public MarqueeCore(
@@ -425,13 +425,13 @@ public sealed partial class MarqueeCore
     /// <param name="feedback">適用する効果（カーソル操作・フォーカス・カーソル形状・再描画・キャプチャ）。</param>
     /// <remarks>
     /// 適用の順序（カーソル操作 → フォーカス → カーソル形状 → 再描画）はコア（<see cref="MarqueeFeedback"/>）が単一所有する。<br/>
-    /// カーソル操作は効果の実装が担う（操作しない実装では <see cref="IMarqueeEffects.TryMoveCursor"/> が null を返すだけで、失敗として記録しない）。<br/>
+    /// カーソル操作は効果の実装が担う（操作しない実装では <see cref="IMarqueeEffects.MoveCursor"/> が <see cref="MarqueeCursorMoveResult.Unsupported"/> を返すだけで、失敗として記録しない）。<br/>
     /// 効果はデリゲートではなく <see cref="IMarqueeEffects"/> へ直接適用する（入力イベントのたびにデリゲートを生成しない）。
     /// </remarks>
     private void Apply(in MarqueeFeedback feedback)
     {
         // カーソル移動は表示上の追従であり、失敗しても選択操作は続行する（値で返された失敗をここで記録する）
-        if (feedback.ApplyCursor(_effects) is false)
+        if (feedback.ApplyCursor(_effects) == MarqueeCursorMoveResult.Failure)
         {
             Logger.LogCursorMoveFailed(feedback.CursorSourcePosition);
         }

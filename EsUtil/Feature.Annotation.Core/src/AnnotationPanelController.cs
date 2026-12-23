@@ -156,7 +156,7 @@ public sealed class AnnotationPanelController
         IsOpen = false;
         Kind = null;
         IsDragging = false;
-        _host.DestroyPanel(kind);
+        _host.RemovePanel(kind);
         (_logger?.Invoke() ?? NullLogger.Instance).LogPanelVisibility(kind.ToString(), visible: false);
     }
 

@@ -236,7 +236,7 @@ public sealed partial class StyledTextControl : Control, Avalonia.Rendering.ICus
     /// <b>差し替えられるようにする</b>: 折り返しとキャレットの位置は実寸に依存するため、ホストが
     /// 「描画に使うのと同じ計測」を渡せる必要がある（テストでは固定の計測を渡して位置だけを検証する）。
     /// </remarks>
-    public Func<string, TextStyle, EsUtil.Platform.Core.Geometry.EsSize> MeasureText { get; set; }
+    public Func<string, TextStyle, EsUtil.Platform.Core.Geometry.EsSize> TextMeasurer { get; set; }
         = RichTextPainter.Measure;
 
     /// <summary>本文を書き換えたときに発生する。</summary>
@@ -328,7 +328,7 @@ public sealed partial class StyledTextControl : Control, Avalonia.Rendering.ICus
                 return CaretRect;
             }
 
-            var rects = index.ResolveSelectionRects(SelectionStart, SelectionEnd, MeasureText);
+            var rects = index.ResolveSelectionRects(SelectionStart, SelectionEnd, TextMeasurer);
             if (rects.Count == 0)
             {
                 return CaretRect;
@@ -354,7 +354,7 @@ public sealed partial class StyledTextControl : Control, Avalonia.Rendering.ICus
     /// <summary>本文を折り返して行へ配置する（表示と編集で同じ結果を使う）。</summary>
     /// <returns>行の並び（本文が空・大きさが 0 の場合は空）。</returns>
     private IReadOnlyList<TextLinePlan> ResolveLines()
-        => _editor.ResolveLines(ResolveBodySize(), MeasureText, LineHeightFactor);
+        => _editor.ResolveLines(ResolveBodySize(), TextMeasurer, LineHeightFactor);
 
     /// <summary>行と文字位置の対応を作る。</summary>
     /// <returns>対応。 行が無い場合は <see langword="null"/>。</returns>
@@ -363,7 +363,7 @@ public sealed partial class StyledTextControl : Control, Avalonia.Rendering.ICus
     /// 確定後の位置と食い違う（入力位置から遠い場所に候補が出る）。
     /// </remarks>
     private TextLineIndex? ResolveLineIndex()
-        => _editor.ResolveLineIndex(ResolveBodySize(), MeasureText, LineHeightFactor);
+        => _editor.ResolveLineIndex(ResolveBodySize(), TextMeasurer, LineHeightFactor);
 
     /// <summary>表示倍率を取得する（無効な値は基準値へ正規化する）。</summary>
     /// <returns>表示倍率。</returns>
@@ -397,7 +397,7 @@ public sealed partial class StyledTextControl : Control, Avalonia.Rendering.ICus
             return;
         }
 
-        foreach (var rect in index.ResolveSelectionRects(SelectionStart, SelectionEnd, MeasureText))
+        foreach (var rect in index.ResolveSelectionRects(SelectionStart, SelectionEnd, TextMeasurer))
         {
             context.FillRectangle(
                 RichTextPainter.ToBrush(TextEditorAppearance.SelectionColor),
@@ -406,7 +406,7 @@ public sealed partial class StyledTextControl : Control, Avalonia.Rendering.ICus
 
         // **変換中はキャレットを変換中の文字列の末尾へ置く**: 末尾へ置かないと、変換中の文字が
         // キャレットの位置へ重なって見える。
-        if (index.ResolveCaret(_editor.DisplayCaretIndex, MeasureText) is not { } caret || !IsCaretVisible)
+        if (index.ResolveCaret(_editor.DisplayCaretIndex, TextMeasurer) is not { } caret || !IsCaretVisible)
         {
             return;
         }

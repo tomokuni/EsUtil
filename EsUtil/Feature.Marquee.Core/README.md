@@ -81,7 +81,7 @@ var plan = presenter.ResolveDrawPlan(clientSize, measureText, isPointerOver: tru
 | --- | --- |
 | ファサード | `MarqueeCore`（操作の唯一の窓口） / `MarqueeCore.Limits`（既定値・安全域・未設定の解決規則） |
 | 幾何 | `MarqueeGeometry` / `MarqueeHandles` / `MarqueeMarker` / `MarqueeRenderRequest` |
-| 効果と通知 | `IMarqueeEffects` / `Contract.MarqueeEffectsBase` / `MarqueeNotice` / `MarqueeNoticeKind` / `MarqueeCursorKind` |
+| 効果と通知 | `IMarqueeEffects` / `Contract.MarqueeEffectsBase` / `MarqueeNotice` / `MarqueeNoticeKind` / `MarqueeCursorKind` / `MarqueeCursorMoveResult` |
 | 状態の値 | `MarqueeHitTarget` / `MarqueeInteractionState` / `MarqueeSnapshot` |
 | 設定 | `MarqueeOptions`（寸法・対話パラメータ。 色・フォント・表示可否は持たない） |
 | 提示（Presenter） | `MarqueePresenter` / `MarqueeDrawPlan` / `MarqueeDrawLayer` / `MarqueeHandleRects` / `MarqueeLabelPlacements` |
@@ -92,7 +92,7 @@ var plan = presenter.ResolveDrawPlan(clientSize, measureText, isPointerOver: tru
 ## 4. 依存
 
 - 直接参照するのは UI 非依存のコア型（`EsUtil.Platform.Core` の `Es*` 幾何型 / `EsKey` / `ICoordTransform`）と `Microsoft.Extensions.Logging.Abstractions`（ログ定義のソース生成）のみです。
-- **カーソル操作は効果（`IMarqueeEffects` の `TryMoveCursor` / `ShowCursor`）越しにだけ要求**します（本コアは OS のカーソル API を参照しません。 実行するのは UI 側の責務です）。
+- **カーソル操作は効果（`IMarqueeEffects` の `MoveCursor` / `ShowCursor`）越しにだけ要求**します（本コアは OS のカーソル API を参照しません。 実行するのは UI 側の責務です）。
 - UI フレームワークを参照しません。
 - **Core と Presenter は同じアセンブリ**にあり、依存方向は「Presenter → Core → `EsUtil.Platform.Core`」の一方向です（コアは提示層を参照しません）。
 

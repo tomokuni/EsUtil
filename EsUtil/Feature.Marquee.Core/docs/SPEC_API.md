@@ -24,7 +24,7 @@
 
 - 本コアは UI フレームワークに依存しません。 UI 固有の型は利用者（UI 実装）が境界で変換します。
 - 座標は `EsPoint` / `EsRect` / `EsSize` / `EsKey`（`EsUtil.Platform.Core`）で扱います。
-- カーソル操作は効果（`IMarqueeEffects` の `TryMoveCursor` / `ShowCursor`）越しにだけ要求します（本コアは OS のカーソル API を参照しません）。
+- カーソル操作は効果（`IMarqueeEffects` の `MoveCursor` / `ShowCursor`）越しにだけ要求します（本コアは OS のカーソル API を参照しません）。
 - **本コアが返すのは幾何だけです**。 文言・表示可否・描画順・色は描画層（本コアを参照する上位の層）が単一所有します。 **描画と実寸測定**は利用者（UI 実装）が行います（実寸は描画 API でしか測れないため）。
 - **装飾（外側マスク・枠線・内側マスク）の概念を持ちません**。 装飾は選択矩形単体の概念ではなく、組み込み先の表示であるため、描画層が単一所有します。
 
@@ -46,6 +46,7 @@
 | `MarqueeNotice` / `MarqueeNoticeKind` | record / enum | 通知（種別・通知座標・スナップショット） |
 | `MarqueeHitTarget` | enum | ヒット対象（8 方向のハンドル + `Move` + `None`） |
 | `MarqueeCursorKind` | enum | カーソル形状の種別（`Default` / `DiagonalNWSE` / `DiagonalNESW` / `Vertical` / `Horizontal` / `Move`） |
+| `MarqueeCursorMoveResult` | enum | カーソル移動の結果（`Unsupported` / `Success` / `Failure`） |
 | `MarqueeInteractionState` | enum | 対話状態（`NoSelection` / `StartPointNudging` / `Dragging` / `DraggingNudging` / `Selected` / `SelectedNudging`） |
 | `MarqueeOptions` | record | 設定（**計算に必要な値のみ**＝寸法・対話パラメータ）と既定値・補正。 **色・フォントサイズ・枠線の太さ・表示可否は持たない**（描画層の外観が単一所有する） |
 
@@ -127,7 +128,7 @@
 | `SetCursorShape(MarqueeCursorKind)` | カーソル形状を設定する（UI が自 UI のカーソル型へ写像する） |
 | `SetPointerCapture(bool)` | ポインターキャプチャを取得/解放する |
 | `ToScreenPoint(EsPoint)` | ローカル DIP を画面座標へ変換する（nudge のカーソル移動にのみ使う） |
-| `TryMoveCursor(EsPointInt)` | 実カーソルを画面座標へ移動する（成功したら `true`、失敗したら `false`、**カーソルを操作しない実装は `null`（未対応。 失敗として記録しない）**。 既定は `null`） |
+| `MoveCursor(EsPointInt)` | 実カーソルを画面座標へ移動する（`MarqueeCursorMoveResult.Success` / `Failure` / `Unsupported` を返す。 未対応は失敗として記録しない） |
 | `ShowCursor(bool)` | 実カーソルの表示/非表示を切り替える（nudge 中は隠す。 既定は何もしない） |
 
 `MarqueeEffectsBase` はこれらの全メンバーを virtual の空実装として提供する `abstract class` です。 独自の UI アダプタは本クラスを継承し、必要な効果（例: `InvalidateRender`）だけを override します（不要なメンバーの空実装を書かなくて済む）。

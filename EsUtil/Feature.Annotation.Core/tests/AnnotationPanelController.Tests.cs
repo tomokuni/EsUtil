@@ -53,7 +53,7 @@ public sealed class AnnotationPanelControllerTests
             AnnotationPanelKind.FormatBar, new EsRect(400, 420, 200, 100), new EsSize(300, 40), 8);
 
         Assert.Equal(1, host.CreateCount);
-        Assert.Equal(0, host.DestroyCount);
+        Assert.Equal(0, host.RemoveCount);
         Assert.Equal(1, host.MoveCount);
         Assert.Equal(420 - 8 - 40, host.LastMovePosition.Y);
     }
@@ -71,7 +71,7 @@ public sealed class AnnotationPanelControllerTests
 
         Assert.False(controller.IsOpen);
         Assert.Null(controller.Kind);
-        Assert.Equal(1, host.DestroyCount);
+        Assert.Equal(1, host.RemoveCount);
     }
 
     /// <summary>ドラッグでは押下時からのポインターの移動量だけをホストへ渡す。</summary>
@@ -119,7 +119,7 @@ public sealed class AnnotationPanelControllerTests
 
         Assert.True(controller.TryCloseIfOutside(new EsPoint(20, 20)));
         Assert.False(controller.IsOpen);
-        Assert.Equal(1, host.DestroyCount);
+        Assert.Equal(1, host.RemoveCount);
     }
 
     /// <summary>実寸が置ける領域からはみ出す場合は内側へ収める。</summary>
@@ -145,8 +145,8 @@ public sealed class AnnotationPanelControllerTests
         /// <summary>移動の回数。</summary>
         public int MoveCount { get; private set; }
 
-        /// <summary>破棄の回数。</summary>
-        public int DestroyCount { get; private set; }
+        /// <summary>除去の回数。</summary>
+        public int RemoveCount { get; private set; }
 
         /// <summary>最後に作成を頼まれた位置。</summary>
         public EsPoint LastCreatePosition { get; private set; }
@@ -196,10 +196,11 @@ public sealed class AnnotationPanelControllerTests
         }
 
         /// <inheritdoc/>
-        public void DestroyPanel(AnnotationPanelKind kind)
+        public void RemovePanel(AnnotationPanelKind kind)
         {
             _ = kind;
-            DestroyCount++;
+            RemoveCount++;
         }
+
     }
 }

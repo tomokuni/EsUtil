@@ -238,7 +238,7 @@ public sealed partial class StyledTextControl
             return;
         }
 
-        ApplyChange(_editor.SetCaretFromPoint(index, point, selectionMode, MeasureText));
+        ApplyChange(_editor.SetCaretFromPoint(index, point, selectionMode, TextMeasurer));
     }
 
     /// <summary>選択範囲を文字列で置き換える（選択が無ければ挿入）。</summary>
@@ -385,7 +385,7 @@ public sealed partial class StyledTextControl
     {
         get
         {
-            if (_editor.ResolveCaretRect(ResolveBodySize(), MeasureText, LineHeightFactor) is not { } caret)
+            if (_editor.ResolveCaretRect(ResolveBodySize(), TextMeasurer, LineHeightFactor) is not { } caret)
             {
                 return default;
             }

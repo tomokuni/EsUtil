@@ -36,7 +36,7 @@
 
 - **画像の位置以外を覆いません**（全面を半透明で覆うと画像が灰色になるため。 重ねるのは行の下地と文字だけです）。
 - **エンジンの実装を作りません**（`Factory`（`ITextRecognizerFactory`）をホストが渡します。 実装は `EsUtil.Feature.TextRecognition.Engines` の `TextRecognizerFactory` です）。
-- **マウスとキーをコントロールが受け取ります**（ドラッグとダブルクリックで文字を選び、選択ハイライト上の右クリックメニューと Ctrl+C で選択文字をコピーします）。 公開メソッド（`TryBeginSelection` / `ExtendSelection` / `TrySelectWordAt` / `TryCopySelectedTextAsync`）から操作することもできます。
+- **マウスとキーをコントロールが受け取ります**（ドラッグとダブルクリックで文字を選び、選択ハイライト上の右クリックメニューと Ctrl+C で選択文字をコピーします）。 公開メソッド（`TryBeginSelection` / `ExtendSelection` / `TrySelectWordAt` / `TryCopyAsync`）から操作することもできます。
 
 ## 2. 機能一覧
 

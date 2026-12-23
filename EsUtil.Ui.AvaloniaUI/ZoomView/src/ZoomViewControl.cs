@@ -26,19 +26,19 @@ public sealed class ZoomViewControl : Panel
     private readonly ZoomableView _zoomableView;
 
     /// <summary>既定の設定でズームビューコントロールを初期化する。</summary>
-    /// <remarks>ズーム遷移の設定は <see cref="ZoomOptions.Default"/> を使用する。 カスタマイズは <see cref="ZoomViewControl(ZoomOptions)"/> を使用する。</remarks>
+    /// <remarks>ズーム遷移の設定は <see cref="ZoomOptions.Default"/> を使用する。 カスタマイズは <see cref="ZoomViewControl(ZoomOptions?)"/> を使用する。</remarks>
     public ZoomViewControl() : this(ZoomOptions.Default) { }
 
     /// <summary>指定の設定でズームビューコントロールを初期化する。</summary>
-    /// <param name="config">ズーム遷移の設定（ズーム範囲・倍率・レベル集合）。</param>
+    /// <param name="config">ズーム遷移の設定（ズーム範囲・倍率・レベル集合）。 null の場合は既定値。</param>
     /// <remarks>
     /// 内部ビューポートを子として追加し、セッションの通知（ズーム状態・ビューポートの変化）を購読して自 UI の公開イベントへ転送する。<br/>
     /// ホストは内部ビューポートの配線を行う必要がない。
     /// </remarks>
-    public ZoomViewControl(ZoomOptions config)
+    public ZoomViewControl(ZoomOptions? config)
     {
         _zoomableView = new ZoomableView();
-        _zoomableView.Session.ApplyConfig(config);
+        _zoomableView.Session.ApplyConfig(config ?? ZoomOptions.Default);
         Children.Add(_zoomableView);
         _zoomableView.Session.Subscribe(OnSessionNotified);
     }

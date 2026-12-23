@@ -69,7 +69,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         DoubleTapped += OnDoubleTapped;
         KeyDown += OnKeyDown;
         _copyMenuItem = new MenuFlyoutItem { Text = "コピー" };
-        _copyMenuItem.Click += (_, _) => _ = TryCopySelectedTextAsync();
+        _copyMenuItem.Click += (_, _) => _ = TryCopyAsync();
         _selectionContextMenu = new MenuFlyout();
         _selectionContextMenu.Items.Add(_copyMenuItem);
     }
@@ -312,9 +312,16 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         => _presentation.GetText(mode, clickPoint);
 
     /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
+    /// <returns>コピー操作の完了待ち。</returns>
+    public async Task CopyAsync()
+    {
+        _ = await TryCopyAsync();
+    }
+
+    /// <summary>選択した文字だけをクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
     /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
-    public Task<bool> TryCopySelectedTextAsync()
+    public Task<bool> TryCopyAsync()
     {
         if (!HasSelection)
         {
@@ -602,7 +609,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         if (e.Key == VirtualKey.C
             && (control & Windows.UI.Core.CoreVirtualKeyStates.Down) != 0)
         {
-            _ = TryCopySelectedTextAsync();
+            _ = TryCopyAsync();
             e.Handled = HasSelection;
         }
     }

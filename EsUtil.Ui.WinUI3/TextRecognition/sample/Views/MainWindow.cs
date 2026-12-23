@@ -153,7 +153,7 @@ public sealed class MainWindow : Window
     /// <summary>選択した文字をクリップボードへコピーする。</summary>
     private async Task CopySelectionAsync()
     {
-        if (await _control.TryCopySelectedTextAsync())
+        if (await _control.TryCopyAsync())
         {
             _status.Text = "選択した文字をクリップボードへコピーしました。";
         }

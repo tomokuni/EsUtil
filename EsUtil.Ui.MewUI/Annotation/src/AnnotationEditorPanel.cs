@@ -75,7 +75,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         FormatBarOptions = new()
         {
             // 色の選択は代表色のタブを持つ（構成は AnnotationEditorControls.CreateSelector が単一所有する）
-            CreateColorInput = (color, textFormat) => AnnotationEditorControls.CreateSelector(
+            ColorInputFactory = (color, textFormat) => AnnotationEditorControls.CreateSelector(
                 EsUtil.Platform.Core.Imaging.DrawingColorExtensions.TryParseHexText(color, out var parsed)
                     ? parsed
                     : EsUtil.Feature.StyledText.TextDefaults.DefaultStyle.Color,
@@ -94,7 +94,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             IsInputEnabled = false,
             IsHitTestVisible = false,
             IsVisible = false,
-            MeasureText = StyledText.RichTextPainter.Measure,
+            TextMeasurer = StyledText.RichTextPainter.Measure,
             Editor = _layer.Session.Editor,
         };
 
@@ -203,25 +203,36 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// <b>クリップボードの処理は本文コントロールが単一所有する</b>: 注釈のレイヤーは持ちません
     /// （キーと API の両方から同じ処理を呼べるよう、入口だけをここに置きます）。
     /// </remarks>
-    public void CopyTextSelection()
-        => _ = TryCopyTextSelectionAsync();
+    /// <summary>選択中の本文をクリップボードへコピーする。</summary>
+    /// <returns>コピー操作の完了待ち。</returns>
+    public async Task CopyAsync()
+    {
+        _ = await TryCopyAsync();
+    }
 
     /// <summary>選択中の本文をクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
-    public Task<bool> TryCopyTextSelectionAsync()
+    public Task<bool> TryCopyAsync()
         => AnnotationClipboard.TryCopyAsync(_layer.Logger, _layer.Session.Editor, () => _textEditor.TryCopyAsync());
 
     /// <summary>選択中の本文をクリップボードへ切り取る。</summary>
-    public void CutTextSelection()
-        => _ = TryCutTextSelectionAsync();
+    /// <returns>切り取り操作の完了待ち。</returns>
+    public async Task CutAsync()
+    {
+        _ = await TryCutAsync();
+    }
 
     /// <summary>選択中の本文をクリップボードへ切り取り、成功判定を返す。</summary>
     /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
-    public Task<bool> TryCutTextSelectionAsync()
+    public Task<bool> TryCutAsync()
         => AnnotationClipboard.TryCutAsync(_layer.Logger, _layer.Session.Editor, () => _textEditor.TryCutAsync());
 
     /// <summary>クリップボードの文字列をキャレットの位置へ貼り付ける。</summary>
-    public void PasteText() => _ = PasteAndLogAsync();
+    /// <returns>貼り付け操作の完了待ち。</returns>
+    public async Task PasteAsync()
+    {
+        await PasteAndLogAsync();
+    }
 
     /// <summary>クリップボードの文字列を貼り付け、操作の内容と値を記録する。</summary>
     /// <returns>貼り付けの非同期処理。</returns>
@@ -356,7 +367,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     public void CreatePanel(
         AnnotationPanelKind kind, AnnotationPanelAppearance appearance, EsPoint position)
     {
-        RemovePanel(kind);
+        RemovePanelInternal(kind);
 
         if (FindVisualRoot() is not Window owner)
         {
@@ -488,7 +499,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
 
     /// <summary>パネルを画面から外す（根と中身は残す）。</summary>
     /// <param name="kind">パネルの種別。</param>
-    public void DestroyPanel(AnnotationPanelKind kind) => RemovePanel(kind);
+    public void RemovePanel(AnnotationPanelKind kind) => RemovePanelInternal(kind);
 
     /// <summary>パネルの位置を適用する（別ウィンドウの位置として与える）。</summary>
     /// <param name="kind">パネルの種別。</param>
@@ -637,7 +648,7 @@ public sealed partial class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// 1 度しか呼べず、<c>Close</c> した窓は出し直せない。 非表示にしておけば、次に必要になったとき
     /// そのまま出せる。
     /// </remarks>
-    private void RemovePanel(AnnotationPanelKind kind)
+    private void RemovePanelInternal(AnnotationPanelKind kind)
     {
         if (_windows.TryGetValue(kind, out var window))
         {

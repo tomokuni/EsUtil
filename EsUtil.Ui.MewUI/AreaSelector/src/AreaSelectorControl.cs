@@ -129,6 +129,9 @@ public sealed class AreaSelectorControl : Panel
     /// <remarks><see cref="LoupeControl.Rendered"/> を中継する。 描画コンテキストは描画中のみ有効である。</remarks>
     public event EventHandler<LoupeRenderedEventArgs>? LoupeRendered;
 
+    /// <summary>選択矩形（暗転マスクを含む）の描画が完了したことを通知するイベント。</summary>
+    public event EventHandler? MarqueeRendered;
+
     /// <summary>設定（選択矩形・暗転マスク・ルーペ・選択矩形破線の外観）を取得または設定する。</summary>
     /// <value>設定の単一値。 既定は <see cref="AreaSelectorOptions.Default"/>（内包コントロールの既定値）。</value>
     /// <remarks>
@@ -661,6 +664,8 @@ public sealed class AreaSelectorControl : Panel
                 placement.FontSize,
                 placement.TextColor.ToPackedArgb());
         }
+
+        MarqueeRendered?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>ルーペの描画完了時に、選択矩形の破線オーバーレイを同一のキャンバスへ描画する。</summary>

@@ -37,7 +37,7 @@ EsUtil.Ui.AvaloniaUI.ZoomView の公開 API です。
 | メンバー | 内容 |
 | --- | --- |
 | `ZoomViewControl()` | 既定の設定で生成します。 |
-| `ZoomViewControl(ZoomOptions config)` | 遷移設定を指定して生成します。 |
+| `ZoomViewControl(ZoomOptions? config)` | 遷移設定を指定して生成します。 null の場合は既定値を使用します。 |
 | `ILogger Logger { get; set; }` | ログの出力先です。 null の場合は出力しません。 |
 | `string? LogPrefix { get; set; }` | ログの接頭辞です（既定 `[ZoomView]`）。 |
 | `event EventHandler<ZoomChangedEventArgs>? ZoomChanged` | 実効ズーム率・Fit 状態・可否の変化を通知します。 |

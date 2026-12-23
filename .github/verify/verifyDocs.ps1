@@ -950,6 +950,81 @@ foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|te
 Add-Result '意図的なインライン化' ($inlineIssues.Count -eq 0) "MethodImpl の指定 $($inlineIssues.Count) 件（JIT / NativeAOT に任せる）"
 $inlineIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
+# 8k-3) 公開 API の改名で互換ラップを残さない（破壊的変更を許容する。正規名へ一本化する）
+$publicApiIssues = [System.Collections.Generic.List[string]]::new()
+$oldApiNames = @(
+    'ListScreens',
+    'ListWindows',
+    'EvacuateWindow',
+    'DestroyPanel',
+    'TryMoveCursor',
+    'TryCopySelectedTextAsync',
+    'TryCopyTextSelectionAsync',
+    'TryCutTextSelectionAsync',
+    'CopyTextSelection',
+    'CutTextSelection',
+    'PasteText',
+    'CreateColorInput'
+)
+foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|uitests|sample)[\\/]' })) {
+    $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+    $text = [IO.File]::ReadAllText($f.FullName, $enc)
+    if ($text -match '\[Obsolete\s*\(') {
+        $publicApiIssues.Add(("${rel}: Obsolete 属性は互換ラップを残さない方針に違反する"))
+    }
+    foreach ($oldName in $oldApiNames) {
+        if ($text.Contains($oldName, [StringComparison]::Ordinal)) {
+            $publicApiIssues.Add(("${rel}: 旧の公開 API 名 '${oldName}' が残っている"))
+        }
+    }
+}
+
+$uiNames = @('AvaloniaUI', 'MewUI', 'WinUI3', 'WinForms')
+$canonicalChecks = @(
+    @{ Feature = 'Annotation'; File = 'AnnotationEditorPanel.cs'; Members = @('CopyAsync', 'TryCopyAsync', 'CutAsync', 'TryCutAsync', 'PasteAsync', 'RemovePanel') },
+    @{ Feature = 'TextRecognition'; File = 'TextRecognitionControl.cs'; Members = @('CopyAsync', 'TryCopyAsync') },
+    @{ Feature = 'StyledText'; File = 'StyledTextControl.cs'; Members = @('TextMeasurer') },
+    @{ Feature = 'StyledText'; File = 'StyledTextFormatBarOptions.cs'; Members = @('ColorInputFactory') },
+    @{ Feature = 'AreaSelector'; File = 'AreaSelectorControl.cs'; Members = @('MarqueeRendered') }
+)
+foreach ($uiName in $uiNames) {
+    foreach ($check in $canonicalChecks) {
+        $file = Join-Path $repoRoot ("EsUtil.Ui.$uiName/$($check.Feature)/src/$($check.File)")
+        if (-not (Test-Path -LiteralPath $file)) { continue }
+        $text = [IO.File]::ReadAllText($file, $enc)
+        foreach ($member in $check.Members) {
+            if ($text -notmatch [regex]::Escape($member)) {
+                $rel = $file.Substring($repoRoot.Length + 1).Replace('\', '/')
+                $publicApiIssues.Add(("${rel}: 正規 API '${member}' がない"))
+            }
+        }
+    }
+}
+
+$styledTextFiles = @(
+    'EsUtil.Ui.AvaloniaUI/StyledText/src/StyledTextControl.cs',
+    'EsUtil.Ui.MewUI/StyledText/src/StyledTextControl.cs',
+    'EsUtil.Ui.WinUI3/StyledText/src/StyledTextControl.cs',
+    'EsUtil.Ui.WinForms/StyledText/src/StyledTextControl.cs',
+    'EsUtil.Ui.AvaloniaUI/StyledText/src/StyledTextFormatBarOptions.cs',
+    'EsUtil.Ui.MewUI/StyledText/src/StyledTextFormatBarOptions.cs',
+    'EsUtil.Ui.WinUI3/StyledText/src/StyledTextFormatBarOptions.cs',
+    'EsUtil.Ui.WinForms/StyledText/src/StyledTextFormatBarOptions.cs'
+)
+foreach ($rel in $styledTextFiles) {
+    $file = Join-Path $repoRoot $rel
+    if (-not (Test-Path -LiteralPath $file)) { continue }
+    $text = [IO.File]::ReadAllText($file, $enc)
+    if ($text -match 'public\s+[^;\r\n]+\s+MeasureText\s*(?:\{|=|;)') {
+        $publicApiIssues.Add(("${rel}: StyledText の旧公開 API 'MeasureText' を残さない"))
+    }
+    if ($text -match 'public\s+[^;\r\n]+\s+CreateColorInput\s*(?:\{|=|;)') {
+        $publicApiIssues.Add(("${rel}: StyledText の旧公開 API 'CreateColorInput' を残さない"))
+    }
+}
+Add-Result '公開 API の正規名' ($publicApiIssues.Count -eq 0) "互換ラップ・旧名・4 UIの正規名 $($publicApiIssues.Count) 件"
+$publicApiIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
 # 8l) ログ定義のドキュメントコメントへレベルと出力書式を書く（ログ規約 §5）
 $logDocIssues = [System.Collections.Generic.List[string]]::new()
 foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|uitests|sample)[\\/]' })) {

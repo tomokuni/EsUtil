@@ -154,10 +154,10 @@ internal static class MainWindow
             SampleSettings.Buttons(
                 ("外観パネルを表示", () => layer.ShowStyleEditor()),
                 ("外観パネルを閉じる", () => editor.CloseStylePanel()),
-                ("選択をコピー", () => _ = editor.TryCopyTextSelectionAsync())),
+                ("選択をコピー", () => _ = editor.TryCopyAsync())),
             SampleSettings.Buttons(
-                ("切り取り", () => _ = editor.TryCutTextSelectionAsync()),
-                ("貼り付け", () => editor.PasteText()),
+                ("切り取り", () => _ = editor.TryCutAsync()),
+                ("貼り付け", () => _ = editor.PasteAsync()),
                 ("再描画を要求", () => layer.InvalidateRender())),
             SampleSettings.Buttons(
                 ("合成画像を保存", () => SaveComposed()),

@@ -21,7 +21,7 @@ public sealed record StyledTextFormatBarOptions
     /// <summary>色の入力を作る処理を取得または設定する。</summary>
     /// <value>現在の色と、色が選ばれたときに呼ぶ処理を受け取る処理。 設定しない場合は色ダイアログを使う。</value>
     /// <remarks>WinForms には色選択コントロールが無いため、入力はボタンになる（4 つの UI 版で同じ名前を持つ）。</remarks>
-    public Func<Color, Action<Color>, Button>? CreateColorInput { get; init; }
+    public Func<Color, Action<Color>, Button>? ColorInputFactory { get; init; }
 
     /// <summary>色の入力欄へ出す表記を取得または設定する。</summary>
     public ColorTextFormat TextFormat { get; init; } = ColorTextFormat.NameWithAlpha;

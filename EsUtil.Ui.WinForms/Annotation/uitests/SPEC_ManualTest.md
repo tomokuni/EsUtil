@@ -67,9 +67,9 @@ API は `AnnotationEditorPanel` の `Layer`（`AnnotationLayerControl`）と `An
 
 | # | 操作（API / GUI） | 期待結果 |
 | --- | --- | --- |
-| 24 | API: `panel.CopyTextSelection()` / GUI: 文字を選んで Ctrl + C | 選択した文字が貼り付く |
-| 25 | API: `panel.CutTextSelection()` / GUI: 文字を選んで Ctrl + X | 選択した文字が消え、他へ貼り付くと戻る |
-| 26 | API: `panel.PasteText()` / GUI: Ctrl + V | クリップボードの文字がキャレットの位置へ入る（改行は LF に揃う） |
+| 24 | API: `panel.CopyAsync()` / GUI: 文字を選んで Ctrl + C | 選択した文字が貼り付く |
+| 25 | API: `panel.CutAsync()` / GUI: 文字を選んで Ctrl + X | 選択した文字が消え、他へ貼り付くと戻る |
+| 26 | API: `panel.PasteAsync()` / GUI: Ctrl + V | クリップボードの文字がキャレットの位置へ入る（改行は LF に揃う） |
 
 ### 1.5 編集の終了と文書への反映
 

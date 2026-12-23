@@ -24,7 +24,7 @@ public class MarqueeEffectsBaseTests
         effects.SetCursorShape(MarqueeCursorKind.DiagonalNWSE);
         effects.SetPointerCapture(false);
         Assert.Equal(default, effects.ToScreenPoint(new EsPoint(10, 20)));
-        Assert.Null(effects.TryMoveCursor(new EsPointInt(1, 2)));
+        Assert.Equal(MarqueeCursorMoveResult.Unsupported, effects.MoveCursor(new EsPointInt(1, 2)));
         effects.ShowCursor(false);
         effects.ShowCursor(true);
     }

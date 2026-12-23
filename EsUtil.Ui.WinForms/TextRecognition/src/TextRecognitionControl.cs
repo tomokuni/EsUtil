@@ -71,7 +71,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         _presentation.Changed += OnPresentationChanged;
         Factory = factory;
         _copyMenuItem = new ToolStripMenuItem("コピー");
-        _copyMenuItem.Click += (_, _) => _ = TryCopySelectedTextAsync();
+        _copyMenuItem.Click += (_, _) => _ = TryCopyAsync();
         _selectionContextMenu = new ContextMenuStrip { ShowImageMargin = false };
         _selectionContextMenu.Items.Add(_copyMenuItem);
     }
@@ -342,9 +342,16 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         => _presentation.GetText(mode, clickPoint);
 
     /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
+    /// <returns>コピー操作の完了待ち。</returns>
+    public async Task CopyAsync()
+    {
+        _ = await TryCopyAsync();
+    }
+
+    /// <summary>選択した文字だけをクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
     /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
-    public Task<bool> TryCopySelectedTextAsync()
+    public Task<bool> TryCopyAsync()
     {
         if (!HasSelection)
         {
@@ -644,7 +651,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         base.OnKeyDown(e);
         if (e.Control && e.KeyCode == Keys.C)
         {
-            _ = TryCopySelectedTextAsync();
+            _ = TryCopyAsync();
             e.Handled = HasSelection;
             e.SuppressKeyPress = e.Handled;
         }

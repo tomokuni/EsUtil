@@ -63,7 +63,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         _copyCommandScope.Register(
             _copyCommand,
             this,
-            static control => _ = control.TryCopySelectedTextAsync(),
+            static control => _ = control.TryCopyAsync(),
             static control => control.HasSelection);
         _selectionContextMenu = new ContextMenu();
         _selectionContextMenu.SetCommandTarget(CommandTarget.From(_copyCommandScope));
@@ -304,9 +304,16 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         => _presentation.GetText(mode, clickPoint);
 
     /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
+    /// <returns>コピー操作の完了待ち。</returns>
+    public async Task CopyAsync()
+    {
+        _ = await TryCopyAsync();
+    }
+
+    /// <summary>選択した文字だけをクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
     /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
-    public Task<bool> TryCopySelectedTextAsync()
+    public Task<bool> TryCopyAsync()
     {
         if (!HasSelection)
         {
@@ -530,7 +537,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         base.OnKeyDown(e);
         if (e.Key == Key.C && e.ControlKey)
         {
-            _ = TryCopySelectedTextAsync();
+            _ = TryCopyAsync();
             e.Handled = HasSelection;
         }
     }

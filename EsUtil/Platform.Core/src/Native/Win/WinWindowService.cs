@@ -87,7 +87,7 @@ public sealed class WinWindowService : IWindowService
     /// <b>ベストエフォート</b>: 各手順は独立に実行し、1 つが失敗しても残りを続行する
     /// （呼び出し元はウォッチドッグであり、代替手段が無いため失敗を返しても回復できない）。
     /// </remarks>
-    public void EvacuateWindow(EsPlatformHandle handle)
+    public void CloseWindowForRecovery(EsPlatformHandle handle)
     {
         var nativeHwnd = (HWND)handle.Handle;
         if (nativeHwnd.IsNull) return;

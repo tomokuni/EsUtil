@@ -469,7 +469,7 @@ OS 依存のカーソル操作を抽象化します（UI フレームワーク�
 | `HideFromTaskSwitcher` | `void HideFromTaskSwitcher(EsPlatformHandle handle)` | タスクバー / Alt+Tab 非表示。 取得または設定に失敗したら `Win32Exception` |
 | `TrySetCaptureExclusion` | `bool TrySetCaptureExclusion(EsPlatformHandle handle, bool exclude)` | キャプチャ除外 / 解除。 **能力の有無**（Windows 10 バージョン 2004（ビルド 19041）未満は `false`） |
 | `SetBounds` | `void SetBounds(EsPlatformHandle handle, EsRectInt bounds)` | 位置・サイズを画面物理ピクセルで指定（全モニターを跨ぐ配置に使う）。 設定できなければ `Win32Exception` |
-| `EvacuateWindow` | `void EvacuateWindow(EsPlatformHandle handle)` | 最前面解除・非表示・クローズ（UI ハング時の退避）。 **ベストエフォート**（1 つ失敗しても残りを実行し、失敗を報告しない） |
+| `CloseWindowForRecovery` | `void CloseWindowForRecovery(EsPlatformHandle handle)` | 最前面解除・非表示・クローズ（UI ハング時の退避）。 **ベストエフォート**（1 つ失敗しても残りを実行し、失敗を報告しない） |
 | `TryClientToScreen` | `bool TryClientToScreen(EsPlatformHandle handle, EsPointInt clientPoint, out EsPointInt screenPoint)` | クライアント座標 → 画面物理座標。 識別子が未設定・変換できない場合は `false`（`screenPoint` は**入力と同じ値**） |
 | `TryScreenToClient` | `bool TryScreenToClient(EsPlatformHandle handle, EsPointInt screenPoint, out EsPointInt clientPoint)` | 画面物理座標 → クライアント座標。 失敗時の扱いは `TryClientToScreen` と同じ |
 
@@ -485,8 +485,8 @@ OS 依存のカーソル操作を抽象化します（UI フレームワーク�
 | --- | --- | --- |
 | `FindWindowUnderCursor` | `ElementFinderResults FindWindowUnderCursor(EsPointInt screenPoint)` | 指定位置の最前面ウィンドウを検出 |
 | `FindScreenUnderCursor` | `ElementFinderResults FindScreenUnderCursor(EsPointInt screenPoint)` | 指定位置が含まれるスクリーンを検出 |
-| `ListScreens` | `IReadOnlyList<ElementFinderResults> ListScreens()` | 全スクリーン一覧 |
-| `ListWindows` | `IReadOnlyList<ElementFinderResults> ListWindows()` | 全ウィンドウ一覧 |
+| `GetScreens` | `IReadOnlyList<ElementFinderResults> GetScreens()` | 全スクリーン一覧 |
+| `GetWindows` | `IReadOnlyList<ElementFinderResults> GetWindows()` | 全ウィンドウ一覧 |
 
 ### 2.25 `Native.ICursorOverrideGuard`（interface : IDisposable）
 

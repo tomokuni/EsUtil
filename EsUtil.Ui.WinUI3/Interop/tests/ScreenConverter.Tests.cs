@@ -33,7 +33,8 @@ public class ScreenConverterTests
 
         public void SetBounds(EsPlatformHandle handle, EsRectInt bounds) => throw new NotSupportedException();
 
-        public void EvacuateWindow(EsPlatformHandle handle) => throw new NotSupportedException();
+        public void CloseWindowForRecovery(EsPlatformHandle handle) => throw new NotSupportedException();
+
 
         public bool TryClientToScreen(EsPlatformHandle handle, EsPointInt clientPoint, out EsPointInt screenPoint)
             => throw new NotSupportedException();

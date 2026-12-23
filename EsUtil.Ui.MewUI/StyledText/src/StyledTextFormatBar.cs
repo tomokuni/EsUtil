@@ -133,7 +133,7 @@ public sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
         _size.Value = TextDefaults.FontSizeDefault;
         _size.OnValueChanged(_ => ApplySize());
 
-        _color = (_options.CreateColorInput ?? CreateDefaultColorInput)(
+        _color = (_options.ColorInputFactory ?? CreateDefaultColorInput)(
             TextDefaults.DefaultStyle.Color.ToHexText(), _options.TextFormat);
 
         // **幅はバーが決める**: 置く位置の計算（PreferredWidth）と同じ幅にする（主の幅が違うと切れる）

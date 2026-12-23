@@ -218,6 +218,9 @@ public sealed class AreaSelectorControl : Panel
     /// </remarks>
     public event EventHandler<LoupeRenderedEventArgs>? LoupeRendered;
 
+    /// <summary>選択矩形（暗転マスクを含む）の描画が完了したことを通知するイベント。</summary>
+    public event EventHandler? MarqueeRendered;
+
     /// <summary>選択確定要求を Marquee へ委譲する（Enter キー相当）。</summary>
     public void RequestConfirm()
     {
@@ -692,6 +695,8 @@ public sealed class AreaSelectorControl : Panel
                 placement.FontSize,
                 placement.TextColor.ToPackedArgb());
         }
+
+        MarqueeRendered?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>テキストの実寸を測定する（描画 API でしか測れない値）。</summary>

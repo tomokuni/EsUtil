@@ -98,7 +98,7 @@ public sealed partial class StyledTextControl : Canvas
 
     /// <summary>文字列と書式から実寸を測る関数を取得または設定する。</summary>
     /// <value>既定は XAML のテキスト エンジンで測る関数。</value>
-    public Func<string, TextStyle, EsSize> MeasureText { get; set; } = RichTextPainter.Measure;
+    public Func<string, TextStyle, EsSize> TextMeasurer { get; set; } = RichTextPainter.Measure;
 
     /// <summary>本文の値と編集の状態を取得または設定する。</summary>
     /// <value>既定は本コントロールが作った実体。 ホストが既に編集器を持っている場合はその実体を設定する。</value>
@@ -396,7 +396,7 @@ public sealed partial class StyledTextControl : Canvas
                 return CaretRect;
             }
 
-            var rects = index.ResolveSelectionRects(SelectionStart, SelectionEnd, MeasureText);
+            var rects = index.ResolveSelectionRects(SelectionStart, SelectionEnd, TextMeasurer);
             if (rects.Count == 0)
             {
                 return CaretRect;
@@ -528,7 +528,7 @@ public sealed partial class StyledTextControl : Canvas
             return;
         }
 
-        ApplyChange(_editor.SetCaretFromPoint(index, point, selectionMode, MeasureText));
+        ApplyChange(_editor.SetCaretFromPoint(index, point, selectionMode, TextMeasurer));
     }
 
     /// <summary>選択範囲を文字列で置き換える（選択が無ければ挿入）。</summary>
@@ -671,7 +671,7 @@ public sealed partial class StyledTextControl : Canvas
     {
         get
         {
-            if (_editor.ResolveCaretRect(ResolveBodySize(), MeasureText, LineHeightFactor) is not { } caret)
+            if (_editor.ResolveCaretRect(ResolveBodySize(), TextMeasurer, LineHeightFactor) is not { } caret)
             {
                 return default;
             }
@@ -720,7 +720,7 @@ public sealed partial class StyledTextControl : Canvas
         }
 
         var selectionBrush = RichTextPainter.ToBrush(TextEditorAppearance.SelectionColor);
-        foreach (var rect in index.ResolveSelectionRects(SelectionStart, SelectionEnd, MeasureText))
+        foreach (var rect in index.ResolveSelectionRects(SelectionStart, SelectionEnd, TextMeasurer))
         {
             var selection = new Rectangle
             {
@@ -735,7 +735,7 @@ public sealed partial class StyledTextControl : Canvas
         }
 
         // **変換中はキャレットを変換中の文字列の末尾へ置く**
-        if (index.ResolveCaret(_editor.DisplayCaretIndex, MeasureText) is not { } caret || !IsCaretVisible)
+        if (index.ResolveCaret(_editor.DisplayCaretIndex, TextMeasurer) is not { } caret || !IsCaretVisible)
         {
             return;
         }
@@ -788,7 +788,7 @@ public sealed partial class StyledTextControl : Canvas
     /// <summary>本文を折り返して行へ配置する（表示と編集で同じ結果を使う）。</summary>
     /// <returns>行の並び（大きさが 0 の場合は空）。</returns>
     private IReadOnlyList<TextLinePlan> ResolveLines()
-        => _editor.ResolveLines(ResolveBodySize(), MeasureText, LineHeightFactor);
+        => _editor.ResolveLines(ResolveBodySize(), TextMeasurer, LineHeightFactor);
 
     /// <summary>行と文字位置の対応を作る。</summary>
     /// <returns>対応。 行が無い場合は <see langword="null"/>。</returns>
@@ -796,7 +796,7 @@ public sealed partial class StyledTextControl : Canvas
     /// <b>表示と同じ本文で作る</b>: 変換中の文字列を入れないと、キャレットの位置が確定後の位置と食い違う。
     /// </remarks>
     private TextLineIndex? ResolveLineIndex()
-        => _editor.ResolveLineIndex(ResolveBodySize(), MeasureText, LineHeightFactor);
+        => _editor.ResolveLineIndex(ResolveBodySize(), TextMeasurer, LineHeightFactor);
 
     /// <summary>表示倍率を取得する（無効な値は基準値へ正規化する）。</summary>
     /// <returns>表示倍率。</returns>

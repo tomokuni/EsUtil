@@ -23,7 +23,7 @@ internal static class RichTextPainter
     /// <param name="style">書式。</param>
     /// <returns>実寸（元画像ピクセル）。 高さは斜体を外した書式で測る。</returns>
     /// <remarks>
-    /// <b>ホストが自分のコントロールの <c>MeasureText</c> へ渡せる</b>: 注釈などのホストは、本文と同じ
+    /// <b>ホストが自分のコントロールの <c>TextMeasurer</c> へ渡せる</b>: 注釈などのホストは、本文と同じ
     /// テキスト エンジンで測る必要がある（測り方が違うと折り返しと文字の位置が食い違う）。
     /// </remarks>
     public static EsSize Measure(string text, TextStyle style)

@@ -16,7 +16,7 @@
 | メンバー | 説明 |
 | --- | --- |
 | `RichTextValue` | 表示・編集する本文（`RichText`。 run 単位の書式） |
-| `MeasureText` | 文字列と書式から実寸を測る関数（既定は描画と同じエンジンで測る） |
+| `TextMeasurer` | 文字列と書式から実寸を測る関数（既定は描画と同じエンジンで測る） |
 | `LineHeightFactor` | 行間の倍率（0 以下・非有限は 1） |
 | `SourceToClientScaling` | 元画像ピクセルから画面の DIP への倍率（0 以下・非有限は 1） |
 | `Editor` | 本文の値と編集の状態（`TextEditor`。 キャレット・選択・以降の入力へ効かせる書式を含む）。 ホストと共有できる |
@@ -79,7 +79,7 @@
 | `SetKeyHandler(forward)` / `SetFocusRequest(request)` | バーがフォーカスを持つ間のキー転送と、操作後に本文へフォーカスを戻す処理（**4 つの UI 版で同じ挙動**。 バー内の入力欄では転送しない） |
 | `ITextFormatBarContext`（計算層） | バーが書式を読み書きする相手（`SelectedTextStyle` / `SelectedTextMatches` / `TryTransformStyle` / `TryApplyStyle` / `HasSelection`）。 ホストが自分の編集状態へつなぐ |
 | `StyledTextFormatBarContext` | `StyledTextControl` をバーの相手にする既定の接続（ホストはバーを作るときにこれを渡すだけでよい） |
-| `StyledTextFormatBarOptions` | フォントの一覧・色の入力を作る処理（`CreateColorInput`）・色の表記・出す項目（`Items`。 非表示の項目は詰めて並べる） |
+| `StyledTextFormatBarOptions` | フォントの一覧・色の入力を作る処理（`ColorInputFactory`）・色の表記・出す項目（`Items`。 非表示の項目は詰めて並べる） |
 
 **差し替えの入口**: ホストは `IStyledTextFormatBarFactory` を実装し、`IStyledTextFormatBar`（`View` / `RefreshState` / `TextFormat` / キーとフォーカスの設定）を返します。 既定は `StyledTextFormatBarFactory`（組み込みのバー）です。 差し替えはバーを出す前に行います（表示中の入れ替えは位置と操作の対象が食い違うため）。
 

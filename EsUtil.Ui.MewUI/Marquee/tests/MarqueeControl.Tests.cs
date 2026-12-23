@@ -647,7 +647,7 @@ public class MarqueeControlTests
         public EsPointInt ToScreenPoint(EsPoint sourcePoint) => default;
 
         /// <inheritdoc/>
-        public bool? TryMoveCursor(EsPointInt screenPoint) => true;
+        public MarqueeCursorMoveResult MoveCursor(EsPointInt screenPoint) => MarqueeCursorMoveResult.Success;
 
         /// <inheritdoc/>
         public void ShowCursor(bool show) { }

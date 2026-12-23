@@ -37,7 +37,7 @@ public sealed partial class StyledTextControl : ITextCompositionClient, ITextInp
     Rect ITextCompositionClient.GetCharRectInWindow(int charIndex)
     {
         if (!IsEditing || ResolveLineIndex() is not { } index
-            || index.ResolveCaret(charIndex, MeasureText) is not { } caret)
+            || index.ResolveCaret(charIndex, TextMeasurer) is not { } caret)
         {
             return default;
         }

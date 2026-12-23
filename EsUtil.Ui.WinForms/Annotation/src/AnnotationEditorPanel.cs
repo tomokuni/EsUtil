@@ -74,7 +74,7 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
         {
             IsInputEnabled = false,
             Visible = false,
-            MeasureText = StyledText.RichTextPainter.Measure,
+            TextMeasurer = StyledText.RichTextPainter.Measure,
             Editor = _layer.Session.Editor,
         };
 
@@ -220,25 +220,36 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
     /// <b>クリップボードの処理は本文コントロールが単一所有する</b>: 注釈のレイヤーは持ちません
     /// （キーと API の両方から同じ処理を呼べるよう、入口だけをここに置きます）。
     /// </remarks>
-    public void CopyTextSelection()
-        => _ = TryCopyTextSelectionAsync();
+    /// <summary>選択中の本文をクリップボードへコピーする。</summary>
+    /// <returns>コピー操作の完了待ち。</returns>
+    public async Task CopyAsync()
+    {
+        _ = await TryCopyAsync();
+    }
 
     /// <summary>選択中の本文をクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
-    public Task<bool> TryCopyTextSelectionAsync()
+    public Task<bool> TryCopyAsync()
         => AnnotationClipboard.TryCopyAsync(_layer.Logger, _layer.Session.Editor, () => _textEditor.TryCopyAsync());
 
     /// <summary>選択中の本文をクリップボードへ切り取る。</summary>
-    public void CutTextSelection()
-        => _ = TryCutTextSelectionAsync();
+    /// <returns>切り取り操作の完了待ち。</returns>
+    public async Task CutAsync()
+    {
+        _ = await TryCutAsync();
+    }
 
     /// <summary>選択中の本文をクリップボードへ切り取り、成功判定を返す。</summary>
     /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
-    public Task<bool> TryCutTextSelectionAsync()
+    public Task<bool> TryCutAsync()
         => AnnotationClipboard.TryCutAsync(_layer.Logger, _layer.Session.Editor, () => _textEditor.TryCutAsync());
 
     /// <summary>クリップボードの文字列をキャレットの位置へ貼り付ける。</summary>
-    public void PasteText() => _ = PasteAndLogAsync();
+    /// <returns>貼り付け操作の完了待ち。</returns>
+    public async Task PasteAsync()
+    {
+        await PasteAndLogAsync();
+    }
 
     /// <summary>クリップボードの文字列を貼り付け、操作の内容と値を記録する。</summary>
     /// <returns>貼り付けの非同期処理。</returns>
@@ -281,7 +292,7 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
     /// <remarks>出す項目は <see cref="FormatBarItems"/>、色の表記は <see cref="ColorTextFormat"/> が決める（本値の <c>Items</c> と <c>TextFormat</c> は使わない）。</remarks>
     public StyledTextFormatBarOptions FormatBarOptions { get; } = new()
     {
-        CreateColorInput = (color, apply) => AnnotationEditorControls.ColorButton(color, apply),
+        ColorInputFactory = (color, apply) => AnnotationEditorControls.ColorButton(color, apply),
     };
 
     /// <summary>書式バーに出す項目の組み合わせを取得または設定する。</summary>
@@ -473,7 +484,7 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
     public void CreatePanel(
         AnnotationPanelKind kind, AnnotationPanelAppearance appearance, EsPoint position)
     {
-        RemovePanel(kind);
+        RemovePanelInternal(kind);
 
         var content = BuildContent(kind, appearance);
 
@@ -525,7 +536,7 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
 
     /// <summary>パネルを画面から外す。</summary>
     /// <param name="kind">パネルの種別。</param>
-    public void DestroyPanel(AnnotationPanelKind kind) => RemovePanel(kind);
+    public void RemovePanel(AnnotationPanelKind kind) => RemovePanelInternal(kind);
 
     /// <summary>右クリック位置へ外観の編集パネルを表示する。</summary>
     /// <param name="x">位置（このコントロールの座標）。</param>
@@ -813,7 +824,7 @@ public sealed class AnnotationEditorPanel : UserControl, IAnnotationPanelHost
 
     /// <summary>種別のパネルを画面から外す（ウィンドウと中身は残す）。</summary>
     /// <param name="kind">パネルの種別。</param>
-    private void RemovePanel(AnnotationPanelKind kind)
+    private void RemovePanelInternal(AnnotationPanelKind kind)
     {
         if (_windows.TryGetValue(kind, out var window) && window.Visible)
         {

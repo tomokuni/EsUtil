@@ -45,11 +45,11 @@ internal sealed class AnnotationMarqueeEffects : IMarqueeEffects
 
     /// <summary>実カーソルを画面座標へ移動する（nudge では動かさない）。</summary>
     /// <param name="screenPoint">画面座標。</param>
-    /// <returns>常に <see langword="null"/>（移動しない）。</returns>
-    public bool? TryMoveCursor(EsPointInt screenPoint)
+    /// <returns>常に <see cref="MarqueeCursorMoveResult.Unsupported"/>（移動しない）。</returns>
+    public MarqueeCursorMoveResult MoveCursor(EsPointInt screenPoint)
     {
         _ = screenPoint;
-        return null;
+        return MarqueeCursorMoveResult.Unsupported;
     }
 
     /// <summary>実カーソルの表示を切り替える（何もしない）。</summary>

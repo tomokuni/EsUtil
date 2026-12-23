@@ -61,6 +61,7 @@ EsUtil.Ui.AvaloniaUI.AreaSelector の公開 API です。
 | `event EventHandler<SelectionConfirmedEventArgs>? ConfirmRequested` | 確定要求のイベントです。 |
 | `event EventHandler? CancelRequested` | キャンセル要求のイベントです。 |
 | `event EventHandler<LoupePositionEventArgs>? LoupePositionMoved` | ルーペ中心の更新イベントです。 |
+| `event EventHandler? MarqueeRendered` | 選択矩形（暗転マスクを含む）の描画が完了したことを通知します。 |
 | `event EventHandler<LoupeRenderedEventArgs>? LoupeRendered` | ルーペ描画完了イベントです。 |
 | `void SetCoordTransform(ICoordTransform? port)` | 座標変換ポートを内包コントロールへ設定します。 |
 | `void SetLoupePosition(EsPoint sourcePos)` | ルーペの中心位置（対象座標）を設定して表示を開始します。 |

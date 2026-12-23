@@ -51,5 +51,5 @@ public interface IAnnotationPanelHost
 
     /// <summary>パネルを画面から外す。</summary>
     /// <param name="kind">パネルの種別。</param>
-    void DestroyPanel(AnnotationPanelKind kind);
+    void RemovePanel(AnnotationPanelKind kind);
 }

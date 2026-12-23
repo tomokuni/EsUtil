@@ -101,7 +101,7 @@ editor.TryApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 
 | メンバー | 内容 |
 | --- | --- |
-| `MeasureText` | 文字列と書式から実寸を測る関数（既定は描画と同じエンジンで測る） |
+| `TextMeasurer` | 文字列と書式から実寸を測る関数（既定は描画と同じエンジンで測る） |
 | `LineHeightFactor` | 行間の倍率 |
 | `SourceToClientScaling` | 元画像ピクセルから画面の DIP への倍率（拡大表示するとき） |
 | `Editor` | 本文の値と編集の状態（ホストが既に持っている場合は同じ実体を設定する） |
