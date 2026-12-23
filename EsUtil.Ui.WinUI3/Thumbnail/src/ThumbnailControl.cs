@@ -499,6 +499,7 @@ public sealed partial class ThumbnailControl : Grid
         private double[] _heights = [];
         private readonly Dictionary<int, ThumbnailTile> _visibleTiles = [];
         private readonly List<ThumbnailTile> _tilePool = [];
+        private readonly List<int> _removeIndices = [];
         private int _tileReuseCount;
 
         /// <summary>最後に解決した配置。</summary>
@@ -656,13 +657,17 @@ public sealed partial class ThumbnailControl : Grid
             var first = Math.Max(0, visible.First - buffer);
             var last = Math.Min(owner._items.Count - 1, visible.Last + buffer);
 
-            foreach (var index in _visibleTiles.Keys.ToArray())
+            _removeIndices.Clear();
+            foreach (var pair in _visibleTiles)
             {
-                if (index >= first && index <= last)
+                if (pair.Key < first || pair.Key > last)
                 {
-                    continue;
+                    _removeIndices.Add(pair.Key);
                 }
+            }
 
+            foreach (var index in _removeIndices)
+            {
                 var tile = _visibleTiles[index];
                 tile.SetImage(null);
                 Children.Remove(tile);

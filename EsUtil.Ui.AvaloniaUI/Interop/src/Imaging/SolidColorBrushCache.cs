@@ -13,7 +13,7 @@ namespace EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 /// <b>変換</b>: 色の型変換は <see cref="ColorInterop"/> が単一所有する（本クラスは呼ぶだけ）。<br/>
 /// ブラシは不変であり、同じ色で使い回しても描画結果は変わらない。<br/>
 /// <br/>
-/// <b>容量</b>: 容量に達すると全体をクリアする（<see cref="CapacityLimitedCache{TKey, TValue}"/> が単一所有する）。
+/// <b>容量</b>: 容量に達すると最も長く使われていない値を 1 件だけ退避する（<see cref="CapacityLimitedCache{TKey, TValue}"/> が単一所有する）。
 /// </remarks>
 public static class SolidColorBrushCache
 {

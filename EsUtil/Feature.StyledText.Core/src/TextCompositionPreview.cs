@@ -28,7 +28,7 @@ public static class TextCompositionPreview
         // 書式はキャレットの位置のものを引き継ぎ、下線だけを足す（色・大きさは本文のまま）。
         var at = Math.Clamp(caret, 0, text.PlainText.Length);
         var style = text.StyleAt(at > 0 ? at - 1 : 0) with { IsUnderline = true };
-        return text.Insert(at, preedit).ApplyStyle(at, preedit.Length, style);
+        return text.Insert(at, preedit, style);
     }
 
     /// <summary>変換中の文字列を入れた後のキャレットの位置を求める。</summary>

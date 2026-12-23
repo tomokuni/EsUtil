@@ -11,7 +11,7 @@ namespace EsUtil.Ui.WinUI3.Interop.Drawing;
 /// ドラッグ中の描画が目に見えて重くなる。<br/>
 /// 色は有限（枠・ハンドル・暗転・十字線・ラベル）なので、ARGB をキーに 1 つだけ保持すれば足りる。<br/>
 /// <br/>
-/// <b>容量</b>: 容量に達すると全体をクリアする（<see cref="CapacityLimitedCache{TKey, TValue}"/> が単一所有する）。<br/>
+/// <b>容量</b>: 容量に達すると最も長く使われていない値を 1 件だけ退避する（<see cref="CapacityLimitedCache{TKey, TValue}"/> が単一所有する）。<br/>
 /// <b>UI スレッド専用</b>: <see cref="SolidColorBrush"/> は XAML のオブジェクトであり、UI スレッド以外から
 /// 触れない。 本キャッシュも UI スレッドからのみ使う。
 /// </remarks>

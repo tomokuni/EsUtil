@@ -25,7 +25,7 @@ public static class TextStyleEdit
     /// <returns>挿入後の本文。</returns>
     /// <remarks>
     /// <b>選択が無いときの書式変更は「以降の入力」へ効かせる</b>: 既存の文字は変えず、ここで入力する文字へだけ
-    /// 適用する。 挿入する文字が直前の文字の書式を引き継ぐ規則（<see cref="RichText.Insert"/>）はそのまま使い、
+    /// 適用する。 挿入する文字が直前の文字の書式を引き継ぐ規則（<see cref="RichText.Insert(int, string)"/>）はそのまま使い、
     /// 保留した書式があるときだけ上書きする。
     /// </remarks>
     public static RichText Insert(

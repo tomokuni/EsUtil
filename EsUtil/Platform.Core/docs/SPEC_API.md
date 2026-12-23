@@ -1003,7 +1003,7 @@ public readonly record struct ElementFinderResults(
 | メンバー | 内容 |
 | --- | --- |
 | `CapacityLimitedCache(Func<TKey, TValue> factory, int capacity = 128, IEqualityComparer<TKey>? comparer = null)` | 値を生成する関数・最大保持数・キーの比較を指定する |
-| `GetOrAdd(TKey key)` | 未登録なら生成して登録する（**生成はロックの外**。 上限に達していたら全体をクリアしてから登録する） |
+| `GetOrAdd(TKey key)` | 未登録なら生成して登録する（**生成はロックの外**。 上限に達していたら最も長く使われていない値を 1 件だけ退避する） |
 | `TryGetValue(TKey key, out TValue value)` | 生成せずに取得する（一覧の「生成済みだけをその場で表示する」用途） |
 | `Capacity` / `Count` / `Clear()` | 最大保持数（設定可）・保持数・全消去 |
 

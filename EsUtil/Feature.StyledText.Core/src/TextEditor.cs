@@ -49,6 +49,27 @@ public sealed class TextEditor
     /// <summary>直前に解決した行の並び。</summary>
     private IReadOnlyList<TextLinePlan>? _layoutLines;
 
+    /// <summary>直前に解決した変換中の描画本文。</summary>
+    private RichText? _displayTextCache;
+
+    /// <summary>変換中の描画本文を解決した元の本文。</summary>
+    private RichText? _displayTextCacheSource;
+
+    /// <summary>変換中の描画本文を解決したキャレット位置。</summary>
+    private int _displayTextCacheCaret = -1;
+
+    /// <summary>変換中の描画本文を解決した変換文字列。</summary>
+    private string? _displayTextCachePreedit;
+
+    /// <summary>直前に解決した行と文字位置の対応。</summary>
+    private TextLineIndex? _layoutLineIndex;
+
+    /// <summary>行と文字位置の対応を解決した行の並び。</summary>
+    private IReadOnlyList<TextLinePlan>? _layoutLineIndexLines;
+
+    /// <summary>行と文字位置の対応を解決した本文の文字列。</summary>
+    private string? _layoutLineIndexText;
+
     /// <summary>編集している本文を取得または設定する。</summary>
     /// <value>表示・編集する本文。 設定すると編集位置を本文の範囲へ収める。</value>
     /// <exception cref="ArgumentNullException">設定する値が <see langword="null"/> の場合。</exception>
@@ -142,7 +163,31 @@ public sealed class TextEditor
 
     /// <summary>描画に使う本文を取得する（変換中の文字列を含む）。</summary>
     /// <value>変換中でなければ <see cref="Text"/>。 変換中は変換中の文字列を入れた描画用の値。</value>
-    public RichText DisplayText => TextCompositionPreview.Apply(_text, _state.CaretIndex, _preeditText);
+    public RichText DisplayText
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(_preeditText))
+            {
+                return _text;
+            }
+
+            if (ReferenceEquals(_displayTextCacheSource, _text)
+                && _displayTextCacheCaret == _state.CaretIndex
+                && string.Equals(_displayTextCachePreedit, _preeditText, StringComparison.Ordinal)
+                && _displayTextCache is not null)
+            {
+                return _displayTextCache;
+            }
+
+            var display = TextCompositionPreview.Apply(_text, _state.CaretIndex, _preeditText);
+            _displayTextCacheSource = _text;
+            _displayTextCacheCaret = _state.CaretIndex;
+            _displayTextCachePreedit = _preeditText;
+            _displayTextCache = display;
+            return display;
+        }
+    }
 
     /// <summary>描画に使うキャレットの位置を取得する（変換中の文字列の分だけ進む）。</summary>
     public int DisplayCaretIndex => TextCompositionPreview.ResolveCaret(_state.CaretIndex, _preeditText);
@@ -530,9 +575,8 @@ public sealed class TextEditor
             return [];
         }
 
-        var cacheableText = string.IsNullOrEmpty(_preeditText);
-        if (cacheableText
-            && ReferenceEquals(_layoutText, _text)
+        var displayText = DisplayText;
+        if (ReferenceEquals(_layoutText, displayText)
             && _layoutBodySize == bodySize
             && _layoutLineHeightFactor == lineHeightFactor
             && IsSameMeasureText(_layoutMeasureText, measureText))
@@ -541,11 +585,11 @@ public sealed class TextEditor
         }
 
         var lines = TextLayout.ResolveLines(
-            DisplayText,
+            displayText,
             new EsRect(0, 0, bodySize.Width, bodySize.Height),
             measureText,
             lineHeightFactor);
-        _layoutText = cacheableText ? _text : null;
+        _layoutText = displayText;
         _layoutBodySize = bodySize;
         _layoutLineHeightFactor = lineHeightFactor;
         _layoutMeasureText = measureText;
@@ -582,8 +626,20 @@ public sealed class TextEditor
     {
         ArgumentNullException.ThrowIfNull(measureText);
 
+        var lines = ResolveLines(bodySize, measureText, lineHeightFactor);
         var displayed = DisplayText;
-        return TextLineIndex.Create(ResolveLines(bodySize, measureText, lineHeightFactor), displayed.PlainText);
+        var plainText = displayed.PlainText;
+        if (ReferenceEquals(_layoutLineIndexLines, lines)
+            && string.Equals(_layoutLineIndexText, plainText, StringComparison.Ordinal))
+        {
+            return _layoutLineIndex;
+        }
+
+        var index = TextLineIndex.Create(lines, plainText);
+        _layoutLineIndexLines = lines;
+        _layoutLineIndexText = plainText;
+        _layoutLineIndex = index;
+        return index;
     }
 
     /// <summary>キャレットの矩形（元画像ピクセル）を求める。</summary>

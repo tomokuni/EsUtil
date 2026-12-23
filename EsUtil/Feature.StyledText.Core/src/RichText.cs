@@ -331,6 +331,29 @@ public sealed class RichText
         return new RichText(runs.ToImmutable());
     }
 
+    /// <summary>指定位置へ文字列を挿入し、挿入した文字列へ指定した書式を適用する。</summary>
+    /// <param name="index">挿入位置（0 起点。文字数で数える）。</param>
+    /// <param name="text">挿入する文字列。</param>
+    /// <param name="style">挿入した文字列へ適用する書式。</param>
+    /// <returns>挿入後の新しい値。</returns>
+    internal RichText Insert(int index, string text, TextStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(style);
+        if (text.Length == 0)
+        {
+            return this;
+        }
+
+        var plain = PlainText;
+        var at = TextCursor.SnapBackward(plain, Math.Clamp(index, 0, plain.Length));
+        var runs = ImmutableArray.CreateBuilder<TextRun>();
+        AddRange(runs, plain, 0, at);
+        AddMerged(runs, new TextRun(text, style));
+        AddRange(runs, plain, at, plain.Length);
+        return new RichText(runs.ToImmutable());
+    }
+
     /// <summary>指定範囲の文字を除いた新しい <see cref="RichText"/> を返す（本文の削除に使う）。</summary>
     /// <param name="start">範囲の開始位置（0 起点）。</param>
     /// <param name="length">範囲の長さ（文字数）。</param>

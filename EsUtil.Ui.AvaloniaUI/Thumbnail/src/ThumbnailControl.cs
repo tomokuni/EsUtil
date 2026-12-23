@@ -504,6 +504,7 @@ public sealed class ThumbnailControl : ScrollViewer
         private readonly List<ThumbnailItem> _items = [];
         private readonly Dictionary<int, ThumbnailTile> _visibleTiles = [];
         private readonly List<ThumbnailTile> _tilePool = [];
+        private readonly List<int> _removeIndices = [];
         private double[] _heights = [];
         private int _tileReuseCount;
 
@@ -682,18 +683,22 @@ public sealed class ThumbnailControl : ScrollViewer
             var first = Math.Max(0, visible.First - buffer);
             var last = Math.Min(_items.Count - 1, visible.Last + buffer);
 
-            for (var i = _visibleTiles.Count - 1; i >= 0; i--)
+            _removeIndices.Clear();
+            foreach (var pair in _visibleTiles)
             {
-                var pair = _visibleTiles.ElementAt(i);
-                if (pair.Key >= first && pair.Key <= last)
+                if (pair.Key < first || pair.Key > last)
                 {
-                    continue;
+                    _removeIndices.Add(pair.Key);
                 }
+            }
 
-                pair.Value.SetImage(null);
-                Children.Remove(pair.Value);
-                _tilePool.Add(pair.Value);
-                _visibleTiles.Remove(pair.Key);
+            foreach (var index in _removeIndices)
+            {
+                var tile = _visibleTiles[index];
+                tile.SetImage(null);
+                Children.Remove(tile);
+                _tilePool.Add(tile);
+                _visibleTiles.Remove(index);
             }
 
             for (var i = first; i <= last; i++)
