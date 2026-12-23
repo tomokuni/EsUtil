@@ -92,6 +92,33 @@ public readonly record struct EsRectInt(int X, int Y, int Width, int Height)
             EsMath.RoundToInt(rect.Width, rounding),
             EsMath.RoundToInt(rect.Height, rounding));
 
+    /// <summary>複数の整数矩形を包含する最小の矩形を求める。</summary>
+    /// <param name="rects">包含する矩形。 null または空の場合は空の矩形。</param>
+    /// <returns>すべての非空矩形を包含する最小の矩形。 有効な矩形が無い場合は <see cref="Empty"/>。</returns>
+    /// <remarks>空の矩形は無視する。 仮想スクリーン境界・モニターの包含矩形・認識した単語の行境界で共用できる。</remarks>
+    public static EsRectInt ResolveUnion(IEnumerable<EsRectInt>? rects)
+    {
+        if (rects is null)
+        {
+            return Empty;
+        }
+
+        EsRectInt union = Empty;
+        var hasUnion = false;
+        foreach (var rect in rects)
+        {
+            if (rect.IsEmpty)
+            {
+                continue;
+            }
+
+            union = hasUnion ? union.Union(rect) : rect;
+            hasUnion = true;
+        }
+
+        return union;
+    }
+
     /// <summary>X 座標だけを差し替えた矩形を返す。</summary>
     /// <param name="x">新しい左上 X 座標。</param>
     /// <returns>他の成分を引き継いだ矩形。</returns>

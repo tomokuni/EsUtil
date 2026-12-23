@@ -374,6 +374,40 @@ public class EsRectTests
         Assert.Equal(new EsRect(5, 6, 0, 0), EsRect.Empty.Union(new EsPoint(5, 6)));
     }
 
+    [Fact]
+    internal void ResolveUnion_nullまたは空はEmptyを返す()
+    {
+        Assert.Equal(EsRect.Empty, EsRect.ResolveUnion(null));
+        Assert.Equal(EsRect.Empty, EsRect.ResolveUnion([]));
+        Assert.Equal(EsRect.Empty, EsRect.ResolveUnion([EsRect.Empty, new EsRect(10, 10, 0, 10)]));
+    }
+
+    [Fact]
+    internal void ResolveUnion_有効な矩形を含む最小の矩形を返す()
+    {
+        EsRect[] rects =
+        [
+            EsRect.Empty,
+            new EsRect(-1920, 0, 1920, 1080),
+            new EsRect(0, 0, 2560, 1440),
+        ];
+
+        Assert.Equal(new EsRect(-1920, 0, 4480, 1440), EsRect.ResolveUnion(rects));
+    }
+
+    [Fact]
+    internal void ResolveUnion_区間は最初の有効矩形の流儀を引き継ぐ()
+    {
+        EsRect[] rects =
+        [
+            EsRect.Empty,
+            new EsRect(0, 0, 100, 100, EsRectInterval.Closed),
+            new EsRect(200, 50, 100, 100, EsRectInterval.HalfOpen),
+        ];
+
+        Assert.Equal(EsRectInterval.Closed, EsRect.ResolveUnion(rects).Interval);
+    }
+
     // ====================================================================
     // CenterRect
     // ====================================================================

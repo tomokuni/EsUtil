@@ -36,13 +36,8 @@ internal static class VirtualScreenComposition
             return null;
         }
 
-        var canvas = monitors[0];
-        for (var i = 1; i < monitors.Count; i++)
-        {
-            canvas = canvas.Union(monitors[i]);
-        }
-
-        if (canvas.Width <= 0 || canvas.Height <= 0)
+        var canvas = EsRectInt.ResolveUnion(monitors);
+        if (canvas.IsEmpty)
         {
             return null;
         }

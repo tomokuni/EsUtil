@@ -1,5 +1,6 @@
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Native.Win;
 using Xunit;
 
 namespace EsUtil.Ui.WinForms.Interop.Tests;
@@ -31,7 +32,7 @@ public sealed class MonitorDpiTests
     [Fact]
     internal void GetScaleForPoint_画面外の座標でも例外を出さない()
     {
-        var scale = MonitorDpi.GetScaleForPoint(new EsPointInt(-32000, -32000));
+        var scale = MonitorDpi.GetScaleForPoint(WinVirtualScreen.OffScreenPoint);
 
         Assert.True(scale == 0 || DpiScaler.IsValidScaling(scale));
     }

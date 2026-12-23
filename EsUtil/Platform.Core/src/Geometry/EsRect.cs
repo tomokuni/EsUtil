@@ -157,6 +157,33 @@ public readonly record struct EsRect(double X, double Y, double Width, double He
     public EsRect Deflate(EsThickness thickness)
         => new(X + thickness.Left, Y + thickness.Top, Width - thickness.Horizontal, Height - thickness.Vertical, Interval);
 
+    /// <summary>複数の矩形を包含する最小の矩形を求める。</summary>
+    /// <param name="rects">包含する矩形。 null または空の場合は空の矩形。</param>
+    /// <returns>すべての非空矩形を包含する最小の矩形。 有効な矩形が無い場合は <see cref="Empty"/>。</returns>
+    /// <remarks>空の矩形は無視する。 複数の矩形に区間の流儀が混在する場合は最初の有効な矩形の流儀を引き継ぐ。</remarks>
+    public static EsRect ResolveUnion(IEnumerable<EsRect>? rects)
+    {
+        if (rects is null)
+        {
+            return Empty;
+        }
+
+        EsRect union = Empty;
+        var hasUnion = false;
+        foreach (var rect in rects)
+        {
+            if (rect.IsEmpty)
+            {
+                continue;
+            }
+
+            union = hasUnion ? union.Union(rect) : rect;
+            hasUnion = true;
+        }
+
+        return union;
+    }
+
     /// <summary>幅・高さが正になるように正規化した矩形を返す。</summary>
     /// <returns>幅・高さが正の矩形（左上は対角へ移動する）。 既に正の場合は同じ値。 非数を含む場合は空の矩形。</returns>
     /// <remarks>Avalonia の <c>Normalize</c> と同じ規則である（非数を含む矩形は空にする）。</remarks>

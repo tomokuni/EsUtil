@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core.Window;
 using Xunit;
 
@@ -190,7 +191,12 @@ public sealed class EsWindowPlacementMathTests
     internal void CanRestore_画面外の配置は復元しない()
     {
         Assert.False(EsWindowPlacementMath.CanRestore(
-            new EsRectInt(-32000, -32000, 800, 400), new EsRectInt(0, 0, 1920, 1080)));
+            new EsRectInt(
+                WinVirtualScreen.OffScreenCoord,
+                WinVirtualScreen.OffScreenCoord,
+                800,
+                400),
+            new EsRectInt(0, 0, 1920, 1080)));
     }
 
     [Fact]
