@@ -42,7 +42,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | 基底クラス | `Microsoft.UI.Xaml.Controls.Canvas`（図形は `Rectangle`、拡大画像は `Image` + `WriteableBitmap`） |
-| 中間バッファ | **生成しない**。 画面のキャンバスへ直接描画する |
+| 中間バッファ | 通常は生成しない。 既定は拡大元の画素を切り出して `WriteableBitmap`へ書く。 表示用射影 `DisplaySource` を渡すと、拡大先の寸法と一致する場合だけ使う |
 | 描画サイズ | `Options.RequestedSize` × `ClientToPixelScaling`（物理ピクセル）。 表示サイズは描画面の大きさから導くため常に一致する（領域に合わせた縮小はしない） |
 | 拡大方式 | 最近傍（画素をそのまま拡大表示する） |
 | 中心座標ラベル | **要素として重ねる**（`Border` + `TextBlock`）。 実寸の測定と表示に同じ XAML のテキスト機能を使うため、背景と文字の大きさが常に一致する |
@@ -50,7 +50,7 @@
 | 連続再描画 | **無効**。 プロパティ変更時にのみ再描画する（静止画のため） |
 | 位置決め | **本コントロールは位置を持たない**。 ホストが `ResolveLayout`（コアの計算を委譲した公開メソッド）の結果で配置する |
 | プロパティ | **CLR プロパティ**（依存関係プロパティではない。 理由は [`docs/SPEC_System.md`](docs/SPEC_System.md) の設計判断を参照） |
-| 見た目のカスタマイズ | 色・太さ・表示可否は `Appearance`、矩形の並びで表せる装飾とラベルの文言・位置は `DrawPlanResolver`、矩形で表せない描画は `Appearance` の `Show*` を false にして `Rendered` の `AddRect` へ矩形を追加する（描画 API は公開しないため `DrawPlan` は持たない。 派生は不要） |
+| 見た目のカスタマイズ | 色・太さ・表示可否は `Appearance`、矩形の並びで表せる装飾とラベルの文言・位置は `DrawPlanResolver`、矩形で表せない描画は `Appearance` の `Show*` を false にして `Rendered` の `AddRect` へ矩形を追加する（既定の描画は `DrawPlan` から呼べる。 派生は不要） |
 
 ---
 
@@ -129,7 +129,7 @@ if (layout.Position is { } position)
 | --- | --- |
 | 色・枠線の太さ・表示可否・ラベルの体裁 | `Appearance`（`LoupeAppearance`）を設定する |
 | 矩形で並べられる装飾（十字線・枠線）とラベルの文言・位置 | `DrawPlanResolver`（`Func<LoupeDrawPlan, LoupeDrawPlan>`）を設定する（計画の値の置き換え） |
-| 矩形で表せない描画（円・斜線等） | `Appearance` の `Show*` を false にして `Rendered` の `AddRect` へ矩形を追加する（描画 API は公開しない。 矩形の追加は他の UI 版でも同じ入口である） |
+| 矩形で表せない描画（円・斜線等） | `Appearance` の `Show*` を false にして `Rendered` の `AddRect` へ矩形を追加する（既定の描画は `DrawPlan(Canvas, EsReadOnlyBitmap?, LoupeDrawPlan, WriteableBitmap?)` で呼べる） |
 
 描画計画（`LoupeDrawPlan`）と外観（`LoupeAppearance`）は `EsUtil.Feature.Loupe.Core` が単一所有し、4 つの UI 版で共通です。 UI が持つのは UI フレームワーク固有の描画 API の呼び出しだけです（仕様は [`docs/SPEC_API.md`](docs/SPEC_API.md)）。
 
@@ -155,9 +155,7 @@ if (layout.Position is { } position)
 本コントロールが対象外とする操作・機能は次のとおりです（制限の詳細は [`docs/SPEC_API.md`](docs/SPEC_API.md) を参照）。
 
 - **拡大元の画像**: コアの画像（`EsReadOnlyBitmap`）だけを受け取る（UI フレームワークのビットマップ型は受け付けない）。
-- **表示用の射影（`DisplaySource`）**: 持たない（拡大画像はコアの画像の画素を切り出して `WriteableBitmap` へ書くため、ホストの画像を切り出しに使えない）。
 - **ポインター入力**: 拡大中心はホストが決める（入力の購読はホストが行う）。
-- **描画 API（`Context` / `DrawPlan`）**: 公開しない（XAML の要素で描くため。 付加情報は `Rendered` の `AddRect` で矩形として追加する）。
 
 ---
 

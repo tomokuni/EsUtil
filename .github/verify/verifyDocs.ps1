@@ -1022,6 +1022,111 @@ foreach ($rel in $styledTextFiles) {
         $publicApiIssues.Add(("${rel}: StyledText の旧公開 API 'CreateColorInput' を残さない"))
     }
 }
+
+# 4 UI の公開 API 突合（共通セットはメンバー名を揃え、フレームワーク固有の型だけを許可一覧へ分ける）
+function Test-PublicMemberDeclaration([string]$Text, [string]$MemberName) {
+    $n = [regex]::Escape($MemberName)
+    $rx = "(?m)^\s*public\s+[^\r\n]*\b${n}\b(?:\s*\{|\s*=>|\s*\(|\s*;|\s*$)"
+    return $Text -match $rx
+}
+
+$uiApiDrawingTypesAllowlist = @{
+    'DrawPlan' = @('DrawingContext', 'IGraphicsContext', 'Graphics', 'Canvas')
+    'DisplaySource' = @('IImage', 'Image', 'WriteableBitmap')
+    'LoupeDisplaySource' = @('IImage', 'Image', 'WriteableBitmap')
+}
+$uiApiFrameworkPropertiesAllowlist = @(
+    'DependencyProperty', 'StyledProperty', 'MewProperty',
+    'IDataTemplate', 'DataTemplate', 'IImage', 'Image', 'WriteableBitmap',
+    'SurroundRenderer', 'SetShadow', 'ClearShadow'
+)
+$uiApiDpiValuesAllowlist = @(
+    'ClientToPixelScaling', 'LoupeClientToPixelScaling',
+    'DisplayScaleScaling', 'ClientToSourceScaling',
+    'ResolveClientScaling', 'ResolveDeviceDpi'
+)
+
+$loupeRequired = @(
+    'Source', 'DisplaySource', 'CenterPoint', 'CenterPointProvider', 'Options', 'Appearance',
+    'ClientToPixelScaling', 'PositionOffset', 'RefreshPosition', 'SetCoordTransform', 'ResolveLayout',
+    'InvalidateRender', 'DrawPlanResolver', 'Rendered', 'DrawPlan', 'Logger', 'LogPrefix'
+)
+$zoomViewRequired = @(
+    'Source', 'Appearance', 'IsCenterAlign', 'ZoomPercent', 'IsFit', 'CanZoomIn', 'CanZoomOut',
+    'ZoomIn', 'ZoomOut', 'ZoomFit', 'PanByWheel', 'ZoomByWheel', 'BeginPan', 'PanTo', 'EndPan',
+    'ResolveImageRectViewport', 'DisplaySize', 'ClientToDisplayedSource', 'DisplayedSourceToClient',
+    'ZoomChanged', 'ViewportChanged', 'Logger', 'LogPrefix'
+)
+$areaSelectorRequired = @(
+    'Options', 'Mode', 'HasSelection', 'SelectionSourceRect', 'HighlightSourceRect', 'ShowOuterMask',
+    'MarqueeAppearance', 'LoupeAppearance', 'OperationTextProvider', 'InfoTextProvider',
+    'SizeLabelOverrideProvider', 'SizeLabelDisplayScalingProvider', 'ClientToSourceScaling',
+    'DisplayScaleScaling', 'LoupeClientToPixelScaling', 'Logger', 'LogPrefix',
+    'SetCoordTransform', 'RequestConfirm', 'RequestCancel', 'SetSelection', 'ClearSelection',
+    'FocusMarquee', 'SetLoupePosition', 'SetLoupeSource', 'ClearLoupe', 'LoupeCenterPoint',
+    'LoupeSource', 'LoupeDisplaySource', 'IsLoupeVisible', 'InvalidateRender', 'NotifyViewportChanged',
+    'ConfirmRequested', 'CancelRequested', 'LoupePositionMoved', 'LoupeRendered', 'MarqueeRendered'
+)
+$cropViewRequired = @(
+    'Options', 'IsSelectionEnabled', 'ShowLoupe', 'HasSelection', 'SelectionSourceRect',
+    'ConfirmRequested', 'CancelRequested', 'LoupePositionMoved', 'LoupeRendered',
+    'RequestConfirm', 'RequestCancel', 'SetSelection', 'ClearSelection', 'FocusMarquee',
+    'InvalidateRender', 'SetLoupePosition', 'SetLoupeSource', 'ClearLoupe',
+    'LoupeCenterPoint', 'LoupeSource', 'LoupeDisplaySource', 'IsLoupeVisible',
+    'Source', 'ZoomAppearance', 'IsCenterAlign', 'ZoomPercent', 'IsFit', 'CanZoomIn', 'CanZoomOut',
+    'ZoomIn', 'ZoomOut', 'ZoomFit', 'BeginPan', 'PanTo', 'EndPan', 'PanByWheel', 'ZoomByWheel',
+    'ResolveImageRectViewport', 'ClientToSource', 'SourceToClient',
+    'ZoomChanged', 'ViewportChanged', 'MarqueeAppearance', 'LoupeAppearance',
+    'OperationTextProvider', 'InfoTextProvider', 'SizeLabelOverrideProvider',
+    'SizeLabelDisplayScalingProvider', 'ShowOuterMask', 'ClientToSourceScaling',
+    'DisplayScaleScaling', 'LoupeClientToPixelScaling', 'Logger', 'LogPrefix'
+)
+
+$uiApiChecks = @(
+    @{ Feature = 'Loupe'; File = 'LoupeControl.cs'; Members = $loupeRequired },
+    @{ Feature = 'ZoomView'; File = 'ZoomViewControl.cs'; Members = $zoomViewRequired },
+    @{ Feature = 'AreaSelector'; File = 'AreaSelectorControl.cs'; Members = $areaSelectorRequired },
+    @{ Feature = 'CropView'; File = 'CropViewControl.cs'; Members = $cropViewRequired }
+)
+foreach ($uiName in $uiNames) {
+    foreach ($check in $uiApiChecks) {
+        $file = Join-Path $repoRoot ("EsUtil.Ui.$uiName/$($check.Feature)/src/$($check.File)")
+        if (-not (Test-Path -LiteralPath $file)) { continue }
+        $text = [IO.File]::ReadAllText($file, $enc)
+        foreach ($member in $check.Members) {
+            if (-not (Test-PublicMemberDeclaration $text $member)) {
+                $rel = $file.Substring($repoRoot.Length + 1).Replace('\', '/')
+                $publicApiIssues.Add(("${rel}: 4 UI共通 API '${member}' がない"))
+            }
+        }
+    }
+
+    $columnPackingPanel = Join-Path $repoRoot ("EsUtil.Ui.$uiName/ColumnPacking/src/ColumnPackingPanel.cs")
+    $columnPackingItems = Join-Path $repoRoot ("EsUtil.Ui.$uiName/ColumnPacking/src/DualSourceItemsPanel.cs")
+    if (Test-Path -LiteralPath $columnPackingPanel) {
+        $text = [IO.File]::ReadAllText($columnPackingPanel, $enc)
+        foreach ($member in @(
+                'RowSpace', 'ColumnSpace', 'ColumnLimit', 'Method',
+                'LayoutUsedWidth', 'LayoutMinHeight', 'LayoutColumnCount', 'LayoutColumnSegments',
+                'LayoutResultChanged', 'Logger', 'LogPrefix')) {
+            if (-not (Test-PublicMemberDeclaration $text $member)) {
+                $rel = $columnPackingPanel.Substring($repoRoot.Length + 1).Replace('\', '/')
+                $publicApiIssues.Add(("${rel}: ColumnPacking 共通 API '${member}' がない"))
+            }
+        }
+    }
+    if (Test-Path -LiteralPath $columnPackingItems) {
+        $text = [IO.File]::ReadAllText($columnPackingItems, $enc)
+        foreach ($member in @(
+                'ItemsSource', 'ItemTemplate', 'IsItemsSourceFirst', 'SetItems',
+                'IsItemsSourceConnected', 'DirectChildItemsCount')) {
+            if (-not (Test-PublicMemberDeclaration $text $member)) {
+                $rel = $columnPackingItems.Substring($repoRoot.Length + 1).Replace('\', '/')
+                $publicApiIssues.Add(("${rel}: ColumnPacking 共通 API '${member}' がない"))
+            }
+        }
+    }
+}
 Add-Result '公開 API の正規名' ($publicApiIssues.Count -eq 0) "互換ラップ・旧名・4 UIの正規名 $($publicApiIssues.Count) 件"
 $publicApiIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 

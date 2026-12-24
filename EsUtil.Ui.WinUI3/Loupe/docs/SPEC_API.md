@@ -41,8 +41,8 @@
 
 | 種別 | メンバー |
 | --- | --- |
-| プロパティ | `Source` / `CenterPoint` / `Options` / `Appearance` / `ClientToPixelScaling` / `PositionOffset` / `DrawPlanResolver` / `Logger` / `LogPrefix` |
-| メソッド | `ResolveLayout` / `SetCoordTransform` / `RefreshPosition` / `InvalidateRender` |
+| プロパティ | `Source` / `DisplaySource` / `CenterPoint` / `Options` / `Appearance` / `ClientToPixelScaling` / `PositionOffset` / `DrawPlanResolver` / `Logger` / `LogPrefix` |
+| メソッド | `ResolveLayout` / `SetCoordTransform` / `RefreshPosition` / `InvalidateRender` / `DrawPlan` |
 | イベント | `Rendered` |
 
 ### 2.1 プロパティ
@@ -50,6 +50,7 @@
 | プロパティ | 型 | 既定値 | 安全域（範囲外は自動補正） | 説明 |
 | --- | --- | --- | --- | --- |
 | `Source` | `EsReadOnlyBitmap?` | `null` | — | 拡大元の 100% 画像（**受け取る型はコアの画像（`EsReadOnlyBitmap`）だけ**。 フレームワークのビットマップ型は受け付けない。 借用であり破棄しない）。 null の場合は画像外の色のみ |
+| `DisplaySource` | `WriteableBitmap?` | `null` | — | 表示用の射影。 `LoupeDrawPlan.ClientPixelSize` と寸法が一致する場合だけ使い、切り出しの複製を避けます。一致しない場合と未設定の場合は拡大元の画素から描きます |
 | `CenterPoint` | `EsPoint?` | `null` | — | 拡大中心（元画像ピクセル座標）。 null の場合は画像外の色のみ |
 | `Options` | `LoupeOptions` | `LoupeOptions.Default` | 下表のとおり | 設定（基本サイズ・拡大率）。 `with` 式で部分変更する |
 | `Appearance` | `LoupeAppearance` | `LoupeAppearance.Default` | 下表のとおり | 外観（枠線の太さ・表示可否）と描画に使う色（画像外・枠線・十字線・中心座標ラベルの 6 色）・ラベルの体裁。 `with` 式で部分変更する。 外観はコアの計算に入らない |
@@ -91,6 +92,7 @@
 
 | メソッド | 戻り値 | 説明 |
 | --- | --- | --- |
+| `static void DrawPlan(Canvas canvas, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, WriteableBitmap? display = null)` | — | 既定のルーペ描画をキャンバスへ写す静的入口。既存の表示層を再利用し、表示用射影は寸法が一致する場合だけ使う |
 | `ResolveLayout(EsSize parentSize)` | `LoupeLayout` | 親領域のサイズ（DIP）から表示レイアウト（表示サイズ・表示位置）を解決する。 位置が null になるのは、拡大中心が未設定の場合と、親領域が表示サイズを収められない場合である |
 | `SetCoordTransform(ICoordTransform? port)` | — | 対象 ↔ 親領域 DIP の座標変換ポートを設定する（null は等価変換）。 例外は記録して再送出する |
 | `InvalidateRender()` | — | プロパティの変更を伴わない再表示を要求する（DPI の変更・親の再配置など）。 描画の無効化ではなく更新手順を直接呼ぶ入口である |
@@ -191,7 +193,7 @@ if (layout.Position is { } position)
 
 ## 7. 描画完了イベント
 
-`Rendered` は描画の直後（同一フレーム内）に発火し、追加描画の入力先と実際に使われた描画計画を渡します。 描画 API は公開しないため、ホストは `AddRect` で矩形を追加します。
+`Rendered` は描画の直後（同一フレーム内）に発火し、追加描画の入力先と実際に使われた描画計画を渡します。 ホストは既定の描画を `DrawPlan` で呼び、追加矩形を `AddRect` で指定します。
 
 - `LoupeRenderedEventArgs.AddRect`: 拡大画像のピクセル座標系（1 ピクセル = ルーペ画像の 1 ピクセル）で矩形を追加する。
 - `LoupeRenderedEventArgs.Content`: `CaptureTopLeft`（対象座標の可視域の左上。 小数を含む）、`ZoomLevel`（拡大率）、`ClientPixelSize`（一辺の物理ピクセル）を持つ。
@@ -218,7 +220,6 @@ if (layout.Position is { } position)
 - **公開プロパティは CLR プロパティである**（依存関係プロパティではない）。 XAML のバインディングでは設定できないため、コードビハインドから設定する。 また、`CenterPoint` は基底（`UIElement`）の同名プロパティを隠す。
 - **XAML から設定できるのは XAML が扱えるプロパティだけ**である（`x:Name` や `Visibility` 等）。 コアと描画層の型を取るプロパティはコードから設定する。
 - 拡大元の画像はコアの画像（`EsReadOnlyBitmap`）だけを受け取る（フレームワークのビットマップ型は受け付けない）。
-- 表示用の射影（`DisplaySource`）は持たない（拡大画像はコアの画像の画素を切り出して `WriteableBitmap` へ書くため、ホストの画像を切り出しに使えない）。
 - 表示位置は本コントロールが持たない（ホストが `ResolveLayout` の結果で配置する）。
 - 連続再描画は行わない（静止画として扱う。 入力や設定の変更時にのみ描画する）。
 - `Clipping`・変形（`Rotation` / `Scale` 等）は本コントロールの描画に反映されない（描画面は要素の表示サイズから作る）。

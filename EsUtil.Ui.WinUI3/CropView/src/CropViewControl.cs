@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Foundation;
 using Windows.System;
 using AreaSelectorControl = EsUtil.Ui.WinUI3.AreaSelector.AreaSelectorControl;
@@ -176,7 +177,9 @@ public sealed partial class CropViewControl : Panel
 
     /// <summary>ルーペの拡大元画像を設定する。</summary>
     /// <param name="source">拡大元の画像。 null の場合は解除する。</param>
-    public void SetLoupeSource(EsReadOnlyBitmap? source) => _areaSelector.SetLoupeSource(source);
+    /// <param name="display">表示用の射影（省略可）。 拡大先の寸法と一致する場合だけ使う。</param>
+    public void SetLoupeSource(EsReadOnlyBitmap? source, WriteableBitmap? display = null)
+        => _areaSelector.SetLoupeSource(source, display);
 
     /// <summary>ルーペを非表示にして後片付けする（拡大元画像・中心を解放する）。</summary>
     public void ClearLoupe() => _areaSelector.ClearLoupe();
@@ -186,6 +189,9 @@ public sealed partial class CropViewControl : Panel
 
     /// <summary>ルーペの拡大元画像を取得する。</summary>
     public EsReadOnlyBitmap? LoupeSource => _areaSelector.LoupeSource;
+
+    /// <summary>ルーペの表示用射影を取得する。</summary>
+    public WriteableBitmap? LoupeDisplaySource => _areaSelector.LoupeDisplaySource;
 
     /// <summary>ルーペを表示中かどうかを取得する。</summary>
     public bool IsLoupeVisible => _areaSelector.IsLoupeVisible;
