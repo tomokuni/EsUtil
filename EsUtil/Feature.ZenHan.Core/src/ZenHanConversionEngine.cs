@@ -49,7 +49,7 @@ public sealed partial class ZenHanConversionEngine
     /// <summary>設定に基づいて文字列を変換します。</summary>
     /// <param name="text">変換対象の文字列。 空文字の場合はそのまま返します。</param>
     /// <returns>変換後の文字列。 null の場合は空文字を返します。</returns>
-    public string Convert(string text)
+    public string Convert(string? text)
     {
         if (string.IsNullOrEmpty(text))
         {

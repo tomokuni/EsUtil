@@ -200,7 +200,7 @@ internal partial record ConvertPairs : IEnumerable<(string Source, string Target
     /// <param name="text">置換対象の文字列</param>
     /// <returns>置換後の文字列</returns>
     /// <remarks>変換の手順（文字の走査・正規表現）はインスタンス内にキャッシュし、２回目以降の呼び出しで作り直しません。</remarks>
-    public string Convert(string text)
+    public string Convert(string? text)
     {
         // 早期リターン
         if (string.IsNullOrEmpty(text))
