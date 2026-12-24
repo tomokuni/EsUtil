@@ -3,6 +3,7 @@ using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using EsUtil.Platform.Core.Caching;
 
 namespace EsUtil.Ui.WinUI3.StyledText;
 
@@ -15,6 +16,14 @@ namespace EsUtil.Ui.WinUI3.StyledText;
 /// </remarks>
 internal static class RichTextPainter
 {
+    /// <summary>フォントファミリを再利用する。</summary>
+    private static readonly CapacityLimitedCache<string, FontFamily> s_fontFamilies =
+        new(static key => new FontFamily(key), 128);
+
+    /// <summary>同じ文字と書式の実寸を再利用する。</summary>
+    private static readonly CapacityLimitedCache<(string Text, TextStyle Style), EsSize> s_sizes =
+        new(static key => MeasureSizeCore(key.Text, key.Style), 128);
+
     /// <summary>測定に使う要素（初回に生成して使い回す）。</summary>
     private static TextBlock? s_probe;
 
@@ -48,18 +57,23 @@ internal static class RichTextPainter
     /// <returns>文字の要素。</returns>
     internal static TextBlock CreateText(TextSegmentPlan segment, double scale)
     {
+        var text = new TextBlock();
+        ApplyText(text, segment, scale);
+        return text;
+    }
+
+    /// <summary>既存の要素へ区間の文字と書式を反映する。</summary>
+    internal static void ApplyText(TextBlock text, TextSegmentPlan segment, double scale)
+    {
         var style = segment.Style;
-        var text = new TextBlock
-        {
-            Text = segment.Text,
-            FontFamily = new FontFamily(style.FontFamily),
-            FontSize = style.FontSize * scale,
-            FontWeight = style.IsBold ? FontWeights.Bold : FontWeights.Normal,
-            FontStyle = style.IsItalic ? Windows.UI.Text.FontStyle.Italic : Windows.UI.Text.FontStyle.Normal,
-            Foreground = ToBrush(style.Color),
-            TextWrapping = TextWrapping.NoWrap,
-            IsHitTestVisible = false,
-        };
+        text.Text = segment.Text;
+        text.FontFamily = s_fontFamilies.GetOrAdd(style.FontFamily);
+        text.FontSize = style.FontSize * scale;
+        text.FontWeight = style.IsBold ? FontWeights.Bold : FontWeights.Normal;
+        text.FontStyle = style.IsItalic ? Windows.UI.Text.FontStyle.Italic : Windows.UI.Text.FontStyle.Normal;
+        text.Foreground = ToBrush(style.Color);
+        text.TextWrapping = TextWrapping.NoWrap;
+        text.IsHitTestVisible = false;
 
         var decorations = Windows.UI.Text.TextDecorations.None;
         if (style.IsUnderline)
@@ -72,12 +86,7 @@ internal static class RichTextPainter
             decorations |= Windows.UI.Text.TextDecorations.Strikethrough;
         }
 
-        if (decorations != Windows.UI.Text.TextDecorations.None)
-        {
-            text.TextDecorations = decorations;
-        }
-
-        return text;
+        text.TextDecorations = decorations;
     }
 
     /// <summary>行の中で区間の文字を置く上端（元画像ピクセル）を求める。</summary>
@@ -95,6 +104,10 @@ internal static class RichTextPainter
     /// <param name="style">書式。</param>
     /// <returns>実寸（元画像ピクセル）。</returns>
     private static EsSize MeasureSize(string text, TextStyle style)
+        => s_sizes.GetOrAdd((text, style));
+
+    /// <summary>文字列の実寸を測る。</summary>
+    private static EsSize MeasureSizeCore(string text, TextStyle style)
     {
         var probe = s_probe ??= new TextBlock
         {
@@ -103,7 +116,7 @@ internal static class RichTextPainter
             UseLayoutRounding = false,
         };
 
-        probe.FontFamily = new FontFamily(style.FontFamily);
+        probe.FontFamily = s_fontFamilies.GetOrAdd(style.FontFamily);
         probe.FontSize = style.FontSize;
         probe.FontWeight = style.IsBold ? FontWeights.Bold : FontWeights.Normal;
         probe.FontStyle = style.IsItalic ? Windows.UI.Text.FontStyle.Italic : Windows.UI.Text.FontStyle.Normal;

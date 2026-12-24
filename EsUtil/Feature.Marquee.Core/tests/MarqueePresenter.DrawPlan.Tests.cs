@@ -124,4 +124,26 @@ public class MarqueePresenterDrawPlanTests
         Assert.Single(result);
         Assert.Equal(new EsRect(0, 0, 100, 100), result[0]);
     }
+
+    /// <summary>同じ入力の枠線と暗転領域を繰り返し解決しても配列を確保しないことを検証する。</summary>
+    [Fact]
+    internal void 描画矩形の繰り返し解決はヒープを確保しない()
+    {
+        var surface = new EsRect(0, 0, 100, 100);
+        var focus = new EsRect(20, 30, 40, 50);
+
+        _ = MarqueePresenter.ComputeBorderDipRects(focus, 2);
+        _ = MarqueePresenter.ComputeOuterMaskDipRects(surface, focus);
+
+        GC.Collect();
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 1000; i++)
+        {
+            _ = MarqueePresenter.ComputeBorderDipRects(focus, 2);
+            _ = MarqueePresenter.ComputeOuterMaskDipRects(surface, focus);
+        }
+
+        var perCall = (GC.GetAllocatedBytesForCurrentThread() - before) / 1000.0;
+        Assert.True(perCall <= 16, $"描画矩形の 1 回の解決が {perCall} バイト（16 バイト以下を期待）");
+    }
 }

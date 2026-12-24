@@ -92,6 +92,25 @@ public static class GdiText
         return new EsSize(size.Width, size.Height);
     }
 
+    /// <summary>指定したフォント ファミリ・スタイルでテキストの実寸を測定する。</summary>
+    /// <param name="text">測定するテキスト。 null 不可。</param>
+    /// <param name="family">フォント ファミリ。 null 不可。</param>
+    /// <param name="fontSize">フォント サイズ（DIP）。</param>
+    /// <param name="style">フォントのスタイル。</param>
+    /// <returns>テキストの実寸（DIP）。</returns>
+    public static EsSize Measure(string text, FontFamily family, double fontSize, FontStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(family);
+
+        var size = ResolveMeasure().MeasureString(
+            text,
+            ResolveFont(family, (float)fontSize, style, GraphicsUnit.Pixel),
+            new PointF(0, 0),
+            ResolveFormat());
+        return new EsSize(size.Width, size.Height);
+    }
+
     /// <summary>テキストを左上原点で描画する。</summary>
     /// <param name="graphics">描画先（DPI の拡大が適用されていてよい）。 null 不可。</param>
     /// <param name="text">描画するテキスト。 null 不可。</param>

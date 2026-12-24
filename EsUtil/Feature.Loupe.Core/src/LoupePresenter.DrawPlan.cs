@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Caching;
 
 namespace EsUtil.Feature.Loupe;
 
@@ -11,6 +12,10 @@ namespace EsUtil.Feature.Loupe;
 /// </remarks>
 public sealed partial class LoupePresenter
 {
+    /// <summary>同じ矩形と太さの枠線矩形を再利用する。</summary>
+    private static readonly CapacityLimitedCache<(EsRect Surface, double Thickness), EsRect[]> s_borderCache =
+        new(static key => key.Surface.ResolveInnerEdges(key.Thickness).ToArray(), 64);
+
     // ====================================================================
     // 装飾（十字線・枠線）の矩形
     // ====================================================================
@@ -48,5 +53,7 @@ public sealed partial class LoupePresenter
     /// 太さは面の短辺で上限を取る（面より太い枠線は面全体を覆い、矩形が面からはみ出さない）。
     /// </remarks>
     internal static IReadOnlyList<EsRect> ComputeBorderPixelRects(EsRect surface, double thickness)
-        => surface.ResolveInnerEdges(Math.Min(thickness, Math.Min(surface.Width, surface.Height))).ToArray();
+        => s_borderCache.GetOrAdd((
+            surface,
+            Math.Min(thickness, Math.Min(surface.Width, surface.Height))));
 }

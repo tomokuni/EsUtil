@@ -74,6 +74,34 @@ public class TextLineIndexTests
         Assert.Equal(index.Lines[1].Bounds.Y, rects[1].Y, 3);
     }
 
+    /// <summary>同じ選択範囲を繰り返し解決しても矩形の一覧を作り直さないことを検証する。</summary>
+    [Fact]
+    internal void 同じ選択範囲を繰り返し解決しても一覧を再利用する()
+    {
+        var index = CreateIndex("1行目\n2行目");
+
+        var first = index.ResolveSelectionRects(1, 6, FixedTextMetrics.Measure);
+        var repeated = index.ResolveSelectionRects(1, 6, FixedTextMetrics.Measure);
+
+        Assert.Same(first, repeated);
+    }
+
+    /// <summary>クロージャの測定関数が静的測定関数の選択矩形キャッシュを上書きしないことを検証する。</summary>
+    [Fact]
+    internal void クロージャ呼び出しの後も静的測定関数の一覧を再利用する()
+    {
+        var index = CreateIndex("1行目\n2行目");
+
+        var staticFirst = index.ResolveSelectionRects(1, 6, FixedTextMetrics.Measure);
+        _ = index.ResolveSelectionRects(
+            1,
+            6,
+            (text, style) => FixedTextMetrics.Measure(text, style));
+        var staticRepeated = index.ResolveSelectionRects(1, 6, FixedTextMetrics.Measure);
+
+        Assert.Same(staticFirst, staticRepeated);
+    }
+
     /// <summary>行が無い場合は対応を解決しないことを検証する。</summary>
     [Fact]
     internal void 行が無ければ解決しない()

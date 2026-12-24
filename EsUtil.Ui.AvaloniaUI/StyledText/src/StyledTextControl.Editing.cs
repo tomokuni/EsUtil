@@ -311,7 +311,7 @@ public sealed partial class StyledTextControl
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
         var wrote = await _editor.TryCopyAsync(
-            selectedText => Task.Run(() => s_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
+            selectedText => Task.FromResult(s_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
         if (wrote)
         {
             _log.LogTextOperation("コピー", caret, selectionStart, selectionLength, text, prefix: _logPrefix);
@@ -334,7 +334,7 @@ public sealed partial class StyledTextControl
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
         var cut = await _editor.TryCutAsync(
-            selectedText => Task.Run(() => s_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
+            selectedText => Task.FromResult(s_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
         if (cut)
         {
             _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text, prefix: _logPrefix);
@@ -345,15 +345,12 @@ public sealed partial class StyledTextControl
 
     /// <summary>クリップボードの文字列を挿入する。</summary>
     /// <returns>挿入した文字列（貼り付ける文字列が無い場合は <see langword="null"/>）。</returns>
-    public async Task<string?> PasteAsync()
+    public Task<string?> PasteAsync()
     {
-        var text = await Task.Run(() =>
-        {
-            return s_clipboard.TryReadText(out var value) ? value : null;
-        }).ConfigureAwait(true);
+        var text = s_clipboard.TryReadText(out var value) ? value : null;
         if (string.IsNullOrEmpty(text))
         {
-            return null;
+            return Task.FromResult<string?>(null);
         }
 
         var caret = CaretIndex;
@@ -362,7 +359,7 @@ public sealed partial class StyledTextControl
         var normalized = EsUtil.Feature.StyledText.TextInput.Normalize(text);
         TryReplaceSelection(normalized);
         _log.LogTextOperation("貼り付け", caret, selectionStart, selectionLength, normalized, prefix: _logPrefix);
-        return normalized;
+        return Task.FromResult<string?>(normalized);
     }
 
     /// <summary>キャレットの矩形（このコントロールの座標の DIP）を取得する。</summary>

@@ -765,18 +765,16 @@ public sealed class StyledTextControl : Control
             }
 
             var selectionColor = TextEditorAppearance.SelectionColor;
-            using (var selectionBrush = new SolidBrush(
-                Color.FromArgb(selectionColor.A, selectionColor.R, selectionColor.G, selectionColor.B)))
+            var selectionBrush = EsUtil.Ui.WinForms.Interop.Imaging.GdiFill.GetBrush(
+                Color.FromArgb(selectionColor.A, selectionColor.R, selectionColor.G, selectionColor.B));
+            foreach (var rect in index.ResolveSelectionRects(SelectionStart, SelectionEnd, TextMeasurer))
             {
-                foreach (var rect in index.ResolveSelectionRects(SelectionStart, SelectionEnd, TextMeasurer))
-                {
-                    graphics.FillRectangle(
-                        selectionBrush,
-                        (float)rect.X,
-                        (float)rect.Y,
-                        (float)rect.Width,
-                        (float)rect.Height);
-                }
+                graphics.FillRectangle(
+                    selectionBrush,
+                    (float)rect.X,
+                    (float)rect.Y,
+                    (float)rect.Width,
+                    (float)rect.Height);
             }
 
             // **変換中はキャレットを変換中の文字列の末尾へ置く**
@@ -786,7 +784,8 @@ public sealed class StyledTextControl : Control
             }
 
             var color = TextEditorAppearance.CaretColor;
-            using var caretBrush = new SolidBrush(Color.FromArgb(color.A, color.R, color.G, color.B));
+            var caretBrush = EsUtil.Ui.WinForms.Interop.Imaging.GdiFill.GetBrush(
+                Color.FromArgb(color.A, color.R, color.G, color.B));
 
             // **キャレットの太さは DIP で一定**にする: この座標系は元画像ピクセルなので、DPI を掛けてから
             // 表示倍率だけで割る（描画面へ掛ける拡大は表示倍率 × DPI のため）

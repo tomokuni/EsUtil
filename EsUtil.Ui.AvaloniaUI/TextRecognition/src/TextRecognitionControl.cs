@@ -318,27 +318,25 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>選択した文字だけをクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
     /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
-    public async Task<bool> TryCopyAsync()
+    public Task<bool> TryCopyAsync()
     {
         if (!HasSelection)
         {
-            return false;
+            return Task.FromResult(false);
         }
 
         var text = GetText();
         if (string.IsNullOrEmpty(text))
         {
-            return false;
+            return Task.FromResult(false);
         }
 
         if (!s_clipboard.TryWriteText(text))
         {
             _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason, prefix: _logPrefix);
-            return false;
+            return Task.FromResult(false);
         }
-
-        await Task.CompletedTask;
-        return true;
+        return Task.FromResult(true);
     }
 
     /// <summary>すべてを選択する。</summary>

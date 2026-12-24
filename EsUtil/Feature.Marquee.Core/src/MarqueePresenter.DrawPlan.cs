@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Caching;
 
 namespace EsUtil.Feature.Marquee;
 
@@ -12,6 +13,14 @@ namespace EsUtil.Feature.Marquee;
 /// </remarks>
 public sealed partial class MarqueePresenter
 {
+    /// <summary>同じ矩形と太さの枠線矩形を再利用する。</summary>
+    private static readonly CapacityLimitedCache<(EsRect Rect, double Thickness), EsRect[]> s_borderCache =
+        new(static key => key.Rect.ResolveInnerEdges(key.Thickness).ToArray(), 64);
+
+    /// <summary>同じ描画面と注目矩形の暗転領域を再利用する。</summary>
+    private static readonly CapacityLimitedCache<(EsRect Surface, EsRect? Focus), EsRect[]> s_outerMaskCache =
+        new(static key => ResolveOuterMask(key.Surface, key.Focus), 64);
+
     // ====================================================================
     // 装飾（枠線・暗転領域）の矩形
     // ====================================================================
@@ -25,7 +34,9 @@ public sealed partial class MarqueePresenter
     /// 太さは矩形の短辺で上限を取る（短辺より太い枠線は矩形全体を覆い、矩形からはみ出さない）。
     /// </remarks>
     internal static IReadOnlyList<EsRect> ComputeBorderDipRects(EsRect rect, double thickness)
-        => rect.ResolveInnerEdges(Math.Min(thickness, Math.Min(rect.Width, rect.Height))).ToArray();
+        => s_borderCache.GetOrAdd((
+            rect,
+            Math.Min(thickness, Math.Min(rect.Width, rect.Height))));
 
     /// <summary>描画面から注目矩形を除いた暗転領域（4 帯）を計算する。</summary>
     /// <param name="surface">描画面の全体（DIP。 左上を原点とする矩形）。</param>
@@ -38,6 +49,10 @@ public sealed partial class MarqueePresenter
     /// 戻り値はホストが任意の矩形へ差し替えられる一覧である。
     /// </remarks>
     internal static IReadOnlyList<EsRect> ComputeOuterMaskDipRects(EsRect surface, EsRect? focus)
+        => s_outerMaskCache.GetOrAdd((surface, focus));
+
+    /// <summary>暗転領域の配列を生成する。</summary>
+    private static EsRect[] ResolveOuterMask(EsRect surface, EsRect? focus)
     {
         if (focus is not { } h)
         {
@@ -56,22 +71,21 @@ public sealed partial class MarqueePresenter
         var top = clipped.Y;
         var right = clipped.Right;
         var bottom = clipped.Bottom;
-        var regions = new List<EsRect>(4);
-        AddRegion(regions, new EsRect(surface.X, surface.Y, surface.Width, top - surface.Y));       // 上
-        AddRegion(regions, new EsRect(surface.X, bottom, surface.Width, surface.Bottom - bottom));  // 下
-        AddRegion(regions, new EsRect(surface.X, top, left - surface.X, bottom - top));             // 左
-        AddRegion(regions, new EsRect(right, top, surface.Right - right, bottom - top));            // 右
-        return regions;
+        var regions = new EsRect[4];
+        var count = 0;
+        AddRegion(ref regions, ref count, new EsRect(surface.X, surface.Y, surface.Width, top - surface.Y));       // 上
+        AddRegion(ref regions, ref count, new EsRect(surface.X, bottom, surface.Width, surface.Bottom - bottom));  // 下
+        AddRegion(ref regions, ref count, new EsRect(surface.X, top, left - surface.X, bottom - top));             // 左
+        AddRegion(ref regions, ref count, new EsRect(right, top, surface.Right - right, bottom - top));            // 右
+        return count == regions.Length ? regions : [.. regions[..count]];
     }
 
-    /// <summary>幅・高さが正の矩形のみを追加する。</summary>
-    /// <param name="regions">追加先のリスト。</param>
-    /// <param name="rect">追加する矩形。</param>
-    private static void AddRegion(List<EsRect> regions, EsRect rect)
+    /// <summary>幅・高さが正の矩形のみを配列へ追加する。</summary>
+    private static void AddRegion(ref EsRect[] regions, ref int count, EsRect rect)
     {
         if (rect.Width > 0 && rect.Height > 0)
         {
-            regions.Add(rect);
+            regions[count++] = rect;
         }
     }
 }

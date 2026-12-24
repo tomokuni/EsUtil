@@ -43,6 +43,15 @@ public sealed partial class StyledTextControl : Canvas
     /// <summary>選択した文字と貼り付ける文字列を読み書きする Windows のクリップボード。</summary>
     private readonly WinClipboard _clipboard = new();
 
+    /// <summary>本文のテキスト要素を再利用するプール。</summary>
+    private readonly List<TextBlock> _textBlocks = [];
+
+    /// <summary>選択矩形の要素を再利用するプール。</summary>
+    private readonly List<Rectangle> _selectionRects = [];
+
+    /// <summary>キャレット矩形の要素を再利用する。</summary>
+    private Rectangle? _caretRect;
+
     /// <summary>ログの出力先（既定は何も出力しない）。</summary>
     private ILogger _log = NullLogger.Instance;
 
@@ -604,7 +613,7 @@ public sealed partial class StyledTextControl : Canvas
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
         var wrote = await _editor.TryCopyAsync(
-            selectedText => Task.Run(() => _clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
+            selectedText => Task.FromResult(_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
         if (wrote)
         {
             _log.LogTextOperation("コピー", caret, selectionStart, selectionLength, text, prefix: _logPrefix);
@@ -627,7 +636,7 @@ public sealed partial class StyledTextControl : Canvas
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
         var cut = await _editor.TryCutAsync(
-            selectedText => Task.Run(() => _clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
+            selectedText => Task.FromResult(_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
         if (cut)
         {
             _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text, prefix: _logPrefix);
@@ -638,15 +647,12 @@ public sealed partial class StyledTextControl : Canvas
 
     /// <summary>クリップボードの文字列を挿入する。</summary>
     /// <returns>挿入した文字列（貼り付ける文字列が無い場合は <see langword="null"/>）。</returns>
-    public async Task<string?> PasteAsync()
+    public Task<string?> PasteAsync()
     {
-        var text = await Task.Run(() =>
-        {
-            return _clipboard.TryReadText(out var value) ? value : null;
-        }).ConfigureAwait(true);
+        var text = _clipboard.TryReadText(out var value) ? value : null;
         if (string.IsNullOrEmpty(text))
         {
-            return null;
+            return Task.FromResult<string?>(null);
         }
 
         var caret = CaretIndex;
@@ -655,7 +661,7 @@ public sealed partial class StyledTextControl : Canvas
         var normalized = EsUtil.Feature.StyledText.TextInput.Normalize(text);
         TryReplaceSelection(normalized);
         _log.LogTextOperation("貼り付け", caret, selectionStart, selectionLength, normalized, prefix: _logPrefix);
-        return normalized;
+        return Task.FromResult<string?>(normalized);
     }
 
     /// <summary>キャレットの矩形（このコントロールの座標の DIP）を取得する。</summary>
@@ -692,6 +698,8 @@ public sealed partial class StyledTextControl : Canvas
     {
         RemoveVisualChildren();
         var scale = ResolveScale();
+        var textIndex = 0;
+        var selectionIndex = 0;
 
         // **変換中の文字列も本文として描く**（重ねて描くと既存の文字と二重になる）
         var lines = ResolveLines();
@@ -699,10 +707,14 @@ public sealed partial class StyledTextControl : Canvas
         {
             foreach (var segment in line.Segments)
             {
-                var text = RichTextPainter.CreateText(segment, scale);
+                var text = textIndex < _textBlocks.Count
+                    ? _textBlocks[textIndex]
+                    : AddTextBlockPool();
+                RichTextPainter.ApplyText(text, segment, scale);
                 SetLeft(text, segment.Bounds.X * scale);
                 SetTop(text, RichTextPainter.ResolveTextTop(line, segment) * scale);
                 Children.Add(text);
+                textIndex++;
             }
         }
 
@@ -714,16 +726,17 @@ public sealed partial class StyledTextControl : Canvas
         var selectionBrush = RichTextPainter.ToBrush(TextEditorAppearance.SelectionColor);
         foreach (var rect in index.ResolveSelectionRects(SelectionStart, SelectionEnd, TextMeasurer))
         {
-            var selection = new Rectangle
-            {
-                Width = rect.Width * scale,
-                Height = rect.Height * scale,
-                Fill = selectionBrush,
-                IsHitTestVisible = false,
-            };
+            var selection = selectionIndex < _selectionRects.Count
+                ? _selectionRects[selectionIndex]
+                : AddSelectionRectPool();
+            selection.Width = rect.Width * scale;
+            selection.Height = rect.Height * scale;
+            selection.Fill = selectionBrush;
+            selection.IsHitTestVisible = false;
             SetLeft(selection, rect.X * scale);
             SetTop(selection, rect.Y * scale);
             Children.Add(selection);
+            selectionIndex++;
         }
 
         // **変換中はキャレットを変換中の文字列の末尾へ置く**
@@ -732,16 +745,31 @@ public sealed partial class StyledTextControl : Canvas
             return;
         }
 
-        var caretShape = new Rectangle
-        {
-            Width = TextEditorAppearance.CaretThicknessDip,
-            Height = caret.Height * scale,
-            Fill = RichTextPainter.ToBrush(TextEditorAppearance.CaretColor),
-            IsHitTestVisible = false,
-        };
+        var caretShape = _caretRect ??= new Rectangle { IsHitTestVisible = false };
+        caretShape.Width = TextEditorAppearance.CaretThicknessDip;
+        caretShape.Height = caret.Height * scale;
+        caretShape.Fill = RichTextPainter.ToBrush(TextEditorAppearance.CaretColor);
         SetLeft(caretShape, caret.X * scale);
         SetTop(caretShape, caret.Y * scale);
         Children.Add(caretShape);
+    }
+
+    /// <summary>テキスト要素のプールから要素を取得する。</summary>
+    /// <returns>再利用可能なテキスト要素。</returns>
+    private TextBlock AddTextBlockPool()
+    {
+        var text = new TextBlock();
+        _textBlocks.Add(text);
+        return text;
+    }
+
+    /// <summary>選択矩形のプールから要素を取得する。</summary>
+    /// <returns>再利用可能な矩形要素。</returns>
+    private Rectangle AddSelectionRectPool()
+    {
+        var rect = new Rectangle();
+        _selectionRects.Add(rect);
+        return rect;
     }
 
     /// <summary>本文・選択範囲・キャレットの要素だけを消す（IME の受け口は残す）。</summary>

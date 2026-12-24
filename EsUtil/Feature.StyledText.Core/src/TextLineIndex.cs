@@ -13,11 +13,26 @@ namespace EsUtil.Feature.StyledText;
 /// </remarks>
 public sealed class TextLineIndex
 {
+    /// <summary>選択範囲が無いときに共有する矩形一覧。</summary>
+    private static readonly EsRect[] s_emptySelectionRects = [];
+
     /// <summary>本文の行（左から右、上から下）。</summary>
     private readonly IReadOnlyList<TextLinePlan> _lines;
 
     /// <summary>各行の開始位置（文字数）。</summary>
     private readonly int[] _starts;
+
+    /// <summary>直前に解決した選択矩形。</summary>
+    private IReadOnlyList<EsRect>? _selectionRects;
+
+    /// <summary>直前に解決した選択矩形の開始位置。</summary>
+    private int _selectionRectsStart = -1;
+
+    /// <summary>直前に解決した選択矩形の終了位置。</summary>
+    private int _selectionRectsEnd = -1;
+
+    /// <summary>直前に解決した選択矩形の実寸測定関数。</summary>
+    private Func<string, TextStyle, EsSize>? _selectionRectsMeasureText;
 
     /// <summary>行と開始位置を指定して初期化する。</summary>
     /// <param name="lines">本文の行。</param>
@@ -190,7 +205,15 @@ public sealed class TextLineIndex
 
         if (end <= start || _lines.Count == 0)
         {
-            return [];
+            return s_emptySelectionRects;
+        }
+
+        if (_selectionRects is not null
+            && _selectionRectsStart == start
+            && _selectionRectsEnd == end
+            && IsSameMeasureText(_selectionRectsMeasureText, measureText))
+        {
+            return _selectionRects;
         }
 
         var rects = new List<EsRect>(_lines.Count);
@@ -211,6 +234,29 @@ public sealed class TextLineIndex
             rects.Add(new EsRect(x1, line.Bounds.Y, x2 - x1, line.Bounds.Height));
         }
 
-        return rects;
+        var result = rects.ToArray();
+        if (measureText.Target is null)
+        {
+            _selectionRects = result;
+            _selectionRectsStart = start;
+            _selectionRectsEnd = end;
+            _selectionRectsMeasureText = measureText;
+        }
+        return result;
+    }
+
+    /// <summary>文字の実寸測定関数が同じ対象・メンバーを指すか判定する。</summary>
+    private static bool IsSameMeasureText(
+        Func<string, TextStyle, EsSize>? left,
+        Func<string, TextStyle, EsSize> right)
+    {
+        if (left is null)
+        {
+            return false;
+        }
+
+        return left.Target is null
+            && right.Target is null
+            && left.Method == right.Method;
     }
 }

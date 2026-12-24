@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using VirtualKey = Windows.System.VirtualKey;
 using EsUtil.Platform.Core.Common;
 using EsUtil.Platform.Core.Input;
@@ -90,11 +91,11 @@ public static class EsKeyInterop
     ];
 
     /// <summary>名前が異なる組の順方向の対応表（<see cref="EsKey"/> → <see cref="VirtualKey"/>）。</summary>
-    private static readonly Dictionary<EsKey, VirtualKey> s_esToVirtual =
-        s_aliases.ToDictionary(static pair => pair.Es, static pair => pair.Virtual);
+    private static readonly FrozenDictionary<EsKey, VirtualKey> s_esToVirtual =
+        s_aliases.ToFrozenDictionary(static pair => pair.Es, static pair => pair.Virtual);
 
     /// <summary>名前が異なる組の逆方向の対応表（<see cref="VirtualKey"/> → <see cref="EsKey"/>）。</summary>
-    private static readonly Dictionary<VirtualKey, EsKey> s_virtualToEs = CreateReverseTable();
+    private static readonly FrozenDictionary<VirtualKey, EsKey> s_virtualToEs = CreateReverseTable();
 
     /// <summary>逆方向の対応表を生成する。</summary>
     /// <returns>同じ <see cref="VirtualKey"/> へ写る組のうち、先に宣言した <see cref="EsKey"/> を代表とする表。</returns>
@@ -102,7 +103,7 @@ public static class EsKeyInterop
     /// 同じ物理キーを表す複数の <see cref="EsKey"/>（<see cref="EsKey.Return"/> と <see cref="EsKey.Enter"/> 等）は<br/>
     /// 同じ <see cref="VirtualKey"/> へ写るため、1 対 1 の反転では表を作れない（先着を代表とする）。
     /// </remarks>
-    private static Dictionary<VirtualKey, EsKey> CreateReverseTable()
+    private static FrozenDictionary<VirtualKey, EsKey> CreateReverseTable()
     {
         var table = new Dictionary<VirtualKey, EsKey>();
 
@@ -111,7 +112,7 @@ public static class EsKeyInterop
             table.TryAdd(virtualKey, es);
         }
 
-        return table;
+        return table.ToFrozenDictionary();
     }
 
     /// <summary><see cref="EsKey"/> を WinUI 3 の <see cref="VirtualKey"/> へ変換する。</summary>

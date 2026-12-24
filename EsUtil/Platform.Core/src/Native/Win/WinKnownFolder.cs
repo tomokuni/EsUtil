@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using Windows.Win32;
 using Windows.Win32.UI.Shell;
 
@@ -23,11 +24,11 @@ public static class WinKnownFolder
     /// ピクチャ / ビデオの下のフォルダは、ピクチャ / ビデオのフォルダ（<see cref="Environment.SpecialFolder"/>）から
     /// 辿れるため、ここには載せない（環境によってフォルダ ID の取得に失敗する場合がある）。
     /// </remarks>
-    private static readonly Dictionary<string, Guid> s_folderIds = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly FrozenDictionary<string, Guid> s_folderIds = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase)
     {
         ["Downloads"] = new("374DE290-123F-4565-9164-39C4925E467B"),
         ["OneDrive"] = new("A52BBA46-E9E1-435F-B3D9-28DAA648C0F6"),
-    };
+    }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>名前に対応する既知フォルダのパスを取得する。</summary>
     /// <param name="name">フォルダの名前（<c>Downloads</c> など。 大文字小文字は区別しない）。 null 不可。</param>
