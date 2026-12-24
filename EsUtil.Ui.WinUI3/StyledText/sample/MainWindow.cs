@@ -134,8 +134,8 @@ public sealed class MainWindow : Window
                 TextDefaults.DefaultStyle with { Color = System.Drawing.Color.FromArgb(255, 0, 90, 200) })),
             ("書式を戻す", () => _editor.TryApplyStyle(TextDefaults.DefaultStyle))));
         methods.Children.Add(SampleSettings.Buttons(
-            ("選択をコピー", () => _ = _editor.CopyAsync()),
-            ("選択を切り取り", () => _ = _editor.CutAsync()),
+            ("選択をコピー", () => _ = _editor.TryCopyAsync()),
+            ("選択を切り取り", () => _ = _editor.TryCutAsync()),
             ("貼り付け", () => _ = _editor.PasteAsync())));
         methods.Children.Add(SampleSettings.Buttons(
             ("選択文字を状態へ出す", ShowSelectedText),

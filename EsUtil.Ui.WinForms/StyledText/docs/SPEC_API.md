@@ -55,7 +55,7 @@
 | `TryApplyStyle(style)` / `TryApplyStyle(start, length, style)` | 選択範囲（指定範囲）の書式の差し替え |
 | `TryTransformStyle(transform)` / `TryTransformStyle(start, length, transform)` | 1 属性だけの変換 |
 | `SelectedTextStyle` / `MatchesSelectedText(match)` | 書式バーへ表示する値・押下状態 |
-| `GetSelectedText()` / `CopyAsync()` / `CutAsync()` / `TryCopyAsync()` / `TryCutAsync()` / `PasteAsync()` | 選択文字とクリップボード（旧 `CopyAsync` と `CutAsync` は互換の `Task` API、成功判定が必要な場合は `TryCopyAsync` と `TryCutAsync` を使う。失敗時は本文を変更しない。`PasteAsync` は貼り付けた文字列を返し、無い場合は `null`） |
+| `GetSelectedText()` / `TryCopyAsync()` / `TryCutAsync()` / `PasteAsync()` | 選択文字とクリップボード（成功判定が必要な場合は `TryCopyAsync` と `TryCutAsync` を使う。失敗時は本文を変更しない。`PasteAsync` は貼り付けた文字列を返し、無い場合は `null`） |
 | `RefreshCaretBlink()` | キャレットの点滅を点灯から始め直す（ホストが入力を所有する場合に呼ぶ） |
 
 - **選択が無いときの書式変更は以降の入力へ回します**（既存の文字は変えない）。

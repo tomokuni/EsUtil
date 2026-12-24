@@ -135,7 +135,6 @@ public static class ColorSelectorLayoutMath
     }
 
     /// <summary>タブの題名の実寸と一覧の幅の下限から、一覧ポップアップの幅を決める。</summary>
-    /// <param name="frameWidth">互換用の引数。 コントロールの幅を一覧へ含めないため、値を使わない。</param>
     /// <param name="showTabStrip">タブの行を出すかどうか。</param>
     /// <param name="tabs">並べるタブ。</param>
     /// <param name="contentWidth">タブの中身のうち最も広いものの幅（DIP）。</param>
@@ -149,7 +148,6 @@ public static class ColorSelectorLayoutMath
     /// （256 DIP。 <see cref="CalculateSwatchGridWidth"/>）を下回らない。 内容やタブの行が広ければそちらに合わせる。
     /// </remarks>
     public static double ResolvePopupWidth(
-        double frameWidth,
         bool showTabStrip,
         IReadOnlyList<ColorSelectorTabSpec> tabs,
         double contentWidth,
@@ -158,7 +156,6 @@ public static class ColorSelectorLayoutMath
         double tabSpacing = ColorSelectorMetrics.TabSpacing,
         double trailingWidth = 0)
     {
-        _ = frameWidth;
         ArgumentNullException.ThrowIfNull(tabs);
 
         var width = Math.Max(contentWidth, CalculateSwatchGridWidth(ColorSelectorMetrics.MinPopupSwatchColumns));
@@ -208,7 +205,6 @@ public static class ColorSelectorLayoutMath
     }
 
     /// <summary>タブの内容幅の計測関数から、一覧ポップアップの幅を決める。</summary>
-    /// <param name="frameWidth">互換用の引数。 コントロールの幅を一覧へ含めないため、値を使わない。</param>
     /// <param name="showTabStrip">タブの行を出すかどうか。</param>
     /// <param name="tabs">並べるタブ。</param>
     /// <param name="measureListContent">リスト表示のタブの内容幅（DIP）を測る関数。 null の場合は格子 8 列分として扱う。</param>
@@ -219,7 +215,6 @@ public static class ColorSelectorLayoutMath
     /// <returns>一覧の幅（DIP）。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="tabs"/> が null の場合。</exception>
     public static double ResolvePopupWidth(
-        double frameWidth,
         bool showTabStrip,
         IReadOnlyList<ColorSelectorTabSpec> tabs,
         Func<ColorSelectorTabSpec, double>? measureListContent,
@@ -228,7 +223,6 @@ public static class ColorSelectorLayoutMath
         double tabSpacing = ColorSelectorMetrics.TabSpacing,
         double trailingWidth = 0)
         => ResolvePopupWidth(
-            frameWidth,
             showTabStrip,
             tabs,
             ResolvePopupContentWidth(tabs, measureListContent),

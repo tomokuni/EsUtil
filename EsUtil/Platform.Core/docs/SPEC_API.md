@@ -71,7 +71,7 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
   - [2.63 `Native.Win.WinMonitorWorkArea`（static class）](#263-nativewinwinmonitorworkareastatic-class)
   - [2.64 `Input.DoubleClickTracker`（sealed class）](#264-inputdoubleclicktrackersealed-class)
   - [2.65 `Ocr.*`（文字認識の抽象）](#265-ocr文字認識の抽象)
-  - [2.66 `Native.Win.WinOcrTextRecognizer`（sealed class : `ITextRecognizer`）](#266-nativewinwinocrtextrecognizersealed-class--itextrecognizer)
+  - [2.66 `Native.Win.WinOcrTextRecognizer`（sealed class : `IOcrEngine`）](#266-nativewinwinocrtextrecognizersealed-class--iocrengine)
   - [2.67 保存形式の JSON コンバーター](#267-保存形式の-json-コンバーター)
   - [2.68 `Imaging.EsImageDrawMath`（static class）](#268-imagingesimagedrawmathstatic-class)
   - [2.69 `Imaging.EsImageMagnifierSampler`（static class）](#269-imagingesimagemagnifiersamplerstatic-class)
@@ -115,7 +115,7 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
 | `.Coord` | `ICoordTransform` / `CoordTransform` / `ScrollMath` / `DpiScaler` / `CoordTransformExtensions` | 座標系の変換ポートとスクロール・DPI・ポイント換算の純粋計算（OS を呼ばない） |
 | `.Imaging` | `EsReadOnlyBitmap` / `EsBitmap` / `EsPixmap` / `BmpStreamBuilder` / `DrawingColorExtensions` / `EsImageSaveOptions` / `EsImageFileFormat` / `EsImageScalingMode` / `EsDitherMode` / `EsImageFileExtensions` / `EsImageDrawMath` / `EsImageMagnifierSampler` / `DrawingColorJsonConverter` | 読み取り専用・書き換え可能な画像と 0 コピーのビュー、無圧縮 BMP のバイト列、保存の指定、縮小と減色の品質、描画色の判定と JSON の保存形式、画像の配置と切り出しの計算、拡大画像の画素の切り出し、一覧に並べる画像の拡張子の判定 |
 | `.Palette` | `ColorNames` / `ColorEntry` / `ColorString` / `ColorValidation` / `ColorValidationState` / `ColorSortMode` / `ColorTextFormat` | 色名（Windows 標準）の表と色名 ⇔ 色の相互参照、色文字列（色名・16 進・不透明度 %）の解析と整形、入力の妥当性、一覧の並び順、入力欄の表記 |
-| `.Ocr` | `ITextRecognizer` / `TextRecognitionAvailability` / `TextRecognitionLanguage` / `TextRecognitionResult` / `TextRecognitionLine` / `TextRecognitionWord` | 文字認識の抽象（利用できる言語・長辺の上限・結果の単語と位置）。 位置は画像ピクセル |
+| `.Ocr` | `ITextRecognizer` / `IOcrEngine` / `OcrAvailabilityCache` / `TextRecognitionAvailability` / `TextRecognitionLanguage` / `TextRecognitionResult` / `TextRecognitionLine` / `TextRecognitionWord` | 文字認識の抽象（利用できる言語・長辺の上限・結果の単語と位置）。 エンジン固有の識別名・表示名・再測定と可用性キャッシュも持つ。 位置は画像ピクセル |
 | `.Native`（カーソル・クリップボード） | `ICursorService` / `NeverHideCursorService` / `IClipboardService` / `IClipboardChangeMonitor` / `ICursorClipper` | OS サービスの抽象と、カーソルを動かさず隠さないラップ・クリップボード変更監視の抽象。 実装は `Native.Win.*` |
 | `.Caching` | `CapacityLimitedCache<TKey, TValue>` | 生成にコストがかかる値をキー単位で共有する容量制限付きのキャッシュ（汎用の単一所有者。 UI コントロールは複製せず本型を使う） |
 | `.Svg` | `SvgIconSource` / `SvgIcon` / `SvgPathParser` / `SvgPathFigure` / `SvgPathSegment` / `SvgPathRasterizer` | SVG アイコンの読み込み元・解析結果・パス データの解析・図形の画素への展開 |
@@ -312,13 +312,12 @@ UI フレームワーク非依存のサイズ・ベクター・矩形。 各 UI 
 | メンバー | シグネチャ | 説明 |
 | --- | --- | --- |
 | `ResolveInnerEdges` | `EsRectEdges ResolveInnerEdges(double thickness)` | 上・下・左・右の辺の矩形（4 個）をヒープ確保なしで返す。 左右の高さは負にならず 0 にクランプする。 太さの下限正規化は行わない（用途で異なるため呼び出し側が行う） |
-| `ComputeInnerEdges` | `IReadOnlyList<EsRect> ComputeInnerEdges(double thickness)` | 同上の配列版（`ResolveInnerEdges` へ委譲。 1 回で 4 要素の配列を確保するため、毎フレームの解決は `ResolveInnerEdges` を使う） |
 | `ClampToArea` | `EsRect ClampToArea(EsSize area)` | 四隅を領域（左上を原点・指定サイズ）内へ個別にクランプし、その包絡矩形を返す（負の辺は 0） |
 | `Intersect` | `EsRect Intersect(EsRect other)` | 2 つの矩形の重なり部分を返す（重なりが無い場合は空。 幅・高さは負にならない） |
 
 ```csharp
 // 選択矩形の枠線と拡大表示の枠線が同じ式を共用する
-var edges = hole.ComputeInnerEdges(Math.Max(0.5, borderThickness));
+var edges = hole.ResolveInnerEdges(Math.Max(0.5, borderThickness));
 ```
 
 `EsSize` は「レイアウト前の領域（幅・高さが 0）ではクランプしない」という規則を単一所有します（各コア・各 UI が書くと、同じ意味の述語が散らばり、片方だけが要素を勝手に動かす）。
@@ -1332,6 +1331,8 @@ var second = doubleClick.IsDoubleClick(new EsPoint(12, 11), DateTimeOffset.UtcNo
 | 型 | 内容 |
 | --- | --- |
 | `ITextRecognizer`（interface） | `EngineName`（保存する結果へ残す識別子）/ `MaxImageDimension`（長辺の上限。 0 は上限なし）/ `GetAvailability()` / `RecognizeAsync(EsReadOnlyBitmap, TextRecognitionLanguage, CancellationToken)` |
+| `IOcrEngine`（interface : `ITextRecognizer`） | エンジンの識別名・表示名・推奨する輪郭強調・可用性の再測定を持つ文字認識エンジン。 |
+| `OcrAvailabilityCache`（sealed class） | 可用性判定を初回だけ測り、`Refresh()` で再測定するスレッドセーフなキャッシュ。 |
 | `TextRecognitionAvailability`（record） | `IsAvailable` / `Languages` / `MaxImageDimension` / `UnavailableReason`（利用できない理由。 利用者へそのまま案内できる文言）。 `CreateUnavailable(maxImageDimension, reason)` は利用できない状態 |
 | `TextRecognitionLanguage`（record） | `LanguageTag`（`ja-JP` 等）/ `DisplayName` |
 | `TextRecognitionResult`（record） | 実際に使われた `LanguageTag` と `Lines`（認識した順） |
@@ -1340,15 +1341,19 @@ var second = doubleClick.IsDoubleClick(new EsPoint(12, 11), DateTimeOffset.UtcNo
 
 **認識できる画像は長辺 10000 ピクセルまで**です（`OcrEngine.MaxImageDimension`）。 超える画像は呼び出し側が縮小してから渡します。
 
-### 2.66 `Native.Win.WinOcrTextRecognizer`（sealed class : `ITextRecognizer`）
+### 2.66 `Native.Win.WinOcrTextRecognizer`（sealed class : `IOcrEngine`）
 
 Windows の OCR（`Windows.Media.Ocr`）の実装です。 追加のモデル・ネイティブ DLL を持たず、完全にローカルで動きます。 認識できる言語は Windows の言語オプション（光学式文字認識）で入ります。
 
 | メンバー | シグネチャ | 説明 |
 | --- | --- | --- |
 | `EngineName` | `string`（取得のみ） | `Windows.Media.Ocr` |
+| `EngineId` | `string`（取得のみ） | 保存・ログ用の識別子 `windows-ocr` |
+| `DisplayName` | `string`（取得のみ） | 利用者へ表示するエンジン名 `Windows の OCR` |
 | `MaxImageDimension` | `int`（取得のみ） | `OcrEngine.MaxImageDimension` |
+| `PreferredSharpenAmount` | `double?`（取得のみ） | 細い文字へ効く輪郭強調の推奨値 `0.6` |
 | `GetAvailability` | `TextRecognitionAvailability GetAvailability()` | 使える言語と上限。 **OCR の機能が無い環境でも例外にせず「利用できない」を返す** |
+| `RefreshAvailability` | `TextRecognitionAvailability RefreshAvailability()` | 可用性を再測定し、判定結果を更新する |
 | `RecognizeAsync` | `Task<TextRecognitionResult?> RecognizeAsync(EsReadOnlyBitmap image, TextRecognitionLanguage language, CancellationToken cancellationToken = default)` | 認識する。 言語を解決できない場合は `null`。 取り消しは `OperationCanceledException` |
 
 **日本語のエンジンでも英数字を認識できます**。 日本語の行は単語が 1 文字ずつ返ることがあり、行の文字列の組み立ては機能アセンブリ（`EsUtil.Feature.TextRecognition.Core`）が行います。

@@ -44,9 +44,9 @@ public sealed partial class LoupePresenter
     /// <param name="thickness">枠線の太さ（物理ピクセル）。 補正済みの値を渡す（安全域は <c>LoupeCore.Limits</c> が単一所有する）。</param>
     /// <returns>枠線の上・下・左・右の 4 つの矩形（ホストが差し替えられる一覧）。</returns>
     /// <remarks>
-    /// 辺の矩形の計算は <see cref="EsRect.ComputeInnerEdges(double)"/> が単一所有する（選択矩形の枠線と同じ式）。<br/>
+    /// 辺の矩形の計算は <see cref="EsRect.ResolveInnerEdges(double)"/> が単一所有する（選択矩形の枠線と同じ式）。<br/>
     /// 太さは面の短辺で上限を取る（面より太い枠線は面全体を覆い、矩形が面からはみ出さない）。
     /// </remarks>
     internal static IReadOnlyList<EsRect> ComputeBorderPixelRects(EsRect surface, double thickness)
-        => surface.ComputeInnerEdges(Math.Min(thickness, Math.Min(surface.Width, surface.Height)));
+        => surface.ResolveInnerEdges(Math.Min(thickness, Math.Min(surface.Width, surface.Height))).ToArray();
 }

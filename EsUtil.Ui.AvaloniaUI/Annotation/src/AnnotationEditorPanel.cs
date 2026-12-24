@@ -218,13 +218,6 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// <b>クリップボードの処理は本文コントロールが単一所有する</b>: 注釈のレイヤーは持ちません
     /// （キーと API の両方から同じ処理を呼べるよう、入口だけをここに置きます）。
     /// </remarks>
-    /// <summary>選択中の本文をクリップボードへコピーする。</summary>
-    /// <returns>コピー操作の完了待ち。</returns>
-    public async Task CopyAsync()
-    {
-        _ = await TryCopyAsync();
-    }
-
     /// <summary>選択中の本文をクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
     public Task<bool> TryCopyAsync()
@@ -233,13 +226,6 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             _layer.Session.Editor,
             () => _textEditor.TryCopyAsync(),
             _layer.LogPrefix);
-
-    /// <summary>選択中の本文をクリップボードへ切り取る。</summary>
-    /// <returns>切り取り操作の完了待ち。</returns>
-    public async Task CutAsync()
-    {
-        _ = await TryCutAsync();
-    }
 
     /// <summary>選択中の本文をクリップボードへ切り取り、成功判定を返す。</summary>
     /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
@@ -251,17 +237,17 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             _layer.LogPrefix);
 
     /// <summary>クリップボードの文字列をキャレットの位置へ貼り付ける。</summary>
-    /// <returns>貼り付け操作の完了待ち。</returns>
-    public async Task PasteAsync()
+    /// <returns>挿入した文字列。貼り付ける文字列が無い場合は <see langword="null"/>。</returns>
+    public async Task<string?> PasteAsync()
     {
-        await PasteAndLogAsync();
+        return await PasteAndLogAsync().ConfigureAwait(true);
     }
 
     /// <summary>クリップボードの文字列を貼り付け、操作の内容と値を記録する。</summary>
-    /// <returns>貼り付けの非同期処理。</returns>
-    private async Task PasteAndLogAsync()
+    /// <returns>挿入した文字列。貼り付ける文字列が無い場合は <see langword="null"/>。</returns>
+    private async Task<string?> PasteAndLogAsync()
     {
-        await AnnotationClipboard.PasteAsync(
+        return await AnnotationClipboard.PasteAsync(
             _layer.Logger,
             _layer.Session.Editor,
             () => _textEditor.PasteAsync(),

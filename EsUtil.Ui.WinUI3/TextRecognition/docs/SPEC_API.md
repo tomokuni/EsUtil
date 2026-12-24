@@ -38,7 +38,7 @@
 | `RectangleSelection` | `EsRectInt?` | `null` | 矩形選択方式の選択の範囲（元画像ピクセル）。 |
 | `SelectionMode` | `TextRecognitionSelectionMode` | `Line` | ドラッグで選択する方式（`Line` = 行選択方式 / `Rectangle` = 矩形選択方式）。 変更すると選択を解除する。 |
 | `HasSelection` | `bool` | `false` | 行選択または矩形選択があるかどうか。 |
-| `Appearance` | `TextRecognitionAppearance` | `TextRecognitionAppearance.Default` | 認識ハイライト・テキスト・枠線・余白・角丸。 選択色はOSまたはUIの既定色。 |
+| `Appearance` | `TextRecognitionAppearance` | `TextRecognitionAppearance.Default` | 認識ハイライト・テキスト・枠線・余白・角丸。 選択ハイライトは `SelectionColor` を使う（既定は薄い紫 `#993399FF`）。 |
 | `Plan` | `TextRecognitionDrawPlan` | `TextRecognitionDrawPlan.Empty` | 表示する計画（状態が変わると自動で更新される。 明示的な差し替えもできる）。 |
 | `Changed` | `event EventHandler` | - | 結果・選択・計画が変わったときに発生する。 |
 | `Logger` / `LogPrefix` | `ILogger` / `string?` | NullLogger / null（既定の接頭辞） | 認識の記録先と接頭辞。 コアと本 UI 層のログ定義へ同じ設定を伝える。 |

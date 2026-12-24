@@ -21,11 +21,11 @@ public sealed partial class MarqueePresenter
     /// <param name="thickness">枠線の太さ（DIP）。 補正済みの値を渡す（安全域は <c>MarqueeCore.Limits</c> が単一所有する）。</param>
     /// <returns>上・下・左・右の枠線矩形（ホストが差し替えられる一覧）。</returns>
     /// <remarks>
-    /// 辺の矩形の計算は <see cref="EsRect.ComputeInnerEdges(double)"/> が単一所有する（ルーペの枠線と同じ式）。<br/>
+    /// 辺の矩形の計算は <see cref="EsRect.ResolveInnerEdges(double)"/> が単一所有する（ルーペの枠線と同じ式）。<br/>
     /// 太さは矩形の短辺で上限を取る（短辺より太い枠線は矩形全体を覆い、矩形からはみ出さない）。
     /// </remarks>
     internal static IReadOnlyList<EsRect> ComputeBorderDipRects(EsRect rect, double thickness)
-        => rect.ComputeInnerEdges(Math.Min(thickness, Math.Min(rect.Width, rect.Height)));
+        => rect.ResolveInnerEdges(Math.Min(thickness, Math.Min(rect.Width, rect.Height))).ToArray();
 
     /// <summary>描画面から注目矩形を除いた暗転領域（4 帯）を計算する。</summary>
     /// <param name="surface">描画面の全体（DIP。 左上を原点とする矩形）。</param>

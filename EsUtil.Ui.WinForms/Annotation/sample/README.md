@@ -59,7 +59,7 @@ dotnet run -c Release --project EsUtil.Ui.WinForms/Annotation/sample/EsUtil.Ui.W
 | 「API操作」の「本文の余白を 12 に」「しっぽの幅を 30 に」「外観の枠線を 3 に」 | 選択中の注釈の本文の余白・しっぽ・外観の変更（TrySetSelectedBodyPadding / TryTransformSelectedTail / TryTransformSelectedAppearance） |
 | 「API操作」の「しっぽの辺を自動に」「しっぽの辺を下に」 | しっぽの辺の切り替え（自動は先端のある方向の辺。 付け根は枠の内側へ隠れる） |
 | 「API操作」の「外観パネルを表示」「外観パネルを閉じる」 | 外観パネルの表示と終了（ShowStyleEditor / CloseStylePanel） |
-| 「API操作」の「選択をコピー」「切り取り」「貼り付け」 | 編集中の本文のクリップボード操作（CopyAsync / CutAsync / PasteAsync） |
+| 「API操作」の「選択をコピー」「切り取り」「貼り付け」 | 編集中の本文のクリップボード操作（TryCopyAsync / TryCutAsync / PasteAsync） |
 | 「API操作」の「再描画を要求」「合成画像を保存」「当たり判定（位置 200,200）」 | 再描画の要求（InvalidateRender）、合成画像の書き出し（RenderComposedImage）、位置から注釈を引く（HitTest） |
 | 「プロパティ設定」の「ログ接頭辞」 | ログの接頭辞の変更（`[Annotation]`） |
 | 「サンプル設定」の「ログ レベル」 | ログの表示レベルの切り替え（既定 Debug）（WinForms はテーマを持たないため表示テーマの行はありません） |

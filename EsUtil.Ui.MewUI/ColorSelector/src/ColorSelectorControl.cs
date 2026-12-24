@@ -2372,12 +2372,11 @@ public sealed class ColorSelectorControl : Grid
 
     /// <summary>一覧（ポップアップ）の幅を求める。</summary>
     /// <param name="tabs">開くタブ。</param>
-    /// <returns>幅（DIP）。 枠（入力欄）・タブの行・一覧の内容のうち最も広いもの（上限なし）。</returns>
+    /// <returns>幅（DIP）。 タブの行・一覧の内容のうち最も広いもの（上限なし）。</returns>
     internal double ResolveFlyoutWidth(IReadOnlyList<ColorSelectorTabSpec> tabs)
-        => ResolveFlyoutWidth(Bounds.Width, tabs, ShowTabTitles, SettingsTrailingWidth);
+        => ResolveFlyoutWidth(tabs, ShowTabTitles, SettingsTrailingWidth);
 
     /// <summary>一覧（ポップアップ）の幅を求める。</summary>
-    /// <param name="frameWidth">互換用の引数。 コントロールの幅を一覧へ含めないため、値を使わない。</param>
     /// <param name="tabs">開くタブ。</param>
     /// <param name="showTabTitles">タブが 1 つでも題名の行を出すかどうか。</param>
     /// <param name="trailingWidth">タブの行の右端に置く歯車ボタンの幅（DIP。 歯車ボタンを出さない場合は 0）。</param>
@@ -2392,15 +2391,12 @@ public sealed class ColorSelectorControl : Grid
     /// 測る処理は切り出し、ウィンドウを持たない単体テストでも計算を検証できるようにする。
     /// </remarks>
     internal static double ResolveFlyoutWidth(
-        double frameWidth,
         IReadOnlyList<ColorSelectorTabSpec> tabs,
         bool showTabTitles,
         double trailingWidth = SettingsButtonWidth)
     {
-        _ = frameWidth;
         var showTabs = ColorSelectorLayoutMath.ShouldShowTabStrip(tabs.Count, showTabTitles);
         return ColorSelectorLayoutMath.ResolvePopupWidth(
-            0,
             showTabs,
             tabs,
             tab => MeasureListContentWidth(tab.Items),

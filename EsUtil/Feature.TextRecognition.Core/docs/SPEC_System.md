@@ -18,7 +18,7 @@
 
 ## 1. システム概要
 
-**OS の呼び出し（何で認識するか）と、認識の手順・結果の扱い（どう組み立てるか）を分けています**。 OS の呼び出しは `EsUtil.Platform.Core` の `ITextRecognizer`（実装 `WinOcrTextRecognizer`）が持ち、本層は「言語の選択・縮小・行の文字列の組み立て・位置の写像・保存・描画計画」を持ちます。
+**OS の呼び出し（何で認識するか）と、認識の手順・結果の扱い（どう組み立てるか）を分けています**。 OS の呼び出しは `EsUtil.Platform.Core` の `IOcrEngine`（実装 `WinOcrTextRecognizer`）が持ち、本層は「言語の選択・縮小・行の文字列の組み立て・位置の写像・保存・描画計画」を持ちます。
 
 本層は UI フレームワークの型を使いません。 4 つの UI は `TextRecognitionPresenter` が返す描画計画（DIP の矩形）を自前の描画 API で写すだけです。
 
@@ -43,7 +43,7 @@ flowchart TB
     UI["利用側の UI<br/>（描画計画を写す）"]
     PRE["TextRecognitionPresenter / TextRecognitionAppearance<br/>（提示層）"]
     CORE["TextRecognitionCore<br/>＋ 言語選択・行の組み立て・位置の写像・JSON<br/>（コア）"]
-    PLAT["EsUtil.Platform.Core<br/>ITextRecognizer / WinOcrTextRecognizer<br/>EsReadOnlyBitmap / EsRect"]
+    PLAT["EsUtil.Platform.Core<br/>IOcrEngine / WinOcrTextRecognizer<br/>EsReadOnlyBitmap / EsRect"]
     UI --> PRE
     UI --> CORE
     PRE --> CORE

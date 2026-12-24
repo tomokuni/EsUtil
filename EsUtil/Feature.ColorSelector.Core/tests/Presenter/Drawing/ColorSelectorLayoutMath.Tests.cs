@@ -50,7 +50,7 @@ public class ColorSelectorLayoutMathTests
     {
         var tabs = (ColorSelectorTabSpec[])[];
 
-        var width = ColorSelectorLayoutMath.ResolvePopupWidth(0, false, tabs, 0);
+        var width = ColorSelectorLayoutMath.ResolvePopupWidth(false, tabs, 0);
 
         Assert.Equal(ColorSelectorMetrics.SwatchCellSize * ColorSelectorMetrics.MinPopupSwatchColumns, width);
     }
@@ -149,9 +149,9 @@ public class ColorSelectorLayoutMathTests
         ];
 
         // タブ行: 100 × 3 + 間隔 4 × 2 = 308（格子 8 列分の 256 を超える）
-        Assert.Equal(308, ColorSelectorLayoutMath.ResolvePopupWidth(0, showTabStrip: true, tabs, contentWidth: 0, title => 100));
-        Assert.Equal(256, ColorSelectorLayoutMath.ResolvePopupWidth(0, showTabStrip: false, tabs, contentWidth: 0, title => 100));
-        Assert.Equal(308, ColorSelectorLayoutMath.ResolvePopupWidth(0, showTabStrip: true, tabs, contentWidth: 0, title => 100, minimumTabWidth: 50, tabSpacing: 4));
+        Assert.Equal(308, ColorSelectorLayoutMath.ResolvePopupWidth(showTabStrip: true, tabs, contentWidth: 0, title => 100));
+        Assert.Equal(256, ColorSelectorLayoutMath.ResolvePopupWidth(showTabStrip: false, tabs, contentWidth: 0, title => 100));
+        Assert.Equal(308, ColorSelectorLayoutMath.ResolvePopupWidth(showTabStrip: true, tabs, contentWidth: 0, title => 100, minimumTabWidth: 50, tabSpacing: 4));
     }
 
     [Fact]
@@ -240,11 +240,11 @@ public class ColorSelectorLayoutMathTests
 
     [Fact]
     internal void ResolvePopupWidth_nullのタブ一覧は例外を送出する()
-        => Assert.Throws<ArgumentNullException>(() => ColorSelectorLayoutMath.ResolvePopupWidth(0, false, null!, 0));
+        => Assert.Throws<ArgumentNullException>(() => ColorSelectorLayoutMath.ResolvePopupWidth(false, null!, 0));
 
     [Fact]
     internal void ResolvePopupWidth_内容が広いときは上限を設けず内容の幅にする()
-        => Assert.Equal(900, ColorSelectorLayoutMath.ResolvePopupWidth(320, false, [], contentWidth: 900));
+        => Assert.Equal(900, ColorSelectorLayoutMath.ResolvePopupWidth(false, [], contentWidth: 900));
 
     [Fact]
     internal void ResolveTabStripWidth_右端のボタンの幅とその前の余白を含める()
@@ -285,7 +285,7 @@ public class ColorSelectorLayoutMathTests
         var tabs = (ColorSelectorTabSpec[])[new("a", "a", 0, [])];
 
         // タブ 100 + 間隔 4 + ボタン 22 = 126 だが、格子 8 列分の 256 が下限になる
-        Assert.Equal(256, ColorSelectorLayoutMath.ResolvePopupWidth(0, showTabStrip: true, tabs, contentWidth: 0, title => 100, trailingWidth: 22));
+        Assert.Equal(256, ColorSelectorLayoutMath.ResolvePopupWidth(showTabStrip: true, tabs, contentWidth: 0, title => 100, trailingWidth: 22));
 
         var wideTabs = (ColorSelectorTabSpec[])
         [
@@ -295,7 +295,7 @@ public class ColorSelectorLayoutMathTests
         ];
 
         // タブ 100 × 3 + 間隔 4 × 3（タブ間 2 + ボタンの前 1）+ ボタン 22 = 334
-        Assert.Equal(334, ColorSelectorLayoutMath.ResolvePopupWidth(0, showTabStrip: true, wideTabs, contentWidth: 0, title => 100, trailingWidth: 22));
+        Assert.Equal(334, ColorSelectorLayoutMath.ResolvePopupWidth(showTabStrip: true, wideTabs, contentWidth: 0, title => 100, trailingWidth: 22));
     }
 
     [Fact]
@@ -360,10 +360,10 @@ public class ColorSelectorLayoutMathTests
             new("色名", "named", 0, []),
         ];
 
-        var width = ColorSelectorLayoutMath.ResolvePopupWidth(0, showTabStrip: false, tabs, static _ => 400);
+        var width = ColorSelectorLayoutMath.ResolvePopupWidth(showTabStrip: false, tabs, static _ => 400);
 
         Assert.Equal(400, width);
-        Assert.Equal(256, ColorSelectorLayoutMath.ResolvePopupWidth(0, showTabStrip: false, tabs, null));
+        Assert.Equal(256, ColorSelectorLayoutMath.ResolvePopupWidth(showTabStrip: false, tabs, null));
 
         var wide = (ColorSelectorTabSpec[])
         [
@@ -374,7 +374,7 @@ public class ColorSelectorLayoutMathTests
         // タブ行: 200 × 2 + 間隔 4 = 404（内容 300・格子 8 列分 256 より広い）
         Assert.Equal(
             404,
-            ColorSelectorLayoutMath.ResolvePopupWidth(0, showTabStrip: true, wide, static _ => 300, static _ => 200));
+            ColorSelectorLayoutMath.ResolvePopupWidth(showTabStrip: true, wide, static _ => 300, static _ => 200));
     }
 
     [Fact]
@@ -388,13 +388,12 @@ public class ColorSelectorLayoutMathTests
     }
 
     [Fact]
-    internal void ResolvePopupWidth_コントロールの幅を使わない()
+    internal void ResolvePopupWidth_タブと中身だけで幅を決める()
     {
         var tabs = (ColorSelectorTabSpec[])[new("とても長いタブの題名 1", "custom1", 0, [])];
 
-        var width400 = ColorSelectorLayoutMath.ResolvePopupWidth(400, true, tabs, contentWidth: 0);
-        var width120 = ColorSelectorLayoutMath.ResolvePopupWidth(120, true, tabs, contentWidth: 0);
+        var width = ColorSelectorLayoutMath.ResolvePopupWidth(true, tabs, contentWidth: 0);
 
-        Assert.Equal(width400, width120);
+        Assert.True(width >= ColorSelectorMetrics.MinPopupSwatchColumns * ColorSelectorMetrics.SwatchCellSize);
     }
 }

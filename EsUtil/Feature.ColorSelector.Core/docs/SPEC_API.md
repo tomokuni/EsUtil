@@ -62,7 +62,7 @@
 | `ResolveTabStripWidth(tabs, ..., trailingWidth)` | タブの行の幅を求めます（`trailingWidth` は右端に置くボタンの幅。 その前の余白も含めます）。 |
 | `ResolveTabColumnWidths(tabs, width, ..., trailingWidth)` | タブごとの列幅を求めます（右端のボタンの幅はタブへ配らず、余りを均等に配り、収まらないときは按分します）。 |
 | `ResolvePopupContentWidth(tabs, measureListContent)` | タブの中身（リストの計測結果または格子の幅）のうち最も広い幅を求めます（Picker は含めません。 計測関数を省略するとリストは格子 8 列分として扱います）。 |
-| `ResolvePopupWidth(frameWidth, showTabStrip, tabs, contentWidth, ..., trailingWidth)` / `ResolvePopupWidth(frameWidth, showTabStrip, tabs, measureListContent, ..., trailingWidth)` | 一覧の幅を求めます（格子 8 列分を下限にし、タブの行を出す場合は右端のボタンの幅も含めます）。 内容幅の数値を受け取る版と、タブごとの計測関数を受け取る版があります。 |
+| `ResolvePopupWidth(showTabStrip, tabs, contentWidth, ..., trailingWidth)` / `ResolvePopupWidth(showTabStrip, tabs, measureListContent, ..., trailingWidth)` | 一覧の幅を求めます（格子 8 列分を下限にし、タブの行を出す場合は右端のボタンの幅も含めます）。 コントロールの幅は含めません。 内容幅の数値を受け取る版と、タブごとの計測関数を受け取る版があります。 |
 | `CalculateSwatchGridWidth(columns)` | 格子の幅（セルの大きさ × 列数）を求めます。 |
 | `ResolveSwatchGridWidth(columns, availableWidth)` | 表示領域の幅を上限として格子の幅を求めます（上限が 0 以下ならセル数からの幅をそのまま返します）。 |
 | `CalculateSwatchRows(itemCount, columns)` | 格子の行数を求めます。 |

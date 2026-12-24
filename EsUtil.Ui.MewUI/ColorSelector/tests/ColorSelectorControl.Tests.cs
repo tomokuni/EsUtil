@@ -441,8 +441,8 @@ public class ColorSelectorControlTests
         control.RefreshList();
 
         // コントロールが広くても一覧はタブと中身の実寸だけで決める
-        var width400 = ColorSelectorControl.ResolveFlyoutWidth(400, tabs, showTabTitles: false);
-        var width120 = ColorSelectorControl.ResolveFlyoutWidth(120, tabs, showTabTitles: false);
+        var width400 = ColorSelectorControl.ResolveFlyoutWidth(tabs, showTabTitles: false);
+        var width120 = ColorSelectorControl.ResolveFlyoutWidth(tabs, showTabTitles: false);
         Assert.Equal(width400, width120);
         Assert.Equal(minWidth, control.MinWidth);
     }
@@ -466,7 +466,7 @@ public class ColorSelectorControlTests
         var tabs = control.CreateTabs();
         Assert.Equal(2, tabs.Count);
 
-        var width = ColorSelectorControl.ResolveFlyoutWidth(120, tabs, showTabTitles: true);
+        var width = ColorSelectorControl.ResolveFlyoutWidth(tabs, showTabTitles: true);
 
         // 格子 8 列分（32 DIP × 8 = 256 DIP）を下限にする
         Assert.Equal(256.0, width);
@@ -625,7 +625,7 @@ public class ColorSelectorControlTests
         Assert.Equal(9, tabs.Count);
 
         // 題名と一覧の実寸を基準に、使える幅（300）より広げても題名を省略しない
-        var width = ColorSelectorControl.ResolveFlyoutWidth(0, tabs, showTabTitles: true);
+        var width = ColorSelectorControl.ResolveFlyoutWidth(tabs, showTabTitles: true);
 
         // 親ウィンドウのクライアント幅やポップアップの固定の上限（456 DIP）で止めず、題名の行の幅まで広げる
         Assert.True(width > 456, $"幅 {width} がポップアップの固定の上限を超えていない");
@@ -646,7 +646,7 @@ public class ColorSelectorControlTests
             CustomTabs = [new ColorSelectorCustomTab("大きい格子", [new ColorSelectorCustomColor("赤", "#FFDC2626")], columns)],
         };
 
-        var width = ColorSelectorControl.ResolveFlyoutWidth(0, control.CreateTabs(), showTabTitles: true);
+        var width = ColorSelectorControl.ResolveFlyoutWidth(control.CreateTabs(), showTabTitles: true);
 
         Assert.Equal(columns * ColorSelectorMetrics.SwatchCellSize, width);
         Assert.True(width > 456, $"幅 {width} がポップアップの固定の上限を超えていない");
@@ -1313,7 +1313,7 @@ public class ColorSelectorControlTests
         // タブの列・子要素とも歯車ボタンの分を含まない
         Assert.Equal(control.Tabs.Count, control.TabStrip.ColumnDefinitions.Count);
         Assert.Equal(control.Tabs.Count, control.TabStrip.Count);
-        var widthWithSettings = ColorSelectorControl.ResolveFlyoutWidth(0, control.Tabs, showTabTitles: true, trailingWidth: ColorSelectorMetrics.TabSettingsButtonWidth);
+        var widthWithSettings = ColorSelectorControl.ResolveFlyoutWidth(control.Tabs, showTabTitles: true, trailingWidth: ColorSelectorMetrics.TabSettingsButtonWidth);
         Assert.True(control.ResolveFlyoutWidth(control.Tabs) <= widthWithSettings);
 
         control.ApplySettings();

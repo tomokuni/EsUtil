@@ -645,13 +645,6 @@ public sealed class StyledTextControl : Control
     /// <returns>選択中の文字列（選択が無い場合は空）。</returns>
     public string GetSelectedText() => _editor.GetSelectedText();
 
-    /// <summary>選択中の文字列をクリップボードへコピーする。</summary>
-    /// <returns>コピーの非同期処理。</returns>
-    public async Task CopyAsync()
-    {
-        _ = await TryCopyAsync().ConfigureAwait(true);
-    }
-
     /// <summary>選択中の文字列をクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
     public async Task<bool> TryCopyAsync()
@@ -673,13 +666,6 @@ public sealed class StyledTextControl : Control
         }
 
         return wrote;
-    }
-
-    /// <summary>選択中の文字列を切り取る。</summary>
-    /// <returns>切り取りの非同期処理。</returns>
-    public async Task CutAsync()
-    {
-        _ = await TryCutAsync().ConfigureAwait(true);
     }
 
     /// <summary>選択中の文字列を切り取り、成功判定を返す。</summary>
@@ -849,10 +835,10 @@ public sealed class StyledTextControl : Control
                 EndEdit();
                 return true;
             case TextEditCommand.Copy:
-                _ = CopyAsync();
+                _ = TryCopyAsync();
                 return true;
             case TextEditCommand.Cut:
-                _ = CutAsync();
+                _ = TryCutAsync();
                 return true;
             case TextEditCommand.Paste:
                 _ = PasteAsync();

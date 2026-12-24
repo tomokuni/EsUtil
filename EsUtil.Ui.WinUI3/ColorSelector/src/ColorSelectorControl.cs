@@ -1102,7 +1102,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
         // 一覧の幅は**開く前に決める**（枠・タブの行・中身のうち最も広いもの）。
         // 決めずに置くとタブの行だけが広がり、スクロール バーがポップアップの途中に出る。 コントロールの幅は含めない。
-        var width = ColorSelectorLayoutMath.ResolvePopupWidth(ActualWidth, showTabStrip, tabs, null, MeasureTabTitle, TabMinimumWidth, ColorSelectorMetrics.TabSpacing, SettingsTrailingWidth);
+        var width = ColorSelectorLayoutMath.ResolvePopupWidth(showTabStrip, tabs, null, MeasureTabTitle, TabMinimumWidth, ColorSelectorMetrics.TabSpacing, SettingsTrailingWidth);
 
         // 表示中のタブへ一覧の幅を均等割りする（右端に設定の歯車ボタンを置く）
         var tabStrip = CreateTabStrip(tabs, width, out var settingsButton);

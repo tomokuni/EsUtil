@@ -289,7 +289,6 @@ public readonly record struct EsRect(double X, double Y, double Width, double He
     /// 上辺は上端、下辺は下端から太さ分、左右の辺は上下の辺の内側へ収まる（角で二重に塗らない）。<br/>
     /// 太さの下限（0.5 未満を無効化する・1 未満を 1 にする等）は用途で異なるため本メソッドは正規化しない。<br/>
     /// 選択矩形の枠線とルーペの外枠が同じ式を共用する（各コントロールが書くと片方だけ端の扱いが変わる）。<br/>
-    /// 配列を必要とする場合は <see cref="ComputeInnerEdges(double)"/> を使う。
     /// </remarks>
     public EsRectEdges ResolveInnerEdges(double thickness)
     {
@@ -300,15 +299,6 @@ public readonly record struct EsRect(double X, double Y, double Width, double He
             new EsRect(X, Y + thickness, thickness, inner),                 // 左
             new EsRect(Right - thickness, Y + thickness, thickness, inner)); // 右
     }
-
-    /// <summary>本矩形の内側に太さ分の余白を取った 4 辺の矩形を計算する。</summary>
-    /// <param name="thickness">辺の太さ（矩形の内側へ取る量）。 負値はそのまま扱う（下限の正規化は呼び出し側が行う）。</param>
-    /// <returns>上・下・左・右の順の辺の矩形（4 個）。 左右の辺の高さは負にならず 0 にクランプされる。</returns>
-    /// <remarks>
-    /// 計算は <see cref="ResolveInnerEdges(double)"/> が単一所有する（本メソッドは配列を必要とする既存 API との互換のための委譲であり、<br/>
-    /// 1 回の呼び出しで 4 要素の配列を確保する）。 毎フレーム呼ばれる箇所は <see cref="ResolveInnerEdges(double)"/> を使う。
-    /// </remarks>
-    public IReadOnlyList<EsRect> ComputeInnerEdges(double thickness) => ResolveInnerEdges(thickness).ToArray();
 
     /// <summary>2 つの矩形がほぼ等しいかどうかを判定する。</summary>
     /// <param name="other">比較する矩形。</param>

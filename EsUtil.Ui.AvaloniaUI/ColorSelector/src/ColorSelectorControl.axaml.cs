@@ -1836,7 +1836,7 @@ public sealed partial class ColorSelectorControl : UserControl
 
     /// <summary>一覧（フライアウト）の幅を求める。</summary>
     /// <param name="tabs">開くタブ。</param>
-    /// <returns>幅（DIP）。 枠（入力欄）・タブの行・一覧の内容のうち最も広いもの（カラーピッカー専用幅を含めない。 上限なし）。</returns>
+    /// <returns>幅（DIP）。 タブの行・一覧の内容のうち最も広いもの（カラーピッカー専用幅を含めない。 上限なし）。</returns>
     /// <remarks>
     /// <b>タブの行も幅に含める</b>: 含めないと、タブの行だけが広がって一覧（とスクロール バー）が
     /// 途中で切れる。<br/>
@@ -1848,7 +1848,6 @@ public sealed partial class ColorSelectorControl : UserControl
     {
         var showTabStrip = ColorSelectorLayoutMath.ShouldShowTabStrip(tabs.Count, ShowTabTitles);
         return ColorSelectorLayoutMath.ResolvePopupWidth(
-            0,
             showTabStrip,
             tabs,
             tab => MeasureWidestRow(tab.Items) + ListChromeWidth,

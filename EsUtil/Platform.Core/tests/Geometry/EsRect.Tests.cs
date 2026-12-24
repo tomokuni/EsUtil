@@ -49,52 +49,6 @@ public class EsRectTests
     }
 
     // ====================================================================
-    // ComputeInnerEdges（枠線の内側 4 辺）
-    // ====================================================================
-
-    [Fact]
-    internal void ComputeInnerEdges_四辺の矩形を上_下_左_右の順に返す()
-    {
-        var edges = new EsRect(10, 20, 100, 80).ComputeInnerEdges(thickness: 2);
-
-        Assert.Equal(4, edges.Count);
-        Assert.Equal(new EsRect(10, 20, 100, 2), edges[0]);
-        Assert.Equal(new EsRect(10, 98, 100, 2), edges[1]);
-        Assert.Equal(new EsRect(10, 22, 2, 76), edges[2]);
-        Assert.Equal(new EsRect(108, 22, 2, 76), edges[3]);
-    }
-
-    [Fact]
-    internal void ComputeInnerEdges_左右の辺は上下の辺の内側へ収まる()
-    {
-        var edges = new EsRect(0, 0, 100, 80).ComputeInnerEdges(thickness: 2);
-
-        // 左右の辺は上端 +t から始まり、高さは h - 2t（角で二重に塗らない）
-        Assert.Equal(2, edges[2].Y);
-        Assert.Equal(80 - 4, edges[2].Height);
-        Assert.Equal(2, edges[3].Y);
-        Assert.Equal(80 - 4, edges[3].Height);
-    }
-
-    [Fact]
-    internal void ComputeInnerEdges_太さが半分を超える場合は辺の高さを0にクランプする()
-    {
-        var edges = new EsRect(0, 0, 10, 6).ComputeInnerEdges(thickness: 4);
-
-        Assert.Equal(0, edges[2].Height);
-        Assert.Equal(0, edges[3].Height);
-    }
-
-    [Fact]
-    internal void ComputeInnerEdges_太さ0は各辺を厚み0で返す()
-    {
-        var edges = new EsRect(5, 6, 10, 20).ComputeInnerEdges(thickness: 0);
-
-        Assert.Equal(new EsRect(5, 6, 10, 0), edges[0]);
-        Assert.Equal(new EsRect(5, 6, 0, 20), edges[2]);
-    }
-
-    // ====================================================================
     // ClampToArea（領域内へのクランプ）
     // ====================================================================
 
@@ -419,7 +373,7 @@ public class EsRectTests
     }
 
     // ====================================================================
-    // ResolveInnerEdges / ComputeInnerEdges
+    // ResolveInnerEdges
     // ====================================================================
 
     [Fact]
@@ -431,14 +385,6 @@ public class EsRectTests
         Assert.Equal(new EsRect(10, 98, 100, 2), edges[1]);
         Assert.Equal(new EsRect(10, 22, 2, 76), edges[2]);
         Assert.Equal(new EsRect(108, 22, 2, 76), edges[3]);
-    }
-
-    [Fact]
-    internal void ResolveInnerEdges_ComputeInnerEdgesと一致する()
-    {
-        var rect = new EsRect(10, 20, 100, 80);
-
-        Assert.Equal(rect.ComputeInnerEdges(2), rect.ResolveInnerEdges(2).ToArray());
     }
 
     [Fact]

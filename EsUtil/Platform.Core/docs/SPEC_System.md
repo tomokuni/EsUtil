@@ -68,8 +68,8 @@ graph LR
 | `EsUtil/Platform.Core/src/Native/ICursorOverrideGuard.cs` | カーソル上書き抑止の抽象 |
 | `EsUtil/Platform.Core/src/Native/IGlobalHotKeyService.cs` | グローバルホットキー管理の抽象 |
 | `EsUtil/Platform.Core/src/Native/IClipboardService.cs` | クリップボードの読み書きの抽象 |
-| `EsUtil/Platform.Core/src/Ocr/ITextRecognizer.cs` | 文字認識の抽象（利用できる言語・長辺の上限・結果の単語と位置） |
-| `EsUtil/Platform.Core/src/Native/Win/WinOcrTextRecognizer.cs` | `ITextRecognizer` の Windows 実装（`Windows.Media.Ocr`。 追加のモデル・ネイティブ DLL を持たずローカルで動く） |
+| `EsUtil/Platform.Core/src/Ocr/ITextRecognizer.cs` / `IOcrEngine.cs` | 文字認識の抽象（利用できる言語・長辺の上限・結果の単語と位置に加え、エンジン固有の識別名・表示名・再測定） |
+| `EsUtil/Platform.Core/src/Native/Win/WinOcrTextRecognizer.cs` | `IOcrEngine` の Windows 実装（`Windows.Media.Ocr`。 追加のモデル・ネイティブ DLL を持たずローカルで動く） |
 | `EsUtil/Platform.Core/src/Native/IMonitorDpi.cs` | 指定位置のモニターの実効 DPI 照会の抽象 |
 | `EsUtil/Platform.Core/src/Native/IWindowFrameMetrics.cs` | ウィンドウの枠の太さの計測の抽象 |
 | `EsUtil/Platform.Core/src/Native/IDialogService.cs` | OS のダイアログ（タスク ダイアログ・メッセージ ボックス）の抽象 |
@@ -122,7 +122,7 @@ graph LR
 | `EsUtil/Platform.Core/src/Geometry/EsPoint.cs` | UI フレームワーク非依存の 2 次元座標（`readonly record struct`）。 座標ラベルの文言（`Format`）と、フレームワーク対照の操作（`WithX` / `Offset` / `DistanceTo` / `NearlyEquals` / 演算子）を提供する |
 | `EsUtil/Platform.Core/src/Geometry/EsSize.cs` | UI フレームワーク非依存の 2 次元サイズ（`readonly record struct`。 領域の確定判定 `HasArea` とクランプ `ClampToArea` / `ClampOffset`。 `Constrain` / `Inflate` / `Deflate` / 四則演算） |
 | `EsUtil/Platform.Core/src/Geometry/EsVector.cs` | UI フレームワーク非依存の 2 次元ベクター（`readonly record struct`。 `Length` / `LengthSquared` / `Normalize` / `Dot` / `Cross` / `Min` / `Max` / `Abs` / 四則演算） |
-| `EsUtil/Platform.Core/src/Geometry/EsRect.cs` | UI フレームワーク非依存の矩形（`readonly record struct`。 枠線の内側 4 辺 `ResolveInnerEdges`（配列版 `ComputeInnerEdges`）・領域内クランプ `ClampToArea`・重なり部分 `Intersect` / `Intersects`・`Union` / `CenterRect` / `Normalize`・区間の流儀 `Interval`）。 派生メソッドは座標・サイズを差し替えても `Interval` を引き継ぐ（`CenterRect` のみ引数の流儀を使う） |
+| `EsUtil/Platform.Core/src/Geometry/EsRect.cs` | UI フレームワーク非依存の矩形（`readonly record struct`。 枠線の内側 4 辺 `ResolveInnerEdges`・領域内クランプ `ClampToArea`・重なり部分 `Intersect` / `Intersects`・`Union` / `CenterRect` / `Normalize`・区間の流儀 `Interval`）。 派生メソッドは座標・サイズを差し替えても `Interval` を引き継ぐ（`CenterRect` のみ引数の流儀を使う） |
 | `EsUtil/Platform.Core/src/Geometry/EsPointInt.cs` | UI フレームワーク非依存の整数座標（`EsPoint` の整数版。 丸めは `FromEsPoint` が単一所有する） |
 | `EsUtil/Platform.Core/src/Geometry/EsSizeInt.cs` | UI フレームワーク非依存の整数サイズ（`EsSize` の整数版。 `IsEmpty`（0 以下）と `FromEsSize`、表示用の `ToSizeText`） |
 | `EsUtil/Platform.Core/src/Geometry/EsRectIntJsonConverter.cs` | `EsRectInt` の JSON の保存形式（`X` / `Y` / `Width` / `Height` のみ。 未知のプロパティは無視し、欠落は 0）の単一所有者 |

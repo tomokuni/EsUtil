@@ -128,8 +128,8 @@ public static class MainWindow
                 TextDefaults.DefaultStyle with { Color = System.Drawing.Color.FromArgb(255, 0, 90, 200) })),
             ("書式を戻す", () => editor.TryApplyStyle(TextDefaults.DefaultStyle))));
         methods.Add(SampleSettings.Buttons(
-            ("選択をコピー", () => _ = editor.CopyAsync()),
-            ("選択を切り取り", () => _ = editor.CutAsync()),
+            ("選択をコピー", () => _ = editor.TryCopyAsync()),
+            ("選択を切り取り", () => _ = editor.TryCutAsync()),
             ("貼り付け", () => _ = editor.PasteAsync())));
         methods.Add(SampleSettings.Buttons(
             ("選択文字を状態へ出す", ShowSelectedText),
