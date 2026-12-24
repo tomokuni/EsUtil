@@ -10,6 +10,7 @@ namespace EsUtil.Ui.MewUI.Thumbnail.Tests;
 /// コントロールの生成とプロパティ設定・公開メソッドのみを検証するため、ウィンドウ表示を必要としない。<br/>
 /// 入力（マウス）はウィンドウを必要とするため、公開 API 経由で検証できる範囲に限定する。
 /// </remarks>
+[Collection("MewUiControl")]
 public class ThumbnailControlTests
 {
     /// <summary>指定サイズの画像を生成する。</summary>

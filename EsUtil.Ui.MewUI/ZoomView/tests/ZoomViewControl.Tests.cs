@@ -101,6 +101,22 @@ public class ZoomViewControlTests
         Assert.Equal(100.0, control.ZoomPercent, 3);
     }
 
+    /// <summary>150%・200%を固定倍率として設定できることを検証する。</summary>
+    /// <param name="zoomPercent">設定するズーム率。</param>
+    [Theory]
+    [InlineData(150)]
+    [InlineData(200)]
+    internal void ZoomPercent_高DPI相当の固定倍率を設定できる(double zoomPercent)
+    {
+        var (control, image) = CreateWithImage();
+        using var _ = image;
+
+        control.ZoomPercent = zoomPercent;
+
+        Assert.False(control.IsFit);
+        Assert.Equal(zoomPercent, control.ZoomPercent, 3);
+    }
+
     // ====================================================================
     // ズーム操作と通知
     // ====================================================================

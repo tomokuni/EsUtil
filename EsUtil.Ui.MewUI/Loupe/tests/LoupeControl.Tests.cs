@@ -229,6 +229,23 @@ public class LoupeControlTests
         Assert.Equal(225, scaling * control.Bounds.Size.Width, 3);
     }
 
+    /// <summary>150%・200%の描画面に要求サイズを対応させることを検証する。</summary>
+    /// <param name="dpiScale">描画面のDPI倍率。</param>
+    /// <param name="expectedPixels">期待する物理ピクセルの一辺。</param>
+    [Theory]
+    [InlineData(1.5, 360)]
+    [InlineData(2.0, 480)]
+    internal void ApplyClientPixelScaling_高DPIの描画面とDIPの積が一致する(double dpiScale, double expectedPixels)
+    {
+        var control = new LoupeControl { Options = LoupeOptions.Default with { RequestedSize = 240 } };
+        Layout(control, 240);
+
+        var scaling = control.ApplyClientPixelScaling(CreateContext(dpiScale));
+
+        Assert.Equal(dpiScale, scaling, 3);
+        Assert.Equal(expectedPixels, scaling * control.Bounds.Size.Width, 3);
+    }
+
     /// <summary>中心座標を設定するとラベル要素が表示されることを検証する（中心未設定では表示しない）。</summary>
     [Fact]
     internal void 中心座標を設定するとラベル要素が表示される()
@@ -314,6 +331,20 @@ public class LoupeControlTests
         Assert.Equal(DrawingColor.FromArgb(255, 0, 0, 0), control.Appearance.PasteboardColor);
         Assert.False(control.Appearance.ShowCoordLabel);
 
+    }
+
+    /// <summary>半透明の十字線色を外観へ保持することを検証する。</summary>
+    [Fact]
+    internal void 十字線のアルファ付き色を保持する()
+    {
+        var cross = DrawingColor.FromArgb(128, 255, 0, 0);
+        var control = new LoupeControl
+        {
+            Appearance = LoupeAppearance.Default with { CrossColor = cross },
+        };
+
+        Assert.Equal(cross, control.Appearance.CrossColor);
+        Assert.Equal(128, control.Appearance.CrossColor.A);
     }
 
     /// <summary>ソース画像を設定できることを検証する。</summary>
