@@ -17,7 +17,7 @@
 内包する選択矩形（`EsUtil.Feature.Marquee.Core`）とルーペ（`EsUtil.Feature.Loupe.Core`）の設定・外観を 1 つの値へまとめ、モード（`AreaSelectorMode`: `Select` = マーキー ドラッグ選択 + ルーペ / `Highlight` = 既定領域のハイライト表示のみ）と `ShowLoupe` から導出する可否と、ルーペ画像上へ描く選択矩形の破線の幾何を単一所有します。 UI 層（`EsUtil.Ui.<UI>.AreaSelector`）は設定とモードを内包コントロールへ分配し、入力の受付と通知の転送、描画だけを担います。
 
 - **設定の単一値**: 選択矩形・ルーペ・選択矩形破線・付加情報ラベルの外観を `AreaSelectorOptions` がまとめて保持します。
-- **モードと設定から導出する状態**: `AreaSelectorState` が「選択矩形を使うモードか（`Select`）」「ルーペを表示してよいか（`Select` かつ `ShowLoupe`）」「カーソル座標ラベルを出すか」を判定します。
+- **モードと設定から導出する状態**: `AreaSelectorCore` の公開判定が「選択矩形を使うモードか（`Select`）」「プログラム設定が成立するか」「ルーペを表示してよいか（`Select` かつ `ShowLoupe`）」「破線・カーソル座標ラベルを出すか」を判定します。
 - **子コントロールへ配る値**: `AreaSelectorChildValues` が設定とモードから内包コントロールへ適用する値を解決します。
 - **選択矩形の破線**: `AreaSelectorOutlineRasterizer` が選択矩形の 4 辺を 2 色の破線（1 ピクセル厚の矩形）として列挙し、可視域へ絞ります。
 - **付加情報ラベル**: `AreaSelectorLabelRenderer` と `MarqueeHostLabelRenderer` が、ホストが与えた操作・情報ラベルの文言の配置と体裁を解決します。
@@ -37,18 +37,24 @@ var options = AreaSelectorOptions.Default with
     Labels = AreaSelectorLabelOptions.Default with { ShowOperationLabel = false },
 };
 
-var values = AreaSelectorChildValues.Resolve(options, AreaSelectorMode.Select, EsUtil.Feature.Marquee.MarqueeAppearance.Default);
+var mode = AreaSelectorMode.Select;
+var values = AreaSelectorChildValues.Resolve(options, mode, EsUtil.Feature.Marquee.MarqueeAppearance.Default);
 
-var dashes = AreaSelectorOutlineRasterizer.EnumerateVisibleDashes(
-    new EsRect(10, 10, 20, 20), new EsPoint(0, 0), scale: 4.0, pixelSize: 200);
+var shouldUseSelection = AreaSelectorCore.ShouldUseSelection(options, mode);
+var canSetSelection = AreaSelectorCore.CanSetSelection(
+    options, mode, new EsRect(10, 10, 20, 20));
+var isLoupeVisible = AreaSelectorCore.IsLoupeVisible(
+    options, mode, hasSource: true, hasCenter: true);
 ```
 
 ### 2.1 モードの切り替え
 
 ```csharp
 AreaSelectorMode mode = AreaSelectorMode.Select; // Select / Highlight
-var state = AreaSelectorState.Resolve(mode, AreaSelectorOptions.Default);
-// state.UsesSelection / state.IsLoupeEnabled / state.IsLoupeVisible(hasSource, hasCenter) / state.ShouldDrawSelectionOverlay(hasSelection)
+var options = AreaSelectorOptions.Default;
+var shouldUseSelection = AreaSelectorCore.ShouldUseSelection(options, mode);
+var isLoupeVisible = AreaSelectorCore.IsLoupeVisible(
+    options, mode, hasSource: true, hasCenter: true);
 ```
 
 ## 3. 含まれるもの

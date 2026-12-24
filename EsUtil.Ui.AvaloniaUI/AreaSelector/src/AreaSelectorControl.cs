@@ -30,8 +30,8 @@ namespace EsUtil.Ui.AvaloniaUI.AreaSelector;
 /// <br/>
 /// <b>UI 層の責務（本クラス）</b>: 設定（<see cref="Options"/>）とモード（<see cref="Mode"/>）を内包コントロールへ分配し、<br/>
 /// 入力の受付（内包コントロールが担う）・効果の適用・通知の転送・描画先の選択のみを行う。<br/>
-/// モードごとの可否（選択矩形・ルーペ・全面暗転・破線）はコアの <c>AreaSelectorState</c> が、<br/>
-/// 選択矩形の可否はコアの <c>AreaSelectorUsability</c> が単一所有する（UI 層は判断を持たず、コアの結果を割り当てるだけになる）。<br/>
+/// モードごとの可否（選択矩形・ルーペ・全面暗転・破線）はコアの <see cref="AreaSelectorCore"/> が単一所有する。<br/>
+/// UI 層は判断を持たず、コアの公開判定の結果を割り当てるだけになる。<br/>
 /// <br/>
 /// <b>公開型のカプセル化</b>: 公開 API は内包コントロール（MarqueeControl / LoupeControl）の型を<br/>
 /// 参照しない（イベント引数は本クラス独自の <see cref="SelectionConfirmedEventArgs"/> / <see cref="LoupePositionEventArgs"/>、<br/>
@@ -164,7 +164,7 @@ public sealed class AreaSelectorControl : Panel
     /// <value><see cref="AreaSelectorMode"/>（Select / Highlight）。 既定値は Select。</value>
     /// <remarks>
     /// 設定時は <see cref="MarqueeControl"/> の可視性・全面暗転・ルーペの表示可否を一括で適用する<br/>
-    /// （判断はコアの <c>AreaSelectorState</c> が単一所有する）。 ラベル文言はモードに依存しない<br/>
+    /// （判断はコアの <see cref="AreaSelectorCore.ShouldUseSelection"/> が単一所有する）。 ラベル文言はモードに依存しない<br/>
     /// （ホストがプロバイダで与える）。<br/>
     /// - Select: 選択矩形とルーペ（Options.ShowLoupe が true のとき）を表示し、選択矩形が入力を受け取る。<br/>
     /// - Highlight: 選択矩形 / ルーペを無効にし、入力を受け取らない（ハイライト表示のみ）。
@@ -178,7 +178,7 @@ public sealed class AreaSelectorControl : Panel
             if (_mode == value) return;
             _mode = value;
             ApplyOptions();
-            if (!AreaSelectorState.Resolve(_mode, _options).UsesSelection)
+            if (!AreaSelectorCore.ShouldUseSelection(_options, _mode))
             {
                 ClearSelection();
             }
@@ -254,13 +254,12 @@ public sealed class AreaSelectorControl : Panel
     /// <remarks>
     /// MarqueeControl.SetSelection へ委譲する。 SelectionChanged が発火し、ルーペ画像上の破線も追従する。<br/>
     /// マウス操作による選択（Marquee 自身が状態を管理）とは独立した、外部からの復元用 API。<br/>
-    /// 選択として成立するかどうかの判定はコアの <c>AreaSelectorUsability</c> が単一所有する。<br/>
+    /// 選択として成立するかどうかの判定はコアの <see cref="AreaSelectorCore.CanSetSelection"/> が単一所有する。<br/>
     /// Highlight モードでは選択を設定せず、現在の選択状態をクリアする。
     /// </remarks>
     public void SetSelection(EsRect rect)
     {
-        var state = AreaSelectorState.Resolve(_mode, _options);
-        if (state.UsesSelection && AreaSelectorUsability.IsUsable(rect.Width, rect.Height))
+        if (AreaSelectorCore.CanSetSelection(_options, _mode, rect))
         {
             _marquee.SetSelection(rect);
         }
@@ -448,7 +447,7 @@ public sealed class AreaSelectorControl : Panel
     /// <see cref="SetLoupePosition"/> と <see cref="OnLoupePositionMoved"/> で共用する（重複排除）。<br/>
     /// 表示位置・サイズは LoupeControl が座標変換ポート（<see cref="SetCoordTransform"/>）から自己計算する。<br/>
     /// 表示可否の判断（選択矩形を使うモードでのみ表示する・拡大元画像が未設定なら表示しない）は<br/>
-    /// コアの <c>AreaSelectorState.IsLoupeVisible</c> が単一所有する。
+    /// コアの <see cref="AreaSelectorCore.IsLoupeVisible"/> が単一所有する。
     /// </remarks>
     private void UpdateLoupePosition(EsPoint sourcePos)
     {
@@ -459,18 +458,17 @@ public sealed class AreaSelectorControl : Panel
 
     /// <summary>ルーペの表示可否をモード・設定・拡大元画像・中心から更新する。</summary>
     /// <remarks>
-    /// 表示可否の判断はコアの <c>AreaSelectorState.IsLoupeVisible</c> が、
-    /// カーソル位置の座標ラベルの可否は <c>AreaSelectorState.ShouldShowCursorCoordLabel</c> が単一所有する。
+    /// 表示可否の判断はコアの <see cref="AreaSelectorCore.IsLoupeVisible"/> が、
+    /// カーソル位置の座標ラベルの可否は <see cref="AreaSelectorCore.ShouldShowCursorCoordLabel"/> が単一所有する。
     /// </remarks>
     private void UpdateLoupeVisibility()
     {
-        var state = AreaSelectorState.Resolve(_mode, _options);
-        var isVisible = state.IsLoupeVisible(
-            _loupe.Source is not null, _loupe.CenterPoint is not null);
+        var isVisible = AreaSelectorCore.IsLoupeVisible(
+            _options, _mode, _loupe.Source is not null, _loupe.CenterPoint is not null);
         _loupe.IsVisible = isVisible;
 
         // ルーペは中心座標を自分の左上へ出すため、カーソル横の座標ラベルを出すと同じ座標が 2 か所で重なる
-        var showCoordLabel = AreaSelectorState.ShouldShowCursorCoordLabel(
+        var showCoordLabel = AreaSelectorCore.ShouldShowCursorCoordLabel(
             _hostAppearance.ShowCoordLabel, isVisible);
         if (_marquee.Appearance.ShowCoordLabel != showCoordLabel)
         {
@@ -719,7 +717,7 @@ public sealed class AreaSelectorControl : Panel
     private void OnLoupeRendered(object? sender, LoupeRenderedEventArgs e)
     {
         // 破線を描くかどうかはモードと選択矩形の有無（コアが単一所有する判断）と、切り出し領域の左上の有無で決まる
-        if (AreaSelectorState.Resolve(_mode, _options).ShouldDrawSelectionOverlay(_marquee.HasSelection)
+        if (AreaSelectorCore.ShouldDrawSelectionOverlay(_options, _mode, _marquee.HasSelection)
             && e.Content.CaptureTopLeft is { } topLeft)
         {
             AreaSelectorOutlineContextRenderer.DrawSelectionRect(

@@ -1,5 +1,6 @@
 using EsUtil.Feature.Marquee;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Feature.AreaSelector.Core.Internal;
 
 namespace EsUtil.Feature.AreaSelector;
 
@@ -20,6 +21,56 @@ public static class AreaSelectorCore
         AreaSelectorMode mode,
         MarqueeAppearance marqueeAppearance)
         => AreaSelectorChildValues.Resolve(options, mode, marqueeAppearance);
+
+    /// <summary>選択矩形を使うモードかどうかを判定する。</summary>
+    /// <param name="options">設定の単一値。</param>
+    /// <param name="mode">動作モード。</param>
+    /// <returns>選択矩形を使うモードの場合は true。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> が null の場合。</exception>
+    public static bool ShouldUseSelection(AreaSelectorOptions options, AreaSelectorMode mode)
+        => AreaSelectorState.Resolve(mode, options).UsesSelection;
+
+    /// <summary>プログラムから選択矩形を設定できるか判定する。</summary>
+    /// <param name="options">設定の単一値。</param>
+    /// <param name="mode">動作モード。</param>
+    /// <param name="rect">設定する選択矩形（対象座標）。</param>
+    /// <returns>モードと矩形の寸法が成立する場合は true。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> が null の場合。</exception>
+    public static bool CanSetSelection(AreaSelectorOptions options, AreaSelectorMode mode, EsRect rect)
+        => ShouldUseSelection(options, mode) && AreaSelectorUsability.IsUsable(rect.Width, rect.Height);
+
+    /// <summary>ルーペ画像上に選択矩形の破線を描くか判定する。</summary>
+    /// <param name="options">設定の単一値。</param>
+    /// <param name="mode">動作モード。</param>
+    /// <param name="hasSelection">選択矩形があるかどうか。</param>
+    /// <returns>モードと選択の有無が成立する場合は true。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> が null の場合。</exception>
+    public static bool ShouldDrawSelectionOverlay(
+        AreaSelectorOptions options,
+        AreaSelectorMode mode,
+        bool hasSelection)
+        => AreaSelectorState.Resolve(mode, options).ShouldDrawSelectionOverlay(hasSelection);
+
+    /// <summary>ルーペを表示するか判定する。</summary>
+    /// <param name="options">設定の単一値。</param>
+    /// <param name="mode">動作モード。</param>
+    /// <param name="hasSource">拡大元画像が設定されているかどうか。</param>
+    /// <param name="hasCenter">ルーペの中心が設定されているかどうか。</param>
+    /// <returns>表示する場合は true。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> が null の場合。</exception>
+    public static bool IsLoupeVisible(
+        AreaSelectorOptions options,
+        AreaSelectorMode mode,
+        bool hasSource,
+        bool hasCenter)
+        => AreaSelectorState.Resolve(mode, options).IsLoupeVisible(hasSource, hasCenter);
+
+    /// <summary>カーソル位置の座標ラベルを表示するか判定する。</summary>
+    /// <param name="showLabel">ホストが表示を要求しているかどうか。</param>
+    /// <param name="isLoupeVisible">ルーペを表示しているかどうか。</param>
+    /// <returns>表示する場合は true。</returns>
+    public static bool ShouldShowCursorCoordLabel(bool showLabel, bool isLoupeVisible)
+        => AreaSelectorState.ShouldShowCursorCoordLabel(showLabel, isLoupeVisible);
 
     /// <summary>付加情報ラベルの配置指示を解決する。</summary>
     /// <param name="plan">選択矩形コントロールの描画計画。</param>

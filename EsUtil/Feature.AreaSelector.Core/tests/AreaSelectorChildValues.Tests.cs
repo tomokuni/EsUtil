@@ -1,5 +1,6 @@
 using EsUtil.Feature.Loupe;
 using EsUtil.Feature.Marquee;
+using EsUtil.Platform.Core.Geometry;
 using Xunit;
 
 namespace EsUtil.Feature.AreaSelector.Tests;
@@ -98,5 +99,63 @@ public class AreaSelectorChildValuesTests
 
         Assert.Equal(a, b);
         Assert.NotEqual(a, AreaSelectorCore.ResolveChildValues(CreateOptions(), AreaSelectorMode.Highlight, CreateAppearance()));
+    }
+
+    /// <summary>モードから選択矩形・破線・ルーペの表示可否を判定する。</summary>
+    [Theory]
+    [InlineData(AreaSelectorMode.Select, true)]
+    [InlineData(AreaSelectorMode.Highlight, false)]
+    [InlineData((AreaSelectorMode)999, false)]
+    internal void 公表判定_モードから表示可否を解決する(AreaSelectorMode mode, bool expected)
+    {
+        var options = CreateOptions();
+
+        Assert.Equal(expected, AreaSelectorCore.ShouldUseSelection(options, mode));
+        Assert.Equal(expected, AreaSelectorCore.ShouldDrawSelectionOverlay(options, mode, hasSelection: true));
+    }
+
+    /// <summary>モードと矩形の成立可否からプログラム設定の可否を判定する。</summary>
+    [Theory]
+    [InlineData(AreaSelectorMode.Select, 10.0, 20.0, true)]
+    [InlineData(AreaSelectorMode.Select, 0.0, 20.0, false)]
+    [InlineData(AreaSelectorMode.Highlight, 10.0, 20.0, false)]
+    internal void 公表判定_矩形の設定可否を解決する(
+        AreaSelectorMode mode,
+        double width,
+        double height,
+        bool expected)
+        => Assert.Equal(
+            expected,
+            AreaSelectorCore.CanSetSelection(
+                CreateOptions(),
+                mode,
+                new EsRect(0, 0, width, height)));
+
+    /// <summary>ルーペと座標ラベルの表示可否を判定する。</summary>
+    [Theory]
+    [InlineData(true, true, true, true)]
+    [InlineData(true, false, true, false)]
+    [InlineData(false, true, true, false)]
+    [InlineData(true, true, false, false)]
+    internal void 公表判定_ルーペと座標ラベルの表示可否を解決する(
+        bool showLoupe,
+        bool hasSource,
+        bool hasCenter,
+        bool loupeExpected)
+    {
+        var options = CreateOptions() with { ShowLoupe = showLoupe };
+        var isLoupeVisible = AreaSelectorCore.IsLoupeVisible(
+            options,
+            AreaSelectorMode.Select,
+            hasSource,
+            hasCenter);
+
+        Assert.Equal(loupeExpected, isLoupeVisible);
+        Assert.False(AreaSelectorCore.ShouldShowCursorCoordLabel(
+            showLabel: true,
+            isLoupeVisible: true));
+        Assert.True(AreaSelectorCore.ShouldShowCursorCoordLabel(
+            showLabel: true,
+            isLoupeVisible: false));
     }
 }

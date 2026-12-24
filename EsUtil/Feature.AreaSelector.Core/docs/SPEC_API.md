@@ -34,6 +34,11 @@
 | メンバー | 内容 |
 | --- | --- |
 | `ResolveChildValues(...)` | モードと外観から内包コントロールへ適用する値を解決します。 |
+| `ShouldUseSelection(AreaSelectorOptions, AreaSelectorMode)` | 選択矩形を使うモードか判定します。 |
+| `CanSetSelection(AreaSelectorOptions, AreaSelectorMode, EsRect)` | モードと矩形の成立可否からプログラム設定の可否を判定します。 |
+| `ShouldDrawSelectionOverlay(AreaSelectorOptions, AreaSelectorMode, bool)` | 選択矩形の破線を描くか判定します。 |
+| `IsLoupeVisible(AreaSelectorOptions, AreaSelectorMode, bool, bool)` | ルーペを表示するか判定します。 |
+| `ShouldShowCursorCoordLabel(bool, bool)` | カーソル位置の座標ラベルを表示するか判定します。 |
 | `ResolveLabelPlacements(...)` | 操作ラベルと情報ラベルの配置指示を解決します。 |
 | `ResolveHostLabel(...)` | 付加情報ラベル 1 行の配置指示を解決します。 |
 
@@ -118,9 +123,10 @@ using EsUtil.Platform.Core.Geometry;
 
 var options = AreaSelectorOptions.Default with { LoupeOffset = 32.0 };
 var values = AreaSelectorChildValues.Resolve(options, AreaSelectorMode.Select, MarqueeAppearance.Default);
-
-var dashes = AreaSelectorOutlineRasterizer.EnumerateVisibleDashes(
-    new EsRect(10, 10, 20, 20), new EsPoint(0, 0), 4.0, 200);
+var shouldUseSelection = AreaSelectorCore.ShouldUseSelection(
+    options, AreaSelectorMode.Select);
+var canSetSelection = AreaSelectorCore.CanSetSelection(
+    options, AreaSelectorMode.Select, new EsRect(10, 10, 20, 20));
 ```
 
 ## 4. 制限事項

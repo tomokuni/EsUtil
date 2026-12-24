@@ -8,7 +8,6 @@ using Avalonia.Media.Imaging;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Feature.ZoomView.Core.Internal;
 using EsUtil.Ui.AvaloniaUI.Interop;
 using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 
@@ -370,26 +369,11 @@ internal sealed class ZoomableView : Panel
         }
 
         var scale = _session.Scale;
-        var offset = _session.Offset;
-        _translateTransform.X = -offset.X;
-        _translateTransform.Y = -offset.Y;
+        var origin = _session.ImageOrigin;
+        _translateTransform.X = scale > 0 ? origin.X / scale : 0;
+        _translateTransform.Y = scale > 0 ? origin.Y / scale : 0;
         _scaleTransform.ScaleX = scale;
         _scaleTransform.ScaleY = scale;
-
-        if (!_session.IsCenterAlign)
-        {
-            return;
-        }
-
-        var bounds = Bounds;
-        var display = _session.DisplaySize;
-        if (scale > 0)
-        {
-            // 中央寄せ補正はビューポート座標の値（コアの ZoomMath.MaxCentered が単一所有）。
-            // pre-scale の translate へはスケールで除して渡す（画像がビューポートより大きい軸は 0 になる）。
-            _translateTransform.X += ZoomMath.MaxCentered(display.Width, bounds.Width, centerAlign: true) / scale;
-            _translateTransform.Y += ZoomMath.MaxCentered(display.Height, bounds.Height, centerAlign: true) / scale;
-        }
     }
 
     /// <summary>スクロールバーの表示状態・範囲・値をセッションの値へ同期する。</summary>

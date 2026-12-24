@@ -28,8 +28,8 @@ namespace EsUtil.Ui.WinUI3.AreaSelector;
 /// <br/>
 /// <b>UI 層の責務（本クラス）</b>: 設定（<see cref="Options"/>）とモード（<see cref="Mode"/>）を内包コントロールへ分配し、<br/>
 /// 入力の受付（内包コントロールが担う）・効果の適用・通知の転送・描画先の選択のみを行う。<br/>
-/// モードごとの可否（選択矩形・ルーペ・全面暗転・破線）はコアの <c>AreaSelectorState</c> が、<br/>
-/// 選択矩形の可否はコアの <c>AreaSelectorUsability</c> が単一所有する（UI 層は判断を持たず、コアの結果を割り当てるだけになる）。<br/>
+/// モードごとの可否（選択矩形・ルーペ・全面暗転・破線）はコアの <see cref="AreaSelectorCore"/> が単一所有する。<br/>
+/// UI 層は判断を持たず、コアの公開判定の結果を割り当てるだけになる。<br/>
 /// <br/>
 /// <b>選択状態の単一のソース</b>: 選択矩形はドラッグ選択コントロールのセッションが単一所有する。 本クラスは選択状態を複製せず、<br/>
 /// 読み取り（<see cref="HasSelection"/> / <see cref="SelectionSourceRect"/>）と設定（<see cref="SetSelection"/> / <see cref="ClearSelection"/>）を委譲するだけとする。<br/>
@@ -159,7 +159,7 @@ public sealed partial class AreaSelectorControl : Panel
 
             _mode = value;
             ApplyOptions();
-            if (!AreaSelectorState.Resolve(_mode, _options).UsesSelection)
+            if (!AreaSelectorCore.ShouldUseSelection(_options, _mode))
             {
                 ClearSelection();
             }
@@ -406,15 +406,14 @@ public sealed partial class AreaSelectorControl : Panel
     /// <param name="rect">選択矩形（対象座標）。</param>
     /// <remarks>
     /// ドラッグ選択コントロールへ委譲する（状態の更新と通知はセッションが担う）。<br/>
-    /// 選択として成立するかどうかの判定はコアの <c>AreaSelectorUsability</c> が単一所有する。<br/>
+    /// 選択として成立するかどうかの判定はコアの <see cref="AreaSelectorCore.CanSetSelection"/> が単一所有する。<br/>
     /// 破線（ルーペ画像上の選択枠）は選択変更の通知を受けてルーペが再描画する。<br/>
     /// Highlight モードでは選択を設定せず、現在の選択状態をクリアする。
     /// </remarks>
     public void SetSelection(EsRect rect)
     {
-        var state = AreaSelectorState.Resolve(_mode, _options);
         // 選択を使うモードかつ成立するサイズだけ設定する（判断はコアが単一所有する）
-        if (state.UsesSelection && AreaSelectorUsability.IsUsable(rect.Width, rect.Height))
+        if (AreaSelectorCore.CanSetSelection(_options, _mode, rect))
         {
             _marquee.SetSelection(rect);
         }
@@ -589,20 +588,19 @@ public sealed partial class AreaSelectorControl : Panel
 
     /// <summary>ルーペの表示可否をモード・設定・拡大元画像・中心から更新する。</summary>
     /// <remarks>
-    /// 表示可否の判断はコアの <c>AreaSelectorState.IsLoupeVisible</c> が、
-    /// カーソル位置の座標ラベルの可否は <c>AreaSelectorState.ShouldShowCursorCoordLabel</c> が単一所有する。
+    /// 表示可否の判断はコアの <see cref="AreaSelectorCore.IsLoupeVisible"/> が、
+    /// カーソル位置の座標ラベルの可否は <see cref="AreaSelectorCore.ShouldShowCursorCoordLabel"/> が単一所有する。
     /// </remarks>
     private void UpdateLoupeVisibility()
     {
-        var state = AreaSelectorState.Resolve(_mode, _options);
-        var isVisible = state.IsLoupeVisible(
-            _loupe.Source is not null, _loupe.CenterPoint is not null);
+        var isVisible = AreaSelectorCore.IsLoupeVisible(
+            _options, _mode, _loupe.Source is not null, _loupe.CenterPoint is not null);
 
         // WinUI 3 の要素は可視性を列挙型（Visibility）で表すため、コアの判断（真偽）を写す
         _loupe.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
 
         // ルーペは中心座標を自分の左上へ出すため、カーソル横の座標ラベルを出すと同じ座標が 2 か所で重なる
-        var showCoordLabel = AreaSelectorState.ShouldShowCursorCoordLabel(
+        var showCoordLabel = AreaSelectorCore.ShouldShowCursorCoordLabel(
             _hostAppearance.ShowCoordLabel, isVisible);
         if (_marquee.Appearance.ShowCoordLabel != showCoordLabel)
         {
@@ -622,7 +620,7 @@ public sealed partial class AreaSelectorControl : Panel
     /// <param name="sourcePos">ルーペ中心（対象座標）。</param>
     /// <remarks>
     /// <see cref="SetLoupePosition"/> とルーペ位置の通知で共用する（重複排除）。<br/>
-    /// 表示可否の判断はコアの <c>AreaSelectorState.IsLoupeVisible</c> が単一所有する。
+    /// 表示可否の判断はコアの <see cref="AreaSelectorCore.IsLoupeVisible"/> が単一所有する。
     /// </remarks>
     private void UpdateLoupePosition(EsPoint sourcePos)
     {
@@ -776,7 +774,7 @@ public sealed partial class AreaSelectorControl : Panel
         }
 
         // 破線を描くかどうかはモードと選択矩形の有無（コアが単一所有する判断）で決まる
-        if (!AreaSelectorState.Resolve(_mode, _options).ShouldDrawSelectionOverlay(_marquee.HasSelection))
+        if (!AreaSelectorCore.ShouldDrawSelectionOverlay(_options, _mode, _marquee.HasSelection))
         {
             return;
         }
