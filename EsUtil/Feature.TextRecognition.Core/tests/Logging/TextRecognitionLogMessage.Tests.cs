@@ -1,4 +1,4 @@
-using EsUtil.Feature.TextRecognition.Core.Logging;
+using EsUtil.Feature.TextRecognition.Logging;
 using Microsoft.Extensions.Logging;
 using Xunit;
 

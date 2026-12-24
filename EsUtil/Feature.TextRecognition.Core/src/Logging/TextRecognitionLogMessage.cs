@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using EsUtil.Platform.Core.Common;
 using EsUtil.Platform.Core.Logging;
 
-namespace EsUtil.Feature.TextRecognition.Core.Logging;
+namespace EsUtil.Feature.TextRecognition.Logging;
 
 /// <summary>文字認識のログ定義（LoggerMessage ソース生成・拡張メソッド）。</summary>
 /// <remarks>

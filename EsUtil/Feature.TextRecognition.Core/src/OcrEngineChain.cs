@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using EsUtil.Feature.TextRecognition.Core.Logging;
+using EsUtil.Feature.TextRecognition.Logging;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;

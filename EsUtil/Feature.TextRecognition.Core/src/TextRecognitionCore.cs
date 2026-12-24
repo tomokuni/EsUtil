@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using EsUtil.Feature.TextRecognition.Core.Formatting;
 using EsUtil.Feature.TextRecognition.Core.Imaging;
 using EsUtil.Feature.TextRecognition.Core.Language;
-using EsUtil.Feature.TextRecognition.Core.Logging;
+using EsUtil.Feature.TextRecognition.Logging;
 using EsUtil.Feature.TextRecognition.Core.Text;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;

@@ -1804,6 +1804,49 @@ foreach ($feature in @(Get-ChildItem -LiteralPath $featureRoot -Directory -Filte
     if ($presenterFeatures -contains $feature.Name -and -not (Test-Path -LiteralPath (Join-Path $srcRoot 'Presenter'))) {
         $featureLayerIssues.Add(("{0} に src/Presenter がありません" -f $feature.Name))
     }
+
+    $featureName = $feature.Name -replace '\.Core$', '' -replace '^Feature\.', ''
+    $namespacePrefix = "EsUtil.Feature.$featureName"
+
+    foreach ($layer in @('Core', 'Presenter', 'Logging')) {
+        $layerRoot = Join-Path $srcRoot $layer
+        if (-not (Test-Path -LiteralPath $layerRoot)) { continue }
+
+        $expectedNamespace = switch ($layer) {
+            'Core' { "$namespacePrefix.Core" }
+            'Presenter' { "$namespacePrefix.Presenter" }
+            'Logging' { "$namespacePrefix.Logging" }
+        }
+
+        foreach ($file in @(Get-ChildItem -LiteralPath $layerRoot -Recurse -File -Filter '*.cs')) {
+            $text = [IO.File]::ReadAllText($file.FullName, $enc)
+            $namespaceMatch = [regex]::Match($text, '(?m)^namespace\s+([A-Za-z0-9_.]+)')
+            if (-not $namespaceMatch.Success) { continue }
+            $namespaceName = $namespaceMatch.Groups[1].Value
+            if ($namespaceName -ne $expectedNamespace -and -not $namespaceName.StartsWith("$expectedNamespace.", [StringComparison]::Ordinal)) {
+                $relative = $file.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+                $featureLayerIssues.Add(("${relative}: src/$layer の名前空間が '${namespaceName}'。 '${expectedNamespace}' 系へ揃える"))
+            }
+
+            if ($layer -ne 'Logging' -and [regex]::IsMatch($text, '(?m)^public\s+(?:(?:sealed|static|abstract|partial|readonly|unsafe)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+')) {
+                $relative = $file.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+                $featureLayerIssues.Add(("${relative}: src/$layer に public 型がある"))
+            }
+        }
+    }
+
+    foreach ($file in @(Get-ChildItem -LiteralPath $srcRoot -File -Filter '*.cs')) {
+        $text = [IO.File]::ReadAllText($file.FullName, $enc)
+        $namespaceMatch = [regex]::Match($text, '(?m)^namespace\s+([A-Za-z0-9_.]+)')
+        if ($namespaceMatch.Success -and $namespaceMatch.Groups[1].Value -ne $namespacePrefix) {
+            $relative = $file.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+            $featureLayerIssues.Add(("${relative}: 公開面の名前空間が '${namespaceMatch.Groups[1].Value}'。 '${namespacePrefix}'へ揃える"))
+        }
+        if ([regex]::IsMatch($text, '(?m)^internal\s+(?:(?:sealed|static|abstract|partial|readonly|unsafe)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+')) {
+            $relative = $file.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+            $featureLayerIssues.Add(("${relative}: 公開面に internal 型がある"))
+        }
+    }
 }
 Add-Result 'Featureの層フォルダ' ($featureLayerIssues.Count -eq 0) "不足 $($featureLayerIssues.Count) 件"
 $featureLayerIssues | Select-Object -First 10 | ForEach-Object { "      $_" }

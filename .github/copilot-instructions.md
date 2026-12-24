@@ -63,7 +63,7 @@
 | 共通基盤（Windows 専用） | `EsUtil.Platform.Core.Windows` |
 | ルーペ（コア + 提示層 / UI） | `EsUtil.Feature.Loupe.Core`（1 プロジェクト。 公開面は `src/` 直下、層の内部は `src/Core` / `src/Presenter`）/ `EsUtil.Ui.<UI>.Loupe` |
 | マーキー（コア + 提示層 / UI） | `EsUtil.Feature.Marquee.Core`（1 プロジェクト。 公開面は `src/` 直下、層の内部は `src/Core` / `src/Presenter`）/ `EsUtil.Ui.<UI>.Marquee` |
-| サムネイル一覧（コア + 提示層 / UI） | `EsUtil.Feature.Thumbnail.Core`（1 プロジェクト。 公開面は `src/` 直下。 層の内部フォルダは持たず、コアと提示層の型を同じ `src/` に置く）/ `EsUtil.Ui.<UI>.Thumbnail` |
+| サムネイル一覧（コア + 提示層 / UI） | `EsUtil.Feature.Thumbnail.Core`（1 プロジェクト。 公開面は `src/` 直下、層の内部は `src/Core` / `src/Presenter`）/ `EsUtil.Ui.<UI>.Thumbnail` |
 | ズームビュー（コア / UI） | `EsUtil.Feature.ZoomView.Core`（1 プロジェクト。 公開面は `src/` 直下。 状態管理・遷移計算・外観）/ `EsUtil.Ui.<UI>.ZoomView` |
 | 領域選択の複合コントロール（ドラッグ選択 + ハイライト表示。 コア / UI） | `EsUtil.Feature.AreaSelector.Core`（1 プロジェクト。 公開面は `src/` 直下。 設定・状態・破線の幾何・付加情報ラベルの配置）/ `EsUtil.Ui.<UI>.AreaSelector` |
 | 画像表示と領域選択の複合コントロール（ズームビュー + 領域選択の薄い複合。 コア / UI） | `EsUtil.Feature.CropView.Core`（1 プロジェクト。 公開面は `src/` 直下。 設定・状態・内包する領域選択コントロールへの値の解決）/ `EsUtil.Ui.<UI>.CropView` |
