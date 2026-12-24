@@ -3,16 +3,12 @@ namespace EsUtil.Feature.ColumnPacking.Core.Internal;
 
 internal partial class ColumnPacker
 {
-    /// <summary><b>スタックアロケーションの閾値（この要素以下は stackalloc を使用）</b></summary>
     internal const int StackAllocThreshold = 32;
 
-    /// <summary><b>フィールド変数：各アイテムの (幅, 高さ) タプル配列</b></summary>
     internal readonly Size[] _items;
 
-    /// <summary><b>フィールド変数：行間スペースと列間スペース</b></summary>
     internal readonly Space _space;
 
-    /// <summary><b>フィールド変数：使用可能な列数の上限</b></summary>
     internal readonly int _columnLimit;
 
     /// <summary>全アイテムの最大幅を取得します。</summary>
@@ -37,10 +33,8 @@ internal partial class ColumnPacker
         }
     } = double.NaN;
 
-    /// <summary><b>フィールド変数：最後の Solve() 実行時の 最大列高さ と 最小幅 と 実行時の各列のアイテム範囲</b></summary>
     internal StrategyResult _lastSolveResult = StrategyResult.Empty;
 
-    /// <summary><b>フィールド変数：列メトリクスのキャッシュ（複数アルゴリズム実行間で共用）</b></summary>
     internal readonly ColumnMetricsCache _metricsCache;
 
     /// <summary>直近に取得した項目の座標配列の元の結果。</summary>
@@ -56,7 +50,7 @@ internal partial class ColumnPacker
     private IReadOnlyList<(double X, double Y, double Width, double Height)>? _cachedItemLayouts;
 
 
-    /// <summary><b>コンストラクタ：パラメータを受け取ってフィールド変数に格納します</b></summary>
+    /// <summary>アイテムと配置設定からレイアウト計算を初期化します。</summary>
     /// <param name="items">各アイテムの (幅, 高さ) リスト（必須、非空、順序維持）</param>
     /// <param name="space">行間スペース (Row) と列間スペース (Column)（非負）</param>
     /// <param name="columnLimit">使用可能な列数の上限（デフォルト: 10、正の値）</param>
@@ -73,8 +67,6 @@ internal partial class ColumnPacker
         _space = new Space(space.Row, space.Column);
         _columnLimit = columnLimit;
 
-        // キャッシュの初期容量は入力の規模に合わせる（既定値のままでは大規模な入力で再配置が起き、
-        // 小規模な入力では不要な領域を確保する）
         _metricsCache = new ColumnMetricsCache(_items, _space, Math.Max(16, Math.Min(_items.Length * columnLimit, 4096)));
     }
 
@@ -95,25 +87,19 @@ internal partial class ColumnPacker
         // 結果を初期化する
         _lastSolveResult = StrategyResult.Empty;
 
-        // 【ステップ 1】パラメータ検証
         Helper.ValidateParameter(widthLimit);
 
-        // 【ステップ 2】最大アイテム幅チェック（フォールバック判定）
         // 最大アイテム幅が widthLimit を超える場合、複数列分割は不可能
         if (ExceedsWidthLimit(widthLimit))
             return SolveSingleColumnLayout();
 
-        // 【ステップ 3】空リスト判定
         if (_items.Length == 0)
             return (0.0, 0.0);
 
-        // 【ステップ 4】レイアウト計算（メイン処理）
         var result = SolveCore(widthLimit);
 
-        // 【ステップ 5】出力値の検証
         Helper.VerifyLayoutResult(result, widthLimit, _metricsCache, _items.Length);
 
-        // 【ステップ 6】結果を返却
         _lastSolveResult = result;
         return (_lastSolveResult.UsedWidth, _lastSolveResult.MinHeight);
     }

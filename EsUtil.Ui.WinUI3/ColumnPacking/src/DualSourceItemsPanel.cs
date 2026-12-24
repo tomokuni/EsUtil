@@ -6,48 +6,12 @@ using EsUtil.Ui.WinUI3.ColumnPacking.Internal;
 namespace EsUtil.Ui.WinUI3.ColumnPacking;
 
 /// <summary><b>ItemsSource と直接子要素の両方を管理するパネルベースクラス</b></summary>
-/// <remarks>
-/// Panel から継承し、ItemsSource と XAML で直接追加された子要素の両方を同時に扱う機能を提供するベースクラスです。<br/>
-/// ItemsControl の ItemsPanel として 100% 置き換え可能な互換性を提供します。<br/>
-/// <br/>
-/// 【特徴】<br/>
-/// • DualSourceItemsManager を内包し、状態を一元管理<br/>
-/// • ItemTemplate による要素生成をサポート<br/>
-/// • IsItemsSourceFirst プロパティで配置順序を制御<br/>
-/// • DependencyProperty でバインディング対応<br/>
-/// • パネル初期化時に自動的にレイアウト計算をトリガー<br/>
-/// • デバッグ・モニタリング用の補助プロパティを提供<br/>
-/// • 派生クラスは MeasureOverride/ArrangeOverride に専念可能<br/>
-/// • 派生クラスが プロパティ変更イベントをオーバーライド可能<br/>
-/// <br/>
-/// 【設計原則】<br/>
-/// • DualSourceItemsManager が唯一の真実の源（Single Source of Truth）<br/>
-/// • DualSourceItemsPanel は UI プロパティのプロキシに徹する<br/>
-/// • 同期ポイントは DependencyProperty コールバックのみ<br/>
-/// • フォーカス管理と KeyboardNavigation は WinUI3 に委譲<br/>
-/// <br/>
-/// 【フォーカス管理】<br/>
-/// • WinUI3 のネイティブなフォーカス管理に完全委譲<br/>
-/// • 標準的な Panel と同等の動作<br/>
-/// <br/>
-/// 【拡張ポイント】<br/>
-/// 派生クラスは以下の仮想メソッドをオーバーライドして、DependencyProperty 変更イベントを受け取ります：<br/>
-/// • OnItemsSourceChangedInternal() - ItemsSource 変更時<br/>
-/// • OnItemTemplateChangedInternal() - ItemTemplate 変更時<br/>
-/// • OnIsItemsSourceFirstChangedInternal() - IsItemsSourceFirst 変更時<br/>
-/// • OnDependencyPropertyChangedInternal(DependencyPropertyChangedEventArgs) - 全プロパティ変更<br/>
-/// </remarks>
 public abstract class DualSourceItemsPanel : Panel
 {
     /// <summary>ItemsSource と直接の子を管理する（派生クラスから使う）。</summary>
     private readonly DualSourceItemsManager _itemsManager = new();
 
     /// <summary><see cref="SetItems"/> で渡された項目（null は未設定）。</summary>
-    /// <remarks>
-    /// <b>依存関係プロパティを使わない経路</b>である: WinUI 3 の <c>DependencyProperty</c> は値を WinRT へ渡すため、<br/>
-    /// Native AOT では managed コレクションを保持できず <c>E_INVALIDARG</c> で落ちる（<c>ビルド設定規約</c> §6.1）。<br/>
-    /// 本フィールドは managed のまま保持するため、AOT でも安全にデータ駆動の子を並べられる。
-    /// </remarks>
     private IReadOnlyList<object?>? _items;
 
     /// <summary>データから作る子の元になる項目を設定する（Native AOT でも使える入口）。</summary>
@@ -129,8 +93,6 @@ public abstract class DualSourceItemsPanel : Panel
     /// <summary><b>IsItemsSourceFirst プロパティ</b></summary>
     /// <remarks>
     /// ItemsSource を先に配置するか、直接子要素を先に配置するかを取得または設定します。<br/>
-    /// デフォルト: true (ItemsSource を先に配置)<br/>
-    /// <br/>
     /// 【注意】<br/>
     /// このプロパティは DependencyProperty です（値を保持するのは依存関係プロパティであり、
     /// <see cref="DualSourceItemsManager"/> へは変更通知で伝搬します）。

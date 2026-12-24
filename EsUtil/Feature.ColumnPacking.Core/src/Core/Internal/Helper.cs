@@ -1,6 +1,6 @@
 namespace EsUtil.Feature.ColumnPacking.Core.Internal;
 
-/// <summary><b>ヘルパーメソッドを提供するユーティリティクラス</b></summary>
+/// <summary>配置計算で共通に使う検証と計測の補助を提供します。</summary>
 internal static class Helper
 {
 

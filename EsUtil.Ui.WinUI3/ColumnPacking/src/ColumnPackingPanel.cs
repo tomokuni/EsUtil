@@ -9,21 +9,6 @@ using EsUtil.Feature.ColumnPacking;
 namespace EsUtil.Ui.WinUI3.ColumnPacking;
 
 /// <summary><b>垂直方向にアイテムを複数列配置し、高さを自動計算するカスタムパネル</b></summary>
-/// <remarks>
-/// Panel から継承し、ItemsSource と XAML で直接追加された子要素の両方を同時に扱う機能を提供するベースクラスです。<br/>
-/// ItemsControl の ItemsPanel として 100% 置き換え可能な互換性を提供します。<br/>
-/// <br/>
-/// 【特徴】<br/>
-/// • DualSourceItemsPanel から継承（ItemsControl の ItemsPanel として使用可能）<br/>
-/// • ColumnPacker.Solve() の結果を直接反映<br/>
-/// • 行間・列間スペースを制御可能な DependencyProperty<br/>
-/// • 3 種類のアルゴリズム（DynamicProgramming/BinarySearch/Greedy）をサポート<br/>
-/// <br/>
-/// 【計算フロー】<br/>
-/// 1. MeasureOverride：各子要素を測定し、最適レイアウトを計算<br/>
-/// 2. ArrangeOverride：計算結果に基づいて各子要素を配置<br/>
-/// <br/>
-/// </remarks>
 public partial class ColumnPackingPanel : DualSourceItemsPanel
 {
     /// <summary><b>子要素の作業領域</b>（計測・配置のたびに詰め直す）。</summary>
@@ -33,9 +18,6 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     private readonly ColumnPackingCore _layoutSession = new();
 
     /// <summary><b>最後に計算したレイアウト結果</b></summary>
-    /// <remarks>
-    /// デバッグやモニタリング用に保持<br/>
-    /// </remarks>
     private EsUtil.Feature.ColumnPacking.Core.Internal.ColumnPacker? Layout
     {
         get => _layoutSession.Layout;
@@ -44,9 +26,6 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
 
 
     /// <summary><b>行間スペースを指定する DependencyProperty</b></summary>
-    /// <remarks>
-    /// デフォルト: 8.0 DIP<br/>
-    /// </remarks>
     public static readonly DependencyProperty RowSpaceProperty = DependencyProperty.Register(
         nameof(RowSpace),
         typeof(double),
@@ -54,9 +33,6 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
         new PropertyMetadata(8.0, OnLayoutPropertyChanged));
 
     /// <summary><b>列間スペースを指定する DependencyProperty</b></summary>
-    /// <remarks>
-    /// デフォルト: 8.0 DIP<br/>
-    /// </remarks>
     public static readonly DependencyProperty ColumnSpaceProperty = DependencyProperty.Register(
         nameof(ColumnSpace),
         typeof(double),
@@ -64,9 +40,6 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
         new PropertyMetadata(8.0, OnLayoutPropertyChanged));
 
     /// <summary><b>最大列数を指定する DependencyProperty</b></summary>
-    /// <remarks>
-    /// デフォルト: 10<br/>
-    /// </remarks>
     public static readonly DependencyProperty ColumnLimitProperty = DependencyProperty.Register(
         nameof(ColumnLimit),
         typeof(int),
@@ -74,9 +47,6 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
         new PropertyMetadata(10, OnLayoutPropertyChanged));
 
     /// <summary><b>使用するアルゴリズムを指定する DependencyProperty</b></summary>
-    /// <remarks>
-    /// デフォルト: BinarySearch<br/>
-    /// </remarks>
     public static readonly DependencyProperty AlgorithmProperty = DependencyProperty.Register(
         nameof(Algorithm),
         typeof(ColumnPackingAlgorithm),
@@ -84,9 +54,6 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
         new PropertyMetadata(ColumnPackingAlgorithm.BinarySearch, OnLayoutPropertyChanged));
 
     /// <summary><b>行間スペース（DIP）</b></summary>
-    /// <remarks>
-    /// デフォルト: 8.0 DIP<br/>
-    /// </remarks>
     public double RowSpace
     {
         get => (double)GetValue(RowSpaceProperty);
@@ -94,9 +61,6 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     }
 
     /// <summary><b>列間スペース（DIP）</b></summary>
-    /// <remarks>
-    /// デフォルト: 8.0 DIP<br/>
-    /// </remarks>
     public double ColumnSpace
     {
         get => (double)GetValue(ColumnSpaceProperty);
@@ -104,9 +68,6 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     }
 
     /// <summary><b>最大列数</b></summary>
-    /// <remarks>
-    /// デフォルト: 10<br/>
-    /// </remarks>
     public int ColumnLimit
     {
         get => (int)GetValue(ColumnLimitProperty);
@@ -114,9 +75,6 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     }
 
     /// <summary><b>使用するアルゴリズム</b></summary>
-    /// <remarks>
-    /// デフォルト: BinarySearch<br/>
-    /// </remarks>
     public ColumnPackingAlgorithm Algorithm
     {
         get => (ColumnPackingAlgorithm)GetValue(AlgorithmProperty);

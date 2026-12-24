@@ -1,13 +1,11 @@
 namespace EsUtil.Feature.ColumnPacking.Core.Internal;
 
-/// <summary><b>垂直マルチカラムレイアウト最適化クラス</b></summary>
+/// <summary>垂直方向の複数列レイアウトを計算する。</summary>
 internal partial class ColumnPacker
 {
-
-    /// <summary><b>フィールド変数：Strategy Factory（遅延初期化）</b></summary>
     internal LayoutStrategyFactory? _strategyFactory;
 
-    /// <summary><b>Strategy Factory を遅延初期化して返却します</b></summary>
+    /// <summary>Strategy Factory を取得します。</summary>
     internal LayoutStrategyFactory StrategyFactory =>
         _strategyFactory ??= new LayoutStrategyFactory(
             _items, _space, _columnLimit, _metricsCache);
@@ -23,14 +21,14 @@ internal partial class ColumnPacker
     }
 
 
-    /// <summary><b>BinarySearch 用のオプションを取得または設定します</b></summary>
+    /// <summary>BinarySearch 用のオプションを取得または設定します。</summary>
     public BinarySearchOptions CurrentBinarySearchOptions
     {
         get => StrategyFactory.CurrentBinarySearchOptions;
         set => StrategyFactory.CurrentBinarySearchOptions = value;
     }
 
-    /// <summary><b>使用するレイアウト計算アルゴリズムを取得または設定します</b></summary>
+    /// <summary>使用するレイアウト計算アルゴリズムを取得または設定します。</summary>
     public ColumnPackingAlgorithm CurrentMethod
     {
         get => StrategyFactory.CurrentMethod;
@@ -38,11 +36,7 @@ internal partial class ColumnPacker
     }
 
 
-    /// <summary><b>現在アクティブな戦略の名前を取得します</b></summary>
-    /// <remarks>
-    /// このメソッドを使用して、現在使用中の戦略を特定します。<br/>
-    /// 特に、複数の戦略が利用可能または実行時に設定可能な場合に有効です。<br/>
-    /// </remarks>
+    /// <summary>現在使用中の戦略の型名を取得します。</summary>
     /// <returns>現在の戦略の型名を含む文字列。値は、戦略の実装で定義された名称になります。</returns>
     internal string GetCurrentStrategyName()
     {
@@ -51,7 +45,7 @@ internal partial class ColumnPacker
     }
 
 
-    /// <summary><b>最後の BinarySearch Solve() 実行時の反復回数を取得します</b></summary>
+    /// <summary>最後の BinarySearch 実行時の反復回数を取得します。</summary>
     /// <returns>最後の BinarySearch 実行時の反復回数</returns>
     internal int? GetBinarySearchIterationCount()
     {

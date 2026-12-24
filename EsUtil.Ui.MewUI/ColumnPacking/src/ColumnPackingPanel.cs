@@ -6,55 +6,27 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace EsUtil.Ui.MewUI.ColumnPacking;
 
 /// <summary><b>垂直方向にアイテムを複数列配置し、高さを自動計算するカスタムパネル</b></summary>
-/// <remarks>
-/// Panel から継承し、ItemsSource とコードで直接追加された子要素の両方を同時に扱う機能を提供します。<br/>
-/// ItemsControl の ItemsPanel として置き換え可能な互換性を提供します。
-/// <br/>
-/// 【特徴】<br/>
-/// • DualSourceItemsPanel から継承（ItemsControl の ItemsPanel として使用可能）<br/>
-/// • ColumnPacker.Solve() の結果を直接反映<br/>
-/// • 行間・列間スペースを制御可能なプロパティ<br/>
-/// • 3 種類のアルゴリズム（DynamicProgramming/BinarySearch/Greedy）をサポート<br/>
-/// • レイアウト結果を読み取り専用のプロパティで公開<br/>
-/// <br/>
-/// 【計算フロー】<br/>
-/// 1. MeasureContent：各子要素を測定し、最適レイアウトを計算<br/>
-/// 2. ArrangeContent：計算結果に基づいて各子要素を配置<br/>
-/// <br/>
-/// </remarks>
 public class ColumnPackingPanel : DualSourceItemsPanel
 {
     /// <summary><b>行間スペースを指定するプロパティ</b></summary>
-    /// <remarks>
-    /// デフォルト: 8.0 DIP<br/>
-    /// </remarks>
     public static readonly MewProperty<double> RowSpaceProperty =
         MewProperty<double>.Register<ColumnPackingPanel>(
             nameof(RowSpace), 8.0, MewPropertyOptions.AffectsLayout,
             changed: static (panel, oldValue, newValue) => panel.OnLayoutPropertyChanged(nameof(RowSpace), oldValue, newValue));
 
     /// <summary><b>列間スペースを指定するプロパティ</b></summary>
-    /// <remarks>
-    /// デフォルト: 8.0 DIP<br/>
-    /// </remarks>
     public static readonly MewProperty<double> ColumnSpaceProperty =
         MewProperty<double>.Register<ColumnPackingPanel>(
             nameof(ColumnSpace), 8.0, MewPropertyOptions.AffectsLayout,
             changed: static (panel, oldValue, newValue) => panel.OnLayoutPropertyChanged(nameof(ColumnSpace), oldValue, newValue));
 
     /// <summary><b>最大列数を指定するプロパティ</b></summary>
-    /// <remarks>
-    /// デフォルト: 10<br/>
-    /// </remarks>
     public static readonly MewProperty<int> ColumnLimitProperty =
         MewProperty<int>.Register<ColumnPackingPanel>(
             nameof(ColumnLimit), 10, MewPropertyOptions.AffectsLayout,
             changed: static (panel, oldValue, newValue) => panel.OnLayoutPropertyChanged(nameof(ColumnLimit), oldValue, newValue));
 
     /// <summary><b>使用するアルゴリズムを指定するプロパティ</b></summary>
-    /// <remarks>
-    /// デフォルト: BinarySearch<br/>
-    /// </remarks>
     public static readonly MewProperty<ColumnPackingAlgorithm> AlgorithmProperty =
         MewProperty<ColumnPackingAlgorithm>.Register<ColumnPackingPanel>(
             nameof(Algorithm), ColumnPackingAlgorithm.BinarySearch, MewPropertyOptions.AffectsLayout,

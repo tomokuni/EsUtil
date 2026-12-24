@@ -62,7 +62,7 @@ flowchart LR
 | 対象フレームワーク | `net10.0-windows10.0.17763.0` |
 | UI フレームワーク | MewUI 0.23.0（パッケージ参照 `Aprillz.MewUI.Core`） |
 | 言語 | C# 14（.NET 10） |
-| Native AOT | 対応（解析警告 0 件をビルドで検査する） |
+| Native AOT | 対応（解析警告がないことをビルドで検査する） |
 
 ## 4. インストール
 

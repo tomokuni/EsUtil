@@ -5,16 +5,6 @@ namespace EsUtil.Ui.MewUI.ColumnPacking.Internal;
 
 /// <summary><b>ItemsSource と直接子要素の両方を管理するクラス</b></summary>
 /// <remarks>
-/// ItemsControl パターンで、ItemsSource からの要素とコードで直接足した子要素を同時に扱うための管理ロジックをカプセル化します。<br/>
-/// 唯一の真実の源（Single Source of Truth）として機能します。
-/// <br/>
-/// 【特徴】<br/>
-/// • 状態を一元管理（IsItemsSourceFirst, DirectChildItems）<br/>
-/// • ItemsSource と直接子要素の分離管理<br/>
-/// • 配置順序の制御（IsItemsSourceFirst プロパティ）<br/>
-/// • 再構築ロジックの一元化<br/>
-/// <br/>
-/// 【MewUI 固有の事情】<br/>
 /// MewUI の <see cref="IDataTemplate"/> は「要素を作る（<see cref="IDataTemplate.Build"/>）」と<br/>
 /// 「項目を束縛する（<see cref="IDataTemplate.Bind"/>）」が分かれており、束縛は<br/>
 /// <see cref="TemplateContext"/> が保持します（解放は <see cref="TemplateContext.Reset"/>）。<br/>
@@ -57,9 +47,6 @@ internal class DualSourceItemsManager
 
     /// <summary><b>ItemsSource を先に配置するかどうかを取得または設定します</b></summary>
     /// <value>ItemsSource を先に置く場合は true。 既定は true。</value>
-    /// <remarks>
-    /// デフォルト: true (ItemsSource を先に配置)
-    /// </remarks>
     public bool IsItemsSourceFirst
     {
         get => _isItemsSourceFirst;

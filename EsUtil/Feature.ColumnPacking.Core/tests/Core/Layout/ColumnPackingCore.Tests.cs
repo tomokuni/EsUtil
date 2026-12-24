@@ -4,6 +4,25 @@ namespace EsUtil.Feature.ColumnPacking.Tests.Core.Layout;
 /// <summary><see cref="ColumnPackingCore"/> の仕様テスト（幅の上限の決定と結果の保持）。</summary>
 public class ColumnPackingCoreTests
 {
+    /// <summary>未定義の配置アルゴリズムは幅の上限に関係なく例外になることを検証する。</summary>
+    [Fact]
+    internal void 未定義のアルゴリズムは例外になる()
+    {
+        var session = new ColumnPackingCore();
+        var items = new (double Width, double Height)[] { (100, 40) };
+
+        var ex = Assert.Throws<ArgumentException>(
+            () => session.Solve(
+                items,
+                double.PositiveInfinity,
+                8,
+                8,
+                10,
+                (ColumnPackingAlgorithm)999));
+
+        Assert.Equal("method", ex.ParamName);
+    }
+
     /// <summary>項目の寸法から配置を計算し、結果を取得できることを検証する。</summary>
     [Fact]
     internal void 項目の寸法から配置を計算する()

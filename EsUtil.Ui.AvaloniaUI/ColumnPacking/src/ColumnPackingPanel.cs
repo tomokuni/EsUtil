@@ -6,49 +6,21 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace EsUtil.Ui.AvaloniaUI.ColumnPacking;
 
 /// <summary><b>垂直方向にアイテムを複数列配置し、高さを自動計算するカスタムパネル</b></summary>
-/// <remarks>
-/// Panel から継承し、ItemsSource と XAML で直接追加された子要素の両方を同時に扱う機能を提供するベースクラスです。<br/>
-/// ItemsControl の ItemsPanel として置き換え可能な互換性を提供します。
-/// <br/>
-/// 【特徴】<br/>
-/// • DualSourceItemsPanel から継承（ItemsControl の ItemsPanel として使用可能）<br/>
-/// • ColumnPacker.Solve() の結果を直接反映<br/>
-/// • 行間・列間スペースを制御可能な依存関係プロパティ<br/>
-/// • 3 種類のアルゴリズム（DynamicProgramming/BinarySearch/Greedy）をサポート<br/>
-/// • レイアウト結果を読み取り専用の依存関係プロパティで公開<br/>
-/// <br/>
-/// 【計算フロー】<br/>
-/// 1. MeasureOverride：各子要素を測定し、最適レイアウトを計算<br/>
-/// 2. ArrangeOverride：計算結果に基づいて各子要素を配置<br/>
-/// <br/>
-/// </remarks>
 public class ColumnPackingPanel : DualSourceItemsPanel
 {
     /// <summary><b>行間スペースを指定する依存関係プロパティ</b></summary>
-    /// <remarks>
-    /// デフォルト: 8.0 DIP<br/>
-    /// </remarks>
     public static readonly StyledProperty<double> RowSpaceProperty =
         AvaloniaProperty.Register<ColumnPackingPanel, double>(nameof(RowSpace), 8.0);
 
     /// <summary><b>列間スペースを指定する依存関係プロパティ</b></summary>
-    /// <remarks>
-    /// デフォルト: 8.0 DIP<br/>
-    /// </remarks>
     public static readonly StyledProperty<double> ColumnSpaceProperty =
         AvaloniaProperty.Register<ColumnPackingPanel, double>(nameof(ColumnSpace), 8.0);
 
     /// <summary><b>最大列数を指定する依存関係プロパティ</b></summary>
-    /// <remarks>
-    /// デフォルト: 10<br/>
-    /// </remarks>
     public static readonly StyledProperty<int> ColumnLimitProperty =
         AvaloniaProperty.Register<ColumnPackingPanel, int>(nameof(ColumnLimit), 10);
 
     /// <summary><b>使用するアルゴリズムを指定する依存関係プロパティ</b></summary>
-    /// <remarks>
-    /// デフォルト: BinarySearch<br/>
-    /// </remarks>
     public static readonly StyledProperty<ColumnPackingAlgorithm> AlgorithmProperty =
         AvaloniaProperty.Register<ColumnPackingPanel, ColumnPackingAlgorithm>(
             nameof(Algorithm),

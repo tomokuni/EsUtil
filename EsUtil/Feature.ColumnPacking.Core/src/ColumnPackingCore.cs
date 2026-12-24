@@ -4,12 +4,6 @@ using EsUtil.Feature.ColumnPacking.Core.Internal;
 namespace EsUtil.Feature.ColumnPacking;
 
 /// <summary>複数列の配置の計算（<see cref="ColumnPacker"/>）の呼び出しと結果の保持を単一所有する。</summary>
-/// <remarks>
-/// <b>UI は子要素の計測結果だけを渡す</b>: 幅の上限の決定（確定しないパスでは直前に確定した幅を使う）・
-/// 最適レイアウトの計算・結果（使用幅・最小の高さ・列数・列の区切り・項目の座標）の取得までを本クラスが行う。<br/>
-/// <b>項目や設定が変わったら実体を作り直す</b>: 項目の寸法または余白・列数の上限が前回と異なるときは作り直す
-/// （UI は項目の変更通知で <see cref="Reset()"/> を呼ぶ必要がない）。
-/// </remarks>
 public sealed class ColumnPackingCore
 {
     /// <summary>直近の計算に使った配置の実体（未計算は <see langword="null"/>）。</summary>
@@ -22,10 +16,6 @@ public sealed class ColumnPackingCore
     private (double RowSpace, double ColumnSpace, int ColumnLimit)? _configuration;
 
     /// <summary>直前に確定した幅の上限（DIP。 0 は未確定）。</summary>
-    /// <remarks>
-    /// <b>幅が確定しないパスがあるため保持する</b>: <c>ScrollViewer</c> は内容を「無限大の幅」と
-    /// 「表示領域の幅」の両方で測ることがあり、無限大のパスで別の結果を返すと 2 つのレイアウトが交互に現れて確定しない。
-    /// </remarks>
     private double _lastWidthLimit;
 
     /// <summary>直近に返した使用幅の表示値。</summary>
@@ -48,9 +38,6 @@ public sealed class ColumnPackingCore
 
     /// <summary>直近の計算に使った配置の実体を取得または設定する（未計算は <see langword="null"/>）。</summary>
     /// <value>配置の実体。 <see langword="null"/> を設定すると破棄する（次の計算で作り直す）。</value>
-    /// <remarks>
-    /// <b>外から渡した実体はそのまま使う</b>: 次に計算するときは、渡した実体の項目と比較して作り直すかを決める。
-    /// </remarks>
     internal ColumnPacker? Layout
     {
         get => _layout;
@@ -77,6 +64,7 @@ public sealed class ColumnPackingCore
     /// <summary>幅の上限を決める（確定しないパスでは直前に確定した幅を使う）。</summary>
     /// <param name="availableWidth">親から提示された幅。</param>
     /// <returns>幅の上限。 まだ分からない場合は 0。</returns>
+    /// <remarks>0 以下・NaN・無限大は幅が確定していない入力として扱い、直前に確定した幅を返します。</remarks>
     public double ResolveWidthLimit(double availableWidth)
         => !double.IsInfinity(availableWidth) && availableWidth > 0 ? availableWidth : _lastWidthLimit;
 
@@ -89,11 +77,8 @@ public sealed class ColumnPackingCore
     /// <param name="method">配置の方法。</param>
     /// <returns>計算結果。</returns>
     /// <exception cref="ArgumentException"><paramref name="items"/> が空の場合。</exception>
-    /// <remarks>
-    /// <b>幅が確定しないパスでは 1 列として扱う</b>: 幅の上限が 0 以下のときは列数の制約が無いものとして
-    /// <see cref="ColumnPacker.SolveSingleColumnLayout"/> を使う。<br/>
-    /// <b>項目や設定が変わったら実体を作り直す</b>: 項目の寸法または余白・列数の上限が前回と異なるときは作り直す。
-    /// </remarks>
+    /// <exception cref="ArgumentException">項目の幅・高さ、余白、列数の上限が有効な値ではない場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="method"/> が定義されていない場合。</exception>
     public ColumnPackingLayoutResult Solve(
         ReadOnlySpan<(double Width, double Height)> items,
         double availableWidth,
@@ -102,6 +87,11 @@ public sealed class ColumnPackingCore
         int columnLimit,
         ColumnPackingAlgorithm method)
     {
+        if (!Enum.IsDefined(method))
+        {
+            throw new ArgumentException("未定義の配置アルゴリズムです。", nameof(method));
+        }
+
         if (items.IsEmpty)
         {
             throw new ArgumentException("項目が空です。", nameof(items));

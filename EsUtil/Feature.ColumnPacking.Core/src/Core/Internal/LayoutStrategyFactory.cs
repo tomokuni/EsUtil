@@ -25,7 +25,7 @@ internal sealed class LayoutStrategyFactory(
     /// </remarks>
     public ColumnPackingAlgorithm CurrentMethod { get; set; } = ColumnPackingAlgorithm.BinarySearch;
 
-    /// <summary><b>BinarySearch 用のオプションを取得または設定します（遅延初期化）</b></summary>
+    /// <summary>BinarySearch 用のオプションを取得または設定します。</summary>
     public BinarySearchOptions CurrentBinarySearchOptions
     {
         get
@@ -60,22 +60,22 @@ internal sealed class LayoutStrategyFactory(
         };
     }
 
-    /// <summary><b>DP Strategy インスタンスを取得または作成します（遅延初期化）</b></summary>
+    /// <summary>DP Strategy インスタンスを取得または作成します。</summary>
     /// <returns>DPLayoutStrategy インスタンス。</returns>
     private ILayoutStrategy GetOrCreateDPStrategy() => _dpStrategy
         ??= new DPLayoutStrategy(items, space, columnLimit, metricsCache);
 
-    /// <summary><b>Greedy Strategy インスタンスを取得または作成します（遅延初期化）</b></summary>
+    /// <summary>Greedy Strategy インスタンスを取得または作成します。</summary>
     /// <returns>GreedyLayoutStrategy インスタンス。</returns>
     private ILayoutStrategy GetOrCreateGreedyStrategy() => _greedyStrategy
         ??= new GreedyLayoutStrategy(items, space, columnLimit, metricsCache);
 
-    /// <summary><b>BinarySearch Strategy インスタンスを取得または作成します（遅延初期化）</b></summary>
+    /// <summary>BinarySearch Strategy インスタンスを取得または作成します。</summary>
     /// <returns>BinarySearchLayoutStrategy インスタンス。</returns>
     private ILayoutStrategy GetOrCreateBinarySearchStrategy() => _binarySearchStrategy
         ??= new BinarySearchLayoutStrategy(items, space, columnLimit, CurrentBinarySearchOptions, metricsCache);
 
-    /// <summary><b>Factory の遅延初期化キャッシュをクリアします</b></summary>
+    /// <summary>Factory の戦略インスタンスを破棄します。</summary>
     public void ClearStrategyCache()
     {
         // 全 Strategy インスタンスを null に設定してリセットする

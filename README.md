@@ -159,7 +159,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Ui.WinForms.AreaSelector`](EsUtil.Ui.WinForms/AreaSelector/README.md) | 領域選択の複合コントロール（ドラッグ選択 + ハイライト表示 + ルーペ） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.AreaSelector.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.AreaSelector) |
 | [`EsUtil.Ui.WinForms.CropView`](EsUtil.Ui.WinForms/CropView/README.md) | 画像表示と領域選択の複合コントロール（ズームビュー + 領域選択の薄い複合） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.CropView.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.CropView) |
 
-色選択（`ColorSelector`）は **WinForms 版だけありません**（WinForms には相当するコントロールが無く、作る予定もありません）。
+色選択（`ColorSelector`）は **WinForms 版だけありません**（WinForms には相当するコントロールがありません）。
 
 ## 4. ドキュメント
 

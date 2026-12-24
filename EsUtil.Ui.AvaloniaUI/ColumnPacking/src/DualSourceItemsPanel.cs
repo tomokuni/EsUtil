@@ -7,30 +7,6 @@ using EsUtil.Ui.AvaloniaUI.ColumnPacking.Internal;
 namespace EsUtil.Ui.AvaloniaUI.ColumnPacking;
 
 /// <summary><b>ItemsSource と直接子要素の両方を管理するパネルベースクラス</b></summary>
-/// <remarks>
-/// Panel から継承し、ItemsSource と XAML で直接追加された子要素の両方を同時に扱う機能を提供するベースクラスです。<br/>
-/// ItemsControl の ItemsPanel として置き換え可能な互換性を提供します。
-/// <br/>
-/// 【特徴】<br/>
-/// • DualSourceItemsManager を内包し、状態を一元管理<br/>
-/// • ItemTemplate による要素生成をサポート<br/>
-/// • IsItemsSourceFirst プロパティで配置順序を制御<br/>
-/// • 依存関係プロパティでバインディング対応<br/>
-/// • 派生クラスは MeasureOverride/ArrangeOverride に専念可能<br/>
-/// • 派生クラスがプロパティ変更イベントをオーバーライド可能<br/>
-/// <br/>
-/// 【設計原則】<br/>
-/// • DualSourceItemsManager が唯一の真実の源（Single Source of Truth）<br/>
-/// • DualSourceItemsPanel は UI プロパティのプロキシに徹する<br/>
-/// • 同期ポイントは依存関係プロパティの変更通知のみ<br/>
-/// <br/>
-/// 【拡張ポイント】<br/>
-/// 派生クラスは以下の仮想メソッドをオーバーライドして、依存関係プロパティの変更を受け取ります:<br/>
-/// • <see cref="OnItemsSourceChangedInternal"/> - ItemsSource 変更時<br/>
-/// • <see cref="OnItemTemplateChangedInternal"/> - ItemTemplate 変更時<br/>
-/// • <see cref="OnIsItemsSourceFirstChangedInternal"/> - IsItemsSourceFirst 変更時<br/>
-/// • <see cref="OnDependencyPropertyChangedInternal"/> - すべてのプロパティ変更<br/>
-/// </remarks>
 public abstract class DualSourceItemsPanel : Panel
 {
     /// <summary><b>ItemsSource 依存関係プロパティ</b></summary>

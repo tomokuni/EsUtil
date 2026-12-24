@@ -50,7 +50,7 @@
 - **`catch (Exception)` は境界（アプリのイベントハンドラ・グローバル ハンドラ・公開ファサード）に限る**。 境界以外で包括捕捉しない。
   - **境界での包括捕捉は `catch (Exception ex) when (Errors.IsRecoverable(ex))` の形で書く**（共通基盤の窓口 `Errors.IsRecoverable`）。 実装の所有者は `BoundaryCatch` であり、窓口はそれを委譲するだけである（判断を 2 か所に持たない）。
   - **理由**: `when` フィルターが無い包括捕捉はアナライザーの `CA1031` がビルドで検出する。 フィルターを付けることで「ここは境界である」ことがコード上に現れ、境界の一覧が `git grep IsRecoverable` で得られる。
-  - **どの例外を継続対象にするかの判断は `BoundaryCatch` が単一所有する**（各 `catch` は例外の種類で分岐しない。 将来「この例外だけ再スローする」と決めたら `BoundaryCatch` だけを変える）。
+  - **どの例外を継続対象にするかの判断は `BoundaryCatch` が単一所有する**（各 `catch` は例外の種類で分岐せず、継続対象の判断が変わったときは `BoundaryCatch` だけを変える）。
   - **`when (true)` を書かない**（フィルターである意味が読めない）。 **共通基盤の判定以外の自前フィルターで `CA1031` を回避しない**。
 - **公開ファサード（各アセンブリの最外殻の公開型。 `*Control` / `*Service` / `*Core` 等）も境界とする**。 下位層で発生した例外を集約して記録し、呼び出し側へ伝搬する。
   - **書き方**: `catch (Exception ex) when (Errors.IsRecoverable(ex)) { Logger.LogOperationError(ex, nameof(操作名)); throw; }`（**記録して再スロー**。 スタックトレースは `throw;` で保持する）。

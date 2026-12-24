@@ -83,7 +83,7 @@ Avalonia UI 用の色選択コントロールです。 色名・16 進コード�
 | 対応 OS | Windows 専用（`net10.0-windows10.0.17763.0`）。 Windows 10 バージョン 1809（ビルド 17763）以降 |
 | UI フレームワーク | Avalonia 12.1 以降（`Avalonia.Controls.ColorPicker` の `ColorView` を利用） |
 | 言語 | C# 14（.NET 10） |
-| Native AOT | 対応（`IsAotCompatible=true`。 AOT の解析警告が 0 件であることをビルドで検査する） |
+| Native AOT | 対応（`IsAotCompatible=true`。 Native AOT の解析警告がないことをビルドで検査する） |
 
 ---
 

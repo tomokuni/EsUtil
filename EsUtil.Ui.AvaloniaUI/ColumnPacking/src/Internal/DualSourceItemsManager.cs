@@ -5,16 +5,6 @@ using Avalonia.Controls.Templates;
 namespace EsUtil.Ui.AvaloniaUI.ColumnPacking.Internal;
 
 /// <summary><b>ItemsSource と直接子要素の両方を管理するクラス</b></summary>
-/// <remarks>
-/// ItemsControl パターンで、ItemsSource からの要素と XAML に直接書いた子要素を同時に扱うための管理ロジックをカプセル化します。<br/>
-/// 唯一の真実の源（Single Source of Truth）として機能します。
-/// <br/>
-/// 【特徴】<br/>
-/// • 状態を一元管理（IsItemsSourceFirst, DirectChildItems）<br/>
-/// • ItemsSource と直接子要素の分離管理<br/>
-/// • 配置順序の制御（IsItemsSourceFirst プロパティ）<br/>
-/// • 再構築ロジックの一元化<br/>
-/// </remarks>
 internal class DualSourceItemsManager
 {
     /// <summary><b>直接追加された子要素を保存するリスト</b></summary>
@@ -45,9 +35,6 @@ internal class DualSourceItemsManager
 
     /// <summary><b>ItemsSource を先に配置するかどうかを取得または設定します</b></summary>
     /// <value>ItemsSource を先に置く場合は true。 既定は true。</value>
-    /// <remarks>
-    /// デフォルト: true (ItemsSource を先に配置)
-    /// </remarks>
     public bool IsItemsSourceFirst
     {
         get => _isItemsSourceFirst;

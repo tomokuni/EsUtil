@@ -22,9 +22,5 @@ public readonly record struct ColumnPackingLayoutResult(
     /// <summary>数値をログ用の文字列（自然な小数表記）へ整形する。</summary>
     /// <param name="value">整形する値。</param>
     /// <returns>不変カルチャの文字列。</returns>
-    /// <remarks>
-    /// <b>丸めた値で結果の変化を判定する</b>: レイアウトの再計算で同じ結果が繰り返し届くため、値の書式を
-    /// 判定とログの両方で同じ規則にする（<c>0.#</c>）。
-    /// </remarks>
     public static string FormatValue(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
 }

@@ -32,7 +32,7 @@
 | JSON | `System.Text.Json` のソース生成（Native AOT / トリミング対応） |
 | ログ | `Microsoft.Extensions.Logging.Abstractions`（定義だけを持つ） |
 | テスト | xUnit v3 + MTP（`tests/`） |
-| Native AOT | `IsAotCompatible=true`（解析警告 0 件をビルドで検査） |
+| Native AOT | `IsAotCompatible=true`（解析警告がないことをビルドで検査） |
 
 ## 3. アーキテクチャ
 

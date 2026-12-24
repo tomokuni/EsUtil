@@ -32,7 +32,7 @@
 | 生成 | T4（`Generated.tt`）。 生成物 `Generated.cs` はコミットする |
 | データ | `ConvertDefine.csv`（UTF-8） |
 | テスト | xUnit v3 + MTP（`tests/`） |
-| Native AOT | `IsAotCompatible=true`（解析警告 0 件をビルドで検査） |
+| Native AOT | `IsAotCompatible=true`（解析警告がないことをビルドで検査） |
 
 ## 3. アーキテクチャ
 

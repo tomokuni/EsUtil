@@ -1,6 +1,6 @@
 # EsUtil.Ui.WinForms.Annotation 手動確認書
 
-**自動テストで確認できない操作**（実描画・DPI・入力の感触・IME・ウィンドウの配置）の確認項目です。 **AI が画面キャプチャで確認できる項目**と**人が実施する項目**に分けて書き、**経緯は書きません**（規則は [`.github/ドキュメント規約.md`](../../../.github/ドキュメント規約.md) §12）。
+**自動テストで確認できない操作**（実描画・DPI・入力の感触・IME・ウィンドウの配置）の確認項目です。 **AI が画面キャプチャで確認できる項目**と**人が実施する項目**に分けて書きます。
 
 API は `AnnotationEditorPanel` の `Layer`（`AnnotationLayerControl`）と `AnnotationEditorPanel` を操作します。 内部 API（変換中の文字列・キーの処理）はテストからのみ呼べます。
 

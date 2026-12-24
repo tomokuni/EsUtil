@@ -65,7 +65,7 @@ flowchart LR
 | 対応 OS | Windows 10 バージョン 1809（ビルド 17763）以降 |
 | UI フレームワーク | WinUI 3（Windows App SDK 2.0.1 以降。 パッケージ参照 `Microsoft.WindowsAppSDK`） |
 | 言語 | C# 14（.NET 10） |
-| Native AOT | 対応（解析警告 0 件をビルドで検査する） |
+| Native AOT | 対応（解析警告がないことをビルドで検査する） |
 
 ## 4. インストール
 

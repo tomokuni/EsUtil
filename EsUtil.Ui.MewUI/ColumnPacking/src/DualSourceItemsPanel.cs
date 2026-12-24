@@ -6,30 +6,6 @@ using EsUtil.Ui.MewUI.ColumnPacking.Internal;
 namespace EsUtil.Ui.MewUI.ColumnPacking;
 
 /// <summary><b>ItemsSource と直接子要素の両方を管理するパネルベースクラス</b></summary>
-/// <remarks>
-/// Panel から継承し、ItemsSource とコードで直接追加された子要素の両方を同時に扱う機能を提供するベースクラスです。<br/>
-/// ItemsControl の ItemsPanel として置き換え可能な互換性を提供します。
-/// <br/>
-/// 【特徴】<br/>
-/// • DualSourceItemsManager を内包し、状態を一元管理<br/>
-/// • ItemTemplate による要素生成をサポート<br/>
-/// • IsItemsSourceFirst プロパティで配置順序を制御<br/>
-/// • プロパティ システム（<see cref="MewProperty{T}"/>）でバインディング対応<br/>
-/// • 派生クラスは MeasureContent/ArrangeContent に専念可能<br/>
-/// • 派生クラスがプロパティ変更をオーバーライド可能<br/>
-/// <br/>
-/// 【設計原則】<br/>
-/// • DualSourceItemsManager が唯一の真実の源（Single Source of Truth）<br/>
-/// • DualSourceItemsPanel は UI プロパティのプロキシに徹する<br/>
-/// • 同期ポイントはプロパティ変更の通知のみ<br/>
-/// <br/>
-/// 【拡張ポイント】<br/>
-/// 派生クラスは以下の仮想メソッドをオーバーライドして、プロパティの変更を受け取ります:<br/>
-/// • <see cref="OnItemsSourceChangedInternal"/> - ItemsSource 変更時<br/>
-/// • <see cref="OnItemTemplateChangedInternal"/> - ItemTemplate 変更時<br/>
-/// • <see cref="OnIsItemsSourceFirstChangedInternal"/> - IsItemsSourceFirst 変更時<br/>
-/// • <see cref="OnPropertyChangedInternal"/> - すべてのプロパティ変更<br/>
-/// </remarks>
 public abstract class DualSourceItemsPanel : Panel
 {
     /// <summary><b>ItemsSource プロパティ</b></summary>

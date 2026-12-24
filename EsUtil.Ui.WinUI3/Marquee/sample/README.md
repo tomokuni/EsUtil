@@ -90,7 +90,7 @@ dotnet run --project EsUtil.Ui.WinUI3/Marquee/sample/EsUtil.Ui.WinUI3.Marquee.Sa
 **自動テストで検証できない理由**: コントロール本体の生成・入力・描画は、WinUI 3 の XAML ランタイム初期化
 （`Application` と `DispatcherQueue`）を必要とするため、テスト ホストでは実行できません。 そのため入力経路（ポインター・キー・カーソル・画面座標）
 は本サンプルでの手動確認に委ねています。 自動テストが検証する範囲は [`../README.md`](../README.md) の「テスト」と
-[`../docs/SPEC_System.md`](../docs/SPEC_System.md) の「未実装（今後の判断）」を参照してください。
+[`../docs/SPEC_System.md`](../docs/SPEC_System.md) の「制限事項」を参照してください。
 
 ## 5. 構成
 
