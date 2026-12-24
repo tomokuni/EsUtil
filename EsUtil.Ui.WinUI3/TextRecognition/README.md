@@ -185,9 +185,6 @@ EsUtil.Ui.WinUI3/TextRecognition/
 ├── src/                                              # UI 層（要素の組み立てと入力の転送）
 │   ├── EsUtil.Ui.WinUI3.TextRecognition.csproj                  # 独立プロジェクト（Feature.TextRecognition.Core と Platform.Core を参照）
 │   ├── TextRecognitionControl.cs                     # 公開 API・描画・入力の配線
-│   ├── TextRecognitionShapePlan.cs                   # 計画から XAML の要素の並びを解決する（internal）
-│   ├── TextRecognitionShape.cs                       # 要素 1 つ分（internal）
-│   ├── TextRecognitionShapeKind.cs                   # 要素の種類（internal）
 │   ├── TextRecognitionTextMeasurer.cs                # 文字の実寸計測（internal）
 ├── docs/                                             # SPEC_API.md / SPEC_System.md
 ├── sample/                                           # サンプルアプリ（sample/README.md 参照）
@@ -197,7 +194,7 @@ tests/                                              # 単体テスト（XAML ラ
 
 ## 13. テスト
 
-`tests/`（xUnit v3 + MTP）で、計画から要素の並びを解決する `TextRecognitionShapePlan` を検証します（XAML の実行環境を要する描画は `uitests/SPEC_ManualTest.md` で確認します）。
+`tests/`（xUnit v3 + MTP）で、`TextRecognitionDrawPlan.ResolveDrawItems()` が返す行の下地 → 選択 → 枠線 → 文字の並びを検証します（XAML の実行環境を要する描画は `uitests/SPEC_ManualTest.md` で確認します）。
 
 ```powershell
 dotnet test --project EsUtil.Ui.WinUI3/TextRecognition/tests/EsUtil.Ui.WinUI3.TextRecognition.Tests.csproj

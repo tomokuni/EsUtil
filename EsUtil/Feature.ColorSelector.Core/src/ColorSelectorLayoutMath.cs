@@ -245,6 +245,16 @@ public static class ColorSelectorLayoutMath
     public static double CalculateSwatchGridWidth(int columns)
         => ColorSelectorMetrics.SwatchCellSize * Math.Max(1, columns);
 
+    /// <summary>格子の幅をセル数と表示領域の上限から決める。</summary>
+    /// <param name="columns">■ を並べる列数。</param>
+    /// <param name="availableWidth">格子を収める表示領域の幅（DIP）。 0 以下の場合は上限を設けない。</param>
+    /// <returns>格子の幅（DIP）。 列数が 1 未満の場合も 1 列分を返す。</returns>
+    public static double ResolveSwatchGridWidth(int columns, double availableWidth)
+    {
+        var width = CalculateSwatchGridWidth(columns);
+        return availableWidth > 0 ? Math.Min(width, availableWidth) : width;
+    }
+
     /// <summary>格子に必要な行数を決める。</summary>
     /// <param name="itemCount">並べる色の数。</param>
     /// <param name="columns">■ を並べる列数。</param>

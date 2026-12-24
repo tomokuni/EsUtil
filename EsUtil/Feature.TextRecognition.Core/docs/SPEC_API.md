@@ -151,9 +151,11 @@
 | `Lines` | 行の位置と描く文字（`TextRecognitionDrawLine` の一覧）。 行の下地もこの矩形へ塗る。 |
 | `SelectionRects` | 選択した文字を覆う矩形（表示座標）。 選択が無い場合は空。 |
 | `BorderThickness` | 枠線の太さ（DIP）。 0 の場合は描かない。 |
+| `DrawItems` / `ResolveDrawItems()` | 行の下地 → 選択 → 枠線 → 文字の順の描画項目（`TextRecognitionDrawItemKind` / `TextRecognitionDrawItem`）を解決します。 |
 
 `TextRecognitionDrawLine` は `Bounds`（表示座標の矩形）・`Text`（描く文字列）・`FontSize`（文字の大きさ。DIP）・`TextX` / `TextY`（文字を描き始める位置。表示座標）を持ちます。
 文字の大きさは基本的に認識行の高さ（元画像ピクセル）× 表示倍率の比を使います（拡大・縮小の表示時も元文字の比を基準にします）。 ハイライト矩形へ収まらない場合だけ縮小し、矩形より文字を拡大してはいけません。
+`TextRecognitionDrawItemKind` は描画項目の種類（`LineBackground` / `Selection` / `Border` / `Text`）を表し、`TextRecognitionDrawItem` は種類・矩形・文字・文字サイズ・描き始め位置を持ちます。 `TextRecognitionDrawPlan.ResolveDrawItems()` が行の下地 → 選択 → 枠線 → 文字の順を解決し、4 つの UI が同じ順で描画します。
 
 **描く順序は外部仕様です**（UI が違っても同じ見た目にする）。 **角丸ハイライト → 選択ハイライト → 枠線 → 文字** の順に描きます。 選択ハイライトの色は `TextRecognitionAppearance.SelectionColor` を使います（既定は薄い紫 `#993399FF`）。 文字はハイライト矩形の内側で切り、**`TextX` / `TextY` をそのまま描き始めの位置にします**（UI が自分の実測で中央へ寄せると、選択の矩形とずれます）。
 

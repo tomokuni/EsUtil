@@ -178,6 +178,20 @@ public class ColorSelectorLayoutMathTests
         Assert.Equal(expected, ColorSelectorLayoutMath.CalculateSwatchGridWidth(columns));
     }
 
+    [Theory]
+    [InlineData(8, 256)]
+    [InlineData(20, 640)]
+    internal void ResolveSwatchGridWidth_上限が無ければセル数へ並べる(int columns, double expected)
+    {
+        Assert.Equal(expected, ColorSelectorLayoutMath.ResolveSwatchGridWidth(columns, 0));
+    }
+
+    [Fact]
+    internal void ResolveSwatchGridWidth_表示領域より広いときは表示領域へ丸める()
+    {
+        Assert.Equal(300, ColorSelectorLayoutMath.ResolveSwatchGridWidth(20, 300));
+    }
+
     [Fact]
     internal void ResolveTabColumnWidths_空のタブ一覧は空を返す()
     {

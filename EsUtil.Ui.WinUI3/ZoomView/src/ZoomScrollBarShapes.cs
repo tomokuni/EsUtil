@@ -62,23 +62,10 @@ internal static class ZoomScrollBarShapes
     private static void AddBorder(DrawList list, EsRect track, ZoomViewAppearance appearance)
     {
         var thickness = appearance.ScrollBarBorderThickness;
-        if (thickness <= 0)
+        var bar = new ZoomScrollBar(track, new EsRect());
+        foreach (var rect in bar.ResolveBorderRects(thickness))
         {
-            return;
+            list.AddRect(rect, appearance.ScrollBarBorderColor);
         }
-
-        var x = track.X + thickness;
-        var y = track.Y + thickness;
-        var width = Math.Max(0, track.Width - (thickness * 2));
-        var height = Math.Max(0, track.Height - (thickness * 2));
-        if (width <= 0 || height <= 0)
-        {
-            return;
-        }
-
-        list.AddRect(new EsRect(x, y, width, thickness), appearance.ScrollBarBorderColor);
-        list.AddRect(new EsRect(x, y + height - thickness, width, thickness), appearance.ScrollBarBorderColor);
-        list.AddRect(new EsRect(x, y, thickness, height), appearance.ScrollBarBorderColor);
-        list.AddRect(new EsRect(x + width - thickness, y, thickness, height), appearance.ScrollBarBorderColor);
     }
 }

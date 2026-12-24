@@ -389,62 +389,58 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             return;
         }
 
-        // 行の下地 → 選択 → 枠線 → 文字（順序は TextRecognitionDrawPlan が定める外部仕様）
-        if (_lineBrush is { } line)
+        foreach (var item in _plan.ResolveDrawItems())
         {
-            var radius = Math.Max(0, _presentation.Appearance.HighlightCornerRadius);
-            foreach (var text in _plan.Lines)
+            switch (item.Kind)
             {
-                var rect = text.Bounds.ToAvaloniaRect();
-                context.DrawRectangle(line, null, new Avalonia.RoundedRect(rect, radius), default);
+                case TextRecognitionDrawItemKind.LineBackground:
+                    if (_lineBrush is { } line)
+                    {
+                        var radius = Math.Max(0, _presentation.Appearance.HighlightCornerRadius);
+                        context.DrawRectangle(line, null, new Avalonia.RoundedRect(item.Bounds.ToAvaloniaRect(), radius), default);
+                    }
+                    break;
+                case TextRecognitionDrawItemKind.Selection:
+                    if (_selectionBrush is { } selection)
+                    {
+                        context.FillRectangle(selection, item.Bounds.ToAvaloniaRect());
+                    }
+                    break;
+                case TextRecognitionDrawItemKind.Border:
+                    if (_borderBrush is { } border)
+                    {
+                        var pen = new AvPen(border, _plan.BorderThickness);
+                        var radius = Math.Max(0, _presentation.Appearance.HighlightCornerRadius);
+                        context.DrawRectangle(null, pen, new Avalonia.RoundedRect(item.Bounds.ToAvaloniaRect(), radius), default);
+                    }
+                    break;
+                case TextRecognitionDrawItemKind.Text:
+                    DrawText(context, item);
+                    break;
             }
         }
+    }
 
-        if (_selectionBrush is { } selection)
-        {
-            foreach (var rect in _plan.SelectionRects)
-            {
-                context.FillRectangle(selection, rect.ToAvaloniaRect());
-            }
-        }
-
-        if (_borderBrush is { } border && _plan.BorderThickness > 0)
-        {
-            var pen = new AvPen(border, _plan.BorderThickness);
-            var radius = Math.Max(0, _presentation.Appearance.HighlightCornerRadius);
-            foreach (var text in _plan.Lines)
-            {
-                context.DrawRectangle(null, pen, new Avalonia.RoundedRect(text.Bounds.ToAvaloniaRect(), radius), default);
-            }
-        }
-
+    private void DrawText(DrawingContext context, TextRecognitionDrawItem item)
+    {
         if (_textBrush is not { } foreground)
         {
             return;
         }
 
-        foreach (var text in _plan.Lines)
+        using var layout = new TextLayout(
+            item.Text,
+            TextRecognitionTextMeasurer.Typeface,
+            item.FontSize,
+            foreground,
+            TextAlignment.Left,
+            TextWrapping.NoWrap,
+            maxWidth: Math.Max(1, item.Bounds.Width),
+            maxHeight: Math.Max(1, item.Bounds.Height));
+
+        using (context.PushClip(item.Bounds.ToAvaloniaRect()))
         {
-            if (string.IsNullOrEmpty(text.Text))
-            {
-                continue;
-            }
-
-            // 実測（Measurer）と同じレイアウトで描く（測った位置と描いた位置を一致させる）
-            using var layout = new TextLayout(
-                text.Text,
-                TextRecognitionTextMeasurer.Typeface,
-                text.FontSize,
-                foreground,
-                TextAlignment.Left,
-                TextWrapping.NoWrap,
-                maxWidth: Math.Max(1, text.Bounds.Width),
-                maxHeight: Math.Max(1, text.Bounds.Height));
-
-            using (context.PushClip(text.Bounds.ToAvaloniaRect()))
-            {
-                layout.Draw(context, new Avalonia.Point(text.TextX, text.TextY));
-            }
+            layout.Draw(context, new Avalonia.Point(item.TextX, item.TextY));
         }
     }
 

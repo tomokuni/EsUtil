@@ -68,15 +68,10 @@ internal static class ZoomGraphicsRenderer
 
         if (borderThickness > 0)
         {
-            // 枠はトラックの内側へ描く（外へはみ出して画像に掛からないようにする）
-            var inset = borderThickness / 2;
-            using var pen = new Pen(borderColor, (float)borderThickness);
-            graphics.DrawRectangle(
-                pen,
-                (float)(value.Track.X + inset),
-                (float)(value.Track.Y + inset),
-                (float)Math.Max(0, value.Track.Width - borderThickness),
-                (float)Math.Max(0, value.Track.Height - borderThickness));
+            foreach (var rect in value.ResolveBorderRects(borderThickness))
+            {
+                GdiFill.FillRect(graphics, rect, borderColor);
+            }
         }
 
         GdiFill.FillRect(graphics, value.Thumb, thumbColor);

@@ -1965,7 +1965,7 @@ public sealed partial class ColorSelectorControl : UserControl
     private Control CreateSwatchGrid(ColorSelectorTabSpec tab, Flyout flyout, double width)
     {
         var columns = Math.Max(1, tab.GridColumns);
-        var gridWidth = Math.Min(SwatchCellSize * columns, width);
+        var gridWidth = ColorSelectorLayoutMath.ResolveSwatchGridWidth(columns, width);
         if (tab.HasRows)
         {
             var rows = new StackPanel

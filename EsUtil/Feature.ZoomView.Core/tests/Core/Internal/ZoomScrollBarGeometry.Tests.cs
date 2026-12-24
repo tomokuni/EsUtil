@@ -14,6 +14,34 @@ public class ZoomScrollBarGeometryTests
     /// <summary>検証に使う余白（DIP）。</summary>
     private const double Margin = 4.0;
 
+    [Fact]
+    internal void ResolveBorderRects_トラックの内側に4辺を作る()
+    {
+        var bar = new ZoomScrollBar(
+            new EsRect(100, 100, 50, 10),
+            new EsRect(100, 100, 20, 10));
+
+        var rects = bar.ResolveBorderRects(2);
+
+        Assert.Equal(4, rects.Length);
+        Assert.Equal(new EsRect(102, 102, 46, 2), rects[0]);
+        Assert.Equal(new EsRect(102, 106, 46, 2), rects[1]);
+        Assert.Equal(new EsRect(102, 102, 2, 6), rects[2]);
+        Assert.Equal(new EsRect(146, 102, 2, 6), rects[3]);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    internal void ResolveBorderRects_太さが0以下なら枠を作らない(double thickness)
+    {
+        var bar = new ZoomScrollBar(
+            new EsRect(100, 100, 50, 10),
+            new EsRect(100, 100, 20, 10));
+
+        Assert.Empty(bar.ResolveBorderRects(thickness));
+    }
+
     // ====================================================================
     // 表示の要否
     // ====================================================================

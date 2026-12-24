@@ -20,4 +20,56 @@ public sealed record TextRecognitionDrawPlan(
 {
     /// <summary>何も描かない計画を取得する。</summary>
     public static TextRecognitionDrawPlan Empty { get; } = new([], [], 0);
+
+    /// <summary>描画を行う順序付きの項目を解決する。</summary>
+    /// <returns>行の下地 → 選択 → 枠線 → 文字の順の項目。</returns>
+    public ImmutableArray<TextRecognitionDrawItem> DrawItems
+        => ResolveDrawItems();
+
+    /// <summary>描画を行う順序付きの項目を解決する。</summary>
+    /// <returns>行の下地 → 選択 → 枠線 → 文字の順の項目。</returns>
+    public ImmutableArray<TextRecognitionDrawItem> ResolveDrawItems()
+    {
+        if (Lines.IsDefaultOrEmpty)
+        {
+            return [];
+        }
+
+        var items = ImmutableArray.CreateBuilder<TextRecognitionDrawItem>();
+        foreach (var line in Lines)
+        {
+            items.Add(new(TextRecognitionDrawItemKind.LineBackground, line.Bounds));
+        }
+
+        foreach (var rect in SelectionRects)
+        {
+            items.Add(new(TextRecognitionDrawItemKind.Selection, rect));
+        }
+
+        if (BorderThickness > 0)
+        {
+            foreach (var line in Lines)
+            {
+                items.Add(new(TextRecognitionDrawItemKind.Border, line.Bounds));
+            }
+        }
+
+        foreach (var line in Lines)
+        {
+            if (string.IsNullOrEmpty(line.Text))
+            {
+                continue;
+            }
+
+            items.Add(new(
+                TextRecognitionDrawItemKind.Text,
+                line.Bounds,
+                line.Text,
+                line.FontSize,
+                line.TextX,
+                line.TextY));
+        }
+
+        return items.ToImmutable();
+    }
 }

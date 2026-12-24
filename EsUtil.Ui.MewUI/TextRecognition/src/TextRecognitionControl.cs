@@ -412,7 +412,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
         TextRecognitionTextMeasurer.Dpi = dpi;
 
-        // 行の下地 → 選択 → 枠線 → 文字（順序は TextRecognitionDrawPlan が定める外部仕様）
         var appearance = _presentation.Appearance;
         var line = appearance.HighlightColor.ToMewUIColor();
         var selection = appearance.SelectionColor.ToMewUIColor();
@@ -420,60 +419,55 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         var text = appearance.TextColor.ToMewUIColor();
         var radius = Math.Max(0, appearance.HighlightCornerRadius);
 
-        foreach (var item in _plan.Lines)
+        foreach (var item in _plan.ResolveDrawItems())
         {
-            var rect = item.Bounds.ToMewUIRect();
-            if (radius > 0)
+            switch (item.Kind)
             {
-                context.FillRoundedRectangle(rect, radius, radius, line);
-            }
-            else
-            {
-                context.FillRectangle(rect, line);
-            }
-        }
+                case TextRecognitionDrawItemKind.LineBackground:
+                    var lineRect = item.Bounds.ToMewUIRect();
+                    if (radius > 0)
+                    {
+                        context.FillRoundedRectangle(lineRect, radius, radius, line);
+                    }
+                    else
+                    {
+                        context.FillRectangle(lineRect, line);
+                    }
+                    break;
+                case TextRecognitionDrawItemKind.Selection:
+                    context.FillRectangle(item.Bounds.ToMewUIRect(), selection);
+                    break;
+                case TextRecognitionDrawItemKind.Border:
+                    var borderRect = item.Bounds.ToMewUIRect();
+                    if (radius > 0)
+                    {
+                        context.DrawRoundedRectangle(borderRect, radius, radius, border, _plan.BorderThickness);
+                    }
+                    else
+                    {
+                        context.DrawRectangle(borderRect, border, _plan.BorderThickness);
+                    }
+                    break;
+                case TextRecognitionDrawItemKind.Text:
+                    if (string.IsNullOrEmpty(item.Text))
+                    {
+                        continue;
+                    }
 
-        foreach (var rect in _plan.SelectionRects)
-        {
-            context.FillRectangle(rect.ToMewUIRect(), selection);
-        }
+                    var layout = ResolveLayout(context, item.Text, item.FontSize);
+                    var options = new TextDrawOptions { Foreground = text };
 
-        if (_plan.BorderThickness > 0)
-        {
-            foreach (var item in _plan.Lines)
-            {
-                var rect = item.Bounds.ToMewUIRect();
-                if (radius > 0)
-                {
-                    context.DrawRoundedRectangle(rect, radius, radius, border, _plan.BorderThickness);
-                }
-                else
-                {
-                    context.DrawRectangle(rect, border, _plan.BorderThickness);
-                }
-            }
-        }
-
-        foreach (var item in _plan.Lines)
-        {
-            if (string.IsNullOrEmpty(item.Text))
-            {
-                continue;
-            }
-
-            var layout = ResolveLayout(context, item.Text, item.FontSize);
-            var options = new TextDrawOptions { Foreground = text };
-
-            // コアが決めた位置（実測した文字の上端）から描く
-            context.Save();
-            context.IntersectClip(item.Bounds.ToMewUIRect());
-            try
-            {
-                context.Text.Draw(layout, new Point(item.TextX, item.TextY), in options);
-            }
-            finally
-            {
-                context.Restore();
+                    context.Save();
+                    context.IntersectClip(item.Bounds.ToMewUIRect());
+                    try
+                    {
+                        context.Text.Draw(layout, new Point(item.TextX, item.TextY), in options);
+                    }
+                    finally
+                    {
+                        context.Restore();
+                    }
+                    break;
             }
         }
     }

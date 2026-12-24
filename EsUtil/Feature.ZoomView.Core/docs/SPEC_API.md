@@ -114,7 +114,8 @@
 | `ZoomWheelAction` | ホイール操作の割り当て（`Pan` / `Zoom`）です。 |
 | `ZoomWheelModifiers` | ホイール修飾キー（`Control` / `Shift`）です。 |
 | `ZoomAlignment` | ビューポートより小さい軸の配置（`Start` / `Center`）です。 |
-| `ZoomScrollBar` | スクロールバー 1 本のトラックとサムの矩形です。 |
+| `ZoomScrollBar` | スクロールバー 1 本のトラックとサムの矩形です。 `ResolveBorderRects(borderThickness)` がトラックの内側に置く上・下・左・右の枠矩形を返します。 |
+| `ZoomScrollBar.ResolveBorderRects(borderThickness)` | トラックの内側に置く上・下・左・右の枠矩形を求めます（太さが 0 以下またはトラックが収まらない場合は空配列）。 |
 | `ZoomScrollBarMetrics` | 標準スクロールバー部品へ写す最大オフセット・表示範囲・可否です。 |
 
 ## 3. 使用例

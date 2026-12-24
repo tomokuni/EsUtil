@@ -655,12 +655,10 @@ public sealed class ZoomViewControl : Control
 
         if (hasBorder)
         {
-            // 枠はトラックの内側へ描く（外へはみ出して画像に掛からないようにする）
-            var inset = borderThickness / 2;
-            var track = value.Track;
-            var border = new EsRect(
-                track.X + inset, track.Y + inset, track.Width - borderThickness, track.Height - borderThickness);
-            context.DrawRectangle(border.ToMewUIRect(), borderColor, borderThickness);
+            foreach (var rect in value.ResolveBorderRects(borderThickness))
+            {
+                context.FillRectangle(rect.ToMewUIRect(), borderColor);
+            }
         }
 
         context.FillRectangle(value.Thumb.ToMewUIRect(), thumbColor);

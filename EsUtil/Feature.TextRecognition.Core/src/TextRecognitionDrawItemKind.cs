@@ -1,7 +1,7 @@
-namespace EsUtil.Ui.WinUI3.TextRecognition;
+namespace EsUtil.Feature.TextRecognition;
 
-/// <summary>重ね表示の要素の種類。</summary>
-internal enum TextRecognitionShapeKind
+/// <summary>文字認識の重ね表示を描く項目の種類。</summary>
+public enum TextRecognitionDrawItemKind
 {
     /// <summary>行の下地（文字を読むための塗り）。</summary>
     LineBackground = 0,

@@ -24,7 +24,7 @@ namespace EsUtil.Ui.WinUI3.TextRecognition;
 /// ホストが渡す）、前処理・行の組み立ては <see cref="TextRecognitionCore"/>、選択の範囲と描画計画は
 /// <see cref="TextRecognitionPresenter"/>（`EsUtil.Feature.TextRecognition.Core`）が単一所有する。 本クラスは
 /// XAML の要素への写像と、入力の転送だけを行う。<br/>
-/// <b>並べる順序は <see cref="TextRecognitionShapePlan"/> が単一所有する</b>（4 つの UI 版で重なり方を揃える）。
+/// <b>並べる順序は <see cref="TextRecognitionDrawPlan.DrawItems"/> が単一所有する</b>（4 つの UI 版で重なり方を揃える）。
 /// </remarks>
 public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTextMeasurer
 {
@@ -417,48 +417,49 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     {
         Children.Clear();
 
-        foreach (var shape in TextRecognitionShapePlan.Resolve(_plan))
+        foreach (var item in _plan.ResolveDrawItems())
         {
-            Children.Add(shape.Kind switch
+            Children.Add(item.Kind switch
             {
-                TextRecognitionShapeKind.LineBackground => CreateRoundedRect(
-                    shape.Bounds,
+                TextRecognitionDrawItemKind.LineBackground => CreateRoundedRect(
+                    item.Bounds,
                     _lineBrush,
                     stroke: null,
                     0,
                     _presentation.Appearance.HighlightCornerRadius),
-                TextRecognitionShapeKind.Selection => CreateRect(shape.Bounds, _selectionBrush, stroke: null, 0),
-                TextRecognitionShapeKind.Border => CreateRoundedRect(
-                    shape.Bounds,
+                TextRecognitionDrawItemKind.Selection => CreateRect(item.Bounds, _selectionBrush, stroke: null, 0),
+                TextRecognitionDrawItemKind.Border => CreateRoundedRect(
+                    item.Bounds,
                     fill: null,
                     _borderBrush,
                     _plan.BorderThickness,
                     _presentation.Appearance.HighlightCornerRadius),
-                _ => CreateText(shape, _textBrush),
+                TextRecognitionDrawItemKind.Text => CreateText(item, _textBrush),
+                _ => throw new InvalidOperationException($"未対応の描画項目です: {item.Kind}"),
             });
         }
     }
 
     /// <summary>文字の要素を作る（コアが決めた位置から描く）。</summary>
-    /// <param name="shape">文字の要素。</param>
+    /// <param name="item">文字の要素。</param>
     /// <param name="foreground">文字の色。</param>
     /// <returns>配置済みの文字。</returns>
-    private static TextBlock CreateText(TextRecognitionShape shape, Brush foreground)
+    private static TextBlock CreateText(TextRecognitionDrawItem item, Brush foreground)
     {
         var text = new TextBlock
         {
-            Text = shape.Text,
-            FontSize = shape.FontSize,
+            Text = item.Text,
+            FontSize = item.FontSize,
             Foreground = foreground,
             TextWrapping = TextWrapping.NoWrap,
             TextTrimming = TextTrimming.None,
-            Width = Math.Max(0, shape.Bounds.Width),
-            Height = Math.Max(0, shape.Bounds.Height),
+            Width = Math.Max(0, item.Bounds.Width),
+            Height = Math.Max(0, item.Bounds.Height),
             TextAlignment = Microsoft.UI.Xaml.TextAlignment.Left,
         };
 
-        SetLeft(text, shape.TextX);
-        SetTop(text, shape.TextY);
+        SetLeft(text, item.TextX);
+        SetTop(text, item.TextY);
         return text;
     }
 

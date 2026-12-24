@@ -88,7 +88,7 @@ if (core.TryLoadForImage(imagePath, out var loaded))
 
 `TextRecognitionCore`（認識・保存・読み込み・書式の窓口）・`TextRecognitionPresenter`（結果・選択・表示矩形・文字の実寸を持ち、描画計画を解決する提示層の窓口）・`TextRecognitionDocument` / `TextRecognitionDocumentLine`（結果と行）・`TextRecognitionJson`（JSON の書式とパス）・`TextRecognitionOptions`（調整値）・`TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance`（重ね表示の計画・行ごとの文字と大きさ・外観）・`TextRecognitionSelectionMode`（ドラッグの選択方式）・`ITextRecognitionTextMeasurer` / `TextRecognitionTextMetrics`（UI が実装する文字の実寸と文字の境界の位置）・`ITextRecognizerFactory`（エンジンを選ぶ手段の契約）・`OcrEngineChain` / `OcrEngineAttempt` / `OcrEngineAttemptOutcome`（複数のエンジンを優先順に試した結果）。
 
-計画は**文字の位置と、その位置へ描く文字列・文字の大きさ・描き始めの位置**を持ちます（UI は矩形を塗って文字を描くだけで、Snipping Tool のように画像の上の同じ位置へ結果が重なります）。 **文字の実寸は UI が測ります**（`ITextRecognitionTextMeasurer`。 字幅は UI のフォントで決まるため、測った位置と描いた位置を一致させる必要があります）。
+計画は**文字の位置と、その位置へ描く文字列・文字の大きさ・描き始めの位置**を持ちます（UI は矩形を塗って文字を描くだけで、Snipping Tool のように画像の上の同じ位置へ結果が重なります）。 **描画項目は行の下地 → 選択 → 枠線 → 文字の順**を `ResolveDrawItems()` が単一所有し、4 つの UI で重なり方を揃えます。 **文字の実寸は UI が測ります**（`ITextRecognitionTextMeasurer`。 字幅は UI のフォントで決まるため、測った位置と描いた位置を一致させる必要があります）。
 
 認識の抽象（`ITextRecognizer`）と Windows の実装（`WinOcrTextRecognizer`）は `EsUtil.Platform.Core` が持ちます。
 

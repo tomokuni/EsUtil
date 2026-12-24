@@ -1634,7 +1634,10 @@ public sealed class ColorSelectorControl : Grid
         FrameworkElement view;
         if (tab.HasRows)
         {
-            var rows = new StackPanel { Width = SwatchCellSize * columns };
+            var rows = new StackPanel
+            {
+                Width = ColorSelectorLayoutMath.CalculateSwatchGridWidth(columns),
+            };
             foreach (var rowItems in tab.GridRows)
             {
                 var row = new StackPanel { Orientation = Orientation.Horizontal };
@@ -1653,7 +1656,7 @@ public sealed class ColorSelectorControl : Grid
         else
         {
             var grid = new UniformGrid().Columns(columns);
-            grid.Width = SwatchCellSize * columns;
+            grid.Width = ColorSelectorLayoutMath.CalculateSwatchGridWidth(columns);
             foreach (var item in tab.Items)
             {
                 var button = CreateSwatch(item);

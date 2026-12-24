@@ -495,56 +495,64 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
 
         var appearance = _presentation.Appearance;
-
-        // 行の下地 → 選択 → 枠線 → 文字（順序は TextRecognitionDrawPlan が定める外部仕様）
         var radius = appearance.HighlightCornerRadius;
-        foreach (var item in _plan.Lines)
-        {
-            GdiFill.FillRoundRect(graphics, item.Bounds, radius, appearance.HighlightColor);
-        }
-
-        foreach (var rect in _plan.SelectionRects)
-        {
-            GdiFill.FillRect(graphics, rect, appearance.SelectionColor);
-        }
-
-        if (_plan.BorderThickness > 0)
-        {
-            using var border = new Pen(appearance.BorderColor, (float)_plan.BorderThickness);
-            foreach (var item in _plan.Lines)
-            {
-                using var path = GdiFill.CreateRoundRect(item.Bounds, radius);
-                graphics.DrawPath(border, path);
-            }
-        }
-
         using var text = new DrawingBrush(appearance.TextColor);
         using var format = TextRecognitionTextMeasurer.CreateFormat(measurable: false);
 
-        foreach (var item in _plan.Lines)
+        foreach (var item in _plan.ResolveDrawItems())
         {
-            if (string.IsNullOrEmpty(item.Text))
+            switch (item.Kind)
             {
-                continue;
+                case TextRecognitionDrawItemKind.LineBackground:
+                    GdiFill.FillRoundRect(graphics, item.Bounds, radius, appearance.HighlightColor);
+                    break;
+                case TextRecognitionDrawItemKind.Selection:
+                    GdiFill.FillRect(graphics, item.Bounds, appearance.SelectionColor);
+                    break;
+                case TextRecognitionDrawItemKind.Border:
+                    DrawBorder(graphics, item, radius);
+                    break;
+                case TextRecognitionDrawItemKind.Text:
+                    DrawText(graphics, item, text, format);
+                    break;
             }
+        }
+    }
 
-            var bounds = item.Bounds.ToRectangleF();
-            var clip = graphics.Clip;
-            try
-            {
-                // 行の領域の外へはみ出さない（認識した文字列の幅は元画像と一致しない）
-                graphics.SetClip(bounds);
-                graphics.DrawString(
-                    item.Text,
-                    GetFont(item.FontSize),
-                    text,
-                    new PointF((float)item.TextX, (float)item.TextY),
-                    format);
-            }
-            finally
-            {
-                graphics.Clip = clip;
-            }
+    private void DrawBorder(Graphics graphics, TextRecognitionDrawItem item, double radius)
+    {
+        var appearance = _presentation.Appearance;
+        using var borderPen = new Pen(appearance.BorderColor, (float)_plan.BorderThickness);
+        using var path = GdiFill.CreateRoundRect(item.Bounds, radius);
+        graphics.DrawPath(borderPen, path);
+    }
+
+    private void DrawText(
+        Graphics graphics,
+        TextRecognitionDrawItem item,
+        DrawingBrush text,
+        System.Drawing.StringFormat format)
+    {
+        if (string.IsNullOrEmpty(item.Text))
+        {
+            return;
+        }
+
+        var bounds = item.Bounds.ToRectangleF();
+        var clip = graphics.Clip;
+        try
+        {
+            graphics.SetClip(bounds);
+            graphics.DrawString(
+                item.Text,
+                GetFont(item.FontSize),
+                text,
+                new PointF((float)item.TextX, (float)item.TextY),
+                format);
+        }
+        finally
+        {
+            graphics.Clip = clip;
         }
     }
 
