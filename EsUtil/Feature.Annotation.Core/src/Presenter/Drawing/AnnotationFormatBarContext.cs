@@ -1,4 +1,5 @@
 using EsUtil.Feature.StyledText;
+using EsUtil.Feature.Annotation.Core.Internal;
 
 namespace EsUtil.Feature.Annotation.Presenter.Drawing;
 

@@ -5,15 +5,13 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using EsUtil.Feature.StyledText;
 
-using EsUtil.Feature.Annotation.Core.Internal;
-
-namespace EsUtil.Feature.Annotation.Presenter.Drawing;
+namespace EsUtil.Feature.Annotation.Core.Internal;
 
 /// <summary>注釈の編集セッション（文書・選択・変更履歴・本文の編集状態を単一所有する）。</summary>
 /// <remarks>
 /// <b>役割</b>: 4 つの UI 版が同じ順序で文書を変更し、同じ通知を出すための状態と操作を持つ。 UI は入力の受付と描画だけを行う。<br/>
-/// <b>状態の所有者は提示層</b>: 「何を選んでいるか」「どこを編集しているか」「戻せるか」は提示の状態であり、Core の計算ではない。
-/// 文書の値の規則（画像の内側へ収める・安全域へ補正する）は Core が単一所有し、本クラスはその入口を呼ぶ。<br/>
+/// <b>状態の所有者は Core</b>: 「何を選んでいるか」「どこを編集しているか」「戻せるか」は文書と編集の状態であり、
+/// Presenter は描画計画だけを解決します。 文書の値の規則（画像の内側へ収める・安全域へ補正する）も Core が単一所有します。<br/>
 /// <b>本文の操作は書式付き文字列の編集層へ委譲する</b>: キャレット・選択・入力・書式の適用は <see cref="TextEditor"/> が単一所有し、
 /// 本クラスは編集対象の本文を選択中の注釈へ揃え、結果を文書へ書き戻す（操作の規則を 2 か所に持たない）。<br/>
 /// <b>1 操作 = 1 手</b>: 変更の直前に履歴へ控え、変更後の文書を積む（<see cref="AnnotationHistory"/>）。

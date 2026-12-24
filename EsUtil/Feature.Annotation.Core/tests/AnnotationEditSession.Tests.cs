@@ -1,15 +1,15 @@
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.Annotation.Core.Internal;
-using EsUtil.Feature.Annotation.Presenter.Drawing;
+using AnnotationEditSession = EsUtil.Feature.Annotation.Core.Internal.AnnotationEditSession;
+using AnnotationEditChange = EsUtil.Feature.Annotation.Core.Internal.AnnotationEditChange;
 
 namespace EsUtil.Feature.Annotation.Core.Tests;
 
 /// <summary><see cref="AnnotationEditSession"/> の編集操作（選択・履歴・本文）の仕様テスト。</summary>
 /// <remarks>
-/// 4 つの UI 版が同じ順序で文書を変更するための規則を固定する。 選択と本文の編集は提示の状態であり、
-/// 文書の値の規則（画像の内側へ収める・安全域へ補正する）は Core が持つ。
+/// 4 つの UI 版が同じ順序で文書を変更するための規則を固定する。 選択・本文の編集・履歴は Core の状態であり、
+/// 文書の値の規則（画像の内側へ収める・安全域へ補正する）も Core が持つ。
 /// </remarks>
 public sealed class AnnotationEditSessionTests
 {

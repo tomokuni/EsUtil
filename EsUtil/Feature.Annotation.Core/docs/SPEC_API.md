@@ -28,7 +28,7 @@
 | 描画計画（`AnnotationDrawPlan` / `AnnotationShapePlan` / `AnnotationKind`） | `public` | 任意 |
 | 判断・保存（`AnnotationHitTest` / `AnnotationDefaults` / `AnnotationLimits` / `BubbleEdge`） | `public` | 任意 |
 | UI との契約（`AnnotationPreviewGesture` / `AnnotationPreviewGestureEventArgs` / `AnnotationStyleEditorRequestedEventArgs` / `AnnotationAddMenuRequestedEventArgs` / `AnnotationPointerKind`） | `public` | UI 層 |
-| JSON と編集の内部手順（`AnnotationJson` / `AnnotationEditSession` / `AnnotationHistory` / `AnnotationEditChange`） | `internal` | 同一アセンブリ・参照許可した UI・テスト |
+| JSON と編集の内部手順（`AnnotationJson` / `AnnotationEditSession` / `AnnotationHistory` / `AnnotationEditChange`） | `internal` | Core の内部手順。参照許可した UI・テスト |
 
 ## 2. `AnnotationCore`（クラス）
 
