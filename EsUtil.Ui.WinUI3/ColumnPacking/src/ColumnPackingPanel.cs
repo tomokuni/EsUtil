@@ -18,13 +18,6 @@ namespace EsUtil.Ui.WinUI3.ColumnPacking;
 /// • ColumnPacker.Solve() の結果を直接反映<br/>
 /// • 行間・列間スペースを制御可能な DependencyProperty<br/>
 /// • 3 種類のアルゴリズム（DynamicProgramming/BinarySearch/Greedy）をサポート<br/>
-/// • ベースクラスから継承したデバッグプロパティで実行状態をモニタリング可能<br/>
-/// <br/>
-/// 【ベースクラスのデバッグプロパティ】<br/>
-/// • LastChildCount：最後のレイアウト計算時の子要素数<br/>
-/// • IsManagerInitialized：ItemsManager が初期化済みかどうか<br/>
-/// • IsItemsSourceConnected：ItemsSource と ItemTemplate が両方設定済みかどうか<br/>
-/// • DirectChildItemsCount：直接保存された子要素の数<br/>
 /// <br/>
 /// 【計算フロー】<br/>
 /// 1. MeasureOverride：各子要素を測定し、最適レイアウトを計算<br/>

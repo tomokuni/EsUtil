@@ -41,7 +41,6 @@ flowchart TB
     BASE["DualSourceItemsPanel<br/>（ItemsSource と直接の子）"]
     ENGINE["EsUtil.Feature.ColumnPacking.Core<br/>（配置の計算）"]
     PANEL --> BASE
-    BASE --> MGR
     PANEL --> ENGINE
 ```
 
@@ -74,7 +73,7 @@ EsUtil.Ui.WinUI3/ColumnPacking/
 ├── src/
 │   ├── ColumnPackingPanel.cs
 │   ├── DualSourceItemsPanel.cs
-│   └── EsUtil.Ui.WinUI3/ColumnPacking/src/Internal/DualSourceItemsManager.cs
+│   └── Internal/DualSourceItemsManager.cs
 └── tests/
 ```
 

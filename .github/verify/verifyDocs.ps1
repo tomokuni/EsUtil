@@ -1160,7 +1160,7 @@ foreach ($uiName in $uiNames) {
         $text = [IO.File]::ReadAllText($columnPackingItems, $enc)
         foreach ($member in @(
                 'ItemsSource', 'ItemTemplate', 'IsItemsSourceFirst', 'SetItems',
-                'IsItemsSourceConnected', 'DirectChildItemsCount')) {
+                'IsItemsSourceConnected')) {
             if (-not (Test-PublicMemberDeclaration $text $member)) {
                 $rel = $columnPackingItems.Substring($repoRoot.Length + 1).Replace('\', '/')
                 $publicApiIssues.Add(("${rel}: ColumnPacking 共通 API '${member}' がない"))
@@ -1958,6 +1958,9 @@ $uiImplementationOnlyNames = @(
     'DualSourceItemsManager',
     'StyledTextFormatBar',
     'StyledTextFormatBarFactory')
+$uiImplementationOnlyMembers = @(
+    'IsManagerInitialized',
+    'DirectChildItemsCount')
 foreach ($uiName in $uiNames) {
     foreach ($feature in $uiPrimaryFacade.Keys) {
         if ($uiName -eq 'WinForms' -and $feature -in @('ColorSelector', 'ColumnPacking')) { continue }
@@ -1977,6 +1980,12 @@ foreach ($uiName in $uiNames) {
             $tn = [regex]::Escape($typeName)
             if ($text -match "(?m)^public\s+(?:(?:sealed|static|partial|readonly|abstract|unsafe|ref)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+$tn\b") {
                 $uiFacadeIssues.Add(("EsUtil.Ui.${uiName}/${feature}: 公開面に実装専用型 '${typeName}' がある"))
+            }
+        }
+        foreach ($memberName in $uiImplementationOnlyMembers) {
+            $mn = [regex]::Escape($memberName)
+            if ($text -match "(?m)^\s*public\s+[^\r\n]+\s+$mn\b") {
+                $uiFacadeIssues.Add(("EsUtil.Ui.${uiName}/${feature}: 公開面に実装専用メンバー '${memberName}' がある"))
             }
         }
     }

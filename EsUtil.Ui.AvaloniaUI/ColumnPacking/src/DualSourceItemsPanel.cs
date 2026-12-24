@@ -64,14 +64,6 @@ public abstract class DualSourceItemsPanel : Panel
     /// <summary>ItemsSource と直接の子を管理する（派生クラスから使う）。</summary>
     private readonly DualSourceItemsManager _itemsManager = new();
 
-    /// <summary><b>ItemsManager が初期化済みかどうかを取得します</b></summary>
-    /// <value>直接の子を保存済みの場合は true。</value>
-    /// <remarks>
-    /// ItemsSource が最初に設定され、直接子要素が保存されたかどうかを判定します。<br/>
-    /// true の場合、ItemsSource と直接子要素の管理が開始されています。<br/>
-    /// </remarks>
-    public bool IsManagerInitialized => _itemsManager.HasDirectChildItemsStored;
-
     /// <summary><b>ItemsSource と ItemTemplate が両方設定されているかどうかを取得します</b></summary>
     /// <value>両方が設定されている場合は true。</value>
     /// <remarks>
@@ -79,14 +71,6 @@ public abstract class DualSourceItemsPanel : Panel
     /// ItemsPanel として正しく機能するために必要な条件（ItemsSource と ItemTemplate が設定済み）を確認するために使用します。<br/>
     /// </remarks>
     public bool IsItemsSourceConnected => ItemsSource is not null && ItemTemplate is not null;
-
-    /// <summary><b>直接保存された子要素の数を取得します</b></summary>
-    /// <value>保存した直接の子の件数。</value>
-    /// <remarks>
-    /// ItemsSource と直接子要素の分離管理状況を確認するために使用します。<br/>
-    /// 0 より大きい値の場合、XAML で直接定義された子要素が存在します。<br/>
-    /// </remarks>
-    public int DirectChildItemsCount => _itemsManager.DirectChildItems.Count;
 
     /// <summary><b>ItemsSource プロパティ</b></summary>
     /// <value>アイテムのソースとなるオブジェクト。 null の場合は要素を作らない。</value>

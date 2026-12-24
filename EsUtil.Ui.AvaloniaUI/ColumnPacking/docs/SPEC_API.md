@@ -53,9 +53,7 @@
 | `IDataTemplate? ItemTemplate { get; set; }` | `ItemsSource` の各項目から要素を作るテンプレート。 |
 | `void SetItems(IEnumerable<object?>? items)` | データの並びを渡して子を作り直す（**依存関係プロパティを介さない**）。 null は `ItemsSource` 経由へ戻す |
 | `bool IsItemsSourceFirst { get; set; }` | true なら `ItemsSource` の要素を先に置きます（既定は true）。 |
-| `bool IsManagerInitialized { get; }` | 直接の子の保存が済んでいるか。 |
 | `bool IsItemsSourceConnected { get; }` | `ItemsSource` と `ItemTemplate` の両方が設定されているか。 |
-| `int DirectChildItemsCount { get; }` | 保存している直接の子の数。 |
 | `protected void RebuildItems()` | 子を作り直します。 |
 | `protected virtual void OnItemsSourceChangedInternal()` | `ItemsSource` の変更時に呼ばれます（派生クラスで上書きできます）。 |
 | `protected virtual void OnItemTemplateChangedInternal()` | `ItemTemplate` の変更時に呼ばれます。 |
