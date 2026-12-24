@@ -48,7 +48,7 @@ public sealed partial class AnnotationLayerControl
     /// <summary>選択範囲の文字がすべて条件を満たすかどうかを取得する（書式ボタンの押下状態に使う）。</summary>
     /// <param name="match">書式が条件を満たすかどうかを返す関数。</param>
     /// <returns>すべて満たす場合は <see langword="true"/>。 吹き出しを選んでいない場合は <see langword="false"/>。</returns>
-    public bool SelectedTextMatches(Func<TextStyle, bool> match) => _session.SelectedTextMatches(match);
+    public bool MatchesSelectedText(Func<TextStyle, bool> match) => _session.MatchesSelectedText(match);
 
     /// <summary>本文の選択範囲が変わったことを購読者へ通知する（本文コントロールの入力から呼ぶ）。</summary>
     /// <remarks>

@@ -18,7 +18,7 @@ public sealed class StyledTextFormatBarContext(StyledTextControl control) : ITex
     public bool HasSelection => control.HasSelection;
 
     /// <inheritdoc/>
-    public bool SelectedTextMatches(Func<TextStyle, bool> match) => control.SelectedTextMatches(match);
+    public bool MatchesSelectedText(Func<TextStyle, bool> match) => control.MatchesSelectedText(match);
 
     /// <inheritdoc/>
     public bool TryTransformStyle(Func<TextStyle, TextStyle> transform) => control.TryTransformStyle(transform);

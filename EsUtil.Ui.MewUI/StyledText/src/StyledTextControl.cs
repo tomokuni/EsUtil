@@ -567,7 +567,7 @@ public sealed partial class StyledTextControl : Panel
     /// <summary>選択範囲の文字がすべて条件を満たすかどうかを取得する。</summary>
     /// <param name="match">書式が条件を満たすかどうかを返す関数。</param>
     /// <returns>すべて満たす場合は <see langword="true"/>。</returns>
-    public bool SelectedTextMatches(Func<TextStyle, bool> match) => _editor.SelectedTextMatches(match);
+    public bool MatchesSelectedText(Func<TextStyle, bool> match) => _editor.MatchesSelectedText(match);
 
     /// <summary>選択中の文字列を取得する。</summary>
     /// <returns>選択中の文字列（選択が無い場合は空）。</returns>

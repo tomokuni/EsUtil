@@ -1,5 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Imaging;
@@ -22,6 +24,13 @@ namespace EsUtil.Ui.AvaloniaUI.ZoomView;
 /// </remarks>
 public sealed class ZoomViewControl : Panel
 {
+    /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数の依存関係プロパティ。</summary>
+    public static readonly StyledProperty<double> ClientToPixelScalingProperty =
+        AvaloniaProperty.Register<ZoomViewControl, double>(
+            nameof(ClientToPixelScaling),
+            defaultValue: DpiScaler.StandardScaling,
+            coerce: static (_, value) => DpiScaler.NormalizeScaling(value));
+
     /// <summary>パン・ズーム表示を担う内部ビューポート（本コントロールが生成・保持する）。</summary>
     private readonly ZoomableView _zoomableView;
 
@@ -41,6 +50,15 @@ public sealed class ZoomViewControl : Panel
         _zoomableView.Session.ApplyConfig(config ?? ZoomOptions.Default);
         Children.Add(_zoomableView);
         _zoomableView.Session.Subscribe(OnSessionNotified);
+        SizeChanged += (_, _) => RefreshClientToPixelScaling();
+    }
+
+    /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数を取得または設定する。</summary>
+    /// <value>スケーリング係数。 非有限・0 以下は基準値へ正規化する。</value>
+    public double ClientToPixelScaling
+    {
+        get => GetValue(ClientToPixelScalingProperty);
+        set => SetValue(ClientToPixelScalingProperty, value);
     }
 
     /// <summary>内部ロガー（横断的関心事）を取得または設定する。</summary>
@@ -275,6 +293,15 @@ public sealed class ZoomViewControl : Panel
     /// <summary>内部ビューポートが所有するセッションを取得する。</summary>
     /// <value>ズームの状態・判断・計算を単一所有するセッション。</value>
     private ZoomViewCore Session => _zoomableView.Session;
+
+    /// <summary>割り当てられたトップレベルの描画倍率をDPIスケーリングへ反映する。</summary>
+    private void RefreshClientToPixelScaling()
+    {
+        if (TopLevel.GetTopLevel(this)?.RenderScaling is { } scaling && scaling > 0)
+        {
+            ClientToPixelScaling = DpiScaler.NormalizeScaling(scaling);
+        }
+    }
 
     /// <summary>ズーム率の変更をホストへ通知する。</summary>
     /// <param name="state">通知時点のズーム状態。</param>

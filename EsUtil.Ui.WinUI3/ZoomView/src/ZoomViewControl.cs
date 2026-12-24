@@ -11,6 +11,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.System;
 namespace EsUtil.Ui.WinUI3.ZoomView;
 
@@ -45,6 +46,9 @@ public sealed partial class ZoomViewControl : Grid
     /// <summary>拡大元の画像（<see cref="Source"/> の保持値）。</summary>
     private EsReadOnlyBitmap? _source;
 
+    /// <summary>ホストが表示に使う画像の射影（<see cref="DisplaySource"/> の保持値）。</summary>
+    private WriteableBitmap? _displaySource;
+
     /// <summary>画像の中央寄せ（<see cref="IsCenterAlign"/> の保持値）。</summary>
     private bool _centerAlign = true;
 
@@ -68,6 +72,9 @@ public sealed partial class ZoomViewControl : Grid
 
     /// <summary>最後に画像ビューへ渡した画像（同じ画像を渡し直さないための保持値）。</summary>
     private EsReadOnlyBitmap? _appliedSource;
+
+    /// <summary>最後に画像ビューへ渡した表示用射影（同じ射影を渡し直さないための保持値）。</summary>
+    private WriteableBitmap? _appliedDisplaySource;
 
     /// <summary>最後に下地へ設定した色（同じ色でブラシを作り直さないための保持値）。</summary>
     private DrawingColor? _appliedBackground;
@@ -164,6 +171,24 @@ public sealed partial class ZoomViewControl : Grid
 
             _source = value;
             Apply(_session.SetSource(SourceSize));
+        }
+    }
+
+    /// <summary>表示用の射影を取得または設定する（省略可能）。</summary>
+    /// <value>拡大元と寸法が一致するときだけ使われる表示用の射影。</value>
+    /// <remarks>一致しない場合と未設定の場合は拡大元の画素から描く。</remarks>
+    public WriteableBitmap? DisplaySource
+    {
+        get => _displaySource;
+        set
+        {
+            if (ReferenceEquals(_displaySource, value))
+            {
+                return;
+            }
+
+            _displaySource = value;
+            Refresh();
         }
     }
 
@@ -665,10 +690,13 @@ public sealed partial class ZoomViewControl : Grid
         var appearance = _session.Appearance;
         ApplyBackground(appearance.BackgroundColor);
 
-        if (!ReferenceEquals(_appliedSource, _source))
+        if (!ReferenceEquals(_appliedSource, _source)
+            || !ReferenceEquals(_appliedDisplaySource, _displaySource))
         {
             _appliedSource = _source;
+            _appliedDisplaySource = _displaySource;
             _image.Source = _source;
+            _image.DisplaySource = _displaySource;
         }
 
         var area = _session.ImageRect;

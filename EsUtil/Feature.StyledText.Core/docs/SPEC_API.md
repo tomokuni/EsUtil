@@ -55,7 +55,7 @@
 | `ApplyStyle(start, length, style)` | **指定範囲の書式を差し替える**（run を境界で分割し、同じ書式は連結する。 長さ 0 以下は全体） |
 | `TransformStyle(start, length, transform)` | **指定範囲の書式を 1 属性だけ変換する**（変えない属性を保つ。 「太字にする」「色だけ変える」はこちら） |
 | `StyleAt(index)` | 指定位置の文字の書式（範囲外は末尾へフォールバック） |
-| `AllMatch(start, length, match)` | 指定範囲の書式がすべて条件を満たすかどうか（書式ボタンの押下状態に使う） |
+| `MatchesAll(start, length, match)` | 指定範囲の書式がすべて条件を満たすかどうか（書式ボタンの押下状態に使う） |
 | `WithPlainText(text)` | 書式を**文字位置で引き継いで**文字列だけを差し替える |
 | `Insert(index, text)` | 指定位置へ文字列を挿入する（**直前の文字**の書式を引き継ぐ） |
 | `Remove(start, length)` | 指定範囲の文字を除く（残りの書式は保つ） |
@@ -194,7 +194,7 @@
 | `ReplaceSelection(text, inserted)` / `ReplaceRange(text, start, end, inserted)` | 選択範囲（指定範囲）を文字列で置き換えた本文を返す |
 | `Delete(text, forward)` | 選択範囲、またはキャレットの前後の **1 書記素クラスタ**を削除した本文を返す |
 | `ApplyStyle(text, style)` / `TransformStyle(text, transform)` | 選択範囲の書式を差し替える / 1 属性だけ変換する（選択が無ければ以降の入力へ回す） |
-| `AllMatch(text, match)` / `ResolveDisplayStyle(text)` | 書式ボタンの押下状態 / 書式バーへ表示する書式 |
+| `MatchesAll(text, match)` / `ResolveDisplayStyle(text)` | 書式ボタンの押下状態 / 書式バーへ表示する書式 |
 | `GetSelectedText(text)` | 選択中の文字列（選択が無ければ空） |
 
 - **本文は不変**です。 編集は新しい `RichText` を返し、変化が無い場合は**同じ実体**を返します。
@@ -212,7 +212,7 @@
 | `BeginEdit()` / `EndEdit()` | 編集の開始（キャレットは本文の末尾）と終了 |
 | `Select` / `SelectRange` / `SelectAll` / `MoveCaret` / `MoveCaretByCluster` / `MoveCaretByLine` / `MoveCaretToLineEdge` / `SetCaretFromPoint` / `ClampCaret` | キャレットと選択（端は書記素クラスタの境界へ揃える） |
 | `ReplaceSelection` / `ReplaceRange` / `DeleteAtCaret` | 文字列の挿入・置き換え・削除 |
-| `ApplyStyle` / `TransformStyle` / `GetSelectedText` / `SelectedTextMatches` / `SelectedTextStyle` | 書式の適用・選択文字の取得・書式ボタンの状態 |
+| `ApplyStyle` / `TransformStyle` / `GetSelectedText` / `MatchesSelectedText` / `SelectedTextStyle` | 書式の適用・選択文字の取得・書式ボタンの状態 |
 | `Execute(request, resolveLines)` | キーの割り当てが返した操作のうち本文の操作を実行する（クリップボードと編集の終了は UI が行う） |
 | `TryCopyAsync(writeText)` / `TryCutAsync(writeText)` | クリップボードへ選択文字を書き、成功判定を返す。切り取りは待機中に本文・選択・編集状態が変わったら削除しない |
 | `ResolveLines` / `ResolveLineIndex` / `ResolveCaretRect` | 折り返しと行の配置・行と文字位置の対応・キャレットの矩形（元画像ピクセル） |

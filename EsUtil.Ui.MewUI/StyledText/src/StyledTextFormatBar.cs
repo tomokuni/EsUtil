@@ -329,10 +329,10 @@ public sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
             _color.SelectedColor = style.Color.ToHexText();
 
             // 装飾は「選択範囲のすべてが同じ属性か」で押下状態を決める（一部だけ太字の範囲で押されて見えないように）
-            _bold.IsChecked = _context.SelectedTextMatches(static textStyle => textStyle.IsBold);
-            _italic.IsChecked = _context.SelectedTextMatches(static textStyle => textStyle.IsItalic);
-            _underline.IsChecked = _context.SelectedTextMatches(static textStyle => textStyle.IsUnderline);
-            _strike.IsChecked = _context.SelectedTextMatches(static textStyle => textStyle.IsStrike);
+            _bold.IsChecked = _context.MatchesSelectedText(static textStyle => textStyle.IsBold);
+            _italic.IsChecked = _context.MatchesSelectedText(static textStyle => textStyle.IsItalic);
+            _underline.IsChecked = _context.MatchesSelectedText(static textStyle => textStyle.IsUnderline);
+            _strike.IsChecked = _context.MatchesSelectedText(static textStyle => textStyle.IsStrike);
         }
         finally
         {

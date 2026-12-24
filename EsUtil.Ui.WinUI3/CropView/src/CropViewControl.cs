@@ -234,10 +234,25 @@ public sealed partial class CropViewControl : Panel
             }
             else if (change.LoupeSource is { } loupeSource)
             {
-                _areaSelector.SetLoupeSource(loupeSource);
+                _areaSelector.SetLoupeSource(loupeSource, DisplaySource);
             }
 
             _areaSelector.InvalidateRender();
+        }
+    }
+
+    /// <summary>ズーム画像の表示用射影を取得または設定する（省略可能）。</summary>
+    /// <value>拡大元と寸法が一致するときだけ使われる表示用の射影。</value>
+    public WriteableBitmap? DisplaySource
+    {
+        get => _zoomView.DisplaySource;
+        set
+        {
+            _zoomView.DisplaySource = value;
+            if (LoupeSource is { } loupeSource)
+            {
+                _areaSelector.SetLoupeSource(loupeSource, value);
+            }
         }
     }
 

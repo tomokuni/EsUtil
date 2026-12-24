@@ -957,6 +957,8 @@ $oldApiNames = @(
     'ListWindows',
     'EvacuateWindow',
     'DestroyPanel',
+    'AllMatch',
+    'SelectedTextMatches',
     'TryMoveCursor',
     'TryCopySelectedTextAsync',
     'TryCopyTextSelectionAsync',
@@ -982,6 +984,7 @@ foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|te
 $uiNames = @('AvaloniaUI', 'MewUI', 'WinUI3', 'WinForms')
 $canonicalChecks = @(
     @{ Feature = 'Annotation'; File = 'AnnotationEditorPanel.cs'; Members = @('CopyAsync', 'TryCopyAsync', 'CutAsync', 'TryCutAsync', 'PasteAsync', 'RemovePanel') },
+    @{ Feature = 'Annotation'; File = 'AnnotationLayerControl.TextEditing.cs'; Members = @('MatchesSelectedText') },
     @{ Feature = 'TextRecognition'; File = 'TextRecognitionControl.cs'; Members = @('CopyAsync', 'TryCopyAsync') },
     @{ Feature = 'StyledText'; File = 'StyledTextControl.cs'; Members = @('TextMeasurer') },
     @{ Feature = 'StyledText'; File = 'StyledTextFormatBarOptions.cs'; Members = @('ColorInputFactory') },
@@ -997,6 +1000,44 @@ foreach ($uiName in $uiNames) {
                 $rel = $file.Substring($repoRoot.Length + 1).Replace('\', '/')
                 $publicApiIssues.Add(("${rel}: 正規 API '${member}' がない"))
             }
+        }
+    }
+}
+
+foreach ($uiName in $uiNames) {
+    $styledTextRoot = Join-Path $repoRoot ("EsUtil.Ui.$uiName/StyledText/src")
+    $styledTextText = ''
+    if (Test-Path -LiteralPath $styledTextRoot) {
+        foreach ($file in @(Get-ChildItem -LiteralPath $styledTextRoot -Recurse -File -Filter '*.cs')) {
+            $styledTextText += [IO.File]::ReadAllText($file.FullName, $enc)
+            $styledTextText += "`n"
+        }
+    }
+    if ($styledTextText -notmatch '\bMatchesSelectedText\s*\(') {
+        $rel = "EsUtil.Ui.$uiName/StyledText/src"
+        $publicApiIssues.Add(("${rel}: 正規 API 'MatchesSelectedText' がない"))
+    }
+}
+
+$featureCanonicalChecks = @(
+    @{ File = 'EsUtil/Feature.Thumbnail.Core/src/ThumbnailScheduler.cs'; Required = @('TryReprioritize'); Forbidden = @('Reprioritize') },
+    @{ File = 'EsUtil/Feature.StyledText.Core/src/RichText.cs'; Required = @('MatchesAll'); Forbidden = @('AllMatch') },
+    @{ File = 'EsUtil/Feature.StyledText.Core/src/TextEditor.cs'; Required = @('MatchesSelectedText'); Forbidden = @('SelectedTextMatches') }
+)
+foreach ($check in $featureCanonicalChecks) {
+    $file = Join-Path $repoRoot $check.File
+    if (-not (Test-Path -LiteralPath $file)) { continue }
+    $text = [IO.File]::ReadAllText($file, $enc)
+    foreach ($member in $check.Required) {
+        if ($text -notmatch ("\b" + [regex]::Escape($member) + "\s*\(")) {
+            $rel = $check.File.Replace('\', '/')
+            $publicApiIssues.Add(("${rel}: 正規 API '${member}' がない"))
+        }
+    }
+    foreach ($member in $check.Forbidden) {
+        if ($text -match ("(?m)^\s*public\s+[^\r\n]*\b" + [regex]::Escape($member) + "\b\s*\(")) {
+            $rel = $check.File.Replace('\', '/')
+            $publicApiIssues.Add(("${rel}: 旧の公開 API '${member}' が残っている"))
         }
     }
 }
@@ -1052,7 +1093,7 @@ $loupeRequired = @(
     'InvalidateRender', 'DrawPlanResolver', 'Rendered', 'DrawPlan', 'Logger', 'LogPrefix'
 )
 $zoomViewRequired = @(
-    'Source', 'Appearance', 'IsCenterAlign', 'ZoomPercent', 'IsFit', 'CanZoomIn', 'CanZoomOut',
+    'Source', 'DisplaySource', 'ClientToPixelScaling', 'Appearance', 'IsCenterAlign', 'ZoomPercent', 'IsFit', 'CanZoomIn', 'CanZoomOut',
     'ZoomIn', 'ZoomOut', 'ZoomFit', 'PanByWheel', 'ZoomByWheel', 'BeginPan', 'PanTo', 'EndPan',
     'ResolveImageRectViewport', 'DisplaySize', 'ClientToDisplayedSource', 'DisplayedSourceToClient',
     'ZoomChanged', 'ViewportChanged', 'Logger', 'LogPrefix'
@@ -1068,7 +1109,7 @@ $areaSelectorRequired = @(
     'ConfirmRequested', 'CancelRequested', 'LoupePositionMoved', 'LoupeRendered', 'MarqueeRendered'
 )
 $cropViewRequired = @(
-    'Options', 'IsSelectionEnabled', 'ShowLoupe', 'HasSelection', 'SelectionSourceRect',
+    'Options', 'IsSelectionEnabled', 'ShowLoupe', 'HasSelection', 'SelectionSourceRect', 'DisplaySource',
     'ConfirmRequested', 'CancelRequested', 'LoupePositionMoved', 'LoupeRendered',
     'RequestConfirm', 'RequestCancel', 'SetSelection', 'ClearSelection', 'FocusMarquee',
     'InvalidateRender', 'SetLoupePosition', 'SetLoupeSource', 'ClearLoupe',

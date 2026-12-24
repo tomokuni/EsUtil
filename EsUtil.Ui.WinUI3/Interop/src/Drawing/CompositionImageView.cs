@@ -1,10 +1,12 @@
 using System.Numerics;
+using System.Runtime.InteropServices.WindowsRuntime;
 using EsUtil.Platform.Core.Imaging;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Foundation;
 using Windows.Storage.Streams;
 
@@ -36,6 +38,9 @@ public sealed partial class CompositionImageView : Grid
 
     /// <summary>現在のサーフェス（差し替え時に破棄する）。</summary>
     private LoadedImageSurface? _loadedImage;
+
+    /// <summary>ホストが表示に使う画像の射影（省略可能）。</summary>
+    private WriteableBitmap? _displaySource;
 
     /// <summary>サーフェスの読み込み完了を通知する（読み込み前は完了しない）。</summary>
     /// <remarks>
@@ -89,6 +94,23 @@ public sealed partial class CompositionImageView : Grid
             }
 
             field = value;
+            ApplySource();
+        }
+    }
+
+    /// <summary>表示用の射影を取得または設定する（省略可能）。</summary>
+    /// <value>拡大元と寸法が一致するときだけ使われる表示用の射影。</value>
+    public WriteableBitmap? DisplaySource
+    {
+        get => _displaySource;
+        set
+        {
+            if (ReferenceEquals(_displaySource, value))
+            {
+                return;
+            }
+
+            _displaySource = value;
             ApplySource();
         }
     }
@@ -230,7 +252,29 @@ public sealed partial class CompositionImageView : Grid
             return;
         }
 
-        var compositor = ElementCompositionPreview.GetElementVisual(this).Compositor;
+        if (_displaySource is { } display
+            && display.PixelWidth == image.Width
+            && display.PixelHeight == image.Height)
+        {
+            var displayStream = new InMemoryRandomAccessStream();
+            using (var input = display.PixelBuffer.AsStream())
+            {
+                var pixels = new byte[checked(display.PixelWidth * EsReadOnlyBitmap.BytesPerPixel * display.PixelHeight)];
+                input.ReadExactly(pixels);
+
+                var writeStream = displayStream.AsStreamForWrite();
+                BmpStreamBuilder.Write(
+                    writeStream,
+                    display.PixelWidth,
+                    display.PixelHeight,
+                    pixels);
+                writeStream.Flush();
+            }
+
+            displayStream.Seek(0);
+            ApplyLoadedStream(displayStream);
+            return;
+        }
 
         // BMP は画素の大きさの配列へ組み立てず、サーフェスのストリームへ直接書く
         // （一時配列と複製を避ける）
@@ -238,11 +282,17 @@ public sealed partial class CompositionImageView : Grid
 
         // **アダプターはバッファリングするため Flush が要る**（Flush しないとストリームの大きさが 0 のまま）。
         // **破棄しない**: `AsStreamForWrite` のアダプターを破棄すると元のストリームも閉じる。
-        var writeStream = stream.AsStreamForWrite();
-        BmpStreamBuilder.Write(writeStream, image);
-        writeStream.Flush();
+        var sourceWriteStream = stream.AsStreamForWrite();
+        BmpStreamBuilder.Write(sourceWriteStream, image);
+        sourceWriteStream.Flush();
         stream.Seek(0);
+        ApplyLoadedStream(stream);
+    }
 
+    /// <summary>読み込み済みの画像ストリームをスプライトへ反映する。</summary>
+    private void ApplyLoadedStream(InMemoryRandomAccessStream stream)
+    {
+        var compositor = ElementCompositionPreview.GetElementVisual(this).Compositor;
         // 以前のサーフェスを破棄してから差し替える（破棄しないと画素が解放されない）
         _loadedImage?.Dispose();
         _sourceReady = new TaskCompletionSource();

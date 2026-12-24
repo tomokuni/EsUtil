@@ -221,10 +221,10 @@ public sealed class StyledTextFormatBar : Panel, IStyledTextFormatBar
         try
         {
             var style = _context.SelectedTextStyle;
-            _bold.Checked = _context.SelectedTextMatches(static candidate => candidate.IsBold);
-            _italic.Checked = _context.SelectedTextMatches(static candidate => candidate.IsItalic);
-            _underline.Checked = _context.SelectedTextMatches(static candidate => candidate.IsUnderline);
-            _strike.Checked = _context.SelectedTextMatches(static candidate => candidate.IsStrike);
+            _bold.Checked = _context.MatchesSelectedText(static candidate => candidate.IsBold);
+            _italic.Checked = _context.MatchesSelectedText(static candidate => candidate.IsItalic);
+            _underline.Checked = _context.MatchesSelectedText(static candidate => candidate.IsUnderline);
+            _strike.Checked = _context.MatchesSelectedText(static candidate => candidate.IsStrike);
 
             var index = FindFontIndex(style.FontFamily);
             _font.SelectedIndex = index >= 0 ? index : 0;

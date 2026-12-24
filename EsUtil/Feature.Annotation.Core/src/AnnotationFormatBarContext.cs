@@ -29,7 +29,7 @@ public sealed class AnnotationFormatBarContext : ITextFormatBarContext
     public bool HasSelection => _session.IsEditing && _session.SelectionLength > 0;
 
     /// <inheritdoc/>
-    public bool SelectedTextMatches(Func<TextStyle, bool> match) => _session.SelectedTextMatches(match);
+    public bool MatchesSelectedText(Func<TextStyle, bool> match) => _session.MatchesSelectedText(match);
 
     /// <inheritdoc/>
     public bool TryTransformStyle(Func<TextStyle, TextStyle> transform) => _session.TryTransformStyle(transform);

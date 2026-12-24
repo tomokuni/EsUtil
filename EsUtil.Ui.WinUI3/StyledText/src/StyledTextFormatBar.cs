@@ -323,10 +323,10 @@ public sealed partial class StyledTextFormatBar : ContentControl, IStyledTextFor
         try
         {
             var style = _context.SelectedTextStyle;
-            _bold.IsChecked = _context.SelectedTextMatches(static candidate => candidate.IsBold);
-            _italic.IsChecked = _context.SelectedTextMatches(static candidate => candidate.IsItalic);
-            _underline.IsChecked = _context.SelectedTextMatches(static candidate => candidate.IsUnderline);
-            _strike.IsChecked = _context.SelectedTextMatches(static candidate => candidate.IsStrike);
+            _bold.IsChecked = _context.MatchesSelectedText(static candidate => candidate.IsBold);
+            _italic.IsChecked = _context.MatchesSelectedText(static candidate => candidate.IsItalic);
+            _underline.IsChecked = _context.MatchesSelectedText(static candidate => candidate.IsUnderline);
+            _strike.IsChecked = _context.MatchesSelectedText(static candidate => candidate.IsStrike);
 
             var index = FindFontIndex(style.FontFamily);
             _font.SelectedIndex = index >= 0 ? index : 0;

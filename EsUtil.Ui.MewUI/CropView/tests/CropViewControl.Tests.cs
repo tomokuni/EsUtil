@@ -1,4 +1,5 @@
 using Aprillz.MewUI;
+using Aprillz.MewUI.Rendering;
 using EsUtil.Feature.ZoomView;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -11,6 +12,16 @@ namespace EsUtil.Ui.MewUI.CropView.Tests;
 [Collection("MewUiControl")]
 public class CropViewControlTests
 {
+    /// <summary>表示用の射影を省略可能な共通 API として公開することを検証する。</summary>
+    [Fact]
+    internal void DisplaySource_省略可能な表示用射影を公開する()
+    {
+        var control = new CropViewControl();
+
+        Assert.Null(control.DisplaySource);
+        Assert.Equal(typeof(IImage), typeof(CropViewControl).GetProperty(nameof(CropViewControl.DisplaySource))?.PropertyType);
+    }
+
     /// <summary>テスト用の画像を生成する。</summary>
     private static EsReadOnlyBitmap CreateSource(int width = 1000, int height = 500)
         => TestHelper.CreateBitmap(width, height, DrawingColor.White);

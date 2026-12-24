@@ -267,7 +267,7 @@ public sealed class RichText
     /// <b>「範囲のすべて」で判定する</b>: 書式ツールバーの押下状態は、範囲の先頭の文字ではなく
     /// <b>範囲のすべてが同じ属性か</b>で決める（一部だけ太字の範囲でボタンが押されて見えるのを防ぐ）。
     /// </remarks>
-    public bool AllMatch(int start, int length, Func<TextStyle, bool> match)
+    public bool MatchesAll(int start, int length, Func<TextStyle, bool> match)
     {
         ArgumentNullException.ThrowIfNull(match);
 

@@ -68,6 +68,32 @@ public sealed class ImageRenderer : IDisposable
         context.DrawImage(image, destination.ToMewUIRect(), new EsRect(0, 0, bitmap.Width, bitmap.Height).ToMewUIRect());
     }
 
+    /// <summary>表示用の射影を使って画像を指定の矩形へ描画する。</summary>
+    /// <param name="context">描画先のコンテキスト。</param>
+    /// <param name="source">拡大元の画像。</param>
+    /// <param name="destination">描画先の矩形（DIP）。</param>
+    /// <param name="display">表示用の射影。 対にならない寸法の場合は拡大元を使う。</param>
+    public void DrawTo(
+        IGraphicsContext context,
+        EsReadOnlyBitmap? source,
+        EsRect destination,
+        IImage? display)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        if (source is not { IsDisposed: false } bitmap || destination.IsEmpty)
+        {
+            return;
+        }
+
+        _binding.Draw(
+            context,
+            bitmap,
+            new EsRectInt(0, 0, bitmap.Width, bitmap.Height),
+            destination,
+            display);
+    }
+
     /// <summary>保持している画像を解放する。</summary>
     public void Dispose() => _binding.Dispose();
 }

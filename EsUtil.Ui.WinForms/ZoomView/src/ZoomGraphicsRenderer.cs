@@ -19,7 +19,7 @@ internal static class ZoomGraphicsRenderer
     /// 拡大・縮小の見え方は <see cref="ImageRenderer.DrawScaled"/> が単一所有する。
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="graphics"/> または <paramref name="session"/> が null の場合。</exception>
-    public static void Render(Graphics graphics, Bitmap? source, ZoomViewCore session)
+    public static void Render(Graphics graphics, Image? source, ZoomViewCore session)
     {
         ArgumentNullException.ThrowIfNull(graphics);
         ArgumentNullException.ThrowIfNull(session);

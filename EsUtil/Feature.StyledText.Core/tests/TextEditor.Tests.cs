@@ -109,7 +109,7 @@ public sealed class TextEditorTests
         var change = editor.Execute(TextEditKeyMap.Resolve(TextEditKey.B, TextEditModifiers.Control));
 
         Assert.True((change & TextEditChange.Text) != 0);
-        Assert.True(editor.Text.AllMatch(0, 2, static style => style.IsBold));
+        Assert.True(editor.Text.MatchesAll(0, 2, static style => style.IsBold));
         Assert.False(editor.Text.StyleAt(2).IsBold);
     }
 

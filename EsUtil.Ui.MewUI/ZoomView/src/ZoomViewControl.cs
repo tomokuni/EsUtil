@@ -34,6 +34,11 @@ public sealed class ZoomViewControl : Control
             nameof(Source), null, MewPropertyOptions.AffectsRender,
             changed: static (owner, _, _) => owner.OnSourceChanged());
 
+    /// <summary><see cref="DisplaySource"/> プロパティ（ホストが表示に使う画像の射影）。</summary>
+    public static readonly MewProperty<IImage?> DisplaySourceProperty =
+        MewProperty<IImage?>.Register<ZoomViewControl>(
+            nameof(DisplaySource), null, MewPropertyOptions.AffectsRender);
+
     /// <summary><see cref="IsCenterAlign"/> プロパティ（画像がビューポートより小さい軸の中央寄せ）。</summary>
     public static readonly MewProperty<bool> CenterAlignProperty =
         MewProperty<bool>.Register<ZoomViewControl>(
@@ -116,6 +121,15 @@ public sealed class ZoomViewControl : Control
     {
         get => GetValue(SourceProperty);
         set => SetValue(SourceProperty, value);
+    }
+
+    /// <summary>表示用の射影を取得または設定する（省略可能）。</summary>
+    /// <value>拡大元と寸法が一致するときだけ使われる表示用の射影。</value>
+    /// <remarks>一致しない場合と破棄済みの場合は拡大元の画素から描く。</remarks>
+    public IImage? DisplaySource
+    {
+        get => GetValue(DisplaySourceProperty);
+        set => SetValue(DisplaySourceProperty, value);
     }
 
     /// <summary>画像の中央寄せ / 左上寄せを取得または設定する（画像がビューポートより小さい軸にのみ作用する）。</summary>
@@ -589,7 +603,7 @@ public sealed class ZoomViewControl : Control
 
             // 描画コンテキストは DIP 座標である（DPI の換算はコンテキストが行う）。
             // ここで DpiScale を掛けると二重に拡大され、画像が領域からはみ出して位置もずれる
-            _imageRenderer.Render(context, Source, _session);
+            _imageRenderer.Render(context, Source, DisplaySource, _session);
             DrawScrollBars(context, appearance);
         }
         finally

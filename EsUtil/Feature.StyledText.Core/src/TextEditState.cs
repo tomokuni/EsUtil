@@ -447,13 +447,13 @@ public sealed class TextEditState
     /// <param name="match">書式が条件を満たすかどうかを返す関数。</param>
     /// <returns>すべて満たす場合は <see langword="true"/>。 選択が無い場合は表示中の書式で判定する。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> または <paramref name="match"/> が null の場合。</exception>
-    public bool AllMatch(RichText text, Func<TextStyle, bool> match)
+    public bool MatchesAll(RichText text, Func<TextStyle, bool> match)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(match);
 
         return HasSelection
-            ? text.AllMatch(SelectionStart, SelectionLength, match)
+            ? text.MatchesAll(SelectionStart, SelectionLength, match)
             : match(ResolveDisplayStyle(text));
     }
 

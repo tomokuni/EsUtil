@@ -225,12 +225,12 @@ public delegate EsSize ThumbnailTextMeasure(string text, double maxWidth, double
 | `IsActive` | property | 対象の一覧が表示中か（true で全力、false で低負荷） |
 | `PendingCount` | property | 未実行の要求の件数 |
 | `Enqueue(work)` / `Enqueue(priority, work)` | method | 生成を要求する（`Func<CancellationToken, ValueTask>`）。 優先度を省略すると見えていない項目として積む。 結果の反映は `work` の中で行う |
-| `Reprioritize(request, priority)` | method | 未実行の要求の優先度を変える（実行が始まった・同じ優先度の場合は false） |
+| `TryReprioritize(request, priority)` | method | 未実行の要求の優先度を変える（実行が始まった・同じ優先度の場合は false） |
 | `Clear()` | method | 未実行の要求を捨て、実行中の要求のトークンをキャンセルする |
 | `Dispose()` | method | 処理ループを止める（冪等） |
 
 - 要求は `ThumbnailScheduler.ThumbnailRequest` として返ります。 1 件の失敗で全体を止めず、`onError` へ渡します（`OperationCanceledException` は中断として扱い渡しません）。
-- `Enqueue` / `Reprioritize` は任意のスレッドから呼べます。 生成処理は背景スレッドで実行されるため、UI への反映は `work` の中で UI スレッドへ marshal してください。
+- `Enqueue` / `TryReprioritize` は任意のスレッドから呼べます。 生成処理は背景スレッドで実行されるため、UI への反映は `work` の中で UI スレッドへ marshal してください。
 
 ### 2.14 `ThumbnailPlaceholder`（生成中の代替画像）
 

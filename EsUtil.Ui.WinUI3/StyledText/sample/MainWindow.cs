@@ -230,7 +230,7 @@ public sealed class MainWindow : Window
 
         // 選択範囲のすべてが太字かを状態へ出す（書式ボタンの押下状態と同じ判定）
         void ShowSelectedBold() =>
-            _status.Text = $"選択はすべて太字: {_editor.SelectedTextMatches(static style => style.IsBold)}";
+            _status.Text = $"選択はすべて太字: {_editor.MatchesSelectedText(static style => style.IsBold)}";
 
         // 本文を先頭の 1 行へ戻す（編集の状態も捨てる）
         void ResetText()

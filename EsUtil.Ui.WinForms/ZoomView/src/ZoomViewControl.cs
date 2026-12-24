@@ -36,6 +36,9 @@ public sealed class ZoomViewControl : Control
     /// <summary>描画に使う GDI+ ビットマップの共有リース（<see cref="Source"/> の設定時に取得する）。</summary>
     private DrawingBitmapLease? _sourceBitmapLease;
 
+    /// <summary>ホストが表示に使う画像の射影（<see cref="DisplaySource"/> の保持値）。</summary>
+    private Image? _displaySource;
+
     /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数（DPI の通知から保持する値）。</summary>
     private double _clientToPixelScaling = DpiScaler.StandardScaling;
 
@@ -140,6 +143,25 @@ public sealed class ZoomViewControl : Control
                 _sourceBitmapLease = EsBitmapDrawingInterop.AcquireDrawingBitmap(source);
             }
             Apply(_session.SetSource(SourceSize));
+        }
+    }
+
+    /// <summary>表示用の射影を取得または設定する（省略可能）。</summary>
+    /// <value>拡大元と寸法が一致するときだけ使われる表示用の射影。</value>
+    /// <remarks>一致しない場合と破棄済みの場合は拡大元の画素から描く。</remarks>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Image? DisplaySource
+    {
+        get => _displaySource;
+        set
+        {
+            if (ReferenceEquals(_displaySource, value))
+            {
+                return;
+            }
+
+            _displaySource = value;
+            Invalidate();
         }
     }
 
@@ -429,7 +451,11 @@ public sealed class ZoomViewControl : Control
         e.Graphics.ScaleTransform((float)scaling, (float)scaling);
         try
         {
-            ZoomGraphicsRenderer.Render(e.Graphics, _sourceBitmapLease?.Bitmap, _session);
+            var display = _source is { IsDisposed: false } source
+                && IsUsableDisplaySource(_displaySource, source)
+                    ? _displaySource
+                    : null;
+            ZoomGraphicsRenderer.Render(e.Graphics, display ?? _sourceBitmapLease?.Bitmap, _session);
             DrawScrollBars(e.Graphics, appearance);
         }
         finally
@@ -688,5 +714,24 @@ public sealed class ZoomViewControl : Control
         var previous = _sourceBitmapLease;
         _sourceBitmapLease = lease;
         previous?.Dispose();
+    }
+
+    /// <summary>表示用の射影を拡大元と同じ寸法で使えるか判定する。</summary>
+    private static bool IsUsableDisplaySource(Image? display, EsReadOnlyBitmap source)
+    {
+        if (display is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            return display.Width == source.Width && display.Height == source.Height;
+        }
+        catch (ObjectDisposedException)
+        {
+            // 破棄済みの射影: 寸法を取得できないため拡大元へフォールバックする
+            return false;
+        }
     }
 }

@@ -7,7 +7,7 @@ namespace EsUtil.Feature.Thumbnail;
 /// <br/>
 /// <b>実行の順序</b>: <see cref="ThumbnailPriority"/> の小さい順に実行する。 すなわち
 /// <b>一覧で見えている項目（その中では上方にあるもの）が先</b>、見えていない項目が後になる。
-/// 見え方が変わった場合は <see cref="Reprioritize"/> で未実行の要求の優先度を変える。<br/>
+/// 見え方が変わった場合は <see cref="TryReprioritize"/> で未実行の要求の優先度を変える。<br/>
 /// <b>負荷の切り替え</b>: <see cref="IsActive"/> が false のときは<b>1 件ずつ</b>実行し、1 件ごとに
 /// 既定 100 ms（<c>idleInterval</c>）だけ待つ（一覧を表示していない間は CPU・ストレージをほとんど使わない）。
 /// true のときは<b>同時実行の上限（既定は CPU 数）まで並列</b>に実行し、待機を入れない。<br/>
@@ -17,7 +17,7 @@ namespace EsUtil.Feature.Thumbnail;
 /// <b>中断</b>: <see cref="Clear"/> で未実行の要求を捨て、実行中の要求へ渡したトークンをキャンセルする
 /// （一覧を再構築したときに古い結果を反映しない）。<br/>
 /// <b>スレッド</b>: <see cref="Enqueue(Func{CancellationToken, ValueTask})"/> /
-/// <see cref="Reprioritize"/> は任意のスレッドから呼べる。 生成処理は背景スレッドで実行されるため、
+/// <see cref="TryReprioritize"/> は任意のスレッドから呼べる。 生成処理は背景スレッドで実行されるため、
 /// <b>UI への反映は生成処理の中で UI スレッドへ marshal すること</b>。
 /// </remarks>
 public sealed class ThumbnailScheduler : IDisposable
@@ -91,7 +91,7 @@ public sealed class ThumbnailScheduler : IDisposable
 
     /// <summary>サムネイルの生成を要求する（見えていない項目として積む）。</summary>
     /// <param name="work">生成処理。 渡されたトークンがキャンセルされた場合は結果を反映しないこと。</param>
-    /// <returns>積んだ要求（<see cref="Reprioritize"/> で優先度を変えるために使う）。</returns>
+    /// <returns>積んだ要求（<see cref="TryReprioritize"/> で優先度を変えるために使う）。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="work"/> が null の場合。</exception>
     /// <remarks>
     /// 積んだ順に実行する（一覧内の位置が分からない場合に使う。 分かる場合は
@@ -103,7 +103,7 @@ public sealed class ThumbnailScheduler : IDisposable
     /// <summary>サムネイルの生成を要求する（優先度を指定して積む）。</summary>
     /// <param name="priority">優先度（小さいほど先に実行する）。</param>
     /// <param name="work">生成処理。 渡されたトークンがキャンセルされた場合は結果を反映しないこと。</param>
-    /// <returns>積んだ要求（<see cref="Reprioritize"/> で優先度を変えるために使う）。</returns>
+    /// <returns>積んだ要求（<see cref="TryReprioritize"/> で優先度を変えるために使う）。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="work"/> が null の場合。</exception>
     /// <remarks>
     /// <b>結果の反映は <paramref name="work"/> の中で行う</b>（生成した値の受け渡しを型にせず、
@@ -142,7 +142,7 @@ public sealed class ThumbnailScheduler : IDisposable
     /// <b>実行前なら、同時実行の空きを待っている間でも変えられる</b>（表示中は空きを先に確保してから取り出す）。
     /// 同じ優先度を渡した場合は何もしない（レイアウトのたびに呼んでも無駄な並べ替えをしない）。
     /// </remarks>
-    public bool Reprioritize(ThumbnailRequest request, ThumbnailPriority priority)
+    public bool TryReprioritize(ThumbnailRequest request, ThumbnailPriority priority)
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -170,7 +170,7 @@ public sealed class ThumbnailScheduler : IDisposable
     /// <remarks>
     /// <b>破棄しない理由</b>: 中断を伝えたトークンを実行中の処理が観測しているため
     /// （<see cref="CancellationTokenSource"/> の破棄はトークンの登録を無効にする）。 一覧の再構築時にだけ呼ぶ。<br/>
-    /// 捨てた要求は <see cref="Reprioritize"/> を受け付けない（世代が変わっているため実行もされない）。
+    /// 捨てた要求は <see cref="TryReprioritize"/> を受け付けない（世代が変わっているため実行もされない）。
     /// </remarks>
     public void Clear()
     {
@@ -230,7 +230,7 @@ public sealed class ThumbnailScheduler : IDisposable
     /// <returns>ループが終わるまで完了しないタスク。</returns>
     /// <remarks>
     /// <b>表示中は空きを先に確保してから取り出す</b>: 取り出してから空きを待つと、待っている間の要求は
-    /// 実行前にもかかわらず <see cref="Reprioritize"/> を受け付けなくなる（見え方の変化に追従できない）。
+    /// 実行前にもかかわらず <see cref="TryReprioritize"/> を受け付けなくなる（見え方の変化に追従できない）。
     /// </remarks>
     private async Task RunAsync(CancellationToken token)
     {
@@ -336,7 +336,7 @@ public sealed class ThumbnailScheduler : IDisposable
         }
     }
 
-    /// <summary>待ち行列の 1 件分の要求（呼び出し側が保持し、<see cref="Reprioritize"/> の識別子に使う）。</summary>
+    /// <summary>待ち行列の 1 件分の要求（呼び出し側が保持し、<see cref="TryReprioritize"/> の識別子に使う）。</summary>
     /// <param name="generation">積んだ時点の世代（<see cref="Clear"/> で変わる）。</param>
     /// <param name="body">生成処理。</param>
     /// <param name="priority">初期の優先度。</param>

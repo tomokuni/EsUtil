@@ -291,10 +291,10 @@ public sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
             _color.SelectedColor = style.Color.ToHexText();
 
             // 装飾は「選択範囲のすべてが同じ属性か」で押下状態を決める（一部だけ太字の範囲で押されて見えないように）
-            _bold.IsChecked = _context.SelectedTextMatches(textStyle => textStyle.IsBold);
-            _italic.IsChecked = _context.SelectedTextMatches(textStyle => textStyle.IsItalic);
-            _underline.IsChecked = _context.SelectedTextMatches(textStyle => textStyle.IsUnderline);
-            _strike.IsChecked = _context.SelectedTextMatches(textStyle => textStyle.IsStrike);
+            _bold.IsChecked = _context.MatchesSelectedText(textStyle => textStyle.IsBold);
+            _italic.IsChecked = _context.MatchesSelectedText(textStyle => textStyle.IsItalic);
+            _underline.IsChecked = _context.MatchesSelectedText(textStyle => textStyle.IsUnderline);
+            _strike.IsChecked = _context.MatchesSelectedText(textStyle => textStyle.IsStrike);
 
             // 幅が狭いとフォント名・大きさが読めないため、現在値をツールチップにも出す
             ToolTip.SetTip(_font, style.FontFamily);

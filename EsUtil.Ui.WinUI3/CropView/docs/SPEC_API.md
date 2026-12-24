@@ -45,6 +45,7 @@ EsUtil.Ui.WinUI3.CropView の公開 API です。
 | `bool HasSelection { get; }` | 選択矩形があるかどうかです。 |
 | `EsRect SelectionSourceRect { get; }` | 現在の選択矩形（対象座標）です。 |
 | `EsReadOnlyBitmap? Source { get; set; }` | 表示する画像です（設定するとルーペの拡大元にも設定）。 null を設定すると選択とルーペを解除します。 |
+| `WriteableBitmap? DisplaySource { get; set; }` | 表示用の射影です。 省略可能で、拡大元と寸法が一致するときだけ使います。 |
 | `ZoomViewAppearance ZoomAppearance { get; set; }` | ズームビューの外観です。 |
 | `bool IsCenterAlign { get; set; }` / `double ZoomPercent { get; set; }` | 中央寄せと実効ズーム率（%）です。 |
 | `bool IsFit { get; }` / `bool CanZoomIn { get; }` / `bool CanZoomOut { get; }` | Fit 状態とズーム可否です。 |

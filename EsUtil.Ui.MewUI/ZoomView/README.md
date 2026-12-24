@@ -42,6 +42,7 @@ MewUI 用のズーム・パン可能な画像表示ビューポートです。 �
 - 中央寄せ／左上寄せの切替（`IsCenterAlign`）
 - 実効ズーム率・Fit 状態・ズーム可否の通知（`ZoomChanged`）とビューポート変化の通知（`ViewportChanged`）
 - 表示矩形と座標変換の公開（オーバーレイの追従用）
+- 表示用の射影（`DisplaySource`。省略可能）
 - `ILogger` によるログ（`Logger` / `LogPrefix`）
 
 ## 3. システム要件

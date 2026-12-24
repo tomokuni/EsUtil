@@ -344,7 +344,7 @@ public class ThumbnailSchedulerTests
         var third = Enqueue(scheduler, ThumbnailPriority.Background(2), "背景3", started);
 
         // 3 番目として積んだ項目を「見えている（最上位）」へ変える
-        Assert.True(scheduler.Reprioritize(third, ThumbnailPriority.Visible(0)));
+        Assert.True(scheduler.TryReprioritize(third, ThumbnailPriority.Visible(0)));
 
         gate.Release();
         Assert.True(await WaitUntilAsync(() => { lock (started) { return started.Count == 3; } }, timeoutSeconds: 10));
@@ -355,8 +355,8 @@ public class ThumbnailSchedulerTests
         }
 
         // 実行が始まった後・同じ優先度の場合は変えない
-        Assert.False(scheduler.Reprioritize(second, ThumbnailPriority.Visible(1)));
-        Assert.False(scheduler.Reprioritize(third, ThumbnailPriority.Visible(0)));
+        Assert.False(scheduler.TryReprioritize(second, ThumbnailPriority.Visible(1)));
+        Assert.False(scheduler.TryReprioritize(third, ThumbnailPriority.Visible(0)));
     }
 
     /// <summary>指定の優先度で要求を積み、開始時に名前を記録する。</summary>

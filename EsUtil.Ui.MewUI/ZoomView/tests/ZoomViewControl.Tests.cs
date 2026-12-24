@@ -1,4 +1,5 @@
 using Aprillz.MewUI;
+using Aprillz.MewUI.Rendering;
 using DrawingColor = System.Drawing.Color;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -61,6 +62,16 @@ public class ZoomViewControlTests
         Assert.False(control.CanZoomOut);
         Assert.Equal(ZoomViewAppearance.Default.BackgroundColor, control.Appearance.BackgroundColor); // 下地色が既定
         Assert.True(control.Appearance.ShowScrollBars);
+    }
+
+    /// <summary>表示用の射影を省略可能な共通 API として公開することを検証する。</summary>
+    [Fact]
+    internal void DisplaySource_省略可能な表示用射影を公開する()
+    {
+        var control = new ZoomViewControl();
+
+        Assert.Null(control.DisplaySource);
+        Assert.Equal(typeof(IImage), typeof(ZoomViewControl).GetProperty(nameof(ZoomViewControl.DisplaySource))?.PropertyType);
     }
 
     /// <summary>画像を設定すると Fit 表示になることを検証する。</summary>

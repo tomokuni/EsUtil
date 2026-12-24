@@ -42,6 +42,7 @@ EsUtil.Ui.MewUI.ZoomView の公開 API です。
 | `event EventHandler<ZoomChangedEventArgs>? ZoomChanged` | 実効ズーム率・Fit 状態・可否の変化を通知します。 |
 | `event EventHandler? ViewportChanged` | パン・ズーム・サイズ変更などのビューポート変化を通知します。 |
 | `Source` | 表示する画像です。 null の場合は何も表示しません。 |
+| `IImage? DisplaySource { get; set; }` | 表示用の射影です。 省略可能で、拡大元と寸法が一致するときだけ使います。 |
 | `bool IsCenterAlign { get; set; }` | 画像がビューポートより小さい軸を中央寄せします（既定 true）。 |
 | `double ClientToPixelScaling { get; set; }` | 表示 DIP を物理ピクセルへ変換する倍率です（通常は自動更新）。 |
 | `ZoomViewAppearance Appearance { get; set; }` | 外観（下地・スクロールバー）です。 |

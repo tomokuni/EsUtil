@@ -15,7 +15,7 @@ public interface ITextFormatBarContext
     /// <summary>現在の選択範囲の書式がすべて条件を満たすかどうかを取得する。</summary>
     /// <param name="match">書式が条件を満たすかどうかを返す関数。</param>
     /// <returns>すべて満たす場合は <see langword="true"/>。</returns>
-    bool SelectedTextMatches(Func<TextStyle, bool> match);
+    bool MatchesSelectedText(Func<TextStyle, bool> match);
 
     /// <summary>選択範囲（ホストの規則で適用先を決める）の書式を変換する。</summary>
     /// <param name="transform">現在の書式から新しい書式を作る関数。</param>

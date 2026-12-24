@@ -8,6 +8,16 @@ namespace EsUtil.Ui.WinForms.CropView.Tests;
 /// <summary><see cref="CropViewControl"/>（WinForms）の状態テスト。</summary>
 public sealed class CropViewControlTests
 {
+    /// <summary>表示用の射影を省略可能な共通 API として公開することを検証する。</summary>
+    [Fact]
+    internal void DisplaySource_省略可能な表示用射影を公開する()
+    {
+        using var control = new CropViewControl();
+
+        Assert.Null(control.DisplaySource);
+        Assert.Equal(typeof(System.Drawing.Image), typeof(CropViewControl).GetProperty(nameof(CropViewControl.DisplaySource))?.PropertyType);
+    }
+
     /// <summary>テスト用の画像を生成する。</summary>
     private static EsReadOnlyBitmap CreateSource(int width = 200, int height = 100)
         => TestHelper.CreateBitmap(width, height, DrawingColor.White);
