@@ -19,6 +19,12 @@ namespace EsUtil.Platform.Core.Window;
 /// </remarks>
 public static class EsWindowPlacementMath
 {
+    /// <summary>ウィンドウを画面外へ退避させるときの画面物理ピクセル座標。</summary>
+    public const int OffScreenCoord = -32000;
+
+    /// <summary>ウィンドウを画面外へ退避させるときの画面物理ピクセル座標。</summary>
+    public static EsPointInt OffScreenPoint => new(OffScreenCoord, OffScreenCoord);
+
     /// <summary>復元を許すために表示領域と重なっていなければならない最小の幅・高さ（画面物理ピクセル）。</summary>
     /// <remarks>
     /// 1 ピクセルでも見えていれば復元可とすると、ほぼ画面外の状態を許してしまうため、

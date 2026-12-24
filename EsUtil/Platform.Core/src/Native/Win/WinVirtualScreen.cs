@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Window;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Gdi;
@@ -25,7 +26,7 @@ public static class WinVirtualScreen
     /// Windows で標準的に使われる画面外配置で、ヒットテスト・画面キャプチャ・要素検出の対象外になる。
     /// 非表示にせず位置を変更する用途で使う。
     /// </remarks>
-    public const int OffScreenCoord = -32000;
+    public const int OffScreenCoord = EsWindowPlacementMath.OffScreenCoord;
 
     /// <summary>ウィンドウを画面外へ退避させるときの画面物理ピクセル座標を取得する。</summary>
     /// <value>（<see cref="OffScreenCoord"/>、<see cref="OffScreenCoord"/>）。</value>
