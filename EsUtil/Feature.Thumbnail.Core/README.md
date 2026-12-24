@@ -21,6 +21,7 @@ UI フレームワークごとに「列数・行の高さ・下端揃え・当�
 | 折り返し・行の高さ・下端揃え・項目の矩形 | `ThumbnailPresenter` / `ThumbnailLayoutResult` |
 | 一覧の設定（余白・名前の行の高さ・影の余地） | `ThumbnailOptions` |
 | 単一選択の状態 | `ThumbnailCore` が提供する選択規則 |
+| サムネイル生成・代替画像 | `IThumbnailGenerationScheduler` / `ThumbnailCore.CreateScheduler` / `ThumbnailCore.GetPlaceholder` |
 | 見えている項目の範囲 | `ThumbnailRange` |
 
 **色・フォント・描画 API は持ちません**（描画にだけ必要な設定は提示層、描画 API の呼び出しは UI 層）。
@@ -51,7 +52,7 @@ var plan = presenter.ResolveDrawPlan(layout, index, text, selectedIndex, hovered
 
 ## 3. 含まれるもの
 
-**Core**: `ThumbnailCore` / `ThumbnailLayoutResult` / `ThumbnailOptions` / `ThumbnailRange` / `ThumbnailMetrics` / `ThumbnailTextMeasure` / `ThumbnailPriority`。
+**Core**: `ThumbnailCore` / `IThumbnailGenerationScheduler` / `ThumbnailLayoutResult` / `ThumbnailOptions` / `ThumbnailRange` / `ThumbnailMetrics` / `ThumbnailTextMeasure` / `ThumbnailPriority`。
 
 **Presenter**: `ThumbnailPresenter` / `ThumbnailAppearance` / `ThumbnailDrawPlan` / `ThumbnailDrawLayer` / `ThumbnailHighlightKind` / `ThumbnailLabelPlan` / `IThumbnailShadowPlan` / `ThumbnailShadowPlan`。
 

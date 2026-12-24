@@ -21,6 +21,7 @@
 
 ### 追加
 
+- **仮想スクリーン取得の待ち方と撮影中のWindowsスコープを共通基盤へ追加しました**。 `EsCapture.AwaitVirtualScreenAsync`（タイムアウトと遅れて完了した未使用画像の破棄）、`CaptureOwnerScope` / `ICaptureOwnerWindow`（キャプチャ除外とオーナーウィンドウの退避・復帰）、`WinTaskbarScope`（タスクバーの非表示・反映待ち・復帰）を `EsUtil.Platform.Core` が提供します。
 - **画像表示と領域選択の複合コントロール（CropView）を追加しました**。 `EsUtil.Feature.CropView.Core`（設定から導出する状態・内包する領域選択コントロールへの値の解決）と、4 UI の `EsUtil.Ui.<UI>.CropView`（`CropViewControl`）です。 `ZoomViewControl` と `AreaSelectorControl` を結線する薄い複合コントロールとし、選択矩形を使うかどうか（`IsSelectionEnabled`）・ルーペを表示するかどうか（`ShowLoupe`）で表示を切り替えられます。 座標変換・ビューポート追従・ホイール転送・イベント中継は自動で結線します。
 - **ズーム・パン可能な画像表示ビューポートの機能（`ZoomView`）を追加しました**。 `EsUtil.Feature.ZoomView.Core`（状態管理・段階ズームとホイール ズーム・パン・スクロールバーの幾何・外観）と、4 UI の `EsUtil.Ui.<UI>.ZoomView`（`ZoomViewControl`）です。 画像の Fit 表示・⊖⊕ の段階ズーム・Ctrl+ホイールのズーム・ドラッグ／ホイールのパン・オーバーレイ スクロールバーを提供し、実効ズーム率と可否を `ZoomChanged` で通知します。
 - **領域選択の複合コントロール（AreaSelector）を追加しました**。 `EsUtil.Feature.AreaSelector.Core`（設定・モードから導出する状態・ルーペ画像上の選択矩形の破線の幾何・付加情報ラベルの配置）と、4 UI の `EsUtil.Ui.<UI>.AreaSelector`（`AreaSelectorControl`）です。 選択矩形のドラッグ選択（`AreaSelectorMode.Select`）と既定領域のハイライト表示（`AreaSelectorMode.Highlight`）の 2 用途を持ち、ルーペ・暗転マスク・選択矩形の破線・操作／情報ラベルを提供します。 ルーペの表示可否は `AreaSelectorOptions.ShowLoupe` で切り替えられます。
@@ -28,7 +29,7 @@
 - **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
 - **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
 - **画像の平均色と色のアルファ合成（`Imaging.ImageColorMath`）と、矩形の中心を含むモニターの表示倍率の解決（`Window.MonitorScalingMath`）を追加しました**（汎用の画像色・モニター倍率の計算として、アプリから移設できる形にしました）。
-- **サムネイル生成のスケジューラと代替画像を `EsUtil.Feature.Thumbnail.Core` に追加しました**。 `ThumbnailScheduler`（優先度付きの実行。 表示中は並列・非表示は 1 件ずつ・中断可能）、`ThumbnailPriority`（見えている項目を先に実行する優先度）、`ThumbnailPlaceholder`（生成が終わるまで表示する透明な正方形。 寸法ごとに共有）です。 一覧のサムネイル生成を背景で行うホストが共通に使えます。
+- **サムネイル生成のスケジューラと代替画像を `EsUtil.Feature.Thumbnail.Core` に追加しました**。 `IThumbnailGenerationScheduler`（優先度付きの実行。 表示中は並列・非表示は 1 件ずつ・中断可能）、`ThumbnailPriority`（見えている項目を先に実行する優先度）、`ThumbnailCore.CreateScheduler` / `ThumbnailCore.GetPlaceholder`（スケジューラと代替画像のファサード）です。 一覧のサムネイル生成を背景で行うホストが共通に使えます。
 - **Windows のシェル操作のラッパーを `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinRecycleBin.TryDelete`（ごみ箱への移動。 シェルのダイアログは出さない）、`WinKnownFolder.FindPath`（`Downloads` / `OneDrive` の既知フォルダのパス）、`WinFileDialog.ShowOpenFile`（既定のフォルダを指定できるファイルを開くダイアログ）です。 宣言は CsWin32 が生成します。
 - **SVG の図形の外接矩形を正方形の枠いっぱいへ内接させる変換を `EsUtil.Platform.Core` の `Svg.SvgPathFitMath.Resolve` に追加しました**（結果は `SvgPathFit`。 `Scale` / `OffsetX` / `OffsetY`）。 `SvgPathRasterizer` も同じ計算を使い、各 UI が自前の描画 API でアイコンを描くときにも同じ拡大率・位置を使えるようにしました。
 - **クリップボードとの画像の受け渡し（Windows の `CF_DIB`）を `EsUtil.Platform.Core` の `Native.Win.WinClipboardImage` に追加しました**（`TryRead` / `TryWrite` / `TryWriteFile`）。 DIB の内容の解釈（32 / 24 / 16 / 8 bpp・上下反転）と組み立て（32bpp・圧縮なし・下から上）を担い、他アプリが使用中のときは短い間隔で数回書き込みを試します。 画素はコアの画像の形式（アルファ乗算済みの BGRA8888）へ揃えます。

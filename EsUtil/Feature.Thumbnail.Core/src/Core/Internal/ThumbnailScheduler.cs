@@ -20,7 +20,7 @@ namespace EsUtil.Feature.Thumbnail.Core.Internal;
 /// <see cref="TryReprioritize"/> は任意のスレッドから呼べる。 生成処理は背景スレッドで実行されるため、
 /// <b>UI への反映は生成処理の中で UI スレッドへ marshal すること</b>。
 /// </remarks>
-internal sealed class ThumbnailScheduler : IDisposable
+internal sealed class ThumbnailScheduler : IThumbnailGenerationScheduler
 {
     /// <summary>非表示のときに 1 件ごとに入れる待機（既定）。</summary>
     /// <remarks>10 件/秒を上限の目安にする（一覧を表示していない間の負荷を小さく保つ）。</remarks>
@@ -31,7 +31,7 @@ internal sealed class ThumbnailScheduler : IDisposable
     private static readonly TimeSpan s_idleCheckInterval = TimeSpan.FromMilliseconds(10);
 
     /// <summary>未実行の要求（優先度順に取り出す）。</summary>
-    private readonly PriorityQueue<ThumbnailRequest, ThumbnailPriority> _queue =
+    private readonly PriorityQueue<IThumbnailGenerationScheduler.ThumbnailRequest, ThumbnailPriority> _queue =
         new(Comparer<ThumbnailPriority>.Create(ThumbnailPriority.Compare));
 
     /// <summary><see cref="_queue"/> の操作を直列化するロック。</summary>
@@ -97,7 +97,7 @@ internal sealed class ThumbnailScheduler : IDisposable
     /// 積んだ順に実行する（一覧内の位置が分からない場合に使う。 分かる場合は
     /// <see cref="Enqueue(ThumbnailPriority, Func{CancellationToken, ValueTask})"/> へ位置を渡す）。
     /// </remarks>
-    public ThumbnailRequest Enqueue(Func<CancellationToken, ValueTask> work)
+    public IThumbnailGenerationScheduler.ThumbnailRequest Enqueue(Func<CancellationToken, ValueTask> work)
         => Enqueue(ThumbnailPriority.Background(Interlocked.Increment(ref _sequence)), work);
 
     /// <summary>サムネイルの生成を要求する（優先度を指定して積む）。</summary>
@@ -110,7 +110,7 @@ internal sealed class ThumbnailScheduler : IDisposable
     /// 呼び出し側が対象のアイテムを知っている状態で閉じ込める）。 UI へ反映する場合は
     /// <paramref name="work"/> の中で UI スレッドへ marshal すること。
     /// </remarks>
-    public ThumbnailRequest Enqueue(ThumbnailPriority priority, Func<CancellationToken, ValueTask> work)
+    public IThumbnailGenerationScheduler.ThumbnailRequest Enqueue(ThumbnailPriority priority, Func<CancellationToken, ValueTask> work)
     {
         ArgumentNullException.ThrowIfNull(work);
 
@@ -118,11 +118,11 @@ internal sealed class ThumbnailScheduler : IDisposable
         {
             if (_dispose.IsCancellationRequested)
             {
-                return new ThumbnailRequest(
+                return new IThumbnailGenerationScheduler.ThumbnailRequest(
                     Volatile.Read(ref _generationId), work, priority, _generation.Token);
             }
 
-            var request = new ThumbnailRequest(
+            var request = new IThumbnailGenerationScheduler.ThumbnailRequest(
                 Volatile.Read(ref _generationId), work, priority, _generation.Token);
             _queue.Enqueue(request, priority);
             request.IsQueued = true;
@@ -142,7 +142,7 @@ internal sealed class ThumbnailScheduler : IDisposable
     /// <b>実行前なら、同時実行の空きを待っている間でも変えられる</b>（表示中は空きを先に確保してから取り出す）。
     /// 同じ優先度を渡した場合は何もしない（レイアウトのたびに呼んでも無駄な並べ替えをしない）。
     /// </remarks>
-    public bool TryReprioritize(ThumbnailRequest request, ThumbnailPriority priority)
+    public bool TryReprioritize(IThumbnailGenerationScheduler.ThumbnailRequest request, ThumbnailPriority priority)
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -209,7 +209,7 @@ internal sealed class ThumbnailScheduler : IDisposable
     /// <summary>優先度の高い順に 1 件取り出す。</summary>
     /// <param name="request">取り出した要求。</param>
     /// <returns>取り出せた場合は true（待ち行列が空の場合は false）。</returns>
-    private bool TryDequeue(out ThumbnailRequest request)
+    private bool TryDequeue(out IThumbnailGenerationScheduler.ThumbnailRequest request)
     {
         lock (_queueLock)
         {
@@ -310,7 +310,7 @@ internal sealed class ThumbnailScheduler : IDisposable
     /// <param name="releaseSlot">実行開始時に並列枠を確保した場合は true。</param>
     /// <param name="token">破棄でキャンセルされるトークン。</param>
     /// <returns>実行が終わるまで完了しないタスク。</returns>
-    private async Task ExecuteAsync(ThumbnailRequest item, bool releaseSlot, CancellationToken token)
+    private async Task ExecuteAsync(IThumbnailGenerationScheduler.ThumbnailRequest item, bool releaseSlot, CancellationToken token)
     {
         try
         {
@@ -336,27 +336,4 @@ internal sealed class ThumbnailScheduler : IDisposable
         }
     }
 
-    /// <summary>待ち行列の 1 件分の要求（呼び出し側が保持し、<see cref="TryReprioritize"/> の識別子に使う）。</summary>
-    /// <param name="generation">積んだ時点の世代（<see cref="Clear"/> で変わる）。</param>
-    /// <param name="body">生成処理。</param>
-    /// <param name="priority">初期の優先度。</param>
-    /// <param name="stale">世代が変わったときにキャンセルされるトークン。</param>
-    public sealed class ThumbnailRequest(
-        long generation, Func<CancellationToken, ValueTask> body, ThumbnailPriority priority, CancellationToken stale)
-    {
-        /// <summary>積んだ時点の世代。</summary>
-        public long Generation { get; } = generation;
-
-        /// <summary>生成処理。</summary>
-        public Func<CancellationToken, ValueTask> Body { get; } = body;
-
-        /// <summary>世代が変わったときにキャンセルされるトークン。</summary>
-        public CancellationToken Stale { get; } = stale;
-
-        /// <summary>現在の優先度。</summary>
-        public ThumbnailPriority Priority { get; set; } = priority;
-
-        /// <summary>待ち行列に積まれているかどうか（実行が始まった・捨てられた場合は false）。</summary>
-        public bool IsQueued { get; set; }
-    }
 }

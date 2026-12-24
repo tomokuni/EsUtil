@@ -52,7 +52,7 @@ graph LR
 | --- | --- |
 | `EsUtil/Platform.Core/src/EsInput.cs` | 入力（キーとホットキー）機能の窓口（解釈・正規化・生成。 **実装を持たず** `Input` / `Common` の型へ委譲する） |
 | `EsUtil/Platform.Core/src/EsWindow.cs` | ウィンドウ（ハンドルと表示状態）機能の窓口（ハンドルの生成・状態の解釈。 実装を持たない） |
-| `EsUtil/Platform.Core/src/EsCapture.cs` | キャプチャ（種別）機能の窓口（種別の解釈。 実装を持たない） |
+| `EsUtil/Platform.Core/src/EsCapture.cs` | キャプチャ（種別）機能の窓口（種別の解釈と仮想スクリーン取得タスクのタイムアウト待ち。 実装を持たない） |
 | `EsUtil/Platform.Core/src/EsErrors.cs` | 例外の扱いの窓口（境界での捕捉可否。 実装を持たない） |
 | `EsUtil/Platform.Core/src/EsCallbacks.cs` | 購読の窓口（購読の一覧の生成。 実装を持たない） |
 | `EsUtil/Platform.Core/src/Input/EsKey.cs` | UI フレームワーク非依存のキー識別子（列挙型）。 `Avalonia.Input.Key` と名前集合が完全一致し、WPF / MewUI のキー型の上位互換である（往復テストが追随を強制する） |
@@ -91,6 +91,9 @@ graph LR
 | `EsUtil/Platform.Core/src/Native/Win/WinKnownFolder.cs` | 既知フォルダのパス取得（`SHGetKnownFolderPath`。 `Downloads` / `OneDrive` の名前解決） |
 | `EsUtil/Platform.Core/src/Native/Win/WinFileDialog.cs` | 既定のフォルダを指定できるファイルを開くダイアログ（`IFileOpenDialog` の CsWin32 生成の COM 構造体を使う） |
 | `EsUtil/Platform.Core/src/Native/Win/WinTaskbar.cs` | タスク バー（プライマリ・セカンダリ）の検索と表示・非表示（撮影の間に隠し、アクティブ化せずに戻す） |
+| `EsUtil/Platform.Core/src/Native/Win/WinTaskbarScope.cs` | タスク バーを隠す・反映を待つ・スコープ終了時とプロセス終了時に戻す手順 |
+| `EsUtil/Platform.Core/src/Capture/CaptureOwnerScope.cs` | オーナーウィンドウのキャプチャ除外・退避・復帰の手順（UI 固有の退避操作は `ICaptureOwnerWindow`へ委譲） |
+| `EsUtil/Platform.Core/src/Capture/ICaptureOwnerWindow.cs` | オーナーウィンドウの表示状態・画面外への退避・配置の復帰の抽象 |
 | `EsUtil/Platform.Core/src/Native/Win/WinWindowDpi.cs` | ウィンドウの DPI と表示倍率の照会（`GetDpiForWindow`） |
 | `EsUtil/Platform.Core/src/Native/Win/WinWindowDrag.cs` | 枠なしウィンドウのドラッグ開始（`ReleaseCapture` と `WM_NCLBUTTONDOWN`。 ヒットテストの定数も持つ） |
 | `EsUtil/Platform.Core/src/Native/Win/WinClipboardChangeDetector.cs` | クリップボードのシーケンス番号による変更検出（UI フレームワーク・タイマーに依存しない） |

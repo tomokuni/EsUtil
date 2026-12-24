@@ -1,10 +1,9 @@
 using System.Diagnostics;
 using Xunit;
-using EsUtil.Feature.Thumbnail.Core.Internal;
 
 namespace EsUtil.Feature.Thumbnail.Tests;
 
-/// <summary><see cref="ThumbnailScheduler"/> の単体テスト（表示状態による負荷の切り替えと中断）。</summary>
+/// <summary><see cref="IThumbnailGenerationScheduler"/> の単体テスト（表示状態による負荷の切り替えと中断）。</summary>
 /// <remarks>
 /// <b>待ち時間に依存しない書き方</b>: 同時実行の検証は「開始した件数」を生成処理から記録し、
 /// <b>ブロックしたまま待つ</b>ことで行う（時間の経過で判定しない。 待機は「起きるのを待つ」向きにだけ使う）。
@@ -37,7 +36,7 @@ public class ThumbnailSchedulerTests
     {
         var started = new List<int>();
         var gate = new SemaphoreSlim(0);
-        using var scheduler = new ThumbnailScheduler(static _ => { }, idleInterval: TimeSpan.Zero);
+        using var scheduler = ThumbnailCore.CreateScheduler(static _ => { }, idleInterval: TimeSpan.Zero);
         scheduler.IsActive = false;
 
         for (var i = 0; i < 2; i++)
@@ -71,7 +70,7 @@ public class ThumbnailSchedulerTests
     {
         var started = 0;
         var gate = new SemaphoreSlim(0);
-        using var scheduler = new ThumbnailScheduler(static _ => { }, maxParallelism: 3);
+        using var scheduler = ThumbnailCore.CreateScheduler(static _ => { }, maxParallelism: 3);
         scheduler.IsActive = true;
 
         for (var i = 0; i < 4; i++)
@@ -97,7 +96,7 @@ public class ThumbnailSchedulerTests
     {
         // 非表示の待機を 5 秒にして、切り替えが無ければ次が始まらない状況を作る
         var secondStarted = false;
-        using var scheduler = new ThumbnailScheduler(static _ => { }, idleInterval: TimeSpan.FromSeconds(5));
+        using var scheduler = ThumbnailCore.CreateScheduler(static _ => { }, idleInterval: TimeSpan.FromSeconds(5));
         scheduler.IsActive = false;
 
         scheduler.Enqueue(static _ => ValueTask.CompletedTask);
@@ -123,7 +122,7 @@ public class ThumbnailSchedulerTests
         var firstStarted = false;
         var firstCompleted = false;
         var secondStarted = false;
-        using var scheduler = new ThumbnailScheduler(static _ => { }, maxParallelism: 1);
+        using var scheduler = ThumbnailCore.CreateScheduler(static _ => { }, maxParallelism: 1);
         scheduler.IsActive = true;
 
         scheduler.Enqueue(async token =>
@@ -156,7 +155,7 @@ public class ThumbnailSchedulerTests
         var firstStarted = false;
         var firstCompleted = false;
         var secondStarted = false;
-        using var scheduler = new ThumbnailScheduler(static _ => { }, maxParallelism: 1);
+        using var scheduler = ThumbnailCore.CreateScheduler(static _ => { }, maxParallelism: 1);
         scheduler.IsActive = false;
 
         scheduler.Enqueue(async token =>
@@ -186,7 +185,7 @@ public class ThumbnailSchedulerTests
     {
         var started = new List<int>();
         var gate = new SemaphoreSlim(0);
-        using var scheduler = new ThumbnailScheduler(static _ => { }, idleInterval: TimeSpan.Zero);
+        using var scheduler = ThumbnailCore.CreateScheduler(static _ => { }, idleInterval: TimeSpan.Zero);
         scheduler.IsActive = false;
 
         // 1 件目をブロックして、以降を待ち行列へ積む
@@ -233,7 +232,7 @@ public class ThumbnailSchedulerTests
     internal async Task Clearは実行中の要求へ中断を伝える()
     {
         var cancelled = false;
-        using var scheduler = new ThumbnailScheduler(static _ => { }, idleInterval: TimeSpan.Zero);
+        using var scheduler = ThumbnailCore.CreateScheduler(static _ => { }, idleInterval: TimeSpan.Zero);
         scheduler.IsActive = true;
 
         scheduler.Enqueue(async token =>
@@ -251,7 +250,7 @@ public class ThumbnailSchedulerTests
     [Fact]
     internal void 破棄後は要求を受け付けない()
     {
-        using var scheduler = new ThumbnailScheduler(static _ => { });
+        using var scheduler = ThumbnailCore.CreateScheduler(static _ => { });
         scheduler.Dispose();
 
         scheduler.Enqueue(static _ => ValueTask.CompletedTask);
@@ -264,7 +263,7 @@ public class ThumbnailSchedulerTests
     {
         var errors = new List<Exception>();
         var nextRan = false;
-        using var scheduler = new ThumbnailScheduler(ex => { lock (errors) { errors.Add(ex); } }, idleInterval: TimeSpan.Zero);
+        using var scheduler = ThumbnailCore.CreateScheduler(ex => { lock (errors) { errors.Add(ex); } }, idleInterval: TimeSpan.Zero);
         scheduler.IsActive = true;
 
         scheduler.Enqueue(static _ => throw new InvalidOperationException("生成に失敗した"));
@@ -284,7 +283,7 @@ public class ThumbnailSchedulerTests
     {
         var started = new List<string>();
         var gate = new SemaphoreSlim(0);
-        using var scheduler = new ThumbnailScheduler(static _ => { }, maxParallelism: 1);
+        using var scheduler = ThumbnailCore.CreateScheduler(static _ => { }, maxParallelism: 1);
         scheduler.IsActive = true;
 
         // 1 件目を止めている間に、見えていない項目と見えている項目を積む
@@ -310,7 +309,7 @@ public class ThumbnailSchedulerTests
     {
         var started = new List<string>();
         var gate = new SemaphoreSlim(0);
-        using var scheduler = new ThumbnailScheduler(static _ => { }, maxParallelism: 1);
+        using var scheduler = ThumbnailCore.CreateScheduler(static _ => { }, maxParallelism: 1);
         scheduler.IsActive = true;
 
         _ = EnqueueBlocking(scheduler, "止める", gate, started);
@@ -335,7 +334,7 @@ public class ThumbnailSchedulerTests
     {
         var started = new List<string>();
         var gate = new SemaphoreSlim(0);
-        using var scheduler = new ThumbnailScheduler(static _ => { }, maxParallelism: 1);
+        using var scheduler = ThumbnailCore.CreateScheduler(static _ => { }, maxParallelism: 1);
         scheduler.IsActive = true;
 
         _ = EnqueueBlocking(scheduler, "止める", gate, started);
@@ -366,8 +365,8 @@ public class ThumbnailSchedulerTests
     /// <param name="name">記録する名前。</param>
     /// <param name="started">記録先。</param>
     /// <returns>積んだ要求。</returns>
-    private static ThumbnailScheduler.ThumbnailRequest Enqueue(
-        ThumbnailScheduler scheduler, ThumbnailPriority priority, string name, List<string> started)
+    private static IThumbnailGenerationScheduler.ThumbnailRequest Enqueue(
+        IThumbnailGenerationScheduler scheduler, ThumbnailPriority priority, string name, List<string> started)
         => scheduler.Enqueue(priority, token =>
         {
             lock (started)
@@ -384,8 +383,8 @@ public class ThumbnailSchedulerTests
     /// <param name="gate">待つゲート。</param>
     /// <param name="started">記録先。</param>
     /// <returns>積んだ要求。</returns>
-    private static ThumbnailScheduler.ThumbnailRequest EnqueueBlocking(
-        ThumbnailScheduler scheduler, string name, SemaphoreSlim gate, List<string> started)
+    private static IThumbnailGenerationScheduler.ThumbnailRequest EnqueueBlocking(
+        IThumbnailGenerationScheduler scheduler, string name, SemaphoreSlim gate, List<string> started)
         => scheduler.Enqueue(ThumbnailPriority.Background(0), async token =>
         {
             lock (started)

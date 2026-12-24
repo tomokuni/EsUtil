@@ -90,6 +90,9 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
   - [2.82 `Native.NeverHideCursorService`（sealed class : ICursorService）](#282-nativeneverhidecursorservicesealed-class--icursorservice)
   - [2.83 `Native.IClipboardChangeMonitor`（interface : IDisposable）](#283-nativeiclipboardchangemonitorinterface--idisposable)
   - [2.84 `Native.Win.PollingClipboardChangeMonitor`（sealed class : IClipboardChangeMonitor）](#284-nativewinpollingclipboardchangemonitorsealed-class--iclipboardchangemonitor)
+  - [2.85 `Native.Win.WinTaskbarScope`（sealed class : IDisposable）](#285-nativewinwintaskbarscopesealed-class--idisposable)
+  - [2.86 `EsCapture.AwaitVirtualScreenAsync`（static method）](#286-escaptureawaitvirtualscreenasyncstatic-method)
+  - [2.87 `Capture.CaptureOwnerScope` / `Capture.ICaptureOwnerWindow`](#287-capturecaptureownerscope--captureicaptureownerwindow)
 - [3. 使用例](#3-使用例)
   - [3.1 幾何と座標変換](#31-幾何と座標変換)
   - [3.2 OS サービスの注入（上位のアプリ）](#32-os-サービスの注入上位のアプリ)
@@ -104,7 +107,7 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
 | `EsUtil.Platform.Core` | `EsInput` / `EsWindow` / `EsCapture` / `EsColor` / `EsErrors` / `EsCallbacks` / `EsImageCodec` | 機能フォルダの窓口（利用側が `using EsUtil.Platform.Core;` だけで解釈・正規化・生成を行えるようにする。 実装は持たず機能の型へ委譲する） |
 | `.Input` | `EsKey` / `EsKeyExtensions` / `HotKeyModifiers` / `HotKeySetting` / `HotKeyParser` / `DoubleClickTracker` | キーとホットキー（正規化・文字列の解釈を含む）と、クリック回数を返さない UI 向けのダブルクリックの判定 |
 | `.Window` | `EsPlatformHandle` / `EsWindowState` / `EsWindowPlacementMath` | ネイティブ ハンドル・表示状態・ウィンドウ配置の規則（復元可否・はみ出しの補正・DIP ⇔ 物理ピクセル） |
-| `.Capture` | `CaptureType` / `CaptureMethod` / `WindowsGraphicsCaptureSupport` | キャプチャ種別・画面の取得方式・Windows.Graphics.Capture を実行中の環境で使えるかの判定 |
+| `.Capture` | `CaptureType` / `CaptureMethod` / `WindowsGraphicsCaptureSupport` / `CaptureOwnerScope` / `ICaptureOwnerWindow` | キャプチャ種別・画面の取得方式・Windows.Graphics.Capture を実行中の環境で使えるかの判定・オーナーウィンドウの退避と復帰 |
 | `.Common` | `BoundaryCatch` / `CallbackList<T>` / `DebounceTimer` / `EnumCanonical` / `NumberText` | 機能に閉じない小さな基盤（境界の判定・購読の一覧・連続要求の遅延実行・別名を持つ列挙の解決・数値の自然な表記） |
 | `.Geometry` | `EsPoint` / `EsSize` / `EsVector` / `EsRect` とその整数版、`EsThickness` / `EsRounding` / `EsRectInterval` / `EsAxis` / `EsRectIntJsonConverter` / `EsPointJsonConverter` / `EsRectJsonConverter` | DIP 相当の幾何値型と領域の規則、幾何値の JSON の保存形式 |
 | `.Coord` | `ICoordTransform` / `CoordTransform` / `ScrollMath` / `DpiScaler` / `CoordTransformExtensions` | 座標系の変換ポートとスクロール・DPI・ポイント換算の純粋計算（OS を呼ばない） |
@@ -115,7 +118,7 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
 | `.Caching` | `CapacityLimitedCache<TKey, TValue>` | 生成にコストがかかる値をキー単位で共有する容量制限付きのキャッシュ（汎用の単一所有者。 UI コントロールは複製せず本型を使う） |
 | `.Svg` | `SvgIconSource` / `SvgIcon` / `SvgPathParser` / `SvgPathFigure` / `SvgPathSegment` / `SvgPathRasterizer` | SVG アイコンの読み込み元・解析結果・パス データの解析・図形の画素への展開 |
 | `.Native.Win.Wic` | `WinWicFactory`（COM の生成・解放・画素の入出力）/ `WinWicFormats`（OS のエンコーダーから作る形式の一覧）/ `WinWicImageCodec`（符号化・復号） | WIC（windowscodecs）の実装 |
-| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `PollingClipboardChangeMonitor` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinClipboardImage` / `WinRecycleBin` / `WinKnownFolder` / `WinFileDialog` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
+| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `PollingClipboardChangeMonitor` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinClipboardImage` / `WinRecycleBin` / `WinKnownFolder` / `WinFileDialog` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `WinTaskbarScope` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
 
 可視性は public のみを記載します（`internal` は [`SPEC_System.md`](SPEC_System.md) の可視性ポリシーを参照）。
 
@@ -1078,7 +1081,7 @@ SVG アイコンの**読み込み元**を表し、解析結果を共有します
 | --- | --- | --- |
 | `EsInput` | `TryParseKey(string, out EsKey)` / `NormalizeKey(EsKey)` / `TryParseHotKey(string?, out HotKeySetting)` / `CreateHotKey(HotKeyModifiers, EsKey)` / `NoHotKey` | `Input.EsKey` / `Input.EsKeyExtensions` / `Input.HotKeyParser` / `Input.HotKeySetting` / `Common.EnumCanonical` |
 | `EsWindow` | `FromHandle(nint, string?)` / `TryParseState(string, out EsWindowState)` | `Window.EsPlatformHandle` / `Window.EsWindowState` / `Common.EnumCanonical` |
-| `EsCapture` | `TryParseType(string, out CaptureType)` | `Capture.CaptureType` / `Common.EnumCanonical` |
+| `EsCapture` | `TryParseType(string, out CaptureType)` / `AwaitVirtualScreenAsync(Task<EsBitmap?>, TimeSpan)` | `Capture.CaptureType` / `Common.EnumCanonical` / `Imaging.EsBitmap` |
 | `EsErrors` | `IsRecoverable(Exception)` | `Common.BoundaryCatch` |
 | `EsCallbacks` | `Create<T>()` | `Common.CallbackList<T>` |
 | `EsImageCodec` | `SaveExtensions` / `Decode` / `Save` / `Resize` / `ReduceColors` / `GetExtension` ほか（詳細は §2.44） | `Native.Win.Wic.WinWicImageCodec` / `Imaging.EsImageFileFormatExtensions` / `Imaging.EsBitmapOperations` |
@@ -1541,6 +1544,36 @@ SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組
 | `Dispose` | ポーリング タイマーを破棄します |
 
 通知はシステム スレッドから届くため、内容の読み取りと表示更新は利用側が UI スレッドへ委譲します。
+
+### 2.85 `Native.Win.WinTaskbarScope`（sealed class : IDisposable）
+
+撮影中にタスクバーを隠し、スコープの破棄時とプロセス終了時に表示へ戻します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `HideSettleDelay` | `static readonly TimeSpan HideSettleDelay` | タスクバーを隠した反映を待つ時間 |
+| `Hide` | `static WinTaskbarScope Hide()` | すべてのタスクバーを隠してスコープを返す |
+| `EnsureVisible` | `static void EnsureVisible()` | 起動時に隠れたタスクバーを表示へ戻す |
+| `Dispose` | `void Dispose()` | 隠したタスクバーを表示へ戻す。複数回呼んでも安全 |
+
+### 2.86 `EsCapture.AwaitVirtualScreenAsync`（static method）
+
+仮想スクリーン取得タスクをタイムアウト付きで待ちます。タイムアウト時は遅れて完了した未使用の画像を破棄します。取得タスク自身の例外は呼び出し側へ伝搬します。タイムアウト値は利用側の運用方針であり、このメソッドへ渡します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `AwaitVirtualScreenAsync` | `static Task<EsBitmap?> AwaitVirtualScreenAsync(Task<EsBitmap?> captureTask, TimeSpan timeout)` | 取得が先に完了した場合は画像または `null` を返し、タイムアウトした場合は `null` を返す |
+
+### 2.87 `Capture.CaptureOwnerScope` / `Capture.ICaptureOwnerWindow`
+
+撮影中のオーナーウィンドウの退避と復帰を管理します。キャプチャ除外を先に設定し、除外に成功した場合は退避をオーバーレイ表示後まで予約します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `Enter` | `static CaptureOwnerScope Enter(IWindowService windowService, EsPlatformHandle handle, ICaptureOwnerWindow owner, bool hideOwner)` | オーナー退避とキャプチャ除外のスコープを開始する |
+| `IsExcluded` | `bool IsExcluded { get; }` | キャプチャ除外を設定できたか |
+| `ApplyPendingHide` | `void ApplyPendingHide()` | 予約した退避を実行する |
+| `Dispose` | `void Dispose()` | 配置を復帰し、キャプチャ除外を解除する |
 
 ## 3. 使用例
 

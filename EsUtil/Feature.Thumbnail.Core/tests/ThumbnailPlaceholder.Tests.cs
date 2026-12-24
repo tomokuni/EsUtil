@@ -1,16 +1,15 @@
 using Xunit;
-using EsUtil.Feature.Thumbnail.Core.Internal;
 
 namespace EsUtil.Feature.Thumbnail.Tests;
 
-/// <summary><see cref="ThumbnailPlaceholder"/> の単体テスト（代替画像の寸法と共有）。</summary>
+/// <summary><see cref="ThumbnailCore.GetPlaceholder"/> の単体テスト（代替画像の寸法と共有）。</summary>
 public class ThumbnailPlaceholderTests
 {
     /// <summary>指定寸法の正方形を返すことを検証する。</summary>
     [Fact]
     internal void Get_指定寸法の正方形を返す()
     {
-        var placeholder = ThumbnailPlaceholder.Get(96);
+        var placeholder = ThumbnailCore.GetPlaceholder(96);
 
         Assert.Equal(96, placeholder.Width);
         Assert.Equal(96, placeholder.Height);
@@ -20,8 +19,8 @@ public class ThumbnailPlaceholderTests
     [Fact]
     internal void Get_同じ寸法は同じ実体を共有する()
     {
-        var first = ThumbnailPlaceholder.Get(64);
-        var second = ThumbnailPlaceholder.Get(64);
+        var first = ThumbnailCore.GetPlaceholder(64);
+        var second = ThumbnailCore.GetPlaceholder(64);
 
         Assert.Same(first, second);
     }
@@ -30,8 +29,8 @@ public class ThumbnailPlaceholderTests
     [Fact]
     internal void Get_寸法が違えば別の実体になる()
     {
-        var small = ThumbnailPlaceholder.Get(48);
-        var large = ThumbnailPlaceholder.Get(192);
+        var small = ThumbnailCore.GetPlaceholder(48);
+        var large = ThumbnailCore.GetPlaceholder(192);
 
         Assert.NotSame(small, large);
         Assert.Equal(48, small.Width);
@@ -42,7 +41,7 @@ public class ThumbnailPlaceholderTests
     [Fact]
     internal void Get_1未満の寸法は1として扱う()
     {
-        var placeholder = ThumbnailPlaceholder.Get(0);
+        var placeholder = ThumbnailCore.GetPlaceholder(0);
 
         Assert.Equal(1, placeholder.Width);
         Assert.Equal(1, placeholder.Height);

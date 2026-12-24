@@ -15,6 +15,7 @@
   - [2.6 `ThumbnailMetrics`（外観から決まる寸法）](#26-thumbnailmetrics外観から決まる寸法)
   - [2.7 `ThumbnailTextMeasure`（実寸の測定）](#27-thumbnailtextmeasure実寸の測定)
   - [2.8 `ThumbnailPriority`（生成の優先度）](#28-thumbnailpriority生成の優先度)
+  - [2.9 `IThumbnailGenerationScheduler`（生成のスケジュール）](#29-ithumbnailgenerationscheduler生成のスケジュール)
 - [3. 使用例](#3-使用例)
 - [4. 座標系](#4-座標系)
 - [5. 制限事項](#5-制限事項)
@@ -35,7 +36,7 @@
 
 | 型 | 種別 | 説明 |
 | --- | --- | --- |
-| `ThumbnailCore` | static class | 配置・画像高さ・名前行・ツールチップの正規な解決入口を集約するファサード |
+| `ThumbnailCore` | static class | 配置・画像高さ・名前行・ツールチップ・生成スケジューラ・代替画像・縮小読み込みの正規な解決入口を集約するファサード |
 
 | `ThumbnailLayoutResult` | sealed class | 配置の結果（項目の枠線・画像・名前の矩形、内容の寸法、当たり判定、可視範囲） |
 | `ThumbnailOptions` | sealed record | 計算に必要な設定（余白・行の寸法・列数の上限）と既定値・補正 |
@@ -44,6 +45,7 @@
 | `ThumbnailTextMeasure` | delegate | 名前を折り返して描いたときの実寸を測る関数（UI 層が描画 API で実装する） |
 
 | `ThumbnailPriority` | readonly record struct | サムネイル生成の優先度（見えている帯 / 見えていない帯と、帯の中の位置） |
+| `IThumbnailGenerationScheduler` | interface | サムネイル生成の優先度付きスケジュールと要求の優先度変更 |
 
 ### 2.2 `ThumbnailLayoutResult`（配置の結果）
 
@@ -149,6 +151,19 @@ public delegate EsSize ThumbnailTextMeasure(string text, double maxWidth, double
 | `VisibleBand` / `BackgroundBand` | const | 見えている帯（0）/ 見えていない帯（1） |
 | `Visible(int index)` / `Background(int index)` | static method | 見えている / 見えていない項目の優先度を作る |
 | `FromRange(itemTop, itemBottom, viewportTop, viewportBottom, index)` | static method | 項目の表示範囲と可視領域の重なりから優先度を求める（一部でも重なれば見えている扱い。 端が一致するだけの場合は重ならない） |
+
+### 2.9 `IThumbnailGenerationScheduler`（生成のスケジュール）
+
+サムネイル生成を優先度付きで実行し、未実行の要求の優先度を変更できる公開契約です。
+
+| メンバー | 種別 | 説明 |
+| --- | --- | --- |
+| `IsActive` | property | 表示中なら並列、非表示なら1件ずつ実行する |
+| `PendingCount` | property | 未実行の要求の件数 |
+| `Enqueue` | method | 優先度を指定または省略して生成要求を積む |
+| `TryReprioritize` | method | 未実行の要求だけ優先度を変更する |
+| `Clear` | method | 未実行の要求を捨て、実行中の世代へ中断を伝える |
+| `ThumbnailRequest` | nested type | 積んだ生成要求の識別子 |
 | `Compare(left, right)` | static method | 優先度の比較（小さいほど先） |
 
 ## 3. 使用例

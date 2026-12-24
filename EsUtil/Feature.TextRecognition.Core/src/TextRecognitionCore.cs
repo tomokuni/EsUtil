@@ -292,6 +292,16 @@ public sealed class TextRecognitionCore
         };
     }
 
+    /// <summary>画像に対応する認識結果のファイルパスを求める。</summary>
+    /// <param name="imagePath">元画像のパス。</param>
+    /// <returns>認識結果のファイルパス。</returns>
+    /// <exception cref="ArgumentException"><paramref name="imagePath"/>が空白の場合。</exception>
+    public static string GetDocumentPath(string imagePath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
+        return TextRecognitionJson.GetDocumentPath(imagePath);
+    }
+
     /// <summary>画像に対応する認識結果を読み込む。</summary>
     /// <param name="imagePath">元画像のパス。</param>
     /// <param name="document">読み込んだ結果。 ファイルが無い・読み込めない場合は <see langword="null"/>。</param>
