@@ -119,7 +119,7 @@ overlay.SetLoupePosition(new EsPoint(400, 300));
 
 | レベル | 出力例 |
 | --- | --- |
-| Debug | `[AreaSelector] Mode: Select`（モード変更）/ `[AreaSelector] Mode: Highlight` |
+| Information | `[AreaSelector] 動作モード: Select`（モード変更）/ `[AreaSelector] 動作モード: Highlight` |
 | Error | `[AreaSelector] <操作> で例外が発生`（公開操作の例外） |
 
 出力先とレベルの制御はホストが所有します。

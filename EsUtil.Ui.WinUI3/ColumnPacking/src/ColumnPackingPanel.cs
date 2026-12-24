@@ -185,7 +185,7 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
         set
         {
             _log = value ?? NullLogger.Instance;
-            LogFacadeCreatedOnce();
+            LogControlCreatedOnce();
         }
     }
 
@@ -202,7 +202,7 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     }
 
     /// <summary>ロガーが設定された時点で生成を 1 度だけ記録する。</summary>
-    private void LogFacadeCreatedOnce()
+    private void LogControlCreatedOnce()
     {
         if (_createdLogged)
         {
@@ -210,7 +210,7 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
         }
 
         _createdLogged = true;
-        _log.LogFacadeCreated(ColumnLimit, RowSpace, ColumnSpace, Method.ToString(), prefix: _logPrefix);
+        _log.LogControlCreated(ColumnLimit, RowSpace, ColumnSpace, Method.ToString(), prefix: _logPrefix);
     }
 
     /// <summary>レイアウト結果が変化していれば記録する（同じ結果の繰り返しは記録しない）。</summary>

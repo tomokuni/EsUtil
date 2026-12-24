@@ -123,13 +123,67 @@ internal static partial class ZoomViewLogMessage
         logger.LogOffsetChangedCore(ResolvePrefix(prefix), FormatOffset(oldOffset), FormatOffset(newOffset));
     }
 
+    /// <summary>固定ズーム率の変更を記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] 設定: 固定ズーム率 {Current}% → {Target}%</c></remarks>
+    [LoggerMessage(LogLevel.Information, "{Prefix:l} 設定: 固定ズーム率 {Current}% → {Target}%")]
+    private static partial void LogFixedZoomChangedCore(this ILogger logger, string prefix, int current, int target);
+
+    /// <summary>固定ズーム率の変更を記録する。</summary>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="current">変更前のズーム率（%）。</param>
+    /// <param name="target">変更後のズーム率（%）。</param>
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogFixedZoomChanged(this ILogger logger, double current, double target, string? prefix = null)
+    {
+        if (!logger.IsEnabled(LogLevel.Information))
+        {
+            return;
+        }
+
+        var currentPercent = Percent(current);
+        var targetPercent = Percent(target);
+        if (currentPercent == targetPercent)
+        {
+            return;
+        }
+
+        logger.LogFixedZoomChangedCore(ResolvePrefix(prefix), currentPercent, targetPercent);
+    }
+
+    /// <summary>Fit表示へ戻したことを記録する（生成メソッド）。</summary>
+    /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] Fit表示: {Current}% → {Target}%</c></remarks>
+    [LoggerMessage(LogLevel.Information, "{Prefix:l} Fit表示: {Current}% → {Target}%")]
+    private static partial void LogZoomFitCore(this ILogger logger, string prefix, int current, int target);
+
+    /// <summary>Fit表示へ戻したことを記録する。</summary>
+    /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="current">変更前のズーム率（%）。</param>
+    /// <param name="target">Fitの実効ズーム率（%）。</param>
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogZoomFit(this ILogger logger, double current, double target, string? prefix = null)
+    {
+        if (!logger.IsEnabled(LogLevel.Information))
+        {
+            return;
+        }
+
+        var currentPercent = Percent(current);
+        var targetPercent = Percent(target);
+        if (currentPercent == targetPercent)
+        {
+            return;
+        }
+
+        logger.LogZoomFitCore(ResolvePrefix(prefix), currentPercent, targetPercent);
+    }
+
     /// <summary>ズームイン（⊖⊕ ボタン）の実行前後を記録する（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] ZoomIn: {Current}% -&gt; {Target}%</c></remarks>
+    /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] ズームイン: {Current}% → {Target}%</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="current">変更前の実効ズーム率（%。 丸め済み）。</param>
     /// <param name="target">変更後のズーム率（%。 丸め済み）。</param>
-    [LoggerMessage(LogLevel.Information, "{Prefix:l} ZoomIn: {Current}% -> {Target}%")]
+    [LoggerMessage(LogLevel.Information, "{Prefix:l} ズームイン: {Current}% → {Target}%")]
     private static partial void LogZoomInCore(this ILogger logger, string prefix, int current, int target);
 
     /// <summary>ズームイン（⊖⊕ ボタン）の実行前後を記録する。</summary>
@@ -149,12 +203,12 @@ internal static partial class ZoomViewLogMessage
     }
 
     /// <summary>ズームアウト（⊖⊕ ボタン）の実行前後を記録する（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] ZoomOut: {Current}% -&gt; {Target}%</c></remarks>
+    /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] ズームアウト: {Current}% → {Target}%</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="current">変更前の実効ズーム率（%。 丸め済み）。</param>
     /// <param name="target">変更後のズーム率（%。 丸め済み）。</param>
-    [LoggerMessage(LogLevel.Information, "{Prefix:l} ZoomOut: {Current}% -> {Target}%")]
+    [LoggerMessage(LogLevel.Information, "{Prefix:l} ズームアウト: {Current}% → {Target}%")]
     private static partial void LogZoomOutCore(this ILogger logger, string prefix, int current, int target);
 
     /// <summary>ズームアウト（⊖⊕ ボタン）の実行前後を記録する。</summary>
@@ -173,12 +227,12 @@ internal static partial class ZoomViewLogMessage
     }
 
     /// <summary>Ctrl+ホイールのズームインの実行前後を記録する（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] ZoomInWheel: {Current}% -&gt; {Target}%</c></remarks>
+    /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] ホイールズームイン: {Current}% → {Target}%</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="current">変更前の実効ズーム率（%。 丸め済み）。</param>
     /// <param name="target">変更後のズーム率（%。 丸め済み）。</param>
-    [LoggerMessage(LogLevel.Information, "{Prefix:l} ZoomInWheel: {Current}% -> {Target}%")]
+    [LoggerMessage(LogLevel.Information, "{Prefix:l} ホイールズームイン: {Current}% → {Target}%")]
     private static partial void LogZoomInWheelCore(this ILogger logger, string prefix, int current, int target);
 
     /// <summary>Ctrl+ホイールのズームインの実行前後を記録する。</summary>
@@ -197,12 +251,12 @@ internal static partial class ZoomViewLogMessage
     }
 
     /// <summary>Ctrl+ホイールのズームアウトの実行前後を記録する（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] ZoomOutWheel: {Current}% -&gt; {Target}%</c></remarks>
+    /// <remarks>LogLevel: Information<br/>出力書式: <c>[ZoomView] ホイールズームアウト: {Current}% → {Target}%</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="current">変更前の実効ズーム率（%。 丸め済み）。</param>
     /// <param name="target">変更後のズーム率（%。 丸め済み）。</param>
-    [LoggerMessage(LogLevel.Information, "{Prefix:l} ZoomOutWheel: {Current}% -> {Target}%")]
+    [LoggerMessage(LogLevel.Information, "{Prefix:l} ホイールズームアウト: {Current}% → {Target}%")]
     private static partial void LogZoomOutWheelCore(this ILogger logger, string prefix, int current, int target);
 
     /// <summary>Ctrl+ホイールのズームアウトの実行前後を記録する。</summary>

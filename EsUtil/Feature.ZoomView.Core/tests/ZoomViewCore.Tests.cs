@@ -441,7 +441,7 @@ public class ZoomViewCoreTests
 
         session.ZoomIn();
 
-        Assert.Equal("[ZoomView] ZoomIn: 50% -> 62%", Assert.Single(logger.Messages));
+        Assert.Equal("[ZoomView] ズームイン: 50% → 62%", Assert.Single(logger.Messages));
     }
 
     /// <summary>Ctrl+ホイールのズームが WheelFactor 倍へ移動し実効ズーム率を記録することを検証する。</summary>
@@ -457,7 +457,35 @@ public class ZoomViewCoreTests
 
         // 100 × 1.1 = 110
         Assert.Equal(110.0, session.ZoomPercent, 6);
-        Assert.Equal("[ZoomView] ZoomInWheel: 100% -> 110%", Assert.Single(logger.Messages));
+        Assert.Equal("[ZoomView] ホイールズームイン: 100% → 110%", Assert.Single(logger.Messages));
+    }
+
+    /// <summary>固定ズーム率の変更を項目名付きで記録することを検証する。</summary>
+    [Fact]
+    internal void SetFixedZoom_固定ズーム率の変更を記録する()
+    {
+        var session = CreateStandard();
+        var logger = new RecordingLogger();
+        session.Logger = logger;
+        session.SetZoom(100);
+
+        session.SetFixedZoom(150);
+
+        Assert.Equal("[ZoomView] 設定: 固定ズーム率 100% → 150%", Assert.Single(logger.Messages));
+    }
+
+    /// <summary>Fitへ戻したとき変更前後の実効ズーム率を記録することを検証する。</summary>
+    [Fact]
+    internal void ZoomFit_Fitへ戻したことを記録する()
+    {
+        var session = CreateStandard();
+        var logger = new RecordingLogger();
+        session.Logger = logger;
+        session.SetZoom(100);
+
+        session.ZoomFit();
+
+        Assert.Equal("[ZoomView] Fit表示: 100% → 200%", Assert.Single(logger.Messages));
     }
 
     /// <summary>指輪のズーム中心が呼び出しの間だけ保持されることを検証する。</summary>

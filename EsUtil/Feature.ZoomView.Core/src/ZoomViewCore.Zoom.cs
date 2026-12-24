@@ -62,7 +62,9 @@ public sealed partial class ZoomViewCore
             return default;
         }
 
-        return SetZoom(_config.ClampZoom(zoomPercent), _pointerPosition);
+        var target = _config.ClampZoom(zoomPercent);
+        Logger.LogFixedZoomChanged(ZoomPercent, target, prefix: _logPrefix);
+        return SetZoom(target, _pointerPosition);
     }
 
     /// <summary>ズームインする（⊖⊕ ボタン）。</summary>
@@ -84,7 +86,16 @@ public sealed partial class ZoomViewCore
     /// <summary>Fit 表示（ビューポートに収まる自動倍率）へ戻す。</summary>
     /// <returns>UI が適用する効果（再描画）。</returns>
     /// <remarks>Fit へ移行する唯一の経路（<see cref="ZoomPercent"/> 相当の設定は 0 以下を受け付けない）。</remarks>
-    public ZoomFeedback ZoomFit() => SetZoom(0, _pointerPosition);
+    public ZoomFeedback ZoomFit()
+    {
+        var current = ZoomPercent;
+        if (!IsFit)
+        {
+            Logger.LogZoomFit(current, FitZoomPercent, prefix: _logPrefix);
+        }
+
+        return SetZoom(0, _pointerPosition);
+    }
 
     /// <summary>Ctrl+ホイールのズームを適用する。</summary>
     /// <param name="direction">ズームインまたはズームアウトの方向。</param>

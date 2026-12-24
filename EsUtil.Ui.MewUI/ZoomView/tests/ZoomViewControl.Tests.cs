@@ -182,7 +182,7 @@ public class ZoomViewControlTests
 
         control.ZoomIn();
 
-        Assert.Equal("[ZoomView] ZoomIn: 50% -> 62%", Assert.Single(logger.Messages));
+        Assert.Equal("[ZoomView] ズームイン: 50% → 62%", Assert.Single(logger.Messages));
     }
 
     /// <summary>Fit へ戻すとオフセットがリセットされることを検証する。</summary>

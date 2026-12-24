@@ -76,15 +76,15 @@ public sealed class ColumnPackingLogMessageTests
 
     /// <summary>生成時の実数は自然な表記で記録する。</summary>
     [Fact]
-    internal void LogFacadeCreated_実数を自然な表記で記録する()
+    internal void LogControlCreated_実数を自然な表記で記録する()
     {
         var logger = new RecordingLogger();
         var rowSpace = 0.1;
 
-        logger.LogFacadeCreated(3, rowSpace + 0.2, 8.0, "Greedy");
+        logger.LogControlCreated(3, rowSpace + 0.2, 8.0, "Greedy");
 
         Assert.Equal(
-            "[ColumnPacking] ファサードを作成しました: ColumnLimit=3, RowSpace=0.3, ColumnSpace=8, Method=Greedy",
+            "[ColumnPacking] コントロールを作成しました: ColumnLimit=3, RowSpace=0.3, ColumnSpace=8, Method=Greedy",
             Assert.Single(logger.Messages));
     }
 

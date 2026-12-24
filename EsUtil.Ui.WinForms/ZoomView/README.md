@@ -122,7 +122,7 @@ zoomView.ZoomFit();     // Fit 表示へ戻す
 
 | レベル | 出力例 |
 | --- | --- |
-| Information | `[ZoomView] ZoomIn: 100% -> 110%`（⊖⊕ と Ctrl+ホイールのズーム前後） |
+| Information | `[ZoomView] ズームイン: 100% → 110%` / `[ZoomView] ズームアウト: 110% → 100%`（⊖⊕ のズーム前後） / `[ZoomView] ホイールズームイン: 100% → 110%` / `[ZoomView] ホイールズームアウト: 110% → 100%` / `[ZoomView] 設定: 固定ズーム率 100% → 150%` / `[ZoomView] Fit表示: 150% → 200%` |
 | Error | `[ZoomView] <操作> で例外が発生`（公開操作の例外） |
 
 出力先とレベルの制御はホストが所有します。

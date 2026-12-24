@@ -16,8 +16,8 @@ public class AreaSelectorLogMessageTests
 
         logger.LogModeChanged(nameof(AreaSelectorMode.Select));
 
-        Assert.Equal("[AreaSelector] Mode: Select", Assert.Single(logger.Messages));
-        Assert.Equal([LogLevel.Debug], logger.Levels);
+        Assert.Equal("[AreaSelector] 動作モード: Select", Assert.Single(logger.Messages));
+        Assert.Equal([LogLevel.Information], logger.Levels);
     }
 
     /// <summary>無効ロガーでも安全に実行されることを検証する。</summary>
@@ -33,7 +33,7 @@ public class AreaSelectorLogMessageTests
         try
         {
             logger.LogModeChanged(nameof(AreaSelectorMode.Highlight));
-            Assert.Equal("[AreaSelector] Mode: Highlight", Assert.Single(logger.Messages));
+            Assert.Equal("[AreaSelector] 動作モード: Highlight", Assert.Single(logger.Messages));
         }
         finally
         {
