@@ -60,7 +60,7 @@ dotnet run -c Release --project EsUtil.Ui.AvaloniaUI/Loupe/sample/EsUtil.Ui.Aval
 | 「描画直前に中心を取り直す」チェック | CenterPointProvider で描画のたびに中心を問い合わせる |
 | 「ソースを設定して再表示」ボタン | `Source` を設定し、非表示でも再表示する |
 | 「ログ レベル」 | ログの表示レベル（Trace / Debug / Information / Warning / Error）。 既定は Debug（Trace は入力のたびに出るため） |
-| 「ログ接頭辞」 | `LogPrefix`（全ルーペ共通。 変更すると以降のログの接頭辞が変わる） |
+| 「ログ接頭辞」 | `LogPrefix`（コントロールのインスタンスごとに保持し、変更するとそのインスタンスのログだけが変わる） |
 
 ## 4. 検証項目（動作確認チェックリスト）
 

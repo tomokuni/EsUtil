@@ -134,8 +134,8 @@ public sealed class ZoomGraphicsRendererTests
         ZoomGraphicsRenderer.RenderScrollBar(
             target.Graphics, bar, track, thumb, drawTrack: true, border, borderThickness: 2);
 
-        // 枠はトラックの縁（上辺の内側）へ描かれ、内側はトラックの色のままになる
-        Assert.Equal(border, target.GetPixel(60, 10));
+        // 枠はトラックの上辺の内側へ描かれ、内側はトラックの色のままになる
+        Assert.Equal(border, target.GetPixel(60, 12));
         Assert.Equal(track, target.GetPixel(60, 20));
     }
 
