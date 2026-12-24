@@ -443,6 +443,30 @@ public class AreaSelectorControlTests
     }
 
     [Fact]
+    internal void LogPrefix_内包コントロールへ伝搬しインスタンス間で競合しない()
+    {
+        var first = new AreaSelectorControl();
+        var second = new AreaSelectorControl();
+        try
+        {
+            first.LogPrefix = "[AreaSelector.First]";
+            second.LogPrefix = "[AreaSelector.Second]";
+
+            Assert.Equal("[AreaSelector.First]", first.LogPrefix);
+            Assert.Equal("[AreaSelector.First]", first.Marquee.LogPrefix);
+            Assert.Equal("[AreaSelector.First]", first.Loupe.LogPrefix);
+            Assert.Equal("[AreaSelector.Second]", second.LogPrefix);
+            Assert.Equal("[AreaSelector.Second]", second.Marquee.LogPrefix);
+            Assert.Equal("[AreaSelector.Second]", second.Loupe.LogPrefix);
+        }
+        finally
+        {
+            first.LogPrefix = null;
+            second.LogPrefix = null;
+        }
+    }
+
+    [Fact]
     internal void Log_選択矩形コントロールへ伝搬する()
     {
         var control = new AreaSelectorControl();

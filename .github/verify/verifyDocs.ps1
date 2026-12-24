@@ -1153,7 +1153,7 @@ foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\
     $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
     $lines = Get-Lines $f.FullName
     for ($i = 0; $i -lt $lines.Count; $i++) {
-        if ($lines[$i] -match 'internal\s+static\s+string\s+Prefix\s*\{' -or
+        if ($lines[$i] -match '(?i)^\s*(?:public|internal|private|protected)\s+static\s+(?:readonly\s+)?(?:string\??\s+)?[A-Za-z_]\w*Prefix[A-Za-z0-9_]*\b\s*(?:=|;|\{)' -or
             $lines[$i] -match '[A-Za-z0-9_.]+LogMessage\.Prefix\s*=' -or
             $lines[$i] -match '[A-Za-z0-9_.]+LogMessage\.SetPrefix\s*\(') {
             $logPrefixIssues.Add(("{0}:{1}  可変な静的接頭辞を検出: {2}" -f $rel, ($i + 1), $lines[$i].Trim()))
@@ -1162,6 +1162,23 @@ foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\
 }
 Add-Result 'ログ接頭辞のインスタンス所有' ($logPrefixIssues.Count -eq 0) "静的 Prefix / SetPrefix $($logPrefixIssues.Count) 件"
 $logPrefixIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
+# 8l-3) AreaSelector の接頭辞を内包する Marquee / Loupeへ伝播する
+$areaSelectorPrefixIssues = [System.Collections.Generic.List[string]]::new()
+foreach ($uiName in $uiNames) {
+    $file = Join-Path $repoRoot ("EsUtil.Ui.$uiName/AreaSelector/src/AreaSelectorControl.cs")
+    if (-not (Test-Path -LiteralPath $file)) { continue }
+    $text = [IO.File]::ReadAllText($file, $enc)
+    $rel = $file.Substring($repoRoot.Length + 1).Replace('\', '/')
+    if ($text -notmatch '_marquee\.LogPrefix\s*=\s*value') {
+        $areaSelectorPrefixIssues.Add(("${rel}: Marqueeへ LogPrefix を伝播しない"))
+    }
+    if ($text -notmatch '_loupe\.LogPrefix\s*=\s*value') {
+        $areaSelectorPrefixIssues.Add(("${rel}: Loupeへ LogPrefix を伝播しない"))
+    }
+}
+Add-Result 'AreaSelector のログ接頭辞伝播' ($areaSelectorPrefixIssues.Count -eq 0) "伝播漏れ $($areaSelectorPrefixIssues.Count) 件"
+$areaSelectorPrefixIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8m) コードの抑止は ビルド設定規約.md の「付録 A 抑止の一覧」にあるものだけ（規約が例外の所有者）
 # 規則文書が無いリポジトリ（規則をまだ持たない）では、この検査だけを省略する（他の検査は動かす）。

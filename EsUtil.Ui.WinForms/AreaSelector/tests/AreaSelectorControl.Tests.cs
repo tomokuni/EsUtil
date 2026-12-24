@@ -228,16 +228,24 @@ public sealed class AreaSelectorControlTests
 
     /// <summary>ログの接頭辞が本アセンブリの定義へ反映されることを検証する。</summary>
     [Fact]
-    internal void LogPrefix_定義へ反映する()
+    internal void LogPrefix_内包コントロールへ伝搬しインスタンス間で競合しない()
     {
-        using var control = new AreaSelectorControl();
+        using var first = new AreaSelectorControl();
+        using var second = new AreaSelectorControl();
         try
         {
-            control.LogPrefix = "[AreaSelector]";
+            first.LogPrefix = "[AreaSelector.First]";
+            second.LogPrefix = "[AreaSelector.Second]";
+
+            Assert.Equal("[AreaSelector.First]", first.Marquee.LogPrefix);
+            Assert.Equal("[AreaSelector.First]", first.Loupe.LogPrefix);
+            Assert.Equal("[AreaSelector.Second]", second.Marquee.LogPrefix);
+            Assert.Equal("[AreaSelector.Second]", second.Loupe.LogPrefix);
         }
         finally
         {
-            control.LogPrefix = null;
+            first.LogPrefix = null;
+            second.LogPrefix = null;
         }
     }
 }
