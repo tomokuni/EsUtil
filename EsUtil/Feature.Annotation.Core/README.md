@@ -47,12 +47,12 @@ document = document.Add(core.CreateBubble(
 var plan = core.Presenter.ResolveDrawPlan(document, (text, style) => Measure(text, style), selectedId: null);
 
 // 4. JSON へ保存する / JSON から読み込む（文字コードは UTF-8・BOM なし）
-var json = AnnotationJson.Serialize(document);
-var restored = AnnotationJson.Deserialize(json);
+var json = AnnotationCore.SerializeDocument(document);
+var restored = AnnotationCore.DeserializeDocument(json);
 
 // 5. 保存する 3 つのパスのうち、注釈と合成画像のパスを求める
-var annotationPath = AnnotationJson.GetDocumentPath(imagePath); // <画像名>.annotations.json
-var composedPath = AnnotationJson.GetComposedPath(imagePath);   // <画像名>.annotated.<拡張子>
+var annotationPath = AnnotationCore.GetDocumentPath(imagePath); // <画像名>.annotations.json
+var composedPath = AnnotationCore.GetComposedPath(imagePath);   // <画像名>.annotated.<拡張子>
 ```
 
 主な API は次のとおりです。
@@ -67,13 +67,10 @@ var composedPath = AnnotationJson.GetComposedPath(imagePath);   // <画像名>.a
 | `AnnotationAppearance` | 注釈の外観（枠線の色・太さ・内側の色・角丸） |
 | `AnnotationPresenter` / `AnnotationDrawPlan` / `AnnotationShapePlan` | 折り返しと描画計画の解決 |
 | `TextEditor` | 本文の値と編集の状態（キャレット・選択・入力・削除・書式。 `EsUtil.Feature.StyledText.Core` が所有する）。 4 つの UI 版は同じ実体を本文コントロールへ渡すだけにする。 **書式バーを表示する条件（編集中・1 文字以上を選択）は書式付き文字列の提示層（`TextFormatBarVisibility`）が単一所有する** |
-| `AnnotationEditSession` | 文書・選択・変更履歴・本文の編集状態を単一所有する編集セッション。 4 つの UI 版は本型の操作を呼び、変更を購読する |
 | `AnnotationViewTransform` | 表示倍率・位置と、元画像ピクセルとローカル DIP の相互変換 |
 | `TextLayout` / `TextLineIndex` / `TextCursor` | 折り返しと行の配置・行と文字位置の対応・書記素クラスタ（絵文字・結合文字）の境界（`EsUtil.Feature.StyledText.Core` が所有する） |
 | `AnnotationHitTest` | 選択としっぽの当たり判定（最前面から探す） |
-| `AnnotationJson` | JSON 文字列への変換・保存パスの解決・付随ファイルの判定（ファイル入出力は `AnnotationCore`） |
 | `AnnotationDefaults` / `AnnotationLimits` | 既定値と安全域（設定・JSON・入力の共通の補正） |
-| `AnnotationHistory` | 変更履歴（元に戻す・やり直す。 1 操作を `BeginChange` / `CommitChange` で囲むと 1 手にまとまる。 推定保持量で古い履歴を捨て、不変の文書を保持する） |
 | `AnnotationDraftDefaultsFactory` / `AnnotationEditorAppearance` | 層と 4 UI が共有する値（設定からの既定値の組み立て・本文の編集中の見た目） |
 
 ## 3. 構成（名前空間とフォルダ）

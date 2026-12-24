@@ -34,7 +34,7 @@
 | `double RowSpace { get; set; }` | 行間（DIP）。 既定は 8。 |
 | `double ColumnSpace { get; set; }` | 列間（DIP）。 既定は 8。 |
 | `int ColumnLimit { get; set; }` | 列数の上限。 既定は 10。 |
-| `ColumnPacker.Method Method { get; set; }` | 配置の算法（`DynamicProgramming` / `Greedy` / `BinarySearch`）。 既定は `BinarySearch`。 |
+| `ColumnPackingAlgorithm Algorithm { get; set; }` | 配置の算法（`DynamicProgramming` / `Greedy` / `BinarySearch`）。 既定は `BinarySearch`。 |
 | `double? LayoutUsedWidth { get; }` | 直前の配置で使った幅。 未計算の間は null。 |
 | `double? LayoutMinHeight { get; }` | 直前の配置の最大列高さ（最小化された値）。 未計算の間は null。 |
 | `int? LayoutColumnCount { get; }` | 直前の配置の列数。 未計算の間は null。 |
@@ -42,7 +42,6 @@
 | `event EventHandler? LayoutResultChanged` | レイアウト結果が解決されるたびに通知します。 |
 | `ILogger Logger { get; set; }` | ログの出力先（null は出力なし）。 |
 | `string? LogPrefix { get; set; }` | ログの接頭辞（null または空白は既定値 `[ColumnPacking]` へ戻す）。 |
-| `protected ColumnPacker? Layout { get; set; }` | 直前の配置に使った計算のインスタンス（派生クラス向け）。 |
 | `protected override Size MeasureContent(Size availableSize)` | 幅の上限から配置を計算します。 |
 | `protected override void ArrangeContent(Rect bounds)` | 計算した矩形へ子を配置します。 |
 

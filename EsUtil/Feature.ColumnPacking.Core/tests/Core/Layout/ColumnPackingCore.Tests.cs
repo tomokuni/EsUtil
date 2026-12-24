@@ -1,6 +1,4 @@
 using Xunit;
-using static EsUtil.Feature.ColumnPacking.ColumnPacker;
-
 namespace EsUtil.Feature.ColumnPacking.Tests.Core.Layout;
 
 /// <summary><see cref="ColumnPackingCore"/> の仕様テスト（幅の上限の決定と結果の保持）。</summary>
@@ -16,7 +14,7 @@ public class ColumnPackingCoreTests
             (100, 40), (100, 60), (100, 40), (100, 40),
         };
 
-        var result = session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);
+        var result = session.Solve(items, 250, 8, 8, 10, ColumnPackingAlgorithm.BinarySearch);
 
         Assert.True(result.HasChanged);
         Assert.Equal(2, result.ColumnCount);
@@ -35,11 +33,11 @@ public class ColumnPackingCoreTests
             (100, 40), (100, 40), (100, 40), (100, 40),
         };
 
-        var single = session.Solve(items, double.PositiveInfinity, 8, 8, 10, Method.BinarySearch);
+        var single = session.Solve(items, double.PositiveInfinity, 8, 8, 10, ColumnPackingAlgorithm.BinarySearch);
         Assert.Equal(1, single.ColumnCount);
         Assert.Equal(0, session.ResolveWidthLimit(double.PositiveInfinity));
 
-        session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);
+        session.Solve(items, 250, 8, 8, 10, ColumnPackingAlgorithm.BinarySearch);
         Assert.Equal(250, session.ResolveWidthLimit(double.PositiveInfinity));
         Assert.Equal(250, session.ResolveWidthLimit(0));
     }
@@ -51,18 +49,18 @@ public class ColumnPackingCoreTests
         var session = new ColumnPackingCore();
         var items = new (double Width, double Height)[] { (100, 40), (100, 40), (100, 40), (100, 40) };
 
-        var first = session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);
+        var first = session.Solve(items, 250, 8, 8, 10, ColumnPackingAlgorithm.BinarySearch);
         Assert.Equal(2, first.ColumnCount);
 
-        var limited = session.Solve(items, 250, 8, 8, 1, Method.BinarySearch);
+        var limited = session.Solve(items, 250, 8, 8, 1, ColumnPackingAlgorithm.BinarySearch);
         Assert.Equal(1, limited.ColumnCount);
         Assert.True(limited.HasChanged);
 
-        var rowSpaced = session.Solve(items, 250, 32, 8, 10, Method.BinarySearch);
+        var rowSpaced = session.Solve(items, 250, 32, 8, 10, ColumnPackingAlgorithm.BinarySearch);
         Assert.Equal(2, rowSpaced.ColumnCount);
         Assert.True(rowSpaced.MinHeight > first.MinHeight);
 
-        var columnSpaced = session.Solve(items, 250, 8, 30, 10, Method.BinarySearch);
+        var columnSpaced = session.Solve(items, 250, 8, 30, 10, ColumnPackingAlgorithm.BinarySearch);
         Assert.Equal(2, columnSpaced.ColumnCount);
         Assert.True(columnSpaced.ItemLayouts.Max(layout => layout.X) > first.ItemLayouts.Max(layout => layout.X));
     }
@@ -74,8 +72,8 @@ public class ColumnPackingCoreTests
         var session = new ColumnPackingCore();
         var items = new (double Width, double Height)[] { (100, 40), (100, 40), (100, 40), (100, 40) };
 
-        var first = session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);
-        var second = session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);
+        var first = session.Solve(items, 250, 8, 8, 10, ColumnPackingAlgorithm.BinarySearch);
+        var second = session.Solve(items, 250, 8, 8, 10, ColumnPackingAlgorithm.BinarySearch);
 
         Assert.True(first.HasChanged);
         Assert.False(second.HasChanged);

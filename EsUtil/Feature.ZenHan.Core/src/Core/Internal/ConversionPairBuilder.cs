@@ -1,4 +1,4 @@
-using static EsUtil.Feature.ZenHan.Define;
+using static EsUtil.Feature.ZenHan.Core.Internal.Define;
 
 namespace EsUtil.Feature.ZenHan.Core.Internal;
 

@@ -2,6 +2,7 @@ using EsUtil.Feature.Marquee;
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
+using EsUtil.Feature.AreaSelector.Presenter.Drawing;
 
 namespace EsUtil.Feature.AreaSelector.Tests.Presenter.Label;
 

@@ -1,6 +1,7 @@
 using EsUtil.Feature.Marquee;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Feature.AreaSelector.Core.Internal;
+using EsUtil.Feature.AreaSelector.Presenter.Drawing;
 
 namespace EsUtil.Feature.AreaSelector;
 

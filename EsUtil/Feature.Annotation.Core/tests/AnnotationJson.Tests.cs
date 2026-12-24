@@ -2,6 +2,7 @@ using DrawingColor = System.Drawing.Color;
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
 using EsUtil.Feature.StyledText;
+using EsUtil.Feature.Annotation.Core.Internal;
 
 namespace EsUtil.Feature.Annotation.Core.Tests;
 

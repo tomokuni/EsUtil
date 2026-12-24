@@ -101,7 +101,7 @@ EsUtil/Feature.AreaSelector.Core/
 | `AreaSelectorOptions` / `AreaSelectorLabelOptions` | 設定の不変値 |
 | `AreaSelectorMode` | 動作モードの列挙型（`Select` / `Highlight`） |
 | `AreaSelectorChildValues` | 設定とモードから子コントロールへ配る値の解決（`ShowLoupe` を含む） |
-| `AreaSelectorLabelRenderer` / `MarqueeHostLabelRenderer` | 付加情報ラベルの配置と体裁の解決 |
+| `AreaSelectorLabelRenderer` / `MarqueeHostLabelRenderer`（内部） | 付加情報ラベルの配置と体裁の解決 |
 | `AreaSelectorState`（内部） | モードと設定から導出する状態の判定（`UsesSelection` / `IsLoupeEnabled`） |
 | `AreaSelectorUsability`（内部） | 選択矩形の可否判定 |
 | `AreaSelectorOutlineRasterizer`（内部） | 選択矩形の破線の列挙と可視域への絞り込み |

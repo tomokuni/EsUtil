@@ -11,7 +11,6 @@
   - [2.5 データ型](#25-データ型)
   - [2.6 `ColorSelectorTabSettings` / `ColorSelectorTabSetting`](#26-colorselectortabsettings--colorselectortabsetting)
   - [2.7 `ColorSelectorTabSettingsStore` / `ColorSelectorTabKeys`](#27-colorselectortabsettingsstore--colorselectortabkeys)
-  - [2.8 `ColorSelectorTabSettingsSession`](#28-colorselectortabsettingssession)
 - [3. 契約（利用者が守る・受け取る値）](#3-契約利用者が守る受け取る値)
 - [4. 制限事項](#4-制限事項)
 
@@ -121,8 +120,6 @@
 | `ColorSelectorInputEvaluation` | 入力の評価（正規化した保存値・有効性・検証状態）。 |
 | `ColorSelectorTabOptions` | 一覧に出すタブの構成（表示の設定・表示モード・並び順）。 `CreateTabs` へ 1 つにまとめて渡します。 |
 | `ColorSelectorViewModeChange` | 表示モード切替の計画（対象の位置・更新後のタブ・更新後の代表/色名モード）。 |
-| `ColorSelectorTabReorderSession` / `ColorSelectorTabReorderMove` | 設定タブの行のドラッグ並び替えの状態（押下・しきい値・移動先・確定・取消）と 1 回の移動結果。 |
-| `ColorSelectorPickerLogSession` | ピッカーの操作中のログ抑止と、閉じたときの変更前後の色の取り出し。 |
 | `ColorSelectorTabSettingsChange` | タブ設定の変更結果（適用後の生の設定と、ログに出す変更前後の表示）。 `ShouldLog` を持ちます。 |
 | `ColorSelectorTabSetting` | タブ 1 つの設定（`Key` と `IsVisible`）。 |
 | `ColorSelectorTabSettings` | タブの表示・非表示と並び順の利用者設定（後述）。 |
@@ -154,20 +151,6 @@
 | `ColorSelectorTabSettingsStore.Clear()` | すべての共有設定を消去し、購読者へ `Empty` を通知します（テスト・ホストの初期化用）。 |
 | `ColorSelectorTabKeys.Representative` / `Named` / `Theme` / `Picker` / `CustomPrefix` / `Custom(title)` | タブの識別子（`representative` / `named` / `theme` / `picker` / `custom:<題名>`）。 |
 
-### 2.8 `ColorSelectorTabSettingsSession`
-
-コントロール 1 つ分のタブ設定（インスタンス固有の設定・グループごとの共有設定の購読・変更の適用）を扱います。
-
-| メンバー | 役割 |
-| --- | --- |
-| `ColorSelectorTabSettingsSession(onSharedSettingsChanged)` | セッションを作ります（`onSharedSettingsChanged` は同じグループの別のコントロールが共有設定を変えたときに呼ばれます）。 |
-| `UpdateGroup(group)` | グループに合わせて共有設定の購読を張り直します（`null` は共有しません）。 |
-| `Normalize(group, availableTabs, baselineOrder)` | 利用可能なタブへ当てはめた実効設定を返します。 |
-| `SetVisibility(group, key, isVisible, availableTabs, baselineOrder)` | タブの表示・非表示を変えて生の設定へ適用し、変更結果を返します（設定が変わらない場合は `null`）。 |
-| `SetOrder(group, orderedKeys, availableTabs, baselineOrder)` | タブの並び順を変えて生の設定へ適用し、変更結果を返します（設定・実効値が変わらない場合は `null`）。 |
-| `SetSettings(group, settings, availableTabs, baselineOrder)` | タブの表示・非表示と並び順を丸ごと差し替えて生の設定へ適用し、変更結果を返します（生の設定が変わらない場合は `null`。 実効値が変わらない場合は `ShouldLog` が `false`）。 このコントロールに無いタブの設定は残します。 |
-| `Dispose()` | 共有設定の購読を解除します。 |
-
 ## 3. 契約（利用者が守る・受け取る値）
 
 - **タブの並びは「カスタム → 代表 → 色名 → テーマ → Picker」**です。 中身の無いタブは作りません。
@@ -183,9 +166,9 @@
 - **入力の評価**: 入力された色文字列の正規化と検証は `EvaluateInput` が単一所有します。 カスタム タブに登録した色名も有効な入力として扱い、解析できない入力は正規化しても変えず、エラーの有無だけを返します（空文字はエラーなし）。
 - **表示モード**: リスト表示とタイル表示を切り替えられるタブかは `ColorSelectorTabSpec.CanSwitchViewMode`（代表・色名・カスタム タブ）、現在の表示モードは `ColorSelectorTabSpec.ResolveViewMode`、切替の計画は `PlanViewModeChange` が単一所有します。
 - **初期タブ**: 一覧を開いたときの初期タブは `ResolveInitialTabIndex` が決めます（前回のタブを優先し、前回が無い・Picker の場合は色を選べる先頭のタブ）。
-- **設定タブのドラッグ**: 行の並び替えの状態は `ColorSelectorTabReorderSession` が単一所有します。 UI はポインターのキャプチャ・行の付け替え・透過度だけを扱います。
+- **設定タブのドラッグ**: 行の並び替えの状態は内部セッションが単一所有します。 UI はポインターのキャプチャ・行の付け替え・透過度だけを扱います。
 - **一覧の幅**: タブごとの内容幅の集計は `ResolvePopupContentWidth`、タブの行と内容を合わせた幅は `ResolvePopupWidth` が単一所有します（UI は文字の実寸や行の計測結果だけを渡します）。
-- **ピッカーのログ**: 操作中の変更ログの抑止と、閉じたときの変更前後の色の記録は `ColorSelectorPickerLogSession` が単一所有します（ログの出力そのものは UI が行います）。
+- **ピッカーのログ**: 操作中の変更ログの抑止と、閉じたときの変更前後の色の記録は内部セッションが単一所有します（ログの出力そのものは UI が行います）。
 
 ## 4. 制限事項
 

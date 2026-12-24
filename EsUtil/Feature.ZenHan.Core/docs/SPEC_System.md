@@ -127,10 +127,10 @@ EsUtil/Feature.ZenHan.Core/
 │   ├── ZenHanYenConversionMode.cs
 │   ├── ZenHanSpecialConversionMode.cs
 │   ├── ZenHanReplacementRule.cs
-│   ├── ConvertPairs.cs
-│   ├── EntryRecord.cs
-│   ├── Generated.cs（T4 の生成物。 コミットする）
-│   ├── Generated.tt
+│   ├── EsUtil/Feature.ZenHan.Core/src/Core/Internal/ConvertPairs.cs
+│   ├── EsUtil/Feature.ZenHan.Core/src/Core/Internal/EntryRecord.cs
+│   ├── EsUtil/Feature.ZenHan.Core/src/Core/Internal/Generated.cs（T4 の生成物。 コミットする）
+│   ├── EsUtil/Feature.ZenHan.Core/src/Core/Internal/Generated.tt
 │   ├── ConvertDefine.csv
 │   └── Core/
 │       └── Internal/
@@ -148,10 +148,10 @@ EsUtil/Feature.ZenHan.Core/
 | 変換モード | `EsUtil/Feature.ZenHan.Core/src/ZenHanConversionMode.cs` ほか | 文字種別ごとの変換方向の列挙型（`ZenHanConversionMode` / `ZenHanKanaConversionMode` / `ZenHanPunctuationMode` / `ZenHanYenConversionMode` / `ZenHanSpecialConversionMode`） |
 | 置換ルール | `EsUtil/Feature.ZenHan.Core/src/ZenHanReplacementRule.cs` | ユーザー定義の置換ルール（置換元・置換先・正規表現かどうか・既定タイムアウト・検証入口） |
 | 変換ペアの組み立て | `EsUtil/Feature.ZenHan.Core/src/Core/Internal/ConversionPairBuilder.cs` | モード設定から `ConvertPairs` を組み立てる（内部） |
-| 変換ペア | `EsUtil/Feature.ZenHan.Core/src/ConvertPairs.cs` | 組の保持・連結・連鎖・置換（キャッシュ付き） |
-| 定義 | `EsUtil/Feature.ZenHan.Core/src/EntryRecord.cs` | 1 件分の定義・キーによる取得・キャッシュ |
+| 変換ペア（内部） | `EsUtil/Feature.ZenHan.Core/src/Core/Internal/ConvertPairs.cs` | 変換ペアの集合（キャッシュ付き） |
+| 定義（内部） | `EsUtil/Feature.ZenHan.Core/src/Core/Internal/EntryRecord.cs` | 1 件分の定義・キーによる取得・キャッシュ |
 | 補助 | `EsUtil/Feature.ZenHan.Core/src/Core/Internal/Helper.cs` | `U+XXXX` 表記の復号（内部） |
-| 生成物 | `EsUtil/Feature.ZenHan.Core/src/Generated.cs` | CSV から生成した定義の一覧と集まり |
+| 生成物 | `EsUtil/Feature.ZenHan.Core/src/Core/Internal/Generated.cs` | CSV から生成した定義の一覧と集まり |
 | 定義のデータ | `EsUtil/Feature.ZenHan.Core/src/ConvertDefine.csv` | 変換の定義（単一所有） |
 
 ## 5. 依存関係

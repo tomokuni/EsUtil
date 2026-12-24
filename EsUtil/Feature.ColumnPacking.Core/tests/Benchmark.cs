@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using Xunit;
-using static EsUtil.Feature.ColumnPacking.ColumnPacker;
+using EsUtil.Feature.ColumnPacking.Core.Internal;
 
 namespace EsUtil.Feature.ColumnPacking.Tests;
 
@@ -186,7 +186,7 @@ public class Benchmark
                 {
                     // Solve計測
                     layout.ClearMetrics();
-                    layout.CurrentMethod = Method.DynamicProgramming;
+                    layout.CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming;
                     var swDpSolve = Stopwatch.StartNew();
                     (dpUsedWidth, dpMinHeight) = layout.Solve(WidthLimit);
                     swDpSolve.Stop();
@@ -197,7 +197,7 @@ public class Benchmark
 
                 // Greedy計測
                 layout.ClearMetrics();
-                layout.CurrentMethod = Method.Greedy;
+                layout.CurrentMethod = ColumnPackingAlgorithm.Greedy;
                 var swGrSolve = Stopwatch.StartNew();
                 (grUsedWidth, grMinHeight) = layout.Solve(WidthLimit);
                 swGrSolve.Stop();
@@ -210,7 +210,7 @@ public class Benchmark
                 {
                     // Solve計測
                     layout.ClearMetrics();
-                    layout.CurrentMethod = Method.BinarySearch;
+                    layout.CurrentMethod = ColumnPackingAlgorithm.BinarySearch;
                     var swBsSolve = Stopwatch.StartNew();
                     (bsUsedWidth, bsMinHeight) = layout.Solve(WidthLimit);
                     swBsSolve.Stop();
@@ -345,19 +345,19 @@ public class Benchmark
         // 各アルゴリズムを1回実行してJITコンパイルとメモリ割り当てを安定化
         var layout1 = new ColumnPacker(warmupItems, (RowSpace, ColumnSpace), DefaultColumnLimit)
         {
-            CurrentMethod = Method.DynamicProgramming
+            CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming
         };
         _ = layout1.Solve(WidthLimit);
 
         var layout2 = new ColumnPacker(warmupItems, (RowSpace, ColumnSpace), DefaultColumnLimit)
         {
-            CurrentMethod = Method.Greedy
+            CurrentMethod = ColumnPackingAlgorithm.Greedy
         };
         _ = layout2.Solve(WidthLimit);
 
         var layout3 = new ColumnPacker(warmupItems, (RowSpace, ColumnSpace), DefaultColumnLimit)
         {
-            CurrentMethod = Method.BinarySearch
+            CurrentMethod = ColumnPackingAlgorithm.BinarySearch
         };
         _ = layout3.Solve(WidthLimit);
     }

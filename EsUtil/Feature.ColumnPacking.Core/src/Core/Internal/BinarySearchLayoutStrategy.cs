@@ -1,6 +1,6 @@
 using System.Buffers;
 
-using static EsUtil.Feature.ColumnPacking.ColumnPacker;
+using static EsUtil.Feature.ColumnPacking.Core.Internal.ColumnPacker;
 
 namespace EsUtil.Feature.ColumnPacking.Core.Internal;
 

@@ -13,12 +13,9 @@
 - [7. `AnnotationAppearance`（レコード）](#7-annotationappearanceレコード)
 - [8. `AnnotationPresenter` / `AnnotationDrawPlan`（クラス・レコード）](#8-annotationpresenter--annotationdrawplanクラスレコード)
 - [9. `AnnotationHitTest`（静的クラス）](#9-annotationhittest静的クラス)
-- [10. `AnnotationJson`（静的クラス）](#10-annotationjson静的クラス)
-- [11. `AnnotationDefaults` / `AnnotationLimits`（静的クラス）](#11-annotationdefaults--annotationlimits静的クラス)
-- [12. `AnnotationDraftDefaults`（レコード）](#12-annotationdraftdefaultsレコード)
-- [13. `AnnotationHistory`（クラス）](#13-annotationhistoryクラス)
-- [14. 層が共有する値（クラス）](#14-層が共有する値クラス)
-- [15. `AnnotationEditSession` / `AnnotationEditChange`（クラス・列挙型）](#15-annotationeditsession--annotationeditchangeクラス列挙型)
+- [10. `AnnotationDefaults` / `AnnotationLimits`（静的クラス）](#10-annotationdefaults--annotationlimits静的クラス)
+- [11. `AnnotationDraftDefaults`（レコード）](#11-annotationdraftdefaultsレコード)
+- [12. 層が共有する値（クラス）](#12-層が共有する値クラス)
 
 ## 1. 公開 API の可視性
 
@@ -29,10 +26,9 @@
 | ファサード（`AnnotationCore` / `AnnotationPresenter`） | `public` | 任意 |
 | 注釈のモデル（`AnnotationDocument` / `AnnotationItem` / `FrameAnnotation` / `BubbleAnnotation` / `BubbleTail` / `AnnotationAppearance`） | `public` | 任意 |
 | 描画計画（`AnnotationDrawPlan` / `AnnotationShapePlan` / `AnnotationKind`） | `public` | 任意 |
-| 判断・保存（`AnnotationHitTest` / `AnnotationJson` / `AnnotationDefaults` / `AnnotationLimits` / `BubbleEdge`） | `public` | 任意 |
+| 判断・保存（`AnnotationHitTest` / `AnnotationDefaults` / `AnnotationLimits` / `BubbleEdge`） | `public` | 任意 |
 | UI との契約（`AnnotationPreviewGesture` / `AnnotationPreviewGestureEventArgs` / `AnnotationStyleEditorRequestedEventArgs` / `AnnotationAddMenuRequestedEventArgs` / `AnnotationPointerKind`） | `public` | UI 層 |
-| 編集セッション（`AnnotationEditSession` / `AnnotationEditChange`） | `public` | UI 層 |
-| `AnnotationJsonContext` / 折り返し / JSON 変換器 | `internal` | 同一アセンブリとテスト |
+| JSON と編集の内部手順（`AnnotationJson` / `AnnotationEditSession` / `AnnotationHistory` / `AnnotationEditChange`） | `internal` | 同一アセンブリ・参照許可した UI・テスト |
 
 ## 2. `AnnotationCore`（クラス）
 
@@ -49,6 +45,9 @@
 | `SaveForImage(imagePath, document)` | 元画像のパスを指定して書き出す（注釈ファイルのパスは本クラスが決める。 ホストはパスを組み立てない） |
 | `SaveOrRemoveCompanionFiles(imagePath, document, saveComposedImage)` | 注釈が 0 件なら付随ファイルを削除し、あれば注釈ファイルを書いてから合成画像を書き出す（描画は `saveComposedImage` が行う） |
 | `TryRemoveCompanionFiles(imagePath)` | 注釈ファイルと合成画像を削除する（注釈が 0 件になったときの後始末。 1 つでも消した場合は `true`） |
+| `SerializeDocument(document)` / `DeserializeDocument(json)` | 注釈文書を JSON 文字列へ変換・JSON 文字列から復元する |
+| `GetDocumentPath(imagePath)` / `GetComposedPath(imagePath)` | 注釈ファイル・合成画像のパスを求める |
+| `IsCompanionFile(path)` / `ResolveImagePath(documentPath, document)` |付随ファイルの判定と、注釈ファイルから元画像の解決を行う |
 
 - **文書の値操作（差し替え・削除・並び順・しっぽの移動）は `AnnotationDocument`** が、**当たり判定は `AnnotationHitTest`** が持ちます（ファサードは入口を集約するだけで、値の操作を写し取らない）。
 - **ログ**: 生成（`Debug`。 ファサードも提示層もプログラムが作るもの）・文書の作成（`Debug`）・文書の読み書きと付随ファイルの削除（`Information`。 利用者の明示的な操作）・注釈の作成（`Debug`）を記録します。 毎フレームの描画計画の解決と当たり判定は記録しません。
@@ -140,24 +139,7 @@
 | `HitTestTail(document, point, radius)` | しっぽの先端を持つ吹き出し（**本体より優先**して掴む） |
 | `TailHandleRadiusDefault` | 先端を掴む既定の半径（元画像ピクセル） |
 
-## 10. `AnnotationJson`（静的クラス）
-
-| メンバー | 説明 |
-| --- | --- |
-| `Serialize(document)` / `Deserialize(json)` | JSON 文字列への変換（ソース生成 + 明示の変換器。 反射を使わない） |
-| `GetDocumentPath(imagePath)` | `<画像名>.annotations.json` のパス（拡張子を置き換える） |
-| `GetComposedPath(imagePath)` | `<画像名>.annotated.<拡張子>` のパス（拡張子を保つ） |
-| `IsCompanionFile(path)` | 注釈の付随ファイル（注釈ファイル・合成画像）かどうか（名前の規則だけで判定する） |
-| `ResolveImagePath(documentPath, document)` | 注釈ファイルから元画像のパスを求める（同じフォルダの `ImageFileName` → 注釈ファイルの名前から逆算。 見つからない場合は `null`） |
-| `FileSuffix` / `ComposedInfix` | 注釈ファイルの接尾辞（`.annotations.json`）/ 合成画像へ挟む目印（`.annotated`） |
-
-- **ファイルの入出力は `AnnotationCore.Load` / `AnnotationCore.Save`** が行います（文字コードは UTF-8・BOM なし。 件数を記録し、失敗は `Error` で記録して再スローする）。 本クラスは変換・パスの解決・付随ファイルの判定だけを持ちます（`Load` / `Save` は `internal`）。
-- **`ResolveImagePath` だけはファイルの存在を確かめます**（元画像が無ければ注釈を表示できないため、候補を順に試す必要がある）。 書き込みは行いません。
-
-- **矩形・点は `X` / `Y` / `Width` / `Height` だけ**、色は **`#AARRGGBB`** で保存します。
-- **未知の種別は読み込み時に例外**になります（前方互換はスキーマ版で扱う）。
-
-## 11. `AnnotationDefaults` / `AnnotationLimits`（静的クラス）
+## 10. `AnnotationDefaults` / `AnnotationLimits`（静的クラス）
 
 | メンバー | 説明 |
 | --- | --- |
@@ -167,7 +149,7 @@
 
 `FrameAppearance` は赤い枠（`#FFDC2626`）・内側は透明、`BubbleAppearance` は赤い枠（`#FFDC2626`）・クリーム色の内側（`#FFFEFCE8`）です。
 
-## 12. `AnnotationDraftDefaults`（レコード）
+## 11. `AnnotationDraftDefaults`（レコード）
 
 **新規作成時の既定値**（設定ページ・サンプルが変える値）。 既存の注釈には影響しません（各注釈が自分の外観・書式を持ちます）。
 
@@ -178,24 +160,7 @@
 | `BodyPadding` / `TailWidth` / `TailEdge` | 本文の余白・しっぽの幅・しっぽを出す辺（**既定は自動**） |
 | `Default` | `AnnotationDefaults` と同じ値 |
 
-## 13. `AnnotationHistory`（クラス）
-
-**注釈の変更履歴**（元に戻す・やり直す）。 文書は不変であるため、記録した文書をそのまま積みます（ドラッグ中の書き換えで過去の状態が変わりません）。
-
-| メンバー | 説明 |
-| --- | --- |
-| `MaxRetainedBytes` / `RetainedMemoryBytes` / `UndoCount` / `RedoCount` | 推定保持上限・元に戻すとやり直す履歴の推定保持量・戻せる・やり直せる回数 |
-| `CanUndo` / `CanRedo` | 戻せる・やり直せるかどうか |
-| `BeginChange(document)` / `CommitChange(document)` | 操作の開始で直前の文書を控え、終了で 1 手として積む（控え中の再呼び出しは何もしない） |
-| `CancelChange()` | 控えを捨てる（操作を取り消したとき） |
-| `Record(document)` | **変更の直前**の文書を記録する（やり直しは消える） |
-| `Undo(current)` / `Redo(current)` | 戻した・やり直した文書を返す（できない場合は `null`。 現在の文書は反対側へ保持する） |
-| `Clear()` | 履歴を空にする（別の画像を読み込んだとき） |
-
-- **記録の単位は `BeginChange` 〜 `CommitChange` の 1 組**です（UI は「押下から解放まで」を 1 手として囲む）。 ドラッグ中の細かな書き換えは `Trace` の記録だけを残し、履歴は 1 手にまとまります。
-- 同じ内容の操作（文字を変えずに確定しただけ等）は `CommitChange` が保存形式の比較で判定し、記録しません。
-
-## 14. 層が共有する値（クラス）
+## 12. 層が共有する値（クラス）
 
 **複数の層・4 つの UI 版が同じ値を使うための単一所有**です。 値を UI ごとに書くと、片方だけ色や対応付けがずれます。
 
@@ -210,32 +175,3 @@
 - **`AnnotationDraftDefaultsFactory` は「設定の項目名」を知りません**（`AnnotationFrameBorderColor` のような設定の項目名はホストのもの）。 引数は値だけを受け取り、対応付け（枠線の太さ・角丸を枠線と吹き出しの両方へ使う等）だけを持ちます。
 - **`AnnotationEditorAppearance` の値は元画像ピクセルではありません**（画面の DIP。 倍率は UI が掛ける）。
 - **文字位置は書記素クラスタの境界で扱います**（`TextCursor`）。 サロゲート ペア（絵文字）と結合文字を半分に割ると文字列が壊れるため、キャレットの移動・選択・削除・折り返し・書式の範囲はすべて同じ境界に揃えます。
-
-## 15. `AnnotationEditSession` / `AnnotationEditChange`（クラス・列挙型）
-
-**4 つの UI 版が同じ順序で文書を変更するための編集セッション**です。 文書・選択・変更履歴を単一所有し、本文の操作は `TextEditor` に委譲します（本型は編集対象の本文を選択中の注釈へ揃え、結果を文書へ書き戻します）。 UI は入力の受付と描画だけを行います。
-
-| メンバー | 説明 |
-| --- | --- |
-| `Document` | 表示・編集する文書。 差し替えると選択・編集・履歴を解除する |
-| `SelectedId` / `Selected` | 選択中の注釈（選択の変更は `Select` で行い、本文の編集を終えて書式の適用先を切り替える） |
-| `DraftDefaults` | 新規作成時の既定値（既存の注釈には影響しない） |
-| `Subscribe(notify)` | 変更（`Document` / `Selection` / `Editing` / `TextSelection`）の購読。 戻り値の破棄で解除する |
-| `AddFrame(bounds)` / `AddBubble(bounds, text)` | 注釈の追加（画像の内側へ収め、追加した注釈を選択する） |
-| `TryDeleteSelected()` / `TrySetSelectedText(text)` | 選択中の注釈の削除・本文の差し替え |
-| `TryApplyStyle(...)` / `TryTransformStyle(...)` | 選択範囲の書式の差し替え・変換（選択が無ければ以降の入力へ回す） |
-| `TryTransformSelectedAppearance(transform)` / `TrySetSelectedBodyPadding(padding)` / `TryTransformSelectedTail(transform)` | 選択中の注釈の外観・余白・しっぽの変更 |
-| `TryBringSelectedToFront()` / `TrySendSelectedToBack()` | 重なり順の変更（変わらない場合は `false` を返し、履歴に積まない） |
-| `BeginChange()` / `TrySetBounds(bounds)` / `TrySetTailTip(tip)` / `CommitChange()` | ドラッグ 1 手の記録（押下で控え、移動のたびに反映し、最初の変更で 1 手として積む） |
-| `TryUndo()` / `TryRedo()` / `CanUndo` / `CanRedo` | 変更履歴（編集中はキャレットを本文の範囲へ収める） |
-| `TryBeginEdit()` / `EndEdit()` / `IsEditing` | 本文の編集の開始・終了 |
-| `Editor` | 本文の値と編集の状態（`TextEditor`。 キャレット・選択・入力・削除・書式）。 UI は同じ実体を本文コントロールへ渡す |
-| `TryCommitTextEdit()` | 本文コントロールが `Editor` へ加えた変更を文書へ書き戻す（1 手として履歴へ積む） |
-| `CaretIndex` / `SelectionStart` / `SelectionEnd` / `SelectionLength` / `HasSelection` | 本文のキャレットと選択（`TextEditor` の値） |
-| `TextSelectionRange` | 書式の適用先の範囲（文字数）。 取得だけを行い、指定は `Select` で行う |
-| `Select(start, length)` | 本文の選択範囲を指定する（ホストが本文の入力欄の選択位置を写すときに使う） |
-| `NotifyTextSelectionChanged()` | 本文コントロールが行った選択の変更を記録して購読者へ通知する（同じ範囲では繰り返さない） |
-| `SelectedTextStyle` / `MatchesSelectedText(match)` | 書式バーの表示値・押下状態 |
-
-- **`AnnotationEditChange` はビットフラグ**です（1 回の操作で文書と選択が同時に変わることがあるため、種類ごとに購読を作らない）。
-- **ログ**: 選択・本文の編集・本文の変更・書式の適用・注釈の削除・重なり順・履歴の移動を記録します。 コピー・切り取り・貼り付けは `AnnotationClipboard` が `AnnotationLogMessage` で記録します（成功時は操作名・キャレット・選択・本文の先頭を `Debug`、クリップボードが書き込みを受け付けなかった場合は `Warning`）。 注釈パネルに埋め込む `StyledTextControl` は独自のログを出さず、注釈のログ定義へ揃えます。 毎フレームの描画計画の解決は記録しません。

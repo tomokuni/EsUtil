@@ -23,32 +23,32 @@ internal static partial class ColumnPackingLogMessage
 
 
     /// <summary>生成（初期設定）を記録する（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[ColumnPacking] コントロールを作成しました: ColumnLimit={ColumnLimit}, RowSpace={RowSpace:0.#}, ColumnSpace={ColumnSpace:0.#}, Method={Method:l}</c></remarks>
+    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[ColumnPacking] コントロールを作成しました: ColumnLimit={ColumnLimit}, RowSpace={RowSpace:0.#}, ColumnSpace={ColumnSpace:0.#}, Algorithm={Algorithm:l}</c></remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="columnLimit">列の上限。</param>
     /// <param name="rowSpace">行間（DIP。 整形済み）。</param>
     /// <param name="columnSpace">列間（DIP。 整形済み）。</param>
-    /// <param name="method">配置の方法。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix:l} コントロールを作成しました: ColumnLimit={ColumnLimit}, RowSpace={RowSpace:l}, ColumnSpace={ColumnSpace:l}, Method={Method:l}")]
+    /// <param name="algorithm">配置のアルゴリズム。</param>
+    [LoggerMessage(LogLevel.Debug, "{Prefix:l} コントロールを作成しました: ColumnLimit={ColumnLimit}, RowSpace={RowSpace:l}, ColumnSpace={ColumnSpace:l}, Algorithm={Algorithm:l}")]
     private static partial void LogControlCreatedCore(
-        this ILogger logger, string prefix, int columnLimit, string rowSpace, string columnSpace, string method);
+        this ILogger logger, string prefix, int columnLimit, string rowSpace, string columnSpace, string algorithm);
 
     /// <summary>生成（初期設定）を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="columnLimit">列の上限。</param>
     /// <param name="rowSpace">行間（DIP。 整形済み）。</param>
     /// <param name="columnSpace">列間（DIP。 整形済み）。</param>
-    /// <param name="method">配置の方法。</param>
+    /// <param name="algorithm">配置のアルゴリズム。</param>
     /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
-    internal static void LogControlCreated(this ILogger logger, int columnLimit, double rowSpace, double columnSpace, string method, string? prefix = null)
+    internal static void LogControlCreated(this ILogger logger, int columnLimit, double rowSpace, double columnSpace, string algorithm, string? prefix = null)
     {
         if (!logger.IsEnabled(LogLevel.Debug))
         {
             return;
         }
 
-        logger.LogControlCreatedCore(ResolvePrefix(prefix), columnLimit, Format(rowSpace), Format(columnSpace), method);
+        logger.LogControlCreatedCore(ResolvePrefix(prefix), columnLimit, Format(rowSpace), Format(columnSpace), algorithm);
     }
 
     /// <summary>プロパティの変更を記録する（生成メソッド）。</summary>

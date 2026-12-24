@@ -1,3 +1,4 @@
+using EsUtil.Feature.ZenHan.Core.Internal;
 
 namespace EsUtil.Feature.ZenHan;
 
@@ -97,7 +98,7 @@ public static class ZenHanConverterExtensions
 
         /// <summary>変換ペア集合から <see cref="ConvertPairs"/> を生成します。</summary>
         /// <returns>ペア集合を保持する変換リスト</returns>
-        public ConvertPairs ToConvertPairs()
+        internal ConvertPairs ToConvertPairs()
             => new(pairs);
     }
 }

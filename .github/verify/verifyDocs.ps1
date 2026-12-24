@@ -1147,7 +1147,7 @@ foreach ($uiName in $uiNames) {
     if (Test-Path -LiteralPath $columnPackingPanel) {
         $text = [IO.File]::ReadAllText($columnPackingPanel, $enc)
         foreach ($member in @(
-                'RowSpace', 'ColumnSpace', 'ColumnLimit', 'Method',
+                'RowSpace', 'ColumnSpace', 'ColumnLimit', 'Algorithm',
                 'LayoutUsedWidth', 'LayoutMinHeight', 'LayoutColumnCount', 'LayoutColumnSegments',
                 'LayoutResultChanged', 'Logger', 'LogPrefix')) {
             if (-not (Test-PublicMemberDeclaration $text $member)) {
@@ -1182,7 +1182,7 @@ $featureFacadeChecks = @{
     'Feature.Annotation.Core' = @('AnnotationCore', 'AnnotationPresenter')
     'Feature.AreaSelector.Core' = @('AreaSelectorCore')
     'Feature.ColorSelector.Core' = @('ColorSelectorPresenter')
-    'Feature.ColumnPacking.Core' = @('ColumnPackingCore', 'ColumnPacker')
+    'Feature.ColumnPacking.Core' = @('ColumnPackingCore')
     'Feature.CropView.Core' = @('CropViewCore')
     'Feature.Loupe.Core' = @('LoupeCore', 'LoupePresenter')
     'Feature.Marquee.Core' = @('MarqueeCore', 'MarqueePresenter')
@@ -1208,6 +1208,38 @@ foreach ($feature in @(Get-ChildItem -LiteralPath $featureFacadeRoot -Directory 
             $featureFacadeIssues.Add(("${feature.Name}: ファサード '${typeName}' が公開されていない"))
         }
     }
+
+    $rootText = ''
+    foreach ($file in @(Get-ChildItem -LiteralPath $srcRoot -File -Filter '*.cs')) {
+        $rootText += [IO.File]::ReadAllText($file.FullName, $enc)
+        $rootText += "`n"
+    }
+
+    $rootPublicTypes = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($match in [regex]::Matches(
+            $rootText,
+            '(?m)^\s*public\s+(?:(?:sealed|static|partial|readonly|abstract|unsafe|ref)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+([A-Za-z_]\w*)')) {
+        [void]$rootPublicTypes.Add($match.Groups[1].Value)
+    }
+
+    foreach ($facadeName in $featureFacadeChecks[$feature.Name]) {
+        $facadeFile = Get-ChildItem -LiteralPath $srcRoot -File -Filter '*.cs' |
+            Where-Object { [IO.File]::ReadAllText($_.FullName, $enc) -match "(?m)^public\s+(?:(?:sealed|static|partial|readonly|abstract|unsafe|ref)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+$([regex]::Escape($facadeName))\b" } |
+            Select-Object -First 1
+        if ($null -eq $facadeFile) { continue }
+
+        $facadeText = [IO.File]::ReadAllText($facadeFile.FullName, $enc)
+        foreach ($rootType in $rootPublicTypes) {
+            if ($rootType -eq $facadeName) { continue }
+            if ([regex]::IsMatch($rootText, "(?m)^\\s*(public|internal)\\s+(?:sealed\\s+)?(?:record\\s+(?:class|struct)\\s+)?(?:class|struct|interface|enum)\\s+$([regex]::Escape($rootType))\\b")) {
+                # 実装専用のセッション・ヘルパー・キャッシュは public 面へ出さない。
+                if ($rootType -match '(Session|State|Helper|Cache|Renderer|Rasterizer|Parser|Resolver)$') {
+                    $relative = $facadeFile.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+                    $featureFacadeIssues.Add(("${feature.Name}: 公開面に実装専用名 '${rootType}' がある (${relative})"))
+                }
+            }
+        }
+    }
 }
 $legacyFeatureFacadeNames = @(
     'CropViewSession',
@@ -1220,6 +1252,46 @@ foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|te
     foreach ($oldName in $legacyFeatureFacadeNames) {
         if ($text.Contains($oldName, [StringComparison]::Ordinal)) {
             $featureFacadeIssues.Add(("${rel}: Feature.*.Core の旧ファサード名 '${oldName}' が残っている"))
+        }
+    }
+}
+$implementationOnlyFeatureTypes = @(
+    'AnnotationEditSession',
+    'AnnotationPanelController',
+    'AnnotationMarqueeSelection',
+    'AnnotationFormatBarContext',
+    'AnnotationClipboard',
+    'AnnotationHistory',
+    'AnnotationJson',
+    'AnnotationEditChange',
+    'AreaSelectorLabelRenderer',
+    'MarqueeHostLabelRenderer',
+    'ColorSelectorPickerLogSession',
+    'ColorSelectorTabReorderSession',
+    'ColorSelectorTabSettingsSession',
+    'OcrEngineChain',
+    'TextRecognitionJson',
+    'ThumbnailImageLoader',
+    'ThumbnailScheduler',
+    'ThumbnailSelection',
+    'ThumbnailPlaceholder',
+    'ThumbnailLabelText',
+    'ThumbnailLayout',
+    'ThumbnailToolTipText',
+    'ColumnPacker',
+    'ColumnPackerExtensions',
+    'ConvertPairs',
+    'EntryRecord',
+    'Define',
+    'GroupOf',
+    'NameOf')
+foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|uitests|sample)[\\/]' })) {
+    $text = [IO.File]::ReadAllText($f.FullName, $enc)
+    $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+    foreach ($typeName in $implementationOnlyFeatureTypes) {
+        $n = [regex]::Escape($typeName)
+        if ($text -match "(?m)^public\s+(?:(?:sealed|static|partial|readonly|abstract|unsafe|ref)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+$n\b") {
+            $featureFacadeIssues.Add(("${rel}: Feature.*.Core の公開面に実装専用型 '${typeName}' がある"))
         }
     }
 }

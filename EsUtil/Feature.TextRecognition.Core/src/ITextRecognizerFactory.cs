@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Ocr;
+using EsUtil.Feature.TextRecognition.Core.Internal;
 using Microsoft.Extensions.Logging;
 
 namespace EsUtil.Feature.TextRecognition;

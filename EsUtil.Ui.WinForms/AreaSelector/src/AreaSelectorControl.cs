@@ -15,6 +15,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using EsUtil.Ui.WinForms.AreaSelector.Logging;
+using EsUtil.Feature.AreaSelector.Presenter.Drawing;
+
 namespace EsUtil.Ui.WinForms.AreaSelector;
 
 /// <summary>領域選択の複合コントロール（選択矩形 + 暗転マスク + ルーペの組み立て・配線・状態同期を 1 箇所に集約）。</summary>

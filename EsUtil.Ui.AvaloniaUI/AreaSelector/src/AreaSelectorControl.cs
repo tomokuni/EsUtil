@@ -18,6 +18,7 @@ using EsUtil.Ui.AvaloniaUI.Marquee;
 using EsUtil.Ui.AvaloniaUI.AreaSelector.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using EsUtil.Feature.AreaSelector.Presenter.Drawing;
 
 namespace EsUtil.Ui.AvaloniaUI.AreaSelector;
 

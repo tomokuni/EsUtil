@@ -24,6 +24,8 @@
   <ItemGroup>
     <!-- 内部手順（言語の選択・行の連結・位置の写像・マスクの分解・JSON 変換）は単体テストからのみ参照する -->
     <InternalsVisibleTo Include="EsUtil.Feature.TextRecognition.Core.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.TextRecognition.Engines" />
+    <InternalsVisibleTo Include="EsUtil.Feature.TextRecognition.Engines.Tests" />
   </ItemGroup>
 
 </Project>

@@ -322,7 +322,7 @@ internal static class MainForm
         void SaveComposed()
         {
             using var composed = layer.RenderComposedImage();
-            var path = AnnotationJson.GetComposedPath(s_imagePath);
+            var path = AnnotationCore.GetComposedPath(s_imagePath);
             composed.Save(path);
             status.Text = $"合成画像: {path}";
         }
@@ -337,12 +337,12 @@ internal static class MainForm
             core.SaveOrRemoveCompanionFiles(s_imagePath, layer.Document, SaveComposed);
             status.Text = layer.Document.Items.Length == 0
                 ? "注釈が 0 件のため付随ファイルを削除しました。"
-                : $"保存: {AnnotationJson.GetDocumentPath(s_imagePath)}";
+                : $"保存: {AnnotationCore.GetDocumentPath(s_imagePath)}";
         }
 
         void LoadAnnotations()
         {
-            var path = AnnotationJson.GetDocumentPath(s_imagePath);
+            var path = AnnotationCore.GetDocumentPath(s_imagePath);
             if (!File.Exists(path))
             {
                 status.Text = $"注釈ファイルがありません: {path}";

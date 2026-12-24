@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml;
 using Windows.Foundation;
 
 using EsUtil.Feature.ColumnPacking;
-using static EsUtil.Feature.ColumnPacking.ColumnPacker;
 
 namespace EsUtil.Ui.WinUI3.ColumnPacking;
 
@@ -43,7 +42,7 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     /// <remarks>
     /// デバッグやモニタリング用に保持<br/>
     /// </remarks>
-    protected ColumnPacker? Layout
+    private EsUtil.Feature.ColumnPacking.Core.Internal.ColumnPacker? Layout
     {
         get => _layoutSession.Layout;
         set => _layoutSession.Layout = value;
@@ -84,11 +83,11 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     /// <remarks>
     /// デフォルト: BinarySearch<br/>
     /// </remarks>
-    public static readonly DependencyProperty MethodProperty = DependencyProperty.Register(
-        nameof(Method),
-        typeof(Method),
+    public static readonly DependencyProperty AlgorithmProperty = DependencyProperty.Register(
+        nameof(Algorithm),
+        typeof(ColumnPackingAlgorithm),
         typeof(ColumnPackingPanel),
-        new PropertyMetadata(Method.BinarySearch, OnLayoutPropertyChanged));
+        new PropertyMetadata(ColumnPackingAlgorithm.BinarySearch, OnLayoutPropertyChanged));
 
     /// <summary><b>行間スペース（DIP）</b></summary>
     /// <remarks>
@@ -124,10 +123,10 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     /// <remarks>
     /// デフォルト: BinarySearch<br/>
     /// </remarks>
-    public Method Method
+    public ColumnPackingAlgorithm Algorithm
     {
-        get => (Method)GetValue(MethodProperty);
-        set => SetValue(MethodProperty, value);
+        get => (ColumnPackingAlgorithm)GetValue(AlgorithmProperty);
+        set => SetValue(AlgorithmProperty, value);
     }
 
     /// <summary><b>DependencyProperty 変更時のコールバック</b></summary>
@@ -158,7 +157,7 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
         var name = e.Property == ColumnLimitProperty ? nameof(ColumnLimit)
             : e.Property == RowSpaceProperty ? nameof(RowSpace)
             : e.Property == ColumnSpaceProperty ? nameof(ColumnSpace)
-            : e.Property == MethodProperty ? nameof(Method)
+            : e.Property == AlgorithmProperty ? nameof(Algorithm)
             : "unknown";
         _log.LogSettingChanged(name, e.OldValue, e.NewValue, prefix: _logPrefix);
     }
@@ -210,7 +209,7 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
         }
 
         _createdLogged = true;
-        _log.LogControlCreated(ColumnLimit, RowSpace, ColumnSpace, Method.ToString(), prefix: _logPrefix);
+        _log.LogControlCreated(ColumnLimit, RowSpace, ColumnSpace, Algorithm.ToString(), prefix: _logPrefix);
     }
 
     /// <summary>レイアウト結果が変化していれば記録する（同じ結果の繰り返しは記録しない）。</summary>
@@ -419,7 +418,7 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
 
         // 幅の上限の決定・項目が変わったときの作り直し・最適レイアウトの計算は配置の計算のセッションが単一所有する
         var result = _layoutSession.Solve(
-            items, availableSize.Width, RowSpace, ColumnSpace, ColumnLimit, Method);
+            items, availableSize.Width, RowSpace, ColumnSpace, ColumnLimit, Algorithm);
 
         // Layout 計算結果を DependencyProperty に反映
         UpdateLayoutResultProperties();

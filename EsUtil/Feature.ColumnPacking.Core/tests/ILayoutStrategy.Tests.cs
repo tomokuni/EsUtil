@@ -1,6 +1,5 @@
 using Xunit;
-
-using static EsUtil.Feature.ColumnPacking.ColumnPacker;
+using EsUtil.Feature.ColumnPacking.Core.Internal;
 
 namespace EsUtil.Feature.ColumnPacking.Tests;
 
@@ -10,10 +9,10 @@ public class ILayoutStrategyTests
 
     /// <summary>Solve_単一アイテム_テスト</summary>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_単一アイテム_テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_単一アイテム_テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetSingleItem();
@@ -34,10 +33,10 @@ public class ILayoutStrategyTests
 
     /// <summary>Solve_複数列配置_テスト</summary>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_複数列配置_テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_複数列配置_テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetStandardTestItems();
@@ -58,10 +57,10 @@ public class ILayoutStrategyTests
 
     /// <summary>Solve_空アイテムリスト_テスト</summary>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_空アイテムリスト_テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_空アイテムリスト_テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = new List<(double Width, double Height)>();
@@ -81,10 +80,10 @@ public class ILayoutStrategyTests
 
     /// <summary>GetMetadata_StrategyName_テスト</summary>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void GetMetadata_StrategyName_テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void GetMetadata_StrategyName_テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetSingleItem();
@@ -110,7 +109,7 @@ public class ILayoutStrategyTests
         var items = TestHelper.GetStandardTestItems();
         var layout = new ColumnPacker(items, (0.0, 0.0), columnLimit: 3)
         {
-            CurrentMethod = Method.BinarySearch
+            CurrentMethod = ColumnPackingAlgorithm.BinarySearch
         };
 
         // Act
@@ -130,7 +129,7 @@ public class ILayoutStrategyTests
         var items = TestHelper.GetSingleItem();
         var layout = new ColumnPacker(items, (0.0, 0.0), columnLimit: 10)
         {
-            CurrentMethod = Method.Greedy
+            CurrentMethod = ColumnPackingAlgorithm.Greedy
         };
 
         // Act

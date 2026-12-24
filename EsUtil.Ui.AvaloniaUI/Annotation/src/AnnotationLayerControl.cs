@@ -15,6 +15,8 @@ using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Feature.StyledText;
+using EsUtil.Feature.Annotation.Core.Internal;
+using EsUtil.Feature.Annotation.Presenter.Drawing;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation;
 

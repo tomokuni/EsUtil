@@ -12,6 +12,8 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using EsUtil.Feature.StyledText;
 using EsUtil.Ui.WinUI3.Interop;
+using EsUtil.Feature.Annotation.Core.Internal;
+using EsUtil.Feature.Annotation.Presenter.Drawing;
 
 namespace EsUtil.Ui.WinUI3.Annotation;
 

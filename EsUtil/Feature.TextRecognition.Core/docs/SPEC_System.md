@@ -100,9 +100,9 @@ sequenceDiagram
 | 型 | 層 | 内容 |
 | --- | --- | --- |
 | `TextRecognitionCore` | コア（公開面） | 認識・保存・読み込み・書式の窓口。 言語の選択と縮小の手順を持つ（エンジンの生成は `ITextRecognizerFactory` の実装が行う）。 |
-| `OcrEngineChain` / `OcrEngineAttempt` / `OcrEngineAttemptOutcome` | コア（公開面） | 複数のエンジンを優先順に試し、試行の結果を残す。 |
+| `OcrEngineChain` / `OcrEngineAttempt`（内部） / `OcrEngineAttemptOutcome` | エンジン実装 / コア契約 | 複数のエンジンを優先順に試し、試行の結果を残す。 |
 | `TextRecognitionDocument` / `TextRecognitionDocumentLine` | コア（公開面） | 結果と行（文字列・位置・単語）。 |
-| `TextRecognitionJson` | コア（公開面） | `<画像名>.ocr.json` の書式とパス。 |
+| `TextRecognitionJson`（内部） | コア（`src/Core/Internal/`） | `<画像名>.ocr.json` の書式とパス。 |
 | `TextRecognitionOptions` | コア（公開面） | 優先する言語と前処理の調整値。 |
 | `TextRecognitionLanguageSelection` | コア（`src/Core/Language/`） | 優先タグから使う言語を選ぶ。 |
 | `TextRecognitionDocumentBuilder` | コア（`src/Core/Text/`） | 位置の写像と行の組み立て。 |

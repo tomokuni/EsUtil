@@ -4,6 +4,7 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
 using Microsoft.Extensions.Logging;
 using Xunit;
+using EsUtil.Feature.TextRecognition.Core.Internal;
 
 namespace EsUtil.Feature.TextRecognition.Core.Tests;
 

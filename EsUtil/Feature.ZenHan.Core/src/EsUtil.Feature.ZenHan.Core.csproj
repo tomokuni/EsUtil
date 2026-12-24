@@ -17,11 +17,11 @@
   <ItemGroup>
     <!-- 変換定義は ConvertDefine.csv から Generated.tt（T4）で生成する。
          生成物（Generated.cs）はコミットするため、ビルドに T4 の実行は要らない。 -->
-    <None Update="Generated.tt">
+    <None Update="Core/Internal/Generated.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
-      <LastGenOutput>Generated.cs</LastGenOutput>
+      <LastGenOutput>Core/Internal/Generated.cs</LastGenOutput>
     </None>
-    <Compile Update="Generated.cs">
+    <Compile Update="Core/Internal/Generated.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
       <DependentUpon>Generated.tt</DependentUpon>

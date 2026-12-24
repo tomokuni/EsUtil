@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
+using EsUtil.Feature.Thumbnail.Core.Internal;
 
 namespace EsUtil.Feature.Thumbnail.Tests;
 

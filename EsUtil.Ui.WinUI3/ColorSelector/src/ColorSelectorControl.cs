@@ -17,6 +17,7 @@ using DrawingColor = System.Drawing.Color;
 using EsUtil.Ui.WinUI3.Interop;
 using EsUtil.Ui.WinUI3.Interop.Coord;
 using EsUtil.Ui.WinUI3.Interop.Imaging;
+using EsUtil.Feature.ColorSelector.Core.Internal;
 
 namespace EsUtil.Ui.WinUI3.ColorSelector;
 

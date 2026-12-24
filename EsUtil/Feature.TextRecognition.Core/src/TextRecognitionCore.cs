@@ -4,6 +4,7 @@ using EsUtil.Feature.TextRecognition.Core.Imaging;
 using EsUtil.Feature.TextRecognition.Core.Language;
 using EsUtil.Feature.TextRecognition.Logging;
 using EsUtil.Feature.TextRecognition.Core.Text;
+using EsUtil.Feature.TextRecognition.Core.Internal;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;

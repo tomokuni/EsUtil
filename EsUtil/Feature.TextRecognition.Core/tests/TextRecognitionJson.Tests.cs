@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Ocr;
 using Xunit;
+using EsUtil.Feature.TextRecognition.Core.Internal;
 
 namespace EsUtil.Feature.TextRecognition.Core.Tests;
 

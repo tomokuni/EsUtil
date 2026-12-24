@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using EsUtil.Feature.Annotation.Core.Internal;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Feature.Annotation;

@@ -15,6 +15,7 @@ using EsUtil.Ui.AvaloniaUI.ColorSelector.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using EsUtil.Ui.AvaloniaUI.Interop;
+using EsUtil.Feature.ColorSelector.Core.Internal;
 
 namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 

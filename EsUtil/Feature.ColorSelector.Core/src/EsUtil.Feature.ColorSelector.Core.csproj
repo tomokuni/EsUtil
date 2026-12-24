@@ -15,6 +15,14 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="EsUtil.Feature.ColorSelector.Core.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.ColorSelector" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.ColorSelector.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.ColorSelector.UiTests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.ColorSelector" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.ColorSelector.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.ColorSelector.UiTests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.ColorSelector" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.ColorSelector.Tests" />
   </ItemGroup>
 
 </Project>

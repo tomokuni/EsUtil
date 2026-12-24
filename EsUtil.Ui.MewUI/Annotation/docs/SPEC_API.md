@@ -67,7 +67,7 @@ MewUI 版の注釈レイヤーが公開する API の一覧です。 操作と�
 | `InvalidateRender()` | 今の状態で再描画する（ホストが画像の位置や表示倍率を変えたときに呼ぶ） |
 | `DocumentChanged` / `SelectionChanged` / `EditingChanged` / `TextSelectionChanged` / `StyleEditorRequested` | 変更・選択・編集開始終了・編集パネルの要求の通知 |
 
-**元に戻す・やり直す**: 変更前の文書をそのまま積みます（`AnnotationHistory` が単一所有。 文書は不変）。 ドラッグは押下から離すまでで 1 手です。 元に戻した後も**選択は識別子で引き継ぎます**。
+**元に戻す・やり直す**: 変更前の文書を不変のまま積みます。 ドラッグは押下から離すまでで 1 手です。 元に戻した後も**選択は識別子で引き継ぎます**。
 
 ## 3. `AnnotationEditorControls`（クラス）（内部）
 

@@ -1,3 +1,5 @@
+using EsUtil.Feature.Annotation.Presenter.Drawing;
+
 namespace EsUtil.Feature.Annotation;
 
 /// <summary>注釈のフローティング パネルの種別。</summary>

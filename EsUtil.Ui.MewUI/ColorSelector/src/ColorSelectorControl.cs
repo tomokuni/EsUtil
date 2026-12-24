@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using MewColor = Aprillz.MewUI.Color;
 using EsUtil.Ui.MewUI.Interop;
+using EsUtil.Feature.ColorSelector.Core.Internal;
 
 namespace EsUtil.Ui.MewUI.ColorSelector;
 

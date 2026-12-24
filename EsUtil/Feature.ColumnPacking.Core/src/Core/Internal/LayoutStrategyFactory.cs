@@ -1,4 +1,4 @@
-using static EsUtil.Feature.ColumnPacking.ColumnPacker;
+using static EsUtil.Feature.ColumnPacking.Core.Internal.ColumnPacker;
 
 namespace EsUtil.Feature.ColumnPacking.Core.Internal;
 
@@ -23,7 +23,7 @@ internal sealed class LayoutStrategyFactory(
     /// GetStrategy() で使用するアルゴリズムを指定します。<br/>
     /// デフォルトは BinarySearch です。<br/>
     /// </remarks>
-    public ColumnPacker.Method CurrentMethod { get; set; } = ColumnPacker.Method.BinarySearch;
+    public ColumnPackingAlgorithm CurrentMethod { get; set; } = ColumnPackingAlgorithm.BinarySearch;
 
     /// <summary><b>BinarySearch 用のオプションを取得または設定します（遅延初期化）</b></summary>
     public BinarySearchOptions CurrentBinarySearchOptions
@@ -53,9 +53,9 @@ internal sealed class LayoutStrategyFactory(
         // CurrentMethod に応じて対応する Strategy を取得または作成する
         return CurrentMethod switch
         {
-            ColumnPacker.Method.DynamicProgramming => GetOrCreateDPStrategy(),
-            ColumnPacker.Method.Greedy => GetOrCreateGreedyStrategy(),
-            ColumnPacker.Method.BinarySearch => GetOrCreateBinarySearchStrategy(),
+            ColumnPackingAlgorithm.DynamicProgramming => GetOrCreateDPStrategy(),
+            ColumnPackingAlgorithm.Greedy => GetOrCreateGreedyStrategy(),
+            ColumnPackingAlgorithm.BinarySearch => GetOrCreateBinarySearchStrategy(),
             _ => throw new ArgumentException($"Invalid method: {CurrentMethod}", nameof(CurrentMethod))
         };
     }

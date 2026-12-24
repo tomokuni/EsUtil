@@ -54,11 +54,11 @@ UI 層は同一 UI の変換ブリッジと、層を持たない機能パッケ�
 sequenceDiagram
     participant X as MewUI のレイアウト
     participant P as ColumnPackingPanel
-    participant E as ColumnPacker
+    participant E as ColumnPackingCore
     participant C as 子要素
     X->>P: MeasureContent(availableSize)
     P->>P: 子を計測し（幅, 高さ）を集める
-    P->>E: new ColumnPacker(…)。Solve(幅の上限)
+    P->>E: Solve(items, availableWidth, Algorithm)
     E-->>P: 使用幅・最大列高さ・列の区切り
     P->>P: 結果を Layout* のプロパティへ写す
     P-->>X: 望ましい大きさ

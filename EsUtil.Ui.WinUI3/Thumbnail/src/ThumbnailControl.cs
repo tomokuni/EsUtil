@@ -13,6 +13,7 @@ using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using EsUtil.Feature.Thumbnail.Core.Internal;
 
 namespace EsUtil.Ui.WinUI3.Thumbnail;
 

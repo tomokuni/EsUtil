@@ -1,4 +1,5 @@
 using System.Text;
+using EsUtil.Feature.ColumnPacking.Core.Internal;
 
 namespace EsUtil.Feature.ColumnPacking;
 
@@ -50,7 +51,7 @@ public sealed class ColumnPackingCore
     /// <remarks>
     /// <b>外から渡した実体はそのまま使う</b>: 次に計算するときは、渡した実体の項目と比較して作り直すかを決める。
     /// </remarks>
-    public ColumnPacker? Layout
+    internal ColumnPacker? Layout
     {
         get => _layout;
         set
@@ -99,7 +100,7 @@ public sealed class ColumnPackingCore
         double rowSpace,
         double columnSpace,
         int columnLimit,
-        ColumnPacker.Method method)
+        ColumnPackingAlgorithm method)
     {
         if (items.IsEmpty)
         {

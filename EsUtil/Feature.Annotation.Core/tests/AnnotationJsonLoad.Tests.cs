@@ -1,4 +1,5 @@
 using Xunit;
+using EsUtil.Feature.Annotation.Core.Internal;
 
 namespace EsUtil.Feature.Annotation.Core.Tests;
 

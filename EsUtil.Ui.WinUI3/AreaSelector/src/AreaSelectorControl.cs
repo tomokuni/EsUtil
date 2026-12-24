@@ -18,6 +18,8 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Foundation;
 
 using EsUtil.Ui.WinUI3.AreaSelector.Logging;
+using EsUtil.Feature.AreaSelector.Presenter.Drawing;
+
 namespace EsUtil.Ui.WinUI3.AreaSelector;
 
 /// <summary>領域選択の複合コントロール（選択矩形 + 暗転マスク + ルーペの組み立て・配線・状態同期を 1 箇所に集約）。</summary>

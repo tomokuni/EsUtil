@@ -20,7 +20,7 @@
 - **モードと設定から導出する状態**: `AreaSelectorCore` の公開判定が「選択矩形を使うモードか（`Select`）」「プログラム設定が成立するか」「ルーペを表示してよいか（`Select` かつ `ShowLoupe`）」「破線・カーソル座標ラベルを出すか」を判定します。
 - **子コントロールへ配る値**: `AreaSelectorChildValues` が設定とモードから内包コントロールへ適用する値を解決します。
 - **選択矩形の破線**: `AreaSelectorOutlineRasterizer` が選択矩形の 4 辺を 2 色の破線（1 ピクセル厚の矩形）として列挙し、可視域へ絞ります。
-- **付加情報ラベル**: `AreaSelectorLabelRenderer` と `MarqueeHostLabelRenderer` が、ホストが与えた操作・情報ラベルの文言の配置と体裁を解決します。
+- **付加情報ラベル**: ホストが与えた操作・情報ラベルの文言は、公開の配置契約から解決します。
 
 ## 2. 使い方
 
@@ -59,7 +59,7 @@ var isLoupeVisible = AreaSelectorCore.IsLoupeVisible(
 
 ## 3. 含まれるもの
 
-`AreaSelectorOptions` / `AreaSelectorLabelOptions`（設定）、`AreaSelectorMode`（列挙型）、`AreaSelectorChildValues`（子コントロールへ配る値）、`AreaSelectorLabelRenderer` / `MarqueeHostLabelRenderer`（付加情報ラベルの配置）、内部の `AreaSelectorState` / `AreaSelectorUsability` / `AreaSelectorOutlineRasterizer` / `AreaSelectorOutlineDashWalk` / `AreaSelectorLogMessage`。
+`AreaSelectorOptions` / `AreaSelectorLabelOptions`（設定）、`AreaSelectorMode`（列挙型）、`AreaSelectorChildValues`（子コントロールへ配る値）。 付加情報ラベルの配置処理と内部状態は実装に閉じます。
 
 ## 4. 依存
 

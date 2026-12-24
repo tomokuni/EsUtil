@@ -14,6 +14,8 @@ using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Ui.AvaloniaUI.StyledText;
 using EsUtil.Feature.StyledText;
 using EsUtil.Ui.AvaloniaUI.ColorSelector;
+using EsUtil.Feature.Annotation.Core.Internal;
+using EsUtil.Feature.Annotation.Presenter.Drawing;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation;
 

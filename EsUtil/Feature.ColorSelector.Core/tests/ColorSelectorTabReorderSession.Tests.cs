@@ -1,6 +1,7 @@
 using Xunit;
 
 using EsUtil.Platform.Core.Input;
+using EsUtil.Feature.ColorSelector.Core.Internal;
 
 namespace EsUtil.Feature.ColorSelector.Tests;
 

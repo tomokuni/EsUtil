@@ -17,7 +17,7 @@ using EsUtil.Ui.MewUI.Marquee;
 using EsUtil.Ui.MewUI.AreaSelector.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-
+using EsUtil.Feature.AreaSelector.Presenter.Drawing;
 
 namespace EsUtil.Ui.MewUI.AreaSelector;
 

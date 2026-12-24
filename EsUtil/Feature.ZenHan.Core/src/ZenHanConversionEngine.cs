@@ -44,7 +44,7 @@ public sealed partial class ZenHanConversionEngine
 
     /// <summary>現在の設定に基づく変換ペアを取得します。</summary>
     /// <returns>設定から組み立てた変換ペア。 同じインスタンスでは同じインスタンスを返します。</returns>
-    public ConvertPairs GetConvertPairs() => _pairs.Value;
+    internal ConvertPairs GetConvertPairs() => _pairs.Value;
 
     /// <summary>設定に基づいて文字列を変換します。</summary>
     /// <param name="text">変換対象の文字列。 空文字の場合はそのまま返します。</param>

@@ -23,7 +23,7 @@ API は `ColumnPackingPanel` を操作します。 計算は `EsUtil.Feature.Col
 | 1 | GUI: ウィンドウの幅を変える | 列数が変わり、`LayoutColumnCount` / `LayoutUsedWidth` / `LayoutMinHeight` が追随する |
 | 2 | API: `RowSpace` / `ColumnSpace` を変える | 行間と列間が DIP で変わり、項目が重ならない |
 | 3 | API: `ColumnLimit = 2` にして 10 件を並べる | 列数が 2 を超えない |
-| 4 | API: `Method` を切り替える（設定の表示でも可） | 配置が変わり、状態の表示（最小の高さ・使用幅・列の区切り）が新しい結果に追随する |
+| 4 | API: `Algorithm` を切り替える（設定の表示でも可） | 配置が変わり、状態の表示（最小の高さ・使用幅・列の区切り）が新しい結果に追随する |
 
 ### 1.2 項目の供給
 

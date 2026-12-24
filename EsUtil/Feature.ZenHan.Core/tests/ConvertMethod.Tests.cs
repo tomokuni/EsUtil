@@ -1,6 +1,7 @@
 using Xunit;
 
 using static EsUtil.Feature.ZenHan.ZenHanConverter;
+using EsUtil.Feature.ZenHan.Core.Internal;
 
 namespace EsUtil.Feature.ZenHan.Tests;
 

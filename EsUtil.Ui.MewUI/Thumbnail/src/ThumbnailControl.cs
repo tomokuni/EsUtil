@@ -9,6 +9,7 @@ using EsUtil.Ui.MewUI.Interop.Imaging;
 using EsUtil.Ui.MewUI.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using EsUtil.Feature.Thumbnail.Core.Internal;
 
 namespace EsUtil.Ui.MewUI.Thumbnail;
 

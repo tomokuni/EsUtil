@@ -40,7 +40,7 @@ flowchart LR
 
 - **公開面（`src/` 直下、名前空間 `EsUtil.Feature.ColorSelector`）**: ファサードの `ColorSelectorPresenter` と、そのメンバーに現れる型（`ColorSelectorItem` / `ColorSelectorTabSpec` / `ColorSelectorTabOptions` / `ColorSelectorInputEvaluation` / `ColorSelectorViewModeChange` / `ColorSelectorApplyPlan` / `ColorSelectorCustomTab` / `ColorSelectorCustomColor`）。
 - **Presenter（提示、`src/Presenter/<カテゴリ>/`）**: ファサードが組み立てる提示層の型。 テーマの色の共通カタログと項目化（`src/Presenter/Theme` の `ColorSelectorThemeColors` / `ColorSelectorThemeColor`）。
-- **Core（計算、`src/Core/<カテゴリ>/`）**: 状態を持たないレイアウト計算と寸法の既定値（`src/Core/Layout` の `ColorSelectorLayoutMath` / `ColorSelectorMetrics`）、タブの表示・並び順の利用者設定と識別子（`src/Core/Tabs` の `ColorSelectorTabSettings` / `ColorSelectorTabSetting` / `ColorSelectorTabSettingsChange` / `ColorSelectorTabKeys`）、グループごとの共有ストアと 1 コントロール分のセッション（`src/Core/Tabs` の `ColorSelectorTabSettingsStore` / `ColorSelectorTabSettingsSession`）、設定タブのドラッグ セッション（`src/Core/Tabs` の `ColorSelectorTabReorderSession` / `ColorSelectorTabReorderMove`）、ピッカーのログ セッション（`src/Core/Picker` の `ColorSelectorPickerLogSession`）。
+- **Core（計算、`src/Core/<カテゴリ>/`）**: 状態を持たないレイアウト計算と寸法の既定値（`src/Core/Layout` の `ColorSelectorLayoutMath` / `ColorSelectorMetrics`）、タブの表示・並び順の利用者設定と識別子（`src/Core/Tabs` の `ColorSelectorTabSettings` / `ColorSelectorTabSetting` / `ColorSelectorTabSettingsChange` / `ColorSelectorTabKeys`）、共有ストアと内部セッション（`src/Core/Tabs` の `ColorSelectorTabSettingsStore` / `ColorSelectorTabSettingsSession` / `ColorSelectorTabReorderSession` / `ColorSelectorTabReorderMove`、`src/Core/Picker` の `ColorSelectorPickerLogSession`）。
 - **Core → Presenter の参照禁止**: 計算層の型は提示層の名前空間・型を参照しません（`.github/verify/verify.ps1` が検査します）。
 - **UI 層が持つもの**: テーマの色の解決（UI フレームワークのテーマ API）、文字の実寸計測、要素の組み立て・描画・入力処理（設定タブのチェック ボックス・ポインター キャプチャ・行の付け替えを含む）・ログの出力・公開イベント。
 
@@ -52,7 +52,7 @@ flowchart LR
 4. `ColorSelectorTabSettings` が利用可能なタブへ、API の基準の並び順と利用者の表示・非表示・並び順（グループがあれば `ColorSelectorTabSettingsStore` の共有設定、無ければインスタンス固有の設定）を当てはめ、一覧に出すタブを決める（設定タブには利用可能なタブをすべて並べる）。 利用者は共有設定をストアへ書き込み、同じグループの他のコントロールへ通知される。
 5. UI はタブ定義に従って要素を組み立て、`ColorSelectorLayoutMath` で幅（右端の設定ボタンの幅とタブごとの内容幅を含む）・格子の寸法を計算する。
 6. 入力欄の色名表示は、表示中のタブを左から順に `ColorSelectorPresenter.ResolveDisplayName` で探し、最初に一致した 1 つの色名だけを使う（ツールチップは同じ色を定義する複数のタブの色名を列挙する）。
-7. 色を確定すると、`ColorSelectorPresenter.Plan*` が返す `ColorSelectorApplyPlan` に従って UI が値を反映し、イベントを発火する。 設定タブのドラッグ並び替えは `ColorSelectorTabReorderSession`、ピッカーのログ状態は `ColorSelectorPickerLogSession` が扱う。
+7. 色を確定すると、`ColorSelectorPresenter.Plan*` が返す `ColorSelectorApplyPlan` に従って UI が値を反映し、イベントを発火する。 設定タブのドラッグ並び替えとピッカーのログ状態は内部セッションが扱う。
 
 ## 4. コンポーネント構成
 
@@ -70,9 +70,9 @@ flowchart LR
 | `ColorSelectorApplyPlan` | Core | 色を確定したときの適用の計画 |
 | `ColorSelectorTabSettings` / `ColorSelectorTabSetting` | Core | タブの表示・非表示と並び順の利用者設定（正規化・表示切替・並べ替え・表示するタブの抽出） |
 | `ColorSelectorTabSettingsChange` | Core | タブ設定の変更結果（適用後の生の設定と、ログに出す変更前後の表示） |
-| `ColorSelectorTabSettingsSession` | Core | コントロール 1 つ分のタブ設定（インスタンス固有の設定・共有設定の購読・変更の適用） |
-| `ColorSelectorTabReorderSession` / `ColorSelectorTabReorderMove` | Core | 設定タブの行のドラッグ状態（押下・しきい値・移動先・確定・取消）と移動結果 |
-| `ColorSelectorPickerLogSession` | Core | ピッカーの操作中のログ抑止と、閉じたときの変更前後の色の取り出し |
+| `ColorSelectorTabSettingsSession`（内部） | Core（`.Core.Tabs`） | コントロール 1 つ分のタブ設定（インスタンス固有の設定・共有設定の購読・変更の適用） |
+| `ColorSelectorTabReorderSession`（内部） / `ColorSelectorTabReorderMove` | Core（`.Core.Tabs`） | 設定タブの行のドラッグ状態（押下・しきい値・移動先・確定・取消）と移動結果 |
+| `ColorSelectorPickerLogSession`（内部） | Core（`.Core.Picker`） | ピッカーの操作中のログ抑止と、閉じたときの変更前後の色の取り出し |
 | `ColorSelectorTabSettingsStore` | Core | 同じグループのコントロールで共有する設定のストア（取得・設定・弱参照の購読・通知・消去） |
 | `ColorSelectorTabKeys` | Core | タブの識別子（`representative` / `named` / `theme` / `picker` / `custom:<題名>`） |
 

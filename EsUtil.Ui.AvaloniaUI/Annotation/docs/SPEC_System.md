@@ -62,7 +62,6 @@ flowchart TB
 | `AnnotationStyleFlyout`（内部） | `internal` | 右クリックの編集 UI（外観・吹き出し・本文の書式・重なり順）。 `AnnotationEditorControls` の部品で組み立てる |
 | `AnnotationEditorControls` | `public` | 編集 UI の行の部品（見出し・項目名・色・数値・選択肢・装飾の切り替え）。 フライアウトとホストの設定ペインが共有する |
 | `StyledTextFonts`（`EsUtil.Ui.AvaloniaUI.StyledText`） | `public` | 本文で選べるフォント名の一覧（優先フォントを先頭に置く） |
-| `AnnotationHistory`（コア） | `public` | 変更履歴（元に戻す・やり直す）。 不変の文書をそのまま積む（ドラッグ中の書き換えで過去が変わらない） |
 | `AnnotationPainter`（内部） | `internal` | 描画計画の写像（角丸・しっぽ・文字・下線/取り消し線）と文字の実寸計測 |
 | `AnnotationMarqueeEffects`（内部） | `internal` | Marquee が要求する効果（再描画・フォーカス・カーソル・キャプチャ）の写像 |
 
@@ -79,7 +78,7 @@ flowchart TB
 | 場面 | 単位 |
 | --- | --- |
 | 追加・削除・外観・書式・重なり順 | 1 回の操作 = 1 手 |
-| 移動・サイズ変更・しっぽの移動 | 押下から離すまで = 1 手（`AnnotationHistory.BeginChange` で控え、`CommitChange` で積む） |
+| 移動・サイズ変更・しっぽの移動 | 押下から離すまで = 1 手（変更前の文書を控えて確定時に積む） |
 | 本文の確定 | 文字が変わったときだけ 1 手（同じ文字列なら記録しない） |
 
 **履歴は変更前の文書をそのまま持ちます**（文書は不変）。 注釈の座標・しっぽはドラッグ中に変わるため、

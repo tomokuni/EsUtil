@@ -1,6 +1,7 @@
 using Xunit;
 
-using static EsUtil.Feature.ColumnPacking.ColumnPacker;
+using static EsUtil.Feature.ColumnPacking.Core.Internal.ColumnPacker;
+using EsUtil.Feature.ColumnPacking.Core.Internal;
 
 namespace EsUtil.Feature.ColumnPacking.Tests;
 
@@ -20,24 +21,24 @@ public class ColumnPackerTests
 
         // Assert
         Assert.NotNull(engine);
-        Assert.Equal(Method.BinarySearch, engine.CurrentMethod);
+        Assert.Equal(ColumnPackingAlgorithm.BinarySearch, engine.CurrentMethod);
     }
 
-    /// <summary>ColumnPacker_CurrentMethod_設定_テスト</summary>
+    /// <summary>ColumnPacker_CurrentColumnPackingAlgorithm_設定_テスト</summary>
     [Fact]
-    internal void ColumnPacker_CurrentMethod_設定_テスト()
+    internal void ColumnPacker_CurrentColumnPackingAlgorithm_設定_テスト()
     {
         // Arrange
         var items = TestHelper.GetSingleItem();
         var engine = new ColumnPacker(items, (0.0, 0.0), 10)
         {
-            CurrentMethod = Method.DynamicProgramming,
+            CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming,
         };
 
         // Act
 
         // Assert
-        Assert.Equal(Method.DynamicProgramming, engine.CurrentMethod);
+        Assert.Equal(ColumnPackingAlgorithm.DynamicProgramming, engine.CurrentMethod);
     }
 
     /// <summary>ColumnPacker_BinarySearchOptions_デフォルト_テスト</summary>

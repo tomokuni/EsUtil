@@ -1,3 +1,5 @@
+using EsUtil.Feature.Thumbnail.Core.Internal;
+
 namespace EsUtil.Feature.Thumbnail;
 
 /// <summary>サムネイル一覧の配置・表示名・文字列の整形を解決するファサード。</summary>

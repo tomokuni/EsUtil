@@ -11,6 +11,8 @@ using EsUtil.Platform.Core.Palette;
 using System.ComponentModel;
 using EsUtil.Ui.WinForms.Interop.Imaging;
 using EsUtil.Feature.StyledText;
+using EsUtil.Feature.Annotation.Core.Internal;
+using EsUtil.Feature.Annotation.Presenter.Drawing;
 
 namespace EsUtil.Ui.WinForms.Annotation;
 

@@ -1,7 +1,6 @@
 using Aprillz.MewUI;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using static EsUtil.Feature.ColumnPacking.ColumnPacker;
 
 namespace EsUtil.Ui.MewUI.ColumnPacking;
 
@@ -55,10 +54,10 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     /// <remarks>
     /// デフォルト: BinarySearch<br/>
     /// </remarks>
-    public static readonly MewProperty<Method> MethodProperty =
-        MewProperty<Method>.Register<ColumnPackingPanel>(
-            nameof(Method), Method.BinarySearch, MewPropertyOptions.AffectsLayout,
-            changed: static (panel, oldValue, newValue) => panel.OnLayoutPropertyChanged(nameof(Method), oldValue, newValue));
+    public static readonly MewProperty<ColumnPackingAlgorithm> AlgorithmProperty =
+        MewProperty<ColumnPackingAlgorithm>.Register<ColumnPackingPanel>(
+            nameof(Algorithm), ColumnPackingAlgorithm.BinarySearch, MewPropertyOptions.AffectsLayout,
+            changed: static (panel, oldValue, newValue) => panel.OnLayoutPropertyChanged(nameof(Algorithm), oldValue, newValue));
 
     /// <summary><b>使用された幅（DIP）を公開する読み取り専用プロパティ</b></summary>
     /// <remarks>
@@ -122,7 +121,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     /// 配置の計算は幅の上限で変わるため、子・幅・設定のいずれかが変わったら破棄する。<br/>
     /// 派生クラスがレイアウト結果を読むための入口である。
     /// </remarks>
-    protected ColumnPacker? Layout
+    private EsUtil.Feature.ColumnPacking.Core.Internal.ColumnPacker? Layout
     {
         get => _layoutSession.Layout;
         set => _layoutSession.Layout = value;
@@ -153,11 +152,11 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     }
 
     /// <summary><b>使用するアルゴリズム</b></summary>
-    /// <value>配置の算法。 既定は <see cref="Method.BinarySearch"/>。</value>
-    public Method Method
+    /// <value>配置の算法。 既定は <see cref="ColumnPackingAlgorithm.BinarySearch"/>。</value>
+    public ColumnPackingAlgorithm Algorithm
     {
-        get => GetValue(MethodProperty);
-        set => SetValue(MethodProperty, value);
+        get => GetValue(AlgorithmProperty);
+        set => SetValue(AlgorithmProperty, value);
     }
 
     /// <summary><b>使用された幅（DIP）</b></summary>
@@ -244,7 +243,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
 
         // 幅の上限の決定・項目が変わったときの作り直し・最適レイアウトの計算は配置の計算のセッションが単一所有する
         var result = _layoutSession.Solve(
-            items, availableSize.Width, RowSpace, ColumnSpace, ColumnLimit, Method);
+            items, availableSize.Width, RowSpace, ColumnSpace, ColumnLimit, Algorithm);
 
         // Layout 計算結果をプロパティへ反映する
         UpdateLayoutResultProperties();
@@ -295,7 +294,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
 
     /// <inheritdoc/>
     /// <remarks>
-    /// <b>子の並びが変わったら計算結果を捨てる</b>: 本パネルは <see cref="ColumnPacker"/> を
+    /// <b>子の並びが変わったら計算結果を捨てる</b>: 本パネルは <see cref="EsUtil.Feature.ColumnPacking.Core.Internal.ColumnPacker"/> を
     /// 子の実寸から作り、以降は使い回す（<c>Layout ??=</c>）。 捨てないと、項目を差し替えても
     /// 前の項目数・前の実寸のまま配置し続ける（<see cref="DualSourceItemsPanel.SetItems"/> で実測）。
     /// </remarks>
@@ -342,7 +341,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         }
 
         _createdLogged = true;
-        _log.LogControlCreated(ColumnLimit, RowSpace, ColumnSpace, Method.ToString(), prefix: _logPrefix);
+        _log.LogControlCreated(ColumnLimit, RowSpace, ColumnSpace, Algorithm.ToString(), prefix: _logPrefix);
     }
 
     /// <summary>配置に効くプロパティの変更を処理する。</summary>

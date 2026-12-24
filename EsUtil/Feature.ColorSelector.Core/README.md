@@ -18,21 +18,21 @@
 | --- | --- | --- |
 | `src/` | `EsUtil.Feature.ColorSelector` | 公開面（`ColorSelectorPresenter` とファサードのメンバーに現れる型） |
 | `src/Core/Layout/` | `EsUtil.Feature.ColorSelector.Core.Layout` | `ColorSelectorLayoutMath` / `ColorSelectorMetrics` |
-| `src/Core/Tabs/` | `EsUtil.Feature.ColorSelector.Core.Tabs` | `ColorSelectorTabKeys` / `ColorSelectorTabSetting` / `ColorSelectorTabSettings` / `ColorSelectorTabSettingsChange` / `ColorSelectorTabSettingsStore` / `ColorSelectorTabSettingsSession` / `ColorSelectorTabReorderSession` / `ColorSelectorTabReorderMove` |
-| `src/Core/Picker/` | `EsUtil.Feature.ColorSelector.Core.Picker` | `ColorSelectorPickerLogSession` |
+| `src/Core/Tabs/` | `EsUtil.Feature.ColorSelector.Core.Tabs` | 公開契約と内部のタブ設定・並べ替えセッション |
+| `src/Core/Picker/` | `EsUtil.Feature.ColorSelector.Core.Picker` | ピッカーの内部ログセッション |
 | `src/Presenter/Theme/` | `EsUtil.Feature.ColorSelector.Presenter.Theme` | `ColorSelectorThemeColors` / `ColorSelectorThemeColor` |
 
 ## 1. 概要
 
 - **タブの構成**: 表示の設定（タブの有無・表示モード・並び順・カスタム タブ）と、UI が解決したテーマの色から、一覧のタブ定義（`ColorSelectorTabSpec`）を作ります。
-- **タブの表示と並び順の利用者設定**: 各タブの表示・非表示と並び順を（`ColorSelectorTabSettings` / `ColorSelectorTabSetting`）として持ち、利用可能なタブ・API の基準の並び順へ合わせて正規化します（最後の色を選べるタブは非表示にできません）。 `ColorSelectorTabSettingsSession.SetSettings` は表示・非表示と並び順を丸ごと差し替えて共有設定へ適用します（このコントロールに無いタブの設定は残します）。
+- **タブの表示と並び順の利用者設定**: 各タブの表示・非表示と並び順を（`ColorSelectorTabSettings` / `ColorSelectorTabSetting`）として持ち、利用可能なタブ・API の基準の並び順へ合わせて正規化します（最後の色を選べるタブは非表示にできません）。 内部セッションは表示・非表示と並び順を丸ごと差し替えて共有設定へ適用します（このコントロールに無いタブの設定は残します）。
 - **グループごとの共有**: `ColorSelectorTabSettingsStore` が同じグループ（文字列。 大文字小文字を区別する。 同じプロセス内）のコントロールでタブの設定を共有します（グループが null の場合は共有しません）。
 - **項目**: 代表色・色名・テーマの色・カスタム タブの色を、一覧の項目（`ColorSelectorItem`）へ変換します。
 - **表示テキスト**: 入力欄の色名表示は、表示中のタブ（利用者の表示・並び順の設定を当てはめた後のタブ）を左から順に探し、最初に一致した 1 つの色名だけを表示します（`ResolveDisplayName` / `FormatTabDisplayText`。 ツールチップは一致する複数の表示色名を列挙します）。
 - **入力の評価**: 入力された色文字列の正規化と検証状態を `EvaluateInput` が単一所有します（カスタム タブに登録した色名も受け付けます）。
 - **適用の計画**: 一覧・カラーピッカーで色を確定したときの適用内容（`ColorSelectorApplyPlan`）を単一所有します。
-- **タブの操作**: タブの検索・初期タブの解決・表示モード切替の計画を `ColorSelectorPresenter`、設定タブのドラッグ状態を `ColorSelectorTabReorderSession` が単一所有します。
-- **ピッカーのログ状態**: 操作中のログ抑止と閉じたときの変更前後の色を `ColorSelectorPickerLogSession` が扱います。
+- **タブの操作**: タブの検索・初期タブの解決・表示モード切替・設定タブのドラッグ状態は内部実装とPresenterが単一所有します。
+- **ピッカーのログ状態**: 操作中のログ抑止と閉じたときの変更前後の色は内部実装が扱います。
 - **レイアウト計算**: タブの幅の配分・最低幅・格子の寸法・一覧の内容幅の集計・仮想化の表示範囲・設定タブのドラッグ移動先・展開ボタンの判定を行います（文字の実寸は UI が計測関数として渡します）。
 
 UI フレームワークには依存しません（描画 API もテーマ API も持ちません）。
@@ -74,11 +74,9 @@ var tabs = ColorSelectorPresenter.CreateTabs(
 | `ColorSelectorMetrics` | 3 UI で共有する寸法の既定値 |
 | `ColorSelectorTabSpec` / `ColorSelectorItem` / `ColorSelectorCategory` | 一覧のタブと項目のデータ |
 | `ColorSelectorTabSettings` / `ColorSelectorTabSetting` | タブの表示・非表示と並び順の利用者設定（正規化・表示切替・並べ替え・表示するタブの抽出） |
-| `ColorSelectorTabSettingsSession` | コントロール 1 つ分のタブ設定（インスタンス固有の設定・共有設定の購読・変更の適用・一括差し替え） |
-| `ColorSelectorTabReorderSession` / `ColorSelectorTabReorderMove` | 設定タブの行のドラッグ並び替えの状態と移動結果 |
+| `ColorSelectorTabReorderMove` | 設定タブの並べ替え 1 回分の移動結果 |
 | `ColorSelectorTabSettingsStore` | 同じグループのコントロールで共有する設定のストア（取得・設定・弱参照の購読・通知・消去） |
 | `ColorSelectorTabOptions` / `ColorSelectorViewModeChange` | タブを作る設定の束と表示モード切替の計画 |
-| `ColorSelectorPickerLogSession` | ピッカーの操作中のログ抑止と閉じたときの変更前後の色 |
 | `ColorSelectorInputEvaluation` | 入力の評価（正規化した保存値・有効性・検証状態） |
 | `ColorSelectorTabKeys` | タブの識別子（`representative` / `named` / `theme` / `picker` / `custom:<題名>`） |
 | `ColorSelectorCustomTab` / `ColorSelectorCustomColor` | 利用者が追加するタブと色の入力型（カスタム タブの題名は識別子 `custom:<題名>` になるため一意にする） |

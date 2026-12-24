@@ -1,5 +1,6 @@
 using EsUtil.Feature.Thumbnail.Logging;
 using EsUtil.Feature.Thumbnail.Presenter.Drawing;
+using EsUtil.Feature.Thumbnail.Core.Internal;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 

@@ -17,7 +17,7 @@
 ## 1. 概要
 
 - **Windows の OCR 言語を使う**: 日本語・英語などの認識言語は Windows の言語オプションで入ります。 言語が無い環境でも例外にせず「利用できない」として扱います。
-- **エンジンを差し替えられる**: 認識は `EsUtil.Platform.Core.Ocr.IOcrEngine` の実装（Windows の OCR・OneOCR・RapidOCR）が担い、`OcrEngineChain` が**優先順に試します**（利用できない・文字が無い・失敗した場合は次へ進む）。 採用したエンジンの名前は結果（`.ocr.json`）へ残ります。 **利用できないエンジンは理由（不足しているファイル名・配置先）とともに `Warning` で 1 回だけ記録**します（`RefreshAvailability` で測り直すと再び記録します）。 **エンジンの生成は本層が行いません**（`ITextRecognizerFactory` の実装が行います。 実装は `EsUtil.Feature.TextRecognition.Engines` が持つ）。
+- **エンジンを差し替えられる**: 認識は `EsUtil.Platform.Core.Ocr.IOcrEngine` の実装（Windows の OCR・OneOCR・RapidOCR）が担い、エンジン実装が**優先順に試します**（利用できない・文字が無い・失敗した場合は次へ進む）。 採用したエンジンの名前は結果（`.ocr.json`）へ残ります。 **利用できないエンジンは理由（不足しているファイル名・配置先）とともに `Warning` で 1 回だけ記録**します（`RefreshAvailability` で測り直すと再び記録します）。 **エンジンの生成は本層が行いません**（`ITextRecognizerFactory` の実装が行います。 実装は `EsUtil.Feature.TextRecognition.Engines` が持つ）。
 - **小さい文字のために拡大してから認識する**: 長辺の上限に収まるなら 1.5 倍へ拡大します（PowerToys の Text Extractor と同じ方針。 画面上の小さいフォントの認識率が上がります）。 収まらなければ等倍、それでも収まらなければ縮小します。 最小の辺が 64 ピクセル未満の画像は余白で埋めます。 **拡大したときはエンジンの好みに応じて輪郭を強調**します（`IOcrEngine.PreferredSharpenAmount`。 Windows の OCR は既定で輪郭を強調します）。
 - **言語ごとに行の文字列を選ぶ**: 日本語・中国語は単語を Unicode の文字種で詰めて連結し（「文 字 認 識」にしない）、それ以外は**エンジンが返した行の文字列をそのまま使います**（英語・コードの空白が正しく保たれる）。
 - **位置は元画像ピクセル**: 拡大・縮小・余白を戻して元画像の座標で返します。
@@ -86,7 +86,7 @@ if (core.TryLoadForImage(imagePath, out var loaded))
 
 ## 3. 含まれるもの
 
-`TextRecognitionCore`（認識・保存・読み込み・書式の窓口）・`TextRecognitionPresenter`（結果・選択・表示矩形・文字の実寸を持ち、描画計画を解決する提示層の窓口）・`TextRecognitionDocument` / `TextRecognitionDocumentLine`（結果と行）・`TextRecognitionJson`（JSON の書式とパス）・`TextRecognitionOptions`（調整値）・`TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance`（重ね表示の計画・行ごとの文字と大きさ・外観）・`TextRecognitionSelectionMode`（ドラッグの選択方式）・`ITextRecognitionTextMeasurer` / `TextRecognitionTextMetrics`（UI が実装する文字の実寸と文字の境界の位置）・`ITextRecognizerFactory`（エンジンを選ぶ手段の契約）・`OcrEngineChain` / `OcrEngineAttempt` / `OcrEngineAttemptOutcome`（複数のエンジンを優先順に試した結果）。
+`TextRecognitionCore`（認識・保存・読み込み・書式の窓口）・`TextRecognitionPresenter`（結果・選択・表示矩形・文字の実寸を持ち、描画計画を解決する提示層の窓口）・`TextRecognitionDocument` / `TextRecognitionDocumentLine`（結果と行）・`TextRecognitionOptions`（調整値）・`TextRecognitionDrawPlan` / `TextRecognitionDrawLine` / `TextRecognitionAppearance`（重ね表示の計画・行ごとの文字と大きさ・外観）・`TextRecognitionSelectionMode`（ドラッグの選択方式）・`ITextRecognitionTextMeasurer` / `TextRecognitionTextMetrics`（UI が実装する文字の実寸と文字の境界の位置）・`ITextRecognizerFactory`（エンジンを選ぶ手段の契約）・`OcrEngineAttemptOutcome`（試行結果の契約）。
 
 計画は**文字の位置と、その位置へ描く文字列・文字の大きさ・描き始めの位置**を持ちます（UI は矩形を塗って文字を描くだけで、Snipping Tool のように画像の上の同じ位置へ結果が重なります）。 **描画項目は行の下地 → 選択 → 枠線 → 文字の順**を `ResolveDrawItems()` が単一所有し、4 つの UI で重なり方を揃えます。 **文字の実寸は UI が測ります**（`ITextRecognitionTextMeasurer`。 字幅は UI のフォントで決まるため、測った位置と描いた位置を一致させる必要があります）。
 

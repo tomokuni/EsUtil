@@ -1,7 +1,7 @@
 using Xunit;
 
 using EsUtil.Feature.ColumnPacking.Core.Internal;
-using static EsUtil.Feature.ColumnPacking.ColumnPacker;
+using static EsUtil.Feature.ColumnPacking.Core.Internal.ColumnPacker;
 
 namespace EsUtil.Feature.ColumnPacking.Tests.Core.Internal;
 
@@ -19,14 +19,14 @@ public class DPLayoutStrategyTests
         const double widthLimit = 150.0;
 
         // Act
-        layout.CurrentMethod = Method.DynamicProgramming;
+        layout.CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming;
         var (_, dpMinHeight) = layout.Solve(widthLimit);
 
         // Assert
         // DP は最適解を保証
         var greedyLayout = new ColumnPacker(items, (0.0, 0.0), columnLimit: 3)
         {
-            CurrentMethod = Method.Greedy
+            CurrentMethod = ColumnPackingAlgorithm.Greedy
         };
         var (_, greedyMinHeight) = greedyLayout.Solve(widthLimit);
         Assert.True(dpMinHeight <= greedyMinHeight);
@@ -42,11 +42,11 @@ public class DPLayoutStrategyTests
         const double widthLimit = 200.0;
 
         // Act
-        layout.CurrentMethod = Method.DynamicProgramming;
+        layout.CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming;
         var (_, dpMinHeight) = layout.Solve(widthLimit);
-        layout.CurrentMethod = Method.Greedy;
+        layout.CurrentMethod = ColumnPackingAlgorithm.Greedy;
         var (_, greedyMinHeight) = layout.Solve(widthLimit);
-        layout.CurrentMethod = Method.BinarySearch;
+        layout.CurrentMethod = ColumnPackingAlgorithm.BinarySearch;
         var (_, bsearchMinHeight) = layout.Solve(widthLimit);
 
         // Assert
@@ -65,7 +65,7 @@ public class DPLayoutStrategyTests
         const double widthLimit = 100.0;
 
         // Act
-        layout.CurrentMethod = Method.DynamicProgramming;
+        layout.CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming;
         var (usedWidth, minHeight) = layout.Solve(widthLimit);
         var columnSegments = layout.GetLastColumnSegments();
 
@@ -85,7 +85,7 @@ public class DPLayoutStrategyTests
         const double widthLimit = 100.0;
 
         // Act
-        layout.CurrentMethod = Method.DynamicProgramming;
+        layout.CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming;
         var (usedWidth, minHeight) = layout.Solve(widthLimit);
         var columnSegments = layout.GetLastColumnSegments();
 
@@ -106,7 +106,7 @@ public class DPLayoutStrategyTests
         const double widthLimit = 150.0;
 
         // Act
-        layout.CurrentMethod = Method.DynamicProgramming;
+        layout.CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming;
         var (usedWidth, minHeight) = layout.Solve(widthLimit);
         var columnSegments = layout.GetLastColumnSegments();
 

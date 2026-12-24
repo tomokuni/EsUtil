@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Feature.StyledText;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Feature.Annotation.Core.Internal;
 
 namespace EsUtil.Feature.Annotation.Core.Tests;
 

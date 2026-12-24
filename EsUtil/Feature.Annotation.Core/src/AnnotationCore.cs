@@ -4,6 +4,7 @@ using EsUtil.Platform.Core.Geometry;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using EsUtil.Feature.StyledText;
+using EsUtil.Feature.Annotation.Core.Internal;
 
 namespace EsUtil.Feature.Annotation;
 
@@ -20,6 +21,43 @@ namespace EsUtil.Feature.Annotation;
 /// </remarks>
 public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
 {
+    /// <summary>注釈ファイルのパスを求める。</summary>
+    /// <param name="imagePath">元画像のパス。</param>
+    /// <returns>注釈ファイルのパス。</returns>
+    public static string GetDocumentPath(string imagePath)
+        => AnnotationJson.GetDocumentPath(imagePath);
+
+    /// <summary>合成画像のパスを求める。</summary>
+    /// <param name="imagePath">元画像のパス。</param>
+    /// <returns>合成画像のパス。</returns>
+    public static string GetComposedPath(string imagePath)
+        => AnnotationJson.GetComposedPath(imagePath);
+
+    /// <summary>指定したパスが注釈の付随ファイルか判定する。</summary>
+    /// <param name="path">判定するパス。</param>
+    /// <returns>付随ファイルの場合は true。</returns>
+    public static bool IsCompanionFile(string path)
+        => AnnotationJson.IsCompanionFile(path);
+
+    /// <summary>注釈ファイルから元画像のパスを求める。</summary>
+    /// <param name="documentPath">注釈ファイルのパス。</param>
+    /// <param name="document">読み込んだ文書。</param>
+    /// <returns>元画像のパス。見つからない場合は null。</returns>
+    public static string? ResolveImagePath(string documentPath, AnnotationDocument document)
+        => AnnotationJson.ResolveImagePath(documentPath, document);
+
+    /// <summary>注釈文書をJSON文字列へ変換する。</summary>
+    /// <param name="document">対象の文書。</param>
+    /// <returns>JSON文字列。</returns>
+    public static string SerializeDocument(AnnotationDocument document)
+        => AnnotationJson.Serialize(document);
+
+    /// <summary>JSON文字列から注釈文書を読み込む。</summary>
+    /// <param name="json">JSON文字列。</param>
+    /// <returns>読み込んだ文書。</returns>
+    public static AnnotationDocument DeserializeDocument(string json)
+        => AnnotationJson.Deserialize(json);
+
     /// <summary>ログの出力先（未設定は <see cref="NullLogger"/>）。</summary>
     private ILogger _log = NullLogger.Instance;
 

@@ -98,7 +98,7 @@
 | Alt+Shift+5（編集中） | 選択範囲の取り消し線を切り替える |
 | 方向キー（`Shift` 併用） | nudge（1 px / 10 px） |
 
-**注意**: 保存（注釈 JSON・合成画像）は行いません。 ホストが `AnnotationJson` と `RenderComposedImage()` で書き出します。
+**注意**: 保存（注釈 JSON・合成画像）は行いません。 ホストが `AnnotationCore` のパスとJSONメソッドと `RenderComposedImage()` で書き出します。
 
 ## 3. `AnnotationEditorControls`（クラス）（内部）
 

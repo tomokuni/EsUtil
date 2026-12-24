@@ -11,9 +11,6 @@
   - [2.3 `AreaSelectorLabelOptions`](#23-areaselectorlabeloptions)
   - [2.4 `AreaSelectorMode`](#24-areaselectormode)
   - [2.5 `AreaSelectorChildValues`](#25-areaselectorchildvalues)
-  - [2.6 `AreaSelectorLabelRenderer`](#26-areaselectorlabelrenderer)
-  - [2.7 `MarqueeHostLabelRenderer`](#27-marqueehostlabelrenderer)
-  - [2.8 内部の型（内部）](#28-内部の型内部)
 - [3. 使用例](#3-使用例)
 - [4. 制限事項](#4-制限事項)
 
@@ -86,33 +83,6 @@
 | `double LoupeOffset` | ルーペのオフセット（DIP）です。 |
 | `bool IsHitTestVisible` | 選択矩形コントロールが入力を受け取るかどうかです。 |
 | `static AreaSelectorChildValues Resolve(AreaSelectorOptions options, AreaSelectorMode mode, MarqueeAppearance marqueeAppearance)` | 設定とモードから値を解決します。 |
-
-### 2.6 `AreaSelectorLabelRenderer`
-
-付加情報ラベルの配置指示を解決する静的クラスです。 文言の生成はホストが行い、表示可否と縦積みの位置は本クラスが単一所有します。
-
-| メンバー | 内容 |
-| --- | --- |
-| `static IReadOnlyList<MarqueeLabelPlacement> Resolve(in MarqueeDrawPlan plan, AreaSelectorLabelOptions labels, MarqueeAppearance appearance, string? operationText, string? infoText, Func<string, double, EsSize> measureText)` | 操作ラベル → 情報ラベルの順に配置指示を返します。 文言が null または空の行は返しません。 |
-
-### 2.7 `MarqueeHostLabelRenderer`
-
-付加情報ラベル 1 行（背景 + 文字）の体裁を解決する静的クラスです。
-
-| メンバー | 内容 |
-| --- | --- |
-| `static MarqueeLabelPlacement Resolve(EsPoint anchor, string text, double fontSize, DrawingColor textColor, DrawingColor backgroundColor, double padding, Func<string, double, EsSize> measureText)` | 基準点を背景の左上に置き、背景 = 文字の実寸 + 内側余白 × 2 として配置指示を返します。 |
-
-### 2.8 内部の型（内部）
-
-| 型 | 内容 |
-| --- | --- |
-| `AreaSelectorState`（内部） | モードと設定から導出する状態（選択矩形・ルーペ・破線・カーソル座標ラベルの可否）を単一所有します。 |
-| `AreaSelectorUsability`（内部） | 選択矩形として成立する寸法（幅・高さがともに正）を判定します。 |
-| `AreaSelectorOutlineRasterizer`（内部） | 選択矩形の 4 辺の破線を列挙し、可視域へ絞ります。 |
-| `AreaSelectorOutlineDashWalk`（内部） | 1 辺を破線の区間へ分割します（区間の端のクランプと画素座標の丸め）。 |
-| `EsUtil.Platform.Core.Native.NeverHideCursorService`（公開） | カーソルを動かさず隠さないカーソル サービスです。 |
-| `AreaSelectorLogMessage`（内部） | モード変更のログ定義（接頭辞 `[AreaSelector]`）です。 |
 
 ## 3. 使用例
 

@@ -84,7 +84,7 @@ public sealed class ColumnPackingLogMessageTests
         logger.LogControlCreated(3, rowSpace + 0.2, 8.0, "Greedy");
 
         Assert.Equal(
-            "[ColumnPacking] コントロールを作成しました: ColumnLimit=3, RowSpace=0.3, ColumnSpace=8, Method=Greedy",
+            "[ColumnPacking] コントロールを作成しました: ColumnLimit=3, RowSpace=0.3, ColumnSpace=8, Algorithm=Greedy",
             Assert.Single(logger.Messages));
     }
 

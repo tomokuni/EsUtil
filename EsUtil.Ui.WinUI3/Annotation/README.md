@@ -103,11 +103,11 @@ layer.AddFrame(new EsRect(60, 60, 340, 220));
 layer.AddBubble(new EsRect(900, 120, 380, 170), "ここが重要です。");
 
 // 保存（注釈 JSON と合成画像の書き出し）はホストが行う
-var path = AnnotationJson.GetDocumentPath(imagePath);
-File.WriteAllText(path, AnnotationJson.Serialize(layer.Document), new UTF8Encoding(false));
+var path = AnnotationCore.GetDocumentPath(imagePath);
+File.WriteAllText(path, AnnotationCore.SerializeDocument(layer.Document), new UTF8Encoding(false));
 
 using var composed = layer.RenderComposedImage();
-composed.Save(AnnotationJson.GetComposedPath(imagePath)); // PNG
+composed.Save(AnnotationCore.GetComposedPath(imagePath)); // PNG
 ```
 
 ---
