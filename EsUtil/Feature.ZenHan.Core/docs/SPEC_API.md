@@ -206,9 +206,15 @@ CSV から生成した定義です（`Generated.cs`。 T4 で生成）。
 | --- | --- |
 | `ZenHanReplacementRule(string Search, string Replace, bool IsRegex = false)` | 置換元・置換先・正規表現かどうかを渡して生成します。 |
 | `Search` / `Replace` / `IsRegex` | 置換元の文字列・置換先の文字列・正規表現として扱うかどうかです。 |
+| `DefaultRegexMatchTimeout` | 正規表現に許す既定の一致判定時間（1 秒）です。 |
+| `TryValidate(out string? errorMessage)` | ルールの空要素と正規表現を既定タイムアウトで検証します。 |
+| `TryValidate(string? search, bool isRegex, out Exception? error)` | 正規表現パターンだけを既定タイムアウトで検証します（UI 固有の文言を持たない）。 |
+| `TryValidate(string? search, string? replace, bool isRegex, out string? errorMessage)` | 置換ルール全体を既定タイムアウトで検証します。 |
+| `ValidateRegexMatchTimeout(TimeSpan matchTimeout)` | タイムアウトが正の値であることを検証します。 |
 
 - `Search` が空または null のルールは変換時に無視されます。
 - `IsRegex` が true のルールのうち、パターンが不正なルールは無視して後続のルールを適用します。
+- 正規表現パターンの検証は `ZenHanReplacementRule.TryValidate` が所有します。既定タイムアウトは `DefaultRegexMatchTimeout` が所有します。
 
 ## 3. 契約（利用者が守る・受け取る値）
 

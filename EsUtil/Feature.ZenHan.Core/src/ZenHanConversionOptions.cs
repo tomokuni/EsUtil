@@ -214,5 +214,5 @@ public sealed record ZenHanConversionOptions
 
     /// <summary>ユーザー定義の正規表現に許す一致判定の時間を取得します。</summary>
     /// <value>正規表現のタイムアウト。 既定は 1 秒です。</value>
-    public TimeSpan RegexMatchTimeout { get; init; } = TimeSpan.FromSeconds(1);
+    public TimeSpan RegexMatchTimeout { get; init; } = ZenHanReplacementRule.DefaultRegexMatchTimeout;
 }

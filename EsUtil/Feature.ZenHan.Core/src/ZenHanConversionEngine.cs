@@ -35,13 +35,7 @@ public sealed partial class ZenHanConversionEngine
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(options.ReplacementRules);
 
-        if (options.RegexMatchTimeout <= TimeSpan.Zero)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(options),
-                options.RegexMatchTimeout,
-                "正規表現のタイムアウトは正の値である必要があります。");
-        }
+        ZenHanReplacementRule.ValidateRegexMatchTimeout(options.RegexMatchTimeout);
 
         _options = options;
         _replacementRules = [.. options.ReplacementRules];
@@ -116,15 +110,18 @@ public sealed partial class ZenHanConversionEngine
                 return cached;
             }
 
-            Regex? regex = null;
-            try
+            if (!ZenHanReplacementRule.TryValidate(pattern, true, _options.RegexMatchTimeout, out _))
             {
-                regex = new Regex(pattern, RegexOptions.None, _options.RegexMatchTimeout);
+                if (_regexCache.Count >= MaxCachedRegexes)
+                {
+                    _regexCache.Clear();
+                }
+
+                _regexCache[pattern] = null;
+                return null;
             }
-            catch (ArgumentException)
-            {
-                // 利用者が書いた正規表現が不正な場合は、そのルールを適用しないまま処理を続ける。
-            }
+
+            var regex = new Regex(pattern, RegexOptions.None, _options.RegexMatchTimeout);
 
             if (_regexCache.Count >= MaxCachedRegexes)
             {
