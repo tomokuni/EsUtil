@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 
+using EsUtil.Ui.AvaloniaUI.ColumnPacking.Internal;
+
 namespace EsUtil.Ui.AvaloniaUI.ColumnPacking;
 
 /// <summary><b>ItemsSource と直接子要素の両方を管理するパネルベースクラス</b></summary>
@@ -60,7 +62,7 @@ public abstract class DualSourceItemsPanel : Panel
     private IReadOnlyList<object?>? _items;
 
     /// <summary>ItemsSource と直接の子を管理する（派生クラスから使う）。</summary>
-    protected DualSourceItemsManager ItemsManager { get; } = new();
+    private readonly DualSourceItemsManager _itemsManager = new();
 
     /// <summary><b>ItemsManager が初期化済みかどうかを取得します</b></summary>
     /// <value>直接の子を保存済みの場合は true。</value>
@@ -68,7 +70,7 @@ public abstract class DualSourceItemsPanel : Panel
     /// ItemsSource が最初に設定され、直接子要素が保存されたかどうかを判定します。<br/>
     /// true の場合、ItemsSource と直接子要素の管理が開始されています。<br/>
     /// </remarks>
-    public bool IsManagerInitialized => ItemsManager.HasDirectChildItemsStored;
+    public bool IsManagerInitialized => _itemsManager.HasDirectChildItemsStored;
 
     /// <summary><b>ItemsSource と ItemTemplate が両方設定されているかどうかを取得します</b></summary>
     /// <value>両方が設定されている場合は true。</value>
@@ -84,7 +86,7 @@ public abstract class DualSourceItemsPanel : Panel
     /// ItemsSource と直接子要素の分離管理状況を確認するために使用します。<br/>
     /// 0 より大きい値の場合、XAML で直接定義された子要素が存在します。<br/>
     /// </remarks>
-    public int DirectChildItemsCount => ItemsManager.DirectChildItems.Count;
+    public int DirectChildItemsCount => _itemsManager.DirectChildItems.Count;
 
     /// <summary><b>ItemsSource プロパティ</b></summary>
     /// <value>アイテムのソースとなるオブジェクト。 null の場合は要素を作らない。</value>
@@ -151,13 +153,13 @@ public abstract class DualSourceItemsPanel : Panel
         if (_items is { } items)
         {
             // 依存関係プロパティを経由せず、保持しているリストから要素を作る
-            ItemsManager.SaveDirectChildItems(Children);
-            ItemsManager.RebuildChildren(Children, DualSourceItemsManager.GenerateElements(items, ItemTemplate));
+            _itemsManager.SaveDirectChildItems(Children);
+            _itemsManager.RebuildChildren(Children, DualSourceItemsManager.GenerateElements(items, ItemTemplate));
             return;
         }
 
         // ItemsSource から要素を生成し、直接子要素を結合して子要素を再構築する
-        ItemsManager.RebuildChildren(Children, ItemsSource, ItemTemplate);
+        _itemsManager.RebuildChildren(Children, ItemsSource, ItemTemplate);
     }
 
     /// <summary><b>依存関係プロパティが変更されたときに呼び出されます</b></summary>
@@ -211,7 +213,7 @@ public abstract class DualSourceItemsPanel : Panel
             // （以降、ItemsSource から作る要素と直接の子を並べて管理する）
             if (change.OldValue is null && change.NewValue is not null)
             {
-                ItemsManager.SaveDirectChildItems(Children);
+                _itemsManager.SaveDirectChildItems(Children);
             }
 
             OnDependencyPropertyChangedInternal(change);
@@ -231,7 +233,7 @@ public abstract class DualSourceItemsPanel : Panel
         if (change.Property == IsItemsSourceFirstProperty)
         {
             // マネージャーの並び順を新しい値へ更新してから作り直す
-            ItemsManager.IsItemsSourceFirst = change.GetNewValue<bool>();
+            _itemsManager.IsItemsSourceFirst = change.GetNewValue<bool>();
             OnDependencyPropertyChangedInternal(change);
             OnIsItemsSourceFirstChangedInternal();
             InvalidateMeasure();

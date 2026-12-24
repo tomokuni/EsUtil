@@ -7,7 +7,7 @@
 - [1. `StyledTextControl`（クラス）](#1-styledtextcontrolクラス)
 - [2. 編集の API](#2-編集の-api)
 - [3. 制限事項](#3-制限事項)
-- [4. 書式バー（`StyledTextFormatBar`）](#4-書式バーstyledtextformatbar)
+- [4. 書式バーの差し替え契約](#4-書式バーの差し替え契約)
 - [5. 前提条件（座標系・単位）](#5-前提条件座標系単位)
 - [6. 使用例](#6-使用例)
 
@@ -29,6 +29,7 @@
 | `FormatBar` | コントロールが単一所有する書式バー（初回の取得で作る）。 ホストは `View` を置くだけでよい |
 | `FormatBarHosting` | バーをどこへ出すか（`Custom` = ホストが置く（既定） / `Popup` = 選択範囲の近くへコントロールが出す） |
 | `FormatBarFactory` / `FormatBarOptions` | バーの生成（`IStyledTextFormatBarFactory`）と構成（フォント・色・表記）。 差し替えると作り直す |
+| `CreateDefaultFormatBarFactory()` | 組み込みのバーを返すファクトリーを作る（別プロジェクトの編集パネルから既定値へ戻すときに使う） |
 | `IsFormatBarOpen` | ポップアップで表示中か（`Custom` のときは常に `false`） |
 | `PreeditText` | IME の変換中の文字列（本文へは入れず、キャレットの位置へ描く） |
 | `RichTextChanged` / `SelectionChanged` / `EditingChanged` | 本文・選択範囲・編集の開始と終了の通知 |
@@ -67,7 +68,7 @@
 - **キャレットと選択範囲の色・太さは変更できません**（`EsUtil.Feature.StyledText.Core` の `TextEditorAppearance` が単一所有する。 4 つの UI 版で同じ見た目にするため）。
 - **書式は run 単位**です（文字単位の任意の属性は持たない）。
 
-## 4. 書式バー（`StyledTextFormatBar`）
+## 4. 書式バーの差し替え契約
 
 本文を編集中、**1 文字以上を選んだとき**に出す**文字単位の書式**のバーです。 **バーは本文コントロールが所有します**（生成・項目の反映・キーとフォーカスの転送・内容の更新は `StyledTextControl` が行う）。 ホストは出し方を 2 つから選べます。 `FormatBarHosting` が `Custom`（既定）なら `FormatBar.View` を自分のレイアウトへ置き、`ShouldShowFormatBar` で出し入れします（`RefreshState` はコントロールが行う）。 `Popup` ならコントロールが選択範囲の近くへ出し入れします。 位置は `EsUtil.Feature.StyledText.Presenter.Formatting.FloatingPanelPlacement`、枠・余白・高さは `FloatingPanelAppearance.FormatBar` が単一所有します（上・下・右・左の順に探し、置ける領域へ収める）。 パネルは**枠と余白を持ち、バーのどこを掴んでも動かせます**（ボタンや入力欄の上からでも動きます。 **動かしたときはボタンの操作になりません**）。 動かした位置は閉じるまで選択より優先し、位置は置ける領域へ収めます。 表示の条件は `TextFormatBarVisibility` が単一所有し、`StyledTextControl.ShouldShowFormatBar` が公開します。 **出さない項目は詰めて並べ、すべて非表示のときはバー自体を出しません**（`FormatBarItems`）。
 
@@ -81,7 +82,7 @@
 | `StyledTextFormatBarContext` | `StyledTextControl` をバーの相手にする既定の接続（ホストはバーを作るときにこれを渡すだけでよい） |
 | `StyledTextFormatBarOptions` | フォントの一覧・色の入力を作る処理（`ColorInputFactory`）・色の表記・出す項目（`Items`。 非表示の項目は詰めて並べる） |
 
-**差し替えの入口**: ホストは `IStyledTextFormatBarFactory` を実装し、`IStyledTextFormatBar`（`View` / `RefreshState` / `TextFormat` / キーとフォーカスの設定）を返します。 既定は `StyledTextFormatBarFactory`（組み込みのバー）です。 差し替えはバーを出す前に行います（表示中の入れ替えは位置と操作の対象が食い違うため）。
+**差し替えの入口**: ホストは `IStyledTextFormatBarFactory` を実装し、`IStyledTextFormatBar`（`View` / `RefreshState` / `TextFormat` / キーとフォーカスの設定）を返します。 既定は `StyledTextControl.CreateDefaultFormatBarFactory()` が作る組み込みのバーです。 差し替えはバーを出す前に行います（表示中の入れ替えは位置と操作の対象が食い違うため）。
 
 ## 5. 前提条件（座標系・単位）
 

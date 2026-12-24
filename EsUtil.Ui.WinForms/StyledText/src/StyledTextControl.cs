@@ -5,6 +5,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Native.Win;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using EsUtil.Ui.WinForms.StyledText.Internal;
 
 namespace EsUtil.Ui.WinForms.StyledText;
 
@@ -20,6 +21,11 @@ namespace EsUtil.Ui.WinForms.StyledText;
 /// </remarks>
 public sealed class StyledTextControl : Control
 {
+    /// <summary>組み込みの書式バーを作るファクトリーを作る。</summary>
+    /// <returns>組み込みのバーを返すファクトリー。</returns>
+    public static IStyledTextFormatBarFactory CreateDefaultFormatBarFactory()
+        => new StyledTextFormatBarFactory();
+
     /// <summary>選択した文字と貼り付ける文字列を読み書きする Windows のクリップボード。</summary>
     private static readonly WinClipboard s_clipboard = new();
 
@@ -267,7 +273,7 @@ public sealed class StyledTextControl : Control
     }
 
     /// <summary>書式バーを作る処理を取得または設定する（独自の GUI へ差し替える入口）。</summary>
-    /// <value>既定は組み込みの書式バー（<see cref="StyledTextFormatBarFactory"/>）。</value>
+    /// <value>既定は組み込みの書式バー。</value>
     /// <remarks>差し替えるとバーを作り直す（表示中なら新しいバーへ差し替わる）。</remarks>
     /// <exception cref="ArgumentNullException"><see langword="null"/> を設定した場合。</exception>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
@@ -327,7 +333,7 @@ public sealed class StyledTextControl : Control
     private TextFormatBarHosting _formatBarHosting = TextFormatBarHosting.Custom;
 
     /// <summary>書式バーを作る処理（保持する値）。</summary>
-    private IStyledTextFormatBarFactory _formatBarFactory = new StyledTextFormatBarFactory();
+    private IStyledTextFormatBarFactory _formatBarFactory = CreateDefaultFormatBarFactory();
 
     /// <summary>書式バーの構成（保持する値）。</summary>
     private StyledTextFormatBarOptions _formatBarOptions = new();

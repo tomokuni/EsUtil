@@ -1,8 +1,7 @@
-
-namespace EsUtil.Ui.WinForms.StyledText;
+namespace EsUtil.Ui.WinUI3.StyledText.Internal;
 
 /// <summary>組み込みの書式バーを作る処理。</summary>
-public sealed class StyledTextFormatBarFactory : IStyledTextFormatBarFactory
+internal sealed class StyledTextFormatBarFactory : IStyledTextFormatBarFactory
 {
     /// <inheritdoc/>
     public IStyledTextFormatBar Create(ITextFormatBarContext context, StyledTextFormatBarOptions options)

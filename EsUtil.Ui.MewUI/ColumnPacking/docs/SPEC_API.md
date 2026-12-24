@@ -8,7 +8,6 @@
 - [2. 公開 API](#2-公開-api)
   - [2.1 `ColumnPackingPanel`](#21-columnpackingpanel)
   - [2.2 `DualSourceItemsPanel`（基底）](#22-dualsourceitemspanel基底)
-  - [2.3 `DualSourceItemsManager`](#23-dualsourceitemsmanager)
 - [3. 契約（利用者が守る・受け取る値）](#3-契約利用者が守る受け取る値)
 - [4. 使用例](#4-使用例)
 - [5. 制限事項](#5-制限事項)
@@ -58,28 +57,11 @@
 | `bool IsManagerInitialized { get; }` | 直接の子の保存が済んでいるか。 |
 | `bool IsItemsSourceConnected { get; }` | `ItemsSource` と `ItemTemplate` の両方が設定されているか。 |
 | `int DirectChildItemsCount { get; }` | 保存している直接の子の数。 |
-| `protected DualSourceItemsManager ItemsManager { get; }` | 子の管理（派生クラス向け）。 |
 | `protected void RebuildItems()` | 子を作り直します。 |
 | `protected virtual void OnItemsSourceChangedInternal()` | `ItemsSource` の変更時に呼ばれます（派生クラスで上書きできます）。 |
 | `protected virtual void OnItemTemplateChangedInternal()` | `ItemTemplate` の変更時に呼ばれます。 |
 | `protected virtual void OnIsItemsSourceFirstChangedInternal()` | `IsItemsSourceFirst` の変更時に呼ばれます。 |
 | `protected virtual void OnPropertyChangedInternal(MewProperty changedProperty, object? oldValue, object? newValue)` | プロパティの変更時に呼ばれます（MewUI の変更通知は変更引数の型を持たないため、プロパティと前後の値で渡します）。 |
-
-### 2.3 `DualSourceItemsManager`
-
-`ItemsSource` の要素と直接の子を管理します（パネルの内部で使いますが、派生クラスからも使えます）。
-
-| メンバー | 内容 |
-| --- | --- |
-| `bool IsItemsSourceFirst { get; set; }` | `ItemsSource` を先に置くかどうか。 |
-| `bool HasDirectChildItemsStored { get; }` | 直接の子を保存済みか。 |
-| `IReadOnlyList<Element> DirectChildItems { get; }` | 保存している直接の子。 |
-| `void SaveDirectChildItems(IReadOnlyList<Element> currentChildren)` | 現在の子を「直接の子」として保存します。 |
-| `IReadOnlyList<FrameworkElement> GenerateItemsSourceElements(object? itemsSource, IDataTemplate? itemTemplate)` | `ItemsSource` から要素を作ります（どちらかが null なら空）。 束縛の管理はマネージャーが行うため、インスタンス メソッドです。 |
-| `IReadOnlyList<FrameworkElement> GenerateElements(IEnumerable<object?>? items, IDataTemplate? itemTemplate)` | 項目の並びから要素を作ります（`SetItems` の経路。 プロパティを介さない）。 |
-| `void RebuildChildren(Panel targetPanel, IReadOnlyList<FrameworkElement> itemsSourceElements)` | 保存した直接の子と `ItemsSource` の要素を並べ直します。 |
-| `void RebuildChildren(Panel targetPanel, object? itemsSource, IDataTemplate? itemTemplate)` | 上記の簡易形（要素をその場で作ります）。 |
-| `void Reset()` | 保存した状態を破棄します。 |
 
 ## 3. 契約（利用者が守る・受け取る値）
 

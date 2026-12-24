@@ -1,6 +1,8 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
+using EsUtil.Ui.WinUI3.ColumnPacking.Internal;
+
 namespace EsUtil.Ui.WinUI3.ColumnPacking;
 
 /// <summary><b>ItemsSource と直接子要素の両方を管理するパネルベースクラス</b></summary>
@@ -38,7 +40,7 @@ namespace EsUtil.Ui.WinUI3.ColumnPacking;
 public abstract class DualSourceItemsPanel : Panel
 {
     /// <summary>ItemsSource と直接の子を管理する（派生クラスから使う）。</summary>
-    protected DualSourceItemsManager ItemsManager { get; } = new();
+    private readonly DualSourceItemsManager _itemsManager = new();
 
     /// <summary><see cref="SetItems"/> で渡された項目（null は未設定）。</summary>
     /// <remarks>
@@ -77,7 +79,7 @@ public abstract class DualSourceItemsPanel : Panel
     /// ItemsSource が最初に設定され、直接子要素が保存されたかどうかを判定します。<br/>
     /// true の場合、ItemsSource と直接子要素の管理が開始されています。<br/>
     /// </remarks>
-    public bool IsManagerInitialized => ItemsManager.HasDirectChildItemsStored;
+    public bool IsManagerInitialized => _itemsManager.HasDirectChildItemsStored;
 
     /// <summary><b>ItemsSource と ItemTemplate が両方設定されているかどうかを取得します</b></summary>
     /// <remarks>
@@ -91,7 +93,7 @@ public abstract class DualSourceItemsPanel : Panel
     /// ItemsSource と直接子要素の分離管理状況を確認するために使用します。<br/>
     /// 0 より大きい値の場合、XAML で直接定義された子要素が存在します。<br/>
     /// </remarks>
-    public int DirectChildItemsCount => ItemsManager.DirectChildItems.Count;
+    public int DirectChildItemsCount => _itemsManager.DirectChildItems.Count;
 
 
     /// <summary><b>ItemsSource 依存関係プロパティ</b></summary>
@@ -164,7 +166,7 @@ public abstract class DualSourceItemsPanel : Panel
         // これにより、ItemsSource と直接子要素の両方を管理できるようになる
         if (e.OldValue == null && e.NewValue != null)
         {
-            panel.ItemsManager.SaveDirectChildItems(panel.Children);
+            panel._itemsManager.SaveDirectChildItems(panel.Children);
         }
 
         // 派生クラスがプロパティ変更を処理するための拡張ポイントを呼び出す
@@ -194,7 +196,7 @@ public abstract class DualSourceItemsPanel : Panel
         var panel = (DualSourceItemsPanel)d;
 
         // ItemsManager の IsItemsSourceFirst プロパティを新しい値に更新する
-        panel.ItemsManager.IsItemsSourceFirst = (bool)e.NewValue;
+        panel._itemsManager.IsItemsSourceFirst = (bool)e.NewValue;
 
         // 派生クラスがプロパティ変更を処理するための拡張ポイントを呼び出す
         panel.OnDependencyPropertyChangedInternal(e);
@@ -250,20 +252,20 @@ public abstract class DualSourceItemsPanel : Panel
         if (_items is { } items)
         {
             // 依存関係プロパティを経由せず、managed のリストから要素を作る（Native AOT でも安全）
-            ItemsManager.SaveDirectChildItems(Children);
-            ItemsManager.RebuildChildren(Children, DualSourceItemsManager.GenerateElements(items, ItemTemplate));
+            _itemsManager.SaveDirectChildItems(Children);
+            _itemsManager.RebuildChildren(Children, DualSourceItemsManager.GenerateElements(items, ItemTemplate));
             return;
         }
 
         // ItemsSource から要素を生成し、直接子要素を結合して子要素を再構築
-        ItemsManager.RebuildChildren(Children, ItemsSource, ItemTemplate);
+        _itemsManager.RebuildChildren(Children, ItemsSource, ItemTemplate);
     }
 
     /// <summary><b>パネルが UIツリーに追加されたときに呼び出されます</b></summary>
     private void OnPanelLoaded()
     {
         // 直接子要素が保存済みの場合、初回レイアウト計算をトリガー
-        if (ItemsManager.HasDirectChildItemsStored)
+        if (_itemsManager.HasDirectChildItemsStored)
         {
             RebuildItems();
         }

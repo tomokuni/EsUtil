@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using DrawingColor = System.Drawing.Color;
 
-namespace EsUtil.Ui.WinUI3.StyledText;
+namespace EsUtil.Ui.WinUI3.StyledText.Internal;
 
 /// <summary>本文の書式（文字単位）を操作するバー（WinUI 3 版）。</summary>
 /// <remarks>
@@ -15,7 +15,7 @@ namespace EsUtil.Ui.WinUI3.StyledText;
 /// （既存の文字は変えない。 判定はレイヤーが単一所有する）。<br/>
 /// <b>色は色選択コントロールを使う</b>: 代表色と Picker から選ぶ（自前の色入力を作らない）。
 /// </remarks>
-public sealed partial class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
+internal sealed partial class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
 {
     /// <summary>適用先のレイヤー。</summary>
     private readonly ITextFormatBarContext _context;

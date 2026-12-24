@@ -8,6 +8,7 @@ using Avalonia.Media;
 using EsUtil.Ui.AvaloniaUI.SampleKit;
 using Microsoft.Extensions.Logging;
 
+
 namespace EsUtil.Ui.AvaloniaUI.ColumnPacking.Sample.Views;
 
 /// <summary>サンプルのメイン ウィンドウ（<see cref="ColumnPackingPanel"/> の使い方を示す）。</summary>

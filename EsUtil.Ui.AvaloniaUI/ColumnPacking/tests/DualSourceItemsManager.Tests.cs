@@ -1,4 +1,5 @@
 using Xunit;
+using EsUtil.Ui.AvaloniaUI.ColumnPacking.Internal;
 
 namespace EsUtil.Ui.AvaloniaUI.ColumnPacking.Tests;
 

@@ -5,7 +5,7 @@
 - [1. `AnnotationEditorPanel`（クラス）](#1-annotationeditorpanelクラス)
 - [2. `AnnotationLayerControl`（クラス）](#2-annotationlayercontrolクラス)
 - [3. `AnnotationEditorControls`（クラス）（内部）](#3-annotationeditorcontrolsクラス内部)
-- [4. 書式バー（`StyledTextFormatBar`）](#4-書式バーstyledtextformatbar)
+- [4. 書式バーの差し替え契約](#4-書式バーの差し替え契約)
 - [5. `AnnotationPalette`（静的クラス）](#5-annotationpalette静的クラス)
 - [6. 前提条件（座標系・単位）](#6-前提条件座標系単位)
 - [7. 使用例](#7-使用例)
@@ -121,9 +121,9 @@
 **前提**: `ColorRow` は `Avalonia.Controls.ColorPicker` のテーマを要求します（ホストが
 `avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml` を読み込む）。
 
-## 4. 書式バー（`StyledTextFormatBar`）
+## 4. 書式バーの差し替え契約
 
-本文を編集中に本文の上へ出す書式バーは **`EsUtil.Ui.AvaloniaUI.StyledText` の `StyledTextFormatBar`** が提供します（文字単位の書式）。 注釈はバーを持たず、代表色の並びを渡して使います。
+本文を編集中に本文の上へ出す組み込みの書式バーは **`EsUtil.Ui.AvaloniaUI.StyledText`** が提供します（文字単位の書式）。 注釈はバーを持たず、代表色の並びを渡して使います。
 
 | メンバー | 種別 | 説明 |
 | --- | --- | --- |

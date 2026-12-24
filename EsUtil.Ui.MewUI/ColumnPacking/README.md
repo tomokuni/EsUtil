@@ -120,7 +120,7 @@ panel.SetItems(items);
 
 ## 7. 含まれるもの
 
-`ColumnPackingPanel`（パネル本体）と、その基底の `DualSourceItemsPanel`（ItemsSource と直接の子の管理）、`DualSourceItemsManager`（管理の実装）。
+`ColumnPackingPanel`（パネル本体）と、その公開基底の `DualSourceItemsPanel`（ItemsSource と直接の子の管理）。
 
 ## 8. カスタマイズ
 
@@ -172,7 +172,7 @@ EsUtil.Ui.MewUI/ColumnPacking/
 
 ## 14. テスト
 
-`tests/`（xUnit v3 + MTP）。 `DualSourceItemsManager` の状態（`IsItemsSourceFirst`・保存の有無・リセット）と、`ItemsSource` からの要素生成（`ItemsSource` または `ItemTemplate` が null の場合は空）を検証します。
+`tests/`（xUnit v3 + MTP）。 子の並び替えと `ItemsSource` からの要素生成（`ItemsSource` または `ItemTemplate` が null の場合は空）を検証します。
 パネル自身の配置は画面のランタイムを要するため、単体テストでは検証せず、サンプル アプリで確認します（手順は [`../../.github/検証規約.md`](../../.github/検証規約.md)）。
 
 ## 15. ライセンス

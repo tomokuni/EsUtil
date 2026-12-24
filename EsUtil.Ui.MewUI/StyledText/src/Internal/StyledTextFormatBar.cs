@@ -5,7 +5,7 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.MewUI.ColorSelector;
 
-namespace EsUtil.Ui.MewUI.StyledText;
+namespace EsUtil.Ui.MewUI.StyledText.Internal;
 
 /// <summary>本文を編集中に本文の上へ出す書式バー（文字単位の書式）。</summary>
 /// <remarks>
@@ -14,7 +14,7 @@ namespace EsUtil.Ui.MewUI.StyledText;
 /// <b>項目名は出さない</b>: 幅が限られるため、意味は現在値（フォント名・大きさ）と装飾ボタンの文言で示す。<br/>
 /// <b>同じ値でも適用できる</b>: 文字単位で書式が混ざっている範囲を一律に揃えるため、選び直しただけでも適用する。
 /// </remarks>
-public sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
+internal sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
 {
     /// <summary>バーのおおよその高さ（DIP。本文の上へ置く位置の計算に使う）。</summary>
     internal const double EstimatedHeight = 40;

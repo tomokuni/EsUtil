@@ -1020,7 +1020,7 @@ foreach ($uiName in $uiNames) {
 }
 
 $featureCanonicalChecks = @(
-    @{ File = 'EsUtil/Feature.Thumbnail.Core/src/ThumbnailScheduler.cs'; Required = @('TryReprioritize'); Forbidden = @('Reprioritize') },
+    @{ File = 'EsUtil/Feature.Thumbnail.Core/src/Core/Internal/ThumbnailScheduler.cs'; Required = @('TryReprioritize'); Forbidden = @('Reprioritize') },
     @{ File = 'EsUtil/Feature.StyledText.Core/src/RichText.cs'; Required = @('MatchesAll'); Forbidden = @('AllMatch') },
     @{ File = 'EsUtil/Feature.StyledText.Core/src/TextEditor.cs'; Required = @('MatchesSelectedText'); Forbidden = @('SelectedTextMatches') }
 )
@@ -1937,6 +1937,52 @@ foreach ($file in @($allCs | Where-Object {
 }
 Add-Result 'UI公開の層漏れ' ($uiPublicLayerLeaks.Count -eq 0) "漏れ $($uiPublicLayerLeaks.Count) 件"
 $uiPublicLayerLeaks | Select-Object -First 10 | ForEach-Object { "      $_" }
+
+# UI コンポーネントの公開面は、正規のコントロールをファサードとして入口にする。
+# 実装専用のマネージャー・組み込みバーを public に戻さない。
+$uiFacadeIssues = [System.Collections.Generic.List[string]]::new()
+$uiPrimaryFacade = @{
+    'Annotation' = 'AnnotationEditorPanel'
+    'AreaSelector' = 'AreaSelectorControl'
+    'ColorSelector' = 'ColorSelectorControl'
+    'ColumnPacking' = 'ColumnPackingPanel'
+    'CropView' = 'CropViewControl'
+    'Loupe' = 'LoupeControl'
+    'Marquee' = 'MarqueeControl'
+    'StyledText' = 'StyledTextControl'
+    'TextRecognition' = 'TextRecognitionControl'
+    'Thumbnail' = 'ThumbnailControl'
+    'ZoomView' = 'ZoomViewControl'
+}
+$uiImplementationOnlyNames = @(
+    'DualSourceItemsManager',
+    'StyledTextFormatBar',
+    'StyledTextFormatBarFactory')
+foreach ($uiName in $uiNames) {
+    foreach ($feature in $uiPrimaryFacade.Keys) {
+        if ($uiName -eq 'WinForms' -and $feature -in @('ColorSelector', 'ColumnPacking')) { continue }
+        $src = Join-Path $repoRoot ("EsUtil.Ui.$uiName/$feature/src")
+        if (-not (Test-Path -LiteralPath $src)) { continue }
+        $text = ''
+        foreach ($f in @(Get-ChildItem -LiteralPath $src -Recurse -File -Filter '*.cs')) {
+            $text += [IO.File]::ReadAllText($f.FullName, $enc)
+            $text += "`n"
+        }
+        $facadeName = $uiPrimaryFacade[$feature]
+        $n = [regex]::Escape($facadeName)
+        if ($text -notmatch "(?m)^public\s+(?:(?:sealed|static|partial|readonly|abstract|unsafe|ref)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+$n\b") {
+            $uiFacadeIssues.Add(("EsUtil.Ui.${uiName}/${feature}: ファサード '${facadeName}' が公開されていない"))
+        }
+        foreach ($typeName in $uiImplementationOnlyNames) {
+            $tn = [regex]::Escape($typeName)
+            if ($text -match "(?m)^public\s+(?:(?:sealed|static|partial|readonly|abstract|unsafe|ref)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+$tn\b") {
+                $uiFacadeIssues.Add(("EsUtil.Ui.${uiName}/${feature}: 公開面に実装専用型 '${typeName}' がある"))
+            }
+        }
+    }
+}
+Add-Result 'UIコンポーネントの公開面' ($uiFacadeIssues.Count -eq 0) "ファサードの不足・実装型の公開 $($uiFacadeIssues.Count) 件"
+$uiFacadeIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 10a) ソリューションの網羅（起点フォルダ直下のプロジェクトは、すべてそのソリューションに入れる）
 #      入れ忘れると、ビルド・テスト・パッケージ作成が静かにそのプロジェクトを飛ばす

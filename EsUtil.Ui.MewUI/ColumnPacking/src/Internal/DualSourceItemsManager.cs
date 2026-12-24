@@ -1,7 +1,7 @@
 using System.Collections;
 using Aprillz.MewUI.Controls;
 
-namespace EsUtil.Ui.MewUI.ColumnPacking;
+namespace EsUtil.Ui.MewUI.ColumnPacking.Internal;
 
 /// <summary><b>ItemsSource と直接子要素の両方を管理するクラス</b></summary>
 /// <remarks>
@@ -21,7 +21,7 @@ namespace EsUtil.Ui.MewUI.ColumnPacking;
 /// そのため要素の生成は<see cref="DualSourceItemsPanel"/> のインスタンス メソッドとして行い、<br/>
 /// 束縛の保持（前回分の解放）は本クラスが担います。
 /// </remarks>
-public class DualSourceItemsManager
+internal class DualSourceItemsManager
 {
     /// <summary><b>直接追加された子要素を保存するリスト</b></summary>
     private List<Element> _directChildItems = [];

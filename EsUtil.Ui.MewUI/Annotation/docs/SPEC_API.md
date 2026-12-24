@@ -8,7 +8,7 @@ MewUI 版の注釈レイヤーが公開する API の一覧です。 操作と�
 - [2. `AnnotationLayerControl`（クラス）](#2-annotationlayercontrolクラス)
 - [3. `AnnotationEditorControls`（クラス）（内部）](#3-annotationeditorcontrolsクラス内部)
 - [4. `AnnotationPalette`（静的クラス）](#4-annotationpalette静的クラス)
-- [5. 書式バー（`StyledTextFormatBar`）](#5-書式バーstyledtextformatbar)
+- [5. 書式バーの差し替え契約](#5-書式バーの差し替え契約)
 - [6. 前提条件（座標系・単位）](#6-前提条件座標系単位)
 - [7. 使用例](#7-使用例)
 - [8. 制限事項](#8-制限事項)
@@ -92,9 +92,9 @@ MewUI 版の注釈レイヤーが公開する API の一覧です。 操作と�
 | `CreatePaletteTab()` | ■ だけを系統ごとの行で並べた「代表色」のタブ |
 | `Configure(selector, ...)` / `ConfigureAll(selector, ...)` | 出すタブの選択（書式バーはテーマ・色名を出さず、設定画面はすべて出す） |
 
-## 5. 書式バー（`StyledTextFormatBar`）
+## 5. 書式バーの差し替え契約
 
-本文を編集中に本文の上へ出す書式バーは **`EsUtil.Ui.MewUI.StyledText` の `StyledTextFormatBar`** が提供します（文字単位の書式）。 注釈はバーを持たず、代表色の並びを渡して使います。
+本文を編集中に本文の上へ出す組み込みの書式バーは **`EsUtil.Ui.MewUI.StyledText`** が提供します（文字単位の書式）。 注釈はバーを持たず、代表色の並びを渡して使います。
 
 | メンバー | 種別 | 説明 |
 | --- | --- | --- |

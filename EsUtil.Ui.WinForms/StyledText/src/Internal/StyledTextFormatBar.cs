@@ -1,13 +1,13 @@
 using EsUtil.Platform.Core.Palette;
 
-namespace EsUtil.Ui.WinForms.StyledText;
+namespace EsUtil.Ui.WinForms.StyledText.Internal;
 
 /// <summary>本文の書式（文字単位）を操作するバー（WinForms 版）。</summary>
 /// <remarks>
 /// <b>適用先は選択範囲</b>: 本文を編集中は本文の選択範囲、編集していないときは本文全体へ適用する。<br/>
 /// <b>色は代表色のメニューから選ぶ</b>（任意の色は色ダイアログ。 WinForms には色選択コントロールが無い）。
 /// </remarks>
-public sealed class StyledTextFormatBar : Panel, IStyledTextFormatBar
+internal sealed class StyledTextFormatBar : Panel, IStyledTextFormatBar
 {
     /// <summary>書式を読み書きする相手（ホストが渡す）。</summary>
     private readonly ITextFormatBarContext _context;

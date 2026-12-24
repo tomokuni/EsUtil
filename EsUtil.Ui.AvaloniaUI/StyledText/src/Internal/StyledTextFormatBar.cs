@@ -11,7 +11,7 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.AvaloniaUI.ColorSelector;
 
-namespace EsUtil.Ui.AvaloniaUI.StyledText;
+namespace EsUtil.Ui.AvaloniaUI.StyledText.Internal;
 
 /// <summary>本文を編集中に本文の上へ出す書式バー（文字単位の書式）。</summary>
 /// <remarks>
@@ -22,7 +22,7 @@ namespace EsUtil.Ui.AvaloniaUI.StyledText;
 /// <b>文字を選んでいない間は操作できない</b>: 適用先が決まらないため、書式の操作をすべて無効にする。<br/>
 /// <b>大きさは中身に合わせる</b>: 説明の行と「完了」は置かず、書式の操作だけを 1 行に並べる（編集の邪魔をしない）。
 /// </remarks>
-public sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
+internal sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
 {
     /// <summary>バーのおおよその高さ（DIP。本文の上へ置く位置の計算に使う）。</summary>
     internal const double EstimatedHeight = 40;

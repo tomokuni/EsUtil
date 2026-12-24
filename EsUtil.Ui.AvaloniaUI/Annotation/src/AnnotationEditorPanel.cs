@@ -37,7 +37,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     private IStyledTextFormatBar _formatBar;
 
     /// <summary>書式バーを作る処理（差し替えの入口）。</summary>
-    private IStyledTextFormatBarFactory _formatBarFactory = new StyledTextFormatBarFactory();
+    private IStyledTextFormatBarFactory _formatBarFactory = StyledTextControl.CreateDefaultFormatBarFactory();
 
     /// <summary>書式バーに出す項目の組み合わせ（保持する値）。</summary>
     private TextFormatBarItemVisibility _formatBarItems = TextFormatBarItemVisibility.Default;
@@ -318,7 +318,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     }
 
     /// <summary>書式バーを作る処理を取得または設定する（独自の GUI へ差し替える入口）。</summary>
-    /// <value>既定は組み込みの書式バー（<see cref="StyledTextFormatBarFactory"/>）。</value>
+    /// <value>既定は組み込みの書式バー。</value>
     /// <remarks>
     /// <b>差し替えはいつでもできる</b>: 表示中なら作り直して出し直す（出す条件は変えない）。
     /// ホストに「出す前かどうか」を判断させると、判断を UI ごとに間違える（表示中に設定しただけで

@@ -39,7 +39,6 @@ WinUI 3 のパネルとして、複数列の配置を要素へ反映する層の
 flowchart TB
     PANEL["ColumnPackingPanel<br/>（Measure/Arrange と結果の公開）"]
     BASE["DualSourceItemsPanel<br/>（ItemsSource と直接の子）"]
-    MGR["DualSourceItemsManager<br/>（子の並べ直し）"]
     ENGINE["EsUtil.Feature.ColumnPacking.Core<br/>（配置の計算）"]
     PANEL --> BASE
     BASE --> MGR
@@ -75,7 +74,7 @@ EsUtil.Ui.WinUI3/ColumnPacking/
 ├── src/
 │   ├── ColumnPackingPanel.cs
 │   ├── DualSourceItemsPanel.cs
-│   └── DualSourceItemsManager.cs
+│   └── EsUtil.Ui.WinUI3/ColumnPacking/src/Internal/DualSourceItemsManager.cs
 └── tests/
 ```
 
@@ -83,7 +82,7 @@ EsUtil.Ui.WinUI3/ColumnPacking/
 | --- | --- | --- |
 | パネル本体 | `EsUtil.Ui.WinUI3/ColumnPacking/src/ColumnPackingPanel.cs` | 配置の計算の呼び出し・結果の公開・子の配置 |
 | ItemsSource の管理 | `EsUtil.Ui.WinUI3/ColumnPacking/src/DualSourceItemsPanel.cs` | 依存関係プロパティと子の作り直し |
-| 子の並べ直し | `EsUtil.Ui.WinUI3/ColumnPacking/src/DualSourceItemsManager.cs` | 直接の子の保存と `ItemsSource` の要素の生成 |
+| 子の並べ直し（内部） | `EsUtil.Ui.WinUI3/ColumnPacking/src/Internal/DualSourceItemsManager.cs` | 直接の子の保存と `ItemsSource` の要素の生成 |
 | サンプル | `EsUtil.Ui.WinUI3/ColumnPacking/sample/` | 列数・余白・項目数を変えて確認するアプリ（データ駆動の子は `SetItems` + `ItemTemplate` で渡す） |
 
 ## 5. 依存関係
@@ -100,7 +99,7 @@ EsUtil.Ui.WinUI3/ColumnPacking/
 
 ## 7. テスト方針
 
-- `DualSourceItemsManager` の状態（`IsItemsSourceFirst`・保存の有無・`Reset`）と、`ItemsSource` からの要素生成（null の扱い）を単体テストで検証します。
+- 子の並び替えと `ItemsSource` からの要素生成（null の扱い）を単体テストで検証します。
 - **パネル自身の配置は単体テストで検証しません**（XAML のランタイムが必要で、テスト プロセスでは XAML の型を生成できないため）。 サンプル アプリで確認します。
 
 ## 8. 設計判断

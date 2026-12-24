@@ -10,6 +10,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Windows.System;
 using Windows.UI.Core;
+using EsUtil.Ui.WinUI3.StyledText.Internal;
 
 namespace EsUtil.Ui.WinUI3.StyledText;
 
@@ -24,6 +25,11 @@ namespace EsUtil.Ui.WinUI3.StyledText;
 /// </remarks>
 public sealed partial class StyledTextControl : Canvas
 {
+    /// <summary>組み込みの書式バーを作るファクトリーを作る。</summary>
+    /// <returns>組み込みのバーを返すファクトリー。</returns>
+    public static IStyledTextFormatBarFactory CreateDefaultFormatBarFactory()
+        => new StyledTextFormatBarFactory();
+
     /// <summary>テンキーの 5（<c>VK_NUMPAD5</c>）のキー値。</summary>
     /// <remarks><see cref="VirtualKey"/> にテンキーの名前が無いため値をそのまま持つ（<c>VirtualKey.Number5</c> は上段の 5）。</remarks>
     private const VirtualKey Numpad5 = (VirtualKey)0x65;
@@ -263,7 +269,7 @@ public sealed partial class StyledTextControl : Canvas
     }
 
     /// <summary>書式バーを作る処理を取得または設定する（独自の GUI へ差し替える入口）。</summary>
-    /// <value>既定は組み込みの書式バー（<see cref="StyledTextFormatBarFactory"/>）。</value>
+    /// <value>既定は組み込みの書式バー。</value>
     /// <remarks>差し替えるとバーを作り直す（表示中なら新しいバーへ差し替わる）。</remarks>
     /// <exception cref="ArgumentNullException"><see langword="null"/> を設定した場合。</exception>
     public IStyledTextFormatBarFactory FormatBarFactory
@@ -320,7 +326,7 @@ public sealed partial class StyledTextControl : Canvas
     private TextFormatBarHosting _formatBarHosting = TextFormatBarHosting.Custom;
 
     /// <summary>書式バーを作る処理（保持する値）。</summary>
-    private IStyledTextFormatBarFactory _formatBarFactory = new StyledTextFormatBarFactory();
+    private IStyledTextFormatBarFactory _formatBarFactory = CreateDefaultFormatBarFactory();
 
     /// <summary>書式バーの構成（保持する値）。</summary>
     private StyledTextFormatBarOptions _formatBarOptions = new();
