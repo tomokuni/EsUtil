@@ -1,9 +1,9 @@
 using Xunit;
 
 using EsUtil.Platform.Core.Input;
-using EsUtil.Feature.ColorSelector.Core.Internal;
+using EsUtil.Feature.ColorSelector.Presenter.Drawing;
 
-namespace EsUtil.Feature.ColorSelector.Tests;
+namespace EsUtil.Feature.ColorSelector.Tests.Presenter.Drawing;
 
 /// <summary><see cref="ColorSelectorTabReorderSession"/> の単体テスト（押下・しきい値・移動・確定・取消）。</summary>
 public class ColorSelectorTabReorderSessionTests

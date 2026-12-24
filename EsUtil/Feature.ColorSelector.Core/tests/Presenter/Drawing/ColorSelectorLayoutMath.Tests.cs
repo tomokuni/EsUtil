@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace EsUtil.Feature.ColorSelector.Tests;
+namespace EsUtil.Feature.ColorSelector.Tests.Presenter.Drawing;
 
 /// <summary><see cref="ColorSelectorLayoutMath"/> の単体テスト（タブの幅・格子の寸法・展開ボタンの判定）。</summary>
 public class ColorSelectorLayoutMathTests

@@ -1,6 +1,6 @@
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
-using EsUtil.Feature.Thumbnail.Core.Internal;
+using EsUtil.Feature.Thumbnail.Presenter.Drawing;
 
 namespace EsUtil.Feature.Thumbnail.Tests;
 

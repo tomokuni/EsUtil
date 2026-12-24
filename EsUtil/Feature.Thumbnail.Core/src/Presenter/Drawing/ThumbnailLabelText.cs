@@ -1,4 +1,4 @@
-namespace EsUtil.Feature.Thumbnail.Core.Internal;
+namespace EsUtil.Feature.Thumbnail.Presenter.Drawing;
 
 /// <summary>サムネイルの名前行へ収まるよう文言を整える純粋計算。</summary>
 /// <remarks>

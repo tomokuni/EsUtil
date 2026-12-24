@@ -17,8 +17,8 @@
 | フォルダ | 名前空間 | 型 |
 | --- | --- | --- |
 | `src/` | `EsUtil.Feature.ColorSelector` | 公開面（`ColorSelectorPresenter` とファサードのメンバーに現れる型） |
-| `src/Core/Layout/` | `EsUtil.Feature.ColorSelector.Core.Layout` | `ColorSelectorLayoutMath` / `ColorSelectorMetrics` |
-| `src/Core/Tabs/` | `EsUtil.Feature.ColorSelector.Core.Tabs` | 公開契約と内部のタブ設定・並べ替えセッション |
+| `src/Presenter/Drawing/` | `EsUtil.Feature.ColorSelector.Presenter.Drawing` | `ColorSelectorTabReorderSession` |
+| `src/Core/Tabs/` | `EsUtil.Feature.ColorSelector.Core.Tabs` | 公開契約と内部のタブ設定 |
 | `src/Core/Picker/` | `EsUtil.Feature.ColorSelector.Core.Picker` | ピッカーの内部ログセッション |
 | `src/Presenter/Theme/` | `EsUtil.Feature.ColorSelector.Presenter.Theme` | `ColorSelectorThemeColors` / `ColorSelectorThemeColor` |
 
@@ -41,7 +41,7 @@ UI フレームワークには依存しません（描画 API もテーマ API �
 
 ```csharp
 using EsUtil.Feature.ColorSelector;
-using EsUtil.Feature.ColorSelector.Core.Layout;
+using EsUtil.Feature.ColorSelector.Presenter.Drawing;
 using EsUtil.Feature.ColorSelector.Core.Tabs;
 using EsUtil.Feature.ColorSelector.Presenter.Theme;
 using EsUtil.Platform.Core.Palette;

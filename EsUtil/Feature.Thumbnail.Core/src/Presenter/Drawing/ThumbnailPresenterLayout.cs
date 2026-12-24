@@ -1,5 +1,3 @@
-using EsUtil.Feature.Thumbnail.Core.Internal;
-
 namespace EsUtil.Feature.Thumbnail.Presenter.Drawing;
 
 internal static class ThumbnailPresenterLayout

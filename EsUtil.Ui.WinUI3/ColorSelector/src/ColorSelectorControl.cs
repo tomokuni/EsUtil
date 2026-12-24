@@ -1,4 +1,5 @@
 using EsUtil.Feature.ColorSelector;
+using EsUtil.Feature.ColorSelector.Presenter.Drawing;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Native.Win;

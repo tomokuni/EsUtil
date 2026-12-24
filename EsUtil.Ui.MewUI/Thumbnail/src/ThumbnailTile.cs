@@ -105,7 +105,7 @@ internal sealed class ThumbnailTile : Panel
     /// <remarks>名を差し替えたときに古い名前が残らないよう、名を書き換える経路から呼ぶ。<br/>子の要素がポインターを受け取るため、子にも同じ内容を設定する（親をたどって解決する実装に依存しない）。</remarks>
     private void UpdateToolTip()
     {
-        var text = ThumbnailCore.ResolveToolTipText(Caption, _toolTip);
+        var text = ThumbnailPresenter.ResolveToolTipText(Caption, _toolTip);
         ToolTip = CreateToolTip(text);
         _viewport.ToolTip = CreateToolTip(text);
         _label.ToolTip = CreateToolTip(text);

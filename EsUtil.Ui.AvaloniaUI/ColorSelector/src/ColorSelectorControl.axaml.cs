@@ -10,6 +10,7 @@ using Avalonia.Reactive;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EsUtil.Feature.ColorSelector;
+using EsUtil.Feature.ColorSelector.Presenter.Drawing;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.AvaloniaUI.ColorSelector.Logging;
 using Microsoft.Extensions.Logging;

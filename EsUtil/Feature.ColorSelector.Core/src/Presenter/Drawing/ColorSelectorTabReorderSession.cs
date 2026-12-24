@@ -1,4 +1,4 @@
-namespace EsUtil.Feature.ColorSelector.Core.Internal;
+namespace EsUtil.Feature.ColorSelector.Presenter.Drawing;
 
 /// <summary>設定タブの行のドラッグによる並び替えの状態（押下・しきい値・移動先・確定・取消）を扱うセッション。</summary>
 /// <remarks>

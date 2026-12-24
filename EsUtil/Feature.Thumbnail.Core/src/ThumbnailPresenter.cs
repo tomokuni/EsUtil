@@ -283,7 +283,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
         var isBoldLabel = isSelected && _appearance.IsSelectedLabelBold;
         var textWidth = Math.Max(0, labelBounds.Width - (_options.LabelHorizontalPadding * 2));
         var textHeight = Math.Max(0, labelBounds.Height - (_appearance.LabelVerticalPadding * 2));
-        var labelText = ThumbnailCore.FitLabelText(
+        var labelText = FitLabelText(
             text, textWidth, textHeight, _appearance.LabelFontSize, isBoldLabel, measureText);
 
         var label = new ThumbnailLabelPlan(
@@ -308,5 +308,29 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
     /// <param name="pixelHeight">元画像の高さ（ピクセル）。</param>
     /// <returns>表示高さ（DIP）。</returns>
     public static double ResolveImageHeight(double width, int pixelWidth, int pixelHeight)
-        => ThumbnailCore.ResolveImageHeight(width, pixelWidth, pixelHeight);
+        => ThumbnailLayout.ResolveImageHeight(width, pixelWidth, pixelHeight);
+
+    /// <summary>名前行へ収まる文言を解決する。</summary>
+    /// <param name="text">表示する名前。</param>
+    /// <param name="width">名前を表示できる幅（DIP）。</param>
+    /// <param name="height">名前を表示できる高さ（DIP）。</param>
+    /// <param name="fontSize">文字サイズ（DIP）。</param>
+    /// <param name="isBold">太字で表示するかどうか。</param>
+    /// <param name="measure">折り返した実寸を測る関数。</param>
+    /// <returns>収まる名前。</returns>
+    public static string FitLabelText(
+        string? text,
+        double width,
+        double height,
+        double fontSize,
+        bool isBold = false,
+        ThumbnailTextMeasure? measure = null)
+        => ThumbnailLabelText.Fit(text, width, height, fontSize, isBold, measure);
+
+    /// <summary>ツールチップの文言を解決する。</summary>
+    /// <param name="caption">サムネイルの名前。</param>
+    /// <param name="toolTip">利用者が渡した補足文。</param>
+    /// <returns>ツールチップに表示する文字列。</returns>
+    public static string ResolveToolTipText(string caption, string? toolTip)
+        => ThumbnailToolTipText.Resolve(caption, toolTip);
 }

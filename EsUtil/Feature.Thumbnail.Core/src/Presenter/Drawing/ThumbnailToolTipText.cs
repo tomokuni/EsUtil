@@ -1,4 +1,4 @@
-namespace EsUtil.Feature.Thumbnail.Core.Internal;
+namespace EsUtil.Feature.Thumbnail.Presenter.Drawing;
 
 /// <summary>サムネイルのツールチップに表示する文字列を解決する。</summary>
 /// <remarks>
