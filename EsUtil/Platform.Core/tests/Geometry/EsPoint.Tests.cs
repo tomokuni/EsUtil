@@ -3,9 +3,9 @@ using Xunit;
 
 namespace EsUtil.Platform.Core.Tests.Geometry;
 
-/// <summary><see cref="EsPoint"/> の表示整形テスト（UI 非依存・並列実行）。</summary>
+/// <summary><see cref="EsPoint"/> の表示整形と領域クランプのテスト（UI 非依存・並列実行）。</summary>
 /// <remarks>
-/// 座標ラベルの文言のみを検証するため、UI フレームワークのヘッドレス初期化に依存せず<br/>
+/// 座標ラベルの文言と領域クランプのみを検証するため、UI フレームワークのヘッドレス初期化に依存せず<br/>
 /// <c>[Fact]</c> で並列実行する。
 /// </remarks>
 public class EsPointTests
@@ -110,6 +110,14 @@ public class EsPointTests
     {
         Assert.Equal(new EsPoint(11, 22), new EsPoint(1, 2).Offset(10, 20));
     }
+
+    [Fact]
+    internal void ClampToArea_領域外の座標を内側へ収める()
+        => Assert.Equal(new EsPoint(200, 100), new EsPoint(250, 150).ClampToArea(new EsSize(200, 100)));
+
+    [Fact]
+    internal void ClampTo_負の座標を矩形内へ収める()
+        => Assert.Equal(new EsPoint(10, 20), new EsPoint(-5, -10).ClampTo(new EsRect(10, 20, 100, 50)));
 
     // ====================================================================
     // DistanceTo

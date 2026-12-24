@@ -89,21 +89,14 @@ public static class EsLoupeOverlayRasterizer
                 ? new EsRect(span.From, fixedPixel, span.To - span.From + 1, thicknessPixels)
                 : new EsRect(fixedPixel, span.From, thicknessPixels, span.To - span.From + 1);
 
-            var clippedLeft = Math.Clamp(bounds.X, 0, pixelSize);
-            var clippedTop = Math.Clamp(bounds.Y, 0, pixelSize);
-            var clippedRight = Math.Clamp(bounds.Right, 0, pixelSize);
-            var clippedBottom = Math.Clamp(bounds.Bottom, 0, pixelSize);
-            if (clippedRight <= clippedLeft || clippedBottom <= clippedTop)
+            var clipped = bounds.ClampToArea(new EsSize(pixelSize, pixelSize));
+            if (clipped.IsEmpty)
             {
                 return;
             }
 
             segments.Add(new EsLoupeOverlaySegment(
-                new EsRect(
-                    clippedLeft,
-                    clippedTop,
-                    clippedRight - clippedLeft,
-                    clippedBottom - clippedTop),
+                clipped,
                 !dashed || span.Index % 2 == 0));
         }
 

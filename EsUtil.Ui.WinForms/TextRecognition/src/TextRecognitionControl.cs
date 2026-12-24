@@ -32,9 +32,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>選択した文字をコピーする Windows のクリップボード。</summary>
     private static readonly WinClipboard s_clipboard = new();
 
-    /// <summary>文字の描画に使うフォントのキャッシュ（大きさごとに 1 つ）。</summary>
-    private readonly Dictionary<double, DrawingFont> _fonts = [];
-
     /// <summary>文字の実寸を測る仕組み（初回の測定で作る）。</summary>
     private TextRecognitionTextMeasurer? _measurer;
 
@@ -404,12 +401,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     {
         base.OnFontChanged(e);
 
-        foreach (var font in _fonts.Values)
-        {
-            font.Dispose();
-        }
-
-        _fonts.Clear();
         _measurer = null;
         RefreshPlan();
     }
@@ -560,20 +551,11 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <param name="fontSize">文字の大きさ（DIP）。</param>
     /// <returns>フォント。</returns>
     private DrawingFont GetFont(double fontSize)
-    {
-        if (_fonts.TryGetValue(fontSize, out var cached))
-        {
-            return cached;
-        }
-
-        var font = new DrawingFont(
+        => GdiText.GetFont(
             Font.FontFamily,
             Math.Max(0.1f, (float)fontSize),
             Font.Style,
             GraphicsUnit.Pixel);
-        _fonts[fontSize] = font;
-        return font;
-    }
 
     /// <summary>マウス押下から文字の選択を始める。</summary>
     /// <param name="e">マウスの引数。</param>
@@ -708,12 +690,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     {
         if (disposing)
         {
-            foreach (var font in _fonts.Values)
-            {
-                font.Dispose();
-            }
-
-            _fonts.Clear();
             _imageLease?.Dispose();
             _imageLease = null;
         }

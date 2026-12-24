@@ -41,6 +41,22 @@ public class DrawingColorExtensionsTests
     [InlineData(18, 52, 86, 120, 0x12345678u)]
     internal void ToPackedArgb_各成分を桁へ写す(byte alpha, byte r, byte g, byte b, uint expected)
         => Assert.Equal(expected, DrawingColor.FromArgb(alpha, r, g, b).ToPackedArgb());
+
+    [Theory]
+    [InlineData(0x00000000u, 0, 0, 0, 0)]
+    [InlineData(0xFFFFFFFFu, 255, 255, 255, 255)]
+    [InlineData(0x01020304u, 1, 2, 3, 4)]
+    [InlineData(0x12345678u, 18, 52, 86, 120)]
+    internal void FromPackedArgb_各成分を戻す(uint argb, byte alpha, byte r, byte g, byte b)
+    {
+        var color = DrawingColorExtensions.FromPackedArgb(argb);
+
+        Assert.Equal(alpha, color.A);
+        Assert.Equal(r, color.R);
+        Assert.Equal(g, color.G);
+        Assert.Equal(b, color.B);
+    }
+
     // ====================================================================
     // 文字列化（#AARRGGBB）
     // ====================================================================

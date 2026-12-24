@@ -4,7 +4,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using EsUtil.Platform.Core.Imaging;
 using AvaloniaColor = Avalonia.Media.Color;
-using Color = System.Drawing.Color;
+using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 
@@ -30,7 +30,7 @@ public static class EsBitmapExtensions
     /// <returns>単色の <see cref="WriteableBitmap"/>（所有権は呼び出し側）。</returns>
     /// <remarks>
     /// テスト・サンプルで重複していた <c>new WriteableBitmap(...)</c> + 色塗りループを一元化する。<br/>
-    /// <see cref="EsBitmap.Create(int, int, Color)"/> + <see cref="ToAvaloniaWriteableBitmap"/> で構築する。
+    /// <see cref="EsBitmap.Create(int, int, DrawingColor)"/> + <see cref="ToAvaloniaWriteableBitmap"/> で構築する。
     /// 生成に Skia（Avalonia ヘッドレス）が必要。<br/>
     /// <b>命名の理由</b>: コアの <c>Create</c>（<see cref="EsBitmap"/> を返す）と区別するため、
     /// 表示境界で <see cref="WriteableBitmap"/> を返す本メソッドは <c>CreateAvaloniaWriteableBitmap</c> とする。
@@ -38,7 +38,7 @@ public static class EsBitmapExtensions
     public static WriteableBitmap CreateAvaloniaWriteableBitmap(int width, int height, AvaloniaColor color)
     {
         // Avalonia Color を System.Drawing.Color へ変換してコアの生成へ委譲する
-        var colorArgb = Color.FromArgb(color.A, color.R, color.G, color.B);
+        var colorArgb = color.ToDrawingColor();
         using var bitmap = EsBitmap.Create(width, height, colorArgb);
         // その場で読むだけ（読み取り専用の面へ引き渡す）: 凍結して 0 コピーで共有する
         bitmap.SetReadOnly();
@@ -58,7 +58,7 @@ public static class EsBitmapExtensions
     /// </remarks>
     public static EsBitmapAdapter CreateAvaloniaImage(int width, int height, AvaloniaColor color)
     {
-        var colorArgb = Color.FromArgb(color.A, color.R, color.G, color.B);
+        var colorArgb = color.ToDrawingColor();
         // 新しく生成した画像を解放する人がいないため、所有する入口（Adopt）で包む
         return EsBitmapAdapter.Adopt(EsBitmap.Create(width, height, colorArgb));
     }

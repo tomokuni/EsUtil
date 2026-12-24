@@ -82,7 +82,7 @@ UI 版の間には依存がありません（互いを参照しません）。 �
 | --- | --- | --- |
 | `LoupeControl` | 公開 | プロパティの受付と変更の記録、描画計画の解決（1 フレーム 1 回）、GDI+ による描画の起動、`Rendered` の通知、DPI への追従、`ResolveLayout` の転送、DIP ↔ 物理ピクセルの換算（`ToClientPixel` / `ToDipSize`） |
 | `LoupeGraphicsPainter` | 内部 | 描画計画を GDI+ へ写す（層の順序は計画に従う）。 拡大画像の切り出しの複製、十字線・枠線の塗り、ラベルの背景と文字の描画 |
-| `LoupeRegionCache` | 内部 | 同じ拡大元と切り出し矩形の GDI+ ビットマップを再利用する。 ソースまたは矩形が変わると置き換える |
+| `LoupeRegionCache`（参照。 `EsUtil.Ui.WinForms.Interop.Imaging`） | 内部 | 同じ拡大元と切り出し矩形の GDI+ ビットマップを再利用する。 ソースまたは矩形が変わると置き換える |
 | `LoupeRenderedEventArgs` | 公開 | 描画完了の通知の引数（描画面と描画計画） |
 | `LoupeLogMessage` | 内部 | 本プロジェクトが所有する値（拡大元画像）の変更・描画の例外・描画中の拡大元の破棄のログ定義 |
 | `DpiScaler.ResolveClientScale` | コア | クライアント領域（物理ピクセル）と DIP から実効倍率を解決する（コアが単一所有。 各 UI は複製しない） |
@@ -161,7 +161,7 @@ classDiagram
 
     LoupeControl --> LoupePresenter : 計画の解決
     LoupeControl ..> LoupeGraphicsPainter : 描画
-    LoupeControl ..> LoupeRegionCache : 切り出しBitmapの再利用
+    LoupeControl ..> LoupeRegionCache : 切り出しBitmapの再利用（WinForms Interop）
     LoupeControl ..> GdiText : 実寸の測定（変換ブリッジ）
     LoupeControl ..> DpiScaler : 倍率の解決（コア）
     LoupeControl ..> LoupeRenderedEventArgs : 通知

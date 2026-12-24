@@ -191,25 +191,10 @@ internal static class OcrImageScaler
         var bottomLeft = (y1 * stride) + (x0 * 4);
         var bottomRight = (y1 * stride) + (x1 * 4);
 
-        b = Blend(pixels[topLeft], pixels[topRight], pixels[bottomLeft], pixels[bottomRight], fx, fy);
-        g = Blend(pixels[topLeft + 1], pixels[topRight + 1], pixels[bottomLeft + 1], pixels[bottomRight + 1], fx, fy);
-        r = Blend(pixels[topLeft + 2], pixels[topRight + 2], pixels[bottomLeft + 2], pixels[bottomRight + 2], fx, fy);
-        a = Blend(pixels[topLeft + 3], pixels[topRight + 3], pixels[bottomLeft + 3], pixels[bottomRight + 3], fx, fy);
+        b = ImageColorMath.BlendBilinear(pixels[topLeft], pixels[topRight], pixels[bottomLeft], pixels[bottomRight], fx, fy);
+        g = ImageColorMath.BlendBilinear(pixels[topLeft + 1], pixels[topRight + 1], pixels[bottomLeft + 1], pixels[bottomRight + 1], fx, fy);
+        r = ImageColorMath.BlendBilinear(pixels[topLeft + 2], pixels[topRight + 2], pixels[bottomLeft + 2], pixels[bottomRight + 2], fx, fy);
+        a = ImageColorMath.BlendBilinear(pixels[topLeft + 3], pixels[topRight + 3], pixels[bottomLeft + 3], pixels[bottomRight + 3], fx, fy);
     }
 
-    /// <summary>4 つの画素を双線形で混ぜる。</summary>
-    /// <param name="topLeft">左上。</param>
-    /// <param name="topRight">右上。</param>
-    /// <param name="bottomLeft">左下。</param>
-    /// <param name="bottomRight">右下。</param>
-    /// <param name="fx">横の重み（0〜1）。</param>
-    /// <param name="fy">縦の重み（0〜1）。</param>
-    /// <returns>混ぜた値。</returns>
-    private static byte Blend(byte topLeft, byte topRight, byte bottomLeft, byte bottomRight, double fx, double fy)
-    {
-        var top = (topLeft * (1 - fx)) + (topRight * fx);
-        var bottom = (bottomLeft * (1 - fx)) + (bottomRight * fx);
-        var value = (int)Math.Round((top * (1 - fy)) + (bottom * fy));
-        return (byte)Math.Clamp(value, 0, 255);
-    }
 }

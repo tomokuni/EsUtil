@@ -65,7 +65,7 @@ flowchart TD
 | ポインターの受付・選択の決定・2 回押しの通知 | `ThumbnailControl` |
 | スクロール（`ScrollViewer` の保持と通知） | `ThumbnailControl` |
 | 項目の描画（背景・影・画像・名前） | `ThumbnailTile`（内部） |
-| コアの画像 ⇔ 表示用の画像の変換 | `Internal.EsReadOnlyBitmapCache` |
+| コアの画像 ⇔ 表示用の画像の変換 | `EsUtil.Ui.WinUI3.Interop.Imaging.EsReadOnlyBitmapCache` |
 | 背景・影・画像の反映 | `Internal.ThumbnailVisualLayer` |
 
 ### 3.3 設計判断
@@ -93,7 +93,7 @@ EsUtil.Ui.WinUI3/Thumbnail/
 | コントロール | `EsUtil.Ui.WinUI3/Thumbnail/src/ThumbnailControl.cs` | 公開面。 入力の受付・選択・スクロール・キャンバスへの配置 |
 | 項目の要素 | `EsUtil.Ui.WinUI3/Thumbnail/src/ThumbnailTile.cs` | 表示の層と名前の要素（内部） |
 | イベント引数 | `EsUtil.Ui.WinUI3/Thumbnail/src/ThumbnailActivatedEventArgs.cs` | 2 回押しの通知（公開） |
-| 画像の変換 | `EsUtil.Ui.WinUI3/Thumbnail/src/Internal/EsReadOnlyBitmapCache.cs` | コアの画像を表示用の画像へ変換する（内部） |
+| 画像の変換 | `EsUtil.Ui.WinUI3/Interop/src/Imaging/EsReadOnlyBitmapCache.cs` | コアの画像を表示用の画像へ変換する（Interop の内部型） |
 | 背景・影・画像の反映 | `EsUtil.Ui.WinUI3/Thumbnail/src/Internal/ThumbnailVisualLayer.cs` | 計画の矩形を要素へ写す（内部） |
 
 ### 4.1 可視性
@@ -170,7 +170,7 @@ sequenceDiagram
 ## 7. 影と画像の描画
 
 - **影**: `Internal.ThumbnailVisualLayer` が 4 辺（`IThumbnailShadowPlan.Edges` の停止点 → `LinearGradientBrush`）と 4 隅（`IThumbnailShadowPlan.CornerStops` → `RadialGradientBrush`）を `Rectangle` 8 個として画像の背面へ置きます。 ブラシは `Internal.ThumbnailShadowBrushes` が計画ごとに 1 組だけ作って共有します。 辺の矩形は画像の内側へ 1 画素だけ延ばし、画像が端の画素を塗り残したときに背景が 1 画素の線として見えるのを防ぎます。
-- **画像**: コアの画像を `WriteableBitmap` へ変換し（`Internal.EsReadOnlyBitmapCache`）、`Image` 要素で表示します。 変換結果は画像ごとにキャッシュします。
+- **画像**: コアの画像を `WriteableBitmap` へ変換し（`EsUtil.Ui.WinUI3.Interop.Imaging.EsReadOnlyBitmapCache`）、`Image` 要素で表示します。 変換結果は画像ごとにキャッシュします。
 - **名前**: 要素（テキスト）として重ねます。 計画の `Bounds` をそのまま割り当てます。
 
 ## 8. エラー処理ポリシー

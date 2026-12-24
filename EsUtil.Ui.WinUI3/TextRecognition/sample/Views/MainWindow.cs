@@ -1,6 +1,5 @@
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Ui.WinUI3.Interop.Drawing;
 using EsUtil.Ui.WinUI3.SampleKit;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;

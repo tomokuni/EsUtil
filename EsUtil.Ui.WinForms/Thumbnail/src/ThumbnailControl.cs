@@ -6,6 +6,7 @@ using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Logging;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Ui.WinForms.Interop;
 using EsUtil.Ui.WinForms.Interop.Imaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -47,17 +48,6 @@ public sealed class ThumbnailControl : ScrollableControl
 
     /// <summary>配置解決に再利用する項目ごとの表示高さ。</summary>
     private double[] _heights = [];
-
-    /// <summary>描画に使うフォントのキャッシュ（キーは「pt の 1/100 単位の大きさ + 太字か」）。</summary>
-    /// <remarks>
-    /// <see cref="Font"/> の生成は 1 件ごとに GDI+ のオブジェクトを作るため、項目数に比例した費用になる。
-    /// 同じ大きさ・太さのフォントは使い回す（破棄は <see cref="Dispose(bool)"/> が行う）。
-    /// </remarks>
-    private readonly Dictionary<(int Size, bool Bold), Font> _fonts = [];
-
-    /// <summary>描画に使うブラシのキャッシュ（キーは色）。</summary>
-    /// <remarks>影の帯は濃さごとに色が変わるため、同じ描画の中で同じ色が何度も現れる（辺と隅）。 使い回す。</remarks>
-    private readonly Dictionary<uint, SolidBrush> _brushes = [];
 
     /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数（DPI の追随用）。</summary>
     private double _clientToPixelScaling = DpiScaler.StandardScaling;
@@ -535,7 +525,7 @@ public sealed class ThumbnailControl : ScrollableControl
     /// <param name="graphics">描画先。</param>
     /// <param name="plan">描画計画。</param>
     /// <param name="scaling">表示 DIP を物理ピクセルへ変換するスケーリング係数。</param>
-    private void DrawShadow(Graphics graphics, ThumbnailDrawPlan plan, double scaling)
+    private static void DrawShadow(Graphics graphics, ThumbnailDrawPlan plan, double scaling)
     {
         if (plan.Shadow is not { } shadow)
         {
@@ -565,7 +555,9 @@ public sealed class ThumbnailControl : ScrollableControl
     private void DrawLabel(Graphics graphics, ThumbnailDrawPlan plan, double scaling)
     {
         var font = GetFont(plan.Label.FontSize, plan.Label.IsBold);
-        var color = plan.Label.ForegroundArgb == 0 ? ForeColor : ToColor(plan.Label.ForegroundArgb);
+        var color = plan.Label.ForegroundArgb == 0
+            ? ForeColor
+            : DrawingColorExtensions.FromPackedArgb(plan.Label.ForegroundArgb);
         var bounds = plan.Label.Bounds;
         var padding = plan.Label.VerticalPadding;
         var rect = ToRect(new EsRect(
@@ -623,7 +615,7 @@ public sealed class ThumbnailControl : ScrollableControl
             new Size(Math.Max(1, (int)Math.Ceiling(maxWidth)), int.MaxValue),
             TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak);
 
-        return new EsSize(size.Width, size.Height);
+        return size.ToEsSize();
     }
 
     /// <summary>測定に使う描画面（96 DPI）を取得する。</summary>
@@ -648,37 +640,22 @@ public sealed class ThumbnailControl : ScrollableControl
     /// <param name="fontSize">文字サイズ（DIP。 96 DPI 基準）。</param>
     /// <param name="bold">太字にするか。</param>
     /// <returns>フォント。 破棄は本コントロールが行う（呼び出し側で破棄しない）。</returns>
-    private Font GetFont(double fontSize, bool bold)
+    private static Font GetFont(double fontSize, bool bold)
     {
-        // DIP → pt の換算は DpiScaler が単一所有する。 キーは 1/100 pt の整数（同じ値なら同じフォント）
+        // DIP → pt の換算は DpiScaler が単一所有する。
         var points = DpiScaler.ToPoint(fontSize);
-        var key = ((int)Math.Round(points * 100), bold);
-        if (!_fonts.TryGetValue(key, out var font))
-        {
-            font = new Font(
-                DefaultFont.FontFamily,
-                (float)points,
-                bold ? FontStyle.Bold : FontStyle.Regular,
-                GraphicsUnit.Point);
-            _fonts[key] = font;
-        }
-
-        return font;
+        return GdiText.GetFont(
+            DefaultFont.FontFamily,
+            (float)points,
+            bold ? FontStyle.Bold : FontStyle.Regular,
+            GraphicsUnit.Point);
     }
 
     /// <summary>指定した色のブラシを取得する（同じ色は使い回す）。</summary>
     /// <param name="argb">色（<c>0xAARRGGBB</c>）。</param>
     /// <returns>ブラシ。 破棄は本コントロールが行う（呼び出し側で破棄しない）。</returns>
-    private SolidBrush GetBrush(uint argb)
-    {
-        if (!_brushes.TryGetValue(argb, out var brush))
-        {
-            brush = new SolidBrush(ToColor(argb));
-            _brushes[argb] = brush;
-        }
-
-        return brush;
-    }
+    private static SolidBrush GetBrush(uint argb)
+        => GdiFill.GetBrush(DrawingColorExtensions.FromPackedArgb(argb));
 
     /// <summary>ポインターの移動に合わせてホバーを切り替える。</summary>
     /// <param name="e">マウスのイベント引数。</param>
@@ -778,19 +755,7 @@ public sealed class ThumbnailControl : ScrollableControl
 
             _items.Clear();
 
-            // 描画のキャッシュ（GDI+ のオブジェクト）も解放する
-            foreach (var font in _fonts.Values)
-            {
-                font.Dispose();
-            }
-
-            _fonts.Clear();
-            foreach (var brush in _brushes.Values)
-            {
-                brush.Dispose();
-            }
-
-            _brushes.Clear();
+            // 描画のキャッシュ（GDI+ のオブジェクト）も共通キャッシュで解放する
             _toolTip.Dispose();
         }
 
@@ -835,12 +800,6 @@ public sealed class ThumbnailControl : ScrollableControl
         _layout = layout;
         return layout;
     }
-
-    /// <summary>色（<c>0xAARRGGBB</c>）を GDI+ の色へ変換する。</summary>
-    /// <param name="argb">色（<c>0xAARRGGBB</c>）。</param>
-    /// <returns>GDI+ の色。</returns>
-    private static Color ToColor(uint argb)
-        => Color.FromArgb((int)(argb >> 24), (int)((argb >> 16) & 0xFF), (int)((argb >> 8) & 0xFF), (int)(argb & 0xFF));
 
     /// <summary>矩形を GDI+ の矩形へ変換する。</summary>
     /// <param name="rect">矩形（DIP）。</param>

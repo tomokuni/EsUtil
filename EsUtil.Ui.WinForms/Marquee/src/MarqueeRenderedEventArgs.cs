@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.WinForms.Interop.Imaging;
 
 namespace EsUtil.Ui.WinForms.Marquee;
@@ -45,7 +46,7 @@ public sealed class MarqueeRenderedEventArgs(Graphics graphics, MarqueeDrawPlan 
             return;
         }
 
-        GdiFill.FillRect(Context, new EsRect(x, y, width, height), Color.FromArgb((int)argb));
+        GdiFill.FillRect(Context, new EsRect(x, y, width, height), DrawingColorExtensions.FromPackedArgb(argb));
     }
 
     /// <summary>ホスト固有の文字をコントロールの面へ描く。</summary>
@@ -55,5 +56,5 @@ public sealed class MarqueeRenderedEventArgs(Graphics graphics, MarqueeDrawPlan 
     /// <param name="fontSize">文字サイズ（DIP）。</param>
     /// <param name="argb">文字色（<c>0xAARRGGBB</c>）。</param>
     public void AddText(double x, double y, string text, double fontSize, uint argb)
-        => GdiText.Draw(Context, text, x, y, fontSize, Color.FromArgb((int)argb));
+        => GdiText.Draw(Context, text, x, y, fontSize, DrawingColorExtensions.FromPackedArgb(argb));
 }

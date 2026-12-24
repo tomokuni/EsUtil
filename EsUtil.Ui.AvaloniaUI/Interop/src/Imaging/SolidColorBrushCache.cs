@@ -1,5 +1,6 @@
 using Avalonia.Media;
 using EsUtil.Platform.Core.Caching;
+using EsUtil.Platform.Core.Imaging;
 using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Ui.AvaloniaUI.Interop.Imaging;
@@ -31,5 +32,5 @@ public static class SolidColorBrushCache
     /// <param name="argb">ブラシへ変換する色（<c>0xAARRGGBB</c>）。</param>
     /// <returns>色に対応するブラシ。</returns>
     public static SolidColorBrush GetOrCreate(uint argb)
-        => s_brushes.GetOrAdd(Color.FromUInt32(argb));
+        => s_brushes.GetOrAdd(DrawingColorExtensions.FromPackedArgb(argb).ToAvaloniaColor());
 }

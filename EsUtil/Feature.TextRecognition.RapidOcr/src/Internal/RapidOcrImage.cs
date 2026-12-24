@@ -61,31 +61,10 @@ internal sealed class RapidOcrImage
         var topRight = (y0 * stride) + (x1 * 4);
         var bottomLeft = (y1 * stride) + (x0 * 4);
         var bottomRight = (y1 * stride) + (x1 * 4);
-        var leftWeight = 1 - tx;
-        var rightWeight = tx;
-        var topWeight = 1 - ty;
-        var bottomWeight = ty;
 
         return (
-            Blend(pixels, topLeft, topRight, bottomLeft, bottomRight, 0, leftWeight, rightWeight, topWeight, bottomWeight),
-            Blend(pixels, topLeft, topRight, bottomLeft, bottomRight, 1, leftWeight, rightWeight, topWeight, bottomWeight),
-            Blend(pixels, topLeft, topRight, bottomLeft, bottomRight, 2, leftWeight, rightWeight, topWeight, bottomWeight));
-    }
-
-    private static byte Blend(
-        ReadOnlySpan<byte> pixels,
-        int topLeft,
-        int topRight,
-        int bottomLeft,
-        int bottomRight,
-        int offset,
-        double leftWeight,
-        double rightWeight,
-        double topWeight,
-        double bottomWeight)
-    {
-        var value = ((pixels[topLeft + offset] * leftWeight) + (pixels[topRight + offset] * rightWeight)) * topWeight
-            + ((pixels[bottomLeft + offset] * leftWeight) + (pixels[bottomRight + offset] * rightWeight)) * bottomWeight;
-        return (byte)Math.Clamp((int)Math.Round(value), 0, 255);
+            ImageColorMath.BlendBilinear(pixels[topLeft], pixels[topRight], pixels[bottomLeft], pixels[bottomRight], tx, ty),
+            ImageColorMath.BlendBilinear(pixels[topLeft + 1], pixels[topRight + 1], pixels[bottomLeft + 1], pixels[bottomRight + 1], tx, ty),
+            ImageColorMath.BlendBilinear(pixels[topLeft + 2], pixels[topRight + 2], pixels[bottomLeft + 2], pixels[bottomRight + 2], tx, ty));
     }
 }

@@ -186,11 +186,7 @@ public sealed partial class CompositionImageView : Grid
         var compositor = ElementCompositionPreview.GetElementVisual(this).Compositor;
         var shadow = compositor.CreateDropShadow();
         shadow.BlurRadius = (float)_shadowBlurRadius;
-        shadow.Color = Windows.UI.Color.FromArgb(
-            (byte)((argb >> 24) & 0xFF),
-            (byte)((argb >> 16) & 0xFF),
-            (byte)((argb >> 8) & 0xFF),
-            (byte)(argb & 0xFF));
+        shadow.Color = DrawingColorExtensions.FromPackedArgb(argb).ToWinUIColor();
         shadow.Mask = _brush;
         Shadow = shadow;
     }

@@ -93,6 +93,8 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
   - [2.85 `Native.Win.WinTaskbarScope`（sealed class : IDisposable）](#285-nativewinwintaskbarscopesealed-class--idisposable)
   - [2.86 `EsCapture.AwaitVirtualScreenAsync`（static method）](#286-escaptureawaitvirtualscreenasyncstatic-method)
   - [2.87 `Capture.CaptureOwnerScope` / `Capture.ICaptureOwnerWindow`](#287-capturecaptureownerscope--captureicaptureownerwindow)
+  - [2.88 `Common.TextNormalization`（static class）](#288-commontextnormalizationstatic-class)
+  - [2.89 `Imaging.BmpStreamBuilder`（static class）](#289-imagingbmpstreambuilderstatic-class)
 - [3. 使用例](#3-使用例)
   - [3.1 幾何と座標変換](#31-幾何と座標変換)
   - [3.2 OS サービスの注入（上位のアプリ）](#32-os-サービスの注入上位のアプリ)
@@ -108,10 +110,10 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
 | `.Input` | `EsKey` / `EsKeyExtensions` / `HotKeyModifiers` / `HotKeySetting` / `HotKeyParser` / `DoubleClickTracker` | キーとホットキー（正規化・文字列の解釈を含む）と、クリック回数を返さない UI 向けのダブルクリックの判定 |
 | `.Window` | `EsPlatformHandle` / `EsWindowState` / `EsWindowPlacementMath` | ネイティブ ハンドル・表示状態・ウィンドウ配置の規則（復元可否・はみ出しの補正・DIP ⇔ 物理ピクセル） |
 | `.Capture` | `CaptureType` / `CaptureMethod` / `WindowsGraphicsCaptureSupport` / `CaptureOwnerScope` / `ICaptureOwnerWindow` | キャプチャ種別・画面の取得方式・Windows.Graphics.Capture を実行中の環境で使えるかの判定・オーナーウィンドウの退避と復帰 |
-| `.Common` | `BoundaryCatch` / `CallbackList<T>` / `DebounceTimer` / `EnumCanonical` / `NumberText` | 機能に閉じない小さな基盤（境界の判定・購読の一覧・連続要求の遅延実行・別名を持つ列挙の解決・数値の自然な表記） |
+| `.Common` | `BoundaryCatch` / `CallbackList<T>` / `DebounceTimer` / `EnumCanonical` / `NumberText` / `TextNormalization` | 機能に閉じない小さな基盤（境界の判定・購読の一覧・連続要求の遅延実行・別名を持つ列挙の解決・数値の自然な表記・改行表記の正規化） |
 | `.Geometry` | `EsPoint` / `EsSize` / `EsVector` / `EsRect` とその整数版、`EsThickness` / `EsRounding` / `EsRectInterval` / `EsAxis` / `EsRectIntJsonConverter` / `EsPointJsonConverter` / `EsRectJsonConverter` | DIP 相当の幾何値型と領域の規則、幾何値の JSON の保存形式 |
 | `.Coord` | `ICoordTransform` / `CoordTransform` / `ScrollMath` / `DpiScaler` / `CoordTransformExtensions` | 座標系の変換ポートとスクロール・DPI・ポイント換算の純粋計算（OS を呼ばない） |
-| `.Imaging` | `EsReadOnlyBitmap` / `EsBitmap` / `EsPixmap` / `DrawingColorExtensions` / `EsImageSaveOptions` / `EsImageFileFormat` / `EsImageScalingMode` / `EsDitherMode` / `EsImageFileExtensions` / `EsImageDrawMath` / `EsImageMagnifierSampler` / `DrawingColorJsonConverter` | 読み取り専用・書き換え可能な画像と 0 コピーのビュー、保存の指定、縮小と減色の品質、描画色の判定と JSON の保存形式、画像の配置と切り出しの計算、拡大画像の画素の切り出し、一覧に並べる画像の拡張子の判定 |
+| `.Imaging` | `EsReadOnlyBitmap` / `EsBitmap` / `EsPixmap` / `BmpStreamBuilder` / `DrawingColorExtensions` / `EsImageSaveOptions` / `EsImageFileFormat` / `EsImageScalingMode` / `EsDitherMode` / `EsImageFileExtensions` / `EsImageDrawMath` / `EsImageMagnifierSampler` / `DrawingColorJsonConverter` | 読み取り専用・書き換え可能な画像と 0 コピーのビュー、無圧縮 BMP のバイト列、保存の指定、縮小と減色の品質、描画色の判定と JSON の保存形式、画像の配置と切り出しの計算、拡大画像の画素の切り出し、一覧に並べる画像の拡張子の判定 |
 | `.Palette` | `ColorNames` / `ColorEntry` / `ColorString` / `ColorValidation` / `ColorValidationState` / `ColorSortMode` / `ColorTextFormat` | 色名（Windows 標準）の表と色名 ⇔ 色の相互参照、色文字列（色名・16 進・不透明度 %）の解析と整形、入力の妥当性、一覧の並び順、入力欄の表記 |
 | `.Ocr` | `ITextRecognizer` / `TextRecognitionAvailability` / `TextRecognitionLanguage` / `TextRecognitionResult` / `TextRecognitionLine` / `TextRecognitionWord` | 文字認識の抽象（利用できる言語・長辺の上限・結果の単語と位置）。 位置は画像ピクセル |
 | `.Native`（カーソル・クリップボード） | `ICursorService` / `NeverHideCursorService` / `IClipboardService` / `IClipboardChangeMonitor` / `ICursorClipper` | OS サービスの抽象と、カーソルを動かさず隠さないラップ・クリップボード変更監視の抽象。 実装は `Native.Win.*` |
@@ -248,6 +250,7 @@ public sealed record HotKeySetting(HotKeyModifiers Modifiers, EsKey Key)
 | --- | --- | --- | --- |
 | 拡張メソッド | `IsVisible` | `static bool IsVisible(this DrawingColor color)` | アルファが 0 より大きい場合に true（**アルファ 0 は「描かない」**を意味する） |
 | 拡張メソッド | `ToPackedArgb` | `static uint ToPackedArgb(this DrawingColor color)` | `0xAARRGGBB` の 32 ビット値（UI の描画 API が受け取る形式。 基底の `Color.ToArgb()` は `int` を返すため名前を分ける） |
+| 静的メソッド | `FromPackedArgb` | `static DrawingColor FromPackedArgb(uint argb)` | `0xAARRGGBB` の 32 ビット値からアルファ・赤・緑・青へ戻す（各成分のビットシフトを 1 か所へ集約する） |
 | 拡張メソッド | `ToHexText` / `TryParseHexText` | `string ToHexText(this DrawingColor color)` / `bool TryParseHexText(string? text, out DrawingColor color)` | 設定へ保存する色文字列（`#AARRGGBB`）の整形と解釈 |
 
 ```csharp
@@ -281,6 +284,7 @@ var precise = mousePosition.Format(2);  // "(123.40, 456.70)"
 | `IsEmpty` | `bool IsEmpty { get; }` | X・Y とも 0（`Zero` と同じ判定） |
 | `WithX` / `WithY` | `EsPoint WithX(double x)` / `EsPoint WithY(double y)` | 指定した成分だけを差し替えた座標 |
 | `Offset` | `EsPoint Offset(double dx, double dy)` | 指定量だけ平行移動した座標（ベクターでの移動は `p + v` を使う） |
+| `ClampToArea` / `ClampTo` | `EsPoint ClampToArea(EsSize area)` / `EsPoint ClampTo(EsRect area)` | 原点を基準の領域または指定矩形の内側へ座標を収める |
 | `DistanceTo` | `double DistanceTo(EsPoint other)` | 相手までのユークリッド距離（常に 0 以上） |
 | `NearlyEquals` | `bool NearlyEquals(EsPoint other)` | 許容誤差（既定 1e-9。 相対誤差も見る）の範囲で等しいか |
 | `ToEsVector` | `EsVector ToEsVector()` | 成分をそのまま引き継いだベクター |
@@ -389,7 +393,9 @@ public readonly record struct EsRectInt(int X, int Y, int Width, int Height);
 | `FromLTRB` / `FromPoints` | `static EsRectInt FromLTRB(int left, int top, int right, int bottom)` / `FromPoints(EsPointInt topLeft, EsPointInt bottomRight)` | 整数矩形の生成（`Rectangle.FromLTRB` に対応） |
 | `WithX` 〜 `WithHeight` | `EsRectInt WithX(int x)` / `WithY` / `WithWidth` / `WithHeight` | 指定した成分だけを差し替えた矩形 |
 | `Offset` / `Inflate` | `EsRectInt Offset(int dx, int dy)` / `EsRectInt Inflate(int dx, int dy)` | 位置の平行移動 / 4 辺を広げる（`Rectangle.Offset` / `Inflate` に対応） |
+| `ClampToArea` | `EsRectInt ClampToArea(EsSizeInt area)` | 整数矩形を領域の交差部分へ収める |
 | `Offset` / `WithX` 〜 | `EsPointInt Offset(int dx, int dy)` / `WithX` / `WithY` | 点の平行移動と成分の差し替え |
+| `EsPointInt.ClampToArea` / `ClampTo` | `EsPointInt ClampToArea(EsSizeInt area)` / `EsPointInt ClampTo(EsRectInt area)` | 整数座標を領域または整数矩形の内側へ収める |
 | `WithWidth` / `WithHeight` | `EsSizeInt WithWidth(int width)` / `WithHeight(int height)` | サイズの成分の差し替え |
 | 演算子 | `+` / `-`（点・サイズの成分ごと） | 整数の加減算（オーバーフローは .NET の既定どおり） |
 | `FromTuple` / `ToTuple` | `static Xxx FromTuple((...))` / `(...) ToTuple()` | タプルとの相互変換（全 3 型） |
@@ -1478,6 +1484,7 @@ Windows の既知フォルダのパスを `SHGetKnownFolderPath` で取得しま
 | `SampleDivisor` | `const int SampleDivisor = 40` | 平均色の標本を間引く基準（長辺をこの値で割った間隔でサンプルする） |
 | `Composite` | `static DrawingColor Composite(DrawingColor backdrop, DrawingColor overlay)` | 下地色の上に暗転色を重ねた色を返す（アルファ合成） |
 | `AverageColor` | `static DrawingColor AverageColor(EsReadOnlyBitmap image)` | 画像の平均色を返す（標本を間引いて求める） |
+| `BlendBilinear` | `static byte BlendBilinear(byte topLeft, byte topRight, byte bottomLeft, byte bottomRight, double x, double y)` | 4隅の値を横方向と縦方向の重みで補間する |
 
 ### 2.79 `Window.MonitorScalingMath`（static class）
 
@@ -1574,6 +1581,31 @@ SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組
 | `IsExcluded` | `bool IsExcluded { get; }` | キャプチャ除外を設定できたか |
 | `ApplyPendingHide` | `void ApplyPendingHide()` | 予約した退避を実行する |
 | `Dispose` | `void Dispose()` | 配置を復帰し、キャプチャ除外を解除する |
+
+### 2.88 `Common.TextNormalization`（static class）
+
+テキストの改行表記を正規化します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `NormalizeLineEndings` | `static string NormalizeLineEndings(string text)` | `\r\n` と `\r` を `\n`へ揃える |
+
+- ログのプレビューは本正規化を使った後、改行を `\n` の表示へ変換します。
+- 本文へ入力する文字列は本正規化を使い、保存形式と本文の改行表記を揃えます。
+
+### 2.89 `Imaging.BmpStreamBuilder`（static class）
+
+画素から無圧縮の32ビットBMPバイト列を組み立てます。UIフレームワークに依存せず、ヘッダー・画素の並び・ストリームへの直接書き込みを単一所有します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `HeaderSize` | `const int HeaderSize = 54` | BMPヘッダーのバイト数（BITMAPFILEHEADERとBITMAPINFOHEADER） |
+| `Build` | `static byte[] Build(int width, int height, ReadOnlySpan<byte> pixels)` / `static byte[] Build(EsReadOnlyBitmap image)` | 配列または画像からBMPバイト列を組み立てる |
+| `Write` | `static void Write(Stream destination, int width, int height, ReadOnlySpan<byte> pixels)` / `static void Write(Stream destination, EsReadOnlyBitmap image)` | 一時配列を必要とせずストリームへBMPを直接書き込む |
+
+- 画素はBGRA8888（幅×4×高さバイト）として扱います。
+- ヘッダーは負の高さを使い、画素を上から下へ並べます。
+- UIがサーフェスへストリームを渡す場合も、ストリームへ書く内容と同じバイト列を組み立てます。
 
 ## 3. 使用例
 

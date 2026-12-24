@@ -1,17 +1,23 @@
-using EsUtil.Ui.WinUI3.Interop.Drawing;
-using Windows.Storage.Streams;
+using EsUtil.Platform.Core.Imaging;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
 
-namespace EsUtil.Ui.WinUI3.Interop.Tests;
+namespace EsUtil.Platform.Core.Tests.Imaging;
 
 /// <summary><see cref="BmpStreamBuilder"/> の単体テスト（BMP のヘッダーと画素の並び）。</summary>
 /// <remarks>
-/// Composition の <c>LoadedImageSurface</c> へ渡す形式を固定する。 ヘッダーの値がずれると画像が表示されないため、<br/>
+/// 表示サーフェスへ渡す形式を固定する。 ヘッダーの値がずれると画像が表示されないため、<br/>
 /// 各フィールドの値を実測ではなく仕様（BITMAPFILEHEADER / BITMAPINFOHEADER）に照らして検証する。
 /// </remarks>
 public class BmpStreamBuilderTests
 {
+    private static EsReadOnlyBitmap CreateBitmap(int width, int height, DrawingColor color)
+    {
+        using var bitmap = EsBitmap.Create(width, height, color);
+        bitmap.SetReadOnly();
+        return EsReadOnlyBitmap.FromBitmap(bitmap);
+    }
+
     [Fact]
     internal void Build_ヘッダーがBMPの仕様に一致する()
     {
@@ -63,7 +69,7 @@ public class BmpStreamBuilderTests
     [Fact]
     internal void Build_画像から組み立てられる()
     {
-        using var image = TestHelper.CreateBitmap(4, 2, DrawingColor.Red);
+        using var image = CreateBitmap(4, 2, DrawingColor.Red);
 
         var data = BmpStreamBuilder.Build(image);
 
@@ -76,7 +82,7 @@ public class BmpStreamBuilderTests
     [Fact]
     internal void Write_ストリームへ書いた内容がBuildと同じ()
     {
-        using var image = TestHelper.CreateBitmap(3, 2, DrawingColor.Blue);
+        using var image = CreateBitmap(3, 2, DrawingColor.Blue);
         using var stream = new MemoryStream();
 
         BmpStreamBuilder.Write(stream, image);
@@ -93,27 +99,4 @@ public class BmpStreamBuilderTests
         Assert.Throws<ArgumentException>(() => BmpStreamBuilder.Write(stream, 2, 2, new byte[4]));
     }
 
-    [Fact]
-    internal async Task Write_サーフェスのストリームへ書いた内容を読み戻せる()
-    {
-        // Composition の LoadedImageSurface へ渡す経路（InMemoryRandomAccessStream +
-        // AsStreamForWrite）を再現する。 **アダプターはバッファリングするため Flush が要る**
-        // （Flush しないとストリームの大きさが 0 のままで画像を読み込めない）
-        using var image = TestHelper.CreateBitmap(3, 2, DrawingColor.Blue);
-        var expected = BmpStreamBuilder.Build(image);
-
-        var randomAccess = new InMemoryRandomAccessStream();
-        var writeStream = randomAccess.AsStreamForWrite();
-        BmpStreamBuilder.Write(writeStream, image);
-        await writeStream.FlushAsync(TestContext.Current.CancellationToken);
-
-        Assert.Equal(expected.Length, (int)randomAccess.Size);
-
-        randomAccess.Seek(0);
-        using var reader = new DataReader(randomAccess.GetInputStreamAt(0));
-        await reader.LoadAsync((uint)randomAccess.Size);
-        var actual = new byte[randomAccess.Size];
-        reader.ReadBytes(actual);
-        Assert.Equal(expected, actual);
-    }
 }

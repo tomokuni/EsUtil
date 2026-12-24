@@ -1,9 +1,8 @@
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Ui.WinForms.Interop.Imaging;
 using DrawingBitmap = System.Drawing.Bitmap;
 
-namespace EsUtil.Ui.WinForms.Loupe;
+namespace EsUtil.Ui.WinForms.Interop.Imaging;
 
 /// <summary>ルーペの切り出し領域をGDI+ビットマップへキャッシュする。</summary>
 /// <remarks>

@@ -1,4 +1,5 @@
 using EsUtil.Ui.WinUI3.Interop.Drawing;
+using EsUtil.Platform.Core.Imaging;
 
 namespace EsUtil.Ui.WinUI3.Loupe;
 
@@ -44,5 +45,5 @@ public sealed class LoupeRenderedEventArgs(DrawList overlay, LoupeDrawPlan conte
     /// 既定の描画は <see cref="LoupeControl.DrawPlan"/>、追加描画は矩形の列として受け取る。
     /// </remarks>
     public void AddRect(double x, double y, double width, double height, uint argb)
-        => Overlay.AddRect(new EsUtil.Platform.Core.Geometry.EsRect(x, y, width, height), System.Drawing.Color.FromArgb((int)argb));
+        => Overlay.AddRect(new EsUtil.Platform.Core.Geometry.EsRect(x, y, width, height), DrawingColorExtensions.FromPackedArgb(argb));
 }

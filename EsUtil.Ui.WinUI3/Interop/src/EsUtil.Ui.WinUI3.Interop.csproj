@@ -30,6 +30,8 @@
   <ItemGroup>
     <!-- 単体テスト（tests/）からのみ internal 型へアクセスできるようにする（指定はアセンブリ名） -->
     <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.Interop.Tests" />
+    <!-- サムネイルはコア画像から XAML 画像への変換を本アセンブリの内部キャッシュへ委ねる -->
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.Thumbnail" />
   </ItemGroup>
 
 </Project>

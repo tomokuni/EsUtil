@@ -1,3 +1,5 @@
+using EsUtil.Platform.Core.Common;
+
 namespace EsUtil.Feature.StyledText;
 
 /// <summary>本文へ入れる文字列の正規化（単一所有）。</summary>
@@ -15,6 +17,6 @@ public static class TextInput
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        return text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
+        return TextNormalization.NormalizeLineEndings(text);
     }
 }

@@ -1,6 +1,7 @@
 using EsUtil.Platform.Core.Caching;
+using EsUtil.Platform.Core.Imaging;
+using EsUtil.Ui.WinUI3.Interop;
 using Microsoft.UI.Xaml.Media;
-using Windows.UI;
 
 namespace EsUtil.Ui.WinUI3.Interop.Drawing;
 
@@ -19,7 +20,8 @@ public static class SolidColorBrushCache
 {
     /// <summary>ARGB ごとのブラシ（容量制限付き）。</summary>
     private static readonly CapacityLimitedCache<uint, SolidColorBrush> s_brushes =
-        new(static argb => new SolidColorBrush(ToColor(argb)));
+        new(static argb => new SolidColorBrush(
+            DrawingColorExtensions.FromPackedArgb(argb).ToWinUIColor()));
 
     /// <summary>指定の色のブラシを取得する（同じ色は同じインスタンス）。</summary>
     /// <param name="argb">色（<c>0xAARRGGBB</c>）。</param>
@@ -30,11 +32,5 @@ public static class SolidColorBrushCache
     /// <param name="color">色（不透明度はアルファ）。</param>
     /// <returns>ブラシ。</returns>
     public static SolidColorBrush GetOrCreate(System.Drawing.Color color)
-        => GetOrCreate(((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B);
-
-    /// <summary><c>0xAARRGGBB</c> を WinUI の色へ変換する。</summary>
-    /// <param name="argb">色（<c>0xAARRGGBB</c>）。</param>
-    /// <returns>WinUI の色。</returns>
-    private static Color ToColor(uint argb) => Color.FromArgb(
-        (byte)((argb >> 24) & 0xFF), (byte)((argb >> 16) & 0xFF), (byte)((argb >> 8) & 0xFF), (byte)(argb & 0xFF));
+        => GetOrCreate(color.ToPackedArgb());
 }

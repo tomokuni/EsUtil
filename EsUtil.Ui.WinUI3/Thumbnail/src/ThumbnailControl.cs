@@ -408,7 +408,7 @@ public sealed partial class ThumbnailControl : Grid
     /// <param name="position">項目の面の座標。</param>
     /// <returns>項目の添字。 該当が無い場合は -1。</returns>
     private int IndexAt(Point position)
-        => _canvas.Layout?.IndexAt(new EsPoint(position.X, position.Y)) ?? -1;
+        => _canvas.Layout?.IndexAt(position.ToEsPoint()) ?? -1;
 
     /// <summary>ホバー中の項目を切り替える。</summary>
     /// <param name="index">新しい添字。 解除する場合は -1。</param>

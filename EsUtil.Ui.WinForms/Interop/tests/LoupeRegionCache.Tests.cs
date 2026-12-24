@@ -1,11 +1,12 @@
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Ui.WinForms.Interop.Imaging;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
 
-namespace EsUtil.Ui.WinForms.Loupe.Tests;
+namespace EsUtil.Ui.WinForms.Interop.Tests;
 
 /// <summary><see cref="LoupeRegionCache"/> の切り出しBitmap再利用を検証する。</summary>
-public class LoupeRegionCacheTests
+public sealed class LoupeRegionCacheTests
 {
     [Fact]
     internal void 同じ切り出しはBitmapを再利用する()

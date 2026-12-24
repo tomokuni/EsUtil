@@ -46,9 +46,7 @@ public static class AnnotationGeometry
     /// <returns>画像の内側に収まった点。</returns>
     /// <remarks>辺の上は内側として扱う（しっぽの先端が画像の端に来ることを許す）。</remarks>
     public static EsPoint ClampPoint(EsPoint point, EsSize imageSize)
-        => new(
-            Math.Clamp(point.X, 0, Math.Max(0, imageSize.Width)),
-            Math.Clamp(point.Y, 0, Math.Max(0, imageSize.Height)));
+        => point.ClampToArea(imageSize);
 
     /// <summary>点が画像の内側かどうかを判定する。</summary>
     /// <param name="point">判定する点（元画像ピクセル）。</param>

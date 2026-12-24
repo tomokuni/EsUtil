@@ -45,17 +45,17 @@ public sealed partial class MarqueePresenter
         }
 
         // 注目矩形を描画面内へクランプする（領域外の部分は暗転しない）
-        var left = Math.Clamp(h.X, surface.X, surface.Right);
-        var top = Math.Clamp(h.Y, surface.Y, surface.Bottom);
-        var right = Math.Clamp(h.Right, surface.X, surface.Right);
-        var bottom = Math.Clamp(h.Bottom, surface.Y, surface.Bottom);
-
-        if (right <= left || bottom <= top)
+        var clipped = h.Intersect(surface);
+        if (clipped.IsEmpty)
         {
             // 注目矩形が描画面と交差しない: 全面を暗転する
             return [surface];
         }
 
+        var left = clipped.X;
+        var top = clipped.Y;
+        var right = clipped.Right;
+        var bottom = clipped.Bottom;
         var regions = new List<EsRect>(4);
         AddRegion(regions, new EsRect(surface.X, surface.Y, surface.Width, top - surface.Y));       // 上
         AddRegion(regions, new EsRect(surface.X, bottom, surface.Width, surface.Bottom - bottom));  // 下

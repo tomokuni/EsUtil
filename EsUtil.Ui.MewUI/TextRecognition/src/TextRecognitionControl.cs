@@ -541,7 +541,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         if (e.RightButton)
         {
             var rightPosition = e.GetPosition(this);
-            if (_presentation.ContainsSelectionPoint(new EsPoint(rightPosition.X, rightPosition.Y)))
+            if (_presentation.ContainsSelectionPoint(rightPosition.ToEsPoint()))
             {
                 Focus();
                 _selectionContextMenu.Show(this);
@@ -557,7 +557,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
 
         var position = e.GetPosition(this);
-        if (_presentation.TryBeginSelection(new EsPoint(position.X, position.Y)))
+        if (_presentation.TryBeginSelection(position.ToEsPoint()))
         {
             Focus();
             _isSelectingText = true;
@@ -577,7 +577,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
 
         var position = e.GetPosition(this);
-        _presentation.ExtendSelection(new EsPoint(position.X, position.Y));
+        _presentation.ExtendSelection(position.ToEsPoint());
         e.Handled = true;
     }
 
@@ -600,7 +600,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     {
         base.OnMouseDoubleClick(e);
         var position = e.GetPosition(this);
-        if (_presentation.TrySelectWordAt(new EsPoint(position.X, position.Y)))
+        if (_presentation.TrySelectWordAt(position.ToEsPoint()))
         {
             Focus();
             e.Handled = true;

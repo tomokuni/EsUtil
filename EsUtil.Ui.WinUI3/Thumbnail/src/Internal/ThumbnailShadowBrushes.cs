@@ -1,6 +1,8 @@
 using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 using Windows.UI;
+using EsUtil.Platform.Core.Imaging;
+using EsUtil.Ui.WinUI3.Interop;
 
 namespace EsUtil.Ui.WinUI3.Thumbnail.Internal;
 
@@ -148,5 +150,5 @@ internal sealed class ThumbnailShadowBrushes
     /// <param name="argb">色。</param>
     /// <returns>変換した色。</returns>
     private static Color ToColor(uint argb)
-        => Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb);
+        => DrawingColorExtensions.FromPackedArgb(argb).ToWinUIColor();
 }

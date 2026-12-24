@@ -2,17 +2,42 @@ using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Platform.Core.Imaging;
 
-/// <summary>画像の色を要約する純粋関数（平均色の算出）。</summary>
+/// <summary>画像の色を要約・補間する純粋関数。</summary>
 /// <remarks>
 /// 撮影オーバーレイの下地色（撮影した画像に合わせた背景）を決めるために使う。<br/>
 /// 全画素を走査すると時間がかかるため標本（間引き）する規則と、空画像のフォールバックを本クラスが単一所有する<br/>
 /// （UI ごとに間引き幅・既定色がずれると、同じ画像でも下地色が変わる）。<br/>
+/// 4隅の画素補間も本クラスが単一所有し、OCRの拡大・縮小と画像処理で同じ重みを使う。<br/>
 /// UI フレームワークに依存しないため、UI 初期化なしの <c>[Fact]</c> で並列検証できる。
 /// </remarks>
 public static class ImageColorMath
 {
     /// <summary>平均色の標本を間引く基準（この値で長辺を割った間隔でサンプルする）。</summary>
     public const int SampleDivisor = 40;
+
+    /// <summary>4隅の値を横方向と縦方向の重みで双線形補間する。</summary>
+    /// <param name="topLeft">左上の値。</param>
+    /// <param name="topRight">右上の値。</param>
+    /// <param name="bottomLeft">左下の値。</param>
+    /// <param name="bottomRight">右下の値。</param>
+    /// <param name="x">横方向の重み（0〜1）。</param>
+    /// <param name="y">縦方向の重み（0〜1）。</param>
+    /// <returns>補間した値（0〜255へ丸めて収める）。</returns>
+    public static byte BlendBilinear(
+        byte topLeft,
+        byte topRight,
+        byte bottomLeft,
+        byte bottomRight,
+        double x,
+        double y)
+    {
+        x = Math.Clamp(double.IsFinite(x) ? x : 0, 0, 1);
+        y = Math.Clamp(double.IsFinite(y) ? y : 0, 0, 1);
+        var top = (topLeft * (1 - x)) + (topRight * x);
+        var bottom = (bottomLeft * (1 - x)) + (bottomRight * x);
+        var value = (int)Math.Round((top * (1 - y)) + (bottom * y));
+        return (byte)Math.Clamp(value, 0, 255);
+    }
 
     /// <summary>下地色の上に暗転色を重ねた色を求める（アルファ合成）。</summary>
     /// <param name="backdrop">下地の色（不透明として扱う）。</param>

@@ -1069,9 +1069,11 @@ public sealed class TextRecognitionPresenter(TextRecognitionAppearance? appearan
         var scaleY = document.ImageHeight / imageDisplayRect.Height;
         var x = (int)Math.Round((displayPoint.X - imageDisplayRect.X) * scaleX);
         var y = (int)Math.Round((displayPoint.Y - imageDisplayRect.Y) * scaleY);
-        return new EsPointInt(
-            Math.Clamp(x, 0, Math.Max(0, document.ImageWidth - 1)),
-            Math.Clamp(y, 0, Math.Max(0, document.ImageHeight - 1)));
+        return new EsPointInt(x, y).ClampTo(new EsRectInt(
+            0,
+            0,
+            Math.Max(0, document.ImageWidth - 1),
+            Math.Max(0, document.ImageHeight - 1)));
     }
 
 

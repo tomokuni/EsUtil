@@ -151,6 +151,20 @@ public readonly record struct EsRectInt(int X, int Y, int Width, int Height)
     /// <returns>左上を (−dx, −dy) だけ移動し、幅・高さを 2×dx / 2×dy だけ増減した矩形。</returns>
     public EsRectInt Inflate(int dx, int dy) => new(X - dx, Y - dy, Width + 2 * dx, Height + 2 * dy);
 
+    /// <summary>整数矩形を領域（左上を原点・指定サイズ）の内側へクランプする。</summary>
+    /// <param name="area">クランプ先の整数領域のサイズ。</param>
+    /// <returns>領域内へ収めた整数矩形。</returns>
+    public EsRectInt ClampToArea(EsSizeInt area)
+    {
+        var width = Math.Max(0, area.Width);
+        var height = Math.Max(0, area.Height);
+        var left = Math.Clamp(X, 0, width);
+        var top = Math.Clamp(Y, 0, height);
+        var right = Math.Clamp(Right, 0, width);
+        var bottom = Math.Clamp(Bottom, 0, height);
+        return new EsRectInt(left, top, Math.Max(0, right - left), Math.Max(0, bottom - top));
+    }
+
     /// <summary>指定した点が本矩形の内側に含まれるかどうかを判定する。</summary>
     /// <param name="point">判定する点（画面物理ピクセル）。</param>
     /// <returns>含まれる場合は <see langword="true"/>。</returns>

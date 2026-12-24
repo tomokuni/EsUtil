@@ -69,6 +69,24 @@ public readonly record struct EsPoint(double X, double Y)
     /// <remarks>ベクターで移動する場合は <see cref="operator +(EsPoint, EsVector)"/> を使う（同じ内容のため別メソッドを設けない）。</remarks>
     public EsPoint Offset(double dx, double dy) => new(X + dx, Y + dy);
 
+    /// <summary>座標を領域の内側へ収める（領域の左上を原点とする）。</summary>
+    /// <param name="area">クランプ先の領域（幅・高さは 0 以上）。</param>
+    /// <returns>領域内へ収めた座標。</returns>
+    public EsPoint ClampToArea(EsSize area)
+        => ClampTo(new EsRect(0, 0, Math.Max(0, area.Width), Math.Max(0, area.Height)));
+
+    /// <summary>座標を指定した矩形の内側へ収める。</summary>
+    /// <param name="area">クランプ先の矩形。</param>
+    /// <returns>矩形内へ収めた座標。</returns>
+    public EsPoint ClampTo(EsRect area)
+    {
+        var right = Math.Max(area.X, area.Right);
+        var bottom = Math.Max(area.Y, area.Bottom);
+        return new EsPoint(
+            Math.Clamp(X, area.X, right),
+            Math.Clamp(Y, area.Y, bottom));
+    }
+
     /// <summary>指定した座標までのユークリッド距離を求める。</summary>
     /// <param name="other">距離を測る相手の座標。</param>
     /// <returns>2 点間の距離（常に 0 以上）。</returns>

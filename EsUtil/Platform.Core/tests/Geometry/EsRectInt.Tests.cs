@@ -262,6 +262,18 @@ public class EsRectIntTests
         Assert.Equal(new EsRectInt(-2, -3, 9, 14), new EsRectInt(1, 2, 3, 4).Inflate(3, 5));
     }
 
+    [Fact]
+    internal void ClampToArea_領域内の矩形は変更しない()
+        => Assert.Equal(new EsRectInt(10, 20, 30, 40), new EsRectInt(10, 20, 30, 40).ClampToArea(new EsSizeInt(200, 100)));
+
+    [Fact]
+    internal void ClampToArea_領域外の矩形を交差部分へ縮める()
+        => Assert.Equal(new EsRectInt(0, 0, 195, 95), new EsRectInt(-5, -5, 200, 100).ClampToArea(new EsSizeInt(200, 100)));
+
+    [Fact]
+    internal void ClampToArea_領域の外にある矩形は0へなる()
+        => Assert.Equal(new EsRectInt(200, 100, 0, 0), new EsRectInt(250, 120, 30, 40).ClampToArea(new EsSizeInt(200, 100)));
+
     // ====================================================================
     // Contains(Rect) / Intersects / Intersect
     // ====================================================================

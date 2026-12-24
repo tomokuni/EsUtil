@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.WinUI3.Interop.Drawing;
 using EsUtil.Ui.WinUI3.Marquee.Internal;
 
@@ -47,7 +48,7 @@ public sealed class MarqueeRenderedEventArgs(DrawList overlay, MarqueeDrawPlan c
         }
 
         Texts.Add(new OverlayText(
-            new EsRect(x, y, 0, 0), text, fontSize, System.Drawing.Color.FromArgb((int)argb)));
+            new EsRect(x, y, 0, 0), text, fontSize, DrawingColorExtensions.FromPackedArgb(argb)));
     }
 
     /// <summary>1 フレーム分の描画内容（装飾・ハンドル・始点マーカー・ラベル・層の順序）。</summary>
@@ -69,5 +70,5 @@ public sealed class MarqueeRenderedEventArgs(DrawList overlay, MarqueeDrawPlan c
     /// 描画 API を公開しないため、追加描画は矩形の追加として受け取る。
     /// </remarks>
     public void AddRect(double x, double y, double width, double height, uint argb)
-        => Overlay.AddRect(new EsRect(x, y, width, height), System.Drawing.Color.FromArgb((int)argb));
+        => Overlay.AddRect(new EsRect(x, y, width, height), DrawingColorExtensions.FromPackedArgb(argb));
 }

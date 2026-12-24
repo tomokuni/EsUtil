@@ -113,4 +113,16 @@ public class ImageColorMathTests
         Assert.Equal(50, color.G);
         Assert.Equal(10, color.B);
     }
+
+    [Fact]
+    internal void BlendBilinear_重み0では左上と左下を使う()
+    {
+        Assert.Equal(15, ImageColorMath.BlendBilinear(10, 30, 20, 40, 0, 0.5));
+    }
+
+    [Fact]
+    internal void BlendBilinear_重みで中央の値を補間する()
+    {
+        Assert.Equal(100, ImageColorMath.BlendBilinear(0, 100, 100, 200, 0.5, 0.5));
+    }
 }

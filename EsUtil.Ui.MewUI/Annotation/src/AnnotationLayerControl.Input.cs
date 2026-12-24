@@ -5,6 +5,7 @@ using EsUtil.Feature.Marquee;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Ui.MewUI.Interop;
+using EsUtil.Ui.MewUI.StyledText;
 
 namespace EsUtil.Ui.MewUI.Annotation;
 
@@ -82,7 +83,7 @@ public sealed partial class AnnotationLayerControl
                 // **同じフレームでは同じレイアウト実体を使う**: 文字の描画とキャレット・選択範囲の
                 // 位置計算でレイアウトを作り直すと、丸めやキャッシュの差で位置が食い違う。
                 // 生成器を 1 つ渡す。
-                var layouts = new StyledText.TextLayoutCache();
+                var layouts = new TextLayoutCache();
                 var editingId = _session.IsEditing ? _session.SelectedId : null;
                 foreach (var shape in plan.Shapes)
                 {

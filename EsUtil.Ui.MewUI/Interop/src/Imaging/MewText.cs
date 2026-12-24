@@ -1,6 +1,7 @@
 using Aprillz.MewUI;
 using Aprillz.MewUI.Rendering;
 using Aprillz.MewUI.Text;
+using EsUtil.Platform.Core.Caching;
 using EsUtil.Platform.Core.Coord;
 using DrawingColor = System.Drawing.Color;
 
@@ -13,9 +14,8 @@ namespace EsUtil.Ui.MewUI.Interop.Imaging;
 /// </remarks>
 public static class MewText
 {
-    private static readonly Dictionary<(string Text, double FontSize, uint Dpi), ITextLayout> s_layouts = [];
-
-    private const int CacheLimit = 64;
+    private static readonly CapacityLimitedCache<(string Text, double FontSize, uint Dpi), ITextLayout> s_layouts =
+        new(static key => CreateLayoutCore(key.Text, key.FontSize, key.Dpi), 64);
 
     /// <summary>文字列を 1 行で描く（空文字列の場合は何もしない）。</summary>
     /// <param name="context">描画先のコンテキスト。</param>
@@ -43,17 +43,11 @@ public static class MewText
     private static ITextLayout ResolveLayout(IGraphicsContext context, string text, double fontSize)
     {
         var dpi = (uint)Math.Round(DpiScaler.ToDpi(context.DpiScale));
-        var key = (text, fontSize, dpi);
-        if (s_layouts.TryGetValue(key, out var cached))
-        {
-            return cached;
-        }
+        return s_layouts.GetOrAdd((text, fontSize, dpi));
+    }
 
-        if (s_layouts.Count >= CacheLimit)
-        {
-            s_layouts.Clear();
-        }
-
+    private static ITextLayout CreateLayoutCore(string text, double fontSize, uint dpi)
+    {
         var request = new TextLayoutRequest
         {
             Text = text.AsMemory(),
@@ -66,8 +60,6 @@ public static class MewText
             },
         };
 
-        var layout = Application.DefaultGraphicsFactory.TextEngine.CreateLayout(request);
-        s_layouts[key] = layout;
-        return layout;
+        return Application.DefaultGraphicsFactory.TextEngine.CreateLayout(request);
     }
 }

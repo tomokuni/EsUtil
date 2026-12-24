@@ -1,8 +1,9 @@
 using System.Runtime.InteropServices.WindowsRuntime;
+using EsUtil.Platform.Core.Caching;
 using EsUtil.Platform.Core.Imaging;
 using Microsoft.UI.Xaml.Media.Imaging;
 
-namespace EsUtil.Ui.WinUI3.Thumbnail.Internal;
+namespace EsUtil.Ui.WinUI3.Interop.Imaging;
 
 /// <summary><see cref="EsReadOnlyBitmap"/> を <see cref="WriteableBitmap"/> へ変換してキャッシュする。</summary>
 /// <remarks>
@@ -24,11 +25,9 @@ internal sealed class EsReadOnlyBitmapCache
     /// </remarks>
     private const int Capacity = 4;
 
-    /// <summary>変換結果のキャッシュ（画像で一意）。</summary>
-    private readonly Dictionary<EsReadOnlyBitmap, WriteableBitmap> _cache = [];
-
-    /// <summary>追加順（上限を超えたときに古いものから捨てる）。</summary>
-    private readonly Queue<EsReadOnlyBitmap> _order = [];
+    /// <summary>変換結果の容量制限付きキャッシュ（画像で一意）。</summary>
+    private readonly CapacityLimitedCache<EsReadOnlyBitmap, WriteableBitmap> _cache =
+        new(static image => CreateBitmap(image), Capacity);
 
     /// <summary>画像に対応する表示用の画像を取得する（未変換なら変換する）。</summary>
     /// <param name="image">元の画像。</param>
@@ -36,11 +35,12 @@ internal sealed class EsReadOnlyBitmapCache
     /// <remarks>UI スレッド専用（<see cref="WriteableBitmap"/> を UI スレッド以外から触れないため）。</remarks>
     public WriteableBitmap Get(EsReadOnlyBitmap image)
     {
-        if (_cache.TryGetValue(image, out var cached))
-        {
-            return cached;
-        }
+        ArgumentNullException.ThrowIfNull(image);
+        return _cache.GetOrAdd(image);
+    }
 
+    private static WriteableBitmap CreateBitmap(EsReadOnlyBitmap image)
+    {
         var bitmap = new WriteableBitmap(image.Width, image.Height);
         using (var target = bitmap.PixelBuffer.AsStream())
         {
@@ -48,14 +48,6 @@ internal sealed class EsReadOnlyBitmapCache
         }
 
         bitmap.Invalidate();
-
-        if (_cache.Count >= Capacity)
-        {
-            _cache.Remove(_order.Dequeue());
-        }
-
-        _cache[image] = bitmap;
-        _order.Enqueue(image);
         return bitmap;
     }
 }

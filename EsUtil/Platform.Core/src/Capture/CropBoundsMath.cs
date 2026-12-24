@@ -42,16 +42,12 @@ public static class CropBoundsMath
             return default;
         }
 
-        var left = Math.Clamp(RoundToPixel(selection.X), 0, imageWidth);
-        var top = Math.Clamp(RoundToPixel(selection.Y), 0, imageHeight);
-        var right = Math.Clamp(RoundToPixel(selection.Right), 0, imageWidth);
-        var bottom = Math.Clamp(RoundToPixel(selection.Bottom), 0, imageHeight);
-        if (right - left < 1 || bottom - top < 1)
-        {
-            return default;
-        }
-
-        return new EsRectInt(left, top, right - left, bottom - top);
+        var rect = EsRectInt.FromLTRB(
+            RoundToPixel(selection.X),
+            RoundToPixel(selection.Y),
+            RoundToPixel(selection.Right),
+            RoundToPixel(selection.Bottom)).ClampToArea(new EsSizeInt(imageWidth, imageHeight));
+        return rect.IsEmpty ? default : rect;
     }
 
     /// <summary>閉区間へ拡張する。</summary>
@@ -64,11 +60,7 @@ public static class CropBoundsMath
         var widened = ToClosedInterval(rect);
         var imageWidth = (int)imageSize.Width;
         var imageHeight = (int)imageSize.Height;
-        return new EsRectInt(
-            widened.X,
-            widened.Y,
-            Math.Min(widened.Width, Math.Max(0, imageWidth - widened.X)),
-            Math.Min(widened.Height, Math.Max(0, imageHeight - widened.Y)));
+        return widened.ClampToArea(new EsSizeInt(imageWidth, imageHeight));
     }
 
     /// <summary>座標を四捨五入して整数へ直す。</summary>

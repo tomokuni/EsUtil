@@ -28,6 +28,20 @@ public static class DrawingColorExtensions
     public static uint ToPackedArgb(this DrawingColor color)
         => ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
 
+    /// <summary><c>0xAARRGGBB</c> の 32 ビット値を描画色へ変換する。</summary>
+    /// <param name="argb">変換する色（アルファを最上位に置く）。</param>
+    /// <returns>同じアルファ・赤・緑・青を持つ描画色。</returns>
+    /// <remarks>
+    /// UI の描画 API が受け取る <c>uint</c> をコアの描画色へ戻すため、ビット演算を 1 か所へ集約する
+    /// （各 Interop がシフトを書き写すと、アルファの桁と成分の桁が取り違える）。
+    /// </remarks>
+    public static DrawingColor FromPackedArgb(uint argb)
+        => DrawingColor.FromArgb(
+            (byte)((argb >> 24) & 0xFF),
+            (byte)((argb >> 16) & 0xFF),
+            (byte)((argb >> 8) & 0xFF),
+            (byte)(argb & 0xFF));
+
     /// <summary>色を <c>#AARRGGBB</c> 形式の文字列へ整形する。</summary>
     /// <param name="color">対象の色。</param>
     /// <returns><c>#AARRGGBB</c> 形式の文字列（例: <c>#80FF0000</c>）。</returns>

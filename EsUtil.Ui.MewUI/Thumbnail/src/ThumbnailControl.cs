@@ -694,7 +694,7 @@ public sealed class ThumbnailControl : Panel
             }
 
             var position = e.GetPosition(this);
-            owner.SelectAt(new EsPoint(position.X, position.Y));
+            owner.SelectAt(position.ToEsPoint());
         }
     }
 }

@@ -46,7 +46,7 @@ public sealed class LoupeRenderedEventArgs(DrawingContext context, LoupeDrawPlan
         }
 
         Context.FillRectangle(
-            SolidColorBrushCache.GetOrCreate(System.Drawing.Color.FromArgb((int)argb)),
+            SolidColorBrushCache.GetOrCreate(argb),
             new Rect(x, y, width, height));
     }
 }

@@ -522,7 +522,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         if (point.Properties.IsRightButtonPressed)
         {
             var rightPosition = point.Position;
-            if (_presentation.ContainsSelectionPoint(new EsPoint(rightPosition.X, rightPosition.Y)))
+            if (_presentation.ContainsSelectionPoint(rightPosition.ToEsPoint()))
             {
                 _copyMenuItem.IsEnabled = HasSelection;
                 _selectionContextMenu.ShowAt(this, rightPosition);
@@ -538,7 +538,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         }
 
         var position = point.Position;
-        var displayPoint = new EsPoint(position.X, position.Y);
+        var displayPoint = position.ToEsPoint();
         if (!_presentation.TryBeginSelection(displayPoint))
         {
             return;
@@ -562,7 +562,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         }
 
         var position = e.GetCurrentPoint(this).Position;
-        _presentation.ExtendSelection(new EsPoint(position.X, position.Y));
+        _presentation.ExtendSelection(position.ToEsPoint());
         e.Handled = true;
     }
 
@@ -589,7 +589,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     {
         _ = sender;
         var position = e.GetPosition(this);
-        if (_presentation.TrySelectWordAt(new EsPoint(position.X, position.Y)))
+        if (_presentation.TrySelectWordAt(position.ToEsPoint()))
         {
             Focus(FocusState.Programmatic);
             e.Handled = true;

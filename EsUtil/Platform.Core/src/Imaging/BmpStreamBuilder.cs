@@ -1,10 +1,8 @@
-using EsUtil.Platform.Core.Imaging;
-
-namespace EsUtil.Ui.WinUI3.Interop.Drawing;
+namespace EsUtil.Platform.Core.Imaging;
 
 /// <summary>画素から無圧縮の BMP（24/32 bpp）を組み立てる。</summary>
 /// <remarks>
-/// <b>用途</b>: Composition の <c>LoadedImageSurface</c> は画像のストリームを受け取る。<br/>
+/// <b>用途</b>: 表示サーフェスが画像のストリームを受け取る場面で使う。<br/>
 /// PNG で符号化すると符号化と復号の往復が増えるため、<b>画素をそのまま並べた BMP</b> を渡す<br/>
 /// （無圧縮であるため、受け取り側は画素を読むだけで済む）。<br/>
 /// <br/>

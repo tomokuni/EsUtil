@@ -5,7 +5,7 @@ namespace EsUtil.Platform.Core.Tests.Geometry;
 
 /// <summary><see cref="EsPointInt"/> のテスト（UI 非依存・並列実行）。</summary>
 /// <remarks>
-/// 小数を扱う座標型への変換は本型が単一所有するため、成分が欠落・入れ替わりなく引き継がれることを検証する。
+/// 小数座標への変換と領域クランプは本型が単一所有するため、成分が欠落・入れ替わりなく引き継がれることを検証する。
 /// </remarks>
 public class EsPointIntTests
 {
@@ -73,6 +73,14 @@ public class EsPointIntTests
     {
         Assert.Equal(new EsPointInt(11, 22), new EsPointInt(1, 2).Offset(10, 20));
     }
+
+    [Fact]
+    internal void ClampToArea_領域外の整数座標を内側へ収める()
+        => Assert.Equal(new EsPointInt(200, 100), new EsPointInt(250, 150).ClampToArea(new EsSizeInt(200, 100)));
+
+    [Fact]
+    internal void ClampTo_負の整数座標を矩形内へ収める()
+        => Assert.Equal(new EsPointInt(10, 20), new EsPointInt(-5, -10).ClampTo(new EsRectInt(10, 20, 100, 50)));
 
     [Fact]
     internal void 演算子は成分ごとに加減算する()
