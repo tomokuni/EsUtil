@@ -20,7 +20,7 @@ internal sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
     internal const double EstimatedHeight = 40;
 
     /// <summary>書式を読み書きする相手（ホストが渡す）。</summary>
-    private readonly ITextFormatBarContext _context;
+    private readonly TextFormatBarPresenter _presenter;
 
     /// <summary>バーの構成（フォントの一覧・色のタブ・出す項目）。</summary>
     private readonly StyledTextFormatBarOptions _options;
@@ -77,7 +77,7 @@ internal sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
     public StyledTextFormatBar(ITextFormatBarContext context, StyledTextFormatBarOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(context);
-        _context = context;
+        _presenter = new TextFormatBarPresenter(context);
         _options = options ?? new StyledTextFormatBarOptions();
         _fonts = _options.Fonts;
         _items = _options.Items;
@@ -164,14 +164,10 @@ internal sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
             toggle.OnMouseDown(_ => _suppressActivation = false);
         }
 
-        _bold.OnCheckedChanged(_ => ToggleDecoration(
-            style => style.IsBold, static (style, value) => style with { IsBold = value }));
-        _italic.OnCheckedChanged(_ => ToggleDecoration(
-            style => style.IsItalic, static (style, value) => style with { IsItalic = value }));
-        _underline.OnCheckedChanged(_ => ToggleDecoration(
-            style => style.IsUnderline, static (style, value) => style with { IsUnderline = value }));
-        _strike.OnCheckedChanged(_ => ToggleDecoration(
-            style => style.IsStrike, static (style, value) => style with { IsStrike = value }));
+        _bold.OnCheckedChanged(_ => ToggleDecoration(() => _presenter.TryToggleBold()));
+        _italic.OnCheckedChanged(_ => ToggleDecoration(() => _presenter.TryToggleItalic()));
+        _underline.OnCheckedChanged(_ => ToggleDecoration(() => _presenter.TryToggleUnderline()));
+        _strike.OnCheckedChanged(_ => ToggleDecoration(() => _presenter.TryToggleStrike()));
 
         var controls = new StackPanel
         {
@@ -317,40 +313,23 @@ internal sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
     /// </remarks>
     public void RefreshState()
     {
-        var style = _context.SelectedTextStyle;
-
         _isRefreshing = true;
         try
         {
-            var index = FindFontIndex(style.FontFamily);
-            _font.SelectedIndex = index >= 0 ? index : -1;
-            SetFontText(style.FontFamily);
-            _size.Value = style.FontSize;
-            _color.SelectedColor = style.Color.ToHexText();
-
-            // 装飾は「選択範囲のすべてが同じ属性か」で押下状態を決める（一部だけ太字の範囲で押されて見えないように）
-            _bold.IsChecked = _context.MatchesSelectedText(static textStyle => textStyle.IsBold);
-            _italic.IsChecked = _context.MatchesSelectedText(static textStyle => textStyle.IsItalic);
-            _underline.IsChecked = _context.MatchesSelectedText(static textStyle => textStyle.IsUnderline);
-            _strike.IsChecked = _context.MatchesSelectedText(static textStyle => textStyle.IsStrike);
+            var state = _presenter.Refresh(_fonts);
+            _font.SelectedIndex = state.FontIndex;
+            SetFontText(state.Style.FontFamily);
+            _size.Value = state.Style.FontSize;
+            _color.SelectedColor = state.Style.Color.ToHexText();
+            _bold.IsChecked = state.IsBold;
+            _italic.IsChecked = state.IsItalic;
+            _underline.IsChecked = state.IsUnderline;
+            _strike.IsChecked = state.IsStrike;
         }
         finally
         {
             _isRefreshing = false;
         }
-    }
-
-    private int FindFontIndex(string family)
-    {
-        for (var i = 0; i < _fonts.Count; i++)
-        {
-            if (string.Equals(_fonts[i], family, StringComparison.Ordinal))
-            {
-                return i;
-            }
-        }
-
-        return -1;
     }
 
     /// <summary>装飾の切り替えボタンを作る。</summary>
@@ -422,7 +401,9 @@ internal sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
             return;
         }
 
-        Apply(style => style with { FontFamily = family });
+        _presenter.TrySetFont(family);
+        RefreshState();
+        _requestFocus?.Invoke();
     }
 
     /// <summary>選択中の範囲へ大きさを適用する（同じ値でも適用する）。</summary>
@@ -434,7 +415,9 @@ internal sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
         }
 
         var value = _size.Value;
-        Apply(style => style with { FontSize = value });
+        _presenter.TrySetFontSize(value);
+        RefreshState();
+        _requestFocus?.Invoke();
     }
 
     /// <summary>選択中の範囲へ色を適用する（同じ色を選び直しても適用する）。</summary>
@@ -445,36 +428,23 @@ internal sealed class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
             return;
         }
 
-        Apply(style => style with { Color = color });
-    }
-
-    /// <summary>選択中の範囲へ書式を適用し、表示とフォーカスを戻す。</summary>
-    /// <param name="change">書式を新しい値へ変える処理。</param>
-    /// <remarks>
-    /// <b>選択が無いときは以降の入力へ回す</b>（判定はレイヤーが単一所有するので、ここでは分けない）。
-    /// </remarks>
-    private void Apply(Func<TextStyle, TextStyle> change)
-    {
-        _context.TryTransformStyle(change);
+        _presenter.TrySetColor(color);
         RefreshState();
-
-        // バーの操作でフォーカスが移るため、本文へ戻して続けて入力できるようにする
         _requestFocus?.Invoke();
     }
 
     /// <summary>装飾を切り替える（適用先の先頭の書式で切り替えの向きを決める）。</summary>
-    /// <param name="read">属性を読む関数。</param>
-    /// <param name="write">属性を書く関数。</param>
-    private void ToggleDecoration(
-        Func<TextStyle, bool> read,
-        Func<TextStyle, bool, TextStyle> write)
+    /// <param name="toggle">装飾を切り替える処理。</param>
+    private void ToggleDecoration(Func<bool> toggle)
     {
         if (_isRefreshing || ConsumeSuppressedActivation())
         {
             return;
         }
 
-        Apply(style => write(style, !read(_context.SelectedTextStyle)));
+        toggle();
+        RefreshState();
+        _requestFocus?.Invoke();
     }
 
     /// <summary>ドラッグで動かし始めたことを伝える（次に起きる書式の切り替えを 1 回だけ捨てる）。</summary>

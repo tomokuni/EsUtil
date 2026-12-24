@@ -18,7 +18,7 @@ namespace EsUtil.Ui.WinUI3.StyledText.Internal;
 internal sealed partial class StyledTextFormatBar : ContentControl, IStyledTextFormatBar
 {
     /// <summary>適用先のレイヤー。</summary>
-    private readonly ITextFormatBarContext _context;
+    private readonly TextFormatBarPresenter _presenter;
 
     /// <summary>バーの構成（フォントの一覧・色の選択）。</summary>
     private readonly StyledTextFormatBarOptions _options;
@@ -75,7 +75,7 @@ internal sealed partial class StyledTextFormatBar : ContentControl, IStyledTextF
     public StyledTextFormatBar(ITextFormatBarContext context, StyledTextFormatBarOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(context);
-        _context = context;
+        _presenter = new TextFormatBarPresenter(context);
         _options = options ?? new StyledTextFormatBarOptions();
         _fonts = _options.Fonts;
         _items = _options.Items;
@@ -91,12 +91,12 @@ internal sealed partial class StyledTextFormatBar : ContentControl, IStyledTextF
             // 高さの違う項目が混ざっても縦位置を揃える（規則の所有者はコアの ItemHeight）
             VerticalAlignment = VerticalAlignment.Center,
         };
-        _bold = StyledTextFormatBarControls.Toggle("B", false, value => ApplyDecoration(style => style with { IsBold = value }), bold: true);
-        _italic = StyledTextFormatBarControls.Toggle("I", false, value => ApplyDecoration(style => style with { IsItalic = value }), italic: true);
+        _bold = StyledTextFormatBarControls.Toggle("B", false, value => ToggleDecoration(() => _presenter.TryToggleBold()), bold: true);
+        _italic = StyledTextFormatBarControls.Toggle("I", false, value => ToggleDecoration(() => _presenter.TryToggleItalic()), italic: true);
         _underline = StyledTextFormatBarControls.Toggle(
-            "U", false, value => ApplyDecoration(style => style with { IsUnderline = value }), underline: true);
+            "U", false, value => ToggleDecoration(() => _presenter.TryToggleUnderline()), underline: true);
         _strike = StyledTextFormatBarControls.Toggle(
-            "S", false, value => ApplyDecoration(style => style with { IsStrike = value }), strike: true);
+            "S", false, value => ToggleDecoration(() => _presenter.TryToggleStrike()), strike: true);
 
         _font = new ComboBox
         {
@@ -123,7 +123,7 @@ internal sealed partial class StyledTextFormatBar : ContentControl, IStyledTextF
                 return;
             }
 
-            ApplyFull(style => style with { FontFamily = family });
+            ApplyFont(family);
         };
 
         // 入力したフォント名は Enter とフォーカスを外したときに適用する（1 文字ごとに適用しない）
@@ -131,7 +131,7 @@ internal sealed partial class StyledTextFormatBar : ContentControl, IStyledTextF
         {
             if (!_refreshing && !string.IsNullOrWhiteSpace(e.Text))
             {
-                ApplyFull(style => style with { FontFamily = e.Text });
+                ApplyFont(e.Text);
             }
         };
         _font.LostFocus += (_, _) =>
@@ -139,7 +139,7 @@ internal sealed partial class StyledTextFormatBar : ContentControl, IStyledTextF
             var family = _font.Text;
             if (!_refreshing && !string.IsNullOrWhiteSpace(family))
             {
-                ApplyFull(style => style with { FontFamily = family });
+                ApplyFont(family);
             }
         };
 
@@ -172,7 +172,7 @@ internal sealed partial class StyledTextFormatBar : ContentControl, IStyledTextF
                 return;
             }
 
-            ApplyFull(style => style with { FontSize = e.NewValue });
+            ApplyFontSize(e.NewValue);
         };
 
         _color = (_options.ColorInputFactory ?? CreateDefaultSelector)(
@@ -185,7 +185,7 @@ internal sealed partial class StyledTextFormatBar : ContentControl, IStyledTextF
             }
 
             var color = ParseColor(_color.SelectedColor);
-            ApplyFull(style => style with { Color = color });
+            ApplyColor(color);
         };
 
         // 並び順はコア（TextFormatBarLayout.Order）が単一所有する。
@@ -322,16 +322,14 @@ internal sealed partial class StyledTextFormatBar : ContentControl, IStyledTextF
         _refreshing = true;
         try
         {
-            var style = _context.SelectedTextStyle;
-            _bold.IsChecked = _context.MatchesSelectedText(static candidate => candidate.IsBold);
-            _italic.IsChecked = _context.MatchesSelectedText(static candidate => candidate.IsItalic);
-            _underline.IsChecked = _context.MatchesSelectedText(static candidate => candidate.IsUnderline);
-            _strike.IsChecked = _context.MatchesSelectedText(static candidate => candidate.IsStrike);
-
-            var index = FindFontIndex(style.FontFamily);
-            _font.SelectedIndex = index >= 0 ? index : 0;
-            _size.Value = style.FontSize;
-            _color.SelectedColor = style.Color.ToHexText();
+            var state = _presenter.Refresh(_fonts);
+            _bold.IsChecked = state.IsBold;
+            _italic.IsChecked = state.IsItalic;
+            _underline.IsChecked = state.IsUnderline;
+            _strike.IsChecked = state.IsStrike;
+            _font.SelectedIndex = state.FontIndex >= 0 ? state.FontIndex : 0;
+            _size.Value = state.Style.FontSize;
+            _color.SelectedColor = state.Style.Color.ToHexText();
         }
         finally
         {
@@ -339,38 +337,63 @@ internal sealed partial class StyledTextFormatBar : ContentControl, IStyledTextF
         }
     }
 
-    private int FindFontIndex(string family)
+    /// <summary>装飾を切り替える（選択範囲の本文へ適用する）。</summary>
+    /// <param name="toggle">装飾を切り替える処理。</param>
+    private void ToggleDecoration(Func<bool> toggle)
     {
-        for (var i = 0; i < _fonts.Count; i++)
+        if (_refreshing)
         {
-            if (string.Equals(_fonts[i], family, StringComparison.Ordinal))
-            {
-                return i;
-            }
+            return;
         }
 
-        return -1;
-    }
-
-    /// <summary>装飾を切り替える（選択範囲の本文へ適用する）。</summary>
-    /// <param name="applyToModel">本文へ適用する処理。</param>
-    private void ApplyDecoration(Func<TextStyle, TextStyle> applyToModel)
-    {
-        _context.TryTransformStyle(applyToModel);
+        toggle();
         RefreshState();
 
         // バーの操作でフォーカスが移るため、本文へ戻して続けて入力できるようにする
         _requestFocus?.Invoke();
     }
 
-    /// <summary>書式を丸ごと適用する（色・大きさ・フォント）。</summary>
-    /// <param name="change">書式を変える処理。</param>
-    private void ApplyFull(Func<TextStyle, TextStyle> change)
+    /// <summary>フォント名を適用する。</summary>
+    /// <param name="family">適用するフォント名。</param>
+    private void ApplyFont(string? family)
     {
-        _context.TryApplyStyle(change(_context.SelectedTextStyle));
+        if (_refreshing)
+        {
+            return;
+        }
+
+        _presenter.TrySetFont(family);
         RefreshState();
 
         // バーの操作でフォーカスが移るため、本文へ戻して続けて入力できるようにする
+        _requestFocus?.Invoke();
+    }
+
+    /// <summary>文字の大きさを適用する。</summary>
+    /// <param name="fontSize">適用する文字の大きさ。</param>
+    private void ApplyFontSize(double fontSize)
+    {
+        if (_refreshing)
+        {
+            return;
+        }
+
+        _presenter.TrySetFontSize(fontSize);
+        RefreshState();
+        _requestFocus?.Invoke();
+    }
+
+    /// <summary>文字色を適用する。</summary>
+    /// <param name="color">適用する文字色。</param>
+    private void ApplyColor(DrawingColor color)
+    {
+        if (_refreshing)
+        {
+            return;
+        }
+
+        _presenter.TrySetColor(color);
+        RefreshState();
         _requestFocus?.Invoke();
     }
 

@@ -24,6 +24,7 @@
 - [18. `TextFormatBarHosting` / `FloatingPanelPlacement` / `FloatingPanelAppearance`](#18-textformatbarhosting--floatingpanelplacement--floatingpanelappearance)
 - [19. `TextEditorAppearance` / `TextDrawingAppearance`（静的クラス）](#19-texteditorappearance--textdrawingappearance静的クラス)
 - [20. `TextLogMessage`（静的クラス）](#20-textlogmessage静的クラス)
+- [21. `TextFormatBarPresenter` / `TextFormatBarState`（クラス・レコード）](#21-textformatbarpresenter--textformatbarstateクラスレコード)
 
 ## 1. 公開 API の可視性
 
@@ -36,6 +37,7 @@
 | 計算（`TextLayout` / `TextLineIndex` / `TextLineLayout` / `TextCursor` / `TextStyleEdit` / `TextCompositionPreview` / `TextCaretBlink`） | `public` | 任意 |
 | 編集の状態（`TextEditState` / `TextEditor` / `TextEditChange`）とキーの割り当て（`TextEditKeyMap` / `TextEditKey` / `TextEditModifiers` / `TextEditCommand` / `TextEditRequest`） | `public` | UI 層 |
 | 既定値と安全域（`TextDefaults` / `TextLimits`） | `public` | 任意 |
+| 書式バーの表示と適用（`TextFormatBarPresenter` / `TextFormatBarState`） | `public` | UI 層 |
 | ログ定義（`TextLogMessage`） | `public` | UI 層 |
 | 折り返しの実装（`TextWrap`） | `internal` | 同一アセンブリとテスト |
 
@@ -340,3 +342,26 @@
 - **`Debug` の行には操作内容と値を書きます**（規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md) §2）。
 - **本文は先頭 100 文字へ切り詰め、改行を 1 行にします**（`Preview`）。 整形は本クラスの内部ヘルパーが単一所有します。
 - **整形を伴う定義は `IsEnabled` でゲートしてから整形します**（引数は呼び出し前に評価されるため）。
+
+## 21. `TextFormatBarPresenter` / `TextFormatBarState`（クラス・レコード）
+
+**書式バーの表示状態と書式の適用**を集約する提示層です（`EsUtil.Feature.StyledText`）。 4 つの UI 版は本文コントロールへ問い合わせる相手（`ITextFormatBarContext`）を渡し、表示要素とフレームワーク固有の入力だけを UI 層へ残します。
+
+| メンバー | 説明 |
+| --- | --- |
+| `TextFormatBarPresenter(ITextFormatBarContext)` | 書式を読み書きする相手を受け取って生成する |
+| `SelectedStyle` / `HasSelection` | 現在の先頭の書式 / 選択範囲があるか |
+| `Refresh(fonts)` | フォント名の選択位置、装飾の押下状態、補正済みの文字の大きさを含む表示状態を返す |
+| `TrySetFont(family)` | フォント名を適用する |
+| `TrySetFontSize(fontSize)` | 文字の大きさを安全域へ補正して適用する |
+| `TrySetColor(color)` | 文字色を適用する |
+| `TryToggleBold()` / `TryToggleItalic()` / `TryToggleUnderline()` / `TryToggleStrike()` | 装飾を切り替える |
+| `TryTransformStyle(transform)` / `TryApplyStyle(style)` | 任意の書式変換 / 書式全体を適用する |
+| `FindFontIndex(fonts, family)` | フォント名の一致位置を求める（見つからない場合は `-1`） |
+| `TextFormatBarState.Style` | 選択範囲の先頭の補正済みの書式 |
+| `TextFormatBarState.FontIndex` | フォント名の選択位置（見つからない場合は `-1`） |
+| `TextFormatBarState.IsBold` / `IsItalic` / `IsUnderline` / `IsStrike` | 選択範囲のすべてへ装飾が適用されているか |
+
+- 成否を表す適用メソッドは `Try` を使い、適用できない場合は本文へ変更を加えません。
+- フォント名の一致は完全一致で、文字列比較は `Ordinal` です。
+- 文字の大きさは `TextLimits.CoerceFontSize` で補正します。

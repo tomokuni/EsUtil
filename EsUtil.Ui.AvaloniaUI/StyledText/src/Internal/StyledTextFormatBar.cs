@@ -34,7 +34,7 @@ internal sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
     private const double ColorSelectorWidthFallback = 96;
 
     /// <summary>書式を読み書きする相手（ホストが渡す）。</summary>
-    private readonly ITextFormatBarContext _context;
+    private readonly TextFormatBarPresenter _presenter;
 
     /// <summary>バーの構成（フォントの一覧・色のタブ・色の表記）。</summary>
     private readonly StyledTextFormatBarOptions _options;
@@ -100,7 +100,7 @@ internal sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
     public StyledTextFormatBar(ITextFormatBarContext context, StyledTextFormatBarOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(context);
-        _context = context;
+        _presenter = new TextFormatBarPresenter(context);
         _options = options ?? new StyledTextFormatBarOptions();
         _fonts = _options.Fonts;
         _items = _options.Items;
@@ -175,10 +175,10 @@ internal sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
         _underline = Toggle("U", "下線（Ctrl+U）", underline: true);
         _strike = Toggle("S", $"取り消し線（{StrikeShortcut}）", strike: true);
 
-        _bold.Click += (_, _) => ToggleDecoration(style => style.IsBold, (style, value) => style with { IsBold = value });
-        _italic.Click += (_, _) => ToggleDecoration(style => style.IsItalic, (style, value) => style with { IsItalic = value });
-        _underline.Click += (_, _) => ToggleDecoration(style => style.IsUnderline, (style, value) => style with { IsUnderline = value });
-        _strike.Click += (_, _) => ToggleDecoration(style => style.IsStrike, (style, value) => style with { IsStrike = value });
+        _bold.Click += (_, _) => ToggleDecoration(() => _presenter.TryToggleBold());
+        _italic.Click += (_, _) => ToggleDecoration(() => _presenter.TryToggleItalic());
+        _underline.Click += (_, _) => ToggleDecoration(() => _presenter.TryToggleUnderline());
+        _strike.Click += (_, _) => ToggleDecoration(() => _presenter.TryToggleStrike());
 
         var controls = new StackPanel
         {
@@ -279,44 +279,26 @@ internal sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
     /// </remarks>
     public void RefreshState()
     {
-        var style = _context.SelectedTextStyle;
-
         _isRefreshing = true;
         try
         {
-            var index = FindFontIndex(style.FontFamily);
-            _font.SelectedIndex = index >= 0 ? index : -1;
-            _font.Text = style.FontFamily;
-            _size.Value = (decimal)style.FontSize;
-            _color.SelectedColor = style.Color.ToHexText();
+            var state = _presenter.Refresh(_fonts);
+            _font.SelectedIndex = state.FontIndex;
+            _font.Text = state.Style.FontFamily;
+            _size.Value = (decimal)state.Style.FontSize;
+            _color.SelectedColor = state.Style.Color.ToHexText();
+            _bold.IsChecked = state.IsBold;
+            _italic.IsChecked = state.IsItalic;
+            _underline.IsChecked = state.IsUnderline;
+            _strike.IsChecked = state.IsStrike;
 
-            // 装飾は「選択範囲のすべてが同じ属性か」で押下状態を決める（一部だけ太字の範囲で押されて見えないように）
-            _bold.IsChecked = _context.MatchesSelectedText(textStyle => textStyle.IsBold);
-            _italic.IsChecked = _context.MatchesSelectedText(textStyle => textStyle.IsItalic);
-            _underline.IsChecked = _context.MatchesSelectedText(textStyle => textStyle.IsUnderline);
-            _strike.IsChecked = _context.MatchesSelectedText(textStyle => textStyle.IsStrike);
-
-            // 幅が狭いとフォント名・大きさが読めないため、現在値をツールチップにも出す
-            ToolTip.SetTip(_font, style.FontFamily);
-            ToolTip.SetTip(_size, $"{style.FontSize:0.#}");
+            ToolTip.SetTip(_font, state.Style.FontFamily);
+            ToolTip.SetTip(_size, $"{state.Style.FontSize:0.#}");
         }
         finally
         {
             _isRefreshing = false;
         }
-    }
-
-    private int FindFontIndex(string family)
-    {
-        for (var i = 0; i < _fonts.Count; i++)
-        {
-            if (string.Equals(_fonts[i], family, StringComparison.Ordinal))
-            {
-                return i;
-            }
-        }
-
-        return -1;
     }
 
     /// <summary>書式バーへ届いた本文の編集キーを本文へ転送する（カーソル移動・選択の変更を保つ）。</summary>
@@ -350,7 +332,7 @@ internal sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
     /// <param name="e">キーの引数。</param>
     private void OnBarKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Enter || e.Source is not Visual source || !_context.HasSelection)
+        if (e.Key != Key.Enter || e.Source is not Visual source || !_presenter.HasSelection)
         {
             return;
         }
@@ -404,7 +386,8 @@ internal sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
             return;
         }
 
-        Apply(style => style with { FontFamily = family }, restoreFocus: false);
+        _presenter.TrySetFont(family);
+        RefreshState();
         ToolTip.SetTip(_font, family);
     }
 
@@ -416,7 +399,8 @@ internal sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
             return;
         }
 
-        Apply(style => style with { FontSize = (double)value }, restoreFocus: false);
+        _presenter.TrySetFontSize((double)value);
+        RefreshState();
         ToolTip.SetTip(_size, $"{value:0.#}");
     }
 
@@ -429,27 +413,8 @@ internal sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
             return;
         }
 
-        Apply(style => style with { Color = color }, restoreFocus: false);
-    }
-
-    /// <summary>選択中の範囲へ書式を適用し、表示を更新する。</summary>
-    /// <param name="change">書式を新しい値へ変える処理（変えない属性は <c>TryTransformStyle</c> が保つ）。</param>
-    /// <param name="restoreFocus">適用の後に本文へフォーカスを戻すか（入力欄からの適用では <see langword="false"/>）。</param>
-    /// <remarks>
-    /// <b>選択が無いときは以降の入力へ回す</b>（判定はレイヤーが単一所有するので、ここでは分けない）。<br/>
-    /// <b>入力欄からの適用ではフォーカスを戻さない</b>: 入力の途中で本文へ戻すと、その後に打った文字が
-    /// 本文へ入る（色の入力欄で実測）。 戻すのは押したボタンのように操作が終わっている場合と、
-    /// <c>Enter</c> の処理が終わった後（<see cref="RestoreFocusAfterInput"/>）だけにする。
-    /// </remarks>
-    private void Apply(Func<TextStyle, TextStyle> change, bool restoreFocus = true)
-    {
-        _context.TryTransformStyle(change);
+        _presenter.TrySetColor(color);
         RefreshState();
-
-        if (restoreFocus)
-        {
-            _requestFocus?.Invoke();
-        }
     }
 
     /// <summary>本文へフォーカスを戻す（今のキー入力を処理し終えてから戻す）。</summary>
@@ -524,10 +489,16 @@ internal sealed class StyledTextFormatBar : Border, IStyledTextFormatBar
     private const double ToggleWidth = TextEditorLayout.ToggleWidth;
 
     /// <summary>装飾を切り替える（適用先の先頭の書式で切り替えの向きを決める）。</summary>
-    /// <param name="read">属性を読む関数。</param>
-    /// <param name="write">属性を書く関数。</param>
-    private void ToggleDecoration(
-        Func<TextStyle, bool> read,
-        Func<TextStyle, bool, TextStyle> write)
-        => Apply(style => write(style, !read(_context.SelectedTextStyle)));
+    /// <param name="toggle">装飾を切り替える処理。</param>
+    private void ToggleDecoration(Func<bool> toggle)
+    {
+        if (_isRefreshing)
+        {
+            return;
+        }
+
+        toggle();
+        RefreshState();
+        _requestFocus?.Invoke();
+    }
 }
