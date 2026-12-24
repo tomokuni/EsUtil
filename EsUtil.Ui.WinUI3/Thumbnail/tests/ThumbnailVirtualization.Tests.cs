@@ -10,7 +10,7 @@ public class ThumbnailVirtualizationTests
     internal void 大量項目の可視範囲は全項目より小さい()
     {
         var heights = Enumerable.Repeat(96.0, 100).ToArray();
-        var layout = ThumbnailLayout.Resolve(300, 96, heights);
+        var layout = ThumbnailCore.ResolveLayout(300, 96, heights);
 
         var first = layout.GetVisibleRange(0, 200);
         var scrolled = layout.GetVisibleRange(layout.GetSlot(90).Y, 200);

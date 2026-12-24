@@ -9,10 +9,10 @@ namespace EsUtil.Feature.ZoomView;
 /// <remarks>
 /// パン位置の設定・grab 方式のドラッグ・ホイール回転量からのパン換算・座標変換を担う。<br/>
 /// 換算則（<see cref="ScrollMath.WheelScrollUnit"/>）とクランプ（<see cref="ZoomMath.ClampOffset"/>）はコアの計算クラスが単一所有する。<br/>
-/// 状態・読み取りは <c>ZoomViewSession.cs</c>、ズーム遷移は <c>ZoomViewSession.Zoom.cs</c>、<br/>
-/// スクロールバーは <c>ZoomViewSession.ScrollBar.cs</c> が担う。
+/// 状態・読み取りは <c>ZoomViewCore.cs</c>、ズーム遷移は <c>ZoomViewCore.Zoom.cs</c>、<br/>
+/// スクロールバーは <c>ZoomViewCore.ScrollBar.cs</c> が担う。
 /// </remarks>
-public sealed partial class ZoomViewSession
+public sealed partial class ZoomViewCore
 {
     /// <summary>パン位置を設定する（コンテンツ座標）。</summary>
     /// <param name="offset">パン位置（コンテンツ座標）。</param>

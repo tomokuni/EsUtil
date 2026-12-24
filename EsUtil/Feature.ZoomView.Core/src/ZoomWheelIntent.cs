@@ -9,7 +9,7 @@ namespace EsUtil.Feature.ZoomView;
 /// <remarks>
 /// 「Ctrl 併用 = ズーム / それ以外 = パン」という解釈を単一所有する<br/>
 /// （UI ごとに論理式を書くと、片方だけ Shift の扱いや回転量の向きがずれる）。<br/>
-/// 回転量 → 移動量の換算と適用は <see cref="ZoomViewSession.ZoomByWheel"/> / <see cref="ZoomViewSession.PanByWheel"/> が担う。
+/// 回転量 → 移動量の換算と適用は <see cref="ZoomViewCore.ZoomByWheel"/> / <see cref="ZoomViewCore.PanByWheel"/> が担う。
 /// </remarks>
 public readonly record struct ZoomWheelIntent(
     ZoomWheelAction Action,

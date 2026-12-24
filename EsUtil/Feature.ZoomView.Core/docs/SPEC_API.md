@@ -6,7 +6,7 @@
 
 - [1. 前提条件](#1-前提条件)
 - [2. 公開 API](#2-公開-api)
-  - [2.1 `ZoomViewSession`](#21-zoomviewsession)
+  - [2.1 `ZoomViewCore`](#21-zoomviewcore)
   - [2.2 `ZoomOptions`](#22-zoomoptions)
   - [2.3 `ZoomViewAppearance`](#23-zoomviewappearance)
   - [2.4 値オブジェクト・列挙型](#24-値オブジェクト列挙型)
@@ -18,19 +18,19 @@
 - **座標系**: ビューポート座標（DIP）とコンテンツ座標（元画像ピクセル）を分けて扱います。
 - **単位**: サイズ・オフセット・スクロールバーの寸法は DIP です。
 - **ズーム率**: パーセント（100 = 等倍）。 内部ズーム率の 0 は Fit（自動）を表します。
-- **スレッド**: 1 つの `ZoomViewSession` を複数スレッドから同時に使わないでください。
+- **スレッド**: 1 つの `ZoomViewCore` を複数スレッドから同時に使わないでください。
 
 ## 2. 公開 API
 
 名前空間は `EsUtil.Feature.ZoomView`、アセンブリ名は `EsUtil.Feature.ZoomView.Core` です。
 
-### 2.1 `ZoomViewSession`
+### 2.1 `ZoomViewCore`
 
 ズーム率・オフセット・設定・表示条件を保持し、入力の解釈と判断を集約する状態管理クラスです。
 
 | メンバー | 内容 |
 | --- | --- |
-| `ZoomViewSession(ZoomOptions? config = null)` | 遷移設定を渡して生成します。 null の場合は `ZoomOptions.Default` です。 |
+| `ZoomViewCore(ZoomOptions? config = null)` | 遷移設定を渡して生成します。 null の場合は `ZoomOptions.Default` です。 |
 | `ILogger Logger { get; set; }` | ログの出力先です。 null の場合は出力しません。 |
 | `string? LogPrefix { get; set; }` | ログの接頭辞です。 null または空白で既定値（`[ZoomView]`）へ戻します。 |
 | `IDisposable Subscribe(Action<ZoomNotice> notify)` | ズームとビューポートの通知を購読します。 |
@@ -123,7 +123,7 @@
 using EsUtil.Feature.ZoomView;
 using EsUtil.Platform.Core.Geometry;
 
-var session = new ZoomViewSession(ZoomOptions.Default with { WheelFactor = 1.25 });
+var session = new ZoomViewCore(ZoomOptions.Default with { WheelFactor = 1.25 });
 session.Subscribe(notice => Console.WriteLine($"Zoom={notice.State.ZoomPercent:0.#}%"));
 session.SetViewport(new EsSize(800, 600));
 session.SetSource(new EsSize(2000, 1500));

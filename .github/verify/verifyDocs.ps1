@@ -1130,6 +1130,61 @@ foreach ($uiName in $uiNames) {
 Add-Result '公開 API の正規名' ($publicApiIssues.Count -eq 0) "互換ラップ・旧名・4 UIの正規名 $($publicApiIssues.Count) 件"
 $publicApiIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
+# Feature.*.Core の公開面はファサードを入口にする（補助の値型・列挙型・描画計画・デリゲートは許す）
+function Test-PublicTypeDeclaration([string]$Text, [string]$TypeName) {
+    $n = [regex]::Escape($TypeName)
+    $rx = "(?m)^\s*public\s+(?:(?:sealed|static|partial|readonly|abstract|ref|new)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum))\s+${n}\b"
+    return $Text -match $rx
+}
+
+$featureFacadeChecks = @{
+    'Feature.Annotation.Core' = @('AnnotationCore', 'AnnotationPresenter')
+    'Feature.AreaSelector.Core' = @('AreaSelectorCore')
+    'Feature.ColorSelector.Core' = @('ColorSelectorPresenter')
+    'Feature.ColumnPacking.Core' = @('ColumnPackingCore', 'ColumnPacker')
+    'Feature.CropView.Core' = @('CropViewCore')
+    'Feature.Loupe.Core' = @('LoupeCore', 'LoupePresenter')
+    'Feature.Marquee.Core' = @('MarqueeCore', 'MarqueePresenter')
+    'Feature.StyledText.Core' = @('TextEditor')
+    'Feature.TextRecognition.Core' = @('TextRecognitionCore', 'TextRecognitionPresenter')
+    'Feature.Thumbnail.Core' = @('ThumbnailCore', 'ThumbnailPresenter')
+    'Feature.ZoomView.Core' = @('ZoomViewCore')
+    'Feature.ZenHan.Core' = @('ZenHanConverter', 'ZenHanConversionEngine')
+}
+$featureFacadeIssues = [System.Collections.Generic.List[string]]::new()
+$featureFacadeRoot = Join-Path $repoRoot 'EsUtil'
+foreach ($feature in @(Get-ChildItem -LiteralPath $featureFacadeRoot -Directory -Filter 'Feature.*.Core')) {
+    if (-not $featureFacadeChecks.ContainsKey($feature.Name)) { continue }
+    $srcRoot = Join-Path $feature.FullName 'src'
+    if (-not (Test-Path -LiteralPath $srcRoot)) { continue }
+    $text = ''
+    foreach ($file in @(Get-ChildItem -LiteralPath $srcRoot -Recurse -File -Filter '*.cs')) {
+        $text += [IO.File]::ReadAllText($file.FullName, $enc)
+        $text += "`n"
+    }
+    foreach ($typeName in $featureFacadeChecks[$feature.Name]) {
+        if (-not (Test-PublicTypeDeclaration $text $typeName)) {
+            $featureFacadeIssues.Add(("${feature.Name}: ファサード '${typeName}' が公開されていない"))
+        }
+    }
+}
+$legacyFeatureFacadeNames = @(
+    'CropViewSession',
+    'ZoomViewSession',
+    'ColumnPackingLayoutSession'
+)
+foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|uitests|sample)[\\/]' })) {
+    $text = [IO.File]::ReadAllText($f.FullName, $enc)
+    $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+    foreach ($oldName in $legacyFeatureFacadeNames) {
+        if ($text.Contains($oldName, [StringComparison]::Ordinal)) {
+            $featureFacadeIssues.Add(("${rel}: Feature.*.Core の旧ファサード名 '${oldName}' が残っている"))
+        }
+    }
+}
+Add-Result 'Feature.*.Core 公開面のファサード' ($featureFacadeIssues.Count -eq 0) "ファサードの不足・旧公開名 $($featureFacadeIssues.Count) 件"
+$featureFacadeIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
 # 8l) ログ定義のドキュメントコメントへレベルと出力書式を書く（ログ規約 §5）
 $logDocIssues = [System.Collections.Generic.List[string]]::new()
 foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|uitests|sample)[\\/]' })) {

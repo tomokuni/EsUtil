@@ -585,7 +585,7 @@ public sealed class AreaSelectorControl : Panel
     private void ApplyOptions()
     {
         // ハイライト矩形は実行時状態のため、現在値を渡して引き継ぐ（設定の差し替えで失わない）
-        var values = AreaSelectorChildValues.Resolve(_options, _mode, _hostAppearance);
+        var values = AreaSelectorCore.ResolveChildValues(_options, _mode, _hostAppearance);
 
         _marquee.Options = values.Marquee;
         _marquee.Appearance = values.MarqueeAppearance;
@@ -638,7 +638,7 @@ public sealed class AreaSelectorControl : Panel
     /// </remarks>
     private void OnMarqueeRendered(object? sender, MarqueeRenderedEventArgs e)
     {
-        var placements = AreaSelectorLabelRenderer.Resolve(
+        var placements = AreaSelectorCore.ResolveLabelPlacements(
             e.Content,
             _options.Labels,
             MarqueeAppearance,

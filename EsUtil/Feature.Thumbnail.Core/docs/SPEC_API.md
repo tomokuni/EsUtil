@@ -41,6 +41,7 @@
 
 | 型 | 種別 | 説明 |
 | --- | --- | --- |
+| `ThumbnailCore` | static class | 配置・画像高さ・名前行・ツールチップの正規な解決入口を集約するファサード |
 | `ThumbnailLayout` | static class | 配置（折り返し・行の高さ・下端揃え）を解決する純粋計算 |
 | `ThumbnailLayoutResult` | sealed class | 配置の結果（項目の枠線・画像・名前の矩形、内容の寸法、当たり判定、可視範囲） |
 | `ThumbnailOptions` | sealed record | 計算に必要な設定（余白・行の寸法・列数の上限）と既定値・補正 |

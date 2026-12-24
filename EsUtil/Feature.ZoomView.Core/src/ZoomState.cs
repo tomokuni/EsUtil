@@ -7,7 +7,7 @@ namespace EsUtil.Feature.ZoomView;
 /// <param name="CanZoomOut">ズームアウト可能かどうか（画像未設定時は false）。</param>
 /// <remarks>
 /// 通知（<see cref="ZoomNotice"/>）が運ぶ 4 値を単一の値としてまとめる。<br/>
-/// 4 値は同じ判断（<see cref="ZoomViewSession"/>）から同時に確定するため、別々に保持すると「片方だけ古い」矛盾が生じうる。<br/>
+/// 4 値は同じ判断（<see cref="ZoomViewCore"/>）から同時に確定するため、別々に保持すると「片方だけ古い」矛盾が生じうる。<br/>
 /// UI 実装は自 UI のイベント引数へ写すだけにする（判断・計算を持たない）。<br/>
 /// 公開 API（UI のイベント引数の元値）であるため <c>public</c>。
 /// </remarks>

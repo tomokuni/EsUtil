@@ -9,7 +9,7 @@ namespace EsUtil.Feature.ColumnPacking;
 /// <b>項目や設定が変わったら実体を作り直す</b>: 項目の寸法または余白・列数の上限が前回と異なるときは作り直す
 /// （UI は項目の変更通知で <see cref="Reset()"/> を呼ぶ必要がない）。
 /// </remarks>
-public sealed class ColumnPackingLayoutSession
+public sealed class ColumnPackingCore
 {
     /// <summary>直近の計算に使った配置の実体（未計算は <see langword="null"/>）。</summary>
     private ColumnPacker? _layout;

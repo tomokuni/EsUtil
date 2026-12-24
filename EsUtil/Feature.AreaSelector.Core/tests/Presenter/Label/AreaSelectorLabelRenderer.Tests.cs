@@ -86,7 +86,7 @@ public class AreaSelectorLabelRendererTests
     [Fact]
     internal void 解決_注目矩形が無ければ空を返す()
     {
-        var placements = AreaSelectorLabelRenderer.Resolve(
+        var placements = AreaSelectorCore.ResolveLabelPlacements(
             CreateContent(null), CreateLabels(), CreateAppearance(), "確定: Enter", "メモ帳", Measure);
 
         Assert.Empty(placements);
@@ -95,7 +95,7 @@ public class AreaSelectorLabelRendererTests
     [Fact]
     internal void 解決_操作ラベルと情報ラベルを縦に積む()
     {
-        var placements = AreaSelectorLabelRenderer.Resolve(
+        var placements = AreaSelectorCore.ResolveLabelPlacements(
             CreateContent(new EsRect(s_focusTopLeft.X, s_focusTopLeft.Y, 100, 80)),
             CreateLabels(),
             CreateAppearance(),
@@ -119,7 +119,7 @@ public class AreaSelectorLabelRendererTests
     {
         var appearance = CreateAppearance() with { ShowSizeLabel = true };
 
-        var placement = Assert.Single(AreaSelectorLabelRenderer.Resolve(
+        var placement = Assert.Single(AreaSelectorCore.ResolveLabelPlacements(
             CreateContent(new EsRect(s_focusTopLeft.X, s_focusTopLeft.Y, 100, 80)),
             CreateLabels(showInfo: false),
             appearance,
@@ -136,7 +136,7 @@ public class AreaSelectorLabelRendererTests
     [Fact]
     internal void 解決_サイズラベルを描かない設定なら先頭へ繰り上がる()
     {
-        var placement = Assert.Single(AreaSelectorLabelRenderer.Resolve(
+        var placement = Assert.Single(AreaSelectorCore.ResolveLabelPlacements(
             CreateContent(new EsRect(s_focusTopLeft.X, s_focusTopLeft.Y, 100, 80)),
             CreateLabels(showInfo: false),
             CreateAppearance(),
@@ -153,7 +153,7 @@ public class AreaSelectorLabelRendererTests
     [InlineData(false, false)]
     internal void 解決_表示スイッチが無効ならその行を返さない(bool showOperation, bool showInfo)
     {
-        var placements = AreaSelectorLabelRenderer.Resolve(
+        var placements = AreaSelectorCore.ResolveLabelPlacements(
             CreateContent(new EsRect(s_focusTopLeft.X, s_focusTopLeft.Y, 100, 80)),
             CreateLabels(showOperation, showInfo),
             CreateAppearance(),
@@ -187,7 +187,7 @@ public class AreaSelectorLabelRendererTests
         var focus = new EsRect(s_focusTopLeft.X, s_focusTopLeft.Y, 100, 80);
         var anchor = new EsPoint(s_focusTopLeft.X + 2, s_focusTopLeft.Y + 2);
 
-        var placement = Assert.Single(AreaSelectorLabelRenderer.Resolve(
+        var placement = Assert.Single(AreaSelectorCore.ResolveLabelPlacements(
             CreateContent(focus, anchor),
             CreateLabels(showInfo: false),
             CreateAppearance(),
@@ -206,7 +206,7 @@ public class AreaSelectorLabelRendererTests
     [Fact]
     internal void 解決_文言が空ならその行を返さない()
     {
-        var placement = Assert.Single(AreaSelectorLabelRenderer.Resolve(
+        var placement = Assert.Single(AreaSelectorCore.ResolveLabelPlacements(
             CreateContent(new EsRect(s_focusTopLeft.X, s_focusTopLeft.Y, 100, 80)),
             CreateLabels(),
             CreateAppearance(),
@@ -223,7 +223,7 @@ public class AreaSelectorLabelRendererTests
     [Fact]
     internal void 解決_空白のみの文言は返す()
     {
-        var placement = Assert.Single(AreaSelectorLabelRenderer.Resolve(
+        var placement = Assert.Single(AreaSelectorCore.ResolveLabelPlacements(
             CreateContent(new EsRect(s_focusTopLeft.X, s_focusTopLeft.Y, 100, 80)),
             CreateLabels(showInfo: false),
             CreateAppearance(),
@@ -236,11 +236,11 @@ public class AreaSelectorLabelRendererTests
 
     [Fact]
     internal void 解決_外観がnullなら例外()
-        => Assert.Throws<ArgumentNullException>(() => AreaSelectorLabelRenderer.Resolve(
+        => Assert.Throws<ArgumentNullException>(() => AreaSelectorCore.ResolveLabelPlacements(
             CreateContent(new EsRect(0, 0, 10, 10)), CreateLabels(), null!, "操作", "情報", Measure));
 
     [Fact]
     internal void 解決_測定関数がnullなら例外()
-        => Assert.Throws<ArgumentNullException>(() => AreaSelectorLabelRenderer.Resolve(
+        => Assert.Throws<ArgumentNullException>(() => AreaSelectorCore.ResolveLabelPlacements(
             CreateContent(new EsRect(0, 0, 10, 10)), CreateLabels(), CreateAppearance(), "操作", "情報", null!));
 }

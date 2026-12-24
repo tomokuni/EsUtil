@@ -14,7 +14,7 @@
 
 ## 1. 概要
 
-画像の表示状態（実効ズーム率・Fit 状態・パン位置・スクロールバー・外観）を保持し、入力に対する判断を単一の状態管理クラス（`ZoomViewSession`）へ集約します。 UI 層（`EsUtil.Ui.<UI>.ZoomView`）は入力イベントを変換してセッションへ渡し、返された効果を適用するだけです。
+画像の表示状態（実効ズーム率・Fit 状態・パン位置・スクロールバー・外観）を保持し、入力に対する判断を単一の状態管理クラス（`ZoomViewCore`）へ集約します。 UI 層（`EsUtil.Ui.<UI>.ZoomView`）は入力イベントを変換してセッションへ渡し、返された効果を適用するだけです。
 
 - **Fit 表示と固定倍率**: 内部ズーム率 0 を Fit（ビューポートへ収まる自動倍率）として扱い、実効ズーム率を導出します。
 - **段階ズームとホイール ズーム**: ⊖⊕ の 23 段階遷移と Ctrl+ホイールの ×1.1 遷移を計算します（`ZoomOptions` でカスタマイズ可能）。
@@ -28,7 +28,7 @@
 using EsUtil.Feature.ZoomView;
 using EsUtil.Platform.Core.Geometry;
 
-var session = new ZoomViewSession();
+var session = new ZoomViewCore();
 session.SetViewport(new EsSize(800, 600));
 session.SetSource(hasSource: true, new EsSize(3200, 2400));
 
@@ -68,7 +68,7 @@ session.SetAppearance(ZoomViewAppearance.Default with
 
 ## 3. 含まれるもの
 
-`ZoomViewSession`（状態管理）、`ZoomOptions`（遷移設定）、`ZoomViewAppearance`（外観）、`ZoomFeedback` / `ZoomNotice` / `ZoomState` / `ZoomScrollBar` / `ZoomScrollBarMetrics` / `ZoomWheelIntent`（値オブジェクト）。
+`ZoomViewCore`（状態管理）、`ZoomOptions`（遷移設定）、`ZoomViewAppearance`（外観）、`ZoomFeedback` / `ZoomNotice` / `ZoomState` / `ZoomScrollBar` / `ZoomScrollBarMetrics` / `ZoomWheelIntent`（値オブジェクト）。
 
 ## 4. 依存
 

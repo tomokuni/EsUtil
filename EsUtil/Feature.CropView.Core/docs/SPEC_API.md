@@ -6,9 +6,10 @@
 
 - [1. 前提条件](#1-前提条件)
 - [2. 公開 API](#2-公開-api)
-  - [2.1 `CropViewOptions`](#21-cropviewoptions)
-  - [2.2 `CropViewChildValues`](#22-cropviewchildvalues)
-  - [2.3 内部の型（内部）](#23-内部の型内部)
+  - [2.1 `CropViewCore`](#21-cropviewcore)
+  - [2.2 `CropViewOptions`](#22-cropviewoptions)
+  - [2.3 `CropViewChildValues`](#23-cropviewchildvalues)
+  - [2.4 内部の型（内部）](#24-内部の型内部)
 - [3. 使用例](#3-使用例)
 - [4. 制限事項](#4-制限事項)
 
@@ -22,7 +23,20 @@
 
 名前空間は `EsUtil.Feature.CropView`、アセンブリ名は `EsUtil.Feature.CropView.Core` です。
 
-### 2.1 `CropViewOptions`
+### 2.1 `CropViewCore`
+
+複合コントロールの設定・画像・内包コントロールへ適用する値を集約するファサードです。
+
+| メンバー | 内容 |
+| --- | --- |
+| `Logger` / `LogPrefix` | ログの出力先と接頭辞です。 |
+| `Options` / `MarqueeAppearance` / `LoupeSource` / `SourceSize` | 現在の設定・外観・ルーペ入力・元画像サイズです。 |
+| `SetOptions(CropViewOptions, MarqueeAppearance)` | 設定から内包コントロールへ適用する値を解決します。 |
+| `SetSource(EsReadOnlyBitmap?, EsSize)` | 画像変更時の選択・ルーペ同期計画を返します。 |
+
+補助型 `CropViewOptions` と `CropViewChildValues` はこのファサードの入力と結果の契約であり、画像同期の判断は `CropViewCore` が所有します。
+
+### 2.2 `CropViewOptions`
 
 複合コントロールの設定を 1 つにまとめた不変の値（`record`）です。
 
@@ -34,7 +48,7 @@
 | `bool IsSelectionEnabled` | 選択矩形（とルーペ）を使うかどうかです。 既定は true。 false の場合は画像表示のみ（ズームビュー）として動作します。 |
 | `bool ShowLoupe` | ルーペを表示するかどうかです。 既定は true。 `IsSelectionEnabled` が false の間は本値によらず表示しません。 |
 
-### 2.2 `CropViewChildValues`
+### 2.3 `CropViewChildValues`
 
 設定から内包する領域選択コントロールへ適用する値を解決する不変の値（`record struct`）です。
 
@@ -47,7 +61,7 @@
 | `bool IsLoupeEnabled` | ルーペを表示してよい設定かどうかです（選択矩形を使い、かつ `ShowLoupe` が true）。 |
 | `static CropViewChildValues Resolve(CropViewOptions options, MarqueeAppearance marqueeAppearance)` | 設定から値を解決します。 |
 
-### 2.3 内部の型（内部）
+### 2.4 内部の型（内部）
 
 | 型 | 内容 |
 | --- | --- |

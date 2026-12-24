@@ -49,7 +49,7 @@ flowchart TB
     UI --> INTEROP
 ```
 
-- 判断・値・計算は `EsUtil.Feature.ZoomView.Core` の `ZoomViewSession` が単一所有します。
+- 判断・値・計算は `EsUtil.Feature.ZoomView.Core` の `ZoomViewCore` が単一所有します。
 - 本コントロールは入力の受付・効果の適用・通知の転送・描画だけを担います（画像は Composition のビュー、スクロールバーは XAML の図形（`ZoomScrollBarShapes` が描画リストを組み立てる））。
 - 変換は `EsUtil.Ui.WinUI3.Interop` と `EsUtil.Platform.Core` のヘルパーを使います。
 
@@ -59,7 +59,7 @@ flowchart TB
 sequenceDiagram
     participant H as ホスト
     participant C as ZoomViewControl
-    participant S as ZoomViewSession
+    participant S as ZoomViewCore
     H->>C: ポインター・ホイール入力
     C->>S: Press / Move / ZoomByWheel など
     S-->>C: ZoomFeedback（再描画・ポインター キャプチャ）
@@ -91,7 +91,7 @@ EsUtil.Ui.WinUI3/ZoomView/
 | `ZoomChangedEventArgs` | `ZoomChanged` のイベント引数（4 値の `ZoomState` を保持） |
 | 内部の描画補助（ZoomViewControl.cs / ZoomScrollBarShapes.cs） | 表示矩形・スクロールバー・入力ブリッジの UI 固有の処理 |
 | `ZoomViewLogMessage`（内部） | 公開操作の例外ログ定義（接頭辞 `[ZoomView]`） |
-| `ZoomViewSession`（`EsUtil.Feature.ZoomView.Core`） | 状態管理・遷移計算・通知・効果の生成 |
+| `ZoomViewCore`（`EsUtil.Feature.ZoomView.Core`） | 状態管理・遷移計算・通知・効果の生成 |
 | `ZoomViewAppearance` / `ZoomOptions`（`EsUtil.Feature.ZoomView.Core`） | 外観と遷移設定の値 |
 
 ## 5. 依存関係

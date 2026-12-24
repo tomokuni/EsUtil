@@ -3,14 +3,14 @@ using static EsUtil.Feature.ColumnPacking.ColumnPacker;
 
 namespace EsUtil.Feature.ColumnPacking.Tests.Core.Layout;
 
-/// <summary><see cref="ColumnPackingLayoutSession"/> の仕様テスト（幅の上限の決定と結果の保持）。</summary>
-public class ColumnPackingLayoutSessionTests
+/// <summary><see cref="ColumnPackingCore"/> の仕様テスト（幅の上限の決定と結果の保持）。</summary>
+public class ColumnPackingCoreTests
 {
     /// <summary>項目の寸法から配置を計算し、結果を取得できることを検証する。</summary>
     [Fact]
     internal void 項目の寸法から配置を計算する()
     {
-        var session = new ColumnPackingLayoutSession();
+        var session = new ColumnPackingCore();
         var items = new (double Width, double Height)[]
         {
             (100, 40), (100, 60), (100, 40), (100, 40),
@@ -29,7 +29,7 @@ public class ColumnPackingLayoutSessionTests
     [Fact]
     internal void 幅が未確定のパスでは1列として扱う()
     {
-        var session = new ColumnPackingLayoutSession();
+        var session = new ColumnPackingCore();
         var items = new (double Width, double Height)[]
         {
             (100, 40), (100, 40), (100, 40), (100, 40),
@@ -48,7 +48,7 @@ public class ColumnPackingLayoutSessionTests
     [Fact]
     internal void 余白や列数の上限が変わったら配置を作り直す()
     {
-        var session = new ColumnPackingLayoutSession();
+        var session = new ColumnPackingCore();
         var items = new (double Width, double Height)[] { (100, 40), (100, 40), (100, 40), (100, 40) };
 
         var first = session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);
@@ -71,7 +71,7 @@ public class ColumnPackingLayoutSessionTests
     [Fact]
     internal void 同じ結果は変化とみなさず破棄すると結果が消える()
     {
-        var session = new ColumnPackingLayoutSession();
+        var session = new ColumnPackingCore();
         var items = new (double Width, double Height)[] { (100, 40), (100, 40), (100, 40), (100, 40) };
 
         var first = session.Solve(items, 250, 8, 8, 10, Method.BinarySearch);

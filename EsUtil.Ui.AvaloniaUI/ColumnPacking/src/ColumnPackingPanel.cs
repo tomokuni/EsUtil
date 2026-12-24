@@ -90,7 +90,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     private bool _createdLogged;
 
     /// <summary>配置の計算の呼び出しと結果の保持（単一所有）。</summary>
-    private readonly ColumnPackingLayoutSession _layoutSession = new();
+    private readonly ColumnPackingCore _layoutSession = new();
 
     /// <summary><b>最後に計算したレイアウト結果</b></summary>
     /// <value>直近の計算のインスタンス。 未計算・無効化済みの間は null。</value>

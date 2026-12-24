@@ -10,7 +10,7 @@ namespace EsUtil.Ui.AvaloniaUI.ZoomView;
 
 /// <summary>ズーム・パン可能な画像表示コントロール（Avalonia 実装。 自己完結型の複合コントロール）。</summary>
 /// <remarks>
-/// <b>UI 層の責務は 3 つだけ</b>である（判断・値・計算はコアの <see cref="ZoomViewSession"/> が単一所有する）。<br/>
+/// <b>UI 層の責務は 3 つだけ</b>である（判断・値・計算はコアの <see cref="ZoomViewCore"/> が単一所有する）。<br/>
 /// 1. <b>入力ブリッジ</b>: ポインター・ホイールのイベントをコア型へ変換してセッションへ渡す（判定と効果は内部ビューポートが担う）。<br/>
 /// 2. <b>描画</b>: 内部ビューポートがセッションの値を <see cref="Image"/> と標準 <c>ScrollBar</c> へ写す。<br/>
 /// 3. <b>ホスト結線</b>: 内部ビューポートの生成と公開 API への委譲・通知の転送。<br/>
@@ -274,7 +274,7 @@ public sealed class ZoomViewControl : Panel
 
     /// <summary>内部ビューポートが所有するセッションを取得する。</summary>
     /// <value>ズームの状態・判断・計算を単一所有するセッション。</value>
-    private ZoomViewSession Session => _zoomableView.Session;
+    private ZoomViewCore Session => _zoomableView.Session;
 
     /// <summary>ズーム率の変更をホストへ通知する。</summary>
     /// <param name="state">通知時点のズーム状態。</param>

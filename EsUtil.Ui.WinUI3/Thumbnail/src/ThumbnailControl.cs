@@ -319,7 +319,7 @@ public sealed partial class ThumbnailControl : Grid
         item.Image = image;
         item.ImageHeight = image is null
             ? ImageWidth
-            : ThumbnailLayout.ResolveImageHeight(ImageWidth, image.Width, image.Height);
+            : ThumbnailCore.ResolveImageHeight(ImageWidth, image.Width, image.Height);
         _canvas.UpdateVisibleItem(index);
         _canvas.Invalidate();
         InvalidateMeasure();
@@ -580,7 +580,7 @@ public sealed partial class ThumbnailControl : Grid
                 var image = owner._items[i].Image;
                 heights[i] = image is null
                     ? owner.ImageWidth
-                    : ThumbnailLayout.ResolveImageHeight(owner.ImageWidth, image.Width, image.Height);
+                    : ThumbnailCore.ResolveImageHeight(owner.ImageWidth, image.Width, image.Height);
                 owner._items[i].ImageHeight = heights[i];
             }
 

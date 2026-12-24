@@ -6,11 +6,12 @@
 
 - [1. 前提条件](#1-前提条件)
 - [2. 公開 API](#2-公開-api)
-  - [2.1 `ColumnPacker`](#21-columnpacker)
-  - [2.2 `ColumnPacker.Method`](#22-columnpackermethod)
-  - [2.3 `ColumnPacker.BinarySearchOptions`](#23-columnpackerbinarysearchoptions)
-  - [2.4 `ColumnPacker.MetadataKey`](#24-columnpackermetadatakey)
-  - [2.5 `ColumnPackerExtensions`](#25-columnpackerextensions)
+  - [2.1 `ColumnPackingCore`](#21-columnpackingcore)
+  - [2.2 `ColumnPacker`](#22-columnpacker)
+  - [2.3 `ColumnPacker.Method`](#23-columnpackermethod)
+  - [2.4 `ColumnPacker.BinarySearchOptions`](#24-columnpackerbinarysearchoptions)
+  - [2.5 `ColumnPacker.MetadataKey`](#25-columnpackermetadatakey)
+  - [2.6 `ColumnPackerExtensions`](#26-columnpackerextensions)
 - [3. 契約（利用者が守る・受け取る値）](#3-契約利用者が守る受け取る値)
 - [4. 使用例](#4-使用例)
 - [5. 制限事項](#5-制限事項)
@@ -26,7 +27,19 @@
 
 名前空間は `EsUtil.Feature.ColumnPacking`、アセンブリ名は `EsUtil.Feature.ColumnPacking.Core` です。
 
-### 2.1 `ColumnPacker`
+### 2.1 `ColumnPackingCore`
+
+項目の寸法・余白・列数の上限を保持し、幅の確定とレイアウト結果の取得を集約するファサードです。
+
+| メンバー | 内容 |
+| --- | --- |
+| `Reset()` / `ResolveWidthLimit(double)` | 計算の実体を破棄し、幅の上限を解決します。 |
+| `Solve(ReadOnlySpan<(double Width, double Height)>, double, double, double, int, ColumnPacker.Method)` | 項目と設定から配置を解きます。 |
+| `GetLastResult()` | 直近の計算結果を返します。 |
+
+補助型 `ColumnPacker` と `ColumnPackingLayoutResult` は計算と結果の契約であり、状態と再計画の規則は `ColumnPackingCore` が所有します。
+
+### 2.2 `ColumnPacker`
 
 アイテムの集合と余白を保持し、指定した幅の上限でレイアウトを解きます。
 
@@ -45,7 +58,7 @@
 | `string GetCurrentStrategyName()` | 現在の算法の名前（`Greedy` / `DynamicProgramming` / `BinarySearch`）を返します。 |
 | `int? GetBinarySearchIterationCount()` | 直前の二分探索の反復回数を返します（二分探索を使っていない場合は null）。 |
 
-### 2.2 `ColumnPacker.Method`
+### 2.3 `ColumnPacker.Method`
 
 使う算法です。
 
@@ -55,7 +68,7 @@
 | `Greedy` | 貪欲法。 高速（O(n × m)）ですが最適解を保証しません。 |
 | `BinarySearch` | 二分探索。 貪欲法の結果を上限に、達成できる最大列高さを二分探索します（既定）。 |
 
-### 2.3 `ColumnPacker.BinarySearchOptions`
+### 2.4 `ColumnPacker.BinarySearchOptions`
 
 二分探索の調整値です（`readonly record struct`）。
 
@@ -66,7 +79,7 @@
 | `Epsilon` / `MaxIterations` / `LowerBoundRatio` | 各値です。 |
 | `void Validate()` | 値が範囲内か検証します（範囲外は `ArgumentOutOfRangeException`）。 |
 
-### 2.4 `ColumnPacker.MetadataKey`
+### 2.5 `ColumnPacker.MetadataKey`
 
 算法が返す補足情報のキーです。
 
@@ -75,7 +88,7 @@
 | `StrategyName` | 使った算法の名前。 |
 | `BinarySearchIterationCount` | 二分探索の反復回数。 |
 
-### 2.5 `ColumnPackerExtensions`
+### 2.6 `ColumnPackerExtensions`
 
 `ColumnPacker` のインスタンスへ、C# 14 の拡張メンバーで追加される API です（`using EsUtil.Feature.ColumnPacking;` だけで使えます）。
 

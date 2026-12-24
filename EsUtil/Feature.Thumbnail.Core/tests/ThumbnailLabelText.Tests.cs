@@ -12,14 +12,14 @@ public class ThumbnailLabelTextTests
     {
         Assert.Equal(
             "capture-0001.png",
-            ThumbnailLabelText.Fit("capture-0001.png", 160, ThumbnailLabelText.ResolveHeight(11, ThumbnailLabelText.MaxLines), 11));
+            ThumbnailCore.FitLabelText("capture-0001.png", 160, ThumbnailLabelText.ResolveHeight(11, ThumbnailLabelText.MaxLines), 11));
     }
 
     /// <summary>2 行に収まらない名前は拡張子を残して省略することを検証する。</summary>
     [Fact]
     internal void Fit_収まらない名前は拡張子を残して省略する()
     {
-        var fitted = ThumbnailLabelText.Fit(
+        var fitted = ThumbnailCore.FitLabelText(
             "capture-0123456789-abcdefghij.png", 60, ThumbnailLabelText.ResolveHeight(11, ThumbnailLabelText.MaxLines), 11);
 
         Assert.EndsWith(".png", fitted, StringComparison.Ordinal);
@@ -35,7 +35,7 @@ public class ThumbnailLabelTextTests
     {
         var height = ThumbnailLabelText.ResolveHeight(11, ThumbnailLabelText.MaxLines);
 
-        Assert.Equal("capture-0001.png", ThumbnailLabelText.Fit("capture-0001.png", width, height, 11));
+        Assert.Equal("capture-0001.png", ThumbnailCore.FitLabelText("capture-0001.png", width, height, 11));
     }
 
     /// <summary>null と空文字はそのまま扱うことを検証する。</summary>
@@ -44,8 +44,8 @@ public class ThumbnailLabelTextTests
     {
         var height = ThumbnailLabelText.ResolveHeight(11, ThumbnailLabelText.MaxLines);
 
-        Assert.Equal(string.Empty, ThumbnailLabelText.Fit(null, 160, height, 11));
-        Assert.Equal(string.Empty, ThumbnailLabelText.Fit(string.Empty, 160, height, 11));
+        Assert.Equal(string.Empty, ThumbnailCore.FitLabelText(null, 160, height, 11));
+        Assert.Equal(string.Empty, ThumbnailCore.FitLabelText(string.Empty, 160, height, 11));
     }
 
     /// <summary>名前行の高さが行送り × 行数になることを検証する。</summary>
@@ -80,7 +80,7 @@ public class ThumbnailLabelTextTests
     [Fact]
     internal void FitMeasured_1行に収まる名前は省略しない()
     {
-        var fitted = ThumbnailLabelText.Fit(
+        var fitted = ThumbnailCore.FitLabelText(
             "capture-0001.png", 200, ThumbnailLabelText.ResolveLineHeight(11), 11, false, FixedWidthMeasure);
 
         Assert.Equal("capture-0001.png", fitted);
@@ -91,7 +91,7 @@ public class ThumbnailLabelTextTests
     internal void FitMeasured_1行に収まらない名前は拡張子を残して省略する()
     {
         var height = ThumbnailLabelText.ResolveLineHeight(11);
-        var fitted = ThumbnailLabelText.Fit(
+        var fitted = ThumbnailCore.FitLabelText(
             "capture-0123456789-abcd.png", 60, height, 11, false, FixedWidthMeasure);
 
         Assert.EndsWith(".png", fitted, StringComparison.Ordinal);
@@ -106,8 +106,8 @@ public class ThumbnailLabelTextTests
         const string name = "capture-0001-long-name.png";
         var height = ThumbnailLabelText.ResolveHeight(11, ThumbnailLabelText.MaxLines);
 
-        var normal = ThumbnailLabelText.Fit(name, 120, height, 11, false, FixedWidthMeasure);
-        var bold = ThumbnailLabelText.Fit(name, 120, height, 11, true, FixedWidthMeasure);
+        var normal = ThumbnailCore.FitLabelText(name, 120, height, 11, false, FixedWidthMeasure);
+        var bold = ThumbnailCore.FitLabelText(name, 120, height, 11, true, FixedWidthMeasure);
 
         Assert.True(bold.Length <= normal.Length);
     }
@@ -116,7 +116,7 @@ public class ThumbnailLabelTextTests
     [Fact]
     internal void FitMeasured_高さが足りない場合は省略記号だけを返す()
     {
-        var fitted = ThumbnailLabelText.Fit(
+        var fitted = ThumbnailCore.FitLabelText(
             "capture-0001.png", 60, ThumbnailLabelText.ResolveLineHeight(11) / 2, 11, false, FixedWidthMeasure);
 
         Assert.Equal(string.Concat(ThumbnailLabelText.Ellipsis, ".png"), fitted);

@@ -16,7 +16,7 @@ namespace EsUtil.Ui.WinUI3.ZoomView;
 
 /// <summary>ズーム・パン可能な画像表示コントロール（WinUI 3 実装）。</summary>
 /// <remarks>
-/// <b>UI 層の責務は 3 つだけ</b>である（判断・値・計算はコアの <see cref="ZoomViewSession"/> が単一所有する）。<br/>
+/// <b>UI 層の責務は 3 つだけ</b>である（判断・値・計算はコアの <see cref="ZoomViewCore"/> が単一所有する）。<br/>
 /// 1. <b>入力ブリッジ</b>: ポインターとホイールのイベントをコア型へ変換してセッションへ渡し、返された効果（再描画・ポインター キャプチャ）を適用する。<br/>
 /// 2. <b>表示の反映</b>: セッションの値（画像表示矩形・スクロールバー・外観）を Composition と XAML の要素へ写す（外観値・判断を持たない）。<br/>
 /// 3. <b>ホスト結線</b>: プロパティ・DPI 追従・ポインター キャプチャ・レイアウト。<br/>
@@ -40,7 +40,7 @@ public sealed partial class ZoomViewControl : Grid
     private static readonly SolidColorBrush s_hitTestBrush = new(Microsoft.UI.Colors.Transparent);
 
     /// <summary>ズームの状態・判断・計算を単一所有するセッション。</summary>
-    private readonly ZoomViewSession _session;
+    private readonly ZoomViewCore _session;
 
     /// <summary>拡大元の画像（<see cref="Source"/> の保持値）。</summary>
     private EsReadOnlyBitmap? _source;
@@ -85,7 +85,7 @@ public sealed partial class ZoomViewControl : Grid
     /// </remarks>
     public ZoomViewControl(ZoomOptions? config)
     {
-        _session = new ZoomViewSession(config);
+        _session = new ZoomViewCore(config);
         _session.Subscribe(OnSessionNotified);
 
         _image = new CompositionImageView { IsHitTestVisible = false };
@@ -99,7 +99,7 @@ public sealed partial class ZoomViewControl : Grid
 
     /// <summary>ズームの状態・判断・計算を単一所有するセッションを取得する（テスト用アクセサ）。</summary>
     /// <value>セッション。 ホストは本プロパティを使わず、コントロールの公開 API を使用する。</value>
-    internal ZoomViewSession Session => _session;
+    internal ZoomViewCore Session => _session;
 
     /// <summary>ズーム遷移の設定を適用する（複合コントロールから設定を分配するための内部入口）。</summary>
     /// <param name="config">新しいズーム遷移の設定。</param>

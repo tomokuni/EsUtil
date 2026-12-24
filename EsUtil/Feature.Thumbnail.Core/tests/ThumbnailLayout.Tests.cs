@@ -14,7 +14,7 @@ public class ThumbnailLayoutTests
     /// <param name="width">利用可能な幅。</param>
     /// <returns>配置の結果。</returns>
     private static ThumbnailLayoutResult Arrange(double[] heights, double width = 300)
-        => ThumbnailLayout.Resolve(width, 96, heights, metrics: s_metrics);
+        => ThumbnailCore.ResolveLayout(width, 96, heights, metrics: s_metrics);
 
     /// <summary>利用可能な幅に収まる列数で折り返すことを検証する。</summary>
     [Fact]
@@ -71,7 +71,7 @@ public class ThumbnailLayoutTests
     {
         // 2 列 × 2 行になる幅。 行間だけを広げても横の間隔は変わらない
         var options = ThumbnailOptions.Default with { RowSpace = 20, ColumnSpace = 4 };
-        var layout = ThumbnailLayout.Resolve(260, 96, [96, 96, 96, 96], options, s_metrics);
+        var layout = ThumbnailCore.ResolveLayout(260, 96, [96, 96, 96, 96], options, s_metrics);
 
         Assert.Equal(2, layout.Columns);
 
@@ -246,7 +246,7 @@ public class ThumbnailLayoutTests
     [Fact]
     public void 項目が無い場合は空の配置を返す()
     {
-        var layout = ThumbnailLayout.Resolve(300, 96, []);
+        var layout = ThumbnailCore.ResolveLayout(300, 96, []);
 
         Assert.Equal(0, layout.Count);
         Assert.Equal(ThumbnailRange.Empty, layout.GetVisibleRange(0, 100));
@@ -257,9 +257,9 @@ public class ThumbnailLayoutTests
     [Fact]
     public void 画像の表示高さは縦横比を保つ()
     {
-        Assert.Equal(48, ThumbnailLayout.ResolveImageHeight(96, 200, 100), 6);
-        Assert.Equal(192, ThumbnailLayout.ResolveImageHeight(96, 100, 200), 6);
-        Assert.Equal(96, ThumbnailLayout.ResolveImageHeight(96, 0, 0), 6);
+        Assert.Equal(48, ThumbnailCore.ResolveImageHeight(96, 200, 100), 6);
+        Assert.Equal(192, ThumbnailCore.ResolveImageHeight(96, 100, 200), 6);
+        Assert.Equal(96, ThumbnailCore.ResolveImageHeight(96, 0, 0), 6);
     }
 
     /// <summary>負の画像の高さを拒否することを検証する。</summary>

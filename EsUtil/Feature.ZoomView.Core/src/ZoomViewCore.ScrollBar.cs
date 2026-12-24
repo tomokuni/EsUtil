@@ -9,10 +9,10 @@ namespace EsUtil.Feature.ZoomView;
 /// スクロールバーの配置（トラック・サム）・同期値（標準部品へ写す値）・ドラッグ（サムのヒット判定・<br/>
 /// トラック押下のサム移動・サム位置からのオフセット逆算）を担う。<br/>
 /// 幾何と逆算そのものは <see cref="ZoomScrollBarGeometry"/> が単一所有する。<br/>
-/// 状態・読み取りは <c>ZoomViewSession.cs</c>、ズーム遷移は <c>ZoomViewSession.Zoom.cs</c>、<br/>
-/// パンは <c>ZoomViewSession.Pan.cs</c> が担う。
+/// 状態・読み取りは <c>ZoomViewCore.cs</c>、ズーム遷移は <c>ZoomViewCore.Zoom.cs</c>、<br/>
+/// パンは <c>ZoomViewCore.Pan.cs</c> が担う。
 /// </remarks>
-public sealed partial class ZoomViewSession
+public sealed partial class ZoomViewCore
 {
     /// <summary>現在のスクロールバーの配置を計算する。</summary>
     /// <returns>水平・垂直のスクロールバー。 スクロール不要な軸・非表示の場合は null。</returns>

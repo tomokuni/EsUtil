@@ -189,7 +189,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
     /// <returns>配置の結果。</returns>
     /// <remarks>
     /// <b>外観から決まる寸法を渡す</b>: 影の余白と名前の行の高さは利用者の設定ではなく外観から決まるため、<br/>
-    /// <see cref="ResolveMetrics"/> が求めて <see cref="ThumbnailLayout.Resolve"/> へ渡す。<br/>
+    /// <see cref="ResolveMetrics"/> が求めて <see cref="ThumbnailCore.ResolveLayout"/> へ渡す。<br/>
     /// 影の算法や文字サイズを差し替えても、項目の大きさが自動で追従する。
     /// </remarks>
     public ThumbnailLayoutResult ResolveLayout(double availableWidth, double imageWidth, ReadOnlySpan<double> imageHeights)
@@ -211,7 +211,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
 
             var snapshot = new double[imageHeights.Length];
             imageHeights.CopyTo(snapshot);
-            result = ThumbnailLayout.Resolve(availableWidth, imageWidth, imageHeights, _options, metrics);
+            result = ThumbnailCore.ResolveLayout(availableWidth, imageWidth, imageHeights, _options, metrics);
 
             _layoutCacheAvailableWidth = availableWidth;
             _layoutCacheImageWidth = imageWidth;
@@ -282,7 +282,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
         var isBoldLabel = isSelected && _appearance.IsSelectedLabelBold;
         var textWidth = Math.Max(0, labelBounds.Width - (_options.LabelHorizontalPadding * 2));
         var textHeight = Math.Max(0, labelBounds.Height - (_appearance.LabelVerticalPadding * 2));
-        var labelText = ThumbnailLabelText.Fit(
+        var labelText = ThumbnailCore.FitLabelText(
             text, textWidth, textHeight, _appearance.LabelFontSize, isBoldLabel, measureText);
 
         var label = new ThumbnailLabelPlan(
@@ -307,5 +307,5 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
     /// <param name="pixelHeight">元画像の高さ（ピクセル）。</param>
     /// <returns>表示高さ（DIP）。</returns>
     public static double ResolveImageHeight(double width, int pixelWidth, int pixelHeight)
-        => ThumbnailLayout.ResolveImageHeight(width, pixelWidth, pixelHeight);
+        => ThumbnailCore.ResolveImageHeight(width, pixelWidth, pixelHeight);
 }

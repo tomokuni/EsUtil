@@ -6,13 +6,14 @@
 
 - [1. 前提条件](#1-前提条件)
 - [2. 公開 API](#2-公開-api)
-  - [2.1 `AreaSelectorOptions`](#21-areaselectoroptions)
-  - [2.2 `AreaSelectorLabelOptions`](#22-areaselectorlabeloptions)
-  - [2.3 `AreaSelectorMode`](#23-areaselectormode)
-  - [2.4 `AreaSelectorChildValues`](#24-areaselectorchildvalues)
-  - [2.5 `AreaSelectorLabelRenderer`](#25-areaselectorlabelrenderer)
-  - [2.6 `MarqueeHostLabelRenderer`](#26-marqueehostlabelrenderer)
-  - [2.7 内部の型（内部）](#27-内部の型内部)
+  - [2.1 `AreaSelectorCore`](#21-areaselectorcore)
+  - [2.2 `AreaSelectorOptions`](#22-areaselectoroptions)
+  - [2.3 `AreaSelectorLabelOptions`](#23-areaselectorlabeloptions)
+  - [2.4 `AreaSelectorMode`](#24-areaselectormode)
+  - [2.5 `AreaSelectorChildValues`](#25-areaselectorchildvalues)
+  - [2.6 `AreaSelectorLabelRenderer`](#26-areaselectorlabelrenderer)
+  - [2.7 `MarqueeHostLabelRenderer`](#27-marqueehostlabelrenderer)
+  - [2.8 内部の型（内部）](#28-内部の型内部)
 - [3. 使用例](#3-使用例)
 - [4. 制限事項](#4-制限事項)
 
@@ -26,7 +27,19 @@
 
 名前空間は `EsUtil.Feature.AreaSelector`、アセンブリ名は `EsUtil.Feature.AreaSelector.Core` です。
 
-### 2.1 `AreaSelectorOptions`
+### 2.1 `AreaSelectorCore`
+
+複合コントロールの設定から内包コントロールへ適用する値と付加ラベルの配置指示を解決するファサードです。
+
+| メンバー | 内容 |
+| --- | --- |
+| `ResolveChildValues(...)` | モードと外観から内包コントロールへ適用する値を解決します。 |
+| `ResolveLabelPlacements(...)` | 操作ラベルと情報ラベルの配置指示を解決します。 |
+| `ResolveHostLabel(...)` | 付加情報ラベル 1 行の配置指示を解決します。 |
+
+補助型（`AreaSelectorOptions` / `AreaSelectorChildValues` / ラベルのレンダラー）はファサードの契約として残ります。
+
+### 2.2 `AreaSelectorOptions`
 
 複合コントロールの設定を 1 つにまとめた不変の値（`record`）です。
 
@@ -40,7 +53,7 @@
 | `double LoupeOffset` | ルーペのカーソル中心からの右下オフセット（DIP、既定 20）。 |
 | `bool ShowLoupe` | 選択矩形を使うモードでルーペを表示するかどうかです（既定 true）。 false の場合は選択矩形は使えるがルーペだけ表示しません。 |
 
-### 2.2 `AreaSelectorLabelOptions`
+### 2.3 `AreaSelectorLabelOptions`
 
 ホストが描く付加情報ラベル（操作ラベル・情報ラベル）の外観をまとめた不変の値（`record`）です。
 
@@ -52,11 +65,11 @@
 | `bool ShowInfoLabel` | 情報ラベルを表示するかどうかです（既定 true）。 |
 | `double InfoFontSize` / `DrawingColor InfoColor` / `DrawingColor InfoBackgroundColor` | 情報ラベルの寸法と色です。 |
 
-### 2.3 `AreaSelectorMode`
+### 2.4 `AreaSelectorMode`
 
 複合コントロールの動作モードです（`Select` / `Highlight`）。 `Select` はドラッグによる選択矩形と破線を使い、ルーペは `ShowLoupe` が true のときだけ表示します。 `Highlight` は既定領域のハイライト表示のみ（入力なし・選択矩形なし・ルーペなし）です。
 
-### 2.4 `AreaSelectorChildValues`
+### 2.5 `AreaSelectorChildValues`
 
 設定とモードから内包コントロールへ適用する値を解決する不変の値（`record struct`）です。
 
@@ -69,7 +82,7 @@
 | `bool IsHitTestVisible` | 選択矩形コントロールが入力を受け取るかどうかです。 |
 | `static AreaSelectorChildValues Resolve(AreaSelectorOptions options, AreaSelectorMode mode, MarqueeAppearance marqueeAppearance)` | 設定とモードから値を解決します。 |
 
-### 2.5 `AreaSelectorLabelRenderer`
+### 2.6 `AreaSelectorLabelRenderer`
 
 付加情報ラベルの配置指示を解決する静的クラスです。 文言の生成はホストが行い、表示可否と縦積みの位置は本クラスが単一所有します。
 
@@ -77,7 +90,7 @@
 | --- | --- |
 | `static IReadOnlyList<MarqueeLabelPlacement> Resolve(in MarqueeDrawPlan plan, AreaSelectorLabelOptions labels, MarqueeAppearance appearance, string? operationText, string? infoText, Func<string, double, EsSize> measureText)` | 操作ラベル → 情報ラベルの順に配置指示を返します。 文言が null または空の行は返しません。 |
 
-### 2.6 `MarqueeHostLabelRenderer`
+### 2.7 `MarqueeHostLabelRenderer`
 
 付加情報ラベル 1 行（背景 + 文字）の体裁を解決する静的クラスです。
 
@@ -85,7 +98,7 @@
 | --- | --- |
 | `static MarqueeLabelPlacement Resolve(EsPoint anchor, string text, double fontSize, DrawingColor textColor, DrawingColor backgroundColor, double padding, Func<string, double, EsSize> measureText)` | 基準点を背景の左上に置き、背景 = 文字の実寸 + 内側余白 × 2 として配置指示を返します。 |
 
-### 2.7 内部の型（内部）
+### 2.8 内部の型（内部）
 
 | 型 | 内容 |
 | --- | --- |

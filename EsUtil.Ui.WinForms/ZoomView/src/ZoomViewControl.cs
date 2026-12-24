@@ -11,7 +11,7 @@ namespace EsUtil.Ui.WinForms.ZoomView;
 
 /// <summary>ズーム・パン可能な画像表示コントロール（WinForms 実装。 GDI+ へ直接描画する）。</summary>
 /// <remarks>
-/// <b>UI 層の責務は 3 つだけ</b>である（判断・値・計算はコアの <see cref="ZoomViewSession"/> が単一所有する）。<br/>
+/// <b>UI 層の責務は 3 つだけ</b>である（判断・値・計算はコアの <see cref="ZoomViewCore"/> が単一所有する）。<br/>
 /// 1. <b>入力ブリッジ</b>: マウス・ホイールのイベントをコア型へ変換してセッションへ渡し、返された効果（再描画・ポインタキャプチャ）を適用する。<br/>
 /// 2. <b>描画</b>: セッションの値（画像表示矩形・スクロールバー・外観）を GDI+ の描画 API へ写す（外観値・判断を持たない）。<br/>
 /// 3. <b>ホスト結線</b>: プロパティ・DPI 追従・マウス キャプチャ・再描画。<br/>
@@ -28,7 +28,7 @@ namespace EsUtil.Ui.WinForms.ZoomView;
 public sealed class ZoomViewControl : Control
 {
     /// <summary>ズームの状態・判断・計算を単一所有するセッション。</summary>
-    private readonly ZoomViewSession _session;
+    private readonly ZoomViewCore _session;
 
     /// <summary>表示する画像（コアの画像。 所有権はホストにある）。</summary>
     private EsReadOnlyBitmap? _source;
@@ -58,7 +58,7 @@ public sealed class ZoomViewControl : Control
                 | ControlStyles.ResizeRedraw,
             true);
 
-        _session = new ZoomViewSession(config);
+        _session = new ZoomViewCore(config);
         _session.Subscribe(OnSessionNotified);
     }
 
@@ -85,7 +85,7 @@ public sealed class ZoomViewControl : Control
 
     /// <summary>ズームの状態・判断・計算を単一所有するセッションを取得する（テスト用アクセサ）。</summary>
     /// <value>セッション。 ホストは本プロパティを使わず、コントロールの公開 API を使用する。</value>
-    internal ZoomViewSession Session => _session;
+    internal ZoomViewCore Session => _session;
 
     /// <summary>ズーム遷移の設定を適用する（複合コントロールから設定を分配するための内部入口）。</summary>
     /// <param name="config">新しいズーム遷移の設定。</param>

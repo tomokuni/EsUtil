@@ -8,10 +8,10 @@ namespace EsUtil.Feature.ZoomView;
 /// <remarks>
 /// ズーム率の設定・⊖⊕ の段階遷移・Ctrl+ホイールの遷移・Fit への復帰を担う。<br/>
 /// 遷移の規則そのものは <see cref="ZoomTransition"/> が単一所有し、本ファイルは適用（ログ・通知・クランプ）だけを行う。<br/>
-/// 状態・読み取りは <c>ZoomViewSession.cs</c>、パンは <c>ZoomViewSession.Pan.cs</c>、<br/>
-/// スクロールバーは <c>ZoomViewSession.ScrollBar.cs</c> が担う。
+/// 状態・読み取りは <c>ZoomViewCore.cs</c>、パンは <c>ZoomViewCore.Pan.cs</c>、<br/>
+/// スクロールバーは <c>ZoomViewCore.ScrollBar.cs</c> が担う。
 /// </remarks>
-public sealed partial class ZoomViewSession
+public sealed partial class ZoomViewCore
 {
     /// <summary>ズーム率を設定する（ズーム中心を維持する）。</summary>
     /// <param name="zoomPercent">新しいズーム率（%）。 0 以下は Fit。</param>

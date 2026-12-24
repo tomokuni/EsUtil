@@ -16,7 +16,7 @@ namespace EsUtil.Ui.AvaloniaUI.ZoomView;
 
 /// <summary>パン・ズーム可能な画像表示ビューポート（Avalonia 実装）。</summary>
 /// <remarks>
-/// <b>UI 層の責務は 3 つだけ</b>である（判断・値・計算はコアの <see cref="ZoomViewSession"/> が単一所有する）。<br/>
+/// <b>UI 層の責務は 3 つだけ</b>である（判断・値・計算はコアの <see cref="ZoomViewCore"/> が単一所有する）。<br/>
 /// 1. <b>入力ブリッジ</b>: ポインター・ホイールのイベントをコア型へ変換してセッションへ渡し、返された効果（再描画・ポインタキャプチャ）を適用する。<br/>
 /// 2. <b>描画</b>: セッションの値（表示サイズ・原点・オフセット・スクロール可否）を <see cref="Image"/> の<br/>
 ///    レイアウトと <c>RenderTransform</c>、標準 <see cref="ScrollBar"/> へ写す（外観値・判断を持たない）。<br/>
@@ -36,7 +36,7 @@ internal sealed class ZoomableView : Panel
     private const double ScrollBarThickness = 10;
 
     /// <summary>ズームの状態・判断・計算を単一所有するセッション。</summary>
-    private readonly ZoomViewSession _session = new();
+    private readonly ZoomViewCore _session = new();
 
     /// <summary>拡大元の読み取り専用画像。</summary>
     private EsReadOnlyBitmap? _source;
@@ -152,7 +152,7 @@ internal sealed class ZoomableView : Panel
     /// <summary>ズームの状態・判断・計算を単一所有するセッションを取得する。</summary>
     /// <value>セッション（親コントロールと共通）。</value>
     /// <remarks>親コントロール（複合コントロール）は本セッションを介して公開 API を提供する。</remarks>
-    internal ZoomViewSession Session => _session;
+    internal ZoomViewCore Session => _session;
 
     /// <summary>画像表示コントロール（内部実装。 テスト用アクセサとして公開）。</summary>
     internal Image ImageControl => _image;
@@ -394,7 +394,7 @@ internal sealed class ZoomableView : Panel
 
     /// <summary>スクロールバーの表示状態・範囲・値をセッションの値へ同期する。</summary>
     /// <remarks>
-    /// 範囲（<c>Maximum</c> / <c>ViewportSize</c>）と表示可否はコア（<see cref="ZoomViewSession.ScrollMetrics"/>）が確定する。<br/>
+    /// 範囲（<c>Maximum</c> / <c>ViewportSize</c>）と表示可否はコア（<see cref="ZoomViewCore.ScrollMetrics"/>）が確定する。<br/>
     /// 本メソッドは値の代入のみを行い、式・判断を持たない。
     /// </remarks>
     private void SyncScrollBars()

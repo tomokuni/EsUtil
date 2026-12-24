@@ -5,7 +5,7 @@ namespace EsUtil.Ui.WinUI3.ZoomView;
 
 /// <summary>スクロールバーの描画内容（描画リスト）を組み立てる。</summary>
 /// <remarks>
-/// <b>計算を持たない</b>: トラックとサムの矩形はコア（<see cref="ZoomViewSession.CurrentScrollBars"/>）が確定する。<br/>
+/// <b>計算を持たない</b>: トラックとサムの矩形はコア（<see cref="ZoomViewCore.CurrentScrollBars"/>）が確定する。<br/>
 /// 本クラスは「どの順にどの色で塗るか」だけを持ち、XAML の要素を作らないため、ウィンドウ無しで検証できる。<br/>
 /// <br/>
 /// <b>描画順</b>: トラック → 枠 → サム（枠はトラックの縁、サムはトラックの上に載る）。<br/>

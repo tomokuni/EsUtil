@@ -156,7 +156,7 @@ internal static class ZoomTransition
     /// <param name="hasSource">画像ソースが設定されているか（未設定時は可否を false にする）。</param>
     /// <returns>ズームイン・ズームアウトの可否。</returns>
     /// <remarks>
-    /// <see cref="ZoomViewSession"/> の可否確定（遷移可否）を純粋ロジックとして集約する。<br/>
+    /// <see cref="ZoomViewCore"/> の可否確定（遷移可否）を純粋ロジックとして集約する。<br/>
     /// 画像未設定（<paramref name="hasSource"/> = false）時は何れも不可（false）を返す。
     /// </remarks>
     internal static (bool CanZoomIn, bool CanZoomOut) BuildAvailability(

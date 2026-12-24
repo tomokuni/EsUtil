@@ -8,7 +8,7 @@ namespace EsUtil.Feature.ZoomView;
 /// 標準のスクロールバー部品を持つ UI（Avalonia の <c>ScrollBar</c>）が、<c>Maximum</c> / <c>ViewportSize</c> /<br/>
 /// <c>IsVisible</c> へ写すための値。<br/>
 /// 算出式（最大オフセット・表示範囲）は <c>ScrollMath</c> が単一所有し、本値は UI へ渡すための入れ物である<br/>
-/// （UI 層に式を書かない）。 自前でスクロールバーを描画する UI（MewUI）は <see cref="ZoomViewSession.CurrentScrollBars"/> を使う。
+/// （UI 層に式を書かない）。 自前でスクロールバーを描画する UI（MewUI）は <see cref="ZoomViewCore.CurrentScrollBars"/> を使う。
 /// </remarks>
 public readonly record struct ZoomScrollBarMetrics(double MaxOffset, double ViewportSize, bool IsScrollable)
 {

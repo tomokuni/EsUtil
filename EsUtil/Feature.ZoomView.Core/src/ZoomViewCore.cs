@@ -27,12 +27,12 @@ namespace EsUtil.Feature.ZoomView;
 /// <b>コア型のみに依存</b>: <see cref="EsPoint"/> / <see cref="EsVector"/> / <see cref="EsSize"/> / <see cref="EsRect"/> を使い、<br/>
 /// UI フレームワークへ依存しない（UI 初期化なしの <c>[Fact]</c> で並列検証できる）。<br/>
 /// <br/>
-/// <b>ファイル分割</b>: 本ファイルは状態・読み取り・設定の反映を担い、ズーム遷移は <c>ZoomViewSession.Zoom.cs</c>、<br/>
-/// パンと座標変換は <c>ZoomViewSession.Pan.cs</c>、スクロールバーは <c>ZoomViewSession.ScrollBar.cs</c> が担う。
+/// <b>ファイル分割</b>: 本ファイルは状態・読み取り・設定の反映を担い、ズーム遷移は <c>ZoomViewCore.Zoom.cs</c>、<br/>
+/// パンと座標変換は <c>ZoomViewCore.Pan.cs</c>、スクロールバーは <c>ZoomViewCore.ScrollBar.cs</c> が担う。
 /// </remarks>
 /// <remarks>ズームビューの状態管理クラスを初期化する。</remarks>
 /// <param name="config">ズーム遷移の設定。 null の場合は <see cref="ZoomOptions.Default"/>。</param>
-public sealed partial class ZoomViewSession(ZoomOptions? config = null)
+public sealed partial class ZoomViewCore(ZoomOptions? config = null)
 {
     /// <summary>ロガー（null の場合は出力なし）。</summary>
     private ILogger? _log;

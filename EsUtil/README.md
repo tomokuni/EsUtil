@@ -19,6 +19,8 @@ flowchart TB
 
 **Core と Presenter は 1 つのアセンブリ（`EsUtil.Feature.<機能>.Core`）に置きます**（公開面は `src/` 直下に置き、層の内部は `src/Core/` と `src/Presenter/` のフォルダ・名前空間で分けます）。 同一アセンブリ内でも **Core から Presenter への参照は禁止**です（[`.github/依存関係.md`](../.github/依存関係.md) §5）。
 
+**機能アセンブリの公開面はファサードを入口にします**。 補助の値型・列挙型・描画計画・デリゲートはファサードのメンバー型として残してよい一方、実装判断や内部の状態保持を目的にした型を公開面へ露出しません。
+
 依存は常に上から下への一方向です（詳細は [`.github/依存関係.md`](../.github/依存関係.md)）。
 
 ## 2. コントロール層の 3 層
@@ -176,7 +178,7 @@ UI 層は [`EsUtil.Ui.AvaloniaUI.ColorSelector`](../EsUtil.Ui.AvaloniaUI/ColorSe
 | `MarqueeControl` | `MarqueeSession` / `MarqueeState`（対話の進行・選択矩形・スナップショット） | ポインター キャプチャ・カーソルの実体・再描画の予約（入力機構と描画資源のため） |
 | `ThumbnailControl` | 選択（`ThumbnailSelection`）・配置と可視範囲（`ThumbnailLayout`）・外観 | ホバー中の項目（ポインターの位置そのもの）・スクロール位置（スクロール バーの機構） |
 | `LoupeControl` | 拡大中心・倍率・種類・余白（`LoupeCore` / `LoupeOptions`）・外観 | 描画面・表示用の射影（ホストが渡す画像と描画資源） |
-| `ZoomViewControl` | ズーム率・Fit 状態・オフセット・外観・スクロールバー（`ZoomViewSession`） | ポインター キャプチャ・DPI の実効倍率・描画面（入力機構と描画資源） |
+| `ZoomViewControl` | ズーム率・Fit 状態・オフセット・外観・スクロールバー（`ZoomViewCore`） | ポインター キャプチャ・DPI の実効倍率・描画面（入力機構と描画資源） |
 | `AreaSelectorControl` | 設定・モード（`Select` / `Highlight`）と `ShowLoupe` から導出する状態・選択矩形・ハイライト矩形・ルーペ中心（`AreaSelectorOptions` / `AreaSelectorChildValues` / 内包する `MarqueeControl` / `LoupeControl`） | 内包コントロールの生成と重なり順・描画先・DPI スケーリング（入力機構と描画資源） |
 | `CropViewControl` | 設定（`IsSelectionEnabled` / `ShowLoupe`）から導出する状態・内包する領域選択コントロールへの値・ズーム（`CropViewOptions` / `CropViewChildValues` / 内包する `ZoomViewControl` / `AreaSelectorControl`） | 内包コントロールの生成と重なり順・描画先・DPI スケーリング（入力機構と描画資源） |
 | `AnnotationLayerControl` / `AnnotationEditorPanel` | 文書・選択・変更履歴・本文の編集状態・既定値（`AnnotationEditSession`）・外観 | ポインター キャプチャ・ドラッグ中フラグ・IME の変換中文字列・キャレット点滅タイマー |

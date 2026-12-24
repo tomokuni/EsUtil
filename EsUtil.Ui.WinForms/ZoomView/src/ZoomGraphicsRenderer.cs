@@ -4,7 +4,7 @@ namespace EsUtil.Ui.WinForms.ZoomView;
 
 /// <summary>ズーム画像の描画層（WinForms / GDI+ 実装）。</summary>
 /// <remarks>
-/// <b>描画のみ</b>を担う層である。 表示矩形（配置・倍率）はコアの <see cref="ZoomViewSession"/> が単一所有するため、<br/>
+/// <b>描画のみ</b>を担う層である。 表示矩形（配置・倍率）はコアの <see cref="ZoomViewCore"/> が単一所有するため、<br/>
 /// 本クラスは矩形を GDI+ の描画 API へ写すだけで、判断・計算を持たない。<br/>
 /// 描画先はコントロールの描画面と共有されるため、描画の前後で設定（補間・画素のオフセット）を保存・復帰する。
 /// </remarks>
@@ -19,7 +19,7 @@ internal static class ZoomGraphicsRenderer
     /// 拡大・縮小の見え方は <see cref="ImageRenderer.DrawScaled"/> が単一所有する。
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="graphics"/> または <paramref name="session"/> が null の場合。</exception>
-    public static void Render(Graphics graphics, Bitmap? source, ZoomViewSession session)
+    public static void Render(Graphics graphics, Bitmap? source, ZoomViewCore session)
     {
         ArgumentNullException.ThrowIfNull(graphics);
         ArgumentNullException.ThrowIfNull(session);
@@ -41,7 +41,7 @@ internal static class ZoomGraphicsRenderer
     /// <param name="borderColor">枠の色。</param>
     /// <param name="borderThickness">枠の太さ（DIP）。 0 以下の場合は枠を描かない。</param>
     /// <remarks>
-    /// 矩形はコア（<see cref="ZoomViewSession.CurrentScrollBars"/>）が確定済みのため、本メソッドは塗るだけである。<br/>
+    /// 矩形はコア（<see cref="ZoomViewCore.CurrentScrollBars"/>）が確定済みのため、本メソッドは塗るだけである。<br/>
     /// トラック → 枠 → サムの順に描く（枠はトラックの縁、サムはトラックの上に載る）。
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="graphics"/> が null の場合。</exception>

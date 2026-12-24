@@ -16,7 +16,7 @@ namespace EsUtil.Feature.CropView;
 /// 本型が値の決定を単一所有することで、片方の UI だけ分配規則が変わる余地をなくす。<br/>
 /// <br/>
 /// <b>選択矩形の設定・外観・ルーペの設定は <see cref="AreaSelectorOptions"/> が単一所有する</b>ため、<br/>
-/// 本型は <see cref="CropViewState"/> と <see cref="AreaSelectorChildValues.Resolve"/> の解決結果を再利用し、<br/>
+/// 本型は <see cref="CropViewState"/> と <see cref="AreaSelectorCore.ResolveChildValues"/> の解決結果を再利用し、<br/>
 /// CropView 固有の表示スイッチ（<see cref="CropViewOptions.IsSelectionEnabled"/> / <see cref="CropViewOptions.ShowLoupe"/>）だけを合成する。<br/>
 /// <br/>
 /// <b>値の型は UI 非依存</b>（コアの設定型のみ）であり、UI 層はそのまま子コントロールへ代入する。
@@ -38,7 +38,7 @@ public readonly record struct CropViewChildValues(
     /// 3. 領域選択コントロールのモードは常に <see cref="AreaSelectorMode.Select"/> とし、<br/>
     ///    選択矩形を使わない場合は可視性と入力の可否で無効にする（ズームビューが入力を受け取る）。<br/>
     /// 4. 領域選択コントロールの子コントロールへの値（ハンドルの表示可否など）は<br/>
-    ///    領域選択コントロール自身が <see cref="AreaSelectorChildValues.Resolve"/> で解決する。<br/>
+    ///    領域選択コントロール自身が <see cref="AreaSelectorCore.ResolveChildValues"/> で解決する。<br/>
     /// 5. ルーペの設定は <c>ShowLoupe</c> に関わらず適用する（再表示時に設定を維持する）。
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> または <paramref name="marqueeAppearance"/> が null の場合。</exception>
@@ -51,7 +51,7 @@ public readonly record struct CropViewChildValues(
         var areaSelectorOptions = options.AreaSelector with { ShowLoupe = state.IsLoupeEnabled };
 
         // 領域選択コントロールの値解決を単一の入口として通し、CropView 固有の可視性だけを合成する
-        var selectorValues = AreaSelectorChildValues.Resolve(
+        var selectorValues = AreaSelectorCore.ResolveChildValues(
             areaSelectorOptions, AreaSelectorMode.Select, marqueeAppearance);
 
         return new CropViewChildValues(

@@ -12,7 +12,7 @@ namespace EsUtil.Feature.CropView;
 /// UI 層はフレームワーク固有の画像・子コントロールへ写して適用するだけにし、
 /// 設定から子コントロールへ解決する判断と、画像変更時にルーペと選択を同期する判断を本型へ集約する。
 /// </remarks>
-public sealed class CropViewSession
+public sealed class CropViewCore
 {
     /// <summary>ログの出力先（未設定は出力なし）。</summary>
     private ILogger _log = NullLogger.Instance;

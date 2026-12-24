@@ -20,7 +20,7 @@ public class AreaSelectorChildValuesTests
     [Fact]
     internal void 解決_選択矩形を使うモードでは全面暗転とハンドルと入力を有効にする()
     {
-        var values = AreaSelectorChildValues.Resolve(CreateOptions(), AreaSelectorMode.Select, CreateAppearance());
+        var values = AreaSelectorCore.ResolveChildValues(CreateOptions(), AreaSelectorMode.Select, CreateAppearance());
 
         Assert.True(values.MarqueeAppearance.ShowOuterMask);
         Assert.True(values.MarqueeAppearance.ShowHandles);
@@ -31,7 +31,7 @@ public class AreaSelectorChildValuesTests
     [Fact]
     internal void 解決_ハイライト表示のみのモードではハンドルと入力を無効にする()
     {
-        var values = AreaSelectorChildValues.Resolve(CreateOptions(), AreaSelectorMode.Highlight, CreateAppearance());
+        var values = AreaSelectorCore.ResolveChildValues(CreateOptions(), AreaSelectorMode.Highlight, CreateAppearance());
 
         // 暗転マスクの可否はホストの外観が単一所有する（ハイライト表示のみのモードでも暗転色は反映する）
         Assert.True(values.MarqueeAppearance.ShowOuterMask);
@@ -44,7 +44,7 @@ public class AreaSelectorChildValuesTests
     [Fact]
     internal void 解決_未定義のモードは選択矩形を使わない扱いになる()
     {
-        var values = AreaSelectorChildValues.Resolve(CreateOptions(), (AreaSelectorMode)999, CreateAppearance());
+        var values = AreaSelectorCore.ResolveChildValues(CreateOptions(), (AreaSelectorMode)999, CreateAppearance());
 
         Assert.False(values.MarqueeAppearance.ShowHandles);
         Assert.False(values.IsHitTestVisible);
@@ -57,7 +57,7 @@ public class AreaSelectorChildValuesTests
     {
         var appearance = MarqueeAppearance.Default with { OuterMaskColor = System.Drawing.Color.Red, ShowSizeLabel = false };
 
-        var values = AreaSelectorChildValues.Resolve(CreateOptions(), AreaSelectorMode.Select, appearance);
+        var values = AreaSelectorCore.ResolveChildValues(CreateOptions(), AreaSelectorMode.Select, appearance);
 
         Assert.Equal(System.Drawing.Color.Red, values.MarqueeAppearance.OuterMaskColor);
         Assert.False(values.MarqueeAppearance.ShowSizeLabel);
@@ -67,7 +67,7 @@ public class AreaSelectorChildValuesTests
     [Fact]
     internal void 解決_外観がnullなら例外()
         => Assert.Throws<ArgumentNullException>(
-            () => AreaSelectorChildValues.Resolve(CreateOptions(), AreaSelectorMode.Select, null!));
+            () => AreaSelectorCore.ResolveChildValues(CreateOptions(), AreaSelectorMode.Select, null!));
 
     /// <summary>設定の値がそのまま写されることを検証する。</summary>
     /// <remarks>設定の差し替えで実行時状態（外観・ハイライト矩形）を失わないことを確認する。</remarks>
@@ -81,7 +81,7 @@ public class AreaSelectorChildValuesTests
             LoupeOffset = 32.0,
         };
 
-        var values = AreaSelectorChildValues.Resolve(options, AreaSelectorMode.Select, CreateAppearance());
+        var values = AreaSelectorCore.ResolveChildValues(options, AreaSelectorMode.Select, CreateAppearance());
 
         // 寸法は設定の値を保ち、モードから導出する項目（ハンドルの表示可否）だけが上書きされる
         Assert.Equal(14.0, values.Marquee.HandleSize);
@@ -93,10 +93,10 @@ public class AreaSelectorChildValuesTests
     [Fact]
     internal void 等価性は値で判定される()
     {
-        var a = AreaSelectorChildValues.Resolve(CreateOptions(), AreaSelectorMode.Select, CreateAppearance());
-        var b = AreaSelectorChildValues.Resolve(CreateOptions(), AreaSelectorMode.Select, CreateAppearance());
+        var a = AreaSelectorCore.ResolveChildValues(CreateOptions(), AreaSelectorMode.Select, CreateAppearance());
+        var b = AreaSelectorCore.ResolveChildValues(CreateOptions(), AreaSelectorMode.Select, CreateAppearance());
 
         Assert.Equal(a, b);
-        Assert.NotEqual(a, AreaSelectorChildValues.Resolve(CreateOptions(), AreaSelectorMode.Highlight, CreateAppearance()));
+        Assert.NotEqual(a, AreaSelectorCore.ResolveChildValues(CreateOptions(), AreaSelectorMode.Highlight, CreateAppearance()));
     }
 }

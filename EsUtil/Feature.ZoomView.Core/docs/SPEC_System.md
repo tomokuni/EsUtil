@@ -49,14 +49,14 @@ flowchart TB
 ```
 
 - 本アセンブリは `EsUtil.Platform.Core` だけを参照します。 UI フレームワークを参照しません。
-- UI 層は `ZoomViewSession` へ入力を渡し、返された `ZoomFeedback` を適用し、`ZoomNotice` を公開イベントへ転送します。
+- UI 層は `ZoomViewCore` へ入力を渡し、返された `ZoomFeedback` を適用し、`ZoomNotice` を公開イベントへ転送します。
 
 ### 3.2 処理の流れ
 
 ```mermaid
 sequenceDiagram
     participant UI as UI 層
-    participant S as ZoomViewSession
+    participant S as ZoomViewCore
     participant T as ZoomTransition / ZoomMath
     participant G as ZoomScrollBarGeometry
     UI->>S: SetViewport / SetSource
@@ -75,10 +75,10 @@ EsUtil/Feature.ZoomView.Core/
 ├── docs/
 ├── src/
 │   ├── EsUtil.Feature.ZoomView.Core.csproj
-│   ├── ZoomViewSession.cs
-│   ├── ZoomViewSession.Zoom.cs
-│   ├── ZoomViewSession.Pan.cs
-│   ├── ZoomViewSession.ScrollBar.cs
+│   ├── ZoomViewCore.cs
+│   ├── ZoomViewCore.Zoom.cs
+│   ├── ZoomViewCore.Pan.cs
+│   ├── ZoomViewCore.ScrollBar.cs
 │   ├── ZoomOptions.cs
 │   ├── ZoomViewAppearance.cs
 │   ├── Core/Internal/
@@ -99,7 +99,7 @@ EsUtil/Feature.ZoomView.Core/
 
 | コンポーネント | 内容 |
 | --- | --- |
-| `ZoomViewSession` | 状態（ズーム率・オフセット・設定・表示条件・外観）の保持、入力の解釈、通知と効果の生成。 `Zoom` / `Pan` / `ScrollBar` の partial へ分割する |
+| `ZoomViewCore` | 状態（ズーム率・オフセット・設定・表示条件・外観）の保持、入力の解釈、通知と効果の生成。 `Zoom` / `Pan` / `ScrollBar` の partial へ分割する |
 | `ZoomTransition`（内部） | 段階ズーム・ホイール ズーム・可否判定の純粋計算 |
 | `ZoomMath`（内部） | Fit 倍率・原点・オフセット・座標変換・クランプの純粋計算 |
 | `ZoomScrollBarGeometry`（内部） | スクロールバーのトラック・サムの矩形とオフセット逆算 |
@@ -128,14 +128,14 @@ EsUtil/Feature.ZoomView.Core/
 
 ## 7. 可視性ポリシー
 
-- 公開面（`ZoomViewSession` / `ZoomOptions` / `ZoomViewAppearance` と値オブジェクト）は `public` です。
+- 公開面（`ZoomViewCore` / `ZoomOptions` / `ZoomViewAppearance` と値オブジェクト）は `public` です。
 - 内部手順（`ZoomTransition` / `ZoomMath` / `ZoomScrollBarGeometry` / `ZoomAvailability` / `ZoomViewLogMessage`）は `internal` です。 UI 実装（4 UI）とテストへ `InternalsVisibleTo` で公開します。
 - UI コントロールの描画補助（Avalonia の内部ビューポート）が `ZoomMath` の計算を使います。
 
 ## 8. テスト方針
 
 - 純粋計算（`ZoomMath` / `ZoomTransition` / `ZoomScrollBarGeometry`）を単体で検証します。
-- `ZoomViewSession` の状態遷移・通知・効果・ログを検証します。
+- `ZoomViewCore` の状態遷移・通知・効果・ログを検証します。
 - `ZoomOptions` / `ZoomViewAppearance` / `ZoomWheelIntent` の契約を検証します。
 - UI 初期化は不要です（並列実行できます）。
 

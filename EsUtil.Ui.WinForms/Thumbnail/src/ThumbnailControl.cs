@@ -874,14 +874,14 @@ public sealed class ThumbnailControl : ScrollableControl
         private readonly string? _toolTipText = toolTip;
 
         /// <summary>ツールヒント（省略していない名前 + ホストの付加情報）。</summary>
-        public string ToolTip { get; private set; } = ThumbnailToolTipText.Resolve(caption, toolTip);
+        public string ToolTip { get; private set; } = ThumbnailCore.ResolveToolTipText(caption, toolTip);
 
         /// <summary>名前を差し替える（ツールヒントも追随させる）。</summary>
         /// <param name="caption">新しい名前。</param>
         public void SetCaption(string caption)
         {
             Caption = caption;
-            ToolTip = ThumbnailToolTipText.Resolve(caption, _toolTipText);
+            ToolTip = ThumbnailCore.ResolveToolTipText(caption, _toolTipText);
         }
 
         /// <summary>2 回押しの通知へ渡す任意の値。</summary>

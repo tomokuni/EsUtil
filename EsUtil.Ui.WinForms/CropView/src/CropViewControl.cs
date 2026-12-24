@@ -38,7 +38,7 @@ public sealed class CropViewControl : Control
     private MarqueeAppearance _hostAppearance = MarqueeAppearance.Default;
 
     /// <summary>設定・画像・内包コントロールへ適用する値を統合する状態。</summary>
-    private readonly CropViewSession _session = new();
+    private readonly CropViewCore _session = new();
 
     /// <summary>ログの出力先。</summary>
     private ILogger _logger = NullLogger.Instance;

@@ -103,7 +103,7 @@
 
 - **各 UI コントロールに重複していた UI 非依存の処理を、機能アセンブリ（コア / 提示層）へ移しました**。 公開 API と挙動は変わりません。
   - **注釈**: キーの割り当て（`AnnotationKeyPolicy`）、右クリックの振り分け（`AnnotationContextMenuPolicy`）、選択枠との選択状態の同期（`AnnotationMarqueeSelection`）、書式バーの接続（`AnnotationFormatBarContext`）、クリップボード操作のログ（`AnnotationClipboard`）、パネル種別ごとの外観の解決（`AnnotationPanelAppearance.Resolve`）を `EsUtil.Feature.Annotation.Core` へ追加し、4 UI は共通処理を呼ぶだけにしました。 矢印キーによる nudge 後に変更を確定する処理を全 UI でそろえました。
-  - **複数列の配置**: レイアウトの計算の呼び出し・幅の上限の保持・結果の取得・結果が変わったかの判定を `ColumnPackingLayoutSession` と `ColumnPackingLayoutResult`（`EsUtil.Feature.ColumnPacking.Core`）へ追加し、3 UI のパネルは子要素の計測結果を渡すだけにしました。 項目の寸法が変わったときは計算の実体を作り直します。
+  - **複数列の配置**: レイアウトの計算の呼び出し・幅の上限の保持・結果の取得・結果が変わったかの判定を `ColumnPackingCore` と `ColumnPackingLayoutResult`（`EsUtil.Feature.ColumnPacking.Core`）へ追加し、3 UI のパネルは子要素の計測結果を渡すだけにしました。 項目の寸法が変わったときは計算の実体を作り直します。
   - **サムネイル一覧**: 項目を見える位置へスクロールする計算（`ThumbnailLayoutResult.ResolveScrollOffset`）とツールチップの文言（`ThumbnailToolTipText.Resolve`）を `EsUtil.Feature.Thumbnail.Core` へ追加しました。
   - **ルーペ / マーキー**: 描画計画を 1 フレーム 1 回だけ解決するキャッシュを `LoupePresenter.GetDrawPlan` / `InvalidateDrawPlan` と `MarqueePresenter.GetDrawPlan` / `InvalidateDrawPlan` へ追加し、UI 層からキャッシュの保持を除きました。
   - **色選択**: 共通のテーマの色と UI 固有のテーマの色をまとめて解決する `ColorSelectorThemeColors.ResolveColors` を追加し、3 UI から収集のループを除きました。

@@ -37,7 +37,7 @@ public partial class ColumnPackingPanel : DualSourceItemsPanel
     private readonly List<FrameworkElement> _childElements = [];
 
     /// <summary>配置の計算の呼び出しと結果の保持（単一所有）。</summary>
-    private readonly ColumnPackingLayoutSession _layoutSession = new();
+    private readonly ColumnPackingCore _layoutSession = new();
 
     /// <summary><b>最後に計算したレイアウト結果</b></summary>
     /// <remarks>

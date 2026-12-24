@@ -10,7 +10,7 @@ namespace EsUtil.Feature.Thumbnail;
 /// <b>行の高さ</b>: 行ごとに「その行の最大の画像の高さ」で決め、項目は行内で下端を揃える<br/>
 /// （名前の 1 文字目の高さ位置が行内で揃う）。<br/>
 /// <br/>
-/// <b>不変</b>: 生成後は変化しない（寸法が変わったら <see cref="ThumbnailLayout.Resolve"/> で作り直す）。
+/// <b>不変</b>: 生成後は変化しない（寸法が変わったら <see cref="ThumbnailCore.ResolveLayout"/> で作り直す）。
 /// </remarks>
 public sealed class ThumbnailLayoutResult
 {

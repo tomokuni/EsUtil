@@ -5,15 +5,15 @@ using Xunit;
 
 namespace EsUtil.Feature.CropView.Tests;
 
-/// <summary><see cref="CropViewSession"/> の状態同期を検証する。</summary>
-public class CropViewSessionTests
+/// <summary><see cref="CropViewCore"/> の状態同期を検証する。</summary>
+public class CropViewCoreTests
 {
     /// <summary>画像サイズと選択・ルーペの設定が診断ログへ記録されることを検証する。</summary>
     [Fact]
     internal void SetSource_設定と画像サイズを記録する()
     {
         var logger = new RecordingLogger();
-        var session = new CropViewSession { Logger = logger };
+        var session = new CropViewCore { Logger = logger };
 
         session.SetSource(null, new EsSize(10, 20));
 
@@ -27,7 +27,7 @@ public class CropViewSessionTests
     [Fact]
     internal void SetOptions_子コントロールへ適用する値を解決する()
     {
-        var session = new CropViewSession();
+        var session = new CropViewCore();
         var options = CropViewOptions.Default with { IsSelectionEnabled = false };
 
         var values = session.SetOptions(options, MarqueeAppearance.Default);
@@ -41,7 +41,7 @@ public class CropViewSessionTests
     [Fact]
     internal void SetSource_画像解除時は選択とルーペを解除する()
     {
-        var session = new CropViewSession();
+        var session = new CropViewCore();
         using var source = CreateImage(10, 20);
 
         session.SetSource(source, new EsSize(10, 20));
@@ -57,7 +57,7 @@ public class CropViewSessionTests
     [Fact]
     internal void SetSource_拡大元なしではルーペだけを解除する()
     {
-        var session = new CropViewSession();
+        var session = new CropViewCore();
         using var source = CreateImage(10, 20);
         session.SetSource(source, new EsSize(10, 20));
 
@@ -72,7 +72,7 @@ public class CropViewSessionTests
     [Fact]
     internal void SetSource_同じ拡大元の再設定では変更なしになる()
     {
-        var session = new CropViewSession();
+        var session = new CropViewCore();
         using var source = CreateImage(10, 20);
 
         session.SetSource(source, new EsSize(10, 20));

@@ -32,7 +32,7 @@ public sealed class ZoomGraphicsRendererTests
     [Fact]
     internal void Render_画像なしは何も描画しない()
     {
-        var session = new ZoomViewSession();
+        var session = new ZoomViewCore();
         session.SetViewport(new EsSize(100, 100));
         using var target = TestHelper.CreateTarget(100, 100);
 
@@ -67,7 +67,7 @@ public sealed class ZoomGraphicsRendererTests
     {
         using var image = TestHelper.CreateBitmap(1, 1, DrawingColor.FromArgb(255, 255, 0, 0));
         using var bitmap = EsBitmapDrawingInterop.ToDrawingBitmap(image);
-        var session = new ZoomViewSession();
+        var session = new ZoomViewCore();
         session.SetViewport(new EsSize(100, 100));
         session.SetSource(new EsSize(0, 0));
         using var target = TestHelper.CreateTarget(100, 100);
@@ -143,9 +143,9 @@ public sealed class ZoomGraphicsRendererTests
     /// <param name="image">ズーム対象の画像。</param>
     /// <param name="viewportSize">ビューポートの一辺（DIP）。</param>
     /// <returns>セッション。</returns>
-    private static ZoomViewSession CreateSession(EsReadOnlyBitmap image, double viewportSize)
+    private static ZoomViewCore CreateSession(EsReadOnlyBitmap image, double viewportSize)
     {
-        var session = new ZoomViewSession();
+        var session = new ZoomViewCore();
         session.SetViewport(new EsSize(viewportSize, viewportSize));
         session.SetSource(new EsSize(image.Width, image.Height));
         return session;

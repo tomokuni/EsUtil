@@ -3,21 +3,21 @@ using Xunit;
 
 namespace EsUtil.Feature.ZoomView.Tests;
 
-/// <summary><see cref="ZoomViewSession"/> のテスト（状態・判断・キャッシュ・契約）。</summary>
+/// <summary><see cref="ZoomViewCore"/> のテスト（状態・判断・キャッシュ・契約）。</summary>
 /// <remarks>
 /// UI 層が持っていた判断（Fit の表現・実効ズーム率・可否・キャッシュ無効化・遷移適用・パン・スクロールバー）を<br/>
 /// コアが単一所有するため、本テストがそれらを網羅する（UI 初期化不要の <c>[Fact]</c> で並列実行）。<br/>
 /// UI 側のテストは「入力の反映・通知の転送・描画」のみを検証する。
 /// </remarks>
-public class ZoomViewSessionTests
+public class ZoomViewCoreTests
 {
     /// <summary>ビューポートと画像を設定したセッションを生成する（Fit 表示で開始する）。</summary>
     /// <param name="imageSize">元画像のサイズ。</param>
     /// <param name="viewportSize">ビューポートのサイズ。</param>
     /// <returns>セッション。</returns>
-    private static ZoomViewSession CreateSession(EsSize imageSize, EsSize viewportSize)
+    private static ZoomViewCore CreateSession(EsSize imageSize, EsSize viewportSize)
     {
-        var session = new ZoomViewSession();
+        var session = new ZoomViewCore();
         session.SetViewport(viewportSize);
         session.SetSource(imageSize);
         return session;
@@ -25,7 +25,7 @@ public class ZoomViewSessionTests
 
     /// <summary>100x100 の画像・200x200 のビューポート（Fit = 200%）のセッションを生成する。</summary>
     /// <returns>セッション。</returns>
-    private static ZoomViewSession CreateStandard() => CreateSession(new EsSize(100, 100), new EsSize(200, 200));
+    private static ZoomViewCore CreateStandard() => CreateSession(new EsSize(100, 100), new EsSize(200, 200));
 
     // ====================================================================
     // コンテンツ（画像）と Fit の表現
@@ -47,7 +47,7 @@ public class ZoomViewSessionTests
     [Fact]
     internal void SetSource_両方を通知する()
     {
-        var session = new ZoomViewSession();
+        var session = new ZoomViewCore();
         session.SetViewport(new EsSize(200, 200));
         var kinds = new List<ZoomNoticeKind>();
         session.Subscribe(notice => kinds.Add(notice.Kind));
@@ -63,7 +63,7 @@ public class ZoomViewSessionTests
     internal void 設定変更_診断に要る状態を記録する()
     {
         var logger = new RecordingLogger();
-        var session = new ZoomViewSession { Logger = logger };
+        var session = new ZoomViewCore { Logger = logger };
 
         session.SetSource(new EsSize(400, 400));
         session.SetViewport(new EsSize(200, 200));
@@ -81,7 +81,7 @@ public class ZoomViewSessionTests
     [Fact]
     internal void FitZoomPercent_未確定はフォールバックを使う()
     {
-        var session = new ZoomViewSession();
+        var session = new ZoomViewCore();
 
         Assert.Equal(100.0, session.FitZoomPercent, 6);
         Assert.Equal(100.0, session.ZoomPercent, 6);
@@ -254,7 +254,7 @@ public class ZoomViewSessionTests
     [Fact]
     internal void SetOffset_画像なしは原点のまま()
     {
-        var session = new ZoomViewSession();
+        var session = new ZoomViewCore();
 
         var feedback = session.SetOffset(new EsVector(50, 50));
 
@@ -497,7 +497,7 @@ public class ZoomViewSessionTests
     [Fact]
     internal void CanZoom_画像なしは不可()
     {
-        var session = new ZoomViewSession();
+        var session = new ZoomViewCore();
 
         Assert.False(session.CanZoomIn);
         Assert.False(session.CanZoomOut);
@@ -594,7 +594,7 @@ public class ZoomViewSessionTests
     [Fact]
     internal void ImageRect_画像なしは空になる()
     {
-        var session = new ZoomViewSession();
+        var session = new ZoomViewCore();
 
         Assert.Equal(default, session.ImageRect);
         Assert.Equal(0.0, session.DisplaySize.Width, 6);
@@ -677,7 +677,7 @@ public class ZoomViewSessionTests
     [Fact]
     internal void ScrollMetrics_画像なしはスクロール不可になる()
     {
-        var session = new ZoomViewSession();
+        var session = new ZoomViewCore();
 
         Assert.False(session.ScrollMetrics(EsAxis.X).IsScrollable);
     }
@@ -764,7 +764,7 @@ public class ZoomViewSessionTests
     [Fact]
     internal void SetAppearance_変化時のみ再描画する()
     {
-        var session = new ZoomViewSession();
+        var session = new ZoomViewCore();
 
         var changed = session.SetAppearance(ZoomViewAppearance.Default with { ShowScrollBars = false });
         var same = session.SetAppearance(ZoomViewAppearance.Default with { ShowScrollBars = false });
@@ -778,7 +778,7 @@ public class ZoomViewSessionTests
     [Fact]
     internal void SetCenterAlign_変化時のみ通知する()
     {
-        var session = new ZoomViewSession();
+        var session = new ZoomViewCore();
         var count = 0;
         session.Subscribe(_ => count++);
 
