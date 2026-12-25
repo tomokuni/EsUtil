@@ -37,41 +37,41 @@
       "esutil.feature.areaselector.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.cropview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
-          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
-          "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Feature.AreaSelector.Core": "[0.16.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
+          "EsUtil.Feature.ZoomView.Core": "[0.16.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.loupe.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.zoomview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.15.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -81,46 +81,46 @@
       "esutil.ui.winforms.areaselector": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.AreaSelector.Core": "[0.15.0, )",
-          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.15.0, )",
-          "EsUtil.Ui.WinForms.Loupe": "[0.15.0, )",
-          "EsUtil.Ui.WinForms.Marquee": "[0.15.0, )",
+          "EsUtil.Feature.AreaSelector.Core": "[0.16.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.16.0, )",
+          "EsUtil.Ui.WinForms.Loupe": "[0.16.0, )",
+          "EsUtil.Ui.WinForms.Marquee": "[0.16.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.ui.winforms.interop": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.15.0, )"
+          "EsUtil.Platform.Core": "[0.16.0, )"
         }
       },
       "esutil.ui.winforms.loupe": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.15.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.16.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.16.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.ui.winforms.marquee": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Marquee.Core": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.15.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.16.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.16.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.ui.winforms.zoomview": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.ZoomView.Core": "[0.15.0, )",
-          "EsUtil.Platform.Core": "[0.15.0, )",
-          "EsUtil.Ui.WinForms.Interop": "[0.15.0, )",
+          "EsUtil.Feature.ZoomView.Core": "[0.16.0, )",
+          "EsUtil.Platform.Core": "[0.16.0, )",
+          "EsUtil.Ui.WinForms.Interop": "[0.16.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       }

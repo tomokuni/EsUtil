@@ -226,9 +226,37 @@ public sealed partial class ZoomViewCore(ZoomOptions? config = null)
 
     /// <summary>画像表示矩形の原点（ビューポート座標）を取得する。</summary>
     /// <value>画像の表示矩形の左上座標。 Fit 中央寄せ・パンの補正を含む。</value>
-    /// <remarks>画像内座標への変換（<c>ClientToDisplayedSource</c>）の基準点を単一所有する。</remarks>
+    /// <remarks>
+    /// 画像内座標への変換（<c>ClientToDisplayedSource</c>）の基準点を単一所有する。<br/>
+    /// Fit・左上寄せでは画像の左上へ <see cref="ZoomViewAppearance.FitInset"/> を置くため、
+    /// 余白へ描く影が左端・上端で切れない。
+    /// </remarks>
     public EsPoint ImageOrigin
-        => ZoomMath.ComputeImageOrigin(DisplaySize, _viewportSize, _zoomPercent, _offset, Scale, _centerAlign);
+    {
+        get
+        {
+            var displaySize = DisplaySize;
+            var origin = ZoomMath.ComputeImageOrigin(
+                displaySize,
+                _viewportSize,
+                _zoomPercent,
+                _offset,
+                Scale,
+                _centerAlign);
+
+            if (_zoomPercent <= 0
+                && !_centerAlign
+                && displaySize.Width > 0
+                && displaySize.Height > 0
+                && _appearance.FitInset > 0)
+            {
+                var inset = _appearance.FitInset;
+                return new EsPoint(origin.X + inset, origin.Y + inset);
+            }
+
+            return origin;
+        }
+    }
 
     /// <summary>画像の表示矩形（ビューポート座標・DIP）を取得する。</summary>
     /// <value>画像の表示矩形。 画像未設定・ビューポート未確定時は空。</value>

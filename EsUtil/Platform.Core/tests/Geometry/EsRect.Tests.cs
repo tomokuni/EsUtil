@@ -14,38 +14,19 @@ public class EsRectTests
     // ====================================================================
 
     [Fact]
-    internal void Right_左上Xと幅の和を返す()
+    internal void RightとBottom_境界と空の矩形を解決する()
     {
         var rect = new EsRect(10.5, 20.25, 100.5, 50.25);
-
         Assert.Equal(111.0, rect.Right, 6);
-    }
-
-    [Fact]
-    internal void Bottom_左上Yと高さの和を返す()
-    {
-        var rect = new EsRect(10.5, 20.25, 100.5, 50.25);
-
         Assert.Equal(70.5, rect.Bottom, 6);
-    }
 
-    [Fact]
-    internal void Right_幅が0なら左上Xを返す()
-    {
-        var rect = new EsRect(7.5, 3.5, 0, 0);
+        var empty = new EsRect(7.5, 3.5, 0, 0);
+        Assert.Equal(7.5, empty.Right, 6);
+        Assert.Equal(3.5, empty.Bottom, 6);
 
-        Assert.Equal(7.5, rect.Right, 6);
-        Assert.Equal(3.5, rect.Bottom, 6);
-    }
-
-    [Fact]
-    internal void Right_負の幅は左上Xより小さい値を返す()
-    {
-        // 負の幅は空の矩形を表す（境界も左上より小さくなる）
-        var rect = new EsRect(100, 100, -20, -30);
-
-        Assert.Equal(80.0, rect.Right, 6);
-        Assert.Equal(70.0, rect.Bottom, 6);
+        var negative = new EsRect(100, 100, -20, -30);
+        Assert.Equal(80.0, negative.Right, 6);
+        Assert.Equal(70.0, negative.Bottom, 6);
     }
 
     // ====================================================================
@@ -147,41 +128,17 @@ public class EsRectTests
     // ====================================================================
 
     [Fact]
-    internal void Empty_は全て0()
+    internal void 生成と成分_空サイズ四辺点整数矩形を解決する()
     {
         Assert.Equal(new EsRect(0, 0, 0, 0), EsRect.Empty);
-    }
-
-    [Fact]
-    internal void Size_幅と高さを返す()
-    {
         Assert.Equal(new EsSize(30, 40), new EsRect(10, 20, 30, 40).Size);
-    }
-
-    [Fact]
-    internal void FromLTRB_四辺から幅と高さを求める()
-    {
         Assert.Equal(new EsRect(10, 20, 30, 40), EsRect.FromLTRB(10, 20, 40, 60));
-    }
 
-    [Fact]
-    internal void FromLTRB_右が左より小さければ負の幅になる()
-    {
-        var rect = EsRect.FromLTRB(50, 60, 10, 20);
+        var negative = EsRect.FromLTRB(50, 60, 10, 20);
+        Assert.Equal(-40, negative.Width);
+        Assert.Equal(-40, negative.Height);
 
-        Assert.Equal(-40, rect.Width);
-        Assert.Equal(-40, rect.Height);
-    }
-
-    [Fact]
-    internal void FromPoints_二点を対角とする矩形を返す()
-    {
         Assert.Equal(new EsRect(10, 20, 30, 40), EsRect.FromPoints(new EsPoint(10, 20), new EsPoint(40, 60)));
-    }
-
-    [Fact]
-    internal void FromRectInt_成分をそのまま引き継ぐ()
-    {
         Assert.Equal(new EsRect(10, 20, 30, 40), EsRect.FromRectInt(new EsRectInt(10, 20, 30, 40)));
     }
 
@@ -213,27 +170,11 @@ public class EsRectTests
     }
 
     [Fact]
-    internal void Inflate_四辺を広げる()
+    internal void InflateとDeflate_成分と厚さを適用する()
     {
         Assert.Equal(new EsRect(-2, -3, 9, 14), new EsRect(1, 2, 3, 4).Inflate(3, 5));
-    }
-
-    [Fact]
-    internal void Inflate_厚さで四辺を広げる()
-    {
         Assert.Equal(new EsRect(-3, -5, 16, 30), new EsRect(0, 0, 10, 20).Inflate(new EsThickness(3, 5, 3, 5)));
-    }
-
-    [Fact]
-    internal void Deflate_厚さで四辺を狭める()
-    {
         Assert.Equal(new EsRect(3, 5, 7, 14), new EsRect(0, 0, 10, 20).Deflate(new EsThickness(3, 5, 0, 1)));
-    }
-
-    [Fact]
-    internal void Deflate_負のサイズはそのまま返す()
-    {
-        // クランプしない（必要な箇所は Normalize を使う）
         Assert.Equal(-5, new EsRect(0, 0, 10, 20).Deflate(new EsThickness(10, 0, 5, 0)).Width);
     }
 
@@ -242,16 +183,11 @@ public class EsRectTests
     // ====================================================================
 
     [Fact]
-    internal void Normalize_負の幅と高さを正にする()
-    {
-        Assert.Equal(new EsRect(10, 20, 30, 40), new EsRect(40, 60, -30, -40).Normalize());
-    }
-
-    [Fact]
-    internal void Normalize_既に正なら同じ値()
+    internal void Normalize_負の成分と既に正の成分を解決する()
     {
         var rect = new EsRect(1, 2, 3, 4);
 
+        Assert.Equal(new EsRect(10, 20, 30, 40), new EsRect(40, 60, -30, -40).Normalize());
         Assert.Equal(rect, rect.Normalize());
     }
 
@@ -301,65 +237,41 @@ public class EsRectTests
     // ====================================================================
 
     [Fact]
-    internal void Union_両者を包含する最小の矩形を返す()
-    {
-        Assert.Equal(new EsRect(0, 0, 300, 150), new EsRect(0, 0, 100, 100).Union(new EsRect(200, 50, 100, 100)));
-    }
-
-    [Fact]
-    internal void Union_空の矩形なら相手を返す()
+    internal void Union_矩形点空を包含する最小の矩形を返す()
     {
         var empty = new EsRect(10, 10, 0, 0);
         var other = new EsRect(0, 0, 100, 100);
 
+        Assert.Equal(new EsRect(0, 0, 300, 150), new EsRect(0, 0, 100, 100).Union(new EsRect(200, 50, 100, 100)));
         Assert.Equal(other, empty.Union(other));
         Assert.Equal(other, other.Union(empty));
-    }
-
-    [Fact]
-    internal void Union_点を含む矩形を返す()
-    {
         Assert.Equal(new EsRect(0, 0, 150, 150), new EsRect(0, 0, 100, 100).Union(new EsPoint(150, 150)));
-    }
-
-    [Fact]
-    internal void Union_空の矩形と点は面積0の矩形を返す()
-    {
         Assert.Equal(new EsRect(5, 6, 0, 0), EsRect.Empty.Union(new EsPoint(5, 6)));
     }
 
     [Fact]
-    internal void ResolveUnion_nullまたは空はEmptyを返す()
+    internal void ResolveUnion_空有効区間と流儀を解決する()
     {
         Assert.Equal(EsRect.Empty, EsRect.ResolveUnion(null));
         Assert.Equal(EsRect.Empty, EsRect.ResolveUnion([]));
         Assert.Equal(EsRect.Empty, EsRect.ResolveUnion([EsRect.Empty, new EsRect(10, 10, 0, 10)]));
-    }
 
-    [Fact]
-    internal void ResolveUnion_有効な矩形を含む最小の矩形を返す()
-    {
         EsRect[] rects =
         [
             EsRect.Empty,
             new EsRect(-1920, 0, 1920, 1080),
             new EsRect(0, 0, 2560, 1440),
         ];
-
         Assert.Equal(new EsRect(-1920, 0, 4480, 1440), EsRect.ResolveUnion(rects));
-    }
 
-    [Fact]
-    internal void ResolveUnion_区間は最初の有効矩形の流儀を引き継ぐ()
-    {
-        EsRect[] rects =
+        EsRect[] intervalRects =
         [
             EsRect.Empty,
             new EsRect(0, 0, 100, 100, EsRectInterval.Closed),
             new EsRect(200, 50, 100, 100, EsRectInterval.HalfOpen),
         ];
 
-        Assert.Equal(EsRectInterval.Closed, EsRect.ResolveUnion(rects).Interval);
+        Assert.Equal(EsRectInterval.Closed, EsRect.ResolveUnion(intervalRects).Interval);
     }
 
     // ====================================================================
@@ -417,17 +329,12 @@ public class EsRectTests
     }
 
     [Fact]
-    internal void FromTuple_ToTuple_タプルと往復する()
+    internal void タプルと分解_成分を往復できる()
     {
         Assert.Equal(new EsRect(1, 2, 3, 4), EsRect.FromTuple((1, 2, 3, 4)));
         Assert.Equal((1, 2, 3, 4), new EsRect(1, 2, 3, 4).ToTuple());
-    }
 
-    [Fact]
-    internal void Deconstruct_タプルへ分解できる()
-    {
         var (x, y, width, height) = new EsRect(1, 2, 3, 4);
-
         Assert.Equal(1, x);
         Assert.Equal(2, y);
         Assert.Equal(3, width);
@@ -439,16 +346,11 @@ public class EsRectTests
     // ====================================================================
 
     [Fact]
-    internal void Interval_既定は半開区間である()
+    internal void IntervalとIsClosedInterval_既定と閉区間を判定する()
     {
         Assert.Equal(EsRectInterval.HalfOpen, new EsRect(1, 2, 3, 4).Interval);
         Assert.Equal(EsRectInterval.HalfOpen, default(EsRect).Interval);
         Assert.Equal(EsRectInterval.HalfOpen, EsRect.Empty.Interval);
-    }
-
-    [Fact]
-    internal void IsClosedInterval_閉区間の指定を判定する()
-    {
         Assert.False(new EsRect(1, 2, 3, 4).IsClosedInterval);
         Assert.True(new EsRect(1, 2, 3, 4, EsRectInterval.Closed).IsClosedInterval);
     }

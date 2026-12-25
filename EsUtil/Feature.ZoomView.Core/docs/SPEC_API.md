@@ -98,7 +98,7 @@
 | `ScrollBarColor` | サムの色です。 |
 | `ScrollBarTrackColor` / `HasScrollBarTrack` | トラックの色と描画可否です。 |
 | `ScrollBarBorderColor` / `ScrollBarBorderThickness` / `HasScrollBarBorder` | 枠の色・太さと描画可否です。 |
-| `FitInset` | Fit 計算で画像の周囲に確保する余白（DIP）です。 |
+| `FitInset` | Fit 計算で画像の周囲に確保する余白（DIP）です。 左上寄せでは画像の左上もこの余白だけ内側へ置きます。 |
 | `DefaultScrollBarThickness` / `DefaultScrollBarMargin` / `DefaultScrollBarBorderThickness` | 既定値の定数です。 |
 
 ### 2.4 値オブジェクト・列挙型

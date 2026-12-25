@@ -28,21 +28,10 @@ public class EsVectorTests
     // ====================================================================
 
     [Fact]
-    internal void Length_3と4のベクターは5になる()
+    internal void LengthとLengthSquared_長さと二乗を返す()
     {
         Assert.Equal(5, new EsVector(3, 4).Length);
-    }
-
-    [Fact]
-    internal void LengthSquared_平方根を取らない値を返す()
-    {
         Assert.Equal(25, new EsVector(3, 4).LengthSquared);
-    }
-
-    [Fact]
-    internal void LengthSquared_巨大な成分は無限大になるが非数にはならない()
-    {
-        // 600 乗を超える積は double の範囲を外れるため無限大になるが、非数（比較不能）にはしない
         Assert.True(double.IsPositiveInfinity(new EsVector(1e200, 1e200).Length));
     }
 
@@ -51,27 +40,16 @@ public class EsVectorTests
     // ====================================================================
 
     [Fact]
-    internal void Normalize_長さ1の同じ向きのベクターを返す()
+    internal void Normalize_向きを保って単位長と安全な端点を返す()
     {
         var normalized = new EsVector(3, 4).Normalize();
 
         Assert.Equal(0.6, normalized.X, 10);
         Assert.Equal(0.8, normalized.Y, 10);
         Assert.Equal(1, normalized.Length, 10);
-    }
-
-    [Fact]
-    internal void Normalize_ゼロベクターはゼロベクターを返す()
-    {
         Assert.Equal(EsVector.Zero, EsVector.Zero.Normalize());
-    }
-
-    [Fact]
-    internal void Normalize_負のベクターも非数にならない()
-    {
-        var normalized = new EsVector(-3, 0).Normalize();
-
-        Assert.Equal(new EsVector(-1, 0), normalized);
+        var negative = new EsVector(-3, 0).Normalize();
+        Assert.Equal(new EsVector(-1, 0), negative);
     }
 
     // ====================================================================
@@ -102,27 +80,12 @@ public class EsVectorTests
     // ====================================================================
 
     [Fact]
-    internal void Min_Max_成分ごとの最小最大を返す()
+    internal void 成分操作_MinMaxAbsと差し替えを適用する()
     {
         Assert.Equal(new EsVector(1, 2), EsVector.Min(new EsVector(1, 5), new EsVector(3, 2)));
         Assert.Equal(new EsVector(3, 5), EsVector.Max(new EsVector(1, 5), new EsVector(3, 2)));
-    }
-
-    [Fact]
-    internal void Abs_成分の絶対値を返す()
-    {
         Assert.Equal(new EsVector(3, 4), new EsVector(-3, -4).Abs());
-    }
-
-    // ====================================================================
-    // WithX / WithY
-    // ====================================================================
-
-    [Fact]
-    internal void WithX_WithY_指定した成分だけを差し替える()
-    {
         var vector = new EsVector(1, 2);
-
         Assert.Equal(new EsVector(9, 2), vector.WithX(9));
         Assert.Equal(new EsVector(1, 9), vector.WithY(9));
     }
@@ -132,33 +95,13 @@ public class EsVectorTests
     // ====================================================================
 
     [Fact]
-    internal void Add_成分ごとに加算する()
+    internal void 算術演算_成分ごとに行う()
     {
         Assert.Equal(new EsVector(4, 6), new EsVector(1, 2) + new EsVector(3, 4));
-    }
-
-    [Fact]
-    internal void Subtract_成分ごとに減算する()
-    {
         Assert.Equal(new EsVector(-2, -2), new EsVector(1, 2) - new EsVector(3, 4));
-    }
-
-    [Fact]
-    internal void UnaryNegate_成分の符号を反転する()
-    {
         Assert.Equal(new EsVector(-1, -2), -new EsVector(1, 2));
-    }
-
-    [Fact]
-    internal void Multiply_係数倍を両側で許容する()
-    {
         Assert.Equal(new EsVector(2, 4), new EsVector(1, 2) * 2);
         Assert.Equal(new EsVector(2, 4), 2 * new EsVector(1, 2));
-    }
-
-    [Fact]
-    internal void Divide_成分ごとに除算する()
-    {
         Assert.Equal(new EsVector(1, 2), new EsVector(4, 8) / 4);
     }
 
@@ -167,29 +110,13 @@ public class EsVectorTests
     // ====================================================================
 
     [Fact]
-    internal void ToEsPoint_座標へ変換する()
+    internal void 型変換とタプル_往復できる()
     {
         Assert.Equal(new EsPoint(3, 4), new EsVector(3, 4).ToEsPoint());
-    }
-
-    [Fact]
-    internal void FromEsPoint_座標から生成する()
-    {
         Assert.Equal(new EsVector(3, 4), EsVector.FromEsPoint(new EsPoint(3, 4)));
-    }
-
-    [Fact]
-    internal void FromTuple_ToTuple_タプルと往復する()
-    {
         Assert.Equal(new EsVector(3, 4), EsVector.FromTuple((3, 4)));
         Assert.Equal((3, 4), new EsVector(3, 4).ToTuple());
-    }
-
-    [Fact]
-    internal void Deconstruct_タプルへ分解できる()
-    {
         var (x, y) = new EsVector(3, 4);
-
         Assert.Equal(3, x);
         Assert.Equal(4, y);
     }

@@ -88,21 +88,52 @@ public sealed class AnnotationGeometryTests
         Assert.InRange(bubble.Tail.Tip.Y, 0, 600);
     }
 
-    /// <summary>吹き出しの下端で既定のしっぽが潰れないことを検証する。</summary>
+    /// <summary>既定のしっぽの退避先と固定した辺をまとめて検証する。</summary>
     [Fact]
-    internal void CreateBubble_下端ではしっぽを別の辺へ避ける()
+    internal void CreateBubble_しっぽの退避と固定辺を解決する()
     {
-        var bubble = AnnotationGeometry.CreateBubble(
-            new EsRect(200, 500, 200, 100),
-            RichText.Create("test", TextDefaults.DefaultStyle),
-            AnnotationDraftDefaults.Default,
-            new EsSize(1000, 600));
+        var autoCases = new[]
+        {
+            (Bounds: new EsRect(200, 400, 200, 100), Edge: BubbleEdge.Bottom, Tip: new EsPoint(300, 540)),
+            (Bounds: new EsRect(200, 500, 200, 100), Edge: BubbleEdge.Right, Tip: new EsPoint(440, 550)),
+            (Bounds: new EsRect(760, 500, 200, 100), Edge: BubbleEdge.Left, Tip: new EsPoint(720, 550)),
+            (Bounds: new EsRect(20, 500, 960, 100), Edge: BubbleEdge.Top, Tip: new EsPoint(500, 460)),
+            (Bounds: new EsRect(0, 0, 1000, 600), Edge: BubbleEdge.Bottom, Tip: new EsPoint(500, 600)),
+        };
 
-        Assert.NotEqual(BubbleEdge.Bottom, bubble.Tail.BaseEdge);
-        Assert.True(bubble.Tail.Tip.Y < bubble.Bounds.Bottom
-            || bubble.Tail.Tip.X < bubble.Bounds.X
-            || bubble.Tail.Tip.X > bubble.Bounds.Right,
-            "しっぽの先端が本体の下端と重なって潰れている");
+        Assert.All(autoCases, _ =>
+        {
+            var bubble = AnnotationGeometry.CreateBubble(
+                _.Bounds,
+                RichText.Create("test", TextDefaults.DefaultStyle),
+                AnnotationDraftDefaults.Default,
+                new EsSize(1000, 600));
+
+            Assert.Equal(BubbleEdge.Auto, bubble.Tail.BaseEdge);
+            Assert.Equal(_.Edge, bubble.Tail.ResolveEdge(bubble.Bounds));
+            Assert.Equal(_.Tip, bubble.Tail.Tip);
+        });
+
+        var fixedCases = new[]
+        {
+            (Edge: BubbleEdge.Top, Tip: new EsPoint(300, 460)),
+            (Edge: BubbleEdge.Right, Tip: new EsPoint(440, 550)),
+            (Edge: BubbleEdge.Bottom, Tip: new EsPoint(300, 600)),
+            (Edge: BubbleEdge.Left, Tip: new EsPoint(160, 550)),
+        };
+
+        Assert.All(fixedCases, _ =>
+        {
+            var defaults = AnnotationDraftDefaults.Default with { TailEdge = _.Edge };
+            var bubble = AnnotationGeometry.CreateBubble(
+                new EsRect(200, 500, 200, 100),
+                RichText.Create("test", TextDefaults.DefaultStyle),
+                defaults,
+                new EsSize(1000, 600));
+
+            Assert.Equal(_.Edge, bubble.Tail.BaseEdge);
+            Assert.Equal(_.Tip, bubble.Tail.Tip);
+        });
     }
 
     /// <summary>文書経由の変更でも矩形としっぽの先端は画像の外へ出ない。</summary>

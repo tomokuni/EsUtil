@@ -53,13 +53,22 @@ public class EsSizeTests
         => Assert.Equal(expected, new EsSize(200, 100).ClampOffset(offset, size: 160, EsAxis.X));
 
     [Fact]
-    internal void ClampOffset_軸を指定して幅と高さを使い分ける()
+    internal void ClampOffset_軸と境界を解決する()
     {
         var area = new EsSize(200, 100);
 
         // 幅 200 では上限 40、高さ 100 では上限 0（対象 160 が収まらない）
         Assert.Equal(40, area.ClampOffset(100, size: 160, EsAxis.X));
         Assert.Equal(0, area.ClampOffset(100, size: 160, EsAxis.Y));
+
+        // 幅だけが確定している領域では、高さのクランプは行わない（軸ごとに判定する）
+        var partial = new EsSize(200, 0);
+        Assert.Equal(40, partial.ClampOffset(100, size: 160, EsAxis.X));
+        Assert.Equal(100, partial.ClampOffset(100, size: 160, EsAxis.Y));
+
+        Assert.Equal(0, new EsSize(100, 100).ClampOffset(50, size: 200, EsAxis.X));
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => new EsSize(200, 100).ClampOffset(10, size: 5, (EsAxis)99));
     }
 
     [Theory]
@@ -69,44 +78,16 @@ public class EsSizeTests
     internal void ClampOffset_対象の軸の長さが0以下ならクランプしない(double areaWidth, double areaHeight)
         => Assert.Equal(100, new EsSize(areaWidth, areaHeight).ClampOffset(100, size: 160, EsAxis.X));
 
-    [Fact]
-    internal void ClampOffset_軸ごとに確定を判定する()
-    {
-        // 幅だけが確定している領域では、高さのクランプは行わない（軸ごとに判定する）
-        var area = new EsSize(200, 0);
-
-        Assert.Equal(40, area.ClampOffset(100, size: 160, EsAxis.X));
-        Assert.Equal(100, area.ClampOffset(100, size: 160, EsAxis.Y));
-    }
-
-    [Fact]
-    internal void ClampOffset_対象が領域より大きい場合は0へ寄せる()
-        => Assert.Equal(0, new EsSize(100, 100).ClampOffset(50, size: 200, EsAxis.X));
-
-    [Fact]
-    internal void ClampOffset_未定義の軸は例外()
-        => Assert.Throws<ArgumentOutOfRangeException>(() => new EsSize(200, 100).ClampOffset(10, size: 5, (EsAxis)99));
-
     // ====================================================================
     // Zero / Infinity / AspectRatio
     // ====================================================================
 
     [Fact]
-    internal void Zero_は幅と高さとも0()
+    internal void 定数と比率_既定値と比率を解決する()
     {
         Assert.Equal(new EsSize(0, 0), EsSize.Zero);
-    }
-
-    [Fact]
-    internal void Infinity_は幅と高さとも正の無限大()
-    {
         Assert.Equal(double.PositiveInfinity, EsSize.Infinity.Width);
         Assert.Equal(double.PositiveInfinity, EsSize.Infinity.Height);
-    }
-
-    [Fact]
-    internal void AspectRatio_幅を高さで割った値を返す()
-    {
         Assert.Equal(2, new EsSize(200, 100).AspectRatio);
     }
 
@@ -115,17 +96,12 @@ public class EsSizeTests
     // ====================================================================
 
     [Fact]
-    internal void WithWidth_WithHeight_指定した成分だけを差し替える()
+    internal void 成分と制限_指定した成分と小さい辺を解決する()
     {
         var size = new EsSize(1, 2);
 
         Assert.Equal(new EsSize(9, 2), size.WithWidth(9));
         Assert.Equal(new EsSize(1, 9), size.WithHeight(9));
-    }
-
-    [Fact]
-    internal void Constrain_成分ごとに小さい方を採る()
-    {
         Assert.Equal(new EsSize(3, 4), new EsSize(10, 4).Constrain(new EsSize(3, 4)));
     }
 
@@ -134,20 +110,10 @@ public class EsSizeTests
     // ====================================================================
 
     [Fact]
-    internal void Inflate_左右と上下の合計を加える()
+    internal void InflateとDeflate_Thicknessの合計と非負制約を適用する()
     {
         Assert.Equal(new EsSize(110, 120), new EsSize(100, 100).Inflate(new EsThickness(3, 5, 7, 15)));
-    }
-
-    [Fact]
-    internal void Deflate_左右と上下の合計を減らす()
-    {
         Assert.Equal(new EsSize(90, 80), new EsSize(100, 100).Deflate(new EsThickness(3, 5, 7, 15)));
-    }
-
-    [Fact]
-    internal void Deflate_負のサイズにはならない()
-    {
         Assert.Equal(new EsSize(0, 0), new EsSize(10, 10).Deflate(new EsThickness(20, 20, 20, 20)));
     }
 
@@ -156,28 +122,13 @@ public class EsSizeTests
     // ====================================================================
 
     [Fact]
-    internal void 加減算は成分ごとに行う()
+    internal void 算術演算_成分ごとに行う()
     {
         Assert.Equal(new EsSize(4, 6), new EsSize(1, 2) + new EsSize(3, 4));
         Assert.Equal(new EsSize(-2, -2), new EsSize(1, 2) - new EsSize(3, 4));
-    }
-
-    [Fact]
-    internal void 係数倍と除算は成分ごとに行う()
-    {
         Assert.Equal(new EsSize(2, 4), new EsSize(1, 2) * 2);
         Assert.Equal(new EsSize(4, 8), new EsSize(4, 8) / 1);
-    }
-
-    [Fact]
-    internal void ベクターとの乗算は成分ごとに行う()
-    {
         Assert.Equal(new EsSize(2, 12), new EsSize(1, 4) * new EsVector(2, 3));
-    }
-
-    [Fact]
-    internal void サイズ同士の除算は比のベクターを返す()
-    {
         Assert.Equal(new EsVector(2, 4), new EsSize(4, 8) / new EsSize(2, 2));
     }
 

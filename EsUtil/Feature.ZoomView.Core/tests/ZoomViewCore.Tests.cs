@@ -618,6 +618,25 @@ public class ZoomViewCoreTests
         Assert.Equal(0.0, origin.Y, 6);
     }
 
+    /// <summary>Fit と左上寄せでも影の余白だけ画像の左上へ残すことを検証する。</summary>
+    [Fact]
+    internal void ImageOrigin_FitInset付きの左上寄せは左上へ余白を置く()
+    {
+        var session = CreateSession(new EsSize(400, 200), new EsSize(200, 200));
+        session.SetAppearance(session.Appearance with { FitInset = 10 });
+        session.SetCenterAlign(ZoomAlignment.Start);
+
+        var origin = session.ImageOrigin;
+        var rect = session.ImageRect;
+
+        Assert.Equal(10.0, origin.X, 6);
+        Assert.Equal(10.0, origin.Y, 6);
+        Assert.Equal(10.0, rect.X, 6);
+        Assert.Equal(10.0, rect.Y, 6);
+        Assert.Equal(180.0, rect.Width, 6);
+        Assert.Equal(90.0, rect.Height, 6);
+    }
+
     /// <summary>画像未設定時の表示矩形が空であることを検証する。</summary>
     [Fact]
     internal void ImageRect_画像なしは空になる()
