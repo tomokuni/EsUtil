@@ -139,11 +139,7 @@ public static class AnnotationGeometry
         ArgumentNullException.ThrowIfNull(text);
 
         var clamped = ClampRect(bounds, imageSize);
-        var resolved = tail ?? new BubbleTail(
-            new EsPoint(clamped.Center.X, clamped.Bottom + TailGapFromBottom),
-            defaults.TailEdge,
-            AnnotationDefaults.TailBaseOffsetDefault,
-            defaults.TailWidth);
+        var resolved = tail ?? ResolveDefaultTail(clamped, imageSize, defaults);
 
         return new BubbleAnnotation
         {
@@ -153,6 +149,82 @@ public static class AnnotationGeometry
             Text = text.Normalize(),
             Tail = (resolved with { Tip = ClampTailTip(resolved.Tip, imageSize) }).Normalize(),
         };
+    }
+
+    /// <summary>新規作成時の既定のしっぽを解決する（下端だけが潰れる場合は利用できる辺へ避ける）。</summary>
+    private static BubbleTail ResolveDefaultTail(
+        EsRect bounds,
+        EsSize imageSize,
+        AnnotationDraftDefaults defaults)
+    {
+        var center = bounds.Center;
+        var edge = defaults.TailEdge;
+
+        if (edge == BubbleEdge.Auto)
+        {
+            if (bounds.Bottom + TailGapFromBottom < imageSize.Height)
+            {
+                return new BubbleTail(
+                    ClampTailTip(
+                        new EsPoint(center.X, bounds.Bottom + TailGapFromBottom),
+                        imageSize),
+                    BubbleEdge.Auto,
+                    AnnotationDefaults.TailBaseOffsetDefault,
+                    defaults.TailWidth);
+            }
+            if (bounds.Right + TailGapFromBottom < imageSize.Width)
+            {
+                return new BubbleTail(
+                    ClampTailTip(
+                        new EsPoint(bounds.Right + TailGapFromBottom, center.Y),
+                        imageSize),
+                    BubbleEdge.Auto,
+                    AnnotationDefaults.TailBaseOffsetDefault,
+                    defaults.TailWidth);
+            }
+            if (bounds.X - TailGapFromBottom >= 0)
+            {
+                return new BubbleTail(
+                    ClampTailTip(
+                        new EsPoint(bounds.X - TailGapFromBottom, center.Y),
+                        imageSize),
+                    BubbleEdge.Auto,
+                    AnnotationDefaults.TailBaseOffsetDefault,
+                    defaults.TailWidth);
+            }
+            if (bounds.Y - TailGapFromBottom >= 0)
+            {
+                return new BubbleTail(
+                    ClampTailTip(
+                        new EsPoint(center.X, bounds.Y - TailGapFromBottom),
+                        imageSize),
+                    BubbleEdge.Auto,
+                    AnnotationDefaults.TailBaseOffsetDefault,
+                    defaults.TailWidth);
+            }
+
+            return new BubbleTail(
+                ClampTailTip(
+                    new EsPoint(center.X, bounds.Bottom + TailGapFromBottom),
+                    imageSize),
+                BubbleEdge.Auto,
+                AnnotationDefaults.TailBaseOffsetDefault,
+                defaults.TailWidth);
+        }
+
+        var tip = edge switch
+        {
+            BubbleEdge.Top => new EsPoint(center.X, bounds.Y - TailGapFromBottom),
+            BubbleEdge.Right => new EsPoint(bounds.Right + TailGapFromBottom, center.Y),
+            BubbleEdge.Left => new EsPoint(bounds.X - TailGapFromBottom, center.Y),
+            _ => new EsPoint(center.X, bounds.Bottom + TailGapFromBottom),
+        };
+
+        return new BubbleTail(
+            ClampTailTip(tip, imageSize),
+            edge,
+            AnnotationDefaults.TailBaseOffsetDefault,
+            defaults.TailWidth);
     }
 
     /// <summary>新規作成時にしっぽの先端を本文の下辺から離す距離（元画像ピクセル）。</summary>

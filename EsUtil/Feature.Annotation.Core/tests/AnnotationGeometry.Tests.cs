@@ -88,6 +88,23 @@ public sealed class AnnotationGeometryTests
         Assert.InRange(bubble.Tail.Tip.Y, 0, 600);
     }
 
+    /// <summary>吹き出しの下端で既定のしっぽが潰れないことを検証する。</summary>
+    [Fact]
+    internal void CreateBubble_下端ではしっぽを別の辺へ避ける()
+    {
+        var bubble = AnnotationGeometry.CreateBubble(
+            new EsRect(200, 500, 200, 100),
+            RichText.Create("test", TextDefaults.DefaultStyle),
+            AnnotationDraftDefaults.Default,
+            new EsSize(1000, 600));
+
+        Assert.NotEqual(BubbleEdge.Bottom, bubble.Tail.BaseEdge);
+        Assert.True(bubble.Tail.Tip.Y < bubble.Bounds.Bottom
+            || bubble.Tail.Tip.X < bubble.Bounds.X
+            || bubble.Tail.Tip.X > bubble.Bounds.Right,
+            "しっぽの先端が本体の下端と重なって潰れている");
+    }
+
     /// <summary>文書経由の変更でも矩形としっぽの先端は画像の外へ出ない。</summary>
     /// <remarks>
     /// <b>端の余白は注釈の値ではない</b>: ハンドルを掴めるようにする距離は画面の DIP に由来し、
