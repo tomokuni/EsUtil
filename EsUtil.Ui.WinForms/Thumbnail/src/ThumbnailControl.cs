@@ -488,7 +488,10 @@ public sealed class ThumbnailControl : ScrollableControl
             {
                 case ThumbnailDrawLayer.Background:
                     // 帯の色は UI のテーマが決める（テーマを持たない WinForms はシステムの色を使う）
-                    graphics.FillRectangle(GetBrush(ResolveHighlightArgb(plan)), ToRect(plan.Slot, scaling));
+                    GdiFill.FillRect(
+                        graphics,
+                        ToRect(plan.Slot, scaling),
+                        DrawingColorExtensions.FromPackedArgb(ResolveHighlightArgb(plan)));
                     break;
 
                 case ThumbnailDrawLayer.Shadow:
@@ -536,7 +539,13 @@ public sealed class ThumbnailControl : ScrollableControl
         foreach (var band in shadow.BuildDeviceBands(
             plan.Image.X, plan.Image.Y, plan.Image.Width, plan.Image.Height, scaling))
         {
-            graphics.FillRectangle(GetBrush(band.Argb), band.X, band.Y, band.Width, band.Height);
+            GdiFill.FillRect(
+                graphics,
+                band.X,
+                band.Y,
+                band.Width,
+                band.Height,
+                DrawingColorExtensions.FromPackedArgb(band.Argb));
         }
     }
 
@@ -650,12 +659,6 @@ public sealed class ThumbnailControl : ScrollableControl
             bold ? FontStyle.Bold : FontStyle.Regular,
             GraphicsUnit.Point);
     }
-
-    /// <summary>指定した色のブラシを取得する（同じ色は使い回す）。</summary>
-    /// <param name="argb">色（<c>0xAARRGGBB</c>）。</param>
-    /// <returns>ブラシ。 破棄は本コントロールが行う（呼び出し側で破棄しない）。</returns>
-    private static SolidBrush GetBrush(uint argb)
-        => GdiFill.GetBrush(DrawingColorExtensions.FromPackedArgb(argb));
 
     /// <summary>ポインターの移動に合わせてホバーを切り替える。</summary>
     /// <param name="e">マウスのイベント引数。</param>

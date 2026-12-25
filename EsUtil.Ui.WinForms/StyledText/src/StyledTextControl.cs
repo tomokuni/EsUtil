@@ -785,16 +785,12 @@ public sealed class StyledTextControl : Control
             }
 
             var selectionColor = TextEditorAppearance.SelectionColor;
-            var selectionBrush = EsUtil.Ui.WinForms.Interop.Imaging.GdiFill.GetBrush(
-                Color.FromArgb(selectionColor.A, selectionColor.R, selectionColor.G, selectionColor.B));
             foreach (var rect in index.ResolveSelectionRects(SelectionStart, SelectionEnd, TextMeasurer))
             {
-                graphics.FillRectangle(
-                    selectionBrush,
-                    (float)rect.X,
-                    (float)rect.Y,
-                    (float)rect.Width,
-                    (float)rect.Height);
+                EsUtil.Ui.WinForms.Interop.Imaging.GdiFill.FillRect(
+                    graphics,
+                    rect,
+                    Color.FromArgb(selectionColor.A, selectionColor.R, selectionColor.G, selectionColor.B));
             }
 
             // **変換中はキャレットを変換中の文字列の末尾へ置く**
@@ -804,15 +800,14 @@ public sealed class StyledTextControl : Control
             }
 
             var color = TextEditorAppearance.CaretColor;
-            var caretBrush = EsUtil.Ui.WinForms.Interop.Imaging.GdiFill.GetBrush(
-                Color.FromArgb(color.A, color.R, color.G, color.B));
-
             // **キャレットの太さは DIP で一定**にする: この座標系は元画像ピクセルなので、DPI を掛けてから
             // 表示倍率だけで割る（描画面へ掛ける拡大は表示倍率 × DPI のため）
             var thickness = TextEditorAppearance.CaretThicknessDip
                 / EsUtil.Platform.Core.Coord.DpiScaler.NormalizeScaling(SourceToClientScaling);
-            graphics.FillRectangle(
-                caretBrush, (float)caret.X, (float)caret.Y, (float)thickness, (float)caret.Height);
+            EsUtil.Ui.WinForms.Interop.Imaging.GdiFill.FillRect(
+                graphics,
+                new EsUtil.Platform.Core.Geometry.EsRect(caret.X, caret.Y, thickness, caret.Height),
+                Color.FromArgb(color.A, color.R, color.G, color.B));
         }
         finally
         {

@@ -320,6 +320,7 @@ public sealed partial class ZoomViewCore(ZoomOptions? config = null)
 
         var previousSize = _viewportSize;
         _viewportSize = viewportSize;
+        _offset = ClampOffsetForCurrentState(_offset);
         Invalidate();
         Logger.LogViewportChanged(previousSize, viewportSize, prefix: _logPrefix);
 

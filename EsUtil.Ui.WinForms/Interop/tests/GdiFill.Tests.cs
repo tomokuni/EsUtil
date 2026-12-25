@@ -12,6 +12,13 @@ public sealed class GdiFillTests
 {
     private static readonly DrawingColor s_red = DrawingColor.FromArgb(255, 255, 0, 0);
 
+    /// <summary>スレッドごとの共有ブラシを外部へ公開しないことを検証する。</summary>
+    [Fact]
+    internal void 公開API_ブラシを所有権として公開しない()
+    {
+        Assert.Null(typeof(GdiFill).GetMethod("GetBrush"));
+    }
+
     /// <summary>角を丸めた輪郭では、角の画素が塗られないことを検証する。</summary>
     [Fact]
     internal void CreateRoundRect_角を丸める()

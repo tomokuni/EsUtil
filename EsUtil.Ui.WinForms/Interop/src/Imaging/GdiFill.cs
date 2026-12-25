@@ -21,11 +21,6 @@ public static class GdiFill
     [ThreadStatic]
     private static SolidBrush? s_fill;
 
-    /// <summary>指定した色のブラシを取得する。</summary>
-    /// <param name="color">ブラシの色。</param>
-    /// <returns>スレッドごとに共有するブラシ。</returns>
-    public static SolidBrush GetBrush(Color color) => ResolveFill(color);
-
     /// <summary>矩形を塗る。</summary>
     /// <param name="graphics">描画先。 null 不可。</param>
     /// <param name="rect">塗る矩形（コア座標）。 幅・高さが 0 以下の場合は塗らない。</param>
@@ -41,8 +36,36 @@ public static class GdiFill
             return;
         }
 
-        graphics.FillRectangle(ResolveFill(color), rect.ToRectangleF());
+        FillRect(graphics, rect.ToRectangleF(), color);
     }
+
+    /// <summary>矩形を塗る。</summary>
+    /// <param name="graphics">描画先。 null 不可。</param>
+    /// <param name="rect">塗る矩形（物理ピクセル）。 幅・高さが 0 以下の場合は塗らない。</param>
+    /// <param name="color">塗り色（不透明度はアルファ）。</param>
+    /// <exception cref="ArgumentNullException"><paramref name="graphics"/> が null の場合。</exception>
+    public static void FillRect(Graphics graphics, RectangleF rect, Color color)
+    {
+        ArgumentNullException.ThrowIfNull(graphics);
+
+        if (rect.Width <= 0 || rect.Height <= 0)
+        {
+            return;
+        }
+
+        graphics.FillRectangle(ResolveFill(color), rect);
+    }
+
+    /// <summary>矩形を塗る。</summary>
+    /// <param name="graphics">描画先。 null 不可。</param>
+    /// <param name="x">矩形の左端。</param>
+    /// <param name="y">矩形の上端。</param>
+    /// <param name="width">矩形の幅。</param>
+    /// <param name="height">矩形の高さ。</param>
+    /// <param name="color">塗り色（不透明度はアルファ）。</param>
+    /// <exception cref="ArgumentNullException"><paramref name="graphics"/> が null の場合。</exception>
+    public static void FillRect(Graphics graphics, float x, float y, float width, float height, Color color)
+        => FillRect(graphics, new RectangleF(x, y, width, height), color);
 
     /// <summary>複数の矩形を同じ色で塗る。</summary>
     /// <param name="graphics">描画先。 null 不可。</param>
@@ -51,7 +74,7 @@ public static class GdiFill
     /// <exception cref="ArgumentNullException"><paramref name="graphics"/> または <paramref name="rects"/> が null の場合。</exception>
     /// <remarks>
     /// 辺（4 本）のような同色の矩形をまとめて塗る（ブラシの解決を 1 回に保つ）。<br/>
-    /// 幅・高さが 0 以下の矩形は塗らない（<see cref="FillRect"/> と同じ規則）。
+    /// 幅・高さが 0 以下の矩形は塗らない（<see cref="FillRect(Graphics, EsRect, Color)"/> と同じ規則）。
     /// </remarks>
     public static void FillRects(Graphics graphics, IReadOnlyList<EsRect> rects, Color color)
     {

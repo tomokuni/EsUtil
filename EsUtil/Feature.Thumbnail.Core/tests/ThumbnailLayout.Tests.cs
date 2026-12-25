@@ -16,6 +16,19 @@ public class ThumbnailLayoutTests
     private static ThumbnailLayoutResult Arrange(double[] heights, double width = 300)
         => ThumbnailCore.ResolveLayout(width, 96, heights, metrics: s_metrics);
 
+    /// <summary>画像の高さが有限かつ0以上であることを検証する。</summary>
+    /// <param name="height">検証する画像の高さ。</param>
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    internal void 画像の高さ_有限かつ0以上である(double height)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => ThumbnailCore.ResolveLayout(300, 96, [height], metrics: s_metrics));
+    }
+
     /// <summary>利用可能な幅に収まる列数で折り返すことを検証する。</summary>
     [Fact]
     public void 幅に収まる列数で折り返す()

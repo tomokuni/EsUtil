@@ -98,6 +98,21 @@ public class CaptureOwnerScopeTests
         Assert.Equal(["exclude:True", "hide", "restore", "exclude:False"], log);
     }
 
+    [Fact]
+    internal void Dispose_破棄後は予約した退避を実行しない()
+    {
+        var log = new List<string>();
+        var service = new FakeWindowService(log);
+        var owner = new FakeOwner(log);
+
+        var scope = CaptureOwnerScope.Enter(
+            service, EsWindow.FromHandle(1, "HWND"), owner, hideOwner: true);
+        scope.Dispose();
+        scope.ApplyPendingHide();
+
+        Assert.Equal(["exclude:True", "restore", "exclude:False"], log);
+    }
+
     private sealed class FakeWindowService(List<string> log) : IWindowService
     {
         public bool CanExclude { get; init; } = true;

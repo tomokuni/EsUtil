@@ -15,6 +15,10 @@ namespace EsUtil.Ui.WinForms.StyledText;
 /// </remarks>
 internal static class RichTextPainter
 {
+    /// <summary>文字の描画に使うブラシ（スレッドごとに共有）。</summary>
+    [ThreadStatic]
+    private static SolidBrush? s_textBrush;
+
     /// <summary>行の実寸を再利用する。</summary>
     private static readonly CapacityLimitedCache<TextStyle, TextLineMetrics> s_lineMetrics =
         new(static style => MeasureLineMetricsCore(style), 128);
@@ -115,7 +119,7 @@ internal static class RichTextPainter
         graphics.DrawString(
             segment.Text,
             font,
-            GdiFill.GetBrush(style.Color),
+            ResolveTextBrush(style.Color),
             new PointF((float)segment.Bounds.X, top),
             s_drawFormat);
 
@@ -152,6 +156,16 @@ internal static class RichTextPainter
     /// <returns>送り幅（元画像ピクセル）。</returns>
     private static double MeasureWidth(string text, TextStyle style)
         => s_widths.GetOrAdd((text, style));
+
+    /// <summary>文字のブラシを取得する（色だけを書き換える）。</summary>
+    /// <param name="color">文字色。</param>
+    /// <returns>スレッドごとのブラシ。</returns>
+    private static SolidBrush ResolveTextBrush(Color color)
+    {
+        var brush = s_textBrush ??= new SolidBrush(color);
+        brush.Color = color;
+        return brush;
+    }
 
     /// <summary>文字列の送り幅を生成する。</summary>
     private static double MeasureWidthCore(string text, TextStyle style)

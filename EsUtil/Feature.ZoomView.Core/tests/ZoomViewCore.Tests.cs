@@ -155,6 +155,22 @@ public class ZoomViewCoreTests
         Assert.Equal(400.0, session.FitZoomPercent, 6);
     }
 
+    /// <summary>ビューポートを拡大したとき固定倍率のオフセットをスクロール範囲へクランプする。</summary>
+    [Fact]
+    internal void SetViewport_固定倍率のオフセットを新しいスクロール範囲へクランプする()
+    {
+        var session = CreateSession(new EsSize(400, 400), new EsSize(200, 200));
+        session.SetZoom(100);
+        session.SetOffset(new EsVector(200, 200));
+        Assert.Equal(new EsVector(200, 200), session.Offset);
+
+        session.SetViewport(new EsSize(400, 400));
+
+        Assert.Equal(new EsVector(0, 0), session.Offset);
+        Assert.Equal(0.0, session.ImageOrigin.X, 6);
+        Assert.Equal(0.0, session.ImageOrigin.Y, 6);
+    }
+
     /// <summary>同じビューポートの再設定では何もしないことを検証する。</summary>
     [Fact]
     internal void SetViewport_同値なら何もしない()
