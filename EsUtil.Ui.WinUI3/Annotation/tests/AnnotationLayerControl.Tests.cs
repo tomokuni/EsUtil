@@ -7,6 +7,40 @@ namespace EsUtil.Ui.WinUI3.Annotation.Tests;
 /// <remarks>コントロールの生成や実描画を必要としない API の表面だけを固定する。</remarks>
 public sealed class AnnotationLayerControlTests
 {
+    /// <summary>選択肢を managed collection の ItemsSourceへ渡さないことを検証する。</summary>
+    [Fact]
+    internal void AnnotationEditorControls_選択肢はItemsへ直接追加する()
+    {
+        var source = ReadSource(
+            "EsUtil.Ui.WinUI3",
+            "Annotation",
+            "src",
+            "AnnotationEditorControls.cs");
+
+        Assert.False(source.Contains("ItemsSource =", StringComparison.Ordinal));
+        Assert.Contains("foreach (var option in options)", source, StringComparison.Ordinal);
+        Assert.True(
+            source.IndexOf("foreach (var option in options)", StringComparison.Ordinal)
+                < source.IndexOf("combo.SelectedIndex =", StringComparison.Ordinal));
+    }
+
+    private static string ReadSource(params string[] segments)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null
+            && !File.Exists(Path.Combine(dir.FullName, "Directory.Build.props")))
+        {
+            dir = dir.Parent;
+        }
+
+        Assert.NotNull(dir);
+        var path = dir.FullName;
+        foreach (var segment in segments)
+        {
+            path = Path.Combine(path, segment);
+        }
+        return File.ReadAllText(path);
+    }
     /// <summary>本文編集、図形、履歴、保存、合成画像の入口が公開されることを検証する。</summary>
     [Fact]
     internal void 公開API_編集図形履歴保存の入口を持つ()

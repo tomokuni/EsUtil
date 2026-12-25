@@ -100,8 +100,6 @@ internal sealed partial class StyledTextFormatBar : ContentControl, IStyledTextF
 
         _font = new ComboBox
         {
-            ItemsSource = _fonts,
-            SelectedIndex = 0,
             Width = TextFormatBarLayout.FontSelectorWidth,
 
             // **フォント名は直接入力できる**（一覧に無いフォントも指定できる。 標準の編集可の
@@ -115,6 +113,11 @@ internal sealed partial class StyledTextFormatBar : ContentControl, IStyledTextF
             FontSize = StyledTextFormatBarControls.FontSize,
             VerticalContentAlignment = VerticalAlignment.Center,
         };
+        foreach (var font in _fonts)
+        {
+            _font.Items.Add(font);
+        }
+        _font.SelectedIndex = 0;
 
         _font.SelectionChanged += (_, _) =>
         {

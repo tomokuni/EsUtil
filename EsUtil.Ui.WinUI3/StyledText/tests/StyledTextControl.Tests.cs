@@ -5,6 +5,42 @@ namespace EsUtil.Ui.WinUI3.StyledText.Tests;
 /// <summary>書式付き文字列の WinUI 3 公開 API と変換中の本文・書式バーの純粋な規則を検証する。</summary>
 public sealed class StyledTextControlTests
 {
+    /// <summary>フォント一覧を managed collection の ItemsSourceへ渡さないことを検証する。</summary>
+    [Fact]
+    internal void StyledTextFormatBar_フォント一覧はItemsへ直接追加する()
+    {
+        var source = ReadSource(
+            "EsUtil.Ui.WinUI3",
+            "StyledText",
+            "src",
+            "Internal",
+            "StyledTextFormatBar.cs");
+
+        Assert.False(source.Contains("ItemsSource =", StringComparison.Ordinal));
+        Assert.Contains("foreach (var font in _fonts)", source, StringComparison.Ordinal);
+        Assert.True(
+            source.IndexOf("foreach (var font in _fonts)", StringComparison.Ordinal)
+                < source.IndexOf("_font.SelectedIndex = 0", StringComparison.Ordinal));
+    }
+
+    private static string ReadSource(params string[] segments)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null
+            && !File.Exists(Path.Combine(dir.FullName, "Directory.Build.props")))
+        {
+            dir = dir.Parent;
+        }
+
+        Assert.NotNull(dir);
+        var path = dir.FullName;
+        foreach (var segment in segments)
+        {
+            path = Path.Combine(path, segment);
+        }
+        return File.ReadAllText(path);
+    }
+
     /// <summary>本文・変換中文字列・キャレット・書式バーの公開入口を持つことを検証する。</summary>
     [Fact]
     internal void 公開API_本文編集と書式バーの入口を持つ()
