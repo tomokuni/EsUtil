@@ -23,7 +23,7 @@ internal static class ThumbnailLayout
     /// <param name="options">設定。 null の場合は <see cref="ThumbnailOptions.Default"/>。</param>
     /// <param name="metrics">外観から決まる寸法（影の余白・名前の行の高さ）。 省略すると 0（両方とも確保しない）。</param>
     /// <returns>配置の結果。</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="imageHeights"/> に負の値が含まれる場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="imageHeights"/> に負の値または NaN・無限大が含まれる場合。</exception>
     /// <remarks>
     /// <b>利用可能な幅が未確定（0 以下）の場合</b>: 1 列で並べる（幅の確定後に呼び直す）。<br/>
     /// <b>項目が 1 件も無い場合</b>: 列数 1・内容の寸法に余白だけを持つ結果を返す。
