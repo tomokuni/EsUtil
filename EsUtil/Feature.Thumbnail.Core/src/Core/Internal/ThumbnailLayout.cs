@@ -35,7 +35,7 @@ internal static class ThumbnailLayout
         ThumbnailOptions? options = null,
         ThumbnailMetrics metrics = default)
     {
-        ThumbnailLayoutValidator.ThrowIfNegative(imageHeights);
+        ThumbnailLayoutValidator.ThrowIfInvalid(imageHeights);
 
         var settings = options ?? ThumbnailOptions.Default;
         var width = Math.Max(settings.MinimumImageWidth, imageWidth);

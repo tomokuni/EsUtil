@@ -16,6 +16,7 @@ public sealed class CaptureOwnerScope : IDisposable
     private readonly bool _excluded;
     private bool _hidePending;
     private bool _disposed;
+    private readonly System.Threading.Lock _sync = new();
 
     /// <summary>キャプチャ除外を設定できたかどうかを取得する。</summary>
     /// <value>キャプチャ除外を設定した場合は<see langword="true"/>。</value>
@@ -68,30 +69,36 @@ public sealed class CaptureOwnerScope : IDisposable
     /// <summary>オーバーレイの表示後に予約したオーナー退避を実行する。</summary>
     public void ApplyPendingHide()
     {
-        if (!_hidePending)
+        lock (_sync)
         {
-            return;
-        }
+            if (_disposed || !_hidePending)
+            {
+                return;
+            }
 
-        _hidePending = false;
-        _owner?.HideOffScreen();
+            _hidePending = false;
+            _owner?.HideOffScreen();
+        }
     }
 
     /// <summary>オーナーウィンドウの配置とキャプチャ除外を復帰する。</summary>
     public void Dispose()
     {
-        if (_disposed)
+        lock (_sync)
         {
-            return;
-        }
+            if (_disposed)
+            {
+                return;
+            }
 
-        _disposed = true;
-        _hidePending = false;
-        _owner?.RestorePlacement();
+            _disposed = true;
+            _hidePending = false;
+            _owner?.RestorePlacement();
 
-        if (_excluded)
-        {
-            _windowService.TrySetCaptureExclusion(_handle, exclude: false);
+            if (_excluded)
+            {
+                _windowService.TrySetCaptureExclusion(_handle, exclude: false);
+            }
         }
     }
 }

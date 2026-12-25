@@ -112,12 +112,15 @@ internal static class RichTextPainter
         // 文字の上端はベースラインから自分のベースラインを引いて決める（区間ごとに縦位置を決めない）
         var metrics = MeasureLineMetrics(style);
         var top = (float)(baseline - metrics.Baseline);
-        graphics.DrawString(
-            segment.Text,
-            font,
-            GdiFill.GetBrush(style.Color),
-            new PointF((float)segment.Bounds.X, top),
-            s_drawFormat);
+        using (var textBrush = new SolidBrush(style.Color))
+        {
+            graphics.DrawString(
+                segment.Text,
+                font,
+                textBrush,
+                new PointF((float)segment.Bounds.X, top),
+                s_drawFormat);
+        }
 
         if (!style.IsUnderline && !style.IsStrike)
         {
