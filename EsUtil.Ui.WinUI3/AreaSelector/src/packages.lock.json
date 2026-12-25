@@ -169,23 +169,23 @@
       "esutil.feature.areaselector.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.16.1, )",
-          "EsUtil.Feature.Marquee.Core": "[0.16.1, )",
-          "EsUtil.Platform.Core": "[0.16.1, )",
+          "EsUtil.Feature.Loupe.Core": "[0.16.2, )",
+          "EsUtil.Feature.Marquee.Core": "[0.16.2, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.loupe.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.1, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.1, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -195,7 +195,7 @@
       "esutil.ui.winui3.interop": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.1, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
@@ -203,9 +203,9 @@
       "esutil.ui.winui3.loupe": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.16.1, )",
-          "EsUtil.Platform.Core": "[0.16.1, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.16.1, )",
+          "EsUtil.Feature.Loupe.Core": "[0.16.2, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
@@ -214,9 +214,9 @@
       "esutil.ui.winui3.marquee": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Marquee.Core": "[0.16.1, )",
-          "EsUtil.Platform.Core": "[0.16.1, )",
-          "EsUtil.Ui.WinUI3.Interop": "[0.16.1, )",
+          "EsUtil.Feature.Marquee.Core": "[0.16.2, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
+          "EsUtil.Ui.WinUI3.Interop": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"

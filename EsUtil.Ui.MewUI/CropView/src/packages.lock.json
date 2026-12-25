@@ -49,41 +49,41 @@
       "esutil.feature.areaselector.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.16.1, )",
-          "EsUtil.Feature.Marquee.Core": "[0.16.1, )",
-          "EsUtil.Platform.Core": "[0.16.1, )",
+          "EsUtil.Feature.Loupe.Core": "[0.16.2, )",
+          "EsUtil.Feature.Marquee.Core": "[0.16.2, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.cropview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.AreaSelector.Core": "[0.16.1, )",
-          "EsUtil.Feature.Loupe.Core": "[0.16.1, )",
-          "EsUtil.Feature.Marquee.Core": "[0.16.1, )",
-          "EsUtil.Feature.ZoomView.Core": "[0.16.1, )",
-          "EsUtil.Platform.Core": "[0.16.1, )",
+          "EsUtil.Feature.AreaSelector.Core": "[0.16.2, )",
+          "EsUtil.Feature.Loupe.Core": "[0.16.2, )",
+          "EsUtil.Feature.Marquee.Core": "[0.16.2, )",
+          "EsUtil.Feature.ZoomView.Core": "[0.16.2, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.loupe.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.1, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.1, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.zoomview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.1, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -94,13 +94,13 @@
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Feature.AreaSelector.Core": "[0.16.1, )",
-          "EsUtil.Feature.Loupe.Core": "[0.16.1, )",
-          "EsUtil.Feature.Marquee.Core": "[0.16.1, )",
-          "EsUtil.Platform.Core": "[0.16.1, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.16.1, )",
-          "EsUtil.Ui.MewUI.Loupe": "[0.16.1, )",
-          "EsUtil.Ui.MewUI.Marquee": "[0.16.1, )",
+          "EsUtil.Feature.AreaSelector.Core": "[0.16.2, )",
+          "EsUtil.Feature.Loupe.Core": "[0.16.2, )",
+          "EsUtil.Feature.Marquee.Core": "[0.16.2, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.16.2, )",
+          "EsUtil.Ui.MewUI.Loupe": "[0.16.2, )",
+          "EsUtil.Ui.MewUI.Marquee": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -108,16 +108,16 @@
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Platform.Core": "[0.16.1, )"
+          "EsUtil.Platform.Core": "[0.16.2, )"
         }
       },
       "esutil.ui.mewui.loupe": {
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Feature.Loupe.Core": "[0.16.1, )",
-          "EsUtil.Platform.Core": "[0.16.1, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.16.1, )",
+          "EsUtil.Feature.Loupe.Core": "[0.16.2, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -125,9 +125,9 @@
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.16.1, )",
-          "EsUtil.Platform.Core": "[0.16.1, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.16.1, )",
+          "EsUtil.Feature.Marquee.Core": "[0.16.2, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -135,9 +135,9 @@
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Feature.ZoomView.Core": "[0.16.1, )",
-          "EsUtil.Platform.Core": "[0.16.1, )",
-          "EsUtil.Ui.MewUI.Interop": "[0.16.1, )",
+          "EsUtil.Feature.ZoomView.Core": "[0.16.2, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
+          "EsUtil.Ui.MewUI.Interop": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       }
