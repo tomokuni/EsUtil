@@ -126,14 +126,14 @@ public sealed partial class AnnotationLayerControl : Control
         get => _source;
         set
         {
-            if (ReferenceEquals(_source, value))
+            if (ReferenceEquals(_source, value) && value is not { IsDisposed: true })
             {
                 return;
             }
 
-            _source = value;
+            _source = value is { IsDisposed: false } available ? available : null;
             _imageLease?.Dispose();
-            _imageLease = value is { IsDisposed: false } bitmap
+            _imageLease = _source is { } bitmap
                 ? EsBitmapDrawingInterop.AcquireDrawingBitmap(bitmap)
                 : null;
             Invalidate();

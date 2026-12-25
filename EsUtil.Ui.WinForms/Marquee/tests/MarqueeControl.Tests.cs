@@ -304,6 +304,33 @@ public sealed class MarqueeControlTests
         control.RequestConfirm();
     }
 
+    /// <summary>表示可否を切り替えると外観が個別の表示設定を保持することを検証する。</summary>
+    [Fact]
+    internal void 設定_表示可否を個別に保持する()
+    {
+        using var control = new MarqueeControl
+        {
+            Appearance = MarqueeAppearance.Default with
+            {
+                ShowOuterMask = false,
+                ShowBorder = false,
+                ShowInnerMask = false,
+                ShowHandles = false,
+                ShowMarker = false,
+                ShowCoordLabel = false,
+                ShowSizeLabel = false,
+            },
+        };
+
+        Assert.False(control.Appearance.ShowOuterMask);
+        Assert.False(control.Appearance.ShowBorder);
+        Assert.False(control.Appearance.ShowInnerMask);
+        Assert.False(control.Appearance.ShowHandles);
+        Assert.False(control.Appearance.ShowMarker);
+        Assert.False(control.Appearance.ShowCoordLabel);
+        Assert.False(control.Appearance.ShowSizeLabel);
+    }
+
     // ====================================================================
     // 追従位置
     // ====================================================================

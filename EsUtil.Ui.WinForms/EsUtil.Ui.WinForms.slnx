@@ -3,31 +3,37 @@
     <Project Path="Annotation/sample/EsUtil.Ui.WinForms.Annotation.Sample.csproj" />
     <Project Path="Annotation/src/EsUtil.Ui.WinForms.Annotation.csproj" />
     <Project Path="Annotation/tests/EsUtil.Ui.WinForms.Annotation.Tests.csproj" />
+    <Project Path="Annotation/uitests/EsUtil.Ui.WinForms.Annotation.UiTests.csproj" />
   </Folder>
   <Folder Name="/Loupe/">
     <Project Path="Loupe/sample/EsUtil.Ui.WinForms.Loupe.Sample.csproj" />
     <Project Path="Loupe/src/EsUtil.Ui.WinForms.Loupe.csproj" />
     <Project Path="Loupe/tests/EsUtil.Ui.WinForms.Loupe.Tests.csproj" />
+    <Project Path="Loupe/uitests/EsUtil.Ui.WinForms.Loupe.UiTests.csproj" />
   </Folder>
   <Folder Name="/Marquee/">
     <Project Path="Marquee/sample/EsUtil.Ui.WinForms.Marquee.Sample.csproj" />
     <Project Path="Marquee/src/EsUtil.Ui.WinForms.Marquee.csproj" />
     <Project Path="Marquee/tests/EsUtil.Ui.WinForms.Marquee.Tests.csproj" />
+    <Project Path="Marquee/uitests/EsUtil.Ui.WinForms.Marquee.UiTests.csproj" />
   </Folder>
   <Folder Name="/TextRecognition/">
     <Project Path="TextRecognition/sample/EsUtil.Ui.WinForms.TextRecognition.Sample.csproj" />
     <Project Path="TextRecognition/src/EsUtil.Ui.WinForms.TextRecognition.csproj" />
     <Project Path="TextRecognition/tests/EsUtil.Ui.WinForms.TextRecognition.Tests.csproj" />
+    <Project Path="TextRecognition/uitests/EsUtil.Ui.WinForms.TextRecognition.UiTests.csproj" />
   </Folder>
   <Folder Name="/Thumbnail/">
     <Project Path="Thumbnail/sample/EsUtil.Ui.WinForms.Thumbnail.Sample.csproj" />
     <Project Path="Thumbnail/src/EsUtil.Ui.WinForms.Thumbnail.csproj" />
     <Project Path="Thumbnail/tests/EsUtil.Ui.WinForms.Thumbnail.Tests.csproj" />
+    <Project Path="Thumbnail/uitests/EsUtil.Ui.WinForms.Thumbnail.UiTests.csproj" />
   </Folder>
   <Folder Name="/StyledText/">
     <Project Path="StyledText/sample/EsUtil.Ui.WinForms.StyledText.Sample.csproj" />
     <Project Path="StyledText/src/EsUtil.Ui.WinForms.StyledText.csproj" />
     <Project Path="StyledText/tests/EsUtil.Ui.WinForms.StyledText.Tests.csproj" />
+    <Project Path="StyledText/uitests/EsUtil.Ui.WinForms.StyledText.UiTests.csproj" />
   </Folder>
   <Folder Name="/SampleKit/">
     <Project Path="SampleKit/src/EsUtil.Ui.WinForms.SampleKit.csproj" />
@@ -41,15 +47,18 @@
     <Project Path="AreaSelector/sample/EsUtil.Ui.WinForms.AreaSelector.Sample.csproj" />
     <Project Path="AreaSelector/src/EsUtil.Ui.WinForms.AreaSelector.csproj" />
     <Project Path="AreaSelector/tests/EsUtil.Ui.WinForms.AreaSelector.Tests.csproj" />
+    <Project Path="AreaSelector/uitests/EsUtil.Ui.WinForms.AreaSelector.UiTests.csproj" />
   </Folder>
   <Folder Name="/ZoomView/">
     <Project Path="ZoomView/sample/EsUtil.Ui.WinForms.ZoomView.Sample.csproj" />
     <Project Path="ZoomView/src/EsUtil.Ui.WinForms.ZoomView.csproj" />
     <Project Path="ZoomView/tests/EsUtil.Ui.WinForms.ZoomView.Tests.csproj" />
+    <Project Path="ZoomView/uitests/EsUtil.Ui.WinForms.ZoomView.UiTests.csproj" />
   </Folder>
   <Folder Name="/CropView/">
     <Project Path="CropView/sample/EsUtil.Ui.WinForms.CropView.Sample.csproj" />
     <Project Path="CropView/src/EsUtil.Ui.WinForms.CropView.csproj" />
     <Project Path="CropView/tests/EsUtil.Ui.WinForms.CropView.Tests.csproj" />
+    <Project Path="CropView/uitests/EsUtil.Ui.WinForms.CropView.UiTests.csproj" />
   </Folder>
 </Solution>

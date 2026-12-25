@@ -229,6 +229,62 @@ public class StyledTextControlTests
         Assert.False(text.StyleAt(0).IsBold);
         Assert.True(text.StyleAt(3).IsBold);
     }
+
+    /// <summary>IME の変換中文字列を本文へ入れず、表示だけに使うことを検証する。</summary>
+    [Fact]
+    internal void PreeditText_本文を変えず表示だけに使う()
+    {
+        var control = CreateEditor("あいう");
+        control.BeginEdit();
+        control.Select(1, 0);
+
+        control.PreeditText = "変換";
+
+        Assert.Equal("あいう", control.RichTextValue.PlainText);
+        Assert.Equal("変換", control.PreeditText);
+        Assert.Contains("変換", control.DisplayText.PlainText, StringComparison.Ordinal);
+    }
+
+    /// <summary>入力が無効なコントロールは編集を開始・入力を受け付けないことを検証する。</summary>
+    [Fact]
+    internal void IsInputEnabled_falseで編集と入力を拒否する()
+    {
+        var control = CreateEditor("あいう");
+        control.IsInputEnabled = false;
+
+        control.BeginEdit();
+        var replaced = control.TryReplaceSelection("X");
+
+        Assert.False(control.IsEditing);
+        Assert.False(replaced);
+        Assert.Equal("あいう", control.RichTextValue.PlainText);
+    }
+
+    /// <summary>入力が無効なコントロールは切り取りと貼り付けも拒否することを検証する。</summary>
+    [Fact]
+    internal async Task IsInputEnabled_falseで切り取りと貼り付けを拒否する()
+    {
+        var control = CreateEditor("あいう");
+        control.BeginEdit();
+        control.Select(0, 1);
+        control.IsInputEnabled = false;
+
+        Assert.False(await control.TryCutAsync());
+        Assert.Null(await control.PasteAsync());
+    }
+
+    /// <summary>Escape 相当の終了キーで編集とキャレットを終えることを検証する。</summary>
+    [Fact]
+    internal void TryHandleEditingKey_Escapeで編集を終える()
+    {
+        var control = CreateEditor("あいう");
+        control.BeginEdit();
+
+        Assert.True(control.TryHandleEditingKey(Keys.Escape));
+
+        Assert.False(control.IsEditing);
+        Assert.False(control.HasSelection);
+    }
 }
 
 /// <summary>テスト用の文字の実寸（1 文字 = 文字サイズの半分の幅、行の高さ = 文字サイズ）。</summary>

@@ -277,6 +277,107 @@ public class AnnotationLayerControlTests
         Assert.InRange(pixels.Width, (int)Math.Round(body.Width * 1.5) - 1, (int)Math.Round(body.Width * 1.5) + 1);
     }
 
+    /// <summary>座標を指定して枠線を追加すると既定サイズで選択されることを検証する。</summary>
+    [Fact]
+    internal void AddFrameAt_押した座標を左上にして既定サイズで追加する()
+    {
+        using var layer = CreateLayer(800, 600);
+        layer.Size = new System.Drawing.Size(800, 600);
+        layer.PreviewImageRect = new EsRect(0, 0, 800, 600);
+
+        var id = layer.AddFrameAt(new EsPoint(30, 40));
+
+        Assert.Equal(id, layer.SelectedId);
+        var frame = Assert.IsType<FrameAnnotation>(layer.Selected);
+        Assert.InRange(frame.Bounds.X, 29, 31);
+        Assert.InRange(frame.Bounds.Y, 39, 41);
+        Assert.True(frame.Bounds.Width > 0);
+        Assert.True(frame.Bounds.Height > 0);
+    }
+
+    /// <summary>選択の解除で選択枠とハンドルを消し、選択通知を残さないことを検証する。</summary>
+    [Fact]
+    internal void SelectedId_nullで選択を解除する()
+    {
+        using var layer = CreateLayer(200, 120);
+        var id = layer.AddFrame(new EsRect(20, 10, 80, 60));
+        var changes = 0;
+        layer.SelectionChanged += (_, _) => changes++;
+
+        layer.SelectedId = null;
+
+        Assert.Null(layer.SelectedId);
+        Assert.Null(layer.Selected);
+        Assert.True(changes >= 1);
+    }
+
+    /// <summary>選択中の注釈を最前面へ移すと重なり順が変わることを検証する。</summary>
+    [Fact]
+    internal void TryBringSelectedToFront_選択中の注釈を末尾へ移す()
+    {
+        using var layer = CreateLayer(200, 120);
+        var back = layer.AddFrame(new EsRect(20, 10, 80, 60));
+        var front = layer.AddFrame(new EsRect(30, 20, 80, 60));
+        layer.SelectedId = back;
+
+        Assert.True(layer.TryBringSelectedToFront());
+
+        Assert.Equal(front, layer.Document.Items[0].Id);
+        Assert.Equal(back, layer.Document.Items[^1].Id);
+    }
+
+    /// <summary>しっぽの基準辺を下へ変えると付け根の線を本体の内側へ隠せることを検証する。</summary>
+    [Fact]
+    internal void TryTransformSelectedTail_下辺で付け根を本体へ隠す()
+    {
+        using var layer = CreateLayer(200, 120);
+        layer.AddBubble(new EsRect(10, 10, 100, 60), "本文");
+
+        Assert.True(layer.TryTransformSelectedTail(
+            static tail => tail with
+            {
+                BaseEdge = BubbleEdge.Bottom,
+                Tip = new EsPoint(60, 90),
+            }));
+
+        var bubble = Assert.IsType<BubbleAnnotation>(layer.Selected);
+        Assert.Equal(BubbleEdge.Bottom, bubble.Tail.BaseEdge);
+        Assert.Equal(new EsPoint(60, 90), bubble.Tail.Tip);
+    }
+
+    /// <summary>しっぽを自動へ変えると先端のある方向へ辺を選ぶことを検証する。</summary>
+    [Fact]
+    internal void TryTransformSelectedTail_自動で先端の方向へ辺を選ぶ()
+    {
+        using var layer = CreateLayer(200, 120);
+        layer.AddBubble(new EsRect(40, 40, 100, 60), "本文");
+
+        Assert.True(layer.TryTransformSelectedTail(
+            static tail => tail with
+            {
+                BaseEdge = BubbleEdge.Auto,
+                Tip = new EsPoint(150, 130),
+            }));
+
+        var bubble = Assert.IsType<BubbleAnnotation>(layer.Selected);
+        Assert.Equal(BubbleEdge.Auto, bubble.Tail.BaseEdge);
+        Assert.Equal(new EsPoint(150, 120), bubble.Tail.Tip);
+    }
+
+    /// <summary>破棄済みの画像を設定しても例外を出さず、注釈だけを使えることを検証する。</summary>
+    [Fact]
+    internal void Source_破棄済み画像を設定しても例外にしない()
+    {
+        using var layer = CreateLayer(200, 120);
+        var disposed = EsReadOnlyBitmap.Create(20, 20);
+        disposed.Dispose();
+
+        var error = Record.Exception(() => layer.Source = disposed);
+
+        Assert.Null(error);
+        Assert.Null(layer.Source);
+    }
+
     /// <summary>指定サイズの画像を持つレイヤーを作る。</summary>
     /// <param name="width">幅（ピクセル）。</param>
     /// <param name="height">高さ（ピクセル）。</param>

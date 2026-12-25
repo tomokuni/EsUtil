@@ -1,6 +1,7 @@
 using EsUtil.Platform.Core.Geometry;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Xunit;
+using EsUtil.Feature.Marquee;
 
 namespace EsUtil.Ui.WinUI3.CropView.Tests;
 
@@ -34,5 +35,52 @@ public class CropViewEventArgsTests
         var args = new LoupePositionEventArgs(position);
 
         Assert.Equal(position, args.Position);
+    }
+
+    /// <summary>ズーム、選択、ルーペ、表示スイッチの公開入口を検証する。</summary>
+    [Fact]
+    internal void 公開API_ズーム選択ルーペ表示スイッチの入口を持つ()
+    {
+        var type = typeof(CropViewControl);
+
+        Assert.NotNull(type.GetProperty(nameof(CropViewControl.Options)));
+        Assert.NotNull(type.GetProperty(nameof(CropViewControl.IsSelectionEnabled)));
+        Assert.NotNull(type.GetProperty(nameof(CropViewControl.ShowLoupe)));
+        Assert.NotNull(type.GetProperty(nameof(CropViewControl.HasSelection)));
+        Assert.NotNull(type.GetProperty(nameof(CropViewControl.SelectionSourceRect)));
+        Assert.NotNull(type.GetProperty(nameof(CropViewControl.ZoomPercent)));
+        Assert.NotNull(type.GetProperty(nameof(CropViewControl.IsFit)));
+        Assert.NotNull(type.GetProperty(nameof(CropViewControl.LoupeCenterPoint)));
+        Assert.NotNull(type.GetMethod(nameof(CropViewControl.SetSelection)));
+        Assert.NotNull(type.GetMethod(nameof(CropViewControl.ClearSelection)));
+        Assert.NotNull(type.GetMethod(nameof(CropViewControl.ZoomIn)));
+        Assert.NotNull(type.GetMethod(nameof(CropViewControl.ZoomOut)));
+        Assert.NotNull(type.GetMethod(nameof(CropViewControl.ZoomFit)));
+        Assert.NotNull(type.GetMethod(nameof(CropViewControl.SetLoupePosition)));
+        Assert.NotNull(type.GetMethod(nameof(CropViewControl.ClearLoupe)));
+    }
+
+    /// <summary>設定を子コントロールへ配る値を解決し、画像変更で選択とルーペを同期する計画を返す。</summary>
+    [Fact]
+    internal void Core_設定と画像変更の同期計画を解決する()
+    {
+        var core = new CropViewCore();
+        var childValues = core.SetOptions(
+            CropViewOptions.Default with
+            {
+                IsSelectionEnabled = false,
+                ShowLoupe = false,
+            },
+            MarqueeAppearance.Default);
+
+        Assert.False(childValues.IsAreaSelectorVisible);
+        Assert.False(childValues.IsLoupeEnabled);
+
+        var sourceChange = core.SetSource(
+            loupeSource: null,
+            sourceSize: new EsSize(0, 0));
+
+        Assert.True(sourceChange.ShouldClearSelection);
+        Assert.True(sourceChange.ShouldClearLoupeSource);
     }
 }

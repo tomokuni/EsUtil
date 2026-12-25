@@ -843,6 +843,47 @@ public class AreaSelectorControlTests
         window.Close();
     }
 
+    /// <summary>ウィンドウ経由の連続移動でルーペ中心がドラッグ位置へ追従することを検証する。</summary>
+    [Fact]
+    internal void ウィンドウ経由の連続移動でルーペ位置が追従する()
+    {
+        var control = new AreaSelectorControl
+        {
+            Width = 400,
+            Height = 400,
+            Mode = AreaSelectorMode.Select,
+        };
+        control.SetLoupeSource(CreateLoupeSource());
+
+        EsPoint? received = null;
+        control.LoupePositionMoved += (_, e) => received = e.Position;
+
+        var window = new Window { Width = 400, Height = 400, Content = control };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        try
+        {
+            window.MouseMove(new Point(120, 120));
+            window.MouseDown(new Point(120, 120), MouseButton.Left);
+            foreach (var position in new[] { new Point(160, 160), new Point(200, 200), new Point(240, 240), new Point(280, 280) })
+            {
+                window.MouseMove(position);
+                Dispatcher.UIThread.RunJobs();
+            }
+            window.MouseUp(new Point(280, 280), MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(control.HasSelection);
+            Assert.Equal(new EsPoint(280, 280), control.LoupeCenterPoint);
+            Assert.NotNull(received);
+            Assert.Equal(new EsPoint(280, 280), received!.Value);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     // ====================================================================
     // LoupePositionMoved（ホストへのイベント中継）
     // ====================================================================

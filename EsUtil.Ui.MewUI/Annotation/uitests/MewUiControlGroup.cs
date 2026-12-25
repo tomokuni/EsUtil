@@ -1,0 +1,7 @@
+using Xunit;
+
+namespace EsUtil.Ui.MewUI.Annotation.Tests;
+
+/// <summary>MewUI のウィンドウと描画コンテキストを使うテストを直列化するグループ。</summary>
+[CollectionDefinition("MewUI", DisableParallelization = true)]
+public sealed class MewUiControlGroup;

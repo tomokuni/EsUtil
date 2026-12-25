@@ -149,6 +149,24 @@ public class LoupeControlTests
         Assert.Equal(200, control.DesiredSize.Height);
     }
 
+    /// <summary>ウィンドウをリサイズして中心とオフセットを端へ寄せても表示位置は親領域の内側へ収まることを検証する。</summary>
+    [Fact]
+    internal void ResolveLayout_ウィンドウのリサイズ後も位置が親領域の内側になる()
+    {
+        var control = new LoupeControl
+        {
+            Options = LoupeOptions.Default with { RequestedSize = 100 },
+            CenterPoint = new EsPoint(300, 300),
+            PositionOffset = 20,
+        };
+
+        var small = control.ResolveLayout(new EsSize(200, 200));
+        Assert.Equal(new EsPoint(100, 100), small.Position);
+
+        var resized = control.ResolveLayout(new EsSize(400, 400));
+        Assert.Equal(new EsPoint(300, 300), resized.Position);
+    }
+
     // ====================================================================
     // 中心座標ラベル（文言・配置はコアが決め、本コントロールがテキスト要素として表示する）
     // ====================================================================

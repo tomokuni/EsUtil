@@ -203,4 +203,56 @@ public class ThumbnailControlTests
 
         Assert.Equal(before.Width, after.Width, 3);
     }
+
+    /// <summary>指定した項目へスクロールすると項目が可視範囲へ入ることを検証する。</summary>
+    [Fact]
+    internal void ScrollToIndex_指定項目を可視範囲へ入れる()
+    {
+        using var control = new ThumbnailControl { Width = 200, Height = 120 };
+        for (var i = 0; i < 30; i++)
+        {
+            control.Add(null, $"項目{i}");
+        }
+        control.RefreshLayout();
+
+        Assert.NotEqual(IntPtr.Zero, control.Handle);
+        control.ScrollToIndex(25);
+
+        var bounds = control.GetSlotBounds(25);
+        Assert.True(bounds.Height > 0);
+        Assert.False(control.VisibleRange.IsEmpty);
+        Assert.True(control.VisibleRange.First <= 25);
+        Assert.True(control.VisibleRange.Last >= 25);
+    }
+
+    /// <summary>項目を差し替えると名前とツールヒントの表示名を更新できることを検証する。</summary>
+    [Fact]
+    internal void SetCaption_項目名を差し替える()
+    {
+        using var control = new ThumbnailControl();
+        control.Add(null, "短い名前", "短い名前");
+
+        control.SetCaption(0, "かなり長い項目名");
+        control.RefreshLayout();
+
+        Assert.True(control.GetSlotBounds(0).Width > 0);
+        Assert.True(control.GetSlotBounds(0).Height > 0);
+        control.SetCaption(-1, "範囲外");
+        control.SetCaption(5, "範囲外");
+    }
+
+    /// <summary>項目が 0 件のレイアウトは空の範囲を返し、例外を出さないことを検証する。</summary>
+    [Fact]
+    internal void ClearItems_0件のレイアウトは空になる()
+    {
+        using var control = new ThumbnailControl { Width = 200, Height = 120 };
+        control.Add(null, "項目");
+
+        control.ClearItems();
+        control.RefreshLayout();
+
+        Assert.Equal(0, control.ItemCount);
+        Assert.True(control.VisibleRange.IsEmpty);
+        Assert.True(control.GetSlotBounds(0).IsEmpty);
+    }
 }

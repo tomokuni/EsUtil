@@ -198,6 +198,34 @@ public class StyledTextControlTests
         Assert.Equal(2, editor.CaretIndex);
     }
 
+    /// <summary>貼り付ける文字列の改行を LF へ揃えて本文へ挿入することを検証する。</summary>
+    [Fact]
+    internal void TryReplaceSelection_改行をLFへ揃えて挿入する()
+    {
+        var editor = CreateEditor("ab");
+        editor.BeginEdit();
+        editor.Select(2, 0);
+
+        Assert.True(editor.TryReplaceSelection("c\r\nd"));
+
+        Assert.Equal("abc\nd", editor.RichTextValue.PlainText);
+    }
+
+    /// <summary>斜体を適用しても行の高さ係数を変えないことを検証する。</summary>
+    [Fact]
+    internal void ApplyTextStyle_斜体でも行の高さ係数は変えない()
+    {
+        var editor = CreateEditor("abc");
+        editor.BeginEdit();
+        editor.LineHeightFactor = 1.5;
+        editor.Select(0, 3);
+
+        Assert.True(editor.TryApplyStyle(TextDefaults.DefaultStyle with { IsItalic = true }));
+
+        Assert.Equal(1.5, editor.LineHeightFactor);
+        Assert.All(editor.RichTextValue.Runs, run => Assert.True(run.Style.IsItalic));
+    }
+
     /// <summary>本文と大きさを持つコントロールを作る。</summary>
     /// <param name="text">本文。</param>
     /// <returns>コントロール。</returns>

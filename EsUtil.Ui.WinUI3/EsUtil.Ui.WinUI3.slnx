@@ -37,6 +37,7 @@
   <Folder Name="/StyledText/">
     <Project Path="StyledText/sample/EsUtil.Ui.WinUI3.StyledText.Sample.csproj" />
     <Project Path="StyledText/src/EsUtil.Ui.WinUI3.StyledText.csproj" />
+    <Project Path="StyledText/tests/EsUtil.Ui.WinUI3.StyledText.Tests.csproj" />
   </Folder>
   <Folder Name="/SampleKit/">
     <Project Path="SampleKit/src/EsUtil.Ui.WinUI3.SampleKit.csproj" />

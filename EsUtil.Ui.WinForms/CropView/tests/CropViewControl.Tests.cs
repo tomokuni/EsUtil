@@ -119,4 +119,35 @@ public sealed class CropViewControlTests
         Assert.NotNull(received);
         Assert.Equal(new EsRect(10, 20, 30, 40), received!.SelectionSourceRect);
     }
+
+    /// <summary>ズームと中央寄せを切り替えて内包するズームビューへ反映することを検証する。</summary>
+    [Fact]
+    internal void ZoomInとZoomFitとIsCenterAlign_ズームビューへ反映する()
+    {
+        using var control = new CropViewControl();
+
+        control.IsCenterAlign = false;
+        control.ZoomIn();
+        Assert.False(control.IsFit);
+
+        control.ZoomFit();
+        Assert.True(control.IsFit);
+        Assert.False(control.IsCenterAlign);
+    }
+
+    /// <summary>ログの接頭辞とラベルの文言を内包コントロールへ保持することを検証する。</summary>
+    [Fact]
+    internal void 設定_ログ接頭辞とラベルを保持する()
+    {
+        using var control = new CropViewControl
+        {
+            LogPrefix = "[Crop]",
+            OperationTextProvider = () => "操作",
+            InfoTextProvider = () => "情報",
+        };
+
+        Assert.Equal("[Crop]", control.LogPrefix);
+        Assert.Equal("操作", control.OperationTextProvider?.Invoke());
+        Assert.Equal("情報", control.InfoTextProvider?.Invoke());
+    }
 }

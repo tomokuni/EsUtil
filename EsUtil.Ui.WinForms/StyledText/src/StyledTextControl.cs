@@ -478,6 +478,12 @@ public sealed class StyledTextControl : Control
             _isInputEnabled = value;
             SetStyle(ControlStyles.Selectable, value);
             TabStop = value;
+            if (!value && _editor.IsEditing)
+            {
+                _caretTimer.Stop();
+                _editor.EndEdit();
+                ApplyChange(TextEditChange.Editing | TextEditChange.Selection);
+            }
             Invalidate();
         }
     }
@@ -595,24 +601,28 @@ public sealed class StyledTextControl : Control
     /// <summary>選択範囲を文字列で置き換える（選択が無ければ挿入）。</summary>
     /// <param name="text">挿入する文字列（空なら削除）。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool TryReplaceSelection(string text) => IsTextChanged(_editor.ReplaceSelection(text));
+    public bool TryReplaceSelection(string text)
+        => _isInputEnabled && IsTextChanged(_editor.ReplaceSelection(text));
 
     /// <summary>指定した範囲を文字列で置き換える。</summary>
     /// <param name="start">開始位置（文字数）。</param>
     /// <param name="end">終了位置（文字数）。</param>
     /// <param name="text">置き換える文字列（空なら削除）。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool TryReplaceRange(int start, int end, string text) => IsTextChanged(_editor.ReplaceRange(start, end, text));
+    public bool TryReplaceRange(int start, int end, string text)
+        => _isInputEnabled && IsTextChanged(_editor.ReplaceRange(start, end, text));
 
     /// <summary>選択範囲、またはキャレットの前後の 1 クラスタを削除する。</summary>
     /// <param name="direction">キャレットの前方または後方を削除する方向。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool TryDeleteAtCaret(TextDeleteDirection direction) => IsTextChanged(_editor.DeleteAtCaret(direction));
+    public bool TryDeleteAtCaret(TextDeleteDirection direction)
+        => _isInputEnabled && IsTextChanged(_editor.DeleteAtCaret(direction));
 
     /// <summary>選択範囲の書式を丸ごと適用する（選択が無ければ以降の入力へ回す）。</summary>
     /// <param name="style">適用する書式。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool TryApplyStyle(TextStyle style) => IsTextChanged(_editor.ApplyStyle(style));
+    public bool TryApplyStyle(TextStyle style)
+        => _isInputEnabled && IsTextChanged(_editor.ApplyStyle(style));
 
     /// <summary>指定した範囲の書式を丸ごと適用する。</summary>
     /// <param name="start">開始位置（文字数）。</param>
@@ -620,13 +630,13 @@ public sealed class StyledTextControl : Control
     /// <param name="style">適用する書式。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
     public bool TryApplyStyle(int start, int length, TextStyle style)
-        => IsTextChanged(_editor.ApplyStyle(start, length, style));
+        => _isInputEnabled && IsTextChanged(_editor.ApplyStyle(start, length, style));
 
     /// <summary>選択範囲の書式を 1 属性だけ変換する（選択が無ければ以降の入力へ回す）。</summary>
     /// <param name="transform">現在の書式を受け取って新しい書式を返す関数。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
     public bool TryTransformStyle(Func<TextStyle, TextStyle> transform)
-        => IsTextChanged(_editor.TransformStyle(transform));
+        => _isInputEnabled && IsTextChanged(_editor.TransformStyle(transform));
 
     /// <summary>指定した範囲の書式を 1 属性だけ変換する。</summary>
     /// <param name="start">開始位置（文字数）。</param>
@@ -634,7 +644,7 @@ public sealed class StyledTextControl : Control
     /// <param name="transform">現在の書式を受け取って新しい書式を返す関数。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
     public bool TryTransformStyle(int start, int length, Func<TextStyle, TextStyle> transform)
-        => IsTextChanged(_editor.TransformStyle(start, length, transform));
+        => _isInputEnabled && IsTextChanged(_editor.TransformStyle(start, length, transform));
 
     /// <summary>選択範囲の文字がすべて条件を満たすかどうかを取得する。</summary>
     /// <param name="match">書式が条件を満たすかどうかを返す関数。</param>
@@ -672,6 +682,11 @@ public sealed class StyledTextControl : Control
     /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
     public async Task<bool> TryCutAsync()
     {
+        if (!_isInputEnabled)
+        {
+            return false;
+        }
+
         var text = GetSelectedText();
         if (text.Length == 0)
         {
@@ -695,6 +710,11 @@ public sealed class StyledTextControl : Control
     /// <returns>挿入した文字列（貼り付ける文字列が無い場合は <see langword="null"/>）。</returns>
     public Task<string?> PasteAsync()
     {
+        if (!_isInputEnabled)
+        {
+            return Task.FromResult<string?>(null);
+        }
+
         if (!s_clipboard.TryReadText(out var read) || read is null)
         {
             return Task.FromResult<string?>(null);

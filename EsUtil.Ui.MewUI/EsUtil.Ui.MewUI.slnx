@@ -3,6 +3,7 @@
     <Project Path="Annotation/sample/EsUtil.Ui.MewUI.Annotation.Sample.csproj" />
     <Project Path="Annotation/src/EsUtil.Ui.MewUI.Annotation.csproj" />
     <Project Path="Annotation/tests/EsUtil.Ui.MewUI.Annotation.Tests.csproj" />
+    <Project Path="Annotation/uitests/EsUtil.Ui.MewUI.Annotation.UiTests.csproj" />
   </Folder>
   <Folder Name="/ColorSelector/">
     <Project Path="ColorSelector/sample/EsUtil.Ui.MewUI.ColorSelector.Sample.csproj" />

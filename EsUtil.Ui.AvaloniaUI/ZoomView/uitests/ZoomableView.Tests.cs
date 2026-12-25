@@ -73,6 +73,11 @@ public class ZoomableViewTests
     private static PointerPointProperties LeftPressed()
         => new(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed);
 
+    /// <summary>左ボタン解放状態の PointerPointProperties を生成する。</summary>
+    /// <returns>解放状態のプロパティ。</returns>
+    private static PointerPointProperties LeftReleased()
+        => new(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased);
+
     /// <summary>コントロールローカル座標をスクリーン座標へ変換する。</summary>
     /// <param name="source">変換元のビジュアル。</param>
     /// <param name="local">コントロールローカル座標。</param>
@@ -195,6 +200,46 @@ public class ZoomableViewTests
         // オフセット = 掴んだコンテンツ座標（50） − ポインター（30）= 20
         Assert.Equal(20.0, view.Session.Offset.X, 3);
         Assert.Equal(10.0, view.Session.Offset.Y, 3);
+    }
+
+    /// <summary>連続移動の後にポインターを解放するとパンが終了し、解放後の移動で位置を変えないことを検証する。</summary>
+    [Fact]
+    internal void ポインター連続移動の解放後はパンを維持しない()
+    {
+        var view = CreateView(CreateBitmap(400, 400));
+        var window = Show(view);
+        view.Session.SetZoom(100);
+        var pointer = CreatePointer();
+
+        view.RaiseEvent(new PointerPressedEventArgs(
+            view, pointer, window, ToScreenPoint(view, new Point(50, 50)), 0UL,
+            LeftPressed(), KeyModifiers.None, 1));
+
+        view.RaiseEvent(new PointerEventArgs(
+            InputElement.PointerMovedEvent, view, pointer, window,
+            ToScreenPoint(view, new Point(40, 45)), 0UL,
+            LeftPressed(), KeyModifiers.None));
+        view.RaiseEvent(new PointerEventArgs(
+            InputElement.PointerMovedEvent, view, pointer, window,
+            ToScreenPoint(view, new Point(30, 40)), 0UL,
+            LeftPressed(), KeyModifiers.None));
+
+        view.RaiseEvent(new PointerReleasedEventArgs(
+            view, pointer, window, ToScreenPoint(view, new Point(30, 40)), 0UL,
+            LeftReleased(), KeyModifiers.None, MouseButton.Left));
+
+        Assert.False(view.Session.IsPanning);
+        Assert.Equal(20.0, view.Session.Offset.X, 3);
+        Assert.Equal(10.0, view.Session.Offset.Y, 3);
+
+        view.RaiseEvent(new PointerEventArgs(
+            InputElement.PointerMovedEvent, view, pointer, window,
+            ToScreenPoint(view, new Point(10, 20)), 0UL,
+            LeftReleased(), KeyModifiers.None));
+
+        Assert.Equal(20.0, view.Session.Offset.X, 3);
+        Assert.Equal(10.0, view.Session.Offset.Y, 3);
+        window.Close();
     }
 
     /// <summary>Ctrl+ホイールでズームすることを検証する。</summary>

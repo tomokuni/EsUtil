@@ -112,6 +112,30 @@ public class CropViewControlTests
         Assert.True(control.IsLoupeVisible);
     }
 
+    /// <summary>連続してルーペ位置を更新すると最後の位置へ追従することを検証する。</summary>
+    [Fact]
+    internal void ルーペ位置_連続更新で最後の位置へ追従する()
+    {
+        using var adapter = CreateAdapter();
+        var control = CreateLaidOut(adapter);
+        control.SetLoupeSource(adapter.GetEsBitmap(), adapter);
+
+        EsPoint? last = null;
+        foreach (var position in new[]
+        {
+            new EsPoint(10, 10),
+            new EsPoint(20, 20),
+            new EsPoint(30, 30),
+        })
+        {
+            control.SetLoupePosition(position);
+            last = position;
+        }
+
+        Assert.NotNull(last);
+        Assert.Equal(last, control.LoupeCenterPoint);
+    }
+
     [Fact]
     internal void Source_nullで選択とルーペを解除する()
     {

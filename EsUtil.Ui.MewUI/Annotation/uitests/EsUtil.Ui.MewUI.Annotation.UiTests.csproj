@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- UI 操作テスト（MewUI のウィンドウとフレーム実行を必要とする）。 既定の検証では実行しない。 -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <RootNamespace>EsUtil.Ui.MewUI.Annotation.Tests</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- テストが使うバックエンドのバージョン（本体と同じ値に固定する） -->
+    <MewUIVersion>0.23.0</MewUIVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 書式バーのウィンドウ表示と実寸の検証に Win32 プラットフォームと描画バックエンドを使う。 -->
+    <PackageReference Include="Aprillz.MewUI.Windows" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\src\EsUtil.Ui.MewUI.Annotation.csproj" />
+  </ItemGroup>
+
+</Project>

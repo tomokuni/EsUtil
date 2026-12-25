@@ -248,4 +248,22 @@ public sealed class AreaSelectorControlTests
             second.LogPrefix = null;
         }
     }
+
+    /// <summary>ルーペのオフセットとラベルの文言を設定できることを検証する。</summary>
+    [Fact]
+    internal void 設定_ルーペオフセットとラベルを保持する()
+    {
+        using var control = new AreaSelectorControl
+        {
+            Options = AreaSelectorOptions.Default with { LoupeOffset = 32 },
+            OperationTextProvider = () => "操作",
+            InfoTextProvider = () => "情報",
+            SizeLabelOverrideProvider = () => "サイズ",
+        };
+
+        Assert.Equal(32, control.Options.LoupeOffset);
+        Assert.Equal("操作", control.OperationTextProvider?.Invoke());
+        Assert.Equal("情報", control.InfoTextProvider?.Invoke());
+        Assert.Equal("サイズ", control.SizeLabelOverrideProvider?.Invoke());
+    }
 }
