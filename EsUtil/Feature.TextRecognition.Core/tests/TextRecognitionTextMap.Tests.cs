@@ -100,6 +100,57 @@ public sealed class TextRecognitionTextMapTests
         Assert.Equal("あい", map.GetLineText(1));
     }
 
+    /// <summary>矩形選択は矩形と少しでも重なる文字を文字単位で選ぶことを確認する。</summary>
+    [Fact]
+    internal void ResolveRectangle_selects_overlapping_characters_by_character()
+    {
+        var map = CreateMap();
+        // b（20〜40）の右端 1 ピクセルだけに重なる矩形
+        var rectangle = new EsRectInt(39, 5, 1, 10);
+
+        var segment = Assert.Single(map.ResolveRectangle(rectangle));
+
+        Assert.Equal(0, segment.Line);
+        Assert.Equal(1, segment.Start);
+        Assert.Equal(2, segment.End);
+        Assert.Equal("b", map.GetText(rectangle));
+    }
+
+    /// <summary>矩形選択は単語の間の空白も矩形と重なる場合は選択とコピーに含めることを確認する。</summary>
+    [Fact]
+    internal void ResolveRectangle_includes_space_inside_rectangle()
+    {
+        var map = CreateMap();
+        // c（40〜60）・空白（60〜80）・d（80〜100）の先頭に重なる矩形
+        var rectangle = new EsRectInt(45, 5, 40, 10);
+
+        Assert.Equal("c d", map.GetText(rectangle));
+    }
+
+    /// <summary>矩形選択が複数の行にまたがることを確認する。</summary>
+    [Fact]
+    internal void ResolveRectangle_spans_multiple_lines()
+    {
+        var map = CreateMap();
+        var rectangle = new EsRectInt(0, 0, 200, 200);
+
+        var segments = map.ResolveRectangle(rectangle);
+
+        Assert.Equal(2, segments.Length);
+        Assert.Equal("abc def\r\nあい", map.GetText(rectangle));
+    }
+
+    /// <summary>矩形がどの文字とも重ならない場合は何も選択しないことを確認する。</summary>
+    [Fact]
+    internal void ResolveRectangle_returns_empty_when_no_character_overlaps()
+    {
+        var map = CreateMap();
+        var rectangle = new EsRectInt(0, 60, 200, 20);
+
+        Assert.Empty(map.ResolveRectangle(rectangle));
+        Assert.Equal(string.Empty, map.GetText(rectangle));
+    }
+
     /// <summary>テスト用の結果を作る（1 行目は英単語、2 行目は日本語）。</summary>
     /// <returns>文字の地図。</returns>
     private static TextRecognitionTextMap CreateMap()

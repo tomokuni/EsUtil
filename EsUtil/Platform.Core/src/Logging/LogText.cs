@@ -1,3 +1,5 @@
+using EsUtil.Platform.Core.Common;
+
 namespace EsUtil.Platform.Core.Logging;
 
 /// <summary>ログに載せる文字列の整形（自由入力の値を 1 行・先頭 100 文字へそろえる）。</summary>
@@ -19,8 +21,7 @@ public static class LogText
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        var singleLine = text.Replace("\r\n", "\n", StringComparison.Ordinal)
-            .Replace('\r', '\n')
+        var singleLine = TextNormalization.NormalizeLineEndings(text)
             .Replace("\n", "\\n", StringComparison.Ordinal);
         return singleLine.Length <= MaxPreviewLength
             ? singleLine

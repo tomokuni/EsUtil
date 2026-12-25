@@ -35,12 +35,9 @@ internal sealed record OcrPreparedImage(
         var right = ToSourceX(bounds.Right, floor: false);
         var bottom = ToSourceY(bounds.Bottom, floor: false);
 
-        left = Math.Clamp(left, 0, SourceWidth);
-        top = Math.Clamp(top, 0, SourceHeight);
-        right = Math.Clamp(right, left, SourceWidth);
-        bottom = Math.Clamp(bottom, top, SourceHeight);
-
-        return right > left && bottom > top ? EsRectInt.FromLTRB(left, top, right, bottom) : EsRectInt.Empty;
+        var clamped = EsRectInt.FromLTRB(left, top, right, bottom)
+            .ClampToArea(new EsSizeInt(SourceWidth, SourceHeight));
+        return clamped.IsEmpty ? EsRectInt.Empty : clamped;
     }
 
     /// <summary>前処理後の画像での位置を元画像のピクセルへ戻す（点）。</summary>

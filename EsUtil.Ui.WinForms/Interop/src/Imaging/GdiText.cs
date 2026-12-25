@@ -31,9 +31,21 @@ public static class GdiText
     [ThreadStatic]
     private static Font? s_font;
 
-    /// <summary><see cref="s_font"/> を作ったときのフォント サイズ（DIP）。</summary>
+    /// <summary><see cref="s_font"/> を作ったときのフォント サイズ。</summary>
     [ThreadStatic]
-    private static double s_fontSize;
+    private static float s_fontSize;
+
+    /// <summary><see cref="s_font"/> を作ったときのフォント ファミリ名。</summary>
+    [ThreadStatic]
+    private static string? s_fontFamilyName;
+
+    /// <summary><see cref="s_font"/> を作ったときのフォントの太さ。</summary>
+    [ThreadStatic]
+    private static FontStyle s_fontStyle;
+
+    /// <summary><see cref="s_font"/> を作ったときのフォント単位。</summary>
+    [ThreadStatic]
+    private static GraphicsUnit s_fontUnit;
 
     /// <summary>描画に使うブラシ（スレッドごとに 1 つ。 色だけを書き換える）。</summary>
     [ThreadStatic]
@@ -54,6 +66,18 @@ public static class GdiText
     /// </remarks>
     private static readonly FontFamily s_family = (SystemFonts.MessageBoxFont ?? Control.DefaultFont).FontFamily;
 
+    /// <summary>指定したフォント ファミリ・サイズ・太さでフォントを取得する。</summary>
+    /// <param name="family">フォント ファミリ。</param>
+    /// <param name="fontSize">フォント サイズ。</param>
+    /// <param name="style">フォントの太さ・スタイル。</param>
+    /// <param name="unit">フォント サイズの単位。</param>
+    /// <returns>指定したフォント。</returns>
+    public static Font GetFont(FontFamily family, float fontSize, FontStyle style, GraphicsUnit unit)
+    {
+        ArgumentNullException.ThrowIfNull(family);
+        return ResolveFont(family, fontSize, style, unit);
+    }
+
     /// <summary>テキストの実寸（幅・行高）を測定する。</summary>
     /// <param name="text">測定するテキスト。 null 不可。</param>
     /// <param name="fontSize">フォント サイズ（DIP）。</param>
@@ -65,6 +89,25 @@ public static class GdiText
         ArgumentNullException.ThrowIfNull(text);
 
         var size = ResolveMeasure().MeasureString(text, ResolveFont(fontSize), new PointF(0, 0), ResolveFormat());
+        return new EsSize(size.Width, size.Height);
+    }
+
+    /// <summary>指定したフォント ファミリ・スタイルでテキストの実寸を測定する。</summary>
+    /// <param name="text">測定するテキスト。 null 不可。</param>
+    /// <param name="family">フォント ファミリ。 null 不可。</param>
+    /// <param name="fontSize">フォント サイズ（DIP）。</param>
+    /// <param name="style">フォントのスタイル。</param>
+    /// <returns>テキストの実寸（DIP）。</returns>
+    public static EsSize Measure(string text, FontFamily family, double fontSize, FontStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(family);
+
+        var size = ResolveMeasure().MeasureString(
+            text,
+            ResolveFont(family, (float)fontSize, style, GraphicsUnit.Pixel),
+            new PointF(0, 0),
+            ResolveFormat());
         return new EsSize(size.Width, size.Height);
     }
 
@@ -151,12 +194,24 @@ public static class GdiText
     /// <returns>指定の大きさのフォント（スレッドごとに共有する 1 つ）。</returns>
     /// <remarks><see cref="Font.Size"/> は読み取り専用であるため、大きさごとに作り直し、古いフォントは破棄する。</remarks>
     private static Font ResolveFont(double fontSize)
+        => ResolveFont(s_family, (float)fontSize, FontStyle.Regular, GraphicsUnit.Pixel);
+
+    /// <summary>フォントの指定が変わったときだけフォントを作り直す。</summary>
+    private static Font ResolveFont(FontFamily family, float fontSize, FontStyle style, GraphicsUnit unit)
     {
-        if (s_font is null || s_fontSize != fontSize)
+        fontSize = Math.Max(0.1f, fontSize);
+        if (s_font is null
+            || s_fontSize != fontSize
+            || !string.Equals(s_fontFamilyName, family.Name, StringComparison.Ordinal)
+            || s_fontStyle != style
+            || s_fontUnit != unit)
         {
             s_font?.Dispose();
-            s_font = new Font(s_family, (float)fontSize, FontStyle.Regular, GraphicsUnit.Pixel);
+            s_font = new Font(family, fontSize, style, unit);
             s_fontSize = fontSize;
+            s_fontFamilyName = family.Name;
+            s_fontStyle = style;
+            s_fontUnit = unit;
         }
 
         return s_font;

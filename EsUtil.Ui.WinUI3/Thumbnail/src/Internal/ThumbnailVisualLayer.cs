@@ -1,5 +1,6 @@
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.WinUI3.Interop.Drawing;
+using EsUtil.Ui.WinUI3.Interop.Imaging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -16,10 +17,7 @@ namespace EsUtil.Ui.WinUI3.Thumbnail.Internal;
 /// <b>影はグラデーションで塗る</b>: 影の計画（<see cref="IThumbnailShadowPlan.Edges"/> /
 /// <see cref="IThumbnailShadowPlan.CornerStops"/>）を<br/>
 /// 4 辺の線形グラデーションと 4 隅の放射グラデーションへ写す（<see cref="ThumbnailShadowBrushes"/>）。<br/>
-/// 1 画素の帯を要素にすると 1 件あたり数百個になり、一覧の初回描画が待たされる。<br/>
-/// <br/>
-/// <b>要素を使い回す</b>: 一覧は項目ごとに本クラスを持ち、スクロールのたびに作り直されるため、<br/>
-/// 反映のたびに要素を作らない（背景 1 個・影 8 個・画像 1 個を固定で持つ）。
+/// 影の濃さは計画の停止点に従い、要素の数を固定する。
 /// </remarks>
 internal sealed partial class ThumbnailVisualLayer : Canvas
 {
@@ -110,8 +108,6 @@ internal sealed partial class ThumbnailVisualLayer : Canvas
     /// <param name="rect">画像の矩形（DIP。 項目の原点からの相対位置）。</param>
     /// <param name="pixelToDip">物理ピクセル → DIP の係数。</param>
     /// <remarks>
-    /// <b>要素は 8 個で足りる</b>: 4 辺は線形グラデーション、4 隅は放射グラデーションの矩形 1 個で塗る<br/>
-    /// （1 画素の帯を要素にすると 1 件あたり数百個になり、一覧の初回描画が待たされる）。<br/>
     /// <b>画像の端の 1 画素まで覆う</b>: 辺の矩形を画像の内側へ 1 画素だけ延ばす。 画像が端の画素を<br/>
     /// 塗り残したときに背景（白）が 1 画素の線として見えるのを防ぐ（画像より背面なので画像が隠す）。
     /// </remarks>

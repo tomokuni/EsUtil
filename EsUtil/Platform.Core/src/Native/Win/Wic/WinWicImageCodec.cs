@@ -65,7 +65,7 @@ internal static unsafe class WinWicImageCodec
     /// </remarks>
     private const int HeifMinimumSize = 8;
 
-    /// <summary>HEIF のコンテナ形式の GUID（実測値）。</summary>
+    /// <summary>HEIF のコンテナ形式の GUID。</summary>
     /// <remarks>
     /// <b><c>wincodec.h</c> に無い</b>: HEIF のコーデック拡張（Store アプリ）が登録する GUID であり、
     /// 本環境の列挙（<c>CreateComponentEnumerator</c>）で得た値を持つ。 <b>この形式だけは寸法の下限がある</b>ため、
@@ -108,6 +108,19 @@ internal static unsafe class WinWicImageCodec
     /// </remarks>
     internal static void EncodeToFile(ReadOnlySpan<byte> pixels, int width, int height, string filePath, EsImageSaveOptions options)
         => EncodeToFile(pixels, width, height, width * EsReadOnlyBitmap.BytesPerPixel, filePath, options);
+
+    /// <summary>ピクセル データをメモリ上の画像（PNG など）へエンコードする。</summary>
+    /// <param name="pixels">エンコードするピクセル データ（BGRA8888・アルファ乗算済み）。 行幅は密。</param>
+    /// <param name="width">幅（ピクセル）。</param>
+    /// <param name="height">高さ（ピクセル）。</param>
+    /// <param name="format">保存する形式。</param>
+    /// <returns>エンコードした画像のバイト列。</returns>
+    /// <remarks>ファイルへ書かずに画像のバイト列（ICO へ同封する PNG など）が要る場面で使う。</remarks>
+    internal static byte[] EncodeToMemory(ReadOnlySpan<byte> pixels, int width, int height, EsImageFileFormat format)
+    {
+        var resolved = ResolveFormat(format);
+        return EncodeToBytes(resolved.Container, width, height, default, palette: null, pixels, indexed: false);
+    }
 
     /// <summary>ピクセル データをファイルへエンコードする（行幅を指定できる）。</summary>
     /// <param name="pixels">エンコードするピクセル データ（BGRA8888・アルファ乗算済み）。 借用であり書き換えない。</param>
@@ -774,7 +787,7 @@ internal static unsafe class WinWicImageCodec
     /// <exception cref="Win32Exception">エンコード（WIC）が失敗した場合。</exception>
     /// <remarks>
     /// <b>メモリ ストリームへ書いてからファイルへ書く理由</b>: COM の解放は明示するが、
-    /// WIC にファイルを開かせると解放までファイルが開いたままになる（実測: 直後の削除が共有違反で失敗した）。
+    /// WIC にファイルを開かせると解放までファイルが開いたままになる。
     /// メモリ ストリームならファイルは呼び出し側が開いて閉じるため、直後から削除も上書きもできる。<br/>
     /// <b>エンコーダーのキャッシュは <c>NoCache</c> を使う</b>: メモリ ストリームでは
     /// <c>CacheInMemory</c>（0）も <c>CacheTempFile</c>（1）も <c>WINCODEC_ERR_UNSUPPORTEDOPERATION</c>
@@ -974,8 +987,20 @@ internal static unsafe class WinWicImageCodec
         if (pixelFormat == PInvoke.GUID_WICPixelFormat32bppBGRA || pixelFormat == PInvoke.GUID_WICPixelFormat32bppBGR)
         {
             // どちらも画素は BGRA の並びである（BGR の 4 バイト目は詰め物であり、書いても無視される）
-            WritePixelsCore(
-                frame, height, width * EsReadOnlyBitmap.BytesPerPixel, Unpremultiply(pixels), container);
+            var straightLength = pixels.Length;
+            var straight = ArrayPool<byte>.Shared.Rent(straightLength);
+            try
+            {
+                var destination = straight.AsSpan(0, straightLength);
+                pixels.CopyTo(destination);
+                UnpremultiplyInPlace(destination);
+                WritePixelsCore(
+                    frame, height, width * EsReadOnlyBitmap.BytesPerPixel, destination, container);
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(straight);
+            }
             return;
         }
 
@@ -1022,17 +1047,15 @@ internal static unsafe class WinWicImageCodec
 
     /// <summary>アルファ乗算済みの画素を、乗算していない並びへ直す。</summary>
     /// <param name="pixels">アルファ乗算済みの画素（BGRA）。</param>
-    /// <returns>乗算していない画素（BGRA）。</returns>
     /// <remarks>
     /// <b>必要な場合だけ呼ぶ</b>: エンコーダーがアルファ乗算済みを受け付ける場合はコピーを作らない
     /// （受け付けるかどうかは <c>SetPixelFormat</c> が返した形式で判定する）。
     /// </remarks>
-    private static byte[] Unpremultiply(ReadOnlySpan<byte> pixels)
+    private static void UnpremultiplyInPlace(Span<byte> pixels)
     {
-        var straight = pixels.ToArray();
-        for (var i = 0; i < straight.Length; i += EsReadOnlyBitmap.BytesPerPixel)
+        for (var i = 0; i < pixels.Length; i += EsReadOnlyBitmap.BytesPerPixel)
         {
-            var alpha = straight[i + 3];
+            var alpha = pixels[i + 3];
             if (alpha is 0 or 255)
             {
                 continue;
@@ -1040,12 +1063,10 @@ internal static unsafe class WinWicImageCodec
 
             for (var channel = 0; channel < 3; channel++)
             {
-                var value = (straight[i + channel] * 255) + (alpha / 2);
-                straight[i + channel] = (byte)Math.Min(255, value / alpha);
+                var value = (pixels[i + channel] * 255) + (alpha / 2);
+                pixels[i + channel] = (byte)Math.Min(255, value / alpha);
             }
         }
-
-        return straight;
     }
 
     /// <summary>アルファ乗算済みの BGRA を 24bpp の BGR へ直す。</summary>
@@ -1056,13 +1077,15 @@ internal static unsafe class WinWicImageCodec
     /// <remarks>アルファを持てない形式（JPEG）向けに、乗算を解いてからアルファを落とす。</remarks>
     private static byte[] ToBgr24(ReadOnlySpan<byte> pixels, int width, int height)
     {
-        var straight = Unpremultiply(pixels);
-        var result = new byte[width * 3 * height];
+        var result = GC.AllocateUninitializedArray<byte>(width * 3 * height);
         for (var i = 0; i < width * height; i++)
         {
-            result[(i * 3) + 0] = straight[(i * 4) + 0];
-            result[(i * 3) + 1] = straight[(i * 4) + 1];
-            result[(i * 3) + 2] = straight[(i * 4) + 2];
+            var source = i * EsReadOnlyBitmap.BytesPerPixel;
+            var destination = i * 3;
+            var alpha = pixels[source + 3];
+            result[destination + 0] = UnpremultiplyChannel(pixels[source + 0], alpha);
+            result[destination + 1] = UnpremultiplyChannel(pixels[source + 1], alpha);
+            result[destination + 2] = UnpremultiplyChannel(pixels[source + 2], alpha);
         }
 
         return result;
@@ -1071,17 +1094,30 @@ internal static unsafe class WinWicImageCodec
     /// <summary>アルファ乗算済みの BGRA を 32bpp の RGBA（乗算なし）へ直す。</summary>
     /// <param name="pixels">アルファ乗算済みの画素（BGRA）。</param>
     /// <returns>RGBA の画素。</returns>
-    /// <remarks>RGBA を要求するエンコーダー（実測: JPEG XL）向けに、乗算を解いてから並びを入れ替える。</remarks>
+    /// <remarks>RGBA を要求するエンコーダー向けに、乗算を解いてから並びを入れ替える。</remarks>
     private static byte[] ToRgba32(ReadOnlySpan<byte> pixels)
     {
-        var straight = Unpremultiply(pixels);
-        for (var i = 0; i < straight.Length; i += EsReadOnlyBitmap.BytesPerPixel)
+        var result = GC.AllocateUninitializedArray<byte>(pixels.Length);
+        pixels.CopyTo(result);
+        for (var i = 0; i < result.Length; i += EsReadOnlyBitmap.BytesPerPixel)
         {
-            (straight[i + 0], straight[i + 2]) = (straight[i + 2], straight[i + 0]);
+            var alpha = result[i + 3];
+            var b = UnpremultiplyChannel(result[i + 0], alpha);
+            var g = UnpremultiplyChannel(result[i + 1], alpha);
+            var r = UnpremultiplyChannel(result[i + 2], alpha);
+            result[i + 0] = r;
+            result[i + 1] = g;
+            result[i + 2] = b;
         }
 
-        return straight;
+        return result;
     }
+
+    /// <summary>アルファ乗算済みの 1 成分を元の値へ直す。</summary>
+    private static byte UnpremultiplyChannel(byte value, byte alpha)
+        => alpha is 0 or 255
+            ? value
+            : (byte)Math.Min(255, ((value * 255) + (alpha / 2)) / alpha);
 
     /// <summary>形式ごとの最小寸法を満たしているかを確かめる。</summary>
     /// <param name="container">コンテナ形式の GUID。</param>
@@ -1502,7 +1538,7 @@ internal static unsafe class WinWicImageCodec
     /// <exception cref="ArgumentException">ファイルが存在しない場合、または読み込めない場合。</exception>
     /// <remarks>
     /// <b>WIC にファイルを開かせない理由</b>: COM の解放は GC の時期に依存するため、WIC にファイルを開かせると
-    /// <b>解放までファイルを掴んだまま</b>になる（実測: 削除が共有違反で失敗した）。
+    /// <b>解放までファイルを掴んだまま</b>になる。
     /// <see cref="File"/> で読めば開いた直後に閉じるため、読み込み中でも削除も上書きもできる。
     /// </remarks>
     internal static byte[] ReadAllBytes(string filePath)

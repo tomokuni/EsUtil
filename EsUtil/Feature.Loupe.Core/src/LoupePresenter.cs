@@ -146,7 +146,7 @@ public sealed partial class LoupePresenter
         set
         {
             field = value;
-            LoupeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? LoupeLogMessage.DefaultPrefix : value;
+            _core.LogPrefix = value;
         }
     }
 
@@ -165,14 +165,13 @@ public sealed partial class LoupePresenter
         {
             if (ChangeTracking.SetIfChanged(ref _appearance, value, out var previous))
             {
-                Logger.LogAppearanceChanged(previous, value);
+                Logger.LogAppearanceChanged(previous, value, prefix: LogPrefix);
             }
         }
     }
 
     /// <summary>対象 ↔ 親領域 DIP の座標変換ポートを設定する。</summary>
     /// <param name="port">座標変換ポート（ToDip = 対象 → 親領域 DIP）。 null の場合は等価変換。</param>
-    /// <remarks>保持とログはコアが単一所有する（本層は委譲するだけである）。</remarks>
     public void SetCoordTransform(ICoordTransform? port)
     {
         try
@@ -181,8 +180,7 @@ public sealed partial class LoupePresenter
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: LogPrefix);
             throw;
         }
     }
@@ -190,7 +188,6 @@ public sealed partial class LoupePresenter
     /// <summary>親領域のサイズを通知して表示レイアウト（表示サイズ・表示位置）を解決する。</summary>
     /// <param name="parentSize">親領域のサイズ（DIP）。 未確定（幅または高さが 0 以下）の場合は位置を補正しない。</param>
     /// <returns>表示レイアウト（表示サイズと表示位置。 拡大中心が未設定の場合と、親領域が表示サイズを収められない場合は位置が null）。</returns>
-    /// <remarks>位置の補正・オフセット・中心の座標変換の規則はコアが単一所有する（本メソッドは委譲するだけである）。</remarks>
     public LoupeLayout ResolveLayout(EsSize parentSize) => _core.ResolveLayout(parentSize);
 
     /// <summary>現在の状態から描画 1 フレーム分の計画を解決する。</summary>
@@ -198,22 +195,6 @@ public sealed partial class LoupePresenter
     /// <param name="measureText">テキストの実寸を測る関数。 null 不可。</param>
     /// <returns>描画計画（幾何・外観・層の順序・ラベル配置を解決済み）。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="measureText"/> が null の場合。</exception>
-    /// <remarks>
-    /// 処理フロー:<br/>
-    /// 1. コアから幾何（描画面・拡大画像・切り出し領域）を解決する。<br/>
-    /// 2. 十字線と枠線の矩形を、外観（枠線の太さ）と幾何から導出する（太さは物理ピクセルへ換算する）。<br/>
-    /// 3. ラベルの文言と基準点を解決し、実寸から配置指示へ写す。<br/>
-    /// 4. 描く値のある層を順序どおりに並べる（テキストは最後 = 最上位）。<br/>
-    /// <br/>
-    /// <b>表示可否（外観の <c>Show*</c>）で値を消さない</b>: 描く値は幾何だけで決まるため、<br/>
-    /// 表示を止めても計画の値（矩形）と層はそのまま残り、<br/>
-    /// 描くかどうかは<b>描画側（painter / ホスト）が外観のフラグを見て決める</b><br/>
-    /// （ホストは止めた項目も計算値を使って自前で描ける。 ラベルの表示可否は配置指示が値として持つ）。<br/>
-    /// <br/>
-    /// 実寸の測定は描画 API に依存するため、UI 層が関数として渡す<br/>
-    /// （配置の計算（補正）は <see cref="ResolveLabelPlacements"/> が単一所有する）。<br/>
-    /// 描画先の表面は、本メソッドが返す計画の <see cref="LoupeDrawPlan.ClientPixelSize"/> と同じ大きさで用意する（呼び出し側の責務）。
-    /// </remarks>
     public LoupeDrawPlan ResolveDrawPlan(
         double clientSize, Func<string, double, EsSize> measureText)
     {
@@ -260,7 +241,7 @@ public sealed partial class LoupePresenter
         }
 
         _createdLogged = true;
-        _core.Logger.LogPresenterCreated(Appearance);
+        _core.Logger.LogPresenterCreated(Appearance, prefix: LogPrefix);
     }
 
     /// <summary>描く層だけを描画順に並べる。</summary>

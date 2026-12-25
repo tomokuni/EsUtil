@@ -95,10 +95,13 @@ public class LoupeLogMessageTests
     {
         var logger = new RecordingLogger();
 
-        logger.LogUpdateError(new InvalidOperationException("失敗"));
+        var exception = new InvalidOperationException("失敗");
+        logger.LogUpdateError(exception);
 
         // メッセージ本体は例外本文を含まない（例外は構造化ログのフィールドとして渡す）
         Assert.Equal("[Loupe] 描画の更新で例外が発生", Assert.Single(logger.Messages));
+        Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
+        Assert.Same(exception, Assert.Single(logger.Exceptions));
     }
 
     /// <summary>テスト用の画像（コア画像）を生成する。</summary>
@@ -118,14 +121,32 @@ public class LoupeLogMessageTests
         logger.LogUpdateError(new InvalidOperationException("test"));
     }
 
-    /// <summary>描画中に拡大元の画像が破棄されたことは Debug で記録する。</summary>
+    /// <summary>描画中に拡大元の画像が破棄されたことは Warning で記録する。</summary>
     [Fact]
-    internal void LogSourceDisposed_破棄されたことをDebugで記録する()
+    internal void LogSourceDisposed_破棄されたことをWarningで記録する()
     {
         var logger = new RecordingLogger();
 
-        logger.LogSourceDisposed();
+        var exception = new ObjectDisposedException("source");
+        logger.LogSourceDisposed(exception);
 
         Assert.Equal("[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした", Assert.Single(logger.Messages));
+        Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
+        Assert.Same(exception, Assert.Single(logger.Exceptions));
     }
+
+
+    /// <summary>ジオメトリの実数は自然な表記で記録する。</summary>
+    [Fact]
+    internal void LogGeometry_実数を自然な表記で記録する()
+    {
+        var logger = new RecordingLogger();
+        var width = 0.1;
+        var height = 0.2;
+
+        logger.LogGeometry(width + height, 12.5, 256, 1.25);
+
+        Assert.Equal("[Loupe] ジオメトリ: 表示=0.3x12.5 (DIP) / 画素=256 / 倍率=1.25", Assert.Single(logger.Messages));
+    }
+
 }

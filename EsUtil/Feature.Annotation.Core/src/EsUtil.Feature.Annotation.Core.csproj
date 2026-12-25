@@ -24,5 +24,13 @@
   <ItemGroup>
     <!-- 内部手順（折り返し・JSON 変換）は単体テストからのみ参照する -->
     <InternalsVisibleTo Include="EsUtil.Feature.Annotation.Core.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.Annotation" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.Annotation.UiTests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.Annotation" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.Annotation.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.Annotation" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.Annotation.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinForms.Annotation" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinForms.Annotation.Tests" />
   </ItemGroup>
 </Project>

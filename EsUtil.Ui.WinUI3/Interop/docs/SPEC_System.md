@@ -44,10 +44,9 @@ graph LR
 | `Coord.ScreenConverter` | コントロール ローカルの DIP ↔ 画面物理ピクセル |
 | `Coord.XamlRootInterop` | `XamlRoot` / ウィンドウ ID からウィンドウ ハンドルを解決する |
 | `Imaging.TextMeasure` | 文字列の実寸（WinUI 3 のテキスト計測）。 テキストエンジンを使えない場合は近似値へ切り替え、`out` 引数で例外を返す（記録は呼び出し側が行う） |
-| `Drawing.CompositionImageView` | コアの画像を Composition で描く表示ビュー |
+| `Drawing.CompositionImageView` | コアの画像を Composition で描く表示ビュー（無圧縮 BMP は `EsUtil.Platform.Core.Imaging.BmpStreamBuilder` が組み立てる） |
 | `Drawing.RectShapeLayer` | 矩形（角丸を含む）を Composition の図形として描く |
 | `Drawing.DrawList` / `DrawRect` / `DrawRoundRect` | 描く図形の一覧（UI 非依存の値） |
-| `Drawing.BmpStreamBuilder` | BMP を組み立てる（`Write` はファイル全体の配列を作らずにストリームへ書く） |
 | `Bootstrapping.WindowsAppRuntimeBootstrap` | Windows App Runtime の初期化（`MddBootstrapInitialize2`）と、無い場合の導入（公式インストーラー）。 自己完結・MSIX では初期化しない |
 | `Bootstrapping.WindowsAppRuntimeInventory` | インストール済みの版の列挙（`PackageManager.FindPackagesForUser`）と、必要とする版（パッケージのランタイム版）の判定 |
 | `Bootstrapping.WindowsAppRuntimeInstallDialog`（internal） | 案内 UI（タスク ダイアログ。 使えない環境ではメッセージ ボックス）。 ダウンロード ページの URL（クリックで開く）と 3 択を表示する。 **表示先（`IDialogService`）を差し替えられる**（テストはダイアログを出さない） |

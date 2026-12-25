@@ -7,6 +7,7 @@ namespace EsUtil.Ui.MewUI.Thumbnail.Tests;
 /// <remarks>
 /// 描画計画の文言・ツールヒントが要素へ反映されることを検証する（ウィンドウ表示を必要としない）。
 /// </remarks>
+[Collection("MewUiControl")]
 public class ThumbnailTileTests
 {
     /// <summary>描画計画を適用すると名前行の文言が計画の値になることを検証する。</summary>

@@ -2,13 +2,10 @@ using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using Aprillz.MewUI.Rendering;
 using EsUtil.Feature.Marquee;
-using EsUtil.Feature.Marquee.Core.Contract;
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Feature.Annotation.Core.Contract;
-using EsUtil.Feature.Annotation.Core.Interaction;
-using EsUtil.Feature.Annotation.Presenter.Drawing;
 using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Ui.MewUI.Interop;
+using EsUtil.Ui.MewUI.StyledText;
 
 namespace EsUtil.Ui.MewUI.Annotation;
 
@@ -33,7 +30,7 @@ public sealed partial class AnnotationLayerControl
         base.OnRender(context);
 
         // **測定と描画で同じ DPI を使う**: 文字のレイアウトは DPI によって送りが変わる。 画面の倍率を
-        // 渡さないと、描画（実機の DPI）と測定（96 固定）で 1 文字あたり約 6.7% 食い違い、
+        // 渡さないと、描画（実機の DPI）と測定（96 固定）の値がずれ、
         // 長い文字列ほど文字とキャレットがずれる。
         StyledText.RichTextPainter.DpiScale = context.DpiScale;
 
@@ -86,7 +83,7 @@ public sealed partial class AnnotationLayerControl
                 // **同じフレームでは同じレイアウト実体を使う**: 文字の描画とキャレット・選択範囲の
                 // 位置計算でレイアウトを作り直すと、丸めやキャッシュの差で位置が食い違う。
                 // 生成器を 1 つ渡す。
-                var layouts = new StyledText.TextLayoutCache();
+                var layouts = new TextLayoutCache();
                 var editingId = _session.IsEditing ? _session.SelectedId : null;
                 foreach (var shape in plan.Shapes)
                 {
@@ -226,7 +223,7 @@ public sealed partial class AnnotationLayerControl
         base.OnMouseDown(e);
 
         var position = e.GetPosition(this);
-        _core.Logger.LogPointerPressed(ToSource(position), 1);
+        _core.Logger.LogPointerPressed(ToSource(position), 1, prefix: _core.LogPrefix);
         RaisePreviewGesture(AnnotationPreviewGesture.Press, position, 1, 0, e.ShiftKey, e.ControlKey);
 
         if (e.RightButton)
@@ -346,7 +343,7 @@ public sealed partial class AnnotationLayerControl
         if (!IsEditing && AnnotationHitTest.HitTest(_session.Document, source) is BubbleAnnotation)
         {
             CapturePointer();
-            BeginEdit();
+            TryBeginEdit();
             e.Handled = true;
         }
     }
@@ -390,7 +387,7 @@ public sealed partial class AnnotationLayerControl
 
             if (Selected is BubbleAnnotation)
             {
-                _session.SetTailTip(source, TailGrabMarginSource());
+                _session.TrySetTailTip(source, TailGrabMarginSource());
                 InvalidateVisual();
             }
 
@@ -414,7 +411,7 @@ public sealed partial class AnnotationLayerControl
         }
 
         // 注釈の上に無い間は、プレビューのホバー表示（座標・自動切り出しの強調）へ位置を渡す
-        if (!IsOverAnnotation(position))
+        if (!HitTest(new EsPoint(position.X, position.Y)))
         {
             RaisePreviewGesture(AnnotationPreviewGesture.Hover, position, 1, 0, e.ShiftKey, e.ControlKey);
         }
@@ -455,7 +452,7 @@ public sealed partial class AnnotationLayerControl
 
         // 押下中に固定した変換を解除する（次の押下で最新の表示矩形から取り直す）
         ReleaseTransform();
-        _core.Logger.LogPointerReleased(ToSource(e.GetPosition(this)), _session.SelectedId is not null);
+        _core.Logger.LogPointerReleased(ToSource(e.GetPosition(this)), _session.SelectedId is not null, prefix: _core.LogPrefix);
 
 
         if (_isDraggingTail)
@@ -529,21 +526,21 @@ public sealed partial class AnnotationLayerControl
         switch (command)
         {
             case AnnotationKeyCommand.Undo:
-                e.Handled = Undo();
+                e.Handled = TryUndo();
                 return;
             case AnnotationKeyCommand.Redo:
-                e.Handled = Redo();
+                e.Handled = TryRedo();
                 return;
             case AnnotationKeyCommand.Delete:
-                e.Handled = DeleteSelected();
+                e.Handled = TryDeleteSelected();
                 return;
             case AnnotationKeyCommand.BeginEdit:
-                BeginEdit();
+                TryBeginEdit();
                 e.Handled = true;
                 return;
             case AnnotationKeyCommand.Nudge:
                 _session.BeginChange();
-                e.Handled = _marquee.HandleKeyDown(e.Key.ToEsKey(), _lastPointerSource);
+                e.Handled = _marquee.TryHandleKeyDown(e.Key.ToEsKey(), _lastPointerSource);
                 _session.CommitChange();
                 InvalidateVisual();
                 return;
@@ -638,7 +635,7 @@ public sealed partial class AnnotationLayerControl
         }
 
         // 画像の外へは出さない（収める規則と再入の防止は提示層の AnnotationMarqueeSelection が単一所有する）
-        if (!_marqueeSelection.ApplyBounds(notice.Snapshot.SelectionSourceRect))
+        if (!_marqueeSelection.TryApplyBounds(notice.Snapshot.SelectionSourceRect))
         {
             return;
         }
@@ -675,7 +672,7 @@ public sealed partial class AnnotationLayerControl
         public override void RequestFocus() => owner.Focus();
 
         /// <inheritdoc/>
-        public override void RequestRedraw() => owner.InvalidateVisual();
+        public override void InvalidateRender() => owner.InvalidateVisual();
 
         /// <inheritdoc/>
         public override void SetCursorShape(MarqueeCursorKind kind)
@@ -705,8 +702,10 @@ public sealed partial class AnnotationLayerControl
         }
 
         /// <inheritdoc/>
-        public override bool? TryMoveCursor(EsPointInt screenPoint)
-            => owner._cursor.TrySetCursorScreenPoint(screenPoint);
+        public override MarqueeCursorMoveResult MoveCursor(EsPointInt screenPoint)
+            => owner._cursor.TrySetCursorScreenPoint(screenPoint)
+                ? MarqueeCursorMoveResult.Success
+                : MarqueeCursorMoveResult.Failure;
 
         /// <inheritdoc/>
         /// <remarks>
@@ -730,4 +729,3 @@ public sealed partial class AnnotationLayerControl
         }
     }
 }
-

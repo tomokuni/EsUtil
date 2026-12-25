@@ -1,4 +1,5 @@
 using Xunit;
+using EsUtil.Feature.ZenHan.Core.Internal;
 
 namespace EsUtil.Feature.ZenHan.Tests;
 
@@ -126,7 +127,7 @@ public class EntryRecordTests
 
         Assert.All(list, e => Assert.Equal("Ascii", e.Category));
         Assert.Contains(list, e => e.Source == "０" && e.Target == "0" && e.Name == "n0");
-        Assert.Equal(10, list.Count);
+        Assert.Equal(10, list.Length);
     }
 
     [Fact]

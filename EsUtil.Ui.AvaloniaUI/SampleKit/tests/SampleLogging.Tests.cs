@@ -78,4 +78,28 @@ public sealed class SampleLoggingTests
         Assert.Contains(lines, line => line.Contains("warning-marker", StringComparison.Ordinal));
         Assert.Contains(lines, line => line.Contains("error-marker", StringComparison.Ordinal));
     }
+
+    /// <summary>診断中だけ詳細レベルへ下げ、終わったら通常レベルへ戻せることを確認する。</summary>
+    [Fact]
+    internal void MinimumLevel_can_be_raised_and_lowered_during_runtime()
+    {
+        using var logging = new SampleLogging();
+
+        logging.MinimumLevel = LogLevel.Warning;
+        logging.Logger.LogDebug("warning-mode-hidden");
+        logging.MinimumLevel = LogLevel.Trace;
+        logging.Logger.LogTrace("diagnostic-visible");
+        logging.MinimumLevel = LogLevel.Warning;
+        logging.Logger.LogTrace("restored-hidden");
+        logging.Logger.LogWarning("restored-visible");
+
+        var lines = new List<string>();
+        _ = logging.Buffer.Drain(lines);
+
+        Assert.DoesNotContain(lines, line => line.Contains("warning-mode-hidden", StringComparison.Ordinal));
+        Assert.Contains(lines, line => line.Contains("diagnostic-visible", StringComparison.Ordinal));
+        Assert.DoesNotContain(lines, line => line.Contains("restored-hidden", StringComparison.Ordinal));
+        Assert.Contains(lines, line => line.Contains("restored-visible", StringComparison.Ordinal));
+        Assert.Equal(LogLevel.Warning, logging.MinimumLevel);
+    }
 }

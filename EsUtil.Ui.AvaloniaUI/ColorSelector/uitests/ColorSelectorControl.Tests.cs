@@ -13,8 +13,6 @@ using EsUtil.Ui.AvaloniaUI.ColorSelector.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
-using EsUtil.Feature.ColorSelector.Core.Tabs;
-using EsUtil.Feature.ColorSelector.Core.Layout;
 
 namespace EsUtil.Ui.AvaloniaUI.ColorSelector.Tests;
 
@@ -754,6 +752,35 @@ public class ColorSelectorControlTests
         Assert.False(swatch.IsVisible);
     }
 
+    /// <summary>有効な色をプログラムから確定すると適用通知を発火することを検証する。</summary>
+    [Fact]
+    internal void RequestApply_有効な色を確定すると適用通知が来る()
+    {
+        var control = CreateControl();
+        control.SelectedColor = "Red";
+        var applied = 0;
+        control.ColorApplied += (_, _) => applied++;
+
+        control.RequestApply();
+        control.RequestApply();
+
+        Assert.Equal(2, applied);
+    }
+
+    /// <summary>無効な色をプログラムから確定しても適用通知が来ないことを検証する。</summary>
+    [Fact]
+    internal void RequestApply_無効な色では適用通知が来ない()
+    {
+        var control = CreateControl();
+        var applied = 0;
+        control.ColorApplied += (_, _) => applied++;
+
+        control.SelectedColor = "NotAColor";
+        control.RequestApply();
+
+        Assert.Equal(0, applied);
+    }
+
     /// <summary>一覧で同じ色を選び直しても <see cref="ColorSelectorControl.ColorApplied"/> が発生することを検証する。</summary>
     /// <remarks>
     /// 文字単位で色が混ざった範囲を一律にそろえる用途では、値の変更（同じ値では通知されない）だけでは足りない。
@@ -1472,13 +1499,13 @@ public class ColorSelectorControlTests
         Assert.False(control.IsSettingsOpen);
     }
 
-    /// <summary>API の <see cref="ColorSelectorControl.AllowTabReorder"/> が false のとき並べ替えのつまみを出さず表示切替だけを使えることを検証する。</summary>
+    /// <summary>API の <see cref="ColorSelectorControl.CanReorderTabs"/> が false のとき並べ替えのつまみを出さず表示切替だけを使えることを検証する。</summary>
     [Fact]
-    internal void AllowTabReorder_falseならつまみを出さず表示切替だけを使える()
+    internal void CanReorderTabs_falseならつまみを出さず表示切替だけを使える()
     {
         var control = CreateControl();
         control.ShowThemeColorTab = false;
-        control.AllowTabReorder = false;
+        control.CanReorderTabs = false;
         control.CustomTabs = [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("赤", "#FFDC2626")])];
 
         var flyout = Assert.IsType<Flyout>(control.CreateListFlyout());
@@ -1880,7 +1907,7 @@ public class ColorSelectorControlTests
     {
         var control = CreateControl();
 
-        control.LogPrefix = "[Test]";
+        control.LogPrefix = "[ColorSelector]";
         control.LogPrefix = null;
 
         Assert.Null(control.LogPrefix);
@@ -1911,7 +1938,7 @@ public class ColorSelectorControlTests
         var logger = new RecordingLogger();
         var control = CreateControl();
         control.Logger = logger;
-        control.LogPrefix = "[TestColor]";
+        control.LogPrefix = "[ColorSelector]";
         try
         {
             logger.Messages.Clear();
@@ -1920,7 +1947,7 @@ public class ColorSelectorControlTests
             control.SelectedColor = "#FFDC2626";
 
             var message = Assert.Single(logger.Messages);
-            Assert.StartsWith("[TestColor] 設定: SelectedColor ", message, StringComparison.Ordinal);
+            Assert.StartsWith("[ColorSelector] 設定: SelectedColor ", message, StringComparison.Ordinal);
             Assert.EndsWith("→ #FFDC2626", message, StringComparison.Ordinal);
             Assert.Equal(LogLevel.Information, Assert.Single(logger.Levels));
         }
@@ -1935,8 +1962,6 @@ public class ColorSelectorControlTests
     internal void Log_一覧を開いた記録の書式とレベルが共通である()
     {
         var logger = new RecordingLogger();
-        var prefix = ColorSelectorLogMessage.Prefix;
-        ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
         try
         {
             logger.LogOpenList("#FFA9A9A9");
@@ -1946,7 +1971,6 @@ public class ColorSelectorControlTests
         }
         finally
         {
-            ColorSelectorLogMessage.Prefix = prefix;
         }
     }
 
@@ -2084,8 +2108,6 @@ public class ColorSelectorControlTests
     internal void Log_ピッカーを開いた記録の書式とレベルが共通である()
     {
         var logger = new RecordingLogger();
-        var prefix = ColorSelectorLogMessage.Prefix;
-        ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
         try
         {
             logger.LogOpenPicker("#FFA9A9A9");
@@ -2095,7 +2117,6 @@ public class ColorSelectorControlTests
         }
         finally
         {
-            ColorSelectorLogMessage.Prefix = prefix;
         }
     }
 
@@ -2104,8 +2125,6 @@ public class ColorSelectorControlTests
     internal void Log_設定の変更はnullを文字列として記録する()
     {
         var logger = new RecordingLogger();
-        var prefix = ColorSelectorLogMessage.Prefix;
-        ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
         try
         {
             logger.LogSettingChanged("SelectedColor", "#FFA9A9A9", "#FFDC2626");
@@ -2121,7 +2140,6 @@ public class ColorSelectorControlTests
         }
         finally
         {
-            ColorSelectorLogMessage.Prefix = prefix;
         }
     }
 
@@ -2130,8 +2148,6 @@ public class ColorSelectorControlTests
     internal void Log_フォーカス喪失の記録の書式とレベルが共通である()
     {
         var logger = new RecordingLogger();
-        var prefix = ColorSelectorLogMessage.Prefix;
-        ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
         try
         {
             logger.LogLostFocus("#FFA9A9A9", valid: false);
@@ -2141,7 +2157,6 @@ public class ColorSelectorControlTests
         }
         finally
         {
-            ColorSelectorLogMessage.Prefix = prefix;
         }
     }
 
@@ -2159,7 +2174,7 @@ public class ColorSelectorControlTests
         Assert.Equal(ColorTextFormat.NameWithAlpha, control.TextFormat);
         Assert.False(control.HasValidationError);
         Assert.Null(control.ValidationErrorMessage);
-        Assert.False(control.HighlightBorderOnError);
+        Assert.False(control.ShouldHighlightBorderOnError);
         Assert.Equal(double.NaN, control.TextFontSize);
     }
 
@@ -2385,10 +2400,10 @@ public class ColorSelectorControlTests
     // ====================================================================
 
     [Fact]
-    internal void HighlightBorderOnError_エラー時にvalidationErrorクラスが設定される()
+    internal void ShouldHighlightBorderOnError_エラー時にvalidationErrorクラスが設定される()
     {
         var control = CreateControl();
-        control.HighlightBorderOnError = true;
+        control.ShouldHighlightBorderOnError = true;
 
         control.SelectedColor = "NotAColor";
 
@@ -2396,10 +2411,10 @@ public class ColorSelectorControlTests
     }
 
     [Fact]
-    internal void HighlightBorderOnError_エラーでなければvalidationErrorクラスは設定されない()
+    internal void ShouldHighlightBorderOnError_エラーでなければvalidationErrorクラスは設定されない()
     {
         var control = CreateControl();
-        control.HighlightBorderOnError = true;
+        control.ShouldHighlightBorderOnError = true;
 
         control.SelectedColor = "Red";
 
@@ -2407,10 +2422,10 @@ public class ColorSelectorControlTests
     }
 
     [Fact]
-    internal void HighlightBorderOnError_falseではエラーでもvalidationErrorクラスは設定されない()
+    internal void ShouldHighlightBorderOnError_falseではエラーでもvalidationErrorクラスは設定されない()
     {
         var control = CreateControl();
-        control.HighlightBorderOnError = false;
+        control.ShouldHighlightBorderOnError = false;
 
         control.SelectedColor = "NotAColor";
 

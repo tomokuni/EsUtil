@@ -5,8 +5,6 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Xunit;
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Defaults;
-using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Ui.AvaloniaUI.StyledText.Tests;
@@ -42,7 +40,7 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(1, 0);
 
-        var updated = editor.ReplaceSelection("X");
+        var updated = editor.TryReplaceSelection("X");
 
         Assert.True(updated);
         Assert.Equal("あXいう", editor.RichTextValue.PlainText);
@@ -60,7 +58,7 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(0, 0);
 
-        Assert.False(editor.DeleteAtCaret(forward: false));
+        Assert.False(editor.TryDeleteAtCaret(TextDeleteDirection.Backward));
         Assert.Equal(0, changed);
     }
 
@@ -72,7 +70,7 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(3, 0);
 
-        editor.DeleteAtCaret(forward: false);
+        editor.TryDeleteAtCaret(TextDeleteDirection.Backward);
 
         Assert.Equal("ab", editor.RichTextValue.PlainText);
     }
@@ -86,13 +84,13 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(1, 1);
 
-        Assert.True(editor.ApplyStyle(bold));
+        Assert.True(editor.TryApplyStyle(bold));
         Assert.True(editor.RichTextValue.StyleAt(1).IsBold);
         Assert.False(editor.RichTextValue.StyleAt(0).IsBold);
 
         var italic = TextDefaults.DefaultStyle with { IsItalic = true };
         editor.Select(0, 0);
-        Assert.False(editor.ApplyStyle(italic));
+        Assert.False(editor.TryApplyStyle(italic));
         Assert.Equal(italic, editor.SelectedTextStyle);
     }
 
@@ -104,10 +102,10 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(3, 0);
 
-        editor.MoveCaretByCluster(-1, extend: false);
+        editor.MoveCaretByCluster(-1, TextSelectionMode.Move);
         Assert.Equal(1, editor.CaretIndex);
 
-        editor.MoveCaretByCluster(-1, extend: false);
+        editor.MoveCaretByCluster(-1, TextSelectionMode.Move);
         Assert.Equal(0, editor.CaretIndex);
     }
 
@@ -119,7 +117,7 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(1, 3);
 
-        editor.MoveCaretByCluster(-1, extend: false);
+        editor.MoveCaretByCluster(-1, TextSelectionMode.Move);
 
         Assert.Equal(1, editor.CaretIndex);
         Assert.False(editor.HasSelection);
@@ -146,7 +144,7 @@ public class StyledTextControlTests
         var editor = CreateEditor("あいうえお");
         var bold = TextDefaults.DefaultStyle with { IsBold = true };
 
-        Assert.True(editor.ApplyStyle(1, 2, bold));
+        Assert.True(editor.TryApplyStyle(1, 2, bold));
         Assert.False(editor.RichTextValue.StyleAt(0).IsBold);
         Assert.True(editor.RichTextValue.StyleAt(1).IsBold);
         Assert.True(editor.RichTextValue.StyleAt(2).IsBold);
@@ -346,14 +344,14 @@ public class StyledTextControlTests
     [Fact]
     internal void Editor_共有した実体の本文を使う()
     {
-        var shared = new EsUtil.Feature.StyledText.Core.Editing.TextEditor
+        var shared = new EsUtil.Feature.StyledText.TextEditor
         {
             Text = RichText.Create("共有", TextDefaults.DefaultStyle),
         };
         var editor = new StyledTextControl
         {
             Editor = shared,
-            MeasureText = FixedTextMetrics.Measure,
+            TextMeasurer = FixedTextMetrics.Measure,
         };
 
         editor.BeginEdit();
@@ -653,7 +651,7 @@ public class StyledTextControlTests
             RichTextValue = RichText.Create(text, TextDefaults.DefaultStyle),
             Width = 300,
             Height = 100,
-            MeasureText = FixedTextMetrics.Measure,
+            TextMeasurer = FixedTextMetrics.Measure,
         };
 }
 

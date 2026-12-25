@@ -15,7 +15,7 @@
 - [7. シーケンス図（描画）](#7-シーケンス図描画)
 - [8. 設計判断](#8-設計判断)
 - [9. テスト方針](#9-テスト方針)
-- [10. 未実装・今後の対応](#10-未実装今後の対応)
+- [10. 制限事項](#10-制限事項)
 - [11. ログ](#11-ログ)
 
 ## 1. システム概要
@@ -70,7 +70,7 @@ Avalonia 版と MewUI 版の間に依存はありません（互いを参照し�
 
 | 状況 | 挙動 |
 | --- | --- |
-| 描画中に拡大元が破棄された（`ObjectDisposedException`） | 何も描かずに戻る（描画実装 `LoupePainter` が吸収し、`[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした` を Debug で記録する。 [例外処理規約.md](../../../.github/例外処理規約.md) §4「破棄済みソースの吸収は描画実装の責務」） |
+| 描画中に拡大元が破棄された（`ObjectDisposedException`） | 何も描かずに戻る（描画実装 `LoupePainter` が吸収し、`[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした` を Warning で記録する。 [例外処理規約.md](../../../.github/例外処理規約.md) §4「破棄済みソースの吸収は描画実装の責務」） |
 
 共通方針（送出・捕捉・翻訳）は [例外処理規約.md](../../../.github/例外処理規約.md) §2・§3 に従います。
 
@@ -133,7 +133,7 @@ classDiagram
         <<EsUtil.Feature.Loupe.Core>>
         +int BorderThickness
         +bool ShowCrosshair / ShowBorder / ShowCoordLabel / ShowPasteboard
-        +ShouldShowCoordLabel(hasCenter) bool
+        +ShouldShowCoordLabel(centerPoint) bool
         +Color PasteboardColor
         +Color CrossColor
         +Color BorderColor
@@ -286,7 +286,7 @@ sequenceDiagram
 | コアロジック | `EsUtil.Feature.Loupe.Core.Tests` が担保する（本プロジェクトでは再検証しない） |
 | アプリ組み込み | 上位のアプリの実機検証（撮影した画素の実測）で確認する |
 
-## 10. 未実装・今後の対応
+## 10. 制限事項
 
 | 項目 | 内容 |
 | --- | --- |
@@ -296,13 +296,13 @@ sequenceDiagram
 
 ## 11. ログ
 
-設定変更と画像変更を Information、描画中の拡大元の破棄を Debug、描画の例外を Error で記録します（Avalonia 版と同一の書式）。
+設定変更と画像変更を Information、描画中の拡大元の破棄を Warning、描画の例外を Warning で記録します（Avalonia 版と同一の書式）。
 
 | レベル | 出力元 |
 | --- | --- |
 | Information | `CenterPoint` / `RequestedSize` / `ClientToPixelScaling` / `ZoomLevel` / 外観 / `Source` の変更（補正後の値を渡す。 変化判定（同一値・同一インスタンスなら出力しない）は値を所有する側のログ定義が単一所有し、UI 層は設定の前後を渡すだけ。 設定の変更は変化した項目だけを出力する） |
-| Debug | 描画中の拡大元の破棄（画像の層は描かずに継続する） |
-| Error | 描画処理の例外（アプリを落とさずログへ記録して描画を中止する） |
+| Warning | 描画中の拡大元の破棄（例外スタック付き。 画像の層は描かずに継続する） |
+| Warning | 描画処理の例外（例外スタック付き。 アプリを落とさずログへ記録して描画を中止する） |
 
 Avalonia 版の Trace ログ（再描画パイプライン）は持ちません（MewUI 版は中間ビットマップを作らず同期描画するため）。  
 出力先は `Logger` プロパティへ注入します（既定は `NullLogger`）。

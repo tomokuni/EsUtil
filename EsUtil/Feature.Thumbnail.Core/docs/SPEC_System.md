@@ -84,11 +84,15 @@ EsUtil/Feature.Thumbnail.Core/
 
 | コンポーネント | 所在 | 内容 |
 | --- | --- | --- |
-| 配置の計算 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailLayout.cs` | 折り返し・行の高さ・下端揃え・縦横比の高さ（公開） |
+| 配置の計算（内部） | `EsUtil/Feature.Thumbnail.Core/src/Core/Internal/ThumbnailLayout.cs` | 折り返し・行の高さ・下端揃え・縦横比の高さ |
 | 配置の結果 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailLayoutResult.cs` | 矩形の一覧・内容の寸法・当たり判定・可視範囲（公開） |
 | 設定 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailOptions.cs` | 既定値と補正（公開） |
-| 選択 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailSelection.cs` | 単一選択の状態と通知（公開） |
+| 選択（内部） | `EsUtil/Feature.Thumbnail.Core/src/Core/Internal/ThumbnailSelection.cs` | 単一選択の状態と通知 |
 | 範囲 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailRange.cs` | 連続した範囲（公開） |
+| 生成の優先度 | `EsUtil/Feature.Thumbnail.Core/src/ThumbnailPriority.cs` | 見えている項目を先に実行する優先度（公開） |
+| 生成スケジュールの契約 | `EsUtil/Feature.Thumbnail.Core/src/IThumbnailGenerationScheduler.cs` | 優先度付き実行・中断・優先度変更の公開契約 |
+| 生成のスケジューラ | `EsUtil/Feature.Thumbnail.Core/src/Core/Internal/ThumbnailScheduler.cs` | 優先度付きの実行（表示中は並列・非表示は 1 件ずつ・中断）（内部） |
+| 代替画像 | `EsUtil/Feature.Thumbnail.Core/src/Core/Internal/ThumbnailPlaceholder.cs` | 生成中の透明な正方形（寸法ごとに共有）（内部） |
 
 ### 4.1 可視性
 

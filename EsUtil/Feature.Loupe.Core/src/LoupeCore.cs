@@ -92,7 +92,7 @@ public sealed partial class LoupeCore
         {
             field = value ?? NullLogger.Instance;
             LogCreatedOnce();
-            Logger.LogLoggerAttached();
+            Logger.LogLoggerAttached(prefix: LogPrefix);
         }
     }
 
@@ -108,7 +108,6 @@ public sealed partial class LoupeCore
         set
         {
             field = value;
-            LoupeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? LoupeLogMessage.DefaultPrefix : value;
         }
     }
 
@@ -132,7 +131,7 @@ public sealed partial class LoupeCore
 
             if (ChangeTracking.SetIfChanged(ref _options, value, out var previous))
             {
-                Logger.LogOptionsChanged(previous, value);
+                Logger.LogOptionsChanged(previous, value, prefix: LogPrefix);
             }
         }
     }
@@ -151,7 +150,7 @@ public sealed partial class LoupeCore
         {
             if (ChangeTracking.SetIfChanged(ref _dipToDeviceScaling, CoerceClientToPixelScaling(value), out var previous))
             {
-                Logger.LogSettingChanged(nameof(ClientToPixelScaling), previous, _dipToDeviceScaling);
+                Logger.LogSettingChanged(nameof(ClientToPixelScaling), previous, _dipToDeviceScaling, prefix: LogPrefix);
             }
         }
     }
@@ -171,7 +170,7 @@ public sealed partial class LoupeCore
         {
             if (ChangeTracking.SetIfChanged(ref _centerPoint, value, out var previous))
             {
-                Logger.LogCenterPointChanged(previous, value);
+                Logger.LogCenterPointChanged(previous, value, prefix: LogPrefix);
             }
         }
     }
@@ -189,7 +188,7 @@ public sealed partial class LoupeCore
         {
             if (ChangeTracking.SetIfChanged(ref _positionOffset, value, out var previous))
             {
-                Logger.LogSettingChanged(nameof(PositionOffset), previous, _positionOffset);
+                Logger.LogSettingChanged(nameof(PositionOffset), previous, _positionOffset, prefix: LogPrefix);
             }
         }
     }
@@ -207,12 +206,12 @@ public sealed partial class LoupeCore
         {
             var previous = _coordPort;
             _coordPort = port;
-            Logger.LogCoordTransformChanged(previous, port);
+            Logger.LogCoordTransformChanged(previous, port, prefix: LogPrefix);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: LogPrefix);
             throw;
         }
     }
@@ -235,7 +234,7 @@ public sealed partial class LoupeCore
         }
 
         _createdLogged = true;
-        Logger.LogFacadeCreated(_options.RequestedSize, _options.ZoomLevel);
+        Logger.LogFacadeCreated(_options.RequestedSize, _options.ZoomLevel, prefix: LogPrefix);
     }
 
 

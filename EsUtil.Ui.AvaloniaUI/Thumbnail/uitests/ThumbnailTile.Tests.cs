@@ -1,6 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Imaging;
+using EsUtil.Ui.AvaloniaUI.Interop.Imaging;
 using Xunit;
 
 namespace EsUtil.Ui.AvaloniaUI.Thumbnail.Tests;
@@ -12,6 +14,27 @@ namespace EsUtil.Ui.AvaloniaUI.Thumbnail.Tests;
 [Collection(AvaloniaHeadlessGroup.Name)]
 public class ThumbnailTileTests
 {
+    /// <summary>表示幅に合わせて画像の表示用射影を縮小することを検証する。</summary>
+    [Fact]
+    internal void ImageWidth_表示用射影を表示幅へ縮小する()
+    {
+        using var bmp = EsBitmap.Create(200, 100, System.Drawing.Color.Red);
+        bmp.SetReadOnly();
+        using var read = EsReadOnlyBitmap.FromBitmap(bmp);
+        bmp.Dispose();
+        var tile = new ThumbnailTile(read, "large.png", null, null)
+        {
+            ImageWidth = 50,
+        };
+
+        var image = Assert.Single(tile.GetVisualDescendants().OfType<Image>());
+        var adapter = Assert.IsType<EsBitmapAdapter>(image.Source);
+        Assert.Equal(50, adapter.DisplayMaxSize);
+        Assert.Equal(new Avalonia.Size(50, 25), adapter.Size);
+        Assert.Equal(200, adapter.GetEsBitmap().Width);
+        Assert.Equal(100, adapter.GetEsBitmap().Height);
+    }
+
     /// <summary>描画計画を適用すると名前行の文言が計画の値になることを検証する。</summary>
     /// <remarks>2 行に収まらない名前は提示層が省略済みの文言を返すため、要素はその文言をそのまま表示する。</remarks>
     [Fact]

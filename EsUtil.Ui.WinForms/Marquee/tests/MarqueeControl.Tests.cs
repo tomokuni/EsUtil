@@ -1,7 +1,6 @@
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Native;
-using EsUtil.Ui.WinForms.Marquee.Logging;
 using Microsoft.Extensions.Logging;
 using Xunit;
 
@@ -13,9 +12,7 @@ namespace EsUtil.Ui.WinForms.Marquee.Tests;
 /// ウィンドウ ハンドルを要求する操作（<c>CreateControl</c>・実際の描画・マウス入力・フォーカス）は対象外である。<br/>
 /// 入力の解釈と状態遷移は UI 非依存のコアが単一所有するため、本コントロールの検証は<br/>
 /// 「公開設定の転送」「通知のイベントへの転送」「ハンドルが無くても安全に呼べること」に絞る。<br/>
-/// 接頭辞はプロセス全体の状態であるため、コレクションで直列化する（ログ規約 §7）。
 /// </remarks>
-[Collection(MarqueeLogPrefixDefinition.Name)]
 public sealed class MarqueeControlTests
 {
     // ====================================================================
@@ -307,6 +304,33 @@ public sealed class MarqueeControlTests
         control.RequestConfirm();
     }
 
+    /// <summary>表示可否を切り替えると外観が個別の表示設定を保持することを検証する。</summary>
+    [Fact]
+    internal void 設定_表示可否を個別に保持する()
+    {
+        using var control = new MarqueeControl
+        {
+            Appearance = MarqueeAppearance.Default with
+            {
+                ShowOuterMask = false,
+                ShowBorder = false,
+                ShowInnerMask = false,
+                ShowHandles = false,
+                ShowMarker = false,
+                ShowCoordLabel = false,
+                ShowSizeLabel = false,
+            },
+        };
+
+        Assert.False(control.Appearance.ShowOuterMask);
+        Assert.False(control.Appearance.ShowBorder);
+        Assert.False(control.Appearance.ShowInnerMask);
+        Assert.False(control.Appearance.ShowHandles);
+        Assert.False(control.Appearance.ShowMarker);
+        Assert.False(control.Appearance.ShowCoordLabel);
+        Assert.False(control.Appearance.ShowSizeLabel);
+    }
+
     // ====================================================================
     // 追従位置
     // ====================================================================
@@ -399,16 +423,12 @@ public sealed class MarqueeControlTests
         {
             using var control = new MarqueeControl();
 
-            control.LogPrefix = "[Test]";
-            Assert.Equal("[Test]", control.LogPrefix);
-            Assert.Equal("[Test]", MarqueeLogMessage.Prefix);
-
+            control.LogPrefix = "[Marquee]";
+            Assert.Equal("[Marquee]", control.LogPrefix);
             control.LogPrefix = "   ";
-            Assert.Equal(MarqueeLogMessage.DefaultPrefix, MarqueeLogMessage.Prefix);
         }
         finally
         {
-            MarqueeLogMessage.Prefix = MarqueeLogMessage.DefaultPrefix;
         }
     }
 

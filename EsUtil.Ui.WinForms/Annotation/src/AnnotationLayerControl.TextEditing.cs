@@ -55,7 +55,7 @@ public sealed partial class AnnotationLayerControl
     /// <b>フォーカスは本文コントロールが受け取ります</b>: レイヤーはフォーカスを取りません（入力と IME の
     /// 宛先を 1 つにするため）。 編集セッションを開始するだけです。
     /// </remarks>
-    public bool BeginEdit() => _session.BeginEdit();
+    public bool TryBeginEdit() => _session.TryBeginEdit();
 
     /// <summary>本文の編集を終える（内容は既に文書へ入っている）。</summary>
     public void EndEdit() => _session.EndEdit();
@@ -63,16 +63,16 @@ public sealed partial class AnnotationLayerControl
     /// <summary>選択範囲の文字がすべて条件を満たすかどうかを取得する（書式ボタンの押下状態に使う）。</summary>
     /// <param name="match">書式が条件を満たすかどうかを返す関数。</param>
     /// <returns>すべて満たす場合は <see langword="true"/>。 吹き出しを選んでいない場合は <see langword="false"/>。</returns>
-    public bool SelectedTextMatches(Func<TextStyle, bool> match) => _session.SelectedTextMatches(match);
+    public bool MatchesSelectedText(Func<TextStyle, bool> match) => _session.MatchesSelectedText(match);
 
     /// <summary>選択範囲（選択が無ければ全体）の書式を変換する。</summary>
     /// <param name="transform">現在の書式から新しい書式を作る関数。</param>
     internal void TransformSelectionStyle(Func<TextStyle, TextStyle> transform)
-        => _session.TransformStyle(transform);
+        => _session.TryTransformStyle(transform);
 
     /// <summary>本文全体の書式を差し替える。</summary>
     /// <param name="style">新しい書式。</param>
-    internal void ApplyFullStyle(TextStyle style) => ApplyStyle(style);
+    internal void ApplyFullStyle(TextStyle style) => TryApplyStyle(style);
 
     /// <summary>本文の選択範囲が変わったことを購読者へ通知する（本文コントロールの入力から呼ぶ）。</summary>
     /// <remarks>

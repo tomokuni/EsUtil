@@ -117,7 +117,7 @@ public partial class MarqueeControl
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 描画の例外は記録して、そのフレームの図形は打ち切る（アプリを落とさない）
-            Logger.LogUpdateError(ex);
+            Logger.LogUpdateError(ex, prefix: _logPrefix);
         }
     }
 

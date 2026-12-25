@@ -1,23 +1,10 @@
 namespace EsUtil.Feature.ColumnPacking.Core.Internal;
 
-/// <summary><b>ヘルパーメソッドを提供するユーティリティクラス</b></summary>
-/// <remarks>
-/// 【概要】<br/>
-/// レイアウトエンジンで使用する検証や計算補助メソッドを集めた静的クラスです。<br/>
-/// </remarks>
+/// <summary>配置計算で共通に使う検証と計測の補助を提供します。</summary>
 internal static class Helper
 {
 
     /// <summary><b>値が非負数の有限値かを判定します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 値が負数かチェック<br/>
-    /// 2. NaN または無限大かチェック<br/>
-    /// 3. 全ての条件を満たせば true<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// 非負数とは 0 以上を意味します。<br/>
-    /// </remarks>
     /// <param name="value">判定対象の値</param>
     /// <returns>値が非負数の有限値の場合に true を返します。</returns>
     internal static bool IsNonNegativeFinite(double value)
@@ -27,15 +14,6 @@ internal static class Helper
     }
 
     /// <summary><b>値が正の有限値かを判定します</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 値が正でないかチェック<br/>
-    /// 2. NaN または無限大かチェック<br/>
-    /// 3. 全ての条件を満たせば true<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// 正の値とは 0 より大きいことを意味します。<br/>
-    /// </remarks>
     /// <param name="value">判定対象の値</param>
     /// <returns>値が正の有限値の場合に true を返します。</returns>
     internal static bool IsPositiveFinite(double value)
@@ -45,20 +23,6 @@ internal static class Helper
     }
 
     /// <summary><b>入力パラメータ（コンストラクタ用）の妥当性を検証します</b></summary>
-    /// <remarks>
-    /// 【検証順序】<br/>
-    /// 1. items が null でないか<br/>
-    /// 2. columnLimit が正の値か<br/>
-    /// 3. space.Row が非負か<br/>
-    /// 4. space.Column が非負か<br/>
-    /// 5. 各アイテムの幅・高さが正の値か<br/>
-    /// <br/>
-    /// 【検証内容】<br/>
-    /// NaN（非数）および無限大チェックを含む厳密な検証を実施<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// 検証失敗時は ArgumentException をスローします。<br/>
-    /// </remarks>
     /// <param name="items">アイテムリスト（null 不可）</param>
     /// <param name="space">スペース設定（非負値）</param>
     /// <param name="columnLimit">列数上限（正の値）</param>
@@ -97,13 +61,6 @@ internal static class Helper
     }
 
     /// <summary><b>入力パラメータ（Solve メソッド用）の妥当性を検証します</b></summary>
-    /// <remarks>
-    /// 【検証内容】<br/>
-    /// NaN（非数）および無限大チェックを含む厳密な検証を実施<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// 検証失敗時は ArgumentException をスローします。<br/>
-    /// </remarks>
     /// <param name="widthLimit">使用可能な幅の上限（必須、正の値）</param>
     /// <exception cref="ArgumentException">検証失敗時に発生</exception>
     internal static void ValidateParameter(double widthLimit)
@@ -114,18 +71,6 @@ internal static class Helper
     }
 
     /// <summary><b>レイアウト計算結果の正当性を検証します</b></summary>
-    /// <remarks>
-    /// 【検証項目】<br/>
-    /// 1. UsedWidth ≤ widthLimit<br/>
-    /// 2. MinHeight ≤ 単列レイアウト高さ<br/>
-    /// <br/>
-    /// 【検証の意図】<br/>
-    /// • 検証 1：使用幅が制限を超えていない（物理的制約）<br/>
-    /// • 検証 2：複数列レイアウトが単列より劣化していない（品質保証）<br/>
-    /// <br/>
-    /// 【注意点】<br/>
-    /// 検証失敗時は InvalidOperationException をスローします。<br/>
-    /// </remarks>
     /// <param name="lastSolveResult">最後のSolve結果</param>
     /// <param name="widthLimit">幅の制限値</param>
     /// <param name="metricsCache">列メトリクスキャッシュ</param>

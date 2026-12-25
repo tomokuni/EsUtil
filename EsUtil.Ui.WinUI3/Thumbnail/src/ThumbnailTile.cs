@@ -43,7 +43,7 @@ internal sealed partial class ThumbnailTile : Grid
         => new() { Text = text, MaxWidth = ToolTipMaxWidth, TextWrapping = TextWrapping.Wrap };
 
     /// <summary>利用者が渡したツールヒントの本文（null または空は名前だけを出す）。</summary>
-    private readonly string? _toolTip;
+    private string? _toolTip;
 
     /// <summary>表示する画像。</summary>
     private EsReadOnlyBitmap? _source;
@@ -97,10 +97,19 @@ internal sealed partial class ThumbnailTile : Grid
         InvalidateMeasure();
     }
 
+    /// <summary>プールされた要素へ項目の内容を差し替える。</summary>
+    public void SetContent(EsReadOnlyBitmap? image, string caption, string? toolTip, object? tag)
+    {
+        Tag = tag;
+        _toolTip = toolTip;
+        SetImage(image);
+        SetCaption(caption);
+    }
+
     /// <summary>ツールヒントの内容を名前と本文から組み立て直す。</summary>
     /// <remarks>名を差し替えたときに古い名前が残らないよう、名を書き換える経路から呼ぶ。</remarks>
     private void UpdateToolTip()
-        => ToolTipService.SetToolTip(this, CreateToolTip(ThumbnailToolTipText.Resolve(Caption, _toolTip)));
+        => ToolTipService.SetToolTip(this, CreateToolTip(ThumbnailPresenter.ResolveToolTipText(Caption, _toolTip)));
 
     /// <summary>描画計画を適用する。</summary>
     /// <param name="plan">1 件分の描画計画。</param>

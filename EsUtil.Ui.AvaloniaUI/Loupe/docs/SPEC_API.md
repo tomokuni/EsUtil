@@ -25,10 +25,11 @@
     - [5.1.9 LogPrefix](#519-logprefix)
     - [5.1.10 CenterPointProvider（描画の直前の拡大中心の取り直し）](#5110-centerpointprovider描画の直前の拡大中心の取り直し)
   - [5.2 メソッド](#52-メソッド)
-    - [5.2.1 InvalidateRender](#521-invalidaterender)
-    - [5.2.2 SetCoordTransform](#522-setcoordtransform)
-    - [5.2.3 RefreshPosition](#523-refreshposition)
-    - [5.2.4 DrawPlan（既定の描画の提供）](#524-drawplan既定の描画の提供)
+    - [5.2.1 ResolveLayout](#521-resolvelayout)
+    - [5.2.2 InvalidateRender](#522-invalidaterender)
+    - [5.2.3 SetCoordTransform](#523-setcoordtransform)
+    - [5.2.4 RefreshPosition](#524-refreshposition)
+    - [5.2.5 DrawPlan（既定の描画の提供）](#525-drawplan既定の描画の提供)
   - [5.3 表示位置・サイズの自己計算（座標変換ポート方式）](#53-表示位置サイズの自己計算座標変換ポート方式)
     - [5.3.1 PositionOffset](#531-positionoffset)
   - [5.4 イベント](#54-イベント)
@@ -197,7 +198,7 @@ loupe.DisplaySource = displayBitmap;               // 表示用の射影（ホ�
 
 **拡大元の型はコアの具象型です**（MewUI 版 / WinUI3 版 / WinForms 版と同じ契約）。 表示境界の画像（`Bitmap` / `EsBitmapAvaloniaAdapter` 等）は**そのままでは設定できません**。 ホストがコアの画像へ変換してから設定します（`ToEsBitmap()` で複製し、`SetReadOnly()` の後に `EsReadOnlyBitmap.FromBitmap()` で読み取り専用の面へ渡します）。
 
-**所有権はホストにあります**: 本コントロールは設定された画像を破棄しません。 破棄済みの画像を設定した場合と描画中に破棄された場合は、そのフレームの画像の層は描かず（下地のみ）、破棄されたことを `LoupeControl.Logger` へ Debug で記録します（例外は伝播せず、アプリを落としません）。
+**所有権はホストにあります**: 本コントロールは設定された画像を破棄しません。 破棄済みの画像を設定した場合と描画中に破棄された場合は、そのフレームの画像の層は描かず（下地のみ）、破棄されたことを `LoupeControl.Logger` へ Warning で記録します（例外は伝播せず、アプリを落としません）。
 
 #### 5.1.2 DisplaySource
 
@@ -336,7 +337,7 @@ Avalonia標準の `Visual.IsVisible` を使用します。 初期値は `false`�
 | --- | --- |
 | 型 | `string?` |
 | 既定値 | `null`（定義クラスの既定は `[Loupe]`） |
-| 用途 | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値へ戻す）。 本 UI 層・コア・提示層のログに適用する。 **プロセス（アセンブリ）内の全インスタンスで共有する**（同じ実行で 2 つ目のルーペへ別の接頭辞を設定すると、1 つ目のルーペのログもその接頭辞になる） |
+| 用途 | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値へ戻す）。 本 UI 層・コア・提示層のログに適用する。 **接頭辞はコントロールのインスタンスごとに保持し、別のインスタンスへ影響しない** |
 
 #### 5.1.10 CenterPointProvider（描画の直前の拡大中心の取り直し）
 
@@ -358,7 +359,15 @@ loupe.CenterPointProvider = () => marquee.TryGetCurrentLoupePosition(out var pos
 
 ### 5.2 メソッド
 
-#### 5.2.1 InvalidateRender
+#### 5.2.1 ResolveLayout
+
+```csharp
+LoupeLayout ResolveLayout(EsSize parentSize)
+```
+
+親領域のサイズ（DIP）から表示レイアウト（表示サイズと表示位置）を解決します。 拡大中心が未設定、または親領域が表示サイズを収められない場合は位置が `null` になります。 計算はコアのファサード（`LoupeCore.ResolveLayout`）へ委譲します。
+
+#### 5.2.2 InvalidateRender
 
 ```csharp
 void InvalidateRender()
@@ -377,7 +386,7 @@ void InvalidateRender()
 loupe.InvalidateRender();
 ```
 
-#### 5.2.2 SetCoordTransform
+#### 5.2.3 SetCoordTransform
 
 ```csharp
 void SetCoordTransform(ICoordTransform? port)
@@ -387,7 +396,7 @@ void SetCoordTransform(ICoordTransform? port)
 
 変換関数は呼び出し毎に評価されるため、ウィンドウサイズ変更・ズーム・スクロール等のレイアウト変化に追従できます。 表示位置・サイズは本ポートから自己計算されます（イベント時の DIP キャッシュは使わない）。
 
-#### 5.2.3 RefreshPosition
+#### 5.2.4 RefreshPosition
 
 ```csharp
 void RefreshPosition()
@@ -397,7 +406,7 @@ void RefreshPosition()
 
 座標変換ポートは呼び出し毎に最新の表示状態を評価するため、パン・ズーム等のレイアウト非変更なビューポート変化時にホスト（上位 AP）が呼び出すことで、再計算だけで追従できます。
 
-#### 5.2.4 DrawPlan（既定の描画の提供）
+#### 5.2.5 DrawPlan（既定の描画の提供）
 
 ```csharp
 static void DrawPlan(DrawingContext context, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, IImage? display = null)
@@ -498,7 +507,7 @@ StyledProperty は同ファイルに定義されます（Avalonia のバイン�
 
 描画エラー（ホストが付加情報を描くハンドラーの例外等）は `Logger` へ記録され、アプリは落ちません（そのフレームは下地までで終わり、例外は呼び出し元へ伝播しません）。
 
-`Logger` へ設定したロガーは**コアへも伝搬**します。 設定（`Options`）・環境値（`ClientToPixelScaling`）・拡大中心（`CenterPoint`）の変更ログはコアが出力し、本コントロールは `Source` の変更（Information）・描画の例外（Error）・描画中に拡大元が破棄されたこと（Debug）を出力します。
+`Logger` へ設定したロガーは**コアへも伝搬**します。 設定（`Options`）・環境値（`ClientToPixelScaling`）・拡大中心（`CenterPoint`）の変更ログはコアが出力し、本コントロールは `Source` の変更（Information）・描画の例外（Warning）・描画中に拡大元が破棄されたこと（Warning）を出力します。
 
 ## 7. ライフサイクルと所有権
 
@@ -555,7 +564,7 @@ private void InitializeLoupe(Panel panel, EsReadOnlyBitmap source, IImage? displ
     _loupe.IsVisible = true;
 }
 
-private void UpdateLoupe(Point imagePixelPoint, Point displayPoint)
+private void UpdateLoupe(EsPoint imagePixelPoint, EsPoint displayPoint)
 {
     _loupe.CenterPoint = imagePixelPoint;
     Canvas.SetLeft(_loupe, displayPoint.X);

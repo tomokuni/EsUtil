@@ -24,6 +24,7 @@
 - [18. `TextFormatBarHosting` / `FloatingPanelPlacement` / `FloatingPanelAppearance`](#18-textformatbarhosting--floatingpanelplacement--floatingpanelappearance)
 - [19. `TextEditorAppearance` / `TextDrawingAppearance`（静的クラス）](#19-texteditorappearance--textdrawingappearance静的クラス)
 - [20. `TextLogMessage`（静的クラス）](#20-textlogmessage静的クラス)
+- [21. `TextFormatBarPresenter` / `TextFormatBarState`（クラス・レコード）](#21-textformatbarpresenter--textformatbarstateクラスレコード)
 
 ## 1. 公開 API の可視性
 
@@ -36,6 +37,7 @@
 | 計算（`TextLayout` / `TextLineIndex` / `TextLineLayout` / `TextCursor` / `TextStyleEdit` / `TextCompositionPreview` / `TextCaretBlink`） | `public` | 任意 |
 | 編集の状態（`TextEditState` / `TextEditor` / `TextEditChange`）とキーの割り当て（`TextEditKeyMap` / `TextEditKey` / `TextEditModifiers` / `TextEditCommand` / `TextEditRequest`） | `public` | UI 層 |
 | 既定値と安全域（`TextDefaults` / `TextLimits`） | `public` | 任意 |
+| 書式バーの表示と適用（`TextFormatBarPresenter` / `TextFormatBarState`） | `public` | UI 層 |
 | ログ定義（`TextLogMessage`） | `public` | UI 層 |
 | 折り返しの実装（`TextWrap`） | `internal` | 同一アセンブリとテスト |
 
@@ -55,7 +57,7 @@
 | `ApplyStyle(start, length, style)` | **指定範囲の書式を差し替える**（run を境界で分割し、同じ書式は連結する。 長さ 0 以下は全体） |
 | `TransformStyle(start, length, transform)` | **指定範囲の書式を 1 属性だけ変換する**（変えない属性を保つ。 「太字にする」「色だけ変える」はこちら） |
 | `StyleAt(index)` | 指定位置の文字の書式（範囲外は末尾へフォールバック） |
-| `AllMatch(start, length, match)` | 指定範囲の書式がすべて条件を満たすかどうか（書式ボタンの押下状態に使う） |
+| `MatchesAll(start, length, match)` | 指定範囲の書式がすべて条件を満たすかどうか（書式ボタンの押下状態に使う） |
 | `WithPlainText(text)` | 書式を**文字位置で引き継いで**文字列だけを差し替える |
 | `Insert(index, text)` | 指定位置へ文字列を挿入する（**直前の文字**の書式を引き継ぐ） |
 | `Remove(start, length)` | 指定範囲の文字を除く（残りの書式は保つ） |
@@ -107,8 +109,8 @@
 | --- | --- |
 | `Create(lines, plainText)` | 行と本文から対応を作る（行が無い場合は `null`） |
 | `Lines` / `TextLength` | 行の並び（上から下）・本文の文字数 |
-| `LineTextLength(line)` | 行に含まれる文字数（改行は含めない） |
-| `LineStart(lineIndex)` / `LineIndexOf(index)` | 行の開始位置 / 文字位置が入る行 |
+| `GetLineTextLength(line)` | 行に含まれる文字数（改行は含めない） |
+| `GetLineStart(lineIndex)` / `GetLineIndex(index)` | 行の開始位置 / 文字位置が入る行 |
 | `MeasurePrefix(line, count, measureText)` | 行の先頭から指定した文字数までの幅（区間の原点からの距離の積み上げ） |
 | `IndexAt(point, measureText)` | 位置に最も近い文字位置 |
 | `ResolveCaret(index, measureText)` / `ResolveSelectionRects(start, end, measureText)` | キャレットの矩形 / 選択範囲の矩形（行ごとに分割する） |
@@ -123,7 +125,7 @@
 | メンバー | 説明 |
 | --- | --- |
 | `MeasurePrefix`（デリゲート） | 区間と文字数から幅を返す関数（元画像ピクセル） |
-| `Length(line)` | 行に含まれる文字数（区間の数ではない） |
+| `GetLength(line)` | 行に含まれる文字数（区間の数ではない） |
 | `Locate(line, offsetInLine)` | 行の先頭からの文字位置が入る区間と、その区間の先頭からの文字数 |
 | `ResolveX(line, offsetInLine, measurePrefix)` | 行の先頭からの文字位置の X 座標 |
 | `ResolveOffset(line, x, measurePrefix)` | X 座標に最も近い文字位置 |
@@ -184,9 +186,9 @@
 | `TypingStyle` | 以降の入力へ効かせる書式（未設定は `null`） |
 | `MoveTo(index, textLength, extend)` / `MoveToCluster(text, index, extend)` | キャレットを移す（`extend` なら選択を広げる）。 `MoveToCluster` は書記素クラスタの境界へ揃える |
 | `ResolveClusterTarget(direction, extend)` | 前後の 1 クラスタへ動くときの移動先（**選択があるときは選択の端へ畳む**） |
-| `MoveByLine(lines, textLength, delta, extend)` | 上下の行の同じ桁へ移す |
+| `TryMoveByLine(lines, textLength, delta, extend)` | 上下の行の同じ桁へ移す |
 | `MoveToLineEdge(lines, textLength, first, extend)` | 行の先頭・末尾へ移す（行が無ければ本文の先頭・末尾） |
-| `SetCaretFromPoint(lines, point, textLength, extend, measureText)` | 位置に最も近い文字位置へ移す |
+| `SetCaretFromPoint(lines, point, textLength, selectionMode, measureText)` | 位置に最も近い文字位置へ移す |
 | `SnapCaretToCluster(text, extend)` | キャレットを書記素クラスタの境界へ揃える |
 | `Select(start, length, textLength)` / `Select(text, start, length)` / `SelectAll(text)` | 選択範囲の指定（本文を渡す版は端を書記素クラスタの境界へ揃える） / 本文全体の選択 |
 | `Clamp(textLength)` | 選択範囲を本文の範囲へ収める |
@@ -194,7 +196,7 @@
 | `ReplaceSelection(text, inserted)` / `ReplaceRange(text, start, end, inserted)` | 選択範囲（指定範囲）を文字列で置き換えた本文を返す |
 | `Delete(text, forward)` | 選択範囲、またはキャレットの前後の **1 書記素クラスタ**を削除した本文を返す |
 | `ApplyStyle(text, style)` / `TransformStyle(text, transform)` | 選択範囲の書式を差し替える / 1 属性だけ変換する（選択が無ければ以降の入力へ回す） |
-| `AllMatch(text, match)` / `ResolveDisplayStyle(text)` | 書式ボタンの押下状態 / 書式バーへ表示する書式 |
+| `MatchesAll(text, match)` / `ResolveDisplayStyle(text)` | 書式ボタンの押下状態 / 書式バーへ表示する書式 |
 | `GetSelectedText(text)` | 選択中の文字列（選択が無ければ空） |
 
 - **本文は不変**です。 編集は新しい `RichText` を返し、変化が無い場合は**同じ実体**を返します。
@@ -212,8 +214,8 @@
 | `BeginEdit()` / `EndEdit()` | 編集の開始（キャレットは本文の末尾）と終了 |
 | `Select` / `SelectRange` / `SelectAll` / `MoveCaret` / `MoveCaretByCluster` / `MoveCaretByLine` / `MoveCaretToLineEdge` / `SetCaretFromPoint` / `ClampCaret` | キャレットと選択（端は書記素クラスタの境界へ揃える） |
 | `ReplaceSelection` / `ReplaceRange` / `DeleteAtCaret` | 文字列の挿入・置き換え・削除 |
-| `ApplyStyle` / `TransformStyle` / `GetSelectedText` / `SelectedTextMatches` / `SelectedTextStyle` | 書式の適用・選択文字の取得・書式ボタンの状態 |
-| `TryExecute(request, resolveLines)` | キーの割り当てが返した操作のうち本文の操作を実行する（クリップボードと編集の終了は UI が行う） |
+| `ApplyStyle` / `TransformStyle` / `GetSelectedText` / `MatchesSelectedText` / `SelectedTextStyle` | 書式の適用・選択文字の取得・書式ボタンの状態 |
+| `Execute(request, resolveLines)` | キーの割り当てが返した操作のうち本文の操作を実行する（クリップボードと編集の終了は UI が行う） |
 | `TryCopyAsync(writeText)` / `TryCutAsync(writeText)` | クリップボードへ選択文字を書き、成功判定を返す。切り取りは待機中に本文・選択・編集状態が変わったら削除しない |
 | `ResolveLines` / `ResolveLineIndex` / `ResolveCaretRect` | 折り返しと行の配置・行と文字位置の対応・キャレットの矩形（元画像ピクセル） |
 | `Logger` / `LogPrefix` | ログの出力先と接頭辞（定義は `TextLogMessage` が単一所有する） |
@@ -230,10 +232,13 @@
 | メンバー | 説明 |
 | --- | --- |
 | `TextEditKeyMap.Resolve(key, modifiers)` | 押されたキーと修飾キーから `TextEditRequest` を解決する（割り当てが無ければ `None`） |
-| `TextEditRequest.Command` / `Extend` / `IsHandled` | 実行する操作 / 選択を広げるか / 操作があるか |
+| `TextEditRequest.Command` / `SelectionMode` / `IsHandled` | 実行する操作 / キャレット移動後の選択範囲の扱い / 操作があるか |
 | `TextEditKey` | 本層が扱うキー（`A` / `B` / `C` / `I` / `U` / `V` / `X` / `Digit5` / `Escape` / `Enter` / `Back` / `Delete` / `Left` / `Right` / `Up` / `Down` / `Home` / `End`） |
 | `TextEditModifiers` | `Control` / `Shift` / `Alt`（ビットフラグ） |
 | `TextEditCommand` | `SelectAll` / `Copy` / `Cut` / `Paste` / `EndEdit` / `InsertLineBreak` / `DeleteBackward` / `DeleteForward` / `CaretLeft` / `CaretRight` / `CaretUp` / `CaretDown` / `CaretLineStart` / `CaretLineEnd` / `ToggleBold` / `ToggleItalic` / `ToggleUnderline` / `ToggleStrike` |
+| `TextSelectionMode` | キャレット移動後の選択範囲（`Move` / `Extend`）です。 |
+| `TextLineEdge` | 行端の移動先（`Start` / `End`）です。 |
+| `TextDeleteDirection` | 削除方向（`Backward` / `Forward`）です。 |
 
 | キー | 操作 |
 | --- | --- |
@@ -271,6 +276,8 @@
 - **適用先が決まらない間は出しません**（選択が無い状態でバーを出すと、操作しても効かない）。
 - **出す項目が無い間は出しません**（すべて非表示にすると、操作できない枠だけが本文に重なる）。
 - **自動表示の設定は UI コントロールが持ちます**（`StyledTextControl.ShowFormatBarWhileEditing`。 既定は `true`）。 ホストが独自のバーを出す場合は `false` にします。
+
+`TextFormatBarLayout.ResolveColorFieldWidth(measureText, nameReferenceText, hexReferenceText)` は、色名とカラーコードの広いほう、色の四角、展開ボタン、内部余白を合計して色フィールドの幅を求めます。 縦横の寸法は UI が測った文字の送り幅を使い、四角・ボタン・余白の値は提示層が単一所有します。 利用側が数値を並べて幅を再現しないため、書式バーと設定ページの色フィールドで幅がずれません。
 
 ## 17. `TextFormatBarItemVisibility`（レコード）
 
@@ -328,9 +335,33 @@
 | `LogTextChanged(length, text)` | Debug | `[StyledText] 本文を変更: 文字数={Length} 本文={Preview}` |
 | `LogTextStyleApplied(text, start, length)` | Debug | `[StyledText] 書式を適用: 開始={Start} 長さ={Length} 本文={Preview}` |
 | `LogTextOperation(operation, caret, selectionStart, selectionLength, text)` | Debug | `[StyledText] 操作: {Operation} キャレット={Caret} 選択=({SelectionStart}, {SelectionLength}) 本文={Preview}` |
+| `LogClipboardWriteFailed(operation, reason)` | Warning | `[StyledText] 選択文字を{Operation}できませんでした: 理由={Reason}`（クリップボードへ書き込めなかった。 `operation` は `コピー` / `切り取り`） |
 | `LogTextSelectionChanged(caret, selectionStart, selectionLength)` | Trace | `[StyledText] 本文の選択: キャレット={Caret} 選択=({SelectionStart}, {SelectionLength})` |
 | `LogSettingChanged(name, oldValue, newValue)` | Information | `[StyledText] 設定: {Name} {OldValue} → {NewValue}` |
 
 - **`Debug` の行には操作内容と値を書きます**（規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md) §2）。
 - **本文は先頭 100 文字へ切り詰め、改行を 1 行にします**（`Preview`）。 整形は本クラスの内部ヘルパーが単一所有します。
 - **整形を伴う定義は `IsEnabled` でゲートしてから整形します**（引数は呼び出し前に評価されるため）。
+
+## 21. `TextFormatBarPresenter` / `TextFormatBarState`（クラス・レコード）
+
+**書式バーの表示状態と書式の適用**を集約する提示層です（`EsUtil.Feature.StyledText`）。 4 つの UI 版は本文コントロールへ問い合わせる相手（`ITextFormatBarContext`）を渡し、表示要素とフレームワーク固有の入力だけを UI 層へ残します。
+
+| メンバー | 説明 |
+| --- | --- |
+| `TextFormatBarPresenter(ITextFormatBarContext)` | 書式を読み書きする相手を受け取って生成する |
+| `SelectedStyle` / `HasSelection` | 現在の先頭の書式 / 選択範囲があるか |
+| `Refresh(fonts)` | フォント名の選択位置、装飾の押下状態、補正済みの文字の大きさを含む表示状態を返す |
+| `TrySetFont(family)` | フォント名を適用する |
+| `TrySetFontSize(fontSize)` | 文字の大きさを安全域へ補正して適用する |
+| `TrySetColor(color)` | 文字色を適用する |
+| `TryToggleBold()` / `TryToggleItalic()` / `TryToggleUnderline()` / `TryToggleStrike()` | 装飾を切り替える |
+| `TryTransformStyle(transform)` / `TryApplyStyle(style)` | 任意の書式変換 / 書式全体を適用する |
+| `FindFontIndex(fonts, family)` | フォント名の一致位置を求める（見つからない場合は `-1`） |
+| `TextFormatBarState.Style` | 選択範囲の先頭の補正済みの書式 |
+| `TextFormatBarState.FontIndex` | フォント名の選択位置（見つからない場合は `-1`） |
+| `TextFormatBarState.IsBold` / `IsItalic` / `IsUnderline` / `IsStrike` | 選択範囲のすべてへ装飾が適用されているか |
+
+- 成否を表す適用メソッドは `Try` を使い、適用できない場合は本文へ変更を加えません。
+- フォント名の一致は完全一致で、文字列比較は `Ordinal` です。
+- 文字の大きさは `TextLimits.CoerceFontSize` で補正します。

@@ -696,7 +696,7 @@ else {
 #     状態・判定の真偽値は Is / Has / Can / Should / Show で始める（`Redraw` では true の意味が読めない）。
 #     過去形（`Was`）は使わない（真偽値の種類を増やさない）。
 #     設定・外観（Settings / Options / Appearance / Config）の真偽値は動作を表す動詞句でもよい（.NET の慣習）。
-$rxStateBool = [regex]'(?<![\w.])(?:public|internal|private|protected)\s+(?:static\s+)?(?:virtual\s+|override\s+|sealed\s+|new\s+|readonly\s+)*bool\s+(?<n>[A-Za-z_]\w*)\s*\{'
+$rxStateBool = [regex]'(?<![\w.])(?:public|internal|private|protected)\s+(?:static\s+)?(?:virtual\s+|override\s+|sealed\s+|new\s+|readonly\s+)*bool\s+(?<n>[A-Za-z_]\w*)\s*(?:\{|=>|$)'
 $rxBoolPredicate = [regex]'^(Is|Has|Can|Should|Show|Use|Supports|Contains|Needs)'
 $rxSettingsTypeName = [regex]'(Settings|Options|Appearance|Config)$'
 $boolIssues = [System.Collections.Generic.List[string]]::new()
@@ -950,6 +950,354 @@ foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|te
 Add-Result '意図的なインライン化' ($inlineIssues.Count -eq 0) "MethodImpl の指定 $($inlineIssues.Count) 件（JIT / NativeAOT に任せる）"
 $inlineIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
+# 8k-3) 公開 API の改名で互換ラップを残さない（破壊的変更を許容する。正規名へ一本化する）
+$publicApiIssues = [System.Collections.Generic.List[string]]::new()
+$oldApiNames = @(
+    'ListScreens',
+    'ListWindows',
+    'EvacuateWindow',
+    'DestroyPanel',
+    'AllMatch',
+    'SelectedTextMatches',
+    'TryMoveCursor',
+    'TryCopySelectedTextAsync',
+    'TryCopyTextSelectionAsync',
+    'TryCutTextSelectionAsync',
+    'CopyTextSelection',
+    'CutTextSelection',
+    'PasteText',
+    'CreateColorInput'
+)
+foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|uitests|sample)[\\/]' })) {
+    $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+    $text = [IO.File]::ReadAllText($f.FullName, $enc)
+    if ($text -match '\[Obsolete\s*\(') {
+        $publicApiIssues.Add(("${rel}: Obsolete 属性は互換ラップを残さない方針に違反する"))
+    }
+    foreach ($oldName in $oldApiNames) {
+        if ($text.Contains($oldName, [StringComparison]::Ordinal)) {
+            $publicApiIssues.Add(("${rel}: 旧の公開 API 名 '${oldName}' が残っている"))
+        }
+    }
+}
+
+$uiNames = @('AvaloniaUI', 'MewUI', 'WinUI3', 'WinForms')
+$canonicalChecks = @(
+    @{ Feature = 'Annotation'; File = 'AnnotationEditorPanel.cs'; Members = @('CopyAsync', 'TryCopyAsync', 'CutAsync', 'TryCutAsync', 'PasteAsync', 'RemovePanel') },
+    @{ Feature = 'Annotation'; File = 'AnnotationLayerControl.TextEditing.cs'; Members = @('MatchesSelectedText') },
+    @{ Feature = 'TextRecognition'; File = 'TextRecognitionControl.cs'; Members = @('CopyAsync', 'TryCopyAsync') },
+    @{ Feature = 'StyledText'; File = 'StyledTextControl.cs'; Members = @('TextMeasurer') },
+    @{ Feature = 'StyledText'; File = 'StyledTextFormatBarOptions.cs'; Members = @('ColorInputFactory') },
+    @{ Feature = 'AreaSelector'; File = 'AreaSelectorControl.cs'; Members = @('MarqueeRendered') }
+)
+foreach ($uiName in $uiNames) {
+    foreach ($check in $canonicalChecks) {
+        $file = Join-Path $repoRoot ("EsUtil.Ui.$uiName/$($check.Feature)/src/$($check.File)")
+        if (-not (Test-Path -LiteralPath $file)) { continue }
+        $text = [IO.File]::ReadAllText($file, $enc)
+        foreach ($member in $check.Members) {
+            if ($text -notmatch [regex]::Escape($member)) {
+                $rel = $file.Substring($repoRoot.Length + 1).Replace('\', '/')
+                $publicApiIssues.Add(("${rel}: 正規 API '${member}' がない"))
+            }
+        }
+    }
+}
+
+foreach ($uiName in $uiNames) {
+    $styledTextRoot = Join-Path $repoRoot ("EsUtil.Ui.$uiName/StyledText/src")
+    $styledTextText = ''
+    if (Test-Path -LiteralPath $styledTextRoot) {
+        foreach ($file in @(Get-ChildItem -LiteralPath $styledTextRoot -Recurse -File -Filter '*.cs')) {
+            $styledTextText += [IO.File]::ReadAllText($file.FullName, $enc)
+            $styledTextText += "`n"
+        }
+    }
+    if ($styledTextText -notmatch '\bMatchesSelectedText\s*\(') {
+        $rel = "EsUtil.Ui.$uiName/StyledText/src"
+        $publicApiIssues.Add(("${rel}: 正規 API 'MatchesSelectedText' がない"))
+    }
+}
+
+$featureCanonicalChecks = @(
+    @{ File = 'EsUtil/Feature.Thumbnail.Core/src/Core/Internal/ThumbnailScheduler.cs'; Required = @('TryReprioritize'); Forbidden = @('Reprioritize') },
+    @{ File = 'EsUtil/Feature.StyledText.Core/src/RichText.cs'; Required = @('MatchesAll'); Forbidden = @('AllMatch') },
+    @{ File = 'EsUtil/Feature.StyledText.Core/src/TextEditor.cs'; Required = @('MatchesSelectedText'); Forbidden = @('SelectedTextMatches') }
+)
+foreach ($check in $featureCanonicalChecks) {
+    $file = Join-Path $repoRoot $check.File
+    if (-not (Test-Path -LiteralPath $file)) { continue }
+    $text = [IO.File]::ReadAllText($file, $enc)
+    foreach ($member in $check.Required) {
+        if ($text -notmatch ("\b" + [regex]::Escape($member) + "\s*\(")) {
+            $rel = $check.File.Replace('\', '/')
+            $publicApiIssues.Add(("${rel}: 正規 API '${member}' がない"))
+        }
+    }
+    foreach ($member in $check.Forbidden) {
+        if ($text -match ("(?m)^\s*public\s+[^\r\n]*\b" + [regex]::Escape($member) + "\b\s*\(")) {
+            $rel = $check.File.Replace('\', '/')
+            $publicApiIssues.Add(("${rel}: 旧の公開 API '${member}' が残っている"))
+        }
+    }
+}
+
+$styledTextFiles = @(
+    'EsUtil.Ui.AvaloniaUI/StyledText/src/StyledTextControl.cs',
+    'EsUtil.Ui.MewUI/StyledText/src/StyledTextControl.cs',
+    'EsUtil.Ui.WinUI3/StyledText/src/StyledTextControl.cs',
+    'EsUtil.Ui.WinForms/StyledText/src/StyledTextControl.cs',
+    'EsUtil.Ui.AvaloniaUI/StyledText/src/StyledTextFormatBarOptions.cs',
+    'EsUtil.Ui.MewUI/StyledText/src/StyledTextFormatBarOptions.cs',
+    'EsUtil.Ui.WinUI3/StyledText/src/StyledTextFormatBarOptions.cs',
+    'EsUtil.Ui.WinForms/StyledText/src/StyledTextFormatBarOptions.cs'
+)
+foreach ($rel in $styledTextFiles) {
+    $file = Join-Path $repoRoot $rel
+    if (-not (Test-Path -LiteralPath $file)) { continue }
+    $text = [IO.File]::ReadAllText($file, $enc)
+    if ($text -match 'public\s+[^;\r\n]+\s+MeasureText\s*(?:\{|=|;)') {
+        $publicApiIssues.Add(("${rel}: StyledText の旧公開 API 'MeasureText' を残さない"))
+    }
+    if ($text -match 'public\s+[^;\r\n]+\s+CreateColorInput\s*(?:\{|=|;)') {
+        $publicApiIssues.Add(("${rel}: StyledText の旧公開 API 'CreateColorInput' を残さない"))
+    }
+}
+
+# 4 UI の公開 API 突合（共通セットはメンバー名を揃え、フレームワーク固有の型だけを許可一覧へ分ける）
+function Test-PublicMemberDeclaration([string]$Text, [string]$MemberName) {
+    $n = [regex]::Escape($MemberName)
+    $rx = "(?m)^\s*public\s+[^\r\n]*\b${n}\b(?:\s*\{|\s*=>|\s*\(|\s*;|\s*$)"
+    return $Text -match $rx
+}
+
+$uiApiDrawingTypesAllowlist = @{
+    'DrawPlan' = @('DrawingContext', 'IGraphicsContext', 'Graphics', 'Canvas')
+    'DisplaySource' = @('IImage', 'Image', 'WriteableBitmap')
+    'LoupeDisplaySource' = @('IImage', 'Image', 'WriteableBitmap')
+}
+$uiApiFrameworkPropertiesAllowlist = @(
+    'DependencyProperty', 'StyledProperty', 'MewProperty',
+    'IDataTemplate', 'DataTemplate', 'IImage', 'Image', 'WriteableBitmap',
+    'SurroundRenderer', 'SetShadow', 'ClearShadow'
+)
+$uiApiDpiValuesAllowlist = @(
+    'ClientToPixelScaling', 'LoupeClientToPixelScaling',
+    'DisplayScaleScaling', 'ClientToSourceScaling',
+    'ResolveClientScaling', 'ResolveDeviceDpi'
+)
+
+$loupeRequired = @(
+    'Source', 'DisplaySource', 'CenterPoint', 'CenterPointProvider', 'Options', 'Appearance',
+    'ClientToPixelScaling', 'PositionOffset', 'RefreshPosition', 'SetCoordTransform', 'ResolveLayout',
+    'InvalidateRender', 'DrawPlanResolver', 'Rendered', 'DrawPlan', 'Logger', 'LogPrefix'
+)
+$zoomViewRequired = @(
+    'Source', 'DisplaySource', 'ClientToPixelScaling', 'Appearance', 'IsCenterAlign', 'ZoomPercent', 'IsFit', 'CanZoomIn', 'CanZoomOut',
+    'ZoomIn', 'ZoomOut', 'ZoomFit', 'PanByWheel', 'ZoomByWheel', 'BeginPan', 'PanTo', 'EndPan',
+    'ResolveImageRectViewport', 'DisplaySize', 'ClientToDisplayedSource', 'DisplayedSourceToClient',
+    'ZoomChanged', 'ViewportChanged', 'Logger', 'LogPrefix'
+)
+$areaSelectorRequired = @(
+    'Options', 'Mode', 'HasSelection', 'SelectionSourceRect', 'HighlightSourceRect', 'ShowOuterMask',
+    'MarqueeAppearance', 'LoupeAppearance', 'OperationTextProvider', 'InfoTextProvider',
+    'SizeLabelOverrideProvider', 'SizeLabelDisplayScalingProvider', 'ClientToSourceScaling',
+    'DisplayScaleScaling', 'LoupeClientToPixelScaling', 'Logger', 'LogPrefix',
+    'SetCoordTransform', 'RequestConfirm', 'RequestCancel', 'SetSelection', 'ClearSelection',
+    'FocusMarquee', 'SetLoupePosition', 'SetLoupeSource', 'ClearLoupe', 'LoupeCenterPoint',
+    'LoupeSource', 'LoupeDisplaySource', 'IsLoupeVisible', 'InvalidateRender', 'NotifyViewportChanged',
+    'ConfirmRequested', 'CancelRequested', 'LoupePositionMoved', 'LoupeRendered', 'MarqueeRendered'
+)
+$cropViewRequired = @(
+    'Options', 'IsSelectionEnabled', 'ShowLoupe', 'HasSelection', 'SelectionSourceRect', 'DisplaySource',
+    'ConfirmRequested', 'CancelRequested', 'LoupePositionMoved', 'LoupeRendered',
+    'RequestConfirm', 'RequestCancel', 'SetSelection', 'ClearSelection', 'FocusMarquee',
+    'InvalidateRender', 'SetLoupePosition', 'SetLoupeSource', 'ClearLoupe',
+    'LoupeCenterPoint', 'LoupeSource', 'LoupeDisplaySource', 'IsLoupeVisible',
+    'Source', 'ZoomAppearance', 'IsCenterAlign', 'ZoomPercent', 'IsFit', 'CanZoomIn', 'CanZoomOut',
+    'ZoomIn', 'ZoomOut', 'ZoomFit', 'BeginPan', 'PanTo', 'EndPan', 'PanByWheel', 'ZoomByWheel',
+    'ResolveImageRectViewport', 'ClientToSource', 'SourceToClient',
+    'ZoomChanged', 'ViewportChanged', 'MarqueeAppearance', 'LoupeAppearance',
+    'OperationTextProvider', 'InfoTextProvider', 'SizeLabelOverrideProvider',
+    'SizeLabelDisplayScalingProvider', 'ShowOuterMask', 'ClientToSourceScaling',
+    'DisplayScaleScaling', 'LoupeClientToPixelScaling', 'Logger', 'LogPrefix'
+)
+
+$uiApiChecks = @(
+    @{ Feature = 'Loupe'; File = 'LoupeControl.cs'; Members = $loupeRequired },
+    @{ Feature = 'ZoomView'; File = 'ZoomViewControl.cs'; Members = $zoomViewRequired },
+    @{ Feature = 'AreaSelector'; File = 'AreaSelectorControl.cs'; Members = $areaSelectorRequired },
+    @{ Feature = 'CropView'; File = 'CropViewControl.cs'; Members = $cropViewRequired }
+)
+foreach ($uiName in $uiNames) {
+    foreach ($check in $uiApiChecks) {
+        $file = Join-Path $repoRoot ("EsUtil.Ui.$uiName/$($check.Feature)/src/$($check.File)")
+        if (-not (Test-Path -LiteralPath $file)) { continue }
+        $text = [IO.File]::ReadAllText($file, $enc)
+        foreach ($member in $check.Members) {
+            if (-not (Test-PublicMemberDeclaration $text $member)) {
+                $rel = $file.Substring($repoRoot.Length + 1).Replace('\', '/')
+                $publicApiIssues.Add(("${rel}: 4 UI共通 API '${member}' がない"))
+            }
+        }
+    }
+
+    $columnPackingPanel = Join-Path $repoRoot ("EsUtil.Ui.$uiName/ColumnPacking/src/ColumnPackingPanel.cs")
+    $columnPackingItems = Join-Path $repoRoot ("EsUtil.Ui.$uiName/ColumnPacking/src/DualSourceItemsPanel.cs")
+    if (Test-Path -LiteralPath $columnPackingPanel) {
+        $text = [IO.File]::ReadAllText($columnPackingPanel, $enc)
+        foreach ($member in @(
+                'RowSpace', 'ColumnSpace', 'ColumnLimit', 'Algorithm',
+                'LayoutUsedWidth', 'LayoutMinHeight', 'LayoutColumnCount', 'LayoutColumnSegments',
+                'LayoutResultChanged', 'Logger', 'LogPrefix')) {
+            if (-not (Test-PublicMemberDeclaration $text $member)) {
+                $rel = $columnPackingPanel.Substring($repoRoot.Length + 1).Replace('\', '/')
+                $publicApiIssues.Add(("${rel}: ColumnPacking 共通 API '${member}' がない"))
+            }
+        }
+    }
+    if (Test-Path -LiteralPath $columnPackingItems) {
+        $text = [IO.File]::ReadAllText($columnPackingItems, $enc)
+        foreach ($member in @(
+                'ItemsSource', 'ItemTemplate', 'IsItemsSourceFirst', 'SetItems',
+                'IsItemsSourceConnected')) {
+            if (-not (Test-PublicMemberDeclaration $text $member)) {
+                $rel = $columnPackingItems.Substring($repoRoot.Length + 1).Replace('\', '/')
+                $publicApiIssues.Add(("${rel}: ColumnPacking 共通 API '${member}' がない"))
+            }
+        }
+    }
+}
+Add-Result '公開 API の正規名' ($publicApiIssues.Count -eq 0) "互換ラップ・旧名・4 UIの正規名 $($publicApiIssues.Count) 件"
+$publicApiIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
+# Feature.*.Core の公開面はファサードを入口にする（補助の値型・列挙型・描画計画・デリゲートは許す）
+function Test-PublicTypeDeclaration([string]$Text, [string]$TypeName) {
+    $n = [regex]::Escape($TypeName)
+    $rx = "(?m)^\s*public\s+(?:(?:sealed|static|partial|readonly|abstract|ref|new)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum))\s+${n}\b"
+    return $Text -match $rx
+}
+
+$featureFacadeChecks = @{
+    'Feature.Annotation.Core' = @('AnnotationCore', 'AnnotationPresenter')
+    'Feature.AreaSelector.Core' = @('AreaSelectorCore')
+    'Feature.ColorSelector.Core' = @('ColorSelectorPresenter')
+    'Feature.ColumnPacking.Core' = @('ColumnPackingCore')
+    'Feature.CropView.Core' = @('CropViewCore')
+    'Feature.Loupe.Core' = @('LoupeCore', 'LoupePresenter')
+    'Feature.Marquee.Core' = @('MarqueeCore', 'MarqueePresenter')
+    'Feature.StyledText.Core' = @('TextEditor')
+    'Feature.TextRecognition.Core' = @('TextRecognitionCore', 'TextRecognitionPresenter')
+    'Feature.Thumbnail.Core' = @('ThumbnailCore', 'ThumbnailPresenter')
+    'Feature.ZoomView.Core' = @('ZoomViewCore')
+    'Feature.ZenHan.Core' = @('ZenHanConverter', 'ZenHanConversionEngine')
+}
+$featureFacadeIssues = [System.Collections.Generic.List[string]]::new()
+$featureFacadeRoot = Join-Path $repoRoot 'EsUtil'
+foreach ($feature in @(Get-ChildItem -LiteralPath $featureFacadeRoot -Directory -Filter 'Feature.*.Core')) {
+    if (-not $featureFacadeChecks.ContainsKey($feature.Name)) { continue }
+    $srcRoot = Join-Path $feature.FullName 'src'
+    if (-not (Test-Path -LiteralPath $srcRoot)) { continue }
+    $text = ''
+    foreach ($file in @(Get-ChildItem -LiteralPath $srcRoot -Recurse -File -Filter '*.cs')) {
+        $text += [IO.File]::ReadAllText($file.FullName, $enc)
+        $text += "`n"
+    }
+    foreach ($typeName in $featureFacadeChecks[$feature.Name]) {
+        if (-not (Test-PublicTypeDeclaration $text $typeName)) {
+            $featureFacadeIssues.Add(("${feature.Name}: ファサード '${typeName}' が公開されていない"))
+        }
+    }
+
+    $rootText = ''
+    foreach ($file in @(Get-ChildItem -LiteralPath $srcRoot -File -Filter '*.cs')) {
+        $rootText += [IO.File]::ReadAllText($file.FullName, $enc)
+        $rootText += "`n"
+    }
+
+    $rootPublicTypes = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($match in [regex]::Matches(
+            $rootText,
+            '(?m)^\s*public\s+(?:(?:sealed|static|partial|readonly|abstract|unsafe|ref)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+([A-Za-z_]\w*)')) {
+        [void]$rootPublicTypes.Add($match.Groups[1].Value)
+    }
+
+    foreach ($facadeName in $featureFacadeChecks[$feature.Name]) {
+        $facadeFile = Get-ChildItem -LiteralPath $srcRoot -File -Filter '*.cs' |
+            Where-Object { [IO.File]::ReadAllText($_.FullName, $enc) -match "(?m)^public\s+(?:(?:sealed|static|partial|readonly|abstract|unsafe|ref)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+$([regex]::Escape($facadeName))\b" } |
+            Select-Object -First 1
+        if ($null -eq $facadeFile) { continue }
+
+        $facadeText = [IO.File]::ReadAllText($facadeFile.FullName, $enc)
+        foreach ($rootType in $rootPublicTypes) {
+            if ($rootType -eq $facadeName) { continue }
+            if ([regex]::IsMatch($rootText, "(?m)^\\s*(public|internal)\\s+(?:sealed\\s+)?(?:record\\s+(?:class|struct)\\s+)?(?:class|struct|interface|enum)\\s+$([regex]::Escape($rootType))\\b")) {
+                # 実装専用のセッション・ヘルパー・キャッシュは public 面へ出さない。
+                if ($rootType -match '(Session|State|Helper|Cache|Renderer|Rasterizer|Parser|Resolver)$') {
+                    $relative = $facadeFile.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+                    $featureFacadeIssues.Add(("${feature.Name}: 公開面に実装専用名 '${rootType}' がある (${relative})"))
+                }
+            }
+        }
+    }
+}
+$legacyFeatureFacadeNames = @(
+    'CropViewSession',
+    'ZoomViewSession',
+    'ColumnPackingLayoutSession'
+)
+foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|uitests|sample)[\\/]' })) {
+    $text = [IO.File]::ReadAllText($f.FullName, $enc)
+    $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+    foreach ($oldName in $legacyFeatureFacadeNames) {
+        if ($text.Contains($oldName, [StringComparison]::Ordinal)) {
+            $featureFacadeIssues.Add(("${rel}: Feature.*.Core の旧ファサード名 '${oldName}' が残っている"))
+        }
+    }
+}
+$implementationOnlyFeatureTypes = @(
+    'AnnotationEditSession',
+    'AnnotationPanelController',
+    'AnnotationMarqueeSelection',
+    'AnnotationFormatBarContext',
+    'AnnotationClipboard',
+    'AnnotationHistory',
+    'AnnotationJson',
+    'AnnotationEditChange',
+    'AreaSelectorLabelRenderer',
+    'MarqueeHostLabelRenderer',
+    'ColorSelectorPickerLogSession',
+    'ColorSelectorTabReorderSession',
+    'ColorSelectorTabSettingsSession',
+    'OcrEngineChain',
+    'TextRecognitionJson',
+    'ThumbnailImageLoader',
+    'ThumbnailScheduler',
+    'ThumbnailSelection',
+    'ThumbnailPlaceholder',
+    'ThumbnailLabelText',
+    'ThumbnailLayout',
+    'ThumbnailToolTipText',
+    'ColumnPacker',
+    'ColumnPackerExtensions',
+    'ConvertPairs',
+    'EntryRecord',
+    'Define',
+    'GroupOf',
+    'NameOf')
+foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|uitests|sample)[\\/]' })) {
+    $text = [IO.File]::ReadAllText($f.FullName, $enc)
+    $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+    foreach ($typeName in $implementationOnlyFeatureTypes) {
+        $n = [regex]::Escape($typeName)
+        if ($text -match "(?m)^public\s+(?:(?:sealed|static|partial|readonly|abstract|unsafe|ref)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+$n\b") {
+            $featureFacadeIssues.Add(("${rel}: Feature.*.Core の公開面に実装専用型 '${typeName}' がある"))
+        }
+    }
+}
+Add-Result 'Feature.*.Core 公開面のファサード' ($featureFacadeIssues.Count -eq 0) "ファサードの不足・旧公開名 $($featureFacadeIssues.Count) 件"
+$featureFacadeIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
 # 8l) ログ定義のドキュメントコメントへレベルと出力書式を書く（ログ規約 §5）
 $logDocIssues = [System.Collections.Generic.List[string]]::new()
 foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|tests|uitests|sample)[\\/]' })) {
@@ -966,6 +1314,39 @@ foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|te
 }
 Add-Result 'ログ定義の doc' ($logDocIssues.Count -eq 0) "レベル・出力書式の記載漏れ $($logDocIssues.Count) 件"
 $logDocIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
+# 8l-2) ログの接頭辞をインスタンスで所有する（可変な static Prefix を再導入しない）
+$logPrefixIssues = [System.Collections.Generic.List[string]]::new()
+foreach ($f in @($allCs | Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })) {
+    $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+    $lines = Get-Lines $f.FullName
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '(?i)^\s*(?:public|internal|private|protected)\s+static\s+(?:readonly\s+)?(?:string\??\s+)?[A-Za-z_]\w*Prefix[A-Za-z0-9_]*\b\s*(?:=|;|\{)' -or
+            $lines[$i] -match '[A-Za-z0-9_.]+LogMessage\.Prefix\s*=' -or
+            $lines[$i] -match '[A-Za-z0-9_.]+LogMessage\.SetPrefix\s*\(') {
+            $logPrefixIssues.Add(("{0}:{1}  可変な静的接頭辞を検出: {2}" -f $rel, ($i + 1), $lines[$i].Trim()))
+        }
+    }
+}
+Add-Result 'ログ接頭辞のインスタンス所有' ($logPrefixIssues.Count -eq 0) "静的 Prefix / SetPrefix $($logPrefixIssues.Count) 件"
+$logPrefixIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
+# 8l-3) AreaSelector の接頭辞を内包する Marquee / Loupeへ伝播する
+$areaSelectorPrefixIssues = [System.Collections.Generic.List[string]]::new()
+foreach ($uiName in $uiNames) {
+    $file = Join-Path $repoRoot ("EsUtil.Ui.$uiName/AreaSelector/src/AreaSelectorControl.cs")
+    if (-not (Test-Path -LiteralPath $file)) { continue }
+    $text = [IO.File]::ReadAllText($file, $enc)
+    $rel = $file.Substring($repoRoot.Length + 1).Replace('\', '/')
+    if ($text -notmatch '_marquee\.LogPrefix\s*=\s*value') {
+        $areaSelectorPrefixIssues.Add(("${rel}: Marqueeへ LogPrefix を伝播しない"))
+    }
+    if ($text -notmatch '_loupe\.LogPrefix\s*=\s*value') {
+        $areaSelectorPrefixIssues.Add(("${rel}: Loupeへ LogPrefix を伝播しない"))
+    }
+}
+Add-Result 'AreaSelector のログ接頭辞伝播' ($areaSelectorPrefixIssues.Count -eq 0) "伝播漏れ $($areaSelectorPrefixIssues.Count) 件"
+$areaSelectorPrefixIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8m) コードの抑止は ビルド設定規約.md の「付録 A 抑止の一覧」にあるものだけ（規約が例外の所有者）
 # 規則文書が無いリポジトリ（規則をまだ持たない）では、この検査だけを省略する（他の検査は動かす）。
@@ -1472,6 +1853,145 @@ $orphanBins = @(Get-ChildItem -Path $rootPaths -Recurse -Directory |
 Add-Result 'フォルダ' ($emptyDirs.Count -eq 0 -and $orphanBins.Count -eq 0) "空 $($emptyDirs.Count) / 孤立 bin・obj $($orphanBins.Count)"
 $emptyDirs | Select-Object -First 5 | ForEach-Object { "      $($_.FullName.Substring($repoRoot.Length + 1))" }
 $orphanBins | Select-Object -First 5 | ForEach-Object { "      $($_.FullName.Substring($repoRoot.Length + 1))" }
+
+# Feature.*.Core は公開面を src/ 直下へ置き、Core / Presenter の内部手順を src/Core / src/Presenter へ分ける。
+# コアだけを持つ機能は Presenter を要求しない（規則は .github/命名規約.md §1・EsUtil/README.md §2）。
+$featureLayerIssues = [System.Collections.Generic.List[string]]::new()
+$featureRoot = Join-Path $repoRoot 'EsUtil'
+$presenterFeatures = @(
+    'Feature.Loupe.Core',
+    'Feature.Marquee.Core',
+    'Feature.Thumbnail.Core',
+    'Feature.Annotation.Core',
+    'Feature.AreaSelector.Core',
+    'Feature.StyledText.Core',
+    'Feature.TextRecognition.Core',
+    'Feature.ColorSelector.Core')
+foreach ($feature in @(Get-ChildItem -LiteralPath $featureRoot -Directory -Filter 'Feature.*.Core')) {
+    $srcRoot = Join-Path $feature.FullName 'src'
+    if (-not (Test-Path -LiteralPath $srcRoot)) { continue }
+    if (-not (Test-Path -LiteralPath (Join-Path $srcRoot 'Core'))) {
+        $featureLayerIssues.Add(("{0} に src/Core がありません" -f $feature.Name))
+    }
+    if ($presenterFeatures -contains $feature.Name -and -not (Test-Path -LiteralPath (Join-Path $srcRoot 'Presenter'))) {
+        $featureLayerIssues.Add(("{0} に src/Presenter がありません" -f $feature.Name))
+    }
+
+    $featureName = $feature.Name -replace '\.Core$', '' -replace '^Feature\.', ''
+    $namespacePrefix = "EsUtil.Feature.$featureName"
+
+    foreach ($layer in @('Core', 'Presenter', 'Logging')) {
+        $layerRoot = Join-Path $srcRoot $layer
+        if (-not (Test-Path -LiteralPath $layerRoot)) { continue }
+
+        $expectedNamespace = switch ($layer) {
+            'Core' { "$namespacePrefix.Core" }
+            'Presenter' { "$namespacePrefix.Presenter" }
+            'Logging' { "$namespacePrefix.Logging" }
+        }
+
+        foreach ($file in @(Get-ChildItem -LiteralPath $layerRoot -Recurse -File -Filter '*.cs')) {
+            $text = [IO.File]::ReadAllText($file.FullName, $enc)
+            $namespaceMatch = [regex]::Match($text, '(?m)^namespace\s+([A-Za-z0-9_.]+)')
+            if (-not $namespaceMatch.Success) { continue }
+            $namespaceName = $namespaceMatch.Groups[1].Value
+            if ($namespaceName -ne $expectedNamespace -and -not $namespaceName.StartsWith("$expectedNamespace.", [StringComparison]::Ordinal)) {
+                $relative = $file.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+                $featureLayerIssues.Add(("${relative}: src/$layer の名前空間が '${namespaceName}'。 '${expectedNamespace}' 系へ揃える"))
+            }
+
+            if ($layer -ne 'Logging' -and [regex]::IsMatch($text, '(?m)^public\s+(?:(?:sealed|static|abstract|partial|readonly|unsafe)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+')) {
+                $relative = $file.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+                $featureLayerIssues.Add(("${relative}: src/$layer に public 型がある"))
+            }
+        }
+    }
+
+    foreach ($file in @(Get-ChildItem -LiteralPath $srcRoot -File -Filter '*.cs')) {
+        $text = [IO.File]::ReadAllText($file.FullName, $enc)
+        $namespaceMatch = [regex]::Match($text, '(?m)^namespace\s+([A-Za-z0-9_.]+)')
+        if ($namespaceMatch.Success -and $namespaceMatch.Groups[1].Value -ne $namespacePrefix) {
+            $relative = $file.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+            $featureLayerIssues.Add(("${relative}: 公開面の名前空間が '${namespaceMatch.Groups[1].Value}'。 '${namespacePrefix}'へ揃える"))
+        }
+        if ([regex]::IsMatch($text, '(?m)^internal\s+(?:(?:sealed|static|abstract|partial|readonly|unsafe)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+')) {
+            $relative = $file.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+            $featureLayerIssues.Add(("${relative}: 公開面に internal 型がある"))
+        }
+    }
+}
+Add-Result 'Featureの層フォルダ' ($featureLayerIssues.Count -eq 0) "不足 $($featureLayerIssues.Count) 件"
+$featureLayerIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
+# UI の公開プロパティへ Core / Presenter / Presentation を露出しない（コントロール自身をファサードにする）。
+$uiPublicLayerLeaks = [System.Collections.Generic.List[string]]::new()
+foreach ($file in @($allCs | Where-Object {
+        $_.FullName -match '[\\/]EsUtil\.Ui\.[^\\/]+[\\/][^\\/]+[\\/]src[\\/]' })) {
+    $text = [IO.File]::ReadAllText($file.FullName, $enc)
+    foreach ($match in [regex]::Matches(
+            $text,
+            '(?m)^\s*public\s+[^\r\n;{}]+\s+(Core|Presenter|Presentation)\s*(?:=>|\{)')) {
+        $relative = $file.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+        $uiPublicLayerLeaks.Add(("{0}: {1} を公開している" -f $relative, $match.Groups[1].Value))
+    }
+}
+Add-Result 'UI公開の層漏れ' ($uiPublicLayerLeaks.Count -eq 0) "漏れ $($uiPublicLayerLeaks.Count) 件"
+$uiPublicLayerLeaks | Select-Object -First 10 | ForEach-Object { "      $_" }
+
+# UI コンポーネントの公開面は、正規のコントロールをファサードとして入口にする。
+# 実装専用のマネージャー・組み込みバーを public に戻さない。
+$uiFacadeIssues = [System.Collections.Generic.List[string]]::new()
+$uiPrimaryFacade = @{
+    'Annotation' = 'AnnotationEditorPanel'
+    'AreaSelector' = 'AreaSelectorControl'
+    'ColorSelector' = 'ColorSelectorControl'
+    'ColumnPacking' = 'ColumnPackingPanel'
+    'CropView' = 'CropViewControl'
+    'Loupe' = 'LoupeControl'
+    'Marquee' = 'MarqueeControl'
+    'StyledText' = 'StyledTextControl'
+    'TextRecognition' = 'TextRecognitionControl'
+    'Thumbnail' = 'ThumbnailControl'
+    'ZoomView' = 'ZoomViewControl'
+}
+$uiImplementationOnlyNames = @(
+    'DualSourceItemsManager',
+    'StyledTextFormatBar',
+    'StyledTextFormatBarFactory')
+$uiImplementationOnlyMembers = @(
+    'IsManagerInitialized',
+    'DirectChildItemsCount')
+foreach ($uiName in $uiNames) {
+    foreach ($feature in $uiPrimaryFacade.Keys) {
+        if ($uiName -eq 'WinForms' -and $feature -in @('ColorSelector', 'ColumnPacking')) { continue }
+        $src = Join-Path $repoRoot ("EsUtil.Ui.$uiName/$feature/src")
+        if (-not (Test-Path -LiteralPath $src)) { continue }
+        $text = ''
+        foreach ($f in @(Get-ChildItem -LiteralPath $src -Recurse -File -Filter '*.cs')) {
+            $text += [IO.File]::ReadAllText($f.FullName, $enc)
+            $text += "`n"
+        }
+        $facadeName = $uiPrimaryFacade[$feature]
+        $n = [regex]::Escape($facadeName)
+        if ($text -notmatch "(?m)^public\s+(?:(?:sealed|static|partial|readonly|abstract|unsafe|ref)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+$n\b") {
+            $uiFacadeIssues.Add(("EsUtil.Ui.${uiName}/${feature}: ファサード '${facadeName}' が公開されていない"))
+        }
+        foreach ($typeName in $uiImplementationOnlyNames) {
+            $tn = [regex]::Escape($typeName)
+            if ($text -match "(?m)^public\s+(?:(?:sealed|static|partial|readonly|abstract|unsafe|ref)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+$tn\b") {
+                $uiFacadeIssues.Add(("EsUtil.Ui.${uiName}/${feature}: 公開面に実装専用型 '${typeName}' がある"))
+            }
+        }
+        foreach ($memberName in $uiImplementationOnlyMembers) {
+            $mn = [regex]::Escape($memberName)
+            if ($text -match "(?m)^\s*public\s+[^\r\n]+\s+$mn\b") {
+                $uiFacadeIssues.Add(("EsUtil.Ui.${uiName}/${feature}: 公開面に実装専用メンバー '${memberName}' がある"))
+            }
+        }
+    }
+}
+Add-Result 'UIコンポーネントの公開面' ($uiFacadeIssues.Count -eq 0) "ファサードの不足・実装型の公開 $($uiFacadeIssues.Count) 件"
+$uiFacadeIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 10a) ソリューションの網羅（起点フォルダ直下のプロジェクトは、すべてそのソリューションに入れる）
 #      入れ忘れると、ビルド・テスト・パッケージ作成が静かにそのプロジェクトを飛ばす

@@ -1,12 +1,13 @@
 using EsUtil.Ui.WinUI3.Interop.Drawing;
+using EsUtil.Platform.Core.Imaging;
 
 namespace EsUtil.Ui.WinUI3.Loupe;
 
 /// <summary>ルーペの描画完了時に上位へ通知する追加描画の入力先と描画計画。</summary>
 /// <remarks>
 /// <see cref="LoupeControl.Rendered"/> イベントの引数。<br/>
-/// WinUI 3 版のルーペは XAML と Composition の要素で描くため、<b>描画 API をホストへ公開しない</b>。<br/>
-/// ホストは <see cref="AddRect"/> で矩形を追加する（本コントロールが計画の層より前面・ラベルより背面へ置く）。<br/>
+/// WinUI 3 版のルーペは既定の描画を <see cref="LoupeControl.DrawPlan"/> で提供し、ホストが追加する矩形を
+/// <see cref="AddRect"/> で受け取る（本コントロールが計画の層より前面・ラベルより背面へ置く）。<br/>
 /// <b>中心座標ラベルは本コントロールが描く</b>ため、本引数には含めない。<br/>
 /// 座標系は次のとおり:<br/>
 /// - <see cref="AddRect"/> の座標: ルーペの描画面（1 ピクセル = ルーペ画像の 1 ピクセル）<br/>
@@ -41,8 +42,8 @@ public sealed class LoupeRenderedEventArgs(DrawList overlay, LoupeDrawPlan conte
     /// <param name="argb">塗り色（<c>0xAARRGGBB</c>。 透過度はアルファ）。</param>
     /// <remarks>
     /// 追加した矩形は計画の層（拡大画像・十字線・枠線）より前面、中心座標ラベルより背面へ置かれる。<br/>
-    /// 描画 API を公開しないため、追加描画は矩形の追加として受け取る。
+    /// 既定の描画は <see cref="LoupeControl.DrawPlan"/>、追加描画は矩形の列として受け取る。
     /// </remarks>
     public void AddRect(double x, double y, double width, double height, uint argb)
-        => Overlay.AddRect(new EsUtil.Platform.Core.Geometry.EsRect(x, y, width, height), System.Drawing.Color.FromArgb((int)argb));
+        => Overlay.AddRect(new EsUtil.Platform.Core.Geometry.EsRect(x, y, width, height), DrawingColorExtensions.FromPackedArgb(argb));
 }

@@ -175,29 +175,105 @@ public sealed class TextRecognitionTextMap
     /// <param name="range">取り出す範囲。</param>
     /// <returns>範囲の文字列（行は改行で分ける）。</returns>
     public string GetText(TextRecognitionTextRange range)
-    {
-        if (range.IsEmpty || _lines.IsDefaultOrEmpty)
-        {
-            return string.Empty;
-        }
+        => _lines.IsDefaultOrEmpty || range.IsEmpty ? string.Empty : GetTextCore(Resolve(range));
 
+    /// <summary>矩形と重なる文字の文字列を取り出す（矩形選択方式）。</summary>
+    /// <param name="rectangle">選択の矩形（元画像ピクセル）。</param>
+    /// <returns>矩形と重なる文字の文字列（行は改行で分ける）。</returns>
+    public string GetText(EsRectInt rectangle)
+        => _lines.IsDefaultOrEmpty || rectangle.IsEmpty ? string.Empty : GetTextCore(ResolveRectangle(rectangle));
+
+    /// <summary>行ごとの選択（文字の添字の範囲）から文字列を取り出す。</summary>
+    /// <param name="segments">行ごとの選択（描いた文字の実寸で求めた範囲など）。</param>
+    /// <returns>連結した文字列（行は改行で分ける）。</returns>
+    public string GetText(ImmutableArray<TextRecognitionTextSegment> segments)
+        => _lines.IsDefaultOrEmpty || segments.IsDefaultOrEmpty ? string.Empty : GetTextCore(segments);
+
+    /// <summary>行ごとの選択を文字列へ連結する。</summary>
+    /// <param name="segments">行ごとの選択。</param>
+    /// <returns>連結した文字列（行は改行で分ける）。</returns>
+    private string GetTextCore(ImmutableArray<TextRecognitionTextSegment> segments)
+    {
         var builder = new StringBuilder();
         var first = true;
-        foreach (var segment in Resolve(range))
+        foreach (var segment in segments)
         {
-            if (!first)
+            if (segment.Line < 0 || segment.Line >= _lines.Length)
             {
-                builder.Append("\r\n");
+                continue;
             }
 
             var text = _lines[segment.Line].Text;
             var start = Math.Clamp(segment.Start, 0, text.Length);
             var end = Math.Clamp(segment.End, start, text.Length);
+            if (end <= start)
+            {
+                continue;
+            }
+
+            if (!first)
+            {
+                builder.Append("\r\n");
+            }
+
             builder.Append(text, start, end - start);
             first = false;
         }
 
         return builder.ToString();
+    }
+
+    /// <summary>矩形と重なる文字の範囲を行ごとに求める（矩形選択方式）。</summary>
+    /// <param name="rectangle">選択の矩形（元画像ピクセル）。</param>
+    /// <returns>行ごとの選択（重なる文字が無い行は含まない）。</returns>
+    /// <remarks>
+    /// <b>文字の矩形と少しでも重なる文字を含める</b>（文字単位。 語単位ではない）。<br/>
+    /// <b>単語の間の空白も文字として扱う</b>: 空白の矩形が選択の矩形と重なる場合は、選択とコピーに含める。<br/>
+    /// <b>文字は行の中で連続している</b>ため、重なる文字の先頭から末尾までを 1 つの範囲とする。
+    /// </remarks>
+    public ImmutableArray<TextRecognitionTextSegment> ResolveRectangle(EsRectInt rectangle)
+    {
+        if (rectangle.IsEmpty || _lines.IsDefaultOrEmpty)
+        {
+            return [];
+        }
+
+        var segments = ImmutableArray.CreateBuilder<TextRecognitionTextSegment>();
+        for (var line = 0; line < _lines.Length; line++)
+        {
+            var map = _lines[line];
+            if (map.Characters.IsDefaultOrEmpty || !map.Bounds.Intersects(rectangle))
+            {
+                continue;
+            }
+
+            var start = -1;
+            var end = -1;
+            var length = Math.Min(map.Text.Length, map.Characters.Length);
+            for (var i = 0; i < length; i++)
+            {
+                if (!map.Characters[i].Intersects(rectangle))
+                {
+                    continue;
+                }
+
+                if (start < 0)
+                {
+                    start = i;
+                }
+
+                end = i + 1;
+            }
+
+            if (start < 0 || end <= start)
+            {
+                continue;
+            }
+
+            segments.Add(new TextRecognitionTextSegment(line, start, end, ResolveSegmentBounds(line, start, end)));
+        }
+
+        return segments.ToImmutable();
     }
 
     /// <summary>範囲を 1 行ずつの選択へ分解する。</summary>
@@ -336,9 +412,16 @@ public sealed class TextRecognitionTextMap
 
             if (previous is { } last && OcrTextFormatter.NeedsSpaceBetween(last, word))
             {
-                // 単語の間の空白は文字として持つ（選択したときに空白もコピーされる）
+                // 単語の間の空白は文字として持つ（選択したときに空白もコピーされる）。
+                // 矩形選択で空白が矩形と重なるかを判定できるよう、単語の間の位置に矩形を与える
                 text.Append(' ');
-                characters.Add(EsRectInt.Empty);
+                var left = last.Bounds.Right;
+                var right = Math.Max(left, word.Bounds.X);
+                var top = Math.Min(last.Bounds.Y, word.Bounds.Y);
+                var bottom = Math.Max(last.Bounds.Bottom, word.Bounds.Bottom);
+                characters.Add(right > left && bottom > top
+                    ? EsRectInt.FromLTRB(left, top, right, bottom)
+                    : EsRectInt.Empty);
             }
 
             var bounds = word.Bounds;

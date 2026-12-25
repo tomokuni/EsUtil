@@ -8,7 +8,6 @@
 - [2. 公開 API](#2-公開-api)
   - [2.1 `ColumnPackingPanel`](#21-columnpackingpanel)
   - [2.2 `DualSourceItemsPanel`（基底）](#22-dualsourceitemspanel基底)
-  - [2.3 `DualSourceItemsManager`](#23-dualsourceitemsmanager)
 - [3. 契約（利用者が守る・受け取る値）](#3-契約利用者が守る受け取る値)
 - [4. 使用例](#4-使用例)
 - [5. 制限事項](#5-制限事項)
@@ -33,12 +32,12 @@
 | `double RowSpace { get; set; }` | 行間（DIP）。 既定は 8。 |
 | `double ColumnSpace { get; set; }` | 列間（DIP）。 既定は 8。 |
 | `int ColumnLimit { get; set; }` | 列数の上限。 既定は 10。 |
-| `ColumnPacker.Method Method { get; set; }` | 配置の算法（`DynamicProgramming` / `Greedy` / `BinarySearch`）。 既定は `BinarySearch`。 |
+| `ColumnPackingAlgorithm Algorithm { get; set; }` | 配置の算法（`DynamicProgramming` / `Greedy` / `BinarySearch`）。 既定は `BinarySearch`。 |
 | `double? LayoutUsedWidth { get; }` | 直前の配置で使った幅。 未計算の間は null。 |
 | `double? LayoutMinHeight { get; }` | 直前の配置の最大列高さ（最小化された値）。 未計算の間は null。 |
 | `int? LayoutColumnCount { get; }` | 直前の配置の列数。 未計算の間は null。 |
 | `string? LayoutColumnSegments { get; }` | 直前の配置の列の区切り（`0-4, 5-9, …` 形式）。 未計算の間は null。 |
-| `protected ColumnPacker? Layout { get; set; }` | 直前の配置に使った計算のインスタンス（派生クラス向け）。 |
+| `event EventHandler? LayoutResultChanged` | レイアウト結果が解決されるたびに通知します。 |
 | `protected override Size MeasureOverride(Size availableSize)` | 幅の上限から配置を計算します。 |
 | `protected override Size ArrangeOverride(Size finalSize)` | 計算した矩形へ子を配置します。 |
 
@@ -51,32 +50,13 @@
 | `object? ItemsSource { get; set; }` | 並べるデータ。 変更すると子を作り直します。 |
 | `DataTemplate? ItemTemplate { get; set; }` | `ItemsSource` の各項目から要素を作るテンプレート。 |
 | `void SetItems(IEnumerable<object?>? items)` | データの並びを渡して子を作り直す（**依存関係プロパティを介さない。 Native AOT でも使える**）。 null は `ItemsSource` 経由へ戻す |
-| `bool ItemsSourceFirst { get; set; }` | true なら `ItemsSource` の要素を先に置きます（既定は true）。 |
-| `bool IsManagerInitialized { get; }` | 直接の子の保存が済んでいるか。 |
+| `bool IsItemsSourceFirst { get; set; }` | true なら `ItemsSource` の要素を先に置きます（既定は true）。 |
 | `bool IsItemsSourceConnected { get; }` | `ItemsSource` と `ItemTemplate` の両方が設定されているか。 |
-| `int DirectChildItemsCount { get; }` | 保存している直接の子の数。 |
-| `protected DualSourceItemsManager ItemsManager { get; }` | 子の管理（派生クラス向け）。 |
 | `protected void RebuildItems()` | 子を作り直します。 |
 | `protected virtual void OnItemsSourceChangedInternal()` | `ItemsSource` の変更時に呼ばれます（派生クラスで上書きできます）。 |
 | `protected virtual void OnItemTemplateChangedInternal()` | `ItemTemplate` の変更時に呼ばれます。 |
-| `protected virtual void OnItemsSourceFirstChangedInternal()` | `ItemsSourceFirst` の変更時に呼ばれます。 |
+| `protected virtual void OnIsItemsSourceFirstChangedInternal()` | `IsItemsSourceFirst` の変更時に呼ばれます。 |
 | `protected virtual void OnDependencyPropertyChangedInternal(DependencyPropertyChangedEventArgs e)` | 依存関係プロパティの変更時に呼ばれます。 |
-
-### 2.3 `DualSourceItemsManager`
-
-`ItemsSource` の要素と直接の子を管理します（パネルの内部で使いますが、派生クラスからも使えます）。
-
-| メンバー | 内容 |
-| --- | --- |
-| `bool ItemsSourceFirst { get; set; }` | `ItemsSource` を先に置くかどうか。 |
-| `bool HasDirectChildItemsStored { get; }` | 直接の子を保存済みか。 |
-| `IReadOnlyList<UIElement> DirectChildItems { get; }` | 保存している直接の子。 |
-| `void SaveDirectChildItems(UIElementCollection currentChildren)` | 現在の子を「直接の子」として保存します。 |
-| `static IReadOnlyList<FrameworkElement> GenerateItemsSourceElements(object? itemsSource, DataTemplate? itemTemplate)` | `ItemsSource` から要素を作ります（どちらかが null なら空）。 |
-| `static IReadOnlyList<FrameworkElement> GenerateElements(IEnumerable<object?>? items, DataTemplate? itemTemplate)` | 項目の並びから要素を作ります（`SetItems` の経路。 依存関係プロパティを介さない）。 |
-| `void RebuildChildren(UIElementCollection targetCollection, IReadOnlyList<FrameworkElement> itemsSourceElements)` | 保存した直接の子と `ItemsSource` の要素を並べ直します。 |
-| `void RebuildChildren(UIElementCollection targetCollection, object? itemsSource, DataTemplate? itemTemplate)` | 上記の簡易形（要素をその場で作ります）。 |
-| `void Reset()` | 保存した状態を破棄します。 |
 
 ## 3. 契約（利用者が守る・受け取る値）
 

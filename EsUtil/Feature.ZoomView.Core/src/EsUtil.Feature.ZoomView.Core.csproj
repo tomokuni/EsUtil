@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <RootNamespace>EsUtil.Feature.ZoomView</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Native AOT 互換を宣言する（トリム/AOT の警告をビルドで検出する）。 -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>ズーム・パン可能な画像表示ビューポートの UI 非依存の状態管理・遷移計算・外観。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Platform.Core\src\EsUtil.Platform.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 内部手順（ズーム遷移の計算・幾何計算・スクロールバーの幾何）は、UI 実装（描画の補助）と
+         単体テストだけに公開する。 -->
+    <InternalsVisibleTo Include="EsUtil.Feature.ZoomView.Core.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.ZoomView" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.ZoomView" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinForms.ZoomView" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.ZoomView" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.ZoomView.UiTests" />
+  </ItemGroup>
+
+</Project>

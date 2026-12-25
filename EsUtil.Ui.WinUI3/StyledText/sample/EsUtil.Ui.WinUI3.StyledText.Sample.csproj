@@ -28,7 +28,6 @@
 
   <ItemGroup>
     <Using Include="EsUtil.Feature.StyledText" />
-    <Using Include="EsUtil.Feature.StyledText.Core.Defaults" />
   </ItemGroup>
 
 </Project>

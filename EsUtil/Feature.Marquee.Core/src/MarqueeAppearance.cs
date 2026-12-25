@@ -245,10 +245,9 @@ public sealed record MarqueeAppearance
     // ----------------------------------------------------------------
 
     /// <summary>サイズラベルを描画するかどうかを判定する。</summary>
-    /// <param name="hasFocusRect">注目矩形（選択またはハイライトの領域）があるかどうか。</param>
     /// <returns>描画する場合は true。</returns>
-    /// <remarks>ラベルの基準点は注目矩形の左上であり、文言も矩形の寸法から作るため、矩形が無いときは描画しない。</remarks>
-    public bool ShouldShowSizeLabel(bool hasFocusRect) => ShowSizeLabel && hasFocusRect;
+    /// <remarks>注目矩形の有無は描画計画が解決するため、本メソッドは外観の表示設定だけを判定する。</remarks>
+    public bool ShouldShowSizeLabel() => ShowSizeLabel;
 
     /// <summary>カーソル座標ラベルを描画するかどうかを判定する。</summary>
     /// <returns>描画する場合は true。</returns>

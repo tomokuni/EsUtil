@@ -1,4 +1,5 @@
 using Xunit;
+using EsUtil.Feature.ZenHan.Core.Internal;
 
 namespace EsUtil.Feature.ZenHan.Tests;
 
@@ -149,7 +150,7 @@ public class ConvertPairsTests
         Assert.Equal("０１", result);
     }
 
-    /// <summary>1 文字ずつの対応表による変換が、正規表現による変換と同じ結果になることを検証する。</summary>
+    /// <summary>1 文字ずつの対応表による変換が、変換表による他の経路と同じ結果になることを検証する。</summary>
     /// <remarks>
     /// 変換元がすべて 1 文字の場合は文字の対応表で変換する（正規表現を作らない）。 変換の対象が無い文字列・
     /// 一部だけ該当する文字列・すべて該当する文字列で、定義順の優先（初出優先）と未該当文字の保持が
@@ -168,10 +169,20 @@ public class ConvertPairsTests
         Assert.Equal("", pairs.Convert(""));
     }
 
+    /// <summary>同じ文字へ写す対応だけを含む場合は元の文字列を返すことを確認する。</summary>
+    [Fact]
+    internal void Convert_同じ文字への対応だけなら同一文字列を返す()
+    {
+        var original = "abc";
+        var pairs = new ConvertPairs([("a", "a"), ("b", "b")]);
+
+        Assert.Same(original, pairs.Convert(original));
+    }
+
     /// <summary>2 文字以上の変換元を含む場合は長い並びを優先することを検証する。</summary>
     /// <remarks>
     /// かなと濁点の合成のように 2 文字以上の変換元がある場合、1 文字ずつ置き換えると「かな + 濁点」の
-    /// 組み合わせを 1 文字の対応で壊してしまうため、正規表現で照合する。
+    /// 組み合わせを 1 文字の対応で壊してしまうため、文字列トライで照合する。
     /// </remarks>
     [Fact]
     internal void 二文字以上の変換元は長い並びを優先する()
@@ -181,5 +192,44 @@ public class ConvertPairsTests
 
         Assert.Equal("が", pairs.Convert("か\u3099"));
         Assert.Equal("カ", pairs.Convert("か"));
+    }
+
+    [Fact]
+    internal void Convert_複数文字の未一致は元文字列を返す()
+    {
+        var pairs = new ConvertPairs([("か\u3099", "が"), ("か", "カ")]);
+        var original = "xyz";
+
+        Assert.Same(original, pairs.Convert(original));
+    }
+
+    [Fact]
+    internal void Convert_並行して同じ変換を実行する()
+    {
+        var pairs = new ConvertPairs([("か\u3099", "が"), ("か", "カ")]);
+        var results = new string[16];
+        using var start = new Barrier(results.Length);
+
+        var threads = new Thread[results.Length];
+        for (var index = 0; index < threads.Length; index++)
+        {
+            var slot = index;
+            threads[slot] = new Thread(() =>
+            {
+                start.SignalAndWait();
+                results[slot] = pairs.Convert("か\u3099か");
+            })
+            {
+                IsBackground = true,
+            };
+            threads[slot].Start();
+        }
+
+        foreach (var thread in threads)
+        {
+            thread.Join();
+        }
+
+        Assert.All(results, result => Assert.Equal("がカ", result));
     }
 }

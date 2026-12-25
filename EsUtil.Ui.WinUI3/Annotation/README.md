@@ -103,11 +103,11 @@ layer.AddFrame(new EsRect(60, 60, 340, 220));
 layer.AddBubble(new EsRect(900, 120, 380, 170), "ここが重要です。");
 
 // 保存（注釈 JSON と合成画像の書き出し）はホストが行う
-var path = AnnotationJson.GetDocumentPath(imagePath);
-File.WriteAllText(path, AnnotationJson.Serialize(layer.Document), new UTF8Encoding(false));
+var path = AnnotationCore.GetDocumentPath(imagePath);
+File.WriteAllText(path, AnnotationCore.SerializeDocument(layer.Document), new UTF8Encoding(false));
 
 using var composed = layer.RenderComposedImage();
-composed.Save(AnnotationJson.GetComposedPath(imagePath)); // PNG
+composed.Save(AnnotationCore.GetComposedPath(imagePath)); // PNG
 ```
 
 ---
@@ -186,7 +186,7 @@ composed.Save(AnnotationJson.GetComposedPath(imagePath)); // PNG
 | `Information` | 注釈ファイルの読み込み・保存・削除、設定（行間・書式バーの自動表示）の変更 |
 | `Debug` | 生成（ファサード・提示層・文書・注釈）、選択の変更、本文の編集の開始・終了、本文の変更（文字数・先頭 100 文字）、書式の適用（範囲と文字）、コピー・切り取り・貼り付け（キャレット・選択・先頭 100 文字）、パネルの表示・終了・位置、押下と解放 |
 | `Trace` | 本文の選択（キャレット・選択範囲）とドラッグ中の文書の変更（マウス移動のたびに届くため既定では出力しない） |
-| `Warning` | パネルの位置の変換に失敗した（変換前の座標を使って続行する） |
+| `Warning` | 本文をクリップボードへ書き込めなかった（コピー・切り取り。本文は変更しない）、パネルの位置の変換に失敗した（変換前の座標を使って続行する） |
 | `Error` | 公開ファサードの操作で発生した例外（読み込み・保存の失敗） |
 
 **障害の切り分け**: 既定（`Information`）では操作の記録だけが出ます。 症状の報告を受けたら **`Debug`** で「選択・編集・書式・コピーと貼り付け・パネル・押下が起きたか」、**`Trace`** で「ドラッグが文書へ反映されているか」を確認できます。 描画計画の解決（毎フレーム）と当たり判定は記録しません。

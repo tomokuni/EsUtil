@@ -61,17 +61,17 @@ internal static class MarqueePainter
     {
         if (appearance.ShowOuterMask)
         {
-            MewFill.Rects(context, plan.OuterMaskDipRects, appearance.OuterMaskColor);
+            MewFill.FillRects(context, plan.OuterMaskDipRects, appearance.OuterMaskColor);
         }
 
         if (appearance.ShowBorder)
         {
-            MewFill.Rects(context, plan.BorderDipRects, appearance.BorderColor);
+            MewFill.FillRects(context, plan.BorderDipRects, appearance.BorderColor);
         }
 
         if (appearance.ShowInnerMask && plan.InnerMaskDipRect is { } fill)
         {
-            MewFill.Rect(context, fill, appearance.InnerMaskColor);
+            MewFill.FillRect(context, fill, appearance.InnerMaskColor);
         }
 
 

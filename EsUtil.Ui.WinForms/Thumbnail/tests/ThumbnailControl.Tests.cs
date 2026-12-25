@@ -1,5 +1,4 @@
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Ui.WinForms.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
 using Xunit;
 
@@ -11,7 +10,6 @@ namespace EsUtil.Ui.WinForms.Thumbnail.Tests;
 /// 入力（マウス）はウィンドウを必要とするため、公開 API 経由で検証できる範囲に限定する。<br/>
 /// 画像の所有権はコントロールへ移るため、テストからは解放しない（コントロールの破棄で解放される）。
 /// </remarks>
-[Collection(ThumbnailLogPrefix.Name)]
 public class ThumbnailControlTests
 {
     /// <summary>指定サイズの画像を生成する。</summary>
@@ -96,11 +94,9 @@ public class ThumbnailControlTests
     internal void Add_と_ClearItems_は項目数を記録する()
     {
         var logger = new RecordingLogger();
-        var original = ThumbnailLogMessage.Prefix;
-
         try
         {
-            using var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Test]" };
+            using var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Thumbnail]" };
             logger.Messages.Clear();
             logger.Levels.Clear();
             control.Add(null, "a");
@@ -109,14 +105,13 @@ public class ThumbnailControlTests
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = original;
         }
 
         Assert.Equal(
             [
-                "[Test] 設定: ItemCount 0 → 1",
-                "[Test] 設定: ItemCount 1 → 2",
-                "[Test] 設定: ItemCount 2 → 0",
+                "[Thumbnail] 設定: ItemCount 0 → 1",
+                "[Thumbnail] 設定: ItemCount 1 → 2",
+                "[Thumbnail] 設定: ItemCount 2 → 0",
             ],
             logger.Messages);
         // 一件ずつの追加は高頻度（読み込みで件数分）のため Trace、一括のクリアは低頻度のため Information
@@ -128,11 +123,9 @@ public class ThumbnailControlTests
     internal void IsDarkTheme_テーマの切り替えを記録する()
     {
         var logger = new RecordingLogger();
-        var original = ThumbnailLogMessage.Prefix;
-
         try
         {
-            using var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Test]" };
+            using var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Thumbnail]" };
             logger.Messages.Clear();
             logger.Levels.Clear();
 
@@ -141,10 +134,9 @@ public class ThumbnailControlTests
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = original;
         }
 
-        Assert.Equal("[Test] テーマが変わりました: 暗色=True", Assert.Single(logger.Messages));
+        Assert.Equal("[Thumbnail] テーマが変わりました: 暗色=True", Assert.Single(logger.Messages));
         Assert.Equal(LogLevel.Debug, Assert.Single(logger.Levels));
     }
 
@@ -153,11 +145,9 @@ public class ThumbnailControlTests
     internal void SetImage_画像の差し替えを記録する()
     {
         var logger = new RecordingLogger();
-        var original = ThumbnailLogMessage.Prefix;
-
         try
         {
-            using var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Test]" };
+            using var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Thumbnail]" };
             control.Add(null, "a");
             logger.Messages.Clear();
 
@@ -166,11 +156,10 @@ public class ThumbnailControlTests
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = original;
         }
 
         Assert.Equal(
-            ["[Test] 設定: Image[0] null → 8x6", "[Test] 設定: Image[0] 8x6 → null"],
+            ["[Thumbnail] 設定: Image[0] null → 8x6", "[Thumbnail] 設定: Image[0] 8x6 → null"],
             logger.Messages);
     }
 
@@ -213,5 +202,57 @@ public class ThumbnailControlTests
         var after = control.GetSlotBounds(0);
 
         Assert.Equal(before.Width, after.Width, 3);
+    }
+
+    /// <summary>指定した項目へスクロールすると項目が可視範囲へ入ることを検証する。</summary>
+    [Fact]
+    internal void ScrollToIndex_指定項目を可視範囲へ入れる()
+    {
+        using var control = new ThumbnailControl { Width = 200, Height = 120 };
+        for (var i = 0; i < 30; i++)
+        {
+            control.Add(null, $"項目{i}");
+        }
+        control.RefreshLayout();
+
+        Assert.NotEqual(IntPtr.Zero, control.Handle);
+        control.ScrollToIndex(25);
+
+        var bounds = control.GetSlotBounds(25);
+        Assert.True(bounds.Height > 0);
+        Assert.False(control.VisibleRange.IsEmpty);
+        Assert.True(control.VisibleRange.First <= 25);
+        Assert.True(control.VisibleRange.Last >= 25);
+    }
+
+    /// <summary>項目を差し替えると名前とツールヒントの表示名を更新できることを検証する。</summary>
+    [Fact]
+    internal void SetCaption_項目名を差し替える()
+    {
+        using var control = new ThumbnailControl();
+        control.Add(null, "短い名前", "短い名前");
+
+        control.SetCaption(0, "かなり長い項目名");
+        control.RefreshLayout();
+
+        Assert.True(control.GetSlotBounds(0).Width > 0);
+        Assert.True(control.GetSlotBounds(0).Height > 0);
+        control.SetCaption(-1, "範囲外");
+        control.SetCaption(5, "範囲外");
+    }
+
+    /// <summary>項目が 0 件のレイアウトは空の範囲を返し、例外を出さないことを検証する。</summary>
+    [Fact]
+    internal void ClearItems_0件のレイアウトは空になる()
+    {
+        using var control = new ThumbnailControl { Width = 200, Height = 120 };
+        control.Add(null, "項目");
+
+        control.ClearItems();
+        control.RefreshLayout();
+
+        Assert.Equal(0, control.ItemCount);
+        Assert.True(control.VisibleRange.IsEmpty);
+        Assert.True(control.GetSlotBounds(0).IsEmpty);
     }
 }

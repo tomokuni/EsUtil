@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Ocr;
 using Xunit;
+using EsUtil.Feature.TextRecognition.Core.Internal;
 
 namespace EsUtil.Feature.TextRecognition.Core.Tests;
 
@@ -125,7 +126,7 @@ public sealed class TextRecognitionJsonTests
         public int MaxImageDimension => 10000;
 
         /// <inheritdoc />
-        public TextRecognitionAvailability GetAvailability() => TextRecognitionAvailability.Unavailable();
+        public TextRecognitionAvailability GetAvailability() => TextRecognitionAvailability.CreateUnavailable();
 
         /// <inheritdoc />
         public Task<TextRecognitionResult?> RecognizeAsync(

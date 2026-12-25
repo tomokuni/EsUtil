@@ -38,7 +38,6 @@ WinUI 3 版の注釈レイヤーの構成と、他アセンブリとの関係を
 flowchart LR
     Host["ホスト（上位のアプリ）"] --> Editor["AnnotationEditorPanel"]
     Editor --> Layer["AnnotationLayerControl"]
-    Editor --> Bar["StyledTextFormatBar（EsUtil.Ui.WinUI3.StyledText）"]
     Editor --> Panel["AnnotationStylePanel"]
     Layer --> Core["EsUtil.Feature.Annotation（判断）"]
     Layer --> Marquee["EsUtil.Feature.Marquee.Core（選択枠の提示）"]
@@ -59,7 +58,6 @@ flowchart LR
 | `AnnotationLayerControl` | 画像・注釈の図形の表示と選択・移動の入力（`Input` の部分クラスへ分ける）。 **本文の入力・IME・キャレットは持たない**（`StyledTextControl` が単一所有する） |
 | `AnnotationPainter` | 描画計画を XAML の図形（`Rectangle` / `Polygon`）と `TextBlock` へ写す |
 | `AnnotationComposer` | 保存用の合成画像を GDI+ で描く |
-| `StyledTextFormatBar`（`EsUtil.Ui.WinUI3.StyledText`） | 文字単位の書式（B / I / U / S・色・大きさ・フォント）の操作。 ホストは `FormatBarFactory` で独自の GUI へ差し替えられる |
 | `AnnotationStylePanel` | 外観・しっぽ・重なり順の編集 |
 | `AnnotationEditorControls` | 編集 UI の行の部品（書式バーと外観パネルが共有する） |
 | `AnnotationPalette` | 代表色（112 色）と色選択のタブ |
@@ -76,7 +74,7 @@ flowchart LR
 書式バーの操作は本文の選択範囲へ適用し、同じ内容をモデルへ写します（保存・描画・元に戻すは常にコアのモデルを見る）。
 編集中は下の注釈の本文を描きません（本文を二重に表示しない）。
 
-**ログ**: `AnnotationLayerControl.Logger` / `LogPrefix`（`AnnotationEditorPanel` も同じプロパティを持つ）で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 レベルは頻度で決めます。 `Information` は注釈ファイルの読み書きとファサードの生成、`Debug` は選択・本文の編集・書式の適用・パネルの表示と位置・押下と解放・注釈の追加、`Trace` はドラッグ中の文書の変更、`Warning` はパネルの位置の変換に失敗した場合（変換前の座標を使って続行）、`Error` は公開ファサードの例外です。 定義は `EsUtil.Feature.Annotation.Core` の `AnnotationLogMessage` が単一所有し、本アセンブリは同じロガーをコアと提示層へ渡します（規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md)）。
+**ログ**: `AnnotationLayerControl.Logger` / `LogPrefix`（`AnnotationEditorPanel` も同じプロパティを持つ）で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 レベルは頻度で決めます。 `Information` は注釈ファイルの読み書きとファサードの生成、`Debug` は選択・本文の編集・書式の適用・パネルの表示と位置・押下と解放・注釈の追加、`Trace` はドラッグ中の文書の変更、`Warning` は本文をクリップボードへ書き込めなかった場合（コピー・切り取り）とパネルの位置の変換に失敗した場合（変換前の座標を使って続行）、`Error` は公開ファサードの例外です。 定義は `EsUtil.Feature.Annotation.Core` の `AnnotationLogMessage` が単一所有し、本アセンブリは同じロガーをコアと提示層へ渡します（規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md)）。
 
 ## 5. 依存関係
 

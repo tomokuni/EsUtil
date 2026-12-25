@@ -89,6 +89,23 @@ public class LoupeControlTests
         Assert.Equal(LoupeAppearance.CoordLabelFontSizeDefault, control.Appearance.CoordLabelFontSize);
     }
 
+    /// <summary>座標ラベルの角丸半径が安全域へ補正されることを検証する。</summary>
+    [Fact]
+    internal void 座標ラベルの角丸半径が安全域へ補正される()
+    {
+        var control = new LoupeControl
+        {
+            Appearance = LoupeAppearance.Default with { CoordLabelCornerRadius = LoupeAppearance.CoordLabelCornerRadiusMin },
+        };
+        Assert.Equal(LoupeAppearance.CoordLabelCornerRadiusMin, control.Appearance.CoordLabelCornerRadius);
+
+        control.Appearance = control.Appearance with
+        {
+            CoordLabelCornerRadius = LoupeAppearance.CoordLabelCornerRadiusMax + 1,
+        };
+        Assert.Equal(LoupeAppearance.CoordLabelCornerRadiusMax, control.Appearance.CoordLabelCornerRadius);
+    }
+
     /// <summary>枠線の太さが安全域へ補正されることを検証する。</summary>
     [Fact]
     internal void 枠線の太さが安全域へ補正される()
@@ -130,6 +147,24 @@ public class LoupeControlTests
 
         Assert.Equal(200, control.DesiredSize.Width);
         Assert.Equal(200, control.DesiredSize.Height);
+    }
+
+    /// <summary>ウィンドウをリサイズして中心とオフセットを端へ寄せても表示位置は親領域の内側へ収まることを検証する。</summary>
+    [Fact]
+    internal void ResolveLayout_ウィンドウのリサイズ後も位置が親領域の内側になる()
+    {
+        var control = new LoupeControl
+        {
+            Options = LoupeOptions.Default with { RequestedSize = 100 },
+            CenterPoint = new EsPoint(300, 300),
+            PositionOffset = 20,
+        };
+
+        var small = control.ResolveLayout(new EsSize(200, 200));
+        Assert.Equal(new EsPoint(100, 100), small.Position);
+
+        var resized = control.ResolveLayout(new EsSize(400, 400));
+        Assert.Equal(new EsPoint(300, 300), resized.Position);
     }
 
     // ====================================================================
@@ -212,6 +247,23 @@ public class LoupeControlTests
         Assert.Equal(225, scaling * control.Bounds.Size.Width, 3);
     }
 
+    /// <summary>150%・200%の描画面に要求サイズを対応させることを検証する。</summary>
+    /// <param name="dpiScale">描画面のDPI倍率。</param>
+    /// <param name="expectedPixels">期待する物理ピクセルの一辺。</param>
+    [Theory]
+    [InlineData(1.5, 360)]
+    [InlineData(2.0, 480)]
+    internal void ApplyClientPixelScaling_高DPIの描画面とDIPの積が一致する(double dpiScale, double expectedPixels)
+    {
+        var control = new LoupeControl { Options = LoupeOptions.Default with { RequestedSize = 240 } };
+        Layout(control, 240);
+
+        var scaling = control.ApplyClientPixelScaling(CreateContext(dpiScale));
+
+        Assert.Equal(dpiScale, scaling, 3);
+        Assert.Equal(expectedPixels, scaling * control.Bounds.Size.Width, 3);
+    }
+
     /// <summary>中心座標を設定するとラベル要素が表示されることを検証する（中心未設定では表示しない）。</summary>
     [Fact]
     internal void 中心座標を設定するとラベル要素が表示される()
@@ -228,7 +280,7 @@ public class LoupeControlTests
         // 文言はコアの EsPoint.Format が単一所有する（本コントロールは要 素へ写すだけ）
         Assert.Equal("(12, 34)", LabelText(control));
 
-        // 幅は実測値（本コントロールが MewUI のエンジンで測ってコアへ渡す）と内側余白から決まる
+        // 幅は本コントロールが MewUI のエンジンで測ってコアへ渡す寸法と内側余白から決まる
         var measured = TextMeasure.Measure("(12, 34)", control.Appearance.CoordLabelFontSize);
         Assert.True(LabelElement(control).Bounds.Width > measured.Width);
     }
@@ -297,6 +349,20 @@ public class LoupeControlTests
         Assert.Equal(DrawingColor.FromArgb(255, 0, 0, 0), control.Appearance.PasteboardColor);
         Assert.False(control.Appearance.ShowCoordLabel);
 
+    }
+
+    /// <summary>半透明の十字線色を外観へ保持することを検証する。</summary>
+    [Fact]
+    internal void 十字線のアルファ付き色を保持する()
+    {
+        var cross = DrawingColor.FromArgb(128, 255, 0, 0);
+        var control = new LoupeControl
+        {
+            Appearance = LoupeAppearance.Default with { CrossColor = cross },
+        };
+
+        Assert.Equal(cross, control.Appearance.CrossColor);
+        Assert.Equal(128, control.Appearance.CrossColor.A);
     }
 
     /// <summary>ソース画像を設定できることを検証する。</summary>

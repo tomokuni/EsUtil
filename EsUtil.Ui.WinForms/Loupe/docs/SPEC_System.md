@@ -15,7 +15,7 @@
 - [7. シーケンス図（描画）](#7-シーケンス図描画)
 - [8. 設計判断](#8-設計判断)
 - [9. テスト方針](#9-テスト方針)
-- [10. 未実装・今後の対応](#10-未実装今後の対応)
+- [10. 制限事項](#10-制限事項)
 - [11. ログ](#11-ログ)
 
 ## 1. システム概要
@@ -69,7 +69,7 @@ UI 版の間には依存がありません（互いを参照しません）。 �
 
 | 状況 | 挙動 |
 | --- | --- |
-| 描画中に拡大元が破棄された（`ObjectDisposedException`） | 画像の層を描かずに戻る（描画実装 `LoupeGraphicsPainter` が吸収し、`[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした` を Debug で記録する。 [例外処理規約.md](../../../.github/例外処理規約.md) §4「破棄済みソースの吸収は描画実装の責務」） |
+| 描画中に拡大元が破棄された（`ObjectDisposedException`） | 画像の層を描かずに戻る（描画実装 `LoupeGraphicsPainter` が吸収し、`[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした` を Warning で記録する。 [例外処理規約.md](../../../.github/例外処理規約.md) §4「破棄済みソースの吸収は描画実装の責務」） |
 | 描画で例外が発生した | 記録してアプリを継続する（`LoupeControl.OnPaint` が `BoundaryCatch` の判定で捕捉し、`[Loupe] 描画の更新で例外が発生` を出力する） |
 | 公開メソッドで内部の例外が発生した（`SetCoordTransform`） | 記録して呼び出し側へ伝搬する（`[Loupe] {Operation} で例外が発生`） |
 | 描画先または画像の引数が不正 | `ArgumentNullException` / `ArgumentOutOfRangeException` を送出する（描画実装の入口で検証する） |
@@ -82,6 +82,7 @@ UI 版の間には依存がありません（互いを参照しません）。 �
 | --- | --- | --- |
 | `LoupeControl` | 公開 | プロパティの受付と変更の記録、描画計画の解決（1 フレーム 1 回）、GDI+ による描画の起動、`Rendered` の通知、DPI への追従、`ResolveLayout` の転送、DIP ↔ 物理ピクセルの換算（`ToClientPixel` / `ToDipSize`） |
 | `LoupeGraphicsPainter` | 内部 | 描画計画を GDI+ へ写す（層の順序は計画に従う）。 拡大画像の切り出しの複製、十字線・枠線の塗り、ラベルの背景と文字の描画 |
+| `LoupeRegionCache`（参照。 `EsUtil.Ui.WinForms.Interop.Imaging`） | 内部 | 同じ拡大元と切り出し矩形の GDI+ ビットマップを再利用する。 ソースまたは矩形が変わると置き換える |
 | `LoupeRenderedEventArgs` | 公開 | 描画完了の通知の引数（描画面と描画計画） |
 | `LoupeLogMessage` | 内部 | 本プロジェクトが所有する値（拡大元画像）の変更・描画の例外・描画中の拡大元の破棄のログ定義 |
 | `DpiScaler.ResolveClientScale` | コア | クライアント領域（物理ピクセル）と DIP から実効倍率を解決する（コアが単一所有。 各 UI は複製しない） |
@@ -132,6 +133,12 @@ classDiagram
         -PaintLabels(graphics, plan)
     }
 
+    class LoupeRegionCache {
+        +Get(source, crop) Bitmap
+        +Clear() void
+        +Dispose() void
+    }
+
     class GdiText {
         +Measure(text, fontSize, scaling) EsSize$
         +Draw(graphics, text, left, top, fontSize, color, scaling)$
@@ -154,6 +161,7 @@ classDiagram
 
     LoupeControl --> LoupePresenter : 計画の解決
     LoupeControl ..> LoupeGraphicsPainter : 描画
+    LoupeControl ..> LoupeRegionCache : 切り出しBitmapの再利用（WinForms Interop）
     LoupeControl ..> GdiText : 実寸の測定（変換ブリッジ）
     LoupeControl ..> DpiScaler : 倍率の解決（コア）
     LoupeControl ..> LoupeRenderedEventArgs : 通知
@@ -193,7 +201,7 @@ sequenceDiagram
 | **ラベルも描画実装が描く** | WinForms の子コントロールは半透明の背景を持てない（既定の背景色は黒 60%）。 要素として置くと背景のアルファを再現できないため、計画の配置指示（`DipRect` は DIP）を倍率で換算して描画面へ描く |
 | **透明なペーストボードは描画面を置き換えない** | WinForms は画面へアルファを伝えられないため、透明は「下地（コントロールの背景色）を見せる」ことを意味する。 透明で塗ると未定義の下地が残る。 下地はフレームワークが毎フレーム塗るため、前のフレームは残らない |
 | **表示位置と表示サイズはホストが決める** | WinForms のレイアウトは親が所有する。 位置の計算（オフセットと親領域内への補正）はコアが行い、ホストは `ResolveLayout` の結果を配置へ写す（DIP ↔ 物理ピクセルの換算は `ToClientPixel` / `ToDipSize`） |
-| **実効倍率をクライアント領域と DPI から解決する** | DPI の変更通知は追加直後のコントロールへ届かないことがある（他 UI での実測）。 クライアント領域（物理ピクセル）とその DIP 換算の比を実測として扱い、未確定の間は DPI の換算値を使う |
+| **実効倍率をクライアント領域と DPI から解決する** | DPI の変更通知は追加直後のコントロールへ届かないことがある。 クライアント領域（物理ピクセル）とその DIP 換算の比を解決し、未確定の間は DPI の換算値を使う |
 | **拡大は切り出し領域だけを複製して最近傍で描く** | 画像全体を複製すると描画のたびに画素数に比例した費用がかかる。 切り出しは表示サイズ ÷ 拡大率の画素数であり、交差しない部分は描かない（ペーストボードが出る） |
 | **描画の前後で描画面の状態を復帰する** | 拡大画像の補間方法と塗りの合成方法を変えるため、復帰しないと `Rendered` へ渡した後のオーバーレイ描画へ影響が残る |
 
@@ -206,7 +214,7 @@ sequenceDiagram
 | 変換ブリッジ | `EsBitmapDrawingInterop`（切り出しの複製）・`EsGeometryInterop`（幾何の変換）・`GdiText`（表示倍率付きの実寸と描画）を個別に検証する |
 | イベント引数・ログ定義 | 保持する値と出力書式を検証する（`NullLogger` と実ロガーの両方で生成コードの両パスを通す） |
 
-## 10. 未実装・今後の対応
+## 10. 制限事項
 
 | 項目 | 内容 |
 | --- | --- |
@@ -218,8 +226,9 @@ sequenceDiagram
 | レベル | 出力例 |
 | --- | --- |
 | Information | `[Loupe] 設定: Source 800x600 → null`（拡大元画像。 変化の判定は本プロジェクトのログ定義が行う） |
-| Debug | `[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした`（描画中の破棄との競合。 本プロジェクトのログ定義） |
-| Error | `[Loupe] 描画の更新で例外が発生`（描画の例外）/ `[Loupe] {Operation} で例外が発生`（公開メソッドの例外） |
+| Warning | `[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした`（例外スタック付き。 描画中の破棄との競合。 本プロジェクトのログ定義） |
+| Warning | `[Loupe] 描画の更新で例外が発生`（例外スタック付き。 描画の例外。 アプリは継続する） |
+| Error | `[Loupe] {Operation} で例外が発生`（公開メソッドの例外。 記録して再スローする） |
 | Information / Trace | 設定（`Options`）・環境値（`ClientToPixelScaling`）・外観・拡大元画像（Source）は Information、拡大中心（`CenterPoint`）は Trace（Source は本 UI 層、設定・環境値・拡大中心はコア、外観は提示層のログ定義が出力する） |
 
 レベル・接頭辞・書式の規則は [ログ規約.md](../../../.github/ログ規約.md) に従います。

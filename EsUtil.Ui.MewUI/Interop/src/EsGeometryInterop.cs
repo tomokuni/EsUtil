@@ -49,6 +49,17 @@ public static class EsGeometryInterop
     /// <returns>コアのサイズ。</returns>
     public static EsSize ToEsSize(this MewUISize size) => new(size.Width, size.Height);
 
+    /// <summary><see cref="EsSizeInt"/> を MewUI のサイズ型へ変換する。</summary>
+    /// <param name="size">変換元の整数サイズ。</param>
+    /// <returns>MewUI のサイズ。</returns>
+    public static MewUISize ToMewUISize(this EsSizeInt size) => new(size.Width, size.Height);
+
+    /// <summary>MewUI のサイズ型を <see cref="EsSizeInt"/> へ変換する。</summary>
+    /// <param name="size">変換元のサイズ。</param>
+    /// <returns>四捨五入した整数サイズ。</returns>
+    public static EsSizeInt ToEsSizeInt(this MewUISize size)
+        => EsSizeInt.FromEsSize(new EsSize(size.Width, size.Height));
+
     /// <summary><see cref="EsVector"/> を MewUI のベクター型へ変換する。</summary>
     /// <param name="vector">変換元のベクター。</param>
     /// <returns>MewUI のベクター。</returns>
@@ -68,4 +79,16 @@ public static class EsGeometryInterop
     /// <param name="rect">変換元の矩形。</param>
     /// <returns>コアの矩形。</returns>
     public static EsRect ToEsRect(this MewUIRect rect) => new(rect.X, rect.Y, rect.Width, rect.Height);
+
+    /// <summary><see cref="EsRectInt"/> を MewUI の矩形型へ変換する。</summary>
+    /// <param name="rect">変換元の整数矩形。</param>
+    /// <returns>MewUI の矩形。</returns>
+    public static MewUIRect ToMewUIRect(this EsRectInt rect)
+        => new(rect.X, rect.Y, rect.Width, rect.Height);
+
+    /// <summary>MewUI の矩形型を <see cref="EsRectInt"/> へ変換する。</summary>
+    /// <param name="rect">変換元の矩形。</param>
+    /// <returns>四捨五入した整数矩形。</returns>
+    public static EsRectInt ToEsRectInt(this MewUIRect rect)
+        => EsRectInt.FromEsRect(new EsRect(rect.X, rect.Y, rect.Width, rect.Height));
 }

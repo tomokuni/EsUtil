@@ -27,7 +27,7 @@
 
 ```csharp
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Defaults;
+using EsUtil.Feature.StyledText;
 using EsUtil.Feature.StyledText.Core.Text;
 using EsUtil.Feature.StyledText.Core.Editing;
 using EsUtil.Platform.Core.Geometry;
@@ -49,7 +49,7 @@ var caret = index?.ResolveCaret(4, (value, style) => Measure(value, style));
 
 // 4. 入力・削除（変更の単位は書記素クラスタ）
 var inserted = TextStyleEdit.Insert(text, start: 4, length: 0, inserted: "とても", typingStyle: null);
-var (deleteStart, deleteLength) = TextCursor.ResolveDelete(inserted.PlainText, caret: 4, forward: false);
+var (deleteStart, deleteLength) = TextCursor.ResolveDelete(inserted.PlainText, caret: 4, TextDeleteDirection.Backward);
 
 // 5. 文字の位置をクラスタの境界へ揃える
 var snapped = TextCursor.SnapBackward(text.PlainText, 3);
@@ -58,13 +58,13 @@ var snapped = TextCursor.SnapBackward(text.PlainText, 3);
 var editor = new TextEditor { Text = text };
 editor.BeginEdit();
 _ = editor.ReplaceSelection("追記");
-var afterDelete = editor.DeleteAtCaret(forward: false);
+var afterDelete = editor.DeleteAtCaret(TextDeleteDirection.Backward);
 
 // 7. キーの割り当ては本層が決める（UI は自分のキーの型から写して実行するだけ）
 var request = TextEditKeyMap.Resolve(TextEditKey.Left, TextEditModifiers.Shift);
 if (request.Command == TextEditCommand.CaretLeft)
 {
-    editor.MoveCaretByCluster(-1, request.Extend);
+    editor.MoveCaretByCluster(-1, request.SelectionMode);
 }
 ```
 
@@ -85,6 +85,7 @@ if (request.Command == TextEditCommand.CaretLeft)
 | `TextEditKeyMap` / `TextEditKey` / `TextEditModifiers` / `TextEditCommand` | キーの割り当て（どのキーがどの操作になるか）。 4 つの UI 版はキーの型を写して本層の解決を呼ぶ |
 | `TextDefaults` / `TextLimits` | 既定値（フォントの優先順・大きさ・既定の書式）と安全域 |
 | `TextFormatBarVisibility` | 書式バーを表示する条件（自動表示が有効・編集中・1 文字以上を選択）。 4 つの UI 版は `StyledTextControl.ShouldShowFormatBar` から本判定だけを使う |
+| `TextFormatBarPresenter` / `TextFormatBarState` | 書式バーの表示状態・フォント位置・装飾の押下状態・フォント・大きさ・色・装飾の適用（4 つの UI 版が共有する提示層） |
 | `TextLogMessage` | 編集操作のログ定義（接頭辞 `[StyledText]`）。 4 つの UI 版は本定義を共有する |
 
 ## 3. 構成（名前空間とフォルダ）

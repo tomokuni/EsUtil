@@ -59,13 +59,13 @@ Avalonia UI 用の色選択コントロールです。 色名・16 進コード�
 - テーマの色の一覧（タブ「テーマ」）からの選択と、テーマの変更への追随（選んだテーマの色は明暗・アクセントの変更に追随）
 - **色を確定したときの通知**（`ColorApplied`。 一覧・カラーピッカーで**同じ色を選び直したときも**発生する）
 - 入力の検証（無効な入力はエラー状態になり、フォーカスを外すと最後の有効値へ戻る）
-- バリデーション失敗時の枠線強調（`HighlightBorderOnError`）
+- バリデーション失敗時の枠線強調（`ShouldHighlightBorderOnError`）
 - 入力欄の表記を切替可能（`TextFormat`。 色名 + 不透明度 / `#AARRGGBB`）
 - 一覧・格子の各色と入力欄のツールチップ（`#AARRGGBB （表示色名+n%）`。 不透明度 100% では `+n%` を省略）
 - 現在入力されている値と同じカラーコード（不透明度を含む）の一覧・格子の項目を選択状態の外観で表示
 - タブの表示切替（`ShowCustomTabs` / `ShowRepresentativeTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab`）
 - **タブの表示・非表示と並び順を利用者が設定できる**（タブの行の右端の歯車ボタンを押すと設定タブが開き、各タブ（カスタム タブを含む）の表示・非表示をチェック ボックスで切り替え、行の左端のつまみのドラッグで並び順を変更できる。 並び順は一覧のタブへ反映される。 最後の色を選べるタブは非表示にできない。 同じ `TabSettingsGroup` のコントロールとは同じプロセス内で共有し、`TabSettingsGroup` が null の場合はインスタンス固有。 永続化はしない）
-- **タブの構成を API で指定できる**: 基準の並び順（`TabOrder`。 タブの識別子は `ColorSelectorTabKeys`）、設定タブ（歯車ボタン）の表示（`ShowSettingsTab`）、設定タブ内のドラッグ並べ替えの許可（`AllowTabReorder`）。 利用者が設定できるのは API が指定した範囲内で、API が非表示にしたタブは表示できない。 利用者が並べ替えた並びは API の基準の並びより優先する
+- **タブの構成を API で指定できる**: 基準の並び順（`TabOrder`。 タブの識別子は `ColorSelectorTabKeys`）、設定タブ（歯車ボタン）の表示（`ShowSettingsTab`）、設定タブ内のドラッグ並べ替えの許可（`CanReorderTabs`）。 利用者が設定できるのは API が指定した範囲内で、API が非表示にしたタブは表示できない。 利用者が並べ替えた並びは API の基準の並びより優先する
 - **設定タブの設定を API で取得・設定できる**（`TabSettings`。 取得は利用可能なタブへ共有設定と `TabOrder` の基準を当てはめた実効値。 設定はこのコントロールの利用可能なタブへ正規化して共有設定へ書き込み、同じ `TabSettingsGroup` の他のコントロールへ通知する。 `ColorSelectorTabSettings.Empty` で表示と未設定の並びへ戻す。 最後の色を選べるタブは非表示にできない）
 - タブが 1 つだけのときの題名の表示切替（`ShowTabTitles`）
 - 一覧を開いても**コントロールの幅は変わらない**（一覧だけを、タブの行・項目のうち最も広い幅へ広げる。 下限は格子 8 列分 = 256 DIP。 コントロールの幅は一覧へ引き継がない。 一覧はその幅いっぱいに置くため、スクロール バーは右端に来る）
@@ -83,7 +83,7 @@ Avalonia UI 用の色選択コントロールです。 色名・16 進コード�
 | 対応 OS | Windows 専用（`net10.0-windows10.0.17763.0`）。 Windows 10 バージョン 1809（ビルド 17763）以降 |
 | UI フレームワーク | Avalonia 12.1 以降（`Avalonia.Controls.ColorPicker` の `ColorView` を利用） |
 | 言語 | C# 14（.NET 10） |
-| Native AOT | 対応（`IsAotCompatible=true`。 AOT の解析警告が 0 件であることをビルドで検査する） |
+| Native AOT | 対応（`IsAotCompatible=true`。 Native AOT の解析警告がないことをビルドで検査する） |
 
 ---
 
@@ -113,7 +113,7 @@ using EsUtil.Ui.AvaloniaUI.ColorSelector;
     <cp:ColorSelectorControl SelectedColor="{Binding BorderColor, Mode=TwoWay}"
                            ColorSortMode="ByHue"
                            TextFormat="HexCode"
-                           HighlightBorderOnError="True"
+                           ShouldHighlightBorderOnError="True"
                            Width="300" />
 </Window>
 ```
@@ -162,7 +162,7 @@ panel.Children.Add(color);
 - **一覧**: 展開ボタン（右端）を押すとタブ付きの一覧が開きます（`Alt+↓` / `F4` でも開きます）。 選ぶと入力欄と現在色の四角が更新されます。 一覧の上部のタブで「代表」「色名」「テーマ」「Picker」を切り替えます。 カスタム タブは先頭へ複数追加できます（前回のタブから開きます）。
 - **設定タブ**: **タブの行の右端の歯車ボタン**を押すと設定タブが開き、各タブの表示・非表示（チェック ボックス）と並び順（行の左端のつまみのドラッグ）を変更できます。 変更は一覧のタブへすぐ反映され、通常のタブを選ぶと一覧へ戻ります。
 - **代表タブの格子**: 色相の系統ごとに行を分けます（無彩色 8 色、赤 → 橙 → 茶 → ベージュ → 黄 → 黄緑 → 緑 → 青緑 → 水色 → 青 → 藍 → 紫 → 桃の 13 系統 × 8 色。 行は `RepresentativeColorPalette.Rows` が単一所有し、列数は固定しません）。
-- **無効な入力**: フォーカス喪失時に最終有効値へ自動復帰します（無効な間は現在色の四角を隠します）。 `HighlightBorderOnError` が `true` のときは枠線を赤くします。
+- **無効な入力**: フォーカス喪失時に最終有効値へ自動復帰します（無効な間は現在色の四角を隠します）。 `ShouldHighlightBorderOnError` が `true` のときは枠線を赤くします。
 - **カラーピッカー**: 「Picker」タブを開くと一覧を閉じ、枠線と背景を持つ別ポップアップへ `ColorView` をリアルタイム反映で出します。 OK / キャンセルは表示せず、ポップアップ外をクリックして閉じても一覧は再表示しません。
 - **ツールチップ**: 一覧・格子の各色と入力欄に「`#AARRGGBB` （表示色名+n%）」を表示します（表示色名はタブで定義されている色名。 不透明度 100% では `+n%` を省略。 入力欄は同じ色を定義する複数のタブの色名を 「, 」区切りで列挙します）。
 - **同じ色を選び直したとき**: `SelectedColor` は変わらないため変更イベントは出ません。 確定を伝える必要がある場合は `ColorApplied` を使ってください。
@@ -177,9 +177,9 @@ panel.Children.Add(color);
 | 入力欄の表記 | `TextFormat`（`NameWithAlpha` / `HexCode`） |
 | 一覧に出す色 | コアの `ColorNames`（Windows 標準の色名。 システム色は含まない）、代表色、UI が提供するテーマの色（`ShowThemeColors` で一覧から外せる） |
 | 一覧に出すタブ | 標準タブは「代表 / 色名 / テーマ / Picker」。 `ShowRepresentativeTab` / `ShowNamedColorTab` / `ShowThemeColorTab` / `ShowPickerTab` / `ShowCustomTabs`（タブを隠す）、`ShowTabTitles`（タブが 1 つだけのときに題名を省く）、`CustomTabs`（先頭へ複数追加。 空のタブは表示しない。 並べ方は列数で選ぶ（0 = 一覧 / 1 以上 = ■ の格子）） |
-| タブの構成（API） | `TabSettings`（表示・非表示と並び順の取得・設定。 コアの `ColorSelectorTabSettings`）、`TabOrder`（基準の並び順。 識別子は `ColorSelectorTabKeys`）、`ShowSettingsTab`、`AllowTabReorder` |
+| タブの構成（API） | `TabSettings`（表示・非表示と並び順の取得・設定。 コアの `ColorSelectorTabSettings`）、`TabOrder`（基準の並び順。 識別子は `ColorSelectorTabKeys`）、`ShowSettingsTab`、`CanReorderTabs` |
 | 入力欄の文字サイズ | `TextFontSize`（`NaN` は親（テーマ）の値を継承） |
-| エラー時の枠線の強調 | `HighlightBorderOnError` |
+| エラー時の枠線の強調 | `ShouldHighlightBorderOnError` |
 | ログの接頭辞 | `LogPrefix`（既定 `[ColorSelector]`） |
 
 一覧と色文字列の規則はコアが単一所有するため、**本コントロールに派生や差し替え点はありません**（3 つの UI で同じ結果にするため）。

@@ -18,9 +18,10 @@ UI フレームワークごとに「列数・行の高さ・下端揃え・当�
 
 | 何 | 型 |
 | --- | --- |
-| 折り返し・行の高さ・下端揃え・項目の矩形 | `ThumbnailLayout` / `ThumbnailLayoutResult` |
+| 折り返し・行の高さ・下端揃え・項目の矩形 | `ThumbnailPresenter` / `ThumbnailLayoutResult` |
 | 一覧の設定（余白・名前の行の高さ・影の余地） | `ThumbnailOptions` |
-| 単一選択の状態 | `ThumbnailSelection` |
+| 単一選択の状態 | `ThumbnailCore` が提供する選択規則 |
+| サムネイル生成・代替画像 | `IThumbnailGenerationScheduler` / `ThumbnailCore.CreateScheduler` / `ThumbnailCore.GetPlaceholder` |
 | 見えている項目の範囲 | `ThumbnailRange` |
 
 **色・フォント・描画 API は持ちません**（描画にだけ必要な設定は提示層、描画 API の呼び出しは UI 層）。
@@ -28,7 +29,8 @@ UI フレームワークごとに「列数・行の高さ・下端揃え・当�
 ## 2. 使い方
 
 ```csharp
-var layout = ThumbnailLayout.Resolve(availableWidth: 800, imageWidth: 96, imageHeights);
+var presenter = new ThumbnailPresenter();
+var layout = presenter.ResolveLayout(availableWidth: 800, imageWidth: 96, imageHeights);
 var index = layout.IndexAt(pointerPosition);
 var visible = layout.GetVisibleRange(scrollOffset, viewportHeight);
 ```
@@ -50,7 +52,7 @@ var plan = presenter.ResolveDrawPlan(layout, index, text, selectedIndex, hovered
 
 ## 3. 含まれるもの
 
-**Core**: `ThumbnailLayout` / `ThumbnailLayoutResult` / `ThumbnailOptions` / `ThumbnailSelection` / `ThumbnailRange` / `ThumbnailMetrics`。
+**Core**: `ThumbnailCore` / `IThumbnailGenerationScheduler` / `ThumbnailLayoutResult` / `ThumbnailOptions` / `ThumbnailRange` / `ThumbnailMetrics` / `ThumbnailTextMeasure` / `ThumbnailPriority`。
 
 **Presenter**: `ThumbnailPresenter` / `ThumbnailAppearance` / `ThumbnailDrawPlan` / `ThumbnailDrawLayer` / `ThumbnailHighlightKind` / `ThumbnailLabelPlan` / `IThumbnailShadowPlan` / `ThumbnailShadowPlan`。
 
@@ -70,9 +72,9 @@ var plan = presenter.ResolveDrawPlan(layout, index, text, selectedIndex, hovered
 | レベル | 出力例 |
 | --- | --- |
 | Debug | `[Thumbnail] 選択: -1 → 3`（選択の変更。 同じ添字の再設定では出力しない） |
-| Warning | `[Thumbnail] サムネイルを読み込めませんでした: <パス>`（`ThumbnailImageLoader.Load` へロガーを渡した場合） |
+| Warning | `[Thumbnail] サムネイルを読み込めませんでした: <パス>`（画像読み込みの内部処理へロガーを渡した場合） |
 
-`ThumbnailSelection.Logger` へ `ILogger` を設定します（null は `NullLogger`）。 接頭辞は `LogPrefix` で設定します（既定 `[Thumbnail]`）。 `ThumbnailImageLoader.Load` は静的メソッドのため、ロガーを引数で渡します（null の場合は記録しません）。
+選択のログ出力先と接頭辞はコントロールのログ設定で共有します（既定は出力なし、接頭辞は `[Thumbnail]`）。
 
 ## 7. ドキュメント
 

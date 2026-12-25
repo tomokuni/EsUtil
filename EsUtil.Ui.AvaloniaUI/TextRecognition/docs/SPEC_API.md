@@ -28,15 +28,17 @@
 | メンバー | 型 | 既定 | 内容 |
 | --- | --- | --- | --- |
 | `Factory` | `ITextRecognizerFactory?` | `null` | エンジンを選ぶ仕組み（ホストが渡す）。 null は認識できない（表示だけを行う）。 コンストラクターでも設定できる。 |
-| `Presentation` | `TextRecognitionPresenter` | 専用の 1 つ | 表示の状態（結果・選択・表示矩形・実測）。 |
 | `Source` | `EsReadOnlyBitmap?` | `null` | 認識する画像。 差し替えると結果と選択を捨てる。 |
 | `ImageDisplayRect` | `EsRect` | 空 | 画像の表示矩形（プレビューの座標・DIP）。 |
 | `Engine` | `TextRecognitionEngine` | `Auto` | 指定するエンジン（`Factory` の指定を委譲する）。 |
 | `ActiveEngine` / `ActiveEngineName` | `TextRecognitionEngine` / `string` | - | 実際に使うエンジンと表示名。 |
 | `IsAvailable` | `bool` | `false` | 認識を実行できるかどうか（`Factory` が無い場合は `false`）。 |
-| `Document` / `HasDocument` | `TextRecognitionDocument?` / `bool` | `null` / `false` | 認識した結果。 |
-| `Selection` | `TextRecognitionTextRange?` | `null` | 選択の範囲。 |
-| `Appearance` | `TextRecognitionAppearance` | `TextRecognitionAppearance.Default` | 認識ハイライト・テキスト・枠線・余白・角丸。 選択色はOSまたはUIの既定色。 |
+| `Document` / `HasDocument` | `TextRecognitionDocument?` / `bool` | `null` / `false` | 認識した結果。 `Document = document` / `Document = null` で設定・解除できる。 |
+| `Selection` | `TextRecognitionTextRange?` | `null` | 行選択方式の選択の範囲。 |
+| `RectangleSelection` | `EsRectInt?` | `null` | 矩形選択方式の選択の範囲（元画像ピクセル）。 |
+| `SelectionMode` | `TextRecognitionSelectionMode` | `Line` | ドラッグで選択する方式（`Line` = 行選択方式 / `Rectangle` = 矩形選択方式）。 変更すると選択を解除する。 |
+| `HasSelection` | `bool` | `false` | 行選択または矩形選択があるかどうか。 |
+| `Appearance` | `TextRecognitionAppearance` | `TextRecognitionAppearance.Default` | 認識ハイライト・テキスト・枠線・余白・角丸。 選択ハイライトは `SelectionColor` を使う（既定は薄い紫 `#993399FF`）。 |
 | `Plan` | `TextRecognitionDrawPlan` | `TextRecognitionDrawPlan.Empty` | 表示する計画（状態が変わると自動で更新される。 明示的な差し替えもできる）。 |
 | `Changed` | `event EventHandler` | - | 結果・選択・計画が変わったときに発生する。 |
 | `Logger` / `LogPrefix` | `ILogger` / `string?` | NullLogger / null（既定の接頭辞） | 認識の記録先と接頭辞。 コアと本 UI 層のログ定義へ同じ設定を伝える。 |
@@ -44,7 +46,7 @@
 | `TryLoadForImage(imagePath)` | `bool` | - | `<画像名>.ocr.json` を読み込む。 |
 | `SaveForImage(imagePath)` | `void` | - | `<画像名>.ocr.json` へ書き出す。 |
 | `GetText()` / `GetText(mode, clickPoint)` | `string` | - | 選択（無ければ全体）・指定した取り出し方の文字列。 |
-| `TryCopySelectedTextAsync()` | `Task<bool>` | - | 選択文字をクリップボードへコピーします。 選択ハイライト上の右クリックメニューの「コピー」と Ctrl+C は本メソッドへ委譲します。 選択が無い場合、またはクリップボードへ書けなかった場合は false を返します（書けなかった場合は Warning で記録します）。 |
+| `TryCopyAsync()` | `Task<bool>` | - | 選択文字をクリップボードへコピーします。 選択ハイライト上の右クリックメニューの「コピー」と Ctrl+C は本メソッドへ委譲します。 選択が無い場合、またはクリップボードへ書けなかった場合は false を返します（書けなかった場合は Warning で記録します）。 |
 | `TryBeginSelection` / `ExtendSelection` / `TrySelectWordAt` / `SelectAll` / `ClearSelection` | - | - | 選択の開始・拡大・語・全選択・解除。 |
 | `RefreshAvailability()` | `TextRecognitionAvailability` | - | エンジンの可用性を測り直す。 |
 | `Measure(text, fontSize)` | `TextRecognitionTextMetrics` | - | `ITextRecognitionTextMeasurer` の実装。 描画と同じ仕組みで文字の実寸と文字の境界の位置を測る。 |

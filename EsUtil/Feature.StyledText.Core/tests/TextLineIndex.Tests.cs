@@ -7,7 +7,7 @@ namespace EsUtil.Feature.StyledText.Core.Tests;
 /// <summary><see cref="TextLineIndex"/> の仕様テスト（キャレット・選択範囲・位置の対応）。</summary>
 /// <remarks>
 /// 実寸の測定は固定の計測関数（<see cref="FixedTextMetrics"/>。 1 文字 = 文字サイズ × 0.5）で行い、
-/// 位置の計算だけを検証する（フォントの実測値に依存させない）。
+/// 位置の計算だけを検証する（フォント固有の寸法に依存させない）。
 /// </remarks>
 public class TextLineIndexTests
 {
@@ -17,8 +17,8 @@ public class TextLineIndexTests
     {
         var index = CreateIndex("1行目\n2行目");
 
-        Assert.Equal(0, index.LineStart(0));
-        Assert.Equal(4, index.LineStart(1));
+        Assert.Equal(0, index.GetLineStart(0));
+        Assert.Equal(4, index.GetLineStart(1));
         Assert.Equal(7, index.TextLength);
     }
 
@@ -28,10 +28,10 @@ public class TextLineIndexTests
     {
         var index = CreateIndex("1行目\n2行目");
 
-        Assert.Equal(0, index.LineIndexOf(0));
-        Assert.Equal(0, index.LineIndexOf(3));
-        Assert.Equal(1, index.LineIndexOf(4));
-        Assert.Equal(1, index.LineIndexOf(7));
+        Assert.Equal(0, index.GetLineIndex(0));
+        Assert.Equal(0, index.GetLineIndex(3));
+        Assert.Equal(1, index.GetLineIndex(4));
+        Assert.Equal(1, index.GetLineIndex(7));
     }
 
     /// <summary>キャレットの位置が行の先頭からの送り幅になることを検証する。</summary>
@@ -72,6 +72,34 @@ public class TextLineIndexTests
         Assert.Equal(2, rects.Count);
         Assert.Equal(index.Lines[0].Bounds.Y, rects[0].Y, 3);
         Assert.Equal(index.Lines[1].Bounds.Y, rects[1].Y, 3);
+    }
+
+    /// <summary>同じ選択範囲を繰り返し解決しても矩形の一覧を作り直さないことを検証する。</summary>
+    [Fact]
+    internal void 同じ選択範囲を繰り返し解決しても一覧を再利用する()
+    {
+        var index = CreateIndex("1行目\n2行目");
+
+        var first = index.ResolveSelectionRects(1, 6, FixedTextMetrics.Measure);
+        var repeated = index.ResolveSelectionRects(1, 6, FixedTextMetrics.Measure);
+
+        Assert.Same(first, repeated);
+    }
+
+    /// <summary>クロージャの測定関数が静的測定関数の選択矩形キャッシュを上書きしないことを検証する。</summary>
+    [Fact]
+    internal void クロージャ呼び出しの後も静的測定関数の一覧を再利用する()
+    {
+        var index = CreateIndex("1行目\n2行目");
+
+        var staticFirst = index.ResolveSelectionRects(1, 6, FixedTextMetrics.Measure);
+        _ = index.ResolveSelectionRects(
+            1,
+            6,
+            (text, style) => FixedTextMetrics.Measure(text, style));
+        var staticRepeated = index.ResolveSelectionRects(1, 6, FixedTextMetrics.Measure);
+
+        Assert.Same(staticFirst, staticRepeated);
     }
 
     /// <summary>行が無い場合は対応を解決しないことを検証する。</summary>

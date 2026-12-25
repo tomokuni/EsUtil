@@ -1,6 +1,5 @@
 using EsUtil.Platform.Core.Palette;
 using Xunit;
-using EsUtil.Feature.ColorSelector.Core.Tabs;
 
 namespace EsUtil.Feature.ColorSelector.Tests;
 
@@ -8,10 +7,10 @@ namespace EsUtil.Feature.ColorSelector.Tests;
 public class ColorSelectorTabKeysTests
 {
     [Fact]
-    internal void Custom_接頭辞と題名からカスタムタブの識別子を作る()
+    internal void CreateCustom_接頭辞と題名からカスタムタブの識別子を作る()
     {
         Assert.Equal("custom:", ColorSelectorTabKeys.CustomPrefix);
-        Assert.Equal("custom:枠線", ColorSelectorTabKeys.Custom("枠線"));
+        Assert.Equal("custom:枠線", ColorSelectorTabKeys.CreateCustom("枠線"));
     }
 
     [Fact]
@@ -30,7 +29,7 @@ public class ColorSelectorTabKeysTests
 
         Assert.Equal(
             [
-                ColorSelectorTabKeys.Custom("枠線"),
+                ColorSelectorTabKeys.CreateCustom("枠線"),
                 ColorSelectorTabKeys.Representative,
                 ColorSelectorTabKeys.Named,
                 ColorSelectorTabKeys.Theme,

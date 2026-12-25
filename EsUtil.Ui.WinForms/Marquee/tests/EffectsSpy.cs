@@ -1,4 +1,3 @@
-using EsUtil.Feature.Marquee.Core.Contract;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Ui.WinForms.Marquee.Tests;
@@ -29,7 +28,7 @@ internal sealed class EffectsSpy : MarqueeEffectsBase
     public override void RequestFocus() => FocusRequestCount++;
 
     /// <inheritdoc />
-    public override void RequestRedraw() => RedrawRequestCount++;
+    public override void InvalidateRender() => RedrawRequestCount++;
 
     /// <inheritdoc />
     public override void SetCursorShape(MarqueeCursorKind kind) => CursorShapes.Add(kind);

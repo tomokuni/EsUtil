@@ -28,6 +28,9 @@ Avalonia UI / MewUI / WinUI 3 / WinForms の 4 つの UI 実装で、同じ計�
 | ルーペ（拡大鏡） | [`EsUtil.Ui.<UI>/Loupe/README.md`](EsUtil.Ui.AvaloniaUI/Loupe/README.md) |
 | マーキー（ドラッグ矩形） | [`EsUtil.Ui.<UI>/Marquee/README.md`](EsUtil.Ui.AvaloniaUI/Marquee/README.md) |
 | サムネイル一覧 | [`EsUtil.Ui.<UI>/Thumbnail/README.md`](EsUtil.Ui.AvaloniaUI/Thumbnail/README.md) |
+| ズームビュー（画像表示ビューポート） | [`EsUtil.Ui.<UI>/ZoomView/README.md`](EsUtil.Ui.AvaloniaUI/ZoomView/README.md) |
+| 領域選択の複合コントロール（ドラッグ選択 + ハイライト表示 + ルーペ） | [`EsUtil.Ui.<UI>/AreaSelector/README.md`](EsUtil.Ui.AvaloniaUI/AreaSelector/README.md) |
+| 画像表示と領域選択の複合コントロール（ズームビュー + 領域選択の薄い複合） | [`EsUtil.Ui.<UI>/CropView/README.md`](EsUtil.Ui.AvaloniaUI/CropView/README.md) |
 | 注釈（枠線・吹き出し） | [`EsUtil.Ui.<UI>/Annotation/README.md`](EsUtil.Ui.AvaloniaUI/Annotation/README.md) |
 | 書式付きの文字列（表示とその場編集・書式バー） | [`EsUtil.Ui.<UI>/StyledText/README.md`](EsUtil.Ui.AvaloniaUI/StyledText/README.md) |
 | 複数列の配置 | [`EsUtil.Ui.<UI>/ColumnPacking/README.md`](EsUtil.Ui.AvaloniaUI/ColumnPacking/README.md) |
@@ -36,6 +39,18 @@ Avalonia UI / MewUI / WinUI 3 / WinForms の 4 つの UI 実装で、同じ計�
 | 文字認識（OCR。 OneOCR と RapidOCR と Windows の OCR。 結果の重ね表示） | [`EsUtil/Feature.TextRecognition.Core/README.md`](EsUtil/Feature.TextRecognition.Core/README.md) · [`EsUtil/Feature.TextRecognition.OneOcr/README.md`](EsUtil/Feature.TextRecognition.OneOcr/README.md) · [`EsUtil/Feature.TextRecognition.RapidOcr/README.md`](EsUtil/Feature.TextRecognition.RapidOcr/README.md) · [`EsUtil.Ui.AvaloniaUI/TextRecognition/README.md`](EsUtil.Ui.AvaloniaUI/TextRecognition/README.md) |
 
 `<UI>` は `AvaloniaUI` / `MewUI` / `WinUI3` / `WinForms` のいずれかです（リンク先は Avalonia UI 版。 色選択に WinForms 版はありません）。
+
+### 2.1 リリース後のログ診断
+
+ログの出力先と最小レベルは利用側のホスト アプリが所有します。 コントロールへ `ILogger` と `LogPrefix` を渡した後も、ホストのプロバイダーを実行中に切り替えられるようにします。
+
+- 通常運用: `Debug` または `Information`
+- 障害だけを確認: しきい値を `Warning` または `Error`へ上げる
+- 原因を詳しく確認: 短時間だけしきい値を `Debug`へ下げる
+- 入力・描画・座標の高頻度な値まで確認: 診断中だけ `Trace`へ下げる
+- 診断が終わったら通常運用のしきい値へ戻す
+
+ホストはプロバイダーに動的な最小レベル（例: Serilog の `LoggingLevelSwitch`）を持たせるか、既に渡したロガーへ安全に反映できる同等の仕組みを使います。 `Warning`へ上げても低レベルの行が出ないこと、`Trace`へ下げても詳細が出ること、通常レベルへ戻すと詳細が隠れることを確認してから運用します。
 
 ## 3. ソリューションとプロジェクト
 
@@ -62,6 +77,9 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Feature.ColorSelector.Core`](EsUtil/Feature.ColorSelector.Core/README.md) | 色選択の計算層（Core）+ 一覧の構成・表示テキスト・適用計画（Presenter） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.ColorSelector.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.ColorSelector.Core) |
 | [`EsUtil.Feature.ColumnPacking.Core`](EsUtil/Feature.ColumnPacking.Core/README.md) | 複数列の配置（最大列高さの最小化）の計算層 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.ColumnPacking.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.ColumnPacking.Core) |
 | [`EsUtil.Feature.ZenHan.Core`](EsUtil/Feature.ZenHan.Core/README.md) | 全角・半角・ひらがな・カタカナ・記号の相互変換 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.ZenHan.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.ZenHan.Core) |
+| [`EsUtil.Feature.ZoomView.Core`](EsUtil/Feature.ZoomView.Core/README.md) | ズーム・パン可能な画像表示ビューポートの状態管理・遷移計算・外観 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.ZoomView.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.ZoomView.Core) |
+| [`EsUtil.Feature.AreaSelector.Core`](EsUtil/Feature.AreaSelector.Core/README.md) | 領域選択の複合コントロール（ドラッグ選択 + ハイライト表示）の設定・状態・破線の幾何・付加情報ラベルの配置 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.AreaSelector.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.AreaSelector.Core) |
+| [`EsUtil.Feature.CropView.Core`](EsUtil/Feature.CropView.Core/README.md) | 画像表示と領域選択の複合コントロール（ズームビュー + 領域選択の薄い複合）の設定・状態・内包コントロールへの値の解決 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.CropView.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.CropView.Core) |
 | [`EsUtil.Feature.TextRecognition.Core`](EsUtil/Feature.TextRecognition.Core/README.md) | 文字認識（OCR）の計算層（Core）+ 外観・描画計画（Presenter） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.TextRecognition.Core.svg)](https://www.nuget.org/packages/EsUtil.Feature.TextRecognition.Core) |
 | [`EsUtil.Feature.TextRecognition.OneOcr`](EsUtil/Feature.TextRecognition.OneOcr/README.md) | 文字認識（OneOCR / Snipping Tool の `oneocr.dll`）の `IOcrEngine` の実装 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.TextRecognition.OneOcr.svg)](https://www.nuget.org/packages/EsUtil.Feature.TextRecognition.OneOcr) |
 | [`EsUtil.Feature.TextRecognition.RapidOcr`](EsUtil/Feature.TextRecognition.RapidOcr/README.md) | 文字認識（RapidOCR / ONNX Runtime）の `IOcrEngine` の実装 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.TextRecognition.RapidOcr.svg)](https://www.nuget.org/packages/EsUtil.Feature.TextRecognition.RapidOcr) |
@@ -82,6 +100,9 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Ui.AvaloniaUI.Annotation`](EsUtil.Ui.AvaloniaUI/Annotation/README.md) | 注釈（枠線・吹き出し） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.Annotation.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.Annotation) |
 | [`EsUtil.Ui.AvaloniaUI.StyledText`](EsUtil.Ui.AvaloniaUI/StyledText/README.md) | 書式付き文字列の表示とその場編集（書式バー） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.StyledText.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.StyledText) |
 | [`EsUtil.Ui.AvaloniaUI.ColumnPacking`](EsUtil.Ui.AvaloniaUI/ColumnPacking/README.md) | 複数列の配置（パネル） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.ColumnPacking.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.ColumnPacking) |
+| [`EsUtil.Ui.AvaloniaUI.ZoomView`](EsUtil.Ui.AvaloniaUI/ZoomView/README.md) | ズーム・パン可能な画像表示ビューポート | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.ZoomView.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.ZoomView) |
+| [`EsUtil.Ui.AvaloniaUI.AreaSelector`](EsUtil.Ui.AvaloniaUI/AreaSelector/README.md) | 領域選択の複合コントロール（ドラッグ選択 + ハイライト表示 + ルーペ） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.AreaSelector.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.AreaSelector) |
+| [`EsUtil.Ui.AvaloniaUI.CropView`](EsUtil.Ui.AvaloniaUI/CropView/README.md) | 画像表示と領域選択の複合コントロール（ズームビュー + 領域選択の薄い複合） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.AvaloniaUI.CropView.svg)](https://www.nuget.org/packages/EsUtil.Ui.AvaloniaUI.CropView) |
 
 ### 3.3 `EsUtil.Ui.MewUI`（MewUI 版）
 
@@ -98,6 +119,9 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Ui.MewUI.Annotation`](EsUtil.Ui.MewUI/Annotation/README.md) | 注釈（枠線・吹き出し） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.Annotation.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.Annotation) |
 | [`EsUtil.Ui.MewUI.StyledText`](EsUtil.Ui.MewUI/StyledText/README.md) | 書式付き文字列の表示とその場編集（書式バー） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.StyledText.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.StyledText) |
 | [`EsUtil.Ui.MewUI.ColumnPacking`](EsUtil.Ui.MewUI/ColumnPacking/README.md) | 複数列の配置（パネル） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.ColumnPacking.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.ColumnPacking) |
+| [`EsUtil.Ui.MewUI.ZoomView`](EsUtil.Ui.MewUI/ZoomView/README.md) | ズーム・パン可能な画像表示ビューポート | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.ZoomView.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.ZoomView) |
+| [`EsUtil.Ui.MewUI.AreaSelector`](EsUtil.Ui.MewUI/AreaSelector/README.md) | 領域選択の複合コントロール（ドラッグ選択 + ハイライト表示 + ルーペ） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.AreaSelector.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.AreaSelector) |
+| [`EsUtil.Ui.MewUI.CropView`](EsUtil.Ui.MewUI/CropView/README.md) | 画像表示と領域選択の複合コントロール（ズームビュー + 領域選択の薄い複合） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.MewUI.CropView.svg)](https://www.nuget.org/packages/EsUtil.Ui.MewUI.CropView) |
 
 ### 3.4 `EsUtil.Ui.WinUI3`（WinUI 3 版）
 
@@ -114,6 +138,9 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Ui.WinUI3.Annotation`](EsUtil.Ui.WinUI3/Annotation/README.md) | 注釈（枠線・吹き出し） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.Annotation.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.Annotation) |
 | [`EsUtil.Ui.WinUI3.StyledText`](EsUtil.Ui.WinUI3/StyledText/README.md) | 書式付き文字列の表示とその場編集（書式バー） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.StyledText.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.StyledText) |
 | [`EsUtil.Ui.WinUI3.ColumnPacking`](EsUtil.Ui.WinUI3/ColumnPacking/README.md) | 複数列の配置（パネル） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.ColumnPacking.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.ColumnPacking) |
+| [`EsUtil.Ui.WinUI3.ZoomView`](EsUtil.Ui.WinUI3/ZoomView/README.md) | ズーム・パン可能な画像表示ビューポート | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.ZoomView.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.ZoomView) |
+| [`EsUtil.Ui.WinUI3.AreaSelector`](EsUtil.Ui.WinUI3/AreaSelector/README.md) | 領域選択の複合コントロール（ドラッグ選択 + ハイライト表示 + ルーペ） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.AreaSelector.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.AreaSelector) |
+| [`EsUtil.Ui.WinUI3.CropView`](EsUtil.Ui.WinUI3/CropView/README.md) | 画像表示と領域選択の複合コントロール（ズームビュー + 領域選択の薄い複合） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinUI3.CropView.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinUI3.CropView) |
 
 ### 3.5 `EsUtil.Ui.WinForms`（WinForms 版）
 
@@ -128,8 +155,11 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | [`EsUtil.Ui.WinForms.TextRecognition`](EsUtil.Ui.WinForms/TextRecognition/README.md) | 文字認識（OCR）の結果の重ね表示 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.TextRecognition.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.TextRecognition) |
 | [`EsUtil.Ui.WinForms.Annotation`](EsUtil.Ui.WinForms/Annotation/README.md) | 注釈（枠線・吹き出し） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.Annotation.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.Annotation) |
 | [`EsUtil.Ui.WinForms.StyledText`](EsUtil.Ui.WinForms/StyledText/README.md) | 書式付き文字列の表示とその場編集（書式バー） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.StyledText.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.StyledText) |
+| [`EsUtil.Ui.WinForms.ZoomView`](EsUtil.Ui.WinForms/ZoomView/README.md) | ズーム・パン可能な画像表示ビューポート | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.ZoomView.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.ZoomView) |
+| [`EsUtil.Ui.WinForms.AreaSelector`](EsUtil.Ui.WinForms/AreaSelector/README.md) | 領域選択の複合コントロール（ドラッグ選択 + ハイライト表示 + ルーペ） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.AreaSelector.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.AreaSelector) |
+| [`EsUtil.Ui.WinForms.CropView`](EsUtil.Ui.WinForms/CropView/README.md) | 画像表示と領域選択の複合コントロール（ズームビュー + 領域選択の薄い複合） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Ui.WinForms.CropView.svg)](https://www.nuget.org/packages/EsUtil.Ui.WinForms.CropView) |
 
-色選択（`ColorSelector`）は **WinForms 版だけありません**（WinForms には相当するコントロールが無く、作る予定もありません）。
+色選択（`ColorSelector`）は **WinForms 版だけありません**（WinForms には相当するコントロールがありません）。
 
 ## 4. ドキュメント
 

@@ -92,4 +92,23 @@ public class LoupePresenterDrawPlanTests
         Assert.Equal(new EsRect(0, 100, 100, 0), rects[2]);  // 左（高さ 0）
         Assert.Equal(new EsRect(0, 100, 100, 0), rects[3]);  // 右（高さ 0）
     }
+
+    /// <summary>同じ入力の枠線矩形を繰り返し解決しても配列を確保しないことを検証する。</summary>
+    [Fact]
+    internal void 描画矩形の繰り返し解決はヒープを確保しない()
+    {
+        var surface = new EsRect(0, 0, 100, 100);
+
+        _ = LoupePresenter.ComputeBorderPixelRects(surface, 2);
+
+        GC.Collect();
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 1000; i++)
+        {
+            _ = LoupePresenter.ComputeBorderPixelRects(surface, 2);
+        }
+
+        var perCall = (GC.GetAllocatedBytesForCurrentThread() - before) / 1000.0;
+        Assert.True(perCall <= 16, $"枠線矩形の 1 回の解決が {perCall} バイト（16 バイト以下を期待）");
+    }
 }

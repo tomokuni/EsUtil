@@ -3,9 +3,6 @@ using EsUtil.Feature.Marquee;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
-using EsUtil.Feature.Annotation.Core.Contract;
-using EsUtil.Feature.Annotation.Core.Interaction;
-using EsUtil.Feature.Annotation.Presenter.Drawing;
 using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Ui.WinForms.Interop;
 
@@ -43,7 +40,7 @@ public sealed partial class AnnotationLayerControl
             graphics.ScaleTransform((float)scaling, (float)scaling);
 
             var (scale, offset) = ResolveImageTransform();
-            if (ShowImage && _image is { } image)
+            if (ShowImage && _imageLease?.Bitmap is { } image)
             {
                 graphics.DrawImage(
                     image,
@@ -169,7 +166,7 @@ public sealed partial class AnnotationLayerControl
         base.OnMouseDown(e);
 
         var position = FromClientPixels(e.Location);
-        _core.Logger.LogPointerPressed(ToSource(position), 1);
+        _core.Logger.LogPointerPressed(ToSource(position), 1, prefix: _core.LogPrefix);
 
         // 押下をホストへ知らせる（表示中のメニューを外側の押下で閉じるために使う）
         RaisePreviewGesture(AnnotationPreviewGesture.Press, position, 1, 0);
@@ -192,7 +189,7 @@ public sealed partial class AnnotationLayerControl
         _session.BeginChange();
 
         var source = ToSource(position);
-        var isDoubleClick = _doubleClick.Press(position, DateTimeOffset.UtcNow);
+        var isDoubleClick = _doubleClick.IsDoubleClick(position, DateTimeOffset.UtcNow);
         _lastPointerSource = source;
 
         // 本文の編集中は、本文の外側の押下で編集を終える（内側の押下は本文コントロールが受ける）
@@ -246,7 +243,7 @@ public sealed partial class AnnotationLayerControl
         if (isDoubleClick && hit is BubbleAnnotation)
         {
             Capture = true;
-            BeginEdit();
+            TryBeginEdit();
             return;
         }
 
@@ -288,7 +285,7 @@ public sealed partial class AnnotationLayerControl
 
             if (Selected is BubbleAnnotation)
             {
-                _session.SetTailTip(source, TailGrabMarginSource());
+                _session.TrySetTailTip(source, TailGrabMarginSource());
                 Invalidate();
             }
 
@@ -306,7 +303,7 @@ public sealed partial class AnnotationLayerControl
         }
 
         // 注釈の上に無い間は、プレビューのホバー表示（座標・自動切り出しの強調）へ位置を渡す
-        if (!IsOverAnnotation(position))
+        if (!HitTest(position))
         {
             RaisePreviewGesture(AnnotationPreviewGesture.Hover, position, 1, 0);
         }
@@ -350,7 +347,7 @@ public sealed partial class AnnotationLayerControl
 
         var position = FromClientPixels(e.Location);
         var source = ToSource(position);
-        _core.Logger.LogPointerReleased(source, _session.SelectedId is not null);
+        _core.Logger.LogPointerReleased(source, _session.SelectedId is not null, prefix: _core.LogPrefix);
         if (_isPreviewDragging)
         {
             _isPreviewDragging = false;
@@ -384,21 +381,21 @@ public sealed partial class AnnotationLayerControl
         switch (command)
         {
             case AnnotationKeyCommand.Undo:
-                e.Handled = Undo();
+                e.Handled = TryUndo();
                 return;
             case AnnotationKeyCommand.Redo:
-                e.Handled = Redo();
+                e.Handled = TryRedo();
                 return;
             case AnnotationKeyCommand.Delete:
-                e.Handled = DeleteSelected();
+                e.Handled = TryDeleteSelected();
                 return;
             case AnnotationKeyCommand.BeginEdit:
-                BeginEdit();
+                TryBeginEdit();
                 e.Handled = true;
                 return;
             case AnnotationKeyCommand.Nudge:
                 _session.BeginChange();
-                e.Handled = _marquee.HandleKeyDown(key, _lastPointerSource);
+                e.Handled = _marquee.TryHandleKeyDown(key, _lastPointerSource);
                 _session.CommitChange();
                 Invalidate();
                 return;
@@ -532,7 +529,7 @@ public sealed partial class AnnotationLayerControl
         }
 
         // 画像の外へは出さない（収める規則と再入の防止は提示層の AnnotationMarqueeSelection が単一所有する）
-        if (!_marqueeSelection.ApplyBounds(notice.Snapshot.SelectionSourceRect))
+        if (!_marqueeSelection.TryApplyBounds(notice.Snapshot.SelectionSourceRect))
         {
             return;
         }
@@ -551,4 +548,3 @@ public sealed partial class AnnotationLayerControl
         public void SetSelection(EsRect rect) => owner._marquee.SetSelection(rect);
     }
 }
-

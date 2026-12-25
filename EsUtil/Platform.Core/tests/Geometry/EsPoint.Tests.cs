@@ -3,9 +3,9 @@ using Xunit;
 
 namespace EsUtil.Platform.Core.Tests.Geometry;
 
-/// <summary><see cref="EsPoint"/> の表示整形テスト（UI 非依存・並列実行）。</summary>
+/// <summary><see cref="EsPoint"/> の表示整形と領域クランプのテスト（UI 非依存・並列実行）。</summary>
 /// <remarks>
-/// 座標ラベルの文言のみを検証するため、UI フレームワークのヘッドレス初期化に依存せず<br/>
+/// 座標ラベルの文言と領域クランプのみを検証するため、UI フレームワークのヘッドレス初期化に依存せず<br/>
 /// <c>[Fact]</c> で並列実行する。
 /// </remarks>
 public class EsPointTests
@@ -15,35 +15,14 @@ public class EsPointTests
     // ====================================================================
 
     [Fact]
-    internal void Format_既定は整数へ丸める()
+    internal void Format_標準桁数と特殊値を整形する()
     {
-        // 小数点以下は四捨五入される（既定 0 桁）
         Assert.Equal("(123, 457)", new EsPoint(123.4, 456.7).Format());
-    }
-
-    [Fact]
-    internal void Format_桁数を指定すると指定桁で丸める()
-    {
         Assert.Equal("(123.40, 456.70)", new EsPoint(123.4, 456.7).Format(2));
-    }
-
-    [Fact]
-    internal void Format_ゼロは括弧付きの0と表示する()
-    {
         Assert.Equal("(0, 0)", new EsPoint(0, 0).Format());
-    }
-
-    [Fact]
-    internal void Format_負の座標も括弧付きで整形する()
-    {
         Assert.Equal("(-5, -10)", new EsPoint(-5, -10).Format());
-    }
 
-    [Fact]
-    internal void Format_0桁の指定は既定と同じ結果になる()
-    {
         var point = new EsPoint(12.6, -3.4);
-
         Assert.Equal(point.Format(), point.Format(0));
     }
 
@@ -97,18 +76,20 @@ public class EsPointTests
     // ====================================================================
 
     [Fact]
-    internal void WithX_WithY_指定した成分だけを差し替える()
+    internal void 成分と位置_差し替えを適用する()
     {
         var point = new EsPoint(1, 2);
 
         Assert.Equal(new EsPoint(9, 2), point.WithX(9));
         Assert.Equal(new EsPoint(1, 9), point.WithY(9));
+        Assert.Equal(new EsPoint(11, 22), new EsPoint(1, 2).Offset(10, 20));
     }
 
     [Fact]
-    internal void Offset_指定量だけ平行移動する()
+    internal void クランプ_領域外と負の座標を内側へ収める()
     {
-        Assert.Equal(new EsPoint(11, 22), new EsPoint(1, 2).Offset(10, 20));
+        Assert.Equal(new EsPoint(200, 100), new EsPoint(250, 150).ClampToArea(new EsSize(200, 100)));
+        Assert.Equal(new EsPoint(10, 20), new EsPoint(-5, -10).ClampTo(new EsRect(10, 20, 100, 50)));
     }
 
     // ====================================================================
@@ -116,16 +97,10 @@ public class EsPointTests
     // ====================================================================
 
     [Fact]
-    internal void DistanceTo_3と4の座標は5になる()
-    {
-        Assert.Equal(5, new EsPoint(0, 0).DistanceTo(new EsPoint(3, 4)));
-    }
-
-    [Fact]
-    internal void DistanceTo_自分自身とは0になる()
+    internal void DistanceTo_座標間と自分自身の距離を返す()
     {
         var point = new EsPoint(7, 8);
-
+        Assert.Equal(5, new EsPoint(0, 0).DistanceTo(new EsPoint(3, 4)));
         Assert.Equal(0, point.DistanceTo(point));
     }
 
@@ -134,14 +109,9 @@ public class EsPointTests
     // ====================================================================
 
     [Fact]
-    internal void NearlyEquals_許容誤差内なら真()
+    internal void NearlyEquals_許容誤差内と差が大きい場合を判定する()
     {
         Assert.True(new EsPoint(1, 2).NearlyEquals(new EsPoint(1 + 1e-12, 2)));
-    }
-
-    [Fact]
-    internal void NearlyEquals_差が大きければ偽()
-    {
         Assert.False(new EsPoint(1, 2).NearlyEquals(new EsPoint(1.001, 2)));
     }
 
@@ -150,26 +120,16 @@ public class EsPointTests
     // ====================================================================
 
     [Fact]
-    internal void Add_座標同士は成分ごとに加算する()
+    internal void Add_座標とベクターを成分ごとに加算する()
     {
         Assert.Equal(new EsPoint(4, 6), new EsPoint(1, 2) + new EsPoint(3, 4));
-    }
-
-    [Fact]
-    internal void Add_ベクターは平行移動になる()
-    {
         Assert.Equal(new EsPoint(11, 22), new EsPoint(1, 2) + new EsVector(10, 20));
     }
 
     [Fact]
-    internal void Subtract_座標同士はベクターを返す()
+    internal void Subtract_座標とベクターを成分ごとに計算する()
     {
         Assert.Equal(new EsVector(2, 2), new EsPoint(3, 4) - new EsPoint(1, 2));
-    }
-
-    [Fact]
-    internal void Subtract_ベクターは逆方向へ平行移動する()
-    {
         Assert.Equal(new EsPoint(-9, -18), new EsPoint(1, 2) - new EsVector(10, 20));
     }
 

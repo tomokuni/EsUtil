@@ -18,7 +18,7 @@
 - [9. 表示フロー](#9-表示フロー)
 - [10. 例外処理ポリシー](#10-例外処理ポリシー)
 - [11. 実装上の注意](#11-実装上の注意)
-- [12. 未実装（今後の判断）](#12-未実装今後の判断)
+- [12. 制限事項](#12-制限事項)
 
 ## 1. システム概要
 
@@ -155,7 +155,7 @@ classDiagram
         +RequestConfirm()
         +RequestCancel()
         +InvalidateRender()
-        +RequestRedraw()
+        +InvalidateRender()
     }
     class MarqueeControl_Input {
         <<partial>>
@@ -186,13 +186,13 @@ classDiagram
     class MarqueePresenter {
         +ResolveDrawPlan()
         +HandlePointerPressed()/HandlePointerMoved()/HandlePointerReleased()
-        +HandleKeyDown()
+        +TryHandleKeyDown()
         +Subscribe()
     }
     class MarqueeEffectsBase {
         <<abstract>>
         +RequestFocus()
-        +RequestRedraw()
+        +InvalidateRender()
         +SetCursorShape()
         +SetPointerCapture()
         +ToScreenPoint()
@@ -275,7 +275,7 @@ sequenceDiagram
     Note over UI: フォーカスあり（IsTabStop）
     User->>UI: 矢印キー
     UI->>UI: カーソル位置を取得（画面物理 → 対象座標）
-    UI->>Core: HandleKeyDown(キー, カーソル位置)
+    UI->>Core: TryHandleKeyDown(キー, カーソル位置)
     Core-->>UI: 効果（カーソル非表示・実カーソル移動・再描画）
     UI->>Cursor: ShowCursor(false) / TrySetCursorScreenPoint(...)
     UI->>UI: InvalidateRender()
@@ -318,7 +318,7 @@ flowchart TB
 | 状況 | 扱い |
 | --- | --- |
 | 公開ファサードの操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestCancel` / `RequestConfirm`）で下位の層が例外を投げた | `BoundaryCatch.IsRecoverable` で判定して `MarqueeLogMessage.LogOperationError` へ記録し、`throw` で呼び出し側へ伝搬します（スタックトレースは `throw;` で保つ） |
-| 描画の更新で例外が発生した | 境界として捕捉して `MarqueeLogMessage.LogUpdateError` へ記録し、次回の更新まで描画を打ち切ります（アプリは継続します） |
+| 描画の更新で例外が発生した | 境界として捕捉して `MarqueeLogMessage.LogUpdateError` へ `Warning` で記録し、次回の更新まで描画を打ち切ります（アプリは継続します） |
 | 文字の実寸をテキストエンジンで測れなかった | 近似値へ切り替え、最初の 1 回だけ `MarqueeLogMessage.LogMeasureFallback` へ Warning で記録します（アプリは継続します） |
 | 画面座標の変換に失敗した（ウィンドウ未特定・`ScreenToClient` の失敗） | 例外にせず、等価変換（入力をそのまま使う）か `false` を返します |
 | カーソル位置を取得できない | `TryGetCurrentLoupePosition` が `false` を返し、nudge の基点を記録しません |
@@ -340,7 +340,7 @@ flowchart TB
 | 表示倍率を XAML のルートの変化で追従させる | モニター間の移動で倍率が変わっても、枠線・ハンドルの画面上の大きさを保つ |
 | 内部ヘルパーの実装を 1 箇所に集約する | 同じ変換（色・座標・測定）を各所へ書くと、片方だけ直して食い違う |
 
-## 12. 未実装（今後の判断）
+## 12. 制限事項
 
 | 項目 | 状況 |
 | --- | --- |

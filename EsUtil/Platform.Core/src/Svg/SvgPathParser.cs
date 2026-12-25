@@ -447,7 +447,7 @@ public static class SvgPathParser
         /// <param name="x">終点の X 座標。</param>
         /// <param name="y">終点の Y 座標。</param>
         public void AddLine(double x, double y)
-            => _segments!.Add(SvgPathSegment.Line(x, y));
+            => _segments!.Add(SvgPathSegment.CreateLine(x, y));
 
         /// <summary>3 次ベジェを追加する。</summary>
         /// <param name="c1x">第 1 制御点の X 座標。</param>
@@ -457,7 +457,7 @@ public static class SvgPathParser
         /// <param name="x">終点の X 座標。</param>
         /// <param name="y">終点の Y 座標。</param>
         public void AddCubic(double c1x, double c1y, double c2x, double c2y, double x, double y)
-            => _segments!.Add(SvgPathSegment.Cubic(c1x, c1y, c2x, c2y, x, y));
+            => _segments!.Add(SvgPathSegment.CreateCubic(c1x, c1y, c2x, c2y, x, y));
 
         /// <summary>図形を閉じる。</summary>
         public void Close() => _isClosed = true;

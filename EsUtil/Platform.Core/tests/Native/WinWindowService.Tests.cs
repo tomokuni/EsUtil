@@ -75,12 +75,12 @@ public class WinWindowServiceTests : IDisposable
 
     /// <summary>退避でウィンドウが非表示になることを検証する。</summary>
     [Fact]
-    internal void EvacuateWindow_ウィンドウを非表示にする()
+    internal void CloseWindowForRecovery_ウィンドウを非表示にする()
     {
         var handle = CreateHiddenWindow();
         new WinWindowService().SetBounds(handle, new EsRectInt(0, 0, 64, 64));
 
-        new WinWindowService().EvacuateWindow(handle);
+        new WinWindowService().CloseWindowForRecovery(handle);
 
         Assert.False(PInvoke.IsWindowVisible((HWND)handle.Handle));
     }

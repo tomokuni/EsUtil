@@ -1,3 +1,4 @@
+using EsUtil.Platform.Core.Caching;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Feature.Thumbnail;
@@ -52,7 +53,7 @@ public sealed class ThumbnailShadowPlan : IThumbnailShadowPlan
 
     /// <summary>影の計画を生成する。</summary>
     /// <param name="colorArgb">影の色（<c>0xAARRGGBB</c>）。 透過度は停止点が上書きする。</param>
-    /// <param name="alphaProfile">濃さのプロファイル（距離 1 DIP 以降の不透明度）。 null の場合は実測値。</param>
+    /// <param name="alphaProfile">濃さのプロファイル（距離 1 DIP 以降の不透明度）。 null の場合は既定値。</param>
     /// <exception cref="ArgumentException"><paramref name="alphaProfile"/> が空の場合。</exception>
     /// <remarks>ぼかしの広がりはプロファイルの長さで決まる（1 DIP 刻み）。</remarks>
     public ThumbnailShadowPlan(uint colorArgb, IReadOnlyList<double>? alphaProfile)
@@ -73,9 +74,12 @@ public sealed class ThumbnailShadowPlan : IThumbnailShadowPlan
             CreateEdge(ThumbnailShadowSide.Left, outerAtStart: true),
         ];
         CornerStops = CreateCornerStops();
+        _bandTemplates = new CapacityLimitedCache<(int Wide, int High, int Extent, double Scaling), ThumbnailShadowBand[]>(
+            key => BuildBandTemplate(key.Wide, key.High, key.Extent, key.Scaling),
+            MaxBandTemplates);
     }
 
-    /// <summary>既定の影の計画（実測値）を取得する。</summary>
+    /// <summary>既定の影の計画を取得する。</summary>
     public static ThumbnailShadowPlan Default { get; } = new();
 
     /// <summary>影のぼかしの広がり（DIP）を取得する。</summary>
@@ -205,7 +209,7 @@ public sealed class ThumbnailShadowPlan : IThumbnailShadowPlan
 
     /// <summary>帯の形の記憶（画素寸法・広がり・倍率 → 画像の左上を原点とする帯）。</summary>
     /// <remarks>値は入力だけで決まるため、覚えても結果は変わらない（上限を超えたら捨てる）。</remarks>
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<(int Wide, int High, int Extent, int ScalingKey), ThumbnailShadowBand[]> _bandTemplates = new();
+    private readonly CapacityLimitedCache<(int Wide, int High, int Extent, double Scaling), ThumbnailShadowBand[]> _bandTemplates;
 
     /// <summary>覚える帯の形の上限（超えたら捨てる）。</summary>
     private const int MaxBandTemplates = 8;
@@ -218,20 +222,8 @@ public sealed class ThumbnailShadowPlan : IThumbnailShadowPlan
     /// <returns>画像の左上を原点とする帯の並び。</returns>
     private ThumbnailShadowBand[] GetBandTemplate(int pixelsWide, int pixelsHigh, int extent, double scaling)
     {
-        var key = (pixelsWide, pixelsHigh, extent, (int)Math.Round(scaling * 1000));
-        if (_bandTemplates.TryGetValue(key, out var cached))
-        {
-            return cached;
-        }
-
-        var built = BuildBandTemplate(pixelsWide, pixelsHigh, extent, scaling);
-        if (_bandTemplates.Count >= MaxBandTemplates)
-        {
-            _bandTemplates.Clear();
-        }
-
-        _bandTemplates[key] = built;
-        return built;
+        var key = (pixelsWide, pixelsHigh, extent, scaling);
+        return _bandTemplates.GetOrAdd(key);
     }
 
     /// <summary>帯の形を作る（画像の左上を原点とする）。</summary>

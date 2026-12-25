@@ -264,9 +264,7 @@ internal sealed class MarqueeState
     /// <returns>境界内に収めた点。</returns>
     /// <remarks>新規選択の始点・終点を画像外へ出さないために使う（開始点が画像外でもはみ出さない）。</remarks>
     internal static EsPoint ClampPointToBounds(EsPoint point, EsRect bounds)
-        => new(
-            Math.Clamp(point.X, bounds.X, bounds.Right),
-            Math.Clamp(point.Y, bounds.Y, bounds.Bottom));
+        => point.ClampTo(bounds);
 
     /// <summary>指定座標がどのドラッグハンドルに当たるかを判定する。</summary>
     /// <param name="pos">判定する座標（対象座標）。</param>

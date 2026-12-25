@@ -11,11 +11,11 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Feature.Annotation.Logging;
-using EsUtil.Feature.Annotation.Presenter.Editor;
-using EsUtil.Feature.Annotation.Presenter.Panel;
 using EsUtil.Ui.AvaloniaUI.StyledText;
-using EsUtil.Feature.StyledText.Presenter.Formatting;
+using EsUtil.Feature.StyledText;
 using EsUtil.Ui.AvaloniaUI.ColorSelector;
+using EsUtil.Feature.Annotation.Core.Internal;
+using EsUtil.Feature.Annotation.Presenter.Drawing;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation;
 
@@ -37,7 +37,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     private IStyledTextFormatBar _formatBar;
 
     /// <summary>書式バーを作る処理（差し替えの入口）。</summary>
-    private IStyledTextFormatBarFactory _formatBarFactory = new StyledTextFormatBarFactory();
+    private IStyledTextFormatBarFactory _formatBarFactory = StyledTextControl.CreateDefaultFormatBarFactory();
 
     /// <summary>書式バーに出す項目の組み合わせ（保持する値）。</summary>
     private TextFormatBarItemVisibility _formatBarItems = TextFormatBarItemVisibility.Default;
@@ -60,7 +60,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// <summary>パネルを置いた位置（種別ごと。 アプリの画面の左上を原点とする DIP）。</summary>
     /// <remarks>
     /// <b>置いた位置を控える</b>: パネルの根はウィンドウの中にあり、位置は <see cref="Canvas.GetLeft"/>
-    /// から読めません。 外側の押下の判定はこの値を使います（<see cref="AnnotationPanelController.CloseIfOutside"/>）。
+    /// から読めません。 外側の押下の判定はこの値を使います（<see cref="AnnotationPanelController.TryCloseIfOutside"/>）。
     /// </remarks>
     private readonly Dictionary<AnnotationPanelKind, EsPoint> _positions = [];
 
@@ -100,10 +100,10 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         FormatBarOptions = new()
         {
             // 色の選択は代表色のタブを持つ（構成は AnnotationEditorControls.CreateSelector が単一所有する）
-            CreateColorInput = (color, textFormat) => AnnotationEditorControls.CreateSelector(
+            ColorInputFactory = (color, textFormat) => AnnotationEditorControls.CreateSelector(
                 EsUtil.Platform.Core.Imaging.DrawingColorExtensions.TryParseHexText(color, out var parsed)
                     ? parsed
-                    : EsUtil.Feature.StyledText.Core.Defaults.TextDefaults.DefaultStyle.Color,
+                    : EsUtil.Feature.StyledText.TextDefaults.DefaultStyle.Color,
                 textFormat: textFormat,
                 configureColorSelector: _configureColorSelector),
         };
@@ -125,14 +125,10 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             // **位置を丸めない**: レイヤーの本文矩形（元画像ピクセル）と少しでもずれると、
             // 選択したときに行の位置が 1 画素動いて見える。
             UseLayoutRounding = false,
-            MeasureText = AnnotationPainter.Measure,
+            TextMeasurer = AnnotationPainter.Measure,
             LineHeightFactor = _layer.LineHeightFactor,
             Editor = _layer.Session.Editor,
-            Logger = _layer.Logger,
-            LogPrefix = _layer.LogPrefix,
         };
-        _layer.LoggerChanged += (_, _) => _textEditor.Logger = _layer.Logger;
-        _layer.LogPrefixChanged += (_, _) => _textEditor.LogPrefix = _layer.LogPrefix;
 
         Children.Add(_layer);
         Children.Add(_textEditor);
@@ -222,39 +218,40 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     /// <b>クリップボードの処理は本文コントロールが単一所有する</b>: 注釈のレイヤーは持ちません
     /// （キーと API の両方から同じ処理を呼べるよう、入口だけをここに置きます）。
     /// </remarks>
-    public void CopyTextSelection()
-        => _ = CopyTextSelectionAsync();
-
     /// <summary>選択中の本文をクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
-    public async Task<bool> CopyTextSelectionAsync()
-    {
-        return await _textEditor.TryCopyAsync().ConfigureAwait(true);
-    }
-
-    /// <summary>選択中の本文をクリップボードへ切り取る。</summary>
-    public void CutTextSelection()
-        => _ = CutTextSelectionAsync();
+    public Task<bool> TryCopyAsync()
+        => AnnotationClipboard.TryCopyAsync(
+            _layer.Logger,
+            _layer.Session.Editor,
+            () => _textEditor.TryCopyAsync(),
+            _layer.LogPrefix);
 
     /// <summary>選択中の本文をクリップボードへ切り取り、成功判定を返す。</summary>
     /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
-    public async Task<bool> CutTextSelectionAsync()
-    {
-        return await _textEditor.TryCutAsync().ConfigureAwait(true);
-    }
+    public Task<bool> TryCutAsync()
+        => AnnotationClipboard.TryCutAsync(
+            _layer.Logger,
+            _layer.Session.Editor,
+            () => _textEditor.TryCutAsync(),
+            _layer.LogPrefix);
 
     /// <summary>クリップボードの文字列をキャレットの位置へ貼り付ける。</summary>
-    public void PasteText() => _ = PasteAndLogAsync();
+    /// <returns>挿入した文字列。貼り付ける文字列が無い場合は <see langword="null"/>。</returns>
+    public async Task<string?> PasteAsync()
+    {
+        return await PasteAndLogAsync().ConfigureAwait(true);
+    }
 
     /// <summary>クリップボードの文字列を貼り付け、操作の内容と値を記録する。</summary>
-    /// <returns>貼り付けの非同期処理。</returns>
-    private async Task PasteAndLogAsync()
+    /// <returns>挿入した文字列。貼り付ける文字列が無い場合は <see langword="null"/>。</returns>
+    private async Task<string?> PasteAndLogAsync()
     {
-        var inserted = await _textEditor.PasteAsync();
-        if (inserted is null)
-        {
-            return;
-        }
+        return await AnnotationClipboard.PasteAsync(
+            _layer.Logger,
+            _layer.Session.Editor,
+            () => _textEditor.PasteAsync(),
+            _layer.LogPrefix).ConfigureAwait(true);
     }
     /// <summary>注釈の表示と編集を担うレイヤーを取得する。</summary>
     /// <value>画像・文書・選択・元に戻すなどを操作する対象。</value>
@@ -273,7 +270,12 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     public string? LogPrefix
     {
         get => _layer.LogPrefix;
-        set => _layer.LogPrefix = value;
+        set
+        {
+            _layer.LogPrefix = value;
+            _formatBarPanel.LogPrefix = value;
+            _stylePanel.LogPrefix = value;
+        }
     }
     /// <summary>本文を編集中かどうかを取得する。</summary>
     /// <value>編集中の場合は <see langword="true"/>。 書式バーは 1 文字以上を選んでいる間だけ出る。</value>
@@ -294,7 +296,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             if (previous != value)
             {
                 _textEditor.ShowFormatBarWhileEditing = value;
-                _layer.Logger.LogSettingChanged(nameof(ShowFormatBarWhileEditing), previous, value);
+                _layer.Logger.LogSettingChanged(nameof(ShowFormatBarWhileEditing), previous, value, prefix: _layer.LogPrefix);
             }
 
             UpdateFormatBarVisibility();
@@ -302,7 +304,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     }
 
     /// <summary>書式バーを作る処理を取得または設定する（独自の GUI へ差し替える入口）。</summary>
-    /// <value>既定は組み込みの書式バー（<see cref="StyledTextFormatBarFactory"/>）。</value>
+    /// <value>既定は組み込みの書式バー。</value>
     /// <remarks>
     /// <b>差し替えはいつでもできる</b>: 表示中なら作り直して出し直す（出す条件は変えない）。
     /// ホストに「出す前かどうか」を判断させると、判断を UI ごとに間違える（表示中に設定しただけで
@@ -321,7 +323,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             }
 
             _layer.Logger.LogSettingChanged(
-                nameof(FormatBarFactory), _formatBarFactory.GetType().Name, value.GetType().Name);
+                nameof(FormatBarFactory), _formatBarFactory.GetType().Name, value.GetType().Name, prefix: _layer.LogPrefix);
             _formatBarFactory = value;
             RebuildFormatBar();
         }
@@ -347,7 +349,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             _layer.Logger.LogSettingChanged(
                 nameof(ConfigureColorSelector),
                 _configureColorSelector?.GetType().Name ?? "既定",
-                value?.GetType().Name ?? "既定");
+                value?.GetType().Name ?? "既定", prefix: _layer.LogPrefix);
             _configureColorSelector = value;
             _stylePanel.Close();
             RebuildFormatBar();
@@ -383,7 +385,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             }
 
             _layer.Logger.LogSettingChanged(
-                nameof(FormatBarItems), _formatBarItems.ToLogText(), value.ToLogText());
+                nameof(FormatBarItems), _formatBarItems.ToLogText(), value.ToLogText(), prefix: _layer.LogPrefix);
             _formatBarItems = value;
             _textEditor.FormatBarItems = value;
             RebuildFormatBar();
@@ -407,7 +409,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             }
 
             _layer.Logger.LogSettingChanged(
-                nameof(ColorTextFormat), _layer.ColorTextFormat.ToString(), value.ToString());
+                nameof(ColorTextFormat), _layer.ColorTextFormat.ToString(), value.ToString(), prefix: _layer.LogPrefix);
             _layer.ColorTextFormat = value;
             _formatBar.TextFormat = value;
         }
@@ -471,7 +473,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     public void CreatePanel(
         AnnotationPanelKind kind, AnnotationPanelAppearance appearance, EsPoint position)
     {
-        RemovePanel(kind);
+        RemovePanelInternal(kind);
 
         if (TopLevel.GetTopLevel(this) is not { } top)
         {
@@ -575,7 +577,8 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     public void MovePanel(AnnotationPanelKind kind, EsPoint position) => ApplyPosition(kind, position);
     /// <summary>表示中のパネルを画面から外す（根と中身は残す）。</summary>
     /// <param name="kind">パネルの種別。</param>
-    public void DestroyPanel(AnnotationPanelKind kind) => RemovePanel(kind);
+    public void RemovePanel(AnnotationPanelKind kind)
+        => RemovePanelInternal(kind);
 
     /// <summary>右クリック位置へ外観フライアウトを出す（既に出ていれば閉じる）。</summary>
     /// <param name="x">位置（このコントロールの座標）。</param>
@@ -710,7 +713,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
         return new EsSize(desired.Width, desired.Height);
     }
 
-    private void RemovePanel(AnnotationPanelKind kind)
+    private void RemovePanelInternal(AnnotationPanelKind kind)
     {
         if (_windows.TryGetValue(kind, out var window))
         {
@@ -966,7 +969,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
     private void OnOutsidePointerPressed(object? sender, PointerPressedEventArgs e)
     {
         _ = sender;
-        _stylePanel.CloseIfOutside(ToOverlayPoint(e.GetPosition(this)));
+        _stylePanel.TryCloseIfOutside(ToOverlayPoint(e.GetPosition(this)));
     }
 
     /// <summary>視覚ツリーへ繋がったときに外側の押下の監視を始める。</summary>
@@ -1186,7 +1189,7 @@ public sealed class AnnotationEditorPanel : Panel, IAnnotationPanelHost
             return;
         }
 
-        _layer.Session.CommitTextEdit();
+        _layer.Session.TryCommitTextEdit();
     }
 
     /// <summary>本文コントロールが編集を終えたら、編集セッションも終える。</summary>

@@ -444,6 +444,196 @@ public sealed class TextRecognitionPresenterTests
         Assert.Equal(before, presenter.Selection);
     }
 
+    /// <summary>選択方式の既定が行選択方式であることを確認する。</summary>
+    [Fact]
+    internal void SelectionMode_defaults_to_line()
+    {
+        var presenter = new TextRecognitionPresenter();
+
+        Assert.Equal(TextRecognitionSelectionMode.Line, presenter.SelectionMode);
+    }
+
+    /// <summary>矩形選択方式では押下と現在位置を対角とする元画像ピクセルの矩形で文字を選ぶことを確認する。</summary>
+    [Fact]
+    internal void RectangleSelection_selects_characters_inside_dragged_rectangle()
+    {
+        var presenter = new TextRecognitionPresenter();
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+        presenter.Measurer = new FixedWidthMeasurer();
+        presenter.SetDocument(document);
+        presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
+        presenter.SelectionMode = TextRecognitionSelectionMode.Rectangle;
+
+        // 表示は 2 倍。 表示 (22, 50) は元画像 (11, 25)、表示 (48, 50) は元画像 (24, 25)
+        Assert.True(presenter.TryBeginSelection(new EsPoint(22, 50)));
+        Assert.False(presenter.HasSelection);
+
+        presenter.ExtendSelection(new EsPoint(48, 50));
+
+        Assert.Equal(new EsRectInt(11, 25, 14, 1), presenter.RectangleSelection);
+        Assert.Null(presenter.Selection);
+        Assert.True(presenter.HasSelection);
+        // 判定は重ねて描く文字の実寸（1 文字 10 DIP。 表示の 20〜60）で行う。
+        // 矩形は表示の 22〜50 なので、t（20〜30）・e（30〜40）・x（40〜50）が重なり、次の t（50〜60）は重ならない。
+        // OCR の単語の矩形（30 px）を 4 文字で按分した位置で判定すると e までしか選ばれず、描いた文字とずれる。
+        Assert.Equal("tex", presenter.GetText());
+        var selection = Assert.Single(presenter.ResolveDrawPlan().SelectionRects);
+        var line = Assert.Single(presenter.ResolveDrawPlan().Lines);
+        Assert.Equal(line.TextX, selection.X, 3);
+        Assert.Equal(30, selection.Width, 3);
+        Assert.Equal(50, selection.Right, 3);
+    }
+
+    /// <summary>矩形選択では画像の外へドラッグしても端へ丸めて選択を続けることを確認する。</summary>
+    [Fact]
+    internal void RectangleSelection_clamps_pointer_outside_image()
+    {
+        var presenter = new TextRecognitionPresenter();
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+        presenter.SetDocument(document);
+        presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
+        presenter.SelectionMode = TextRecognitionSelectionMode.Rectangle;
+
+        Assert.True(presenter.TryBeginSelection(new EsPoint(22, 50)));
+        presenter.ExtendSelection(new EsPoint(-100, 50));
+
+        Assert.Equal(new EsRectInt(0, 25, 12, 1), presenter.RectangleSelection);
+        Assert.Equal("t", presenter.GetText());
+    }
+
+    /// <summary>矩形選択方式でも文字の上で押したときだけ選択を始めることを確認する。</summary>
+    [Fact]
+    internal void RectangleSelection_does_not_start_outside_text()
+    {
+        var presenter = new TextRecognitionPresenter();
+        presenter.SetDocument(CreateDocument(new EsRectInt(10, 20, 30, 10)));
+        presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
+        presenter.SelectionMode = TextRecognitionSelectionMode.Rectangle;
+
+        Assert.False(presenter.TryBeginSelection(new EsPoint(180, 180)));
+        presenter.ExtendSelection(new EsPoint(20, 50));
+
+        Assert.Null(presenter.RectangleSelection);
+        Assert.False(presenter.HasSelection);
+    }
+
+    /// <summary>矩形選択方式でも語選択・全選択・コピーが使えることを確認する。</summary>
+    [Fact]
+    internal void RectangleSelection_keeps_word_and_select_all()
+    {
+        var presenter = new TextRecognitionPresenter();
+        presenter.SetDocument(CreateDocument(new EsRectInt(10, 20, 30, 10)));
+        presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
+        presenter.SelectionMode = TextRecognitionSelectionMode.Rectangle;
+
+        Assert.True(presenter.TrySelectWordAt(new EsPoint(25, 50)));
+        Assert.Equal("text", presenter.GetText());
+        Assert.Null(presenter.RectangleSelection);
+
+        presenter.SelectAll();
+        Assert.Equal("text", presenter.GetText());
+        Assert.True(presenter.HasSelection);
+
+        presenter.ClearSelection();
+        Assert.False(presenter.HasSelection);
+    }
+
+    /// <summary>矩形選択方式でも選択ハイライトの内側で右クリックのメニュー（コピー）を開けることを確認する。</summary>
+    /// <remarks>選択ハイライトの有無の判定が行選択の範囲だけを見ると、矩形選択では右クリックのメニューが開かずコピーできない。</remarks>
+    [Fact]
+    internal void ContainsSelectionPoint_covers_rectangle_selection()
+    {
+        var presenter = new TextRecognitionPresenter();
+        var document = CreateDocument(new EsRectInt(10, 20, 30, 10));
+        presenter.Measurer = new FixedWidthMeasurer();
+        presenter.SetDocument(document);
+        presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
+        presenter.SelectionMode = TextRecognitionSelectionMode.Rectangle;
+
+        Assert.True(presenter.TryBeginSelection(new EsPoint(22, 50)));
+        presenter.ExtendSelection(new EsPoint(70, 50));
+        var plan = presenter.ResolveDrawPlan();
+        var selection = Assert.Single(plan.SelectionRects);
+        var inside = new EsPoint(selection.Center.X, selection.Center.Y);
+
+        Assert.True(presenter.ContainsSelectionPoint(inside));
+        Assert.False(presenter.ContainsSelectionPoint(new EsPoint(inside.X + 100, inside.Y + 100)));
+    }
+
+    /// <summary>選択方式を変えると選択が解除されることを確認する。</summary>
+    [Fact]
+    internal void SelectionMode_change_clears_selection()
+    {
+        var presenter = new TextRecognitionPresenter();
+        presenter.SetDocument(CreateDocument(new EsRectInt(10, 20, 30, 10)));
+        presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
+        presenter.Selection = new TextRecognitionTextRange(
+            new TextRecognitionTextPosition(0, 0),
+            new TextRecognitionTextPosition(0, 2));
+
+        presenter.SelectionMode = TextRecognitionSelectionMode.Rectangle;
+
+        Assert.Null(presenter.Selection);
+        Assert.Null(presenter.RectangleSelection);
+        Assert.False(presenter.HasSelection);
+    }
+
+    /// <summary>ドラッグ中の選択の更新で文字を測り直さないことを確認する（結果・表示矩形・実測・外観が同じ間は使い回す）。</summary>
+    /// <remarks>
+    /// 実測は UI の文字の仕組みで行うため、マウスの移動のたびに測り直すと選択の表示が遅れる。
+    /// </remarks>
+    [Fact]
+    internal void DragSelection_reuses_measured_layouts()
+    {
+        var measurer = new CountingMeasurer();
+        var presenter = new TextRecognitionPresenter { Measurer = measurer };
+        presenter.SetDocument(CreateDocument(new EsRectInt(10, 20, 30, 10)));
+        presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
+        presenter.SelectionMode = TextRecognitionSelectionMode.Rectangle;
+
+        // 最初の計画で測る
+        _ = presenter.ResolveDrawPlan();
+        var measured = measurer.CallCount;
+        Assert.True(measured > 0);
+
+        Assert.True(presenter.TryBeginSelection(new EsPoint(22, 50)));
+        for (var x = 24; x <= 70; x += 2)
+        {
+            presenter.ExtendSelection(new EsPoint(x, 50));
+            _ = presenter.ResolveDrawPlan();
+        }
+
+        Assert.Equal(measured, measurer.CallCount);
+
+        // 行選択方式のドラッグでも測り直さない
+        presenter.SelectionMode = TextRecognitionSelectionMode.Line;
+        Assert.True(presenter.TryBeginSelection(new EsPoint(22, 50)));
+        for (var x = 24; x <= 70; x += 2)
+        {
+            presenter.ExtendSelection(new EsPoint(x, 50));
+            _ = presenter.ResolveDrawPlan();
+        }
+
+        Assert.Equal(measured, measurer.CallCount);
+    }
+
+    /// <summary>表示矩形が変わると実測し直すことを確認する（使い回しの対象は結果・表示矩形・実測・外観が同じ間だけ）。</summary>
+    [Fact]
+    internal void DragSelection_remeasures_when_display_rect_changes()
+    {
+        var measurer = new CountingMeasurer();
+        var presenter = new TextRecognitionPresenter { Measurer = measurer };
+        presenter.SetDocument(CreateDocument(new EsRectInt(10, 20, 30, 10)));
+        presenter.ImageDisplayRect = new EsRect(0, 0, 200, 200);
+        _ = presenter.ResolveDrawPlan();
+        var measured = measurer.CallCount;
+
+        presenter.ImageDisplayRect = new EsRect(0, 0, 400, 400);
+        _ = presenter.ResolveDrawPlan();
+
+        Assert.True(measurer.CallCount > measured);
+    }
+
     /// <summary>文字の実寸を文字数で按分することを確認する（測る仕組みが無いときの近似）。</summary>
     [Fact]
     internal void Estimate_distributes_offsets_evenly()
@@ -455,6 +645,23 @@ public sealed class TextRecognitionPresenterTests
         Assert.Equal(10, metrics.ResolveOffset(1), 3);
         Assert.Equal(40, metrics.ResolveOffset(4), 3);
         Assert.Equal(40, metrics.ResolveOffset(99), 3);
+    }
+
+    /// <summary>実測の呼び出し回数を数える実測（ドラッグ中に測り直さないことの確認に使う）。</summary>
+    private sealed class CountingMeasurer : ITextRecognitionTextMeasurer
+    {
+        /// <summary>実際の実測（固定幅）。</summary>
+        private readonly FixedWidthMeasurer _inner = new();
+
+        /// <summary>実測を呼ばれた回数を取得する。</summary>
+        public int CallCount { get; private set; }
+
+        /// <inheritdoc />
+        public TextRecognitionTextMetrics Measure(string text, double fontSize)
+        {
+            CallCount++;
+            return _inner.Measure(text, fontSize);
+        }
     }
 
     /// <summary>文字の幅をすべて同じにして測る偽の実測（UI の実装を使わずに位置を確かめる）。</summary>

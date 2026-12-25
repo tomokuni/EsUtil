@@ -13,11 +13,8 @@ using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.MewUI.Interop;
-using EsUtil.Feature.Annotation.Core.Contract;
-using EsUtil.Feature.Annotation.Core.Defaults;
-using EsUtil.Feature.Annotation.Core.Geometry;
-using EsUtil.Feature.Annotation.Core.Interaction;
-using EsUtil.Feature.Annotation.Presenter.Selection;
+using EsUtil.Feature.Annotation.Core.Internal;
+using EsUtil.Feature.Annotation.Presenter.Drawing;
 
 namespace EsUtil.Ui.MewUI.Annotation;
 
@@ -209,12 +206,12 @@ public sealed partial class AnnotationLayerControl : Panel
     /// <summary>指定した位置（DIP）に注釈があるかどうかを判定する（プレビューの入力を受け取るかの判断に使う）。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈・ハンドル・しっぽの近くにある場合は <see langword="true"/>。</returns>
-    public bool HitTestAt(EsPoint dip) => IsOverAnnotation(dip.ToMewUIPoint());
+    public bool HitTest(EsPoint dip) => HitTestCore(dip.ToMewUIPoint());
 
     /// <summary>指定した位置（ローカル DIP）に注釈があるかどうかを判定する。</summary>
     /// <param name="dip">位置（ローカル DIP）。</param>
     /// <returns>注釈・ハンドル・しっぽの近くにある場合は <see langword="true"/>。</returns>
-    private bool IsOverAnnotation(Point dip) => ResolvePointerKind(dip) != AnnotationPointerKind.None;
+    private bool HitTestCore(Point dip) => ResolvePointerKind(dip) != AnnotationPointerKind.None;
 
     /// <summary>元画像の幅（ピクセル）を取得または設定する。</summary>
     public int SourcePixelWidth { get; set; } = 1;
@@ -243,12 +240,6 @@ public sealed partial class AnnotationLayerControl : Panel
     /// <remarks><b>保存値は表記に依らず <c>#AARRGGBB</c></b>である（表記は画面に出す文字列だけを決める）。</remarks>
     public ColorTextFormat ColorTextFormat { get; set; } = ColorTextFormat.NameWithAlpha;
 
-    /// <summary>文書・保存形式・ログの入口（本コントロールが使う唯一のファサード）を取得する。</summary>
-    /// <value>本コントロールとロガーを共有するファサード。</value>
-    public AnnotationCore Core => _core;
-    /// <summary>描画計画を解決する提示層を取得する。</summary>
-    /// <value>本コントロールが使用する提示層（ロガーと接頭辞を共有する）。</value>
-    public AnnotationPresenter Presenter => _presenter;
     /// <summary>ログの出力先を取得または設定する。</summary>
     /// <value>ロガー。 null を設定すると出力しない。</value>
     /// <remarks>
@@ -258,14 +249,8 @@ public sealed partial class AnnotationLayerControl : Panel
     public ILogger Logger
     {
         get => _core.Logger;
-        set
-        {
-            _core.Logger = value;
-            LoggerChanged?.Invoke(this, EventArgs.Empty);
-        }
+        set => _core.Logger = value;
     }
-
-    internal event EventHandler? LoggerChanged;
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
     /// <value>接頭辞（例: <c>[Annotation]</c>）。 null または空白を設定すると既定値へ戻す。</value>
@@ -275,11 +260,9 @@ public sealed partial class AnnotationLayerControl : Panel
         set
         {
             _core.LogPrefix = value;
-            LogPrefixChanged?.Invoke(this, EventArgs.Empty);
+            _session.LogPrefix = value;
         }
     }
-
-    internal event EventHandler? LogPrefixChanged;
     /// <summary>行間の倍率を取得または設定する。</summary>
     public double LineHeightFactor
     {
@@ -290,6 +273,64 @@ public sealed partial class AnnotationLayerControl : Panel
             InvalidateVisual();
         }
     }
+
+    /// <summary>注釈の文書を生成する。</summary>
+    /// <param name="imageWidth">元画像の幅（ピクセル）。</param>
+    /// <param name="imageHeight">元画像の高さ（ピクセル）。</param>
+    /// <param name="imageFileName">元画像のファイル名。 null 可。</param>
+    /// <returns>注釈を持たない文書。</returns>
+    public AnnotationDocument CreateDocument(int imageWidth, int imageHeight, string? imageFileName = null)
+        => _core.CreateDocument(imageWidth, imageHeight, imageFileName);
+
+    /// <summary>枠線の注釈を生成する（文書へは追加しない）。</summary>
+    /// <param name="document">対象の文書。</param>
+    /// <param name="bounds">枠線の矩形（元画像ピクセル）。</param>
+    /// <param name="defaults">新規作成時の既定値。</param>
+    /// <returns>画像の内側に収まった枠線。</returns>
+    public FrameAnnotation CreateFrame(AnnotationDocument document, EsRect bounds, AnnotationDraftDefaults? defaults = null)
+        => _core.CreateFrame(document, bounds, defaults);
+
+    /// <summary>吹き出しの注釈を生成する（文書へは追加しない）。</summary>
+    /// <param name="document">対象の文書。</param>
+    /// <param name="bounds">吹き出しの矩形（元画像ピクセル）。</param>
+    /// <param name="text">吹き出しの本文。</param>
+    /// <param name="defaults">新規作成時の既定値。</param>
+    /// <param name="tail">しっぽの位置と形。 null 可。</param>
+    /// <returns>画像の内側に収まった吹き出し。</returns>
+    public BubbleAnnotation CreateBubble(
+        AnnotationDocument document,
+        EsRect bounds,
+        RichText text,
+        AnnotationDraftDefaults? defaults = null,
+        BubbleTail? tail = null)
+        => _core.CreateBubble(document, bounds, text, defaults, tail);
+
+    /// <summary>注釈ファイルを読み込む。</summary>
+    /// <param name="documentPath">注釈ファイルのパス。</param>
+    /// <returns>読み込んだ文書。</returns>
+    public AnnotationDocument LoadDocument(string documentPath) => _core.Load(documentPath);
+
+    /// <summary>文書を注釈ファイルへ書き出す。</summary>
+    /// <param name="documentPath">注釈ファイルのパス。</param>
+    /// <param name="document">書き出す文書。</param>
+    public void SaveDocument(string documentPath, AnnotationDocument document) => _core.Save(documentPath, document);
+
+    /// <summary>元画像のパスから注釈ファイルへ書き出す。</summary>
+    /// <param name="imagePath">元画像のパス。</param>
+    /// <param name="document">書き出す文書。</param>
+    public void SaveDocumentForImage(string imagePath, AnnotationDocument document) => _core.SaveForImage(imagePath, document);
+
+    /// <summary>注釈の付随ファイルを書き出すか削除する。</summary>
+    /// <param name="imagePath">元画像のパス。</param>
+    /// <param name="document">書き出す文書。</param>
+    /// <param name="saveComposedImage">合成画像を書き出す処理。</param>
+    public void SaveOrRemoveCompanionFiles(string imagePath, AnnotationDocument document, Action saveComposedImage)
+        => _core.SaveOrRemoveCompanionFiles(imagePath, document, saveComposedImage);
+
+    /// <summary>元画像に付随する注釈ファイルと合成画像を削除する。</summary>
+    /// <param name="imagePath">元画像のパス。</param>
+    /// <returns>1 つ以上を削除した場合は true。</returns>
+    public bool TryRemoveCompanionFiles(string imagePath) => _core.TryRemoveCompanionFiles(imagePath);
 
     /// <summary>本文の書式を適用する範囲（文字数）を取得する。</summary>
     /// <value>開始位置と長さ（0 起点）。 長さ 0 は選択なし。</value>
@@ -401,12 +442,12 @@ public sealed partial class AnnotationLayerControl : Panel
 
     /// <summary>選択中の注釈を削除する。</summary>
     /// <returns>削除した場合は <see langword="true"/>。</returns>
-    public bool DeleteSelected() => _session.DeleteSelected();
+    public bool TryDeleteSelected() => _session.TryDeleteSelected();
 
     /// <summary>選択中の吹き出しの本文を置き換える。</summary>
     /// <param name="text">新しい本文。</param>
     /// <returns>置き換えた場合は <see langword="true"/>。</returns>
-    public bool SetSelectedText(string text) => _session.SetSelectedText(text);
+    public bool TrySetSelectedText(string text) => _session.TrySetSelectedText(text);
 
     /// <summary>選択中の本文へ書式を適用する（<see cref="TextSelectionRange"/> の範囲）。</summary>
     /// <param name="style">書式。</param>
@@ -415,15 +456,15 @@ public sealed partial class AnnotationLayerControl : Panel
     /// <b>選択が無ければ以降の入力へ回す</b>: 既存の文字は変えず、次に入力する文字へ適用する
     /// （規則は `TextStyleEdit` と `TextEditState` が単一所有する）。
     /// </remarks>
-    public bool ApplyStyle(TextStyle style) => _session.ApplyStyle(style);
+    public bool TryApplyStyle(TextStyle style) => _session.TryApplyStyle(style);
 
     /// <summary>選択中の本文へ書式を適用する。</summary>
     /// <param name="start">開始位置（文字数）。</param>
     /// <param name="length">長さ（0 は全体）。</param>
     /// <param name="style">書式。</param>
     /// <returns>適用した場合は <see langword="true"/>。</returns>
-    public bool ApplyStyle(int start, int length, TextStyle style)
-        => _session.ApplyStyle(start, length, style);
+    public bool TryApplyStyle(int start, int length, TextStyle style)
+        => _session.TryApplyStyle(start, length, style);
 
     /// <summary>選択中の本文の書式を変換する（<see cref="TextSelectionRange"/> の範囲）。</summary>
     /// <param name="transform">書式を変える処理。</param>
@@ -432,16 +473,16 @@ public sealed partial class AnnotationLayerControl : Panel
     /// <b>選択が無ければ以降の入力へ回す</b>: 変換の元になる書式は <see cref="SelectedTextStyle"/>（直前に入力した
     /// 文字の書式、または書式バーで選んだ書式）である。
     /// </remarks>
-    public bool TransformStyle(Func<TextStyle, TextStyle> transform)
-        => _session.TransformStyle(transform);
+    public bool TryTransformStyle(Func<TextStyle, TextStyle> transform)
+        => _session.TryTransformStyle(transform);
 
     /// <summary>選択中の本文の書式を変換する（指定した属性だけ変える）。</summary>
     /// <param name="start">開始位置（文字数）。</param>
     /// <param name="length">長さ（0 は全体）。</param>
     /// <param name="transform">書式を変える処理。</param>
     /// <returns>適用した場合は <see langword="true"/>。</returns>
-    public bool TransformStyle(int start, int length, Func<TextStyle, TextStyle> transform)
-        => _session.TransformStyle(start, length, transform);
+    public bool TryTransformStyle(int start, int length, Func<TextStyle, TextStyle> transform)
+        => _session.TryTransformStyle(start, length, transform);
 
     /// <summary>選択中の注釈の外観（枠線・内側・角丸）を取得または設定する。</summary>
     /// <value>外観。 何も選んでいない場合は `null`。 設定するとその注釈の外観を差し替える。</value>
@@ -453,15 +494,15 @@ public sealed partial class AnnotationLayerControl : Panel
         {
             if (value is { } appearance)
             {
-                _ = TransformSelectedAppearance(_ => appearance);
+                _ = TryTransformSelectedAppearance(_ => appearance);
             }
         }
     }
     /// <summary>選択中の注釈の外観を差し替える。</summary>
     /// <param name="transform">外観を変える処理。</param>
     /// <returns>変えた場合は <see langword="true"/>。</returns>
-    public bool TransformSelectedAppearance(Func<AnnotationAppearance, AnnotationAppearance> transform)
-        => _session.TransformSelectedAppearance(transform);
+    public bool TryTransformSelectedAppearance(Func<AnnotationAppearance, AnnotationAppearance> transform)
+        => _session.TryTransformSelectedAppearance(transform);
 
     /// <summary>選択中の吹き出しの本文の余白を取得または設定する（元画像ピクセル）。</summary>
     /// <value>余白。 吹き出しを選んでいない場合は ``null``。 設定するとその吹き出しの余白を変える。</value>
@@ -473,7 +514,7 @@ public sealed partial class AnnotationLayerControl : Panel
         {
             if (value is { } padding)
             {
-                _ = SetSelectedBodyPadding(padding);
+                _ = TrySetSelectedBodyPadding(padding);
             }
         }
     }
@@ -487,7 +528,7 @@ public sealed partial class AnnotationLayerControl : Panel
         {
             if (value is { } width)
             {
-                _ = TransformSelectedTail(tail => tail with { Width = width });
+                _ = TryTransformSelectedTail(tail => tail with { Width = width });
             }
         }
     }
@@ -501,36 +542,36 @@ public sealed partial class AnnotationLayerControl : Panel
         {
             if (value is { } edge)
             {
-                _ = TransformSelectedTail(tail => tail with { BaseEdge = edge });
+                _ = TryTransformSelectedTail(tail => tail with { BaseEdge = edge });
             }
         }
     }
     /// <summary>選択中の吹き出しの本文の余白を設定する。</summary>
     /// <param name="padding">余白（元画像ピクセル）。</param>
     /// <returns>変えた場合は <see langword="true"/>。</returns>
-    public bool SetSelectedBodyPadding(double padding) => _session.SetSelectedBodyPadding(padding);
+    public bool TrySetSelectedBodyPadding(double padding) => _session.TrySetSelectedBodyPadding(padding);
 
     /// <summary>選択中の吹き出しのしっぽを差し替える。</summary>
     /// <param name="transform">しっぽを変える処理。</param>
     /// <returns>変えた場合は <see langword="true"/>。</returns>
     /// <remarks>先端はコア（<see cref="AnnotationDocument.WithTail"/>）が画像の内側へ収める。</remarks>
-    public bool TransformSelectedTail(Func<BubbleTail, BubbleTail> transform) => _session.TransformSelectedTail(transform);
+    public bool TryTransformSelectedTail(Func<BubbleTail, BubbleTail> transform) => _session.TryTransformSelectedTail(transform);
 
     /// <summary>選択中の注釈を最前面へ移す。</summary>
     /// <returns>移した場合は <see langword="true"/>。</returns>
-    public bool BringSelectedToFront() => _session.BringSelectedToFront();
+    public bool TryBringSelectedToFront() => _session.TryBringSelectedToFront();
 
     /// <summary>選択中の注釈を最背面へ移す。</summary>
     /// <returns>移した場合は <see langword="true"/>。</returns>
-    public bool SendSelectedToBack() => _session.SendSelectedToBack();
+    public bool TrySendSelectedToBack() => _session.TrySendSelectedToBack();
 
     /// <summary>変更を元に戻す。</summary>
     /// <returns>戻した場合は <see langword="true"/>。</returns>
-    public bool Undo() => _session.Undo();
+    public bool TryUndo() => _session.TryUndo();
 
     /// <summary>変更をやり直す。</summary>
     /// <returns>やり直した場合は <see langword="true"/>。</returns>
-    public bool Redo() => _session.Redo();
+    public bool TryRedo() => _session.TryRedo();
 
     /// <summary>外観・書式の編集パネルを表示する（右クリックと同じ）。</summary>
     public void ShowStyleEditor()
@@ -625,7 +666,7 @@ public sealed partial class AnnotationLayerControl : Panel
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(RenderComposedImage));
+            Logger.LogOperationError(ex, nameof(RenderComposedImage), prefix: _core.LogPrefix);
             throw;
         }
     }
@@ -749,8 +790,8 @@ public sealed partial class AnnotationLayerControl : Panel
     /// <summary>行の文字数を求める（区間の文字数の合計）。</summary>
     /// <param name="line">行。</param>
     /// <returns>文字数。</returns>
-    /// <remarks>数え方はコアが単一所有する（<see cref="TextLineLayout.Length"/>）。</remarks>
-    internal static int LineTextLength(TextLinePlan line) => TextLineLayout.Length(line);
+    /// <remarks>数え方はコアが単一所有する（<see cref="TextLineLayout.GetLength"/>）。</remarks>
+    internal static int GetLineTextLength(TextLinePlan line) => TextLineLayout.GetLength(line);
 
     /// <summary><see cref="StyleEditorRequested"/> を発生させる。</summary>
     private void RaiseStyleEditorRequested()
@@ -785,4 +826,3 @@ public sealed partial class AnnotationLayerControl : Panel
         public void SetSelection(EsRect rect) => owner._marquee.SetSelection(rect);
     }
 }
-

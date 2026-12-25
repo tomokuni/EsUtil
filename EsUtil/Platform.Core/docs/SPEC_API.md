@@ -71,10 +71,30 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
   - [2.63 `Native.Win.WinMonitorWorkArea`（static class）](#263-nativewinwinmonitorworkareastatic-class)
   - [2.64 `Input.DoubleClickTracker`（sealed class）](#264-inputdoubleclicktrackersealed-class)
   - [2.65 `Ocr.*`（文字認識の抽象）](#265-ocr文字認識の抽象)
-  - [2.66 `Native.Win.WinOcrTextRecognizer`（sealed class : `ITextRecognizer`）](#266-nativewinwinocrtextrecognizersealed-class--itextrecognizer)
+  - [2.66 `Native.Win.WinOcrTextRecognizer`（sealed class : `IOcrEngine`）](#266-nativewinwinocrtextrecognizersealed-class--iocrengine)
   - [2.67 保存形式の JSON コンバーター](#267-保存形式の-json-コンバーター)
   - [2.68 `Imaging.EsImageDrawMath`（static class）](#268-imagingesimagedrawmathstatic-class)
   - [2.69 `Imaging.EsImageMagnifierSampler`（static class）](#269-imagingesimagemagnifiersamplerstatic-class)
+  - [2.70 `Native.Win.WinClipboardImage`（static class）](#270-nativewinwinclipboardimagestatic-class)
+  - [2.71 `Native.Win.WinRecycleBin`（static class）](#271-nativewinwinrecyclebinstatic-class)
+  - [2.72 `Native.Win.WinKnownFolder`（static class）](#272-nativewinwinknownfolderstatic-class)
+  - [2.73 `Native.Win.WinFileDialog`（static class）](#273-nativewinwinfiledialogstatic-class)
+  - [2.74 `Native.Win.WinTaskbar`（static class）](#274-nativewinwintaskbarstatic-class)
+  - [2.75 `Native.Win.WinWindowDpi`（static class）](#275-nativewinwinwindowdpistatic-class)
+  - [2.76 `Native.Win.WinWindowDrag`（static class）](#276-nativewinwinwindowdragstatic-class)
+  - [2.77 `Native.Win.WinClipboardChangeDetector`（sealed class）](#277-nativewinwinclipboardchangedetectorsealed-class)
+  - [2.78 `Imaging.ImageColorMath`（static class）](#278-imagingimagecolormathstatic-class)
+  - [2.79 `Window.MonitorScalingMath`（static class）](#279-windowmonitorscalingmathstatic-class)
+  - [2.80 `Svg.SvgIconFile`（static class）](#280-svgsvgiconfilestatic-class)
+  - [2.81 `Common.DebounceTimer`（sealed class : IDisposable）](#281-commondebouncetimersealed-class--idisposable)
+  - [2.82 `Native.NeverHideCursorService`（sealed class : ICursorService）](#282-nativeneverhidecursorservicesealed-class--icursorservice)
+  - [2.83 `Native.IClipboardChangeMonitor`（interface : IDisposable）](#283-nativeiclipboardchangemonitorinterface--idisposable)
+  - [2.84 `Native.Win.PollingClipboardChangeMonitor`（sealed class : IClipboardChangeMonitor）](#284-nativewinpollingclipboardchangemonitorsealed-class--iclipboardchangemonitor)
+  - [2.85 `Native.Win.WinTaskbarScope`（sealed class : IDisposable）](#285-nativewinwintaskbarscopesealed-class--idisposable)
+  - [2.86 `EsCapture.AwaitVirtualScreenAsync`（static method）](#286-escaptureawaitvirtualscreenasyncstatic-method)
+  - [2.87 `Capture.CaptureOwnerScope` / `Capture.ICaptureOwnerWindow`](#287-capturecaptureownerscope--captureicaptureownerwindow)
+  - [2.88 `Common.TextNormalization`（static class）](#288-commontextnormalizationstatic-class)
+  - [2.89 `Imaging.BmpStreamBuilder`（static class）](#289-imagingbmpstreambuilderstatic-class)
 - [3. 使用例](#3-使用例)
   - [3.1 幾何と座標変換](#31-幾何と座標変換)
   - [3.2 OS サービスの注入（上位のアプリ）](#32-os-サービスの注入上位のアプリ)
@@ -89,18 +109,18 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
 | `EsUtil.Platform.Core` | `EsInput` / `EsWindow` / `EsCapture` / `EsColor` / `EsErrors` / `EsCallbacks` / `EsImageCodec` | 機能フォルダの窓口（利用側が `using EsUtil.Platform.Core;` だけで解釈・正規化・生成を行えるようにする。 実装は持たず機能の型へ委譲する） |
 | `.Input` | `EsKey` / `EsKeyExtensions` / `HotKeyModifiers` / `HotKeySetting` / `HotKeyParser` / `DoubleClickTracker` | キーとホットキー（正規化・文字列の解釈を含む）と、クリック回数を返さない UI 向けのダブルクリックの判定 |
 | `.Window` | `EsPlatformHandle` / `EsWindowState` / `EsWindowPlacementMath` | ネイティブ ハンドル・表示状態・ウィンドウ配置の規則（復元可否・はみ出しの補正・DIP ⇔ 物理ピクセル） |
-| `.Capture` | `CaptureType` / `CaptureMethod` / `WindowsGraphicsCaptureSupport` | キャプチャ種別・画面の取得方式・Windows.Graphics.Capture を実行中の環境で使えるかの判定 |
-| `.Common` | `BoundaryCatch` / `CallbackList<T>` / `EnumCanonical` / `NumberText` | 機能に閉じない小さな基盤（境界の判定・購読の一覧・別名を持つ列挙の解決・数値の自然な表記） |
+| `.Capture` | `CaptureType` / `CaptureMethod` / `WindowsGraphicsCaptureSupport` / `CaptureOwnerScope` / `ICaptureOwnerWindow` | キャプチャ種別・画面の取得方式・Windows.Graphics.Capture を実行中の環境で使えるかの判定・オーナーウィンドウの退避と復帰 |
+| `.Common` | `BoundaryCatch` / `CallbackList<T>` / `DebounceTimer` / `EnumCanonical` / `NumberText` / `TextNormalization` | 機能に閉じない小さな基盤（境界の判定・購読の一覧・連続要求の遅延実行・別名を持つ列挙の解決・数値の自然な表記・改行表記の正規化） |
 | `.Geometry` | `EsPoint` / `EsSize` / `EsVector` / `EsRect` とその整数版、`EsThickness` / `EsRounding` / `EsRectInterval` / `EsAxis` / `EsRectIntJsonConverter` / `EsPointJsonConverter` / `EsRectJsonConverter` | DIP 相当の幾何値型と領域の規則、幾何値の JSON の保存形式 |
 | `.Coord` | `ICoordTransform` / `CoordTransform` / `ScrollMath` / `DpiScaler` / `CoordTransformExtensions` | 座標系の変換ポートとスクロール・DPI・ポイント換算の純粋計算（OS を呼ばない） |
-| `.Imaging` | `EsReadOnlyBitmap` / `EsBitmap` / `EsPixmap` / `DrawingColorExtensions` / `EsImageSaveOptions` / `EsImageFileFormat` / `EsImageScalingMode` / `EsDitherMode` / `EsImageFileExtensions` / `EsImageDrawMath` / `EsImageMagnifierSampler` / `DrawingColorJsonConverter` | 読み取り専用・書き換え可能な画像と 0 コピーのビュー、保存の指定、縮小と減色の品質、描画色の判定と JSON の保存形式、画像の配置と切り出しの計算、拡大画像の画素の切り出し、一覧に並べる画像の拡張子の判定 |
+| `.Imaging` | `EsReadOnlyBitmap` / `EsBitmap` / `EsPixmap` / `BmpStreamBuilder` / `DrawingColorExtensions` / `EsImageSaveOptions` / `EsImageFileFormat` / `EsImageScalingMode` / `EsDitherMode` / `EsImageFileExtensions` / `EsImageDrawMath` / `EsImageMagnifierSampler` / `DrawingColorJsonConverter` | 読み取り専用・書き換え可能な画像と 0 コピーのビュー、無圧縮 BMP のバイト列、保存の指定、縮小と減色の品質、描画色の判定と JSON の保存形式、画像の配置と切り出しの計算、拡大画像の画素の切り出し、一覧に並べる画像の拡張子の判定 |
 | `.Palette` | `ColorNames` / `ColorEntry` / `ColorString` / `ColorValidation` / `ColorValidationState` / `ColorSortMode` / `ColorTextFormat` | 色名（Windows 標準）の表と色名 ⇔ 色の相互参照、色文字列（色名・16 進・不透明度 %）の解析と整形、入力の妥当性、一覧の並び順、入力欄の表記 |
-| `.Ocr` | `ITextRecognizer` / `TextRecognitionAvailability` / `TextRecognitionLanguage` / `TextRecognitionResult` / `TextRecognitionLine` / `TextRecognitionWord` | 文字認識の抽象（利用できる言語・長辺の上限・結果の単語と位置）。 位置は画像ピクセル |
-| `.Native`（`ICursorClipper`） | `Clip(EsRectInt)` が返すスコープを破棄すると解除する（選択中にポインターを範囲へ閉じ込める） | 実装は `Native.Win.WinCursorClipper`（`ClipCursor`）。 空の範囲では何もしない |
+| `.Ocr` | `ITextRecognizer` / `IOcrEngine` / `OcrAvailabilityCache` / `TextRecognitionAvailability` / `TextRecognitionLanguage` / `TextRecognitionResult` / `TextRecognitionLine` / `TextRecognitionWord` | 文字認識の抽象（利用できる言語・長辺の上限・結果の単語と位置）。 エンジン固有の識別名・表示名・再測定と可用性キャッシュも持つ。 位置は画像ピクセル |
+| `.Native`（カーソル・クリップボード） | `ICursorService` / `NeverHideCursorService` / `IClipboardService` / `IClipboardChangeMonitor` / `ICursorClipper` | OS サービスの抽象と、カーソルを動かさず隠さないラップ・クリップボード変更監視の抽象。 実装は `Native.Win.*` |
 | `.Caching` | `CapacityLimitedCache<TKey, TValue>` | 生成にコストがかかる値をキー単位で共有する容量制限付きのキャッシュ（汎用の単一所有者。 UI コントロールは複製せず本型を使う） |
 | `.Svg` | `SvgIconSource` / `SvgIcon` / `SvgPathParser` / `SvgPathFigure` / `SvgPathSegment` / `SvgPathRasterizer` | SVG アイコンの読み込み元・解析結果・パス データの解析・図形の画素への展開 |
 | `.Native.Win.Wic` | `WinWicFactory`（COM の生成・解放・画素の入出力）/ `WinWicFormats`（OS のエンコーダーから作る形式の一覧）/ `WinWicImageCodec`（符号化・復号） | WIC（windowscodecs）の実装 |
-| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
+| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `PollingClipboardChangeMonitor` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinClipboardImage` / `WinRecycleBin` / `WinKnownFolder` / `WinFileDialog` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `WinTaskbarScope` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
 
 可視性は public のみを記載します（`internal` は [`SPEC_System.md`](SPEC_System.md) の可視性ポリシーを参照）。
 
@@ -230,6 +250,7 @@ public sealed record HotKeySetting(HotKeyModifiers Modifiers, EsKey Key)
 | --- | --- | --- | --- |
 | 拡張メソッド | `IsVisible` | `static bool IsVisible(this DrawingColor color)` | アルファが 0 より大きい場合に true（**アルファ 0 は「描かない」**を意味する） |
 | 拡張メソッド | `ToPackedArgb` | `static uint ToPackedArgb(this DrawingColor color)` | `0xAARRGGBB` の 32 ビット値（UI の描画 API が受け取る形式。 基底の `Color.ToArgb()` は `int` を返すため名前を分ける） |
+| 静的メソッド | `FromPackedArgb` | `static DrawingColor FromPackedArgb(uint argb)` | `0xAARRGGBB` の 32 ビット値からアルファ・赤・緑・青へ戻す（各成分のビットシフトを 1 か所へ集約する） |
 | 拡張メソッド | `ToHexText` / `TryParseHexText` | `string ToHexText(this DrawingColor color)` / `bool TryParseHexText(string? text, out DrawingColor color)` | 設定へ保存する色文字列（`#AARRGGBB`）の整形と解釈 |
 
 ```csharp
@@ -263,6 +284,7 @@ var precise = mousePosition.Format(2);  // "(123.40, 456.70)"
 | `IsEmpty` | `bool IsEmpty { get; }` | X・Y とも 0（`Zero` と同じ判定） |
 | `WithX` / `WithY` | `EsPoint WithX(double x)` / `EsPoint WithY(double y)` | 指定した成分だけを差し替えた座標 |
 | `Offset` | `EsPoint Offset(double dx, double dy)` | 指定量だけ平行移動した座標（ベクターでの移動は `p + v` を使う） |
+| `ClampToArea` / `ClampTo` | `EsPoint ClampToArea(EsSize area)` / `EsPoint ClampTo(EsRect area)` | 原点を基準の領域または指定矩形の内側へ座標を収める |
 | `DistanceTo` | `double DistanceTo(EsPoint other)` | 相手までのユークリッド距離（常に 0 以上） |
 | `NearlyEquals` | `bool NearlyEquals(EsPoint other)` | 許容誤差（既定 1e-9。 相対誤差も見る）の範囲で等しいか |
 | `ToEsVector` | `EsVector ToEsVector()` | 成分をそのまま引き継いだベクター |
@@ -290,13 +312,12 @@ UI フレームワーク非依存のサイズ・ベクター・矩形。 各 UI 
 | メンバー | シグネチャ | 説明 |
 | --- | --- | --- |
 | `ResolveInnerEdges` | `EsRectEdges ResolveInnerEdges(double thickness)` | 上・下・左・右の辺の矩形（4 個）をヒープ確保なしで返す。 左右の高さは負にならず 0 にクランプする。 太さの下限正規化は行わない（用途で異なるため呼び出し側が行う） |
-| `ComputeInnerEdges` | `IReadOnlyList<EsRect> ComputeInnerEdges(double thickness)` | 同上の配列版（`ResolveInnerEdges` へ委譲。 1 回で 4 要素の配列を確保するため、毎フレームの解決は `ResolveInnerEdges` を使う） |
 | `ClampToArea` | `EsRect ClampToArea(EsSize area)` | 四隅を領域（左上を原点・指定サイズ）内へ個別にクランプし、その包絡矩形を返す（負の辺は 0） |
 | `Intersect` | `EsRect Intersect(EsRect other)` | 2 つの矩形の重なり部分を返す（重なりが無い場合は空。 幅・高さは負にならない） |
 
 ```csharp
 // 選択矩形の枠線と拡大表示の枠線が同じ式を共用する
-var edges = hole.ComputeInnerEdges(Math.Max(0.5, borderThickness));
+var edges = hole.ResolveInnerEdges(Math.Max(0.5, borderThickness));
 ```
 
 `EsSize` は「レイアウト前の領域（幅・高さが 0）ではクランプしない」という規則を単一所有します（各コア・各 UI が書くと、同じ意味の述語が散らばり、片方だけが要素を勝手に動かす）。
@@ -371,11 +392,15 @@ public readonly record struct EsRectInt(int X, int Y, int Width, int Height);
 | `FromLTRB` / `FromPoints` | `static EsRectInt FromLTRB(int left, int top, int right, int bottom)` / `FromPoints(EsPointInt topLeft, EsPointInt bottomRight)` | 整数矩形の生成（`Rectangle.FromLTRB` に対応） |
 | `WithX` 〜 `WithHeight` | `EsRectInt WithX(int x)` / `WithY` / `WithWidth` / `WithHeight` | 指定した成分だけを差し替えた矩形 |
 | `Offset` / `Inflate` | `EsRectInt Offset(int dx, int dy)` / `EsRectInt Inflate(int dx, int dy)` | 位置の平行移動 / 4 辺を広げる（`Rectangle.Offset` / `Inflate` に対応） |
+| `ClampToArea` | `EsRectInt ClampToArea(EsSizeInt area)` | 整数矩形を領域の交差部分へ収める |
 | `Offset` / `WithX` 〜 | `EsPointInt Offset(int dx, int dy)` / `WithX` / `WithY` | 点の平行移動と成分の差し替え |
+| `EsPointInt.ClampToArea` / `ClampTo` | `EsPointInt ClampToArea(EsSizeInt area)` / `EsPointInt ClampTo(EsRectInt area)` | 整数座標を領域または整数矩形の内側へ収める |
 | `WithWidth` / `WithHeight` | `EsSizeInt WithWidth(int width)` / `WithHeight(int height)` | サイズの成分の差し替え |
 | 演算子 | `+` / `-`（点・サイズの成分ごと） | 整数の加減算（オーバーフローは .NET の既定どおり） |
 | `FromTuple` / `ToTuple` | `static Xxx FromTuple((...))` / `(...) ToTuple()` | タプルとの相互変換（全 3 型） |
 | EsSizeInt.ToSizeText | `string ToSizeText()` | 「幅x高さ」形式の表示用文字列（例: `1920x1080`）。 ログ・ステータス表示の書式を単一所有し、画像型（`EsBitmap` / `EsReadOnlyBitmap` / `EsPixmap`）は本メソッドへ委譲する |
+
+矩形の辺を破線へ分割する処理は `Geometry.EsPixelDashWalk` と `Geometry.EsPixelDashSpan` が単一所有します。 `EsPixelDashWalk.ForEach(from, to, dashed, dashLength, gapLength, sink)` は水平・垂直・固定座標・通し番号を含む区間を通知し、負方向へ向かう辺と退化した辺は通知しません。 `EsPixelDashSpan` は `Horizontal` / `From` / `To` / `FixedCoord` / `Index` を持つ区間の値です。 画素座標の丸めは `EsPointInt.FromEsPoint` が所有します（`0.5` は切り上げ）。 破線の刻みを機能ごとに複製しないため、領域選択・外部矩形の重ね表示・ルーペ画像のオーバーレイが同じ区間列を使います。
 
 ### 2.17 `Geometry.EsThickness`（readonly record struct）
 
@@ -452,7 +477,7 @@ OS 依存のカーソル操作を抽象化します（UI フレームワーク�
 | `HideFromTaskSwitcher` | `void HideFromTaskSwitcher(EsPlatformHandle handle)` | タスクバー / Alt+Tab 非表示。 取得または設定に失敗したら `Win32Exception` |
 | `TrySetCaptureExclusion` | `bool TrySetCaptureExclusion(EsPlatformHandle handle, bool exclude)` | キャプチャ除外 / 解除。 **能力の有無**（Windows 10 バージョン 2004（ビルド 19041）未満は `false`） |
 | `SetBounds` | `void SetBounds(EsPlatformHandle handle, EsRectInt bounds)` | 位置・サイズを画面物理ピクセルで指定（全モニターを跨ぐ配置に使う）。 設定できなければ `Win32Exception` |
-| `EvacuateWindow` | `void EvacuateWindow(EsPlatformHandle handle)` | 最前面解除・非表示・クローズ（UI ハング時の退避）。 **ベストエフォート**（1 つ失敗しても残りを実行し、失敗を報告しない） |
+| `CloseWindowForRecovery` | `void CloseWindowForRecovery(EsPlatformHandle handle)` | 最前面解除・非表示・クローズ（UI ハング時の退避）。 **ベストエフォート**（1 つ失敗しても残りを実行し、失敗を報告しない） |
 | `TryClientToScreen` | `bool TryClientToScreen(EsPlatformHandle handle, EsPointInt clientPoint, out EsPointInt screenPoint)` | クライアント座標 → 画面物理座標。 識別子が未設定・変換できない場合は `false`（`screenPoint` は**入力と同じ値**） |
 | `TryScreenToClient` | `bool TryScreenToClient(EsPlatformHandle handle, EsPointInt screenPoint, out EsPointInt clientPoint)` | 画面物理座標 → クライアント座標。 失敗時の扱いは `TryClientToScreen` と同じ |
 
@@ -468,8 +493,8 @@ OS 依存のカーソル操作を抽象化します（UI フレームワーク�
 | --- | --- | --- |
 | `FindWindowUnderCursor` | `ElementFinderResults FindWindowUnderCursor(EsPointInt screenPoint)` | 指定位置の最前面ウィンドウを検出 |
 | `FindScreenUnderCursor` | `ElementFinderResults FindScreenUnderCursor(EsPointInt screenPoint)` | 指定位置が含まれるスクリーンを検出 |
-| `ListScreens` | `IReadOnlyList<ElementFinderResults> ListScreens()` | 全スクリーン一覧 |
-| `ListWindows` | `IReadOnlyList<ElementFinderResults> ListWindows()` | 全ウィンドウ一覧 |
+| `GetScreens` | `IReadOnlyList<ElementFinderResults> GetScreens()` | 全スクリーン一覧 |
+| `GetWindows` | `IReadOnlyList<ElementFinderResults> GetWindows()` | 全ウィンドウ一覧 |
 
 ### 2.25 `Native.ICursorOverrideGuard`（interface : IDisposable）
 
@@ -502,9 +527,8 @@ OS 依存のカーソル操作を抽象化します（UI フレームワーク�
 | `TryReadDib` | `bool TryReadDib(uint format, Action<IntPtr> read)` | DIB（`CF_DIB` = 8 など）の先頭ポインターを処理へ渡す。 戻るまでロックしたままにする |
 | `TryReadText` | `bool TryReadText(out string? text)` | テキスト（`CF_UNICODETEXT`）を読む |
 | `TryWriteText` | `bool TryWriteText(string text)` | 既存の内容を消してからテキストを書く |
-| `TryWriteDib` | `static bool TryWriteDib(ReadOnlySpan<byte> dib, IntPtr ownerWindow)` | DIB のバイト列を設定する（開閉・移動可能メモリ・所有権の移動を単一所有） |
 
-**失敗を例外にしない理由**: 他のアプリが使用中で開けない場合・内容が無い場合は `false` を返します（選択操作や監視は続行できます）。 **抽象にする理由**: 「他アプリが使用中」「ロックできない」は実機でしか再現できず、テストでは差し替えが必要です。
+**失敗を例外にしない理由**: 他のアプリが使用中で開けない場合・内容が無い場合は `false` を返します（選択操作や監視は続行できます）。 **抽象にする理由**: 「他アプリが使用中」「ロックできない」は実機でしか再現できず、テストでは差し替えが必要です。 **DIB の書き込み**（`TryWriteDib`）はインターフェイスには含めず、`WinClipboard` の静的メソッドが持ちます（[`2.51`](#251-nativewinwinclipboardsealed-class--iclipboardservice)）。 画像としての読み書きは [`2.70`](#270-nativewinwinclipboardimagestatic-class) を使います。
 
 ### 2.28 `Native.IMonitorDpi`（interface）
 
@@ -615,7 +639,7 @@ public readonly record struct ElementFinderResults(
 | `EsBitmap` | **書き換え可能**な画像（画像を**作る・書き込む**側） | `Pixels` / `SetPixel` / `TrySetPixel` / `Clear` / `SetReadOnly` |
 | `EsPixmap` | 画像の一部を指す **0 コピーの読み取りビュー**（切り出しの複製を避ける） | **無し**（読み取り専用のビュー） |
 
-**兄弟にする理由（継承にしない）**: 継承にすると**未凍結の画素を読み取り専用として暗黙に渡せてしまいます**（upcast は無料のため）。 受け取った側は「内容が変わらない」ことを前提にしますが、渡した側が書き続ければ画素は変わり、**約束が静かに破れます**。 兄弟ならその経路が型で消え、読み取り専用として渡すには **`FromBitmap`（凍結済みなら 0 コピー・未凍結なら複製）** を通すしかありません。 これは実測した Skia と同じ構造です（`SKImage` と `SKBitmap` は兄弟で、共有は `SKImage.FromBitmap` が凍結状態で判断します）。 代償は**無料の upcast が無いこと**であり、`FromBitmap` を 1 回呼ぶ必要があります。
+**兄弟にする理由（継承にしない）**: 継承にすると**未凍結の画素を読み取り専用として暗黙に渡せてしまいます**（upcast は無料のため）。 受け取った側は「内容が変わらない」ことを前提にしますが、渡した側が書き続ければ画素は変わり、**約束が静かに破れます**。 兄弟ならその経路が型で消え、読み取り専用として渡すには **`FromBitmap`（凍結済みなら 0 コピー・未凍結なら複製）** を通すしかありません。 代償は**無料の upcast が無いこと**であり、`FromBitmap` を 1 回呼ぶ必要があります。
 
 **型が保証すること／保証しないこと（重要）**: 読み取り専用の型は「**この型では書けない**」ことを保証し、「**内容が変わらない**」ことは保証しません。 この 2 つは別の保証であり、**型で保証できるのは前者だけ**です。 後者を得る入口が `EsReadOnlyBitmap.FromBitmap` です。
 
@@ -627,7 +651,7 @@ public readonly record struct ElementFinderResults(
 - **前者は 1 つの型では得られません**: 型が 1 つだけだと、受け取った側が「書かない」ことを**コンパイラは何も見ていない**ため、守っているかどうかは実装を読むまで分かりません（実行時のフラグで止めても、凍結前に書かれた分は静かに通ります）。 受け取る公開 API が多数あるため、**入口で保証できる**ことの価値が大きいと判断しています。
 - **後者は型では得られません**（C# は upcast を検出できないため）: 書き換え可能な参照を手放していない限り、別の箇所から書けます。 したがって**相手へ渡す入口は `FromBitmap` です**。
 
-**相手へ渡す入口は `EsReadOnlyBitmap.FromBitmap`（Skia の `SKImage.FromBitmap` と同じ規則）**: 元の凍結状態で動作を分けます（実測: 凍結していない `SKBitmap` からは**複製**し、凍結済みなら**共有**します）。
+**相手へ渡す入口は `EsReadOnlyBitmap.FromBitmap`**: 元の凍結状態で動作を分けます（凍結済みなら共有し、未凍結なら複製します）。
 
 | 元の状態 | 動作 | 費用 | 何が保証されるか |
 | --- | --- | --- | --- |
@@ -651,13 +675,13 @@ public readonly record struct ElementFinderResults(
 | `ReadOnlyPixels` / `GetPixel` / `Width` 等の読み取り | 可能 | 凍結は読み取りを妨げない |
 | 凍結の**前に取得したビュー**（`Span`） | 書ける | 取得時にしか判定できない（`Span` は raw なビューであり、取得後に無効化できない）。 Skia の `GetPixels` / `GetPixelSpan` も同じ |
 | `Copy` / `Create` / `CreateFilled` / `Load` / `InstallPixels` / `FromPixelCopy` / `ToPixmap` | 可能 | **新しい実体（またはビュー）を作る入口**であり、凍結した実体の画素は変わらない |
-| **同じメモリを `InstallPixels` で借用した別の実体** | 書ける | **凍結を迂回できる**（凍結は実体の画素領域ごとであり、生のメモリは呼び出し側のもの。 実測: 借用した実体の書き込みで凍結した実体の画素が変わった） |
+| **同じメモリを `InstallPixels` で借用した別の実体** | 書ける | **凍結を迂回できる**（凍結は実体の画素領域ごとであり、生のメモリは呼び出し側のもの） |
 
 - **「同じメモリの別実体」を作らないのが規則です**: 同じ画素を書き換えたい場合は `EsBitmap.FromReadOnlyBitmap`（複製）を使います。 借用（`InstallPixels`）は**外部が確保したメモリ**（他フレームワークのビットマップ・アンマネージドの領域）を渡すための入口であり、**本ライブラリの画像のアドレスを渡し直す用途には使いません**（凍結も読み取り専用の約束も迂回できてしまうため）。
 
 **凍結（`SetReadOnly` / `IsReadOnly`）**: `SetReadOnly` を呼ぶと、以後の書き込みの入口（`Pixels` / `SetPixel` / `TrySetPixel` / `Clear`）が `InvalidOperationException` を投げます。 読み取り専用の型の `IsReadOnly` は常に true（書き込みの入口が無いため）、書き換え可能な型は凍結の状態を返します。
 
-- **凍結後の書き込みを例外にする理由（実測に基づく）**: Skia の `SetImmutable` は**宣言のみで強制しません**。 実測では、凍結した `SKBitmap` から 0 コピーで共有した `SKImage` があるのに `SetPixel` が例外なく書けて**共有先の画素が変わり**、`GetPixelSpan` 経由の書き込みも届き、`InstallPixels` は**フラグ自体を false へ戻します**（不変の約束が守られなければ、不変を前提にした画像が静かに壊れます）。 本ライブラリは型（書き込みの入口が無い）と実行時（凍結後の**取得**を拒否）の二重で守ります。
+- **凍結後の書き込みを例外にする理由**: 不変を宣言するだけでは、同じ画素を指す実体の書き込みを防げない場合があります。 本ライブラリは型（書き込みの入口が無い）と実行時（凍結後の**取得**を拒否）の二重で守ります。
 - **「読み取り専用として渡す」と「凍結する」を分ける理由**: 渡すだけで凍結すると、生成した画像へ切り出し・保存を呼んだ後に書き続けられなくなります。 凍結は**書き終えた時点**で明示的に行います。
 
 **共有と寿命（参照を数える）**: 同じ画素を指す複数の実体は、バッファの `SafeHandle` に参照を 1 つ取って解放します。 したがって**先に元を破棄しても画素は有効なまま**であり、最後の 1 つが解放します（二重 `Dispose` でも 2 回目は解放しません）。
@@ -716,7 +740,7 @@ public readonly record struct ElementFinderResults(
 | static | `FromPixmap` | あり（`EsReadOnlyBitmap`） | あり（`EsBitmap`） | ビュー → 画像（**常に複製**。 ビューの行幅を考慮して行ごとに写す） |
 
 - **対称の規則**: 2 つの型は**同じ名前・同じ意味のメンバー**を持ちます（`なし` は書き込み不可能であることを表します）。 **書き込みに関するものだけ**（`Pixels` / `SetPixel` / `TrySetPixel` / `Clear` / `SetReadOnly`）が書き換え可能な型にあります。 **メンバーの並び順も同一**であり、書き込みのメンバーを足す位置だけが違います（並び順の規則は [`.github/コーディング規約.md`](../../../.github/コーディング規約.md) §5 の「メンバーの並び順」が単一所有します）。
-- **変換の向きだけは型ごとに 1 つです**: `FromBitmap`（読み取り専用の型）と `FromReadOnlyBitmap`（書き換え可能な型）は、それぞれ「もう一方の型から自分を作る」入口です（実測: Skia も `SKImage.FromBitmap` / `SKBitmap.FromImage` と同じ形です）。 **役割は同じではありません**（前者は凍結状態で 0 コピーと複製を選び、後者は常に複製します）。
+- **変換の向きだけは型ごとに 1 つです**: `FromBitmap`（読み取り専用の型）と `FromReadOnlyBitmap`（書き換え可能な型）は、それぞれ「もう一方の型から自分を作る」入口です。 **役割は同じではありません**（前者は凍結状態で 0 コピーと複製を選び、後者は常に複製します）。
 - **読み取り専用の型にも `Create` を置く理由**: 相互変換とテストが**どちらの権利の画像も作る**ためです（片方だけ別の書き方になると、変換を読むたびに「なぜ違うのか」を調べることになります）。 透明の画像は読み取り専用では書き込めないため用途は限られますが、`Create(w, h, color)` と `CreateFilled` はそのまま使えます。
 - **`CreateFilled` と `InstallPixels` は引数以外も違います**（どちらも「画素を持つ画像を作る」入口ですが、役割が別です）:
 
@@ -775,30 +799,29 @@ public readonly record struct ElementFinderResults(
 | 観点 | 本ライブラリ | Skia（`SKImage` / `SKBitmap`） | Avalonia | WinUI 3（WinAppSDK） | Win2D（`CanvasBitmap`） | System.Drawing |
 | --- | --- | --- | --- | --- | --- | --- |
 | 読み取り専用の表し方 | **兄弟**（互いに派生しない） | **兄弟型**（共通の親は `SKObject` のみ） | **継承**（`WriteableBitmap : Bitmap`） | **継承**（`WriteableBitmap : BitmapSource`）＋**単一型**（`SoftwareBitmap` はロックモードで切替） | 単一型（読み書き両方） | **継承**（`Bitmap : Image`） |
-| 不変の表明 | `SetReadOnly()` / `IsReadOnly`（**凍結後の「取得」は例外**） | `SetImmutable()` / `IsImmutable`（**宣言のみで強制しない**。 実測: 凍結後も `SetPixel` が書けて共有先の画素が変わり、`GetPixelSpan` の書き込みも届き、`InstallPixels` はフラグを false に戻す） | 無し（`Bitmap` に書き込みの入口は無いが「不変」の表明ではない） | 型（`BitmapSource`） | 無し | 無し |
+| 不変の表明 | `SetReadOnly()` / `IsReadOnly`（**凍結後の「取得」は例外**） | `SetImmutable()` / `IsImmutable`（宣言のみで強制しない実装がある） | 無し（`Bitmap` に書き込みの入口は無いが「不変」の表明ではない） | 型（`BitmapSource`） | 無し | 無し |
 | ピクセルへの書き込み | `Pixels`（`Span<byte>`） | `SKBitmap.GetPixelSpan()` | `Lock()` → `ILockedFramebuffer`（**借用のオブジェクト**） | `WriteableBitmap.PixelBuffer`（`IBuffer`。 直接は書けない） | `SetPixelBytes`（**常に複製**） | `LockBits` |
-| 外部メモリの借用の入口 | `InstallPixels`（両方の型に同じ名前）。 複製は `FromPixelCopy` と**名前で区別** | `InstallPixels`（複製の `FromPixelCopy` と**名前で区別**。 実測: `PeekPixels` が元アドレスを指す） | `WriteableBitmap(PixelFormat, AlphaFormat, IntPtr, …)` | `SoftwareBitmap.LockBuffer()` → `BitmapBuffer` → `CreateReference()`（`IDisposable` の連鎖） | 無し | `Bitmap(IntPtr, …)` |
+| 外部メモリの借用の入口 | `InstallPixels`（両方の型に同じ名前）。 複製は `FromPixelCopy` と**名前で区別** | `InstallPixels`（複製の `FromPixelCopy` と**名前で区別**） | `WriteableBitmap(PixelFormat, AlphaFormat, IntPtr, …)` | `SoftwareBitmap.LockBuffer()` → `BitmapBuffer` → `CreateReference()`（`IDisposable` の連鎖） | 無し | `Bitmap(IntPtr, …)` |
 | 読み取り専用 → 書き換え可能 | **複製**（費用は画素数に比例） | 複製（`SKBitmap.FromImage` は複製。 凍結済みなら逆向きの共有が 0 コピー） | 複製（静的変換も無く、`WriteableBitmap` を作って `CopyPixels`） | **即時の複製**（`CreateCopyFromBuffer` / `Convert`。 メソッド名が複製を明示） | 複製 | 複製（`Clone`） |
 | 生ポインタの公開 | 無し（`ReadOnlyPixels` / `Pixels` を `fixed` で取る） | 有り（`GetPixels()`） | 有り（`ILockedFramebuffer.Address`） | 無し | 無し（`byte[]` のみ） | 有り（`Scan0`） |
 | 0 コピーの切り出し | `ToPixmap`（**0 コピー**。 行幅は元のストライドのまま。 縮小・減色の対象にもなる） | `SKBitmap.ExtractSubset`（**複製しないビュー**。 縮小の `SKBitmap.ScalePixels` / `SKPixmap.ScalePixels` も併存する）/ `SKImage.Subset`（複製） | `CroppedBitmap`（**複製しない射影**だが**元の破棄で無効**） | 無し | 無し | `Clone(部分矩形)` は複製 / `Clone(全域)` はビュー（実体化は複製） |
 | ピクセル形式の自由度 | **連続 BGRA8888・Premul に固定**（借用も連続のみ） | 任意の `RowBytes`・多数の `ColorType` / `AlphaType` | 数種 | 多数 | 多数 | 多数 |
 | 破棄 | `IDisposable`（両方の型） | `SKObject : IDisposable` | `IDisposable`（`Bitmap` が宣言） | `SoftwareBitmap : IClosable`（表示型は GC） | `IDisposable` | `Image : IDisposable` |
 
-- **出典**: SkiaSharp / Avalonia / System.Drawing は各アセンブリで実測（リフレクション＋アドレス比較）。 WinUI 3 / Win2D は Microsoft Learn のクラスリファレンス（`WriteableBitmap` / `SoftwareBitmap` / `CanvasBitmap` / `CanvasRenderTarget`）と Windows App SDK のイメージング解説です。
+- **出典**: SkiaSharp / Avalonia / System.Drawing / WinUI 3 / Win2D は各フレームワークのクラスリファレンスと公開 API を参照します。
 - **借用と複製を名前で分ける点は Skia と同じです（優劣ではなく一致）**: `InstallPixels`（借用）/ `FromPixelCopy`（複製）という名前にしており（**両方の型で同じ名前**）、Skia の付け方と一致します。 **描画を担う上位の層は、読み取り専用の画像を非所有ビュー（複製なし）として描画 API へ渡します**（`ToPixmap` と同じ性質の入口です）。
 - **読み取り専用の表し方は Skia と同じです（兄弟型）**: 本ライブラリも互いに派生しない 2 型にし、変換は `FromBitmap` / `FromReadOnlyBitmap` の 2 つだけです（Skia は `SKImage.FromBitmap` / `SKBitmap.FromImage`）。 **兄弟にした理由**は §2.39 を参照（継承だと未凍結の画素を読み取り専用として暗黙に渡せてしまうため）。
 - **遅延コピー（読み取り専用の画像と画素を共有し、最初の書き込みで複製する仕組み）は持ちません**: 本ライブラリの書き換え可能な画像は寸法と色から生成し、`EsBitmap.FromReadOnlyBitmap` は画素を複製します。 0 コピーの共有は凍結と `FromBitmap`（凍結済みなら共有・未凍結なら複製）で得られるため、書き込み可能なビューを渡す入口（`Pixels`）と組み合わせると**いつ複製されたか分からない隠れた確保**になります（[2.39](#239-画像型の設計上の判断兄弟と借用を選んだ理由)）。
-- **凍結は Skia の `SetImmutable` と同じ役割ですが、実行時に強制します**: Skia の凍結は呼び出し側の**宣言**であり（実測: 凍結後も `SetPixel` が例外なく書けて共有先の画素が変わり、`GetPixelSpan` の書き込みも届き、`InstallPixels` はフラグを false に戻す）、守られなければ不変を前提にした画像が静かに壊れます。 本ライブラリは凍結後の**取得**を拒否します（凍結の前に取得したビューは残ります。 これは Skia と同じ原理的な限界です）。
+- **凍結は Skia の `SetImmutable` と同じ役割ですが、実行時に強制します**: 不変を宣言するだけでは、共有先の画素が変わる実装があり得ます。本ライブラリは凍結後の**取得**を拒否します（凍結の前に取得したビューは残ります）。
 - **借用の入口を公開する点は WinUI 3 / Win2D と違います**: 借用は**借用先の寿命に依存する契約**を増やします（Avalonia の表示用のビューは元の破棄で無効化されます）が、複製の費用（画素数に比例）を避ける手段として有効なため、**名前で複製と区別したうえで公開します**。
 - **書き込みの期間は型で表しません**: Avalonia の `Lock()` は借用オブジェクトの寿命で「借用している間」を表しますが、本ライブラリは `Pixels`（`Span<byte>`）を返します。 `Span` は `ref struct` のため**フィールドに保持できません**が、ローカルに置いたまま破棄すれば不正な書き込みになる点は Avalonia と同じです（借用中の破棄を型で防ぐ手段は、調査したどのフレームワークにもありません）。
 - **Skia の `SKImage` が持つ能力（遅延デコード・GPU テクスチャ・ゼロコピーの部分ビュー）は持ちません**: Skia の `SKImage` は符号化データのまま寸法だけを持つことができ（画素を読み出さない）、`SKBitmap.Decode` は画素を全て読み込みます。 本ライブラリの画像は**常に CPU 上のフル バッファ**であり、2 型の違いは権利の表明だけです（メモリと速度は同一）。 遅延デコードが要る場面は、読み込みを遅らせる側（呼び出し側）で行います。
 
 **速度と画質の傾向（数値なしの結論。 実測値は [`Result_Measurement.md`](Result_Measurement.md) が単一所有します）**:
 
-- **切り出しは他フレームワークと同等以上に速く**（**画素を複製しない経路が最速**であり、コアでは `ToPixmap` がこれに当たります。 複製する切り出しは行ごとのコピーだけであり、ネイティブの複製 API と並びます）、**縮小は WIC に任せているため自前実装より遅い**です（所要は [`Result_Measurement.md`](Result_Measurement.md) §11.3）。
-- **同じ系統の中では `WicHighQualityCubic` が最も遅く**（`WicFant` より遅い）、`WicNearestNeighbor` と `WicLinear` はほぼ同じです（WIC のスケーラーはどの補間でも元画像を走査するため）。 **`Es` で始まる方法は速い**です（縮小先に必要な画素だけを読むため）。 実測は [`Result_Measurement.md`](Result_Measurement.md) §11.3。
-- **`High`（WIC の Fant）は画素の面積平均に最も近く**（誤差は最大 1。 実測は [`Result_Measurement.md`](Result_Measurement.md) §11.3）、**読み込み時の縮小と同じ補間**です（経路によって画質が変わりません）。
-- **縮小で `High` より画質が上になる実装を段階へ加えません**: 立方畳み込み（`Cubic` / `HighQualityCubic` 相当）は**元の画素の範囲を外れる値（リンギング）**を生じ、**4 倍以上の縮小では `Mid`（双線形）より誤差が大きくなります**（実測は [`Result_Measurement.md`](Result_Measurement.md) §11.3）。 立方畳み込みが意味を持つのは**拡大**であり、`Resize` は拡大を行いません。
+- **切り出しは画素を複製しない経路と複製する経路に分かれます**。 複製しない経路は `ToPixmap` を使い、複製する切り出しは行ごとのコピーを行います。
+- **縮小は WIC のスケーラーと本ライブラリのスケーラーから選べます**。 補間方式の所要と画質は [`Result_Measurement.md`](Result_Measurement.md) が単一所有します。
+- **縮小で追加の立方畳み込み段階は設けません**。 拡大には対応しません。
 - **費用の内訳は順に「中間画像を作らないこと」「色形式を変換しないこと」「補間の支持幅」**です。 縮小は WIC のスケーラーへ直接渡すため、コア側では中間画像も画素形式の変換も作りません。
 - **`EsPixmap`（0 コピーのビュー）は、大きな画像の一部だけを対象にする場合に有利**です（**縮小は実体化の複製が費用の大半**であるため差が大きく、**減色は計算が支配的**であるため差は小さい）。 `GetPixel` は行幅を持つ分だけ画像型より遅くなりますが、**切り出しの複製が要りません**。
 - **同じ操作の速さは型で変わりません**（`Crop` / `Resize` / `ReduceColors` / `Save` は同じ内部実装へ転送するため）。 差が出るのは**入口の有無**と**複製するか共有するか**だけです。
@@ -811,7 +834,7 @@ public readonly record struct ElementFinderResults(
 | --- | --- | --- | --- |
 | `EsReadOnlyBitmap` / `EsBitmap` | `Save` | `void Save(string filePath)` | 画像をファイルへ保存する（**形式は拡張子が決める**。 2 型が同じ手順で保存する） |
 | `EsReadOnlyBitmap` / `EsBitmap` | `Save` | `void Save(string filePath, EsImageSaveOptions options)` | 保存の形式とオプションを指定して保存する（**形式の指定は拡張子より優先され、拡張子が無ければ補完する**。 下記） |
-| `EsReadOnlyBitmap` / `EsBitmap` | `SupportedFileExtensions` | `static IReadOnlyList<string> SupportedFileExtensions { get; }` | 保存に使える拡張子（**実行環境で書き出せる形式だけ**。 一覧は OS のエンコーダーから作り、試し書きが通った形式に限る。 この環境では 19 拡張子（`.bmp` / `.dib` / `.rle` / `.gif` / `.jpeg` / `.jpe` / `.jpg` / `.jfif` / `.exif` / `.png` / `.tiff` / `.tif` / `.wdp` / `.jxr` / `.dds` / `.heic` / `.heif` / `.hif` / `.jxl`）） |
+| `EsReadOnlyBitmap` / `EsBitmap` | `SupportedFileExtensions` | `static IReadOnlyList<string> SupportedFileExtensions { get; }` | 保存に使える拡張子（**実行環境で書き出せる形式だけ**。 一覧は OS のエンコーダーから作り、試し書きが通った形式に限る） |
 | `EsReadOnlyBitmap` | `Load` | `static EsReadOnlyBitmap Load(string filePath)` | ファイルから**読み取り専用の**画像を読み込む（形式は内容から判別する。 所有権は呼び出し側へ移る） |
 | `EsBitmap` | `Load` | `static EsBitmap Load(string filePath)` | ファイルから**書き換え可能な**画像として読み込む（所有権は呼び出し側へ移る） |
 | `EsReadOnlyBitmap` | `Load` | `static EsReadOnlyBitmap Load(string filePath, int maxSize)` | ファイルから**読み取り専用の**画像を**長辺が `maxSize` を超えないように縮小して**読み込む（WIC のスケーラーでデコードしながら縮小する。 0 以下は元の寸法。 拡大はしない） |
@@ -860,16 +883,16 @@ public readonly record struct ElementFinderResults(
 - **公開するオプションは品質だけにします**: WIC の JPEG / JPEG XR エンコーダーは `IPropertyBag2` の `ImageQuality`（0.0〜1.0 の実数）で品質を受け取ります。 公開面は 0〜100 の整数 1 つに留めます（**効果が確認できた値だけを公開する**方針。 [`.github/コーディング規約.md`](../../../.github/コーディング規約.md) の YAGNI）。
 
 - **オプションの値は形式ごとに検証します**: 使えない形式へ設定すると `NotSupportedException`、JPEG の品質が 0〜100 の範囲外なら `ArgumentOutOfRangeException`、**減色しない保存（`ColorCount` が `null` かつ GIF 以外）へ `Dither` を設定すると `InvalidOperationException`** です（黙って無視すると「設定したのに効かない」ことに気付かないため。 また上限へ丸めると、呼び出し側が指定した値と実際の出力が食い違います）。 検証は **COM の起動より前**に行うため、拒否された呼び出しは WIC を起動しません。
-- **形式の網羅性は OS に委ねます**: 固定の一覧を持たず、`IWICImagingFactory::CreateComponentEnumerator` で登録済みのエンコーダーを列挙してコンテナ GUID と拡張子を受け取ります。 そのうえで **8x8 の試し書きが通った形式だけ**を `SupportedFileExtensions` に残します（列挙に現れても本ライブラリの画素から書けない組み合わせがあるため。 実測では 19 拡張子すべてが書けました）。 **コーデック拡張（Store アプリ）が入っていない環境では、その形式は一覧から外れます**（保存時に `NotSupportedException`）。 WebP は**デコーダーは OS にあるがエンコーダーが無い**ため一覧に入りません（読み込みは可能）。
+- **形式の網羅性は OS に委ねます**: 固定の一覧を持たず、`IWICImagingFactory::CreateComponentEnumerator` で登録済みのエンコーダーを列挙してコンテナ GUID と拡張子を受け取ります。 そのうえで **8x8 の試し書きが通った形式だけ**を `SupportedFileExtensions` に残します（列挙に現れても本ライブラリの画素から書けない組み合わせがあるため）。 **コーデック拡張（Store アプリ）が入っていない環境では、その形式は一覧から外れます**（保存時に `NotSupportedException`）。 WebP は**デコーダーは OS にあるがエンコーダーが無い**ため一覧に入りません（読み込みは可能）。
 - **減色（パレット化）を指定できます**: `EsImageSaveOptions.ColorCount` を指定すると、保存の前に
   `EsReadOnlyBitmap.ReduceColors`（`ReduceColors(int, EsDitherMode)`。 両方の型が同じ名前のメンバーを持ちます）と同じ計算で減色し、**8bpp のインデックス カラー（パレット付き）として**書きます。 **`Dither` はこの計算へそのまま渡します**（段階の意味は `EsImageQuality` / `EsDitherMode` の備考が単一所有します。 減色しない保存へ指定すると `InvalidOperationException` です）。
 
   - **32bpp のまま減色しても意味がありません**: WIC のエンコーダーは 32bpp の入力をパレット画像にしません
     （減色の効果は圧縮率の向上だけであり、BMP では 1 バイトも減りません）。 **8bpp のインデックス カラーとして渡すと
-    パレット画像になります**（実測で確認した 3 形式。 BMP / PNG / GIF）。
+    パレット画像になります**。
   - **BMP の圧縮方式は公開しません**（WIC の BMP エンコーダーへ圧縮の指定を渡していないため、常に無圧縮です）。 減色した BMP も無圧縮のままです。
-  - **GIF は指定が無くても常に量子化して書きます**: GIF はパレットが必須の形式です。 自前の量子化は透明な画素を透明なパレットの色へ割り当てるため**透過が保たれ**、副次的に**ファイルも小さく画質も良くなります**（実測値は [`Result_Measurement.md`](Result_Measurement.md) を参照）。
-- **減色を受け付けない形式へ指定すると例外になります**（`NotSupportedException`）。 可否は**エンコーダーの返答で決まります**（8bpp のインデックス カラーを要求して、`SetPixelFormat` が別の形式を返したら書けません）。 実測では **JPEG が受け付けません**（パレットを持てない）。 **TIFF / DDS / BMP / PNG / GIF は受け付けます**（TIFF もパレット画像として保存できます）。
+  - **GIF は指定が無くても常に量子化して書きます**: GIF はパレットが必須の形式です。 自前の量子化は透明な画素を透明なパレットの色へ割り当てるため**透過が保たれ**ます（結果は [`Result_Measurement.md`](Result_Measurement.md) を参照）。
+- **減色を受け付けない形式へ指定すると例外になります**（`NotSupportedException`）。 可否は**エンコーダーの返答で決まります**（8bpp のインデックス カラーを要求して、`SetPixelFormat` が別の形式を返したら書けません）。
   - **透過の扱い**: **形式ごとに保存できるアルファが違います**。 減色はアルファも色の一部として扱うため（4 段階に量子化）、**透明な画素は透明なパレットの色へ寄ります**。
 
     | 形式 | 減色しない場合 | 減色した場合 | 理由 |
@@ -901,18 +924,18 @@ public readonly record struct ElementFinderResults(
     また効果は形式と内容に強く依存します（写真風の画像ほど小さくなります）。 明示した場合だけ行います。
 - **エンコード・デコードは WIC（`windowscodecs.dll` の COM）を直接呼びます**（宣言は CsWin32 が `wincodec.h` から生成します（`EsUtil/Platform.Core/src/NativeMethods.txt`）。 呼び出しの補助（生成・解放・画素の入出力）は `EsUtil/Platform.Core/src/Native/Win/Wic/WinWicFactory.cs`、形式の一覧は `WinWicFormats.cs`、符号化・復号は `WinWicImageCodec.cs` が単一所有し、入口は `EsImageCodec.cs` です）。 **外部パッケージを参照しません**（Windows に標準で入る OS コンポーネントだけを使います）。
 - **本機能は Windows 専用です**: WIC は Windows にのみ存在します。 公開メンバー（`Save` / `Load` / `SupportedFileExtensions`）は `SupportedOSPlatform("windows")` で限定します。 本ソリューションは Windows デスクトップ専用アプリのため実害はありません（コアは可搬な層ですが、`EsUtil/Platform.Core/src/Native` だけが Windows に依存します）。
-- **COM の宣言は CsWin32 が生成します（vtable を手で並べません）**: 生成された型は vtable を**関数ポインターの表**として持つため、**メソッドの位置を数え間違えません**（実測: 手書きの宣言は位置がずれて `0xC0000005` で落ちました）。 生成には `allowMarshaling: false`（`EsUtil/Platform.Core/src/NativeMethods.json`）が必要です（既定のモードでは COM インターフェイスが**マネージド クラス**として生成され、ポインターで扱えません）。 この設定では `string` を受け取る補助が消えるため、`PCWSTR` / `Span<char>` を使います。
-- **COM の初期化は `WinWicFactory` が単一所有します**（プロセスで 1 回だけ `CoInitializeEx` を呼び、`CLSID_WICImagingFactory` を都度生成します）。 **`RPC_E_CHANGED_MODE`（`0x80010106`）は成功として扱います**（既に別のモデルで初期化済みのプロセスでも動作することを実測で確認しています）。 **プロセス全体に及ぶ副作用はありません**（スレッドは増えず、解放されない参照カウントも取りません）。
+- **COM の宣言は CsWin32 が生成します（vtable を手で並べません）**: 生成された型は vtable を**関数ポインターの表**として持つため、**メソッドの位置を数え間違えません**。 生成には `allowMarshaling: false`（`EsUtil/Platform.Core/src/NativeMethods.json`）が必要です（既定のモードでは COM インターフェイスが**マネージド クラス**として生成され、ポインターで扱えません）。 この設定では `string` を受け取る補助が消えるため、`PCWSTR` / `Span<char>` を使います。
+- **COM の初期化は `WinWicFactory` が単一所有します**（プロセスで 1 回だけ `CoInitializeEx` を呼び、`CLSID_WICImagingFactory` を都度生成します）。 **`RPC_E_CHANGED_MODE`（`0x80010106`）は成功として扱います**。 **プロセス全体に及ぶ副作用はありません**（スレッドは増えず、解放されない参照カウントも取りません）。
 - **初期化を前倒しする公開 API は持ちません**: 初期化は `WinWicFactory`（`internal`）が単一所有するため、ホストからは呼べません。 初期化のコストは最初の `Save` / `Load` が負担します。
 - **`[ComImport]` も `[GeneratedComInterface]` も使いません**: `[ComImport]` は Native AOT で `NotSupportedException` になります。 `[GeneratedComInterface]` は動きますが、**vtable の位置を宣言順で決める**ため、使わないメソッドを位置合わせで並べる必要があり、**取り違えると `0xC0000005` になります**。 CsWin32 の生成物はこの誤りを構造的に防ぎます。
-- **COM の解放は明示します（GC に任せません）**: Native AOT では `Marshal.ReleaseComObject` / `Marshal.FinalReleaseComObject` が使えないため、生成された `Release()` を `try/finally` で呼びます（GC 任せにすると解放の時期を読めない）。 **WIC にファイルを開かせません**（`IWICStream::InitializeFromFilename` を使うと解放までファイルが開いたままになり、保存直後の削除が `IOException` になった）。 読み書きは**メモリ ストリーム**（`CreateStreamOnHGlobal`）で行い、ファイルは `System.IO.File` が開いて閉じます（直後から削除も上書きもできることを実測）。
+- **COM の解放は明示します（GC に任せません）**: Native AOT では `Marshal.ReleaseComObject` / `Marshal.FinalReleaseComObject` が使えないため、生成された `Release()` を `try/finally` で呼びます（GC 任せにすると解放の時期を読めない）。 **WIC にファイルを開かせません**（`IWICStream::InitializeFromFilename` を使うと解放までファイルが開いたままになるため）。 読み書きは**メモリ ストリーム**（`CreateStreamOnHGlobal`）で行い、ファイルは `System.IO.File` が開いて閉じます。
 - **エンコーダーのキャッシュは `NoCache` を使います**: メモリ ストリームでは `WICBitmapEncoderCacheInMemory`（0）も `WICBitmapEncoderCacheTempFile`（1）も `WINCODEC_ERR_UNSUPPORTEDOPERATION`（`0x88982F81`）で初期化に失敗し、`WICBitmapEncoderNoCache`（2）だけが成功します（列挙値は `wincodec.h` の定義どおり）。
-- **形式の一覧は OS から取ります（固定の一覧を持ちません）**: `IWICImagingFactory::CreateComponentEnumerator`（`WICEncoder`）で登録済みのエンコーダーを列挙し、**コンテナ GUID と拡張子を OS から受け取ります**。 そのうえで **8x8 の試し書きが通った形式だけ**を一覧へ残します（列挙に現れても、本ライブラリの画素（BGRA8888）から書けない組み合わせがあるため）。 結果は初回のアクセスで 1 度だけ調べます。 この環境では `.bmp` / `.dib` / `.rle` / `.gif` / `.jpeg` / `.jpe` / `.jpg` / `.jfif` / `.exif` / `.png` / `.tiff` / `.tif` / `.wdp` / `.jxr` / `.dds` / `.heic` / `.heif` / `.hif` / `.jxl` の 19 拡張子が並びます。 **パレットを要求する形式は、エンコーダーへの問い合わせ（`IWICBitmapFrameEncode::SetPixelFormat` が返す形式）で見分けてからインデックス カラーで試します**: そのようなエンコーダーは通常の画素を必ず拒否するため、逆の順で試すと**捕捉して捨てる例外が 1 プロセスに 1 回発生**し、デバッガーが利用側のアプリの不具合のように表示します。 **形式ごとの対応を固定の一覧で持ちません**（OS とコーデック拡張で変わるため）。
+- **形式の一覧は OS から取ります（固定の一覧を持ちません）**: `IWICImagingFactory::CreateComponentEnumerator`（`WICEncoder`）で登録済みのエンコーダーを列挙し、**コンテナ GUID と拡張子を OS から受け取ります**。 そのうえで **8x8 の試し書きが通った形式だけ**を一覧へ残します（列挙に現れても、本ライブラリの画素（BGRA8888）から書けない組み合わせがあるため）。 結果は初回のアクセスで 1 度だけ調べます。 **パレットを要求する形式は、エンコーダーへの問い合わせ（`IWICBitmapFrameEncode::SetPixelFormat` が返す形式）で見分けてからインデックス カラーで試します**。 **形式ごとの対応を固定の一覧で持ちません**（OS とコーデック拡張で変わるため）。
 - **エンコーダーが返した画素形式に合わせて並びを直します**: アルファ乗算済みの BGRA（`GUID_WICPixelFormat32bppPBGRA`）を要求しても、PNG / TIFF / DDS はアルファ乗算なしの BGRA、JPEG は 24bpp の BGR、HEIF は 32bpp の BGR、JPEG XL は RGBA を返します。 エンコーダーは形式を変換しないため、**返された形式に合わせてから書きます**（BMP だけは要求どおりなのでコピーを作りません）。
 - **本機能はプロセス全体に及ぶ副作用を持ちません**: GDI+ の `GdiplusStartup` が起こす「バックグラウンド スレッド +1」「解放されない参照カウント」「初回の遅延」は **WIC では起きません**。 判断の記録は [`SPEC_System.md`](SPEC_System.md) §7.1 を参照してください。
-- **Native AOT**: 本機能は CsWin32 の生成物（関数ポインター）だけを使い、**実行時マーシャリングを使いません**（`IWICImagingFactory::CreateBitmapFromMemory` と `IWICPalette` / `IWICFormatConverter` の減色も AOT で動作することを実測）。
+- **Native AOT**: 本機能は CsWin32 の生成物（関数ポインター）だけを使い、**実行時マーシャリングを使いません**。
 - **HEIF は 8x8 未満の画像を書けません**: 8x8 以上は往復できますが、8x7 / 8x6 / 4x4 は保存自体は成功するものの**読み戻すと `0x80070057`** になります（HEVC の最小の符号化単位）。 読めないファイルを作らないため、保存の前に `NotSupportedException` にします。
-- **JPEG XR と HEIF のピクセル形式は実測で決めています**: JPEG XR は `32bppPBGRA` をそのまま受け付けます（往復の誤差は非可逆の範囲。 可逆の指定は公開していません）。 HEIF のエンコーダーは `32bppBGR`（アルファ無し）を要求するため、**透過は失われます**（`32bppPBGRA` を要求すると `SetPixelFormat` が `32bppBGR` を返す）。 並びの変換は自前の 1 パスで行います（画素の複製を WIC の変換器へ回すと 1 枚分の `IWICBitmap` が余計に要るため）。
+- **JPEG XR と HEIF のピクセル形式は形式ごとに解決します**: JPEG XR は `32bppPBGRA` を受け付けます（往復の誤差は非可逆の範囲。 可逆の指定は公開していません）。 HEIF のエンコーダーは `32bppBGR`（アルファ無し）を要求するため、**透過は失われます**（`32bppPBGRA` を要求すると `SetPixelFormat` が `32bppBGR` を返す）。 並びの変換は自前の 1 パスで行います（画素の複製を WIC の変換器へ回すと 1 枚分の `IWICBitmap` が余計に要るため）。
 
 - **速度**: 本ライブラリは WIC だけを使います（読み込み・保存の所要は [`Result_Measurement.md`](Result_Measurement.md) が単一所有します）。
 
@@ -988,7 +1011,7 @@ public readonly record struct ElementFinderResults(
 | メンバー | 内容 |
 | --- | --- |
 | `CapacityLimitedCache(Func<TKey, TValue> factory, int capacity = 128, IEqualityComparer<TKey>? comparer = null)` | 値を生成する関数・最大保持数・キーの比較を指定する |
-| `GetOrAdd(TKey key)` | 未登録なら生成して登録する（**生成はロックの外**。 上限に達していたら全体をクリアしてから登録する） |
+| `GetOrAdd(TKey key)` | 未登録なら生成して登録する（**生成はロックの外**。 上限に達していたら最も長く使われていない値を 1 件だけ退避する） |
 | `TryGetValue(TKey key, out TValue value)` | 生成せずに取得する（一覧の「生成済みだけをその場で表示する」用途） |
 | `Capacity` / `Count` / `Clear()` | 最大保持数（設定可）・保持数・全消去 |
 
@@ -1014,7 +1037,8 @@ SVG アイコンの**読み込み元**を表し、解析結果を共有します
 
 - **XML の解釈は `System.Xml.Linq.XDocument` を使います**（要素の入れ子・属性の順序・実体参照の扱いを自前で持たない）。 パス データ（`d` 属性）の解釈は `Svg.SvgPathParser` が担います。
 - **`SvgPathParser.Parse(string? data)`** は `SvgPathFigure` の列を返します（直線 `M` / `L` / `H` / `V`、曲線 `C` / `S` / `Q` / `T`、閉じる `Z`。 **2 次ベジェ（`Q` / `T`）は等価な 3 次ベジェへ変換**して返し、未対応のコマンドは空の列）。
-- **`SvgPathRasterizer.Rasterize(IReadOnlyList<SvgPathFigure>, int size, uint argb)`** は図形を `size` × `size` の BGRA8888 画素へ展開します（図形の外接矩形を一辺いっぱいへ広げる）。
+- **`SvgPathRasterizer.Rasterize(IReadOnlyList<SvgPathFigure>, int size, uint argb)`** は図形を `size` × `size` の BGRA8888 画素へ展開します（図形の外接矩形を一辺いっぱいへ内接させる）。 変換は `SvgPathFitMath.Resolve` が単一所有します。
+- **`SvgPathFitMath.Resolve(EsRect bounds, int size)`** は外接矩形の縦横比を保って一辺 `size` の枠へ内接させる変換（`SvgPathFit`。 `Scale` / `OffsetX` / `OffsetY`）を返します。 拡大率は縦横の小さい方で、余白は均等に割り付けます。 適用順は「拡大してから平行移動」（`x' = x * Scale + OffsetX`）です。 退化した矩形（幅・高さが 0 以下）または `size` が 0 以下の場合は `null`。 各 UI が自前の描画 API（ジオメトリの変形・GDI+ の変換など）でアイコンを描くときにも同じ変換を使います。
 - **解析結果を UI 非依存の形で返す理由**: 各 UI 版は自分の描画 API へ写すだけであり、解析を UI 版へ複製すると片方だけ直したときにアイコンの形がずれます。 **SVG のパス構文を解釈する .NET 標準の API は無い**ため、パス データの解析だけは自前で持ちます（`System.Drawing.Drawing2D` は外部パッケージかつ Windows 限定、WPF の `Geometry.Parse` は UI 依存）。
 
 ### 2.43 `Imaging.EsImageFileExtensions`（static class）
@@ -1041,6 +1065,7 @@ SVG アイコンの**読み込み元**を表し、解析結果を共有します
 | `Decode(ReadOnlySpan<byte>, int, Span<byte>)` | 呼び出し側の領域へ直接書く（画素を複製しない） | はい |
 | `ReadSize(ReadOnlySpan<byte>, int)` | 画素を読まずに寸法だけを返す（確保の前に使う） | はい |
 | `Save(ReadOnlySpan<byte>, EsSizeInt, [int stride,] string, EsImageSaveOptions)` | ファイルへ保存する（拡張子が形式を決める） | はい |
+| `Encode(ReadOnlySpan<byte>, EsSizeInt, EsImageFileFormat)` | 画素を指定形式の画像バイト列へ符号化する（ファイルへは書かない。 ICO に同封する PNG などに使う。 既定は PNG） | はい |
 | `Resize(ReadOnlySpan<byte>, EsSizeInt, int, int, EsImageScalingMode)` | 縮小した画素と寸法を返す（拡大は未サポート。 方法は `EsImageScalingMode` が選ぶ） | はい |
 | `ReduceColors(ReadOnlySpan<byte>, EsSizeInt, int, int, EsDitherMode)` | 指定の色数へ減色した画素を返す（保存と同じパレット） | はい |
 
@@ -1061,7 +1086,7 @@ SVG アイコンの**読み込み元**を表し、解析結果を共有します
 | --- | --- | --- |
 | `EsInput` | `TryParseKey(string, out EsKey)` / `NormalizeKey(EsKey)` / `TryParseHotKey(string?, out HotKeySetting)` / `CreateHotKey(HotKeyModifiers, EsKey)` / `NoHotKey` | `Input.EsKey` / `Input.EsKeyExtensions` / `Input.HotKeyParser` / `Input.HotKeySetting` / `Common.EnumCanonical` |
 | `EsWindow` | `FromHandle(nint, string?)` / `TryParseState(string, out EsWindowState)` | `Window.EsPlatformHandle` / `Window.EsWindowState` / `Common.EnumCanonical` |
-| `EsCapture` | `TryParseType(string, out CaptureType)` | `Capture.CaptureType` / `Common.EnumCanonical` |
+| `EsCapture` | `TryParseType(string, out CaptureType)` / `AwaitVirtualScreenAsync(Task<EsBitmap?>, TimeSpan)` | `Capture.CaptureType` / `Common.EnumCanonical` / `Imaging.EsBitmap` |
 | `EsErrors` | `IsRecoverable(Exception)` | `Common.BoundaryCatch` |
 | `EsCallbacks` | `Create<T>()` | `Common.CallbackList<T>` |
 | `EsImageCodec` | `SaveExtensions` / `Decode` / `Save` / `Resize` / `ReduceColors` / `GetExtension` ほか（詳細は §2.44） | `Native.Win.Wic.WinWicImageCodec` / `Imaging.EsImageFileFormatExtensions` / `Imaging.EsBitmapOperations` |
@@ -1088,9 +1113,9 @@ SVG アイコンの**読み込み元**を表し、解析結果を共有します
 | --- | --- |
 | 換算 | `ToPhysicalPixelPoint(EsPoint, double)` / `ToPhysicalPixelSize(EsSize, double)` / `ToPhysicalLength(double, double)` / `ToDipPoint(EsPointInt, double)` / `ToDipLength(int, double)` |
 | 枠の差し引き | `ToClientLength(double outerDip, int framePixels, double scale)` / `ToClientLength(int outerPixels, int framePixels, double scale)` / `ToOuterPhysicalLength(double clientDip, int framePixels, double scale)` |
-| 復元の規則 | `MinimumVisibleSize`（64） / `IsUsable(EsRectInt?)` / `CanRestore(EsRectInt?, EsRectInt)` / `ToRestorableState(EsWindowState)` / `ClampToVisibleArea(EsRectInt, EsRectInt)` |
+| 復元の規則 | `MinimumVisibleSize`（64） / `IsUsable(EsRectInt?)` / `CanRestore(EsRectInt?, EsRectInt)` / `ToRestorableState(EsWindowState)` / `ClampToVisibleArea(EsRectInt, EsRectInt)` / `ClampToVisibleAreaOrOrigin(EsPoint, EsSize, EsRect)` |
 
-**復元しない 3 つの場合**: 幅・高さが 0 以下（壊れた設定）／表示領域との重なりが 64 ピクセル未満（画面外で起動して操作できない）／保存値が最小化（見えないまま起動する）。 仮想スクリーンの照会は `Native.Win.WinVirtualScreen` が担います（本型は OS を呼びません）。
+**復元しない 3 つの場合**: 幅・高さが 0 以下（壊れた設定）／表示領域との重なりが 64 ピクセル未満（画面外で起動して操作できない）／保存値が最小化（見えないまま起動する）。 仮想スクリーンの照会は `Native.Win.WinVirtualScreen` が担います（本型は OS を呼びません）。 2 つの補正は規則が異なります: `ClampToVisibleArea` は常に表示領域の内側へ収め（はみ出し分を詰める）、`ClampToVisibleAreaOrOrigin` は**少しでも重なれば**はみ出し分だけを詰め、**まったく重ならなければ**原点（0, 0）へ戻します。
 
 ### 2.48 `Geometry.EsRectIntJsonConverter`（sealed class : `JsonConverter<EsRectInt>`）
 
@@ -1153,7 +1178,7 @@ foreach (var entry in EsColor.GetPalette(ColorSortMode.ByHue)) { /* Name と Col
 クリップボードの読み書きを **寿命の管理ごと** 提供します（`OpenClipboard` → ロック → 解放 → `CloseClipboard` の順序を単一所有し、解放漏れを作りません）。 **失敗は例外にしません**（他アプリが使用中・内容が無い場合は `false`）。 メンバーは [`IClipboardService`](#227-nativeiclipboardserviceinterface) と同じです。
 
 **書き込みのメモリは `GMEM_MOVEABLE` で確保します**（`SetClipboardData` の要求。 固定メモリを渡すと内容が残らない）。 設定に成功したメモリの所有権はシステムへ移り、失敗した場合だけ解放します。
-**DIB の書き込みもこのクラスが持ちます**（`TryWriteDib(ReadOnlySpan<byte> dib, IntPtr ownerWindow)`）。 呼び出し側は DIB のバイト列だけを渡し、クリップボードの開閉・移動可能メモリ・ロック・所有権の移動は本クラスが管理します。
+**DIB の書き込みもこのクラスが持ちます**（`TryWriteDib(ReadOnlySpan<byte> dib, IntPtr ownerWindow)`。 静的メソッド）。 呼び出し側は DIB のバイト列だけを渡し、クリップボードの開閉・移動可能メモリ・ロック・所有権の移動は本クラスが管理します。 DIB の内容の解釈・組み立てと、画像としての読み書きは [`WinClipboardImage`](#270-nativewinwinclipboardimagestatic-class) が持ちます。
 
 ### 2.52 `Imaging.EsImageFile`（sealed class : `IDisposable`）
 
@@ -1288,15 +1313,15 @@ Windows.Graphics.Capture で画面をキャプチャする `ICaptureService` の
 | --- | --- | --- |
 | `DefaultInterval` | `static readonly TimeSpan` | ダブルクリックと見なす最大の間隔（500 ms） |
 | `DefaultDistance` | `const double` | ダブルクリックと見なす最大の移動距離（4 DIP） |
-| `Press` | `bool Press(EsPoint position, DateTimeOffset now)` | 押下を受け取り、直前の押下との関係からダブルクリックかを返す（直前の押下は常に更新する） |
+| `IsDoubleClick` | `bool IsDoubleClick(EsPoint position, DateTimeOffset now)` | 押下を受け取り、直前の押下との関係からダブルクリックかを返す（直前の押下は常に更新する） |
 | `Reset` | `void Reset()` | 直前の押下の記録を捨てる（次の押下をダブルクリックと判定しない） |
 
 ```csharp
 using EsUtil.Platform.Core.Input;
 
 var doubleClick = new DoubleClickTracker();
-var first = doubleClick.Press(new EsPoint(10, 10), DateTimeOffset.UtcNow);   // false
-var second = doubleClick.Press(new EsPoint(12, 11), DateTimeOffset.UtcNow);  // true（間隔・距離の内側）
+var first = doubleClick.IsDoubleClick(new EsPoint(10, 10), DateTimeOffset.UtcNow);   // false
+var second = doubleClick.IsDoubleClick(new EsPoint(12, 11), DateTimeOffset.UtcNow);  // true（間隔・距離の内側）
 ```
 
 ### 2.65 `Ocr.*`（文字認識の抽象）
@@ -1306,7 +1331,9 @@ var second = doubleClick.Press(new EsPoint(12, 11), DateTimeOffset.UtcNow);  // 
 | 型 | 内容 |
 | --- | --- |
 | `ITextRecognizer`（interface） | `EngineName`（保存する結果へ残す識別子）/ `MaxImageDimension`（長辺の上限。 0 は上限なし）/ `GetAvailability()` / `RecognizeAsync(EsReadOnlyBitmap, TextRecognitionLanguage, CancellationToken)` |
-| `TextRecognitionAvailability`（record） | `IsAvailable` / `Languages` / `MaxImageDimension` / `UnavailableReason`（利用できない理由。 利用者へそのまま案内できる文言）。 `Unavailable(maxImageDimension, reason)` は利用できない状態 |
+| `IOcrEngine`（interface : `ITextRecognizer`） | エンジンの識別名・表示名・推奨する輪郭強調・可用性の再測定を持つ文字認識エンジン。 |
+| `OcrAvailabilityCache`（sealed class） | 可用性判定を初回だけ測り、`Refresh()` で再測定するスレッドセーフなキャッシュ。 |
+| `TextRecognitionAvailability`（record） | `IsAvailable` / `Languages` / `MaxImageDimension` / `UnavailableReason`（利用できない理由。 利用者へそのまま案内できる文言）。 `CreateUnavailable(maxImageDimension, reason)` は利用できない状態 |
 | `TextRecognitionLanguage`（record） | `LanguageTag`（`ja-JP` 等）/ `DisplayName` |
 | `TextRecognitionResult`（record） | 実際に使われた `LanguageTag` と `Lines`（認識した順） |
 | `TextRecognitionLine`（record） | `Words`（認識した順）・`Bounds`（単語の外接矩形の和）・`Text`（**エンジンが返した行の文字列**。 英語・コードの区切りを保つために残す。 日本語の連結の規則は機能アセンブリが単一所有する） |
@@ -1314,18 +1341,22 @@ var second = doubleClick.Press(new EsPoint(12, 11), DateTimeOffset.UtcNow);  // 
 
 **認識できる画像は長辺 10000 ピクセルまで**です（`OcrEngine.MaxImageDimension`）。 超える画像は呼び出し側が縮小してから渡します。
 
-### 2.66 `Native.Win.WinOcrTextRecognizer`（sealed class : `ITextRecognizer`）
+### 2.66 `Native.Win.WinOcrTextRecognizer`（sealed class : `IOcrEngine`）
 
 Windows の OCR（`Windows.Media.Ocr`）の実装です。 追加のモデル・ネイティブ DLL を持たず、完全にローカルで動きます。 認識できる言語は Windows の言語オプション（光学式文字認識）で入ります。
 
 | メンバー | シグネチャ | 説明 |
 | --- | --- | --- |
 | `EngineName` | `string`（取得のみ） | `Windows.Media.Ocr` |
-| `MaxImageDimension` | `int`（取得のみ） | `OcrEngine.MaxImageDimension`（実測 10000） |
+| `EngineId` | `string`（取得のみ） | 保存・ログ用の識別子 `windows-ocr` |
+| `DisplayName` | `string`（取得のみ） | 利用者へ表示するエンジン名 `Windows の OCR` |
+| `MaxImageDimension` | `int`（取得のみ） | `OcrEngine.MaxImageDimension` |
+| `PreferredSharpenAmount` | `double?`（取得のみ） | 細い文字へ効く輪郭強調の推奨値 `0.6` |
 | `GetAvailability` | `TextRecognitionAvailability GetAvailability()` | 使える言語と上限。 **OCR の機能が無い環境でも例外にせず「利用できない」を返す** |
+| `RefreshAvailability` | `TextRecognitionAvailability RefreshAvailability()` | 可用性を再測定し、判定結果を更新する |
 | `RecognizeAsync` | `Task<TextRecognitionResult?> RecognizeAsync(EsReadOnlyBitmap image, TextRecognitionLanguage language, CancellationToken cancellationToken = default)` | 認識する。 言語を解決できない場合は `null`。 取り消しは `OperationCanceledException` |
 
-**日本語のエンジンでも英数字を認識できます**（実測 2026-11-30）。 日本語の行は単語が 1 文字ずつ返ることがあり、行の文字列の組み立ては機能アセンブリ（`EsUtil.Feature.TextRecognition.Core`）が行います。
+**日本語のエンジンでも英数字を認識できます**。 日本語の行は単語が 1 文字ずつ返ることがあり、行の文字列の組み立ては機能アセンブリ（`EsUtil.Feature.TextRecognition.Core`）が行います。
 
 ### 2.67 保存形式の JSON コンバーター
 
@@ -1343,6 +1374,8 @@ Windows の OCR（`Windows.Media.Ocr`）の実装です。 追加のモデル・
 
 | メンバー | シグネチャ | 説明 |
 | --- | --- | --- |
+| `ComputeUniformScale` | `static double ComputeUniformScale(double sourceWidth, double sourceHeight, double targetWidth, double targetHeight)` | 縦横比を保つ均一な描画スケール（幅・高さのスケールの小さい方）を返します。 無効な寸法では 1 を返します。 |
+| `ComputeUniformScale` | `static double ComputeUniformScale(EsSize sourceSize, EsSize targetSize)` | コアの寸法型を受け取る均一スケールの入口です。 |
 | `ComputeDestination` | `static EsRect ComputeDestination(int sourceWidth, int sourceHeight, int targetWidth, int targetHeight, EsImageDrawMode mode)` | 画像を対象の矩形へ配置する矩形（`Fill` は全面、`Uniform` は縦横比を保って中央寄せ） |
 | `ClipToImage` | `static (EsRectInt Crop, EsRect Draw) ClipToImage(EsSizeInt sourceSize, EsRectInt cropRect, EsRect drawRect)` | 切り出し矩形を画像の内側へ切り詰め、対応する描画先の矩形を求める（交差しない場合は切り出し矩形の幅が 0） |
 | `IsSameSize` | `static bool IsSameSize(EsSizeInt left, EsSizeInt right)` | 2 つの寸法の幅と高さが一致するかを判定する（表示用の射影が拡大元と一致するかの判定に使う） |
@@ -1356,6 +1389,228 @@ Windows の OCR（`Windows.Media.Ocr`）の実装です。 追加のモデル・
 | `Sample` | `static void Sample(EsReadOnlyBitmap source, EsRectInt cropSourceRect, EsRect drawClientPixelRect, int surfaceSize, Span<byte> destination)` | `destination`（`surfaceSize × surfaceSize × 4` バイト）を透明で埋め、描画先の各画素へ切り出し領域の対応する画素を最近傍で写す。 拡大元の外へ出る画素は書かない |
 
 `source` が null、`surfaceSize` が負、`destination` の長さが一致しない、または `source` が破棄済みの場合は例外を送出します。
+
+### 2.70 `Native.Win.WinClipboardImage`（static class）
+
+クリップボードとの画像の受け渡しを単一所有します（Windows の `CF_DIB` を使います）。 クリップボードの開閉・移動可能メモリ・所有権の移動は `WinClipboard` が担い、本クラスは `CF_DIB` の内容の解釈と組み立て、および書き込みの再試行を担います。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `TryRead` | `static bool TryRead(out EsBitmap? image)` | クリップボードの画像（`CF_DIB`）を読み取り、アルファ乗算済みの BGRA8888 の画像を返す。 画像が無い・解析できない・他アプリが使用中の場合は `false` |
+| `TryWrite` | `static bool TryWrite(EsReadOnlyBitmap image, IntPtr ownerWindow)` | 画像を 32bpp・圧縮なし・下から上の `CF_DIB` として書き込む。 他アプリが使用中の場合は短い間隔で数回試す |
+| `TryWriteFile` | `static bool TryWriteFile(string filePath, IntPtr ownerWindow)` | 画像ファイルを等倍で読み込んで書き込む。 復号できない場合は `false` |
+
+- **読み取る形式**: `BITMAPINFOHEADER`（40 バイトのヘッダー。 パレット・色マスクを含む）の 32 / 24 / 16 / 8 bpp、上下反転の両方。 アルファが 0 の 32bpp の画素は不透明として扱います。 半透明の画素はアルファ乗算済みへ直します（コアの画像の形式に合わせる）。
+- **書き込む向き**: 下から上（`biHeight` が正値）にします。 上から下は規格上は正しいものの、受け取る側が読めないことがあります。
+- **失敗を例外にしない**: 他アプリが使用中・画像が無い・解釈できない場合は `false` を返します。 復号の失敗（`TryWriteFile`）も例外にせず `false` で表します（記録は呼び出し側が行います）。
+
+### 2.71 `Native.Win.WinRecycleBin`（static class）
+
+ファイルをごみ箱へ移動する Windows のシェル操作（`SHFileOperationW`）を単一所有します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `TryDelete` | `static bool TryDelete(string filePath)` | ファイルをごみ箱へ移動する（完全削除しない）。 シェルが失敗した、または操作が中止された場合は `false` |
+
+- **シェルの既定 UI を出しません**（`FOF_NOCONFIRMATION` / `FOF_SILENT` / `FOF_NOERRORUI`。 確認は呼び出し側のダイアログが行います）。
+- 失敗は戻り値で表し、例外への変換は呼び出し側が行います。 `filePath` が null の場合は `ArgumentNullException` を送出します。
+
+### 2.72 `Native.Win.WinKnownFolder`（static class）
+
+Windows の既知フォルダのパスを `SHGetKnownFolderPath` で取得します（`Environment.SpecialFolder` に名前が無いフォルダ・別のドライブへ移動されたフォルダの解決に使います）。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `FindPath` | `static string? FindPath(string name)` | 名前（`Downloads` / `OneDrive`。 大文字小文字を区別しない）に対応するパス。 名前を知らない場合・取得できない場合は `null` |
+
+`name` が null の場合は `ArgumentNullException` を送出します。
+
+### 2.73 `Native.Win.WinFileDialog`（static class）
+
+エクスプローラー形式のファイルを開くダイアログ（`IFileOpenDialog`）を単一所有します。 WinRT の `FileOpenPicker` は既定のフォルダを指定できないため、COM の `IFileOpenDialog` を直接使います。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `ShowOpenFile` | `static unsafe string? ShowOpenFile(IntPtr owner, string? initialFolder, string title, string filterName, string filterPattern)` | ファイルを 1 つ選ぶダイアログを表示し、選ばれたファイルのパスを返す。 取り消した場合は `null`。 「すべてのファイル」の選択肢も付けます |
+
+- **オーナー ウィンドウを指定します**（デスクトップ アプリでは指定しないとダイアログが出ません）。 `initialFolder` が存在しない場合は無視します。
+- `title` / `filterName` / `filterPattern` が null の場合は `ArgumentNullException` を送出します。 ダイアログを表示できなかった場合は OS の HRESULT から作った `COMException` を送出します。
+- **COM の相互運用は CsWin32 が生成した構造体を使います**（`[ComImport]` / RCW を使わない。 Native AOT でも安全）。
+
+### 2.74 `Native.Win.WinTaskbar`（static class）
+
+タスク バー（プライマリの `Shell_TrayWnd` とセカンダリの `Shell_SecondaryTrayWnd`）の検索と表示の切り替えを単一所有します（画面撮影の間にタスク バーを隠す用途）。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `FindAll` | `static unsafe IReadOnlyList<EsPlatformHandle> FindAll()` | 存在するタスク バーのウィンドウ ハンドルを列挙する（プライマリの次にセカンダリを順に並べる） |
+| `HideAll` | `static IReadOnlyList<EsPlatformHandle> HideAll()` | すべてのタスク バーを隠し、実際に隠した（呼び出し前に表示されていた）ハンドルを返す |
+| `ShowAll` | `static void ShowAll(IEnumerable<EsPlatformHandle> handles)` | 指定したタスク バーをアクティブ化せずに（`SW_SHOWNOACTIVATE`）表示へ戻す |
+
+`ShowAll` の `handles` が null の場合は `ArgumentNullException` を送出します。
+
+### 2.75 `Native.Win.WinWindowDpi`（static class）
+
+ウィンドウの DPI（`GetDpiForWindow`）の照会を単一所有します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `StandardDpi` | `const uint StandardDpi = 96` | 基準の DPI（表示倍率 100%） |
+| `GetDpi` | `static uint GetDpi(EsPlatformHandle handle)` | ウィンドウの DPI を返す（OS が取得できない場合は 96） |
+| `GetScaling` | `static double GetScaling(EsPlatformHandle handle)` | ウィンドウの表示倍率（DPI ÷ 96）を返す |
+
+### 2.76 `Native.Win.WinWindowDrag`（static class）
+
+枠を持たないウィンドウの移動・サイズ変更を OS のドラッグ ループへ委ねる操作（`ReleaseCapture` と `WM_NCLBUTTONDOWN` の送信）を単一所有します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `HtClient` / `HtCaption` / `HtLeft` / `HtRight` / `HtTop` / `HtTopLeft` / `HtTopRight` / `HtBottom` / `HtBottomLeft` / `HtBottomRight` | `const int` | ヒットテストの結果（`HTCLIENT` / `HTCAPTION` / `HTLEFT` などの Win32 の値） |
+| `BeginDrag` | `static void BeginDrag(EsPlatformHandle handle, int hitTest)` | ポインターのキャプチャを解放し、指定したヒットテスト結果で移動またはサイズ変更のドラッグを開始する |
+
+### 2.77 `Native.Win.WinClipboardChangeDetector`（sealed class）
+
+クリップボードのシーケンス番号を監視し、内容の変更を検出します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `RecommendedPollIntervalMilliseconds` | `const int RecommendedPollIntervalMilliseconds = 250` | 推奨するポーリング間隔（ミリ秒） |
+| `HasChanged` | `bool HasChanged()` | 前回の確認からシーケンス番号が変化したかを返す（同じ場合は状態を更新しない） |
+
+- **UI フレームワーク・タイマーに依存しません**: シーケンス番号の読み取りを関数として受け取るため、ヘッドレスで単体テストできます。
+- 呼び出しは同一スレッドから行います（内部状態を排他制御しません）。
+
+### 2.78 `Imaging.ImageColorMath`（static class）
+
+画像の色を要約する純粋計算です（画像の平均色・下地色の上に重ねた色のアルファ合成）。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `SampleDivisor` | `const int SampleDivisor = 40` | 平均色の標本を間引く基準（長辺をこの値で割った間隔でサンプルする） |
+| `Composite` | `static DrawingColor Composite(DrawingColor backdrop, DrawingColor overlay)` | 下地色の上に暗転色を重ねた色を返す（アルファ合成） |
+| `AverageColor` | `static DrawingColor AverageColor(EsReadOnlyBitmap image)` | 画像の平均色を返す（標本を間引いて求める） |
+| `BlendBilinear` | `static byte BlendBilinear(byte topLeft, byte topRight, byte bottomLeft, byte bottomRight, double x, double y)` | 4隅の値を横方向と縦方向の重みで補間する |
+
+### 2.79 `Window.MonitorScalingMath`（static class）
+
+モニターの表示倍率（サイズ ラベルの表示倍率など）を解決する純粋計算です（OS を呼びません）。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `ResolveScaling` | `static double ResolveScaling(IEnumerable<double> scalings)` | 画面のスケーリング一覧の先頭を正規化して返す（画面が無い場合は基準値 1.0） |
+| `Collect` | `static IReadOnlyList<(EsRectInt Bounds, double Scale)> Collect(IEnumerable<(EsRectInt Bounds, double Scale)> monitors)` | 表示倍率が確定しているモニター（倍率が 0 以下のものを除外）だけを返す |
+| `ResolveForRect` | `static double ResolveForRect(EsRectInt target, IReadOnlyList<(EsRectInt Bounds, double Scale)> monitors, double fallback)` | 対象矩形の中心を含むモニターの表示倍率を返す（無い場合は `fallback`） |
+| `ResolveForSourceRect` | `static double ResolveForSourceRect(EsRect sourceRect, EsPointInt origin, IReadOnlyList<(EsRectInt Bounds, double Scale)> monitors, double fallback)` | 対象座標（画像ピクセル）の矩形を原点の加算と丸めで画面物理座標へ直し、`ResolveForRect` で表示倍率を返す |
+
+### 2.80 `Svg.SvgIconFile`（static class）
+
+SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てます。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `CreateIco` | `static byte[] CreateIco(IReadOnlyList<SvgPathFigure> figures, IReadOnlyList<int> sizes, uint argb)` | 各サイズで図形を描画して PNG に符号化し、PNG を同封した ICO のバイト列を返す |
+
+- **描画と符号化の委譲**: 画素は `SvgPathRasterizer`（表示ツリーに依存しない）、PNG の符号化は `EsImageCodec.Encode`（WIC）が担います。 **Windows 専用**です。
+- `figures` / `sizes` が null の場合は `ArgumentNullException`、`sizes` が空の場合は `ArgumentException`、256 を超えるサイズを含む場合は `ArgumentOutOfRangeException` を送出します。 ICO の幅・高さは 1 バイトで表すため、256 は 0 と書きます。
+
+### 2.81 `Common.DebounceTimer`（sealed class : IDisposable）
+
+連続した要求を短い間隔へまとめ、最後の要求だけを遅延実行する共通タイマーです。 同期処理とキャンセル可能な非同期処理の両方を受け取れます。
+
+| メンバー | 説明 |
+| --- | --- |
+| `Request` | 保留中の実行をキャンセルし、指定した遅延時間後に最後の要求だけを実行します |
+| `CancelPending` | 保留中の実行をキャンセルします |
+| `RunNow` / `RunNowAsync` | 保留中の実行をキャンセルして直ちに処理します |
+| `Dispose` | 保留中の実行をキャンセルしてリソースを破棄します |
+
+設定保存やフォルダー再列挙の遅延など、製品ごとの保存処理とデバウンス制御を二重に定義しない入口です。
+
+### 2.82 `Native.NeverHideCursorService`（sealed class : ICursorService）
+
+カーソル位置の取得だけを委ね、移動と表示/非表示の切替を抑止するカーソル サービスです。 nudge 中にカーソルを隠したり動かしたりすると利用者の操作位置がずれるため、複合コントロールと撮影オーバーレイで共通の実装を使います。
+
+| メンバー | 説明 |
+| --- | --- |
+| `TryGetCursorScreenPoint` | 内部のカーソル サービスへ委任します |
+| `TrySetCursorScreenPoint` | 常に移動せず `false` を返します |
+| `ShowCursor` | 表示状態を変更せず無視します |
+
+### 2.83 `Native.IClipboardChangeMonitor`（interface : IDisposable）
+
+クリップボードの内容変更を通知する監視の抽象です。 通知を UI フレームワークへ公開せず、利用側が UI スレッドへ委譲します。
+
+| メンバー | 説明 |
+| --- | --- |
+| `Changed` | クリップボードの内容が変化したときに発火します |
+| `Dispose` | ポーリングやOSイベントの購読を停止します |
+
+### 2.84 `Native.Win.PollingClipboardChangeMonitor`（sealed class : IClipboardChangeMonitor）
+
+`IClipboardService.SequenceNumber` を定期的に確認し、シーケンス番号が変化したときだけ `Changed` を発火する Windows 実装です。
+
+| メンバー | 説明 |
+| --- | --- |
+| コンストラクタ | `IClipboardService` とポーリング間隔を受け取ります。間隔を省略した場合は 250ms を使います |
+| `Changed` | シーケンス番号の変化ごとに発火します |
+| `Dispose` | ポーリング タイマーを破棄します |
+
+通知はシステム スレッドから届くため、内容の読み取りと表示更新は利用側が UI スレッドへ委譲します。
+
+### 2.85 `Native.Win.WinTaskbarScope`（sealed class : IDisposable）
+
+撮影中にタスクバーを隠し、スコープの破棄時とプロセス終了時に表示へ戻します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `HideSettleDelay` | `static readonly TimeSpan HideSettleDelay` | タスクバーを隠した反映を待つ時間 |
+| `Hide` | `static WinTaskbarScope Hide()` | すべてのタスクバーを隠してスコープを返す |
+| `EnsureVisible` | `static void EnsureVisible()` | 起動時に隠れたタスクバーを表示へ戻す |
+| `Dispose` | `void Dispose()` | 隠したタスクバーを表示へ戻す。複数回呼んでも安全 |
+
+### 2.86 `EsCapture.AwaitVirtualScreenAsync`（static method）
+
+仮想スクリーン取得タスクをタイムアウト付きで待ちます。タイムアウト時は遅れて完了した未使用の画像を破棄します。取得タスク自身の例外は呼び出し側へ伝搬します。タイムアウト値は利用側の運用方針であり、このメソッドへ渡します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `AwaitVirtualScreenAsync` | `static Task<EsBitmap?> AwaitVirtualScreenAsync(Task<EsBitmap?> captureTask, TimeSpan timeout)` | 取得が先に完了した場合は画像または `null` を返し、タイムアウトした場合は `null` を返す |
+
+### 2.87 `Capture.CaptureOwnerScope` / `Capture.ICaptureOwnerWindow`
+
+撮影中のオーナーウィンドウの退避と復帰を管理します。キャプチャ除外を先に設定し、除外に成功した場合は退避をオーバーレイ表示後まで予約します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `Enter` | `static CaptureOwnerScope Enter(IWindowService windowService, EsPlatformHandle handle, ICaptureOwnerWindow owner, bool hideOwner)` | オーナー退避とキャプチャ除外のスコープを開始する |
+| `IsExcluded` | `bool IsExcluded { get; }` | キャプチャ除外を設定できたか |
+| `ApplyPendingHide` | `void ApplyPendingHide()` | 予約した退避を実行する |
+| `Dispose` | `void Dispose()` | 配置を復帰し、キャプチャ除外を解除する |
+
+### 2.88 `Common.TextNormalization`（static class）
+
+テキストの改行表記を正規化します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `NormalizeLineEndings` | `static string NormalizeLineEndings(string text)` | `\r\n` と `\r` を `\n`へ揃える |
+
+- ログのプレビューは本正規化を使った後、改行を `\n` の表示へ変換します。
+- 本文へ入力する文字列は本正規化を使い、保存形式と本文の改行表記を揃えます。
+
+### 2.89 `Imaging.BmpStreamBuilder`（static class）
+
+画素から無圧縮の32ビットBMPバイト列を組み立てます。UIフレームワークに依存せず、ヘッダー・画素の並び・ストリームへの直接書き込みを単一所有します。
+
+| メンバー | シグネチャ | 説明 |
+| --- | --- | --- |
+| `HeaderSize` | `const int HeaderSize = 54` | BMPヘッダーのバイト数（BITMAPFILEHEADERとBITMAPINFOHEADER） |
+| `Build` | `static byte[] Build(int width, int height, ReadOnlySpan<byte> pixels)` / `static byte[] Build(EsReadOnlyBitmap image)` | 配列または画像からBMPバイト列を組み立てる |
+| `Write` | `static void Write(Stream destination, int width, int height, ReadOnlySpan<byte> pixels)` / `static void Write(Stream destination, EsReadOnlyBitmap image)` | 一時配列を必要とせずストリームへBMPを直接書き込む |
+
+- 画素はBGRA8888（幅×4×高さバイト）として扱います。
+- ヘッダーは負の高さを使い、画素を上から下へ並べます。
+- UIがサーフェスへストリームを渡す場合も、ストリームへ書く内容と同じバイト列を組み立てます。
 
 ## 3. 使用例
 

@@ -1,5 +1,6 @@
 using Aprillz.MewUI.Rendering;
 using EsUtil.Ui.MewUI.Interop;
+using EsUtil.Platform.Core.Imaging;
 
 namespace EsUtil.Ui.MewUI.Loupe;
 
@@ -50,6 +51,6 @@ public sealed class LoupeRenderedEventArgs(IGraphicsContext context, LoupeDrawPl
 
         Context.FillRectangle(
             new EsUtil.Platform.Core.Geometry.EsRect(x, y, width, height).ToMewUIRect(),
-            System.Drawing.Color.FromArgb((int)argb).ToMewUIColor());
+            DrawingColorExtensions.FromPackedArgb(argb).ToMewUIColor());
     }
 }

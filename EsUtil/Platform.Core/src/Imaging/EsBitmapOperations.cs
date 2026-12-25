@@ -381,7 +381,7 @@ internal static class EsBitmapOperations
         // （画素ごとに除算・床・クランプを行わない）
         var leftX = ArrayPool<int>.Shared.Rent(targetWidth);
         var rightX = ArrayPool<int>.Shared.Rent(targetWidth);
-        var fx = ArrayPool<double>.Shared.Rent(targetWidth);
+        var fx = ArrayPool<float>.Shared.Rent(targetWidth);
         try
         {
             for (var x = 0; x < targetWidth; x++)
@@ -390,7 +390,7 @@ internal static class EsBitmapOperations
                 var x0 = Math.Clamp((int)Math.Floor(sourceX), 0, sourceWidth - 1);
                 leftX[x] = x0 * EsReadOnlyBitmap.BytesPerPixel;
                 rightX[x] = Math.Min(x0 + 1, sourceWidth - 1) * EsReadOnlyBitmap.BytesPerPixel;
-                fx[x] = Math.Clamp(sourceX - x0, 0.0, 1.0);
+                fx[x] = (float)Math.Clamp(sourceX - x0, 0.0, 1.0);
             }
 
             // 1 行あたりの仕事が小さいため、縮小後の画素数で並列化を判定する
@@ -410,7 +410,7 @@ internal static class EsBitmapOperations
         finally
         {
             // 内容は次の借り手が消す（返すときに消すと、その費用を毎回払う）
-            ArrayPool<double>.Shared.Return(fx);
+            ArrayPool<float>.Shared.Return(fx);
             ArrayPool<int>.Shared.Return(rightX);
             ArrayPool<int>.Shared.Return(leftX);
         }
@@ -441,7 +441,7 @@ internal static class EsBitmapOperations
         byte* pixels, int sourceHeight, int stride,
         byte* destination, int destinationStride, int yStart, int yEnd,
         int targetWidth, int targetHeight,
-        int[] leftX, int[] rightX, double[] fx)
+        int[] leftX, int[] rightX, float[] fx)
     {
         var srcHeight = sourceHeight;
         var srcStride = stride;
@@ -456,7 +456,7 @@ internal static class EsBitmapOperations
             var sourceY = (((y + 0.5) * srcHeight) / targetHeight) - 0.5;
             var y0 = Math.Clamp((int)Math.Floor(sourceY), 0, srcHeight - 1);
             var y1 = Math.Min(y0 + 1, srcHeight - 1);
-            var fy = Math.Clamp(sourceY - y0, 0.0, 1.0);
+            var fy = (float)Math.Clamp(sourceY - y0, 0.0, 1.0);
             var row0 = y0 * srcStride;
             var row1 = y1 * srcStride;
             var dstRow = dst[(y * dstStride)..];
@@ -492,13 +492,13 @@ internal static class EsBitmapOperations
     private static void RunRowRanges(int height, Action<int, int> runRange)
     {
         var chunk = Math.Max(1, height / (Environment.ProcessorCount * 4));
-        var ranges = new List<(int From, int To)>();
-        for (var y = 0; y < height; y += chunk)
+        var rangeCount = (height + chunk - 1) / chunk;
+        Parallel.For(0, rangeCount, worker =>
         {
-            ranges.Add((y, Math.Min(y + chunk, height)));
-        }
-
-        Parallel.ForEach(ranges, range => runRange(range.From, range.To));
+            var yStart = worker * chunk;
+            var yEnd = Math.Min(yStart + chunk, height);
+            runRange(yStart, yEnd);
+        });
     }
 
     /// <summary>面積平均（box）で縮小する（<see cref="EsImageScalingMode.EsBox"/> の実装）。</summary>

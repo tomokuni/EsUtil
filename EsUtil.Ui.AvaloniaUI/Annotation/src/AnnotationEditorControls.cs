@@ -5,8 +5,6 @@ using Avalonia.Media;
 using EsUtil.Platform.Core.Palette;
 using EsUtil.Ui.AvaloniaUI.ColorSelector;
 using DrawingColor = System.Drawing.Color;
-using EsUtil.Feature.Annotation.Presenter.Editor;
-using EsUtil.Feature.Annotation.Presenter.Panel;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation;
 
@@ -124,7 +122,7 @@ internal static class AnnotationEditorControls
         var selector = new ColorSelectorControl
         {
             SelectedColor = ToHex(initial),
-            HighlightBorderOnError = true,
+            ShouldHighlightBorderOnError = true,
             TextFontSize = 12,
             TextFormat = textFormat,
             Width = FieldWidth,

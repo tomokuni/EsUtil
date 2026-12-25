@@ -270,6 +270,18 @@ public class MarqueeControlTests
         Assert.Equal(MarqueeInteractionState.NoSelection, control.CurrentSnapshot.State);
     }
 
+    /// <summary>退化した矩形を選択しないことを検証する。</summary>
+    [Fact]
+    internal void SetSelection_退化した矩形は選択しない()
+    {
+        var control = CreateControl(new CursorServiceSpy());
+
+        control.SetSelection(new EsRect(10, 10, 0, 40));
+
+        Assert.False(control.CurrentSnapshot.HasSelection);
+        Assert.Equal(MarqueeInteractionState.NoSelection, control.CurrentSnapshot.State);
+    }
+
     // ====================================================================
     // RequestConfirm / RequestCancel
     // ====================================================================
@@ -635,7 +647,7 @@ public class MarqueeControlTests
         public void RequestFocus() { }
 
         /// <inheritdoc/>
-        public void RequestRedraw() { }
+        public void InvalidateRender() { }
 
         /// <inheritdoc/>
         public void SetCursorShape(MarqueeCursorKind kind) { }
@@ -647,7 +659,7 @@ public class MarqueeControlTests
         public EsPointInt ToScreenPoint(EsPoint sourcePoint) => default;
 
         /// <inheritdoc/>
-        public bool? TryMoveCursor(EsPointInt screenPoint) => true;
+        public MarqueeCursorMoveResult MoveCursor(EsPointInt screenPoint) => MarqueeCursorMoveResult.Success;
 
         /// <inheritdoc/>
         public void ShowCursor(bool show) { }

@@ -18,7 +18,7 @@
 
 ## 1. システム概要
 
-**OS の呼び出し（何で認識するか）と、認識の手順・結果の扱い（どう組み立てるか）を分けています**。 OS の呼び出しは `EsUtil.Platform.Core` の `ITextRecognizer`（実装 `WinOcrTextRecognizer`）が持ち、本層は「言語の選択・縮小・行の文字列の組み立て・位置の写像・保存・描画計画」を持ちます。
+**OS の呼び出し（何で認識するか）と、認識の手順・結果の扱い（どう組み立てるか）を分けています**。 OS の呼び出しは `EsUtil.Platform.Core` の `IOcrEngine`（実装 `WinOcrTextRecognizer`）が持ち、本層は「言語の選択・縮小・行の文字列の組み立て・位置の写像・保存・描画計画」を持ちます。
 
 本層は UI フレームワークの型を使いません。 4 つの UI は `TextRecognitionPresenter` が返す描画計画（DIP の矩形）を自前の描画 API で写すだけです。
 
@@ -32,7 +32,7 @@
 | JSON | `System.Text.Json` のソース生成（Native AOT / トリミング対応） |
 | ログ | `Microsoft.Extensions.Logging.Abstractions`（定義だけを持つ） |
 | テスト | xUnit v3 + MTP（`tests/`） |
-| Native AOT | `IsAotCompatible=true`（解析警告 0 件をビルドで検査） |
+| Native AOT | `IsAotCompatible=true`（解析警告がないことをビルドで検査） |
 
 ## 3. アーキテクチャ
 
@@ -43,7 +43,7 @@ flowchart TB
     UI["利用側の UI<br/>（描画計画を写す）"]
     PRE["TextRecognitionPresenter / TextRecognitionAppearance<br/>（提示層）"]
     CORE["TextRecognitionCore<br/>＋ 言語選択・行の組み立て・位置の写像・JSON<br/>（コア）"]
-    PLAT["EsUtil.Platform.Core<br/>ITextRecognizer / WinOcrTextRecognizer<br/>EsReadOnlyBitmap / EsRect"]
+    PLAT["EsUtil.Platform.Core<br/>IOcrEngine / WinOcrTextRecognizer<br/>EsReadOnlyBitmap / EsRect"]
     UI --> PRE
     UI --> CORE
     PRE --> CORE
@@ -100,9 +100,9 @@ sequenceDiagram
 | 型 | 層 | 内容 |
 | --- | --- | --- |
 | `TextRecognitionCore` | コア（公開面） | 認識・保存・読み込み・書式の窓口。 言語の選択と縮小の手順を持つ（エンジンの生成は `ITextRecognizerFactory` の実装が行う）。 |
-| `OcrEngineChain` / `OcrEngineAttempt` / `OcrEngineAttemptOutcome` | コア（公開面） | 複数のエンジンを優先順に試し、試行の結果を残す。 |
+| `OcrEngineChain` / `OcrEngineAttempt`（内部） / `OcrEngineAttemptOutcome` | エンジン実装 / コア契約 | 複数のエンジンを優先順に試し、試行の結果を残す。 |
 | `TextRecognitionDocument` / `TextRecognitionDocumentLine` | コア（公開面） | 結果と行（文字列・位置・単語）。 |
-| `TextRecognitionJson` | コア（公開面） | `<画像名>.ocr.json` の書式とパス。 |
+| `TextRecognitionJson`（内部） | コア（`src/Core/Internal/`） | `<画像名>.ocr.json` の書式とパス。 |
 | `TextRecognitionOptions` | コア（公開面） | 優先する言語と前処理の調整値。 |
 | `TextRecognitionLanguageSelection` | コア（`src/Core/Language/`） | 優先タグから使う言語を選ぶ。 |
 | `TextRecognitionDocumentBuilder` | コア（`src/Core/Text/`） | 位置の写像と行の組み立て。 |
@@ -139,7 +139,7 @@ sequenceDiagram
 
 ## 8. 設計判断
 
-- **OS の OCR を採用する**: 追加のモデル・ネイティブ DLL が無く、完全にローカルで動き、Native AOT の配布物でも動くためです（実測 2026-11-30。 4K の画像で約 0.4 秒）。
+- **OS の OCR を採用する**: 追加のモデル・ネイティブ DLL が無く、完全にローカルで動き、Native AOT の配布物でも動くためです。
 - **行の文字列を本層が組み立てる**: OS の `OcrResult.Text` は日本語を空白で連結するためです（そのままでは「文 字 認 識」になる）。
 - **マスクを矩形の一覧にする**: 穴あきの図形（偶数・奇数規則の塗り）は UI ごとに API が異なるためです。 矩形の一覧なら 4 つの UI が同じ見た目になります。
 - **結果を JSON に残す**: 画像を開き直したときに表示を再現でき、認識結果を他の処理から参照できるようにするためです。 形式は本層が単一所有します。

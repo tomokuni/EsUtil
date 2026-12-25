@@ -51,8 +51,8 @@ Avalonia UI 用の拡大鏡コントロールです。 画像の任意のピク�
 - 画像外（ペーストボード）の色（`Appearance`）設定
 - 十字線の色設定（不透明度は色のアルファに統合）
 - 中心座標ラベル表示（`(x, y)` 形式・表示/色/背景/フォントサイズ/角丸設定可能）
-- 枠線の色（`Appearance`）・太さ（`Options`）設定
-- **色と、ラベルのフォントサイズ・角丸は `Appearance` プロパティ（`LoupeAppearance`）、寸法（タイルサイズ・枠線の太さ）は `Options`（`LoupeOptions`）で設定**（コアは寸法・表示可否だけを持ち、描画にだけ必要な設定は提示層（`EsUtil.Feature.Loupe.Core`）が単一所有する）
+- 枠線の色・太さ（`Appearance`）設定
+- **色、ラベルのフォントサイズ・角丸、枠線の太さは `Appearance` プロパティ（`LoupeAppearance`）、ルーペの表示サイズと拡大率は `Options`（`LoupeOptions`）で設定**（コアは表示サイズ・拡大率を、描画にだけ必要な外観は提示層（`EsUtil.Feature.Loupe.Core`）が単一所有する）
 - DIP と物理ピクセルの分離（`ClientToPixelScaling`）
 - 窓の描画面への直接描画（フレームの描画フェーズで 1 回。 中間 Bitmap の生成も画素の複製もしない）
 - 古い描画結果の自動破棄
@@ -72,7 +72,7 @@ Avalonia UI 用の拡大鏡コントロールです。 画像の任意のピク�
 - **対応 OS**: Windows 専用（`net10.0-windows10.0.17763.0`）。 Windows 10 バージョン 1809（ビルド 17763）以降
 - Avalonia 12.1 以降
 - C# 14
-- **Native AOT**: 対応（`dotnet publish -p:PublishAot=true -r win-x64` で発行したサンプルが起動することを実測）
+- **Native AOT**: 対応（`dotnet publish -p:PublishAot=true -r win-x64` で発行できます）
 
 ---
 
@@ -124,6 +124,7 @@ using EsUtil.Ui.AvaloniaUI.Loupe;
 using Avalonia;
 using Avalonia.Media.Imaging;
 using EsUtil.Platform.Core.Imaging;            // EsReadOnlyBitmap（ルーペの拡大元）
+using EsUtil.Platform.Core.Geometry;           // EsPoint（ルーペの中心座標）
 using EsUtil.Feature.Loupe;                    // LoupeOptions（コア）と LoupeAppearance（描画にだけ必要な外観）
 
 public sealed class MainViewModel
@@ -134,7 +135,7 @@ public sealed class MainViewModel
     // 表示用の射影（省略可）。 ホストが表示に使っている画像を渡すと切り出しの複製を作らない
     public Bitmap DisplaySource { get; } = LoadBitmap();
 
-    public Point? CenterPoint { get; set; } = new(400, 300);
+    public EsPoint? CenterPoint { get; set; } = new(400, 300);
 
     public bool IsLoupeVisible { get; set; } = true;
 
@@ -167,7 +168,7 @@ var loupe = new LoupeControl
 {
     Source = sourceBitmap,          // 拡大元（コアの読み取り専用画像）
     DisplaySource = displayImage,   // 表示用の射影（省略可。 ホストが表示に使っている画像）
-    CenterPoint = new Point(400, 300),
+    CenterPoint = new EsPoint(400, 300),
     Options = LoupeOptions.Default with { RequestedSize = 240, ZoomLevel = 4 },
     IsVisible = true,
     IsHitTestVisible = false,
@@ -214,8 +215,9 @@ Canvas.SetTop(loupe, 220);
 | レベル | 出力例 |
 | --- | --- |
 | Information | `[Loupe] 設定: ZoomLevel 4 → 8`（拡大元の画像・外観の変更も同じ書式） |
-| Debug | `[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした`（描画中の破棄との競合。 画像の層は描かずに継続する） |
-| Error | `[Loupe] 描画の更新で例外が発生` / `[Loupe] <操作> で例外が発生`（アプリは継続する） |
+| Warning | `[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした`（例外スタック付き。 描画中の破棄との競合。 画像の層は描かずに継続する） |
+| Warning | `[Loupe] 描画の更新で例外が発生`（例外スタック付き。 アプリは継続する） |
+| Error | `[Loupe] <操作> で例外が発生`（公開操作の例外を記録して再スローする） |
 
 接頭辞は `LogPrefix` で設定し、本 UI 層・コア・提示層のログに適用します（既定 `[Loupe]`）。 ログ基盤（出力先・レベルの制御）はホストが所有します。
 

@@ -76,9 +76,11 @@ internal sealed class MarqueeSession
         set => _log = value;
     }
 
+    /// <summary>ログの接頭辞を取得または設定する。</summary>
+    internal string? LogPrefix { get; set; }
+
     /// <summary>現在の設定（寸法・対話パラメータ）。</summary>
     /// <value>反映済みの設定。 既定は <see cref="MarqueeOptions.Default"/>。</value>
-    /// <remarks>本クラスは対話パラメータのみを使用する（外観は UI 層が描画時に読む）。</remarks>
     internal MarqueeOptions Options { get; private set; } = MarqueeOptions.Default;
 
     /// <summary>現在の選択矩形（対象座標）。</summary>
@@ -128,31 +130,13 @@ internal sealed class MarqueeSession
     /// <returns>ローカル DIP 座標。</returns>
     internal EsPoint ToDip(EsPoint source) => _state.Port.ToDip(source);
 
-    // ====================================================================
-    // 入力の通知（UI 層 → コア）
-    // ====================================================================
-
-    /// <summary>ポインター押下（左ボタン）を通知する。</summary>
-    /// <param name="position">押下位置（対象座標）。</param>
-    /// <param name="clickCount">クリック数（2 以上 = ダブルクリック）。</param>
-    /// <returns>UI 層が適用する効果（フォーカス取得・再描画・カーソル操作）。</returns>
-    /// <remarks>
-    /// 処理フロー:<br/>
-    /// 1. nudge 中なら nudge を終了し、押下位置を nudge 後の始点に置き換える（ずれの防止）。<br/>
-    ///    マーカー位置（ルーペ中心）はここでは通知しない（マウスダウンで更新するとルーペが飛んだように見えるため、次のポインター移動で通知する）。<br/>
-    /// 2. ダブルクリックは選択矩形の内側なら確定要求、外側ならキャンセル要求を通知して終了する。<br/>
-    /// 3. ハンドルにヒットした場合はリサイズ / 移動を開始する（移動以外はポインターをハンドル点へスナップする）。<br/>
-    ///    マーカー位置（ルーペ中心）はここでは通知しない（マウスダウンで更新するとルーペが飛んだように見えるため、次のポインター移動で通知する）。<br/>
-    /// 4. ヒットしない場合は新規選択を開始する。<br/>
-    /// ハンドルが無い場合も <c>ドラッグ開始: ハンドル=None</c> として記録する（新規選択のドラッグ開始も同じ経過として扱う）。
-    /// </remarks>
     internal MarqueeFeedback Press(EsPoint position, int clickCount)
     {
         // 押下位置と同じ座標のポインター移動（押下直後・保持中に届く同じ座標の移動）では追従位置を更新しない
         _state.IgnoreMoveAt(position);
         _state.BeginPress();
-        Logger.LogPositionBeforeDown(position.X, position.Y);
-        Logger.LogMouseDown(position.X, position.Y, clickCount, _state.HasSelection);
+        Logger.LogPositionBeforeDown(position.X, position.Y, prefix: LogPrefix);
+        Logger.LogMouseDown(position.X, position.Y, clickCount, _state.HasSelection, prefix: LogPrefix);
 
         // nudge 中は nudge 位置を押下位置として扱い、ポインターを再表示する（nudge 位置と押下位置のずれを防ぐ）
         // マーカー位置（ルーペ中心）はここでは通知しない（マウスダウンで更新するとルーペが飛んだように見えるため、次のポインター移動で通知する）
@@ -170,7 +154,7 @@ internal sealed class MarqueeSession
         }
 
         var handle = _state.HitTest(position, ToSourceRadius());
-        Logger.LogDragStart(handle.ToString(), position.X, position.Y);
+        Logger.LogDragStart(handle.ToString(), position.X, position.Y, prefix: LogPrefix);
         var feedback = new MarqueeFeedback
         {
             ShouldRedraw = true,
@@ -210,14 +194,6 @@ internal sealed class MarqueeSession
     /// <summary>ポインター移動を通知する。</summary>
     /// <param name="position">マウス位置（対象座標）。</param>
     /// <returns>UI 層が適用する効果（再描画・カーソル形状）。</returns>
-    /// <remarks>
-    /// 処理フロー:<br/>
-    /// 1. nudge 終了直後のエコー移動は、選択矩形を上書きせずカーソル形状のみ更新する（抑制は 1 回で解除する）。<br/>
-    /// 2. マウス位置を通知し、カーソル形状を更新する。<br/>
-    /// 3. nudge 中は選択矩形・マウス位置を更新しない（エコー移動で nudge の結果が戻るのを防ぐ）。<br/>
-    /// 4. ドラッグ中は選択矩形を更新し、変更通知と追従位置（動いている側のハンドル）を通知する。<br/>
-    /// 5. ドラッグ中でなければホバー位置を追従位置として通知する。
-    /// </remarks>
     internal MarqueeFeedback Move(EsPoint position)
     {
         var hitRadius = ToSourceRadius();
@@ -273,13 +249,6 @@ internal sealed class MarqueeSession
     /// <summary>ポインター解放（左ボタン）を通知する。</summary>
     /// <param name="position">解放位置（対象座標）。</param>
     /// <returns>UI 層が適用する効果（再描画・カーソル操作）。</returns>
-    /// <remarks>
-    /// 処理フロー:<br/>
-    /// 1. ドラッグ中だった場合はドラッグを終了し、最小サイズ未満なら選択を破棄してキャンセル、それ以外は確定を通知する。<br/>
-    /// 2. nudge 中だった場合はカーソルを nudge 位置へ戻して再表示し、その位置への直後の移動（エコー）を抑制する。<br/>
-    ///    マーカー位置（ルーペ中心）はここでは通知しない（マウスアップで更新するとルーペが飛んだように見えるため、次のポインター移動で通知する）。<br/>
-    /// nudge 位置はドラッグ終了処理の前に求める（終了処理がドラッグ状態を解除するため、後から求めると固定コーナーを返す）。
-    /// </remarks>
     internal MarqueeFeedback Release(EsPoint position)
     {
         // 解放位置と同じ座標のポインター移動（解放直後に届く同じ座標の移動）では追従位置を更新しない
@@ -289,8 +258,8 @@ internal sealed class MarqueeSession
         // ドラッグ中かどうかと選択矩形は終了処理の前に読む（終了処理がドラッグ状態を解除するため）
         var wasDragging = _state.IsDragging;
         var selection = _state.HasSelection ? _state.SelectionSourceRect : (EsRect?)null;
-        Logger.LogMouseUp(position.X, position.Y, wasDragging, _state.HasSelection, selection);
-        Logger.LogPositionAfterUp(position.X, position.Y);
+        Logger.LogMouseUp(position.X, position.Y, wasDragging, _state.HasSelection, selection, prefix: LogPrefix);
+        Logger.LogPositionAfterUp(position.X, position.Y, prefix: LogPrefix);
 
         var wasNudging = _state.IsNudgeActive;
         var nudgePosition = wasNudging ? _state.GetMarkerPosition() : default;
@@ -349,24 +318,24 @@ internal sealed class MarqueeSession
     /// <b>Enter と Return は同一のキー</b>として扱う（UI フレームワークの <c>Key</c> は両者が同値のエイリアスのため、
     /// 名前ベースの相互変換では <c>Return</c> が得られ、UI ごとに届く値が異なる）。
     /// </remarks>
-    internal MarqueeFeedback HandleKeyDown(EsKey key, EsPoint? cursorPosition)
+    internal MarqueeFeedback TryHandleKeyDown(EsKey key, EsPoint? cursorPosition)
     {
         if (key == EsKey.Escape)
         {
-            Logger.LogKeyDown(key.ToString(), handled: true);
+            Logger.LogKeyDown(key.ToString(), handled: true, prefix: LogPrefix);
             return RequestCancel() with { IsHandled = true };
         }
 
         if (key is EsKey.Enter or EsKey.Return)
         {
-            Logger.LogKeyDown(key.ToString(), handled: true);
+            Logger.LogKeyDown(key.ToString(), handled: true, prefix: LogPrefix);
             return RequestConfirm() with { IsHandled = true };
         }
 
         var feedback = NudgeByKey(key, cursorPosition);
         if (feedback.IsHandled)
         {
-            Logger.LogKeyDown(key.ToString(), handled: true);
+            Logger.LogKeyDown(key.ToString(), handled: true, prefix: LogPrefix);
         }
         return feedback;
     }
@@ -375,16 +344,6 @@ internal sealed class MarqueeSession
     /// <param name="key">押下されたキー。</param>
     /// <param name="cursorPosition">押下時点のカーソル位置（対象座標）。 取得できない場合は null。</param>
     /// <returns>UI 層が適用する効果（処理済み・再描画・カーソル操作）。</returns>
-    /// <remarks>
-    /// 処理フロー:<br/>
-    /// 1. 領域作成後はマウス押下中のみ許可する（ドラッグ完了後の nudge は無効）。<br/>
-    /// 2. 矢印キー以外は処理しない。<br/>
-    /// 3. 押下時点のカーソル位置を記録する（基点の精度向上。 未移動時に基点が原点になり飛ぶのを防ぐ）。<br/>
-    /// 4. 未選択・未ドラッグで nudge セッション開始時のみ基点をカーソル位置へ同期する。<br/>
-    /// 5. nudge セッションを開始する（カーソル非表示・十字マーカー表示）。<br/>
-    /// 6. 1 対象ピクセル単位の整数加算で矩形を更新し、変更通知と追従位置を通知する。<br/>
-    /// nudge 中（2 回目以降）は基点を再同期しない（座標変換の丸め誤差・スクロール追従で移動が相殺されるのを防ぐ）。
-    /// </remarks>
     internal MarqueeFeedback NudgeByKey(EsKey key, EsPoint? cursorPosition)
     {
         if (_state.HasSelection && !_state.IsMouseDown)
@@ -461,10 +420,12 @@ internal sealed class MarqueeSession
 
     /// <summary>選択状態と nudge 状態を初期化する。</summary>
     /// <returns>UI 層が適用する効果（再描画。 nudge 中だった場合はカーソルの再表示）。</returns>
+    /// <remarks>空矩形の SelectionChanged を通知し、ホストが選択解除とルーペの破線の消去を同期できるようにする。</remarks>
     internal MarqueeFeedback Reset()
     {
         var feedback = WithNudgeEnded(new MarqueeFeedback { ShouldRedraw = true });
         _state.Reset();
+        NotifyState(MarqueeNoticeKind.SelectionChanged);
         return feedback;
     }
 
@@ -481,7 +442,7 @@ internal sealed class MarqueeSession
             return default;
         }
 
-        Logger.LogConfirmRequested(_state.SelectionSourceRect);
+        Logger.LogConfirmRequested(_state.SelectionSourceRect, prefix: LogPrefix);
         NotifyState(MarqueeNoticeKind.ConfirmRequested);
         var feedback = WithNudgeEnded(new MarqueeFeedback { ShouldRedraw = true });
         _state.Reset();
@@ -508,7 +469,7 @@ internal sealed class MarqueeSession
     /// <summary>キャンセル要求の操作内容（ドラッグ中か・選択の有無・選択範囲）を記録する。</summary>
     private void LogCancelRequest()
         => Logger.LogCancelRequested(
-            _state.IsDragging, _state.HasSelection, _state.HasSelection ? _state.SelectionSourceRect : null);
+            _state.IsDragging, _state.HasSelection, _state.HasSelection ? _state.SelectionSourceRect : null, prefix: LogPrefix);
 
     /// <summary>対象の境界外の選択の禁止設定の変更を現在の選択矩形へ適用する。</summary>
     /// <returns>UI 層が適用する効果（再描画）。</returns>
@@ -545,7 +506,7 @@ internal sealed class MarqueeSession
             return default;
         }
 
-        Logger.LogOptionsChanged(previous, options);
+        Logger.LogOptionsChanged(previous, options, prefix: LogPrefix);
 
         // 即時クリップは「境界外選択の禁止」が実際に変化した場合のみ行う
         return previous.ClampToSourceBounds != options.ClampToSourceBounds ? ApplyClampToBounds() : default;
@@ -579,11 +540,11 @@ internal sealed class MarqueeSession
     private MarqueeFeedback DoubleClick(EsPoint position, MarqueeCursorActions cursor)
     {
         var inside = _state.HasSelection && _state.SelectionSourceRect.Contains(position);
-        Logger.LogDoubleClick(position.X, position.Y, inside);
+        Logger.LogDoubleClick(position.X, position.Y, inside, prefix: LogPrefix);
 
         if (inside)
         {
-            Logger.LogConfirmRequested(_state.SelectionSourceRect);
+            Logger.LogConfirmRequested(_state.SelectionSourceRect, prefix: LogPrefix);
             NotifyAt(MarqueeNoticeKind.ConfirmRequested, position);
             _state.Reset();
             return new MarqueeFeedback { ShouldRedraw = true, Cursor = cursor };

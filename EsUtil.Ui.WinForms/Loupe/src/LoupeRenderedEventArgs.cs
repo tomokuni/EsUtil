@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.WinForms.Interop.Imaging;
 
 namespace EsUtil.Ui.WinForms.Loupe;
@@ -51,6 +52,6 @@ public sealed class LoupeRenderedEventArgs(Graphics graphics, LoupeDrawPlan cont
             return;
         }
 
-        GdiFill.FillRect(Context, new EsRect(x, y, width, height), Color.FromArgb((int)argb));
+        GdiFill.FillRect(Context, new EsRect(x, y, width, height), DrawingColorExtensions.FromPackedArgb(argb));
     }
 }

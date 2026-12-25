@@ -1,5 +1,5 @@
 using Xunit;
-using EsUtil.Feature.ColorSelector.Core.Picker;
+using EsUtil.Feature.ColorSelector.Core.Internal;
 
 namespace EsUtil.Feature.ColorSelector.Tests;
 

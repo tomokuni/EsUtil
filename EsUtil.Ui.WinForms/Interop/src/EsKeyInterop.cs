@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using WinFormsKeys = System.Windows.Forms.Keys;
 using EsUtil.Platform.Core.Common;
 using EsUtil.Platform.Core.Input;
@@ -28,7 +29,7 @@ public static class EsKeyInterop
     /// <b>大文字小文字</b>: WinForms 側は <c>Oemtilde</c> / <c>Oemplus</c> / <c>Oemcomma</c> と <c>IMEConvert</c> 系・<c>Crsel</c> / <c>Exsel</c> に<br/>
     /// 慣習的な綴りを持つため、名前解決（大文字小文字を区別する）では一致しない。 ここで吸収する。
     /// </remarks>
-    private static readonly Dictionary<EsKey, WinFormsKeys> s_esToKeys = new()
+    private static readonly FrozenDictionary<EsKey, WinFormsKeys> s_esToKeys = new Dictionary<EsKey, WinFormsKeys>
     {
         [EsKey.LeftShift] = WinFormsKeys.LShiftKey,
         [EsKey.RightShift] = WinFormsKeys.RShiftKey,
@@ -45,12 +46,12 @@ public static class EsKeyInterop
         [EsKey.OemTilde] = WinFormsKeys.Oemtilde,
         [EsKey.CrSel] = WinFormsKeys.Crsel,
         [EsKey.ExSel] = WinFormsKeys.Exsel,
-    };
+    }.ToFrozenDictionary();
 
     /// <summary>名前が異なるが同じキーを表す組（<see cref="WinFormsKeys"/> → <see cref="EsKey"/>）。</summary>
     /// <remarks><see cref="s_esToKeys"/> の逆引き（対称性を保つ）。</remarks>
-    private static readonly Dictionary<WinFormsKeys, EsKey> s_keysToEs =
-        s_esToKeys.ToDictionary(static pair => pair.Value, static pair => pair.Key);
+    private static readonly FrozenDictionary<WinFormsKeys, EsKey> s_keysToEs =
+        s_esToKeys.ToFrozenDictionary(static pair => pair.Value, static pair => pair.Key);
 
     /// <summary><see cref="EsKey"/> を WinForms の <see cref="WinFormsKeys"/> へ変換する。</summary>
     /// <param name="key">変換対象のキー。</param>

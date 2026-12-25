@@ -6,7 +6,7 @@ namespace EsUtil.Platform.Core.Tests.Native;
 /// <summary><see cref="WinElementFinder.IsExcludedClassName"/>（タスクバー / デスクトップウィンドウの除外判定）のテスト。</summary>
 /// <remarks>
 /// クラス名の文字列判定のみを検証する純粋関数のため、Avalonia ヘッドレス（<c>[AvaloniaFact]</c>）に依存せず<br/>
-/// <c>[Fact]</c> で並列実行する（テスト全体の高速化）。<br/>
+/// <c>[Fact]</c> で並列実行する。<br/>
 /// デスクトップにカーソルを合わせたとき WorkerW（デスクトップ壁紙）が選択されないことを保証する回帰テスト。
 /// </remarks>
 public class WinElementFinderClassNameTests

@@ -21,6 +21,11 @@ public static class GdiFill
     [ThreadStatic]
     private static SolidBrush? s_fill;
 
+    /// <summary>指定した色のブラシを取得する。</summary>
+    /// <param name="color">ブラシの色。</param>
+    /// <returns>スレッドごとに共有するブラシ。</returns>
+    public static SolidBrush GetBrush(Color color) => ResolveFill(color);
+
     /// <summary>矩形を塗る。</summary>
     /// <param name="graphics">描画先。 null 不可。</param>
     /// <param name="rect">塗る矩形（コア座標）。 幅・高さが 0 以下の場合は塗らない。</param>

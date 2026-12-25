@@ -24,7 +24,7 @@ namespace EsUtil.Ui.WinUI3.TextRecognition;
 /// ホストが渡す）、前処理・行の組み立ては <see cref="TextRecognitionCore"/>、選択の範囲と描画計画は
 /// <see cref="TextRecognitionPresenter"/>（`EsUtil.Feature.TextRecognition.Core`）が単一所有する。 本クラスは
 /// XAML の要素への写像と、入力の転送だけを行う。<br/>
-/// <b>並べる順序は <see cref="TextRecognitionShapePlan"/> が単一所有する</b>（4 つの UI 版で重なり方を揃える）。
+/// <b>並べる順序は <see cref="TextRecognitionDrawPlan.DrawItems"/> が単一所有する</b>（4 つの UI 版で重なり方を揃える）。
 /// </remarks>
 public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTextMeasurer
 {
@@ -39,6 +39,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     private readonly SolidColorBrush _textBrush = new(Colors.Transparent);
     private readonly SolidColorBrush _borderBrush = new(Colors.Transparent);
     private bool _isSelectingText;
+    private int _refreshQueued;
     private ILogger _log = NullLogger.Instance;
     private string? _logPrefix;
     private readonly MenuFlyout _selectionContextMenu;
@@ -68,7 +69,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         DoubleTapped += OnDoubleTapped;
         KeyDown += OnKeyDown;
         _copyMenuItem = new MenuFlyoutItem { Text = "コピー" };
-        _copyMenuItem.Click += (_, _) => _ = TryCopySelectedTextAsync();
+        _copyMenuItem.Click += (_, _) => _ = TryCopyAsync();
         _selectionContextMenu = new MenuFlyout();
         _selectionContextMenu.Items.Add(_copyMenuItem);
     }
@@ -124,18 +125,12 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         set
         {
             _logPrefix = value;
-            TextRecognitionLogMessage.Prefix = string.IsNullOrWhiteSpace(value)
-                ? TextRecognitionLogMessage.DefaultPrefix
-                : value;
             if (_core is not null)
             {
                 _core.LogPrefix = value;
             }
         }
     }
-
-    /// <summary>表示の状態（結果・選択・表示矩形・実測・描画計画）を取得する。</summary>
-    public TextRecognitionPresenter Presentation => _presentation;
 
     /// <summary>認識する画像を取得または設定する。</summary>
     /// <value>null の場合は認識しない。 破棄は設定した側が行う。</value>
@@ -188,7 +183,11 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     public bool IsAvailable => _core?.Availability.IsAvailable ?? false;
 
     /// <summary>認識した結果を取得する。</summary>
-    public TextRecognitionDocument? Document => _presentation.Document;
+    public TextRecognitionDocument? Document
+    {
+        get => _presentation.Document;
+        set => _presentation.SetDocument(value);
+    }
 
     /// <summary>認識した結果を持っているかどうかを取得する。</summary>
     public bool HasDocument => _presentation.HasDocument;
@@ -200,8 +199,24 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         set => _presentation.Selection = value;
     }
 
+    /// <summary>矩形選択方式の選択の範囲（元画像ピクセル）を取得または設定する。</summary>
+    /// <value>選択が無い場合は null。</value>
+    public EsRectInt? RectangleSelection
+    {
+        get => _presentation.RectangleSelection;
+        set => _presentation.RectangleSelection = value;
+    }
+
+    /// <summary>ドラッグで選択する方式を取得または設定する。</summary>
+    /// <value>既定は行選択方式（<see cref="TextRecognitionSelectionMode.Line"/>）。</value>
+    public TextRecognitionSelectionMode SelectionMode
+    {
+        get => _presentation.SelectionMode;
+        set => _presentation.SelectionMode = value;
+    }
+
     /// <summary>選択した文字があるかどうかを取得する。</summary>
-    public bool HasSelection => Selection is { IsEmpty: false };
+    public bool HasSelection => _presentation.HasSelection;
 
     /// <summary>重ね表示の外観を取得または設定する。</summary>
     public TextRecognitionAppearance Appearance
@@ -293,10 +308,10 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     public string GetText(TextRecognitionMode mode, EsPointInt? clickPoint = null)
         => _presentation.GetText(mode, clickPoint);
 
-    /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
+    /// <summary>選択した文字だけをクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
     /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
-    public Task<bool> TryCopySelectedTextAsync()
+    public Task<bool> TryCopyAsync()
     {
         if (!HasSelection)
         {
@@ -311,7 +326,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
 
         if (!_clipboard.TryWriteText(text))
         {
-            _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason);
+            _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason, prefix: _logPrefix);
             return Task.FromResult(false);
         }
 
@@ -341,7 +356,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     /// <summary>可用性を測り直す。</summary>
     /// <returns>測り直した可用性。</returns>
     public TextRecognitionAvailability RefreshAvailability()
-        => _core?.RefreshAvailability() ?? TextRecognitionAvailability.Unavailable();
+        => _core?.RefreshAvailability() ?? TextRecognitionAvailability.CreateUnavailable();
 
     /// <inheritdoc />
     public TextRecognitionTextMetrics Measure(string text, double fontSize)
@@ -350,9 +365,26 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     /// <summary>状態の変化を計画へ反映する（UI スレッドへ移す）。</summary>
     /// <remarks>
     /// <b>認識は背景で終わる</b>: 結果の通知は認識したスレッドから来るため、UI の要素へ触る前に
-    /// UI スレッドへ移す（移さないと「別のスレッドが所有している」例外になる）。
+    /// UI スレッドへ移す（移さないと「別のスレッドが所有している」例外になる）。<br/>
+    /// <b>連続する変更は 1 回の再計画へまとめる</b>: ドラッグ中の選択の更新はマウスの移動のたびに届くため、
+    /// 変更ごとに積むと再計画の実行が遅れて操作が遅れる（積んでいる間に次の変更が来たら、その 1 回で最新の状態を反映する）。
     /// </remarks>
-    private void OnPresentationChanged(object? sender, EventArgs e) => _ = DispatcherQueue.TryEnqueue(RefreshPlan);
+    private void OnPresentationChanged(object? sender, EventArgs e)
+    {
+        if (Interlocked.Exchange(ref _refreshQueued, 1) != 0)
+        {
+            return;
+        }
+
+        if (!DispatcherQueue.TryEnqueue(() =>
+        {
+            Volatile.Write(ref _refreshQueued, 0);
+            RefreshPlan();
+        }))
+        {
+            Volatile.Write(ref _refreshQueued, 0);
+        }
+    }
 
     /// <summary>計画を作り直す。</summary>
     private void RefreshPlan()
@@ -378,48 +410,49 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     {
         Children.Clear();
 
-        foreach (var shape in TextRecognitionShapePlan.Resolve(_plan))
+        foreach (var item in _plan.ResolveDrawItems())
         {
-            Children.Add(shape.Kind switch
+            Children.Add(item.Kind switch
             {
-                TextRecognitionShapeKind.LineBackground => CreateRoundedRect(
-                    shape.Bounds,
+                TextRecognitionDrawItemKind.LineBackground => CreateRoundedRect(
+                    item.Bounds,
                     _lineBrush,
                     stroke: null,
                     0,
                     _presentation.Appearance.HighlightCornerRadius),
-                TextRecognitionShapeKind.Selection => CreateRect(shape.Bounds, _selectionBrush, stroke: null, 0),
-                TextRecognitionShapeKind.Border => CreateRoundedRect(
-                    shape.Bounds,
+                TextRecognitionDrawItemKind.Selection => CreateRect(item.Bounds, _selectionBrush, stroke: null, 0),
+                TextRecognitionDrawItemKind.Border => CreateRoundedRect(
+                    item.Bounds,
                     fill: null,
                     _borderBrush,
                     _plan.BorderThickness,
                     _presentation.Appearance.HighlightCornerRadius),
-                _ => CreateText(shape, _textBrush),
+                TextRecognitionDrawItemKind.Text => CreateText(item, _textBrush),
+                _ => throw new InvalidOperationException($"未対応の描画項目です: {item.Kind}"),
             });
         }
     }
 
     /// <summary>文字の要素を作る（コアが決めた位置から描く）。</summary>
-    /// <param name="shape">文字の要素。</param>
+    /// <param name="item">文字の要素。</param>
     /// <param name="foreground">文字の色。</param>
     /// <returns>配置済みの文字。</returns>
-    private static TextBlock CreateText(TextRecognitionShape shape, Brush foreground)
+    private static TextBlock CreateText(TextRecognitionDrawItem item, Brush foreground)
     {
         var text = new TextBlock
         {
-            Text = shape.Text,
-            FontSize = shape.FontSize,
+            Text = item.Text,
+            FontSize = item.FontSize,
             Foreground = foreground,
             TextWrapping = TextWrapping.NoWrap,
             TextTrimming = TextTrimming.None,
-            Width = Math.Max(0, shape.Bounds.Width),
-            Height = Math.Max(0, shape.Bounds.Height),
+            Width = Math.Max(0, item.Bounds.Width),
+            Height = Math.Max(0, item.Bounds.Height),
             TextAlignment = Microsoft.UI.Xaml.TextAlignment.Left,
         };
 
-        SetLeft(text, shape.TextX);
-        SetTop(text, shape.TextY);
+        SetLeft(text, item.TextX);
+        SetTop(text, item.TextY);
         return text;
     }
 
@@ -482,7 +515,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         if (point.Properties.IsRightButtonPressed)
         {
             var rightPosition = point.Position;
-            if (_presentation.ContainsSelectionPoint(new EsPoint(rightPosition.X, rightPosition.Y)))
+            if (_presentation.ContainsSelectionPoint(rightPosition.ToEsPoint()))
             {
                 _copyMenuItem.IsEnabled = HasSelection;
                 _selectionContextMenu.ShowAt(this, rightPosition);
@@ -498,7 +531,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         }
 
         var position = point.Position;
-        var displayPoint = new EsPoint(position.X, position.Y);
+        var displayPoint = position.ToEsPoint();
         if (!_presentation.TryBeginSelection(displayPoint))
         {
             return;
@@ -522,7 +555,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         }
 
         var position = e.GetCurrentPoint(this).Position;
-        _presentation.ExtendSelection(new EsPoint(position.X, position.Y));
+        _presentation.ExtendSelection(position.ToEsPoint());
         e.Handled = true;
     }
 
@@ -549,7 +582,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
     {
         _ = sender;
         var position = e.GetPosition(this);
-        if (_presentation.TrySelectWordAt(new EsPoint(position.X, position.Y)))
+        if (_presentation.TrySelectWordAt(position.ToEsPoint()))
         {
             Focus(FocusState.Programmatic);
             e.Handled = true;
@@ -567,7 +600,7 @@ public sealed partial class TextRecognitionControl : Canvas, ITextRecognitionTex
         if (e.Key == VirtualKey.C
             && (control & Windows.UI.Core.CoreVirtualKeyStates.Down) != 0)
         {
-            _ = TryCopySelectedTextAsync();
+            _ = TryCopyAsync();
             e.Handled = HasSelection;
         }
     }

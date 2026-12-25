@@ -1,8 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Feature.Annotation.Core.Defaults;
-using EsUtil.Feature.Annotation.Core.Geometry;
 using EsUtil.Feature.StyledText;
 
 namespace EsUtil.Feature.Annotation;
@@ -89,7 +87,23 @@ public sealed record AnnotationDocument
     /// <param name="id">注釈の識別子。</param>
     /// <returns>見つかった注釈。 無い場合は <see langword="null"/>。</returns>
     public AnnotationItem? Find(string? id)
-        => string.IsNullOrEmpty(id) ? null : Items.FirstOrDefault(item => string.Equals(item.Id, id, StringComparison.Ordinal));
+    {
+        if (string.IsNullOrEmpty(id))
+        {
+            return null;
+        }
+
+        for (var i = 0; i < Items.Length; i++)
+        {
+            var item = Items[i];
+            if (string.Equals(item.Id, id, StringComparison.Ordinal))
+            {
+                return item;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>指定された識別子の注釈の矩形を、画像の内側へ収めたうえで差し替えた文書を返す。</summary>
     /// <param name="id">注釈の識別子。</param>

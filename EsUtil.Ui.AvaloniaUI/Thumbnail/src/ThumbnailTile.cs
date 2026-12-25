@@ -52,7 +52,7 @@ internal sealed class ThumbnailTile : Panel
     private const double ToolTipMaxWidth = 280;
 
     /// <summary>利用者が渡したツールヒントの本文（null または空は名前だけを出す）。</summary>
-    private readonly string? _toolTip;
+    private string? _toolTip;
 
     /// <summary>ツールヒントの内容を作る（長い名前は折り返す）。</summary>
     /// <param name="text">表示する文言。</param>
@@ -63,7 +63,7 @@ internal sealed class ThumbnailTile : Panel
     /// <summary>表示する画像（真実。 高さの計算と差し替えの判定に使う）。</summary>
     private EsReadOnlyBitmap? _source;
 
-    /// <summary>表示用のアダプタ（表示境界の <see cref="IImage"/>。 差し替えのたびに作り直す）。</summary>
+    /// <summary>表示用のアダプタ（表示境界の <see cref="IImage"/>。 画像または表示幅が変わったときに作り直す）。</summary>
     private EsBitmapAdapter? _adapter;
 
     /// <summary>画像の幅（DIP）。</summary>
@@ -120,7 +120,7 @@ internal sealed class ThumbnailTile : Panel
             }
 
             _imageWidth = value;
-            RecomputeHeight();
+            ReplaceAdapter(_source);
         }
     }
 
@@ -136,9 +136,24 @@ internal sealed class ThumbnailTile : Panel
     /// <param name="image">画像。 null の場合は画像を描かない。</param>
     public void SetImage(EsReadOnlyBitmap? image)
     {
+        if (ReferenceEquals(_source, image))
+        {
+            return;
+        }
+
         _source = image;
+        ReplaceAdapter(image);
+    }
+
+    /// <summary>表示用のアダプタを現在の画像幅へ置き換える。</summary>
+    /// <param name="image">表示する画像。 null の場合はアダプタを解放する。</param>
+    private void ReplaceAdapter(EsReadOnlyBitmap? image)
+    {
         var previous = _adapter;
-        _adapter = image is null ? null : new EsBitmapAdapter(image);
+        var displayMaxSize = (int)Math.Ceiling(_imageWidth);
+        _adapter = image is null
+            ? null
+            : new EsBitmapAdapter(image, displayMaxSize: displayMaxSize > 0 ? displayMaxSize : 0);
         _image.Source = _adapter;
 
         // 旧アダプタは新しい表示へ差し替えた後に破棄する（表示が射影を参照している間は破棄しない）
@@ -164,10 +179,19 @@ internal sealed class ThumbnailTile : Panel
         UpdateToolTip();
     }
 
+    /// <summary>プールされた要素へ項目の内容を差し替える。</summary>
+    public void SetContent(EsReadOnlyBitmap? image, string caption, string? toolTip, object? tag)
+    {
+        Tag = tag;
+        _toolTip = toolTip;
+        SetImage(image);
+        SetCaption(caption);
+    }
+
     /// <summary>ツールヒントの内容を名前と本文から組み立て直す。</summary>
     /// <remarks>名前を差し替えたときに古い名前が残らないよう、名前を書き換える経路から呼ぶ。</remarks>
     private void UpdateToolTip()
-        => ToolTip.SetTip(this, CreateToolTip(ThumbnailToolTipText.Resolve(Caption, _toolTip)));
+        => ToolTip.SetTip(this, CreateToolTip(ThumbnailPresenter.ResolveToolTipText(Caption, _toolTip)));
 
     /// <summary>描画計画を適用する。</summary>
     /// <param name="plan">1 件分の描画計画。</param>

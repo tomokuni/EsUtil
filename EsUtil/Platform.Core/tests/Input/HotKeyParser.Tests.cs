@@ -6,7 +6,7 @@ namespace EsUtil.Platform.Core.Tests.Input;
 /// <summary><see cref="HotKeyParser"/> の単体テスト（ホットキー文字列の解析・UI 非依存・並列実行）。</summary>
 /// <remarks>
 /// 文字列解析のみを検証するため、Avalonia ヘッドレス（<c>[AvaloniaFact]</c>）に依存せず
-/// <c>[Fact]</c> で並列実行する（テスト全体の高速化）。
+/// <c>[Fact]</c> で並列実行する。
 /// </remarks>
 public class HotKeyParserTests
 {

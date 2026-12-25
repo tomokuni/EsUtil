@@ -1,6 +1,4 @@
 using System.Collections.Immutable;
-using EsUtil.Feature.StyledText.Core.Defaults;
-using EsUtil.Feature.StyledText.Core.Text;
 
 namespace EsUtil.Feature.StyledText;
 
@@ -12,6 +10,9 @@ namespace EsUtil.Feature.StyledText;
 /// </remarks>
 public sealed class RichText
 {
+    /// <summary>書式を除いた本文の文字列（実体は初回だけ生成する）。</summary>
+    private string? _plainText;
+
     /// <summary>文字を持たない <see cref="RichText"/> を取得する。</summary>
     public static RichText Empty { get; } = new([]);
 
@@ -51,7 +52,38 @@ public sealed class RichText
 
     /// <summary>書式を除いた文字列を取得する。</summary>
     /// <value>run を連結した文字列。</value>
-    public string PlainText => string.Concat(Runs.Select(run => run.Text));
+    public string PlainText
+    {
+        get
+        {
+            if (_plainText is not null)
+            {
+                return _plainText;
+            }
+
+            if (Runs.Length == 0)
+            {
+                return _plainText = string.Empty;
+            }
+
+            var length = 0;
+            foreach (var run in Runs)
+            {
+                length += run.Text.Length;
+            }
+
+            _plainText = string.Create(length, Runs, static (span, runs) =>
+            {
+                var offset = 0;
+                foreach (var run in runs)
+                {
+                    run.Text.AsSpan().CopyTo(span[offset..]);
+                    offset += run.Text.Length;
+                }
+            });
+            return _plainText;
+        }
+    }
 
     /// <summary>単一の書式の文字列から生成する。</summary>
     /// <param name="text">文字列。</param>
@@ -223,7 +255,7 @@ public sealed class RichText
             }
         }
 
-        return Runs.LastOrDefault()?.Style ?? TextStyle.Default;
+        return Runs.Length == 0 ? TextStyle.Default : Runs[^1].Style;
     }
 
     /// <summary>指定された範囲の文字がすべて条件を満たすかどうかを返す。</summary>
@@ -235,7 +267,7 @@ public sealed class RichText
     /// <b>「範囲のすべて」で判定する</b>: 書式ツールバーの押下状態は、範囲の先頭の文字ではなく
     /// <b>範囲のすべてが同じ属性か</b>で決める（一部だけ太字の範囲でボタンが押されて見えるのを防ぐ）。
     /// </remarks>
-    public bool AllMatch(int start, int length, Func<TextStyle, bool> match)
+    public bool MatchesAll(int start, int length, Func<TextStyle, bool> match)
     {
         ArgumentNullException.ThrowIfNull(match);
 
@@ -292,6 +324,29 @@ public sealed class RichText
         // 挿入する文字は「直前の文字」の書式を引き継ぐ（文末で入力しても直前の書式が続く）
         var style = StyleAt(at > 0 ? TextCursor.Previous(plain, at) : 0);
 
+        var runs = ImmutableArray.CreateBuilder<TextRun>();
+        AddRange(runs, plain, 0, at);
+        AddMerged(runs, new TextRun(text, style));
+        AddRange(runs, plain, at, plain.Length);
+        return new RichText(runs.ToImmutable());
+    }
+
+    /// <summary>指定位置へ文字列を挿入し、挿入した文字列へ指定した書式を適用する。</summary>
+    /// <param name="index">挿入位置（0 起点。文字数で数える）。</param>
+    /// <param name="text">挿入する文字列。</param>
+    /// <param name="style">挿入した文字列へ適用する書式。</param>
+    /// <returns>挿入後の新しい値。</returns>
+    internal RichText Insert(int index, string text, TextStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(style);
+        if (text.Length == 0)
+        {
+            return this;
+        }
+
+        var plain = PlainText;
+        var at = TextCursor.SnapBackward(plain, Math.Clamp(index, 0, plain.Length));
         var runs = ImmutableArray.CreateBuilder<TextRun>();
         AddRange(runs, plain, 0, at);
         AddMerged(runs, new TextRun(text, style));

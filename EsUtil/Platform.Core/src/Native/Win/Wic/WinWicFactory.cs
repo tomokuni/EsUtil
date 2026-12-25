@@ -19,7 +19,7 @@ namespace EsUtil.Platform.Core.Native.Win.Wic;
 /// <b>解放は明示する</b>: <c>Release()</c> を呼ぶ（Native AOT では <c>Marshal.ReleaseComObject</c> が使えず、
 /// GC 任せにすると COM にファイル ハンドルを持たせたときに解放の時期を読めない）。<br/>
 /// <b>COM にファイル ハンドルを持たせない</b>: <c>IWICStream::InitializeFromFilename</c> でファイルを開くと
-/// <b>解放までファイルが開いたまま</b>になる（実測: 保存直後の削除が <c>IOException</c> になった）。
+/// <b>解放までファイルが開いたまま</b>になる。
 /// 読み書きは<b>メモリ ストリーム</b>（<c>CreateStreamOnHGlobal</c>）で行い、ファイルは <see cref="File"/> が開いて閉じる。<br/>
 /// <b>COM の初期化はプロセスで 1 回だけ</b>行う（<c>RPC_E_CHANGED_MODE</c> は「初期化済み」として成功に扱う）。
 /// </remarks>

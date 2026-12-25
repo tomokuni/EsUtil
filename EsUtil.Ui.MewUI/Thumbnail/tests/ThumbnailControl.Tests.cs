@@ -1,6 +1,6 @@
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Ui.MewUI.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
+using Aprillz.MewUI;
 using Xunit;
 
 namespace EsUtil.Ui.MewUI.Thumbnail.Tests;
@@ -10,7 +10,7 @@ namespace EsUtil.Ui.MewUI.Thumbnail.Tests;
 /// コントロールの生成とプロパティ設定・公開メソッドのみを検証するため、ウィンドウ表示を必要としない。<br/>
 /// 入力（マウス）はウィンドウを必要とするため、公開 API 経由で検証できる範囲に限定する。
 /// </remarks>
-[Collection(ThumbnailLogPrefix.Name)]
+[Collection("MewUiControl")]
 public class ThumbnailControlTests
 {
     /// <summary>指定サイズの画像を生成する。</summary>
@@ -90,11 +90,9 @@ public class ThumbnailControlTests
     internal void Add_と_ClearItems_は項目数を記録する()
     {
         var logger = new RecordingLogger();
-        var original = ThumbnailLogMessage.Prefix;
-
         try
         {
-            var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Test]" };
+            var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Thumbnail]" };
             logger.Messages.Clear();
             logger.Levels.Clear();
             control.Add(null, "a");
@@ -103,14 +101,13 @@ public class ThumbnailControlTests
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = original;
         }
 
         Assert.Equal(
             [
-                "[Test] 設定: ItemCount 0 → 1",
-                "[Test] 設定: ItemCount 1 → 2",
-                "[Test] 設定: ItemCount 2 → 0",
+                "[Thumbnail] 設定: ItemCount 0 → 1",
+                "[Thumbnail] 設定: ItemCount 1 → 2",
+                "[Thumbnail] 設定: ItemCount 2 → 0",
             ],
             logger.Messages);
         // 一件ずつの追加は高頻度（読み込みで件数分）のため Trace、一括のクリアは低頻度のため Information
@@ -122,11 +119,9 @@ public class ThumbnailControlTests
     internal void SetImage_画像の差し替えを記録する()
     {
         var logger = new RecordingLogger();
-        var original = ThumbnailLogMessage.Prefix;
-
         try
         {
-            var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Test]" };
+            var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Thumbnail]" };
             control.Add(null, "a");
             logger.Messages.Clear();
 
@@ -135,12 +130,38 @@ public class ThumbnailControlTests
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = original;
         }
 
         Assert.Equal(
-            ["[Test] 設定: Image[0] null → 8x6", "[Test] 設定: Image[0] 8x6 → null"],
+            ["[Thumbnail] 設定: Image[0] null → 8x6", "[Thumbnail] 設定: Image[0] 8x6 → null"],
             logger.Messages);
+    }
+
+    /// <summary>レイアウト後は全項目の要素ではなく可視範囲近傍だけ保持することを検証する。</summary>
+    [Fact]
+    internal void Add_大量項目は可視要素だけ保持する()
+    {
+        GdiBackend.Register();
+        var control = new ThumbnailControl();
+        for (var i = 0; i < 100; i++)
+        {
+            control.Add(null, $"item-{i}");
+        }
+
+        control.Measure(new Size(300, 200));
+        control.Arrange(new Rect(0, 0, 300, 200));
+
+        Assert.True(control.VirtualItemCount > 0);
+        Assert.True(control.VirtualItemCount < control.ItemCount);
+
+        control.ScrollToIndex(90);
+        control.Measure(new Size(300, 200));
+        control.Arrange(new Rect(0, 0, 300, 200));
+
+        Assert.True(control.VirtualItemCount > 0);
+        Assert.True(control.VirtualItemCount < control.ItemCount);
+        Assert.True(control.VirtualTileReuseCount > 0,
+            $"スクロール後のVirtualTileReuseCount={control.VirtualTileReuseCount}, VisibleRange={control.VisibleRange.First}-{control.VisibleRange.Last}");
     }
 
     /// <summary>null のロガーを設定しても例外にしないことを検証する。</summary>

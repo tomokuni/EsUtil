@@ -29,7 +29,7 @@
 | 言語 | C# 14（拡張メンバー `extension` ブロック、`field` キーワード、コレクション式） |
 | テスト | xUnit v3 + MTP（`tests/`） |
 | ログ | なし（計算層のため。 呼び出し側が結果を記録する） |
-| Native AOT | `IsAotCompatible=true`（解析警告 0 件をビルドで検査） |
+| Native AOT | `IsAotCompatible=true`（解析警告がないことをビルドで検査） |
 
 ## 3. アーキテクチャ
 
@@ -37,8 +37,8 @@
 
 ```mermaid
 flowchart TB
-    API["公開面<br/>ColumnPacker（入れ子の型を含む）"]
-    EXT["拡張メンバー<br/>ColumnPackerExtensions"]
+    API["公開面<br/>ColumnPackingCore / ColumnPackingAlgorithm / ColumnPackingLayoutResult"]
+    EXT["内部実装<br/>ColumnPacker / Strategy / Cache"]
     FACT["戦略の生成<br/>LayoutStrategyFactory"]
     STRAT["戦略<br/>DP / Greedy / BinarySearch"]
     CACHE["計測のキャッシュ<br/>ColumnMetricsCache"]
@@ -51,19 +51,19 @@ flowchart TB
     API --> CACHE
 ```
 
-依存は上から下への一方向です。 公開面（`ColumnPacker` と拡張メンバー）だけが `public` で、戦略・キャッシュ・補助は `internal` です。
+依存は上から下への一方向です。 公開面は `ColumnPackingCore` と契約型だけが `public` で、`ColumnPacker`・戦略・キャッシュ・調整値は `internal` です。
 
 ### 3.2 データフロー
 
 ```mermaid
 sequenceDiagram
     participant H as 利用者
-    participant E as ColumnPacker
+    participant E as ColumnPackingCore
     participant F as LayoutStrategyFactory
     participant S as 戦略（DP / Greedy / BinarySearch）
     participant C as ColumnMetricsCache
-    H->>E: Solve(widthLimit)
-    E->>E: 引数の検証（正の値）
+    H->>E: Solve(items, availableWidth, rowSpace, columnSpace, columnLimit, method)
+    E->>E: 引数の検証（項目・寸法・余白・列数の上限）
     alt 幅の上限が最も広いアイテム + 余白より小さい
         E->>E: 単列配置で解く
     else それ以外
@@ -83,23 +83,20 @@ sequenceDiagram
 EsUtil/Feature.ColumnPacking.Core/
 ├── docs/
 ├── src/
-│   ├── ColumnPacker.cs
-│   ├── ColumnPacker.Base.cs
-│   ├── ColumnPacker.BinarySearchOptions.cs
-│   ├── ColumnPacker.Method.cs
-│   ├── ColumnPacker.MetadataKey.cs
-│   ├── ColumnPackerExtensions.cs
-│   └── Core/
+│   ├── ColumnPackingCore.cs
+│   ├── ColumnPackingAlgorithm.cs
+│   ├── ColumnPackingLayoutResult.cs
+│   └── Core/Internal/
 └── tests/
 ```
 
 | コンポーネント | 所在 | 内容 |
 | --- | --- | --- |
-| 公開面（本体） | `EsUtil/Feature.ColumnPacking.Core/src/ColumnPacker.Base.cs` | アイテムと余白の保持・`Solve`・結果の取得（`partial`） |
-| 公開面（算法の切り替え） | `EsUtil/Feature.ColumnPacking.Core/src/ColumnPacker.cs` | `CurrentMethod` と補足情報の取得 |
-| 公開面（入れ子の型） | `EsUtil/Feature.ColumnPacking.Core/src/ColumnPacker.*.cs` | `Method` / `BinarySearchOptions` / `MetadataKey` |
-| 拡張メンバー | `EsUtil/Feature.ColumnPacking.Core/src/ColumnPackerExtensions.cs` | 算法を引数で指定する `Solve` と状態参照のプロパティ |
-| 戦略の生成 | `EsUtil/Feature.ColumnPacking.Core/src/Core/Internal/LayoutStrategyFactory.cs` | 算法ごとの戦略を生成し、キャッシュする |
+| 公開面 | `EsUtil/Feature.ColumnPacking.Core/src/ColumnPackingCore.cs` | 計算の実体と直近の結果を保持し、幅とレイアウトを解決する |
+| 公開契約 | `EsUtil/Feature.ColumnPacking.Core/src/ColumnPackingAlgorithm.cs` / `EsUtil/Feature.ColumnPacking.Core/src/ColumnPackingLayoutResult.cs` | 算法と計算結果の値 |
+| 内部実装 | `EsUtil/Feature.ColumnPacking.Core/src/Core/Internal/ColumnPacker.cs` | アイテム・余白・戦略・調整値と補足情報 |
+| 内部拡張 | `EsUtil/Feature.ColumnPacking.Core/src/Core/Internal/ColumnPackerExtensions.cs` | 内部から使う状態参照と一回限りの算法切り替え |
+| 戦略の生成 | `EsUtil/Feature.ColumnPacking.Core/src/Core/Internal/LayoutStrategyFactory.cs` | 算法ごとの戦略を生成する |
 | 戦略 | `EsUtil/Feature.ColumnPacking.Core/src/Core/Internal/*LayoutStrategy.cs` | 動的計画法・貪欲法・二分探索 |
 | 計測のキャッシュ | `EsUtil/Feature.ColumnPacking.Core/src/Core/Internal/ColumnMetricsCache.cs` | 列の範囲ごとの幅・高さを保持する |
 | 値の型 | `EsUtil/Feature.ColumnPacking.Core/src/Core/Internal/` | `Size` / `Space` / `ColumnSegment` / `StrategyResult` |
@@ -115,9 +112,11 @@ EsUtil/Feature.ColumnPacking.Core/
 
 | 状況 | 例外 |
 | --- | --- |
-| 幅の上限が 0 以下・NaN・無限大 | `ArgumentException` |
-| アイテムの高さが負・NaN | `ArgumentException` |
+| アイテムが空 | `ArgumentException` |
+| アイテムの幅・高さが 0 以下・NaN・無限大 | `ArgumentException` |
+| 行間・列間が負・NaN・無限大 | `ArgumentException` |
 | 列数の上限が 1 未満 | `ArgumentException` |
+| 算法が定義外の値 | `ArgumentException` |
 | 二分探索の調整値が範囲外 | `ArgumentOutOfRangeException` |
 | 計算結果が幅の上限を超える・単列配置より高い | `InvalidOperationException`（実装の誤りを示す） |
 

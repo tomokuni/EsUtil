@@ -1,4 +1,6 @@
 using EsUtil.Feature.Thumbnail.Logging;
+using EsUtil.Feature.Thumbnail.Presenter.Drawing;
+using EsUtil.Feature.Thumbnail.Core.Internal;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -65,6 +67,27 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
     /// <summary>生成の記録を出力済みかどうか（ロガーの初回設定時に 1 度だけ出力する）。</summary>
     private bool _createdLogged;
 
+    /// <summary>配置の解決を直列化して同一入力だけを再利用するロック。</summary>
+    private readonly Lock _layoutCacheLock = new();
+
+    /// <summary>直前に解決した配置。</summary>
+    private ThumbnailLayoutResult? _layoutCacheResult;
+
+    /// <summary>直前の利用可能幅。</summary>
+    private double _layoutCacheAvailableWidth;
+
+    /// <summary>直前の画像幅。</summary>
+    private double _layoutCacheImageWidth;
+
+    /// <summary>直前の項目ごとの画像高さ。</summary>
+    private double[] _layoutCacheImageHeights = [];
+
+    /// <summary>直前の計算設定。</summary>
+    private ThumbnailOptions _layoutCacheOptions = ThumbnailOptions.Default;
+
+    /// <summary>直前の外観から決まる寸法。</summary>
+    private ThumbnailMetrics _layoutCacheMetrics = ThumbnailMetrics.Zero;
+
     /// <summary>計算に必要な設定を取得または設定する。</summary>
     /// <value>設定。 null は設定できない（<see cref="ThumbnailOptions.Default"/> を使う）。</value>
     /// <remarks>
@@ -77,14 +100,18 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
         set
         {
             var next = value ?? ThumbnailOptions.Default;
-            if (ReferenceEquals(next, _options))
+            ThumbnailOptions previous;
+            lock (_layoutCacheLock)
             {
-                return;
-            }
+                if (ReferenceEquals(next, _options))
+                {
+                    return;
+                }
 
-            var previous = _options;
-            _options = next;
-            _log.LogOptionsChanged(previous, next);
+                previous = _options;
+                _options = next;
+            }
+            _log.LogOptionsChanged(previous, next, prefix: _logPrefix);
         }
     }
 
@@ -100,14 +127,18 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
         set
         {
             var next = value ?? ThumbnailAppearance.Default;
-            if (ReferenceEquals(next, _appearance))
+            ThumbnailAppearance previous;
+            lock (_layoutCacheLock)
             {
-                return;
-            }
+                if (ReferenceEquals(next, _appearance))
+                {
+                    return;
+                }
 
-            var previous = _appearance;
-            _appearance = next;
-            _log.LogAppearanceChanged(previous, next);
+                previous = _appearance;
+                _appearance = next;
+            }
+            _log.LogAppearanceChanged(previous, next, prefix: _logPrefix);
         }
     }
 
@@ -124,7 +155,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
         {
             _log = value ?? NullLogger.Instance;
             LogPresenterCreatedOnce();
-            _log.LogLoggerAttached();
+            _log.LogLoggerAttached(prefix: _logPrefix);
         }
     }
 
@@ -137,7 +168,6 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
         set
         {
             _logPrefix = value;
-            ThumbnailLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? ThumbnailLogMessage.DefaultPrefix : value;
         }
     }
 
@@ -150,7 +180,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
         }
 
         _createdLogged = true;
-        _log.LogPresenterCreated(Options, Appearance);
+        _log.LogPresenterCreated(Options, Appearance, prefix: _logPrefix);
     }
 
     /// <summary>一覧の配置を解決する。</summary>
@@ -160,11 +190,39 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
     /// <returns>配置の結果。</returns>
     /// <remarks>
     /// <b>外観から決まる寸法を渡す</b>: 影の余白と名前の行の高さは利用者の設定ではなく外観から決まるため、<br/>
-    /// <see cref="ResolveMetrics"/> が求めて <see cref="ThumbnailLayout.Resolve"/> へ渡す。<br/>
+    /// <see cref="ResolveMetrics"/> が求めて <see cref="ThumbnailCore.ResolveLayout"/> へ渡す。<br/>
     /// 影の算法や文字サイズを差し替えても、項目の大きさが自動で追従する。
     /// </remarks>
     public ThumbnailLayoutResult ResolveLayout(double availableWidth, double imageWidth, ReadOnlySpan<double> imageHeights)
-        => ThumbnailLayout.Resolve(availableWidth, imageWidth, imageHeights, _options, ResolveMetrics());
+    {
+        lock (_layoutCacheLock)
+        {
+            var metrics = ResolveMetrics();
+            var result = _layoutCacheResult;
+            if (result is not null
+                && double.Equals(_layoutCacheAvailableWidth, availableWidth)
+                && double.Equals(_layoutCacheImageWidth, imageWidth)
+                && ReferenceEquals(_layoutCacheOptions, _options)
+                && _layoutCacheMetrics == metrics
+                && _layoutCacheImageHeights.Length == imageHeights.Length
+                && _layoutCacheImageHeights.AsSpan().SequenceEqual(imageHeights))
+            {
+                return result;
+            }
+
+            var snapshot = new double[imageHeights.Length];
+            imageHeights.CopyTo(snapshot);
+            result = ThumbnailCore.ResolveLayout(availableWidth, imageWidth, imageHeights, _options, metrics);
+
+            _layoutCacheAvailableWidth = availableWidth;
+            _layoutCacheImageWidth = imageWidth;
+            _layoutCacheImageHeights = snapshot;
+            _layoutCacheOptions = _options;
+            _layoutCacheMetrics = metrics;
+            _layoutCacheResult = result;
+            return result;
+        }
+    }
 
     /// <summary>外観から決まる寸法（影の余白・名前の行の高さ）を求める。</summary>
     /// <returns>配置の計算へ渡す寸法。</returns>
@@ -177,19 +235,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
     /// 1 行に収まる名前でも高さを変えない（行内の下端揃えで名前の位置が揃う）。
     /// </remarks>
     public ThumbnailMetrics ResolveMetrics()
-    {
-        var shadowInset = 0.0;
-        if (_appearance.ShowShadow && _appearance.Shadow is { } shadow)
-        {
-            var insets = shadow.Insets;
-            shadowInset = Math.Max(Math.Max(insets.Left, insets.Top), Math.Max(insets.Right, insets.Bottom));
-        }
-
-        return new ThumbnailMetrics(
-            shadowInset,
-            ThumbnailLabelText.ResolveHeight(_appearance.LabelFontSize, ThumbnailLabelText.MaxLines)
-                + (_appearance.LabelVerticalPadding * 2));
-    }
+        => ThumbnailPresenterLayout.ResolveMetrics(_appearance);
 
     /// <summary>1 件分の描画計画を解決する。</summary>
     /// <param name="layout">配置の結果。</param>
@@ -237,7 +283,7 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
         var isBoldLabel = isSelected && _appearance.IsSelectedLabelBold;
         var textWidth = Math.Max(0, labelBounds.Width - (_options.LabelHorizontalPadding * 2));
         var textHeight = Math.Max(0, labelBounds.Height - (_appearance.LabelVerticalPadding * 2));
-        var labelText = ThumbnailLabelText.Fit(
+        var labelText = FitLabelText(
             text, textWidth, textHeight, _appearance.LabelFontSize, isBoldLabel, measureText);
 
         var label = new ThumbnailLabelPlan(
@@ -263,4 +309,28 @@ public class ThumbnailPresenter(ThumbnailOptions? options = null, ThumbnailAppea
     /// <returns>表示高さ（DIP）。</returns>
     public static double ResolveImageHeight(double width, int pixelWidth, int pixelHeight)
         => ThumbnailLayout.ResolveImageHeight(width, pixelWidth, pixelHeight);
+
+    /// <summary>名前行へ収まる文言を解決する。</summary>
+    /// <param name="text">表示する名前。</param>
+    /// <param name="width">名前を表示できる幅（DIP）。</param>
+    /// <param name="height">名前を表示できる高さ（DIP）。</param>
+    /// <param name="fontSize">文字サイズ（DIP）。</param>
+    /// <param name="isBold">太字で表示するかどうか。</param>
+    /// <param name="measure">折り返した実寸を測る関数。</param>
+    /// <returns>収まる名前。</returns>
+    public static string FitLabelText(
+        string? text,
+        double width,
+        double height,
+        double fontSize,
+        bool isBold = false,
+        ThumbnailTextMeasure? measure = null)
+        => ThumbnailLabelText.Fit(text, width, height, fontSize, isBold, measure);
+
+    /// <summary>ツールチップの文言を解決する。</summary>
+    /// <param name="caption">サムネイルの名前。</param>
+    /// <param name="toolTip">利用者が渡した補足文。</param>
+    /// <returns>ツールチップに表示する文字列。</returns>
+    public static string ResolveToolTipText(string caption, string? toolTip)
+        => ThumbnailToolTipText.Resolve(caption, toolTip);
 }

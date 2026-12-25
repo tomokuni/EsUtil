@@ -37,7 +37,7 @@ public sealed partial class StyledTextControl : ITextCompositionClient, ITextInp
     Rect ITextCompositionClient.GetCharRectInWindow(int charIndex)
     {
         if (!IsEditing || ResolveLineIndex() is not { } index
-            || index.ResolveCaret(charIndex, MeasureText) is not { } caret)
+            || index.ResolveCaret(charIndex, TextMeasurer) is not { } caret)
         {
             return default;
         }
@@ -88,7 +88,7 @@ public sealed partial class StyledTextControl : ITextCompositionClient, ITextInp
         _compositionStart = CaretIndex;
         if (!string.IsNullOrEmpty(e.Text))
         {
-            ReplaceSelection(e.Text);
+            TryReplaceSelection(e.Text);
         }
         else
         {
@@ -110,7 +110,7 @@ public sealed partial class StyledTextControl : ITextCompositionClient, ITextInp
         // 変換の終了より先にここへ届く。 変換中だからと捨てると、確定した瞬間に文字が消える。
         PreeditText = string.Empty;
         _compositionStart = CaretIndex;
-        ReplaceSelection(e.Text);
+        TryReplaceSelection(e.Text);
         e.Handled = true;
     }
 }

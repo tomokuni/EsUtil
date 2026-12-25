@@ -35,13 +35,14 @@
 | `SelectedThemeColor` | `string?` | `null` | 選択中の**テーマの色の識別子**（例: `背景`）。 値を持つ間は `SelectedColor` をそのときのテーマの色へ解決し直す（明暗・アクセントの変更に追随する）。 色名・カラーコードを選ぶと `null` に戻る |
 | `ThemeColorKeys` | `IReadOnlyList<string>`（static・get） | UI ごとの一覧 | `SelectedThemeColor` へ設定できる識別子の一覧（並びは一覧と同じ）。 設定画面の選択肢と保存値の検証に使う |
 | `TryResolveThemeColor(string key, out string hex)` | method（public） | - | 識別子（`背景` など）から、そのときのテーマの色（`#AARRGGBB`）を解決する。 その UI に無い色は false（一覧と同じ解決を使う） |
+| `RequestApply()` | method（public） | - | 現在の有効な入力を確定し、一覧やカラーピッカーと同じ方法で `ColorApplied` を通知する。 無効な入力の場合は通知しない |
 | `ColorSortMode` | `ColorSortMode`（コア） | `ByHue` | 一覧（タブ「色名」）の並び順（`ByName` / `ByHue`）。 テーマの色は意味の順で固定 |
 | 一覧のタブ | （UI の要素） | 代表 / 色名 / テーマ / Picker | 展開ボタン（右端 30 DIP）の押下、または Alt+↓ / F4 でタブ付きの一覧を出す（標準の一覧は開かせない）。 標準タブは **代表 → 色名 → テーマ → Picker**、カスタム タブは先頭へ複数追加する（`ShowRepresentativeTab` / `ShowNamedColorTab` / `ShowThemeColorTab` / `ShowPickerTab` / `ShowCustomTabs` で取捨し、`CustomTabs` と表示モードで構成する）。 テーマの色は数が多いため、色名と同じ一覧へ混ぜない。 **一覧を開いても枠（入力欄）の幅は変えない**（一覧だけを、タブの行・内容のうち最も広い幅へ広げ、コントロールの幅は一覧へ引き継がない。スクロール バーを右端へそろえる）。 **各タブは「代表 / 色名 / テーマ / Picker」の題名の最大幅を最低幅とし**、それを超えるカスタム題名は実寸（Fit 幅）へ広げ、余りは表示中のタブへ配分する（非表示タブを含めない）。 幅に収まらないときは按分して詰め、はみ出さない。 **タブの行の右端に設定（歯車）ボタン**を置き、押すと設定タブが開く（非表示のタブも含む各タブ（カスタム タブを含む）を並べ、チェック ボックスで表示・非表示を切り替え、行の左端のつまみのドラッグで並び順を変更できる。 並び順はタブの並びへ反映される。 最後の色を選べるタブは非表示にできない。 設定はコアの `ColorSelectorTabSettings` が保持し、同じ `TabSettingsGroup` のコントロールでは同じプロセス内で共有する（`TabSettingsGroup` が null の場合はインスタンス固有）。 永続化しない）。 前回選んだタブから開く。 タブの中身は選んだものだけを作る（開いていないカラーピッカーのタブを作らない）。 カラーピッカーにはタブが無いため、カラーピッカーのタブの選択は覚えない。 現在入力されている値と同じカラーコード（不透明度を含む）の項目は、リスト表示・タイル表示とも選択状態の外観で示す |
-| `TabOrder` | `IReadOnlyList<string>` | 空 | API が指定するタブの**基準の並び順**（タブの識別子は `ColorSelectorTabKeys`。 カスタム タブは `ColorSelectorTabKeys.Custom(title)`）。 指定しなかったタブは既定の順序のまま末尾へ置く。 利用者が設定タブで並べ替えた共有設定がある場合は利用者の並びを優先する。 表示・非表示は変えない |
+| `TabOrder` | `IReadOnlyList<string>` | 空 | API が指定するタブの**基準の並び順**（タブの識別子は `ColorSelectorTabKeys`。 カスタム タブは `ColorSelectorTabKeys.CreateCustom(title)`）。 指定しなかったタブは既定の順序のまま末尾へ置く。 利用者が設定タブで並べ替えた共有設定がある場合は利用者の並びを優先する。 表示・非表示は変えない |
 | `TabSettingsGroup` | `string?` | `null` | タブの表示・非表示と並び順の共有設定をグループ分けするキー。 同じ文字列のコントロール同士で同じプロセス内で共有する（大文字小文字を区別する）。 `null` の場合はインスタンス固有。 変更すると共有設定の購読を張り直し、`TabSettings` の取得結果と開いている一覧を更新する |
 | `TabSettings` | `ColorSelectorTabSettings`（コア） | 利用可能なタブを既定の順ですべて表示 | 一覧のタブの表示・非表示と並び順の**実効設定**。 取得は現在の利用可能なタブ・同じ `TabSettingsGroup` の共有設定・`TabOrder` の基準を当てはめた結果を返す。 設定はこのコントロールの利用可能なタブへ正規化して共有設定へ書き込み、同じ `TabSettingsGroup` の他のコントロールへ通知する（`TabSettingsGroup` が null の場合はインスタンス固有）。 このコントロールに無いタブの設定は残す。 `ColorSelectorTabSettings.Empty` を設定すると表示と未設定の並びへ戻す。 最後の色を選べるタブは非表示にできない。 null は `ArgumentNullException` |
 | `ShowSettingsTab` | `bool` | `true` | タブの行の右端に設定タブ（歯車ボタン）を表示するか。 false の場合は歯車ボタンを出さず、利用者は設定タブを開けない（タブの幅の計算からも歯車ボタンの幅を除く） |
-| `AllowTabReorder` | `bool` | `true` | 設定タブで行の左端のつまみのドラッグによる並べ替えを許可するか。 false の場合はつまみを出さず、チェック ボックスによる表示・非表示の切り替えだけを使える |
+| `CanReorderTabs` | `bool` | `true` | 設定タブで行の左端のつまみのドラッグによる並べ替えを許可するか。 false の場合はつまみを出さず、チェック ボックスによる表示・非表示の切り替えだけを使える |
 | `ShowThemeColors` | `bool` | `true`（取得または設定） | 一覧の先頭に **UI のテーマの色をすべて**並べる（共通の 20 色を「背景 / レイヤー / カード / コントロールの背景 / コントロールの枠線 / 区切り線 / 文字 / 副次テキスト / 無効の文字 / 無効の背景 / アクセント / アクセント（淡）/ アクセント（濃）/ アクセント文字 / アクセント上の文字 / 選択の背景 / ホバーの背景 / 押下の背景 / フォーカス / エラー」の順に並べ、その UI にしか無い色（選択の文字・無効のアクセント・スクロール バーなど）を後ろへ足す）。 値は一覧を作り直すたびにテーマ（MewUI はパレット、WinUI 3 はテーマ資源と `SystemAccentColor`）から解決する |
 | `ShowCustomTabs` | `bool` | `true` | カスタム タブを表示するか（`CustomTabs` が空のときは表示しない） |
 | `ShowThemeColorTab` | `bool` | `true` | 一覧の「テーマ」タブを表示するか（中身が無いときは表示しない） |
@@ -54,7 +55,7 @@
 | `CustomTabs` | `IReadOnlyList<ColorSelectorCustomTab>` | 空 | 一覧へ追加する「カスタム」タブ（題名 + 色名/色コードの並び + ■ の列数）。 複数指定できる（題名は一意である必要があり、重複する題名は `ArgumentException` を送出する）。 `Colors` が空のタブは表示しない。 **列数 0（`Rows` なし）は色名付きの一覧、1 以上は ■ だけの格子（その列数）、`Rows`（1 要素が 1 行のジャグ配列）があるときは行ごとに改行する格子（列数は最も長い行に合わせる）** |
 | `TextFormat` | `ColorTextFormat`（コア） | `NameWithAlpha` | **入力欄**の表記（`NameWithAlpha` = `{色名}+{%}` / `HexCode` = `#AARRGGBB`）。 色名は表示中のタブを左から順に探し、最初に一致した 1 つの色名だけを表示する（不透明度があるときは `+{n}%`）。 一覧の項目は常に色名。 一覧・格子の各色のツールチップは `#AARRGGBB （表示色名+n%）`（そのタブで定義されている色名、不透明度 100% では `+n%` を省略）、入力欄のツールチップは同じ表記で、同じカラーコードを定義する複数のタブの表示色名を 「, 」区切りで列挙する。 テーマの色を選んでいる間は入力欄が識別子（例: `背景`）になる |
 | `TextFontSize` | `double` | テーマの既定（`ThemeMetrics.FontSize`） | 入力欄の文字サイズ（DIP）。 **MewUI の文字サイズは継承されない**ため、周囲の入力欄と同じ大きさにする場合は明示する |
-| `HighlightBorderOnError` | `bool` | `false` | 現在の入力が無効な間、入力欄（コンボボックス）の枠線を赤にする（既定は無効） |
+| `ShouldHighlightBorderOnError` | `bool` | `false` | 現在の入力が無効な間、入力欄（コンボボックス）の枠線を赤にする（既定は無効） |
 | `HasValidationError` | `bool`（取得のみ） | `false` | 現在の入力が無効か |
 | `ValidationErrorMessage` | `string?`（取得のみ） | `null` | 無効な場合の理由（`無効な色コードです。`） |
 | `Logger` | `ILogger` | `NullLogger` | 変更の記録先（null は `NullLogger` へ） |

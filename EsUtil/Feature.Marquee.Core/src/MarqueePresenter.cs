@@ -108,7 +108,7 @@ public sealed partial class MarqueePresenter
         {
             if (ChangeTracking.SetIfChanged(ref _appearance, value, out var previous))
             {
-                Logger.LogAppearanceChanged(previous, value);
+                Logger.LogAppearanceChanged(previous, value, prefix: LogPrefix);
             }
         }
     }
@@ -126,7 +126,7 @@ public sealed partial class MarqueePresenter
         {
             if (ChangeTracking.SetIfChanged(ref _displayScaleScaling, value, out var previous))
             {
-                Logger.LogSettingChanged(nameof(DisplayScaleScaling), previous, value);
+                Logger.LogSettingChanged(nameof(DisplayScaleScaling), previous, value, prefix: LogPrefix);
             }
         }
     }
@@ -170,7 +170,7 @@ public sealed partial class MarqueePresenter
         set
         {
             field = value;
-            MarqueeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? MarqueeLogMessage.DefaultPrefix : value;
+            _core.LogPrefix = value;
         }
     }
 
@@ -189,7 +189,6 @@ public sealed partial class MarqueePresenter
 
     /// <summary>選択矩形の設定（計算に必要な値）を取得または設定する。</summary>
     /// <value>反映済みの設定。 既定は <see cref="MarqueeOptions.Default"/>。</value>
-    /// <remarks>保持・ログ・補正はコアが単一所有する（本プロパティはコアへ委譲するだけである）。</remarks>
     public MarqueeOptions Options
     {
         get => _core.Options;
@@ -198,7 +197,6 @@ public sealed partial class MarqueePresenter
 
     /// <summary>ポート未指定時に適用する倍率を取得または設定する。</summary>
     /// <value>対象座標 / ローカル DIP の倍率。 既定は 1.0。 設定時は 0.1〜8.0 へ補正される。</value>
-    /// <remarks>保持とログはコアが単一所有する（本層は委譲するだけである）。</remarks>
     public double ClientToSourceScaling
     {
         get => _core.ClientToSourceScaling;
@@ -207,7 +205,6 @@ public sealed partial class MarqueePresenter
 
     /// <summary>ハイライトする矩形（対象座標）を取得または設定する。</summary>
     /// <value>ハイライト矩形。 null（既定）の場合はハイライトしない。</value>
-    /// <remarks>保持とログ（Trace）はコアが単一所有する（本層は委譲するだけである）。</remarks>
     public EsRect? HighlightSourceRect
     {
         get => _core.HighlightSourceRect;
@@ -227,13 +224,8 @@ public sealed partial class MarqueePresenter
     /// <returns>状態・選択矩形・アクティブハンドル・マウス位置・操作フラグを含むスナップショット。</returns>
     public MarqueeSnapshot CreateSnapshot(EsPoint? mousePosition = null) => _core.CreateSnapshot(mousePosition);
 
-    // ====================================================================
-    // コアへの委譲（環境値・入力・外部操作）
-    // ====================================================================
-
     /// <summary>対象 ↔ ローカル DIP の座標変換ポートを設定する。</summary>
     /// <param name="port">座標変換ポート。 null の場合は等価変換。</param>
-    /// <remarks>保持とログはコアが単一所有する（本層は委譲するだけである）。</remarks>
     public void SetCoordTransform(ICoordTransform? port)
     {
         try
@@ -242,8 +234,7 @@ public sealed partial class MarqueePresenter
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: LogPrefix);
             throw;
         }
     }
@@ -275,7 +266,7 @@ public sealed partial class MarqueePresenter
     /// <param name="key">押下されたキー。</param>
     /// <param name="cursorPosition">押下時点のカーソル位置（対象座標）。 取得できない場合は null。</param>
     /// <returns>入力が処理された場合は true。</returns>
-    public bool HandleKeyDown(EsKey key, EsPoint? cursorPosition) => _core.HandleKeyDown(key, cursorPosition);
+    public bool TryHandleKeyDown(EsKey key, EsPoint? cursorPosition) => _core.TryHandleKeyDown(key, cursorPosition);
 
     /// <summary>nudge を終了する（カーソルを再表示する）。</summary>
     public void EndNudge() => _core.EndNudge();
@@ -293,31 +284,12 @@ public sealed partial class MarqueePresenter
     /// <summary>キャンセル要求を処理する。</summary>
     public void RequestCancel() => _core.RequestCancel();
 
-    // ====================================================================
-    // 描画計画（1 フレーム分）
-    // ====================================================================
-
     /// <summary>現在の状態から描画 1 フレーム分の計画を解決する。</summary>
     /// <param name="clientSize">描画領域のサイズ（DIP。 原点は常に 0）。</param>
     /// <param name="measureText">テキストの実寸を測る関数。 null 不可。</param>
     /// <param name="isPointerOver">ポインターが描画領域の上にあるかどうか（省略時は true）。</param>
     /// <returns>描画計画（幾何・外観・層の順序・ラベル配置を解決済み）。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="measureText"/> が null の場合。</exception>
-    /// <remarks>
-    /// 処理フロー:<br/>
-    /// 1. コアから幾何（注目矩形・ハンドル・マーカー）を解決する。<br/>
-    /// 2. 装飾（暗転領域・外枠・内側の塗り・内枠）の矩形を、外観（太さ）と幾何から導出する。<br/>
-    /// 3. ラベルの文言と基準点を解決し、実寸から配置指示へ写す。<br/>
-    /// 4. 描く値のある層を順序どおりに並べる（テキストは最後 = 最上位）。<br/>
-    /// <br/>
-    /// <b>表示可否（外観の <c>Show*</c>）で値を消さない</b>: 描く値は幾何だけで決まるため、<br/>
-    /// 表示を止めても計画の値（矩形・ハンドル・マーカー）と層はそのまま残り、<br/>
-    /// 描くかどうかは<b>描画側（painter / ホスト）が外観のフラグを見て決める</b><br/>
-    /// （ホストは止めた項目も計算値を使って自前で描ける。 ラベルの表示可否は配置指示が値として持つ）。<br/>
-    /// <br/>
-    /// 実寸の測定は描画 API に依存するため、UI 層が関数として渡す<br/>
-    /// （配置の計算（クランプ）は <see cref="ResolveLabelPlacements"/> が単一所有する）。
-    /// </remarks>
     public MarqueeDrawPlan ResolveDrawPlan(
         EsSize clientSize, Func<string, double, EsSize> measureText, bool isPointerOver = true)
     {
@@ -437,7 +409,7 @@ public sealed partial class MarqueePresenter
         }
 
         _createdLogged = true;
-        Logger.LogPresenterCreated(Options.HandleSize, Appearance);
+        Logger.LogPresenterCreated(Options.HandleSize, Appearance, prefix: LogPrefix);
     }
 
 

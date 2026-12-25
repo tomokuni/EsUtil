@@ -77,6 +77,16 @@ public sealed class EsBitmapDrawingInteropTests
         Assert.Throws<ObjectDisposedException>(() => EsBitmapDrawingInterop.ToDrawingBitmap(source));
     }
 
+    /// <summary>破棄済みの画像から領域を複製しようとした場合に例外になることを検証する。</summary>
+    [Fact]
+    internal void CopyRegion_破棄済みは例外になる()
+    {
+        var source = TestHelper.CreateBitmap(2, 2, DrawingColor.Red);
+        source.Dispose();
+
+        Assert.Throws<ObjectDisposedException>(() => EsBitmapDrawingInterop.CopyRegion(source, 0, 0, 1, 1));
+    }
+
     /// <summary>GDI+ のビットマップから画素を保って読み取り専用の画像を作ることを検証する。</summary>
     [Fact]
     internal void ToEsReadOnlyBitmap_画素の位置と色を保つ()
@@ -123,6 +133,33 @@ public sealed class EsBitmapDrawingInteropTests
         using var roundTrip = EsBitmapDrawingInterop.ToEsReadOnlyBitmap(bitmap);
 
         Assert.Equal(color, roundTrip.GetPixel(new EsPointInt(2, 1)));
+    }
+
+    [Fact]
+    internal void AcquireDrawingBitmap_同一ソースを共有して最後のリースで解放する()
+    {
+        using var source = TestHelper.CreateBitmap(64, 32, DrawingColor.Red);
+        var beforeLeaseCount = EsBitmapDrawingInterop.ActiveLeaseCount;
+        var beforeEntryCount = EsBitmapDrawingInterop.ActiveEntryCount;
+        var beforeMemoryBytes = EsBitmapDrawingInterop.RetainedMemoryBytes;
+
+        using var first = EsBitmapDrawingInterop.AcquireDrawingBitmap(source);
+        using var second = EsBitmapDrawingInterop.AcquireDrawingBitmap(source);
+
+        Assert.Same(first.Bitmap, second.Bitmap);
+        Assert.Equal(beforeLeaseCount + 2, EsBitmapDrawingInterop.ActiveLeaseCount);
+        Assert.Equal(beforeEntryCount + 1, EsBitmapDrawingInterop.ActiveEntryCount);
+        Assert.True(first.RetainedMemoryBytes > 0);
+        Assert.Equal(beforeMemoryBytes + first.RetainedMemoryBytes, EsBitmapDrawingInterop.RetainedMemoryBytes);
+
+        second.Dispose();
+        Assert.Equal(beforeLeaseCount + 1, EsBitmapDrawingInterop.ActiveLeaseCount);
+        Assert.Equal(beforeEntryCount + 1, EsBitmapDrawingInterop.ActiveEntryCount);
+
+        first.Dispose();
+        Assert.Equal(beforeLeaseCount, EsBitmapDrawingInterop.ActiveLeaseCount);
+        Assert.Equal(beforeEntryCount, EsBitmapDrawingInterop.ActiveEntryCount);
+        Assert.Equal(beforeMemoryBytes, EsBitmapDrawingInterop.RetainedMemoryBytes);
     }
 
     /// <summary>引数が null の場合に例外になることを検証する。</summary>

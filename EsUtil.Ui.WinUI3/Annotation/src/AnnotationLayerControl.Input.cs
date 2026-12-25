@@ -1,4 +1,5 @@
 using EsUtil.Feature.Marquee;
+using System.Buffers;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using Microsoft.UI.Xaml;
@@ -8,10 +9,6 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.System;
-using EsUtil.Feature.Annotation.Core.Contract;
-using EsUtil.Feature.Annotation.Core.Defaults;
-using EsUtil.Feature.Annotation.Core.Interaction;
-using EsUtil.Feature.Annotation.Presenter.Drawing;
 using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Ui.WinUI3.Interop;
 
@@ -88,10 +85,17 @@ public sealed partial class AnnotationLayerControl
         }
 
         var bitmap = new WriteableBitmap(source.Width, source.Height);
-        var pixels = source.ReadOnlyPixels.ToArray();
-        using (var stream = bitmap.PixelBuffer.AsStream())
+        var pixels = source.ReadOnlyPixels;
+        var rented = ArrayPool<byte>.Shared.Rent(pixels.Length);
+        try
         {
-            stream.Write(pixels, 0, pixels.Length);
+            pixels.CopyTo(rented);
+            using var stream = bitmap.PixelBuffer.AsStream();
+            stream.Write(rented.AsSpan(0, pixels.Length));
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(rented);
         }
 
         _imageBitmap = bitmap;
@@ -224,7 +228,7 @@ public sealed partial class AnnotationLayerControl
 
         var point = e.GetCurrentPoint(this);
         var position = new EsPoint(point.Position.X, point.Position.Y);
-        _core.Logger.LogPointerPressed(ToSource(position), 1);
+        _core.Logger.LogPointerPressed(ToSource(position), 1, prefix: _core.LogPrefix);
 
         // 押下をホストへ知らせる（表示中のメニューを外側の押下で閉じるために使う）
         RaisePreviewGesture(AnnotationPreviewGesture.Press, point.Position, 1, 0);
@@ -250,7 +254,7 @@ public sealed partial class AnnotationLayerControl
         _session.BeginChange();
 
         var source = ToSource(position);
-        var isDoubleClick = _doubleClick.Press(position, DateTimeOffset.UtcNow);
+        var isDoubleClick = _doubleClick.IsDoubleClick(position, DateTimeOffset.UtcNow);
 
         if (IsEditing)
         {
@@ -307,7 +311,7 @@ public sealed partial class AnnotationLayerControl
         if (isDoubleClick && hit is BubbleAnnotation)
         {
             CapturePointerHere(e);
-            BeginEdit();
+            TryBeginEdit();
             e.Handled = true;
             return;
         }
@@ -358,7 +362,7 @@ public sealed partial class AnnotationLayerControl
 
             if (Selected is BubbleAnnotation)
             {
-                _session.SetTailTip(source, TailGrabMarginSource());
+                _session.TrySetTailTip(source, TailGrabMarginSource());
                 InvalidateRender();
             }
 
@@ -383,7 +387,7 @@ public sealed partial class AnnotationLayerControl
         }
 
         // 注釈の上に無い間は、プレビューのホバー表示（座標・自動切り出しの強調）へ位置を渡す
-        if (!IsOverAnnotation(point.Position))
+        if (!HitTest(point.Position))
         {
             RaisePreviewGesture(AnnotationPreviewGesture.Hover, point.Position, 1, 0);
         }
@@ -409,7 +413,7 @@ public sealed partial class AnnotationLayerControl
 
         var point = e.GetCurrentPoint(this);
         var source = ToSource(new EsPoint(point.Position.X, point.Position.Y));
-        _core.Logger.LogPointerReleased(source, _session.SelectedId is not null);
+        _core.Logger.LogPointerReleased(source, _session.SelectedId is not null, prefix: _core.LogPrefix);
 
         if (_isSelectingText)
         {
@@ -456,21 +460,21 @@ public sealed partial class AnnotationLayerControl
         switch (command)
         {
             case AnnotationKeyCommand.Undo:
-                e.Handled = Undo();
+                e.Handled = TryUndo();
                 return;
             case AnnotationKeyCommand.Redo:
-                e.Handled = Redo();
+                e.Handled = TryRedo();
                 return;
             case AnnotationKeyCommand.Delete:
-                e.Handled = DeleteSelected();
+                e.Handled = TryDeleteSelected();
                 return;
             case AnnotationKeyCommand.BeginEdit:
-                BeginEdit();
+                TryBeginEdit();
                 e.Handled = true;
                 return;
             case AnnotationKeyCommand.Nudge:
                 _session.BeginChange();
-                e.Handled = _marquee.HandleKeyDown(key.ToEsKey(), _lastPointerSource);
+                e.Handled = _marquee.TryHandleKeyDown(key.ToEsKey(), _lastPointerSource);
                 _session.CommitChange();
                 InvalidateRender();
                 return;
@@ -621,7 +625,7 @@ public sealed partial class AnnotationLayerControl
         }
 
         // 画像の外へは出さない（収める規則と再入の防止は提示層の AnnotationMarqueeSelection が単一所有する）
-        if (!_marqueeSelection.ApplyBounds(notice.Snapshot.SelectionSourceRect))
+        if (!_marqueeSelection.TryApplyBounds(notice.Snapshot.SelectionSourceRect))
         {
             return;
         }
@@ -640,4 +644,3 @@ public sealed partial class AnnotationLayerControl
         public void SetSelection(EsRect rect) => owner._marquee.SetSelection(rect);
     }
 }
-

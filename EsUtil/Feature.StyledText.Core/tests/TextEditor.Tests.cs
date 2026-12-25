@@ -1,5 +1,5 @@
+using EsUtil.Platform.Core.Geometry;
 using Xunit;
-using EsUtil.Feature.StyledText.Core.Editing;
 
 namespace EsUtil.Feature.StyledText.Core.Tests;
 
@@ -7,6 +7,69 @@ namespace EsUtil.Feature.StyledText.Core.Tests;
 /// <remarks>UI を介さずに、4 つの UI 版が共有する本文の操作を固定する。</remarks>
 public sealed class TextEditorTests
 {
+    /// <summary>同じ入力の折り返しを再利用し、本文・領域・係数の変更時だけ解き直すことを確認する。</summary>
+    [Fact]
+    internal void ResolveLines_同じ入力は再利用し変更時だけ解き直す()
+    {
+        var editor = CreateEditor("abcd");
+        var body = new EsSize(300, 100);
+        var first = editor.ResolveLines(body, FixedTextMetrics.Measure, 1);
+        var repeated = editor.ResolveLines(body, FixedTextMetrics.Measure, 1);
+        var changedBody = editor.ResolveLines(new EsSize(600, 100), FixedTextMetrics.Measure, 1);
+        var changedFactor = editor.ResolveLines(body, FixedTextMetrics.Measure, 1.5);
+
+        Assert.Same(first, repeated);
+        Assert.NotSame(first, changedBody);
+        Assert.NotSame(first, changedFactor);
+
+        editor.Text = RichText.Create("xy", TextDefaults.DefaultStyle);
+        var changedText = editor.ResolveLines(body, FixedTextMetrics.Measure, 1);
+        Assert.NotSame(changedBody, changedText);
+    }
+
+    [Fact]
+    internal void ResolveLines_変換中でも同じ入力は再利用する()
+    {
+        var editor = CreateEditor("abcd");
+        editor.BeginEdit();
+        editor.PreeditText = "xy";
+        var body = new EsSize(300, 100);
+
+        var first = editor.ResolveLines(body, FixedTextMetrics.Measure, 1);
+        var repeated = editor.ResolveLines(body, FixedTextMetrics.Measure, 1);
+        editor.PreeditText = "xz";
+        var changed = editor.ResolveLines(body, FixedTextMetrics.Measure, 1);
+
+        Assert.Same(first, repeated);
+        Assert.NotSame(first, changed);
+    }
+
+    [Fact]
+    internal void DisplayText_変換中でも同じ入力は同じ実体を返す()
+    {
+        var editor = CreateEditor("abcd");
+        editor.BeginEdit();
+        editor.PreeditText = "xy";
+
+        var first = editor.DisplayText;
+        var repeated = editor.DisplayText;
+
+        Assert.Same(first, repeated);
+    }
+
+    [Fact]
+    internal void ResolveLineIndex_同じ入力は再利用する()
+    {
+        var editor = CreateEditor("abcd");
+        var body = new EsSize(300, 100);
+
+        var first = editor.ResolveLineIndex(body, FixedTextMetrics.Measure, 1);
+        var repeated = editor.ResolveLineIndex(body, FixedTextMetrics.Measure, 1);
+
+        Assert.NotNull(first);
+        Assert.Same(first, repeated);
+    }
+
     /// <summary>選択は書記素クラスタの境界へ揃える。</summary>
     [Fact]
     internal void Select_サロゲートペアの内側を選ばない()
@@ -32,20 +95,21 @@ public sealed class TextEditorTests
         Assert.Equal("ab", editor.Text.PlainText);
         Assert.Equal("abxy", editor.DisplayText.PlainText);
         Assert.Equal(4, editor.DisplayCaretIndex);
+        Assert.True(editor.DisplayText.StyleAt(3).IsUnderline);
     }
 
     /// <summary>キーの割り当てに従って選択範囲の書式を切り替える。</summary>
     [Fact]
-    internal void TryExecute_選択範囲の太字を切り替える()
+    internal void Execute_選択範囲の太字を切り替える()
     {
         var editor = CreateEditor("abcd");
         editor.BeginEdit();
         editor.Select(0, 2);
 
-        var change = editor.TryExecute(TextEditKeyMap.Resolve(TextEditKey.B, TextEditModifiers.Control));
+        var change = editor.Execute(TextEditKeyMap.Resolve(TextEditKey.B, TextEditModifiers.Control));
 
         Assert.True((change & TextEditChange.Text) != 0);
-        Assert.True(editor.Text.AllMatch(0, 2, static style => style.IsBold));
+        Assert.True(editor.Text.MatchesAll(0, 2, static style => style.IsBold));
         Assert.False(editor.Text.StyleAt(2).IsBold);
     }
 
@@ -57,7 +121,7 @@ public sealed class TextEditorTests
         editor.BeginEdit();
         editor.Select(1, 0);
 
-        var change = editor.DeleteAtCaret(forward: true);
+        var change = editor.DeleteAtCaret(TextDeleteDirection.Forward);
 
         Assert.Equal(TextEditChange.Text | TextEditChange.Selection, change);
         Assert.Equal("acd", editor.Text.PlainText);

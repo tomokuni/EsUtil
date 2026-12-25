@@ -1,4 +1,3 @@
-using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Ui.WinUI3.SampleKit;
 using Microsoft.Extensions.Logging;
@@ -86,7 +85,7 @@ public sealed class MainWindow : Window
         properties.Children.Add(SampleSettings.Slider("行間", 1.2, 0.8, 2.0, 0.1, true, value => _editor.LineHeightFactor = value));
         properties.Children.Add(SampleSettings.Slider("表示倍率", 1.0, 0.5, 2.0, 0.1, true, value => _editor.SourceToClientScaling = value));
         properties.Children.Add(SampleSettings.Slider("文字サイズ", 20, 8, 48, 1, true, value =>
-            _editor.ApplyStyle(0, 0, TextDefaults.DefaultStyle with { FontSize = value })));
+            _editor.TryApplyStyle(0, 0, TextDefaults.DefaultStyle with { FontSize = value })));
         properties.Children.Add(SampleSettings.Check("入力を受け付ける", true, value => _editor.IsInputEnabled = value));
         properties.Children.Add(SampleSettings.Choice("書式バーの出し方", ["自前で埋め込む（カスタム）", "ポップアップで出す"], 0, index => UpdateHosting(index == 1)));
         properties.Children.Add(SampleSettings.Check("編集中に書式バーを自動表示", true, value =>
@@ -110,33 +109,33 @@ public sealed class MainWindow : Window
             ("すべて選択", () => _editor.SelectAll())));
         methods.Children.Add(SampleSettings.Buttons(
             ("先頭 5 文字を選択", () => _editor.Select(0, 5)),
-            ("キャレットを先頭へ", () => _editor.MoveCaret(0, extend: false)),
-            ("キャレットを末尾へ", () => _editor.MoveCaret(int.MaxValue, extend: false)),
-            ("位置 (0,0) からキャレット", () => _editor.SetCaretFromPoint(new EsPoint(0, 0), extend: false))));
+            ("キャレットを先頭へ", () => _editor.MoveCaret(0, TextSelectionMode.Move)),
+            ("キャレットを末尾へ", () => _editor.MoveCaret(int.MaxValue, TextSelectionMode.Move)),
+            ("位置 (0,0) からキャレット", () => _editor.SetCaretFromPoint(new EsPoint(0, 0), TextSelectionMode.Move))));
         methods.Children.Add(SampleSettings.Buttons(
-            ("前の 1 文字へ", () => _editor.MoveCaretByCluster(-1, extend: false)),
-            ("次の 1 文字へ", () => _editor.MoveCaretByCluster(1, extend: false)),
-            ("行頭へ", () => _editor.MoveCaretToLineEdge(first: true, extend: false)),
-            ("行末へ", () => _editor.MoveCaretToLineEdge(first: false, extend: false)),
-            ("上の行へ", () => _editor.MoveCaretByLine(-1, extend: false)),
-            ("下の行へ", () => _editor.MoveCaretByLine(1, extend: false))));
+            ("前の 1 文字へ", () => _editor.MoveCaretByCluster(-1, TextSelectionMode.Move)),
+            ("次の 1 文字へ", () => _editor.MoveCaretByCluster(1, TextSelectionMode.Move)),
+            ("行頭へ", () => _editor.MoveCaretToLineEdge(TextLineEdge.Start, TextSelectionMode.Move)),
+            ("行末へ", () => _editor.MoveCaretToLineEdge(TextLineEdge.End, TextSelectionMode.Move)),
+            ("上の行へ", () => _editor.MoveCaretByLine(-1, TextSelectionMode.Move)),
+            ("下の行へ", () => _editor.MoveCaretByLine(1, TextSelectionMode.Move))));
         methods.Children.Add(SampleSettings.Buttons(
-            ("選択を「置換」で置き換え", () => _editor.ReplaceSelection("置換")),
-            ("範囲 1〜3 を「範囲」で置き換え", () => _editor.ReplaceRange(1, 3, "範囲")),
-            ("前を削除", () => _editor.DeleteAtCaret(forward: false)),
-            ("後を削除", () => _editor.DeleteAtCaret(forward: true))));
+            ("選択を「置換」で置き換え", () => _editor.TryReplaceSelection("置換")),
+            ("範囲 1〜3 を「範囲」で置き換え", () => _editor.TryReplaceRange(1, 3, "範囲")),
+            ("前を削除", () => _editor.TryDeleteAtCaret(TextDeleteDirection.Backward)),
+            ("後を削除", () => _editor.TryDeleteAtCaret(TextDeleteDirection.Forward))));
         methods.Children.Add(SampleSettings.Buttons(
-            ("太字の切替", () => _editor.TransformStyle(static style => style with { IsBold = !style.IsBold })),
-            ("斜体の切替", () => _editor.TransformStyle(static style => style with { IsItalic = !style.IsItalic })),
-            ("下線の切替", () => _editor.TransformStyle(static style => style with { IsUnderline = !style.IsUnderline }))));
+            ("太字の切替", () => _editor.TryTransformStyle(static style => style with { IsBold = !style.IsBold })),
+            ("斜体の切替", () => _editor.TryTransformStyle(static style => style with { IsItalic = !style.IsItalic })),
+            ("下線の切替", () => _editor.TryTransformStyle(static style => style with { IsUnderline = !style.IsUnderline }))));
         methods.Children.Add(SampleSettings.Buttons(
-            ("取り消し線の切替", () => _editor.TransformStyle(static style => style with { IsStrike = !style.IsStrike })),
-            ("文字色を変える", () => _editor.ApplyStyle(
+            ("取り消し線の切替", () => _editor.TryTransformStyle(static style => style with { IsStrike = !style.IsStrike })),
+            ("文字色を変える", () => _editor.TryApplyStyle(
                 TextDefaults.DefaultStyle with { Color = System.Drawing.Color.FromArgb(255, 0, 90, 200) })),
-            ("書式を戻す", () => _editor.ApplyStyle(TextDefaults.DefaultStyle))));
+            ("書式を戻す", () => _editor.TryApplyStyle(TextDefaults.DefaultStyle))));
         methods.Children.Add(SampleSettings.Buttons(
-            ("選択をコピー", () => _ = _editor.CopyAsync()),
-            ("選択を切り取り", () => _ = _editor.CutAsync()),
+            ("選択をコピー", () => _ = _editor.TryCopyAsync()),
+            ("選択を切り取り", () => _ = _editor.TryCutAsync()),
             ("貼り付け", () => _ = _editor.PasteAsync())));
         methods.Children.Add(SampleSettings.Buttons(
             ("選択文字を状態へ出す", ShowSelectedText),
@@ -231,7 +230,7 @@ public sealed class MainWindow : Window
 
         // 選択範囲のすべてが太字かを状態へ出す（書式ボタンの押下状態と同じ判定）
         void ShowSelectedBold() =>
-            _status.Text = $"選択はすべて太字: {_editor.SelectedTextMatches(static style => style.IsBold)}";
+            _status.Text = $"選択はすべて太字: {_editor.MatchesSelectedText(static style => style.IsBold)}";
 
         // 本文を先頭の 1 行へ戻す（編集の状態も捨てる）
         void ResetText()

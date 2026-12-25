@@ -148,7 +148,7 @@ public static class EsBitmapDrawingExtensions
             var src = (byte*)data.Scan0;
             if (srcStride == dstStride)
             {
-                // 行幅が同一の場合は連続領域なので、行単位ではなく全領域を 1 回でコピーする（高速化）
+                // 行幅が同一の場合は連続領域として扱い、全領域を 1 回でコピーする
                 new ReadOnlySpan<byte>(src, rowBytes * height).CopyTo(destination);
             }
             else
@@ -179,7 +179,7 @@ public static class EsBitmapDrawingExtensions
                 var dst = (byte*)data.Scan0;
                 if (srcStride == dstStride)
                 {
-                    // 行幅が同一の場合は連続領域なので、行単位ではなく全領域を 1 回でコピーする（高速化）
+                    // 行幅が同一の場合は連続領域として扱い、全領域を 1 回でコピーする
                     Buffer.MemoryCopy(p, dst, rowBytes * height, rowBytes * height);
                 }
                 else

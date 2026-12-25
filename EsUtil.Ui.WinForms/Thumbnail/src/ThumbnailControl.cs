@@ -6,9 +6,11 @@ using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Logging;
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Ui.WinForms.Interop;
 using EsUtil.Ui.WinForms.Interop.Imaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using EsUtil.Feature.Thumbnail.Core.Internal;
 
 namespace EsUtil.Ui.WinForms.Thumbnail;
 
@@ -44,16 +46,8 @@ public sealed class ThumbnailControl : ScrollableControl
     /// <summary>最後に解決した配置（無効な場合は null）。</summary>
     private ThumbnailLayoutResult? _layout;
 
-    /// <summary>描画に使うフォントのキャッシュ（キーは「pt の 1/100 単位の大きさ + 太字か」）。</summary>
-    /// <remarks>
-    /// <see cref="Font"/> の生成は 1 件ごとに GDI+ のオブジェクトを作るため、項目数に比例した費用になる。
-    /// 同じ大きさ・太さのフォントは使い回す（破棄は <see cref="Dispose(bool)"/> が行う）。
-    /// </remarks>
-    private readonly Dictionary<(int Size, bool Bold), Font> _fonts = [];
-
-    /// <summary>描画に使うブラシのキャッシュ（キーは色）。</summary>
-    /// <remarks>影の帯は濃さごとに色が変わるため、同じ描画の中で同じ色が何度も現れる（辺と隅）。 使い回す。</remarks>
-    private readonly Dictionary<uint, SolidBrush> _brushes = [];
+    /// <summary>配置解決に再利用する項目ごとの表示高さ。</summary>
+    private double[] _heights = [];
 
     /// <summary>表示 DIP を物理ピクセルへ変換するスケーリング係数（DPI の追随用）。</summary>
     private double _clientToPixelScaling = DpiScaler.StandardScaling;
@@ -135,7 +129,6 @@ public sealed class ThumbnailControl : ScrollableControl
         set
         {
             _logPrefix = value;
-            ThumbnailLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? ThumbnailLogMessage.DefaultPrefix : value;
             _presenter.LogPrefix = value;
             _selection.LogPrefix = value;
         }
@@ -144,9 +137,7 @@ public sealed class ThumbnailControl : ScrollableControl
     /// <summary>提示層（設定・外観・描画計画の解決）を取得する。</summary>
     /// <value>本コントロールが使う提示層。 ロガーと接頭辞は本コントロールから伝搬する。</value>
     /// <remarks>設定と外観は <see cref="Options"/> / <see cref="Appearance"/> を通して本プロパティの実体が保持する。</remarks>
-    [Browsable(false)]
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public ThumbnailPresenter Presentation => _presenter;
+    internal ThumbnailPresenter Presentation => _presenter;
 
     /// <summary>計算に必要な設定を取得または設定する。</summary>
     /// <value>設定。 既定は <see cref="ThumbnailOptions.Default"/>。</value>
@@ -225,7 +216,7 @@ public sealed class ThumbnailControl : ScrollableControl
 
             field = value;
             BackColor = value ? s_darkThemeBackground : SystemColors.Window;
-            _log.LogThemeChanged(value);
+            _log.LogThemeChanged(value, prefix: _logPrefix);
             Invalidate();
         }
     }
@@ -245,7 +236,7 @@ public sealed class ThumbnailControl : ScrollableControl
 
             var previous = field;
             field = value;
-            _log.LogSettingChangedTrace(nameof(ImageWidth), NumberText.Format(previous), NumberText.Format(value));
+            _log.LogSettingChangedTrace(nameof(ImageWidth), NumberText.Format(previous), NumberText.Format(value), prefix: _logPrefix);
             RefreshLayout();
         }
     } = 96;
@@ -264,7 +255,7 @@ public sealed class ThumbnailControl : ScrollableControl
         get => _selection.Index;
         set
         {
-            _selection.Select(value, _items.Count);
+            _selection.TrySelect(value, _items.Count);
             Invalidate();
         }
     }
@@ -359,14 +350,14 @@ public sealed class ThumbnailControl : ScrollableControl
         var previous = _items.Count;
         foreach (var item in _items)
         {
-            item.Image?.Dispose();
+            item.ReleaseImage();
         }
 
         _items.Clear();
         _hoveredIndex = -1;
-        _selection.Clear();
+        _selection.TryClear();
         InvalidateLayout();
-        _log.LogItemCountChanged(previous, 0);
+        _log.LogItemCountChanged(previous, 0, prefix: _logPrefix);
     }
 
     /// <summary>サムネイルを 1 件追加する。</summary>
@@ -382,7 +373,7 @@ public sealed class ThumbnailControl : ScrollableControl
         var previous = _items.Count;
         _items.Add(item);
         InvalidateLayout();
-        _log.LogItemCountChanged(previous, _items.Count);
+        _log.LogItemCountChanged(previous, _items.Count, prefix: _logPrefix);
         return _items.Count - 1;
     }
 
@@ -401,7 +392,7 @@ public sealed class ThumbnailControl : ScrollableControl
         item.SetImage(image);
         item.UpdateHeight(ImageWidth);
         InvalidateLayout();
-        _log.LogImageChanged($"Image[{index}]", previous, image);
+        _log.LogImageChanged($"Image[{index}]", previous, image, prefix: _logPrefix);
     }
 
     /// <summary>項目の名前を差し替える。</summary>
@@ -415,7 +406,7 @@ public sealed class ThumbnailControl : ScrollableControl
             _items[index].SetCaption(caption);
             Invalidate();
             _log.LogSettingChangedTrace(
-                $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption));
+                $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption), prefix: _logPrefix);
         }
     }
 
@@ -534,7 +525,7 @@ public sealed class ThumbnailControl : ScrollableControl
     /// <param name="graphics">描画先。</param>
     /// <param name="plan">描画計画。</param>
     /// <param name="scaling">表示 DIP を物理ピクセルへ変換するスケーリング係数。</param>
-    private void DrawShadow(Graphics graphics, ThumbnailDrawPlan plan, double scaling)
+    private static void DrawShadow(Graphics graphics, ThumbnailDrawPlan plan, double scaling)
     {
         if (plan.Shadow is not { } shadow)
         {
@@ -564,7 +555,9 @@ public sealed class ThumbnailControl : ScrollableControl
     private void DrawLabel(Graphics graphics, ThumbnailDrawPlan plan, double scaling)
     {
         var font = GetFont(plan.Label.FontSize, plan.Label.IsBold);
-        var color = plan.Label.ForegroundArgb == 0 ? ForeColor : ToColor(plan.Label.ForegroundArgb);
+        var color = plan.Label.ForegroundArgb == 0
+            ? ForeColor
+            : DrawingColorExtensions.FromPackedArgb(plan.Label.ForegroundArgb);
         var bounds = plan.Label.Bounds;
         var padding = plan.Label.VerticalPadding;
         var rect = ToRect(new EsRect(
@@ -622,7 +615,7 @@ public sealed class ThumbnailControl : ScrollableControl
             new Size(Math.Max(1, (int)Math.Ceiling(maxWidth)), int.MaxValue),
             TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak);
 
-        return new EsSize(size.Width, size.Height);
+        return size.ToEsSize();
     }
 
     /// <summary>測定に使う描画面（96 DPI）を取得する。</summary>
@@ -647,37 +640,22 @@ public sealed class ThumbnailControl : ScrollableControl
     /// <param name="fontSize">文字サイズ（DIP。 96 DPI 基準）。</param>
     /// <param name="bold">太字にするか。</param>
     /// <returns>フォント。 破棄は本コントロールが行う（呼び出し側で破棄しない）。</returns>
-    private Font GetFont(double fontSize, bool bold)
+    private static Font GetFont(double fontSize, bool bold)
     {
-        // DIP → pt の換算は DpiScaler が単一所有する。 キーは 1/100 pt の整数（同じ値なら同じフォント）
+        // DIP → pt の換算は DpiScaler が単一所有する。
         var points = DpiScaler.ToPoint(fontSize);
-        var key = ((int)Math.Round(points * 100), bold);
-        if (!_fonts.TryGetValue(key, out var font))
-        {
-            font = new Font(
-                DefaultFont.FontFamily,
-                (float)points,
-                bold ? FontStyle.Bold : FontStyle.Regular,
-                GraphicsUnit.Point);
-            _fonts[key] = font;
-        }
-
-        return font;
+        return GdiText.GetFont(
+            DefaultFont.FontFamily,
+            (float)points,
+            bold ? FontStyle.Bold : FontStyle.Regular,
+            GraphicsUnit.Point);
     }
 
     /// <summary>指定した色のブラシを取得する（同じ色は使い回す）。</summary>
     /// <param name="argb">色（<c>0xAARRGGBB</c>）。</param>
     /// <returns>ブラシ。 破棄は本コントロールが行う（呼び出し側で破棄しない）。</returns>
-    private SolidBrush GetBrush(uint argb)
-    {
-        if (!_brushes.TryGetValue(argb, out var brush))
-        {
-            brush = new SolidBrush(ToColor(argb));
-            _brushes[argb] = brush;
-        }
-
-        return brush;
-    }
+    private static SolidBrush GetBrush(uint argb)
+        => GdiFill.GetBrush(DrawingColorExtensions.FromPackedArgb(argb));
 
     /// <summary>ポインターの移動に合わせてホバーを切り替える。</summary>
     /// <param name="e">マウスのイベント引数。</param>
@@ -721,7 +699,7 @@ public sealed class ThumbnailControl : ScrollableControl
             return;
         }
 
-        _selection.Select(
+        _selection.TrySelect(
             EnsureLayout().IndexAt(ToContentDip(new Point(e.X, e.Y))),
             _items.Count);
     }
@@ -743,8 +721,8 @@ public sealed class ThumbnailControl : ScrollableControl
             return;
         }
 
-        _selection.Select(index, _items.Count);
-        _log.LogItemActivated(index, _items[index].Tag);
+        _selection.TrySelect(index, _items.Count);
+        _log.LogItemActivated(index, _items[index].Tag, prefix: _logPrefix);
         ItemActivated?.Invoke(this, new ThumbnailActivatedEventArgs(index, _items[index].Tag));
     }
 
@@ -772,24 +750,12 @@ public sealed class ThumbnailControl : ScrollableControl
         {
             foreach (var item in _items)
             {
-                item.Image?.Dispose();
+                item.ReleaseImage();
             }
 
             _items.Clear();
 
-            // 描画のキャッシュ（GDI+ のオブジェクト）も解放する
-            foreach (var font in _fonts.Values)
-            {
-                font.Dispose();
-            }
-
-            _fonts.Clear();
-            foreach (var brush in _brushes.Values)
-            {
-                brush.Dispose();
-            }
-
-            _brushes.Clear();
+            // 描画のキャッシュ（GDI+ のオブジェクト）も共通キャッシュで解放する
             _toolTip.Dispose();
         }
 
@@ -817,7 +783,12 @@ public sealed class ThumbnailControl : ScrollableControl
             return cached;
         }
 
-        var heights = new double[_items.Count];
+        if (_heights.Length != _items.Count)
+        {
+            _heights = new double[_items.Count];
+        }
+
+        var heights = _heights;
         for (var i = 0; i < _items.Count; i++)
         {
             heights[i] = _items[i].ImageHeight;
@@ -829,12 +800,6 @@ public sealed class ThumbnailControl : ScrollableControl
         _layout = layout;
         return layout;
     }
-
-    /// <summary>色（<c>0xAARRGGBB</c>）を GDI+ の色へ変換する。</summary>
-    /// <param name="argb">色（<c>0xAARRGGBB</c>）。</param>
-    /// <returns>GDI+ の色。</returns>
-    private static Color ToColor(uint argb)
-        => Color.FromArgb((int)(argb >> 24), (int)((argb >> 16) & 0xFF), (int)((argb >> 8) & 0xFF), (int)(argb & 0xFF));
 
     /// <summary>矩形を GDI+ の矩形へ変換する。</summary>
     /// <param name="rect">矩形（DIP）。</param>
@@ -853,8 +818,14 @@ public sealed class ThumbnailControl : ScrollableControl
         /// <summary>受け取った画像（真実。 所有しない）。</summary>
         public EsReadOnlyBitmap? Source { get; private set; } = image;
 
-        /// <summary>表示用の画像（本項目が所有する。 GDI+ で描くためにコアの画像から作る）。</summary>
-        public Bitmap? Image { get; private set; } = ToDrawingBitmap(image);
+        /// <summary>表示用の GDI+ ビットマップを共有するリース。</summary>
+        private DrawingBitmapLease? _imageLease =
+            image is { IsDisposed: false } available
+                ? EsBitmapDrawingInterop.AcquireDrawingBitmap(available)
+                : null;
+
+        /// <summary>表示用の画像。</summary>
+        public Bitmap? Image => _imageLease?.Bitmap;
 
         /// <summary>表示する名前。</summary>
         public string Caption { get; set; } = caption;
@@ -863,14 +834,14 @@ public sealed class ThumbnailControl : ScrollableControl
         private readonly string? _toolTipText = toolTip;
 
         /// <summary>ツールヒント（省略していない名前 + ホストの付加情報）。</summary>
-        public string ToolTip { get; private set; } = ThumbnailToolTipText.Resolve(caption, toolTip);
+        public string ToolTip { get; private set; } = ThumbnailPresenter.ResolveToolTipText(caption, toolTip);
 
         /// <summary>名前を差し替える（ツールヒントも追随させる）。</summary>
         /// <param name="caption">新しい名前。</param>
         public void SetCaption(string caption)
         {
             Caption = caption;
-            ToolTip = ThumbnailToolTipText.Resolve(caption, _toolTipText);
+            ToolTip = ThumbnailPresenter.ResolveToolTipText(Caption, _toolTipText);
         }
 
         /// <summary>2 回押しの通知へ渡す任意の値。</summary>
@@ -883,9 +854,18 @@ public sealed class ThumbnailControl : ScrollableControl
         /// <param name="value">新しい画像。 null の場合は画像を消す。</param>
         public void SetImage(EsReadOnlyBitmap? value)
         {
-            Image?.Dispose();
+            ReleaseImage();
             Source = value;
-            Image = ToDrawingBitmap(value);
+            _imageLease = value is { IsDisposed: false } available
+                ? EsBitmapDrawingInterop.AcquireDrawingBitmap(available)
+                : null;
+        }
+
+        /// <summary>表示用の GDI+ ビットマップのリースを解放する。</summary>
+        public void ReleaseImage()
+        {
+            _imageLease?.Dispose();
+            _imageLease = null;
         }
 
         /// <summary>画像の縦横比から表示高さを求め直す。</summary>
@@ -895,10 +875,5 @@ public sealed class ThumbnailControl : ScrollableControl
                 ? imageWidth
                 : ThumbnailPresenter.ResolveImageHeight(imageWidth, Source.Width, Source.Height);
 
-        /// <summary>コアの画像を GDI+ の画像へ変換する（変換は Interop が単一所有する）。</summary>
-        /// <param name="source">コアの画像。 null は画像なし。</param>
-        /// <returns>GDI+ の画像。 null は画像なし。</returns>
-        private static Bitmap? ToDrawingBitmap(EsReadOnlyBitmap? source)
-            => source is null ? null : EsBitmapDrawingInterop.ToDrawingBitmap(source);
     }
 }

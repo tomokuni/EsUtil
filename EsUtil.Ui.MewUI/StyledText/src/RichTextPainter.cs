@@ -2,6 +2,7 @@ using Aprillz.MewUI;
 using Aprillz.MewUI.Rendering;
 using Aprillz.MewUI.Text;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Caching;
 using EsUtil.Ui.MewUI.Interop;
 
 namespace EsUtil.Ui.MewUI.StyledText;
@@ -16,6 +17,10 @@ namespace EsUtil.Ui.MewUI.StyledText;
 /// </remarks>
 internal static class RichTextPainter
 {
+    /// <summary>同じ文字列と書式のレイアウトをフレームをまたいで再利用する。</summary>
+    private static readonly CapacityLimitedCache<(string Text, TextStyle Style, uint Dpi, bool IgnoreItalic), ITextLayout> s_layouts =
+        new(static key => CreateLayoutCore(key.Text, key.Style, key.Dpi, key.IgnoreItalic), 128);
+
     /// <summary>文字の実寸を測る基準の DPI。</summary>
     private const uint BaseDpi = (uint)EsUtil.Platform.Core.Coord.DpiScaler.StandardDpi;
 
@@ -75,10 +80,18 @@ internal static class RichTextPainter
     /// <param name="ignoreItalic">斜体を外して作る場合は <see langword="true"/>（行の実寸を測るとき）。</param>
     /// <returns>レイアウト。</returns>
     internal static ITextLayout CreateLayout(string text, TextStyle style, bool ignoreItalic)
+        => s_layouts.GetOrAdd((
+            text,
+            style,
+            (uint)Math.Max(BaseDpi, Math.Round(BaseDpi * DpiScale)),
+            ignoreItalic));
+
+    /// <summary>レイアウトを生成する。</summary>
+    private static ITextLayout CreateLayoutCore(string text, TextStyle style, uint dpi, bool ignoreItalic)
         => Application.DefaultGraphicsFactory.TextEngine.CreateLayout(new TextLayoutRequest
         {
             Text = text.AsMemory(),
-            Dpi = (uint)Math.Max(BaseDpi, Math.Round(BaseDpi * DpiScale)),
+            Dpi = dpi,
             DefaultStyle = new TextRunStyle
             {
                 FontFamily = style.FontFamily,

@@ -151,7 +151,7 @@ classDiagram
     class Effects {
         <<IMarqueeEffects の実装>>
         +RequestFocus()
-        +RequestRedraw()
+        +InvalidateRender()
         +SetCursorShape(MarqueeCursorKind)
         +SetPointerCapture(bool)
         +ToScreenPoint(EsPoint)
@@ -172,7 +172,7 @@ classDiagram
         <<提示層>>
         +ResolveDrawPlan(EsSize, Func)
         +HandlePointerPressed / HandlePointerMoved / HandlePointerReleased
-        +HandleKeyDown(EsKey, EsPoint)
+        +TryHandleKeyDown(EsKey, EsPoint)
     }
 
     MarqueeControl *-- Effects
@@ -229,8 +229,8 @@ sequenceDiagram
     User->>C: 矢印キー押下
     C->>C: 現在のカーソル位置を対象座標で取得する
     C->>C: Keys を EsKey へ変換する
-    C->>P: HandleKeyDown(EsKey, カーソル位置)
-    P->>Core: HandleKeyDown(EsKey, カーソル位置)
+    C->>P: TryHandleKeyDown(EsKey, カーソル位置)
+    P->>Core: TryHandleKeyDown(EsKey, カーソル位置)
     Core->>Cur: カーソルを非表示にする
     Core->>Cur: カーソルを移動する（画面物理座標）
     Core-->>C: 効果（再描画・カーソル形状）
@@ -293,7 +293,7 @@ flowchart TD
 | 状況 | 挙動 |
 | --- | --- |
 | 公開操作（`SetCoordTransform` / `SetSelection` / `ClearSelection` / `RequestConfirm` / `RequestCancel`）でコアが例外を送出した場合 | 境界として捕捉し、`MarqueeLogMessage.LogOperationError` で `Error` を記録してから呼び出し側へ再送出する。 |
-| 描画で例外が発生した場合 | 境界として捕捉し、`MarqueeLogMessage.LogUpdateError` で `Error` を記録して描画を打ち切る（アプリは継続する）。 |
+| 描画で例外が発生した場合 | 境界として捕捉し、`MarqueeLogMessage.LogUpdateError` で `Warning` を記録して描画を打ち切る（アプリは継続する）。 |
 | カーソル位置の取得に失敗した場合 | 例外にせず `false` を返す（追従位置の取り直しを諦め、nudge の基点を記録しない）。 |
 | 画面座標への変換を要求されたがハンドルが未生成の場合 | 例外にせず既定値を返す（`PointToScreen` は例外を送出するため、呼ぶ前に判定する）。 |
 | 設定値が安全域を外れている場合 | 例外にせずコアの安全域へ補正する。 |

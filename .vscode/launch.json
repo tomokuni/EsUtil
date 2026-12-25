@@ -349,6 +349,138 @@
             "preLaunchTask": "ビルド（WinForms / Thumbnail）",
             "program": "${workspaceFolder}/EsUtil.Ui.WinForms/Thumbnail/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.Thumbnail.Sample.exe",
             "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/Thumbnail/sample"
+        },
+        {
+            "name": "AvaloniaUI / ZoomView",
+            "presentation": { "group": "AvaloniaUI", "order": 8 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（AvaloniaUI / ZoomView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ZoomView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.ZoomView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ZoomView/sample"
+        },
+        {
+            "name": "MewUI / ZoomView",
+            "presentation": { "group": "MewUI", "order": 8 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（MewUI / ZoomView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/ZoomView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.ZoomView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/ZoomView/sample"
+        },
+        {
+            "name": "WinUI3 / ZoomView",
+            "presentation": { "group": "WinUI3", "order": 8 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinUI3 / ZoomView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/ZoomView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.ZoomView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/ZoomView/sample"
+        },
+        {
+            "name": "WinForms / ZoomView",
+            "presentation": { "group": "WinForms", "order": 8 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinForms / ZoomView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/ZoomView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.ZoomView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/ZoomView/sample"
+        },
+        {
+            "name": "AvaloniaUI / AreaSelector",
+            "presentation": { "group": "AvaloniaUI", "order": 9 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（AvaloniaUI / AreaSelector）",
+            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/AreaSelector/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.AreaSelector.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/AreaSelector/sample"
+        },
+        {
+            "name": "MewUI / AreaSelector",
+            "presentation": { "group": "MewUI", "order": 9 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（MewUI / AreaSelector）",
+            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/AreaSelector/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.AreaSelector.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/AreaSelector/sample"
+        },
+        {
+            "name": "WinUI3 / AreaSelector",
+            "presentation": { "group": "WinUI3", "order": 9 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinUI3 / AreaSelector）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/AreaSelector/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.AreaSelector.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/AreaSelector/sample"
+        },
+        {
+            "name": "WinForms / AreaSelector",
+            "presentation": { "group": "WinForms", "order": 9 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinForms / AreaSelector）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/AreaSelector/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.AreaSelector.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/AreaSelector/sample"
+        },
+        {
+            "name": "AvaloniaUI / CropView",
+            "presentation": { "group": "AvaloniaUI", "order": 10 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（AvaloniaUI / CropView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/CropView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.CropView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/CropView/sample"
+        },
+        {
+            "name": "MewUI / CropView",
+            "presentation": { "group": "MewUI", "order": 10 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（MewUI / CropView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/CropView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.CropView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/CropView/sample"
+        },
+        {
+            "name": "WinUI3 / CropView",
+            "presentation": { "group": "WinUI3", "order": 10 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinUI3 / CropView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/CropView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.CropView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/CropView/sample"
+        },
+        {
+            "name": "WinForms / CropView",
+            "presentation": { "group": "WinForms", "order": 10 },
+            "type": "coreclr",
+            "request": "launch",
+            "justMyCode": false,
+            "logging": { "moduleLoad": false },
+            "preLaunchTask": "ビルド（WinForms / CropView）",
+            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/CropView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.CropView.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/CropView/sample"
         }
     ]
 }

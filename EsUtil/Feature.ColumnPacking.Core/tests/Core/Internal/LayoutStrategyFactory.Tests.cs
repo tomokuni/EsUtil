@@ -1,7 +1,7 @@
 using Xunit;
 
 using EsUtil.Feature.ColumnPacking.Core.Internal;
-using static EsUtil.Feature.ColumnPacking.ColumnPacker;
+using static EsUtil.Feature.ColumnPacking.Core.Internal.ColumnPacker;
 
 namespace EsUtil.Feature.ColumnPacking.Tests.Core.Internal;
 
@@ -50,12 +50,12 @@ public class LayoutStrategyFactoryTests
     }
 
 
-    /// <summary>Method_全列挙値_テスト</summary>
+    /// <summary>ColumnPackingAlgorithm_全列挙値_テスト</summary>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Method_全列挙値_テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void ColumnPackingAlgorithm_全列挙値_テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetSingleItem();
@@ -86,12 +86,12 @@ public class LayoutStrategyFactoryTests
         var factory = new LayoutStrategyFactory(items, space, 10, cache);
 
         // Assert
-        Assert.Equal(Method.BinarySearch, factory.CurrentMethod);
+        Assert.Equal(ColumnPackingAlgorithm.BinarySearch, factory.CurrentMethod);
     }
 
-    /// <summary>LayoutStrategyFactory_CurrentMethod_設定テスト</summary>
+    /// <summary>LayoutStrategyFactory_CurrentColumnPackingAlgorithm_設定テスト</summary>
     [Fact]
-    internal void LayoutStrategyFactory_CurrentMethod_設定テスト()
+    internal void LayoutStrategyFactory_CurrentColumnPackingAlgorithm_設定テスト()
     {
         // Arrange
         var items = Size.ToSizeArray(TestHelper.GetSingleItem());
@@ -99,13 +99,13 @@ public class LayoutStrategyFactoryTests
         var cache = new ColumnMetricsCache(items, space);
         var factory = new LayoutStrategyFactory(items, space, 10, cache)
         {
-            CurrentMethod = Method.DynamicProgramming,
+            CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming,
         };
 
         // Act
 
         // Assert
-        Assert.Equal(Method.DynamicProgramming, factory.CurrentMethod);
+        Assert.Equal(ColumnPackingAlgorithm.DynamicProgramming, factory.CurrentMethod);
     }
 
     /// <summary>LayoutStrategyFactory_GetStrategy_DP_テスト</summary>
@@ -118,7 +118,7 @@ public class LayoutStrategyFactoryTests
         var cache = new ColumnMetricsCache(items, space);
         var factory = new LayoutStrategyFactory(items, space, 10, cache)
         {
-            CurrentMethod = Method.DynamicProgramming
+            CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming
         };
 
         // Act
@@ -138,7 +138,7 @@ public class LayoutStrategyFactoryTests
         var cache = new ColumnMetricsCache(items, space);
         var factory = new LayoutStrategyFactory(items, space, 10, cache)
         {
-            CurrentMethod = Method.Greedy
+            CurrentMethod = ColumnPackingAlgorithm.Greedy
         };
 
         // Act
@@ -158,7 +158,7 @@ public class LayoutStrategyFactoryTests
         var cache = new ColumnMetricsCache(items, space);
         var factory = new LayoutStrategyFactory(items, space, 10, cache)
         {
-            CurrentMethod = Method.BinarySearch
+            CurrentMethod = ColumnPackingAlgorithm.BinarySearch
         };
 
         // Act
@@ -178,7 +178,7 @@ public class LayoutStrategyFactoryTests
         var cache = new ColumnMetricsCache(items, space);
         var factory = new LayoutStrategyFactory(items, space, 10, cache)
         {
-            CurrentMethod = (Method)999 // 無効な値
+            CurrentMethod = (ColumnPackingAlgorithm)999 // 無効な値
         };
 
         // Act & Assert
@@ -237,7 +237,7 @@ public class LayoutStrategyFactoryTests
 
         // Assert
         // 内部フィールドが null になっていることを確認（直接アクセスできないので間接的に）
-        Assert.Equal(Method.BinarySearch, factory.CurrentMethod);
+        Assert.Equal(ColumnPackingAlgorithm.BinarySearch, factory.CurrentMethod);
     }
 
     /// <summary>LayoutStrategyFactory_ClearMetricsCache_テスト</summary>
@@ -256,6 +256,6 @@ public class LayoutStrategyFactoryTests
 
         // Assert
         // キャッシュがクリアされていることを確認（直接アクセスできないので間接的に）
-        Assert.Equal(Method.BinarySearch, factory.CurrentMethod);
+        Assert.Equal(ColumnPackingAlgorithm.BinarySearch, factory.CurrentMethod);
     }
 }

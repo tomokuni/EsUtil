@@ -3,9 +3,8 @@ using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using EsUtil.Feature.Annotation.Core.Geometry;
-using EsUtil.Feature.Annotation.Core.Interaction;
 using EsUtil.Feature.StyledText;
+using EsUtil.Feature.Annotation.Core.Internal;
 
 namespace EsUtil.Feature.Annotation;
 
@@ -22,6 +21,43 @@ namespace EsUtil.Feature.Annotation;
 /// </remarks>
 public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
 {
+    /// <summary>注釈ファイルのパスを求める。</summary>
+    /// <param name="imagePath">元画像のパス。</param>
+    /// <returns>注釈ファイルのパス。</returns>
+    public static string GetDocumentPath(string imagePath)
+        => AnnotationJson.GetDocumentPath(imagePath);
+
+    /// <summary>合成画像のパスを求める。</summary>
+    /// <param name="imagePath">元画像のパス。</param>
+    /// <returns>合成画像のパス。</returns>
+    public static string GetComposedPath(string imagePath)
+        => AnnotationJson.GetComposedPath(imagePath);
+
+    /// <summary>指定したパスが注釈の付随ファイルか判定する。</summary>
+    /// <param name="path">判定するパス。</param>
+    /// <returns>付随ファイルの場合は true。</returns>
+    public static bool IsCompanionFile(string path)
+        => AnnotationJson.IsCompanionFile(path);
+
+    /// <summary>注釈ファイルから元画像のパスを求める。</summary>
+    /// <param name="documentPath">注釈ファイルのパス。</param>
+    /// <param name="document">読み込んだ文書。</param>
+    /// <returns>元画像のパス。見つからない場合は null。</returns>
+    public static string? ResolveImagePath(string documentPath, AnnotationDocument document)
+        => AnnotationJson.ResolveImagePath(documentPath, document);
+
+    /// <summary>注釈文書をJSON文字列へ変換する。</summary>
+    /// <param name="document">対象の文書。</param>
+    /// <returns>JSON文字列。</returns>
+    public static string SerializeDocument(AnnotationDocument document)
+        => AnnotationJson.Serialize(document);
+
+    /// <summary>JSON文字列から注釈文書を読み込む。</summary>
+    /// <param name="json">JSON文字列。</param>
+    /// <returns>読み込んだ文書。</returns>
+    public static AnnotationDocument DeserializeDocument(string json)
+        => AnnotationJson.Deserialize(json);
+
     /// <summary>ログの出力先（未設定は <see cref="NullLogger"/>）。</summary>
     private ILogger _log = NullLogger.Instance;
 
@@ -54,7 +90,7 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
             _log = value ?? NullLogger.Instance;
             Presenter.Logger = _log;
             LogFacadeCreatedOnce();
-            _log.LogLoggerAttached();
+            _log.LogLoggerAttached(prefix: _logPrefix);
         }
     }
 
@@ -67,7 +103,6 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
         set
         {
             _logPrefix = value;
-            AnnotationLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? AnnotationLogMessage.DefaultPrefix : value;
             Presenter.LogPrefix = value;
         }
     }
@@ -79,7 +114,7 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
     /// <returns>注釈を持たない文書。</returns>
     public AnnotationDocument CreateDocument(int imageWidth, int imageHeight, string? imageFileName = null)
     {
-        _log.LogDocumentCreated(imageWidth, imageHeight);
+        _log.LogDocumentCreated(imageWidth, imageHeight, prefix: _logPrefix);
         return new(imageWidth, imageHeight, imageFileName);
     }
 
@@ -96,7 +131,7 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
 
         var resolved = defaults ?? AnnotationDraftDefaults.Default;
         var frame = AnnotationGeometry.CreateFrame(bounds, resolved.FrameAppearance, document.ImageSize);
-        _log.LogAnnotationCreated(AnnotationKind.Frame, frame.Id, frame.Bounds);
+        _log.LogAnnotationCreated(AnnotationKind.Frame, frame.Id, frame.Bounds, prefix: _logPrefix);
         return frame;
     }
 
@@ -124,7 +159,7 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
 
         var resolved = defaults ?? AnnotationDraftDefaults.Default;
         var bubble = AnnotationGeometry.CreateBubble(bounds, text, resolved, document.ImageSize, tail);
-        _log.LogAnnotationCreated(AnnotationKind.Bubble, bubble.Id, bubble.Bounds);
+        _log.LogAnnotationCreated(AnnotationKind.Bubble, bubble.Id, bubble.Bounds, prefix: _logPrefix);
         return bubble;
     }
 
@@ -142,12 +177,12 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
         try
         {
             var document = AnnotationJson.Load(documentPath);
-            _log.LogDocumentLoaded(Path.GetFileName(documentPath), document.Items.Length);
+            _log.LogDocumentLoaded(Path.GetFileName(documentPath), document.Items.Length, prefix: _logPrefix);
             return document;
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            _log.LogOperationError(ex, nameof(Load));
+            _log.LogOperationError(ex, nameof(Load), prefix: _logPrefix);
             throw;
         }
     }
@@ -167,11 +202,11 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
         try
         {
             AnnotationJson.Save(documentPath, document);
-            _log.LogDocumentSaved(Path.GetFileName(documentPath), document.Items.Length);
+            _log.LogDocumentSaved(Path.GetFileName(documentPath), document.Items.Length, prefix: _logPrefix);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            _log.LogOperationError(ex, nameof(Save));
+            _log.LogOperationError(ex, nameof(Save), prefix: _logPrefix);
             throw;
         }
     }
@@ -217,7 +252,7 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
 
         if (document.Items.Length == 0)
         {
-            RemoveCompanionFiles(imagePath);
+            TryRemoveCompanionFiles(imagePath);
             return;
         }
 
@@ -229,7 +264,7 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            _log.LogOperationError(ex, nameof(SaveOrRemoveCompanionFiles));
+            _log.LogOperationError(ex, nameof(SaveOrRemoveCompanionFiles), prefix: _logPrefix);
             throw;
         }
     }
@@ -242,7 +277,7 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
     /// <b>注釈が 0 件になったときの後始末を単一所有する</b>: 付随ファイルを残すと、画像を開き直したときに
     /// 存在しない注釈が読み込まれる（画像と食い違う）。 削除の失敗は記録して再スローする。
     /// </remarks>
-    public bool RemoveCompanionFiles(string imagePath)
+    public bool TryRemoveCompanionFiles(string imagePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
 
@@ -257,12 +292,12 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
                 }
 
                 File.Delete(path);
-                _log.LogCompanionFileRemoved(Path.GetFileName(path));
+                _log.LogCompanionFileRemoved(Path.GetFileName(path), prefix: _logPrefix);
                 removed = true;
             }
             catch (Exception ex) when (EsErrors.IsRecoverable(ex))
             {
-                _log.LogOperationError(ex, nameof(RemoveCompanionFiles));
+                _log.LogOperationError(ex, nameof(TryRemoveCompanionFiles), prefix: _logPrefix);
                 throw;
             }
         }
@@ -279,6 +314,6 @@ public sealed class AnnotationCore(AnnotationPresenter? presenter = null)
         }
 
         _createdLogged = true;
-        _log.LogFacadeCreated(Presenter.LineHeightFactor);
+        _log.LogFacadeCreated(Presenter.LineHeightFactor, prefix: _logPrefix);
     }
 }

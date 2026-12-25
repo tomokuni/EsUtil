@@ -36,6 +36,15 @@ public class EsGeometryInteropTests
     }
 
     [Fact]
+    internal void EsSizeInt_往復変換できる()
+    {
+        var es = new EsSizeInt(128, 64);
+
+        Assert.Equal(new Size(128, 64), es.ToAvaloniaSize());
+        Assert.Equal(es, new Size(128, 64).ToEsSizeInt());
+    }
+
+    [Fact]
     internal void EsVector_往復変換で値が一致する()
     {
         var es = new EsVector(-3, 4);

@@ -5,7 +5,7 @@ namespace EsUtil.Platform.Core.Tests.Caching;
 
 /// <summary><see cref="CapacityLimitedCache{TKey, TValue}"/> の容量管理を検証するテスト（UI 非依存・並列実行）。</summary>
 /// <remarks>
-/// 上限に達したら全体をクリアすること、破棄できる値は破棄してから消すこと、
+/// 上限に達したら最も長く使われていない値を退避すること、破棄できる値は破棄してから消すこと、
 /// 生成の競合で捨てる値も破棄することを固定する。
 /// </remarks>
 public class CapacityLimitedCacheTests
@@ -29,7 +29,7 @@ public class CapacityLimitedCacheTests
     }
 
     [Fact]
-    internal void GetOrAdd_上限に達したら全体をクリアする()
+    internal void GetOrAdd_上限に達したら最も古い値を退避する()
     {
         var cache = new CapacityLimitedCache<int, int>(static key => key, 2);
 
@@ -39,13 +39,30 @@ public class CapacityLimitedCacheTests
 
         _ = cache.GetOrAdd(3);
 
-        Assert.Equal(1, cache.Count);
+        Assert.Equal(2, cache.Count);
         Assert.True(cache.TryGetValue(3, out _));
         Assert.False(cache.TryGetValue(1, out _));
+        Assert.True(cache.TryGetValue(2, out _));
     }
 
     [Fact]
-    internal void GetOrAdd_破棄できる値はクリア時に破棄する()
+    internal void GetOrAdd_参照した値は退避順位を更新する()
+    {
+        var cache = new CapacityLimitedCache<int, int>(static key => key, 2);
+
+        _ = cache.GetOrAdd(1);
+        _ = cache.GetOrAdd(2);
+        Assert.True(cache.TryGetValue(1, out _));
+
+        _ = cache.GetOrAdd(3);
+
+        Assert.True(cache.TryGetValue(1, out _));
+        Assert.False(cache.TryGetValue(2, out _));
+        Assert.True(cache.TryGetValue(3, out _));
+    }
+
+    [Fact]
+    internal void GetOrAdd_破棄できる値は退避時に破棄する()
     {
         var disposed = new List<int>();
         var cache = new CapacityLimitedCache<int, DisposableValue>(
@@ -55,8 +72,8 @@ public class CapacityLimitedCacheTests
         _ = cache.GetOrAdd(2);
         _ = cache.GetOrAdd(3);
 
-        Assert.Contains(1, disposed);
-        Assert.Contains(2, disposed);
+        Assert.Equal([1], disposed);
+        Assert.DoesNotContain(2, disposed);
         Assert.DoesNotContain(3, disposed);
     }
 
@@ -81,6 +98,23 @@ public class CapacityLimitedCacheTests
         var cache = new CapacityLimitedCache<int, int>(static key => key);
 
         Assert.Throws<ArgumentOutOfRangeException>(() => cache.Capacity = 0);
+    }
+
+    [Fact]
+    internal void Capacity_小さくすると超過した古い値を退避する()
+    {
+        var disposed = new List<int>();
+        var cache = new CapacityLimitedCache<int, DisposableValue>(
+            key => new DisposableValue(key, disposed), 2);
+
+        _ = cache.GetOrAdd(1);
+        _ = cache.GetOrAdd(2);
+        cache.Capacity = 1;
+
+        Assert.Equal(1, cache.Count);
+        Assert.True(cache.TryGetValue(2, out _));
+        Assert.False(cache.TryGetValue(1, out _));
+        Assert.Equal([1], disposed);
     }
 
     [Fact]

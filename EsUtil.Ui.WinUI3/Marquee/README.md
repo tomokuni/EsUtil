@@ -65,7 +65,7 @@
 | UI フレームワーク | WinUI 3（Windows App SDK 2.0.1 以降。 パッケージ参照 `Microsoft.WindowsAppSDK`） |
 | 描画 | WinUI 3 の要素（`Microsoft.UI.Xaml.Shapes.Rectangle` と `Border` + `TextBlock`） |
 | プラットフォーム | x64 / x86 / arm64（アンパッケージで自己完結配置する場合は対象アーキテクチャの明示が必要です） |
-| Native AOT | 対応（AOT で発行したサンプルが起動することを実測）。 ただし AOT では managed コレクションを `ItemsSource` へ渡せない（`Items.Add` を使う） |
+| Native AOT | 対応。 ただし AOT では managed コレクションを `ItemsSource` へ渡せない（`Items.Add` を使う） |
 
 ---
 
@@ -201,7 +201,7 @@ MarqueeControl は 3 つの座標系を使い分けます。
 | --- | --- |
 | 接頭辞 | `LogPrefix` で集約（既定 `[Marquee]`。 `null`/空白を設定すると既定へ戻ります） |
 | 例外の記録 | 公開ファサードの操作（`SetCoordTransform` 等）で発生した例外を `Error` で記録し、呼び出し側へ再スローします |
-| 描画の例外 | 描画の更新で発生した例外（`[Marquee] 描画の更新で例外が発生`）を `Error` で記録し、描画を打ち切って継続します |
+| 描画の例外 | 描画の更新で発生した例外（`[Marquee] 描画の更新で例外が発生`）を `Warning` で記録し、描画を打ち切って継続します |
 | 文字計測のフォールバック | テキストエンジンを使えず近似へ切り替えたとき（`[Marquee] 文字の実寸を測れませんでした: 文字数=… 近似値を使います`。 最初の 1 回だけ）を `Warning` で記録します |
 | 出力先の保持 | 提示層・コアが単一所有します（本コントロールは委譲するだけです） |
 

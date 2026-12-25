@@ -30,6 +30,9 @@ namespace EsUtil.Platform.Core.Native.Win;
 /// <br/>
 /// <b>Direct3D の宣言だけは CsWin32 を使わない</b>: <c>d3d11.dll</c> は Win32 メタデータに含まれないため、
 /// 本クラスが <c>[LibraryImport]</c> で宣言する（[`.github/ビルド設定規約.md`](../../../../.github/ビルド設定規約.md) §7 の例外）。
+/// <br/>
+/// <b>所有する状態</b>: フォールバック回数はインスタンス固有で、D3Dデバイス・コンテキスト・ステージングテクスチャはクラス内で共有する。
+/// ステージング テクスチャは寸法が変わるときに交換し、プロセス終了時に共有の D3D デバイス・コンテキストと一緒に解放する。
 /// </remarks>
 public sealed unsafe partial class WinGraphicsCaptureService(bool includeCursor = true, bool hideBorder = true) : ICaptureService
 {
@@ -86,8 +89,27 @@ public sealed unsafe partial class WinGraphicsCaptureService(bool includeCursor 
     /// <summary>共有する WinRT のデバイス（WGC が要求する型）。</summary>
     private static IDirect3DDevice? s_winrtDevice;
 
+    /// <summary>ステージング テクスチャの取得と交換を直列化するロック。</summary>
+    private static readonly Lock s_stagingTextureLock = new();
+
+    /// <summary>現在保持するステージング テクスチャ。</summary>
+    private static IntPtr s_stagingTexture;
+
+    /// <summary>現在保持するステージング テクスチャの幅。</summary>
+    private static int s_stagingWidth;
+
+    /// <summary>現在保持するステージング テクスチャの高さ。</summary>
+    private static int s_stagingHeight;
+
     /// <summary>撮影できないときに委譲する GDI の実装。</summary>
     private readonly WinCaptureService _fallback = new();
+
+    static WinGraphicsCaptureService()
+    {
+        var processExitHandler = new EventHandler(static (_, _) => ReleaseSharedResources());
+        AppDomain.CurrentDomain.ProcessExit += processExitHandler;
+        AppDomain.CurrentDomain.DomainUnload += processExitHandler;
+    }
 
     /// <inheritdoc/>
     /// <remarks>
@@ -318,7 +340,6 @@ public sealed unsafe partial class WinGraphicsCaptureService(bool includeCursor 
         }
 
         var texture = IntPtr.Zero;
-        var staging = IntPtr.Zero;
         try
         {
             var getInterface = (delegate* unmanaged[Stdcall]<IntPtr, Guid*, IntPtr*, int>)(*(IntPtr**)access)[GetInterfaceIndex];
@@ -329,25 +350,23 @@ public sealed unsafe partial class WinGraphicsCaptureService(bool includeCursor 
                 throw new Win32Exception(hr, "撮影した表面をテクスチャとして取得できませんでした。");
             }
 
-            staging = CreateStagingTexture(monitorBounds.Width, monitorBounds.Height);
-            CopyResource(staging, texture);
-
-            var target = EsBitmap.Create(monitorBounds.Width, monitorBounds.Height);
-            if (!MapAndCopy(staging, target))
+            lock (s_stagingTextureLock)
             {
-                target.Dispose();
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "撮影した画像を読み出せませんでした。");
-            }
+                var staging = ResolveStagingTexture(monitorBounds.Width, monitorBounds.Height);
+                CopyResource(staging, texture);
 
-            return target;
+                var target = EsBitmap.Create(monitorBounds.Width, monitorBounds.Height);
+                if (!MapAndCopy(staging, target))
+                {
+                    target.Dispose();
+                    throw new Win32Exception(Marshal.GetLastWin32Error(), "撮影した画像を読み出せませんでした。");
+                }
+
+                return target;
+            }
         }
         finally
         {
-            if (staging != IntPtr.Zero)
-            {
-                Marshal.Release(staging);
-            }
-
             if (texture != IntPtr.Zero)
             {
                 Marshal.Release(texture);
@@ -401,6 +420,70 @@ public sealed unsafe partial class WinGraphicsCaptureService(bool includeCursor 
         var vtable = *(IntPtr**)context;
         var copy = (delegate* unmanaged[Stdcall]<IntPtr, IntPtr, IntPtr, void>)vtable[CopyResourceIndex];
         copy(context, destination, source);
+    }
+
+    /// <summary>指定の寸法でステージング テクスチャを取得する。</summary>
+    /// <param name="width">幅。</param>
+    /// <param name="height">高さ。</param>
+    /// <returns>寸法に対応するステージング テクスチャ。</returns>
+    /// <remarks><see cref="s_stagingTextureLock"/> を保持した状態で呼ぶ。</remarks>
+    private static IntPtr ResolveStagingTexture(int width, int height)
+    {
+        if (s_stagingTexture != IntPtr.Zero
+            && s_stagingWidth == width
+            && s_stagingHeight == height)
+        {
+            return s_stagingTexture;
+        }
+
+        var next = CreateStagingTexture(width, height);
+        var previous = s_stagingTexture;
+        s_stagingTexture = next;
+        s_stagingWidth = width;
+        s_stagingHeight = height;
+        if (previous != IntPtr.Zero)
+        {
+            Marshal.Release(previous);
+        }
+
+        return next;
+    }
+
+    /// <summary>現在保持する共有キャプチャ資源を解放する。</summary>
+    internal static void ReleaseSharedResources()
+    {
+        lock (s_stagingTextureLock)
+        {
+            if (s_stagingTexture != IntPtr.Zero)
+            {
+                var staging = s_stagingTexture;
+                s_stagingTexture = IntPtr.Zero;
+                s_stagingWidth = 0;
+                s_stagingHeight = 0;
+                Marshal.Release(staging);
+            }
+        }
+
+        lock (s_deviceLock)
+        {
+            var winrtDevice = s_winrtDevice;
+            s_winrtDevice = null;
+            winrtDevice?.Dispose();
+
+            if (s_context != IntPtr.Zero)
+            {
+                var context = s_context;
+                s_context = IntPtr.Zero;
+                Marshal.Release(context);
+            }
+
+            if (s_device != IntPtr.Zero)
+            {
+                var device = s_device;
+                s_device = IntPtr.Zero;
+                Marshal.Release(device);
+            }
+        }
     }
 
     /// <summary>ステージング テクスチャを読み取り、コアの画像へ写す。</summary>

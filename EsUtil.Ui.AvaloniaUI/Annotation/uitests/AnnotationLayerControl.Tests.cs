@@ -1,10 +1,8 @@
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using Xunit;
-using EsUtil.Feature.Annotation.Core.Defaults;
-using EsUtil.Feature.Annotation.Core.Geometry;
 using EsUtil.Feature.Marquee;
-using EsUtil.Feature.StyledText.Core.Defaults;
+using EsUtil.Feature.StyledText;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation.Tests;
 
@@ -99,10 +97,10 @@ public class AnnotationLayerControlTests
         var layer = CreateLayer(200, 120);
         layer.AddFrame(new EsRect(20, 10, 80, 60));
 
-        Assert.True(layer.Undo());
+        Assert.True(layer.TryUndo());
         Assert.Empty(layer.Document.Items);
 
-        Assert.True(layer.Redo());
+        Assert.True(layer.TryRedo());
         Assert.Single(layer.Document.Items);
     }
 
@@ -113,11 +111,11 @@ public class AnnotationLayerControlTests
         var layer = CreateLayer(200, 120);
         layer.AddFrame(new EsRect(20, 10, 80, 60));
 
-        Assert.True(layer.DeleteSelected());
+        Assert.True(layer.TryDeleteSelected());
         Assert.Empty(layer.Document.Items);
         Assert.Null(layer.SelectedId);
 
-        Assert.True(layer.Undo());
+        Assert.True(layer.TryUndo());
         Assert.Single(layer.Document.Items);
     }
 
@@ -128,7 +126,7 @@ public class AnnotationLayerControlTests
         var layer = CreateLayer(200, 120);
         layer.AddBubble(new EsRect(10, 10, 100, 60), "本文");
 
-        Assert.True(layer.SetSelectedBodyPadding(AnnotationLimits.BodyPaddingMax + 1000));
+        Assert.True(layer.TrySetSelectedBodyPadding(AnnotationLimits.BodyPaddingMax + 1000));
 
         Assert.Equal(
             AnnotationLimits.BodyPaddingMax,
@@ -142,7 +140,7 @@ public class AnnotationLayerControlTests
         var layer = CreateLayer(200, 120);
         layer.AddFrame(new EsRect(20, 10, 80, 60));
 
-        Assert.True(layer.TransformSelectedAppearance(
+        Assert.True(layer.TryTransformSelectedAppearance(
             appearance => appearance with { BorderThickness = 0, CornerRadius = double.NaN }));
 
         var item = layer.Selected;
@@ -159,7 +157,7 @@ public class AnnotationLayerControlTests
         layer.AddBubble(new EsRect(10, 10, 100, 60), "本文");
         var before = Assert.IsType<BubbleAnnotation>(layer.Selected).Bounds;
 
-        Assert.True(layer.TransformSelectedTail(tail => tail with { Tip = new EsPoint(90, 20), Width = 0 }));
+        Assert.True(layer.TryTransformSelectedTail(tail => tail with { Tip = new EsPoint(90, 20), Width = 0 }));
 
         var after = Assert.IsType<BubbleAnnotation>(layer.Selected);
         Assert.Equal(before, after.Bounds);
@@ -175,7 +173,7 @@ public class AnnotationLayerControlTests
         layer.AddBubble(new EsRect(10, 10, 200, 80), "abcd");
 
         layer.Select(1, 2);
-        Assert.True(layer.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true }));
+        Assert.True(layer.TryApplyStyle(TextDefaults.DefaultStyle with { IsBold = true }));
 
         var text = Assert.IsType<BubbleAnnotation>(layer.Selected).Text;
         Assert.False(text.StyleAt(0).IsBold);

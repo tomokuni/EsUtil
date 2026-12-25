@@ -6,6 +6,8 @@ using WinUIColor = Windows.UI.Color;
 using WinUIPoint = Windows.Foundation.Point;
 using WinUIRect = Windows.Foundation.Rect;
 using WinUISize = Windows.Foundation.Size;
+using WinUIPointInt32 = Windows.Graphics.PointInt32;
+using WinUIRectInt32 = Windows.Graphics.RectInt32;
 
 namespace EsUtil.Ui.WinUI3.Interop.Tests;
 
@@ -50,6 +52,15 @@ public class EsGeometryInteropTests
     }
 
     [Fact]
+    internal void EsPointInt_PointInt32へ往復変換できる()
+    {
+        var es = new EsPointInt(-1920, 1080);
+
+        Assert.Equal(new WinUIPointInt32(-1920, 1080), es.ToPointInt32());
+        Assert.Equal(es, new WinUIPointInt32(-1920, 1080).ToEsPointInt());
+    }
+
+    [Fact]
     internal void EsPoint_物理ピクセルの座標は四捨五入する()
     {
         var result = new WinUIPoint(10.4, 10.5).ToEsPointInt();
@@ -65,6 +76,15 @@ public class EsGeometryInteropTests
 
         Assert.Equal(new WinUISize(100, 50), es.ToWinUISize());
         Assert.Equal(es, new WinUISize(100, 50).ToEsSize());
+    }
+
+    [Fact]
+    internal void EsSizeInt_往復変換できる()
+    {
+        var es = new EsSizeInt(128, 64);
+
+        Assert.Equal(new WinUISize(128, 64), es.ToWinUISize());
+        Assert.Equal(es, new WinUISize(128, 64).ToEsSizeInt());
     }
 
     [Fact]
@@ -118,6 +138,15 @@ public class EsGeometryInteropTests
         var es = new EsRect(10, 20, 300, 400);
 
         Assert.Equal(es, es.ToWinUIRect().ToEsRect());
+    }
+
+    [Fact]
+    internal void EsRectInt_RectInt32へ往復変換できる()
+    {
+        var es = new EsRectInt(-1920, -200, 3840, 2160);
+
+        Assert.Equal(new WinUIRectInt32(-1920, -200, 3840, 2160), es.ToRectInt32());
+        Assert.Equal(es, new WinUIRectInt32(-1920, -200, 3840, 2160).ToEsRectInt());
     }
 
     // ====================================================================

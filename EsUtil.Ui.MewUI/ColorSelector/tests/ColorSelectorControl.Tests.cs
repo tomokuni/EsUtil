@@ -5,8 +5,6 @@ using EsUtil.Platform.Core.Palette;
 using Microsoft.Extensions.Logging;
 using Xunit;
 using MewColor = Aprillz.MewUI.Color;
-using EsUtil.Feature.ColorSelector.Core.Tabs;
-using EsUtil.Feature.ColorSelector.Core.Layout;
 
 namespace EsUtil.Ui.MewUI.ColorSelector.Tests;
 
@@ -15,7 +13,6 @@ namespace EsUtil.Ui.MewUI.ColorSelector.Tests;
 /// ウィンドウを開かずに生成・プロパティ設定だけで検証できる範囲に限定する（入力はサンプルで手動確認する）。
 /// 色文字列の解釈そのものはコアのテストが検証する（本クラスは UI との同期を見る）。
 /// </remarks>
-[Collection(ColorSelectorLogPrefix.Name)]
 public class ColorSelectorControlTests
 {
     [Fact]
@@ -86,6 +83,32 @@ public class ColorSelectorControlTests
         control.SelectedColor = "Blue";
 
         Assert.Equal(1, raised);
+    }
+
+    [Fact]
+    internal void RequestApply_有効な色を確定するとColorAppliedが発火する()
+    {
+        var control = new ColorSelectorControl { SelectedColor = "Red" };
+        var applied = 0;
+        control.ColorApplied += (_, _) => applied++;
+
+        control.RequestApply();
+        control.RequestApply();
+
+        Assert.Equal(2, applied);
+    }
+
+    [Fact]
+    internal void RequestApply_無効な色では確定通知を発火しない()
+    {
+        var control = new ColorSelectorControl();
+        var applied = 0;
+        control.ColorApplied += (_, _) => applied++;
+
+        control.SelectedColor = "NotAColor";
+        control.RequestApply();
+
+        Assert.Equal(0, applied);
     }
 
     [Fact]
@@ -170,19 +193,19 @@ public class ColorSelectorControlTests
     }
 
     [Fact]
-    internal void HighlightBorderOnError_無効な入力でも例外にならない()
+    internal void ShouldHighlightBorderOnError_無効な入力でも例外にならない()
     {
-        var control = new ColorSelectorControl { HighlightBorderOnError = true, SelectedColor = "not-a-color" };
+        var control = new ColorSelectorControl { ShouldHighlightBorderOnError = true, SelectedColor = "not-a-color" };
 
         Assert.True(control.HasValidationError);
     }
 
     [Fact]
-    internal void HighlightBorderOnError_設定した値を保持する()
+    internal void ShouldHighlightBorderOnError_設定した値を保持する()
     {
-        var control = new ColorSelectorControl { HighlightBorderOnError = true };
+        var control = new ColorSelectorControl { ShouldHighlightBorderOnError = true };
 
-        Assert.True(control.HighlightBorderOnError);
+        Assert.True(control.ShouldHighlightBorderOnError);
     }
 
     /// <summary>テーマの色と色名が分類で分かれることを検証する。</summary>
@@ -418,8 +441,8 @@ public class ColorSelectorControlTests
         control.RefreshList();
 
         // コントロールが広くても一覧はタブと中身の実寸だけで決める
-        var width400 = ColorSelectorControl.ResolveFlyoutWidth(400, tabs, showTabTitles: false);
-        var width120 = ColorSelectorControl.ResolveFlyoutWidth(120, tabs, showTabTitles: false);
+        var width400 = ColorSelectorControl.ResolveFlyoutWidth(tabs, showTabTitles: false);
+        var width120 = ColorSelectorControl.ResolveFlyoutWidth(tabs, showTabTitles: false);
         Assert.Equal(width400, width120);
         Assert.Equal(minWidth, control.MinWidth);
     }
@@ -443,7 +466,7 @@ public class ColorSelectorControlTests
         var tabs = control.CreateTabs();
         Assert.Equal(2, tabs.Count);
 
-        var width = ColorSelectorControl.ResolveFlyoutWidth(120, tabs, showTabTitles: true);
+        var width = ColorSelectorControl.ResolveFlyoutWidth(tabs, showTabTitles: true);
 
         // 格子 8 列分（32 DIP × 8 = 256 DIP）を下限にする
         Assert.Equal(256.0, width);
@@ -602,7 +625,7 @@ public class ColorSelectorControlTests
         Assert.Equal(9, tabs.Count);
 
         // 題名と一覧の実寸を基準に、使える幅（300）より広げても題名を省略しない
-        var width = ColorSelectorControl.ResolveFlyoutWidth(0, tabs, showTabTitles: true);
+        var width = ColorSelectorControl.ResolveFlyoutWidth(tabs, showTabTitles: true);
 
         // 親ウィンドウのクライアント幅やポップアップの固定の上限（456 DIP）で止めず、題名の行の幅まで広げる
         Assert.True(width > 456, $"幅 {width} がポップアップの固定の上限を超えていない");
@@ -623,7 +646,7 @@ public class ColorSelectorControlTests
             CustomTabs = [new ColorSelectorCustomTab("大きい格子", [new ColorSelectorCustomColor("赤", "#FFDC2626")], columns)],
         };
 
-        var width = ColorSelectorControl.ResolveFlyoutWidth(0, control.CreateTabs(), showTabTitles: true);
+        var width = ColorSelectorControl.ResolveFlyoutWidth(control.CreateTabs(), showTabTitles: true);
 
         Assert.Equal(columns * ColorSelectorMetrics.SwatchCellSize, width);
         Assert.True(width > 456, $"幅 {width} がポップアップの固定の上限を超えていない");
@@ -1290,7 +1313,7 @@ public class ColorSelectorControlTests
         // タブの列・子要素とも歯車ボタンの分を含まない
         Assert.Equal(control.Tabs.Count, control.TabStrip.ColumnDefinitions.Count);
         Assert.Equal(control.Tabs.Count, control.TabStrip.Count);
-        var widthWithSettings = ColorSelectorControl.ResolveFlyoutWidth(0, control.Tabs, showTabTitles: true, trailingWidth: ColorSelectorMetrics.TabSettingsButtonWidth);
+        var widthWithSettings = ColorSelectorControl.ResolveFlyoutWidth(control.Tabs, showTabTitles: true, trailingWidth: ColorSelectorMetrics.TabSettingsButtonWidth);
         Assert.True(control.ResolveFlyoutWidth(control.Tabs) <= widthWithSettings);
 
         control.ApplySettings();
@@ -1298,14 +1321,14 @@ public class ColorSelectorControlTests
         Assert.False(control.SettingsPanel.IsVisible);
     }
 
-    /// <summary>API の <see cref="ColorSelectorControl.AllowTabReorder"/> が false のとき並べ替えのつまみを出さず表示切替だけを使えることを検証する。</summary>
+    /// <summary>API の <see cref="ColorSelectorControl.CanReorderTabs"/> が false のとき並べ替えのつまみを出さず表示切替だけを使えることを検証する。</summary>
     [Fact]
-    internal void AllowTabReorder_falseならつまみを出さず表示切替だけを使える()
+    internal void CanReorderTabs_falseならつまみを出さず表示切替だけを使える()
     {
         var control = new ColorSelectorControl
         {
             ShowThemeColorTab = false,
-            AllowTabReorder = false,
+            CanReorderTabs = false,
             CustomTabs = [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
         };
         control.RefreshList();

@@ -10,6 +10,20 @@ namespace EsUtil.Feature.StyledText.Core.Tests;
 /// </remarks>
 public class RichTextTests
 {
+    /// <summary>PlainText を繰り返し取得しても同じ文字列を再利用することを検証する。</summary>
+    [Fact]
+    internal void PlainText_繰り返し取得しても同じ文字列を再利用する()
+    {
+        var bold = TextDefaults.DefaultStyle with { IsBold = true };
+        var text = RichText.Create("あいう", TextDefaults.DefaultStyle).ApplyStyle(1, 1, bold);
+
+        var first = text.PlainText;
+        var second = text.PlainText;
+
+        Assert.Same(first, second);
+        Assert.Equal("あいう", second);
+    }
+
     /// <summary>範囲の途中だけ書式を変えると run が 3 つへ分かれることを検証する。</summary>
     [Fact]
     internal void ApplyStyle_範囲の途中はrunを分割する()
@@ -59,27 +73,27 @@ public class RichTextTests
     /// ボタンが押されて見えるのを防ぐ）。
     /// </remarks>
     [Fact]
-    internal void AllMatch_範囲のすべてが条件を満たすかで判定する()
+    internal void MatchesAll_範囲のすべてが条件を満たすかで判定する()
     {
         var bold = TextDefaults.DefaultStyle with { IsBold = true };
         var text = RichText.Create("あいうえお", TextDefaults.DefaultStyle).ApplyStyle(1, 2, bold);
 
-        Assert.True(text.AllMatch(1, 2, style => style.IsBold));
-        Assert.False(text.AllMatch(0, 3, style => style.IsBold));
-        Assert.False(text.AllMatch(3, 2, style => style.IsBold));
-        Assert.True(text.AllMatch(3, 2, style => !style.IsBold));
+        Assert.True(text.MatchesAll(1, 2, style => style.IsBold));
+        Assert.False(text.MatchesAll(0, 3, style => style.IsBold));
+        Assert.False(text.MatchesAll(3, 2, style => style.IsBold));
+        Assert.True(text.MatchesAll(3, 2, style => !style.IsBold));
     }
 
     /// <summary>長さ 0 は全体、文字が無い範囲は false になることを検証する。</summary>
     [Fact]
-    internal void AllMatch_長さ0は全体で空の範囲はfalse()
+    internal void MatchesAll_長さ0は全体で空の範囲はfalse()
     {
         var bold = TextDefaults.DefaultStyle with { IsBold = true };
         var text = RichText.Create("あいう", bold);
 
-        Assert.True(text.AllMatch(0, 0, style => style.IsBold));
-        Assert.False(text.AllMatch(1, 0, style => !style.IsBold));
-        Assert.False(RichText.Empty.AllMatch(0, 0, style => style.IsBold));
+        Assert.True(text.MatchesAll(0, 0, style => style.IsBold));
+        Assert.False(text.MatchesAll(1, 0, style => !style.IsBold));
+        Assert.False(RichText.Empty.MatchesAll(0, 0, style => style.IsBold));
     }
 
     /// <summary>範囲が文字数を超えても例外にせず末尾までへ丸めることを検証する。</summary>

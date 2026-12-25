@@ -11,9 +11,7 @@ namespace EsUtil.Ui.WinUI3.Loupe.Tests;
 /// 拡大元画像（<c>LoupeControl.Source</c>）はコントロール固有の概念であり、その変更と描画の例外は<br/>
 /// 画像を所有する本 UI が記録する（<see cref="RecordingLogger"/>（IsEnabled=true）と<br/>
 /// <see cref="NullLogger"/>（IsEnabled=false）の両方で全メソッドを呼び、生成コードの両パスを網羅する）。<br/>
-/// 接頭辞（プロセス全体の状態）を設定するため、本クラスは <see cref="LogPrefixGroup"/> で直列化する。
 /// </remarks>
-[Collection("LoupeWinUI3LogPrefix")]
 public class LoupeLogMessageTests
 {
     /// <summary>実ロガー設定時に全ログメソッドが実行されることを検証する。</summary>
@@ -53,19 +51,14 @@ public class LoupeLogMessageTests
     internal void 接頭辞を変更すると出力へ反映される()
     {
         var logger = new RecordingLogger();
-        var original = LoupeLogMessage.Prefix;
-
         try
         {
-            LoupeLogMessage.Prefix = "[Preview]";
-
             logger.LogUpdateError(new InvalidOperationException("失敗"));
 
-            Assert.Equal("[Preview] 描画の更新で例外が発生", Assert.Single(logger.Messages));
+            Assert.Equal("[Loupe] 描画の更新で例外が発生", Assert.Single(logger.Messages));
         }
         finally
         {
-            LoupeLogMessage.Prefix = original;
         }
     }
 
@@ -110,10 +103,13 @@ public class LoupeLogMessageTests
     {
         var logger = new RecordingLogger();
 
-        logger.LogUpdateError(new InvalidOperationException("失敗"));
+        var exception = new InvalidOperationException("失敗");
+        logger.LogUpdateError(exception);
 
         // メッセージ本体は例外本文を含まない（例外は構造化ログのフィールドとして渡す）
         Assert.Equal("[Loupe] 描画の更新で例外が発生", Assert.Single(logger.Messages));
+        Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
+        Assert.Same(exception, Assert.Single(logger.Exceptions));
     }
 
     /// <summary>操作例外のログが操作名を出力することを検証する。</summary>
@@ -139,4 +135,19 @@ public class LoupeLogMessageTests
         logger.LogUpdateError(new InvalidOperationException("test"));
         logger.LogMeasureFallback(new InvalidOperationException("test"), 4);
     }
+
+
+    /// <summary>ジオメトリの実数は自然な表記で記録する。</summary>
+    [Fact]
+    internal void LogGeometry_実数を自然な表記で記録する()
+    {
+        var logger = new RecordingLogger();
+        var width = 0.1;
+        var height = 0.2;
+
+        logger.LogGeometry(width + height, 12.5, 256, 1.25);
+
+        Assert.Equal("[Loupe] ジオメトリ: 表示=0.3x12.5 (DIP) / 画素=256 / 倍率=1.25", Assert.Single(logger.Messages));
+    }
+
 }

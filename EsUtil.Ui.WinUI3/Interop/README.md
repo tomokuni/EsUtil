@@ -32,10 +32,9 @@ UI フレームワーク非依存の値型と抽象は `EsUtil.Platform.Core` �
 | `Coord.XamlRootInterop` | `XamlRoot` / ウィンドウ ID からウィンドウ ハンドルを解決する |
 | `EsWindowPlacementMath`（コア） | 設定の物理ピクセル ↔ WinUI 3 の DIP の換算 |
 | `Imaging.TextMeasure` | WinUI 3 のテキスト計測で実寸を測る（テキストエンジンを使えない場合は近似値へ切り替え、`out` 引数で例外を返す） |
-| `Drawing.CompositionImageView` | コアの画像を Composition で描く表示ビュー |
+| `Drawing.CompositionImageView` | コアの画像を Composition で描く表示ビュー（無圧縮 BMP は `EsUtil.Platform.Core.Imaging.BmpStreamBuilder` が組み立てる） |
 | `Drawing.RectShapeLayer` | 矩形（角丸を含む）を Composition の図形として描く |
 | `Drawing.DrawList` / `DrawRect` / `DrawRoundRect` | 描く図形の一覧（UI 非依存の値） |
-| `Drawing.BmpStreamBuilder` | BMP を組み立てる（`Write` はファイル全体の配列を作らずにストリームへ書く） |
 | `Bootstrapping.WindowsAppRuntimeBootstrap` | Windows App Runtime を用意する（無ければ公式インストーラーで導入し、Bootstrapper で初期化する） |
 | `Bootstrapping.WindowsAppRuntimeInventory` | インストール済みの Windows App Runtime の版と、EsUtil が必要とする版（`RequiredVersion`）を調べる |
 | `Bootstrapping.WindowsAppRuntimeInstallPrompt` ほか | 案内 UI の差し替え（`WindowsAppRuntimeBootstrapOptions.Prompt`）に使う契約（選択肢は自動インストール / ダウンロードページを表示 / 終了） |

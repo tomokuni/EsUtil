@@ -24,7 +24,7 @@
 
 - 本コアは UI フレームワークに依存しません。 UI 固有の型は利用者（UI 実装）が境界で変換します。
 - 座標は `EsPoint` / `EsRect` / `EsSize` / `EsKey`（`EsUtil.Platform.Core`）で扱います。
-- カーソル操作は効果（`IMarqueeEffects` の `TryMoveCursor` / `ShowCursor`）越しにだけ要求します（本コアは OS のカーソル API を参照しません）。
+- カーソル操作は効果（`IMarqueeEffects` の `MoveCursor` / `ShowCursor`）越しにだけ要求します（本コアは OS のカーソル API を参照しません）。
 - **本コアが返すのは幾何だけです**。 文言・表示可否・描画順・色は描画層（本コアを参照する上位の層）が単一所有します。 **描画と実寸測定**は利用者（UI 実装）が行います（実寸は描画 API でしか測れないため）。
 - **装飾（外側マスク・枠線・内側マスク）の概念を持ちません**。 装飾は選択矩形単体の概念ではなく、組み込み先の表示であるため、描画層が単一所有します。
 
@@ -46,6 +46,7 @@
 | `MarqueeNotice` / `MarqueeNoticeKind` | record / enum | 通知（種別・通知座標・スナップショット） |
 | `MarqueeHitTarget` | enum | ヒット対象（8 方向のハンドル + `Move` + `None`） |
 | `MarqueeCursorKind` | enum | カーソル形状の種別（`Default` / `DiagonalNWSE` / `DiagonalNESW` / `Vertical` / `Horizontal` / `Move`） |
+| `MarqueeCursorMoveResult` | enum | カーソル移動の結果（`Unsupported` / `Success` / `Failure`） |
 | `MarqueeInteractionState` | enum | 対話状態（`NoSelection` / `StartPointNudging` / `Dragging` / `DraggingNudging` / `Selected` / `SelectedNudging`） |
 | `MarqueeOptions` | record | 設定（**計算に必要な値のみ**＝寸法・対話パラメータ）と既定値・補正。 **色・フォントサイズ・枠線の太さ・表示可否は持たない**（描画層の外観が単一所有する） |
 
@@ -70,9 +71,9 @@
 | `SetCoordTransform(ICoordTransform?)` | method | 座標変換ポートの設定（null は等価変換） |
 | `ToSource(EsPoint)` / `ToDip(EsPoint)` | method | 座標変換 |
 | `HandlePointerPressed(EsPoint, int)` / `HandlePointerMoved(EsPoint)` / `HandlePointerReleased(EsPoint)` | method | ポインター入力の通知（対象座標） |
-| `HandleKeyDown(EsKey, EsPoint?)` | method | キー入力の通知。 処理済みの真偽を返す（`Escape` / `Enter`（`Return` 含む）/ 矢印キー） |
+| `TryHandleKeyDown(EsKey, EsPoint?)` | method | キー入力の通知。 処理済みの真偽を返す（`Escape` / `Enter`（`Return` 含む）/ 矢印キー） |
 | `EndNudge()` | method | nudge の終了（フォーカス喪失で使用） |
-| `SetSelection(EsRect)` / `ClearSelection()` | method | 選択の復元・対話状態の初期化 |
+| `SetSelection(EsRect)` / `ClearSelection()` | method | 選択の復元・対話状態の初期化。 `ClearSelection()` は空矩形の `SelectionChanged` と再描画を通知する |
 | `RequestConfirm()` / `RequestCancel()` | method | 確定/キャンセルの要求（キー・ダブルクリックと同一経路） |
 | `CreateRequest(EsSize)` | method | 幾何 1 フレーム分の入力（`MarqueeRenderRequest`）の生成（設定・状態と、描画時に決まる値） |
 | `ResolveGeometry(MarqueeRenderRequest)` | method | 1 フレーム分の幾何（`MarqueeGeometry`）の解決 |
@@ -92,7 +93,7 @@
 
 数値項目の補正は**本型の生成時に適用**します（`init` アクセサ。 安全域は `MarqueeCore.Limits` が単一所有する）。 設定の経路（オブジェクト初期化子・`with` 式・逆シリアル化）によらず範囲内の値だけが保持されます。
 
-**本型は表示可否を持ちません**。 ハンドル・サイズラベル・カーソル座標ラベル・装飾を描くかどうかは、**描画の外観（描画層が単一所有する）の明示フラグ**が単一所有します（述語は `ShouldShowSizeLabel(bool)` / `ShouldShowCoordLabel()`）。
+**本型は表示可否を持ちません**。 ハンドル・サイズラベル・カーソル座標ラベル・装飾を描くかどうかは、**描画の外観（描画層が単一所有する）の明示フラグ**が単一所有します（述語は `ShouldShowSizeLabel()` / `ShouldShowCoordLabel()`）。
 
 **本型は色もラベルのフォントサイズも持ちません**。 これらは描画にだけ必要な設定であるため、描画層の外観が単一所有します（部分変更の基点は外観の `Default`。 ハンドル枠と枠線の既定は外観が単一所有する共通の既定枠線色 = `#FFA9A9A9`、フォントサイズはサイズラベル 14.0 / カーソル座標ラベル 12.0、枠線の太さは枠線 / 枠線（既定 2.0）、内側余白は `LabelPadding`（既定 4.0））。 ラベルの文字色・背景色の既定値（白 / 黒 60%）も外観が単一所有するため、サイズラベル・カーソル座標ラベル・ルーペが同じ見た目になります。
 
@@ -123,14 +124,14 @@
 | メンバー | 説明 |
 | --- | --- |
 | `RequestFocus()` | コントロールへフォーカスを要求する |
-| `RequestRedraw()` | 再描画を要求する |
+| `InvalidateRender()` | 再描画を要求する |
 | `SetCursorShape(MarqueeCursorKind)` | カーソル形状を設定する（UI が自 UI のカーソル型へ写像する） |
 | `SetPointerCapture(bool)` | ポインターキャプチャを取得/解放する |
 | `ToScreenPoint(EsPoint)` | ローカル DIP を画面座標へ変換する（nudge のカーソル移動にのみ使う） |
-| `TryMoveCursor(EsPointInt)` | 実カーソルを画面座標へ移動する（成功したら `true`、失敗したら `false`、**カーソルを操作しない実装は `null`（未対応。 失敗として記録しない）**。 既定は `null`） |
+| `MoveCursor(EsPointInt)` | 実カーソルを画面座標へ移動する（`MarqueeCursorMoveResult.Success` / `Failure` / `Unsupported` を返す。 未対応は失敗として記録しない） |
 | `ShowCursor(bool)` | 実カーソルの表示/非表示を切り替える（nudge 中は隠す。 既定は何もしない） |
 
-`MarqueeEffectsBase` はこれらの全メンバーを virtual の空実装として提供する `abstract class` です。 独自の UI アダプタは本クラスを継承し、必要な効果（例: `RequestRedraw`）だけを override します（不要なメンバーの空実装を書かなくて済む）。
+`MarqueeEffectsBase` はこれらの全メンバーを virtual の空実装として提供する `abstract class` です。 独自の UI アダプタは本クラスを継承し、必要な効果（例: `InvalidateRender`）だけを override します（不要なメンバーの空実装を書かなくて済む）。
 
 ### 2.7 `MarqueeNoticeKind` の値
 
@@ -170,7 +171,7 @@
 | `HandlePointerPressed` のダブルクリック | 選択矩形の内側なら確定、外側ならキャンセル |
 | `RequestConfirm` | ドラッグ中は無視。 選択があるときのみ確定し、確定後は選択を破棄する |
 | `RequestCancel` | ドラッグ中または選択がある場合は選択を破棄してから通知する |
-| `HandleKeyDown` の矢印キー | 選択済みかつマウス非押下の場合は nudge しない（領域作成後の nudge はドラッグ中のみ） |
+| `TryHandleKeyDown` の矢印キー | 選択済みかつマウス非押下の場合は nudge しない（領域作成後の nudge はドラッグ中のみ） |
 | `HandlePointerReleased` | 最小サイズ未満の矩形はキャンセル扱い |
 
 ## 4. 使用例
@@ -185,7 +186,7 @@ marquee.SetCoordTransform(CoordTransform.Identity);            // 対象の境�
 // 入力の通知（効果の適用までファサードが行う）
 marquee.HandlePointerPressed(new EsPoint(100, 100), clickCount: 1);
 marquee.HandlePointerMoved(new EsPoint(400, 300));
-var handled = marquee.HandleKeyDown(EsKey.Right, cursorPosition: null);   // nudge・Escape・Enter
+var handled = marquee.TryHandleKeyDown(EsKey.Right, cursorPosition: null);   // nudge・Escape・Enter
 marquee.HandlePointerReleased(new EsPoint(400, 300));
 
 // 1 フレーム分の幾何（描画領域のサイズを渡す。注目矩形・ハンドル・マーカー）

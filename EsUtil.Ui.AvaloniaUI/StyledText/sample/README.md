@@ -93,7 +93,7 @@ dotnet run --project EsUtil.Ui.AvaloniaUI/StyledText/sample/EsUtil.Ui.AvaloniaUI
 
 ```csharp
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Defaults;
+using EsUtil.Feature.StyledText;
 using EsUtil.Ui.AvaloniaUI.StyledText;
 
 var editor = new StyledTextControl
@@ -105,7 +105,7 @@ var editor = new StyledTextControl
 editor.RichTextChanged += (_, _) => Save(editor.RichTextValue);
 editor.BeginEdit();
 editor.Select(2, 4);
-editor.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
+editor.TryApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 ```
 
 メンバーの一覧は [`../docs/SPEC_API.md`](../docs/SPEC_API.md) を参照してください。

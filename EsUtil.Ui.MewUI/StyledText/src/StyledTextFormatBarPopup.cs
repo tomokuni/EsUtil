@@ -1,4 +1,5 @@
 using Aprillz.MewUI;
+using EsUtil.Ui.MewUI.StyledText.Internal;
 using Aprillz.MewUI.Controls;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;

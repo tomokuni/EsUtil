@@ -1,6 +1,5 @@
 using Xunit;
-
-using static EsUtil.Feature.ColumnPacking.ColumnPacker;
+using EsUtil.Feature.ColumnPacking.Core.Internal;
 
 namespace EsUtil.Feature.ColumnPacking.Tests;
 
@@ -10,10 +9,10 @@ public class LayoutStrategyBaseTests
 
     /// <summary>Solve_単一アイテム_テスト</summary>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_単一アイテム_テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_単一アイテム_テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetSingleItem();
@@ -34,10 +33,10 @@ public class LayoutStrategyBaseTests
 
     /// <summary>Solve_複数列配置_テスト</summary>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_複数列配置_テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_複数列配置_テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetStandardTestItems();
@@ -58,10 +57,10 @@ public class LayoutStrategyBaseTests
 
     /// <summary>Solve_空アイテムリスト_テスト</summary>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_空アイテムリスト_テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_空アイテムリスト_テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = new List<(double Width, double Height)>();
@@ -82,10 +81,10 @@ public class LayoutStrategyBaseTests
     /// <summary>行間スペース反映テスト</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_行間スペース反映テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_行間スペース反映テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetStandardTestItems();
@@ -112,10 +111,10 @@ public class LayoutStrategyBaseTests
     /// <summary>列間スペース反映テスト</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_列間スペース反映テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_列間スペース反映テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetStandardTestItems();
@@ -139,10 +138,10 @@ public class LayoutStrategyBaseTests
     /// <summary>均一アイテムセットの計算</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_均一アイテムセットの計算(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_均一アイテムセットの計算(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetUniformTestItems();  // 6個の (50, 100) アイテム
@@ -164,10 +163,10 @@ public class LayoutStrategyBaseTests
     /// <summary>アイテム幅がlimit超過時フォールバック</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_アイテム幅がlimit超過時フォールバック(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_アイテム幅がlimit超過時フォールバック(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = new List<(double Width, double Height)>
@@ -193,10 +192,10 @@ public class LayoutStrategyBaseTests
     /// <summary>極端な幅のアイテムセット</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_極端な幅のアイテムセット(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_極端な幅のアイテムセット(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetExtremeWidthItems();
@@ -217,10 +216,10 @@ public class LayoutStrategyBaseTests
     /// <summary>極端な高さのアイテムセット</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_極端な高さのアイテムセット(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_極端な高さのアイテムセット(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetExtremeHeightItems();
@@ -241,10 +240,10 @@ public class LayoutStrategyBaseTests
     /// <summary>大規模アイテムセット</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_大規模アイテムセット(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_大規模アイテムセット(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetLargeTestItems();
@@ -266,10 +265,10 @@ public class LayoutStrategyBaseTests
     /// <summary>列数上限1の強制単列配置</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_列数上限1の強制単列配置(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_列数上限1の強制単列配置(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetStandardTestItems();
@@ -289,10 +288,10 @@ public class LayoutStrategyBaseTests
     /// <summary>列数上限が項目数以上</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_列数上限が項目数以上(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_列数上限が項目数以上(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetStandardTestItems();  // 3個
@@ -313,10 +312,10 @@ public class LayoutStrategyBaseTests
     /// <summary>幅制限が最小アイテム幅より小さい</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_幅制限が最小アイテム幅より小さい(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_幅制限が最小アイテム幅より小さい(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetStandardTestItems();  // 幅: 40, 50, 60
@@ -338,10 +337,10 @@ public class LayoutStrategyBaseTests
     /// <summary>浮動小数点精度テスト</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_浮動小数点精度テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_浮動小数点精度テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = new List<(double Width, double Height)>
@@ -517,7 +516,7 @@ public class LayoutStrategyBaseTests
         var space = (Row: 10.0, Column: 0.0);
         var layout = new ColumnPacker(items, space, 1)
         {
-            CurrentMethod = Method.DynamicProgramming
+            CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming
         };  // 1列に強制
         layout.Solve(100.0);
 
@@ -544,7 +543,7 @@ public class LayoutStrategyBaseTests
         var space = (Row: 0.0, Column: 10.0);
         var layout = new ColumnPacker(items, space, 3)
         {
-            CurrentMethod = Method.DynamicProgramming
+            CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming
         };
         layout.Solve(200.0);
 
@@ -569,7 +568,7 @@ public class LayoutStrategyBaseTests
         var space = (Row: 0.0, Column: 0.0);
         var layout = new ColumnPacker(items, space, 3)
         {
-            CurrentMethod = Method.DynamicProgramming
+            CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming
         };
         layout.Solve(150.0);
 
@@ -599,7 +598,7 @@ public class LayoutStrategyBaseTests
         var items = TestHelper.GetSingleItem();
         var layout = new ColumnPacker(items, (0.0, 0.0), columnLimit: 10);
         const double widthLimit = 100.0;
-        layout.CurrentMethod = Method.DynamicProgramming;
+        layout.CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming;
         layout.Solve(widthLimit);
 
         // Act
@@ -623,7 +622,7 @@ public class LayoutStrategyBaseTests
         var space = (Row: 0.0, Column: 0.0);
         var layout = new ColumnPacker(items, space, columnLimit: 3);
         const double widthLimit = 150.0;
-        layout.CurrentMethod = Method.DynamicProgramming;
+        layout.CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming;
         layout.Solve(widthLimit);
 
         // Act

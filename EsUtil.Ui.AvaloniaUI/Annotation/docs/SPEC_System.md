@@ -57,12 +57,10 @@ flowchart TB
 | --- | --- | --- |
 | `AnnotationLayerControl` | `public` | 画像の表示・注釈の図形の描画・選択と移動の受付・文書の変更通知・保存用の合成（`RenderComposedImage`）。 **本文の入力・IME・キャレットは持たない**（`StyledTextControl` が単一所有する） |
 | `AnnotationEditorPanel` | `public` | 本文の表示・その場編集と書式バーを 1 つにまとめたコントロール（`Layer` を内側で持ち、編集の開始・終了と本文の位置に合わせてバーを配置する） |
-| `StyledTextFormatBar`（`EsUtil.Ui.AvaloniaUI.StyledText`） | `public` | 本文の上に出す書式バー（フォント・大きさ・色・B / I / U / S）。 ホストは `FormatBarFactory` で独自の GUI へ差し替えられる |
 | `AnnotationPalette` | `public` | 注釈の色選択で使う代表色 112 色（色名付き）と、色の選択をその構成にする処理 |
 | `AnnotationStyleFlyout`（内部） | `internal` | 右クリックの編集 UI（外観・吹き出し・本文の書式・重なり順）。 `AnnotationEditorControls` の部品で組み立てる |
 | `AnnotationEditorControls` | `public` | 編集 UI の行の部品（見出し・項目名・色・数値・選択肢・装飾の切り替え）。 フライアウトとホストの設定ペインが共有する |
 | `StyledTextFonts`（`EsUtil.Ui.AvaloniaUI.StyledText`） | `public` | 本文で選べるフォント名の一覧（優先フォントを先頭に置く） |
-| `AnnotationHistory`（コア） | `public` | 変更履歴（元に戻す・やり直す）。 不変の文書をそのまま積む（ドラッグ中の書き換えで過去が変わらない） |
 | `AnnotationPainter`（内部） | `internal` | 描画計画の写像（角丸・しっぽ・文字・下線/取り消し線）と文字の実寸計測 |
 | `AnnotationMarqueeEffects`（内部） | `internal` | Marquee が要求する効果（再描画・フォーカス・カーソル・キャプチャ）の写像 |
 
@@ -79,17 +77,17 @@ flowchart TB
 | 場面 | 単位 |
 | --- | --- |
 | 追加・削除・外観・書式・重なり順 | 1 回の操作 = 1 手 |
-| 移動・サイズ変更・しっぽの移動 | 押下から離すまで = 1 手（`AnnotationHistory.BeginChange` で控え、`CommitChange` で積む） |
+| 移動・サイズ変更・しっぽの移動 | 押下から離すまで = 1 手（変更前の文書を控えて確定時に積む） |
 | 本文の確定 | 文字が変わったときだけ 1 手（同じ文字列なら記録しない） |
 
 **履歴は変更前の文書をそのまま持ちます**（文書は不変）。 注釈の座標・しっぽはドラッグ中に変わるため、
 変更前の文書を書き換えないため、記録した過去の状態が変わりません。 元に戻した後も**選択は識別子で引き継ぎます**（続けて操作できるようにする）。
 
 **適用は 1 文字単位**です（`RichText.ApplyStyle` が run を分割・結合する。 コアが単一所有）。
-ホストは本文の選択範囲をそのまま `TransformStyle(start, length, transform)` へ渡せます
-（`ApplyStyle` は書式を丸ごと差し替えるため、色や大きさが既定へ戻る。 1 つの属性だけを変えるときは使わない）。
+ホストは本文の選択範囲をそのまま `TryTransformStyle(start, length, transform)` へ渡せます
+（`TryApplyStyle` は書式を丸ごと差し替えるため、色や大きさが既定へ戻る。 1 つの属性だけを変えるときは使わない）。
 
-**ログ**: `AnnotationLayerControl.Logger` / `LogPrefix`（`AnnotationEditorPanel` も同じプロパティを持つ）で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 レベルは頻度で決めます。 `Information` は注釈ファイルの読み書きとファサードの生成、`Debug` は選択・本文の編集・書式の適用・パネルの表示と位置・押下と解放・注釈の追加、`Trace` はドラッグ中の文書の変更、`Error` は公開ファサードの例外です。 定義は `EsUtil.Feature.Annotation.Core` の `AnnotationLogMessage` が単一所有し、本アセンブリは同じロガーをコアと提示層へ渡します（規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md)）。
+**ログ**: `AnnotationLayerControl.Logger` / `LogPrefix`（`AnnotationEditorPanel` も同じプロパティを持つ）で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 レベルは頻度で決めます。 `Information` は注釈ファイルの読み書きとファサードの生成、`Debug` は選択・本文の編集・書式の適用・パネルの表示と位置・押下と解放・注釈の追加、`Trace` はドラッグ中の文書の変更、`Warning` は本文をクリップボードへ書き込めなかった場合（コピー・切り取り）、`Error` は公開ファサードの例外です。 定義は `EsUtil.Feature.Annotation.Core` の `AnnotationLogMessage` が単一所有し、本アセンブリは同じロガーをコアと提示層へ渡します（規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md)）。
 
 ## 5. 依存関係
 

@@ -41,7 +41,7 @@ MewUI と EsUtil の型の相互変換が提供する公開 API です。 使い
 | `Imaging.ImageRenderer` | `EsReadOnlyBitmap` を描く層 |
 | `Imaging.ImageRenderPlan` | 描画の計画（元矩形・先矩形。 internal） |
 | `Imaging.ImageBinding` | コアの画像を `IImage` として保持し、切り出し矩形を描画先の矩形へ描く（表示用の射影を渡せる。 `Draw`） |
-| `Imaging.MewFill` | MewUI の描画 API で矩形・角丸矩形を単色で塗る（`Rect` / `Rects` / `RoundRect`） |
+| `Imaging.MewFill` | MewUI の描画 API で矩形・角丸矩形を単色で塗る（`FillRect` / `FillRects` / `FillRoundRect`） |
 | `Imaging.MewText` | MewUI の描画 API で 1 行の文字を描く（`Draw`） |
 | `EsImageDrawMath`（コア） | 配置と切り出しの矩形の純粋計算 |
 | `EsImageDrawMode`（コア） | 配置の仕方（`Fill` / `Uniform`） |

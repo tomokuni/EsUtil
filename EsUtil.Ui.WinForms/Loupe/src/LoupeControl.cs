@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using EsUtil.Ui.WinForms.Loupe.Logging;
 using static EsUtil.Feature.Loupe.LoupeCore.Limits;
+using EsUtil.Feature.Loupe.Core.Internal;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -20,7 +21,7 @@ namespace EsUtil.Ui.WinForms.Loupe;
 /// <b>設定</b>: <see cref="Options"/>（コアの <c>LoupeOptions</c> が単一所有する表示サイズ・拡大率）。<br/>
 /// <b>環境</b>: <see cref="ClientToPixelScaling"/>（DPI 追従）。<br/>
 /// <b>描画</b>: <see cref="OnPaint"/> が描画計画（<see cref="LoupeDrawPlan"/>）を解決し、GDI+ で直接描く<br/>
-/// （中間ビットマップを持たない）。 数値の安全域への補正は <c>LoupeOptions</c>（コア）が、<br/>
+/// （全体の中間ビットマップは持たない。 切り出し領域だけを <see cref="LoupeRegionCache"/> が再利用する）。 数値の安全域への補正は <c>LoupeOptions</c>（コア）が、<br/>
 /// 描画サイズの決定は <c>LoupePresenter.ResolveDrawPlan</c>（描画層）が、寸法値（枠線の太さ・フォントサイズ）と<br/>
 /// ラベル表示の可否は <c>LoupeAppearance</c>（描画層）が単一所有する。<br/>
 /// <br/>
@@ -55,6 +56,12 @@ public sealed class LoupeControl : Control
     /// （本コントロールは公開プロパティで受け取った値を転送し、返された描画計画を描画へ使うだけ）。
     /// </remarks>
     private readonly LoupePresenter _presenter;
+
+    /// <summary>選択矩形の破線更新要求をフレームへ集約する内部状態。</summary>
+    private readonly LoupeSelectionRefreshCoalescer _selectionRefresh = new();
+
+    /// <summary>拡大画像の切り出し領域を再利用するGDI+ビットマップのキャッシュ。</summary>
+    private readonly LoupeRegionCache _regionCache = new();
 
     /// <summary>ルーペコントロールを初期化する。</summary>
     /// <remarks>
@@ -105,7 +112,8 @@ public sealed class LoupeControl : Control
 
             var previous = field;
             field = value;
-            Logger.LogSourceChanged(previous, value);
+            _regionCache.Clear();
+            Logger.LogSourceChanged(previous, value, prefix: LogPrefix);
             Invalidate();
         }
     }
@@ -193,7 +201,7 @@ public sealed class LoupeControl : Control
     /// <value>スケーリング係数。 範囲外・非有限は 0.1〜8.0 または既定値へ補正される。 既定は 1.0（ハンドル生成後は DPI に追随）。</value>
     /// <remarks>
     /// 保持・補正・変更の記録はコア（ファサード）が単一所有する（本プロパティは補正済みの値を転送し、補正済みの値を返す）。<br/>
-    /// <b>DPI からは自動で追随する</b>: ハンドルの生成時と DPI の変更時に、実測した倍率へ更新される<br/>
+    /// <b>DPI からは自動で追随する</b>: ハンドルの生成時と DPI の変更時に、解決した倍率へ更新される<br/>
     /// （ホストが明示設定した値もそのときに上書きされる。 <see cref="ApplyClientPixelScaling"/>）。<br/>
     /// 本値は DIP で書かれた寸法（枠線の太さ・ラベル）の換算に効く（表示位置・表示サイズは <see cref="ResolveLayout"/> が決める）。
     /// </remarks>
@@ -282,7 +290,6 @@ public sealed class LoupeControl : Control
         set
         {
             field = value;
-            LoupeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? LoupeLogMessage.DefaultPrefix : value;
             _presenter.LogPrefix = value;
         }
     }
@@ -324,7 +331,7 @@ public sealed class LoupeControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: LogPrefix);
             throw;
         }
     }
@@ -344,6 +351,42 @@ public sealed class LoupeControl : Control
     /// 4 つの UI 版で同じ名前の入口である（Marquee・Annotation のコントロールも同じ）。
     /// </remarks>
     public void InvalidateRender() => Invalidate();
+
+    /// <summary>選択破線の再描画要求回数（テスト用）。</summary>
+    internal int SelectionRefreshRequestCount => _selectionRefresh.RequestCount;
+
+    /// <summary>選択破線の再描画実行回数（テスト用）。</summary>
+    internal int SelectionRefreshExecutionCount => _selectionRefresh.ExecutionCount;
+
+    /// <summary>選択矩形の破線だけが変わったことをフレームへ集約して再描画する。</summary>
+    internal void RequestSelectionRefresh()
+    {
+        if (!_selectionRefresh.Request())
+        {
+            return;
+        }
+
+        if (IsHandleCreated)
+        {
+            BeginInvoke(new Action(ExecuteSelectionRefresh));
+            return;
+        }
+
+        ExecuteSelectionRefresh();
+    }
+
+    /// <summary>集約した選択破線の再描画を実行する。</summary>
+    private void ExecuteSelectionRefresh()
+    {
+        if (IsDisposed || !Visible)
+        {
+            _selectionRefresh.Cancel();
+            return;
+        }
+
+        _selectionRefresh.Complete();
+        Invalidate();
+    }
 
     /// <summary>DIP の長さを本コントロールのクライアント座標（物理ピクセル）へ換算する。</summary>
     /// <param name="dipValue">換算する長さ（DIP）。</param>
@@ -380,7 +423,7 @@ public sealed class LoupeControl : Control
     public static void DrawPlan(Graphics graphics, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, Image? display = null)
         => LoupeGraphicsPainter.Paint(graphics, source, in plan, display);
 
-    /// <summary>描画面の実測からスケーリング係数を解決し、保持値へも反映する。</summary>
+    /// <summary>描画面の割り当てからスケーリング係数を解決し、保持値へも反映する。</summary>
     /// <returns>描画に使うスケーリング係数（保持値へ反映済みの値）。</returns>
     /// <remarks>
     /// <b>なぜ DPI の換算値だけでなく描画面の実測を通すか</b>: DPI の変更通知は<b>追加直後のコントロールへ届かないことがある</b><br/>
@@ -391,7 +434,7 @@ public sealed class LoupeControl : Control
     /// WinForms のクライアント領域は物理ピクセルであり独立した DIP の寸法を持たないため、DIP 換算は DPI に依る<br/>
     /// （比を通すのは、描画面と DIP の対応が崩れた場合（未確定・0 割り）に既定値へ落とすためである）。<br/>
     /// <b>本メソッドは internal である</b>: 保持値の更新はハンドルの生成時と DPI の変更時に自動で行われ、<br/>
-    /// ホストが明示的に呼ぶ必要はない（単体テストが描画面の実測を再現するために参照する）。
+    /// ホストが明示的に呼ぶ必要はない（単体テストが描画面の割り当てを再現するために参照する）。
     /// </remarks>
     internal double ApplyClientPixelScaling()
     {
@@ -457,16 +500,28 @@ public sealed class LoupeControl : Control
         // 割り当て（DIP）と面（物理ピクセル）の対応を、他 UI と同じ書式で 1 行だけ残す
         var dipSize = DpiScaler.ToDip(
             new EsSize(ClientSize.Width, ClientSize.Height), plan.ClientToPixelScaling);
-        Logger.LogGeometry(dipSize.Width, dipSize.Height, plan.ClientPixelSize, plan.ClientToPixelScaling);
+        Logger.LogGeometry(
+            dipSize.Width,
+            dipSize.Height,
+            plan.ClientPixelSize,
+            plan.ClientToPixelScaling,
+            prefix: LogPrefix);
         try
         {
             // 描画の手順（層の順序と描画 API への写し）は LoupeGraphicsPainter が単一所有する
-            LoupeGraphicsPainter.Paint(e.Graphics, Source, in plan, DisplaySource, logger: Logger);
+            LoupeGraphicsPainter.Paint(
+                e.Graphics,
+                Source,
+                in plan,
+                DisplaySource,
+                logger: Logger,
+                regionCache: _regionCache,
+                logPrefix: LogPrefix);
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 描画の例外はアプリを落とさずログへ記録する（描画面は中途半端な状態になりうるが、次の描画で復帰する）
-            Logger.LogUpdateError(ex);
+            Logger.LogUpdateError(ex, prefix: LogPrefix);
             return;
         }
 
@@ -497,5 +552,17 @@ public sealed class LoupeControl : Control
         base.OnDpiChangedAfterParent(e);
         ApplyClientPixelScaling();
         Invalidate();
+    }
+
+    /// <summary>保持している切り出しビットマップを解放する。</summary>
+    /// <param name="disposing">マネージド リソースを解放する場合は true。</param>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _regionCache.Dispose();
+        }
+
+        base.Dispose(disposing);
     }
 }

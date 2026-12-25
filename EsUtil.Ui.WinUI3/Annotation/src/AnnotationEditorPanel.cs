@@ -6,13 +6,13 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using EsUtil.Feature.Annotation.Presenter.Editor;
-using EsUtil.Feature.Annotation.Presenter.Panel;
 using EsUtil.Feature.Annotation.Logging;
-using EsUtil.Feature.StyledText.Presenter.Formatting;
+using EsUtil.Feature.StyledText;
 using EsUtil.Ui.WinUI3.StyledText;
 using EsUtil.Ui.WinUI3.ColorSelector;
 using EsUtil.Ui.WinUI3.Interop;
+using EsUtil.Feature.Annotation.Core.Internal;
+using EsUtil.Feature.Annotation.Presenter.Drawing;
 
 namespace EsUtil.Ui.WinUI3.Annotation;
 
@@ -38,7 +38,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
     private IStyledTextFormatBar _formatBar;
 
     /// <summary>書式バーを作る処理（差し替えの入口）。</summary>
-    private IStyledTextFormatBarFactory _formatBarFactory = new StyledTextFormatBarFactory();
+    private IStyledTextFormatBarFactory _formatBarFactory = StyledTextControl.CreateDefaultFormatBarFactory();
 
     /// <summary>書式バーに出す項目の組み合わせ（保持する値）。</summary>
     private TextFormatBarItemVisibility _formatBarItems = TextFormatBarItemVisibility.Default;
@@ -86,7 +86,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
         _layer = new AnnotationLayerControl();
         FormatBarOptions = new()
         {
-            CreateColorInput = (color, textFormat) => AnnotationEditorControls.CreateSelector(
+            ColorInputFactory = (color, textFormat) => AnnotationEditorControls.CreateSelector(
                 color, textFormat, _configureColorSelector),
         };
 
@@ -105,13 +105,9 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             IsHitTestVisible = false,
             Visibility = Visibility.Collapsed,
             IsTabStop = true,
-            MeasureText = StyledText.RichTextPainter.Measure,
+            TextMeasurer = StyledText.RichTextPainter.Measure,
             Editor = _layer.Session.Editor,
-            Logger = _layer.Logger,
-            LogPrefix = _layer.LogPrefix,
         };
-        _layer.LoggerChanged += (_, _) => _textEditor.Logger = _layer.Logger;
-        _layer.LogPrefixChanged += (_, _) => _textEditor.LogPrefix = _layer.LogPrefix;
 
         Children.Add(_layer);
         Children.Add(_textEditor);
@@ -191,39 +187,40 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
     /// <b>クリップボードの処理は本文コントロールが単一所有する</b>: 注釈のレイヤーは持ちません
     /// （キーと API の両方から同じ処理を呼べるよう、入口だけをここに置きます）。
     /// </remarks>
-    public void CopyTextSelection()
-        => _ = CopyTextSelectionAsync();
-
     /// <summary>選択中の本文をクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
-    public async Task<bool> CopyTextSelectionAsync()
-    {
-        return await _textEditor.TryCopyAsync().ConfigureAwait(true);
-    }
-
-    /// <summary>選択中の本文をクリップボードへ切り取る。</summary>
-    public void CutTextSelection()
-        => _ = CutTextSelectionAsync();
+    public Task<bool> TryCopyAsync()
+        => AnnotationClipboard.TryCopyAsync(
+            _layer.Logger,
+            _layer.Session.Editor,
+            () => _textEditor.TryCopyAsync(),
+            _layer.LogPrefix);
 
     /// <summary>選択中の本文をクリップボードへ切り取り、成功判定を返す。</summary>
     /// <returns>切り取りを完了できた場合は <see langword="true"/>。</returns>
-    public async Task<bool> CutTextSelectionAsync()
-    {
-        return await _textEditor.TryCutAsync().ConfigureAwait(true);
-    }
+    public Task<bool> TryCutAsync()
+        => AnnotationClipboard.TryCutAsync(
+            _layer.Logger,
+            _layer.Session.Editor,
+            () => _textEditor.TryCutAsync(),
+            _layer.LogPrefix);
 
     /// <summary>クリップボードの文字列をキャレットの位置へ貼り付ける。</summary>
-    public void PasteText() => _ = PasteAndLogAsync();
+    /// <returns>挿入した文字列。貼り付ける文字列が無い場合は <see langword="null"/>。</returns>
+    public async Task<string?> PasteAsync()
+    {
+        return await PasteAndLogAsync().ConfigureAwait(true);
+    }
 
     /// <summary>クリップボードの文字列を貼り付け、操作の内容と値を記録する。</summary>
-    /// <returns>貼り付けの非同期処理。</returns>
-    private async Task PasteAndLogAsync()
+    /// <returns>挿入した文字列。貼り付ける文字列が無い場合は <see langword="null"/>。</returns>
+    private async Task<string?> PasteAndLogAsync()
     {
-        var inserted = await _textEditor.PasteAsync();
-        if (inserted is null)
-        {
-            return;
-        }
+        return await AnnotationClipboard.PasteAsync(
+            _layer.Logger,
+            _layer.Session.Editor,
+            () => _textEditor.PasteAsync(),
+            _layer.LogPrefix).ConfigureAwait(true);
     }
     /// <summary>注釈の表示と編集を担うレイヤーを取得する。</summary>
     public AnnotationLayerControl Layer => _layer;
@@ -241,7 +238,12 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
     public string? LogPrefix
     {
         get => _layer.LogPrefix;
-        set => _layer.LogPrefix = value;
+        set
+        {
+            _layer.LogPrefix = value;
+            _formatBarPanel.LogPrefix = value;
+            _stylePanel.LogPrefix = value;
+        }
     }
     /// <summary>本文を編集中かどうかを取得する。</summary>
     /// <value>編集中の場合は <see langword="true"/>。 書式バーは 1 文字以上を選んでいる間だけ出る。</value>
@@ -262,7 +264,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             if (previous != value)
             {
                 _textEditor.ShowFormatBarWhileEditing = value;
-                _layer.Logger.LogSettingChanged(nameof(ShowFormatBarWhileEditing), previous, value);
+                _layer.Logger.LogSettingChanged(nameof(ShowFormatBarWhileEditing), previous, value, prefix: _layer.LogPrefix);
             }
 
             UpdateFormatBarVisibility();
@@ -285,7 +287,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             }
 
             _layer.Logger.LogSettingChanged(
-                nameof(ColorTextFormat), _layer.ColorTextFormat.ToString(), value.ToString());
+                nameof(ColorTextFormat), _layer.ColorTextFormat.ToString(), value.ToString(), prefix: _layer.LogPrefix);
             _layer.ColorTextFormat = value;
             _formatBar.TextFormat = value;
         }
@@ -350,7 +352,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
     public void CreatePanel(
         AnnotationPanelKind kind, AnnotationPanelAppearance appearance, EsPoint position)
     {
-        RemovePanel(kind);
+        RemovePanelInternal(kind);
 
         if (ResolveOverlay() is not { } overlay)
         {
@@ -456,7 +458,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
 
     /// <summary>パネルを画面から外す（根と中身は残す）。</summary>
     /// <param name="kind">パネルの種別。</param>
-    public void DestroyPanel(AnnotationPanelKind kind) => RemovePanel(kind);
+    public void RemovePanel(AnnotationPanelKind kind) => RemovePanelInternal(kind);
 
     /// <summary>右クリック位置へ外観の編集パネルを表示する。</summary>
     /// <param name="x">位置（このコントロールの座標）。</param>
@@ -588,7 +590,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
 
     /// <summary>種別のパネルを画面から外す（根と中身は残す）。</summary>
     /// <param name="kind">パネルの種別。</param>
-    private void RemovePanel(AnnotationPanelKind kind)
+    private void RemovePanelInternal(AnnotationPanelKind kind)
     {
         if (_roots.TryGetValue(kind, out var root) && root.Parent is Panel parent)
         {
@@ -716,7 +718,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
 
         _ = sender;
         var position = e.GetCurrentPoint(overlay).Position;
-        _stylePanel.CloseIfOutside(new EsPoint(position.X, position.Y));
+        _stylePanel.TryCloseIfOutside(new EsPoint(position.X, position.Y));
     }
 
     /// <summary>このコントロールの座標（DIP）を重ねた先の座標（DIP）へ変換する。</summary>
@@ -747,7 +749,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
             // ツリーへ繋がっていない間は変換できない。 位置はそのまま使う（見えないより出すほうがよい）
-            Logger.LogPositionFallback(ex);
+            Logger.LogPositionFallback(ex, prefix: _layer.LogPrefix);
             return Round(new EsPoint(point.X, point.Y));
         }
     }
@@ -943,11 +945,11 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             return;
         }
 
-        _layer.Session.CommitTextEdit();
+        _layer.Session.TryCommitTextEdit();
     }
 
     /// <summary>書式バーを作る処理を取得または設定する（独自の GUI へ差し替える入口）。</summary>
-    /// <value>既定は組み込みの書式バー（<see cref="StyledTextFormatBarFactory"/>）。</value>
+    /// <value>既定は組み込みの書式バー。</value>
     /// <remarks>
     /// <b>差し替えはいつでもできる</b>: 表示中なら作り直して出し直す（出す条件は変えない）。
     /// ホストに「出す前かどうか」を判断させると、判断を UI ごとに間違える（表示中に設定しただけで
@@ -966,7 +968,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             }
 
             _layer.Logger.LogSettingChanged(
-                nameof(FormatBarFactory), _formatBarFactory.GetType().Name, value.GetType().Name);
+                nameof(FormatBarFactory), _formatBarFactory.GetType().Name, value.GetType().Name, prefix: _layer.LogPrefix);
             _formatBarFactory = value;
             RebuildFormatBar();
         }
@@ -992,7 +994,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             _layer.Logger.LogSettingChanged(
                 nameof(ConfigureColorSelector),
                 _configureColorSelector?.GetType().Name ?? "既定",
-                value?.GetType().Name ?? "既定");
+                value?.GetType().Name ?? "既定", prefix: _layer.LogPrefix);
             _configureColorSelector = value;
             _stylePanel.Close();
             RebuildFormatBar();
@@ -1028,7 +1030,7 @@ public sealed partial class AnnotationEditorPanel : Grid, IAnnotationPanelHost
             }
 
             _layer.Logger.LogSettingChanged(
-                nameof(FormatBarItems), _formatBarItems.ToLogText(), value.ToLogText());
+                nameof(FormatBarItems), _formatBarItems.ToLogText(), value.ToLogText(), prefix: _layer.LogPrefix);
             _formatBarItems = value;
             _textEditor.FormatBarItems = value;
             RebuildFormatBar();

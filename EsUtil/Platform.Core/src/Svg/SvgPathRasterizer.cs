@@ -1,3 +1,5 @@
+using EsUtil.Platform.Core.Geometry;
+
 namespace EsUtil.Platform.Core.Svg;
 
 /// <summary>SVG の図形を指定サイズの画素へ展開する。</summary>
@@ -41,22 +43,19 @@ public static class SvgPathRasterizer
         }
 
         var bounds = ComputeBounds(polygons);
-        if (bounds.Width <= 0 || bounds.Height <= 0)
+        // 外接矩形を一辺いっぱいへ等方に広げ、中央へ置く（式は SvgPathFitMath が単一所有する）
+        if (SvgPathFitMath.Resolve(new EsRect(bounds.X, bounds.Y, bounds.Width, bounds.Height), size) is not { } fit)
         {
             return pixels;
         }
 
-        // 外接矩形を一辺いっぱいへ等方に広げ、中央へ置く
-        var scale = Math.Min(size / bounds.Width, size / bounds.Height);
-        var offsetX = ((size - (bounds.Width * scale)) / 2) - (bounds.X * scale);
-        var offsetY = ((size - (bounds.Height * scale)) / 2) - (bounds.Y * scale);
         foreach (var polygon in polygons)
         {
             for (var i = 0; i < polygon.Length; i++)
             {
                 polygon[i] = new Point(
-                    (polygon[i].X * scale) + offsetX,
-                    (polygon[i].Y * scale) + offsetY);
+                    (polygon[i].X * fit.Scale) + fit.OffsetX,
+                    (polygon[i].Y * fit.Scale) + fit.OffsetY);
             }
         }
 

@@ -61,7 +61,7 @@
 | 対応 OS | Windows 専用（`net10.0-windows10.0.17763.0`）。 Windows 10 バージョン 1809（ビルド 17763）以降。 |
 | UI フレームワーク | MewUI 0.23.0（`MewUIVersion` プロパティで固定） |
 | 言語 | C# 14（.NET 10） |
-| Native AOT | 対応（`dotnet publish -p:PublishAot=true -r win-x64` で発行したサンプルが起動することを実測） |
+| Native AOT | 対応（`dotnet publish -p:PublishAot=true -r win-x64` で発行できます） |
 
 ---
 
@@ -135,13 +135,13 @@ if (layout.Position is { } position)
 
 ## 7. ログ
 
-`Logger` プロパティへ `ILogger` を設定すると、設定変更・描画中の破棄（Debug）・描画の例外を出力します（既定は出力なし）。 書式は Avalonia 版と同一です。
+`Logger` プロパティへ `ILogger` を設定すると、設定変更・描画中の破棄（Warning）・描画の例外（Warning）を出力します（既定は出力なし）。 書式は Avalonia 版と同一です。
 
 | レベル | 出力例 |
 | --- | --- |
 | Information | `[Loupe] 設定: ZoomLevel 4 → 8`（コアの設定。 Source は `[Loupe] 設定: Source ...`、外観は `[Loupe] 設定: ...`）/ `CenterPoint` / `RequestedSize` / `ClientToPixelScaling` / `ZoomLevel`。 変化判定（同一値・同一インスタンスなら出力しない）は出力する主体のログ定義（Source は本プロジェクトの `LoupeLogMessage`、外観は提示層の `LoupeLogMessage`、他はコアの `LoupeLogMessage`）が単一所有し、UI 層は同値判定を持たない。 設定の変更は変化した項目だけを出力する） |
-| Debug | `[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした`（描画中の破棄との競合。 画像の層は描かずに継続する） |
-| Error | `[Loupe] 描画の更新で例外が発生`（描画の例外。 アプリは継続する） |
+| Warning | `[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした`（例外スタック付き。 描画中の破棄との競合。 画像の層は描かずに継続する） |
+| Warning | `[Loupe] 描画の更新で例外が発生`（例外スタック付き。 アプリは継続する） |
 
 Avalonia 版の Trace ログ（再描画パイプライン）は持ちません（MewUI 版は中間ビットマップを作らず同期描画するため）。
 

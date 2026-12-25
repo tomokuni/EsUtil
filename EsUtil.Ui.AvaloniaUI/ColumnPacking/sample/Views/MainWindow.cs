@@ -8,6 +8,7 @@ using Avalonia.Media;
 using EsUtil.Ui.AvaloniaUI.SampleKit;
 using Microsoft.Extensions.Logging;
 
+
 namespace EsUtil.Ui.AvaloniaUI.ColumnPacking.Sample.Views;
 
 /// <summary>サンプルのメイン ウィンドウ（<see cref="ColumnPackingPanel"/> の使い方を示す）。</summary>
@@ -107,14 +108,14 @@ public sealed class MainWindow : Window
                 SampleSettings.Slider("行間", 8, 0, 24, 1, true, value => _panel.RowSpace = value),
                 SampleSettings.Slider("列間", 8, 0, 24, 1, true, value => _panel.ColumnSpace = value),
                 SampleSettings.Choice("配置の方法", ["貪欲法", "動的計画法", "二分探索"], 2, index =>
-                    _panel.Method = index switch
+                    _panel.Algorithm = index switch
                     {
-                        1 => ColumnPacker.Method.DynamicProgramming,
-                        2 => ColumnPacker.Method.BinarySearch,
-                        _ => ColumnPacker.Method.Greedy,
+                        1 => ColumnPackingAlgorithm.DynamicProgramming,
+                        2 => ColumnPackingAlgorithm.BinarySearch,
+                        _ => ColumnPackingAlgorithm.Greedy,
                     }),
                 // データから作った子と直接の子（コードで足した要素）の並び順を切り替える
-                SampleSettings.Check("直接の子を後ろに置く", true, value => _panel.ItemsSourceFirst = value),
+                SampleSettings.Check("直接の子を後ろに置く", true, value => _panel.IsItemsSourceFirst = value),
                 SampleSettings.Text("ログ接頭辞", "[ColumnPacking]", value => _panel.LogPrefix = value),
             },
         };

@@ -97,7 +97,7 @@ internal sealed class OneOcrSession
     /// <param name="languageTag">結果へ残す言語のタグ（OneOCR は言語を指定しない）。</param>
     /// <param name="cancellationToken">処理の取り消し。</param>
     /// <returns>認識結果。 認識できない場合は <see langword="null"/>。</returns>
-    internal TextRecognitionResult? Recognize(
+    internal unsafe TextRecognitionResult? Recognize(
         EsReadOnlyBitmap image,
         string languageTag,
         CancellationToken cancellationToken)
@@ -107,12 +107,13 @@ internal sealed class OneOcrSession
         var width = image.Width;
         var height = image.Height;
         var rowBytes = width * EsReadOnlyBitmap.BytesPerPixel;
-        var pixels = Pack(image, rowBytes);
+        var pixels = image.ReadOnlyPixels;
+        if (pixels.Length != rowBytes * height)
+        {
+            return null;
+        }
 
-        var handle = System.Runtime.InteropServices.GCHandle.Alloc(
-            pixels,
-            System.Runtime.InteropServices.GCHandleType.Pinned);
-        try
+        fixed (byte* pointer = pixels)
         {
             var native = new OneOcrImage
             {
@@ -121,7 +122,7 @@ internal sealed class OneOcrSession
                 Rows = height,
                 Reserved = 0,
                 Step = rowBytes,
-                Data = handle.AddrOfPinnedObject(),
+                Data = (nint)pointer,
             };
 
             if (OneOcrNative.RunOcrPipeline(_pipeline, ref native, _options, out var instance) != 0)
@@ -132,39 +133,6 @@ internal sealed class OneOcrSession
             var lines = ReadLines(instance, width, height);
             return new TextRecognitionResult(languageTag, lines, "OneOCR");
         }
-        finally
-        {
-            handle.Free();
-        }
-    }
-
-    /// <summary>画像のピクセルを 1 行の隙間がない配列へ写す。</summary>
-    /// <param name="image">写す画像。</param>
-    /// <param name="rowBytes">1 行のバイト数。</param>
-    /// <returns>写したピクセル。</returns>
-    private static byte[] Pack(EsReadOnlyBitmap image, int rowBytes)
-    {
-        var pixels = new byte[rowBytes * image.Height];
-        var source = image.ReadOnlyPixels;
-        var stride = image.Stride;
-        if (stride < 0)
-        {
-            // 下から上の並びの画像は、上の行から順に詰め直す
-            stride = -stride;
-            for (var y = 0; y < image.Height; y++)
-            {
-                source.Slice((image.Height - 1 - y) * stride, rowBytes).CopyTo(pixels.AsSpan(y * rowBytes, rowBytes));
-            }
-
-            return pixels;
-        }
-
-        for (var y = 0; y < image.Height; y++)
-        {
-            source.Slice(y * stride, rowBytes).CopyTo(pixels.AsSpan(y * rowBytes, rowBytes));
-        }
-
-        return pixels;
     }
 
     /// <summary>認識の結果から行と単語を読み取る。</summary>

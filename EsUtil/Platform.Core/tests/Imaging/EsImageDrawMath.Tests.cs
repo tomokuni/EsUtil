@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Imaging;
+using EsUtil.Platform.Core.Geometry;
 using Xunit;
 
 namespace EsUtil.Platform.Core.Tests.Imaging;
@@ -10,6 +11,26 @@ namespace EsUtil.Platform.Core.Tests.Imaging;
 /// </remarks>
 public sealed class EsImageDrawMathTests
 {
+    [Fact]
+    internal void ComputeUniformScale_幅と高さのスケールの小さい方を返す()
+    {
+        Assert.Equal(0.2, EsImageDrawMath.ComputeUniformScale(
+            new EsSize(1000, 2000), new EsSize(500, 400)));
+        Assert.Equal(0.25, EsImageDrawMath.ComputeUniformScale(
+            new EsSize(2000, 1000), new EsSize(500, 400)));
+    }
+
+    [Theory]
+    [InlineData(0, 100, 100, 100)]
+    [InlineData(100, 0, 100, 100)]
+    [InlineData(100, 100, 0, 100)]
+    [InlineData(100, 100, 100, 0)]
+    internal void ComputeUniformScale_無効な寸法は1を返す(
+        double sourceWidth, double sourceHeight, double targetWidth, double targetHeight)
+        => Assert.Equal(1.0,
+            EsImageDrawMath.ComputeUniformScale(
+                sourceWidth, sourceHeight, targetWidth, targetHeight));
+
     [Fact]
     internal void ComputeDestination_Uniformは縦横比を保って中央へ配置する()
     {

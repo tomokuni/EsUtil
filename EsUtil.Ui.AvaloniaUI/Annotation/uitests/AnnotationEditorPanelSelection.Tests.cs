@@ -2,9 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Xunit;
-using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Defaults;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation.Tests;
@@ -60,7 +58,7 @@ public class AnnotationEditorPanelSelectionTests
         AssertBounds(BodyRect(editor, document, first), editor.TextEditor.Bounds);
 
         // 同じ吹き出しを動かす（選択は変わらない）
-        editor.Layer.Session.SetBounds(new EsRect(60, 90, 180, 80));
+        editor.Layer.Session.TrySetBounds(new EsRect(60, 90, 180, 80));
         Assert.False(editor.IsMeasureValid);
         Dispatcher.UIThread.RunJobs();
         PumpLayout(editor);
@@ -86,7 +84,7 @@ public class AnnotationEditorPanelSelectionTests
 
         Assert.False(editor.TextEditor.IsInputEnabled);
 
-        Assert.True(editor.Layer.BeginEdit());
+        Assert.True(editor.Layer.TryBeginEdit());
         Dispatcher.UIThread.RunJobs();
         PumpLayout(editor);
 
@@ -95,7 +93,7 @@ public class AnnotationEditorPanelSelectionTests
         Assert.True(editor.TextEditor.IsFocused);
 
         // コントロールで書いた本文が文書へ入る（書き戻しの経路が 1 つ）
-        editor.TextEditor.ReplaceSelection("追記");
+        editor.TextEditor.TryReplaceSelection("追記");
         Assert.Contains(
             "追記",
             Assert.IsType<BubbleAnnotation>(editor.Layer.Document.Find(first)).Text.PlainText,

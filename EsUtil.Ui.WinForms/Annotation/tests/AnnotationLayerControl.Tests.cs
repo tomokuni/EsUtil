@@ -2,9 +2,8 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using Xunit;
 using DrawingColor = System.Drawing.Color;
-using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Feature.Marquee;
-using EsUtil.Feature.StyledText.Core.Defaults;
+using EsUtil.Feature.StyledText;
 
 namespace EsUtil.Ui.WinForms.Annotation.Tests;
 
@@ -72,9 +71,9 @@ public class AnnotationLayerControlTests
         using var layer = CreateLayer(200, 120);
         layer.AddFrame(new EsRect(20, 10, 80, 60));
 
-        Assert.True(layer.Undo());
+        Assert.True(layer.TryUndo());
         Assert.Empty(layer.Document.Items);
-        Assert.True(layer.Redo());
+        Assert.True(layer.TryRedo());
         Assert.Single(layer.Document.Items);
     }
 
@@ -143,11 +142,11 @@ public class AnnotationLayerControlTests
         using var layer = CreateLayer(200, 120);
         layer.AddFrame(new EsRect(20, 10, 80, 60));
 
-        Assert.True(layer.DeleteSelected());
+        Assert.True(layer.TryDeleteSelected());
         Assert.Empty(layer.Document.Items);
         Assert.Null(layer.SelectedId);
 
-        Assert.True(layer.Undo());
+        Assert.True(layer.TryUndo());
         Assert.Single(layer.Document.Items);
     }
 
@@ -158,7 +157,7 @@ public class AnnotationLayerControlTests
         using var layer = CreateLayer(200, 120);
         layer.AddBubble(new EsRect(10, 10, 100, 60), "本文");
 
-        Assert.True(layer.SetSelectedBodyPadding(AnnotationLimits.BodyPaddingMax + 1000));
+        Assert.True(layer.TrySetSelectedBodyPadding(AnnotationLimits.BodyPaddingMax + 1000));
 
         Assert.Equal(
             AnnotationLimits.BodyPaddingMax,
@@ -172,7 +171,7 @@ public class AnnotationLayerControlTests
         using var layer = CreateLayer(200, 120);
         layer.AddFrame(new EsRect(20, 10, 80, 60));
 
-        Assert.True(layer.TransformSelectedAppearance(
+        Assert.True(layer.TryTransformSelectedAppearance(
             appearance => appearance with { BorderThickness = 0, CornerRadius = double.NaN }));
 
         var item = layer.Selected;
@@ -189,7 +188,7 @@ public class AnnotationLayerControlTests
         layer.AddBubble(new EsRect(10, 10, 100, 60), "本文");
         var before = Assert.IsType<BubbleAnnotation>(layer.Selected).Bounds;
 
-        Assert.True(layer.TransformSelectedTail(tail => tail with { Tip = new EsPoint(90, 20), Width = 0 }));
+        Assert.True(layer.TryTransformSelectedTail(tail => tail with { Tip = new EsPoint(90, 20), Width = 0 }));
 
         var after = Assert.IsType<BubbleAnnotation>(layer.Selected);
         Assert.Equal(before, after.Bounds);
@@ -205,7 +204,7 @@ public class AnnotationLayerControlTests
         layer.AddBubble(new EsRect(10, 10, 200, 80), "abcd");
 
         layer.Select(1, 2);
-        Assert.True(layer.ApplyStyle(TextDefaults.DefaultStyle with { IsBold = true }));
+        Assert.True(layer.TryApplyStyle(TextDefaults.DefaultStyle with { IsBold = true }));
 
         var text = Assert.IsType<BubbleAnnotation>(layer.Selected).Text;
         Assert.False(text.StyleAt(0).IsBold);
@@ -230,7 +229,7 @@ public class AnnotationLayerControlTests
         };
         layer.AddBubble(new EsRect(10, 10, 160, 90), "本文");
 
-        Assert.True(layer.BeginEdit());
+        Assert.True(layer.TryBeginEdit());
         using var composed = layer.RenderComposedImage();
         Assert.True(CountPixels(composed, textColor) > 0, "編集中に本文が描かれていません。");
     }
@@ -276,6 +275,107 @@ public class AnnotationLayerControlTests
         Assert.Equal(1.5, pixels.Width / body.Width, 1);
         Assert.Equal(1.5, pixels.Height / body.Height, 1);
         Assert.InRange(pixels.Width, (int)Math.Round(body.Width * 1.5) - 1, (int)Math.Round(body.Width * 1.5) + 1);
+    }
+
+    /// <summary>座標を指定して枠線を追加すると既定サイズで選択されることを検証する。</summary>
+    [Fact]
+    internal void AddFrameAt_押した座標を左上にして既定サイズで追加する()
+    {
+        using var layer = CreateLayer(800, 600);
+        layer.Size = new System.Drawing.Size(800, 600);
+        layer.PreviewImageRect = new EsRect(0, 0, 800, 600);
+
+        var id = layer.AddFrameAt(new EsPoint(30, 40));
+
+        Assert.Equal(id, layer.SelectedId);
+        var frame = Assert.IsType<FrameAnnotation>(layer.Selected);
+        Assert.InRange(frame.Bounds.X, 29, 31);
+        Assert.InRange(frame.Bounds.Y, 39, 41);
+        Assert.True(frame.Bounds.Width > 0);
+        Assert.True(frame.Bounds.Height > 0);
+    }
+
+    /// <summary>選択の解除で選択枠とハンドルを消し、選択通知を残さないことを検証する。</summary>
+    [Fact]
+    internal void SelectedId_nullで選択を解除する()
+    {
+        using var layer = CreateLayer(200, 120);
+        var id = layer.AddFrame(new EsRect(20, 10, 80, 60));
+        var changes = 0;
+        layer.SelectionChanged += (_, _) => changes++;
+
+        layer.SelectedId = null;
+
+        Assert.Null(layer.SelectedId);
+        Assert.Null(layer.Selected);
+        Assert.True(changes >= 1);
+    }
+
+    /// <summary>選択中の注釈を最前面へ移すと重なり順が変わることを検証する。</summary>
+    [Fact]
+    internal void TryBringSelectedToFront_選択中の注釈を末尾へ移す()
+    {
+        using var layer = CreateLayer(200, 120);
+        var back = layer.AddFrame(new EsRect(20, 10, 80, 60));
+        var front = layer.AddFrame(new EsRect(30, 20, 80, 60));
+        layer.SelectedId = back;
+
+        Assert.True(layer.TryBringSelectedToFront());
+
+        Assert.Equal(front, layer.Document.Items[0].Id);
+        Assert.Equal(back, layer.Document.Items[^1].Id);
+    }
+
+    /// <summary>しっぽの基準辺を下へ変えると付け根の線を本体の内側へ隠せることを検証する。</summary>
+    [Fact]
+    internal void TryTransformSelectedTail_下辺で付け根を本体へ隠す()
+    {
+        using var layer = CreateLayer(200, 120);
+        layer.AddBubble(new EsRect(10, 10, 100, 60), "本文");
+
+        Assert.True(layer.TryTransformSelectedTail(
+            static tail => tail with
+            {
+                BaseEdge = BubbleEdge.Bottom,
+                Tip = new EsPoint(60, 90),
+            }));
+
+        var bubble = Assert.IsType<BubbleAnnotation>(layer.Selected);
+        Assert.Equal(BubbleEdge.Bottom, bubble.Tail.BaseEdge);
+        Assert.Equal(new EsPoint(60, 90), bubble.Tail.Tip);
+    }
+
+    /// <summary>しっぽを自動へ変えると先端のある方向へ辺を選ぶことを検証する。</summary>
+    [Fact]
+    internal void TryTransformSelectedTail_自動で先端の方向へ辺を選ぶ()
+    {
+        using var layer = CreateLayer(200, 120);
+        layer.AddBubble(new EsRect(40, 40, 100, 60), "本文");
+
+        Assert.True(layer.TryTransformSelectedTail(
+            static tail => tail with
+            {
+                BaseEdge = BubbleEdge.Auto,
+                Tip = new EsPoint(150, 130),
+            }));
+
+        var bubble = Assert.IsType<BubbleAnnotation>(layer.Selected);
+        Assert.Equal(BubbleEdge.Auto, bubble.Tail.BaseEdge);
+        Assert.Equal(new EsPoint(150, 120), bubble.Tail.Tip);
+    }
+
+    /// <summary>破棄済みの画像を設定しても例外を出さず、注釈だけを使えることを検証する。</summary>
+    [Fact]
+    internal void Source_破棄済み画像を設定しても例外にしない()
+    {
+        using var layer = CreateLayer(200, 120);
+        var disposed = EsReadOnlyBitmap.Create(20, 20);
+        disposed.Dispose();
+
+        var error = Record.Exception(() => layer.Source = disposed);
+
+        Assert.Null(error);
+        Assert.Null(layer.Source);
     }
 
     /// <summary>指定サイズの画像を持つレイヤーを作る。</summary>

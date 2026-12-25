@@ -68,13 +68,13 @@ graph TD
 - **表示中のタブの色名を入力欄へ出す**: `FormatTabDisplayText` / `ResolveDisplayName`（表示中のタブを左から順に探し、最初に一致した 1 つの色名だけを表示する。 ツールチップは一致する複数のタブの色名を列挙する）。 不透明度は `ColorString.FormatWithName` が決める（`+{n}%` があればその値、無ければアルファ。 100% では足さない）。
 - **設定タブのドラッグとピッカーのログ状態**: 行の並び替えの状態は `ColorSelectorTabReorderSession`、ピッカーの操作中のログ抑止と閉じたときの変更前後の色は `ColorSelectorPickerLogSession` が持つ。 タブ検索・初期タブ・表示モード切替の計画は `ColorSelectorPresenter` が決める。
 - **色を確定したときの通知**: 一覧の項目とカラーピッカーの変更は同じ適用の計画（`PlanItemSelection` / `PlanPickerSelection`）を使い、`ApplyPlan` が値を反映して `SelectedColorChanged` と必要に応じて `ColorApplied` を発火する。 カラーピッカーはリアルタイムに反映し、OK / キャンセルは表示しない。
-- **検証エラーの強調**は入力欄の枠線へ反映する（`HighlightBorderOnError` が true のときだけ赤くし、それ以外はテーマの枠線へ戻す）。
+- **検証エラーの強調**は入力欄の枠線へ反映する（`ShouldHighlightBorderOnError` が true のときだけ赤くし、それ以外はテーマの枠線へ戻す）。
 
 ### 5.2 一覧のタブと幅
 
 - **タブは作り直す**: タブの数は `ShowCustomTabs` / `ShowRepresentativeTab` / `ShowThemeColorTab` / `ShowNamedColorTab` / `ShowPickerTab` / `CustomTabs` で変わるため、固定のタブを持たない。 カスタム タブはコントロールごとの設定から作り、代表色・色名・Picker は項目とタブ定義をコントロール間で共有する。 一覧を開くたびに `CreateTabs`（表示の設定と中身から作る純粋関数）でタブを作り直す。 中身の無いタブは作らない。
 - **並びは「カスタム → 代表 → 色名 → テーマ → Picker」**: カスタム タブは設定で追加した順に先頭へ置き、標準タブはその後に並べる。 API の基準の並び順（`TabOrder`）がある場合はそれを基準にし、利用者が設定タブで並び順を変えた場合はその並びと表示・非表示（`ColorSelectorTabSettings`）を当てはめる。
-- **共有と API の範囲**: 利用者のタブ設定は同じ `TabSettingsGroup` のコントロールで同じプロセス内で共有する（`ColorSelectorTabSettingsStore`。 `TabSettingsGroup` が null の場合はインスタンス固有、永続化しない）。 利用者が設定できるのは API が指定した範囲内（利用可能なタブ・`ShowSettingsTab`・`AllowTabReorder`）で、利用者が並べ替えた並びは API の基準の並びより優先する。 API は `TabSettings` で利用可能なタブの表示・非表示と並び順の実効設定を取得・設定できる（設定はこのコントロールの利用可能なタブへ正規化して共有設定へ書き込む）。
+- **共有と API の範囲**: 利用者のタブ設定は同じ `TabSettingsGroup` のコントロールで同じプロセス内で共有する（`ColorSelectorTabSettingsStore`。 `TabSettingsGroup` が null の場合はインスタンス固有、永続化しない）。 利用者が設定できるのは API が指定した範囲内（利用可能なタブ・`ShowSettingsTab`・`CanReorderTabs`）で、利用者が並べ替えた並びは API の基準の並びより優先する。 API は `TabSettings` で利用可能なタブの表示・非表示と並び順の実効設定を取得・設定できる（設定はこのコントロールの利用可能なタブへ正規化して共有設定へ書き込む）。
 - **タブの右端の歯車ボタンと設定タブ**: タブの行の右端に設定（歯車）ボタンを置き、押すと一覧の本文が設定タブへ切り替わる。 設定タブには利用可能なタブ（非表示のタブとカスタム タブを含む）を並べ、チェック ボックスで表示・非表示を切り替え、行の左端のつまみのドラッグで並び順を変更する。 変更は一覧を作り直して反映する（設定タブは表示したまま）。 最後の色を選べるタブは非表示にしない。
 - **同じタブから開く**: 直近に開いたタブの識別子を覚え、次に開くときはそのタブから始める（そのタブが無くなっていれば先頭）。
 - **タブの題名は 1 つのときだけ省ける**: タブが 2 つ以上あるときは切り替えに必要なので、`ShowTabTitles` に関わらずタブの行を出す。 表示できるタブが 1 つも無ければ一覧を開かない。

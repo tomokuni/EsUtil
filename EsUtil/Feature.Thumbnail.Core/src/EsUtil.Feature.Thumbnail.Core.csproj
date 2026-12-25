@@ -23,6 +23,14 @@
   <ItemGroup>
     <!-- 内部手順（配置の計算）は単体テストにのみ公開する。 -->
     <InternalsVisibleTo Include="EsUtil.Feature.Thumbnail.Core.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.Thumbnail" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.Thumbnail.UiTests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.Thumbnail" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.Thumbnail.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.Thumbnail" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.Thumbnail.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinForms.Thumbnail" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinForms.Thumbnail.Tests" />
   </ItemGroup>
 
 </Project>

@@ -8,6 +8,7 @@ namespace EsUtil.Ui.WinForms.TextRecognition.Tests;
 /// <b>文字の境界が文字数ぶん返る</b>ことを確かめる（選択の矩形と押した位置の判定がこの位置だけを使うため、
 /// 数が足りないと選択が行の端へ張り付く）。
 /// </remarks>
+[Collection("TextRecognitionGdi")]
 public sealed class TextRecognitionTextMeasurerTests
 {
     /// <summary>文字の境界が文字数 + 1 個返り、右へ単調に進むことを確認する。</summary>

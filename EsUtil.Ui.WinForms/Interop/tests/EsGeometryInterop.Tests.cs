@@ -86,6 +86,15 @@ public sealed class EsGeometryInteropTests
     internal void ToSize_四捨五入する()
         => Assert.Equal(new Size(129, 64), new EsSize(128.5, 64).ToSize());
 
+    [Fact]
+    internal void EsSizeInt_往復変換できる()
+    {
+        var es = new EsSizeInt(128, 64);
+
+        Assert.Equal(new Size(128, 64), es.ToSize());
+        Assert.Equal(es, new Size(128, 64).ToEsSizeInt());
+    }
+
     /// <summary>コアのベクターが GDI+ の座標へ変換して戻ることを検証する。</summary>
     [Fact]
     internal void ToPointF_ベクターを往復できる()

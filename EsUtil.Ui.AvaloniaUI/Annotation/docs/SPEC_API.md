@@ -5,7 +5,7 @@
 - [1. `AnnotationEditorPanel`（クラス）](#1-annotationeditorpanelクラス)
 - [2. `AnnotationLayerControl`（クラス）](#2-annotationlayercontrolクラス)
 - [3. `AnnotationEditorControls`（クラス）（内部）](#3-annotationeditorcontrolsクラス内部)
-- [4. 書式バー（`StyledTextFormatBar`）](#4-書式バーstyledtextformatbar)
+- [4. 書式バーの差し替え契約](#4-書式バーの差し替え契約)
 - [5. `AnnotationPalette`（静的クラス）](#5-annotationpalette静的クラス)
 - [6. 前提条件（座標系・単位）](#6-前提条件座標系単位)
 - [7. 使用例](#7-使用例)
@@ -24,13 +24,13 @@
 | `IsFormatBarOpen` | property | 書式バーを表示中かどうか（編集中で 1 文字以上を選んでいる間だけ `true`） |
 | `ColorTextFormat` | property | 書式バーと右クリックのフライアウトの色の表記（色名 + 不透明度 / カラーコード）。 カラーコードは `#AARRGGBB`。 値は `AnnotationLayerControl.ColorTextFormat` が単一所有する（バーを作り直しても失われない） |
 | `Logger` / `LogPrefix` | property | ログの出力先と接頭辞（コア・提示層・本 UI 層で共有する。 既定 `[Annotation]`） |
-| `CopyTextSelection()` / `CutTextSelection()` / `CopyTextSelectionAsync()` / `CutTextSelectionAsync()` / `PasteText()` | method | 本文の選択範囲をクリップボードとやり取りする（キーの割り当てと同じ処理）。 旧メソッドは互換の `void` ラップ、新しい `Async` メソッドは完了時に成功判定を返し、失敗時は本文とログを変更しない |
+| `TryCopyAsync()` / `TryCutAsync()` / `PasteAsync()` | method | 本文の選択範囲をクリップボードとやり取りする（キーの割り当てと同じ処理）。 コピー・切り取りは完了時に成功判定を返し、失敗時は本文を変更せず、クリップボードへの書き込み失敗は `Warning` で記録する。貼り付けは挿入した文字列を返し、クリップボードに文字が無い場合は `null` |
 | `FormatBarFactory` / `FormatBarOptions` | property | 書式バーの生成（`IStyledTextFormatBarFactory`）と構成（フォント・色・表記）。 生成は表示中でも差し替えられる（作り直して出し直す） |
 | `ConfigureColorSelector` | property | 注釈の色選択（右クリックの外観と書式バー）のタブ構成を利用側アプリから設定する処理（`Action<ColorSelectorControl>?`）。 既定の注釈向け構成へ追加で適用し、`null` で既定へ戻す。 設定すると書式バーを作り直す |
 | `ShowStylePanel(x, y)` / `CloseStylePanel()` / `IsStylePanelOpen` | method / property | 外観・重なり順の編集パネルの表示・終了・表示状態 |
-| `AvailableArea` / `CreatePanel(...)` / `MovePanel(...)` / `DestroyPanel(...)` / `GetPanelPosition(...)` / `GetPanelSize(...)` | property / method | 提示層（`IAnnotationPanelHost`）がパネルを置く領域を問い合わせ、作成・移動・破棄する入口 |
+| `AvailableArea` / `CreatePanel(...)` / `MovePanel(...)` / `RemovePanel(...)` / `GetPanelPosition(...)` / `GetPanelSize(...)` | property / method | 提示層（`IAnnotationPanelHost`）がパネルを置く領域を問い合わせ、作成・移動・除去する入口 |
 
-- 描画計画の提示層とファサードは `Layer.Presenter` / `Layer.Core` で参照します。
+- 文書と注釈の生成・保存・読み込みは `Layer.CreateDocument` / `Layer.CreateFrame` / `Layer.CreateBubble` / `Layer.LoadDocument` / `Layer.SaveDocument` / `Layer.SaveDocumentForImage` / `Layer.SaveOrRemoveCompanionFiles` / `Layer.TryRemoveCompanionFiles` を使います。
 
 - **書式バーは内側で出し入れします**（`Layer.EditingChanged` と `Layer.TextSelectionChanged` を購読し、**1 文字以上を選んでいる間だけ**出す）。 ホストがバーを置く必要はありません。
 - **配置**: レイヤーは与えられた領域いっぱい、書式バーは**本文に被さらない位置**（本文の上・下・左右の外側）へ出す。 バーの大きさは**中身に合わせる**（説明の行と「完了」は置かない）。
@@ -48,14 +48,12 @@
 | `SourcePixelWidth` / `SourcePixelHeight` | property | 元画像の画素数（縦横比を保って中央へ表示する） |
 | `ShowImage` | property | 画像をレイヤーが描くか（`false` の場合は注釈だけを描く） |
 | `PreviewImageRect` / `ImageRectProvider` | property / method | 画像の表示矩形（`ImageRectProvider` が優先。 動的なズーム・パンへ追従させる） |
-| `HitTestAt(EsPoint dip)` / `ClearSelection()` | method | 位置（ローカル DIP）が注釈に当たるか / 選択の解除 |
+| `HitTest(EsPoint dip)` / `ClearSelection()` | method | 位置（ローカル DIP）が注釈に当たるか / 選択の解除 |
 | `Document` | property | 注釈の文書。 差し替えると選択を解除する |
 | `SelectedId` / `Selected` | property | 選択中の注釈（識別子・実体） |
 | `DraftDefaults` | property | 新規作成時の既定値（`AnnotationDraftDefaults`。 既存の注釈は変わらない） |
 | `ColorTextFormat` | property | 色の入力欄へ出す表記（色名 + 不透明度 / カラーコード）。 `AnnotationEditorPanel.ColorTextFormat` が同じ値を写す |
 | `Logger` / `LogPrefix` | property | ログの出力先と接頭辞（コア・提示層・本 UI 層で共有する） |
-| `Presenter` | property | 描画計画を解決する提示層（ログと接頭辞を共有する） |
-| `Core` | property | 文書・保存形式・ログの入口（ファサード。 アプリは `Core.Load` / `Core.Save` を使う） |
 | `LineHeightFactor` | property | 行間の倍率（既定 1.25） |
 | `HandleHitRadius` / `HandleSize` | property | ハンドルを掴む半径・見えている一辺の大きさ（DIP。 描画と当たり判定で同じ値を共有する） |
 | `HandleBorderThickness` | property | ハンドルの枠線の太さ（DIP。 既定は 1.5） |
@@ -63,17 +61,18 @@
 | `TextSelectionRange` | property | 本文の書式を適用する範囲（開始位置・長さ。 長さ 0 は選択なし） |
 | `Select(start, length)` | method | 本文の選択範囲を指定する（ホストが本文の選択範囲を写す） |
 | `SelectedTextStyle` | property | 選択中の本文の書式（範囲の先頭の文字。 フライアウトの初期表示） |
-| `SelectedTextMatches(match)` | method | 選択範囲の**すべての文字**が条件を満たすか（書式バーの押下状態。 選択が無ければキャレットの位置で判定） |
-| `AddFrame(bounds)` / `AddBubble(bounds, text)` | method | 注釈を追加し、追加した注釈を選択する（戻り値は識別子） |
-| `DeleteSelected()` | method | 選択中の注釈を削除する |
-| `SetSelectedText(text)` | method | 選択中の吹き出しの本文を置き換える（**書式は文字位置で引き継ぐ**） |
-| `ApplyStyle(style)` / `ApplyStyle(start, length, style)` / `TransformStyle(transform)` / `TransformStyle(start, length, transform)` | method | 本文へ書式を適用する（`TextSelectionRange` の範囲、または指定した範囲。 **文字単位**。 長さ 0 は全体）。 `ApplyStyle` は**書式を丸ごと差し替える**、`TransformStyle` は**指定した属性だけを書く**（他の属性を保つ） |
-| `TransformSelectedAppearance(transform)` | method | 外観（枠線・内側・角丸）を差し替える |
-| `SetSelectedBodyPadding(padding)` / `TransformSelectedTail(transform)` | method | 吹き出しの本文の余白・しっぽ（幅・辺）を差し替える（辺は **自動** / 上 / 右 / 下 / 左。 既定は自動で、先端のある方向の辺になる） |
-| `BringSelectedToFront()` / `SendSelectedToBack()` | method | 重なり順を変える |
-| `Undo()` / `Redo()` / `CanUndo` / `CanRedo` | method / property | 元に戻す・やり直す（変更の単位は 1 操作。 ドラッグは押下から離すまでで 1 手。 選択は識別子で引き継ぐ） |
+| `MatchesSelectedText(match)` | method | 選択範囲の**すべての文字**が条件を満たすか（書式バーの押下状態。 選択が無ければキャレットの位置で判定） |
+| `AddFrame(bounds)` / `AddBubble(bounds, text)` / `AddFrameAt(dip)` / `AddBubbleAt(dip)` | method | 注釈を追加し、追加した注釈を選択する（戻り値は識別子。 `At` は指定位置を左上にする既定の矩形を作る） |
+| `TryDeleteSelected()` | method | 選択中の注釈を削除する |
+| `TrySetSelectedText(text)` | method | 選択中の吹き出しの本文を置き換える（**書式は文字位置で引き継ぐ**） |
+| `TryApplyStyle(style)` / `TryApplyStyle(start, length, style)` / `TryTransformStyle(transform)` / `TryTransformStyle(start, length, transform)` | method | 本文へ書式を適用する（`TextSelectionRange` の範囲、または指定した範囲。 **文字単位**。 長さ 0 は全体）。 `TryApplyStyle` は**書式を丸ごと差し替える**、`TryTransformStyle` は**指定した属性だけを書く**（他の属性を保つ） |
+| `TryTransformSelectedAppearance(transform)` | method | 外観（枠線・内側・角丸）を差し替える |
+| `TrySetSelectedBodyPadding(padding)` / `TryTransformSelectedTail(transform)` | method | 吹き出しの本文の余白・しっぽ（幅・辺）を差し替える（辺は **自動** / 上 / 右 / 下 / 左。 既定は自動で、先端のある方向の辺になる） |
+| `SelectedAppearance` / `SelectedBodyPadding` / `SelectedTailWidth` / `SelectedTailBaseEdge` | property | 選択中の注釈の外観、本文余白、しっぽの幅と辺（吹き出し以外・選択なしでは `null`） |
+| `TryBringSelectedToFront()` / `TrySendSelectedToBack()` | method | 重なり順を変える |
+| `TryUndo()` / `TryRedo()` / `CanUndo` / `CanRedo` | method / property | 元に戻す・やり直す（変更の単位は 1 操作。 ドラッグは押下から離すまでで 1 手。 選択は識別子で引き継ぐ） |
 | `ShowStyleEditor()` | method | 外観・書式・重なり順の編集フライアウトを表示する（右クリックと同じ） |
-| `BeginEdit()` / `EndEdit()` / `IsEditing` | method / property | 本文を**その場で編集**する（キャレット・選択範囲を本文のレイアウトのまま描く。 入力欄を重ねない） |
+| `TryBeginEdit()` / `EndEdit()` / `IsEditing` | method / property | 本文を**その場で編集**する（キャレット・選択範囲を本文のレイアウトのまま描く。 入力欄を重ねない） |
 | `CaretIndex` / `SelectionStart` / `SelectionEnd` / `SelectionLength` | property | キャレットと選択範囲（文字数） |
 | `EditingChanged` | event | 本文の編集の開始・終了（書式バーの出し入れはパネルが行う） |
 | `TextSelectionChanged` | event | 本文の選択範囲（キャレット）の変更（書式バーの現在値を追随させる） |
@@ -99,7 +98,7 @@
 | Alt+Shift+5（編集中） | 選択範囲の取り消し線を切り替える |
 | 方向キー（`Shift` 併用） | nudge（1 px / 10 px） |
 
-**注意**: 保存（注釈 JSON・合成画像）は行いません。 ホストが `AnnotationJson` と `RenderComposedImage()` で書き出します。
+**注意**: 保存（注釈 JSON・合成画像）は行いません。 ホストが `AnnotationCore` のパスとJSONメソッドと `RenderComposedImage()` で書き出します。
 
 ## 3. `AnnotationEditorControls`（クラス）（内部）
 
@@ -122,9 +121,9 @@
 **前提**: `ColorRow` は `Avalonia.Controls.ColorPicker` のテーマを要求します（ホストが
 `avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml` を読み込む）。
 
-## 4. 書式バー（`StyledTextFormatBar`）
+## 4. 書式バーの差し替え契約
 
-本文を編集中に本文の上へ出す書式バーは **`EsUtil.Ui.AvaloniaUI.StyledText` の `StyledTextFormatBar`** が提供します（文字単位の書式）。 注釈はバーを持たず、代表色の並びを渡して使います。
+本文を編集中に本文の上へ出す組み込みの書式バーは **`EsUtil.Ui.AvaloniaUI.StyledText`** が提供します（文字単位の書式）。 注釈はバーを持たず、代表色の並びを渡して使います。
 
 | メンバー | 種別 | 説明 |
 | --- | --- | --- |

@@ -65,13 +65,13 @@ flowchart TD
 | ポインターの受付・選択の決定・2 回押しの通知 | `ThumbnailControl` |
 | スクロール（`ScrollViewer` の保持と通知） | `ThumbnailControl` |
 | 項目の描画（背景・影・画像・名前） | `ThumbnailTile`（内部） |
-| コアの画像 ⇔ 表示用の画像の変換 | `Internal.EsReadOnlyBitmapCache` |
+| コアの画像 ⇔ 表示用の画像の変換 | `EsUtil.Ui.WinUI3.Interop.Imaging.EsReadOnlyBitmapCache` |
 | 背景・影・画像の反映 | `Internal.ThumbnailVisualLayer` |
 
 ### 3.3 設計判断
 
 - **絶対配置する**: WinUI 3 の標準パネルには任意の大きさの子を折り返すパネルがありません。 コアが返す矩形をそのまま使える絶対配置のパネルの方が、折り返しの計算を XAML へ二重に持たせません。
-- **配置は内側のパネルが解く**: コントロール側の計測で子の寸法（キャンバスの幅・高さ）を書き換えると、計測の途中で再計測が要求されて**レイアウト サイクル**になります（実測: `LayoutCycleException`）。 スクロールの内容として寸法を返すのは内側のパネルの役割とし、コントロールは `Grid` の既定の計測・配置に任せます。
+- **配置は内側のパネルが解く**: コントロール側の計測で子の寸法（キャンバスの幅・高さ）を書き換えると、計測の途中で再計測が要求されて**レイアウト サイクル**になる場合があります。 スクロールの内容として寸法を返すのは内側のパネルの役割とし、コントロールは `Grid` の既定の計測・配置に任せます。
 - **表示は明示的に更新する**: 要素は計画と画像を差し替えた時点で反映しないと、生成したサムネイルが表示されません。
 - **`Grid` を継承する**: `ScrollViewer` を単独の基底にすると、スクロールの外側に余白や重なりを置けません。 一覧は `Grid` の子としてスクロールを持ちます。
 - **影はグラデーションで置く**: 計画が返す 4 辺の停止点を `LinearGradientBrush`、4 隅の停止点を `RadialGradientBrush` へ写し、`Rectangle` 8 個として画像の背面へ置きます（`DropShadow` のぼかしに依存すると、他の UI 版と濃さが変わります）。 1 画素の帯（`BuildDeviceBands`）を 1 要素ずつ置くと 1 件あたり数百個の要素になり、一覧の初回描画が待たされます。 8 個にすると初回描画が短くなります。 濃さの変化は画像の位置・大きさに依存しないため、ブラシは一覧の全項目で共有します。
@@ -93,7 +93,7 @@ EsUtil.Ui.WinUI3/Thumbnail/
 | コントロール | `EsUtil.Ui.WinUI3/Thumbnail/src/ThumbnailControl.cs` | 公開面。 入力の受付・選択・スクロール・キャンバスへの配置 |
 | 項目の要素 | `EsUtil.Ui.WinUI3/Thumbnail/src/ThumbnailTile.cs` | 表示の層と名前の要素（内部） |
 | イベント引数 | `EsUtil.Ui.WinUI3/Thumbnail/src/ThumbnailActivatedEventArgs.cs` | 2 回押しの通知（公開） |
-| 画像の変換 | `EsUtil.Ui.WinUI3/Thumbnail/src/Internal/EsReadOnlyBitmapCache.cs` | コアの画像を表示用の画像へ変換する（内部） |
+| 画像の変換 | `EsUtil.Ui.WinUI3/Interop/src/Imaging/EsReadOnlyBitmapCache.cs` | コアの画像を表示用の画像へ変換する（Interop の内部型） |
 | 背景・影・画像の反映 | `EsUtil.Ui.WinUI3/Thumbnail/src/Internal/ThumbnailVisualLayer.cs` | 計画の矩形を要素へ写す（内部） |
 
 ### 4.1 可視性
@@ -170,7 +170,7 @@ sequenceDiagram
 ## 7. 影と画像の描画
 
 - **影**: `Internal.ThumbnailVisualLayer` が 4 辺（`IThumbnailShadowPlan.Edges` の停止点 → `LinearGradientBrush`）と 4 隅（`IThumbnailShadowPlan.CornerStops` → `RadialGradientBrush`）を `Rectangle` 8 個として画像の背面へ置きます。 ブラシは `Internal.ThumbnailShadowBrushes` が計画ごとに 1 組だけ作って共有します。 辺の矩形は画像の内側へ 1 画素だけ延ばし、画像が端の画素を塗り残したときに背景が 1 画素の線として見えるのを防ぎます。
-- **画像**: コアの画像を `WriteableBitmap` へ変換し（`Internal.EsReadOnlyBitmapCache`）、`Image` 要素で表示します。 変換結果は画像ごとにキャッシュします。
+- **画像**: コアの画像を `WriteableBitmap` へ変換し（`EsUtil.Ui.WinUI3.Interop.Imaging.EsReadOnlyBitmapCache`）、`Image` 要素で表示します。 変換結果は画像ごとにキャッシュします。
 - **名前**: 要素（テキスト）として重ねます。 計画の `Bounds` をそのまま割り当てます。
 
 ## 8. エラー処理ポリシー

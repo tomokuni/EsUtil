@@ -41,11 +41,10 @@ internal sealed partial class LoupeImageView : Grid
     private byte[] _buffer = [];
 
     /// <summary>画像の画素へ書き込むストリーム（画像の寸法が変わったときだけ作り直す）。</summary>
-    /// <remarks>
-    /// <c>PixelBuffer.AsStream()</c> は呼ぶたびに新しいストリームを作る。 ルーペはポインター移動のたびに
-    /// 書き込むため、ストリームを保持して先頭へ戻して使い回す。
-    /// </remarks>
     private Stream? _pixelStream;
+
+    /// <summary>表示用の射影（拡大先の一辺と寸法が一致する場合だけ使う）。</summary>
+    private WriteableBitmap? _displaySource;
 
     /// <summary>拡大画像の表示層を初期化する。</summary>
     /// <remarks>領域の外へはみ出さないよう、自分の大きさで切り取る。</remarks>
@@ -80,6 +79,22 @@ internal sealed partial class LoupeImageView : Grid
         }
     }
 
+    /// <summary>表示用の射影を設定する。</summary>
+    /// <param name="display">拡大先と寸法が一致する場合だけ使う射影。 null の場合は拡大元から描く。</param>
+    public void SetDisplaySource(WriteableBitmap? display)
+    {
+        if (ReferenceEquals(_displaySource, display))
+        {
+            return;
+        }
+
+        _displaySource = display;
+        if (display is null)
+        {
+            _image.Source = null;
+        }
+    }
+
     /// <summary>描画計画の拡大画像を画像へ反映する。</summary>
     /// <param name="plan">描画計画（切り出し領域・描画先・画像の寸法を持つ）。</param>
     /// <remarks>
@@ -98,6 +113,14 @@ internal sealed partial class LoupeImageView : Grid
         if (pixelSize <= 0)
         {
             _image.Source = null;
+            return;
+        }
+
+        if (_displaySource is { } display
+            && display.PixelWidth == pixelSize
+            && display.PixelHeight == pixelSize)
+        {
+            _image.Source = display;
             return;
         }
 

@@ -1,4 +1,3 @@
-using EsUtil.Feature.Marquee.Core.Contract;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using Xunit;
@@ -21,11 +20,11 @@ public class MarqueeEffectsBaseTests
 
         // 例外を投げず、画面座標の変換は既定値を返す
         effects.RequestFocus();
-        effects.RequestRedraw();
+        effects.InvalidateRender();
         effects.SetCursorShape(MarqueeCursorKind.DiagonalNWSE);
         effects.SetPointerCapture(false);
         Assert.Equal(default, effects.ToScreenPoint(new EsPoint(10, 20)));
-        Assert.Null(effects.TryMoveCursor(new EsPointInt(1, 2)));
+        Assert.Equal(MarqueeCursorMoveResult.Unsupported, effects.MoveCursor(new EsPointInt(1, 2)));
         effects.ShowCursor(false);
         effects.ShowCursor(true);
     }
@@ -52,7 +51,7 @@ public class MarqueeEffectsBaseTests
         // カーソル操作を実装しなくても、基底の既定実装（移動しない・何もしない）で完結する（例外を投げない）
         var marquee = new MarqueeCore(new RedrawOnly(() => { }));
 
-        marquee.HandleKeyDown(EsKey.Right, new EsPoint(10, 10));
+        marquee.TryHandleKeyDown(EsKey.Right, new EsPoint(10, 10));
 
         Assert.True(marquee.CreateSnapshot().IsNudgeActive, "nudge が開始していない");
     }
@@ -62,6 +61,6 @@ public class MarqueeEffectsBaseTests
     private sealed class RedrawOnly(Action requestRedraw) : MarqueeEffectsBase
     {
         /// <summary>再描画を要求する。</summary>
-        public override void RequestRedraw() => requestRedraw();
+        public override void InvalidateRender() => requestRedraw();
     }
 }

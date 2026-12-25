@@ -21,11 +21,11 @@ public class WinElementFinderTests
     private static WinElementFinder CreateFinder() => new();
 
     [Fact]
-    internal void WinElementFinder_ListScreensが実モニターを列挙する()
+    internal void WinElementFinder_GetScreensが実モニターを列挙する()
     {
         var finder = CreateFinder();
 
-        var screens = finder.ListScreens();
+        var screens = finder.GetScreens();
 
         // 実環境（Windows）では少なくとも 1 つ以上のモニターが存在する（0 件でも例外なく空を返す）
         Assert.True(screens.Count >= 1);
@@ -40,11 +40,11 @@ public class WinElementFinderTests
     }
 
     [Fact]
-    internal void WinElementFinder_ListWindowsが実ウィンドウを列挙する()
+    internal void WinElementFinder_GetWindowsが実ウィンドウを列挙する()
     {
         var finder = CreateFinder();
 
-        var windows = finder.ListWindows();
+        var windows = finder.GetWindows();
 
         // 0 件でも例外なく列挙できる（ヘッドレス環境ではウィンドウが存在しない場合がある）
         Assert.NotNull(windows);
@@ -58,11 +58,11 @@ public class WinElementFinderTests
     }
 
     [Fact]
-    internal void WinElementFinder_ListWindowsがクラス名を設定する()
+    internal void WinElementFinder_GetWindowsがクラス名を設定する()
     {
         var finder = CreateFinder();
 
-        var windows = finder.ListWindows();
+        var windows = finder.GetWindows();
 
         // 実環境（Windows）でウィンドウが 1 つ以上ある場合は、クラス名が空でないことを確認する
         // （デスクトップウィンドウの特定・除外の検証に使用。 ヘッドレス環境では 0 件でスキップ）
@@ -77,7 +77,7 @@ public class WinElementFinderTests
     internal void WinElementFinder_FindScreenUnderCursorが実モニター内の位置を検出する()
     {
         var finder = CreateFinder();
-        var screens = finder.ListScreens();
+        var screens = finder.GetScreens();
         if (screens.Count == 0) return; // モニターが無い環境ではスキップ
 
         // 最初のモニターの中央を検出できる
@@ -94,7 +94,7 @@ public class WinElementFinderTests
     internal void WinElementFinder_FindScreenUnderCursorが実モニター外の位置を未検出にする()
     {
         var finder = CreateFinder();
-        var screens = finder.ListScreens();
+        var screens = finder.GetScreens();
         if (screens.Count == 0) return; // モニターが無い環境ではスキップ
 
         // 全モニターの外側の位置（左上に大きく負の位置）を未検出にする
@@ -111,7 +111,7 @@ public class WinElementFinderTests
     internal void WinElementFinder_FindWindowUnderCursorが例外なく呼び出せる()
     {
         var finder = CreateFinder();
-        var screens = finder.ListScreens();
+        var screens = finder.GetScreens();
         if (screens.Count == 0) return; // モニターが無い環境ではスキップ
 
         var center = screens[0].Bounds.Center;
@@ -124,7 +124,7 @@ public class WinElementFinderTests
     internal void WinElementFinder_TryGetWindowVisibleRectが実ウィンドウで例外なく動作する()
     {
         var finder = CreateFinder();
-        var windows = finder.ListWindows();
+        var windows = finder.GetWindows();
         if (windows.Count == 0) return; // ウィンドウが無い環境ではスキップ
 
         // 検出された各ウィンドウで可視矩形が取得できる（最大化は GetWindowRect / 通常は DWM 影除外）

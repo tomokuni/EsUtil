@@ -29,17 +29,13 @@
   <ItemGroup>
     <!-- 単体テスト（tests/）からのみ internal 型へアクセスできるようにする -->
     <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.StyledText.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.Annotation.Tests" />
     <!-- 注釈は本文の描画と実寸を本アセンブリの RichTextMetrics へ委ねる（写しを持つと見た目が食い違う） -->
     <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.Annotation" />
-    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.Annotation.Tests" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="EsUtil.Feature.StyledText" />
-    <Using Include="EsUtil.Feature.StyledText.Core.Text" />
-    <Using Include="EsUtil.Feature.StyledText.Presenter.Drawing" />
-    <Using Include="EsUtil.Feature.StyledText.Core.Editing" />
-    <Using Include="EsUtil.Feature.StyledText.Presenter.Formatting" />
   </ItemGroup>
 
 </Project>

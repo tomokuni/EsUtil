@@ -138,7 +138,7 @@ public sealed class RapidOcrTextRecognizer : IOcrEngine, IDisposable
 
         return missing.Count == 0
             ? new TextRecognitionAvailability(true, s_languages, MaxImageDimension)
-            : TextRecognitionAvailability.Unavailable(
+            : TextRecognitionAvailability.CreateUnavailable(
                 MaxImageDimension,
                 $"必要なファイルがありません（{string.Join(", ", missing)}。 配置先: {_options.ModelDirectory}）");
     }

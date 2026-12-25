@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using EsUtil.Ui.WinForms.Marquee.Logging;
-using EsUtil.Feature.Marquee.Core.Contract;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
@@ -323,7 +322,6 @@ public sealed class MarqueeControl : Control
         set
         {
             _logPrefix = value;
-            MarqueeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? MarqueeLogMessage.DefaultPrefix : value;
             _marquee.LogPrefix = value;
         }
     }
@@ -410,7 +408,7 @@ public sealed class MarqueeControl : Control
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: _logPrefix);
             throw;
         }
     }
@@ -429,13 +427,13 @@ public sealed class MarqueeControl : Control
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(SetSelection));
+            Logger.LogOperationError(ex, nameof(SetSelection), prefix: _logPrefix);
             throw;
         }
     }
 
     /// <summary>選択状態と nudge 状態を初期化する。</summary>
-    /// <remarks>nudge 中だった場合はカーソルを再表示する（非表示残留の防止。 状態の初期化はコアが担う）。</remarks>
+    /// <remarks>nudge 中だった場合はカーソルを再表示する（非表示残留の防止。 状態の初期化はコアが担う。空矩形の <see cref="SelectionChanged"/> と再描画を通知する）。</remarks>
     public void ClearSelection()
     {
         try
@@ -444,7 +442,7 @@ public sealed class MarqueeControl : Control
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(ClearSelection));
+            Logger.LogOperationError(ex, nameof(ClearSelection), prefix: _logPrefix);
             throw;
         }
     }
@@ -462,7 +460,7 @@ public sealed class MarqueeControl : Control
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(RequestCancel));
+            Logger.LogOperationError(ex, nameof(RequestCancel), prefix: _logPrefix);
             throw;
         }
     }
@@ -480,7 +478,7 @@ public sealed class MarqueeControl : Control
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(RequestConfirm));
+            Logger.LogOperationError(ex, nameof(RequestConfirm), prefix: _logPrefix);
             throw;
         }
     }
@@ -488,7 +486,7 @@ public sealed class MarqueeControl : Control
     /// <summary>描画内容の再解決と再描画を要求する（描画に関わる変更の唯一の入口）。</summary>
     /// <remarks>
     /// 保持している描画計画を破棄し、次の解決で最新の状態を反映する。<br/>
-    /// 設定・実行時状態の変更、コアからの再描画要求（<see cref="IMarqueeEffects.RequestRedraw"/>）は本メソッドへ集約する。
+    /// 設定・実行時状態の変更、コアからの再描画要求（<see cref="IMarqueeEffects.InvalidateRender"/>）は本メソッドへ集約する。
     /// </remarks>
     public void InvalidateRender()
     {
@@ -543,7 +541,7 @@ public sealed class MarqueeControl : Control
             catch (Exception ex) when (EsErrors.IsRecoverable(ex))
             {
                 // 描画の例外は記録して、そのフレームの図形は打ち切る（アプリを落とさない）
-                Logger.LogUpdateError(ex);
+                Logger.LogUpdateError(ex, prefix: _logPrefix);
             }
         }
         finally
@@ -652,7 +650,7 @@ public sealed class MarqueeControl : Control
         ArgumentNullException.ThrowIfNull(e);
         base.OnKeyDown(e);
 
-        e.Handled = _marquee.HandleKeyDown(e.KeyCode.ToEsKey(), CurrentCursorSourcePosition()) || e.Handled;
+        e.Handled = _marquee.TryHandleKeyDown(e.KeyCode.ToEsKey(), CurrentCursorSourcePosition()) || e.Handled;
         e.SuppressKeyPress = e.Handled;
     }
 
@@ -964,7 +962,7 @@ public sealed class MarqueeControl : Control
 
         /// <summary>再描画を要求する。</summary>
         /// <remarks>要求の集約は <see cref="MarqueeControl.InvalidateRender"/> が単一所有する。</remarks>
-        public override void RequestRedraw() => owner.InvalidateRender();
+        public override void InvalidateRender() => owner.InvalidateRender();
 
         /// <summary>カーソル形状をコアが示す種別に応じて更新する。</summary>
         /// <param name="kind">カーソル形状の種別（コア提供）。</param>
@@ -972,8 +970,11 @@ public sealed class MarqueeControl : Control
 
         /// <summary>実カーソルを画面物理座標へ移動する。</summary>
         /// <param name="screenPoint">移動先（画面物理座標）。</param>
-        /// <returns>移動できた場合は true。 失敗しても選択操作は続行する。</returns>
-        public override bool? TryMoveCursor(EsPointInt screenPoint) => owner._cursor.TrySetCursorScreenPoint(screenPoint);
+        /// <returns>移動の成功・失敗を表す結果。</returns>
+        public override MarqueeCursorMoveResult MoveCursor(EsPointInt screenPoint)
+            => owner._cursor.TrySetCursorScreenPoint(screenPoint)
+                ? MarqueeCursorMoveResult.Success
+                : MarqueeCursorMoveResult.Failure;
 
         /// <summary>実カーソルの表示/非表示を切り替える。</summary>
         /// <param name="show">表示する場合は true。</param>

@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Window;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Gdi;
@@ -20,6 +21,27 @@ namespace EsUtil.Platform.Core.Native.Win;
 /// </remarks>
 public static class WinVirtualScreen
 {
+    /// <summary>ウィンドウを画面外へ退避させるときの画面物理ピクセル座標。</summary>
+    /// <remarks>
+    /// Windows で標準的に使われる画面外配置で、ヒットテスト・画面キャプチャ・要素検出の対象外になる。
+    /// 非表示にせず位置を変更する用途で使う。
+    /// </remarks>
+    public const int OffScreenCoord = EsWindowPlacementMath.OffScreenCoord;
+
+    /// <summary>ウィンドウを画面外へ退避させるときの画面物理ピクセル座標を取得する。</summary>
+    /// <value>（<see cref="OffScreenCoord"/>、<see cref="OffScreenCoord"/>）。</value>
+    public static EsPointInt OffScreenPoint => new(OffScreenCoord, OffScreenCoord);
+
+    /// <summary>モニター矩形の列から仮想スクリーンの包含矩形を求める。</summary>
+    /// <param name="monitorBounds">モニターの矩形（画面物理ピクセル）。 null 可。</param>
+    /// <returns>全モニターを包含する矩形。 有効なモニターが無い場合は null。</returns>
+    /// <remarks>矩形の和は <see cref="EsRectInt.ResolveUnion(IEnumerable{EsRectInt})"/> が単一所有する。</remarks>
+    public static EsRectInt? ResolveBounds(IEnumerable<EsRectInt>? monitorBounds)
+    {
+        var bounds = EsRectInt.ResolveUnion(monitorBounds);
+        return bounds.IsEmpty ? null : bounds;
+    }
+
     /// <summary>全モニターを包含する仮想スクリーンの矩形（画面物理ピクセル）を取得する。</summary>
     /// <returns>仮想スクリーンの矩形。 取得できない場合は空の矩形。</returns>
     public static EsRectInt Bounds

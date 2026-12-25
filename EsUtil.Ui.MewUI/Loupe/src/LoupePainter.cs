@@ -33,6 +33,7 @@ internal static class LoupePainter
     /// </param>
     /// <param name="display">表示用の射影（ホストが表示に使っている画像。 省略可）。 拡大元と寸法が一致する場合だけ使う。</param>
     /// <param name="logger">描画中に画像が破棄されたことを記録するロガー（省略時は記録しない）。</param>
+    /// <param name="logPrefix">ログの接頭辞。未指定または空白の場合は既定値を使う。</param>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> が null の場合。</exception>
     /// <remarks>
     /// <b>層ごとに外観の表示可否（<c>Show*</c>）を見て描く</b>: 計画は表示可否で値を消さないため、<br/>
@@ -43,7 +44,8 @@ internal static class LoupePainter
     /// </remarks>
     public static void Paint(
         IGraphicsContext context, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, ImageBinding? binding = null, IImage? display = null,
-        ILogger? logger = null)
+        ILogger? logger = null,
+        string? logPrefix = null)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -58,23 +60,23 @@ internal static class LoupePainter
                 case LoupeDrawLayer.Pasteboard:
                     // 描画面（ルーペの矩形）だけを塗る。 コンテキスト全体を消す Clear は使わない
                     // （Clear はウィンドウの描画面全体を消すため、背後の撮影画像まで消える）
-                    MewFill.Rect(context, plan.ClientPixelRect, appearance.ResolvePasteboardColor());
+                    MewFill.FillRect(context, plan.ClientPixelRect, appearance.ResolvePasteboardColor());
                     break;
 
                 case LoupeDrawLayer.Image:
-                    DrawMagnifiedImage(context, images, source, in plan, display, logger);
+                    DrawMagnifiedImage(context, images, source, in plan, display, logger, logPrefix);
                     break;
 
                 case LoupeDrawLayer.Crosshair when appearance.ShowCrosshair:
                     for (var index = 0; index < LoupeCrosshairRects.Count; index++)
                     {
-                        MewFill.Rect(context, plan.CrosshairPixelRects[index], appearance.CrossColor);
+                        MewFill.FillRect(context, plan.CrosshairPixelRects[index], appearance.CrossColor);
                     }
 
                     break;
 
                 case LoupeDrawLayer.Border when appearance.ShowBorder:
-                    MewFill.Rects(context, plan.BorderPixelRects, appearance.BorderColor);
+                    MewFill.FillRects(context, plan.BorderPixelRects, appearance.BorderColor);
                     break;
 
                 case LoupeDrawLayer.Label:
@@ -96,8 +98,15 @@ internal static class LoupePainter
     /// <b>画像と交差する部分だけ</b>を対応する描画先の部分矩形へ写し、外側は描きません（ペーストボードが出る）。<br/>
     /// 描画中にソースが破棄された場合（<see cref="ObjectDisposedException"/>）は何も描かずに戻る。
     /// </remarks>
+    /// <param name="logPrefix">ログの接頭辞。未指定または空白の場合は既定値を使う。</param>
     private static void DrawMagnifiedImage(
-        IGraphicsContext context, ImageBinding images, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, IImage? display, ILogger? logger)
+        IGraphicsContext context,
+        ImageBinding images,
+        EsReadOnlyBitmap? source,
+        in LoupeDrawPlan plan,
+        IImage? display,
+        ILogger? logger,
+        string? logPrefix)
     {
         if (source is null || plan.MagnifiedImage is not { } image)
         {
@@ -117,11 +126,11 @@ internal static class LoupePainter
 
             images.Draw(context, source, cropRect, drawRect, display);
         }
-        catch (ObjectDisposedException)
+        catch (ObjectDisposedException ex)
         {
             // 描画中にソースが破棄された: 画像の層を描かずに戻る（ペーストボードのみが残る）
             // ホストの状態と競合する経路であり、調査できるよう記録する（静的入口からの描画では記録しない）
-            logger?.LogSourceDisposed();
+            logger?.LogSourceDisposed(ex, prefix: logPrefix);
         }
     }
 

@@ -1,7 +1,7 @@
 using Xunit;
 
 using EsUtil.Feature.ColumnPacking.Core.Internal;
-using static EsUtil.Feature.ColumnPacking.ColumnPacker;
+using static EsUtil.Feature.ColumnPacking.Core.Internal.ColumnPacker;
 
 namespace EsUtil.Feature.ColumnPacking.Tests.Core.Internal;
 
@@ -47,9 +47,9 @@ public class BinarySearchLayoutStrategyTests
         const double widthLimit = 200.0;
 
         // Act
-        layout.CurrentMethod = Method.DynamicProgramming;
+        layout.CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming;
         var (_, dpMinHeight) = layout.Solve(widthLimit);
-        layout.CurrentMethod = Method.BinarySearch;
+        layout.CurrentMethod = ColumnPackingAlgorithm.BinarySearch;
         var (_, bsearchMinHeight) = layout.Solve(widthLimit);
 
         // Assert
@@ -71,9 +71,9 @@ public class BinarySearchLayoutStrategyTests
         const double widthLimit = 200.0;
 
         // Act
-        layout.CurrentMethod = Method.Greedy;
+        layout.CurrentMethod = ColumnPackingAlgorithm.Greedy;
         var (greedyUsedWidth, greedyMinHeight) = layout.Solve(widthLimit);
-        layout.CurrentMethod = Method.BinarySearch;
+        layout.CurrentMethod = ColumnPackingAlgorithm.BinarySearch;
         var (bsearchUsedWidth, bsearchMinHeight) = layout.Solve(widthLimit);
         var segments = layout.GetLastColumnSegments();
 

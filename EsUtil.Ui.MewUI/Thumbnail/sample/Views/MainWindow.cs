@@ -126,12 +126,12 @@ internal static class MainWindow
             status.Text = $"可視範囲: {range.First}〜{range.Last}（{range.Count} 件 / 全 {thumbnails.ItemCount} 件）";
         }
 
-        // 提示層（設定・外観）の状態を出す（Presentation の公開 API）
+        // 公開の設定・外観の状態を出す
         void ShowPresentation() =>
             status.Text =
-                $"提示層: 行間={thumbnails.Presentation.Options.RowSpace:0.#} " +
-                $"ラベルの文字サイズ={thumbnails.Presentation.Appearance.LabelFontSize:0.#} " +
-                $"選択の背景={thumbnails.Presentation.Appearance.ShowSelectionBackground}";
+                $"提示層: 行間={thumbnails.Options.RowSpace:0.#} " +
+                $"ラベルの文字サイズ={thumbnails.Appearance.LabelFontSize:0.#} " +
+                $"選択の背景={thumbnails.Appearance.ShowSelectionBackground}";
 
         // サンプル設定（サンプルアプリの外観と状態）
         var samples = new StackPanel().Vertical().Spacing(6).Children(

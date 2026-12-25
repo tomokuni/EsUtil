@@ -1,7 +1,6 @@
-using EsUtil.Feature.Annotation.Core.Interaction;
-using EsUtil.Feature.Annotation.Presenter.Selection;
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
+using AnnotationEditSession = EsUtil.Feature.Annotation.Core.Internal.AnnotationEditSession;
 
 namespace EsUtil.Feature.Annotation.Core.Tests;
 

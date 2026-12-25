@@ -97,7 +97,7 @@ public sealed class WinElementFinder : IElementFinder
         return result;
     }
 
-    /// <summary>ウィンドウを選択対象とするか判定し、対象なら検出結果を返す（<see cref="ListWindows"/> と共用）。</summary>
+    /// <summary>ウィンドウを選択対象とするか判定し、対象なら検出結果を返す（<see cref="GetWindows"/> と共用）。</summary>
     /// <param name="hWnd">ウィンドウハンドル。</param>
     /// <param name="selfPid">自プロセスの PID（自ウィンドウの除外用）。</param>
     /// <param name="candidate">選択対象の検出結果。 対象外なら default。</param>
@@ -137,7 +137,7 @@ public sealed class WinElementFinder : IElementFinder
     /// <param name="screenPoint">判定する位置（画面物理座標）。</param>
     /// <returns>スクリーンの検出結果（矩形・「Screen {インデックス}」）。 未検出時は <see cref="ElementFinderResults.IsDetected"/> = false。</returns>
     /// <remarks>
-    /// <see cref="ListScreens"/>（全スクリーン一覧）と同じ境界を使い、<paramref name="screenPoint"/> を含む最初の<br/>
+    /// <see cref="GetScreens"/>（全スクリーン一覧）と同じ境界を使い、<paramref name="screenPoint"/> を含む最初の<br/>
     /// スクリーンを採用する。 スクリーン境界は Win32 の <c>EnumDisplayMonitors</c> から自己解決する。
     /// </remarks>
     public ElementFinderResults FindScreenUnderCursor(EsPointInt screenPoint)
@@ -150,7 +150,7 @@ public sealed class WinElementFinder : IElementFinder
     /// 座標系（画像ローカル）で特定するための一覧を返す。<br/>
     /// モニター境界は Win32 の <c>EnumDisplayMonitors</c> から自己解決する（外部設定不要）。
     /// </remarks>
-    public IReadOnlyList<ElementFinderResults> ListScreens()
+    public IReadOnlyList<ElementFinderResults> GetScreens()
     {
         var bounds = EnumerateMonitorBounds();
         var results = new List<ElementFinderResults>(bounds.Count);
@@ -186,7 +186,7 @@ public sealed class WinElementFinder : IElementFinder
     /// <see cref="FindWindowUnderCursor(EsPointInt)"/> と同じ除外条件（自プロセス・不可視・無効・最小化・<br/>
     /// 0x0サイズ・タスクバー/デスクトップ）を適用する。
     /// </remarks>
-    public IReadOnlyList<ElementFinderResults> ListWindows()
+    public IReadOnlyList<ElementFinderResults> GetWindows()
     {
         var results = new List<ElementFinderResults>();
         var selfPid = PInvoke.GetCurrentProcessId();
@@ -206,7 +206,7 @@ public sealed class WinElementFinder : IElementFinder
     /// <summary>ウィンドウのクラス名を取得する。</summary>
     /// <param name="hWnd">ウィンドウハンドル。</param>
     /// <returns>クラス名。 取得できない場合は空文字。</returns>
-    /// <remarks><see cref="ListWindows"/> の結果（<see cref="ElementFinderResults.ClassName"/>）と除外判定（<see cref="IsExcludedClass"/>）で使用する。</remarks>
+    /// <remarks><see cref="GetWindows"/> の結果（<see cref="ElementFinderResults.ClassName"/>）と除外判定（<see cref="IsExcludedClass"/>）で使用する。</remarks>
     private static string GetWindowClassName(IntPtr hWnd)
     {
         var className = new char[ClassNameBufferSize];

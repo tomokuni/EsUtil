@@ -1,8 +1,8 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
-using EsUtil.Feature.StyledText.Core.Defaults;
 using DrawingColor = System.Drawing.Color;
+using EsUtil.Platform.Core.Caching;
 
 namespace EsUtil.Ui.AvaloniaUI.StyledText;
 
@@ -16,11 +16,27 @@ namespace EsUtil.Ui.AvaloniaUI.StyledText;
 /// </remarks>
 internal static class RichTextPainter
 {
+    /// <summary>同じ文字列と書式の整形済み文字を再利用する。</summary>
+    private static readonly CapacityLimitedCache<(string Text, TextStyle Style, string Culture), FormattedText> s_texts =
+        new(static key => CreateTextCore(key.Text, key.Style), 128);
+
+    /// <summary>フォントファミリを再利用する。</summary>
+    private static readonly CapacityLimitedCache<string, FontFamily> s_fontFamilies =
+        new(static key => ResolveFontFamilyCore(key), 128);
+
+    /// <summary>同じ太さと色の下線・取り消し線を再利用する。</summary>
+    private static readonly CapacityLimitedCache<(DrawingColor Color, double Thickness), Pen> s_pens =
+        new(static key => new Pen(ToBrush(key.Color), key.Thickness), 128);
+
     /// <summary>文字列を描画できる形へ変換する。</summary>
     /// <param name="text">文字列。</param>
     /// <param name="style">書式。</param>
     /// <returns>整形済みの文字列（元画像ピクセル）。</returns>
     internal static FormattedText CreateText(string text, TextStyle style)
+        => s_texts.GetOrAdd((text, style, CultureInfo.CurrentCulture.Name));
+
+    /// <summary>整形済み文字を生成する。</summary>
+    private static FormattedText CreateTextCore(string text, TextStyle style)
         => new(
             text,
             CultureInfo.CurrentCulture,
@@ -85,10 +101,6 @@ internal static class RichTextPainter
     /// <summary>色をブラシへ変換する。</summary>
     /// <param name="color">色。</param>
     /// <returns>単色のブラシ。</returns>
-    /// <remarks>
-    /// <b>変換とキャッシュは同一 UI の変換ブリッジが単一所有する</b>: 毎フレーム区間ごとに作ると
-    /// <c>SolidColorBrush</c> の割り当てが積み上がる。 同じ色は同じ実体を共有する。
-    /// </remarks>
     internal static IBrush ToBrush(DrawingColor color)
         => EsUtil.Ui.AvaloniaUI.Interop.Imaging.SolidColorBrushCache.GetOrCreate(color);
 
@@ -96,6 +108,10 @@ internal static class RichTextPainter
     /// <param name="fontFamily">指定されたフォント ファミリ名。</param>
     /// <returns>実際に使うフォント ファミリ。</returns>
     private static FontFamily ResolveFontFamily(string fontFamily)
+        => s_fontFamilies.GetOrAdd(fontFamily);
+
+    /// <summary>フォントファミリを解決する。</summary>
+    private static FontFamily ResolveFontFamilyCore(string fontFamily)
     {
         var installed = FontManager.Current.SystemFonts;
         if (installed.Any(font => string.Equals(font.Name, fontFamily, StringComparison.OrdinalIgnoreCase)))
@@ -128,7 +144,7 @@ internal static class RichTextPainter
         }
 
         var thickness = Math.Max(1.0, segment.Style.FontSize * TextDrawingAppearance.DecorationThicknessRatio);
-        var pen = new Pen(ToBrush(segment.Style.Color), thickness);
+        var pen = s_pens.GetOrAdd((segment.Style.Color, thickness));
         var left = segment.Bounds.X;
         var right = segment.Bounds.X + formatted.Width;
 

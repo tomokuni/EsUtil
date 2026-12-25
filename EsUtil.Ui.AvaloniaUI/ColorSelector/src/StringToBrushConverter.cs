@@ -12,7 +12,7 @@ namespace EsUtil.Ui.AvaloniaUI.ColorSelector;
 /// テキスト領域の左端に色のスウォッチを表示するために使用する。 受理する入力（色名・16 進・不透明度 %）は
 /// コアの <see cref="CoreColorString"/> が単一所有する。 解釈できない値は <see cref="Brushes.Transparent"/> になる。<br/>
 /// <b>ブラシは入力文字列ごとに共有する</b>（容量管理は
-/// <see cref="CapacityLimitedCache{TKey, TValue}"/> が単一所有し、上限に達したら全体をクリアする）。
+/// <see cref="CapacityLimitedCache{TKey, TValue}"/> が単一所有し、上限に達したら最も長く使われていない値を 1 件だけ退避する）。
 /// </remarks>
 internal sealed class StringToBrushConverter : IValueConverter
 {

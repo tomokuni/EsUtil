@@ -165,6 +165,27 @@ public class EsRectIntTests
         Assert.Equal(self, self.Union(empty));
     }
 
+    [Fact]
+    internal void ResolveUnion_nullまたは空はEmptyを返す()
+    {
+        Assert.Equal(EsRectInt.Empty, EsRectInt.ResolveUnion(null));
+        Assert.Equal(EsRectInt.Empty, EsRectInt.ResolveUnion([]));
+        Assert.Equal(EsRectInt.Empty, EsRectInt.ResolveUnion([EsRectInt.Empty, new EsRectInt(10, 10, 0, 10)]));
+    }
+
+    [Fact]
+    internal void ResolveUnion_有効な矩形を含む最小の矩形を返す()
+    {
+        EsRectInt[] rects =
+        [
+            EsRectInt.Empty,
+            new EsRectInt(-1920, 0, 1920, 1080),
+            new EsRectInt(0, 0, 2560, 1440),
+        ];
+
+        Assert.Equal(new EsRectInt(-1920, 0, 4480, 1440), EsRectInt.ResolveUnion(rects));
+    }
+
     // ====================================================================
     // Empty / Size / 生成
     // ====================================================================
@@ -240,6 +261,18 @@ public class EsRectIntTests
     {
         Assert.Equal(new EsRectInt(-2, -3, 9, 14), new EsRectInt(1, 2, 3, 4).Inflate(3, 5));
     }
+
+    [Fact]
+    internal void ClampToArea_領域内の矩形は変更しない()
+        => Assert.Equal(new EsRectInt(10, 20, 30, 40), new EsRectInt(10, 20, 30, 40).ClampToArea(new EsSizeInt(200, 100)));
+
+    [Fact]
+    internal void ClampToArea_領域外の矩形を交差部分へ縮める()
+        => Assert.Equal(new EsRectInt(0, 0, 195, 95), new EsRectInt(-5, -5, 200, 100).ClampToArea(new EsSizeInt(200, 100)));
+
+    [Fact]
+    internal void ClampToArea_領域の外にある矩形は0へなる()
+        => Assert.Equal(new EsRectInt(200, 100, 0, 0), new EsRectInt(250, 120, 30, 40).ClampToArea(new EsSizeInt(200, 100)));
 
     // ====================================================================
     // Contains(Rect) / Intersects / Intersect

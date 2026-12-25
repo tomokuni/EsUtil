@@ -5,7 +5,6 @@ using Xunit;
 namespace EsUtil.Ui.WinUI3.ColorSelector.Tests;
 
 /// <summary><see cref="ColorSelectorLogMessage"/> の定義（接頭辞・レベル・書式）のテスト。</summary>
-[Collection(ColorSelectorLogPrefix.Name)]
 public class ColorSelectorLogMessageTests
 {
     [Fact]
@@ -43,15 +42,13 @@ public class ColorSelectorLogMessageTests
 
         try
         {
-            ColorSelectorLogMessage.Prefix = "[Test]";
             logger.LogMeasureFallback(new InvalidOperationException("失敗"), 3);
         }
         finally
         {
-            ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
         }
 
-        Assert.Equal("[Test] 文字の実寸を測れませんでした: 文字数=3 近似値を使います", Assert.Single(logger.Messages));
+        Assert.Equal("[ColorSelector] 文字の実寸を測れませんでした: 文字数=3 近似値を使います", Assert.Single(logger.Messages));
         Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
     }
 }

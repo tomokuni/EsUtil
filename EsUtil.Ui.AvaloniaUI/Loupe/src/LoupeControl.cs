@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
 using static EsUtil.Feature.Loupe.LoupeCore.Limits;
+using EsUtil.Feature.Loupe.Core.Internal;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -94,6 +95,9 @@ public sealed class LoupeControl : Panel
     /// </remarks>
     private readonly LoupePresenter _presenter;
 
+    /// <summary>選択矩形の破線更新要求をフレームへ集約する内部状態。</summary>
+    private readonly LoupeSelectionRefreshCoalescer _selectionRefresh = new();
+
     /// <summary>表示位置（RenderTransform）のインスタンス（座標更新時は値を書き換えて再利用する）。</summary>
     private readonly TranslateTransform _positionTransform = new();
 
@@ -105,6 +109,12 @@ public sealed class LoupeControl : Panel
 
     /// <summary>再描画の要求を実行キューへポスト済みかどうか（true の間は追加要求を 1 回のポストへ結合する）。</summary>
     private bool _renderQueued;
+
+    /// <summary>選択破線の再描画要求回数（テスト用）。</summary>
+    internal int SelectionRefreshRequestCount => _selectionRefresh.RequestCount;
+
+    /// <summary>選択破線の再描画実行回数（テスト用）。</summary>
+    internal int SelectionRefreshExecutionCount => _selectionRefresh.ExecutionCount;
 
     // ====================================================================
     // 見た目のカスタマイズ（描画計画の差し替えと既定描画の可否）
@@ -219,7 +229,7 @@ public sealed class LoupeControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: _logPrefix);
             throw;
         }
     }
@@ -291,7 +301,12 @@ public sealed class LoupeControl : Panel
         // テキストは描画層が文言と基準点を渡し、要素として置くか画像として描くかは本層が決める
         // （実寸は要素の大きさ（親から割り当てられたサイズ）を基準に測る）
         var plan = ResolvePlan(finalSize.Width);
-        Logger.LogGeometry(finalSize.Width, finalSize.Height, plan.ClientPixelSize, plan.ClientToPixelScaling);
+        Logger.LogGeometry(
+            finalSize.Width,
+            finalSize.Height,
+            plan.ClientPixelSize,
+            plan.ClientToPixelScaling,
+            prefix: _logPrefix);
         SyncLabels(plan.Label);
 
         return base.ArrangeOverride(finalSize);
@@ -404,7 +419,10 @@ public sealed class LoupeControl : Panel
     {
         SourceProperty.Changed.AddClassHandler<LoupeControl>(static (o, e) =>
         {
-            o.Logger.LogSourceChanged(e.GetOldValue<EsReadOnlyBitmap?>(), e.GetNewValue<EsReadOnlyBitmap?>());
+            o.Logger.LogSourceChanged(
+                e.GetOldValue<EsReadOnlyBitmap?>(),
+                e.GetNewValue<EsReadOnlyBitmap?>(),
+                prefix: o.LogPrefix);
             o.InvalidateRender();
         });
         // 表示用の射影は表示（0 コピーのヒント）だけを変えるため、再描画だけを要求する
@@ -602,6 +620,15 @@ public sealed class LoupeControl : Panel
         QueueRender();
     }
 
+    /// <summary>選択矩形の破線だけが変わったことをフレームへ集約して再描画する。</summary>
+    internal void RequestSelectionRefresh()
+    {
+        if (_selectionRefresh.Request())
+        {
+            QueueRender();
+        }
+    }
+
     /// <summary>描画面の再描画を要求する（実行キューへのポストを 1 回へ結合する）。</summary>
     /// <remarks>
     /// <b>ポストは 1 回だけ</b>である（このジョブの中で拡大中心の取り直し（<see cref="RefreshCenterPoint"/>）と<br/>
@@ -622,6 +649,7 @@ public sealed class LoupeControl : Panel
         Dispatcher.UIThread.Post(
             () =>
             {
+                _selectionRefresh.Complete();
                 RefreshCenterPoint();
                 _renderQueued = false;
                 _renderLayer.InvalidateVisual();
@@ -658,7 +686,6 @@ public sealed class LoupeControl : Panel
         set
         {
             _logPrefix = value;
-            LoupeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? LoupeLogMessage.DefaultPrefix : value;
             _presenter.LogPrefix = value;
         }
     }
@@ -718,6 +745,7 @@ public sealed class LoupeControl : Panel
         }
 
         // 保留中の要求を破棄する（非表示のまま描画フェーズを迎えても描かれない）
+        _selectionRefresh.Cancel();
         _renderQueued = false;
     }
 
@@ -751,7 +779,14 @@ public sealed class LoupeControl : Panel
             {
                 // 拡大元はホストが渡したコア画像である（切り出し元の寸法はその型が与える）
                 // 表示用の射影は「寸法が一致するときだけ使われる」ヒントであり、無くても描ける
-                LoupeContextPainter.Paint(context, in plan, Source?.Size, display: DisplaySource, source: Source, logger: Logger);
+                LoupeContextPainter.Paint(
+                    context,
+                    in plan,
+                    Source?.Size,
+                    display: DisplaySource,
+                    source: Source,
+                    logger: Logger,
+                    logPrefix: _logPrefix);
 
                 // ホストが付加情報（選択矩形の破線等）を描くための入口（ルーペの内容の上へ重ねる）
                 RaiseRendered(context, in plan);
@@ -760,7 +795,7 @@ public sealed class LoupeControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 描画の例外は記録して、そのフレームは下地までで終える（アプリを落とさない）
-            Logger.LogUpdateError(ex);
+            Logger.LogUpdateError(ex, prefix: _logPrefix);
         }
     }
 

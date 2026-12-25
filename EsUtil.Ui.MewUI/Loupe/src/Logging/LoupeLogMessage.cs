@@ -1,3 +1,4 @@
+using EsUtil.Platform.Core.Common;
 using EsUtil.Platform.Core.Imaging;
 using Microsoft.Extensions.Logging;
 
@@ -17,14 +18,15 @@ internal static partial class LoupeLogMessage
     /// <summary>接頭辞の既定値（ホストが設定しない場合に使う）。</summary>
     internal const string DefaultPrefix = "[Loupe]";
 
-    /// <summary>適用する接頭辞（ホストが <c>LogPrefix</c> で設定する）。</summary>
-    internal static string Prefix { get; set; } = DefaultPrefix;
+    private static string ResolvePrefix(string? prefix)
+        => string.IsNullOrWhiteSpace(prefix) ? DefaultPrefix : prefix;
+
 
     /// <summary>公開ファサードの操作で例外が発生したことを記録する（生成メソッド）。</summary>
     /// <remarks>LogLevel: Error<br/>出力書式: <c>[Loupe] {Operation:l} で例外が発生</c>（例外スタックトレース付き）</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="exception">発生した例外。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="operation">操作名（<c>nameof(操作)</c>）。</param>
     [LoggerMessage(LogLevel.Error, "{Prefix:l} {Operation:l} で例外が発生")]
     private static partial void LogOperationErrorCore(this ILogger logger, string prefix, Exception exception, string operation);
@@ -33,8 +35,9 @@ internal static partial class LoupeLogMessage
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
     /// <param name="exception">発生した例外。</param>
     /// <param name="operation">操作名（<c>nameof(操作)</c>）。</param>
-    internal static void LogOperationError(this ILogger logger, Exception exception, string operation)
-        => logger.LogOperationErrorCore(Prefix, exception, operation);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogOperationError(this ILogger logger, Exception exception, string operation, string? prefix = null)
+        => logger.LogOperationErrorCore(ResolvePrefix(prefix), exception, operation);
 
     /// <summary>拡大元画像の変更ログ（同値の再設定では出力しない）。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
@@ -47,7 +50,8 @@ internal static partial class LoupeLogMessage
     /// 寸法の書式は読み取りの面（<see cref="EsReadOnlyBitmap.ToSizeText"/>）が単一所有し、
     /// <b>未設定（null）の表記は記録する側が決める</b>（面は null を受け取れない）。
     /// </remarks>
-    public static void LogSourceChanged(this ILogger logger, EsReadOnlyBitmap? oldValue, EsReadOnlyBitmap? newValue)
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogSourceChanged(this ILogger logger, EsReadOnlyBitmap? oldValue, EsReadOnlyBitmap? newValue, string? prefix = null)
     {
         if (ReferenceEquals(oldValue, newValue))
         {
@@ -59,7 +63,11 @@ internal static partial class LoupeLogMessage
             return;
         }
 
-        logger.LogSettingChanged("Source", oldValue?.ToSizeText() ?? "null", newValue?.ToSizeText() ?? "null");
+        logger.LogSettingChanged(
+            "Source",
+            oldValue?.ToSizeText() ?? "null",
+            newValue?.ToSizeText() ?? "null",
+            prefix: prefix);
     }
 
     /// <summary>設定変更のログ。</summary>
@@ -67,7 +75,7 @@ internal static partial class LoupeLogMessage
     /// 出力書式: <c>[Loupe] 設定: {Name:l} {OldValue:l} → {NewValue:l}</c>
     /// <remarks>本文の書式はコアの設定変更ログと揃える（接頭辞だけが本プロジェクトを表す）。</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="name">設定名。</param>
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
@@ -79,24 +87,38 @@ internal static partial class LoupeLogMessage
     /// <param name="name">設定名。</param>
     /// <param name="oldValue">変更前の値（整形済み）。</param>
     /// <param name="newValue">変更後の値（整形済み）。</param>
-    internal static void LogSettingChanged(this ILogger logger, string name, string oldValue, string newValue)
-        => logger.LogSettingChangedCore(Prefix, name, oldValue, newValue);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogSettingChanged(this ILogger logger, string name, string oldValue, string newValue, string? prefix = null)
+        => logger.LogSettingChangedCore(ResolvePrefix(prefix), name, oldValue, newValue);
 
     /// <summary>表示の寸法（割り当て・面・倍率）を記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="displayWidth">割り当てられた幅（DIP）。</param>
-    /// <param name="displayHeight">割り当てられた高さ（DIP）。</param>
+    /// <param name="displayWidth">割り当てられた幅（DIP。 整形済み）。</param>
+    /// <param name="displayHeight">割り当てられた高さ（DIP。 整形済み）。</param>
     /// <param name="pixelSize">描画に使う一辺（物理ピクセル）。</param>
-    /// <param name="scaling">表示 DIP → 物理ピクセルの倍率。</param>
+    /// <param name="scaling">表示 DIP → 物理ピクセルの倍率（整形済み）。</param>
     /// <remarks>
     /// LogLevel: Trace<br/>
     /// 出力書式: <c>[Loupe] ジオメトリ: 表示={DisplayWidth}x{DisplayHeight} (DIP) / 画素={PixelSize} / 倍率={Scaling}</c><br/>
-    /// 接頭辞は既定値が <c>[Loupe]</c> であり、<c>Prefix</c> で設定できる。<br/>
+    /// 接頭辞は既定値が <c>[Loupe]</c> であり、<c>ResolvePrefix(prefix)</c> で設定できる。<br/>
     /// <b>割り当て（DIP）と面（物理ピクセル）の対応を 1 行で残す</b>ため、DPI の解釈がずれたときに<br/>
     /// ログだけで原因を特定できる（UI 層が違っても同じ書式で残す。 全 UI で同じ意味の値が出る）。
     /// </remarks>
-    internal static void LogGeometry(this ILogger logger, double displayWidth, double displayHeight, int pixelSize, double scaling)
-        => logger.LogGeometryCore(Prefix, displayWidth, displayHeight, pixelSize, scaling);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    internal static void LogGeometry(this ILogger logger, double displayWidth, double displayHeight, int pixelSize, double scaling, string? prefix = null)
+    {
+        if (!logger.IsEnabled(LogLevel.Trace))
+        {
+            return;
+        }
+
+        logger.LogGeometryCore(
+            ResolvePrefix(prefix),
+            NumberText.Format(displayWidth),
+            NumberText.Format(displayHeight),
+            pixelSize,
+            NumberText.Format(scaling));
+    }
 
     /// <summary>表示の寸法を記録する（生成メソッド）。</summary>
     /// <remarks>
@@ -104,37 +126,43 @@ internal static partial class LoupeLogMessage
     /// 出力書式: <c>[Loupe] ジオメトリ: 表示={DisplayWidth}x{DisplayHeight} (DIP) / 画素={PixelSize} / 倍率={Scaling}</c><br/>
     /// </remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
-    /// <param name="displayWidth">割り当てられた幅（DIP）。</param>
-    /// <param name="displayHeight">割り当てられた高さ（DIP）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
+    /// <param name="displayWidth">割り当てられた幅（DIP。 整形済み）。</param>
+    /// <param name="displayHeight">割り当てられた高さ（DIP。 整形済み）。</param>
     /// <param name="pixelSize">描画に使う一辺（物理ピクセル）。</param>
-    /// <param name="scaling">表示 DIP → 物理ピクセルの倍率。</param>
-    [LoggerMessage(LogLevel.Trace, "{Prefix:l} ジオメトリ: 表示={DisplayWidth}x{DisplayHeight} (DIP) / 画素={PixelSize} / 倍率={Scaling}")]
-    private static partial void LogGeometryCore(this ILogger logger, string prefix, double displayWidth, double displayHeight, int pixelSize, double scaling);
+    /// <param name="scaling">表示 DIP → 物理ピクセルの倍率（整形済み）。</param>
+    [LoggerMessage(LogLevel.Trace, "{Prefix:l} ジオメトリ: 表示={DisplayWidth:l}x{DisplayHeight:l} (DIP) / 画素={PixelSize} / 倍率={Scaling:l}")]
+    private static partial void LogGeometryCore(this ILogger logger, string prefix, string displayWidth, string displayHeight, int pixelSize, string scaling);
     /// <summary>ルーペ描画の例外エラーログ。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
     /// <param name="exception">発生した例外。</param>
     /// <remarks>
-    /// LogLevel: Error<br/>出力書式: <c>[Loupe] 描画の更新で例外が発生</c>（例外スタックトレース付き）<br/>
+    /// LogLevel: Warning<br/>出力書式: <c>[Loupe] 描画の更新で例外が発生</c>（例外スタックトレース付き）<br/>
     /// 例外の記録は描画を実行する UI が行う（コアは描画 API を持たず例外を検知しない）。
     /// </remarks>
-    [LoggerMessage(LogLevel.Error, "{Prefix:l} 描画の更新で例外が発生")]
+    [LoggerMessage(LogLevel.Warning, "{Prefix:l} 描画の更新で例外が発生")]
     private static partial void LogUpdateErrorCore(this ILogger logger, string prefix, Exception exception);
 
-    public static void LogUpdateError(this ILogger logger, Exception exception)
-        => logger.LogUpdateErrorCore(Prefix, exception);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    /// <param name="logger">ロガー。</param>
+    /// <param name="exception">パラメーター。</param>
+    public static void LogUpdateError(this ILogger logger, Exception exception, string? prefix = null)
+        => logger.LogUpdateErrorCore(ResolvePrefix(prefix), exception);
 
     /// <summary>描画中に拡大元の画像が破棄されたことを記録する（生成メソッド）。</summary>
-    /// <remarks>LogLevel: Debug<br/>出力書式: <c>[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした</c></remarks>
+    /// <remarks>LogLevel: Warning<br/>出力書式: <c>[Loupe] 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした</c>（例外スタックトレース付き）</remarks>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
-    /// <param name="prefix">接頭辞（公開ラッパーが <see cref="Prefix"/> を渡す）。</param>
-    [LoggerMessage(LogLevel.Debug, "{Prefix:l} 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした")]
-    private static partial void LogSourceDisposedCore(this ILogger logger, string prefix);
+    /// <param name="prefix">接頭辞（公開ラッパーが <c>prefix</c> を渡す）。</param>
+    /// <param name="exception">発生した例外。</param>
+    [LoggerMessage(LogLevel.Warning, "{Prefix:l} 描画中に拡大元の画像が破棄されたため、画像の層を描きませんでした")]
+    private static partial void LogSourceDisposedCore(this ILogger logger, string prefix, Exception exception);
 
     /// <summary>描画中に拡大元の画像が破棄されたことを記録する。</summary>
     /// <param name="logger">ロガー（拡張メソッドのレシーバー。 呼び出し側で省略できる）。</param>
+    /// <param name="exception">発生した例外。</param>
     /// <remarks>ホストが描画中に画像を破棄した競合を、描画を実行する UI 層が記録する（画像の層は描かずに継続する）。</remarks>
-    public static void LogSourceDisposed(this ILogger logger)
-        => logger.LogSourceDisposedCore(Prefix);
+    /// <param name="prefix">接頭辞。未指定または空白の場合は定義クラスの既定値を使う。</param>
+    public static void LogSourceDisposed(this ILogger logger, Exception exception, string? prefix = null)
+        => logger.LogSourceDisposedCore(ResolvePrefix(prefix), exception);
 }

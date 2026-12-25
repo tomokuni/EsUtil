@@ -39,7 +39,6 @@ MewUI 版の注釈レイヤーの構成と、他アセンブリとの関係を�
 flowchart LR
     Host["ホスト（上位のアプリ）"] --> Editor["AnnotationEditorPanel"]
     Editor --> Layer["AnnotationLayerControl"]
-    Editor --> Bar["StyledTextFormatBar（EsUtil.Ui.MewUI.StyledText）"]
     Editor --> Panel["AnnotationStylePanel"]
     Layer --> Core["EsUtil.Feature.Annotation（判断）"]
     Layer --> Marquee["EsUtil.Feature.Marquee.Core（選択枠の提示）"]
@@ -59,24 +58,23 @@ flowchart LR
 | `AnnotationLayerControl` | 画像・注釈の図形の描画・選択と移動の入力（`Input` の部分クラスへ分ける）。 **本文の入力・IME・キャレットは持たない**（`StyledTextControl` が単一所有する） |
 | `AnnotationPainter` | コアの描画計画を MewUI の描画 API へ写す |
 | `RichTextPainter`（`EsUtil.Ui.MewUI.StyledText`） | 本文の描画・実寸・行の寸法とベースラインの解決（斜体でも行の高さを変えない。 本文コントロールと共有する） |
-| `StyledTextFormatBar`（`EsUtil.Ui.MewUI.StyledText`） | 文字単位の書式（B / I / U / S・色・大きさ・フォント）の操作。 ホストは `FormatBarFactory` で独自の GUI へ差し替えられる |
 | `AnnotationStylePanel` | 外観・しっぽ・重なり順の編集 |
 | `AnnotationEditorControls` | 編集 UI の行の部品（書式バーと外観パネルが共有する） |
 | `AnnotationPalette` | 代表色（112 色）と色選択のタブ |
 
 ### 4.1 本文の書式を変える経路
 
-書式バーと右クリックのフライアウトは、どちらも `TransformStyle(start, length, transform)` を呼びます（1 つの属性だけを変え、色や大きさを保つ）。 適用は 1 文字単位で、run の分割・結合はコアの `RichText.ApplyStyle` が単一所有します。
+書式バーと右クリックのフライアウトは、どちらも `TryTransformStyle(start, length, transform)` を呼びます（1 つの属性だけを変え、色や大きさを保つ）。 適用は 1 文字単位で、run の分割・結合はコアの `RichText.ApplyStyle` が単一所有します。
 
 ### 4.2 元に戻す・やり直す（操作の単位）
 
-変更の直前に `AnnotationHistory.BeginChange` で文書を控え、通知時に `CommitChange` で積みます。 ドラッグは押下から離すまでで 1 手です。 変更前の文書を書き換えないため、記録した過去の状態が変わりません。
+変更の直前に文書を控え、確定時に1手として積みます。 ドラッグは押下から離すまでで 1 手です。 変更前の文書を書き換えないため、記録した過去の状態が変わりません。
 
 ### 4.3 斜体の行高
 
 幅（折り返し）は指定どおりの書式で測り、行の高さは斜体を外した書式で測り、描画は行のベースラインで揃えます（区間ごとに縦位置を決めると、斜体にした区間だけが上下へずれ、行の間隔が変わります）。
 
-**ログ**: `AnnotationLayerControl.Logger` / `LogPrefix`（`AnnotationEditorPanel` も同じプロパティを持つ）で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 レベルは頻度で決めます。 `Information` は注釈ファイルの読み書きとファサードの生成、`Debug` は選択・本文の編集・書式の適用・パネルの表示と位置・押下と解放・注釈の追加、`Trace` はドラッグ中の文書の変更、`Error` は公開ファサードの例外です。 定義は `EsUtil.Feature.Annotation.Core` の `AnnotationLogMessage` が単一所有し、本アセンブリは同じロガーをコアと提示層へ渡します（規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md)）。
+**ログ**: `AnnotationLayerControl.Logger` / `LogPrefix`（`AnnotationEditorPanel` も同じプロパティを持つ）で出力先と接頭辞を設定します（既定の接頭辞は `[Annotation]`）。 レベルは頻度で決めます。 `Information` は注釈ファイルの読み書きとファサードの生成、`Debug` は選択・本文の編集・書式の適用・パネルの表示と位置・押下と解放・注釈の追加、`Trace` はドラッグ中の文書の変更、`Warning` は本文をクリップボードへ書き込めなかった場合（コピー・切り取り）、`Error` は公開ファサードの例外です。 定義は `EsUtil.Feature.Annotation.Core` の `AnnotationLogMessage` が単一所有し、本アセンブリは同じロガーをコアと提示層へ渡します（規則は [`.github/ログ規約.md`](../../../.github/ログ規約.md)）。
 
 ## 5. 依存関係
 

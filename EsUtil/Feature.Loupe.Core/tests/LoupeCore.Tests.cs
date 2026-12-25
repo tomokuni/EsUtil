@@ -47,6 +47,31 @@ public class LoupeCoreTests
         Assert.Equal(8, loupe.Options.ZoomLevel);
     }
 
+    [Fact]
+    internal void LogPrefix_複数インスタンスで競合しない()
+    {
+        var firstLogger = new RecordingLogger();
+        var secondLogger = new RecordingLogger();
+        var first = new LoupeCore
+        {
+            LogPrefix = "[First]",
+            Logger = firstLogger,
+        };
+        var second = new LoupeCore
+        {
+            LogPrefix = "[Second]",
+            Logger = secondLogger,
+        };
+
+        first.Options = first.Options with { ZoomLevel = 8 };
+        second.Options = second.Options with { ZoomLevel = 9 };
+
+        Assert.Contains(firstLogger.Messages, message => message.StartsWith("[First] ", StringComparison.Ordinal));
+        Assert.Contains(secondLogger.Messages, message => message.StartsWith("[Second] ", StringComparison.Ordinal));
+        Assert.DoesNotContain(firstLogger.Messages, message => message.StartsWith("[Second] ", StringComparison.Ordinal));
+        Assert.DoesNotContain(secondLogger.Messages, message => message.StartsWith("[First] ", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData(0.0, 0.1)]
     [InlineData(-1.0, 0.1)]

@@ -15,7 +15,7 @@ namespace EsUtil.Feature.Marquee.Tests;
 /// </remarks>
 public class MarqueePresenterLabelPlanTests
 {
-    /// <summary>測定に使う固定の実寸（テキストの実測値を模した値）。</summary>
+    /// <summary>測定に使うテスト用の固定寸法。</summary>
     private static readonly EsSize s_measuredSize = new(42.0, 14.0);
 
     /// <summary>テスト用のサイズラベルのテキスト配置を生成する（注目矩形の左上へ置く）。</summary>

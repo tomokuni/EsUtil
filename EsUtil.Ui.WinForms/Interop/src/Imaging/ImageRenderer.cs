@@ -57,7 +57,7 @@ public static class ImageRenderer
     /// （呼び出し側が他の描画と混在させても設定が漏れない）。
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="graphics"/> または <paramref name="source"/> が null の場合。</exception>
-    public static void DrawScaled(Graphics graphics, Bitmap source, EsRect destination)
+    public static void DrawScaled(Graphics graphics, Image source, EsRect destination)
     {
         ArgumentNullException.ThrowIfNull(graphics);
         ArgumentNullException.ThrowIfNull(source);

@@ -19,6 +19,8 @@ flowchart TB
 
 **Core と Presenter は 1 つのアセンブリ（`EsUtil.Feature.<機能>.Core`）に置きます**（公開面は `src/` 直下に置き、層の内部は `src/Core/` と `src/Presenter/` のフォルダ・名前空間で分けます）。 同一アセンブリ内でも **Core から Presenter への参照は禁止**です（[`.github/依存関係.md`](../.github/依存関係.md) §5）。
 
+**機能アセンブリの公開面はファサードを入口にします**。 補助の値型・列挙型・描画計画・デリゲートはファサードのメンバー型として残してよい一方、実装判断や内部の状態保持を目的にした型を公開面へ露出しません。
+
 依存は常に上から下への一方向です（詳細は [`.github/依存関係.md`](../.github/依存関係.md)）。
 
 ## 2. コントロール層の 3 層
@@ -103,6 +105,9 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | `MarqueeControl` | あり | あり（提示 + 外観） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `ThumbnailControl` | あり（配置・選択・可視範囲） | あり（提示 + 外観 + 影） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `LoupeControl` | あり | あり（提示 + 外観） | AvaloniaUI / MewUI / WinUI3 / WinForms |
+| `ZoomViewControl` | あり（状態管理・遷移計算・幾何） | なし（外観 `ZoomViewAppearance` はコアに置く） | AvaloniaUI / MewUI / WinUI3 / WinForms |
+| `AreaSelectorControl` | あり（`EsUtil.Feature.AreaSelector.Core`。 設定・状態・破線の幾何・付加情報ラベルの配置） | あり（同アセンブリ。 子コントロールへ配る値とラベル配置） | AvaloniaUI / MewUI / WinUI3 / WinForms |
+| `CropViewControl` | あり（`EsUtil.Feature.CropView.Core`。 設定・状態・内包する領域選択コントロールへの値の解決） | なし（`ZoomViewControl` と `AreaSelectorControl` を結線する薄い複合。 描画は `AreaSelectorControl` が単一所有する） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `AnnotationLayerControl` / `AnnotationEditorPanel` | あり | あり（提示 + 外観） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `TextRecognitionControl` | あり（`EsUtil.Feature.TextRecognition.Core`。 認識・描画計画・選択・語） | あり（`TextRecognitionPresenter`（計画・選択）と `ITextRecognizerFactory`（エンジンの生成）。 実装は `EsUtil.Feature.TextRecognition.Engines`） | AvaloniaUI / MewUI / WinUI3 / WinForms |
 | `ColorSelectorControl` | `EsUtil.Feature.ColorSelector.Core`（一覧のタブ構成・表示テキスト・適用計画・レイアウト計算。 色名・色文字列の規則は `Platform.Core` の `Palette`） | あり（同アセンブリ。`ColorSelectorPresenter` がタブ・項目・表示テキスト・適用計画を解決する） | AvaloniaUI / MewUI / WinUI3 |
@@ -125,6 +130,9 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 | --- | --- |
 | Marquee | [`EsUtil.Feature.Marquee.Core`](../EsUtil/Feature.Marquee.Core/README.md)（[Core API](../EsUtil/Feature.Marquee.Core/docs/SPEC_API.md) / [Presenter API](../EsUtil/Feature.Marquee.Core/docs/SPEC_Presenter_API.md)） |
 | Loupe | [`EsUtil.Feature.Loupe.Core`](../EsUtil/Feature.Loupe.Core/README.md)（[Core API](../EsUtil/Feature.Loupe.Core/docs/SPEC_API.md) / [Presenter API](../EsUtil/Feature.Loupe.Core/docs/SPEC_Presenter_API.md)） |
+| ZoomView | [`EsUtil.Feature.ZoomView.Core`](../EsUtil/Feature.ZoomView.Core/README.md)（[API](../EsUtil/Feature.ZoomView.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.ZoomView.Core/docs/SPEC_System.md)） |
+| AreaSelector | [`EsUtil.Feature.AreaSelector.Core`](../EsUtil/Feature.AreaSelector.Core/README.md)（[API](../EsUtil/Feature.AreaSelector.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.AreaSelector.Core/docs/SPEC_System.md)） |
+| CropView | [`EsUtil.Feature.CropView.Core`](../EsUtil/Feature.CropView.Core/README.md)（[API](../EsUtil/Feature.CropView.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.CropView.Core/docs/SPEC_System.md)） |
 | Thumbnail | [`EsUtil.Feature.Thumbnail.Core`](../EsUtil/Feature.Thumbnail.Core/README.md)（[Core API](../EsUtil/Feature.Thumbnail.Core/docs/SPEC_API.md) / [Presenter API](../EsUtil/Feature.Thumbnail.Core/docs/SPEC_Presenter_API.md)） |
 | Annotation | [`EsUtil.Feature.Annotation.Core`](../EsUtil/Feature.Annotation.Core/README.md)（[API](../EsUtil/Feature.Annotation.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.Annotation.Core/docs/SPEC_System.md)） |
 | ColorSelector | [`EsUtil.Feature.ColorSelector.Core`](../EsUtil/Feature.ColorSelector.Core/README.md)（[API](../EsUtil/Feature.ColorSelector.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.ColorSelector.Core/docs/SPEC_System.md)） |
@@ -137,6 +145,9 @@ UI 層は [`EsUtil.Ui.AvaloniaUI.ColorSelector`](../EsUtil.Ui.AvaloniaUI/ColorSe
 [`EsUtil.Ui.AvaloniaUI.Marquee`](../EsUtil.Ui.AvaloniaUI/Marquee/README.md) / [`EsUtil.Ui.MewUI.Marquee`](../EsUtil.Ui.MewUI/Marquee/README.md) / [`EsUtil.Ui.WinUI3.Marquee`](../EsUtil.Ui.WinUI3/Marquee/README.md) / [`EsUtil.Ui.WinForms.Marquee`](../EsUtil.Ui.WinForms/Marquee/README.md) /
 [`EsUtil.Ui.AvaloniaUI.Loupe`](../EsUtil.Ui.AvaloniaUI/Loupe/README.md) / [`EsUtil.Ui.MewUI.Loupe`](../EsUtil.Ui.MewUI/Loupe/README.md) / [`EsUtil.Ui.WinUI3.Loupe`](../EsUtil.Ui.WinUI3/Loupe/README.md) / [`EsUtil.Ui.WinForms.Loupe`](../EsUtil.Ui.WinForms/Loupe/README.md) /
 [`EsUtil.Ui.AvaloniaUI.Thumbnail`](../EsUtil.Ui.AvaloniaUI/Thumbnail/README.md) / [`EsUtil.Ui.MewUI.Thumbnail`](../EsUtil.Ui.MewUI/Thumbnail/README.md) / [`EsUtil.Ui.WinUI3.Thumbnail`](../EsUtil.Ui.WinUI3/Thumbnail/README.md) / [`EsUtil.Ui.WinForms.Thumbnail`](../EsUtil.Ui.WinForms/Thumbnail/README.md) /
+[`EsUtil.Ui.AvaloniaUI.ZoomView`](../EsUtil.Ui.AvaloniaUI/ZoomView/README.md) / [`EsUtil.Ui.MewUI.ZoomView`](../EsUtil.Ui.MewUI/ZoomView/README.md) / [`EsUtil.Ui.WinUI3.ZoomView`](../EsUtil.Ui.WinUI3/ZoomView/README.md) / [`EsUtil.Ui.WinForms.ZoomView`](../EsUtil.Ui.WinForms/ZoomView/README.md) /
+[`EsUtil.Ui.AvaloniaUI.AreaSelector`](../EsUtil.Ui.AvaloniaUI/AreaSelector/README.md) / [`EsUtil.Ui.MewUI.AreaSelector`](../EsUtil.Ui.MewUI/AreaSelector/README.md) / [`EsUtil.Ui.WinUI3.AreaSelector`](../EsUtil.Ui.WinUI3/AreaSelector/README.md) / [`EsUtil.Ui.WinForms.AreaSelector`](../EsUtil.Ui.WinForms/AreaSelector/README.md) /
+[`EsUtil.Ui.AvaloniaUI.CropView`](../EsUtil.Ui.AvaloniaUI/CropView/README.md) / [`EsUtil.Ui.MewUI.CropView`](../EsUtil.Ui.MewUI/CropView/README.md) / [`EsUtil.Ui.WinUI3.CropView`](../EsUtil.Ui.WinUI3/CropView/README.md) / [`EsUtil.Ui.WinForms.CropView`](../EsUtil.Ui.WinForms/CropView/README.md) /
 [`EsUtil.Ui.AvaloniaUI.TextRecognition`](../EsUtil.Ui.AvaloniaUI/TextRecognition/README.md) / [`EsUtil.Ui.MewUI.TextRecognition`](../EsUtil.Ui.MewUI/TextRecognition/README.md) / [`EsUtil.Ui.WinUI3.TextRecognition`](../EsUtil.Ui.WinUI3/TextRecognition/README.md) / [`EsUtil.Ui.WinForms.TextRecognition`](../EsUtil.Ui.WinForms/TextRecognition/README.md)（文字認識（OCR）の結果の重ね表示）
 [`EsUtil.Ui.AvaloniaUI.StyledText`](../EsUtil.Ui.AvaloniaUI/StyledText/README.md) / [`EsUtil.Ui.MewUI.StyledText`](../EsUtil.Ui.MewUI/StyledText/README.md) / [`EsUtil.Ui.WinUI3.StyledText`](../EsUtil.Ui.WinUI3/StyledText/README.md) / [`EsUtil.Ui.WinForms.StyledText`](../EsUtil.Ui.WinForms/StyledText/README.md) / [`EsUtil.Ui.AvaloniaUI.Annotation`](../EsUtil.Ui.AvaloniaUI/Annotation/README.md) / [`EsUtil.Ui.MewUI.Annotation`](../EsUtil.Ui.MewUI/Annotation/README.md) / [`EsUtil.Ui.WinUI3.Annotation`](../EsUtil.Ui.WinUI3/Annotation/README.md) / [`EsUtil.Ui.WinForms.Annotation`](../EsUtil.Ui.WinForms/Annotation/README.md)、
 共通基盤は [`EsUtil.Platform.Core`](../EsUtil/Platform.Core/README.md) / [`EsUtil.Platform.Core.Windows`](../EsUtil/Platform.Core.Windows/README.md) を参照してください。
@@ -157,7 +168,7 @@ UI 層は [`EsUtil.Ui.AvaloniaUI.ColorSelector`](../EsUtil.Ui.AvaloniaUI/ColorSe
 | **入力の状態**（その UI の入力機構に属する値） | **UI** | ポインター キャプチャ・ホバー中の位置・ドラッグ中フラグ・フォーカス・IME の変換中文字列・キャレット点滅タイマー | 値を他 UI と共有する意味があるか（No なら UI） |
 | **提示資源**（フレームワークが所有するもの） | **UI** | `DrawingContext` / `SKCanvas` / 要素・ウィンドウ・DPI・再描画のスケジューリング | ライブラリが値として持てるか（No なら UI） |
 
-- **仕様の状態はプロパティに副作用を持たせない**（`set` で別の操作を起こさない）。 変更は意図を表すメソッド（`Select` / `ApplyStyle` / `BeginChange`）で行い、結果は通知で受け取る。
+- **仕様の状態はプロパティに副作用を持たせない**（`set` で別の操作を起こさない）。 変更は意図を表すメソッド（`Select` / `TryApplyStyle` / `BeginChange`）で行い、結果は通知で受け取る。
 - **入力の状態を API へ出さない**（外から書けると、入力機構と食い違った状態を作れる）。 ただし**入力の結果として確定した値**（選択範囲・キャレット位置など）は仕様の状態であるため API に出す。
 
 ### 9.2 コントロール別の判定
@@ -167,6 +178,9 @@ UI 層は [`EsUtil.Ui.AvaloniaUI.ColorSelector`](../EsUtil.Ui.AvaloniaUI/ColorSe
 | `MarqueeControl` | `MarqueeSession` / `MarqueeState`（対話の進行・選択矩形・スナップショット） | ポインター キャプチャ・カーソルの実体・再描画の予約（入力機構と描画資源のため） |
 | `ThumbnailControl` | 選択（`ThumbnailSelection`）・配置と可視範囲（`ThumbnailLayout`）・外観 | ホバー中の項目（ポインターの位置そのもの）・スクロール位置（スクロール バーの機構） |
 | `LoupeControl` | 拡大中心・倍率・種類・余白（`LoupeCore` / `LoupeOptions`）・外観 | 描画面・表示用の射影（ホストが渡す画像と描画資源） |
+| `ZoomViewControl` | ズーム率・Fit 状態・オフセット・外観・スクロールバー（`ZoomViewCore`） | ポインター キャプチャ・DPI の実効倍率・描画面（入力機構と描画資源） |
+| `AreaSelectorControl` | 設定・モード（`Select` / `Highlight`）と `ShowLoupe` から導出する状態・選択矩形・ハイライト矩形・ルーペ中心（`AreaSelectorOptions` / `AreaSelectorChildValues` / 内包する `MarqueeControl` / `LoupeControl`） | 内包コントロールの生成と重なり順・描画先・DPI スケーリング（入力機構と描画資源） |
+| `CropViewControl` | 設定（`IsSelectionEnabled` / `ShowLoupe`）から導出する状態・内包する領域選択コントロールへの値・ズーム（`CropViewOptions` / `CropViewChildValues` / 内包する `ZoomViewControl` / `AreaSelectorControl`） | 内包コントロールの生成と重なり順・描画先・DPI スケーリング（入力機構と描画資源） |
 | `AnnotationLayerControl` / `AnnotationEditorPanel` | 文書・選択・変更履歴・本文の編集状態・既定値（`AnnotationEditSession`）・外観 | ポインター キャプチャ・ドラッグ中フラグ・IME の変換中文字列・キャレット点滅タイマー |
 | `TextRecognitionControl` | 描画計画・外観・選択の範囲・語の判定（`TextRecognitionPresenter` / `TextRecognitionTextMap`）・認識（`TextRecognitionCore`） | エンジンの生成（`ITextRecognizerFactory` の実装を渡す）・文字の実寸の測定（`ITextRecognitionTextMeasurer`）・ポインター キャプチャ・ドラッグ中フラグ・押した位置の追跡 |
 | `ColorSelectorControl` | 選択中の色・直近に使ったタブ（分類タブ・カラーピッカーのタブ） | 一覧の開閉・入力途中のテキスト（コントロール化を前提とした処理と入力機構） |

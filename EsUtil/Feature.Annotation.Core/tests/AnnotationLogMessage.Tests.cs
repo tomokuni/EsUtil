@@ -1,11 +1,9 @@
 using Xunit;
 using Microsoft.Extensions.Logging;
 using EsUtil.Feature.Annotation.Logging;
-using EsUtil.Feature.Annotation.Presenter.Editor;
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Editing;
-using EsUtil.Feature.StyledText.Core.Defaults;
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Feature.Annotation.Core.Internal;
 
 namespace EsUtil.Feature.Annotation.Core.Tests;
 
@@ -178,4 +176,60 @@ public sealed class AnnotationLogMessageTests
         Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
         Assert.Contains("パネルの位置を変換できませんでした: 変換前の座標を使います", message, StringComparison.Ordinal);
     }
+
+
+    /// <summary>注釈ファイルの名前が長い場合は先頭 100 文字へ切り詰める。</summary>
+    [Fact]
+    internal void LogDocumentLoaded_長いファイル名を切り詰める()
+    {
+        var logger = new RecordingLogger();
+        var fileName = new string('a', 150);
+
+        logger.LogDocumentLoaded(fileName, 2);
+
+        var message = Assert.Single(logger.Messages);
+        Assert.Equal(LogLevel.Information, Assert.Single(logger.Levels));
+        Assert.Contains("読み込み: " + new string('a', 100) + "… 注釈=2 件", message, StringComparison.Ordinal);
+    }
+
+
+    /// <summary>コピーと切り取りの書き込み失敗は、操作名と理由を Warning で記録する。</summary>
+    [Fact]
+    internal void AnnotationClipboard_LogCopyFailed_LogCutFailed_書き込み失敗をWarningで記録する()
+    {
+        var logger = new RecordingLogger();
+
+        AnnotationClipboard.LogCopyFailed(logger);
+        AnnotationClipboard.LogCutFailed(logger);
+
+        Assert.Equal(2, logger.Messages.Count);
+        Assert.All(logger.Levels, level => Assert.Equal(LogLevel.Warning, level));
+        Assert.Contains("選択文字をコピーできませんでした: 理由=クリップボードが書き込みを受け付けませんでした", logger.Messages[0], StringComparison.Ordinal);
+        Assert.Contains("選択文字を切り取りできませんでした: 理由=クリップボードが書き込みを受け付けませんでした", logger.Messages[1], StringComparison.Ordinal);
+    }
+
+    /// <summary>クリップボードへのコピーは、成功時は開始時の値で記録し、失敗時は Warning を記録する。</summary>
+    [Fact]
+    internal async Task AnnotationClipboard_TryCopyAsync_成功と失敗を記録する()
+    {
+        var logger = new RecordingLogger();
+        var editor = new TextEditor
+        {
+            Text = RichText.Create("abcd", TextDefaults.DefaultStyle),
+        };
+        editor.BeginEdit();
+        editor.Select(1, 2);
+
+        var copied = await AnnotationClipboard.TryCopyAsync(logger, editor, () => Task.FromResult(true));
+        var rejected = await AnnotationClipboard.TryCopyAsync(logger, editor, () => Task.FromResult(false));
+
+        Assert.True(copied);
+        Assert.False(rejected);
+        Assert.Equal(2, logger.Messages.Count);
+        Assert.Equal(LogLevel.Debug, logger.Levels[0]);
+        Assert.Equal(LogLevel.Warning, logger.Levels[1]);
+        Assert.Contains("操作: コピー キャレット=3 選択=(1, 2) 本文=bc", logger.Messages[0], StringComparison.Ordinal);
+        Assert.Contains("選択文字をコピーできませんでした", logger.Messages[1], StringComparison.Ordinal);
+    }
+
 }

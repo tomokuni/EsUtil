@@ -1,5 +1,3 @@
-using EsUtil.Feature.StyledText.Core.Defaults;
-
 namespace EsUtil.Ui.WinForms.StyledText;
 
 /// <summary>書式バーの部品（装飾の切り替え・数値の入力）。</summary>

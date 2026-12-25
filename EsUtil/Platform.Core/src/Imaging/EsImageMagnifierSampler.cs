@@ -20,13 +20,6 @@ public static class EsImageMagnifierSampler
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="surfaceSize"/> が負の場合。</exception>
     /// <exception cref="ArgumentException"><paramref name="destination"/> の長さが面の寸法と一致しない場合。</exception>
     /// <exception cref="ObjectDisposedException"><paramref name="source"/> が破棄済みの場合。</exception>
-    /// <remarks>
-    /// 処理フロー:<br/>
-    /// 1. 描画先をすべて透明（0）で埋める（画像の外は下地 ＝ ペーストボードが見える）。<br/>
-    /// 2. 描画先の各画素について、切り出し領域の対応する画素を最近傍で求める（切り捨て）。<br/>
-    /// 3. 拡大元の外へ出る画素は書かない（端の外は下地が見える）。<br/>
-    /// <b>アルファは変換しない</b>: 拡大元の BGRA8888（乗算済み）をそのまま写す（画面の撮影結果は不透明）。
-    /// </remarks>
     public static void Sample(
         EsReadOnlyBitmap source,
         EsRectInt cropSourceRect,

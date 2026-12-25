@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
-using EsUtil.Feature.Marquee.Core.Contract;
 using static EsUtil.Feature.Marquee.MarqueeCore.Limits;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
@@ -333,7 +332,6 @@ public sealed partial class MarqueeControl : Panel
         set
         {
             _logPrefix = value;
-            MarqueeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? MarqueeLogMessage.DefaultPrefix : value;
             _marquee.LogPrefix = value;
         }
     }
@@ -608,7 +606,7 @@ public sealed partial class MarqueeControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: _logPrefix);
             throw;
         }
     }
@@ -628,13 +626,13 @@ public sealed partial class MarqueeControl : Panel
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetSelection));
+            Logger.LogOperationError(ex, nameof(SetSelection), prefix: _logPrefix);
             throw;
         }
     }
 
     /// <summary>選択状態と nudge 状態を初期化する。</summary>
-    /// <remarks>状態の初期化はコア（ファサード）が担う（再描画される）。</remarks>
+    /// <remarks>状態の初期化はコア（ファサード）が担う。空矩形の <see cref="SelectionChanged"/> と再描画を通知する。</remarks>
     public void ClearSelection()
     {
         try
@@ -643,7 +641,7 @@ public sealed partial class MarqueeControl : Panel
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(ClearSelection));
+            Logger.LogOperationError(ex, nameof(ClearSelection), prefix: _logPrefix);
             throw;
         }
     }
@@ -661,7 +659,7 @@ public sealed partial class MarqueeControl : Panel
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(RequestCancel));
+            Logger.LogOperationError(ex, nameof(RequestCancel), prefix: _logPrefix);
             throw;
         }
     }
@@ -680,7 +678,7 @@ public sealed partial class MarqueeControl : Panel
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
-            Logger.LogOperationError(ex, nameof(RequestConfirm));
+            Logger.LogOperationError(ex, nameof(RequestConfirm), prefix: _logPrefix);
             throw;
         }
     }
@@ -706,7 +704,7 @@ public sealed partial class MarqueeControl : Panel
         /// <remarks>
         /// 図形は子（<c>ShapeLayer</c>）が描くため子も無効化する（要求の集約は <see cref="MarqueeControl.InvalidateRender"/> が単一所有する）。
         /// </remarks>
-        public override void RequestRedraw() => owner.InvalidateRender();
+        public override void InvalidateRender() => owner.InvalidateRender();
 
         /// <summary>カーソル形状をコアが示す種別に応じて更新する。</summary>
         /// <param name="kind">カーソル形状の種別（コア提供）。</param>
@@ -714,8 +712,11 @@ public sealed partial class MarqueeControl : Panel
 
         /// <summary>実カーソルを画面物理座標へ移動する。</summary>
         /// <param name="screenPoint">移動先（画面物理座標）。</param>
-        /// <returns>移動できた場合は true。 失敗しても選択操作は続行する。</returns>
-        public override bool? TryMoveCursor(EsPointInt screenPoint) => owner._cursor.TrySetCursorScreenPoint(screenPoint);
+        /// <returns>移動の成功・失敗を表す結果。</returns>
+        public override MarqueeCursorMoveResult MoveCursor(EsPointInt screenPoint)
+            => owner._cursor.TrySetCursorScreenPoint(screenPoint)
+                ? MarqueeCursorMoveResult.Success
+                : MarqueeCursorMoveResult.Failure;
 
         /// <summary>実カーソルの表示/非表示を切り替える。</summary>
         /// <param name="show">表示する場合は true。</param>

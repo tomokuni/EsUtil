@@ -87,6 +87,13 @@ public sealed class TextRecognitionTextFormatterTests
         Assert.Equal("one two", OcrTextFormatter.FormatSingleLine(lines, "en-US"));
     }
 
+    /// <summary>改行と連続する空白を 1 つの区切りへ畳むことを確認する。</summary>
+    [Fact]
+    internal void CollapseToSingleLine_collapses_whitespace()
+    {
+        Assert.Equal("one two three", OcrTextFormatter.CollapseToSingleLine("  one\r\n  \ntwo   three  "));
+    }
+
     /// <summary>表がタブ区切りになることを確認する。</summary>
     [Fact]
     internal void FormatTable_builds_tab_separated_rows()

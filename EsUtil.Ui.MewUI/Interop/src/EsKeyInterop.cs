@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using MewUIKey = Aprillz.MewUI.Key;
 using EsUtil.Platform.Core.Common;
 using EsUtil.Platform.Core.Input;
@@ -23,7 +24,7 @@ public static class EsKeyInterop
     /// <remarks>
     /// <see cref="EsKey"/> は Avalonia と同じ <c>Back</c>、MewUI は <c>Backspace</c> という名前を使う。
     /// </remarks>
-    private static readonly Dictionary<EsKey, MewUIKey> s_esToMew = new()
+    private static readonly FrozenDictionary<EsKey, MewUIKey> s_esToMew = new Dictionary<EsKey, MewUIKey>
     {
         [EsKey.Back] = MewUIKey.Backspace,
         [EsKey.OemTilde] = MewUIKey.Backquote,
@@ -39,12 +40,12 @@ public static class EsKeyInterop
         [EsKey.OemQuestion] = MewUIKey.Slash,
         [EsKey.OemBackslash] = MewUIKey.IntlBackslash,
         [EsKey.Apps] = MewUIKey.ContextMenu,
-    };
+    }.ToFrozenDictionary();
 
     /// <summary>名前が異なるが同じキーを表す組（<see cref="MewUIKey"/> → <see cref="EsKey"/>）。</summary>
     /// <remarks><see cref="s_esToMew"/> の逆引き（対称性を保つ）。</remarks>
-    private static readonly Dictionary<MewUIKey, EsKey> s_mewToEs =
-        s_esToMew.ToDictionary(static pair => pair.Value, static pair => pair.Key);
+    private static readonly FrozenDictionary<MewUIKey, EsKey> s_mewToEs =
+        s_esToMew.ToFrozenDictionary(static pair => pair.Value, static pair => pair.Key);
 
     /// <summary><see cref="EsKey"/> を MewUI の <see cref="MewUIKey"/> へ変換する。</summary>
     /// <param name="key">変換対象のキー。</param>

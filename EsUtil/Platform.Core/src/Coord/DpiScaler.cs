@@ -128,7 +128,7 @@ public static class DpiScaler
     /// （ウィンドウ表示後に追加したコントロールは DPI 変更の通知を受けない場合がある）。
     /// その状態で描画すると図形が 100% で描かれ、DPI を反映済みの画像と重ねたときにずれる。
     /// 描画面から求めた倍率を使えば、通知の有無によらず画像と同じ倍率で描ける。<br/>
-    /// 表示領域が確定していれば常に実測値（<paramref name="clientPixels"/> ÷ <paramref name="clientDip"/>）を返す。
+    /// 表示領域が確定していれば常に描画面の係数（<paramref name="clientPixels"/> ÷ <paramref name="clientDip"/>）を返す。
     /// 補正（非数・範囲外は基準値）は <see cref="NormalizeScaling"/> が単一所有する。
     /// </remarks>
     public static double ResolveClientScale(double clientPixels, double clientDip, double fallback)

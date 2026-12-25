@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Geometry;
+using EsUtil.Platform.Core.Caching;
 
 namespace EsUtil.Feature.Loupe;
 
@@ -11,6 +12,10 @@ namespace EsUtil.Feature.Loupe;
 /// </remarks>
 public sealed partial class LoupePresenter
 {
+    /// <summary>同じ矩形と太さの枠線矩形を再利用する。</summary>
+    private static readonly CapacityLimitedCache<(EsRect Surface, double Thickness), EsRect[]> s_borderCache =
+        new(static key => key.Surface.ResolveInnerEdges(key.Thickness).ToArray(), 64);
+
     // ====================================================================
     // 装飾（十字線・枠線）の矩形
     // ====================================================================
@@ -44,9 +49,11 @@ public sealed partial class LoupePresenter
     /// <param name="thickness">枠線の太さ（物理ピクセル）。 補正済みの値を渡す（安全域は <c>LoupeCore.Limits</c> が単一所有する）。</param>
     /// <returns>枠線の上・下・左・右の 4 つの矩形（ホストが差し替えられる一覧）。</returns>
     /// <remarks>
-    /// 辺の矩形の計算は <see cref="EsRect.ComputeInnerEdges(double)"/> が単一所有する（選択矩形の枠線と同じ式）。<br/>
+    /// 辺の矩形の計算は <see cref="EsRect.ResolveInnerEdges(double)"/> が単一所有する（選択矩形の枠線と同じ式）。<br/>
     /// 太さは面の短辺で上限を取る（面より太い枠線は面全体を覆い、矩形が面からはみ出さない）。
     /// </remarks>
     internal static IReadOnlyList<EsRect> ComputeBorderPixelRects(EsRect surface, double thickness)
-        => surface.ComputeInnerEdges(Math.Min(thickness, Math.Min(surface.Width, surface.Height)));
+        => s_borderCache.GetOrAdd((
+            surface,
+            Math.Min(thickness, Math.Min(surface.Width, surface.Height))));
 }

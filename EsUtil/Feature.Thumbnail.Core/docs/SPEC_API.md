@@ -8,16 +8,14 @@
 - [1. 前提条件](#1-前提条件)
 - [2. 公開 API](#2-公開-api)
   - [2.1 名前空間 `EsUtil.Feature.Thumbnail`](#21-名前空間-esutilfeaturethumbnail)
-  - [2.2 `ThumbnailLayout`（純粋計算）](#22-thumbnaillayout純粋計算)
-  - [2.3 `ThumbnailLayoutResult`（配置の結果）](#23-thumbnaillayoutresult配置の結果)
-  - [2.4 `ThumbnailOptions`（設定）](#24-thumbnailoptions設定)
-  - [2.5 `ThumbnailSelection`（単一選択）](#25-thumbnailselection単一選択)
-  - [2.6 `ThumbnailRange`（項目の範囲）](#26-thumbnailrange項目の範囲)
-  - [2.7 `ThumbnailSelectionChangedEventArgs`（選択変更の引数）](#27-thumbnailselectionchangedeventargs選択変更の引数)
-  - [2.8 `ThumbnailLabelText`（名前行に収める計算）](#28-thumbnaillabeltext名前行に収める計算)
-  - [2.9 `ThumbnailMetrics`（外観から決まる寸法）](#29-thumbnailmetrics外観から決まる寸法)
-  - [2.10 `ThumbnailTextMeasure`（実寸の測定）](#210-thumbnailtextmeasure実寸の測定)
-  - [2.11 `ThumbnailImageLoader`（画像ファイルの読み込み）](#211-thumbnailimageloader画像ファイルの読み込み)
+  - [2.2 `ThumbnailLayoutResult`（配置の結果）](#22-thumbnaillayoutresult配置の結果)
+  - [2.3 `ThumbnailOptions`（設定）](#23-thumbnailoptions設定)
+  - [2.4 `ThumbnailRange`（項目の範囲）](#24-thumbnailrange項目の範囲)
+  - [2.5 `ThumbnailSelectionChangedEventArgs`（選択変更の引数）](#25-thumbnailselectionchangedeventargs選択変更の引数)
+  - [2.6 `ThumbnailMetrics`（外観から決まる寸法）](#26-thumbnailmetrics外観から決まる寸法)
+  - [2.7 `ThumbnailTextMeasure`（実寸の測定）](#27-thumbnailtextmeasure実寸の測定)
+  - [2.8 `ThumbnailPriority`（生成の優先度）](#28-thumbnailpriority生成の優先度)
+  - [2.9 `IThumbnailGenerationScheduler`（生成のスケジュール）](#29-ithumbnailgenerationscheduler生成のスケジュール)
 - [3. 使用例](#3-使用例)
 - [4. 座標系](#4-座標系)
 - [5. 制限事項](#5-制限事項)
@@ -38,29 +36,18 @@
 
 | 型 | 種別 | 説明 |
 | --- | --- | --- |
-| `ThumbnailLayout` | static class | 配置（折り返し・行の高さ・下端揃え）を解決する純粋計算 |
+| `ThumbnailCore` | static class | 配置・画像高さ・名前行・ツールチップ・生成スケジューラ・代替画像・縮小読み込みの正規な解決入口を集約するファサード |
+
 | `ThumbnailLayoutResult` | sealed class | 配置の結果（項目の枠線・画像・名前の矩形、内容の寸法、当たり判定、可視範囲） |
 | `ThumbnailOptions` | sealed record | 計算に必要な設定（余白・行の寸法・列数の上限）と既定値・補正 |
-| `ThumbnailSelection` | sealed class | 単一選択の状態（選択・解除・変更通知） |
+
 | `ThumbnailRange` | readonly record struct | 項目の連続した範囲（両端を含む） |
 | `ThumbnailTextMeasure` | delegate | 名前を折り返して描いたときの実寸を測る関数（UI 層が描画 API で実装する） |
-| `ThumbnailImageLoader` | static class | 画像ファイルを縮小して読み込み、寸法ごとに共有する（Windows 専用。 WIC） |
 
-### 2.2 `ThumbnailLayout`（純粋計算）
+| `ThumbnailPriority` | readonly record struct | サムネイル生成の優先度（見えている帯 / 見えていない帯と、帯の中の位置） |
+| `IThumbnailGenerationScheduler` | interface | サムネイル生成の優先度付きスケジュールと要求の優先度変更 |
 
-配置を解く唯一の入口です。 状態を持たず、同じ入力からは常に同じ結果を返します。
-
-| メンバー | 種別 | 説明 |
-| --- | --- | --- |
-| `Resolve(double availableWidth, double imageWidth, ReadOnlySpan<double> imageHeights, ThumbnailOptions? options = null, ThumbnailMetrics metrics = default)` | static method | 一覧の配置を解決する。 `availableWidth` は一覧の幅、`imageWidth` は画像の幅、`imageHeights` は項目ごとの画像の高さ（DIP）。 `options` が null の場合は `ThumbnailOptions.Default`。 `metrics` は外観から決まる寸法（省略すると影の余白も名前の行も確保しない） |
-| `ResolveImageHeight(double width, int pixelWidth, int pixelHeight)` | static method | 幅を固定して縦横比を保つ画像の高さを求める。 画像の寸法が不正（0 以下）な場合は `width` をそのまま返す（正方形） |
-
-- `Resolve` は **`ArgumentOutOfRangeException`** を送出します（`imageHeights` に負の値が含まれる場合）。
-- `availableWidth` が 0 以下の場合は **1 列**で並べます（幅の確定後に呼び直す）。
-- `imageWidth` が `ThumbnailOptions.MinimumImageWidth` 未満の場合は引き上げます。
-- `imageHeights` が空の場合は、列数 1・内容の寸法に余白だけを持つ結果を返します。
-
-### 2.3 `ThumbnailLayoutResult`（配置の結果）
+### 2.2 `ThumbnailLayoutResult`（配置の結果）
 
 | メンバー | 種別 | 説明 |
 | --- | --- | --- |
@@ -85,7 +72,7 @@
 - `IndexAt` は枠線の下端で行を求め、**その行の列（`Columns` まで）だけ**を調べます。 下端は行の中で同じ値（行の高さ）で行の順に増えるため行を決められますが、**行内で上端は揃わない**（下端を揃える）ため上端では行を決められません。
 - `GetVisibleRange` はビューポートと**交差する**項目を返します（一部だけ見えている項目を含む）。 高さが 0 以下の場合は、スクロール位置にある項目 1 件を返します（生成の優先度に使えるようにするため）。
 
-### 2.4 `ThumbnailOptions`（設定）
+### 2.3 `ThumbnailOptions`（設定）
 
 不変の値オブジェクトです。 `Default` を基点に `with` 式で部分変更します。
 
@@ -99,21 +86,9 @@
 | `MaximumColumns` | `int` | 0（無制限） | 0 以下は無制限 |
 
 - `Default` は「すべての項目を既定値にした設定」です。
-- **利用者が決める値だけを持ちます**: 影の余白と名前の行の高さは外観（影の算法・文字サイズ）から決まるため、本型ではなく [`ThumbnailMetrics`](#29-thumbnailmetrics外観から決まる寸法) が持ちます（設定に混ぜると「設定したのに効かない項目」が生まれます）。
+- **利用者が決める値だけを持ちます**: 影の余白と名前の行の高さは外観（影の算法・文字サイズ）から決まるため、本型ではなく [`ThumbnailMetrics`](#26-thumbnailmetrics外観から決まる寸法) が持ちます（設定に混ぜると「設定したのに効かない項目」が生まれます）。
 
-### 2.5 `ThumbnailSelection`（単一選択）
-
-| メンバー | 種別 | 説明 |
-| --- | --- | --- |
-| `Changed` | event | 選択が変わったときに発生する（同じ添字の再設定では発生しない。 引数は `ThumbnailSelectionChangedEventArgs`） |
-| `Index` | property | 選択中の添字（選択が無い場合は -1） |
-| `HasSelection` | property | 選択があるかどうか |
-| `Select(int index, int count)` | method | 選択を設定する。 負の値と範囲外の添字は**選択の解除**として扱う。 選択が変わった場合は true |
-| `Clear()` | method | 選択を解除する。 選択が変わった場合は true |
-| `Logger` | property | ログの出力先（null は `NullLogger`）。 選択の変更を本クラスが記録する |
-| `LogPrefix` | property | ログの接頭辞（null または空白は既定値 `[Thumbnail]` へ戻す） |
-
-### 2.6 `ThumbnailRange`（項目の範囲）
+### 2.4 `ThumbnailRange`（項目の範囲）
 
 | メンバー | 種別 | 説明 |
 | --- | --- | --- |
@@ -124,7 +99,7 @@
 | `IsEmpty` | property | 該当が無いかどうか（`Last < First`） |
 | `Count` | property | 含まれる項目数（該当が無い場合は 0） |
 
-### 2.7 `ThumbnailSelectionChangedEventArgs`（選択変更の引数）
+### 2.5 `ThumbnailSelectionChangedEventArgs`（選択変更の引数）
 
 | メンバー | 種別 | 説明 |
 | --- | --- | --- |
@@ -133,25 +108,7 @@
 
 - **変更前の添字を渡します**: 選択の見た目は選択中の項目にだけ付くため、UI は変更前と変更後の**両方**を描き直す必要があります。 変更前を渡さないと、UI が直前の選択を自前で覚えることになり、一覧の組み直し・項目の削除と組み合わさったときに取りこぼします（前の項目が選択中のまま残る不具合になります）。
 
-### 2.8 `ThumbnailLabelText`（名前行に収める計算）
-
-| メンバー | 種別 | 説明 |
-| --- | --- | --- |
-| `MaxLines` | const | 折り返して表示する最大行数（2） |
-| `LineSpacing` | const | 行送り（文字サイズに対する倍率。 1.4） |
-| `Ellipsis` | const | 省略を表す記号（`...`） |
-| `AverageCharWidthFactor` | const | 1 文字幅の見積もり（文字サイズに対する倍率） |
-| `Fit(text, width, height, fontSize, isBold = false, measure = null)` | method | 名前行へ収まるよう整える。 収まらない場合は**最後のピリオドより前を「...」で省略し、拡張子を残す** |
-| `ResolveHeight(fontSize, maxLines)` | method | 名前行の高さ（行送り × 行数） |
-| `ResolveLineHeight(fontSize)` | method | 1 行の高さ（文字が切れない行送り） |
-| `ResolveMaxLines(height, fontSize)` | method | 高さに収まる行数（最低 1） |
-
-- **名前の行は 2 行まで**です（`ThumbnailPresenter.ResolveMetrics` が `ThumbnailMetrics.LabelHeight` を「文字サイズから求めた 2 行ぶん + 上下の余白」で求めます）。 超える場合は拡張子を残して省略します（一覧の中で画像の形式を判別できるようにするため）。
-- **幅と高さの両方で判定**します（`width` は左右の余白を、`height` は上下の余白を除いた値）。 幅だけで判定すると、上下の余白を増やしたときに省略されないまま縦に切れます。
-- `measure`（[`ThumbnailTextMeasure`](#210-thumbnailtextmeasure実寸の測定)）を渡した場合は**描画エンジンの実寸**で、渡さない場合は**文字数**で判定します（文字数の見積もりは実際の折り返しと一致しないため、UI 層は必ず実寸を渡します）。
-- 省略した場合でも**ツールヒントには省略していない名前**を出します（UI 層が `Add` の `caption` から作ります）。
-
-### 2.9 `ThumbnailMetrics`（外観から決まる寸法）
+### 2.6 `ThumbnailMetrics`（外観から決まる寸法）
 
 | メンバー | 種別 | 説明 |
 | --- | --- | --- |
@@ -160,12 +117,12 @@
 | `Zero` | static property | 余白 0・名前の行 0 の寸法 |
 | `ThumbnailMetrics(slotInset, labelHeight)` | ctor | 寸法を生成する（負の値と非数は 0） |
 
-- **`ThumbnailLayout.Resolve` へ渡します**（`options` の後ろの引数）。 省略すると 0 として扱います。
+- **提示層のレイアウト解決へ渡します**（`options` の後ろの引数）。 省略すると 0 として扱います。
 - **利用者が設定する値ではありません**: 提示層（`ThumbnailPresenter.ResolveMetrics`）が外観の影の広がりと文字サイズから求めて渡します。 設定（`ThumbnailOptions`）には混ぜません。
 - **上下の余白は行の高さに含めます**: 含めないと、余白を増やした分だけ文字を置ける高さが減り、2 行目が切れます。
 - **影を描かない外観**（`ThumbnailAppearance.ShowShadow` が false、または影の計画が null）では `SlotInset` は 0 になります（余白だけが残ると項目の間が不自然に空きます）。
 
-### 2.10 `ThumbnailTextMeasure`（実寸の測定）
+### 2.7 `ThumbnailTextMeasure`（実寸の測定）
 
 名前を折り返して描いたときの実寸を測る関数（デリゲート）です。 本層は描画 API を持たないため、UI 層が実装して渡します。
 
@@ -180,21 +137,34 @@ public delegate EsSize ThumbnailTextMeasure(string text, double maxWidth, double
 | `fontSize` | 文字サイズ（DIP） |
 | `isBold` | 太字で描くかどうか（幅が広い） |
 
-- **戻り値**は折り返した後の実寸です（高さは全行の合計）。 `ThumbnailLabelText.Fit` は高さだけを見ます。
+- **戻り値**は折り返した後の実寸です（高さは全行の合計）。 名前行の高さもこの実寸で解決します。
 - **描画する API と同じ API で測ります**（折り返しの位置は文字の送り幅に依存するため、測る API と描く API が違うと行数が一致しません）。 実装は各 UI の `Interop` の `TextMeasure`（AvaloniaUI / MewUI / WinUI 3）と WinForms 版コントロールが単一所有します。
 - **純粋関数にします**（同じ入力には同じ寸法を返す）。 呼び出しの時点に依存する関数を渡すと、文言の決定が再現しなくなります。
 
-### 2.11 `ThumbnailImageLoader`（画像ファイルの読み込み）
+### 2.8 `ThumbnailPriority`（生成の優先度）
 
-画像ファイルを縮小して一覧用のサムネイルとして読み込みます（Windows 10 バージョン 1809（ビルド 17763）以降。 WIC）。
+サムネイル生成の優先度です（値が小さいほど先に実行します）。 一覧で**見えている項目**（`VisibleBand`）を先に実行し、見えていない項目（`BackgroundBand`）を後に回します。 帯の中は上方（`Index` の小さい方）が先です。
 
 | メンバー | 種別 | 説明 |
 | --- | --- | --- |
-| `Load(string filePath, int maxSize, int capacity, ILogger? logger = null)` | static method | 長辺が `maxSize` を超えないサムネイルを返す。 `capacity` はキャッシュの最大保持数（一覧が表示する件数）。 読み込めない場合は null（`logger` を渡した場合は Warning で記録する） |
+| `ThumbnailPriority(int band, int index)` | ctor | 帯と一覧内の位置から作る |
+| `VisibleBand` / `BackgroundBand` | const | 見えている帯（0）/ 見えていない帯（1） |
+| `Visible(int index)` / `Background(int index)` | static method | 見えている / 見えていない項目の優先度を作る |
+| `FromRange(itemTop, itemBottom, viewportTop, viewportBottom, index)` | static method | 項目の表示範囲と可視領域の重なりから優先度を求める（一部でも重なれば見えている扱い。 端が一致するだけの場合は重ならない） |
 
-- **縮小はデコード時に行います**（原寸のバッファーを確保しません）。 補間と EXIF の向きの扱いは `EsReadOnlyBitmap.Load` が単一所有します。
-- **戻り値はキャッシュが所有します**（呼び出し側は破棄しません）。 上限を超えた値はキャッシュが破棄します。
-- **失敗は例外にしません**（一覧を壊さないため null を返します）。 `logger` を渡した場合は `[Thumbnail] サムネイルを読み込めませんでした: <パス>` を Warning で記録します（例外スタックトレース付き）。
+### 2.9 `IThumbnailGenerationScheduler`（生成のスケジュール）
+
+サムネイル生成を優先度付きで実行し、未実行の要求の優先度を変更できる公開契約です。
+
+| メンバー | 種別 | 説明 |
+| --- | --- | --- |
+| `IsActive` | property | 表示中なら並列、非表示なら1件ずつ実行する |
+| `PendingCount` | property | 未実行の要求の件数 |
+| `Enqueue` | method | 優先度を指定または省略して生成要求を積む |
+| `TryReprioritize` | method | 未実行の要求だけ優先度を変更する |
+| `Clear` | method | 未実行の要求を捨て、実行中の世代へ中断を伝える |
+| `ThumbnailRequest` | nested type | 積んだ生成要求の識別子 |
+| `Compare(left, right)` | static method | 優先度の比較（小さいほど先） |
 
 ## 3. 使用例
 
@@ -202,11 +172,12 @@ public delegate EsSize ThumbnailTextMeasure(string text, double maxWidth, double
 using EsUtil.Feature.Thumbnail;
 
 // 画像の高さは幅を固定して縦横比から求める
+var presenter = new ThumbnailPresenter();
 var imageWidth = 96.0;
-var heights = files.Select(f => ThumbnailLayout.ResolveImageHeight(imageWidth, f.PixelWidth, f.PixelHeight)).ToArray();
+var heights = files.Select(f => presenter.ResolveImageHeight(imageWidth, f.PixelWidth, f.PixelHeight)).ToArray();
 
-// 幅が未確定（0 以下）なら 1 列で返る。 確定後に呼び直す
-var layout = ThumbnailLayout.Resolve(availableWidth: 800, imageWidth, heights);
+// 幅が未確定（0 以下）なら Presenter が 1 列で解く。確定後に呼び直す
+var layout = presenter.ResolveLayout(availableWidth: 800, imageWidth, heights);
 
 // 見えている項目だけを先に作る
 var visible = layout.GetVisibleRange(scrollOffset, viewportHeight);
@@ -219,7 +190,7 @@ for (var i = visible.First; i <= visible.Last; i++)
 var index = layout.IndexAt(pointerPosition);
 if (index >= 0)
 {
-    selection.Select(index, layout.Count);
+    selection.TrySelect(index, layout.Count);
 }
 ```
 

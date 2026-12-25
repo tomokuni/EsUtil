@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="EsUtil.Ui.WinForms.Loupe.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinForms.AreaSelector" />
   </ItemGroup>
 
   <ItemGroup>

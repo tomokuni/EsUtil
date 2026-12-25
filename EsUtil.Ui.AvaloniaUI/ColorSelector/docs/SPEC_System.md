@@ -38,7 +38,7 @@ flowchart LR
 - **UI 層が持つもの**: 標準のコンボボックス（枠・入力欄・展開ボタン）、その左へ重ねる**現在色の四角**（「■ + 色名」に見せる）、入力と状態の同期、`Flyout` によるタブ付きの一覧とカラーピッカー（`ColorView`）の別ポップアップ、タブの行の右端の歯車ボタンと設定タブ（チェック ボックスと行の左端のつまみのドラッグによる並び替え）、テーマの色の解決（Avalonia のテーマ資源とアクセント色）、文字の実寸計測、ツールチップ、`SelectedColorChanged` と `ColorApplied` の発火。
 - **`EsUtil.Feature.ColorSelector.Core` が持つもの**: タブの構成（`ColorSelectorPresenter.CreateTabs`）、表示テキストとツールチップの整形、入力の評価（`EvaluateInput`）、適用の計画、レイアウト計算（`ColorSelectorLayoutMath`）、タブの表示・非表示と並び順の利用者設定（`ColorSelectorTabSettings`）と `TabSettingsGroup` ごとの共有（`ColorSelectorTabSettingsStore`）、設定タブのドラッグ セッション（`ColorSelectorTabReorderSession`）、ピッカーのログ セッション（`ColorSelectorPickerLogSession`）、テーマの色の共通カタログ（`ColorSelectorThemeColors`）。
 - **`EsUtil.Platform.Core` が持つもの**: 受理する入力、保存値と表示の形式（`ColorTextFormat`）、色名の表（`ColorNames` / `RepresentativeColorPalette`）、並び順（`ColorSortMode`）、妥当性の判定（`ColorValidation`）。
-- **API が指定する範囲と取得・設定**: 基準の並び順（`TabOrder`）、設定タブ（歯車ボタン）の表示（`ShowSettingsTab`）、ドラッグ並べ替えの許可（`AllowTabReorder`）を API が決め、利用者はその範囲の中でだけ設定できる。 API は `TabSettings` で利用可能なタブの表示・非表示と並び順の実効設定を取得・設定できる（設定はこのコントロールの利用可能なタブへ正規化して共有設定へ書き込む）。 同じ `TabSettingsGroup` のコントロールでは同じプロセス内で設定を共有し、`TabSettingsGroup` が null の場合はインスタンス固有。 永続化しない。
+- **API が指定する範囲と取得・設定**: 基準の並び順（`TabOrder`）、設定タブ（歯車ボタン）の表示（`ShowSettingsTab`）、ドラッグ並べ替えの許可（`CanReorderTabs`）を API が決め、利用者はその範囲の中でだけ設定できる。 API は `TabSettings` で利用可能なタブの表示・非表示と並び順の実効設定を取得・設定できる（設定はこのコントロールの利用可能なタブへ正規化して共有設定へ書き込む）。 同じ `TabSettingsGroup` のコントロールでは同じプロセス内で設定を共有し、`TabSettingsGroup` が null の場合はインスタンス固有。 永続化しない。
 
 ## 4. 例外処理ポリシー
 

@@ -4,12 +4,9 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Ui.AvaloniaUI.Annotation.Sample.Imaging;
 using EsUtil.Ui.AvaloniaUI.SampleKit;
 using Microsoft.Extensions.Logging;
-using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Feature.Marquee;
 using EsUtil.Feature.StyledText;
 using EsUtil.Ui.AvaloniaUI.ColorSelector;
-using EsUtil.Feature.StyledText.Core.Defaults;
-using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Platform.Core.Palette;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation.Sample.Views;
@@ -67,7 +64,7 @@ public sealed class MainWindow : Window
         layer.SourcePixelWidth = _image.Width;
         layer.SourcePixelHeight = _image.Height;
 
-        var core = layer.Core;
+        var core = layer;
         var document = core.CreateDocument(_image.Width, _image.Height, "sample.png");
         document = document.Add(core.CreateFrame(document, new EsRect(60, 60, 340, 220)));
         document = document.Add(core.CreateBubble(
@@ -145,38 +142,38 @@ public sealed class MainWindow : Window
                 SampleSettings.Buttons(
                     ("枠線を追加", () => AddFrame()),
                     ("吹き出しを追加", () => AddBubble()),
-                    ("本文を編集", () => layer.BeginEdit()),
-                    ("元に戻す", () => layer.Undo()),
-                    ("やり直す", () => layer.Redo()),
-                    ("最前面へ", () => layer.BringSelectedToFront()),
-                    ("最背面へ", () => layer.SendSelectedToBack()),
-                    ("本文を差し替える", () => layer.SetSelectedText("差し替えた本文")),
+                    ("本文を編集", () => layer.TryBeginEdit()),
+                    ("元に戻す", () => layer.TryUndo()),
+                    ("やり直す", () => layer.TryRedo()),
+                    ("最前面へ", () => layer.TryBringSelectedToFront()),
+                    ("最背面へ", () => layer.TrySendSelectedToBack()),
+                    ("本文を差し替える", () => layer.TrySetSelectedText("差し替えた本文")),
                     ("選択を解除", () => layer.ClearSelection()),
                     ("注釈を保存", () => SaveAnnotations()),
                     ("注釈を読み込む", () => LoadAnnotations()),
-                    ("削除", () => layer.DeleteSelected())),
+                    ("削除", () => layer.TryDeleteSelected())),
                 SampleSettings.Buttons(
                     ("枠線を追加（位置指定）", () => layer.AddFrameAt(new EsPoint(160, 160))),
                     ("吹き出しを追加（位置指定）", () => layer.AddBubbleAt(new EsPoint(260, 120)))),
                 SampleSettings.Buttons(
-                    ("選択の書式を太字に", () => layer.ApplyStyle(layer.SelectedTextStyle with { IsBold = true })),
-                    ("選択の太字を切替", () => layer.TransformStyle(static style => style with { IsBold = !style.IsBold })),
+                    ("選択の書式を太字に", () => layer.TryApplyStyle(layer.SelectedTextStyle with { IsBold = true })),
+                    ("選択の太字を切替", () => layer.TryTransformStyle(static style => style with { IsBold = !style.IsBold })),
                     ("本文の 0〜5 を選択", () => layer.Select(0, 5))),
                 SampleSettings.Buttons(
-                    ("本文の余白を 12 に", () => layer.SetSelectedBodyPadding(12)),
-                    ("しっぽの幅を 30 に", () => layer.TransformSelectedTail(static tail => tail with { Width = 30 })),
-                    ("外観の枠線を 3 に", () => layer.TransformSelectedAppearance(static appearance => appearance with { BorderThickness = 3 }))),
+                    ("本文の余白を 12 に", () => layer.TrySetSelectedBodyPadding(12)),
+                    ("しっぽの幅を 30 に", () => layer.TryTransformSelectedTail(static tail => tail with { Width = 30 })),
+                    ("外観の枠線を 3 に", () => layer.TryTransformSelectedAppearance(static appearance => appearance with { BorderThickness = 3 }))),
                 SampleSettings.Buttons(
-                    ("しっぽの辺を自動に", () => layer.TransformSelectedTail(static tail => tail with { BaseEdge = BubbleEdge.Auto })),
-                    ("しっぽの辺を下に", () => layer.TransformSelectedTail(static tail => tail with { BaseEdge = BubbleEdge.Bottom })),
+                    ("しっぽの辺を自動に", () => layer.TryTransformSelectedTail(static tail => tail with { BaseEdge = BubbleEdge.Auto })),
+                    ("しっぽの辺を下に", () => layer.TryTransformSelectedTail(static tail => tail with { BaseEdge = BubbleEdge.Bottom })),
                     ("選択枠の色を既定に", ClearSelectionColor)),
                 SampleSettings.Buttons(
                     ("外観パネルを表示", () => layer.ShowStyleEditor()),
                     ("外観パネルを閉じる", () => editor.CloseStylePanel()),
-                    ("選択をコピー", () => _ = editor.CopyTextSelectionAsync())),
+                    ("選択をコピー", () => _ = editor.TryCopyAsync())),
                 SampleSettings.Buttons(
-                    ("切り取り", () => _ = editor.CutTextSelectionAsync()),
-                    ("貼り付け", () => editor.PasteText()),
+                    ("切り取り", () => _ = editor.TryCutAsync()),
+                    ("貼り付け", () => _ = editor.PasteAsync()),
                     ("再描画を要求", () => layer.InvalidateRender())),
                 SampleSettings.Buttons(
                     ("合成画像を保存", () => SaveComposed()),
@@ -342,14 +339,14 @@ public sealed class MainWindow : Window
         void SaveComposed()
         {
             using var composed = layer.RenderComposedImage();
-            var path = AnnotationJson.GetComposedPath(s_imagePath);
+            var path = AnnotationCore.GetComposedPath(s_imagePath);
             composed.Save(path);
             _status.Text = $"合成画像: {path}";
         }
 
         // 位置が注釈に当たるかを状態へ出す（当たり判定の公開 API）
         void ShowHitTest() =>
-            _status.Text = $"位置 (200, 200) は注釈に当たる: {layer.HitTestAt(new EsPoint(200, 200))}";
+            _status.Text = $"位置 (200, 200) は注釈に当たる: {layer.HitTest(new EsPoint(200, 200))}";
 
         void SaveAnnotations()
         {
@@ -357,19 +354,19 @@ public sealed class MainWindow : Window
             core.SaveOrRemoveCompanionFiles(s_imagePath, layer.Document, SaveComposed);
             _status.Text = layer.Document.Items.Length == 0
                 ? "注釈が 0 件のため付随ファイルを削除しました。"
-                : $"保存: {AnnotationJson.GetDocumentPath(s_imagePath)}";
+                : $"保存: {AnnotationCore.GetDocumentPath(s_imagePath)}";
         }
 
         void LoadAnnotations()
         {
-            var path = AnnotationJson.GetDocumentPath(s_imagePath);
+            var path = AnnotationCore.GetDocumentPath(s_imagePath);
             if (!File.Exists(path))
             {
                 _status.Text = $"注釈ファイルがありません: {path}";
                 return;
             }
 
-            layer.Document = core.Load(path);
+            layer.Document = core.LoadDocument(path);
             UpdateStatus();
         }
     }

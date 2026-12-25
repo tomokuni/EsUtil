@@ -13,6 +13,7 @@ using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using EsUtil.Feature.Thumbnail.Core.Internal;
 
 namespace EsUtil.Ui.WinUI3.Thumbnail;
 
@@ -37,7 +38,17 @@ public sealed partial class ThumbnailControl : Grid
     private readonly ScrollViewer _scroll;
 
     /// <summary>並べる項目。</summary>
-    private readonly List<ThumbnailTile> _items = [];
+    private readonly List<ThumbnailItem> _items = [];
+
+    /// <summary>サムネイル項目の保持データ。</summary>
+    private sealed class ThumbnailItem(EsReadOnlyBitmap? image, string caption, string? toolTip, object? tag)
+    {
+        public EsReadOnlyBitmap? Image { get; set; } = image;
+        public string Caption { get; set; } = caption;
+        public string? ToolTip { get; set; } = toolTip;
+        public object? Tag { get; set; } = tag;
+        public double ImageHeight { get; set; }
+    }
 
     /// <summary>選択（単一選択の規則はコアが単一所有する）。</summary>
     private readonly ThumbnailSelection _selection = new();
@@ -79,7 +90,11 @@ public sealed partial class ThumbnailControl : Grid
         _scroll.PointerExited += (_, _) => SetHovered(-1);
         _scroll.PointerPressed += OnPointerPressed;
         _scroll.DoubleTapped += OnDoubleTapped;
-        _scroll.ViewChanged += (_, _) => ScrollChanged?.Invoke(this, EventArgs.Empty);
+        _scroll.ViewChanged += (_, _) =>
+        {
+            _canvas.RefreshVirtualItems();
+            ScrollChanged?.Invoke(this, EventArgs.Empty);
+        };
 
         _selection.Changed += (_, e) =>
         {
@@ -103,7 +118,7 @@ public sealed partial class ThumbnailControl : Grid
     public event EventHandler<ThumbnailActivatedEventArgs>? ItemActivated;
 
     /// <summary>提示層（設定・外観・描画計画）を取得する。</summary>
-    public ThumbnailPresenter Presentation { get; }
+    internal ThumbnailPresenter Presentation { get; }
 
     /// <summary>ログの出力先を取得または設定する。</summary>
     /// <value>ロガー。 null を設定すると <see cref="NullLogger"/> になる。</value>
@@ -134,7 +149,6 @@ public sealed partial class ThumbnailControl : Grid
         set
         {
             _logPrefix = value;
-            ThumbnailLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? ThumbnailLogMessage.DefaultPrefix : value;
             Presentation.LogPrefix = value;
             _selection.LogPrefix = value;
         }
@@ -227,7 +241,7 @@ public sealed partial class ThumbnailControl : Grid
 
             var previous = field;
             field = value;
-            _log.LogSettingChangedTrace(nameof(ImageWidth), NumberText.Format(previous), NumberText.Format(value));
+            _log.LogSettingChangedTrace(nameof(ImageWidth), NumberText.Format(previous), NumberText.Format(value), prefix: _logPrefix);
             InvalidateMeasure();
             RefreshLayout();
         }
@@ -236,12 +250,21 @@ public sealed partial class ThumbnailControl : Grid
     /// <summary>項目数を取得する。</summary>
     public int ItemCount => _items.Count;
 
+    /// <summary>現在保持する可視要素数（テスト用）。</summary>
+    internal int VirtualItemCount => _canvas.VisibleTileCount;
+
+    /// <summary>再利用待ちの要素数（テスト用）。</summary>
+    internal int VirtualTilePoolCount => _canvas.VirtualTilePoolCount;
+
+    /// <summary>プールから再利用した要素数（テスト用）。</summary>
+    internal int VirtualTileReuseCount => _canvas.VirtualTileReuseCount;
+
     /// <summary>選択中の添字を取得または設定する。</summary>
     /// <value>項目の添字。 選択が無い場合は -1。</value>
     public int SelectedIndex
     {
         get => _selection.Index;
-        set => _selection.Select(value, _items.Count);
+        set => _selection.TrySelect(value, _items.Count);
     }
 
     /// <summary>見えている項目の範囲を取得する。</summary>
@@ -259,11 +282,11 @@ public sealed partial class ThumbnailControl : Grid
     {
         var previous = _items.Count;
         _hoveredIndex = -1;
-        _selection.Clear();
+        _selection.TryClear();
         _items.Clear();
-        _canvas.Children.Clear();
+        _canvas.Clear();
         _canvas.Invalidate();
-        _log.LogItemCountChanged(previous, 0);
+        _log.LogItemCountChanged(previous, 0, prefix: _logPrefix);
     }
 
     /// <summary>サムネイルを 1 件追加する。</summary>
@@ -275,12 +298,10 @@ public sealed partial class ThumbnailControl : Grid
     public int Add(
         EsReadOnlyBitmap? image, string caption, string? toolTip = null, object? tag = null)
     {
-        var tile = new ThumbnailTile(image, caption, toolTip, tag);
         var previous = _items.Count;
-        _items.Add(tile);
-        _canvas.Children.Add(tile);
+        _items.Add(new ThumbnailItem(image, caption, toolTip, tag));
         _canvas.Invalidate();
-        _log.LogItemCountChanged(previous, _items.Count);
+        _log.LogItemCountChanged(previous, _items.Count, prefix: _logPrefix);
         return _items.Count - 1;
     }
 
@@ -294,12 +315,16 @@ public sealed partial class ThumbnailControl : Grid
             return;
         }
 
-        var tile = _items[index];
-        var previous = tile.Source;
-        tile.SetImage(image);
+        var item = _items[index];
+        var previous = item.Image;
+        item.Image = image;
+        item.ImageHeight = image is null
+            ? ImageWidth
+            : ThumbnailPresenter.ResolveImageHeight(ImageWidth, image.Width, image.Height);
+        _canvas.UpdateVisibleItem(index);
         _canvas.Invalidate();
         InvalidateMeasure();
-        _log.LogImageChanged($"Image[{index}]", previous, image);
+        _log.LogImageChanged($"Image[{index}]", previous, image, prefix: _logPrefix);
     }
 
     /// <summary>項目の名前を差し替える。</summary>
@@ -310,10 +335,11 @@ public sealed partial class ThumbnailControl : Grid
         if (index >= 0 && index < _items.Count)
         {
             var previous = _items[index].Caption;
-            _items[index].SetCaption(caption);
+            _items[index].Caption = caption;
+            _canvas.UpdateVisibleItem(index);
             ApplyState(index);
             _log.LogSettingChangedTrace(
-                $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption));
+                $"Caption[{index}]", LogText.ToPreview(previous), LogText.ToPreview(caption), prefix: _logPrefix);
         }
     }
 
@@ -321,8 +347,14 @@ public sealed partial class ThumbnailControl : Grid
     /// <param name="index">項目の添字。</param>
     public void ScrollToIndex(int index)
     {
+        var viewportHeight = _scroll.ViewportHeight;
+        if (viewportHeight <= 0)
+        {
+            viewportHeight = ActualHeight;
+        }
+
         if (_canvas.Layout is not { } layout
-            || layout.ResolveScrollOffset(index, _scroll.VerticalOffset, _scroll.ViewportHeight) is not { } offsetY)
+            || layout.ResolveScrollOffset(index, _scroll.VerticalOffset, viewportHeight) is not { } offsetY)
         {
             return;
         }
@@ -331,7 +363,11 @@ public sealed partial class ThumbnailControl : Grid
     }
 
     /// <summary>配置と見た目を解決し直す。</summary>
-    public void RefreshLayout() => _canvas.Invalidate();
+    public void RefreshLayout()
+    {
+        _canvas.Invalidate();
+        _canvas.RefreshVirtualItems();
+    }
 
     /// <summary>ポインターが移動したときにホバーを切り替える。</summary>
     /// <param name="sender">イベントの発生元。</param>
@@ -349,7 +385,7 @@ public sealed partial class ThumbnailControl : Grid
             return;
         }
 
-        _selection.Select(IndexAt(e.GetCurrentPoint(_canvas).Position), _items.Count);
+        _selection.TrySelect(IndexAt(e.GetCurrentPoint(_canvas).Position), _items.Count);
     }
 
     /// <summary>項目が 2 回押されたときに通知する。</summary>
@@ -363,8 +399,8 @@ public sealed partial class ThumbnailControl : Grid
             return;
         }
 
-        _selection.Select(index, _items.Count);
-        _log.LogItemActivated(index, _items[index].Tag);
+        _selection.TrySelect(index, _items.Count);
+        _log.LogItemActivated(index, _items[index].Tag, prefix: _logPrefix);
         ItemActivated?.Invoke(this, new ThumbnailActivatedEventArgs(index, _items[index].Tag));
     }
 
@@ -372,7 +408,7 @@ public sealed partial class ThumbnailControl : Grid
     /// <param name="position">項目の面の座標。</param>
     /// <returns>項目の添字。 該当が無い場合は -1。</returns>
     private int IndexAt(Point position)
-        => _canvas.Layout?.IndexAt(new EsPoint(position.X, position.Y)) ?? -1;
+        => _canvas.Layout?.IndexAt(position.ToEsPoint()) ?? -1;
 
     /// <summary>ホバー中の項目を切り替える。</summary>
     /// <param name="index">新しい添字。 解除する場合は -1。</param>
@@ -397,9 +433,15 @@ public sealed partial class ThumbnailControl : Grid
             return;
         }
 
-        var tile = _items[index];
+        var tile = _canvas.GetVisibleTile(index);
+        if (tile is null)
+        {
+            return;
+        }
+
+        var item = _items[index];
         var plan = Presentation.ResolveDrawPlan(
-            layout, index, tile.Caption, _selection.Index, _hoveredIndex, _measureText ??= MeasureText);
+            layout, index, item.Caption, _selection.Index, _hoveredIndex, _measureText ??= MeasureText);
         plan = DrawPlanResolver?.Invoke(plan) ?? plan;
         // 帯の色は UI のテーマが決める（要素が解決した文字色と、テーマのアクセント色を使う）
         var highlight = Presentation.Appearance.ResolveHighlightArgb(
@@ -420,7 +462,7 @@ public sealed partial class ThumbnailControl : Grid
         var size = TextMeasure.MeasureWrapped(text, fontSize, isBold, maxWidth, out var failure);
         if (failure is not null)
         {
-            _log.LogMeasureFallback(failure, text.Length);
+            _log.LogMeasureFallback(failure, text.Length, prefix: _logPrefix);
         }
 
         return size;
@@ -441,14 +483,14 @@ public sealed partial class ThumbnailControl : Grid
     /// <summary>テーマが切り替わったときに見た目を解決し直す。</summary>
     private void OnThemeChanged()
     {
-        _log.LogThemeChanged(IsDarkTheme);
+        _log.LogThemeChanged(IsDarkTheme, prefix: _logPrefix);
         RefreshLayout();
     }
 
     /// <summary>項目を置く面（配置はコアの計算に従う）。</summary>
     /// <remarks>
     /// <b>配置を自分の計測で解く理由</b>: コントロール側の計測で子の寸法（キャンバスの幅・高さ）を書き換えると、<br/>
-    /// 計測の途中で再計測が要求されてレイアウト サイクルになる（実測: <c>LayoutCycleException</c>）。<br/>
+    /// 計測の途中で再計測が要求されてレイアウト サイクルになる場合がある。<br/>
     /// スクロールの内容として寸法を返すのは本パネルの役割とし、コントロールは <see cref="Grid"/> の既定の<br/>
     /// 計測・配置（子のスクロールを画面いっぱいに置く）に任せる。
     /// </remarks>
@@ -456,9 +498,19 @@ public sealed partial class ThumbnailControl : Grid
     {
         /// <summary>行の高さの作業領域（計測のたびに確保しない）。</summary>
         private double[] _heights = [];
+        private readonly Dictionary<int, ThumbnailTile> _visibleTiles = [];
+        private readonly List<ThumbnailTile> _tilePool = [];
+        private readonly List<int> _removeIndices = [];
+        private int _tileReuseCount;
 
         /// <summary>最後に解決した配置。</summary>
         public ThumbnailLayoutResult? Layout { get; private set; }
+
+        public int VisibleTileCount => _visibleTiles.Count;
+
+        public int VirtualTilePoolCount => _tilePool.Count;
+
+        public int VirtualTileReuseCount => _tileReuseCount;
 
         /// <summary>配置を無効化する（次の計測で解き直す）。</summary>
         /// <remarks>解き直すまでの間は「未レイアウト」として扱う（古い配置で項目を引かない）。</remarks>
@@ -466,6 +518,47 @@ public sealed partial class ThumbnailControl : Grid
         {
             Layout = null;
             InvalidateMeasure();
+        }
+
+        public void Clear()
+        {
+            foreach (var tile in _visibleTiles.Values)
+            {
+                tile.SetImage(null);
+                Children.Remove(tile);
+                _tilePool.Add(tile);
+            }
+
+            _visibleTiles.Clear();
+            Layout = null;
+            InvalidateMeasure();
+        }
+
+        public void RefreshVirtualItems()
+        {
+            if (Layout is not { } layout)
+            {
+                return;
+            }
+
+            SynchronizeVirtualItems(layout);
+        }
+
+        public ThumbnailTile? GetVisibleTile(int index)
+            => _visibleTiles.TryGetValue(index, out var tile) ? tile : null;
+
+        public void UpdateVisibleItem(int index)
+        {
+            if (!_visibleTiles.TryGetValue(index, out var tile)
+                || index < 0
+                || index >= owner._items.Count)
+            {
+                return;
+            }
+
+            var item = owner._items[index];
+            tile.SetContent(item.Image, item.Caption, item.ToolTip, item.Tag);
+            owner.ApplyState(index);
         }
 
         /// <summary>配置を解決して子要素を計測する。</summary>
@@ -485,22 +578,24 @@ public sealed partial class ThumbnailControl : Grid
             var heights = _heights;
             for (var i = 0; i < owner._items.Count; i++)
             {
-                var source = owner._items[i].Source;
-                heights[i] = source is null || source.IsDisposed
+                var image = owner._items[i].Image;
+                heights[i] = image is null
                     ? owner.ImageWidth
-                    : ThumbnailLayout.ResolveImageHeight(owner.ImageWidth, source.Width, source.Height);
+                    : ThumbnailPresenter.ResolveImageHeight(owner.ImageWidth, image.Width, image.Height);
+                owner._items[i].ImageHeight = heights[i];
             }
 
             var layout = owner.Presentation.ResolveLayout(width, owner.ImageWidth, heights);
             Layout = layout;
+            SynchronizeVirtualItems(layout);
 
-            for (var i = 0; i < owner._items.Count; i++)
+            foreach (var pair in _visibleTiles)
             {
-                var slot = layout.GetSlot(i);
-
-                // 見た目は計測の前に適用する（配置で子の計測を無効化するとレイアウト サイクルになる）
-                owner.ApplyState(i);
-                owner._items[i].Measure(new Size(slot.Width, slot.Height));
+                if (pair.Key >= 0 && pair.Key < owner._items.Count)
+                {
+                    var slot = layout.GetSlot(pair.Key);
+                    pair.Value.Measure(new Size(slot.Width, slot.Height));
+                }
             }
 
             return new Size(layout.ContentSize.Width, layout.ContentSize.Height);
@@ -516,13 +611,108 @@ public sealed partial class ThumbnailControl : Grid
                 return finalSize;
             }
 
-            for (var i = 0; i < owner._items.Count; i++)
+            SynchronizeVirtualItems(layout);
+
+            foreach (var pair in _visibleTiles)
             {
-                var slot = layout.GetSlot(i);
-                owner._items[i].Arrange(new Rect(slot.X, slot.Y, slot.Width, slot.Height));
+                if (pair.Key >= 0 && pair.Key < owner._items.Count)
+                {
+                    var slot = layout.GetSlot(pair.Key);
+                    pair.Value.Arrange(new Rect(slot.X, slot.Y, slot.Width, slot.Height));
+                }
             }
 
             return finalSize;
+        }
+
+        private void SynchronizeVirtualItems(ThumbnailLayoutResult layout)
+        {
+            if (owner._items.Count == 0)
+            {
+                foreach (var tile in _visibleTiles.Values)
+                {
+                    tile.SetImage(null);
+                    Children.Remove(tile);
+                    _tilePool.Add(tile);
+                }
+
+                _visibleTiles.Clear();
+                return;
+            }
+
+            var visible = layout.GetVisibleRange(owner._scroll.VerticalOffset, owner._scroll.ViewportHeight);
+            if (visible.IsEmpty)
+            {
+                foreach (var tile in _visibleTiles.Values)
+                {
+                    tile.SetImage(null);
+                    Children.Remove(tile);
+                    _tilePool.Add(tile);
+                }
+
+                _visibleTiles.Clear();
+                return;
+            }
+
+            var buffer = Math.Max(1, layout.Columns);
+            var first = Math.Max(0, visible.First - buffer);
+            var last = Math.Min(owner._items.Count - 1, visible.Last + buffer);
+
+            _removeIndices.Clear();
+            foreach (var pair in _visibleTiles)
+            {
+                if (pair.Key < first || pair.Key > last)
+                {
+                    _removeIndices.Add(pair.Key);
+                }
+            }
+
+            foreach (var index in _removeIndices)
+            {
+                var tile = _visibleTiles[index];
+                tile.SetImage(null);
+                Children.Remove(tile);
+                _tilePool.Add(tile);
+                _visibleTiles.Remove(index);
+            }
+
+            for (var i = first; i <= last; i++)
+            {
+                if (_visibleTiles.TryGetValue(i, out var tile))
+                {
+                    UpdateVisibleItem(i, tile);
+                    continue;
+                }
+
+                var item = owner._items[i];
+                tile = _tilePool.Count > 0 ? _tilePool[^1] : null;
+                if (tile is not null)
+                {
+                    _tilePool.RemoveAt(_tilePool.Count - 1);
+                    _tileReuseCount++;
+                }
+                else
+                {
+                    tile = new ThumbnailTile(item.Image, item.Caption, item.ToolTip, item.Tag);
+                }
+
+                tile.SetContent(item.Image, item.Caption, item.ToolTip, item.Tag);
+                Children.Add(tile);
+                _visibleTiles[i] = tile;
+                owner.ApplyState(i);
+            }
+        }
+
+        private void UpdateVisibleItem(int index, ThumbnailTile tile)
+        {
+            if (index < 0 || index >= owner._items.Count)
+            {
+                return;
+            }
+
+            var item = owner._items[index];
+            tile.SetContent(item.Image, item.Caption, item.ToolTip, item.Tag);
+            owner.ApplyState(index);
         }
     }
 }

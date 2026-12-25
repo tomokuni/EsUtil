@@ -76,12 +76,12 @@
 
 - ライブラリは例外を原則伝播し、上位 AP（app）で処理する。
 - UI レイヤー（app）ではユーザー操作起因の例外を各ハンドラで catch し、UI の応答性を維持する。
-- ログは LoggerMessage ソース生成で出力する（機能アセンブリの定義は `EsUtil.Feature.Loupe.Logging.LoupeLogMessage`（コアと提示層で共有）、本 UI の定義は本プロジェクトの `LoupeLogMessage`）。 設定変更と画像変更は Information、再描画・位置更新は Trace、描画中に拡大元が破棄されたことは Debug、例外は Error で記録する。
+- ログは LoggerMessage ソース生成で出力する（機能アセンブリの定義は `EsUtil.Feature.Loupe.Logging.LoupeLogMessage`（コアと提示層で共有）、本 UI の定義は本プロジェクトの `LoupeLogMessage`）。 設定変更と画像変更は Information、再描画・位置更新は Trace、描画中に拡大元が破棄されたことは Warning、描画の例外は Warning、公開操作の例外は Error で記録する。
 
 ### 4.2 本プロジェクト固有の例外処理
 
 - 拡大元（`Source`）の型は型で保証されるため、未対応型の判定を行わない（実行時の型チェックも反射も持たない）。
-- 破棄済みの拡大元・破棄済みの表示用の射影は描画の実装が吸収する（描かない。 拡大元から描ける場合はそこから描く）。 描画中に拡大元が破棄された場合は Debug で記録する。
+- 破棄済みの拡大元・破棄済みの表示用の射影は描画の実装が吸収する（描かない。 拡大元から描ける場合はそこから描く）。 描画中に拡大元が破棄された場合は Warning で記録する。
 - 描画の経路の例外（ホストが付加情報を描くハンドラーの例外等）は `Logger` へ記録され、呼び出し元へは伝播しない（開始側が例外を観測する）。
 - 自動再描画の場合は例外を観測済みとして処理し、UI スレッドを未処理例外で終了させない。
 - 非同期生成は世代番号で古い結果を破棄し、解放後の破棄を防止する。
@@ -155,7 +155,7 @@ flowchart TB
     - 再描画のバッチ化: `Dispatcher.UIThread.Post` で複数プロパティ変更を 1 フレーム 1 回のポストへ結合し、そのジョブの先頭で拡大中心を取り直してから描画層を無効化する（描画そのものはフレームの描画フェーズで 1 回行われる）
     - 表示位置と画像の同期: 表示位置（`RenderTransform`）は `CenterPoint` の変更（入力ハンドラー）で同期に確定し、画像も同じフレームで描かれる。 アプリが描く内容であるため提示は OS が合成するカーソルより 1 フレーム遅れるが、表示位置と画像は同じフレームに載る（位置だけが遅れる状態・画像だけが遅れる状態を作らない）
     - 単位の換算: 描画計画の座標は物理ピクセル、`DrawingContext` の座標は DIP であるため、描画の直前に `1 / ClientToPixelScaling` の倍率（ピクセル → DIP）を適用する。 切り取り（`ClipToBounds`）を有効にし、内容がルーペの矩形の外へ描かれないようにする
-    - 描画の例外: アプリを落とさず `LogUpdateError` で記録し、そのフレームは下地までで終える。 描画中に拡大元が破棄された場合は `LogSourceDisposed`（Debug）で記録し、画像の層を描かずに続ける
+    - 描画の例外: アプリを落とさず `LogUpdateError` で Warning 記録し、そのフレームは下地までで終える。 描画中に拡大元が破棄された場合は `LogSourceDisposed`（Warning）で記録し、画像の層を描かずに続ける
     - 表示サイズ・位置: `UpdatePosition` がコアのファサード `LoupeCore.ResolveLayout` を呼び、返された `LoupeLayout`（表示サイズと表示位置）を要素（`Width` / `Height`）と `RenderTransform` へ写すだけである（表示サイズの決定・オフセット加算・親領域内への位置の補正はコアが単一所有し、`UpdatePosition` は表示サイズの唯一の反映元になる）
     - 座標単位: `Options.RequestedSize` は DIP、描画計画へ渡す表示サイズと枠線の太さも DIP（物理ピクセルへの換算は提示層が `DpiScaler.ScaleToPixel` へ委譲する）
   - 値の補正: コアの設定値（`LoupeOptions`）は型の生成時に補正される（UI は関与しない）。 環境値の `ClientToPixelScaling` のみ `coerce` コールバックで矯正する
@@ -205,7 +205,7 @@ flowchart TB
 
 - **分類**: ログ定義（`LoggerMessage` source generator。 `public static partial class`）
 - **責務**: ログの書式・レベルを UI 間で揃え、定義の所有者を出力の主体ごとに分ける
-- **本 UI が呼ぶ定義**: **本プロジェクトの `LoupeLogMessage`** が単一所有する（`LogSourceChanged`（Information。 設定名は本 UI が付与）/ `LogUpdateError`（Error）/ `LogSourceDisposed`（Debug））。 拡大元画像はコントロール固有の値であり（コアのファサードは画像を保持しない）、画像の寸法の文字列化は本 UI が行う（拡大元はコアの `EsReadOnlyBitmap` であり、寸法は破棄後も得られる）
+- **本 UI が呼ぶ定義**: **本プロジェクトの `LoupeLogMessage`** が単一所有する（`LogSourceChanged`（Information。 設定名は本 UI が付与）/ `LogUpdateError`（Warning）/ `LogSourceDisposed`（Warning））。 拡大元画像はコントロール固有の値であり（コアのファサードは画像を保持しない）、画像の寸法の文字列化は本 UI が行う（拡大元はコアの `EsReadOnlyBitmap` であり、寸法は破棄後も得られる）
 - **機能アセンブリの定義**: `EsUtil.Feature.Loupe.Logging.LoupeLogMessage`（internal。 コアと提示層で共有する）が持つ（設定値・拡大中心・外観の変更。 **設定名は値を所有する側が付与**し、UI 層は値だけを渡す）
 - **依存**: Microsoft.Extensions.Logging
 
@@ -281,4 +281,4 @@ sequenceDiagram
 | 表示用の射影を省略可能な入力（`DisplaySource`）とする | 射影は**表示にだけ**必要であり、切り出しには要らない（無くても拡大元の画素から描ける）。 ホストが既に表示へ使っている画像を渡せば、切り出しの複製も表示用の変換も作らずに済む | 射影を渡さないホストも描画は成立する。 射影の有無で描画の内容は変わらない |
 | 表示用の射影は「拡大元と寸法が一致するときだけ」使う | 描画 API は元矩形を画像の座標系で解釈するため、一致しない射影は切り出す領域をずらす | 一致しない射影・破棄済みの射影は無視して拡大元から描く（DPI の違いやホストの指定漏れが誤った描画結果にならない） |
 | 画像の識別に反射を使わない（`Type.GetMethod` + `Expression.Compile` を持たない） | 未知の型から画素を取り出す反射は **Native AOT を不能にする**（`IL2070` / `IL3050`。 [ビルド設定規約.md](../../../.github/ビルド設定規約.md) 付録 A）。 抑止で消すと AOT の発行は通るが、実行時に失敗しうるコードが残る | 本プロジェクトは `PublishAot` の警告なしで発行できる（AOT 互換の解析結果が 0 件）。 判定は型が担う |
-| 破棄済みの画像を描画の実装（`LoupeContextPainter`）が吸収する | 破棄の権利はホストにあり、コントロールの描画はホストの破棄と競合しうる（[例外処理規約.md](../../../.github/例外処理規約.md) §4） | 破棄済みの拡大元は下地のみ（Debug で記録）、破棄済みの射影は無視して拡大元から描く（例外はアプリへ伝播しない） |
+| 破棄済みの画像を描画の実装（`LoupeContextPainter`）が吸収する | 破棄の権利はホストにあり、コントロールの描画はホストの破棄と競合しうる（[例外処理規約.md](../../../.github/例外処理規約.md) §4） | 破棄済みの拡大元は下地のみ（Warning で記録）、破棄済みの射影は無視して拡大元から描く（例外はアプリへ伝播しない） |

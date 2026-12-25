@@ -20,7 +20,7 @@
 - [7. 描画完了イベント](#7-描画完了イベント)
 - [8. ログ](#8-ログ)
 - [9. 制限事項](#9-制限事項)
-- [10. 非対応（今後の対応）](#10-非対応今後の対応)
+- [10. 制限事項](#10-制限事項)
 
 ## 1. 概要
 
@@ -41,8 +41,8 @@
 
 | 種別 | メンバー |
 | --- | --- |
-| プロパティ | `Source` / `CenterPoint` / `Options` / `Appearance` / `ClientToPixelScaling` / `PositionOffset` / `DrawPlanResolver` / `Logger` / `LogPrefix` |
-| メソッド | `ResolveLayout` / `SetCoordTransform` / `RefreshPosition` / `InvalidateRender` |
+| プロパティ | `Source` / `DisplaySource` / `CenterPoint` / `Options` / `Appearance` / `ClientToPixelScaling` / `PositionOffset` / `DrawPlanResolver` / `Logger` / `LogPrefix` |
+| メソッド | `ResolveLayout` / `SetCoordTransform` / `RefreshPosition` / `InvalidateRender` / `DrawPlan` |
 | イベント | `Rendered` |
 
 ### 2.1 プロパティ
@@ -50,6 +50,7 @@
 | プロパティ | 型 | 既定値 | 安全域（範囲外は自動補正） | 説明 |
 | --- | --- | --- | --- | --- |
 | `Source` | `EsReadOnlyBitmap?` | `null` | — | 拡大元の 100% 画像（**受け取る型はコアの画像（`EsReadOnlyBitmap`）だけ**。 フレームワークのビットマップ型は受け付けない。 借用であり破棄しない）。 null の場合は画像外の色のみ |
+| `DisplaySource` | `WriteableBitmap?` | `null` | — | 表示用の射影。 `LoupeDrawPlan.ClientPixelSize` と寸法が一致する場合だけ使い、切り出しの複製を避けます。一致しない場合と未設定の場合は拡大元の画素から描きます |
 | `CenterPoint` | `EsPoint?` | `null` | — | 拡大中心（元画像ピクセル座標）。 null の場合は画像外の色のみ |
 | `Options` | `LoupeOptions` | `LoupeOptions.Default` | 下表のとおり | 設定（基本サイズ・拡大率）。 `with` 式で部分変更する |
 | `Appearance` | `LoupeAppearance` | `LoupeAppearance.Default` | 下表のとおり | 外観（枠線の太さ・表示可否）と描画に使う色（画像外・枠線・十字線・中心座標ラベルの 6 色）・ラベルの体裁。 `with` 式で部分変更する。 外観はコアの計算に入らない |
@@ -91,6 +92,7 @@
 
 | メソッド | 戻り値 | 説明 |
 | --- | --- | --- |
+| `static void DrawPlan(Canvas canvas, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, WriteableBitmap? display = null)` | — | 既定のルーペ描画をキャンバスへ写す静的入口。既存の表示層を再利用し、表示用射影は寸法が一致する場合だけ使う |
 | `ResolveLayout(EsSize parentSize)` | `LoupeLayout` | 親領域のサイズ（DIP）から表示レイアウト（表示サイズ・表示位置）を解決する。 位置が null になるのは、拡大中心が未設定の場合と、親領域が表示サイズを収められない場合である |
 | `SetCoordTransform(ICoordTransform? port)` | — | 対象 ↔ 親領域 DIP の座標変換ポートを設定する（null は等価変換）。 例外は記録して再送出する |
 | `InvalidateRender()` | — | プロパティの変更を伴わない再表示を要求する（DPI の変更・親の再配置など）。 描画の無効化ではなく更新手順を直接呼ぶ入口である |
@@ -176,14 +178,14 @@ if (layout.Position is { } position)
 
 - 表示倍率（DIP → 物理ピクセル）は `ClientToPixelScaling` が保持する。
 - ツリーへ接続された時点で `XamlRoot` の変更を購読し、表示倍率が変わったら `ClientToPixelScaling` を更新する。
-- あわせて**描画のたびに**描画面の大きさと割り当て領域の比を実測し、保持値へ反映する（追加直後のコントロールへ通知が届かない場合でも、拡大画像と図形の倍率が一致する）。
+- あわせて**描画のたびに**描画面の大きさと割り当て領域の比を解決し、保持値へ反映する（追加直後のコントロールへ通知が届かない場合でも、拡大画像と図形の倍率が一致する）。
 - 値の補正（0.1〜8.0。 非有限は既定値）はコアの `LoupeCore.Limits` が単一所有する。
 
 ## 6. エラー時の挙動
 
 | 状況 | 挙動 |
 | --- | --- |
-| 描画中の例外 | アプリを落とさない。 `Logger` へ Error（`[Loupe] 描画の更新で例外が発生`）を記録し、そのフレームの描画を中断する（次の描画で復帰する） |
+| 描画中の例外 | アプリを落とさない。 `Logger` へ Warning（`[Loupe] 描画の更新で例外が発生`）を記録し、そのフレームの描画を中断する（次の描画で復帰する） |
 | 描画中に拡大元画像が破棄された場合 | 拡大画像の層だけを描かずに戻る（画像外の色のみが残る） |
 | `SetCoordTransform` の例外 | Error（`[Loupe] SetCoordTransform で例外が発生`）を記録して再送出する |
 
@@ -191,7 +193,7 @@ if (layout.Position is { } position)
 
 ## 7. 描画完了イベント
 
-`Rendered` は描画の直後（同一フレーム内）に発火し、追加描画の入力先と実際に使われた描画計画を渡します。 描画 API は公開しないため、ホストは `AddRect` で矩形を追加します。
+`Rendered` は描画の直後（同一フレーム内）に発火し、追加描画の入力先と実際に使われた描画計画を渡します。 ホストは既定の描画を `DrawPlan` で呼び、追加矩形を `AddRect` で指定します。
 
 - `LoupeRenderedEventArgs.AddRect`: 拡大画像のピクセル座標系（1 ピクセル = ルーペ画像の 1 ピクセル）で矩形を追加する。
 - `LoupeRenderedEventArgs.Content`: `CaptureTopLeft`（対象座標の可視域の左上。 小数を含む）、`ZoomLevel`（拡大率）、`ClientPixelSize`（一辺の物理ピクセル）を持つ。
@@ -207,25 +209,24 @@ if (layout.Position is { } position)
 | --- | --- | --- |
 | Information | `[Loupe] 設定: Source {前} → {後}` | 本プロジェクトの `LoupeLogMessage`（拡大元画像） |
 | Information | `[Loupe] 設定: {名前} {前} → {後}` | コア（設定値・環境値・拡大中心）と提示層（外観） |
-| Error | `[Loupe] 描画の更新で例外が発生` | 本プロジェクトの `LoupeLogMessage`（描画の例外） |
+| Warning | `[Loupe] 描画の更新で例外が発生` | 本プロジェクトの `LoupeLogMessage`（描画の例外） |
 | Error | `[Loupe] {操作} で例外が発生` | 本プロジェクトの `LoupeLogMessage`（公開 API の例外） |
 | Warning | `[Loupe] 文字の実寸を測れませんでした: 文字数={数} 近似値を使います` | 本プロジェクトの `LoupeLogMessage`（テキストエンジンを使えない環境を検出した最初の 1 回だけ） |
 
-接頭辞は `LogPrefix` で変更でき、本 UI 層・コア・提示層のログに適用します（全層のログが同じ接頭辞になる）。 **接頭辞はプロセス（アセンブリ）内の全インスタンスで共有します**（同じ実行で 2 つ目のルーペへ別の接頭辞を設定すると、1 つ目のルーペのログもその接頭辞になります）。 変化判定（同値・同一インスタンスなら出力しない）は出力する主体が単一所有します。
+接頭辞は `LogPrefix` で変更でき、本 UI 層・コア・提示層のログに適用します（全層のログが同じ接頭辞になる）。 **接頭辞はコントロールのインスタンスごとに保持し、別のインスタンスへ影響しません**。 変化判定（同値・同一インスタンスなら出力しない）は出力する主体が単一所有します。
 
 ## 9. 制限事項
 
 - **公開プロパティは CLR プロパティである**（依存関係プロパティではない）。 XAML のバインディングでは設定できないため、コードビハインドから設定する。 また、`CenterPoint` は基底（`UIElement`）の同名プロパティを隠す。
 - **XAML から設定できるのは XAML が扱えるプロパティだけ**である（`x:Name` や `Visibility` 等）。 コアと描画層の型を取るプロパティはコードから設定する。
 - 拡大元の画像はコアの画像（`EsReadOnlyBitmap`）だけを受け取る（フレームワークのビットマップ型は受け付けない）。
-- 表示用の射影（`DisplaySource`）は持たない（拡大画像はコアの画像の画素を切り出して `WriteableBitmap` へ書くため、ホストの画像を切り出しに使えない）。
 - 表示位置は本コントロールが持たない（ホストが `ResolveLayout` の結果で配置する）。
 - 連続再描画は行わない（静止画として扱う。 入力や設定の変更時にのみ描画する）。
 - `Clipping`・変形（`Rotation` / `Scale` 等）は本コントロールの描画に反映されない（描画面は要素の表示サイズから作る）。
 
-## 10. 非対応（今後の対応）
+## 10. 制限事項
 
-- 補間（バイリニア等）による拡大表示は持たない（最近傍で描く）。 拡大方式を選べるようにする場合は、描画の設定として外観と同じ層へ追加する。
+- 補間（バイリニア等）による拡大表示は持たない（最近傍で描く）。
 - ポインター入力による拡大中心の移動は持たない（ホストが入力を受けて `CenterPoint` を設定する）。
 - タッチ・ペン固有の入力は持たない（ポインターの種類を区別しない）。
 - 印刷・画像の書き出しは持たない。

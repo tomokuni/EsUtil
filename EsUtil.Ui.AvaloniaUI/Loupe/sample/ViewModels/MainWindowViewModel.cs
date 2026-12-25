@@ -121,19 +121,19 @@ public sealed class MainWindowViewModel : ObservableObject
     // 選択矩形の破線オーバーレイ（SelectionRectX / Y / Width / Height）
     // ====================================================================
 
-    private bool _selectionRectVisible = true;
+    private bool _isSelectionRectVisible = true;
 
-    /// <summary>選択矩形の破線オーバーレイを表示するかどうか（SelectionRectVisible）。</summary>
+    /// <summary>選択矩形の破線オーバーレイを表示するかどうか（IsSelectionRectVisible）。</summary>
     /// <remarks>
     /// true にすると 選択矩形（<see cref="SelectionRectX"/> / <see cref="SelectionRectY"/> / <see cref="SelectionRectWidth"/> / <see cref="SelectionRectHeight"/>。 対象座標系 = 元画像ピクセル座標）の枠線を
     /// ルーペ画像上に破線で描画する（ズーム 2 倍以上で有効）。<br/>
     /// </remarks>
-    public bool SelectionRectVisible
+    public bool IsSelectionRectVisible
     {
-        get => _selectionRectVisible;
+        get => _isSelectionRectVisible;
         set
         {
-            if (SetProperty(ref _selectionRectVisible, value))
+            if (SetProperty(ref _isSelectionRectVisible, value))
             {
                 OnPropertyChanged(nameof(SelectionRectLabel));
             }
@@ -339,9 +339,9 @@ public sealed class MainWindowViewModel : ObservableObject
     public string ClientToPixelScalingText => $"{ClientToPixelScaling:F2}";
 
     /// <summary>中心座標の表示文字列。</summary>
-    /// <remarks>選択矩形の破線オーバーレイの表示状態（SelectionRectVisible）も付加する。</remarks>
+    /// <remarks>選択矩形の破線オーバーレイの表示状態（IsSelectionRectVisible）も付加する。</remarks>
     public string CoordText => CenterPoint is { } p
         ? $"中心座標: ({p.X:F0}, {p.Y:F0})  拡大率: {ZoomLevel}x  サイズ: {RequestedSize} DIP"
-        + (SelectionRectVisible ? $"  選択矩形: ({SelectionRectX:F0}, {SelectionRectY:F0}) {SelectionRectWidth:F0}x{SelectionRectHeight:F0}" : "")
+        + (IsSelectionRectVisible ? $"  選択矩形: ({SelectionRectX:F0}, {SelectionRectY:F0}) {SelectionRectWidth:F0}x{SelectionRectHeight:F0}" : "")
         : "画像の外です（画像外の色のみ表示）";
 }

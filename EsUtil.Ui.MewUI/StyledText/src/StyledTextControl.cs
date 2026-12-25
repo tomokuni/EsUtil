@@ -7,6 +7,7 @@ using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Ui.MewUI.Interop;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using EsUtil.Ui.MewUI.StyledText.Internal;
 
 namespace EsUtil.Ui.MewUI.StyledText;
 
@@ -21,6 +22,11 @@ namespace EsUtil.Ui.MewUI.StyledText;
 /// </remarks>
 public sealed partial class StyledTextControl : Panel
 {
+    /// <summary>組み込みの書式バーを作るファクトリーを作る。</summary>
+    /// <returns>組み込みのバーを返すファクトリー。</returns>
+    public static IStyledTextFormatBarFactory CreateDefaultFormatBarFactory()
+        => new StyledTextFormatBarFactory();
+
     /// <summary>クリップボードの読み書き（開閉と解放の順序はコアが単一所有する）。</summary>
     private static readonly WinClipboard s_clipboard = new();
 
@@ -85,7 +91,7 @@ public sealed partial class StyledTextControl : Panel
 
     /// <summary>文字列と書式から実寸を測る関数を取得または設定する。</summary>
     /// <value>既定は本コントロールの描画 API で測る関数。</value>
-    public Func<string, TextStyle, EsSize> MeasureText { get; set; } = RichTextPainter.Measure;
+    public Func<string, TextStyle, EsSize> TextMeasurer { get; set; } = RichTextPainter.Measure;
 
     /// <summary>本文の値と編集の状態を取得または設定する。</summary>
     /// <value>既定は本コントロールが作った実体。 ホストが既に編集器を持っている場合はその実体を設定する。</value>
@@ -109,7 +115,11 @@ public sealed partial class StyledTextControl : Panel
 
             _editor = value;
             _editor.Logger = _log;
-            _editor.LogPrefix = _logPrefix;
+            // 接頭辞を設定していない場合は編集器の接頭辞へ触れない（プロセス共有の既定値を書き換えない）
+            if (_logPrefix is not null)
+            {
+                _editor.LogPrefix = _logPrefix;
+            }
             InvalidateVisual();
         }
     }
@@ -124,7 +134,7 @@ public sealed partial class StyledTextControl : Panel
         {
             _log = value ?? NullLogger.Instance;
             _editor.Logger = _log;
-            _log.LogControlCreated(SourceToClientScaling, LineHeightFactor, FormatBarHosting);
+            _log.LogControlCreated(SourceToClientScaling, LineHeightFactor, FormatBarHosting, prefix: _logPrefix);
         }
     }
 
@@ -176,7 +186,7 @@ public sealed partial class StyledTextControl : Panel
                 return;
             }
 
-            _log.LogSettingChanged(nameof(ShowFormatBarWhileEditing), _showFormatBarWhileEditing, value);
+            _log.LogSettingChanged(nameof(ShowFormatBarWhileEditing), _showFormatBarWhileEditing, value, prefix: _logPrefix);
             _showFormatBarWhileEditing = value;
             UpdateFormatBarHost();
         }
@@ -211,7 +221,7 @@ public sealed partial class StyledTextControl : Panel
                 return;
             }
 
-            _log.LogSettingChanged(nameof(FormatBarItems), _formatBarItems, items);
+            _log.LogSettingChanged(nameof(FormatBarItems), _formatBarItems, items, prefix: _logPrefix);
             _formatBarItems = items;
             RebuildFormatBar();
             UpdateFormatBarHost();
@@ -234,7 +244,7 @@ public sealed partial class StyledTextControl : Panel
                 return;
             }
 
-            _log.LogSettingChanged(nameof(FormatBarHosting), _formatBarHosting.ToString(), value.ToString());
+            _log.LogSettingChanged(nameof(FormatBarHosting), _formatBarHosting.ToString(), value.ToString(), prefix: _logPrefix);
             _formatBarHosting = value;
             if (value != TextFormatBarHosting.Popup)
             {
@@ -246,7 +256,7 @@ public sealed partial class StyledTextControl : Panel
     }
 
     /// <summary>書式バーを作る処理を取得または設定する（独自の GUI へ差し替える入口）。</summary>
-    /// <value>既定は組み込みの書式バー（<see cref="StyledTextFormatBarFactory"/>）。</value>
+    /// <value>既定は組み込みの書式バー。</value>
     /// <remarks>差し替えるとバーを作り直す（表示中なら新しいバーへ差し替わる）。</remarks>
     /// <exception cref="ArgumentNullException"><see langword="null"/> を設定した場合。</exception>
     public IStyledTextFormatBarFactory FormatBarFactory
@@ -303,7 +313,7 @@ public sealed partial class StyledTextControl : Panel
     private TextFormatBarHosting _formatBarHosting = TextFormatBarHosting.Custom;
 
     /// <summary>書式バーを作る処理（保持する値）。</summary>
-    private IStyledTextFormatBarFactory _formatBarFactory = new StyledTextFormatBarFactory();
+    private IStyledTextFormatBarFactory _formatBarFactory = CreateDefaultFormatBarFactory();
 
     /// <summary>書式バーの構成（保持する値）。</summary>
     private StyledTextFormatBarOptions _formatBarOptions = new();
@@ -375,7 +385,7 @@ public sealed partial class StyledTextControl : Panel
                 return CaretRect;
             }
 
-            var rects = index.ResolveSelectionRects(SelectionStart, SelectionEnd, MeasureText);
+            var rects = index.ResolveSelectionRects(SelectionStart, SelectionEnd, TextMeasurer);
             if (rects.Count == 0)
             {
                 return CaretRect;
@@ -482,74 +492,74 @@ public sealed partial class StyledTextControl : Panel
 
     /// <summary>キャレットを指定位置へ移す。</summary>
     /// <param name="index">移動先（文字数）。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
-    public void MoveCaret(int index, bool extend) => ApplyChange(_editor.MoveCaret(index, extend));
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
+    public void MoveCaret(int index, TextSelectionMode selectionMode) => ApplyChange(_editor.MoveCaret(index, selectionMode));
 
     /// <summary>キャレットを前後の 1 クラスタへ移す（選択があるときは選択の端へ畳む）。</summary>
     /// <param name="direction">移動する向き（負は左、正は右）。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
-    public void MoveCaretByCluster(int direction, bool extend)
-        => ApplyChange(_editor.MoveCaretByCluster(direction, extend));
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
+    public void MoveCaretByCluster(int direction, TextSelectionMode selectionMode)
+        => ApplyChange(_editor.MoveCaretByCluster(direction, selectionMode));
 
     /// <summary>キャレットを上下の行の同じ桁へ移す。</summary>
     /// <param name="delta">移動する行数。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
-    public void MoveCaretByLine(int delta, bool extend)
-        => ApplyChange(_editor.MoveCaretByLine(ResolveLineIndex(), delta, extend));
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
+    public void MoveCaretByLine(int delta, TextSelectionMode selectionMode)
+        => ApplyChange(_editor.MoveCaretByLine(ResolveLineIndex(), delta, selectionMode));
 
     /// <summary>キャレットを行の先頭・末尾へ移す。</summary>
-    /// <param name="first">行の先頭へ移す場合は <see langword="true"/>。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
-    public void MoveCaretToLineEdge(bool first, bool extend)
-        => ApplyChange(_editor.MoveCaretToLineEdge(ResolveLineIndex(), first, extend));
+    /// <param name="edge">行の先頭または末尾。</param>
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
+    public void MoveCaretToLineEdge(TextLineEdge edge, TextSelectionMode selectionMode)
+        => ApplyChange(_editor.MoveCaretToLineEdge(ResolveLineIndex(), edge, selectionMode));
 
     /// <summary>位置（元画像ピクセル）に最も近い文字位置へキャレットを移す。</summary>
     /// <param name="point">位置（元画像ピクセル）。</param>
-    /// <param name="extend">選択を広げる場合は <see langword="true"/>。</param>
-    public void SetCaretFromPoint(EsPoint point, bool extend)
+    /// <param name="selectionMode">キャレット移動後の選択範囲の扱い。</param>
+    public void SetCaretFromPoint(EsPoint point, TextSelectionMode selectionMode)
     {
         if (ResolveLineIndex() is not { } index)
         {
             return;
         }
 
-        ApplyChange(_editor.SetCaretFromPoint(index, point, extend, MeasureText));
+        ApplyChange(_editor.SetCaretFromPoint(index, point, selectionMode, TextMeasurer));
     }
 
     /// <summary>選択範囲を文字列で置き換える（選択が無ければ挿入）。</summary>
     /// <param name="text">挿入する文字列（空なら削除）。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool ReplaceSelection(string text) => IsTextChanged(_editor.ReplaceSelection(text));
+    public bool TryReplaceSelection(string text) => IsTextChanged(_editor.ReplaceSelection(text));
 
     /// <summary>指定した範囲を文字列で置き換える。</summary>
     /// <param name="start">開始位置（文字数）。</param>
     /// <param name="end">終了位置（文字数）。</param>
     /// <param name="text">置き換える文字列（空なら削除）。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool ReplaceRange(int start, int end, string text) => IsTextChanged(_editor.ReplaceRange(start, end, text));
+    public bool TryReplaceRange(int start, int end, string text) => IsTextChanged(_editor.ReplaceRange(start, end, text));
 
     /// <summary>選択範囲、またはキャレットの前後の 1 クラスタを削除する。</summary>
-    /// <param name="forward">キャレットの次の文字を削除する場合は <see langword="true"/>。</param>
+    /// <param name="direction">キャレットの前方または後方を削除する方向。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool DeleteAtCaret(bool forward) => IsTextChanged(_editor.DeleteAtCaret(forward));
+    public bool TryDeleteAtCaret(TextDeleteDirection direction) => IsTextChanged(_editor.DeleteAtCaret(direction));
 
     /// <summary>選択範囲の書式を丸ごと適用する（選択が無ければ以降の入力へ回す）。</summary>
     /// <param name="style">適用する書式。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool ApplyStyle(TextStyle style) => IsTextChanged(_editor.ApplyStyle(style));
+    public bool TryApplyStyle(TextStyle style) => IsTextChanged(_editor.ApplyStyle(style));
 
     /// <summary>指定した範囲の書式を丸ごと適用する。</summary>
     /// <param name="start">開始位置（文字数）。</param>
     /// <param name="length">長さ（文字数。 0 以下は本文全体）。</param>
     /// <param name="style">適用する書式。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool ApplyStyle(int start, int length, TextStyle style)
+    public bool TryApplyStyle(int start, int length, TextStyle style)
         => IsTextChanged(_editor.ApplyStyle(start, length, style));
 
     /// <summary>選択範囲の書式を 1 属性だけ変換する（選択が無ければ以降の入力へ回す）。</summary>
     /// <param name="transform">現在の書式を受け取って新しい書式を返す関数。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool TransformStyle(Func<TextStyle, TextStyle> transform)
+    public bool TryTransformStyle(Func<TextStyle, TextStyle> transform)
         => IsTextChanged(_editor.TransformStyle(transform));
 
     /// <summary>指定した範囲の書式を 1 属性だけ変換する。</summary>
@@ -557,24 +567,17 @@ public sealed partial class StyledTextControl : Panel
     /// <param name="length">長さ（文字数。 0 以下は本文全体）。</param>
     /// <param name="transform">現在の書式を受け取って新しい書式を返す関数。</param>
     /// <returns>本文を変えた場合は <see langword="true"/>。</returns>
-    public bool TransformStyle(int start, int length, Func<TextStyle, TextStyle> transform)
+    public bool TryTransformStyle(int start, int length, Func<TextStyle, TextStyle> transform)
         => IsTextChanged(_editor.TransformStyle(start, length, transform));
 
     /// <summary>選択範囲の文字がすべて条件を満たすかどうかを取得する。</summary>
     /// <param name="match">書式が条件を満たすかどうかを返す関数。</param>
     /// <returns>すべて満たす場合は <see langword="true"/>。</returns>
-    public bool SelectedTextMatches(Func<TextStyle, bool> match) => _editor.SelectedTextMatches(match);
+    public bool MatchesSelectedText(Func<TextStyle, bool> match) => _editor.MatchesSelectedText(match);
 
     /// <summary>選択中の文字列を取得する。</summary>
     /// <returns>選択中の文字列（選択が無い場合は空）。</returns>
     public string GetSelectedText() => _editor.GetSelectedText();
-
-    /// <summary>選択中の文字列をクリップボードへコピーする。</summary>
-    /// <returns>コピーの非同期処理。</returns>
-    public async Task CopyAsync()
-    {
-        _ = await TryCopyAsync().ConfigureAwait(true);
-    }
 
     /// <summary>選択中の文字列をクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>コピーを完了できた場合は <see langword="true"/>。</returns>
@@ -593,17 +596,10 @@ public sealed partial class StyledTextControl : Panel
             selectedText => Task.FromResult(s_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
         if (wrote)
         {
-            _log.LogTextOperation("コピー", caret, selectionStart, selectionLength, text);
+            _log.LogTextOperation("コピー", caret, selectionStart, selectionLength, text, prefix: _logPrefix);
         }
 
         return wrote;
-    }
-
-    /// <summary>選択中の文字列を切り取る。</summary>
-    /// <returns>切り取りの非同期処理。</returns>
-    public async Task CutAsync()
-    {
-        _ = await TryCutAsync().ConfigureAwait(true);
     }
 
     /// <summary>選択中の文字列を切り取り、成功判定を返す。</summary>
@@ -623,7 +619,7 @@ public sealed partial class StyledTextControl : Panel
             selectedText => Task.FromResult(s_clipboard.TryWriteText(selectedText))).ConfigureAwait(true);
         if (cut)
         {
-            _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text);
+            _log.LogTextOperation("切り取り", caret, selectionStart, selectionLength, text, prefix: _logPrefix);
         }
 
         return cut;
@@ -642,9 +638,9 @@ public sealed partial class StyledTextControl : Panel
         var caret = CaretIndex;
         var selectionStart = SelectionStart;
         var selectionLength = SelectionLength;
-        var normalized = EsUtil.Feature.StyledText.Core.Text.TextInput.Normalize(text);
-        ReplaceSelection(normalized);
-        _log.LogTextOperation("貼り付け", caret, selectionStart, selectionLength, normalized);
+        var normalized = EsUtil.Feature.StyledText.TextInput.Normalize(text);
+        TryReplaceSelection(normalized);
+        _log.LogTextOperation("貼り付け", caret, selectionStart, selectionLength, normalized, prefix: _logPrefix);
         return Task.FromResult<string?>(normalized);
     }
 
@@ -653,7 +649,7 @@ public sealed partial class StyledTextControl : Panel
     {
         get
         {
-            if (_editor.ResolveCaretRect(ResolveBodySize(), MeasureText, LineHeightFactor) is not { } caret)
+            if (_editor.ResolveCaretRect(ResolveBodySize(), TextMeasurer, LineHeightFactor) is not { } caret)
             {
                 return default;
             }
@@ -710,7 +706,7 @@ public sealed partial class StyledTextControl : Panel
                 return;
             }
 
-            foreach (var rect in index.ResolveSelectionRects(SelectionStart, SelectionEnd, MeasureText))
+            foreach (var rect in index.ResolveSelectionRects(SelectionStart, SelectionEnd, TextMeasurer))
             {
                 var color = TextEditorAppearance.SelectionColor;
                 context.FillRectangle(
@@ -719,7 +715,7 @@ public sealed partial class StyledTextControl : Panel
             }
 
             // **変換中はキャレットを変換中の文字列の末尾へ置く**
-            if (index.ResolveCaret(_editor.DisplayCaretIndex, MeasureText) is not { } caret || !IsCaretVisible)
+            if (index.ResolveCaret(_editor.DisplayCaretIndex, TextMeasurer) is not { } caret || !IsCaretVisible)
             {
                 return;
             }
@@ -774,17 +770,17 @@ public sealed partial class StyledTextControl : Panel
                 EndEdit();
                 return true;
             case TextEditCommand.Copy:
-                _ = CopyAsync();
+                _ = TryCopyAsync();
                 return true;
             case TextEditCommand.Cut:
-                _ = CutAsync();
+                _ = TryCutAsync();
                 return true;
             case TextEditCommand.Paste:
                 _ = PasteAsync();
                 return true;
         }
 
-        var change = _editor.TryExecute(request, ResolveLineIndex);
+        var change = _editor.Execute(request, ResolveLineIndex);
         if (change == TextEditChange.None)
         {
             return false;
@@ -808,7 +804,9 @@ public sealed partial class StyledTextControl : Panel
         // **押下で編集を始める**: 利用者は「編集を開始」を押さずに本文へ書き始められる
         BeginEdit();
         Focus();
-        SetCaretFromPoint(ToSource(e.GetPosition(this)), e.ShiftKey);
+        SetCaretFromPoint(
+            ToSource(e.GetPosition(this)),
+            e.ShiftKey ? TextSelectionMode.Extend : TextSelectionMode.Move);
         _isSelectingText = true;
         CapturePointer();
         e.Handled = true;
@@ -822,7 +820,7 @@ public sealed partial class StyledTextControl : Panel
 
         if (_isSelectingText)
         {
-            SetCaretFromPoint(ToSource(e.GetPosition(this)), extend: true);
+            SetCaretFromPoint(ToSource(e.GetPosition(this)), TextSelectionMode.Extend);
         }
     }
 
@@ -871,7 +869,7 @@ public sealed partial class StyledTextControl : Panel
     /// <summary>本文を折り返して行へ配置する（表示と編集で同じ結果を使う）。</summary>
     /// <returns>行の並び（大きさが 0 の場合は空）。</returns>
     private IReadOnlyList<TextLinePlan> ResolveLines()
-        => _editor.ResolveLines(ResolveBodySize(), MeasureText, LineHeightFactor);
+        => _editor.ResolveLines(ResolveBodySize(), TextMeasurer, LineHeightFactor);
 
     /// <summary>行と文字位置の対応を作る。</summary>
     /// <returns>対応。 行が無い場合は <see langword="null"/>。</returns>
@@ -880,7 +878,7 @@ public sealed partial class StyledTextControl : Panel
     /// 確定後の位置と食い違う（入力位置から遠い场所に候補が出る）。
     /// </remarks>
     private TextLineIndex? ResolveLineIndex()
-        => _editor.ResolveLineIndex(ResolveBodySize(), MeasureText, LineHeightFactor);
+        => _editor.ResolveLineIndex(ResolveBodySize(), TextMeasurer, LineHeightFactor);
 
     /// <summary>表示倍率を取得する（無効な値は基準値へ正規化する）。</summary>
     /// <returns>表示倍率。</returns>

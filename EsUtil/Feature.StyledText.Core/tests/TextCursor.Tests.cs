@@ -68,7 +68,7 @@ public sealed class TextCursorTests
     {
         var text = Emoji + "あ";
 
-        var (start, length) = TextCursor.ResolveDelete(text, 0, forward: true);
+        var (start, length) = TextCursor.ResolveDelete(text, 0, TextDeleteDirection.Forward);
 
         Assert.Equal(0, start);
         Assert.Equal(2, length);
@@ -80,7 +80,7 @@ public sealed class TextCursorTests
     {
         var text = "a" + Combined;
 
-        var (start, length) = TextCursor.ResolveDelete(text, text.Length, forward: false);
+        var (start, length) = TextCursor.ResolveDelete(text, text.Length, TextDeleteDirection.Backward);
 
         Assert.Equal(1, start);
         Assert.Equal(2, length);
@@ -90,8 +90,8 @@ public sealed class TextCursorTests
     [Fact]
     internal void ResolveDelete_端では何も消さない()
     {
-        Assert.Equal((0, 0), TextCursor.ResolveDelete(string.Empty, 0, forward: true));
-        Assert.Equal((0, 0), TextCursor.ResolveDelete("abc", 0, forward: false));
-        Assert.Equal((0, 0), TextCursor.ResolveDelete("abc", 3, forward: true));
+        Assert.Equal((0, 0), TextCursor.ResolveDelete(string.Empty, 0, TextDeleteDirection.Forward));
+        Assert.Equal((0, 0), TextCursor.ResolveDelete("abc", 0, TextDeleteDirection.Backward));
+        Assert.Equal((0, 0), TextCursor.ResolveDelete("abc", 3, TextDeleteDirection.Forward));
     }
 }

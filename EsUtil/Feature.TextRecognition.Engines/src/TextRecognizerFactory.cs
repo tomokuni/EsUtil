@@ -5,6 +5,8 @@ using EsUtil.Platform.Core.Ocr;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
+using EsUtil.Feature.TextRecognition.Core.Internal;
+
 namespace EsUtil.Feature.TextRecognition.Engines;
 
 /// <summary>文字認識のエンジンを選び、指定に応じた実装を作る（本アセンブリが単一所有する）。</summary>

@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Capture;
+using EsUtil.Platform.Core.Imaging;
 using Xunit;
 
 namespace EsUtil.Platform.Core.Tests;
@@ -30,4 +31,62 @@ public class EsCaptureTests
     [Fact]
     internal void TryParseType_未知の名前は失敗する()
         => Assert.False(EsCapture.TryParseType("WholeScreen", out _));
+
+    [Fact]
+    internal async Task AwaitVirtualScreenAsync_取得が先に完了した場合はその結果を返す()
+    {
+        using var image = EsBitmap.Create(4, 3);
+        var captureTask = Task.FromResult<EsBitmap?>(image);
+
+        var result = await EsCapture.AwaitVirtualScreenAsync(
+            captureTask, TimeSpan.FromSeconds(5));
+
+        Assert.Same(image, result);
+    }
+
+    [Fact]
+    internal async Task AwaitVirtualScreenAsync_取得に失敗した場合はnullを返す()
+    {
+        var captureTask = Task.FromResult<EsBitmap?>(null);
+
+        var result = await EsCapture.AwaitVirtualScreenAsync(
+            captureTask, TimeSpan.FromSeconds(5));
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    internal async Task AwaitVirtualScreenAsync_タイムアウトした場合はnullを返す()
+    {
+        var pending = new TaskCompletionSource<EsBitmap?>();
+
+        var result = await EsCapture.AwaitVirtualScreenAsync(
+            pending.Task, TimeSpan.FromMilliseconds(20));
+
+        Assert.Null(result);
+        pending.SetResult(null);
+    }
+
+    [Fact]
+    internal async Task AwaitVirtualScreenAsync_タイムアウト後に完了した結果は破棄する()
+    {
+        var pending = new TaskCompletionSource<EsBitmap?>();
+        var image = EsBitmap.Create(8, 6);
+
+        var result = await EsCapture.AwaitVirtualScreenAsync(
+            pending.Task, TimeSpan.FromMilliseconds(20));
+        Assert.Null(result);
+
+        pending.SetResult(image);
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+
+        Assert.True(image.IsDisposed);
+    }
+
+    [Fact]
+    internal async Task AwaitVirtualScreenAsync_タスクがnullの場合は例外を投げる()
+    {
+        await Assert.ThrowsAsync<ArgumentNullException>(
+            () => EsCapture.AwaitVirtualScreenAsync(null!, TimeSpan.FromSeconds(5)));
+    }
 }

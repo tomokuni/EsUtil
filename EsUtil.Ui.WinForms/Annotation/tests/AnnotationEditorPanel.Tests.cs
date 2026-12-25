@@ -1,7 +1,5 @@
 using Xunit;
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Defaults;
-using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Ui.WinForms.Annotation.Tests;

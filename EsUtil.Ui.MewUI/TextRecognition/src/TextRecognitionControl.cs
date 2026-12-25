@@ -63,7 +63,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         _copyCommandScope.Register(
             _copyCommand,
             this,
-            static control => _ = control.TryCopySelectedTextAsync(),
+            static control => _ = control.TryCopyAsync(),
             static control => control.HasSelection);
         _selectionContextMenu = new ContextMenu();
         _selectionContextMenu.SetCommandTarget(CommandTarget.From(_copyCommandScope));
@@ -121,18 +121,12 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         set
         {
             _logPrefix = value;
-            TextRecognitionLogMessage.Prefix = string.IsNullOrWhiteSpace(value)
-                ? TextRecognitionLogMessage.DefaultPrefix
-                : value;
             if (_core is not null)
             {
                 _core.LogPrefix = value;
             }
         }
     }
-
-    /// <summary>表示の状態（結果・選択・表示矩形・実測・描画計画）を取得する。</summary>
-    public TextRecognitionPresenter Presentation => _presentation;
 
     /// <summary>認識する画像を取得または設定する。</summary>
     /// <value>null の場合は認識しない。 破棄は設定した側が行う。</value>
@@ -185,7 +179,11 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     public bool IsAvailable => _core?.Availability.IsAvailable ?? false;
 
     /// <summary>認識した結果を取得する。</summary>
-    public TextRecognitionDocument? Document => _presentation.Document;
+    public TextRecognitionDocument? Document
+    {
+        get => _presentation.Document;
+        set => _presentation.SetDocument(value);
+    }
 
     /// <summary>認識した結果を持っているかどうかを取得する。</summary>
     public bool HasDocument => _presentation.HasDocument;
@@ -197,8 +195,24 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         set => _presentation.Selection = value;
     }
 
+    /// <summary>矩形選択方式の選択の範囲（元画像ピクセル）を取得または設定する。</summary>
+    /// <value>選択が無い場合は null。</value>
+    public EsRectInt? RectangleSelection
+    {
+        get => _presentation.RectangleSelection;
+        set => _presentation.RectangleSelection = value;
+    }
+
+    /// <summary>ドラッグで選択する方式を取得または設定する。</summary>
+    /// <value>既定は行選択方式（<see cref="TextRecognitionSelectionMode.Line"/>）。</value>
+    public TextRecognitionSelectionMode SelectionMode
+    {
+        get => _presentation.SelectionMode;
+        set => _presentation.SelectionMode = value;
+    }
+
     /// <summary>選択した文字があるかどうかを取得する。</summary>
-    public bool HasSelection => Selection is { IsEmpty: false };
+    public bool HasSelection => _presentation.HasSelection;
 
     /// <summary>重ね表示の外観を取得または設定する。</summary>
     public TextRecognitionAppearance Appearance
@@ -286,10 +300,10 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     public string GetText(TextRecognitionMode mode, EsPointInt? clickPoint = null)
         => _presentation.GetText(mode, clickPoint);
 
-    /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
+    /// <summary>選択した文字だけをクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
     /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
-    public Task<bool> TryCopySelectedTextAsync()
+    public Task<bool> TryCopyAsync()
     {
         if (!HasSelection)
         {
@@ -304,7 +318,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
         if (!s_clipboard.TryWriteText(text))
         {
-            _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason);
+            _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason, prefix: _logPrefix);
             return Task.FromResult(false);
         }
 
@@ -334,7 +348,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>可用性を測り直す。</summary>
     /// <returns>測り直した可用性。</returns>
     public TextRecognitionAvailability RefreshAvailability()
-        => _core?.RefreshAvailability() ?? TextRecognitionAvailability.Unavailable();
+        => _core?.RefreshAvailability() ?? TextRecognitionAvailability.CreateUnavailable();
 
     /// <inheritdoc />
     public TextRecognitionTextMetrics Measure(string text, double fontSize)
@@ -391,7 +405,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
         TextRecognitionTextMeasurer.Dpi = dpi;
 
-        // 行の下地 → 選択 → 枠線 → 文字（順序は TextRecognitionDrawPlan が定める外部仕様）
         var appearance = _presentation.Appearance;
         var line = appearance.HighlightColor.ToMewUIColor();
         var selection = appearance.SelectionColor.ToMewUIColor();
@@ -399,60 +412,55 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         var text = appearance.TextColor.ToMewUIColor();
         var radius = Math.Max(0, appearance.HighlightCornerRadius);
 
-        foreach (var item in _plan.Lines)
+        foreach (var item in _plan.ResolveDrawItems())
         {
-            var rect = item.Bounds.ToMewUIRect();
-            if (radius > 0)
+            switch (item.Kind)
             {
-                context.FillRoundedRectangle(rect, radius, radius, line);
-            }
-            else
-            {
-                context.FillRectangle(rect, line);
-            }
-        }
+                case TextRecognitionDrawItemKind.LineBackground:
+                    var lineRect = item.Bounds.ToMewUIRect();
+                    if (radius > 0)
+                    {
+                        context.FillRoundedRectangle(lineRect, radius, radius, line);
+                    }
+                    else
+                    {
+                        context.FillRectangle(lineRect, line);
+                    }
+                    break;
+                case TextRecognitionDrawItemKind.Selection:
+                    context.FillRectangle(item.Bounds.ToMewUIRect(), selection);
+                    break;
+                case TextRecognitionDrawItemKind.Border:
+                    var borderRect = item.Bounds.ToMewUIRect();
+                    if (radius > 0)
+                    {
+                        context.DrawRoundedRectangle(borderRect, radius, radius, border, _plan.BorderThickness);
+                    }
+                    else
+                    {
+                        context.DrawRectangle(borderRect, border, _plan.BorderThickness);
+                    }
+                    break;
+                case TextRecognitionDrawItemKind.Text:
+                    if (string.IsNullOrEmpty(item.Text))
+                    {
+                        continue;
+                    }
 
-        foreach (var rect in _plan.SelectionRects)
-        {
-            context.FillRectangle(rect.ToMewUIRect(), selection);
-        }
+                    var layout = ResolveLayout(context, item.Text, item.FontSize);
+                    var options = new TextDrawOptions { Foreground = text };
 
-        if (_plan.BorderThickness > 0)
-        {
-            foreach (var item in _plan.Lines)
-            {
-                var rect = item.Bounds.ToMewUIRect();
-                if (radius > 0)
-                {
-                    context.DrawRoundedRectangle(rect, radius, radius, border, _plan.BorderThickness);
-                }
-                else
-                {
-                    context.DrawRectangle(rect, border, _plan.BorderThickness);
-                }
-            }
-        }
-
-        foreach (var item in _plan.Lines)
-        {
-            if (string.IsNullOrEmpty(item.Text))
-            {
-                continue;
-            }
-
-            var layout = ResolveLayout(context, item.Text, item.FontSize);
-            var options = new TextDrawOptions { Foreground = text };
-
-            // コアが決めた位置（実測した文字の上端）から描く
-            context.Save();
-            context.IntersectClip(item.Bounds.ToMewUIRect());
-            try
-            {
-                context.Text.Draw(layout, new Point(item.TextX, item.TextY), in options);
-            }
-            finally
-            {
-                context.Restore();
+                    context.Save();
+                    context.IntersectClip(item.Bounds.ToMewUIRect());
+                    try
+                    {
+                        context.Text.Draw(layout, new Point(item.TextX, item.TextY), in options);
+                    }
+                    finally
+                    {
+                        context.Restore();
+                    }
+                    break;
             }
         }
     }
@@ -513,7 +521,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         base.OnKeyDown(e);
         if (e.Key == Key.C && e.ControlKey)
         {
-            _ = TryCopySelectedTextAsync();
+            _ = TryCopyAsync();
             e.Handled = HasSelection;
         }
     }
@@ -526,7 +534,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         if (e.RightButton)
         {
             var rightPosition = e.GetPosition(this);
-            if (_presentation.ContainsSelectionPoint(new EsPoint(rightPosition.X, rightPosition.Y)))
+            if (_presentation.ContainsSelectionPoint(rightPosition.ToEsPoint()))
             {
                 Focus();
                 _selectionContextMenu.Show(this);
@@ -542,7 +550,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
 
         var position = e.GetPosition(this);
-        if (_presentation.TryBeginSelection(new EsPoint(position.X, position.Y)))
+        if (_presentation.TryBeginSelection(position.ToEsPoint()))
         {
             Focus();
             _isSelectingText = true;
@@ -562,7 +570,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
 
         var position = e.GetPosition(this);
-        _presentation.ExtendSelection(new EsPoint(position.X, position.Y));
+        _presentation.ExtendSelection(position.ToEsPoint());
         e.Handled = true;
     }
 
@@ -585,7 +593,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     {
         base.OnMouseDoubleClick(e);
         var position = e.GetPosition(this);
-        if (_presentation.TrySelectWordAt(new EsPoint(position.X, position.Y)))
+        if (_presentation.TrySelectWordAt(position.ToEsPoint()))
         {
             Focus();
             e.Handled = true;

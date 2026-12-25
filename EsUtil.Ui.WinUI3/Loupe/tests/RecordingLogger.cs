@@ -12,6 +12,12 @@ internal sealed class RecordingLogger : ILogger
     /// <summary>収集したログメッセージ。</summary>
     public List<string> Messages { get; } = [];
 
+    /// <summary>収集したログレベル（<see cref="Messages"/> と同じ並び）。</summary>
+    public List<LogLevel> Levels { get; } = [];
+
+    /// <summary>収集した例外（例外が無い場合は null）。</summary>
+    public List<Exception?> Exceptions { get; } = [];
+
     /// <inheritdoc />
     public IDisposable? BeginScope<TState>(TState state)
         where TState : notnull => null;
@@ -44,5 +50,7 @@ internal sealed class RecordingLogger : ILogger
         }
 
         Messages.Add(formatter(state, exception));
+        Levels.Add(logLevel);
+        Exceptions.Add(exception);
     }
 }

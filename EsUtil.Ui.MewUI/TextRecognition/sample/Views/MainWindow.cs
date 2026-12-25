@@ -145,7 +145,7 @@ internal static class MainWindow
 
         async Task CopySelectionAsync()
         {
-            if (await control.TryCopySelectedTextAsync())
+            if (await control.TryCopyAsync())
             {
                 status.Text = "選択した文字をクリップボードへコピーしました。";
             }

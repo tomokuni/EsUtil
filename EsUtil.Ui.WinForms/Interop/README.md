@@ -27,7 +27,7 @@ UI フレームワーク非依存の値型と抽象は `EsUtil.Platform.Core` �
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ WinForms のウィンドウ ハンドル |
 | `MonitorDpi` | モニター単位の DPI を照会する（`GetDpiForMonitor`） |
 | `EsWindowPlacementMath`（コア） | 設定の物理ピクセル ↔ WinForms の DIP の換算 |
-| `Imaging.EsBitmapDrawingInterop` | コアの画像 ↔ `System.Drawing.Bitmap` |
+| `Imaging.EsBitmapDrawingInterop` / `Imaging.DrawingBitmapLease` | コアの画像 ↔ `System.Drawing.Bitmap`。 同一ソースの GDI+ ビットマップはリースで共有し、リースが0になった時点で解放する |
 | `Imaging.ImageView` | 画像を描く表示ビュー（`Control` + `OnPaint`） |
 | `Imaging.ImageRenderer` | コアの画像を GDI+ で描く |
 | `Imaging.GdiFill` / `GdiText` / `GdiLabel` | GDI+ の塗り（角丸の輪郭を含む）・文字（表示倍率を適用した測定・描画を含む）・ラベル |

@@ -40,7 +40,7 @@ flowchart LR
 
 ## 1. 概要
 
-- **2 種類の子**を同時に扱えます。 `ItemsSource` + `ItemTemplate` から作る要素と、XAML（またはコード）に直接書いた子要素です。 どちらを先に置くかは `ItemsSourceFirst` で決まります。
+- **2 種類の子**を同時に扱えます。 `ItemsSource` + `ItemTemplate` から作る要素と、XAML（またはコード）に直接書いた子要素です。 どちらを先に置くかは `IsItemsSourceFirst` で決まります。
 - **列の数は `ColumnLimit` まで**。 幅の上限（親から与えられた幅）に収まるよう、列数が決まります。
 - **レイアウト結果は読み取り専用のプロパティ**（`LayoutUsedWidth` / `LayoutMinHeight` / `LayoutColumnCount` / `LayoutColumnSegments`）で読めます。 バインディングで表示できます。
 
@@ -49,9 +49,9 @@ flowchart LR
 | 機能 | 内容 |
 | --- | --- |
 | 複数列の配置 | 子要素を列へ並べ、最大列高さを最小化します。 |
-| ItemsSource と直接の子 | 両方を同時に並べられます（順序は `ItemsSourceFirst`）。 |
+| ItemsSource と直接の子 | 両方を同時に並べられます（順序は `IsItemsSourceFirst`）。 |
 | 余白の指定 | 行間（`RowSpace`）と列間（`ColumnSpace`）を指定できます。 |
-| 算法の選択 | `Method` で動的計画法・貪欲法・二分探索を選べます（既定は二分探索）。 |
+| 算法の選択 | `Algorithm` で動的計画法・貪欲法・二分探索を選べます（既定は二分探索）。 |
 | 結果の公開 | 使用幅・最大列高さ・列数・列の区切りを読み取り専用のプロパティで公開します。 |
 | 派生の余地 | `OnItemsSourceChangedInternal` などの仮想メソッドと、`Layout` プロパティを派生クラスへ公開します。 |
 
@@ -62,7 +62,7 @@ flowchart LR
 | 対象フレームワーク | `net10.0-windows10.0.17763.0` |
 | UI フレームワーク | MewUI 0.23.0（パッケージ参照 `Aprillz.MewUI.Core`） |
 | 言語 | C# 14（.NET 10） |
-| Native AOT | 対応（解析警告 0 件をビルドで検査する） |
+| Native AOT | 対応（解析警告がないことをビルドで検査する） |
 
 ## 4. インストール
 
@@ -104,7 +104,7 @@ dotnet add package EsUtil.Ui.MewUI.ColumnPacking
 using EsUtil.Ui.MewUI.ColumnPacking;
 
 // 既定は二分探索。 最適解が必要なら動的計画法を選ぶ
-var panel = new ColumnPackingPanel { ColumnLimit = 4, Method = ColumnPacker.Method.DynamicProgramming };
+var panel = new ColumnPackingPanel { ColumnLimit = 4, Algorithm = ColumnPackingAlgorithm.DynamicProgramming };
 
 // バインディングを使わない場合は、データの並びを直接渡す入口を使える
 panel.ItemTemplate = template;
@@ -120,13 +120,13 @@ panel.SetItems(items);
 
 ## 7. 含まれるもの
 
-`ColumnPackingPanel`（パネル本体）と、その基底の `DualSourceItemsPanel`（ItemsSource と直接の子の管理）、`DualSourceItemsManager`（管理の実装）。
+`ColumnPackingPanel`（パネル本体）と、その公開基底の `DualSourceItemsPanel`（ItemsSource と直接の子の管理）。
 
 ## 8. カスタマイズ
 
 | したいこと | 方法 |
 | --- | --- |
-| 余白・列数・算法を変える | `RowSpace` / `ColumnSpace` / `ColumnLimit` / `Method` を設定します。 |
+| 余白・列数・算法を変える | `RowSpace` / `ColumnSpace` / `ColumnLimit` / `Algorithm` を設定します。 |
 | レイアウト結果を表示する | `LayoutMinHeight` / `LayoutUsedWidth` / `LayoutColumnCount` / `LayoutColumnSegments` をバインディングします。 |
 | 独自の表示を足す | `ColumnPackingPanel` を継承し、`Layout` を読んで表示を組み立てます（`Layout` は派生クラスだけが読める）。 |
 
@@ -137,7 +137,7 @@ panel.SetItems(items);
 | レベル | 内容 | 出力例 |
 | --- | --- | --- |
 | Information | **プロパティの変更**（変化した項目だけ） | `[ColumnPacking] 設定: ColumnLimit 10 → 3` |
-| Debug | **生成（初期設定）** と**レイアウト結果が変化したとき**（同じ結果の繰り返しは出力しない） | `[ColumnPacking] ファサードを作成しました: ColumnLimit=3, RowSpace=8, ColumnSpace=8, Method=Balanced` / `[ColumnPacking] レイアウト: 使用幅=268.8 最小高=576 列数=3 セグメント=[6,13,21]` |
+| Debug | **生成（初期設定）** と**レイアウト結果が変化したとき**（同じ結果の繰り返しは出力しない） | `[ColumnPacking] コントロールを作成しました: ColumnLimit=3, RowSpace=8, ColumnSpace=8, Algorithm=BinarySearch` / `[ColumnPacking] レイアウト: 使用幅=268.8 最小高=576 列数=3 セグメント=[6,13,21]` |
 | Trace | 項目ごとの Y 座標（レイアウト結果が変化したときだけ） | `[ColumnPacking] レイアウト項目: Y=[0, 48, 104]` |
 
 レベルの決め方は [`.github/ログ規約.md`](../../.github/ログ規約.md) §2（生成は `Debug`、プロパティの変更は `Information`、設定以外の状態変化は `Debug`、高頻度の値は `Trace`）に従います。
@@ -172,7 +172,7 @@ EsUtil.Ui.MewUI/ColumnPacking/
 
 ## 14. テスト
 
-`tests/`（xUnit v3 + MTP）。 `DualSourceItemsManager` の状態（`ItemsSourceFirst`・保存の有無・リセット）と、`ItemsSource` からの要素生成（`ItemsSource` または `ItemTemplate` が null の場合は空）を検証します。
+`tests/`（xUnit v3 + MTP）。 子の並び替えと `ItemsSource` からの要素生成（`ItemsSource` または `ItemTemplate` が null の場合は空）を検証します。
 パネル自身の配置は画面のランタイムを要するため、単体テストでは検証せず、サンプル アプリで確認します（手順は [`../../.github/検証規約.md`](../../.github/検証規約.md)）。
 
 ## 15. ライセンス

@@ -18,7 +18,7 @@ MarqueeControl（MewUI 版）のシステム概要・アーキテクチャ・依
 - [9. 描画フロー](#9-描画フロー)
 - [10. エラー処理ポリシー](#10-エラー処理ポリシー)
 - [11. 実装上の注意（設計から得た知見）](#11-実装上の注意設計から得た知見)
-- [12. 未実装（今後の判断）](#12-未実装今後の判断)
+- [12. 制限事項](#12-制限事項)
 
 ## 1. システム概要
 
@@ -142,7 +142,7 @@ classDiagram
         +HandlePointerPressed(pos, clickCount) void
         +HandlePointerMoved(pos) void
         +HandlePointerReleased(pos) void
-        +HandleKeyDown(key, cursorPos) bool
+        +TryHandleKeyDown(key, cursorPos) bool
         +EndNudge() void
         +SetSelection(rect) void
         +RequestConfirm() / RequestCancel() void
@@ -152,7 +152,7 @@ classDiagram
     }
     class IMarqueeEffects {
         <<EsUtil.Feature.Marquee.Core / UI が実装>>
-        +RequestFocus() / RequestRedraw()
+        +RequestFocus() / InvalidateRender()
         +SetCursorShape(kind) / SetPointerCapture(capture)
         +ToScreenPoint(sourcePoint) EsPointInt
     }
@@ -161,7 +161,7 @@ classDiagram
         +HandlePointerPressed(pos, clickCount) MarqueeFeedback
         +HandlePointerMoved(pos) MarqueeFeedback
         +HandlePointerReleased(pos) MarqueeFeedback
-        +HandleKeyDown(key, cursorPos) MarqueeFeedback
+        +TryHandleKeyDown(key, cursorPos) MarqueeFeedback
         +NudgeByKey(key, cursorPos) MarqueeFeedback
         +EndNudge() MarqueeFeedback
         +SetSelection(rect) MarqueeFeedback
@@ -338,8 +338,8 @@ sequenceDiagram
     Note over Ctl: 矢印キー押下（フォーカス保持時）
     Ctl->>Cur: TryGetCursorScreenPoint(out point)
     Ctl->>Ctl: ScreenToClient → 対象座標（基点の記録）
-    Ctl->>Fac: HandleKeyDown(EsKey, cursorPosition)
-    Fac->>Ses: HandleKeyDown
+    Ctl->>Fac: TryHandleKeyDown(EsKey, cursorPosition)
+    Fac->>Ses: TryHandleKeyDown
     alt nudge 未開始
         Ses->>St: IsNudgeActive = true
         Fac-->>Ctl: 効果（Hide: カーソル非表示）を IMarqueeEffects 経由で適用
@@ -406,18 +406,18 @@ OnPaintSurface(canvas, info)
 
 1. **生のポインター入力（Mouse 系）は公開イベント化しない**。 押下・解放・クリック・移動は入力そのものであり、ホストは自 UI の入力イベントで観測できる（押下状態は `CurrentSnapshot.IsMouseDown`）。
    参考として、MewUI の基底 `UIElement` は `MouseDown` / `MouseUp` を CLR イベントとして持つため、派生コントロールが同名の公開イベントを宣言すると `CS0108`（メンバーの隠蔽）になる（`new` を付けても同名の別物が並ぶ）。
-   なお **基底のイベントは `Handled` を立てても止まらない**（`UIElement.OnMouseDown` は `Handled` を見ずに発火する。 実測で確認）。
+   なお **基底のイベントは `Handled` を立てても止まらない**（`UIElement.OnMouseDown` は `Handled` を見ずに発火する）。
 2. **MewUI の `Rect` / `Size` は負のサイズを 0 にクランプする**。 コアは `EsRect` を使うため影響を受けないが、
    MewUI 型へ変換する場合は値が変わりうる（本コントロールはイベント引数も `EsRect` で公開して回避する）。
 3. **`MouseEventArgs.ScreenPosition` は画面座標（デバイスピクセル）**、**`Window.Position` / `ClientToScreen` の入力は DIP** である。
    カーソル移動（nudge）の座標変換はこの非対称性を踏まえて実装する。
 4. **スナップショットはドラッグ状態の解除前に生成する**。 `EndDrag` の後ではマーカー位置が固定コーナーを返すため、
    nudge 位置は解放処理の冒頭で計算する。
-5. **枠線は 4 辺の塗り（FILL）で描かれる**。 提示層の `MarqueePresenter.ComputeBorderDipRects`（辺の計算は `EsRect.ComputeInnerEdges` が単一所有）が注目矩形の内側に太さ分の帯を 4 本返し、それを塗る（ストロークではないため、太さが半分外側へはみ出さない）。
+5. **枠線は 4 辺の塗り（FILL）で描かれる**。 提示層の `MarqueePresenter.ComputeBorderDipRects`（辺の計算は `EsRect.ResolveInnerEdges` が単一所有）が注目矩形の内側に太さ分の帯を 4 本返し、それを塗る（ストロークではないため、太さが半分外側へはみ出さない）。
    太さの安全域への補正は外観（`MarqueeAppearance.BorderThickness`）の生成時に適用される（本計算は補正を持たない）。
    描画テストの期待値はこの前提で書く。
 
-## 12. 未実装（今後の判断）
+## 12. 制限事項
 
 | 項目 | 状況 |
 | --- | --- |

@@ -49,7 +49,7 @@ dotnet run -c Release --project EsUtil.Ui.AvaloniaUI/Loupe/sample/EsUtil.Ui.Aval
 | 色コンボボックス | `Appearance`（`CrossColor` / `PasteboardColor` / `BorderColor`。 「なし」で描画なし） |
 | 枠線の太さ | `Appearance.BorderThickness` |
 | 描画スケール | `ClientToPixelScaling`（DIP→物理ピクセル変換の確認） |
-| 選択矩形オーバーレイ | `SelectionRectVisible` チェック・選択矩形（`SelectionRectX` / `SelectionRectY` / `SelectionRectWidth` / `SelectionRectHeight`）の編集（対象座標 = 元画像ピクセル）。 テスト画像上に破線の枠＋座標ラベルが表示され、ルーペ内にも破線が描画される |
+| 選択矩形オーバーレイ | `IsSelectionRectVisible` チェック・選択矩形（`SelectionRectX` / `SelectionRectY` / `SelectionRectWidth` / `SelectionRectHeight`）の編集（対象座標 = 元画像ピクセル）。 テスト画像上に破線の枠＋座標ラベルが表示され、ルーペ内にも破線が描画される |
 | 「ソースを設定」ボタン | `Source` を設定し直す |
 | 「ソースを解除（描画資源を解放）」ボタン | `IsVisible` を false にして非表示にし、`Source` を解放する |
 | 「再描画を要求」ボタン | `InvalidateRender()` を呼び出し、プロパティ変更を伴わない再描画を要求 |
@@ -60,7 +60,7 @@ dotnet run -c Release --project EsUtil.Ui.AvaloniaUI/Loupe/sample/EsUtil.Ui.Aval
 | 「描画直前に中心を取り直す」チェック | CenterPointProvider で描画のたびに中心を問い合わせる |
 | 「ソースを設定して再表示」ボタン | `Source` を設定し、非表示でも再表示する |
 | 「ログ レベル」 | ログの表示レベル（Trace / Debug / Information / Warning / Error）。 既定は Debug（Trace は入力のたびに出るため） |
-| 「ログ接頭辞」 | `LogPrefix`（全ルーペ共通。 変更すると以降のログの接頭辞が変わる） |
+| 「ログ接頭辞」 | `LogPrefix`（コントロールのインスタンスごとに保持し、変更するとそのインスタンスのログだけが変わる） |
 
 ## 4. 検証項目（動作確認チェックリスト）
 
@@ -71,8 +71,8 @@ dotnet run -c Release --project EsUtil.Ui.AvaloniaUI/Loupe/sample/EsUtil.Ui.Aval
 - [ ] 「なし」を選ぶと該当要素が描画されなくなる
 - [ ] `ClientToPixelScaling` を 0.5〜2.0 に変更すると Bitmap の物理ピクセルサイズが変化する
 - [ ] `Options.RequestedSize` を変更すると表示サイズが変化する（基本サイズがそのまま表示サイズになる）
-- [ ] `SelectionRectVisible` を ON にすると、テスト画像上に選択矩形の破線枠＋座標ラベルが表示され、場所が一目でわかる
-- [ ] `SelectionRectVisible` を ON にすると、選択矩形（対象座標）の枠線がルーペ画像上にも破線で描画される（ズーム 2 倍以上）
+- [ ] `IsSelectionRectVisible` を ON にすると、テスト画像上に選択矩形の破線枠＋座標ラベルが表示され、場所が一目でわかる
+- [ ] `IsSelectionRectVisible` を ON にすると、選択矩形（対象座標）の枠線がルーペ画像上にも破線で描画される（ズーム 2 倍以上）
 - [ ] 選択矩形の X / Y / W / H を変更すると、テスト画像上の枠とルーペ内の破線の位置・サイズが変化する
 - [ ] `SelectionRectColorA` / `SelectionRectColorB`（「なし」で非表示・不透明度は色のアルファ）が破線に反映される
 - [ ] チェック OFF で非表示になり、チェック ON で再表示される

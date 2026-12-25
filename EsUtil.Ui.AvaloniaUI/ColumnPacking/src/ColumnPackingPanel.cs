@@ -2,57 +2,29 @@ using Avalonia;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
-using EsUtil.Feature.ColumnPacking.Core.Layout;
-using static EsUtil.Feature.ColumnPacking.ColumnPacker;
 
 namespace EsUtil.Ui.AvaloniaUI.ColumnPacking;
 
 /// <summary><b>垂直方向にアイテムを複数列配置し、高さを自動計算するカスタムパネル</b></summary>
-/// <remarks>
-/// Panel から継承し、ItemsSource と XAML で直接追加された子要素の両方を同時に扱う機能を提供するベースクラスです。<br/>
-/// ItemsControl の ItemsPanel として置き換え可能な互換性を提供します。
-/// <br/>
-/// 【特徴】<br/>
-/// • DualSourceItemsPanel から継承（ItemsControl の ItemsPanel として使用可能）<br/>
-/// • ColumnPacker.Solve() の結果を直接反映<br/>
-/// • 行間・列間スペースを制御可能な依存関係プロパティ<br/>
-/// • 3 種類のアルゴリズム（DynamicProgramming/BinarySearch/Greedy）をサポート<br/>
-/// • レイアウト結果を読み取り専用の依存関係プロパティで公開<br/>
-/// <br/>
-/// 【計算フロー】<br/>
-/// 1. MeasureOverride：各子要素を測定し、最適レイアウトを計算<br/>
-/// 2. ArrangeOverride：計算結果に基づいて各子要素を配置<br/>
-/// <br/>
-/// </remarks>
 public class ColumnPackingPanel : DualSourceItemsPanel
 {
     /// <summary><b>行間スペースを指定する依存関係プロパティ</b></summary>
-    /// <remarks>
-    /// デフォルト: 8.0 DIP<br/>
-    /// </remarks>
     public static readonly StyledProperty<double> RowSpaceProperty =
         AvaloniaProperty.Register<ColumnPackingPanel, double>(nameof(RowSpace), 8.0);
 
     /// <summary><b>列間スペースを指定する依存関係プロパティ</b></summary>
-    /// <remarks>
-    /// デフォルト: 8.0 DIP<br/>
-    /// </remarks>
     public static readonly StyledProperty<double> ColumnSpaceProperty =
         AvaloniaProperty.Register<ColumnPackingPanel, double>(nameof(ColumnSpace), 8.0);
 
     /// <summary><b>最大列数を指定する依存関係プロパティ</b></summary>
-    /// <remarks>
-    /// デフォルト: 10<br/>
-    /// </remarks>
     public static readonly StyledProperty<int> ColumnLimitProperty =
         AvaloniaProperty.Register<ColumnPackingPanel, int>(nameof(ColumnLimit), 10);
 
     /// <summary><b>使用するアルゴリズムを指定する依存関係プロパティ</b></summary>
-    /// <remarks>
-    /// デフォルト: BinarySearch<br/>
-    /// </remarks>
-    public static readonly StyledProperty<Method> MethodProperty =
-        AvaloniaProperty.Register<ColumnPackingPanel, Method>(nameof(Method), Method.BinarySearch);
+    public static readonly StyledProperty<ColumnPackingAlgorithm> AlgorithmProperty =
+        AvaloniaProperty.Register<ColumnPackingPanel, ColumnPackingAlgorithm>(
+            nameof(Algorithm),
+            ColumnPackingAlgorithm.BinarySearch);
 
     /// <summary><b>使用された幅を公開する読み取り専用プロパティ</b></summary>
     private static readonly DirectProperty<ColumnPackingPanel, double?> LayoutUsedWidthProperty =
@@ -92,7 +64,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     private bool _createdLogged;
 
     /// <summary>配置の計算の呼び出しと結果の保持（単一所有）。</summary>
-    private readonly ColumnPackingLayoutSession _layoutSession = new();
+    private readonly ColumnPackingCore _layoutSession = new();
 
     /// <summary><b>最後に計算したレイアウト結果</b></summary>
     /// <value>直近の計算のインスタンス。 未計算・無効化済みの間は null。</value>
@@ -100,7 +72,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     /// 配置の計算は幅の上限で変わるため、子・幅・設定のいずれかが変わったら破棄する。<br/>
     /// 派生クラスがレイアウト結果を読むための入口である。
     /// </remarks>
-    protected ColumnPacker? Layout
+    private EsUtil.Feature.ColumnPacking.Core.Internal.ColumnPacker? Layout
     {
         get => _layoutSession.Layout;
         set => _layoutSession.Layout = value;
@@ -131,11 +103,11 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     }
 
     /// <summary><b>使用するアルゴリズム</b></summary>
-    /// <value>配置の算法。 既定は <see cref="Method.BinarySearch"/>。</value>
-    public Method Method
+    /// <value>配置の算法。 既定は <see cref="ColumnPackingAlgorithm.BinarySearch"/>。</value>
+    public ColumnPackingAlgorithm Algorithm
     {
-        get => GetValue(MethodProperty);
-        set => SetValue(MethodProperty, value);
+        get => GetValue(AlgorithmProperty);
+        set => SetValue(AlgorithmProperty, value);
     }
 
     /// <summary><b>使用された幅（DIP）</b></summary>
@@ -195,35 +167,21 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         set
         {
             _log = value ?? NullLogger.Instance;
-            LogFacadeCreatedOnce();
+            LogControlCreatedOnce();
         }
     }
 
     /// <summary>ログの接頭辞を取得または設定する（ロガーと一緒に設定する）。</summary>
     /// <value>接頭辞（例: <c>[ColumnPacking]</c>）。 null または空白を設定すると既定値へ戻す。</value>
-    /// <remarks>接頭辞は本層のログ定義（<see cref="ColumnPackingLogMessage"/>）が保持する（アセンブリで 1 つ）。</remarks>
     public string? LogPrefix
     {
         get => _logPrefix;
         set
         {
             _logPrefix = value;
-            ColumnPackingLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? ColumnPackingLogMessage.DefaultPrefix : value;
         }
     }
 
-    /// <summary><b>測定をオーバーライドします</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 子要素がない場合は (0, 0) を返す<br/>
-    /// 2. 各子要素を無限サイズで測定（自然サイズ取得）<br/>
-    /// 3. ColumnPacker.Solve() で最適レイアウトを計算<br/>
-    /// 4. 計算結果から必要なサイズ（MinHeight, UsedWidth）を返す<br/>
-    /// <br/>
-    /// 【幅の扱い】<br/>
-    /// 幅の上限が無限大の場合は列数の制約が無いため、1 列（<c>SolveSingleColumnLayout</c>）として扱う。<br/>
-    /// 幅が 0 以下の間（レイアウトの最初のパス）は計算せず (0, 0) を返し、次のパスで計算する。
-    /// </remarks>
     /// <param name="availableSize">利用可能なサイズ</param>
     /// <returns>パネルが必要とするサイズ</returns>
     protected override Size MeasureOverride(Size availableSize)
@@ -252,7 +210,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
 
         // 幅の上限の決定・項目が変わったときの作り直し・最適レイアウトの計算は配置の計算のセッションが単一所有する
         var result = _layoutSession.Solve(
-            items, availableSize.Width, RowSpace, ColumnSpace, ColumnLimit, Method);
+            items, availableSize.Width, RowSpace, ColumnSpace, ColumnLimit, Algorithm);
 
         // Layout 計算結果を依存関係プロパティへ反映する
         UpdateLayoutResultProperties();
@@ -265,12 +223,6 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     }
 
     /// <summary><b>配置をオーバーライドします</b></summary>
-    /// <remarks>
-    /// 【処理フロー】<br/>
-    /// 1. 子要素がない場合は終了<br/>
-    /// 2. MeasureOverride で計算済みの結果をそのまま使う<br/>
-    /// 3. GetLastItemLayouts() で各子要素の座標を取得し、Arrange() で配置する<br/>
-    /// </remarks>
     /// <param name="finalSize">最終的に割り当てられたサイズ</param>
     /// <returns>実際に使用したサイズ</returns>
     protected override Size ArrangeOverride(Size finalSize)
@@ -302,7 +254,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         if (change.Property == RowSpaceProperty
             || change.Property == ColumnSpaceProperty
             || change.Property == ColumnLimitProperty
-            || change.Property == MethodProperty)
+            || change.Property == AlgorithmProperty)
         {
             LogLayoutSettingChanged(change);
             Layout = null;
@@ -337,13 +289,13 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         UpdateLayoutResultProperties();
     }
 
-    /// <summary><b>ItemsSourceFirst が変更されたときに呼び出されます</b></summary>
+    /// <summary><b>IsItemsSourceFirst が変更されたときに呼び出されます</b></summary>
     /// <remarks>
     /// ベースクラスが子を並べ直した後に実行されます。
     /// </remarks>
-    protected override void OnItemsSourceFirstChangedInternal()
+    protected override void OnIsItemsSourceFirstChangedInternal()
     {
-        base.OnItemsSourceFirstChangedInternal();
+        base.OnIsItemsSourceFirstChangedInternal();
 
         // 並びが変わると位置も変わるため、Layout キャッシュを無効化する
         Layout = null;
@@ -351,7 +303,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     }
 
     /// <summary>ロガーが設定された時点で生成を 1 度だけ記録する。</summary>
-    private void LogFacadeCreatedOnce()
+    private void LogControlCreatedOnce()
     {
         if (_createdLogged)
         {
@@ -359,7 +311,7 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         }
 
         _createdLogged = true;
-        _log.LogFacadeCreated(ColumnLimit, RowSpace, ColumnSpace, Method.ToString());
+        _log.LogControlCreated(ColumnLimit, RowSpace, ColumnSpace, Algorithm.ToString(), prefix: _logPrefix);
     }
 
     /// <summary>プロパティの変更をログへ記録する。</summary>
@@ -372,9 +324,9 @@ public class ColumnPackingPanel : DualSourceItemsPanel
         var name = change.Property == ColumnLimitProperty ? nameof(ColumnLimit)
             : change.Property == RowSpaceProperty ? nameof(RowSpace)
             : change.Property == ColumnSpaceProperty ? nameof(ColumnSpace)
-            : change.Property == MethodProperty ? nameof(Method)
+            : change.Property == AlgorithmProperty ? nameof(Algorithm)
             : "unknown";
-        _log.LogSettingChanged(name, change.OldValue, change.NewValue);
+        _log.LogSettingChanged(name, change.OldValue, change.NewValue, prefix: _logPrefix);
     }
 
 
@@ -412,12 +364,12 @@ public class ColumnPackingPanel : DualSourceItemsPanel
     /// <param name="result">計算結果（変化の判定は配置の計算のセッションが行う）。</param>
     private void LogLayoutResultIfChanged(in ColumnPackingLayoutResult result)
     {
-        if (!result.Changed)
+        if (!result.HasChanged)
         {
             return;
         }
 
-        _log.LogLayoutChanged(result.UsedWidth, result.MinHeight, result.ColumnCount, result.SegmentsText);
-        _log.LogLayoutItems(result.ItemY);
+        _log.LogLayoutChanged(result.UsedWidth, result.MinHeight, result.ColumnCount, result.SegmentsText, prefix: _logPrefix);
+        _log.LogLayoutItems(result.ItemY, prefix: _logPrefix);
     }
 }

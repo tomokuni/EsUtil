@@ -37,6 +37,7 @@
   <Folder Name="/StyledText/">
     <Project Path="StyledText/sample/EsUtil.Ui.WinUI3.StyledText.Sample.csproj" />
     <Project Path="StyledText/src/EsUtil.Ui.WinUI3.StyledText.csproj" />
+    <Project Path="StyledText/tests/EsUtil.Ui.WinUI3.StyledText.Tests.csproj" />
   </Folder>
   <Folder Name="/SampleKit/">
     <Project Path="SampleKit/src/EsUtil.Ui.WinUI3.SampleKit.csproj" />
@@ -45,5 +46,20 @@
   <Folder Name="/Interop/">
     <Project Path="Interop/src/EsUtil.Ui.WinUI3.Interop.csproj" />
     <Project Path="Interop/tests/EsUtil.Ui.WinUI3.Interop.Tests.csproj" />
+  </Folder>
+  <Folder Name="/AreaSelector/">
+    <Project Path="AreaSelector/sample/EsUtil.Ui.WinUI3.AreaSelector.Sample.csproj" />
+    <Project Path="AreaSelector/src/EsUtil.Ui.WinUI3.AreaSelector.csproj" />
+    <Project Path="AreaSelector/tests/EsUtil.Ui.WinUI3.AreaSelector.Tests.csproj" />
+  </Folder>
+  <Folder Name="/ZoomView/">
+    <Project Path="ZoomView/sample/EsUtil.Ui.WinUI3.ZoomView.Sample.csproj" />
+    <Project Path="ZoomView/src/EsUtil.Ui.WinUI3.ZoomView.csproj" />
+    <Project Path="ZoomView/tests/EsUtil.Ui.WinUI3.ZoomView.Tests.csproj" />
+  </Folder>
+  <Folder Name="/CropView/">
+    <Project Path="CropView/sample/EsUtil.Ui.WinUI3.CropView.Sample.csproj" />
+    <Project Path="CropView/src/EsUtil.Ui.WinUI3.CropView.csproj" />
+    <Project Path="CropView/tests/EsUtil.Ui.WinUI3.CropView.Tests.csproj" />
   </Folder>
 </Solution>

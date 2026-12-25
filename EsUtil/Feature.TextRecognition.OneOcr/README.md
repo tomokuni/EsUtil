@@ -23,9 +23,9 @@
 - **位置は画像ピクセル**: 4 点の外接枠を画像の内側へ収めた整数矩形にして返します。
 - **Native AOT で動く**: P/Invoke は `LibraryImport` が生成し、構造体はポインターから直接読みます。
 
-### 1.1 DLL の読み込み（実測にもとづく制約）
+### 1.1 DLL の読み込み
 
-**Snipping Tool のフォルダーから `NativeLibrary.Load` すると `E_ACCESSDENIED` で失敗します**（実測 2026-12-01）。
+**Snipping Tool のフォルダーから `NativeLibrary.Load` すると `E_ACCESSDENIED` で失敗します**。
 そのため本パッケージは **DLL だけ**を `%LOCALAPPDATA%\EsUtil\ocr\oneocr\<パッケージのフォルダー名>` へ 1 回コピーし、
 そこから読み込みます（`OneOcrRuntime` が単一所有する）。
 

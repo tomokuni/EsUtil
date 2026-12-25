@@ -19,7 +19,7 @@ MewUI のパネルとして、複数列の配置を要素へ反映する層の�
 
 **配置の計算は UI 非依存の [`EsUtil.Feature.ColumnPacking.Core`](../../../EsUtil/Feature.ColumnPacking.Core/README.md) が単一所有**します。 本パネルは「幅の上限を渡す」「返ってきた矩形へ子を配置する」「結果をプロパティへ写す」だけを行います。
 
-子は 2 種類あります。 `ItemsSource` + `ItemTemplate` から作る要素と、XAML（またはコード）に直接書いた要素です。 どちらを先に置くかは `ItemsSourceFirst` が決め、並べ直しは `DualSourceItemsManager` が担います。
+子は 2 種類あります。 `ItemsSource` + `ItemTemplate` から作る要素と、XAML（またはコード）に直接書いた要素です。 どちらを先に置くかは `IsItemsSourceFirst` が決め、並べ直しは `DualSourceItemsManager` が担います。
 
 ## 2. 技術スタック
 
@@ -29,7 +29,7 @@ MewUI のパネルとして、複数列の配置を要素へ反映する層の�
 | UI フレームワーク | MewUI 0.23.0 |
 | 配置の計算 | `EsUtil.Feature.ColumnPacking.Core`（プロジェクト参照） |
 | テスト | xUnit v3 + MTP（`tests/`）。 画面のランタイムを要する部分はサンプルで確認する |
-| Native AOT | `IsAotCompatible=true`（解析警告 0 件をビルドで検査） |
+| Native AOT | `IsAotCompatible=true`（解析警告がないことをビルドで検査） |
 
 ## 3. アーキテクチャ
 
@@ -39,10 +39,8 @@ MewUI のパネルとして、複数列の配置を要素へ反映する層の�
 flowchart TB
     PANEL["ColumnPackingPanel<br/>（Measure/Arrange と結果の公開）"]
     BASE["DualSourceItemsPanel<br/>（ItemsSource と直接の子）"]
-    MGR["DualSourceItemsManager<br/>（子の並べ直し）"]
     ENGINE["EsUtil.Feature.ColumnPacking.Core<br/>（配置の計算）"]
     PANEL --> BASE
-    BASE --> MGR
     PANEL --> ENGINE
 ```
 
@@ -54,11 +52,11 @@ UI 層は同一 UI の変換ブリッジと、層を持たない機能パッケ�
 sequenceDiagram
     participant X as MewUI のレイアウト
     participant P as ColumnPackingPanel
-    participant E as ColumnPacker
+    participant E as ColumnPackingCore
     participant C as 子要素
     X->>P: MeasureContent(availableSize)
     P->>P: 子を計測し（幅, 高さ）を集める
-    P->>E: new ColumnPacker(…)。Solve(幅の上限)
+    P->>E: Solve(items, availableWidth, Algorithm)
     E-->>P: 使用幅・最大列高さ・列の区切り
     P->>P: 結果を Layout* のプロパティへ写す
     P-->>X: 望ましい大きさ
@@ -77,7 +75,7 @@ EsUtil.Ui.MewUI/ColumnPacking/
 ├── src/
 │   ├── ColumnPackingPanel.cs
 │   ├── DualSourceItemsPanel.cs
-│   └── DualSourceItemsManager.cs
+│   └── Internal/DualSourceItemsManager.cs
 └── tests/
 ```
 
@@ -85,7 +83,7 @@ EsUtil.Ui.MewUI/ColumnPacking/
 | --- | --- | --- |
 | パネル本体 | `EsUtil.Ui.MewUI/ColumnPacking/src/ColumnPackingPanel.cs` | 配置の計算の呼び出し・結果の公開・子の配置 |
 | ItemsSource の管理 | `EsUtil.Ui.MewUI/ColumnPacking/src/DualSourceItemsPanel.cs` | 依存関係プロパティと子の作り直し |
-| 子の並べ直し | `EsUtil.Ui.MewUI/ColumnPacking/src/DualSourceItemsManager.cs` | 直接の子の保存と `ItemsSource` の要素の生成 |
+| 子の並べ直し（内部） | `EsUtil.Ui.MewUI/ColumnPacking/src/Internal/DualSourceItemsManager.cs` | 直接の子の保存と `ItemsSource` の要素の生成 |
 | サンプル | `EsUtil.Ui.MewUI/ColumnPacking/sample/` | 列数・余白・項目数を変えて確認するアプリ（データ駆動の子は `SetItems` + `ItemTemplate` で渡す） |
 
 ## 5. 依存関係
@@ -102,7 +100,7 @@ EsUtil.Ui.MewUI/ColumnPacking/
 
 ## 7. テスト方針
 
-- `DualSourceItemsManager` の状態（`ItemsSourceFirst`・保存の有無・`Reset`）と、`ItemsSource` からの要素生成（null の扱い）を単体テストで検証します。
+- 子の並び替えと `ItemsSource` からの要素生成（null の扱い）を単体テストで検証します。
 - **パネル自身の配置は単体テストで検証しません**（画面のランタイムが必要なため）。 サンプル アプリで確認します。
 
 ## 8. 設計判断

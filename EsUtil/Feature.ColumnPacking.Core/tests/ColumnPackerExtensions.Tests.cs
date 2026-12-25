@@ -1,6 +1,5 @@
 using Xunit;
-
-using static EsUtil.Feature.ColumnPacking.ColumnPacker;
+using EsUtil.Feature.ColumnPacking.Core.Internal;
 
 namespace EsUtil.Feature.ColumnPacking.Tests;
 
@@ -10,10 +9,10 @@ public class ColumnPackerExtensionsTests
 
     /// <summary>Solve_アルゴリズム指定_テスト</summary>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_アルゴリズム指定_テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_アルゴリズム指定_テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetStandardTestItems();
@@ -33,12 +32,12 @@ public class ColumnPackerExtensionsTests
         Assert.Equal(expected.MinHeight, actual.MinHeight);
     }
 
-    /// <summary>Solve_CurrentMethod_復元_テスト</summary>
+    /// <summary>Solve_CurrentColumnPackingAlgorithm_復元_テスト</summary>
     [Theory]
-    [InlineData(Method.DynamicProgramming, Method.Greedy)]
-    [InlineData(Method.Greedy, Method.BinarySearch)]
-    [InlineData(Method.BinarySearch, Method.DynamicProgramming)]
-    internal void Solve_CurrentMethod_復元_テスト(Method before, Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming, ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.Greedy, ColumnPackingAlgorithm.BinarySearch)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch, ColumnPackingAlgorithm.DynamicProgramming)]
+    internal void Solve_CurrentColumnPackingAlgorithm_復元_テスト(ColumnPackingAlgorithm before, ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetStandardTestItems();
@@ -54,23 +53,23 @@ public class ColumnPackerExtensionsTests
         Assert.Equal(before, engine.CurrentMethod);
     }
 
-    /// <summary>Solve_例外時_CurrentMethod_復元_テスト</summary>
+    /// <summary>Solve_例外時_CurrentColumnPackingAlgorithm_復元_テスト</summary>
     [Fact]
-    internal void Solve_例外時_CurrentMethod_復元_テスト()
+    internal void Solve_例外時_CurrentColumnPackingAlgorithm_復元_テスト()
     {
         // Arrange
         var items = TestHelper.GetStandardTestItems();
         var engine = new ColumnPacker(items, (0.0, 0.0), 3)
         {
-            CurrentMethod = Method.DynamicProgramming
+            CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming
         };
 
         // Act
-        var ex = Assert.Throws<ArgumentException>(() => engine.Solve(0.0, Method.Greedy));
+        var ex = Assert.Throws<ArgumentException>(() => engine.Solve(0.0, ColumnPackingAlgorithm.Greedy));
 
         // Assert
         Assert.Contains("widthLimit must be positive.", ex.Message, StringComparison.Ordinal);
-        Assert.Equal(Method.DynamicProgramming, engine.CurrentMethod);
+        Assert.Equal(ColumnPackingAlgorithm.DynamicProgramming, engine.CurrentMethod);
     }
 
     /// <summary>ItemCount_アイテム数_テスト</summary>
@@ -175,7 +174,7 @@ public class ColumnPackerExtensionsTests
         var engine = new ColumnPacker(items, (0.0, 0.0), 3);
 
         // Act
-        engine.Solve(150.0, Method.BinarySearch);
+        engine.Solve(150.0, ColumnPackingAlgorithm.BinarySearch);
         var count = engine.IterationCount;
 
         // Assert

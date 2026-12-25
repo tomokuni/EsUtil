@@ -70,7 +70,7 @@ public interface IWindowService
     /// <b>例外にしない理由</b>: 本操作は<b>最後の手段（ベストエフォート）</b>であり、呼び出し元（ウォッチドッグ）に
     /// 代替手段が無い（失敗しても試せる操作が残っていない）。 各手順は独立に実行し、1 つが失敗しても残りを続行する。
     /// </remarks>
-    void EvacuateWindow(EsPlatformHandle handle);
+    void CloseWindowForRecovery(EsPlatformHandle handle);
 
     /// <summary>クライアント座標を画面物理座標へ変換する。</summary>
     /// <param name="handle">対象ウィンドウの識別子。</param>

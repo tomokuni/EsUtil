@@ -2,9 +2,6 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using Xunit;
 using EsUtil.Feature.StyledText;
-using EsUtil.Feature.StyledText.Core.Defaults;
-using EsUtil.Feature.StyledText.Presenter.Formatting;
-using EsUtil.Feature.Annotation.Core.Defaults;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Ui.AvaloniaUI.Annotation.Tests;
@@ -92,7 +89,7 @@ public class AnnotationEditorPanelTests
     {
         var window = CreateEditor(out var editor, out _, out var bubbleId);
         editor.Layer.Session.SelectItem(bubbleId);
-        editor.Layer.Session.BeginEdit();
+        editor.Layer.Session.TryBeginEdit();
         PumpLayout(editor);
 
         Assert.True(editor.IsEditing);
@@ -115,7 +112,7 @@ public class AnnotationEditorPanelTests
         var window = CreateEditor(out var editor, out _, out var bubbleId);
         editor.ShowFormatBarWhileEditing = false;
         editor.Layer.Session.SelectItem(bubbleId);
-        editor.Layer.Session.BeginEdit();
+        editor.Layer.Session.TryBeginEdit();
         PumpLayout(editor);
 
         editor.TextEditor.Select(0, 2);
@@ -131,7 +128,7 @@ public class AnnotationEditorPanelTests
     {
         var window = CreateEditor(out var editor, out _, out var bubbleId);
         editor.Layer.Session.SelectItem(bubbleId);
-        editor.Layer.Session.BeginEdit();
+        editor.Layer.Session.TryBeginEdit();
         PumpLayout(editor);
         editor.TextEditor.Select(0, 2);
         Assert.True(editor.IsFormatBarOpen);
@@ -168,7 +165,7 @@ public class AnnotationEditorPanelTests
     {
         var window = CreateEditor(out var editor, out _, out var bubbleId);
         editor.Layer.Session.SelectItem(bubbleId);
-        editor.Layer.Session.BeginEdit();
+        editor.Layer.Session.TryBeginEdit();
         PumpLayout(editor);
         editor.TextEditor.Select(0, 2);
         Assert.True(editor.IsFormatBarOpen);

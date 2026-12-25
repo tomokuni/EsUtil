@@ -101,7 +101,7 @@ using EsUtil.Platform.Core.Geometry;   // EsPoint / EsSize
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:marquee="clr-namespace:EsUtil.Ui.AvaloniaUI.Marquee;assembly=EsUtil.Ui.AvaloniaUI.Marquee">
     <Canvas>
-        <marquee:MarqueeControl x:Name="SelectionOverlay" />
+        <marquee:MarqueeControl x:Name="AreaSelector" />
     </Canvas>
 </Window>
 ```
@@ -220,6 +220,10 @@ control.ClearSelection();           // 状態と nudge の初期化
 | `Options` | `MarqueeOptions` | `MarqueeOptions.Default` | 選択矩形の**計算に必要な設定**（寸法・対話パラメータ）。 変更すると再描画され、対話パラメータはコア（ファサード）へ伝搬する（**色・表示可否は含まない**） |
 | `Appearance` | `MarqueeAppearance` | `MarqueeAppearance.Default` | **外観（色・フォントサイズ・枠線の太さ・表示可否）の設定**。 変更すると次の描画で提示層が新しい外観で描画計画を解決する |
 | `SizeLabelOverrideProvider` | `Func<string?>?` | `null` | サイズラベル（1 行目）の文言を描画時に評価するプロバイダ。 **文言はホストが与える**（コアは特定の文言を持たない。 文言の生成は上位のアプリが担う）。 null または空文字を返す場合は自動生成の文言を使う。 変更すると保持している描画内容を破棄して再描画を要求する |
+| `HighlightSourceRect` | `EsRect?` | `null` | ハイライトする矩形（対象座標）。 指定がある場合は選択矩形より優先して注目矩形になります |
+| `ClientToSourceScaling` | `double` | `1.0` | 座標変換ポートが未設定のときに使う対象座標 / ローカル DIP の倍率。 安全域へ補正されます |
+| `DisplayScaleScaling` | `double` | `0 以下` | サイズラベルの表示スケーリング係数。 未設定の場合は `ClientToSourceScaling` と同値として扱います |
+| `SizeLabelDisplayScalingProvider` | `Func<EsRect, double>?` | `null` | 矩形ごとの表示スケーリング係数を解決する関数。 null の場合は `DisplayScaleScaling` を使います |
 
 `MarqueeOptions` の項目（既定値は本型が単一所有する。 すべて `init` のみで不変）:
 
@@ -274,7 +278,7 @@ control.ClearSelection();           // 状態と nudge の初期化
 | `Logger` | `ILogger` | 操作ログ用ロガー（既定は `NullLogger`。 出力先・レベル制御はホストアプリケーションが所有） |
 | `LogPrefix` | `string?` | ログの接頭辞（ロガーと一緒に設定する。 null・空白で既定値 `[Marquee]` へ戻す。 本 UI 層・コア・提示層のログに適用する） |
 
-操作ログの書式・レベルは MewUI 版と同一です。 ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Logger`）が保持します。 Debug で操作（マウス押下 / マウス解放 / ダブルクリック / ドラッグ開始 / キー押下 / 確定が要求されました / キャンセルが要求されました）を、Information で**設定の変更**（`[Marquee] 設定: {名前} {前} → {後}`。 変化した項目だけ）を、Trace で位置の記録を出力します。 本プロジェクト自身は、公開操作を提示層へ委譲した際の例外（`MarqueeLogMessage.LogOperationError`。 Error）と描画の例外（`MarqueeLogMessage.LogUpdateError`。 Error）だけを定義します。
+操作ログの書式・レベルは MewUI 版と同一です。 ログは機能アセンブリ（`EsUtil.Feature.Marquee.Logging.MarqueeLogMessage`。 コアと提示層で共有）が定義し、ロガーはファサード（`MarqueeCore.Logger`）が保持します。 Debug で操作（マウス押下 / マウス解放 / ダブルクリック / ドラッグ開始 / キー押下 / 確定が要求されました / キャンセルが要求されました）を、Information で**設定の変更**（`[Marquee] 設定: {名前} {前} → {後}`。 変化した項目だけ）を、Trace で位置の記録を出力します。 本プロジェクト自身は、公開操作を提示層へ委譲した際の例外（`MarqueeLogMessage.LogOperationError`。 Error）と描画の例外（`MarqueeLogMessage.LogUpdateError`。 Warning）だけを定義します。
 
 #### 5.1.4 描画
 
@@ -294,7 +298,7 @@ marquee.Appearance = MarqueeAppearance.Default with { BorderColor = Colors.White
 | メソッド | 説明 |
 | --- | --- |
 | `SetSelection(EsRect)` | 選択矩形を対象座標で復元する（`SelectionChanged` で通知。 `Options.ClampToSourceBounds` 有効時は境界内へクリップ） |
-| `ClearSelection()` | 選択状態と nudge 状態を初期化する |
+| `ClearSelection()` | 選択状態と nudge 状態を初期化し、空矩形の `SelectionChanged` と再描画を通知する |
 | `SetCoordTransform(ICoordTransform?)` | 対象↔DIP 座標変換ポートを設定する（null = 等価変換） |
 | `InvalidateRender()` | 表示（パン・ズーム・表示サイズ）の変化へ追従する（再描画とルーペ位置の再計算を要求。 選択の状態は変更しない） |
 | `InvalidateRender()` | 描画内容の再解決と、図形・ラベルの再描画を要求する（**描画に関わる変更の唯一の入口**。 図形は子の描画層が描くため、親の無効化だけでは更新されない） |

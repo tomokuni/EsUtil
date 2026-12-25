@@ -1,6 +1,4 @@
 using Xunit;
-using EsUtil.Feature.StyledText.Core.Defaults;
-using EsUtil.Feature.StyledText.Presenter.Formatting;
 using EsUtil.Platform.Core.Geometry;
 
 namespace EsUtil.Ui.WinForms.StyledText.Tests;
@@ -35,7 +33,7 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(1, 0);
 
-        var updated = editor.ReplaceSelection("X");
+        var updated = editor.TryReplaceSelection("X");
 
         Assert.True(updated);
         Assert.Equal("あXいう", editor.RichTextValue.PlainText);
@@ -51,7 +49,7 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(3, 0);
 
-        editor.DeleteAtCaret(forward: false);
+        editor.TryDeleteAtCaret(TextDeleteDirection.Backward);
 
         Assert.Equal("ab", editor.RichTextValue.PlainText);
     }
@@ -65,13 +63,13 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(1, 1);
 
-        Assert.True(editor.ApplyStyle(bold));
+        Assert.True(editor.TryApplyStyle(bold));
         Assert.True(editor.RichTextValue.StyleAt(1).IsBold);
         Assert.False(editor.RichTextValue.StyleAt(0).IsBold);
 
         var italic = TextDefaults.DefaultStyle with { IsItalic = true };
         editor.Select(0, 0);
-        Assert.False(editor.ApplyStyle(italic));
+        Assert.False(editor.TryApplyStyle(italic));
         Assert.Equal(italic, editor.SelectedTextStyle);
     }
 
@@ -83,10 +81,10 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(3, 0);
 
-        editor.MoveCaretByCluster(-1, extend: false);
+        editor.MoveCaretByCluster(-1, TextSelectionMode.Move);
         Assert.Equal(1, editor.CaretIndex);
 
-        editor.MoveCaretByCluster(-1, extend: false);
+        editor.MoveCaretByCluster(-1, TextSelectionMode.Move);
         Assert.Equal(0, editor.CaretIndex);
     }
 
@@ -98,7 +96,7 @@ public class StyledTextControlTests
         editor.BeginEdit();
         editor.Select(1, 3);
 
-        editor.MoveCaretByCluster(-1, extend: false);
+        editor.MoveCaretByCluster(-1, TextSelectionMode.Move);
 
         Assert.Equal(1, editor.CaretIndex);
         Assert.False(editor.HasSelection);
@@ -125,7 +123,7 @@ public class StyledTextControlTests
         var editor = CreateEditor("あいうえお");
         var bold = TextDefaults.DefaultStyle with { IsBold = true };
 
-        Assert.True(editor.ApplyStyle(1, 2, bold));
+        Assert.True(editor.TryApplyStyle(1, 2, bold));
         Assert.False(editor.RichTextValue.StyleAt(0).IsBold);
         Assert.True(editor.RichTextValue.StyleAt(1).IsBold);
         Assert.True(editor.RichTextValue.StyleAt(2).IsBold);
@@ -183,14 +181,14 @@ public class StyledTextControlTests
     [Fact]
     internal void Editor_共有した実体の本文を使う()
     {
-        var shared = new EsUtil.Feature.StyledText.Core.Editing.TextEditor
+        var shared = new EsUtil.Feature.StyledText.TextEditor
         {
             Text = RichText.Create("共有", TextDefaults.DefaultStyle),
         };
         var editor = new StyledTextControl
         {
             Editor = shared,
-            MeasureText = FixedTextMetrics.Measure,
+            TextMeasurer = FixedTextMetrics.Measure,
         };
 
         editor.BeginEdit();
@@ -209,7 +207,7 @@ public class StyledTextControlTests
             RichTextValue = RichText.Create(text, TextDefaults.DefaultStyle),
             Width = 300,
             Height = 100,
-            MeasureText = FixedTextMetrics.Measure,
+            TextMeasurer = FixedTextMetrics.Measure,
         };
 
     /// <summary>選択が無いときの Ctrl+B が以降の入力だけを太字にすることを検証する。</summary>
@@ -225,11 +223,67 @@ public class StyledTextControlTests
         control.Select(3, 0);
 
         Assert.True(control.TryHandleEditingKey(Keys.B | Keys.Control));
-        control.ReplaceSelection("X");
+        control.TryReplaceSelection("X");
 
         var text = control.RichTextValue;
         Assert.False(text.StyleAt(0).IsBold);
         Assert.True(text.StyleAt(3).IsBold);
+    }
+
+    /// <summary>IME の変換中文字列を本文へ入れず、表示だけに使うことを検証する。</summary>
+    [Fact]
+    internal void PreeditText_本文を変えず表示だけに使う()
+    {
+        var control = CreateEditor("あいう");
+        control.BeginEdit();
+        control.Select(1, 0);
+
+        control.PreeditText = "変換";
+
+        Assert.Equal("あいう", control.RichTextValue.PlainText);
+        Assert.Equal("変換", control.PreeditText);
+        Assert.Contains("変換", control.DisplayText.PlainText, StringComparison.Ordinal);
+    }
+
+    /// <summary>入力が無効なコントロールは編集を開始・入力を受け付けないことを検証する。</summary>
+    [Fact]
+    internal void IsInputEnabled_falseで編集と入力を拒否する()
+    {
+        var control = CreateEditor("あいう");
+        control.IsInputEnabled = false;
+
+        control.BeginEdit();
+        var replaced = control.TryReplaceSelection("X");
+
+        Assert.False(control.IsEditing);
+        Assert.False(replaced);
+        Assert.Equal("あいう", control.RichTextValue.PlainText);
+    }
+
+    /// <summary>入力が無効なコントロールは切り取りと貼り付けも拒否することを検証する。</summary>
+    [Fact]
+    internal async Task IsInputEnabled_falseで切り取りと貼り付けを拒否する()
+    {
+        var control = CreateEditor("あいう");
+        control.BeginEdit();
+        control.Select(0, 1);
+        control.IsInputEnabled = false;
+
+        Assert.False(await control.TryCutAsync());
+        Assert.Null(await control.PasteAsync());
+    }
+
+    /// <summary>Escape 相当の終了キーで編集とキャレットを終えることを検証する。</summary>
+    [Fact]
+    internal void TryHandleEditingKey_Escapeで編集を終える()
+    {
+        var control = CreateEditor("あいう");
+        control.BeginEdit();
+
+        Assert.True(control.TryHandleEditingKey(Keys.Escape));
+
+        Assert.False(control.IsEditing);
+        Assert.False(control.HasSelection);
     }
 }
 

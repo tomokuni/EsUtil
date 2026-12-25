@@ -49,7 +49,7 @@ public sealed class MarqueeRenderedEventArgs(DrawingContext context, MarqueeDraw
         }
 
         Context.FillRectangle(
-            SolidColorBrushCache.GetOrCreate(System.Drawing.Color.FromArgb((int)argb)),
+            SolidColorBrushCache.GetOrCreate(argb),
             new Rect(x, y, width, height));
     }
 
@@ -72,7 +72,7 @@ public sealed class MarqueeRenderedEventArgs(DrawingContext context, MarqueeDraw
             FlowDirection.LeftToRight,
             Typeface.Default,
             fontSize,
-            SolidColorBrushCache.GetOrCreate(System.Drawing.Color.FromArgb((int)argb)));
+            SolidColorBrushCache.GetOrCreate(argb));
         Context.DrawText(formatted, new Point(x, y));
     }
 }

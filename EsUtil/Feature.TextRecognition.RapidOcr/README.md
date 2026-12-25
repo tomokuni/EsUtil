@@ -76,7 +76,7 @@ var result = await recognizer.RecognizeAsync(image, availability.Languages[0], c
 
 | 値 | 既定 | 意味 |
 | --- | --- | --- |
-| `DetectionInputLimit` | 1280 | 検出へ渡す画像の長辺の上限（ピクセル）。 4K の画面では 960 より認識率が高い（実測: 88〜89% → 95%） |
+| `DetectionInputLimit` | 1280 | 検出へ渡す画像の長辺の上限（ピクセル）。 4K の画面では小さい検出上限より大きな領域を渡せます |
 | `DetectionThreshold` | 0.3 | 文字らしさのしきい値（0〜1） |
 | `UnclipRatio` | 1.5 | 検出した領域を広げる比率 |
 | `RecognitionHeight` | 48 | 認識へ渡す行の高さ（ピクセル） |

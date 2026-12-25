@@ -44,6 +44,24 @@ public readonly record struct EsPointInt(int X, int Y)
     /// <remarks>座標で移動する場合は <see cref="operator +(EsPointInt, EsPointInt)"/> を使う（同じ内容のため別メソッドを設けない）。</remarks>
     public EsPointInt Offset(int dx, int dy) => new(X + dx, Y + dy);
 
+    /// <summary>整数座標を領域の内側へ収める（領域の左上を原点とする）。</summary>
+    /// <param name="area">クランプ先の領域（幅・高さは 0 以上）。</param>
+    /// <returns>領域内へ収めた整数座標。</returns>
+    public EsPointInt ClampToArea(EsSizeInt area)
+        => ClampTo(new EsRectInt(0, 0, Math.Max(0, area.Width), Math.Max(0, area.Height)));
+
+    /// <summary>整数座標を指定した整数矩形の内側へ収める。</summary>
+    /// <param name="area">クランプ先の整数矩形。</param>
+    /// <returns>整数矩形内へ収めた整数座標。</returns>
+    public EsPointInt ClampTo(EsRectInt area)
+    {
+        var right = Math.Max(area.X, area.Right);
+        var bottom = Math.Max(area.Y, area.Bottom);
+        return new EsPointInt(
+            Math.Clamp(X, area.X, right),
+            Math.Clamp(Y, area.Y, bottom));
+    }
+
     /// <summary>小数を扱う座標（<see cref="EsPoint"/>）へ変換する。</summary>
     /// <returns>X / Y をそのまま引き継いだ座標。</returns>
     /// <remarks>整数座標をコアの座標型として扱う場合に使用する（値は変わらない）。</remarks>

@@ -69,7 +69,7 @@ sequenceDiagram
     participant P as 描画層（本コアを参照する上位の層）
     participant H as ホスト
 
-    UI->>M: HandlePointerPressed / HandlePointerMoved / HandlePointerReleased / HandleKeyDown（対象座標）
+    UI->>M: HandlePointerPressed / HandlePointerMoved / HandlePointerReleased / TryHandleKeyDown（対象座標）
     M->>S: 入力の解釈を委譲
     S->>S: 状態遷移の判断（スナップ・クリック・nudge・最小サイズ）
     S-->>M: MarqueeFeedback（効果）
@@ -93,9 +93,9 @@ stateDiagram-v2
     NoSelection --> Dragging: HandlePointerPressed（ハンドル外）
     Dragging --> Selected: HandlePointerReleased（最小サイズ以上）
     Dragging --> NoSelection: HandlePointerReleased（最小サイズ未満＝キャンセル）
-    NoSelection --> StartPointNudging: HandleKeyDown（矢印）
-    Dragging --> DraggingNudging: HandleKeyDown（矢印）
-    Selected --> SelectedNudging: HandleKeyDown（矢印）
+    NoSelection --> StartPointNudging: TryHandleKeyDown（矢印）
+    Dragging --> DraggingNudging: TryHandleKeyDown（矢印）
+    Selected --> SelectedNudging: TryHandleKeyDown（矢印）
     StartPointNudging --> NoSelection: EndNudge / HandlePointerPressed / Reset
     DraggingNudging --> Dragging: EndNudge / HandlePointerPressed / Reset
     SelectedNudging --> Selected: EndNudge
@@ -129,7 +129,7 @@ stateDiagram-v2
 | `EsUtil/Feature.Marquee.Core/src/Core/Interaction/MarqueeCursorActions.cs` | `MarqueeCursorActions` | internal | 要求するカーソル操作のフラグ |
 | `EsUtil/Feature.Marquee.Core/src/Core/Interaction/MarqueeCaptureAction.cs` | `MarqueeCaptureAction` | internal | 要求するポインターキャプチャの操作 |
 | `EsUtil/Feature.Marquee.Core/src/IMarqueeEffects.cs` | `IMarqueeEffects` | public | 効果の適用先（フォーカス・再描画・カーソル操作・カーソル形状・ポインターキャプチャ・座標変換） |
-| `EsUtil/Feature.Marquee.Core/src/Core/Contract/MarqueeEffectsBase.cs` | `MarqueeEffectsBase` | public abstract | 効果の既定実装（全メンバーが virtual の空実装） |
+| `EsUtil/Feature.Marquee.Core/src/MarqueeEffectsBase.cs` | `MarqueeEffectsBase` | public abstract | 効果の既定実装（全メンバーが virtual の空実装） |
 | `EsUtil/Feature.Marquee.Core/src/MarqueeHitTarget.cs` | `MarqueeHitTarget` | public | ヒット対象 |
 | `EsUtil/Feature.Marquee.Core/src/MarqueeCursorKind.cs` | `MarqueeCursorKind` | public | カーソル形状の種別 |
 | `EsUtil/Feature.Marquee.Core/src/MarqueeInteractionState.cs` | `MarqueeInteractionState` | public | 対話状態 |
@@ -141,7 +141,7 @@ stateDiagram-v2
 | 状況 | 扱い |
 | --- | --- |
 | `MarqueeCore` の `effects` が null | `ArgumentNullException`（呼び出し側の実装誤り） |
-| カーソル操作を実行できない | 既定実装（`MarqueeEffectsBase`）が `TryMoveCursor` で `null`（未対応）を返すだけにして例外にしない（UI 初期化なしの検証を可能にする。 `false` は移動の失敗） |
+| カーソル操作を実行できない | 既定実装（`MarqueeEffectsBase`）が `MoveCursor` で `MarqueeCursorMoveResult.Unsupported` を返すだけにして例外にしない（UI 初期化なしの検証を可能にする。 `Failure` は移動の失敗） |
 | ロガー未設定 | `NullLogger` へ吸収する（呼び出し側は null を設定してよい） |
 | 座標変換ポート未設定 | 等価変換（1 対象ピクセル = 1 DIP・境界なし）として扱う |
 | 未定義の `EsKey` | 何もしない（`default` の効果を返す） |

@@ -65,6 +65,23 @@ public class CaptureServiceFactoryTests
             $"2 回目が遅い（初回 {first}ms / 2 回目 {second}ms）");
     }
 
+    [Fact]
+    internal void ReleaseSharedResources_解放を繰り返しても再撮影できる()
+    {
+        Assert.SkipUnless(WindowsGraphicsCaptureSupport.IsSupported, "この環境では WGC を使えません。");
+
+        var bounds = new EsRectInt(0, 0, 64, 64);
+        var service = CaptureServiceFactory.Create(CaptureMethod.WindowsGraphicsCapture);
+        using var first = service.CaptureArea(bounds);
+
+        WinGraphicsCaptureService.ReleaseSharedResources();
+        WinGraphicsCaptureService.ReleaseSharedResources();
+
+        using var second = service.CaptureArea(bounds);
+        Assert.Equal(64, second.Width);
+        Assert.Equal(64, second.Height);
+    }
+
     private static long Measure(EsRectInt bounds)
     {
         var service = CaptureServiceFactory.Create(CaptureMethod.WindowsGraphicsCapture);

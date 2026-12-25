@@ -1,4 +1,5 @@
 using static EsUtil.Feature.Loupe.LoupeCore.Limits;
+using EsUtil.Platform.Core.Geometry;
 using DrawingColor = System.Drawing.Color;
 
 
@@ -162,10 +163,10 @@ public sealed record LoupeAppearance
     public bool ShowCoordLabel { get; init; } = true;
 
     /// <summary>中心座標ラベルを描画するかどうかを判定する。</summary>
-    /// <param name="hasCenterPoint">拡大中心が設定されているかどうか。</param>
+    /// <param name="centerPoint">拡大中心。未設定の場合はラベルを描画しない。</param>
     /// <returns>描画する場合は true。</returns>
     /// <remarks>ラベルの文言は中心座標から決まるため、中心が未設定のときは描画しない。</remarks>
-    public bool ShouldShowCoordLabel(bool hasCenterPoint) => ShowCoordLabel && hasCenterPoint;
+    public bool ShouldShowCoordLabel(EsPoint? centerPoint) => ShowCoordLabel && centerPoint is not null;
 
     /// <summary>中心座標ラベルのフォントサイズを安全域（6〜48）へ補正する。</summary>
     /// <param name="value">補正する値（DIP）。</param>

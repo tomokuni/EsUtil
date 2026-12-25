@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.Loupe.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.AreaSelector" />
   </ItemGroup>
 
   <ItemGroup>

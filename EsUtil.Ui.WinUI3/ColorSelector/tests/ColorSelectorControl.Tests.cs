@@ -11,7 +11,6 @@ namespace EsUtil.Ui.WinUI3.ColorSelector.Tests;
 /// 一覧のタブ・表示テキスト・幅の計算は Core（<c>EsUtil.Feature.ColorSelector.Core</c>）のテストが検証する。<br/>
 /// 実際の入力と表示はサンプル アプリと手動確認書（<c>uitests/SPEC_ManualTest.md</c>）で確認する。
 /// </remarks>
-[Collection(ColorSelectorLogPrefix.Name)]
 public class ColorSelectorControlTests
 {
     // ====================================================================
@@ -96,8 +95,6 @@ public class ColorSelectorControlTests
     internal void ログの書式は共通である()
     {
         var logger = new RecordingLogger();
-        var prefix = ColorSelectorLogMessage.Prefix;
-        ColorSelectorLogMessage.Prefix = ColorSelectorLogMessage.DefaultPrefix;
         try
         {
             logger.LogSettingChanged("SelectedColor", "#FFFFFFFF", "#80FF0000");
@@ -107,7 +104,54 @@ public class ColorSelectorControlTests
         }
         finally
         {
-            ColorSelectorLogMessage.Prefix = prefix;
         }
+    }
+
+    /// <summary>選択値、タブ設定、カスタムタブ、入力検証の公開入口を検証する。</summary>
+    [Fact]
+    internal void 公開API_色入力タブ設定の入口を持つ()
+    {
+        var type = typeof(ColorSelectorControl);
+
+        Assert.NotNull(type.GetProperty(nameof(ColorSelectorControl.SelectedColor)));
+        Assert.NotNull(type.GetEvent(nameof(ColorSelectorControl.SelectedColorChanged)));
+        Assert.NotNull(type.GetProperty(nameof(ColorSelectorControl.TextFormat)));
+        Assert.NotNull(type.GetProperty(nameof(ColorSelectorControl.ShouldHighlightBorderOnError)));
+        Assert.NotNull(type.GetProperty(nameof(ColorSelectorControl.HasValidationError)));
+        Assert.NotNull(type.GetProperty(nameof(ColorSelectorControl.ValidationErrorMessage)));
+        Assert.NotNull(type.GetProperty(nameof(ColorSelectorControl.CustomTabs)));
+        Assert.NotNull(type.GetProperty(nameof(ColorSelectorControl.TabOrder)));
+        Assert.NotNull(type.GetProperty(nameof(ColorSelectorControl.TabSettings)));
+        Assert.NotNull(type.GetProperty(nameof(ColorSelectorControl.TabSettingsGroup)));
+        Assert.NotNull(type.GetProperty(nameof(ColorSelectorControl.ShowSettingsTab)));
+        Assert.NotNull(type.GetProperty(nameof(ColorSelectorControl.CanReorderTabs)));
+        Assert.NotNull(type.GetMethod(nameof(ColorSelectorControl.RequestApply)));
+    }
+
+    /// <summary>標準タブは代表、色名、テーマ、Pickerの順で公開されることを検証する。</summary>
+    [Fact]
+    internal void Presenter_標準タブの順を持つ()
+    {
+        Assert.Equal(
+            (string[])["代表", "色名", "テーマ", "Picker"],
+            EsUtil.Feature.ColorSelector.ColorSelectorPresenter.StandardTabTitles);
+    }
+
+    /// <summary>タブ設定の並べ替えと表示切替の計画を適用できることを検証する。</summary>
+    [Fact]
+    internal void TabSettings_表示と並べ替えの計画を解決する()
+    {
+        var settings = new EsUtil.Feature.ColorSelector.ColorSelectorTabSettings(
+        (EsUtil.Feature.ColorSelector.ColorSelectorTabSetting[])
+        [
+            new EsUtil.Feature.ColorSelector.ColorSelectorTabSetting("代表", true),
+            new EsUtil.Feature.ColorSelector.ColorSelectorTabSetting("色名", true),
+            new EsUtil.Feature.ColorSelector.ColorSelectorTabSetting("テーマ", true),
+            new EsUtil.Feature.ColorSelector.ColorSelectorTabSetting("Picker", true),
+        ]);
+        var updated = settings.WithVisibility("色名", false);
+
+        Assert.False(updated.Entries.Single(static entry => entry.Key == "色名").IsVisible);
+        Assert.True(updated.Entries.Single(static entry => entry.Key == "代表").IsVisible);
     }
 }

@@ -1,5 +1,5 @@
 using Xunit;
-using static EsUtil.Feature.ColumnPacking.ColumnPacker;
+using EsUtil.Feature.ColumnPacking.Core.Internal;
 
 namespace EsUtil.Feature.ColumnPacking.Tests;
 
@@ -23,11 +23,11 @@ public class ColumnPackerQualityTests
         const double widthLimit = 200.0;
 
         // Act
-        layout.CurrentMethod = Method.DynamicProgramming;
+        layout.CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming;
         var (_, dpMinHeight) = layout.Solve(widthLimit);
-        layout.CurrentMethod = Method.Greedy;
+        layout.CurrentMethod = ColumnPackingAlgorithm.Greedy;
         var (_, greedyMinHeight) = layout.Solve(widthLimit);
-        layout.CurrentMethod = Method.BinarySearch;
+        layout.CurrentMethod = ColumnPackingAlgorithm.BinarySearch;
         var (_, bsearchMinHeight) = layout.Solve(widthLimit);
 
         // Assert
@@ -49,11 +49,11 @@ public class ColumnPackerQualityTests
         const double widthLimit = 100.0;
 
         // Act
-        layout.CurrentMethod = Method.DynamicProgramming;
+        layout.CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming;
         var (dpUsedWidth, dpMinHeight) = layout.Solve(widthLimit);
-        layout.CurrentMethod = Method.Greedy;
+        layout.CurrentMethod = ColumnPackingAlgorithm.Greedy;
         var (greedyUsedWidth, greedyMinHeight) = layout.Solve(widthLimit);
-        layout.CurrentMethod = Method.BinarySearch;
+        layout.CurrentMethod = ColumnPackingAlgorithm.BinarySearch;
         var (bsearchUsedWidth, bsearchMinHeight) = layout.Solve(widthLimit);
 
         // Assert
@@ -73,17 +73,17 @@ public class ColumnPackerQualityTests
         const double widthLimit = 150.0;
 
         // Act
-        layout.CurrentMethod = Method.DynamicProgramming;
+        layout.CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming;
         var (_, dpMinHeight) = layout.Solve(widthLimit);
-        layout.CurrentMethod = Method.Greedy;
+        layout.CurrentMethod = ColumnPackingAlgorithm.Greedy;
         var (_, greedyMinHeight) = layout.Solve(widthLimit);
-        layout.CurrentMethod = Method.BinarySearch;
+        layout.CurrentMethod = ColumnPackingAlgorithm.BinarySearch;
         var (_, bsearchMinHeight) = layout.Solve(widthLimit);
         var dpSegments = layout.GetLastColumnSegments();
-        layout.CurrentMethod = Method.Greedy;
+        layout.CurrentMethod = ColumnPackingAlgorithm.Greedy;
         layout.Solve(widthLimit);
         var greedySegments = layout.GetLastColumnSegments();
-        layout.CurrentMethod = Method.BinarySearch;
+        layout.CurrentMethod = ColumnPackingAlgorithm.BinarySearch;
         layout.Solve(widthLimit);
         var bsearchSegments = layout.GetLastColumnSegments();
 
@@ -101,10 +101,10 @@ public class ColumnPackerQualityTests
     /// <summary>ランダムアイテムセットの連続テスト</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_ランダムアイテムセットの連続テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_ランダムアイテムセットの連続テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var itemsList = new[]
@@ -140,10 +140,10 @@ public class ColumnPackerQualityTests
     /// <summary>最小幅での配置テスト</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_最小幅での配置テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_最小幅での配置テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetStandardTestItems();  // 幅: 40, 50, 60
@@ -164,10 +164,10 @@ public class ColumnPackerQualityTests
     /// <summary>最大幅での配置テスト</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_最大幅での配置テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_最大幅での配置テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GetStandardTestItems();
@@ -193,10 +193,10 @@ public class ColumnPackerQualityTests
     /// <summary>Solve_最大列数ストレステスト</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_最大列数ストレステスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_最大列数ストレステスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GenerateTestItems(20);
@@ -217,10 +217,10 @@ public class ColumnPackerQualityTests
     /// <summary>Solve_多数アイテムストレステスト</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_多数アイテムストレステスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_多数アイテムストレステスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GenerateTestItems(50);
@@ -241,10 +241,10 @@ public class ColumnPackerQualityTests
     /// <summary>Solve_スタックアロケーション境界テスト_StackAllocThreshold直前</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_スタックアロケーション境界テスト_StackAllocThreshold直前(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_スタックアロケーション境界テスト_StackAllocThreshold直前(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GenerateTestItems(40);
@@ -268,10 +268,10 @@ public class ColumnPackerQualityTests
     /// <summary>Solve_スタックアロケーション境界テスト_StackAllocThreshold超過</summary>
     /// <param name="method"></param>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void Solve_スタックアロケーション境界テスト_StackAllocThreshold超過(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void Solve_スタックアロケーション境界テスト_StackAllocThreshold超過(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = TestHelper.GenerateTestItems(40);
@@ -298,10 +298,10 @@ public class ColumnPackerQualityTests
 
     /// <summary>NumericalStability_浮動小数点誤差_テスト</summary>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void NumericalStability_浮動小数点誤差_テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void NumericalStability_浮動小数点誤差_テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = new List<(double Width, double Height)>
@@ -327,10 +327,10 @@ public class ColumnPackerQualityTests
 
     /// <summary>NumericalStability_小さい値_テスト</summary>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void NumericalStability_小さい値_テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void NumericalStability_小さい値_テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = new List<(double Width, double Height)>
@@ -354,10 +354,10 @@ public class ColumnPackerQualityTests
 
     /// <summary>NumericalStability_大きい値_テスト</summary>
     [Theory]
-    [InlineData(Method.DynamicProgramming)]
-    [InlineData(Method.Greedy)]
-    [InlineData(Method.BinarySearch)]
-    internal void NumericalStability_大きい値_テスト(Method method)
+    [InlineData(ColumnPackingAlgorithm.DynamicProgramming)]
+    [InlineData(ColumnPackingAlgorithm.Greedy)]
+    [InlineData(ColumnPackingAlgorithm.BinarySearch)]
+    internal void NumericalStability_大きい値_テスト(ColumnPackingAlgorithm method)
     {
         // Arrange
         var items = new List<(double Width, double Height)>
@@ -397,12 +397,12 @@ public class ColumnPackerQualityTests
             var items = TestHelper.GenerateRandomItems(30, seed);
             var layout = new ColumnPacker(items, (1.0, 1.0), 5)
             {
-                CurrentMethod = Method.DynamicProgramming
+                CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming
             };
             var (dpUsedWidth, dpMinHeight) = layout.Solve(300.0);
-            layout.CurrentMethod = Method.Greedy;
+            layout.CurrentMethod = ColumnPackingAlgorithm.Greedy;
             var (greedyUsedWidth, greedyMinHeight) = layout.Solve(300.0);
-            layout.CurrentMethod = Method.BinarySearch;
+            layout.CurrentMethod = ColumnPackingAlgorithm.BinarySearch;
             var (bsearchUsedWidth, bsearchMinHeight) = layout.Solve(300.0);
 
             // Assert
@@ -434,12 +434,12 @@ public class ColumnPackerQualityTests
             // Act
             var layout = new ColumnPacker(items, (0.0, 0.0), columnLimit: 4)
             {
-                CurrentMethod = Method.DynamicProgramming
+                CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming
             };
             var (_, dpMinHeight) = layout.Solve(150.0);
-            layout.CurrentMethod = Method.Greedy;
+            layout.CurrentMethod = ColumnPackingAlgorithm.Greedy;
             var (_, greedyMinHeight) = layout.Solve(150.0);
-            layout.CurrentMethod = Method.BinarySearch;
+            layout.CurrentMethod = ColumnPackingAlgorithm.BinarySearch;
             var (_, bsearchMinHeight) = layout.Solve(150.0);
 
             // Assert
@@ -462,10 +462,10 @@ public class ColumnPackerQualityTests
             var items = TestHelper.GenerateRandomItems(30, seed);
             var layout = new ColumnPacker(items, (1.0, 1.0), 5)
             {
-                CurrentMethod = Method.DynamicProgramming
+                CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming
             };
             var (dpMinHeight, _) = layout.Solve(300.0);
-            layout.CurrentMethod = Method.Greedy;
+            layout.CurrentMethod = ColumnPackingAlgorithm.Greedy;
             var (greedyMinHeight, _) = layout.Solve(300.0);
 
             var accuracy = TestHelper.CalculateAccuracy(dpMinHeight, greedyMinHeight);
@@ -497,12 +497,12 @@ public class ColumnPackerQualityTests
             var items = TestHelper.GenerateRandomItems(30, seed);
             var layout = new ColumnPacker(items, (1.0, 1.0), 5)
             {
-                CurrentMethod = Method.DynamicProgramming
+                CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming
             };
             var (dpMinHeight, _) = layout.Solve(300.0);
-            layout.CurrentMethod = Method.Greedy;
+            layout.CurrentMethod = ColumnPackingAlgorithm.Greedy;
             var (greedyMinHeight, _) = layout.Solve(300.0);
-            layout.CurrentMethod = Method.BinarySearch;
+            layout.CurrentMethod = ColumnPackingAlgorithm.BinarySearch;
             var (bsearchMinHeight, _) = layout.Solve(300.0);
 
             allAccuracies.Add(TestHelper.CalculateAccuracy(dpMinHeight, greedyMinHeight));
@@ -535,7 +535,7 @@ public class ColumnPackerQualityTests
         var space = (Row: 1000.0, Column: 1000.0);
         var layout = new ColumnPacker(items, space, 1);  // 列数最小
         const double widthLimit = 40.0;  // 最小幅
-        layout.CurrentMethod = Method.DynamicProgramming;
+        layout.CurrentMethod = ColumnPackingAlgorithm.DynamicProgramming;
 
         // Act
         var (usedWidth, minHeight) = layout.Solve(widthLimit);
@@ -556,7 +556,7 @@ public class ColumnPackerQualityTests
         var space = (Row: 0.0, Column: 0.0);
         var layout = new ColumnPacker(items, space, 20)  // 列数最大
         {
-            CurrentMethod = Method.BinarySearch
+            CurrentMethod = ColumnPackingAlgorithm.BinarySearch
         };
         const double widthLimit = 1000.0;  // 幅最大
 

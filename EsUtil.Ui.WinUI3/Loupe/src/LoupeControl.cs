@@ -1,4 +1,5 @@
 using static EsUtil.Feature.Loupe.LoupeCore.Limits;
+using EsUtil.Feature.Loupe.Core.Internal;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -12,6 +13,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Foundation;
 
 namespace EsUtil.Ui.WinUI3.Loupe;
@@ -46,7 +48,7 @@ namespace EsUtil.Ui.WinUI3.Loupe;
 /// <b>見た目のカスタマイズ</b>: 色・太さ・表示可否は <see cref="Appearance"/> で、<br/>
 /// 矩形の並びで表せる装飾とラベルの文言・位置は <see cref="DrawPlanResolver"/> で差し替えられる。<br/>
 /// 矩形で表せない描画（円・斜線等）は、<see cref="Rendered"/> で受け取る追加描画の入力先へ<b>矩形を積んで表す</b><br/>
-/// （描画 API は公開しない。 装飾は外観の <c>Show*</c> で止める）。
+/// （既定の描画は <see cref="DrawPlan"/>、装飾は外観の <c>Show*</c> で止める）。
 /// </remarks>
 public sealed partial class LoupeControl : Canvas
 {
@@ -57,8 +59,14 @@ public sealed partial class LoupeControl : Canvas
     /// </remarks>
     private readonly LoupePresenter _presenter;
 
+    /// <summary>選択矩形の破線更新要求をフレームへ集約する内部状態。</summary>
+    private readonly LoupeSelectionRefreshCoalescer _selectionRefresh = new();
+
     /// <summary>拡大元の 100% 画像（<see cref="Source"/> の保持値）。</summary>
     private EsReadOnlyBitmap? _source;
+
+    /// <summary>表示用の射影（<see cref="DisplaySource"/> の保持値）。</summary>
+    private WriteableBitmap? _displaySource;
 
     /// <summary>拡大中心（<see cref="CenterPoint"/> の保持値）。</summary>
     private EsPoint? _centerPoint;
@@ -123,6 +131,75 @@ public sealed partial class LoupeControl : Canvas
     /// 要素で描くため、描画の無効化ではなく同じ更新手順を直接呼ぶ。
     /// </remarks>
     public void InvalidateRender() => ApplyVisual();
+
+    /// <summary>既定のルーペ描画を XAML のキャンバスへ写す。</summary>
+    /// <param name="canvas">描画先のキャンバス。 null 不可。</param>
+    /// <param name="source">拡大元の画像。 null の場合は拡大画像を描かない。</param>
+    /// <param name="plan">描画計画。 null 不可。</param>
+    /// <param name="display">表示用の射影。 <see cref="LoupeDrawPlan.ClientPixelSize"/> と寸法が一致する場合だけ使う。</param>
+    /// <remarks>
+    /// ホストが任意のタイミングで既定の描画を行える入口である。<br/>
+    /// 既存の <see cref="LoupeVisualLayer"/> を再利用し、同じキャンバスへ重複して追加しない。
+    /// 計画を必要とする場合は <see cref="Rendered"/> の <see cref="LoupeRenderedEventArgs.Content"/> を使う。
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="canvas"/> が null の場合。</exception>
+    public static void DrawPlan(Canvas canvas, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, WriteableBitmap? display = null)
+    {
+        ArgumentNullException.ThrowIfNull(canvas);
+
+        var visual = canvas.Children.OfType<LoupeVisualLayer>().FirstOrDefault();
+        if (visual is null)
+        {
+            visual = new LoupeVisualLayer();
+            canvas.Children.Add(visual);
+        }
+
+        visual.Image.SetSource(source);
+        visual.Image.SetDisplaySource(display);
+        var scaling = CoerceClientToPixelScaling(plan.ClientToPixelScaling);
+        visual.Apply(plan, 1 / scaling);
+    }
+
+    /// <summary>選択破線の再描画要求回数（テスト用）。</summary>
+    internal int SelectionRefreshRequestCount => _selectionRefresh.RequestCount;
+
+    /// <summary>選択破線の再描画実行回数（テスト用）。</summary>
+    internal int SelectionRefreshExecutionCount => _selectionRefresh.ExecutionCount;
+
+    /// <summary>選択矩形の破線だけが変わったことをフレームへ集約して再描画する。</summary>
+    internal void RequestSelectionRefresh()
+    {
+        if (!_selectionRefresh.Request())
+        {
+            return;
+        }
+
+        if (DispatcherQueue is { } queue)
+        {
+            if (!queue.TryEnqueue(
+                Microsoft.UI.Dispatching.DispatcherQueuePriority.Normal,
+                ExecuteSelectionRefresh))
+            {
+                ExecuteSelectionRefresh();
+            }
+            return;
+        }
+
+        ExecuteSelectionRefresh();
+    }
+
+    /// <summary>集約した選択破線の再描画を実行する。</summary>
+    private void ExecuteSelectionRefresh()
+    {
+        if (Visibility != Visibility.Visible)
+        {
+            _selectionRefresh.Cancel();
+            return;
+        }
+
+        _selectionRefresh.Complete();
+        ApplyVisual();
+    }
     /// <summary>ルーペの描画完了を通知するイベント（追加描画の入力先と描画計画を渡す）。</summary>
     /// <remarks>
     /// 描画計画と、追加描画を受け取る矩形の列（<see cref="LoupeRenderedEventArgs.AddRect"/>）を通知する。<br/>
@@ -172,7 +249,28 @@ public sealed partial class LoupeControl : Canvas
                 return;
             }
 
-            Logger.LogSourceChanged(previous, value);
+            Logger.LogSourceChanged(previous, value, prefix: LogPrefix);
+            ApplyVisual();
+        }
+    }
+
+    /// <summary>表示用の射影を取得または設定する。</summary>
+    /// <value>拡大元の表示用の <see cref="WriteableBitmap"/>。 異なる寸法の場合と未設定の場合は拡大元から描く。</value>
+    /// <remarks>
+    /// <see cref="LoupeDrawPlan.ClientPixelSize"/> と寸法が一致する場合だけ使い、切り出しの複製を避ける。<br/>
+    /// 未指定時と寸法不一致時は <see cref="Source"/> の画素から切り出して <see cref="WriteableBitmap"/>へ描く。
+    /// </remarks>
+    public WriteableBitmap? DisplaySource
+    {
+        get => _displaySource;
+        set
+        {
+            if (!SetIfChanged(ref _displaySource, value))
+            {
+                return;
+            }
+
+            _visual.Image.SetDisplaySource(value);
             ApplyVisual();
         }
     }
@@ -342,7 +440,6 @@ public sealed partial class LoupeControl : Canvas
         set
         {
             field = value;
-            LoupeLogMessage.Prefix = string.IsNullOrWhiteSpace(value) ? LoupeLogMessage.DefaultPrefix : value;
             _presenter.LogPrefix = value;
         }
     }
@@ -363,7 +460,7 @@ public sealed partial class LoupeControl : Canvas
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 公開ファサードとして内部の例外を集約して記録し、呼び出し側へ伝搬する（例外処理規約 §4）
-            Logger.LogOperationError(ex, nameof(SetCoordTransform));
+            Logger.LogOperationError(ex, nameof(SetCoordTransform), prefix: LogPrefix);
             throw;
         }
     }
@@ -411,7 +508,12 @@ public sealed partial class LoupeControl : Canvas
             var plan = ResolvePlan(ActualWidth);
 
             // 割り当て（DIP）と面（物理ピクセル）の対応を残す（DPI の解釈がずれた場合にログだけで特定できる）
-            Logger.LogGeometry(ActualWidth, ActualHeight, plan.ClientPixelSize, plan.ClientToPixelScaling);
+            Logger.LogGeometry(
+                ActualWidth,
+                ActualHeight,
+                plan.ClientPixelSize,
+                plan.ClientToPixelScaling,
+                prefix: LogPrefix);
 
             // 層の順序と描画内容は LoupeVisualLayer が計画に従って写す。
             // 下地の色はテーマで決まり有限であるため、同じ色のブラシを使い回す（更新のたびに作らない）
@@ -426,7 +528,7 @@ public sealed partial class LoupeControl : Canvas
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // 表示の例外はアプリを落とさずログへ記録する（要素は中途半端な状態になりうるが、次の更新で復帰する）
-            Logger.LogUpdateError(ex);
+            Logger.LogUpdateError(ex, prefix: LogPrefix);
         }
     }
 
@@ -516,7 +618,7 @@ public sealed partial class LoupeControl : Canvas
         var size = TextMeasure.Measure(text, fontSize, out var failure);
         if (failure is not null)
         {
-            Logger.LogMeasureFallback(failure, text.Length);
+            Logger.LogMeasureFallback(failure, text.Length, prefix: LogPrefix);
         }
 
         return size;

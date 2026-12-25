@@ -10,7 +10,6 @@ using EsUtil.Ui.WinForms.Interop.Imaging;
 using EsUtil.Ui.WinForms.TextRecognition.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using DrawingBitmap = System.Drawing.Bitmap;
 using DrawingBrush = System.Drawing.SolidBrush;
 using DrawingFont = System.Drawing.Font;
 
@@ -33,9 +32,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>選択した文字をコピーする Windows のクリップボード。</summary>
     private static readonly WinClipboard s_clipboard = new();
 
-    /// <summary>文字の描画に使うフォントのキャッシュ（大きさごとに 1 つ）。</summary>
-    private readonly Dictionary<double, DrawingFont> _fonts = [];
-
     /// <summary>文字の実寸を測る仕組み（初回の測定で作る）。</summary>
     private TextRecognitionTextMeasurer? _measurer;
 
@@ -44,7 +40,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     private ITextRecognizerFactory? _factory;
     private TextRecognitionDrawPlan _plan = TextRecognitionDrawPlan.Empty;
     private EsReadOnlyBitmap? _source;
-    private DrawingBitmap? _image;
+    private DrawingBitmapLease? _imageLease;
     private EsRect? _sourceBounds;
     private bool _isSelectingText;
     private double _clientToPixelScaling = DpiScaler.StandardScaling;
@@ -72,7 +68,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         _presentation.Changed += OnPresentationChanged;
         Factory = factory;
         _copyMenuItem = new ToolStripMenuItem("コピー");
-        _copyMenuItem.Click += (_, _) => _ = TryCopySelectedTextAsync();
+        _copyMenuItem.Click += (_, _) => _ = TryCopyAsync();
         _selectionContextMenu = new ContextMenuStrip { ShowImageMargin = false };
         _selectionContextMenu.Items.Add(_copyMenuItem);
     }
@@ -133,9 +129,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         set
         {
             _logPrefix = value;
-            TextRecognitionLogMessage.Prefix = string.IsNullOrWhiteSpace(value)
-                ? TextRecognitionLogMessage.DefaultPrefix
-                : value;
             if (_core is not null)
             {
                 _core.LogPrefix = value;
@@ -143,12 +136,9 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
     }
 
-    /// <summary>表示の状態（結果・選択・表示矩形・実測・描画計画）を取得する。</summary>
-    public TextRecognitionPresenter Presentation => _presentation;
-
     /// <summary>認識する画像を取得または設定する。</summary>
     /// <value>null の場合は認識せず、画像も描かない。 破棄は設定した側が行う。</value>
-    /// <remarks><b>複製は設定したときだけ</b>行う（描画のたびに全面を複製しない）。</remarks>
+    /// <remarks><b>GDI+ ビットマップは設定したときだけリースを取得する</b>（描画のたびに複製しない。同一ソースは共有する）。</remarks>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public EsReadOnlyBitmap? Source
     {
@@ -162,8 +152,10 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
 
             _core?.InvalidateRecognitionRequests();
             _source = value;
-            _image?.Dispose();
-            _image = value is null ? null : EsBitmapDrawingInterop.ToDrawingBitmap(value);
+            _imageLease?.Dispose();
+            _imageLease = value is { IsDisposed: false } available
+                ? EsBitmapDrawingInterop.AcquireDrawingBitmap(available)
+                : null;
             _presentation.Clear();
             Invalidate();
         }
@@ -210,7 +202,12 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     public bool IsAvailable => _core?.Availability.IsAvailable ?? false;
 
     /// <summary>認識した結果を取得する。</summary>
-    public TextRecognitionDocument? Document => _presentation.Document;
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public TextRecognitionDocument? Document
+    {
+        get => _presentation.Document;
+        set => _presentation.SetDocument(value);
+    }
 
     /// <summary>認識した結果を持っているかどうかを取得する。</summary>
     public bool HasDocument => _presentation.HasDocument;
@@ -223,8 +220,26 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         set => _presentation.Selection = value;
     }
 
+    /// <summary>矩形選択方式の選択の範囲（元画像ピクセル）を取得または設定する。</summary>
+    /// <value>選択が無い場合は null。</value>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public EsRectInt? RectangleSelection
+    {
+        get => _presentation.RectangleSelection;
+        set => _presentation.RectangleSelection = value;
+    }
+
+    /// <summary>ドラッグで選択する方式を取得または設定する。</summary>
+    /// <value>既定は行選択方式（<see cref="TextRecognitionSelectionMode.Line"/>）。</value>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public TextRecognitionSelectionMode SelectionMode
+    {
+        get => _presentation.SelectionMode;
+        set => _presentation.SelectionMode = value;
+    }
+
     /// <summary>選択した文字があるかどうかを取得する。</summary>
-    public bool HasSelection => Selection is { IsEmpty: false };
+    public bool HasSelection => _presentation.HasSelection;
 
     /// <summary>重ね表示の外観を取得または設定する。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -320,10 +335,10 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     public string GetText(TextRecognitionMode mode, EsPointInt? clickPoint = null)
         => _presentation.GetText(mode, clickPoint);
 
-    /// <summary>選択した文字だけをクリップボードへコピーする。</summary>
+    /// <summary>選択した文字だけをクリップボードへコピーし、成功判定を返す。</summary>
     /// <returns>選択があり、クリップボードへ書けた場合は <see langword="true"/>。</returns>
     /// <remarks>クリップボードへ書けなかった場合は Warning で記録する（選択が無い場合は記録しない）。</remarks>
-    public Task<bool> TryCopySelectedTextAsync()
+    public Task<bool> TryCopyAsync()
     {
         if (!HasSelection)
         {
@@ -341,7 +356,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
             return Task.FromResult(true);
         }
 
-        _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason);
+        _log.LogCopyRejected(TextRecognitionLogMessage.ClipboardRejectedReason, prefix: _logPrefix);
         return Task.FromResult(false);
     }
 
@@ -363,7 +378,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <summary>可用性を測り直す。</summary>
     /// <returns>測り直した可用性。</returns>
     public TextRecognitionAvailability RefreshAvailability()
-        => _core?.RefreshAvailability() ?? TextRecognitionAvailability.Unavailable();
+        => _core?.RefreshAvailability() ?? TextRecognitionAvailability.CreateUnavailable();
 
     /// <inheritdoc />
     public TextRecognitionTextMetrics Measure(string text, double fontSize)
@@ -379,12 +394,6 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     {
         base.OnFontChanged(e);
 
-        foreach (var font in _fonts.Values)
-        {
-            font.Dispose();
-        }
-
-        _fonts.Clear();
         _measurer = null;
         RefreshPlan();
     }
@@ -423,7 +432,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
                 graphics.FillRectangle(background, 0, 0, clientSize.Width / scaling, clientSize.Height / scaling);
             }
 
-            if (_image is { } image && _sourceBounds is { } area)
+            if (_imageLease?.Bitmap is { } image && _sourceBounds is { } area)
             {
                 ImageRenderer.DrawScaled(graphics, image, area);
             }
@@ -470,56 +479,64 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         }
 
         var appearance = _presentation.Appearance;
-
-        // 行の下地 → 選択 → 枠線 → 文字（順序は TextRecognitionDrawPlan が定める外部仕様）
         var radius = appearance.HighlightCornerRadius;
-        foreach (var item in _plan.Lines)
-        {
-            GdiFill.FillRoundRect(graphics, item.Bounds, radius, appearance.HighlightColor);
-        }
-
-        foreach (var rect in _plan.SelectionRects)
-        {
-            GdiFill.FillRect(graphics, rect, appearance.SelectionColor);
-        }
-
-        if (_plan.BorderThickness > 0)
-        {
-            using var border = new Pen(appearance.BorderColor, (float)_plan.BorderThickness);
-            foreach (var item in _plan.Lines)
-            {
-                using var path = GdiFill.CreateRoundRect(item.Bounds, radius);
-                graphics.DrawPath(border, path);
-            }
-        }
-
         using var text = new DrawingBrush(appearance.TextColor);
         using var format = TextRecognitionTextMeasurer.CreateFormat(measurable: false);
 
-        foreach (var item in _plan.Lines)
+        foreach (var item in _plan.ResolveDrawItems())
         {
-            if (string.IsNullOrEmpty(item.Text))
+            switch (item.Kind)
             {
-                continue;
+                case TextRecognitionDrawItemKind.LineBackground:
+                    GdiFill.FillRoundRect(graphics, item.Bounds, radius, appearance.HighlightColor);
+                    break;
+                case TextRecognitionDrawItemKind.Selection:
+                    GdiFill.FillRect(graphics, item.Bounds, appearance.SelectionColor);
+                    break;
+                case TextRecognitionDrawItemKind.Border:
+                    DrawBorder(graphics, item, radius);
+                    break;
+                case TextRecognitionDrawItemKind.Text:
+                    DrawText(graphics, item, text, format);
+                    break;
             }
+        }
+    }
 
-            var bounds = item.Bounds.ToRectangleF();
-            var clip = graphics.Clip;
-            try
-            {
-                // 行の領域の外へはみ出さない（認識した文字列の幅は元画像と一致しない）
-                graphics.SetClip(bounds);
-                graphics.DrawString(
-                    item.Text,
-                    GetFont(item.FontSize),
-                    text,
-                    new PointF((float)item.TextX, (float)item.TextY),
-                    format);
-            }
-            finally
-            {
-                graphics.Clip = clip;
-            }
+    private void DrawBorder(Graphics graphics, TextRecognitionDrawItem item, double radius)
+    {
+        var appearance = _presentation.Appearance;
+        using var borderPen = new Pen(appearance.BorderColor, (float)_plan.BorderThickness);
+        using var path = GdiFill.CreateRoundRect(item.Bounds, radius);
+        graphics.DrawPath(borderPen, path);
+    }
+
+    private void DrawText(
+        Graphics graphics,
+        TextRecognitionDrawItem item,
+        DrawingBrush text,
+        System.Drawing.StringFormat format)
+    {
+        if (string.IsNullOrEmpty(item.Text))
+        {
+            return;
+        }
+
+        var bounds = item.Bounds.ToRectangleF();
+        var clip = graphics.Clip;
+        try
+        {
+            graphics.SetClip(bounds);
+            graphics.DrawString(
+                item.Text,
+                GetFont(item.FontSize),
+                text,
+                new PointF((float)item.TextX, (float)item.TextY),
+                format);
+        }
+        finally
+        {
+            graphics.Clip = clip;
         }
     }
 
@@ -527,20 +544,11 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     /// <param name="fontSize">文字の大きさ（DIP）。</param>
     /// <returns>フォント。</returns>
     private DrawingFont GetFont(double fontSize)
-    {
-        if (_fonts.TryGetValue(fontSize, out var cached))
-        {
-            return cached;
-        }
-
-        var font = new DrawingFont(
+        => GdiText.GetFont(
             Font.FontFamily,
             Math.Max(0.1f, (float)fontSize),
             Font.Style,
             GraphicsUnit.Pixel);
-        _fonts[fontSize] = font;
-        return font;
-    }
 
     /// <summary>マウス押下から文字の選択を始める。</summary>
     /// <param name="e">マウスの引数。</param>
@@ -623,7 +631,7 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
         base.OnKeyDown(e);
         if (e.Control && e.KeyCode == Keys.C)
         {
-            _ = TryCopySelectedTextAsync();
+            _ = TryCopyAsync();
             e.Handled = HasSelection;
             e.SuppressKeyPress = e.Handled;
         }
@@ -675,14 +683,8 @@ public sealed class TextRecognitionControl : Control, ITextRecognitionTextMeasur
     {
         if (disposing)
         {
-            foreach (var font in _fonts.Values)
-            {
-                font.Dispose();
-            }
-
-            _fonts.Clear();
-            _image?.Dispose();
-            _image = null;
+            _imageLease?.Dispose();
+            _imageLease = null;
         }
 
         base.Dispose(disposing);

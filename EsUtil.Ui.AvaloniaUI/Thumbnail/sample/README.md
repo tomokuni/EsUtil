@@ -82,7 +82,7 @@ EsUtil.Ui.AvaloniaUI/Thumbnail/sample/
 ## 6. 使い方（初めての方向け）
 
 1. **起動**: 12 件のサムネイルが折り返して並びます。
-2. **画像の用意**: 画像は `EsUtil.Ui.AvaloniaUI/Thumbnail/sample/Imaging/TestImageFactory.cs` がコアの `EsBitmap` として生成します。 コントロールは Avalonia の画像型（`IImage`）を受け取るため、`EsUtil.Ui.AvaloniaUI.Interop.Imaging` の `EsBitmapAdapter.Adopt` で写しています。
+2. **画像の用意**: 画像は `EsUtil.Ui.AvaloniaUI/Thumbnail/sample/Imaging/TestImageFactory.cs` がコアの読み取り専用画像として生成します。 コントロールの項目へは `EsReadOnlyBitmap` を渡し、表示用の射影が必要な場合だけ `EsBitmapAdapter` を使います。
 3. **項目の追加**: `Add(画像, 名前, ツールチップ, tag)` で追加します。 生成に時間がかかる場合は、先に `null` で追加しておき、生成後に `SetImage(添字, 画像)` で差し替えます。
 4. **見えている項目だけを作る**: `VisibleRange`（可視範囲）と `GetSlotBounds(添字)`（項目の矩形）を使うと、可視範囲の画像だけを遅延生成できます。
 5. **外観**: `Options` / `Appearance` / `ImageWidth` は設定すると自動で反映されます（`IsDarkTheme` だけは `RefreshLayout()` を呼びます）。

@@ -51,6 +51,8 @@ internal static class LoupeGraphicsPainter
     /// <param name="plan">描画層が解決した描画計画（層の順序・矩形・色を持つ）。</param>
     /// <param name="display">表示用の射影（ホストが表示に使っている画像。 省略可）。 拡大元と寸法が一致する場合だけ使う。</param>
     /// <param name="logger">描画中に画像が破棄されたことを記録するロガー（省略時は記録しない）。</param>
+    /// <param name="regionCache">切り出し領域のGDI+ビットマップのキャッシュ（省略時は毎回複製する）。</param>
+    /// <param name="logPrefix">ログの接頭辞。未指定または空白の場合は既定値を使う。</param>
     /// <exception cref="ArgumentNullException"><paramref name="graphics"/> が null の場合。</exception>
     /// <remarks>
     /// <b>層ごとに外観の表示可否（<c>Show*</c>）を見て描く</b>: 計画は表示可否で値を消さないため、<br/>
@@ -60,7 +62,13 @@ internal static class LoupeGraphicsPainter
     /// 呼び出し側が同じ描画面へ続けて描いても影響が残らない。 描画完了通知のオーバーレイ描画が該当する）。
     /// </remarks>
     public static void Paint(
-        DrawingGraphics graphics, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, DrawingImage? display = null, ILogger? logger = null)
+        DrawingGraphics graphics,
+        EsReadOnlyBitmap? source,
+        in LoupeDrawPlan plan,
+        DrawingImage? display = null,
+        ILogger? logger = null,
+        LoupeRegionCache? regionCache = null,
+        string? logPrefix = null)
     {
         ArgumentNullException.ThrowIfNull(graphics);
 
@@ -78,7 +86,7 @@ internal static class LoupeGraphicsPainter
                         break;
 
                     case LoupeDrawLayer.Image:
-                        PaintMagnifiedImage(graphics, source, in plan, display, logger);
+                        PaintMagnifiedImage(graphics, source, in plan, display, logger, regionCache, logPrefix);
                         break;
 
                     case LoupeDrawLayer.Crosshair when appearance.ShowCrosshair:
@@ -141,9 +149,9 @@ internal static class LoupeGraphicsPainter
             return;
         }
 
-        using var brush = new DrawingBrush(color);
         var previous = graphics.SmoothingMode;
         graphics.SmoothingMode = DrawingSmoothingMode.None;
+        using var brush = new DrawingBrush(color);
         try
         {
             for (var index = 0; index < LoupeCrosshairRects.Count; index++)
@@ -168,9 +176,9 @@ internal static class LoupeGraphicsPainter
             return;
         }
 
-        using var brush = new DrawingBrush(color);
         var previous = graphics.SmoothingMode;
         graphics.SmoothingMode = DrawingSmoothingMode.None;
+        using var brush = new DrawingBrush(color);
         try
         {
             for (var index = 0; index < rects.Count; index++)
@@ -190,6 +198,7 @@ internal static class LoupeGraphicsPainter
     /// <param name="plan">描画計画（切り出し領域と描画の矩形を持つ）。</param>
     /// <param name="display">表示用の射影（拡大元と寸法が一致する場合だけ使う。 省略可）。</param>
     /// <param name="logger">描画中に画像が破棄されたことを記録するロガー（省略時は記録しない）。</param>
+    /// <param name="regionCache">切り出し領域のGDI+ビットマップのキャッシュ（省略時は毎回複製する）。</param>
     /// <remarks>
     /// <b>切り出しの領域は「描画の元矩形」で渡す</b>（切り出した画像を全体として作らない）: 切り出しが画像の外へ出る場合も、<br/>
     /// <b>画像と交差する部分だけ</b>を対応する描画先の部分矩形へ写し、外側は描かない（ペーストボードが出る）。<br/>
@@ -197,8 +206,15 @@ internal static class LoupeGraphicsPainter
     /// 描画中にソースが破棄された場合（<see cref="ObjectDisposedException"/>）は何も描かずに戻る<br/>
     /// （ホストの状態と競合しても描画を継続できる。 画像外のみが残る）。
     /// </remarks>
+    /// <param name="logPrefix">ログの接頭辞。未指定または空白の場合は既定値を使う。</param>
     private static void PaintMagnifiedImage(
-        DrawingGraphics graphics, EsReadOnlyBitmap? source, in LoupeDrawPlan plan, DrawingImage? display, ILogger? logger)
+        DrawingGraphics graphics,
+        EsReadOnlyBitmap? source,
+        in LoupeDrawPlan plan,
+        DrawingImage? display,
+        ILogger? logger,
+        LoupeRegionCache? regionCache,
+        string? logPrefix)
     {
         if (source is null || plan.MagnifiedImage is not { } image)
         {
@@ -233,9 +249,19 @@ internal static class LoupeGraphicsPainter
                 }
                 else
                 {
-                    // 切り出しの領域だけを GDI+ のビットマップへ複製する（画像全体は複製しない）
-                    using var region = EsBitmapDrawingInterop.CopyRegion(source, crop.X, crop.Y, crop.Width, crop.Height);
-                    graphics.DrawImage(region, draw.ToRectangleF());
+                    if (regionCache is not null)
+                    {
+                        var cropRect = new EsRectInt(crop.X, crop.Y, crop.Width, crop.Height);
+                        var region = regionCache.Get(source, cropRect);
+                        graphics.DrawImage(region, draw.ToRectangleF());
+                    }
+                    else
+                    {
+                        // キャッシュを使わない単発の描画経路（テスト・公開の単発描画）では
+                        // 切り出しの領域だけを複製し、その場で解放する。
+                        using var region = EsBitmapDrawingInterop.CopyRegion(source, crop.X, crop.Y, crop.Width, crop.Height);
+                        graphics.DrawImage(region, draw.ToRectangleF());
+                    }
                 }
             }
             finally
@@ -245,11 +271,11 @@ internal static class LoupeGraphicsPainter
                 graphics.SmoothingMode = previousSmoothing;
             }
         }
-        catch (ObjectDisposedException)
+        catch (ObjectDisposedException ex)
         {
             // 描画中にソースが破棄された: 画像の層を描かずに戻る（ペーストボードのみが残る）
             // ホストの状態と競合する経路であり、調査できるよう記録する（静的入口からの描画では記録しない）
-            logger?.LogSourceDisposed();
+            logger?.LogSourceDisposed(ex, prefix: logPrefix);
         }
     }
 

@@ -1,7 +1,7 @@
-using EsUtil.Feature.Annotation.Core.Interaction;
-using EsUtil.Feature.Annotation.Presenter.Selection;
 using EsUtil.Platform.Core.Geometry;
 using Xunit;
+using EsUtil.Feature.Annotation.Core.Internal;
+using EsUtil.Feature.Annotation.Presenter.Drawing;
 
 namespace EsUtil.Feature.Annotation.Core.Tests;
 
@@ -34,13 +34,13 @@ public class AnnotationMarqueeSelectionTests
         var marquee = new FakeMarquee();
         var selection = new AnnotationMarqueeSelection(session, marquee);
 
-        Assert.False(selection.ApplyBounds(new EsRect(10, 10, 40, 40)));
+        Assert.False(selection.TryApplyBounds(new EsRect(10, 10, 40, 40)));
 
         var id = session.AddFrame(new EsRect(50, 50, 40, 40));
         session.SelectItem(id);
-        Assert.True(selection.ApplyBounds(new EsRect(10, 10, 40, 40)));
+        Assert.True(selection.TryApplyBounds(new EsRect(10, 10, 40, 40)));
         Assert.Equal(new EsRect(10, 10, 40, 40), session.Selected!.Bounds);
-        Assert.False(selection.ApplyBounds(EsRect.Empty));
+        Assert.False(selection.TryApplyBounds(EsRect.Empty));
     }
 
     /// <summary>選択枠の選択状態を記録するだけの窓口。</summary>

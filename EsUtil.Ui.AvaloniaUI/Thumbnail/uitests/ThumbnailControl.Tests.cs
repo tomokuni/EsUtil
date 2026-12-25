@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using EsUtil.Platform.Core.Imaging;
 using Avalonia.Themes.Fluent;
-using EsUtil.Ui.AvaloniaUI.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
 using Xunit;
 
@@ -117,16 +116,48 @@ public class ThumbnailControlTests
         window.Close();
     }
 
+    /// <summary>大量項目では可視範囲近傍だけの要素を保持することを検証する。</summary>
+    [Fact]
+    internal async Task Add_大量項目は可視要素だけ保持する()
+    {
+        var control = new ThumbnailControl { ImageWidth = 96 };
+        for (var i = 0; i < 100; i++)
+        {
+            control.Add(null, "item" + i);
+        }
+
+        var window = new Window { Width = 400, Height = 300, Content = control };
+        window.Show();
+        window.UpdateLayout();
+        await Task.Delay(TimeSpan.FromMilliseconds(50), TestContext.Current.CancellationToken);
+        window.UpdateLayout();
+
+        Assert.True(control.VirtualItemCount > 0, $"VirtualItemCount={control.VirtualItemCount}");
+        Assert.True(control.VirtualItemCount < control.ItemCount,
+            $"VirtualItemCount={control.VirtualItemCount}, ItemCount={control.ItemCount}");
+
+        control.ScrollToIndex(90);
+        window.UpdateLayout();
+        await Task.Delay(TimeSpan.FromMilliseconds(50), TestContext.Current.CancellationToken);
+        window.UpdateLayout();
+
+        Assert.True(control.VirtualItemCount > 0,
+            $"スクロール後のVirtualItemCount={control.VirtualItemCount}");
+        Assert.True(control.VirtualItemCount < control.ItemCount,
+            $"スクロール後のVirtualItemCount={control.VirtualItemCount}, ItemCount={control.ItemCount}");
+
+        window.Close();
+    }
+
+
     /// <summary>項目数の変更がログへ記録されることを検証する。</summary>
     [Fact]
     internal void Add_と_ClearItems_は項目数を記録する()
     {
         var logger = new RecordingLogger();
-        var original = ThumbnailLogMessage.Prefix;
-
         try
         {
-            var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Test]" };
+            var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Thumbnail]" };
             logger.Messages.Clear();
             logger.Levels.Clear();
             control.Add(null, "a");
@@ -135,14 +166,13 @@ public class ThumbnailControlTests
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = original;
         }
 
         Assert.Equal(
             [
-                "[Test] 設定: ItemCount 0 → 1",
-                "[Test] 設定: ItemCount 1 → 2",
-                "[Test] 設定: ItemCount 2 → 0",
+                "[Thumbnail] 設定: ItemCount 0 → 1",
+                "[Thumbnail] 設定: ItemCount 1 → 2",
+                "[Thumbnail] 設定: ItemCount 2 → 0",
             ],
             logger.Messages);
         // 一件ずつの追加は高頻度（読み込みで件数分）のため Trace、一括のクリアは低頻度のため Information
@@ -154,11 +184,9 @@ public class ThumbnailControlTests
     internal void SetImage_画像の差し替えを記録する()
     {
         var logger = new RecordingLogger();
-        var original = ThumbnailLogMessage.Prefix;
-
         try
         {
-            var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Test]" };
+            var control = new ThumbnailControl { Logger = logger, LogPrefix = "[Thumbnail]" };
             control.Add(null, "a");
             logger.Messages.Clear();
 
@@ -167,11 +195,10 @@ public class ThumbnailControlTests
         }
         finally
         {
-            ThumbnailLogMessage.Prefix = original;
         }
 
         Assert.Equal(
-            ["[Test] 設定: Image[0] null → 8x6", "[Test] 設定: Image[0] 8x6 → null"],
+            ["[Thumbnail] 設定: Image[0] null → 8x6", "[Thumbnail] 設定: Image[0] 8x6 → null"],
             logger.Messages);
     }
 

@@ -1,5 +1,4 @@
 using Aprillz.MewUI;
-using EsUtil.Feature.Annotation.Presenter.Panel;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Native.Win;
 

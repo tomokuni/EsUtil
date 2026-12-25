@@ -43,7 +43,7 @@ WinForms 版のサムネイル一覧コントロールが提供する公開 API 
 | `ScrollChanged` | event | 一覧がスクロールされたときに発生する（他の UI 版と同じ名前。 基底の `Scroll` を中継する） |
 | `Options` | property | 計算に必要な設定（既定は `ThumbnailOptions.Default`）。 変更すると配置を解き直す |
 | `Appearance` | property | 外観（既定は `ThumbnailAppearance.Default`）。 変更すると描き直す |
-| `Presentation` | property（get） | 提示層（設定・外観・描画計画の解決）。 取得だけを公開し、設定と外観は `Options` / `Appearance` を通して本プロパティの実体が保持する。 名前を `Presenter` にしないのは、AvaloniaUI の基底クラス（`ContentControl`）が `Presenter` を持つため（4 つの UI 版で同じ名前にする） |
+| `DrawPlanResolver` | `Func<ThumbnailDrawPlan, ThumbnailDrawPlan>?` property | 縮小・拡大の装飾やラベルの描画計画を差し替える純粋関数。 設定すると配置と描画を解き直す |
 | `IsDarkTheme` | property | 暗色テーマかどうか（既定は false）。 変更すると描き直す。 **WinForms はテーマを持たないため、明暗はホストが指定する**（他の UI はフレームワークのテーマから自動で読む） |
 | `ImageWidth` | property | 画像の幅（DIP。既定は 96）。 **0 以下の指定は既定の下限へ引き上げられる** |
 | `ClientToPixelScaling` | property | DIP → 物理ピクセルのスケーリング係数。 DPI の変更時に自動で更新される（配置は DIP、GDI+ は物理ピクセル） |
@@ -62,7 +62,6 @@ WinForms 版のサムネイル一覧コントロールが提供する公開 API 
 
 - **`GetSlotBounds` はコアの `EsRect`（DIP）を返します**（4 つの UI 版で同じ契約にするため）。 GDI+ へ渡すときの整数化はコントロールが行います。
 - **`Add` は項目を末尾へ追加します**（画像が null でも項目は作られ、画像の領域だけが空になります）。
-- **`Presentation` は取得だけを公開します**（提示層はコントロールが内部で保持し、設定と外観は `Options` / `Appearance` を通して同じ実体が保持します）。
 - **表示位置の変化は `ScrollChanged` で通知します**（他の UI 版と同じ名前。 内部は `AutoScroll` に任せ、基底の `Scroll` を `ScrollChanged` へ中継します）。
 
 ### 2.3 `ThumbnailActivatedEventArgs`（2 回押しの通知）

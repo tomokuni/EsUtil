@@ -19,8 +19,6 @@ public sealed class TextRecognitionLogMessageTests
     {
         var logger = new RecordingLogger();
         var exception = new InvalidOperationException("クリップボードが使用中です");
-
-        TextRecognitionLogMessage.Prefix = TextRecognitionLogMessage.DefaultPrefix;
         logger.LogCopyFailed(exception);
 
         Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));
@@ -33,8 +31,6 @@ public sealed class TextRecognitionLogMessageTests
     internal void LogCopyRejected_理由を付けて警告として記録する()
     {
         var logger = new RecordingLogger();
-
-        TextRecognitionLogMessage.Prefix = TextRecognitionLogMessage.DefaultPrefix;
         logger.LogCopyRejected(TextRecognitionLogMessage.ClipboardUnavailableReason);
 
         Assert.Equal(LogLevel.Warning, Assert.Single(logger.Levels));

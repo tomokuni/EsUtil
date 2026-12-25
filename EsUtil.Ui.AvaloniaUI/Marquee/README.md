@@ -71,7 +71,7 @@ Avalonia UI 用のリサイズ可能な領域選択コントロールです。 �
 - **対応 OS**: Windows 専用（`net10.0-windows10.0.17763.0`）。 Windows 10 バージョン 1809（ビルド 17763）以降
 - Avalonia 12.1 以降
 - C# 14
-- **Native AOT**: 対応（`dotnet publish -p:PublishAot=true -r win-x64` で発行したサンプルが起動することを実測）
+- **Native AOT**: 対応（`dotnet publish -p:PublishAot=true -r win-x64` で発行できます）
 
 ---
 
@@ -105,7 +105,7 @@ using EsUtil.Platform.Core.Geometry;         // EsPoint / EsSize（コア提供�
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:marquee="clr-namespace:EsUtil.Ui.AvaloniaUI.Marquee;assembly=EsUtil.Ui.AvaloniaUI.Marquee">
     <Canvas>
-        <marquee:MarqueeControl x:Name="SelectionOverlay" />
+        <marquee:MarqueeControl x:Name="AreaSelector" />
     </Canvas>
 </Window>
 ```
@@ -222,12 +222,12 @@ MarqueeControl は 3 つの座標系を使い分けます。
 
 ## 10. ログ
 
-`Logger` へ `ILogger` を設定すると、コントロールが委譲した操作の例外と描画の例外を出力します（`Error`。 既定は出力なし）。
+`Logger` へ `ILogger` を設定すると、コントロールが委譲した操作の例外と描画の例外を出力します（既定は出力なし）。
 
 | レベル | 出力例 |
 | --- | --- |
-| Error | `[Marquee] <操作> で例外が発生`（アプリは継続する） |
-| Error | `[Marquee] 描画の更新で例外が発生`（描画は打ち切ってアプリは継続する） |
+| Error | `[Marquee] <操作> で例外が発生`（公開操作の例外を記録して再スローする） |
+| Warning | `[Marquee] 描画の更新で例外が発生`（描画は打ち切ってアプリは継続する） |
 
 設定の変更・入力の判断はコアと提示層が同じロガーへ記録します（ログ定義は機能アセンブリで共有するため、接頭辞 `LogPrefix` の設定は 1 回で足ります。 既定 `[Marquee]`）。 ログ基盤（出力先・レベルの制御）はホストが所有します。
 

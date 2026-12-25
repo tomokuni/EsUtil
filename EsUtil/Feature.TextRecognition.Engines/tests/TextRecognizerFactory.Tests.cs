@@ -1,4 +1,5 @@
 using Xunit;
+using EsUtil.Feature.TextRecognition.Core.Internal;
 
 namespace EsUtil.Feature.TextRecognition.Engines.Tests;
 

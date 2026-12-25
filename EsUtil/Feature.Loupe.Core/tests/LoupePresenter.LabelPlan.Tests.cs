@@ -14,7 +14,7 @@ namespace EsUtil.Feature.Loupe.Tests;
 /// </remarks>
 public class LoupePresenterLabelPlanTests
 {
-    /// <summary>測定に使う固定の実寸（テキストの実測値を模した値）。</summary>
+    /// <summary>測定に使うテスト用の固定寸法。</summary>
     private static readonly EsSize s_measuredSize = new(36.0, 14.0);
 
     /// <summary>テスト用の中心座標ラベルのテキスト配置を生成する（基準点はルーペ左上の内側）。</summary>

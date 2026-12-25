@@ -48,6 +48,15 @@ public class EsGeometryInteropTests
     }
 
     [Fact]
+    internal void EsSizeInt_往復変換できる()
+    {
+        var es = new EsSizeInt(128, 64);
+
+        Assert.Equal(new MewUISize(128, 64), es.ToMewUISize());
+        Assert.Equal(es, new MewUISize(128, 64).ToEsSizeInt());
+    }
+
+    [Fact]
     internal void EsVector_往復変換で値が一致する()
     {
         var es = new EsVector(-3, 7.25);
@@ -63,6 +72,15 @@ public class EsGeometryInteropTests
 
         Assert.Equal(new MewUIRect(10, 20, 300, 400), es.ToMewUIRect());
         Assert.Equal(es, new MewUIRect(10, 20, 300, 400).ToEsRect());
+    }
+
+    [Fact]
+    internal void EsRectInt_往復変換できる()
+    {
+        var es = new EsRectInt(-1920, -200, 3840, 2160);
+
+        Assert.Equal(new MewUIRect(-1920, -200, 3840, 2160), es.ToMewUIRect());
+        Assert.Equal(es, new MewUIRect(-1920, -200, 3840, 2160).ToEsRectInt());
     }
 
     [Fact]

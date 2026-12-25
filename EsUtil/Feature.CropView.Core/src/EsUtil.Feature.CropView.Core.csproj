@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <RootNamespace>EsUtil.Feature.CropView</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>画像の表示と領域選択（選択矩形 + ルーペ + ズームビュー）を組み合わせる複合コントロールの UI 非依存の設定・状態・子コントロールへの値の解決。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Platform.Core\src\EsUtil.Platform.Core.csproj" />
+    <!-- 構成部品として内包する選択矩形・ルーペ・ズームビューと、その複合設定を参照する -->
+    <ProjectReference Include="..\..\Feature.Marquee.Core\src\EsUtil.Feature.Marquee.Core.csproj" />
+    <ProjectReference Include="..\..\Feature.Loupe.Core\src\EsUtil.Feature.Loupe.Core.csproj" />
+    <ProjectReference Include="..\..\Feature.AreaSelector.Core\src\EsUtil.Feature.AreaSelector.Core.csproj" />
+    <ProjectReference Include="..\..\Feature.ZoomView.Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 内部手順（状態の解決・ログ定義）は UI 実装と単体テストだけに公開する。 -->
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.Core.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.CropView" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.CropView" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinForms.CropView" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.CropView" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.CropView.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.CropView.UiTests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.CropView.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinForms.CropView.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.CropView.Tests" />
+  </ItemGroup>
+
+</Project>

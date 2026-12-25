@@ -1,5 +1,3 @@
-using EsUtil.Feature.Annotation.Presenter.Editor;
-
 namespace EsUtil.Ui.WinForms.Annotation;
 
 /// <summary>注釈の色選択で使う代表色（112 色。 WinForms 版）。</summary>

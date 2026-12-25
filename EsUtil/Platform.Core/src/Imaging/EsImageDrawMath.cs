@@ -13,6 +13,31 @@ namespace EsUtil.Platform.Core.Imaging;
 /// </remarks>
 public static class EsImageDrawMath
 {
+    /// <summary>縦横比を保つ均一な描画スケールを計算する。</summary>
+    /// <param name="sourceWidth">元画像の幅。</param>
+    /// <param name="sourceHeight">元画像の高さ。</param>
+    /// <param name="targetWidth">描画先の幅。</param>
+    /// <param name="targetHeight">描画先の高さ。</param>
+    /// <returns>幅・高さのスケールの小さい方。 入力が無効な場合は 1。</returns>
+    public static double ComputeUniformScale(
+        double sourceWidth, double sourceHeight, double targetWidth, double targetHeight)
+    {
+        if (sourceWidth <= 0 || sourceHeight <= 0 || targetWidth <= 0 || targetHeight <= 0)
+        {
+            return 1;
+        }
+
+        var scale = Math.Min(targetWidth / sourceWidth, targetHeight / sourceHeight);
+        return scale > 0 ? scale : 1;
+    }
+
+    /// <summary>縦横比を保つ均一な描画スケールを計算する。</summary>
+    /// <param name="sourceSize">元画像の寸法。</param>
+    /// <param name="targetSize">描画先の寸法。</param>
+    /// <returns>幅・高さのスケールの小さい方。 入力が無効な場合は 1。</returns>
+    public static double ComputeUniformScale(EsSize sourceSize, EsSize targetSize)
+        => ComputeUniformScale(sourceSize.Width, sourceSize.Height, targetSize.Width, targetSize.Height);
+
     /// <summary>元画像を描画先の領域へ配置する矩形を計算する。</summary>
     /// <param name="sourceWidth">元画像の幅（ピクセル）。</param>
     /// <param name="sourceHeight">元画像の高さ（ピクセル）。</param>
@@ -39,7 +64,7 @@ public static class EsImageDrawMath
         }
 
         // 縦横比を保つため、幅・高さそれぞれの倍率の小さい方（Uniform）を採用する
-        var scale = Math.Min((double)targetWidth / sourceWidth, (double)targetHeight / sourceHeight);
+        var scale = ComputeUniformScale(sourceWidth, sourceHeight, targetWidth, targetHeight);
         var width = sourceWidth * scale;
         var height = sourceHeight * scale;
 

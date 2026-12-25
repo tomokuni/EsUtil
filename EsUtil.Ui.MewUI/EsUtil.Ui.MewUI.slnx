@@ -3,6 +3,7 @@
     <Project Path="Annotation/sample/EsUtil.Ui.MewUI.Annotation.Sample.csproj" />
     <Project Path="Annotation/src/EsUtil.Ui.MewUI.Annotation.csproj" />
     <Project Path="Annotation/tests/EsUtil.Ui.MewUI.Annotation.Tests.csproj" />
+    <Project Path="Annotation/uitests/EsUtil.Ui.MewUI.Annotation.UiTests.csproj" />
   </Folder>
   <Folder Name="/ColorSelector/">
     <Project Path="ColorSelector/sample/EsUtil.Ui.MewUI.ColorSelector.Sample.csproj" />
@@ -47,5 +48,20 @@
   <Folder Name="/Interop/">
     <Project Path="Interop/src/EsUtil.Ui.MewUI.Interop.csproj" />
     <Project Path="Interop/tests/EsUtil.Ui.MewUI.Interop.Tests.csproj" />
+  </Folder>
+  <Folder Name="/AreaSelector/">
+    <Project Path="AreaSelector/sample/EsUtil.Ui.MewUI.AreaSelector.Sample.csproj" />
+    <Project Path="AreaSelector/src/EsUtil.Ui.MewUI.AreaSelector.csproj" />
+    <Project Path="AreaSelector/tests/EsUtil.Ui.MewUI.AreaSelector.Tests.csproj" />
+  </Folder>
+  <Folder Name="/ZoomView/">
+    <Project Path="ZoomView/sample/EsUtil.Ui.MewUI.ZoomView.Sample.csproj" />
+    <Project Path="ZoomView/src/EsUtil.Ui.MewUI.ZoomView.csproj" />
+    <Project Path="ZoomView/tests/EsUtil.Ui.MewUI.ZoomView.Tests.csproj" />
+  </Folder>
+  <Folder Name="/CropView/">
+    <Project Path="CropView/sample/EsUtil.Ui.MewUI.CropView.Sample.csproj" />
+    <Project Path="CropView/src/EsUtil.Ui.MewUI.CropView.csproj" />
+    <Project Path="CropView/tests/EsUtil.Ui.MewUI.CropView.Tests.csproj" />
   </Folder>
 </Solution>

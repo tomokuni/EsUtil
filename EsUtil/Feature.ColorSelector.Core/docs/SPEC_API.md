@@ -11,7 +11,6 @@
   - [2.5 データ型](#25-データ型)
   - [2.6 `ColorSelectorTabSettings` / `ColorSelectorTabSetting`](#26-colorselectortabsettings--colorselectortabsetting)
   - [2.7 `ColorSelectorTabSettingsStore` / `ColorSelectorTabKeys`](#27-colorselectortabsettingsstore--colorselectortabkeys)
-  - [2.8 `ColorSelectorTabSettingsSession`](#28-colorselectortabsettingssession)
 - [3. 契約（利用者が守る・受け取る値）](#3-契約利用者が守る受け取る値)
 - [4. 制限事項](#4-制限事項)
 
@@ -63,8 +62,9 @@
 | `ResolveTabStripWidth(tabs, ..., trailingWidth)` | タブの行の幅を求めます（`trailingWidth` は右端に置くボタンの幅。 その前の余白も含めます）。 |
 | `ResolveTabColumnWidths(tabs, width, ..., trailingWidth)` | タブごとの列幅を求めます（右端のボタンの幅はタブへ配らず、余りを均等に配り、収まらないときは按分します）。 |
 | `ResolvePopupContentWidth(tabs, measureListContent)` | タブの中身（リストの計測結果または格子の幅）のうち最も広い幅を求めます（Picker は含めません。 計測関数を省略するとリストは格子 8 列分として扱います）。 |
-| `ResolvePopupWidth(frameWidth, showTabStrip, tabs, contentWidth, ..., trailingWidth)` / `ResolvePopupWidth(frameWidth, showTabStrip, tabs, measureListContent, ..., trailingWidth)` | 一覧の幅を求めます（格子 8 列分を下限にし、タブの行を出す場合は右端のボタンの幅も含めます）。 内容幅の数値を受け取る版と、タブごとの計測関数を受け取る版があります。 |
+| `ResolvePopupWidth(showTabStrip, tabs, contentWidth, ..., trailingWidth)` / `ResolvePopupWidth(showTabStrip, tabs, measureListContent, ..., trailingWidth)` | 一覧の幅を求めます（格子 8 列分を下限にし、タブの行を出す場合は右端のボタンの幅も含めます）。 コントロールの幅は含めません。 内容幅の数値を受け取る版と、タブごとの計測関数を受け取る版があります。 |
 | `CalculateSwatchGridWidth(columns)` | 格子の幅（セルの大きさ × 列数）を求めます。 |
+| `ResolveSwatchGridWidth(columns, availableWidth)` | 表示領域の幅を上限として格子の幅を求めます（上限が 0 以下ならセル数からの幅をそのまま返します）。 |
 | `CalculateSwatchRows(itemCount, columns)` | 格子の行数を求めます。 |
 | `ResolveVisibleRowRange(itemCount, verticalOffset, rowHeight, visibleHeight)` | 仮想化する一覧へ生成する行の範囲を求めます。 |
 | `ResolveTabMinimumWidth(measureTabTitle, minimumTabWidth)` | 標準タブの題名のうち最も広い幅を、タブ 1 つ分の最低幅として求めます（共通の下限を下回りません）。 |
@@ -110,7 +110,7 @@
 
 | 型 | 役割 |
 | --- | --- |
-| `ColorSelectorTabSpec` | 一覧の 1 タブ（題名・識別子・列数・項目・Picker か・行ごとの項目）。 `IsList` / `HasRows` / `GridColumns` / `GridRows` / `WithColumns` / `SupportsViewMode` / `ResolveViewMode` を持ちます。 |
+| `ColorSelectorTabSpec` | 一覧の 1 タブ（題名・識別子・列数・項目・Picker か・行ごとの項目）。 `IsList` / `HasRows` / `GridColumns` / `GridRows` / `WithColumns` / `CanSwitchViewMode` / `ResolveViewMode` を持ちます。 |
 | `ColorSelectorItem` | 一覧の 1 件（表示名・適用値・分類・テーマの識別子）。 `ToolTipText` は `#AARRGGBB （表示色名+n%）` のツールチップ表記を返します（不透明度 100% では `+n%` を省きます）。 |
 | `ColorSelectorCategory` | 項目の分類（`Representative` / `Theme` / `Named` / `Custom`）。 |
 | `ColorSelectorCustomTab` | 利用者が追加するタブ（題名・色の並び・列数、または行ごとの色）。 `IsList` を持ちます。 題名はタブの識別子（`custom:<題名>`）になるため、同じ一覧では一意である必要があります。 |
@@ -120,8 +120,6 @@
 | `ColorSelectorInputEvaluation` | 入力の評価（正規化した保存値・有効性・検証状態）。 |
 | `ColorSelectorTabOptions` | 一覧に出すタブの構成（表示の設定・表示モード・並び順）。 `CreateTabs` へ 1 つにまとめて渡します。 |
 | `ColorSelectorViewModeChange` | 表示モード切替の計画（対象の位置・更新後のタブ・更新後の代表/色名モード）。 |
-| `ColorSelectorTabReorderSession` / `ColorSelectorTabReorderMove` | 設定タブの行のドラッグ並び替えの状態（押下・しきい値・移動先・確定・取消）と 1 回の移動結果。 |
-| `ColorSelectorPickerLogSession` | ピッカーの操作中のログ抑止と、閉じたときの変更前後の色の取り出し。 |
 | `ColorSelectorTabSettingsChange` | タブ設定の変更結果（適用後の生の設定と、ログに出す変更前後の表示）。 `ShouldLog` を持ちます。 |
 | `ColorSelectorTabSetting` | タブ 1 つの設定（`Key` と `IsVisible`）。 |
 | `ColorSelectorTabSettings` | タブの表示・非表示と並び順の利用者設定（後述）。 |
@@ -153,20 +151,6 @@
 | `ColorSelectorTabSettingsStore.Clear()` | すべての共有設定を消去し、購読者へ `Empty` を通知します（テスト・ホストの初期化用）。 |
 | `ColorSelectorTabKeys.Representative` / `Named` / `Theme` / `Picker` / `CustomPrefix` / `Custom(title)` | タブの識別子（`representative` / `named` / `theme` / `picker` / `custom:<題名>`）。 |
 
-### 2.8 `ColorSelectorTabSettingsSession`
-
-コントロール 1 つ分のタブ設定（インスタンス固有の設定・グループごとの共有設定の購読・変更の適用）を扱います。
-
-| メンバー | 役割 |
-| --- | --- |
-| `ColorSelectorTabSettingsSession(onSharedSettingsChanged)` | セッションを作ります（`onSharedSettingsChanged` は同じグループの別のコントロールが共有設定を変えたときに呼ばれます）。 |
-| `UpdateGroup(group)` | グループに合わせて共有設定の購読を張り直します（`null` は共有しません）。 |
-| `Normalize(group, availableTabs, baselineOrder)` | 利用可能なタブへ当てはめた実効設定を返します。 |
-| `SetVisibility(group, key, isVisible, availableTabs, baselineOrder)` | タブの表示・非表示を変えて生の設定へ適用し、変更結果を返します（設定が変わらない場合は `null`）。 |
-| `SetOrder(group, orderedKeys, availableTabs, baselineOrder)` | タブの並び順を変えて生の設定へ適用し、変更結果を返します（設定・実効値が変わらない場合は `null`）。 |
-| `SetSettings(group, settings, availableTabs, baselineOrder)` | タブの表示・非表示と並び順を丸ごと差し替えて生の設定へ適用し、変更結果を返します（生の設定が変わらない場合は `null`。 実効値が変わらない場合は `ShouldLog` が `false`）。 このコントロールに無いタブの設定は残します。 |
-| `Dispose()` | 共有設定の購読を解除します。 |
-
 ## 3. 契約（利用者が守る・受け取る値）
 
 - **タブの並びは「カスタム → 代表 → 色名 → テーマ → Picker」**です。 中身の無いタブは作りません。
@@ -180,11 +164,11 @@
 - **API の基準の並び順と利用者の並び**: API が指定する `baselineOrder` は利用者が並べ替えていないタブにだけ効きます。 利用者が並べ替えた後は利用者の並びを優先し、API の基準の並びは使いません。
 - **共有設定は生のまま保持する**: 共有ストアはコントロールごとに利用可能なタブが違うため正規化せず、各コントロールが自分の利用可能なタブへ当てはめて使います。 共有設定を更新するときは `WithVisibility(..., availableTabs)` / `WithOrder(..., availableTabs)` を使い、他コントロールにしかないタブの設定を消さないようにします。
 - **入力の評価**: 入力された色文字列の正規化と検証は `EvaluateInput` が単一所有します。 カスタム タブに登録した色名も有効な入力として扱い、解析できない入力は正規化しても変えず、エラーの有無だけを返します（空文字はエラーなし）。
-- **表示モード**: リスト表示とタイル表示を切り替えられるタブかは `ColorSelectorTabSpec.SupportsViewMode`（代表・色名・カスタム タブ）、現在の表示モードは `ColorSelectorTabSpec.ResolveViewMode`、切替の計画は `PlanViewModeChange` が単一所有します。
+- **表示モード**: リスト表示とタイル表示を切り替えられるタブかは `ColorSelectorTabSpec.CanSwitchViewMode`（代表・色名・カスタム タブ）、現在の表示モードは `ColorSelectorTabSpec.ResolveViewMode`、切替の計画は `PlanViewModeChange` が単一所有します。
 - **初期タブ**: 一覧を開いたときの初期タブは `ResolveInitialTabIndex` が決めます（前回のタブを優先し、前回が無い・Picker の場合は色を選べる先頭のタブ）。
-- **設定タブのドラッグ**: 行の並び替えの状態は `ColorSelectorTabReorderSession` が単一所有します。 UI はポインターのキャプチャ・行の付け替え・透過度だけを扱います。
+- **設定タブのドラッグ**: 行の並び替えの状態は内部セッションが単一所有します。 UI はポインターのキャプチャ・行の付け替え・透過度だけを扱います。
 - **一覧の幅**: タブごとの内容幅の集計は `ResolvePopupContentWidth`、タブの行と内容を合わせた幅は `ResolvePopupWidth` が単一所有します（UI は文字の実寸や行の計測結果だけを渡します）。
-- **ピッカーのログ**: 操作中の変更ログの抑止と、閉じたときの変更前後の色の記録は `ColorSelectorPickerLogSession` が単一所有します（ログの出力そのものは UI が行います）。
+- **ピッカーのログ**: 操作中の変更ログの抑止と、閉じたときの変更前後の色の記録は内部セッションが単一所有します（ログの出力そのものは UI が行います）。
 
 ## 4. 制限事項
 

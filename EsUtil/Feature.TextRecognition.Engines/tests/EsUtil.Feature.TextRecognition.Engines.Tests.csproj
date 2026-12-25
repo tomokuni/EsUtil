@@ -23,7 +23,4 @@
     <ProjectReference Include="..\src\EsUtil.Feature.TextRecognition.Engines.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Using Include="EsUtil.Feature.TextRecognition" />
-  </ItemGroup>
 </Project>

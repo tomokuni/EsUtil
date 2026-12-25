@@ -23,6 +23,8 @@
     <InternalsVisibleTo Include="EsUtil.Ui.WinForms.StyledText" />
     <!-- 注釈の編集パネルは前面のウィンドウ（user32）の照会を本アセンブリの内部型へ委ねる -->
     <InternalsVisibleTo Include="EsUtil.Ui.WinForms.Annotation" />
+    <!-- ルーペは切り出しビットマップの再利用を本アセンブリの内部型へ委ねる -->
+    <InternalsVisibleTo Include="EsUtil.Ui.WinForms.Loupe" />
   </ItemGroup>
 
 </Project>

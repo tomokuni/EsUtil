@@ -13,6 +13,12 @@
   <ItemGroup>
     <!-- 内部契約（戦略・キャッシュ・計測の補助）は単体テストからのみ参照する。 -->
     <InternalsVisibleTo Include="EsUtil.Feature.ColumnPacking.Core.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.ColumnPacking" />
+    <InternalsVisibleTo Include="EsUtil.Ui.AvaloniaUI.ColumnPacking.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.ColumnPacking" />
+    <InternalsVisibleTo Include="EsUtil.Ui.MewUI.ColumnPacking.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.ColumnPacking" />
+    <InternalsVisibleTo Include="EsUtil.Ui.WinUI3.ColumnPacking.Tests" />
   </ItemGroup>
 
 </Project>

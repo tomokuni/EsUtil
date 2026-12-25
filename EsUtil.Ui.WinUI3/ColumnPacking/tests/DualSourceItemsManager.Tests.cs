@@ -1,22 +1,23 @@
 using Xunit;
+using EsUtil.Ui.WinUI3.ColumnPacking.Internal;
 
 namespace EsUtil.Ui.WinUI3.ColumnPacking.Tests;
 
 /// <summary><see cref="DualSourceItemsManager"/> の単体テスト。</summary>
 public class DualSourceItemsManagerTests
 {
-    /// <summary>ItemsSourceFirst_既定は true</summary>
+    /// <summary>IsItemsSourceFirst_既定は true</summary>
     [Fact]
-    internal void ItemsSourceFirst_既定はtrue()
-        => Assert.True(new DualSourceItemsManager().ItemsSourceFirst);
+    internal void IsItemsSourceFirst_既定はtrue()
+        => Assert.True(new DualSourceItemsManager().IsItemsSourceFirst);
 
-    /// <summary>ItemsSourceFirst_設定を反映する</summary>
+    /// <summary>IsItemsSourceFirst_設定を反映する</summary>
     [Fact]
-    internal void ItemsSourceFirst_設定を反映する()
+    internal void IsItemsSourceFirst_設定を反映する()
     {
-        var manager = new DualSourceItemsManager { ItemsSourceFirst = false };
+        var manager = new DualSourceItemsManager { IsItemsSourceFirst = false };
 
-        Assert.False(manager.ItemsSourceFirst);
+        Assert.False(manager.IsItemsSourceFirst);
     }
 
     /// <summary>HasDirectChildItemsStored_初期状態は false</summary>
@@ -56,4 +57,49 @@ public class DualSourceItemsManagerTests
     [Fact]
     internal void GenerateItemsSourceElements_空のItemsSourceなら空()
         => Assert.Empty(DualSourceItemsManager.GenerateItemsSourceElements(Array.Empty<object>(), null));
+
+    /// <summary>配置パネルの公開設定と項目供給の入口を検証する。</summary>
+    [Fact]
+    internal void 公開API_配置と項目供給の入口を持つ()
+    {
+        var type = typeof(ColumnPackingPanel);
+
+        Assert.NotNull(type.GetProperty(nameof(ColumnPackingPanel.RowSpace)));
+        Assert.NotNull(type.GetProperty(nameof(ColumnPackingPanel.ColumnSpace)));
+        Assert.NotNull(type.GetProperty(nameof(ColumnPackingPanel.ColumnLimit)));
+        Assert.NotNull(type.GetProperty(nameof(ColumnPackingPanel.Algorithm)));
+        Assert.NotNull(type.GetProperty(nameof(ColumnPackingPanel.LayoutColumnCount)));
+        Assert.NotNull(type.GetProperty(nameof(ColumnPackingPanel.LayoutUsedWidth)));
+        Assert.NotNull(type.GetProperty(nameof(ColumnPackingPanel.LayoutMinHeight)));
+        Assert.NotNull(type.GetMethod(nameof(ColumnPackingPanel.SetItems)));
+        Assert.NotNull(type.GetProperty(nameof(ColumnPackingPanel.ItemsSource)));
+        Assert.NotNull(type.GetProperty(nameof(ColumnPackingPanel.ItemTemplate)));
+        Assert.NotNull(type.GetProperty(nameof(ColumnPackingPanel.IsItemsSourceFirst)));
+    }
+
+    /// <summary>項目の寸法から列数と最小高さを解決し、列数の上限を守ることを検証する。</summary>
+    [Fact]
+    internal void ColumnPackingCore_列数の上限を守る()
+    {
+        var core = new EsUtil.Feature.ColumnPacking.ColumnPackingCore();
+        var items = new (double Width, double Height)[]
+        {
+            (100, 40),
+            (100, 40),
+            (100, 40),
+            (100, 40),
+        };
+
+        var result = core.Solve(
+            items,
+            250,
+            8,
+            8,
+            2,
+            EsUtil.Feature.ColumnPacking.ColumnPackingAlgorithm.BinarySearch);
+
+        Assert.Equal(2, result.ColumnCount);
+        Assert.Equal(4, result.ItemY.Count);
+        Assert.True(result.MinHeight > 0);
+    }
 }

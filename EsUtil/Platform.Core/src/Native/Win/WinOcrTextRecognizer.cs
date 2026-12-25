@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Buffers;
 using System.Runtime.InteropServices.WindowsRuntime;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
@@ -66,14 +67,14 @@ public sealed class WinOcrTextRecognizer : IOcrEngine
 
             return items.Count > 0
                 ? new TextRecognitionAvailability(true, items.ToImmutable(), MaxImageDimension)
-                : TextRecognitionAvailability.Unavailable(
+                : TextRecognitionAvailability.CreateUnavailable(
                     MaxImageDimension,
                     "Windows の OCR の言語がありません（言語オプションの光学式文字認識を入れてください）");
         }
         catch (Exception ex) when (EsErrors.IsRecoverable(ex))
         {
             // OCR の機能自体が無い環境（言語パックの欠落以外の理由を含む）は「利用できない」として扱う
-            return TextRecognitionAvailability.Unavailable(
+            return TextRecognitionAvailability.CreateUnavailable(
                 MaxImageDimension,
                 $"Windows の OCR を利用できません（{ex.GetType().Name}）");
         }
@@ -105,16 +106,25 @@ public sealed class WinOcrTextRecognizer : IOcrEngine
         }
 
         image.ThrowIfDisposed();
-        var pixels = image.ReadOnlyPixels.ToArray();
-        using var bitmap = SoftwareBitmap.CreateCopyFromBuffer(
-            pixels.AsBuffer(),
-            BitmapPixelFormat.Bgra8,
-            image.Width,
-            image.Height,
-            BitmapAlphaMode.Premultiplied);
+        var source = image.ReadOnlyPixels;
+        var pixels = ArrayPool<byte>.Shared.Rent(source.Length);
+        try
+        {
+            source.CopyTo(pixels);
+            using var bitmap = SoftwareBitmap.CreateCopyFromBuffer(
+                pixels.AsBuffer(),
+                BitmapPixelFormat.Bgra8,
+                image.Width,
+                image.Height,
+                BitmapAlphaMode.Premultiplied);
 
-        var result = await engine.RecognizeAsync(bitmap).AsTask(cancellationToken).ConfigureAwait(false);
-        return ToResult(result, engine.RecognizerLanguage.LanguageTag, image.Width, image.Height);
+            var result = await engine.RecognizeAsync(bitmap).AsTask(cancellationToken).ConfigureAwait(false);
+            return ToResult(result, engine.RecognizerLanguage.LanguageTag, image.Width, image.Height);
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(pixels, clearArray: false);
+        }
     }
 
     /// <summary>OS の認識結果を共通基盤の結果へ写す。</summary>

@@ -25,7 +25,7 @@ internal sealed class AnnotationMarqueeEffects : IMarqueeEffects
     public void RequestFocus() => _owner.Focus();
 
     /// <summary>再描画を要求する。</summary>
-    public void RequestRedraw() => _owner.InvalidateVisual();
+    public void InvalidateRender() => _owner.InvalidateVisual();
 
     /// <summary>カーソル形状を設定する。</summary>
     /// <param name="kind">Marquee のカーソル種別。</param>
@@ -45,16 +45,16 @@ internal sealed class AnnotationMarqueeEffects : IMarqueeEffects
     /// <summary>ローカル DIP を画面座標へ変換する。</summary>
     /// <param name="sourcePoint">ローカル DIP の座標。</param>
     /// <returns>画面座標。</returns>
-    /// <remarks>実カーソルを動かす nudge（<see cref="TryMoveCursor"/>）を行わないため、ローカル座標をそのまま返す。</remarks>
+    /// <remarks>実カーソルを動かす nudge（<see cref="MoveCursor"/>）を行わないため、ローカル座標をそのまま返す。</remarks>
     public EsPointInt ToScreenPoint(EsPoint sourcePoint) => new((int)sourcePoint.X, (int)sourcePoint.Y);
 
     /// <summary>実カーソルを画面座標へ移動する（nudge 中に使う）。</summary>
     /// <param name="screenPoint">画面座標。</param>
-    /// <returns>移動できなかった場合は <see langword="false"/>。</returns>
-    public bool? TryMoveCursor(EsPointInt screenPoint)
+    /// <returns>常に <see cref="MarqueeCursorMoveResult.Unsupported"/>（移動しない）。</returns>
+    public MarqueeCursorMoveResult MoveCursor(EsPointInt screenPoint)
     {
         _ = screenPoint;
-        return null;
+        return MarqueeCursorMoveResult.Unsupported;
     }
 
     /// <summary>実カーソルの表示を切り替える（nudge 中は隠す）。</summary>

@@ -16,7 +16,7 @@ public static class MewFill
     /// <param name="rect">塗る矩形（DIP）。</param>
     /// <param name="color">塗り色。</param>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> が null の場合。</exception>
-    public static void Rect(IGraphicsContext context, EsRect rect, DrawingColor color)
+    public static void FillRect(IGraphicsContext context, EsRect rect, DrawingColor color)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -28,7 +28,7 @@ public static class MewFill
     /// <param name="rects">塗る矩形の一覧（DIP）。</param>
     /// <param name="color">塗り色。</param>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> または <paramref name="rects"/> が null の場合。</exception>
-    public static void Rects(IGraphicsContext context, IReadOnlyList<EsRect> rects, DrawingColor color)
+    public static void FillRects(IGraphicsContext context, IReadOnlyList<EsRect> rects, DrawingColor color)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(rects);
@@ -51,7 +51,7 @@ public static class MewFill
     /// <param name="cornerRadius">角丸の半径（DIP）。</param>
     /// <param name="color">塗り色。</param>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> が null の場合。</exception>
-    public static void RoundRect(IGraphicsContext context, EsRect rect, double cornerRadius, DrawingColor color)
+    public static void FillRoundRect(IGraphicsContext context, EsRect rect, double cornerRadius, DrawingColor color)
     {
         ArgumentNullException.ThrowIfNull(context);
 

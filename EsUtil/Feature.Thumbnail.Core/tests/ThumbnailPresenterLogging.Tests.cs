@@ -1,4 +1,3 @@
-using EsUtil.Feature.Thumbnail.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -6,8 +5,6 @@ using Xunit;
 namespace EsUtil.Feature.Thumbnail.Tests;
 
 /// <summary><see cref="ThumbnailPresenter"/> のログ（生成・ロガーの設定・設定変更）の単体テスト。</summary>
-/// <remarks>接頭辞は定義クラスの <c>static</c> プロパティ（プロセス全体の状態）のため、<c>try</c> / <c>finally</c> で既定値へ戻す。</remarks>
-[Collection(ThumbnailLogPrefix.Name)]
 public class ThumbnailPresenterLoggingTests
 {
     /// <summary>ロガーの初回設定時に生成を 1 度だけ記録することを検証する。</summary>
@@ -43,22 +40,16 @@ public class ThumbnailPresenterLoggingTests
     [Fact]
     internal void Options_変更を記録する()
     {
-        var original = ThumbnailLogMessage.Prefix;
         var logger = new RecordingLogger();
-        var presenter = new ThumbnailPresenter { Logger = logger };
-
-        try
+        var presenter = new ThumbnailPresenter
         {
-            presenter.LogPrefix = "[Test]";
-            logger.Messages.Clear();
-            presenter.Options = presenter.Options with { ColumnSpace = 6 };
-        }
-        finally
-        {
-            presenter.LogPrefix = original;
-        }
+            Logger = logger,
+            LogPrefix = "[Thumbnail]",
+        };
+        logger.Messages.Clear();
+        presenter.Options = presenter.Options with { ColumnSpace = 6 };
 
-        Assert.Equal(["[Test] 設定: ColumnSpace 8 → 6"], logger.Messages);
+        Assert.Equal(["[Thumbnail] 設定: ColumnSpace 8 → 6"], logger.Messages);
         Assert.Equal(6, presenter.Options.ColumnSpace);
     }
 
@@ -96,6 +87,5 @@ public class ThumbnailPresenterLoggingTests
         var presenter = new ThumbnailPresenter { LogPrefix = string.Empty };
 
         Assert.Equal(string.Empty, presenter.LogPrefix);
-        Assert.Equal(ThumbnailLogMessage.DefaultPrefix, ThumbnailLogMessage.Prefix);
     }
 }

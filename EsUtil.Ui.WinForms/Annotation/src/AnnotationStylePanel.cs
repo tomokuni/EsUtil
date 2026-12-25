@@ -1,8 +1,3 @@
-
-using EsUtil.Feature.Annotation.Core.Defaults;
-using EsUtil.Feature.Annotation.Presenter.Editor;
-using EsUtil.Feature.Annotation.Presenter.Panel;
-
 namespace EsUtil.Ui.WinForms.Annotation;
 
 /// <summary>注釈の外観（枠線・内側・角丸・しっぽ・重なり順）を編集するパネル（WinForms 版）。</summary>
@@ -56,23 +51,23 @@ internal sealed class AnnotationStylePanel : Panel
 
         var appearance = item.Appearance;
         AddColor(AnnotationEditorText.BorderColor, appearance.Border, ref y,
-            value => _layer.TransformSelectedAppearance(current => current with { Border = value }));
+            value => _layer.TryTransformSelectedAppearance(current => current with { Border = value }));
         AddNumber(AnnotationEditorText.BorderThickness, appearance.BorderThickness, AnnotationLimits.BorderThicknessMin, AnnotationLimits.BorderThicknessMax, ref y,
-            value => _layer.TransformSelectedAppearance(current => current with { BorderThickness = value }));
+            value => _layer.TryTransformSelectedAppearance(current => current with { BorderThickness = value }));
         AddColor(AnnotationEditorText.FillColor, appearance.Fill, ref y,
-            value => _layer.TransformSelectedAppearance(current => current with { Fill = value }));
+            value => _layer.TryTransformSelectedAppearance(current => current with { Fill = value }));
         AddNumber(AnnotationEditorText.CornerRadius, appearance.CornerRadius, 0, AnnotationLimits.CornerRadiusMax, ref y,
-            value => _layer.TransformSelectedAppearance(current => current with { CornerRadius = value }));
+            value => _layer.TryTransformSelectedAppearance(current => current with { CornerRadius = value }));
 
         if (item is BubbleAnnotation bubble)
         {
             Add(AnnotationEditorControls.Heading(AnnotationEditorText.BubbleHeading), ref y);
             AddNumber(AnnotationEditorText.BodyPadding, bubble.BodyPadding, 0, AnnotationLimits.BodyPaddingMax, ref y,
-                value => _layer.SetSelectedBodyPadding(value));
+                value => _layer.TrySetSelectedBodyPadding(value));
             AddNumber(AnnotationEditorText.TailWidth, bubble.Tail.Width, AnnotationLimits.TailWidthMin, AnnotationLimits.TailWidthMax, ref y,
-                value => _layer.TransformSelectedTail(tail => tail with { Width = value }));
+                value => _layer.TryTransformSelectedTail(tail => tail with { Width = value }));
             AddChoice(AnnotationBubbleEdgeCatalog.Label, [.. AnnotationBubbleEdgeCatalog.Options], AnnotationBubbleEdgeCatalog.ToIndex(bubble.Tail.BaseEdge), ref y,
-                value => _layer.TransformSelectedTail(tail => tail with { BaseEdge = AnnotationBubbleEdgeCatalog.ToEdge(value) }));
+                value => _layer.TryTransformSelectedTail(tail => tail with { BaseEdge = AnnotationBubbleEdgeCatalog.ToEdge(value) }));
         }
 
         var front = new Button
@@ -83,7 +78,7 @@ internal sealed class AnnotationStylePanel : Panel
             Location = new Point(6, y),
             Font = new Font(AnnotationEditorControls.UiFontFamily, AnnotationEditorControls.FontSize),
         };
-        front.Click += (_, _) => _layer.BringSelectedToFront();
+        front.Click += (_, _) => _layer.TryBringSelectedToFront();
         Controls.Add(front);
 
         var back = new Button
@@ -94,7 +89,7 @@ internal sealed class AnnotationStylePanel : Panel
             Location = new Point(110, y),
             Font = new Font(AnnotationEditorControls.UiFontFamily, AnnotationEditorControls.FontSize),
         };
-        back.Click += (_, _) => _layer.SendSelectedToBack();
+        back.Click += (_, _) => _layer.TrySendSelectedToBack();
         Controls.Add(back);
         y += 28;
 
