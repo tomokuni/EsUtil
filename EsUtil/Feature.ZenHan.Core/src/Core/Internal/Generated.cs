@@ -1,6 +1,4 @@
 // Auto-generated from Genetated.tt, ConvertDefine.csv
-using System.Collections.Immutable;
-
 using static EsUtil.Feature.ZenHan.Core.Internal.Define;
 
 namespace EsUtil.Feature.ZenHan.Core.Internal;
@@ -14,15 +12,15 @@ internal partial class Define
 {
     /// <summary>CSV から生成した変換定義の一覧（初回アクセス時に 1 度だけ生成する）。</summary>
     /// <remarks>並行アクセスでも 1 つだけ生成します（<see cref="Lazy{T}"/> の既定の動作。 <c>??=</c> だけでは 2 つ作られます）。</remarks>
-    private static readonly Lazy<ImmutableList<EntryRecord>> s_allList = new(CreateAllList);
+    private static readonly Lazy<EntryRecord[]> s_allList = new(CreateAllList);
 
     /// <summary>CSV から生成した変換定義の一覧</summary>
     /// <remarks>初回アクセス時に生成し、以降は同じインスタンスを返します。<br/></remarks>
-    public static ImmutableList<EntryRecord> AllList => s_allList.Value;
+    public static EntryRecord[] AllList => s_allList.Value;
 
     /// <summary>CSV から生成した変換定義の一覧を生成します。</summary>
-    /// <returns>CSV の全エントリを含む不変リスト</returns>
-    private static ImmutableList<EntryRecord> CreateAllList() =>
+    /// <returns>CSV の全エントリを含む配列</returns>
+    private static EntryRecord[] CreateAllList() =>
     [
         // Category, Group, SubGroup, Forward, Inverse, Source, Target, Name, Summary
         ("Ascii", "Numeric", "Number", "ToHan", "ToZen", "０", "0", "n0", "０ (数字) <全角-半角 変換>"),
@@ -593,7 +591,7 @@ internal partial class Define
 #region Define GroupOf 変換定義をグループ単位に纏めたクラス
 internal partial class Define {
     /// <summary>GroupOf - Ascii</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u> (数字) &lt;全角-半角 変換&gt;</u>)：  <b>０</b>-<b>0</b> 、 <b>１</b>-<b>1</b> 、 <b>２</b>-<b>2</b> 、 <b>３</b>-<b>3</b> 、 <b>４</b>-<b>4</b> 、 <b>５</b>-<b>5</b> 、 <b>６</b>-<b>6</b> 、 <b>７</b>-<b>7</b> 、 <b>８</b>-<b>8</b> 、 <b>９</b>-<b>9</b><br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ａ</b>-<b>A</b> 、 <b>Ｂ</b>-<b>B</b> 、 <b>Ｃ</b>-<b>C</b> 、 <b>Ｄ</b>-<b>D</b> 、 <b>Ｅ</b>-<b>E</b> 、 <b>Ｆ</b>-<b>F</b> 、 <b>Ｇ</b>-<b>G</b> 、 <b>Ｈ</b>-<b>H</b> 、 <b>Ｉ</b>-<b>I</b> 、 <b>Ｊ</b>-<b>J</b> 、 <b>Ｋ</b>-<b>K</b> 、 <b>Ｌ</b>-<b>L</b> 、 <b>Ｍ</b>-<b>M</b> 、 <b>Ｎ</b>-<b>N</b> 、 <b>Ｏ</b>-<b>O</b> 、 <b>Ｐ</b>-<b>P</b> 、 <b>Ｑ</b>-<b>Q</b> 、 <b>Ｒ</b>-<b>R</b> 、 <b>Ｓ</b>-<b>S</b> 、 <b>Ｔ</b>-<b>T</b> 、 <b>Ｕ</b>-<b>U</b> 、 <b>Ｖ</b>-<b>V</b> 、 <b>Ｗ</b>-<b>W</b> 、 <b>Ｘ</b>-<b>X</b> 、 <b>Ｙ</b>-<b>Y</b> 、 <b>Ｚ</b>-<b>Z</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ａ</b>-<b>a</b> 、 <b>ｂ</b>-<b>b</b> 、 <b>ｃ</b>-<b>c</b> 、 <b>ｄ</b>-<b>d</b> 、 <b>ｅ</b>-<b>e</b> 、 <b>ｆ</b>-<b>f</b> 、 <b>ｇ</b>-<b>g</b> 、 <b>ｈ</b>-<b>h</b> 、 <b>ｉ</b>-<b>i</b> 、 <b>ｊ</b>-<b>j</b> 、 <b>ｋ</b>-<b>k</b> 、 <b>ｌ</b>-<b>l</b> 、 <b>ｍ</b>-<b>m</b> 、 <b>ｎ</b>-<b>n</b> 、 <b>ｏ</b>-<b>o</b> 、 <b>ｐ</b>-<b>p</b> 、 <b>ｑ</b>-<b>q</b> 、 <b>ｒ</b>-<b>r</b> 、 <b>ｓ</b>-<b>s</b> 、 <b>ｔ</b>-<b>t</b> 、 <b>ｕ</b>-<b>u</b> 、 <b>ｖ</b>-<b>v</b> 、 <b>ｗ</b>-<b>w</b> 、 <b>ｘ</b>-<b>x</b> 、 <b>ｙ</b>-<b>y</b> 、 <b>ｚ</b>-<b>z</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ａ</b>-<b>ａ</b> 、 <b>Ｂ</b>-<b>ｂ</b> 、 <b>Ｃ</b>-<b>ｃ</b> 、 <b>Ｄ</b>-<b>ｄ</b> 、 <b>Ｅ</b>-<b>ｅ</b> 、 <b>Ｆ</b>-<b>ｆ</b> 、 <b>Ｇ</b>-<b>ｇ</b> 、 <b>Ｈ</b>-<b>ｈ</b> 、 <b>Ｉ</b>-<b>ｉ</b> 、 <b>Ｊ</b>-<b>ｊ</b> 、 <b>Ｋ</b>-<b>ｋ</b> 、 <b>Ｌ</b>-<b>ｌ</b> 、 <b>Ｍ</b>-<b>ｍ</b> 、 <b>Ｎ</b>-<b>ｎ</b> 、 <b>Ｏ</b>-<b>ｏ</b> 、 <b>Ｐ</b>-<b>ｐ</b> 、 <b>Ｑ</b>-<b>ｑ</b> 、 <b>Ｒ</b>-<b>ｒ</b> 、 <b>Ｓ</b>-<b>ｓ</b> 、 <b>Ｔ</b>-<b>ｔ</b> 、 <b>Ｕ</b>-<b>ｕ</b> 、 <b>Ｖ</b>-<b>ｖ</b> 、 <b>Ｗ</b>-<b>ｗ</b> 、 <b>Ｘ</b>-<b>ｘ</b> 、 <b>Ｙ</b>-<b>ｙ</b> 、 <b>Ｚ</b>-<b>ｚ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>A</b>-<b>a</b> 、 <b>B</b>-<b>b</b> 、 <b>C</b>-<b>c</b> 、 <b>D</b>-<b>d</b> 、 <b>E</b>-<b>e</b> 、 <b>F</b>-<b>f</b> 、 <b>G</b>-<b>g</b> 、 <b>H</b>-<b>h</b> 、 <b>I</b>-<b>i</b> 、 <b>J</b>-<b>j</b> 、 <b>K</b>-<b>k</b> 、 <b>L</b>-<b>l</b> 、 <b>M</b>-<b>m</b> 、 <b>N</b>-<b>n</b> 、 <b>O</b>-<b>o</b> 、 <b>P</b>-<b>p</b> 、 <b>Q</b>-<b>q</b> 、 <b>R</b>-<b>r</b> 、 <b>S</b>-<b>s</b> 、 <b>T</b>-<b>t</b> 、 <b>U</b>-<b>u</b> 、 <b>V</b>-<b>v</b> 、 <b>W</b>-<b>w</b> 、 <b>X</b>-<b>x</b> 、 <b>Y</b>-<b>y</b> 、 <b>Z</b>-<b>z</b><br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>（</b>-<b>(</b> 、 <b>）</b>-<b>)</b> 、 <b>［</b>-<b>[</b> 、 <b>］</b>-<b>]</b> 、 <b>｛</b>-<b>{</b> 、 <b>｝</b>-<b>}</b><br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>”</b>-<b>&quot;</b> 、 <b>’</b>-<b>&apos;</b> 、 <b>‘</b>-<b>`</b> 、 <b>，</b>-<b>,</b> 、 <b>．</b>-<b>.</b> 、 <b>：</b>-<b>:</b> 、 <b>；</b>-<b>;</b><br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＜</b>-<b>&lt;</b> 、 <b>＞</b>-<b>&gt;</b> 、 <b>＝</b>-<b>=</b> 、 <b>＋</b>-<b>+</b> 、 <b>－</b>-<b>-</b> 、 <b>？</b>-<b>?</b> 、 <b>！</b>-<b>!</b> 、 <b>＆</b>-<b>&amp;</b> 、 <b>＠</b>-<b>@</b> 、 <b>＊</b>-<b>*</b> 、 <b>＾</b>-<b>^</b> 、 <b>＿</b>-<b>_</b> 、 <b>｜</b>-<b>|</b> 、 <b>～</b>-<b>~</b> 、 <b>／</b>-<b>/</b> 、 <b>＼</b>-<b>\\</b><br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＃</b>-<b>#</b> 、 <b>＄</b>-<b>$</b> 、 <b>％</b>-<b>%</b> 、 <b>￥</b>-<b>¥</b><br/>(<u>Symbol-Space</u>, <u><b>ToHan-ToZen</b></u>, <u>スペース (記号) &lt;全角-半角 変換&gt;</u>)：  <b>u3000</b>-<b>u0020</b><br/>(<u>Replace-Fringe</u>, <u><b>ToASpace</b></u>, <u>  /  U+0020 スペース</u>)：  <b>u00A0</b>⇢<b>u0020</b> 、 <b>u00AD</b>⇢<b>u0020</b> 、 <b>u2000</b>⇢<b>u0020</b> 、 <b>u2001</b>⇢<b>u0020</b> 、 <b>u2002</b>⇢<b>u0020</b> 、 <b>u2003</b>⇢<b>u0020</b> 、 <b>u2004</b>⇢<b>u0020</b> 、 <b>u2005</b>⇢<b>u0020</b> 、 <b>u2006</b>⇢<b>u0020</b> 、 <b>u2007</b>⇢<b>u0020</b> 、 <b>u2008</b>⇢<b>u0020</b> 、 <b>u2009</b>⇢<b>u0020</b> 、 <b>u200A</b>⇢<b>u0020</b> 、 <b>u202F</b>⇢<b>u0020</b> 、 <b>u205F</b>⇢<b>u0020</b><br/>(<u>Replace-Fringe</u>, <u><b>ToAHyphen</b></u>, <u>  /  U+002D - ハイフン</u>)：  <b>u2010</b>⇢<b>u002D</b> 、 <b>u2011</b>⇢<b>u002D</b> 、 <b>u2013</b>⇢<b>u002D</b> 、 <b>u2014</b>⇢<b>u002D</b> 、 <b>u2212</b>⇢<b>u002D</b><br/>(<u>Replace-Fringe</u>, <u><b>ToSpaceFromTab</b></u>, <u>u0009 水平タブ  /  U+0020 スペース</u>)：  <b>u0009</b>⇢<b>u0020</b><br/>(<u>Replace-Zen</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;全角-文字変更&gt;</u>)：  <b>￥</b>⇢<b>＼</b><br/>(<u>Replace-Zen</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;全角-文字変更&gt;</u>)：  <b>＼</b>⇢<b>￥</b><br/>(<u>Replace-Han</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;半角-文字変更&gt;</u>)：  <b>¥</b>⇢<b>\\</b><br/>(<u>Replace-Han</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;半角-文字変更&gt;</u>)：  <b>\\</b>⇢<b>¥</b></remarks>
-    internal record GroupOf_Ascii : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper, IZenHanConverterToASpace, IZenHanConverterToAHyphen, IZenHanConverterToSpaceFromTab, IZenHanConverterToBslashFromYen, IZenHanConverterToYenFromBslash {
+    internal sealed class GroupOf_Ascii : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper, IZenHanConverterToASpace, IZenHanConverterToAHyphen, IZenHanConverterToSpaceFromTab, IZenHanConverterToBslashFromYen, IZenHanConverterToYenFromBslash {
         /// <summary>GroupOf - Ascii</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u> (数字) &lt;全角-半角 変換&gt;</u>)：  <b>０</b>-<b>0</b> 、 <b>１</b>-<b>1</b> 、 <b>２</b>-<b>2</b> 、 <b>３</b>-<b>3</b> 、 <b>４</b>-<b>4</b> 、 <b>５</b>-<b>5</b> 、 <b>６</b>-<b>6</b> 、 <b>７</b>-<b>7</b> 、 <b>８</b>-<b>8</b> 、 <b>９</b>-<b>9</b><br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ａ</b>-<b>A</b> 、 <b>Ｂ</b>-<b>B</b> 、 <b>Ｃ</b>-<b>C</b> 、 <b>Ｄ</b>-<b>D</b> 、 <b>Ｅ</b>-<b>E</b> 、 <b>Ｆ</b>-<b>F</b> 、 <b>Ｇ</b>-<b>G</b> 、 <b>Ｈ</b>-<b>H</b> 、 <b>Ｉ</b>-<b>I</b> 、 <b>Ｊ</b>-<b>J</b> 、 <b>Ｋ</b>-<b>K</b> 、 <b>Ｌ</b>-<b>L</b> 、 <b>Ｍ</b>-<b>M</b> 、 <b>Ｎ</b>-<b>N</b> 、 <b>Ｏ</b>-<b>O</b> 、 <b>Ｐ</b>-<b>P</b> 、 <b>Ｑ</b>-<b>Q</b> 、 <b>Ｒ</b>-<b>R</b> 、 <b>Ｓ</b>-<b>S</b> 、 <b>Ｔ</b>-<b>T</b> 、 <b>Ｕ</b>-<b>U</b> 、 <b>Ｖ</b>-<b>V</b> 、 <b>Ｗ</b>-<b>W</b> 、 <b>Ｘ</b>-<b>X</b> 、 <b>Ｙ</b>-<b>Y</b> 、 <b>Ｚ</b>-<b>Z</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ａ</b>-<b>a</b> 、 <b>ｂ</b>-<b>b</b> 、 <b>ｃ</b>-<b>c</b> 、 <b>ｄ</b>-<b>d</b> 、 <b>ｅ</b>-<b>e</b> 、 <b>ｆ</b>-<b>f</b> 、 <b>ｇ</b>-<b>g</b> 、 <b>ｈ</b>-<b>h</b> 、 <b>ｉ</b>-<b>i</b> 、 <b>ｊ</b>-<b>j</b> 、 <b>ｋ</b>-<b>k</b> 、 <b>ｌ</b>-<b>l</b> 、 <b>ｍ</b>-<b>m</b> 、 <b>ｎ</b>-<b>n</b> 、 <b>ｏ</b>-<b>o</b> 、 <b>ｐ</b>-<b>p</b> 、 <b>ｑ</b>-<b>q</b> 、 <b>ｒ</b>-<b>r</b> 、 <b>ｓ</b>-<b>s</b> 、 <b>ｔ</b>-<b>t</b> 、 <b>ｕ</b>-<b>u</b> 、 <b>ｖ</b>-<b>v</b> 、 <b>ｗ</b>-<b>w</b> 、 <b>ｘ</b>-<b>x</b> 、 <b>ｙ</b>-<b>y</b> 、 <b>ｚ</b>-<b>z</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ａ</b>-<b>ａ</b> 、 <b>Ｂ</b>-<b>ｂ</b> 、 <b>Ｃ</b>-<b>ｃ</b> 、 <b>Ｄ</b>-<b>ｄ</b> 、 <b>Ｅ</b>-<b>ｅ</b> 、 <b>Ｆ</b>-<b>ｆ</b> 、 <b>Ｇ</b>-<b>ｇ</b> 、 <b>Ｈ</b>-<b>ｈ</b> 、 <b>Ｉ</b>-<b>ｉ</b> 、 <b>Ｊ</b>-<b>ｊ</b> 、 <b>Ｋ</b>-<b>ｋ</b> 、 <b>Ｌ</b>-<b>ｌ</b> 、 <b>Ｍ</b>-<b>ｍ</b> 、 <b>Ｎ</b>-<b>ｎ</b> 、 <b>Ｏ</b>-<b>ｏ</b> 、 <b>Ｐ</b>-<b>ｐ</b> 、 <b>Ｑ</b>-<b>ｑ</b> 、 <b>Ｒ</b>-<b>ｒ</b> 、 <b>Ｓ</b>-<b>ｓ</b> 、 <b>Ｔ</b>-<b>ｔ</b> 、 <b>Ｕ</b>-<b>ｕ</b> 、 <b>Ｖ</b>-<b>ｖ</b> 、 <b>Ｗ</b>-<b>ｗ</b> 、 <b>Ｘ</b>-<b>ｘ</b> 、 <b>Ｙ</b>-<b>ｙ</b> 、 <b>Ｚ</b>-<b>ｚ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>A</b>-<b>a</b> 、 <b>B</b>-<b>b</b> 、 <b>C</b>-<b>c</b> 、 <b>D</b>-<b>d</b> 、 <b>E</b>-<b>e</b> 、 <b>F</b>-<b>f</b> 、 <b>G</b>-<b>g</b> 、 <b>H</b>-<b>h</b> 、 <b>I</b>-<b>i</b> 、 <b>J</b>-<b>j</b> 、 <b>K</b>-<b>k</b> 、 <b>L</b>-<b>l</b> 、 <b>M</b>-<b>m</b> 、 <b>N</b>-<b>n</b> 、 <b>O</b>-<b>o</b> 、 <b>P</b>-<b>p</b> 、 <b>Q</b>-<b>q</b> 、 <b>R</b>-<b>r</b> 、 <b>S</b>-<b>s</b> 、 <b>T</b>-<b>t</b> 、 <b>U</b>-<b>u</b> 、 <b>V</b>-<b>v</b> 、 <b>W</b>-<b>w</b> 、 <b>X</b>-<b>x</b> 、 <b>Y</b>-<b>y</b> 、 <b>Z</b>-<b>z</b><br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>（</b>-<b>(</b> 、 <b>）</b>-<b>)</b> 、 <b>［</b>-<b>[</b> 、 <b>］</b>-<b>]</b> 、 <b>｛</b>-<b>{</b> 、 <b>｝</b>-<b>}</b><br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>”</b>-<b>&quot;</b> 、 <b>’</b>-<b>&apos;</b> 、 <b>‘</b>-<b>`</b> 、 <b>，</b>-<b>,</b> 、 <b>．</b>-<b>.</b> 、 <b>：</b>-<b>:</b> 、 <b>；</b>-<b>;</b><br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＜</b>-<b>&lt;</b> 、 <b>＞</b>-<b>&gt;</b> 、 <b>＝</b>-<b>=</b> 、 <b>＋</b>-<b>+</b> 、 <b>－</b>-<b>-</b> 、 <b>？</b>-<b>?</b> 、 <b>！</b>-<b>!</b> 、 <b>＆</b>-<b>&amp;</b> 、 <b>＠</b>-<b>@</b> 、 <b>＊</b>-<b>*</b> 、 <b>＾</b>-<b>^</b> 、 <b>＿</b>-<b>_</b> 、 <b>｜</b>-<b>|</b> 、 <b>～</b>-<b>~</b> 、 <b>／</b>-<b>/</b> 、 <b>＼</b>-<b>\\</b><br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＃</b>-<b>#</b> 、 <b>＄</b>-<b>$</b> 、 <b>％</b>-<b>%</b> 、 <b>￥</b>-<b>¥</b><br/>(<u>Symbol-Space</u>, <u><b>ToHan-ToZen</b></u>, <u>スペース (記号) &lt;全角-半角 変換&gt;</u>)：  <b>u3000</b>-<b>u0020</b><br/>(<u>Replace-Fringe</u>, <u><b>ToASpace</b></u>, <u>  /  U+0020 スペース</u>)：  <b>u00A0</b>⇢<b>u0020</b> 、 <b>u00AD</b>⇢<b>u0020</b> 、 <b>u2000</b>⇢<b>u0020</b> 、 <b>u2001</b>⇢<b>u0020</b> 、 <b>u2002</b>⇢<b>u0020</b> 、 <b>u2003</b>⇢<b>u0020</b> 、 <b>u2004</b>⇢<b>u0020</b> 、 <b>u2005</b>⇢<b>u0020</b> 、 <b>u2006</b>⇢<b>u0020</b> 、 <b>u2007</b>⇢<b>u0020</b> 、 <b>u2008</b>⇢<b>u0020</b> 、 <b>u2009</b>⇢<b>u0020</b> 、 <b>u200A</b>⇢<b>u0020</b> 、 <b>u202F</b>⇢<b>u0020</b> 、 <b>u205F</b>⇢<b>u0020</b><br/>(<u>Replace-Fringe</u>, <u><b>ToAHyphen</b></u>, <u>  /  U+002D - ハイフン</u>)：  <b>u2010</b>⇢<b>u002D</b> 、 <b>u2011</b>⇢<b>u002D</b> 、 <b>u2013</b>⇢<b>u002D</b> 、 <b>u2014</b>⇢<b>u002D</b> 、 <b>u2212</b>⇢<b>u002D</b><br/>(<u>Replace-Fringe</u>, <u><b>ToSpaceFromTab</b></u>, <u>u0009 水平タブ  /  U+0020 スペース</u>)：  <b>u0009</b>⇢<b>u0020</b><br/>(<u>Replace-Zen</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;全角-文字変更&gt;</u>)：  <b>￥</b>⇢<b>＼</b><br/>(<u>Replace-Zen</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;全角-文字変更&gt;</u>)：  <b>＼</b>⇢<b>￥</b><br/>(<u>Replace-Han</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;半角-文字変更&gt;</u>)：  <b>¥</b>⇢<b>\\</b><br/>(<u>Replace-Han</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;半角-文字変更&gt;</u>)：  <b>\\</b>⇢<b>¥</b></remarks>
         public static GroupOf_Ascii Instance { get; } = new();
 
@@ -626,7 +624,7 @@ internal partial class Define {
         public GroupOf_Ascii_Replace Replace { get; } = GroupOf_Ascii_Replace.Instance;
     }
     /// <summary>GroupOf - Ascii - Numeric - Number</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u> (数字) &lt;全角-半角 変換&gt;</u>)：  <b>０</b>-<b>0</b> 、 <b>１</b>-<b>1</b> 、 <b>２</b>-<b>2</b> 、 <b>３</b>-<b>3</b> 、 <b>４</b>-<b>4</b> 、 <b>５</b>-<b>5</b> 、 <b>６</b>-<b>6</b> 、 <b>７</b>-<b>7</b> 、 <b>８</b>-<b>8</b> 、 <b>９</b>-<b>9</b></remarks>
-    internal record GroupOf_Ascii_Numeric_Number : IZenHanConverterToHanToZen {
+    internal sealed class GroupOf_Ascii_Numeric_Number : IZenHanConverterToHanToZen {
         /// <summary>GroupOf - Ascii - Numeric - Number</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u> (数字) &lt;全角-半角 変換&gt;</u>)：  <b>０</b>-<b>0</b> 、 <b>１</b>-<b>1</b> 、 <b>２</b>-<b>2</b> 、 <b>３</b>-<b>3</b> 、 <b>４</b>-<b>4</b> 、 <b>５</b>-<b>5</b> 、 <b>６</b>-<b>6</b> 、 <b>７</b>-<b>7</b> 、 <b>８</b>-<b>8</b> 、 <b>９</b>-<b>9</b></remarks>
         public static GroupOf_Ascii_Numeric_Number Instance { get; } = new();
 
@@ -657,7 +655,7 @@ internal partial class Define {
         public Leaf_Ascii_Numeric_Number_n9 n9 { get; } = Leaf_Ascii_Numeric_Number_n9.Instance;
     }
     /// <summary>GroupOf - Ascii - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ａ</b>-<b>A</b> 、 <b>Ｂ</b>-<b>B</b> 、 <b>Ｃ</b>-<b>C</b> 、 <b>Ｄ</b>-<b>D</b> 、 <b>Ｅ</b>-<b>E</b> 、 <b>Ｆ</b>-<b>F</b> 、 <b>Ｇ</b>-<b>G</b> 、 <b>Ｈ</b>-<b>H</b> 、 <b>Ｉ</b>-<b>I</b> 、 <b>Ｊ</b>-<b>J</b> 、 <b>Ｋ</b>-<b>K</b> 、 <b>Ｌ</b>-<b>L</b> 、 <b>Ｍ</b>-<b>M</b> 、 <b>Ｎ</b>-<b>N</b> 、 <b>Ｏ</b>-<b>O</b> 、 <b>Ｐ</b>-<b>P</b> 、 <b>Ｑ</b>-<b>Q</b> 、 <b>Ｒ</b>-<b>R</b> 、 <b>Ｓ</b>-<b>S</b> 、 <b>Ｔ</b>-<b>T</b> 、 <b>Ｕ</b>-<b>U</b> 、 <b>Ｖ</b>-<b>V</b> 、 <b>Ｗ</b>-<b>W</b> 、 <b>Ｘ</b>-<b>X</b> 、 <b>Ｙ</b>-<b>Y</b> 、 <b>Ｚ</b>-<b>Z</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ａ</b>-<b>a</b> 、 <b>ｂ</b>-<b>b</b> 、 <b>ｃ</b>-<b>c</b> 、 <b>ｄ</b>-<b>d</b> 、 <b>ｅ</b>-<b>e</b> 、 <b>ｆ</b>-<b>f</b> 、 <b>ｇ</b>-<b>g</b> 、 <b>ｈ</b>-<b>h</b> 、 <b>ｉ</b>-<b>i</b> 、 <b>ｊ</b>-<b>j</b> 、 <b>ｋ</b>-<b>k</b> 、 <b>ｌ</b>-<b>l</b> 、 <b>ｍ</b>-<b>m</b> 、 <b>ｎ</b>-<b>n</b> 、 <b>ｏ</b>-<b>o</b> 、 <b>ｐ</b>-<b>p</b> 、 <b>ｑ</b>-<b>q</b> 、 <b>ｒ</b>-<b>r</b> 、 <b>ｓ</b>-<b>s</b> 、 <b>ｔ</b>-<b>t</b> 、 <b>ｕ</b>-<b>u</b> 、 <b>ｖ</b>-<b>v</b> 、 <b>ｗ</b>-<b>w</b> 、 <b>ｘ</b>-<b>x</b> 、 <b>ｙ</b>-<b>y</b> 、 <b>ｚ</b>-<b>z</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ａ</b>-<b>ａ</b> 、 <b>Ｂ</b>-<b>ｂ</b> 、 <b>Ｃ</b>-<b>ｃ</b> 、 <b>Ｄ</b>-<b>ｄ</b> 、 <b>Ｅ</b>-<b>ｅ</b> 、 <b>Ｆ</b>-<b>ｆ</b> 、 <b>Ｇ</b>-<b>ｇ</b> 、 <b>Ｈ</b>-<b>ｈ</b> 、 <b>Ｉ</b>-<b>ｉ</b> 、 <b>Ｊ</b>-<b>ｊ</b> 、 <b>Ｋ</b>-<b>ｋ</b> 、 <b>Ｌ</b>-<b>ｌ</b> 、 <b>Ｍ</b>-<b>ｍ</b> 、 <b>Ｎ</b>-<b>ｎ</b> 、 <b>Ｏ</b>-<b>ｏ</b> 、 <b>Ｐ</b>-<b>ｐ</b> 、 <b>Ｑ</b>-<b>ｑ</b> 、 <b>Ｒ</b>-<b>ｒ</b> 、 <b>Ｓ</b>-<b>ｓ</b> 、 <b>Ｔ</b>-<b>ｔ</b> 、 <b>Ｕ</b>-<b>ｕ</b> 、 <b>Ｖ</b>-<b>ｖ</b> 、 <b>Ｗ</b>-<b>ｗ</b> 、 <b>Ｘ</b>-<b>ｘ</b> 、 <b>Ｙ</b>-<b>ｙ</b> 、 <b>Ｚ</b>-<b>ｚ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>A</b>-<b>a</b> 、 <b>B</b>-<b>b</b> 、 <b>C</b>-<b>c</b> 、 <b>D</b>-<b>d</b> 、 <b>E</b>-<b>e</b> 、 <b>F</b>-<b>f</b> 、 <b>G</b>-<b>g</b> 、 <b>H</b>-<b>h</b> 、 <b>I</b>-<b>i</b> 、 <b>J</b>-<b>j</b> 、 <b>K</b>-<b>k</b> 、 <b>L</b>-<b>l</b> 、 <b>M</b>-<b>m</b> 、 <b>N</b>-<b>n</b> 、 <b>O</b>-<b>o</b> 、 <b>P</b>-<b>p</b> 、 <b>Q</b>-<b>q</b> 、 <b>R</b>-<b>r</b> 、 <b>S</b>-<b>s</b> 、 <b>T</b>-<b>t</b> 、 <b>U</b>-<b>u</b> 、 <b>V</b>-<b>v</b> 、 <b>W</b>-<b>w</b> 、 <b>X</b>-<b>x</b> 、 <b>Y</b>-<b>y</b> 、 <b>Z</b>-<b>z</b></remarks>
-    internal record GroupOf_Ascii_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class GroupOf_Ascii_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>GroupOf - Ascii - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ａ</b>-<b>A</b> 、 <b>Ｂ</b>-<b>B</b> 、 <b>Ｃ</b>-<b>C</b> 、 <b>Ｄ</b>-<b>D</b> 、 <b>Ｅ</b>-<b>E</b> 、 <b>Ｆ</b>-<b>F</b> 、 <b>Ｇ</b>-<b>G</b> 、 <b>Ｈ</b>-<b>H</b> 、 <b>Ｉ</b>-<b>I</b> 、 <b>Ｊ</b>-<b>J</b> 、 <b>Ｋ</b>-<b>K</b> 、 <b>Ｌ</b>-<b>L</b> 、 <b>Ｍ</b>-<b>M</b> 、 <b>Ｎ</b>-<b>N</b> 、 <b>Ｏ</b>-<b>O</b> 、 <b>Ｐ</b>-<b>P</b> 、 <b>Ｑ</b>-<b>Q</b> 、 <b>Ｒ</b>-<b>R</b> 、 <b>Ｓ</b>-<b>S</b> 、 <b>Ｔ</b>-<b>T</b> 、 <b>Ｕ</b>-<b>U</b> 、 <b>Ｖ</b>-<b>V</b> 、 <b>Ｗ</b>-<b>W</b> 、 <b>Ｘ</b>-<b>X</b> 、 <b>Ｙ</b>-<b>Y</b> 、 <b>Ｚ</b>-<b>Z</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ａ</b>-<b>a</b> 、 <b>ｂ</b>-<b>b</b> 、 <b>ｃ</b>-<b>c</b> 、 <b>ｄ</b>-<b>d</b> 、 <b>ｅ</b>-<b>e</b> 、 <b>ｆ</b>-<b>f</b> 、 <b>ｇ</b>-<b>g</b> 、 <b>ｈ</b>-<b>h</b> 、 <b>ｉ</b>-<b>i</b> 、 <b>ｊ</b>-<b>j</b> 、 <b>ｋ</b>-<b>k</b> 、 <b>ｌ</b>-<b>l</b> 、 <b>ｍ</b>-<b>m</b> 、 <b>ｎ</b>-<b>n</b> 、 <b>ｏ</b>-<b>o</b> 、 <b>ｐ</b>-<b>p</b> 、 <b>ｑ</b>-<b>q</b> 、 <b>ｒ</b>-<b>r</b> 、 <b>ｓ</b>-<b>s</b> 、 <b>ｔ</b>-<b>t</b> 、 <b>ｕ</b>-<b>u</b> 、 <b>ｖ</b>-<b>v</b> 、 <b>ｗ</b>-<b>w</b> 、 <b>ｘ</b>-<b>x</b> 、 <b>ｙ</b>-<b>y</b> 、 <b>ｚ</b>-<b>z</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ａ</b>-<b>ａ</b> 、 <b>Ｂ</b>-<b>ｂ</b> 、 <b>Ｃ</b>-<b>ｃ</b> 、 <b>Ｄ</b>-<b>ｄ</b> 、 <b>Ｅ</b>-<b>ｅ</b> 、 <b>Ｆ</b>-<b>ｆ</b> 、 <b>Ｇ</b>-<b>ｇ</b> 、 <b>Ｈ</b>-<b>ｈ</b> 、 <b>Ｉ</b>-<b>ｉ</b> 、 <b>Ｊ</b>-<b>ｊ</b> 、 <b>Ｋ</b>-<b>ｋ</b> 、 <b>Ｌ</b>-<b>ｌ</b> 、 <b>Ｍ</b>-<b>ｍ</b> 、 <b>Ｎ</b>-<b>ｎ</b> 、 <b>Ｏ</b>-<b>ｏ</b> 、 <b>Ｐ</b>-<b>ｐ</b> 、 <b>Ｑ</b>-<b>ｑ</b> 、 <b>Ｒ</b>-<b>ｒ</b> 、 <b>Ｓ</b>-<b>ｓ</b> 、 <b>Ｔ</b>-<b>ｔ</b> 、 <b>Ｕ</b>-<b>ｕ</b> 、 <b>Ｖ</b>-<b>ｖ</b> 、 <b>Ｗ</b>-<b>ｗ</b> 、 <b>Ｘ</b>-<b>ｘ</b> 、 <b>Ｙ</b>-<b>ｙ</b> 、 <b>Ｚ</b>-<b>ｚ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>A</b>-<b>a</b> 、 <b>B</b>-<b>b</b> 、 <b>C</b>-<b>c</b> 、 <b>D</b>-<b>d</b> 、 <b>E</b>-<b>e</b> 、 <b>F</b>-<b>f</b> 、 <b>G</b>-<b>g</b> 、 <b>H</b>-<b>h</b> 、 <b>I</b>-<b>i</b> 、 <b>J</b>-<b>j</b> 、 <b>K</b>-<b>k</b> 、 <b>L</b>-<b>l</b> 、 <b>M</b>-<b>m</b> 、 <b>N</b>-<b>n</b> 、 <b>O</b>-<b>o</b> 、 <b>P</b>-<b>p</b> 、 <b>Q</b>-<b>q</b> 、 <b>R</b>-<b>r</b> 、 <b>S</b>-<b>s</b> 、 <b>T</b>-<b>t</b> 、 <b>U</b>-<b>u</b> 、 <b>V</b>-<b>v</b> 、 <b>W</b>-<b>w</b> 、 <b>X</b>-<b>x</b> 、 <b>Y</b>-<b>y</b> 、 <b>Z</b>-<b>z</b></remarks>
         public static GroupOf_Ascii_Alphabet Instance { get; } = new();
 
@@ -680,7 +678,7 @@ internal partial class Define {
         public GroupOf_Ascii_Alphabet_Han Han { get; } = GroupOf_Ascii_Alphabet_Han.Instance;
     }
     /// <summary>GroupOf - Ascii - Alphabet - Large</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ａ</b>-<b>A</b> 、 <b>Ｂ</b>-<b>B</b> 、 <b>Ｃ</b>-<b>C</b> 、 <b>Ｄ</b>-<b>D</b> 、 <b>Ｅ</b>-<b>E</b> 、 <b>Ｆ</b>-<b>F</b> 、 <b>Ｇ</b>-<b>G</b> 、 <b>Ｈ</b>-<b>H</b> 、 <b>Ｉ</b>-<b>I</b> 、 <b>Ｊ</b>-<b>J</b> 、 <b>Ｋ</b>-<b>K</b> 、 <b>Ｌ</b>-<b>L</b> 、 <b>Ｍ</b>-<b>M</b> 、 <b>Ｎ</b>-<b>N</b> 、 <b>Ｏ</b>-<b>O</b> 、 <b>Ｐ</b>-<b>P</b> 、 <b>Ｑ</b>-<b>Q</b> 、 <b>Ｒ</b>-<b>R</b> 、 <b>Ｓ</b>-<b>S</b> 、 <b>Ｔ</b>-<b>T</b> 、 <b>Ｕ</b>-<b>U</b> 、 <b>Ｖ</b>-<b>V</b> 、 <b>Ｗ</b>-<b>W</b> 、 <b>Ｘ</b>-<b>X</b> 、 <b>Ｙ</b>-<b>Y</b> 、 <b>Ｚ</b>-<b>Z</b></remarks>
-    internal record GroupOf_Ascii_Alphabet_Large : IZenHanConverterToHanToZen {
+    internal sealed class GroupOf_Ascii_Alphabet_Large : IZenHanConverterToHanToZen {
         /// <summary>GroupOf - Ascii - Alphabet - Large</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ａ</b>-<b>A</b> 、 <b>Ｂ</b>-<b>B</b> 、 <b>Ｃ</b>-<b>C</b> 、 <b>Ｄ</b>-<b>D</b> 、 <b>Ｅ</b>-<b>E</b> 、 <b>Ｆ</b>-<b>F</b> 、 <b>Ｇ</b>-<b>G</b> 、 <b>Ｈ</b>-<b>H</b> 、 <b>Ｉ</b>-<b>I</b> 、 <b>Ｊ</b>-<b>J</b> 、 <b>Ｋ</b>-<b>K</b> 、 <b>Ｌ</b>-<b>L</b> 、 <b>Ｍ</b>-<b>M</b> 、 <b>Ｎ</b>-<b>N</b> 、 <b>Ｏ</b>-<b>O</b> 、 <b>Ｐ</b>-<b>P</b> 、 <b>Ｑ</b>-<b>Q</b> 、 <b>Ｒ</b>-<b>R</b> 、 <b>Ｓ</b>-<b>S</b> 、 <b>Ｔ</b>-<b>T</b> 、 <b>Ｕ</b>-<b>U</b> 、 <b>Ｖ</b>-<b>V</b> 、 <b>Ｗ</b>-<b>W</b> 、 <b>Ｘ</b>-<b>X</b> 、 <b>Ｙ</b>-<b>Y</b> 、 <b>Ｚ</b>-<b>Z</b></remarks>
         public static GroupOf_Ascii_Alphabet_Large Instance { get; } = new();
 
@@ -743,7 +741,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Large_Z Z { get; } = Leaf_Ascii_Alphabet_Large_Z.Instance;
     }
     /// <summary>GroupOf - Ascii - Alphabet - Small</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ａ</b>-<b>a</b> 、 <b>ｂ</b>-<b>b</b> 、 <b>ｃ</b>-<b>c</b> 、 <b>ｄ</b>-<b>d</b> 、 <b>ｅ</b>-<b>e</b> 、 <b>ｆ</b>-<b>f</b> 、 <b>ｇ</b>-<b>g</b> 、 <b>ｈ</b>-<b>h</b> 、 <b>ｉ</b>-<b>i</b> 、 <b>ｊ</b>-<b>j</b> 、 <b>ｋ</b>-<b>k</b> 、 <b>ｌ</b>-<b>l</b> 、 <b>ｍ</b>-<b>m</b> 、 <b>ｎ</b>-<b>n</b> 、 <b>ｏ</b>-<b>o</b> 、 <b>ｐ</b>-<b>p</b> 、 <b>ｑ</b>-<b>q</b> 、 <b>ｒ</b>-<b>r</b> 、 <b>ｓ</b>-<b>s</b> 、 <b>ｔ</b>-<b>t</b> 、 <b>ｕ</b>-<b>u</b> 、 <b>ｖ</b>-<b>v</b> 、 <b>ｗ</b>-<b>w</b> 、 <b>ｘ</b>-<b>x</b> 、 <b>ｙ</b>-<b>y</b> 、 <b>ｚ</b>-<b>z</b></remarks>
-    internal record GroupOf_Ascii_Alphabet_Small : IZenHanConverterToHanToZen {
+    internal sealed class GroupOf_Ascii_Alphabet_Small : IZenHanConverterToHanToZen {
         /// <summary>GroupOf - Ascii - Alphabet - Small</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ａ</b>-<b>a</b> 、 <b>ｂ</b>-<b>b</b> 、 <b>ｃ</b>-<b>c</b> 、 <b>ｄ</b>-<b>d</b> 、 <b>ｅ</b>-<b>e</b> 、 <b>ｆ</b>-<b>f</b> 、 <b>ｇ</b>-<b>g</b> 、 <b>ｈ</b>-<b>h</b> 、 <b>ｉ</b>-<b>i</b> 、 <b>ｊ</b>-<b>j</b> 、 <b>ｋ</b>-<b>k</b> 、 <b>ｌ</b>-<b>l</b> 、 <b>ｍ</b>-<b>m</b> 、 <b>ｎ</b>-<b>n</b> 、 <b>ｏ</b>-<b>o</b> 、 <b>ｐ</b>-<b>p</b> 、 <b>ｑ</b>-<b>q</b> 、 <b>ｒ</b>-<b>r</b> 、 <b>ｓ</b>-<b>s</b> 、 <b>ｔ</b>-<b>t</b> 、 <b>ｕ</b>-<b>u</b> 、 <b>ｖ</b>-<b>v</b> 、 <b>ｗ</b>-<b>w</b> 、 <b>ｘ</b>-<b>x</b> 、 <b>ｙ</b>-<b>y</b> 、 <b>ｚ</b>-<b>z</b></remarks>
         public static GroupOf_Ascii_Alphabet_Small Instance { get; } = new();
 
@@ -806,7 +804,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Small_Z Z { get; } = Leaf_Ascii_Alphabet_Small_Z.Instance;
     }
     /// <summary>GroupOf - Ascii - Alphabet - Zen</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ａ</b>-<b>ａ</b> 、 <b>Ｂ</b>-<b>ｂ</b> 、 <b>Ｃ</b>-<b>ｃ</b> 、 <b>Ｄ</b>-<b>ｄ</b> 、 <b>Ｅ</b>-<b>ｅ</b> 、 <b>Ｆ</b>-<b>ｆ</b> 、 <b>Ｇ</b>-<b>ｇ</b> 、 <b>Ｈ</b>-<b>ｈ</b> 、 <b>Ｉ</b>-<b>ｉ</b> 、 <b>Ｊ</b>-<b>ｊ</b> 、 <b>Ｋ</b>-<b>ｋ</b> 、 <b>Ｌ</b>-<b>ｌ</b> 、 <b>Ｍ</b>-<b>ｍ</b> 、 <b>Ｎ</b>-<b>ｎ</b> 、 <b>Ｏ</b>-<b>ｏ</b> 、 <b>Ｐ</b>-<b>ｐ</b> 、 <b>Ｑ</b>-<b>ｑ</b> 、 <b>Ｒ</b>-<b>ｒ</b> 、 <b>Ｓ</b>-<b>ｓ</b> 、 <b>Ｔ</b>-<b>ｔ</b> 、 <b>Ｕ</b>-<b>ｕ</b> 、 <b>Ｖ</b>-<b>ｖ</b> 、 <b>Ｗ</b>-<b>ｗ</b> 、 <b>Ｘ</b>-<b>ｘ</b> 、 <b>Ｙ</b>-<b>ｙ</b> 、 <b>Ｚ</b>-<b>ｚ</b></remarks>
-    internal record GroupOf_Ascii_Alphabet_Zen : IZenHanConverterToLowerToUpper {
+    internal sealed class GroupOf_Ascii_Alphabet_Zen : IZenHanConverterToLowerToUpper {
         /// <summary>GroupOf - Ascii - Alphabet - Zen</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ａ</b>-<b>ａ</b> 、 <b>Ｂ</b>-<b>ｂ</b> 、 <b>Ｃ</b>-<b>ｃ</b> 、 <b>Ｄ</b>-<b>ｄ</b> 、 <b>Ｅ</b>-<b>ｅ</b> 、 <b>Ｆ</b>-<b>ｆ</b> 、 <b>Ｇ</b>-<b>ｇ</b> 、 <b>Ｈ</b>-<b>ｈ</b> 、 <b>Ｉ</b>-<b>ｉ</b> 、 <b>Ｊ</b>-<b>ｊ</b> 、 <b>Ｋ</b>-<b>ｋ</b> 、 <b>Ｌ</b>-<b>ｌ</b> 、 <b>Ｍ</b>-<b>ｍ</b> 、 <b>Ｎ</b>-<b>ｎ</b> 、 <b>Ｏ</b>-<b>ｏ</b> 、 <b>Ｐ</b>-<b>ｐ</b> 、 <b>Ｑ</b>-<b>ｑ</b> 、 <b>Ｒ</b>-<b>ｒ</b> 、 <b>Ｓ</b>-<b>ｓ</b> 、 <b>Ｔ</b>-<b>ｔ</b> 、 <b>Ｕ</b>-<b>ｕ</b> 、 <b>Ｖ</b>-<b>ｖ</b> 、 <b>Ｗ</b>-<b>ｗ</b> 、 <b>Ｘ</b>-<b>ｘ</b> 、 <b>Ｙ</b>-<b>ｙ</b> 、 <b>Ｚ</b>-<b>ｚ</b></remarks>
         public static GroupOf_Ascii_Alphabet_Zen Instance { get; } = new();
 
@@ -869,7 +867,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Zen_Z Z { get; } = Leaf_Ascii_Alphabet_Zen_Z.Instance;
     }
     /// <summary>GroupOf - Ascii - Alphabet - Han</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>A</b>-<b>a</b> 、 <b>B</b>-<b>b</b> 、 <b>C</b>-<b>c</b> 、 <b>D</b>-<b>d</b> 、 <b>E</b>-<b>e</b> 、 <b>F</b>-<b>f</b> 、 <b>G</b>-<b>g</b> 、 <b>H</b>-<b>h</b> 、 <b>I</b>-<b>i</b> 、 <b>J</b>-<b>j</b> 、 <b>K</b>-<b>k</b> 、 <b>L</b>-<b>l</b> 、 <b>M</b>-<b>m</b> 、 <b>N</b>-<b>n</b> 、 <b>O</b>-<b>o</b> 、 <b>P</b>-<b>p</b> 、 <b>Q</b>-<b>q</b> 、 <b>R</b>-<b>r</b> 、 <b>S</b>-<b>s</b> 、 <b>T</b>-<b>t</b> 、 <b>U</b>-<b>u</b> 、 <b>V</b>-<b>v</b> 、 <b>W</b>-<b>w</b> 、 <b>X</b>-<b>x</b> 、 <b>Y</b>-<b>y</b> 、 <b>Z</b>-<b>z</b></remarks>
-    internal record GroupOf_Ascii_Alphabet_Han : IZenHanConverterToLowerToUpper {
+    internal sealed class GroupOf_Ascii_Alphabet_Han : IZenHanConverterToLowerToUpper {
         /// <summary>GroupOf - Ascii - Alphabet - Han</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>A</b>-<b>a</b> 、 <b>B</b>-<b>b</b> 、 <b>C</b>-<b>c</b> 、 <b>D</b>-<b>d</b> 、 <b>E</b>-<b>e</b> 、 <b>F</b>-<b>f</b> 、 <b>G</b>-<b>g</b> 、 <b>H</b>-<b>h</b> 、 <b>I</b>-<b>i</b> 、 <b>J</b>-<b>j</b> 、 <b>K</b>-<b>k</b> 、 <b>L</b>-<b>l</b> 、 <b>M</b>-<b>m</b> 、 <b>N</b>-<b>n</b> 、 <b>O</b>-<b>o</b> 、 <b>P</b>-<b>p</b> 、 <b>Q</b>-<b>q</b> 、 <b>R</b>-<b>r</b> 、 <b>S</b>-<b>s</b> 、 <b>T</b>-<b>t</b> 、 <b>U</b>-<b>u</b> 、 <b>V</b>-<b>v</b> 、 <b>W</b>-<b>w</b> 、 <b>X</b>-<b>x</b> 、 <b>Y</b>-<b>y</b> 、 <b>Z</b>-<b>z</b></remarks>
         public static GroupOf_Ascii_Alphabet_Han Instance { get; } = new();
 
@@ -932,7 +930,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_Z Z { get; } = Leaf_Ascii_Alphabet_Han_Z.Instance;
     }
     /// <summary>GroupOf - Ascii - Symbol</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>（</b>-<b>(</b> 、 <b>）</b>-<b>)</b> 、 <b>［</b>-<b>[</b> 、 <b>］</b>-<b>]</b> 、 <b>｛</b>-<b>{</b> 、 <b>｝</b>-<b>}</b><br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>”</b>-<b>&quot;</b> 、 <b>’</b>-<b>&apos;</b> 、 <b>‘</b>-<b>`</b> 、 <b>，</b>-<b>,</b> 、 <b>．</b>-<b>.</b> 、 <b>：</b>-<b>:</b> 、 <b>；</b>-<b>;</b><br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＜</b>-<b>&lt;</b> 、 <b>＞</b>-<b>&gt;</b> 、 <b>＝</b>-<b>=</b> 、 <b>＋</b>-<b>+</b> 、 <b>－</b>-<b>-</b> 、 <b>？</b>-<b>?</b> 、 <b>！</b>-<b>!</b> 、 <b>＆</b>-<b>&amp;</b> 、 <b>＠</b>-<b>@</b> 、 <b>＊</b>-<b>*</b> 、 <b>＾</b>-<b>^</b> 、 <b>＿</b>-<b>_</b> 、 <b>｜</b>-<b>|</b> 、 <b>～</b>-<b>~</b> 、 <b>／</b>-<b>/</b> 、 <b>＼</b>-<b>\\</b><br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＃</b>-<b>#</b> 、 <b>＄</b>-<b>$</b> 、 <b>％</b>-<b>%</b> 、 <b>￥</b>-<b>¥</b><br/>(<u>Symbol-Space</u>, <u><b>ToHan-ToZen</b></u>, <u>スペース (記号) &lt;全角-半角 変換&gt;</u>)：  <b>u3000</b>-<b>u0020</b></remarks>
-    internal record GroupOf_Ascii_Symbol : IZenHanConverterToHanToZen {
+    internal sealed class GroupOf_Ascii_Symbol : IZenHanConverterToHanToZen {
         /// <summary>GroupOf - Ascii - Symbol</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>（</b>-<b>(</b> 、 <b>）</b>-<b>)</b> 、 <b>［</b>-<b>[</b> 、 <b>］</b>-<b>]</b> 、 <b>｛</b>-<b>{</b> 、 <b>｝</b>-<b>}</b><br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>”</b>-<b>&quot;</b> 、 <b>’</b>-<b>&apos;</b> 、 <b>‘</b>-<b>`</b> 、 <b>，</b>-<b>,</b> 、 <b>．</b>-<b>.</b> 、 <b>：</b>-<b>:</b> 、 <b>；</b>-<b>;</b><br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＜</b>-<b>&lt;</b> 、 <b>＞</b>-<b>&gt;</b> 、 <b>＝</b>-<b>=</b> 、 <b>＋</b>-<b>+</b> 、 <b>－</b>-<b>-</b> 、 <b>？</b>-<b>?</b> 、 <b>！</b>-<b>!</b> 、 <b>＆</b>-<b>&amp;</b> 、 <b>＠</b>-<b>@</b> 、 <b>＊</b>-<b>*</b> 、 <b>＾</b>-<b>^</b> 、 <b>＿</b>-<b>_</b> 、 <b>｜</b>-<b>|</b> 、 <b>～</b>-<b>~</b> 、 <b>／</b>-<b>/</b> 、 <b>＼</b>-<b>\\</b><br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＃</b>-<b>#</b> 、 <b>＄</b>-<b>$</b> 、 <b>％</b>-<b>%</b> 、 <b>￥</b>-<b>¥</b><br/>(<u>Symbol-Space</u>, <u><b>ToHan-ToZen</b></u>, <u>スペース (記号) &lt;全角-半角 変換&gt;</u>)：  <b>u3000</b>-<b>u0020</b></remarks>
         public static GroupOf_Ascii_Symbol Instance { get; } = new();
 
@@ -953,7 +951,7 @@ internal partial class Define {
         public Leaf_Ascii_Symbol_Space_Space Space { get; } = Leaf_Ascii_Symbol_Space_Space.Instance;
     }
     /// <summary>GroupOf - Ascii - Symbol - Bracket</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Bracket</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>（</b>-<b>(</b> 、 <b>）</b>-<b>)</b> 、 <b>［</b>-<b>[</b> 、 <b>］</b>-<b>]</b> 、 <b>｛</b>-<b>{</b> 、 <b>｝</b>-<b>}</b></remarks>
-    internal record GroupOf_Ascii_Symbol_Bracket : IZenHanConverterToHanToZen {
+    internal sealed class GroupOf_Ascii_Symbol_Bracket : IZenHanConverterToHanToZen {
         /// <summary>GroupOf - Ascii - Symbol - Bracket</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Bracket</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>（</b>-<b>(</b> 、 <b>）</b>-<b>)</b> 、 <b>［</b>-<b>[</b> 、 <b>］</b>-<b>]</b> 、 <b>｛</b>-<b>{</b> 、 <b>｝</b>-<b>}</b></remarks>
         public static GroupOf_Ascii_Symbol_Bracket Instance { get; } = new();
 
@@ -976,7 +974,7 @@ internal partial class Define {
         public Leaf_Ascii_Symbol_Bracket_CurlyBracketRight CurlyBracketRight { get; } = Leaf_Ascii_Symbol_Bracket_CurlyBracketRight.Instance;
     }
     /// <summary>GroupOf - Ascii - Symbol - Punc</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>”</b>-<b>&quot;</b> 、 <b>’</b>-<b>&apos;</b> 、 <b>‘</b>-<b>`</b> 、 <b>，</b>-<b>,</b> 、 <b>．</b>-<b>.</b> 、 <b>：</b>-<b>:</b> 、 <b>；</b>-<b>;</b></remarks>
-    internal record GroupOf_Ascii_Symbol_Punc : IZenHanConverterToHanToZen {
+    internal sealed class GroupOf_Ascii_Symbol_Punc : IZenHanConverterToHanToZen {
         /// <summary>GroupOf - Ascii - Symbol - Punc</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>”</b>-<b>&quot;</b> 、 <b>’</b>-<b>&apos;</b> 、 <b>‘</b>-<b>`</b> 、 <b>，</b>-<b>,</b> 、 <b>．</b>-<b>.</b> 、 <b>：</b>-<b>:</b> 、 <b>；</b>-<b>;</b></remarks>
         public static GroupOf_Ascii_Symbol_Punc Instance { get; } = new();
 
@@ -1001,7 +999,7 @@ internal partial class Define {
         public Leaf_Ascii_Symbol_Punc_Semicolon Semicolon { get; } = Leaf_Ascii_Symbol_Punc_Semicolon.Instance;
     }
     /// <summary>GroupOf - Ascii - Symbol - Ope</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＜</b>-<b>&lt;</b> 、 <b>＞</b>-<b>&gt;</b> 、 <b>＝</b>-<b>=</b> 、 <b>＋</b>-<b>+</b> 、 <b>－</b>-<b>-</b> 、 <b>？</b>-<b>?</b> 、 <b>！</b>-<b>!</b> 、 <b>＆</b>-<b>&amp;</b> 、 <b>＠</b>-<b>@</b> 、 <b>＊</b>-<b>*</b> 、 <b>＾</b>-<b>^</b> 、 <b>＿</b>-<b>_</b> 、 <b>｜</b>-<b>|</b> 、 <b>～</b>-<b>~</b> 、 <b>／</b>-<b>/</b> 、 <b>＼</b>-<b>\\</b></remarks>
-    internal record GroupOf_Ascii_Symbol_Ope : IZenHanConverterToHanToZen {
+    internal sealed class GroupOf_Ascii_Symbol_Ope : IZenHanConverterToHanToZen {
         /// <summary>GroupOf - Ascii - Symbol - Ope</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＜</b>-<b>&lt;</b> 、 <b>＞</b>-<b>&gt;</b> 、 <b>＝</b>-<b>=</b> 、 <b>＋</b>-<b>+</b> 、 <b>－</b>-<b>-</b> 、 <b>？</b>-<b>?</b> 、 <b>！</b>-<b>!</b> 、 <b>＆</b>-<b>&amp;</b> 、 <b>＠</b>-<b>@</b> 、 <b>＊</b>-<b>*</b> 、 <b>＾</b>-<b>^</b> 、 <b>＿</b>-<b>_</b> 、 <b>｜</b>-<b>|</b> 、 <b>～</b>-<b>~</b> 、 <b>／</b>-<b>/</b> 、 <b>＼</b>-<b>\\</b></remarks>
         public static GroupOf_Ascii_Symbol_Ope Instance { get; } = new();
 
@@ -1044,7 +1042,7 @@ internal partial class Define {
         public Leaf_Ascii_Symbol_Ope_Bslash Bslash { get; } = Leaf_Ascii_Symbol_Ope_Bslash.Instance;
     }
     /// <summary>GroupOf - Ascii - Symbol - Fin</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Fin</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＃</b>-<b>#</b> 、 <b>＄</b>-<b>$</b> 、 <b>％</b>-<b>%</b> 、 <b>￥</b>-<b>¥</b></remarks>
-    internal record GroupOf_Ascii_Symbol_Fin : IZenHanConverterToHanToZen {
+    internal sealed class GroupOf_Ascii_Symbol_Fin : IZenHanConverterToHanToZen {
         /// <summary>GroupOf - Ascii - Symbol - Fin</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Fin</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＃</b>-<b>#</b> 、 <b>＄</b>-<b>$</b> 、 <b>％</b>-<b>%</b> 、 <b>￥</b>-<b>¥</b></remarks>
         public static GroupOf_Ascii_Symbol_Fin Instance { get; } = new();
 
@@ -1063,7 +1061,7 @@ internal partial class Define {
         public Leaf_Ascii_Symbol_Fin_Yen Yen { get; } = Leaf_Ascii_Symbol_Fin_Yen.Instance;
     }
     /// <summary>GroupOf - Ascii - Replace</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/>  <br/>(<u>Replace-Fringe</u>, <u><b>ToASpace</b></u>, <u>  /  U+0020 スペース</u>)：  <b>u00A0</b>⇢<b>u0020</b> 、 <b>u00AD</b>⇢<b>u0020</b> 、 <b>u2000</b>⇢<b>u0020</b> 、 <b>u2001</b>⇢<b>u0020</b> 、 <b>u2002</b>⇢<b>u0020</b> 、 <b>u2003</b>⇢<b>u0020</b> 、 <b>u2004</b>⇢<b>u0020</b> 、 <b>u2005</b>⇢<b>u0020</b> 、 <b>u2006</b>⇢<b>u0020</b> 、 <b>u2007</b>⇢<b>u0020</b> 、 <b>u2008</b>⇢<b>u0020</b> 、 <b>u2009</b>⇢<b>u0020</b> 、 <b>u200A</b>⇢<b>u0020</b> 、 <b>u202F</b>⇢<b>u0020</b> 、 <b>u205F</b>⇢<b>u0020</b><br/>(<u>Replace-Fringe</u>, <u><b>ToAHyphen</b></u>, <u>  /  U+002D - ハイフン</u>)：  <b>u2010</b>⇢<b>u002D</b> 、 <b>u2011</b>⇢<b>u002D</b> 、 <b>u2013</b>⇢<b>u002D</b> 、 <b>u2014</b>⇢<b>u002D</b> 、 <b>u2212</b>⇢<b>u002D</b><br/>(<u>Replace-Fringe</u>, <u><b>ToSpaceFromTab</b></u>, <u>u0009 水平タブ  /  U+0020 スペース</u>)：  <b>u0009</b>⇢<b>u0020</b><br/>(<u>Replace-Zen</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;全角-文字変更&gt;</u>)：  <b>￥</b>⇢<b>＼</b><br/>(<u>Replace-Zen</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;全角-文字変更&gt;</u>)：  <b>＼</b>⇢<b>￥</b><br/>(<u>Replace-Han</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;半角-文字変更&gt;</u>)：  <b>¥</b>⇢<b>\\</b><br/>(<u>Replace-Han</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;半角-文字変更&gt;</u>)：  <b>\\</b>⇢<b>¥</b></remarks>
-    internal record GroupOf_Ascii_Replace : IZenHanConverterToASpace, IZenHanConverterToAHyphen, IZenHanConverterToSpaceFromTab, IZenHanConverterToBslashFromYen, IZenHanConverterToYenFromBslash {
+    internal sealed class GroupOf_Ascii_Replace : IZenHanConverterToASpace, IZenHanConverterToAHyphen, IZenHanConverterToSpaceFromTab, IZenHanConverterToBslashFromYen, IZenHanConverterToYenFromBslash {
         /// <summary>GroupOf - Ascii - Replace</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/>  <br/>(<u>Replace-Fringe</u>, <u><b>ToASpace</b></u>, <u>  /  U+0020 スペース</u>)：  <b>u00A0</b>⇢<b>u0020</b> 、 <b>u00AD</b>⇢<b>u0020</b> 、 <b>u2000</b>⇢<b>u0020</b> 、 <b>u2001</b>⇢<b>u0020</b> 、 <b>u2002</b>⇢<b>u0020</b> 、 <b>u2003</b>⇢<b>u0020</b> 、 <b>u2004</b>⇢<b>u0020</b> 、 <b>u2005</b>⇢<b>u0020</b> 、 <b>u2006</b>⇢<b>u0020</b> 、 <b>u2007</b>⇢<b>u0020</b> 、 <b>u2008</b>⇢<b>u0020</b> 、 <b>u2009</b>⇢<b>u0020</b> 、 <b>u200A</b>⇢<b>u0020</b> 、 <b>u202F</b>⇢<b>u0020</b> 、 <b>u205F</b>⇢<b>u0020</b><br/>(<u>Replace-Fringe</u>, <u><b>ToAHyphen</b></u>, <u>  /  U+002D - ハイフン</u>)：  <b>u2010</b>⇢<b>u002D</b> 、 <b>u2011</b>⇢<b>u002D</b> 、 <b>u2013</b>⇢<b>u002D</b> 、 <b>u2014</b>⇢<b>u002D</b> 、 <b>u2212</b>⇢<b>u002D</b><br/>(<u>Replace-Fringe</u>, <u><b>ToSpaceFromTab</b></u>, <u>u0009 水平タブ  /  U+0020 スペース</u>)：  <b>u0009</b>⇢<b>u0020</b><br/>(<u>Replace-Zen</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;全角-文字変更&gt;</u>)：  <b>￥</b>⇢<b>＼</b><br/>(<u>Replace-Zen</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;全角-文字変更&gt;</u>)：  <b>＼</b>⇢<b>￥</b><br/>(<u>Replace-Han</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;半角-文字変更&gt;</u>)：  <b>¥</b>⇢<b>\\</b><br/>(<u>Replace-Han</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;半角-文字変更&gt;</u>)：  <b>\\</b>⇢<b>¥</b></remarks>
         public static GroupOf_Ascii_Replace Instance { get; } = new();
 
@@ -1086,7 +1084,7 @@ internal partial class Define {
         public GroupOf_Ascii_Replace_Han Han { get; } = GroupOf_Ascii_Replace_Han.Instance;
     }
     /// <summary>GroupOf - Ascii - Replace - Fringe</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Fringe</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Fringe</u>, <u><b>ToASpace</b></u>, <u>  /  U+0020 スペース</u>)：  <b>u00A0</b>⇢<b>u0020</b> 、 <b>u00AD</b>⇢<b>u0020</b> 、 <b>u2000</b>⇢<b>u0020</b> 、 <b>u2001</b>⇢<b>u0020</b> 、 <b>u2002</b>⇢<b>u0020</b> 、 <b>u2003</b>⇢<b>u0020</b> 、 <b>u2004</b>⇢<b>u0020</b> 、 <b>u2005</b>⇢<b>u0020</b> 、 <b>u2006</b>⇢<b>u0020</b> 、 <b>u2007</b>⇢<b>u0020</b> 、 <b>u2008</b>⇢<b>u0020</b> 、 <b>u2009</b>⇢<b>u0020</b> 、 <b>u200A</b>⇢<b>u0020</b> 、 <b>u202F</b>⇢<b>u0020</b> 、 <b>u205F</b>⇢<b>u0020</b><br/>(<u>Replace-Fringe</u>, <u><b>ToAHyphen</b></u>, <u>  /  U+002D - ハイフン</u>)：  <b>u2010</b>⇢<b>u002D</b> 、 <b>u2011</b>⇢<b>u002D</b> 、 <b>u2013</b>⇢<b>u002D</b> 、 <b>u2014</b>⇢<b>u002D</b> 、 <b>u2212</b>⇢<b>u002D</b><br/>(<u>Replace-Fringe</u>, <u><b>ToSpaceFromTab</b></u>, <u>u0009 水平タブ  /  U+0020 スペース</u>)：  <b>u0009</b>⇢<b>u0020</b></remarks>
-    internal record GroupOf_Ascii_Replace_Fringe : IZenHanConverterToASpace, IZenHanConverterToAHyphen, IZenHanConverterToSpaceFromTab {
+    internal sealed class GroupOf_Ascii_Replace_Fringe : IZenHanConverterToASpace, IZenHanConverterToAHyphen, IZenHanConverterToSpaceFromTab {
         /// <summary>GroupOf - Ascii - Replace - Fringe</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Fringe</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Fringe</u>, <u><b>ToASpace</b></u>, <u>  /  U+0020 スペース</u>)：  <b>u00A0</b>⇢<b>u0020</b> 、 <b>u00AD</b>⇢<b>u0020</b> 、 <b>u2000</b>⇢<b>u0020</b> 、 <b>u2001</b>⇢<b>u0020</b> 、 <b>u2002</b>⇢<b>u0020</b> 、 <b>u2003</b>⇢<b>u0020</b> 、 <b>u2004</b>⇢<b>u0020</b> 、 <b>u2005</b>⇢<b>u0020</b> 、 <b>u2006</b>⇢<b>u0020</b> 、 <b>u2007</b>⇢<b>u0020</b> 、 <b>u2008</b>⇢<b>u0020</b> 、 <b>u2009</b>⇢<b>u0020</b> 、 <b>u200A</b>⇢<b>u0020</b> 、 <b>u202F</b>⇢<b>u0020</b> 、 <b>u205F</b>⇢<b>u0020</b><br/>(<u>Replace-Fringe</u>, <u><b>ToAHyphen</b></u>, <u>  /  U+002D - ハイフン</u>)：  <b>u2010</b>⇢<b>u002D</b> 、 <b>u2011</b>⇢<b>u002D</b> 、 <b>u2013</b>⇢<b>u002D</b> 、 <b>u2014</b>⇢<b>u002D</b> 、 <b>u2212</b>⇢<b>u002D</b><br/>(<u>Replace-Fringe</u>, <u><b>ToSpaceFromTab</b></u>, <u>u0009 水平タブ  /  U+0020 スペース</u>)：  <b>u0009</b>⇢<b>u0020</b></remarks>
         public static GroupOf_Ascii_Replace_Fringe Instance { get; } = new();
 
@@ -1105,7 +1103,7 @@ internal partial class Define {
         public Leaf_Ascii_Replace_Fringe_Tab Tab { get; } = Leaf_Ascii_Replace_Fringe_Tab.Instance;
     }
     /// <summary>GroupOf - Ascii - Replace - Zen</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Zen</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;全角-文字変更&gt;</u>)：  <b>￥</b>⇢<b>＼</b><br/>(<u>Replace-Zen</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;全角-文字変更&gt;</u>)：  <b>＼</b>⇢<b>￥</b></remarks>
-    internal record GroupOf_Ascii_Replace_Zen : IZenHanConverterToBslashFromYen, IZenHanConverterToYenFromBslash {
+    internal sealed class GroupOf_Ascii_Replace_Zen : IZenHanConverterToBslashFromYen, IZenHanConverterToYenFromBslash {
         /// <summary>GroupOf - Ascii - Replace - Zen</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Zen</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;全角-文字変更&gt;</u>)：  <b>￥</b>⇢<b>＼</b><br/>(<u>Replace-Zen</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;全角-文字変更&gt;</u>)：  <b>＼</b>⇢<b>￥</b></remarks>
         public static GroupOf_Ascii_Replace_Zen Instance { get; } = new();
 
@@ -1120,7 +1118,7 @@ internal partial class Define {
         public Leaf_Ascii_Replace_Zen_Bslash Bslash { get; } = Leaf_Ascii_Replace_Zen_Bslash.Instance;
     }
     /// <summary>GroupOf - Ascii - Replace - Han</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Han</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;半角-文字変更&gt;</u>)：  <b>¥</b>⇢<b>\\</b><br/>(<u>Replace-Han</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;半角-文字変更&gt;</u>)：  <b>\\</b>⇢<b>¥</b></remarks>
-    internal record GroupOf_Ascii_Replace_Han : IZenHanConverterToBslashFromYen, IZenHanConverterToYenFromBslash {
+    internal sealed class GroupOf_Ascii_Replace_Han : IZenHanConverterToBslashFromYen, IZenHanConverterToYenFromBslash {
         /// <summary>GroupOf - Ascii - Replace - Han</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Han</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;半角-文字変更&gt;</u>)：  <b>¥</b>⇢<b>\\</b><br/>(<u>Replace-Han</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;半角-文字変更&gt;</u>)：  <b>\\</b>⇢<b>¥</b></remarks>
         public static GroupOf_Ascii_Replace_Han Instance { get; } = new();
 
@@ -1135,7 +1133,7 @@ internal partial class Define {
         public Leaf_Ascii_Replace_Han_Bslash Bslash { get; } = Leaf_Ascii_Replace_Han_Bslash.Instance;
     }
     /// <summary>GroupOf - Kana</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ガ</b>-<b>ｶﾞ</b> 、 <b>ギ</b>-<b>ｷﾞ</b> 、 <b>グ</b>-<b>ｸﾞ</b> 、 <b>ゲ</b>-<b>ｹﾞ</b> 、 <b>ゴ</b>-<b>ｺﾞ</b> 、 <b>ザ</b>-<b>ｻﾞ</b> 、 <b>ジ</b>-<b>ｼﾞ</b> 、 <b>ズ</b>-<b>ｽﾞ</b> 、 <b>ゼ</b>-<b>ｾﾞ</b> 、 <b>ゾ</b>-<b>ｿﾞ</b> 、 <b>ダ</b>-<b>ﾀﾞ</b> 、 <b>ヂ</b>-<b>ﾁﾞ</b> 、 <b>ヅ</b>-<b>ﾂﾞ</b> 、 <b>デ</b>-<b>ﾃﾞ</b> 、 <b>ド</b>-<b>ﾄﾞ</b> 、 <b>バ</b>-<b>ﾊﾞ</b> 、 <b>ビ</b>-<b>ﾋﾞ</b> 、 <b>ブ</b>-<b>ﾌﾞ</b> 、 <b>ベ</b>-<b>ﾍﾞ</b> 、 <b>ボ</b>-<b>ﾎﾞ</b> 、 <b>ヴ</b>-<b>ｳﾞ</b> 、 <b>パ</b>-<b>ﾊﾟ</b> 、 <b>ピ</b>-<b>ﾋﾟ</b> 、 <b>プ</b>-<b>ﾌﾟ</b> 、 <b>ペ</b>-<b>ﾍﾟ</b> 、 <b>ポ</b>-<b>ﾎﾟ</b> 、 <b>ア</b>-<b>ｱ</b> 、 <b>イ</b>-<b>ｲ</b> 、 <b>ウ</b>-<b>ｳ</b> 、 <b>エ</b>-<b>ｴ</b> 、 <b>オ</b>-<b>ｵ</b> 、 <b>カ</b>-<b>ｶ</b> 、 <b>キ</b>-<b>ｷ</b> 、 <b>ク</b>-<b>ｸ</b> 、 <b>ケ</b>-<b>ｹ</b> 、 <b>コ</b>-<b>ｺ</b> 、 <b>サ</b>-<b>ｻ</b> 、 <b>シ</b>-<b>ｼ</b> 、 <b>ス</b>-<b>ｽ</b> 、 <b>セ</b>-<b>ｾ</b> 、 <b>ソ</b>-<b>ｿ</b> 、 <b>タ</b>-<b>ﾀ</b> 、 <b>チ</b>-<b>ﾁ</b> 、 <b>ツ</b>-<b>ﾂ</b> 、 <b>テ</b>-<b>ﾃ</b> 、 <b>ト</b>-<b>ﾄ</b> 、 <b>ナ</b>-<b>ﾅ</b> 、 <b>ニ</b>-<b>ﾆ</b> 、 <b>ヌ</b>-<b>ﾇ</b> 、 <b>ネ</b>-<b>ﾈ</b> 、 <b>ノ</b>-<b>ﾉ</b> 、 <b>ハ</b>-<b>ﾊ</b> 、 <b>ヒ</b>-<b>ﾋ</b> 、 <b>フ</b>-<b>ﾌ</b> 、 <b>ヘ</b>-<b>ﾍ</b> 、 <b>ホ</b>-<b>ﾎ</b> 、 <b>マ</b>-<b>ﾏ</b> 、 <b>ミ</b>-<b>ﾐ</b> 、 <b>ム</b>-<b>ﾑ</b> 、 <b>メ</b>-<b>ﾒ</b> 、 <b>モ</b>-<b>ﾓ</b> 、 <b>ヤ</b>-<b>ﾔ</b> 、 <b>ユ</b>-<b>ﾕ</b> 、 <b>ヨ</b>-<b>ﾖ</b> 、 <b>ラ</b>-<b>ﾗ</b> 、 <b>リ</b>-<b>ﾘ</b> 、 <b>ル</b>-<b>ﾙ</b> 、 <b>レ</b>-<b>ﾚ</b> 、 <b>ロ</b>-<b>ﾛ</b> 、 <b>ワ</b>-<b>ﾜ</b> 、 <b>ヲ</b>-<b>ｦ</b> 、 <b>ン</b>-<b>ﾝ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ァ</b>-<b>ｧ</b> 、 <b>ィ</b>-<b>ｨ</b> 、 <b>ゥ</b>-<b>ｩ</b> 、 <b>ェ</b>-<b>ｪ</b> 、 <b>ォ</b>-<b>ｫ</b> 、 <b>ッ</b>-<b>ｯ</b> 、 <b>ャ</b>-<b>ｬ</b> 、 <b>ュ</b>-<b>ｭ</b> 、 <b>ョ</b>-<b>ｮ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>が</b>-<b>ｶﾞ</b> 、 <b>ぎ</b>-<b>ｷﾞ</b> 、 <b>ぐ</b>-<b>ｸﾞ</b> 、 <b>げ</b>-<b>ｹﾞ</b> 、 <b>ご</b>-<b>ｺﾞ</b> 、 <b>ざ</b>-<b>ｻﾞ</b> 、 <b>じ</b>-<b>ｼﾞ</b> 、 <b>ず</b>-<b>ｽﾞ</b> 、 <b>ぜ</b>-<b>ｾﾞ</b> 、 <b>ぞ</b>-<b>ｿﾞ</b> 、 <b>だ</b>-<b>ﾀﾞ</b> 、 <b>ぢ</b>-<b>ﾁﾞ</b> 、 <b>づ</b>-<b>ﾂﾞ</b> 、 <b>で</b>-<b>ﾃﾞ</b> 、 <b>ど</b>-<b>ﾄﾞ</b> 、 <b>ば</b>-<b>ﾊﾞ</b> 、 <b>び</b>-<b>ﾋﾞ</b> 、 <b>ぶ</b>-<b>ﾌﾞ</b> 、 <b>べ</b>-<b>ﾍﾞ</b> 、 <b>ぼ</b>-<b>ﾎﾞ</b> 、 <b>ゔ</b>-<b>ｳﾞ</b> 、 <b>ぱ</b>-<b>ﾊﾟ</b> 、 <b>ぴ</b>-<b>ﾋﾟ</b> 、 <b>ぷ</b>-<b>ﾌﾟ</b> 、 <b>ぺ</b>-<b>ﾍﾟ</b> 、 <b>ぽ</b>-<b>ﾎﾟ</b> 、 <b>あ</b>-<b>ｱ</b> 、 <b>い</b>-<b>ｲ</b> 、 <b>う</b>-<b>ｳ</b> 、 <b>え</b>-<b>ｴ</b> 、 <b>お</b>-<b>ｵ</b> 、 <b>か</b>-<b>ｶ</b> 、 <b>き</b>-<b>ｷ</b> 、 <b>く</b>-<b>ｸ</b> 、 <b>け</b>-<b>ｹ</b> 、 <b>こ</b>-<b>ｺ</b> 、 <b>さ</b>-<b>ｻ</b> 、 <b>し</b>-<b>ｼ</b> 、 <b>す</b>-<b>ｽ</b> 、 <b>せ</b>-<b>ｾ</b> 、 <b>そ</b>-<b>ｿ</b> 、 <b>た</b>-<b>ﾀ</b> 、 <b>ち</b>-<b>ﾁ</b> 、 <b>つ</b>-<b>ﾂ</b> 、 <b>て</b>-<b>ﾃ</b> 、 <b>と</b>-<b>ﾄ</b> 、 <b>な</b>-<b>ﾅ</b> 、 <b>に</b>-<b>ﾆ</b> 、 <b>ぬ</b>-<b>ﾇ</b> 、 <b>ね</b>-<b>ﾈ</b> 、 <b>の</b>-<b>ﾉ</b> 、 <b>は</b>-<b>ﾊ</b> 、 <b>ひ</b>-<b>ﾋ</b> 、 <b>ふ</b>-<b>ﾌ</b> 、 <b>へ</b>-<b>ﾍ</b> 、 <b>ほ</b>-<b>ﾎ</b> 、 <b>ま</b>-<b>ﾏ</b> 、 <b>み</b>-<b>ﾐ</b> 、 <b>む</b>-<b>ﾑ</b> 、 <b>め</b>-<b>ﾒ</b> 、 <b>も</b>-<b>ﾓ</b> 、 <b>や</b>-<b>ﾔ</b> 、 <b>ゆ</b>-<b>ﾕ</b> 、 <b>よ</b>-<b>ﾖ</b> 、 <b>ら</b>-<b>ﾗ</b> 、 <b>り</b>-<b>ﾘ</b> 、 <b>る</b>-<b>ﾙ</b> 、 <b>れ</b>-<b>ﾚ</b> 、 <b>ろ</b>-<b>ﾛ</b> 、 <b>わ</b>-<b>ﾜ</b> 、 <b>を</b>-<b>ｦ</b> 、 <b>ん</b>-<b>ﾝ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぁ</b>-<b>ｧ</b> 、 <b>ぃ</b>-<b>ｨ</b> 、 <b>ぅ</b>-<b>ｩ</b> 、 <b>ぇ</b>-<b>ｪ</b> 、 <b>ぉ</b>-<b>ｫ</b> 、 <b>っ</b>-<b>ｯ</b> 、 <b>ゃ</b>-<b>ｬ</b> 、 <b>ゅ</b>-<b>ｭ</b> 、 <b>ょ</b>-<b>ｮ</b><br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>゛</b>-<b>ﾞ</b> 、 <b>゜</b>-<b>ﾟ</b> 、 <b>ー</b>-<b>ｰ</b><br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>・</b>-<b>･</b> 、 <b>「</b>-<b>｢</b> 、 <b>」</b>-<b>｣</b> 、 <b>。</b>-<b>｡</b> 、 <b>、</b>-<b>､</b><br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ー</b>-<b>-</b> 、 <b>、</b>-<b>,</b> 、 <b>。</b>-<b>.</b><br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ｰ</b>-<b>-</b> 、 <b>､</b>-<b>,</b> 、 <b>｡</b>-<b>.</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ガ</b>-<b>が</b> 、 <b>ギ</b>-<b>ぎ</b> 、 <b>グ</b>-<b>ぐ</b> 、 <b>ゲ</b>-<b>げ</b> 、 <b>ゴ</b>-<b>ご</b> 、 <b>ザ</b>-<b>ざ</b> 、 <b>ジ</b>-<b>じ</b> 、 <b>ズ</b>-<b>ず</b> 、 <b>ゼ</b>-<b>ぜ</b> 、 <b>ゾ</b>-<b>ぞ</b> 、 <b>ダ</b>-<b>だ</b> 、 <b>ヂ</b>-<b>ぢ</b> 、 <b>ヅ</b>-<b>づ</b> 、 <b>デ</b>-<b>で</b> 、 <b>ド</b>-<b>ど</b> 、 <b>バ</b>-<b>ば</b> 、 <b>ビ</b>-<b>び</b> 、 <b>ブ</b>-<b>ぶ</b> 、 <b>ベ</b>-<b>べ</b> 、 <b>ボ</b>-<b>ぼ</b> 、 <b>ヴ</b>-<b>ゔ</b> 、 <b>パ</b>-<b>ぱ</b> 、 <b>ピ</b>-<b>ぴ</b> 、 <b>プ</b>-<b>ぷ</b> 、 <b>ペ</b>-<b>ぺ</b> 、 <b>ポ</b>-<b>ぽ</b> 、 <b>ア</b>-<b>あ</b> 、 <b>イ</b>-<b>い</b> 、 <b>ウ</b>-<b>う</b> 、 <b>エ</b>-<b>え</b> 、 <b>オ</b>-<b>お</b> 、 <b>カ</b>-<b>か</b> 、 <b>キ</b>-<b>き</b> 、 <b>ク</b>-<b>く</b> 、 <b>ケ</b>-<b>け</b> 、 <b>コ</b>-<b>こ</b> 、 <b>サ</b>-<b>さ</b> 、 <b>シ</b>-<b>し</b> 、 <b>ス</b>-<b>す</b> 、 <b>セ</b>-<b>せ</b> 、 <b>ソ</b>-<b>そ</b> 、 <b>タ</b>-<b>た</b> 、 <b>チ</b>-<b>ち</b> 、 <b>ツ</b>-<b>つ</b> 、 <b>テ</b>-<b>て</b> 、 <b>ト</b>-<b>と</b> 、 <b>ナ</b>-<b>な</b> 、 <b>ニ</b>-<b>に</b> 、 <b>ヌ</b>-<b>ぬ</b> 、 <b>ネ</b>-<b>ね</b> 、 <b>ノ</b>-<b>の</b> 、 <b>ハ</b>-<b>は</b> 、 <b>ヒ</b>-<b>ひ</b> 、 <b>フ</b>-<b>ふ</b> 、 <b>ヘ</b>-<b>へ</b> 、 <b>ホ</b>-<b>ほ</b> 、 <b>マ</b>-<b>ま</b> 、 <b>ミ</b>-<b>み</b> 、 <b>ム</b>-<b>む</b> 、 <b>メ</b>-<b>め</b> 、 <b>モ</b>-<b>も</b> 、 <b>ヤ</b>-<b>や</b> 、 <b>ユ</b>-<b>ゆ</b> 、 <b>ヨ</b>-<b>よ</b> 、 <b>ラ</b>-<b>ら</b> 、 <b>リ</b>-<b>り</b> 、 <b>ル</b>-<b>る</b> 、 <b>レ</b>-<b>れ</b> 、 <b>ロ</b>-<b>ろ</b> 、 <b>ワ</b>-<b>わ</b> 、 <b>ヲ</b>-<b>を</b> 、 <b>ン</b>-<b>ん</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ァ</b>-<b>ぁ</b> 、 <b>ィ</b>-<b>ぃ</b> 、 <b>ゥ</b>-<b>ぅ</b> 、 <b>ェ</b>-<b>ぇ</b> 、 <b>ォ</b>-<b>ぉ</b> 、 <b>ッ</b>-<b>っ</b> 、 <b>ャ</b>-<b>ゃ</b> 、 <b>ュ</b>-<b>ゅ</b> 、 <b>ョ</b>-<b>ょ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>カ゛</b>⇢<b>ガ</b> 、 <b>キ゛</b>⇢<b>ギ</b> 、 <b>ク゛</b>⇢<b>グ</b> 、 <b>ケ゛</b>⇢<b>ゲ</b> 、 <b>コ゛</b>⇢<b>ゴ</b> 、 <b>サ゛</b>⇢<b>ザ</b> 、 <b>シ゛</b>⇢<b>ジ</b> 、 <b>ス゛</b>⇢<b>ズ</b> 、 <b>セ゛</b>⇢<b>ゼ</b> 、 <b>ソ゛</b>⇢<b>ゾ</b> 、 <b>タ゛</b>⇢<b>ダ</b> 、 <b>チ゛</b>⇢<b>ヂ</b> 、 <b>ツ゛</b>⇢<b>ヅ</b> 、 <b>テ゛</b>⇢<b>デ</b> 、 <b>ト゛</b>⇢<b>ド</b> 、 <b>ハ゛</b>⇢<b>バ</b> 、 <b>ヒ゛</b>⇢<b>ビ</b> 、 <b>フ゛</b>⇢<b>ブ</b> 、 <b>ヘ゛</b>⇢<b>ベ</b> 、 <b>ホ゛</b>⇢<b>ボ</b> 、 <b>ウ゛</b>⇢<b>ヴ</b> 、 <b>ハ゜</b>⇢<b>パ</b> 、 <b>ヒ゜</b>⇢<b>ピ</b> 、 <b>フ゜</b>⇢<b>プ</b> 、 <b>ヘ゜</b>⇢<b>ペ</b> 、 <b>ホ゜</b>⇢<b>ポ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>カﾞ</b>⇢<b>ガ</b> 、 <b>キﾞ</b>⇢<b>ギ</b> 、 <b>クﾞ</b>⇢<b>グ</b> 、 <b>ケﾞ</b>⇢<b>ゲ</b> 、 <b>コﾞ</b>⇢<b>ゴ</b> 、 <b>サﾞ</b>⇢<b>ザ</b> 、 <b>シﾞ</b>⇢<b>ジ</b> 、 <b>スﾞ</b>⇢<b>ズ</b> 、 <b>セﾞ</b>⇢<b>ゼ</b> 、 <b>ソﾞ</b>⇢<b>ゾ</b> 、 <b>タﾞ</b>⇢<b>ダ</b> 、 <b>チﾞ</b>⇢<b>ヂ</b> 、 <b>ツﾞ</b>⇢<b>ヅ</b> 、 <b>テﾞ</b>⇢<b>デ</b> 、 <b>トﾞ</b>⇢<b>ド</b> 、 <b>ハﾞ</b>⇢<b>バ</b> 、 <b>ヒﾞ</b>⇢<b>ビ</b> 、 <b>フﾞ</b>⇢<b>ブ</b> 、 <b>ヘﾞ</b>⇢<b>ベ</b> 、 <b>ホﾞ</b>⇢<b>ボ</b> 、 <b>ウﾞ</b>⇢<b>ヴ</b> 、 <b>ハﾟ</b>⇢<b>パ</b> 、 <b>ヒﾟ</b>⇢<b>ピ</b> 、 <b>フﾟ</b>⇢<b>プ</b> 、 <b>ヘﾟ</b>⇢<b>ペ</b> 、 <b>ホﾟ</b>⇢<b>ポ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｶ゛</b>⇢<b>ｶﾞ</b> 、 <b>ｷ゛</b>⇢<b>ｷﾞ</b> 、 <b>ｸ゛</b>⇢<b>ｸﾞ</b> 、 <b>ｹ゛</b>⇢<b>ｹﾞ</b> 、 <b>ｺ゛</b>⇢<b>ｺﾞ</b> 、 <b>ｻ゛</b>⇢<b>ｻﾞ</b> 、 <b>ｼ゛</b>⇢<b>ｼﾞ</b> 、 <b>ｽ゛</b>⇢<b>ｽﾞ</b> 、 <b>ｾ゛</b>⇢<b>ｾﾞ</b> 、 <b>ｿ゛</b>⇢<b>ｿﾞ</b> 、 <b>ﾀ゛</b>⇢<b>ﾀﾞ</b> 、 <b>ﾁ゛</b>⇢<b>ﾁﾞ</b> 、 <b>ﾂ゛</b>⇢<b>ﾂﾞ</b> 、 <b>ﾃ゛</b>⇢<b>ﾃﾞ</b> 、 <b>ﾄ゛</b>⇢<b>ﾄﾞ</b> 、 <b>ﾊ゛</b>⇢<b>ﾊﾞ</b> 、 <b>ﾋ゛</b>⇢<b>ﾋﾞ</b> 、 <b>ﾌ゛</b>⇢<b>ﾌﾞ</b> 、 <b>ﾍ゛</b>⇢<b>ﾍﾞ</b> 、 <b>ﾎ゛</b>⇢<b>ﾎﾞ</b> 、 <b>ｳ゛</b>⇢<b>ｳﾞ</b> 、 <b>ﾊ゜</b>⇢<b>ﾊﾟ</b> 、 <b>ﾋ゜</b>⇢<b>ﾋﾟ</b> 、 <b>ﾌ゜</b>⇢<b>ﾌﾟ</b> 、 <b>ﾍ゜</b>⇢<b>ﾍﾟ</b> 、 <b>ﾎ゜</b>⇢<b>ﾎﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>か゛</b>⇢<b>が</b> 、 <b>き゛</b>⇢<b>ぎ</b> 、 <b>く゛</b>⇢<b>ぐ</b> 、 <b>け゛</b>⇢<b>げ</b> 、 <b>こ゛</b>⇢<b>ご</b> 、 <b>さ゛</b>⇢<b>ざ</b> 、 <b>し゛</b>⇢<b>じ</b> 、 <b>す゛</b>⇢<b>ず</b> 、 <b>せ゛</b>⇢<b>ぜ</b> 、 <b>そ゛</b>⇢<b>ぞ</b> 、 <b>た゛</b>⇢<b>だ</b> 、 <b>ち゛</b>⇢<b>ぢ</b> 、 <b>つ゛</b>⇢<b>づ</b> 、 <b>て゛</b>⇢<b>で</b> 、 <b>と゛</b>⇢<b>ど</b> 、 <b>は゛</b>⇢<b>ば</b> 、 <b>ひ゛</b>⇢<b>び</b> 、 <b>ふ゛</b>⇢<b>ぶ</b> 、 <b>へ゛</b>⇢<b>べ</b> 、 <b>ほ゛</b>⇢<b>ぼ</b> 、 <b>う゛</b>⇢<b>ゔ</b> 、 <b>は゜</b>⇢<b>ぱ</b> 、 <b>ひ゜</b>⇢<b>ぴ</b> 、 <b>ふ゜</b>⇢<b>ぷ</b> 、 <b>へ゜</b>⇢<b>ぺ</b> 、 <b>ほ゜</b>⇢<b>ぽ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>かﾞ</b>⇢<b>が</b> 、 <b>きﾞ</b>⇢<b>ぎ</b> 、 <b>くﾞ</b>⇢<b>ぐ</b> 、 <b>けﾞ</b>⇢<b>げ</b> 、 <b>こﾞ</b>⇢<b>ご</b> 、 <b>さﾞ</b>⇢<b>ざ</b> 、 <b>しﾞ</b>⇢<b>じ</b> 、 <b>すﾞ</b>⇢<b>ず</b> 、 <b>せﾞ</b>⇢<b>ぜ</b> 、 <b>そﾞ</b>⇢<b>ぞ</b> 、 <b>たﾞ</b>⇢<b>だ</b> 、 <b>ちﾞ</b>⇢<b>ぢ</b> 、 <b>つﾞ</b>⇢<b>づ</b> 、 <b>てﾞ</b>⇢<b>で</b> 、 <b>とﾞ</b>⇢<b>ど</b> 、 <b>はﾞ</b>⇢<b>ば</b> 、 <b>ひﾞ</b>⇢<b>び</b> 、 <b>ふﾞ</b>⇢<b>ぶ</b> 、 <b>へﾞ</b>⇢<b>べ</b> 、 <b>ほﾞ</b>⇢<b>ぼ</b> 、 <b>うﾞ</b>⇢<b>ゔ</b> 、 <b>はﾟ</b>⇢<b>ぱ</b> 、 <b>ひﾟ</b>⇢<b>ぴ</b> 、 <b>ふﾟ</b>⇢<b>ぷ</b> 、 <b>へﾟ</b>⇢<b>ぺ</b> 、 <b>ほﾟ</b>⇢<b>ぽ</b></remarks>
-    internal record GroupOf_Kana : IZenHanConverterToHanToZen, IZenHanConverterToAsciiFromAscii, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class GroupOf_Kana : IZenHanConverterToHanToZen, IZenHanConverterToAsciiFromAscii, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>GroupOf - Kana</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ガ</b>-<b>ｶﾞ</b> 、 <b>ギ</b>-<b>ｷﾞ</b> 、 <b>グ</b>-<b>ｸﾞ</b> 、 <b>ゲ</b>-<b>ｹﾞ</b> 、 <b>ゴ</b>-<b>ｺﾞ</b> 、 <b>ザ</b>-<b>ｻﾞ</b> 、 <b>ジ</b>-<b>ｼﾞ</b> 、 <b>ズ</b>-<b>ｽﾞ</b> 、 <b>ゼ</b>-<b>ｾﾞ</b> 、 <b>ゾ</b>-<b>ｿﾞ</b> 、 <b>ダ</b>-<b>ﾀﾞ</b> 、 <b>ヂ</b>-<b>ﾁﾞ</b> 、 <b>ヅ</b>-<b>ﾂﾞ</b> 、 <b>デ</b>-<b>ﾃﾞ</b> 、 <b>ド</b>-<b>ﾄﾞ</b> 、 <b>バ</b>-<b>ﾊﾞ</b> 、 <b>ビ</b>-<b>ﾋﾞ</b> 、 <b>ブ</b>-<b>ﾌﾞ</b> 、 <b>ベ</b>-<b>ﾍﾞ</b> 、 <b>ボ</b>-<b>ﾎﾞ</b> 、 <b>ヴ</b>-<b>ｳﾞ</b> 、 <b>パ</b>-<b>ﾊﾟ</b> 、 <b>ピ</b>-<b>ﾋﾟ</b> 、 <b>プ</b>-<b>ﾌﾟ</b> 、 <b>ペ</b>-<b>ﾍﾟ</b> 、 <b>ポ</b>-<b>ﾎﾟ</b> 、 <b>ア</b>-<b>ｱ</b> 、 <b>イ</b>-<b>ｲ</b> 、 <b>ウ</b>-<b>ｳ</b> 、 <b>エ</b>-<b>ｴ</b> 、 <b>オ</b>-<b>ｵ</b> 、 <b>カ</b>-<b>ｶ</b> 、 <b>キ</b>-<b>ｷ</b> 、 <b>ク</b>-<b>ｸ</b> 、 <b>ケ</b>-<b>ｹ</b> 、 <b>コ</b>-<b>ｺ</b> 、 <b>サ</b>-<b>ｻ</b> 、 <b>シ</b>-<b>ｼ</b> 、 <b>ス</b>-<b>ｽ</b> 、 <b>セ</b>-<b>ｾ</b> 、 <b>ソ</b>-<b>ｿ</b> 、 <b>タ</b>-<b>ﾀ</b> 、 <b>チ</b>-<b>ﾁ</b> 、 <b>ツ</b>-<b>ﾂ</b> 、 <b>テ</b>-<b>ﾃ</b> 、 <b>ト</b>-<b>ﾄ</b> 、 <b>ナ</b>-<b>ﾅ</b> 、 <b>ニ</b>-<b>ﾆ</b> 、 <b>ヌ</b>-<b>ﾇ</b> 、 <b>ネ</b>-<b>ﾈ</b> 、 <b>ノ</b>-<b>ﾉ</b> 、 <b>ハ</b>-<b>ﾊ</b> 、 <b>ヒ</b>-<b>ﾋ</b> 、 <b>フ</b>-<b>ﾌ</b> 、 <b>ヘ</b>-<b>ﾍ</b> 、 <b>ホ</b>-<b>ﾎ</b> 、 <b>マ</b>-<b>ﾏ</b> 、 <b>ミ</b>-<b>ﾐ</b> 、 <b>ム</b>-<b>ﾑ</b> 、 <b>メ</b>-<b>ﾒ</b> 、 <b>モ</b>-<b>ﾓ</b> 、 <b>ヤ</b>-<b>ﾔ</b> 、 <b>ユ</b>-<b>ﾕ</b> 、 <b>ヨ</b>-<b>ﾖ</b> 、 <b>ラ</b>-<b>ﾗ</b> 、 <b>リ</b>-<b>ﾘ</b> 、 <b>ル</b>-<b>ﾙ</b> 、 <b>レ</b>-<b>ﾚ</b> 、 <b>ロ</b>-<b>ﾛ</b> 、 <b>ワ</b>-<b>ﾜ</b> 、 <b>ヲ</b>-<b>ｦ</b> 、 <b>ン</b>-<b>ﾝ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ァ</b>-<b>ｧ</b> 、 <b>ィ</b>-<b>ｨ</b> 、 <b>ゥ</b>-<b>ｩ</b> 、 <b>ェ</b>-<b>ｪ</b> 、 <b>ォ</b>-<b>ｫ</b> 、 <b>ッ</b>-<b>ｯ</b> 、 <b>ャ</b>-<b>ｬ</b> 、 <b>ュ</b>-<b>ｭ</b> 、 <b>ョ</b>-<b>ｮ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>が</b>-<b>ｶﾞ</b> 、 <b>ぎ</b>-<b>ｷﾞ</b> 、 <b>ぐ</b>-<b>ｸﾞ</b> 、 <b>げ</b>-<b>ｹﾞ</b> 、 <b>ご</b>-<b>ｺﾞ</b> 、 <b>ざ</b>-<b>ｻﾞ</b> 、 <b>じ</b>-<b>ｼﾞ</b> 、 <b>ず</b>-<b>ｽﾞ</b> 、 <b>ぜ</b>-<b>ｾﾞ</b> 、 <b>ぞ</b>-<b>ｿﾞ</b> 、 <b>だ</b>-<b>ﾀﾞ</b> 、 <b>ぢ</b>-<b>ﾁﾞ</b> 、 <b>づ</b>-<b>ﾂﾞ</b> 、 <b>で</b>-<b>ﾃﾞ</b> 、 <b>ど</b>-<b>ﾄﾞ</b> 、 <b>ば</b>-<b>ﾊﾞ</b> 、 <b>び</b>-<b>ﾋﾞ</b> 、 <b>ぶ</b>-<b>ﾌﾞ</b> 、 <b>べ</b>-<b>ﾍﾞ</b> 、 <b>ぼ</b>-<b>ﾎﾞ</b> 、 <b>ゔ</b>-<b>ｳﾞ</b> 、 <b>ぱ</b>-<b>ﾊﾟ</b> 、 <b>ぴ</b>-<b>ﾋﾟ</b> 、 <b>ぷ</b>-<b>ﾌﾟ</b> 、 <b>ぺ</b>-<b>ﾍﾟ</b> 、 <b>ぽ</b>-<b>ﾎﾟ</b> 、 <b>あ</b>-<b>ｱ</b> 、 <b>い</b>-<b>ｲ</b> 、 <b>う</b>-<b>ｳ</b> 、 <b>え</b>-<b>ｴ</b> 、 <b>お</b>-<b>ｵ</b> 、 <b>か</b>-<b>ｶ</b> 、 <b>き</b>-<b>ｷ</b> 、 <b>く</b>-<b>ｸ</b> 、 <b>け</b>-<b>ｹ</b> 、 <b>こ</b>-<b>ｺ</b> 、 <b>さ</b>-<b>ｻ</b> 、 <b>し</b>-<b>ｼ</b> 、 <b>す</b>-<b>ｽ</b> 、 <b>せ</b>-<b>ｾ</b> 、 <b>そ</b>-<b>ｿ</b> 、 <b>た</b>-<b>ﾀ</b> 、 <b>ち</b>-<b>ﾁ</b> 、 <b>つ</b>-<b>ﾂ</b> 、 <b>て</b>-<b>ﾃ</b> 、 <b>と</b>-<b>ﾄ</b> 、 <b>な</b>-<b>ﾅ</b> 、 <b>に</b>-<b>ﾆ</b> 、 <b>ぬ</b>-<b>ﾇ</b> 、 <b>ね</b>-<b>ﾈ</b> 、 <b>の</b>-<b>ﾉ</b> 、 <b>は</b>-<b>ﾊ</b> 、 <b>ひ</b>-<b>ﾋ</b> 、 <b>ふ</b>-<b>ﾌ</b> 、 <b>へ</b>-<b>ﾍ</b> 、 <b>ほ</b>-<b>ﾎ</b> 、 <b>ま</b>-<b>ﾏ</b> 、 <b>み</b>-<b>ﾐ</b> 、 <b>む</b>-<b>ﾑ</b> 、 <b>め</b>-<b>ﾒ</b> 、 <b>も</b>-<b>ﾓ</b> 、 <b>や</b>-<b>ﾔ</b> 、 <b>ゆ</b>-<b>ﾕ</b> 、 <b>よ</b>-<b>ﾖ</b> 、 <b>ら</b>-<b>ﾗ</b> 、 <b>り</b>-<b>ﾘ</b> 、 <b>る</b>-<b>ﾙ</b> 、 <b>れ</b>-<b>ﾚ</b> 、 <b>ろ</b>-<b>ﾛ</b> 、 <b>わ</b>-<b>ﾜ</b> 、 <b>を</b>-<b>ｦ</b> 、 <b>ん</b>-<b>ﾝ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぁ</b>-<b>ｧ</b> 、 <b>ぃ</b>-<b>ｨ</b> 、 <b>ぅ</b>-<b>ｩ</b> 、 <b>ぇ</b>-<b>ｪ</b> 、 <b>ぉ</b>-<b>ｫ</b> 、 <b>っ</b>-<b>ｯ</b> 、 <b>ゃ</b>-<b>ｬ</b> 、 <b>ゅ</b>-<b>ｭ</b> 、 <b>ょ</b>-<b>ｮ</b><br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>゛</b>-<b>ﾞ</b> 、 <b>゜</b>-<b>ﾟ</b> 、 <b>ー</b>-<b>ｰ</b><br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>・</b>-<b>･</b> 、 <b>「</b>-<b>｢</b> 、 <b>」</b>-<b>｣</b> 、 <b>。</b>-<b>｡</b> 、 <b>、</b>-<b>､</b><br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ー</b>-<b>-</b> 、 <b>、</b>-<b>,</b> 、 <b>。</b>-<b>.</b><br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ｰ</b>-<b>-</b> 、 <b>､</b>-<b>,</b> 、 <b>｡</b>-<b>.</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ガ</b>-<b>が</b> 、 <b>ギ</b>-<b>ぎ</b> 、 <b>グ</b>-<b>ぐ</b> 、 <b>ゲ</b>-<b>げ</b> 、 <b>ゴ</b>-<b>ご</b> 、 <b>ザ</b>-<b>ざ</b> 、 <b>ジ</b>-<b>じ</b> 、 <b>ズ</b>-<b>ず</b> 、 <b>ゼ</b>-<b>ぜ</b> 、 <b>ゾ</b>-<b>ぞ</b> 、 <b>ダ</b>-<b>だ</b> 、 <b>ヂ</b>-<b>ぢ</b> 、 <b>ヅ</b>-<b>づ</b> 、 <b>デ</b>-<b>で</b> 、 <b>ド</b>-<b>ど</b> 、 <b>バ</b>-<b>ば</b> 、 <b>ビ</b>-<b>び</b> 、 <b>ブ</b>-<b>ぶ</b> 、 <b>ベ</b>-<b>べ</b> 、 <b>ボ</b>-<b>ぼ</b> 、 <b>ヴ</b>-<b>ゔ</b> 、 <b>パ</b>-<b>ぱ</b> 、 <b>ピ</b>-<b>ぴ</b> 、 <b>プ</b>-<b>ぷ</b> 、 <b>ペ</b>-<b>ぺ</b> 、 <b>ポ</b>-<b>ぽ</b> 、 <b>ア</b>-<b>あ</b> 、 <b>イ</b>-<b>い</b> 、 <b>ウ</b>-<b>う</b> 、 <b>エ</b>-<b>え</b> 、 <b>オ</b>-<b>お</b> 、 <b>カ</b>-<b>か</b> 、 <b>キ</b>-<b>き</b> 、 <b>ク</b>-<b>く</b> 、 <b>ケ</b>-<b>け</b> 、 <b>コ</b>-<b>こ</b> 、 <b>サ</b>-<b>さ</b> 、 <b>シ</b>-<b>し</b> 、 <b>ス</b>-<b>す</b> 、 <b>セ</b>-<b>せ</b> 、 <b>ソ</b>-<b>そ</b> 、 <b>タ</b>-<b>た</b> 、 <b>チ</b>-<b>ち</b> 、 <b>ツ</b>-<b>つ</b> 、 <b>テ</b>-<b>て</b> 、 <b>ト</b>-<b>と</b> 、 <b>ナ</b>-<b>な</b> 、 <b>ニ</b>-<b>に</b> 、 <b>ヌ</b>-<b>ぬ</b> 、 <b>ネ</b>-<b>ね</b> 、 <b>ノ</b>-<b>の</b> 、 <b>ハ</b>-<b>は</b> 、 <b>ヒ</b>-<b>ひ</b> 、 <b>フ</b>-<b>ふ</b> 、 <b>ヘ</b>-<b>へ</b> 、 <b>ホ</b>-<b>ほ</b> 、 <b>マ</b>-<b>ま</b> 、 <b>ミ</b>-<b>み</b> 、 <b>ム</b>-<b>む</b> 、 <b>メ</b>-<b>め</b> 、 <b>モ</b>-<b>も</b> 、 <b>ヤ</b>-<b>や</b> 、 <b>ユ</b>-<b>ゆ</b> 、 <b>ヨ</b>-<b>よ</b> 、 <b>ラ</b>-<b>ら</b> 、 <b>リ</b>-<b>り</b> 、 <b>ル</b>-<b>る</b> 、 <b>レ</b>-<b>れ</b> 、 <b>ロ</b>-<b>ろ</b> 、 <b>ワ</b>-<b>わ</b> 、 <b>ヲ</b>-<b>を</b> 、 <b>ン</b>-<b>ん</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ァ</b>-<b>ぁ</b> 、 <b>ィ</b>-<b>ぃ</b> 、 <b>ゥ</b>-<b>ぅ</b> 、 <b>ェ</b>-<b>ぇ</b> 、 <b>ォ</b>-<b>ぉ</b> 、 <b>ッ</b>-<b>っ</b> 、 <b>ャ</b>-<b>ゃ</b> 、 <b>ュ</b>-<b>ゅ</b> 、 <b>ョ</b>-<b>ょ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>カ゛</b>⇢<b>ガ</b> 、 <b>キ゛</b>⇢<b>ギ</b> 、 <b>ク゛</b>⇢<b>グ</b> 、 <b>ケ゛</b>⇢<b>ゲ</b> 、 <b>コ゛</b>⇢<b>ゴ</b> 、 <b>サ゛</b>⇢<b>ザ</b> 、 <b>シ゛</b>⇢<b>ジ</b> 、 <b>ス゛</b>⇢<b>ズ</b> 、 <b>セ゛</b>⇢<b>ゼ</b> 、 <b>ソ゛</b>⇢<b>ゾ</b> 、 <b>タ゛</b>⇢<b>ダ</b> 、 <b>チ゛</b>⇢<b>ヂ</b> 、 <b>ツ゛</b>⇢<b>ヅ</b> 、 <b>テ゛</b>⇢<b>デ</b> 、 <b>ト゛</b>⇢<b>ド</b> 、 <b>ハ゛</b>⇢<b>バ</b> 、 <b>ヒ゛</b>⇢<b>ビ</b> 、 <b>フ゛</b>⇢<b>ブ</b> 、 <b>ヘ゛</b>⇢<b>ベ</b> 、 <b>ホ゛</b>⇢<b>ボ</b> 、 <b>ウ゛</b>⇢<b>ヴ</b> 、 <b>ハ゜</b>⇢<b>パ</b> 、 <b>ヒ゜</b>⇢<b>ピ</b> 、 <b>フ゜</b>⇢<b>プ</b> 、 <b>ヘ゜</b>⇢<b>ペ</b> 、 <b>ホ゜</b>⇢<b>ポ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>カﾞ</b>⇢<b>ガ</b> 、 <b>キﾞ</b>⇢<b>ギ</b> 、 <b>クﾞ</b>⇢<b>グ</b> 、 <b>ケﾞ</b>⇢<b>ゲ</b> 、 <b>コﾞ</b>⇢<b>ゴ</b> 、 <b>サﾞ</b>⇢<b>ザ</b> 、 <b>シﾞ</b>⇢<b>ジ</b> 、 <b>スﾞ</b>⇢<b>ズ</b> 、 <b>セﾞ</b>⇢<b>ゼ</b> 、 <b>ソﾞ</b>⇢<b>ゾ</b> 、 <b>タﾞ</b>⇢<b>ダ</b> 、 <b>チﾞ</b>⇢<b>ヂ</b> 、 <b>ツﾞ</b>⇢<b>ヅ</b> 、 <b>テﾞ</b>⇢<b>デ</b> 、 <b>トﾞ</b>⇢<b>ド</b> 、 <b>ハﾞ</b>⇢<b>バ</b> 、 <b>ヒﾞ</b>⇢<b>ビ</b> 、 <b>フﾞ</b>⇢<b>ブ</b> 、 <b>ヘﾞ</b>⇢<b>ベ</b> 、 <b>ホﾞ</b>⇢<b>ボ</b> 、 <b>ウﾞ</b>⇢<b>ヴ</b> 、 <b>ハﾟ</b>⇢<b>パ</b> 、 <b>ヒﾟ</b>⇢<b>ピ</b> 、 <b>フﾟ</b>⇢<b>プ</b> 、 <b>ヘﾟ</b>⇢<b>ペ</b> 、 <b>ホﾟ</b>⇢<b>ポ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｶ゛</b>⇢<b>ｶﾞ</b> 、 <b>ｷ゛</b>⇢<b>ｷﾞ</b> 、 <b>ｸ゛</b>⇢<b>ｸﾞ</b> 、 <b>ｹ゛</b>⇢<b>ｹﾞ</b> 、 <b>ｺ゛</b>⇢<b>ｺﾞ</b> 、 <b>ｻ゛</b>⇢<b>ｻﾞ</b> 、 <b>ｼ゛</b>⇢<b>ｼﾞ</b> 、 <b>ｽ゛</b>⇢<b>ｽﾞ</b> 、 <b>ｾ゛</b>⇢<b>ｾﾞ</b> 、 <b>ｿ゛</b>⇢<b>ｿﾞ</b> 、 <b>ﾀ゛</b>⇢<b>ﾀﾞ</b> 、 <b>ﾁ゛</b>⇢<b>ﾁﾞ</b> 、 <b>ﾂ゛</b>⇢<b>ﾂﾞ</b> 、 <b>ﾃ゛</b>⇢<b>ﾃﾞ</b> 、 <b>ﾄ゛</b>⇢<b>ﾄﾞ</b> 、 <b>ﾊ゛</b>⇢<b>ﾊﾞ</b> 、 <b>ﾋ゛</b>⇢<b>ﾋﾞ</b> 、 <b>ﾌ゛</b>⇢<b>ﾌﾞ</b> 、 <b>ﾍ゛</b>⇢<b>ﾍﾞ</b> 、 <b>ﾎ゛</b>⇢<b>ﾎﾞ</b> 、 <b>ｳ゛</b>⇢<b>ｳﾞ</b> 、 <b>ﾊ゜</b>⇢<b>ﾊﾟ</b> 、 <b>ﾋ゜</b>⇢<b>ﾋﾟ</b> 、 <b>ﾌ゜</b>⇢<b>ﾌﾟ</b> 、 <b>ﾍ゜</b>⇢<b>ﾍﾟ</b> 、 <b>ﾎ゜</b>⇢<b>ﾎﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>か゛</b>⇢<b>が</b> 、 <b>き゛</b>⇢<b>ぎ</b> 、 <b>く゛</b>⇢<b>ぐ</b> 、 <b>け゛</b>⇢<b>げ</b> 、 <b>こ゛</b>⇢<b>ご</b> 、 <b>さ゛</b>⇢<b>ざ</b> 、 <b>し゛</b>⇢<b>じ</b> 、 <b>す゛</b>⇢<b>ず</b> 、 <b>せ゛</b>⇢<b>ぜ</b> 、 <b>そ゛</b>⇢<b>ぞ</b> 、 <b>た゛</b>⇢<b>だ</b> 、 <b>ち゛</b>⇢<b>ぢ</b> 、 <b>つ゛</b>⇢<b>づ</b> 、 <b>て゛</b>⇢<b>で</b> 、 <b>と゛</b>⇢<b>ど</b> 、 <b>は゛</b>⇢<b>ば</b> 、 <b>ひ゛</b>⇢<b>び</b> 、 <b>ふ゛</b>⇢<b>ぶ</b> 、 <b>へ゛</b>⇢<b>べ</b> 、 <b>ほ゛</b>⇢<b>ぼ</b> 、 <b>う゛</b>⇢<b>ゔ</b> 、 <b>は゜</b>⇢<b>ぱ</b> 、 <b>ひ゜</b>⇢<b>ぴ</b> 、 <b>ふ゜</b>⇢<b>ぷ</b> 、 <b>へ゜</b>⇢<b>ぺ</b> 、 <b>ほ゜</b>⇢<b>ぽ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>かﾞ</b>⇢<b>が</b> 、 <b>きﾞ</b>⇢<b>ぎ</b> 、 <b>くﾞ</b>⇢<b>ぐ</b> 、 <b>けﾞ</b>⇢<b>げ</b> 、 <b>こﾞ</b>⇢<b>ご</b> 、 <b>さﾞ</b>⇢<b>ざ</b> 、 <b>しﾞ</b>⇢<b>じ</b> 、 <b>すﾞ</b>⇢<b>ず</b> 、 <b>せﾞ</b>⇢<b>ぜ</b> 、 <b>そﾞ</b>⇢<b>ぞ</b> 、 <b>たﾞ</b>⇢<b>だ</b> 、 <b>ちﾞ</b>⇢<b>ぢ</b> 、 <b>つﾞ</b>⇢<b>づ</b> 、 <b>てﾞ</b>⇢<b>で</b> 、 <b>とﾞ</b>⇢<b>ど</b> 、 <b>はﾞ</b>⇢<b>ば</b> 、 <b>ひﾞ</b>⇢<b>び</b> 、 <b>ふﾞ</b>⇢<b>ぶ</b> 、 <b>へﾞ</b>⇢<b>べ</b> 、 <b>ほﾞ</b>⇢<b>ぼ</b> 、 <b>うﾞ</b>⇢<b>ゔ</b> 、 <b>はﾟ</b>⇢<b>ぱ</b> 、 <b>ひﾟ</b>⇢<b>ぴ</b> 、 <b>ふﾟ</b>⇢<b>ぷ</b> 、 <b>へﾟ</b>⇢<b>ぺ</b> 、 <b>ほﾟ</b>⇢<b>ぽ</b></remarks>
         public static GroupOf_Kana Instance { get; } = new();
 
@@ -1164,7 +1162,7 @@ internal partial class Define {
         public GroupOf_Kana_Case Case { get; } = GroupOf_Kana_Case.Instance;
     }
     /// <summary>GroupOf - Kana - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ガ</b>-<b>ｶﾞ</b> 、 <b>ギ</b>-<b>ｷﾞ</b> 、 <b>グ</b>-<b>ｸﾞ</b> 、 <b>ゲ</b>-<b>ｹﾞ</b> 、 <b>ゴ</b>-<b>ｺﾞ</b> 、 <b>ザ</b>-<b>ｻﾞ</b> 、 <b>ジ</b>-<b>ｼﾞ</b> 、 <b>ズ</b>-<b>ｽﾞ</b> 、 <b>ゼ</b>-<b>ｾﾞ</b> 、 <b>ゾ</b>-<b>ｿﾞ</b> 、 <b>ダ</b>-<b>ﾀﾞ</b> 、 <b>ヂ</b>-<b>ﾁﾞ</b> 、 <b>ヅ</b>-<b>ﾂﾞ</b> 、 <b>デ</b>-<b>ﾃﾞ</b> 、 <b>ド</b>-<b>ﾄﾞ</b> 、 <b>バ</b>-<b>ﾊﾞ</b> 、 <b>ビ</b>-<b>ﾋﾞ</b> 、 <b>ブ</b>-<b>ﾌﾞ</b> 、 <b>ベ</b>-<b>ﾍﾞ</b> 、 <b>ボ</b>-<b>ﾎﾞ</b> 、 <b>ヴ</b>-<b>ｳﾞ</b> 、 <b>パ</b>-<b>ﾊﾟ</b> 、 <b>ピ</b>-<b>ﾋﾟ</b> 、 <b>プ</b>-<b>ﾌﾟ</b> 、 <b>ペ</b>-<b>ﾍﾟ</b> 、 <b>ポ</b>-<b>ﾎﾟ</b> 、 <b>ア</b>-<b>ｱ</b> 、 <b>イ</b>-<b>ｲ</b> 、 <b>ウ</b>-<b>ｳ</b> 、 <b>エ</b>-<b>ｴ</b> 、 <b>オ</b>-<b>ｵ</b> 、 <b>カ</b>-<b>ｶ</b> 、 <b>キ</b>-<b>ｷ</b> 、 <b>ク</b>-<b>ｸ</b> 、 <b>ケ</b>-<b>ｹ</b> 、 <b>コ</b>-<b>ｺ</b> 、 <b>サ</b>-<b>ｻ</b> 、 <b>シ</b>-<b>ｼ</b> 、 <b>ス</b>-<b>ｽ</b> 、 <b>セ</b>-<b>ｾ</b> 、 <b>ソ</b>-<b>ｿ</b> 、 <b>タ</b>-<b>ﾀ</b> 、 <b>チ</b>-<b>ﾁ</b> 、 <b>ツ</b>-<b>ﾂ</b> 、 <b>テ</b>-<b>ﾃ</b> 、 <b>ト</b>-<b>ﾄ</b> 、 <b>ナ</b>-<b>ﾅ</b> 、 <b>ニ</b>-<b>ﾆ</b> 、 <b>ヌ</b>-<b>ﾇ</b> 、 <b>ネ</b>-<b>ﾈ</b> 、 <b>ノ</b>-<b>ﾉ</b> 、 <b>ハ</b>-<b>ﾊ</b> 、 <b>ヒ</b>-<b>ﾋ</b> 、 <b>フ</b>-<b>ﾌ</b> 、 <b>ヘ</b>-<b>ﾍ</b> 、 <b>ホ</b>-<b>ﾎ</b> 、 <b>マ</b>-<b>ﾏ</b> 、 <b>ミ</b>-<b>ﾐ</b> 、 <b>ム</b>-<b>ﾑ</b> 、 <b>メ</b>-<b>ﾒ</b> 、 <b>モ</b>-<b>ﾓ</b> 、 <b>ヤ</b>-<b>ﾔ</b> 、 <b>ユ</b>-<b>ﾕ</b> 、 <b>ヨ</b>-<b>ﾖ</b> 、 <b>ラ</b>-<b>ﾗ</b> 、 <b>リ</b>-<b>ﾘ</b> 、 <b>ル</b>-<b>ﾙ</b> 、 <b>レ</b>-<b>ﾚ</b> 、 <b>ロ</b>-<b>ﾛ</b> 、 <b>ワ</b>-<b>ﾜ</b> 、 <b>ヲ</b>-<b>ｦ</b> 、 <b>ン</b>-<b>ﾝ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ァ</b>-<b>ｧ</b> 、 <b>ィ</b>-<b>ｨ</b> 、 <b>ゥ</b>-<b>ｩ</b> 、 <b>ェ</b>-<b>ｪ</b> 、 <b>ォ</b>-<b>ｫ</b> 、 <b>ッ</b>-<b>ｯ</b> 、 <b>ャ</b>-<b>ｬ</b> 、 <b>ュ</b>-<b>ｭ</b> 、 <b>ョ</b>-<b>ｮ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>カ゛</b>⇢<b>ガ</b> 、 <b>キ゛</b>⇢<b>ギ</b> 、 <b>ク゛</b>⇢<b>グ</b> 、 <b>ケ゛</b>⇢<b>ゲ</b> 、 <b>コ゛</b>⇢<b>ゴ</b> 、 <b>サ゛</b>⇢<b>ザ</b> 、 <b>シ゛</b>⇢<b>ジ</b> 、 <b>ス゛</b>⇢<b>ズ</b> 、 <b>セ゛</b>⇢<b>ゼ</b> 、 <b>ソ゛</b>⇢<b>ゾ</b> 、 <b>タ゛</b>⇢<b>ダ</b> 、 <b>チ゛</b>⇢<b>ヂ</b> 、 <b>ツ゛</b>⇢<b>ヅ</b> 、 <b>テ゛</b>⇢<b>デ</b> 、 <b>ト゛</b>⇢<b>ド</b> 、 <b>ハ゛</b>⇢<b>バ</b> 、 <b>ヒ゛</b>⇢<b>ビ</b> 、 <b>フ゛</b>⇢<b>ブ</b> 、 <b>ヘ゛</b>⇢<b>ベ</b> 、 <b>ホ゛</b>⇢<b>ボ</b> 、 <b>ウ゛</b>⇢<b>ヴ</b> 、 <b>ハ゜</b>⇢<b>パ</b> 、 <b>ヒ゜</b>⇢<b>ピ</b> 、 <b>フ゜</b>⇢<b>プ</b> 、 <b>ヘ゜</b>⇢<b>ペ</b> 、 <b>ホ゜</b>⇢<b>ポ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>カﾞ</b>⇢<b>ガ</b> 、 <b>キﾞ</b>⇢<b>ギ</b> 、 <b>クﾞ</b>⇢<b>グ</b> 、 <b>ケﾞ</b>⇢<b>ゲ</b> 、 <b>コﾞ</b>⇢<b>ゴ</b> 、 <b>サﾞ</b>⇢<b>ザ</b> 、 <b>シﾞ</b>⇢<b>ジ</b> 、 <b>スﾞ</b>⇢<b>ズ</b> 、 <b>セﾞ</b>⇢<b>ゼ</b> 、 <b>ソﾞ</b>⇢<b>ゾ</b> 、 <b>タﾞ</b>⇢<b>ダ</b> 、 <b>チﾞ</b>⇢<b>ヂ</b> 、 <b>ツﾞ</b>⇢<b>ヅ</b> 、 <b>テﾞ</b>⇢<b>デ</b> 、 <b>トﾞ</b>⇢<b>ド</b> 、 <b>ハﾞ</b>⇢<b>バ</b> 、 <b>ヒﾞ</b>⇢<b>ビ</b> 、 <b>フﾞ</b>⇢<b>ブ</b> 、 <b>ヘﾞ</b>⇢<b>ベ</b> 、 <b>ホﾞ</b>⇢<b>ボ</b> 、 <b>ウﾞ</b>⇢<b>ヴ</b> 、 <b>ハﾟ</b>⇢<b>パ</b> 、 <b>ヒﾟ</b>⇢<b>ピ</b> 、 <b>フﾟ</b>⇢<b>プ</b> 、 <b>ヘﾟ</b>⇢<b>ペ</b> 、 <b>ホﾟ</b>⇢<b>ポ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｶ゛</b>⇢<b>ｶﾞ</b> 、 <b>ｷ゛</b>⇢<b>ｷﾞ</b> 、 <b>ｸ゛</b>⇢<b>ｸﾞ</b> 、 <b>ｹ゛</b>⇢<b>ｹﾞ</b> 、 <b>ｺ゛</b>⇢<b>ｺﾞ</b> 、 <b>ｻ゛</b>⇢<b>ｻﾞ</b> 、 <b>ｼ゛</b>⇢<b>ｼﾞ</b> 、 <b>ｽ゛</b>⇢<b>ｽﾞ</b> 、 <b>ｾ゛</b>⇢<b>ｾﾞ</b> 、 <b>ｿ゛</b>⇢<b>ｿﾞ</b> 、 <b>ﾀ゛</b>⇢<b>ﾀﾞ</b> 、 <b>ﾁ゛</b>⇢<b>ﾁﾞ</b> 、 <b>ﾂ゛</b>⇢<b>ﾂﾞ</b> 、 <b>ﾃ゛</b>⇢<b>ﾃﾞ</b> 、 <b>ﾄ゛</b>⇢<b>ﾄﾞ</b> 、 <b>ﾊ゛</b>⇢<b>ﾊﾞ</b> 、 <b>ﾋ゛</b>⇢<b>ﾋﾞ</b> 、 <b>ﾌ゛</b>⇢<b>ﾌﾞ</b> 、 <b>ﾍ゛</b>⇢<b>ﾍﾞ</b> 、 <b>ﾎ゛</b>⇢<b>ﾎﾞ</b> 、 <b>ｳ゛</b>⇢<b>ｳﾞ</b> 、 <b>ﾊ゜</b>⇢<b>ﾊﾟ</b> 、 <b>ﾋ゜</b>⇢<b>ﾋﾟ</b> 、 <b>ﾌ゜</b>⇢<b>ﾌﾟ</b> 、 <b>ﾍ゜</b>⇢<b>ﾍﾟ</b> 、 <b>ﾎ゜</b>⇢<b>ﾎﾟ</b></remarks>
-    internal record GroupOf_Kana_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class GroupOf_Kana_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>GroupOf - Kana - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ガ</b>-<b>ｶﾞ</b> 、 <b>ギ</b>-<b>ｷﾞ</b> 、 <b>グ</b>-<b>ｸﾞ</b> 、 <b>ゲ</b>-<b>ｹﾞ</b> 、 <b>ゴ</b>-<b>ｺﾞ</b> 、 <b>ザ</b>-<b>ｻﾞ</b> 、 <b>ジ</b>-<b>ｼﾞ</b> 、 <b>ズ</b>-<b>ｽﾞ</b> 、 <b>ゼ</b>-<b>ｾﾞ</b> 、 <b>ゾ</b>-<b>ｿﾞ</b> 、 <b>ダ</b>-<b>ﾀﾞ</b> 、 <b>ヂ</b>-<b>ﾁﾞ</b> 、 <b>ヅ</b>-<b>ﾂﾞ</b> 、 <b>デ</b>-<b>ﾃﾞ</b> 、 <b>ド</b>-<b>ﾄﾞ</b> 、 <b>バ</b>-<b>ﾊﾞ</b> 、 <b>ビ</b>-<b>ﾋﾞ</b> 、 <b>ブ</b>-<b>ﾌﾞ</b> 、 <b>ベ</b>-<b>ﾍﾞ</b> 、 <b>ボ</b>-<b>ﾎﾞ</b> 、 <b>ヴ</b>-<b>ｳﾞ</b> 、 <b>パ</b>-<b>ﾊﾟ</b> 、 <b>ピ</b>-<b>ﾋﾟ</b> 、 <b>プ</b>-<b>ﾌﾟ</b> 、 <b>ペ</b>-<b>ﾍﾟ</b> 、 <b>ポ</b>-<b>ﾎﾟ</b> 、 <b>ア</b>-<b>ｱ</b> 、 <b>イ</b>-<b>ｲ</b> 、 <b>ウ</b>-<b>ｳ</b> 、 <b>エ</b>-<b>ｴ</b> 、 <b>オ</b>-<b>ｵ</b> 、 <b>カ</b>-<b>ｶ</b> 、 <b>キ</b>-<b>ｷ</b> 、 <b>ク</b>-<b>ｸ</b> 、 <b>ケ</b>-<b>ｹ</b> 、 <b>コ</b>-<b>ｺ</b> 、 <b>サ</b>-<b>ｻ</b> 、 <b>シ</b>-<b>ｼ</b> 、 <b>ス</b>-<b>ｽ</b> 、 <b>セ</b>-<b>ｾ</b> 、 <b>ソ</b>-<b>ｿ</b> 、 <b>タ</b>-<b>ﾀ</b> 、 <b>チ</b>-<b>ﾁ</b> 、 <b>ツ</b>-<b>ﾂ</b> 、 <b>テ</b>-<b>ﾃ</b> 、 <b>ト</b>-<b>ﾄ</b> 、 <b>ナ</b>-<b>ﾅ</b> 、 <b>ニ</b>-<b>ﾆ</b> 、 <b>ヌ</b>-<b>ﾇ</b> 、 <b>ネ</b>-<b>ﾈ</b> 、 <b>ノ</b>-<b>ﾉ</b> 、 <b>ハ</b>-<b>ﾊ</b> 、 <b>ヒ</b>-<b>ﾋ</b> 、 <b>フ</b>-<b>ﾌ</b> 、 <b>ヘ</b>-<b>ﾍ</b> 、 <b>ホ</b>-<b>ﾎ</b> 、 <b>マ</b>-<b>ﾏ</b> 、 <b>ミ</b>-<b>ﾐ</b> 、 <b>ム</b>-<b>ﾑ</b> 、 <b>メ</b>-<b>ﾒ</b> 、 <b>モ</b>-<b>ﾓ</b> 、 <b>ヤ</b>-<b>ﾔ</b> 、 <b>ユ</b>-<b>ﾕ</b> 、 <b>ヨ</b>-<b>ﾖ</b> 、 <b>ラ</b>-<b>ﾗ</b> 、 <b>リ</b>-<b>ﾘ</b> 、 <b>ル</b>-<b>ﾙ</b> 、 <b>レ</b>-<b>ﾚ</b> 、 <b>ロ</b>-<b>ﾛ</b> 、 <b>ワ</b>-<b>ﾜ</b> 、 <b>ヲ</b>-<b>ｦ</b> 、 <b>ン</b>-<b>ﾝ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ァ</b>-<b>ｧ</b> 、 <b>ィ</b>-<b>ｨ</b> 、 <b>ゥ</b>-<b>ｩ</b> 、 <b>ェ</b>-<b>ｪ</b> 、 <b>ォ</b>-<b>ｫ</b> 、 <b>ッ</b>-<b>ｯ</b> 、 <b>ャ</b>-<b>ｬ</b> 、 <b>ュ</b>-<b>ｭ</b> 、 <b>ョ</b>-<b>ｮ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>カ゛</b>⇢<b>ガ</b> 、 <b>キ゛</b>⇢<b>ギ</b> 、 <b>ク゛</b>⇢<b>グ</b> 、 <b>ケ゛</b>⇢<b>ゲ</b> 、 <b>コ゛</b>⇢<b>ゴ</b> 、 <b>サ゛</b>⇢<b>ザ</b> 、 <b>シ゛</b>⇢<b>ジ</b> 、 <b>ス゛</b>⇢<b>ズ</b> 、 <b>セ゛</b>⇢<b>ゼ</b> 、 <b>ソ゛</b>⇢<b>ゾ</b> 、 <b>タ゛</b>⇢<b>ダ</b> 、 <b>チ゛</b>⇢<b>ヂ</b> 、 <b>ツ゛</b>⇢<b>ヅ</b> 、 <b>テ゛</b>⇢<b>デ</b> 、 <b>ト゛</b>⇢<b>ド</b> 、 <b>ハ゛</b>⇢<b>バ</b> 、 <b>ヒ゛</b>⇢<b>ビ</b> 、 <b>フ゛</b>⇢<b>ブ</b> 、 <b>ヘ゛</b>⇢<b>ベ</b> 、 <b>ホ゛</b>⇢<b>ボ</b> 、 <b>ウ゛</b>⇢<b>ヴ</b> 、 <b>ハ゜</b>⇢<b>パ</b> 、 <b>ヒ゜</b>⇢<b>ピ</b> 、 <b>フ゜</b>⇢<b>プ</b> 、 <b>ヘ゜</b>⇢<b>ペ</b> 、 <b>ホ゜</b>⇢<b>ポ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>カﾞ</b>⇢<b>ガ</b> 、 <b>キﾞ</b>⇢<b>ギ</b> 、 <b>クﾞ</b>⇢<b>グ</b> 、 <b>ケﾞ</b>⇢<b>ゲ</b> 、 <b>コﾞ</b>⇢<b>ゴ</b> 、 <b>サﾞ</b>⇢<b>ザ</b> 、 <b>シﾞ</b>⇢<b>ジ</b> 、 <b>スﾞ</b>⇢<b>ズ</b> 、 <b>セﾞ</b>⇢<b>ゼ</b> 、 <b>ソﾞ</b>⇢<b>ゾ</b> 、 <b>タﾞ</b>⇢<b>ダ</b> 、 <b>チﾞ</b>⇢<b>ヂ</b> 、 <b>ツﾞ</b>⇢<b>ヅ</b> 、 <b>テﾞ</b>⇢<b>デ</b> 、 <b>トﾞ</b>⇢<b>ド</b> 、 <b>ハﾞ</b>⇢<b>バ</b> 、 <b>ヒﾞ</b>⇢<b>ビ</b> 、 <b>フﾞ</b>⇢<b>ブ</b> 、 <b>ヘﾞ</b>⇢<b>ベ</b> 、 <b>ホﾞ</b>⇢<b>ボ</b> 、 <b>ウﾞ</b>⇢<b>ヴ</b> 、 <b>ハﾟ</b>⇢<b>パ</b> 、 <b>ヒﾟ</b>⇢<b>ピ</b> 、 <b>フﾟ</b>⇢<b>プ</b> 、 <b>ヘﾟ</b>⇢<b>ペ</b> 、 <b>ホﾟ</b>⇢<b>ポ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｶ゛</b>⇢<b>ｶﾞ</b> 、 <b>ｷ゛</b>⇢<b>ｷﾞ</b> 、 <b>ｸ゛</b>⇢<b>ｸﾞ</b> 、 <b>ｹ゛</b>⇢<b>ｹﾞ</b> 、 <b>ｺ゛</b>⇢<b>ｺﾞ</b> 、 <b>ｻ゛</b>⇢<b>ｻﾞ</b> 、 <b>ｼ゛</b>⇢<b>ｼﾞ</b> 、 <b>ｽ゛</b>⇢<b>ｽﾞ</b> 、 <b>ｾ゛</b>⇢<b>ｾﾞ</b> 、 <b>ｿ゛</b>⇢<b>ｿﾞ</b> 、 <b>ﾀ゛</b>⇢<b>ﾀﾞ</b> 、 <b>ﾁ゛</b>⇢<b>ﾁﾞ</b> 、 <b>ﾂ゛</b>⇢<b>ﾂﾞ</b> 、 <b>ﾃ゛</b>⇢<b>ﾃﾞ</b> 、 <b>ﾄ゛</b>⇢<b>ﾄﾞ</b> 、 <b>ﾊ゛</b>⇢<b>ﾊﾞ</b> 、 <b>ﾋ゛</b>⇢<b>ﾋﾞ</b> 、 <b>ﾌ゛</b>⇢<b>ﾌﾞ</b> 、 <b>ﾍ゛</b>⇢<b>ﾍﾞ</b> 、 <b>ﾎ゛</b>⇢<b>ﾎﾞ</b> 、 <b>ｳ゛</b>⇢<b>ｳﾞ</b> 、 <b>ﾊ゜</b>⇢<b>ﾊﾟ</b> 、 <b>ﾋ゜</b>⇢<b>ﾋﾟ</b> 、 <b>ﾌ゜</b>⇢<b>ﾌﾟ</b> 、 <b>ﾍ゜</b>⇢<b>ﾍﾟ</b> 、 <b>ﾎ゜</b>⇢<b>ﾎﾟ</b></remarks>
         public static GroupOf_Kana_Kata Instance { get; } = new();
 
@@ -1187,7 +1185,7 @@ internal partial class Define {
         public GroupOf_Kana_Kata_HZ HZ { get; } = GroupOf_Kana_Kata_HZ.Instance;
     }
     /// <summary>GroupOf - Kana - Kata - Large</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ガ</b>-<b>ｶﾞ</b> 、 <b>ギ</b>-<b>ｷﾞ</b> 、 <b>グ</b>-<b>ｸﾞ</b> 、 <b>ゲ</b>-<b>ｹﾞ</b> 、 <b>ゴ</b>-<b>ｺﾞ</b> 、 <b>ザ</b>-<b>ｻﾞ</b> 、 <b>ジ</b>-<b>ｼﾞ</b> 、 <b>ズ</b>-<b>ｽﾞ</b> 、 <b>ゼ</b>-<b>ｾﾞ</b> 、 <b>ゾ</b>-<b>ｿﾞ</b> 、 <b>ダ</b>-<b>ﾀﾞ</b> 、 <b>ヂ</b>-<b>ﾁﾞ</b> 、 <b>ヅ</b>-<b>ﾂﾞ</b> 、 <b>デ</b>-<b>ﾃﾞ</b> 、 <b>ド</b>-<b>ﾄﾞ</b> 、 <b>バ</b>-<b>ﾊﾞ</b> 、 <b>ビ</b>-<b>ﾋﾞ</b> 、 <b>ブ</b>-<b>ﾌﾞ</b> 、 <b>ベ</b>-<b>ﾍﾞ</b> 、 <b>ボ</b>-<b>ﾎﾞ</b> 、 <b>ヴ</b>-<b>ｳﾞ</b> 、 <b>パ</b>-<b>ﾊﾟ</b> 、 <b>ピ</b>-<b>ﾋﾟ</b> 、 <b>プ</b>-<b>ﾌﾟ</b> 、 <b>ペ</b>-<b>ﾍﾟ</b> 、 <b>ポ</b>-<b>ﾎﾟ</b> 、 <b>ア</b>-<b>ｱ</b> 、 <b>イ</b>-<b>ｲ</b> 、 <b>ウ</b>-<b>ｳ</b> 、 <b>エ</b>-<b>ｴ</b> 、 <b>オ</b>-<b>ｵ</b> 、 <b>カ</b>-<b>ｶ</b> 、 <b>キ</b>-<b>ｷ</b> 、 <b>ク</b>-<b>ｸ</b> 、 <b>ケ</b>-<b>ｹ</b> 、 <b>コ</b>-<b>ｺ</b> 、 <b>サ</b>-<b>ｻ</b> 、 <b>シ</b>-<b>ｼ</b> 、 <b>ス</b>-<b>ｽ</b> 、 <b>セ</b>-<b>ｾ</b> 、 <b>ソ</b>-<b>ｿ</b> 、 <b>タ</b>-<b>ﾀ</b> 、 <b>チ</b>-<b>ﾁ</b> 、 <b>ツ</b>-<b>ﾂ</b> 、 <b>テ</b>-<b>ﾃ</b> 、 <b>ト</b>-<b>ﾄ</b> 、 <b>ナ</b>-<b>ﾅ</b> 、 <b>ニ</b>-<b>ﾆ</b> 、 <b>ヌ</b>-<b>ﾇ</b> 、 <b>ネ</b>-<b>ﾈ</b> 、 <b>ノ</b>-<b>ﾉ</b> 、 <b>ハ</b>-<b>ﾊ</b> 、 <b>ヒ</b>-<b>ﾋ</b> 、 <b>フ</b>-<b>ﾌ</b> 、 <b>ヘ</b>-<b>ﾍ</b> 、 <b>ホ</b>-<b>ﾎ</b> 、 <b>マ</b>-<b>ﾏ</b> 、 <b>ミ</b>-<b>ﾐ</b> 、 <b>ム</b>-<b>ﾑ</b> 、 <b>メ</b>-<b>ﾒ</b> 、 <b>モ</b>-<b>ﾓ</b> 、 <b>ヤ</b>-<b>ﾔ</b> 、 <b>ユ</b>-<b>ﾕ</b> 、 <b>ヨ</b>-<b>ﾖ</b> 、 <b>ラ</b>-<b>ﾗ</b> 、 <b>リ</b>-<b>ﾘ</b> 、 <b>ル</b>-<b>ﾙ</b> 、 <b>レ</b>-<b>ﾚ</b> 、 <b>ロ</b>-<b>ﾛ</b> 、 <b>ワ</b>-<b>ﾜ</b> 、 <b>ヲ</b>-<b>ｦ</b> 、 <b>ン</b>-<b>ﾝ</b></remarks>
-    internal record GroupOf_Kana_Kata_Large : IZenHanConverterToHanToZen {
+    internal sealed class GroupOf_Kana_Kata_Large : IZenHanConverterToHanToZen {
         /// <summary>GroupOf - Kana - Kata - Large</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ガ</b>-<b>ｶﾞ</b> 、 <b>ギ</b>-<b>ｷﾞ</b> 、 <b>グ</b>-<b>ｸﾞ</b> 、 <b>ゲ</b>-<b>ｹﾞ</b> 、 <b>ゴ</b>-<b>ｺﾞ</b> 、 <b>ザ</b>-<b>ｻﾞ</b> 、 <b>ジ</b>-<b>ｼﾞ</b> 、 <b>ズ</b>-<b>ｽﾞ</b> 、 <b>ゼ</b>-<b>ｾﾞ</b> 、 <b>ゾ</b>-<b>ｿﾞ</b> 、 <b>ダ</b>-<b>ﾀﾞ</b> 、 <b>ヂ</b>-<b>ﾁﾞ</b> 、 <b>ヅ</b>-<b>ﾂﾞ</b> 、 <b>デ</b>-<b>ﾃﾞ</b> 、 <b>ド</b>-<b>ﾄﾞ</b> 、 <b>バ</b>-<b>ﾊﾞ</b> 、 <b>ビ</b>-<b>ﾋﾞ</b> 、 <b>ブ</b>-<b>ﾌﾞ</b> 、 <b>ベ</b>-<b>ﾍﾞ</b> 、 <b>ボ</b>-<b>ﾎﾞ</b> 、 <b>ヴ</b>-<b>ｳﾞ</b> 、 <b>パ</b>-<b>ﾊﾟ</b> 、 <b>ピ</b>-<b>ﾋﾟ</b> 、 <b>プ</b>-<b>ﾌﾟ</b> 、 <b>ペ</b>-<b>ﾍﾟ</b> 、 <b>ポ</b>-<b>ﾎﾟ</b> 、 <b>ア</b>-<b>ｱ</b> 、 <b>イ</b>-<b>ｲ</b> 、 <b>ウ</b>-<b>ｳ</b> 、 <b>エ</b>-<b>ｴ</b> 、 <b>オ</b>-<b>ｵ</b> 、 <b>カ</b>-<b>ｶ</b> 、 <b>キ</b>-<b>ｷ</b> 、 <b>ク</b>-<b>ｸ</b> 、 <b>ケ</b>-<b>ｹ</b> 、 <b>コ</b>-<b>ｺ</b> 、 <b>サ</b>-<b>ｻ</b> 、 <b>シ</b>-<b>ｼ</b> 、 <b>ス</b>-<b>ｽ</b> 、 <b>セ</b>-<b>ｾ</b> 、 <b>ソ</b>-<b>ｿ</b> 、 <b>タ</b>-<b>ﾀ</b> 、 <b>チ</b>-<b>ﾁ</b> 、 <b>ツ</b>-<b>ﾂ</b> 、 <b>テ</b>-<b>ﾃ</b> 、 <b>ト</b>-<b>ﾄ</b> 、 <b>ナ</b>-<b>ﾅ</b> 、 <b>ニ</b>-<b>ﾆ</b> 、 <b>ヌ</b>-<b>ﾇ</b> 、 <b>ネ</b>-<b>ﾈ</b> 、 <b>ノ</b>-<b>ﾉ</b> 、 <b>ハ</b>-<b>ﾊ</b> 、 <b>ヒ</b>-<b>ﾋ</b> 、 <b>フ</b>-<b>ﾌ</b> 、 <b>ヘ</b>-<b>ﾍ</b> 、 <b>ホ</b>-<b>ﾎ</b> 、 <b>マ</b>-<b>ﾏ</b> 、 <b>ミ</b>-<b>ﾐ</b> 、 <b>ム</b>-<b>ﾑ</b> 、 <b>メ</b>-<b>ﾒ</b> 、 <b>モ</b>-<b>ﾓ</b> 、 <b>ヤ</b>-<b>ﾔ</b> 、 <b>ユ</b>-<b>ﾕ</b> 、 <b>ヨ</b>-<b>ﾖ</b> 、 <b>ラ</b>-<b>ﾗ</b> 、 <b>リ</b>-<b>ﾘ</b> 、 <b>ル</b>-<b>ﾙ</b> 、 <b>レ</b>-<b>ﾚ</b> 、 <b>ロ</b>-<b>ﾛ</b> 、 <b>ワ</b>-<b>ﾜ</b> 、 <b>ヲ</b>-<b>ｦ</b> 、 <b>ン</b>-<b>ﾝ</b></remarks>
         public static GroupOf_Kana_Kata_Large Instance { get; } = new();
 
@@ -1342,7 +1340,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_Large_N N { get; } = Leaf_Kana_Kata_Large_N.Instance;
     }
     /// <summary>GroupOf - Kana - Kata - Small</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ァ</b>-<b>ｧ</b> 、 <b>ィ</b>-<b>ｨ</b> 、 <b>ゥ</b>-<b>ｩ</b> 、 <b>ェ</b>-<b>ｪ</b> 、 <b>ォ</b>-<b>ｫ</b> 、 <b>ッ</b>-<b>ｯ</b> 、 <b>ャ</b>-<b>ｬ</b> 、 <b>ュ</b>-<b>ｭ</b> 、 <b>ョ</b>-<b>ｮ</b></remarks>
-    internal record GroupOf_Kana_Kata_Small : IZenHanConverterToHanToZen {
+    internal sealed class GroupOf_Kana_Kata_Small : IZenHanConverterToHanToZen {
         /// <summary>GroupOf - Kana - Kata - Small</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ァ</b>-<b>ｧ</b> 、 <b>ィ</b>-<b>ｨ</b> 、 <b>ゥ</b>-<b>ｩ</b> 、 <b>ェ</b>-<b>ｪ</b> 、 <b>ォ</b>-<b>ｫ</b> 、 <b>ッ</b>-<b>ｯ</b> 、 <b>ャ</b>-<b>ｬ</b> 、 <b>ュ</b>-<b>ｭ</b> 、 <b>ョ</b>-<b>ｮ</b></remarks>
         public static GroupOf_Kana_Kata_Small Instance { get; } = new();
 
@@ -1371,7 +1369,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_Small_YO YO { get; } = Leaf_Kana_Kata_Small_YO.Instance;
     }
     /// <summary>GroupOf - Kana - Kata - ZZ</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>カ゛</b>⇢<b>ガ</b> 、 <b>キ゛</b>⇢<b>ギ</b> 、 <b>ク゛</b>⇢<b>グ</b> 、 <b>ケ゛</b>⇢<b>ゲ</b> 、 <b>コ゛</b>⇢<b>ゴ</b> 、 <b>サ゛</b>⇢<b>ザ</b> 、 <b>シ゛</b>⇢<b>ジ</b> 、 <b>ス゛</b>⇢<b>ズ</b> 、 <b>セ゛</b>⇢<b>ゼ</b> 、 <b>ソ゛</b>⇢<b>ゾ</b> 、 <b>タ゛</b>⇢<b>ダ</b> 、 <b>チ゛</b>⇢<b>ヂ</b> 、 <b>ツ゛</b>⇢<b>ヅ</b> 、 <b>テ゛</b>⇢<b>デ</b> 、 <b>ト゛</b>⇢<b>ド</b> 、 <b>ハ゛</b>⇢<b>バ</b> 、 <b>ヒ゛</b>⇢<b>ビ</b> 、 <b>フ゛</b>⇢<b>ブ</b> 、 <b>ヘ゛</b>⇢<b>ベ</b> 、 <b>ホ゛</b>⇢<b>ボ</b> 、 <b>ウ゛</b>⇢<b>ヴ</b> 、 <b>ハ゜</b>⇢<b>パ</b> 、 <b>ヒ゜</b>⇢<b>ピ</b> 、 <b>フ゜</b>⇢<b>プ</b> 、 <b>ヘ゜</b>⇢<b>ペ</b> 、 <b>ホ゜</b>⇢<b>ポ</b></remarks>
-    internal record GroupOf_Kana_Kata_ZZ : IZenHanConverterCompose {
+    internal sealed class GroupOf_Kana_Kata_ZZ : IZenHanConverterCompose {
         /// <summary>GroupOf - Kana - Kata - ZZ</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>カ゛</b>⇢<b>ガ</b> 、 <b>キ゛</b>⇢<b>ギ</b> 、 <b>ク゛</b>⇢<b>グ</b> 、 <b>ケ゛</b>⇢<b>ゲ</b> 、 <b>コ゛</b>⇢<b>ゴ</b> 、 <b>サ゛</b>⇢<b>ザ</b> 、 <b>シ゛</b>⇢<b>ジ</b> 、 <b>ス゛</b>⇢<b>ズ</b> 、 <b>セ゛</b>⇢<b>ゼ</b> 、 <b>ソ゛</b>⇢<b>ゾ</b> 、 <b>タ゛</b>⇢<b>ダ</b> 、 <b>チ゛</b>⇢<b>ヂ</b> 、 <b>ツ゛</b>⇢<b>ヅ</b> 、 <b>テ゛</b>⇢<b>デ</b> 、 <b>ト゛</b>⇢<b>ド</b> 、 <b>ハ゛</b>⇢<b>バ</b> 、 <b>ヒ゛</b>⇢<b>ビ</b> 、 <b>フ゛</b>⇢<b>ブ</b> 、 <b>ヘ゛</b>⇢<b>ベ</b> 、 <b>ホ゛</b>⇢<b>ボ</b> 、 <b>ウ゛</b>⇢<b>ヴ</b> 、 <b>ハ゜</b>⇢<b>パ</b> 、 <b>ヒ゜</b>⇢<b>ピ</b> 、 <b>フ゜</b>⇢<b>プ</b> 、 <b>ヘ゜</b>⇢<b>ペ</b> 、 <b>ホ゜</b>⇢<b>ポ</b></remarks>
         public static GroupOf_Kana_Kata_ZZ Instance { get; } = new();
 
@@ -1432,7 +1430,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_ZZ_PO PO { get; } = Leaf_Kana_Kata_ZZ_PO.Instance;
     }
     /// <summary>GroupOf - Kana - Kata - ZH</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>カﾞ</b>⇢<b>ガ</b> 、 <b>キﾞ</b>⇢<b>ギ</b> 、 <b>クﾞ</b>⇢<b>グ</b> 、 <b>ケﾞ</b>⇢<b>ゲ</b> 、 <b>コﾞ</b>⇢<b>ゴ</b> 、 <b>サﾞ</b>⇢<b>ザ</b> 、 <b>シﾞ</b>⇢<b>ジ</b> 、 <b>スﾞ</b>⇢<b>ズ</b> 、 <b>セﾞ</b>⇢<b>ゼ</b> 、 <b>ソﾞ</b>⇢<b>ゾ</b> 、 <b>タﾞ</b>⇢<b>ダ</b> 、 <b>チﾞ</b>⇢<b>ヂ</b> 、 <b>ツﾞ</b>⇢<b>ヅ</b> 、 <b>テﾞ</b>⇢<b>デ</b> 、 <b>トﾞ</b>⇢<b>ド</b> 、 <b>ハﾞ</b>⇢<b>バ</b> 、 <b>ヒﾞ</b>⇢<b>ビ</b> 、 <b>フﾞ</b>⇢<b>ブ</b> 、 <b>ヘﾞ</b>⇢<b>ベ</b> 、 <b>ホﾞ</b>⇢<b>ボ</b> 、 <b>ウﾞ</b>⇢<b>ヴ</b> 、 <b>ハﾟ</b>⇢<b>パ</b> 、 <b>ヒﾟ</b>⇢<b>ピ</b> 、 <b>フﾟ</b>⇢<b>プ</b> 、 <b>ヘﾟ</b>⇢<b>ペ</b> 、 <b>ホﾟ</b>⇢<b>ポ</b></remarks>
-    internal record GroupOf_Kana_Kata_ZH : IZenHanConverterCompose {
+    internal sealed class GroupOf_Kana_Kata_ZH : IZenHanConverterCompose {
         /// <summary>GroupOf - Kana - Kata - ZH</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>カﾞ</b>⇢<b>ガ</b> 、 <b>キﾞ</b>⇢<b>ギ</b> 、 <b>クﾞ</b>⇢<b>グ</b> 、 <b>ケﾞ</b>⇢<b>ゲ</b> 、 <b>コﾞ</b>⇢<b>ゴ</b> 、 <b>サﾞ</b>⇢<b>ザ</b> 、 <b>シﾞ</b>⇢<b>ジ</b> 、 <b>スﾞ</b>⇢<b>ズ</b> 、 <b>セﾞ</b>⇢<b>ゼ</b> 、 <b>ソﾞ</b>⇢<b>ゾ</b> 、 <b>タﾞ</b>⇢<b>ダ</b> 、 <b>チﾞ</b>⇢<b>ヂ</b> 、 <b>ツﾞ</b>⇢<b>ヅ</b> 、 <b>テﾞ</b>⇢<b>デ</b> 、 <b>トﾞ</b>⇢<b>ド</b> 、 <b>ハﾞ</b>⇢<b>バ</b> 、 <b>ヒﾞ</b>⇢<b>ビ</b> 、 <b>フﾞ</b>⇢<b>ブ</b> 、 <b>ヘﾞ</b>⇢<b>ベ</b> 、 <b>ホﾞ</b>⇢<b>ボ</b> 、 <b>ウﾞ</b>⇢<b>ヴ</b> 、 <b>ハﾟ</b>⇢<b>パ</b> 、 <b>ヒﾟ</b>⇢<b>ピ</b> 、 <b>フﾟ</b>⇢<b>プ</b> 、 <b>ヘﾟ</b>⇢<b>ペ</b> 、 <b>ホﾟ</b>⇢<b>ポ</b></remarks>
         public static GroupOf_Kana_Kata_ZH Instance { get; } = new();
 
@@ -1493,7 +1491,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_ZH_PO PO { get; } = Leaf_Kana_Kata_ZH_PO.Instance;
     }
     /// <summary>GroupOf - Kana - Kata - HZ</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｶ゛</b>⇢<b>ｶﾞ</b> 、 <b>ｷ゛</b>⇢<b>ｷﾞ</b> 、 <b>ｸ゛</b>⇢<b>ｸﾞ</b> 、 <b>ｹ゛</b>⇢<b>ｹﾞ</b> 、 <b>ｺ゛</b>⇢<b>ｺﾞ</b> 、 <b>ｻ゛</b>⇢<b>ｻﾞ</b> 、 <b>ｼ゛</b>⇢<b>ｼﾞ</b> 、 <b>ｽ゛</b>⇢<b>ｽﾞ</b> 、 <b>ｾ゛</b>⇢<b>ｾﾞ</b> 、 <b>ｿ゛</b>⇢<b>ｿﾞ</b> 、 <b>ﾀ゛</b>⇢<b>ﾀﾞ</b> 、 <b>ﾁ゛</b>⇢<b>ﾁﾞ</b> 、 <b>ﾂ゛</b>⇢<b>ﾂﾞ</b> 、 <b>ﾃ゛</b>⇢<b>ﾃﾞ</b> 、 <b>ﾄ゛</b>⇢<b>ﾄﾞ</b> 、 <b>ﾊ゛</b>⇢<b>ﾊﾞ</b> 、 <b>ﾋ゛</b>⇢<b>ﾋﾞ</b> 、 <b>ﾌ゛</b>⇢<b>ﾌﾞ</b> 、 <b>ﾍ゛</b>⇢<b>ﾍﾞ</b> 、 <b>ﾎ゛</b>⇢<b>ﾎﾞ</b> 、 <b>ｳ゛</b>⇢<b>ｳﾞ</b> 、 <b>ﾊ゜</b>⇢<b>ﾊﾟ</b> 、 <b>ﾋ゜</b>⇢<b>ﾋﾟ</b> 、 <b>ﾌ゜</b>⇢<b>ﾌﾟ</b> 、 <b>ﾍ゜</b>⇢<b>ﾍﾟ</b> 、 <b>ﾎ゜</b>⇢<b>ﾎﾟ</b></remarks>
-    internal record GroupOf_Kana_Kata_HZ : IZenHanConverterCompose {
+    internal sealed class GroupOf_Kana_Kata_HZ : IZenHanConverterCompose {
         /// <summary>GroupOf - Kana - Kata - HZ</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｶ゛</b>⇢<b>ｶﾞ</b> 、 <b>ｷ゛</b>⇢<b>ｷﾞ</b> 、 <b>ｸ゛</b>⇢<b>ｸﾞ</b> 、 <b>ｹ゛</b>⇢<b>ｹﾞ</b> 、 <b>ｺ゛</b>⇢<b>ｺﾞ</b> 、 <b>ｻ゛</b>⇢<b>ｻﾞ</b> 、 <b>ｼ゛</b>⇢<b>ｼﾞ</b> 、 <b>ｽ゛</b>⇢<b>ｽﾞ</b> 、 <b>ｾ゛</b>⇢<b>ｾﾞ</b> 、 <b>ｿ゛</b>⇢<b>ｿﾞ</b> 、 <b>ﾀ゛</b>⇢<b>ﾀﾞ</b> 、 <b>ﾁ゛</b>⇢<b>ﾁﾞ</b> 、 <b>ﾂ゛</b>⇢<b>ﾂﾞ</b> 、 <b>ﾃ゛</b>⇢<b>ﾃﾞ</b> 、 <b>ﾄ゛</b>⇢<b>ﾄﾞ</b> 、 <b>ﾊ゛</b>⇢<b>ﾊﾞ</b> 、 <b>ﾋ゛</b>⇢<b>ﾋﾞ</b> 、 <b>ﾌ゛</b>⇢<b>ﾌﾞ</b> 、 <b>ﾍ゛</b>⇢<b>ﾍﾞ</b> 、 <b>ﾎ゛</b>⇢<b>ﾎﾞ</b> 、 <b>ｳ゛</b>⇢<b>ｳﾞ</b> 、 <b>ﾊ゜</b>⇢<b>ﾊﾟ</b> 、 <b>ﾋ゜</b>⇢<b>ﾋﾟ</b> 、 <b>ﾌ゜</b>⇢<b>ﾌﾟ</b> 、 <b>ﾍ゜</b>⇢<b>ﾍﾟ</b> 、 <b>ﾎ゜</b>⇢<b>ﾎﾟ</b></remarks>
         public static GroupOf_Kana_Kata_HZ Instance { get; } = new();
 
@@ -1554,7 +1552,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_PO PO { get; } = Leaf_Kana_Kata_HZ_PO.Instance;
     }
     /// <summary>GroupOf - Kana - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>が</b>-<b>ｶﾞ</b> 、 <b>ぎ</b>-<b>ｷﾞ</b> 、 <b>ぐ</b>-<b>ｸﾞ</b> 、 <b>げ</b>-<b>ｹﾞ</b> 、 <b>ご</b>-<b>ｺﾞ</b> 、 <b>ざ</b>-<b>ｻﾞ</b> 、 <b>じ</b>-<b>ｼﾞ</b> 、 <b>ず</b>-<b>ｽﾞ</b> 、 <b>ぜ</b>-<b>ｾﾞ</b> 、 <b>ぞ</b>-<b>ｿﾞ</b> 、 <b>だ</b>-<b>ﾀﾞ</b> 、 <b>ぢ</b>-<b>ﾁﾞ</b> 、 <b>づ</b>-<b>ﾂﾞ</b> 、 <b>で</b>-<b>ﾃﾞ</b> 、 <b>ど</b>-<b>ﾄﾞ</b> 、 <b>ば</b>-<b>ﾊﾞ</b> 、 <b>び</b>-<b>ﾋﾞ</b> 、 <b>ぶ</b>-<b>ﾌﾞ</b> 、 <b>べ</b>-<b>ﾍﾞ</b> 、 <b>ぼ</b>-<b>ﾎﾞ</b> 、 <b>ゔ</b>-<b>ｳﾞ</b> 、 <b>ぱ</b>-<b>ﾊﾟ</b> 、 <b>ぴ</b>-<b>ﾋﾟ</b> 、 <b>ぷ</b>-<b>ﾌﾟ</b> 、 <b>ぺ</b>-<b>ﾍﾟ</b> 、 <b>ぽ</b>-<b>ﾎﾟ</b> 、 <b>あ</b>-<b>ｱ</b> 、 <b>い</b>-<b>ｲ</b> 、 <b>う</b>-<b>ｳ</b> 、 <b>え</b>-<b>ｴ</b> 、 <b>お</b>-<b>ｵ</b> 、 <b>か</b>-<b>ｶ</b> 、 <b>き</b>-<b>ｷ</b> 、 <b>く</b>-<b>ｸ</b> 、 <b>け</b>-<b>ｹ</b> 、 <b>こ</b>-<b>ｺ</b> 、 <b>さ</b>-<b>ｻ</b> 、 <b>し</b>-<b>ｼ</b> 、 <b>す</b>-<b>ｽ</b> 、 <b>せ</b>-<b>ｾ</b> 、 <b>そ</b>-<b>ｿ</b> 、 <b>た</b>-<b>ﾀ</b> 、 <b>ち</b>-<b>ﾁ</b> 、 <b>つ</b>-<b>ﾂ</b> 、 <b>て</b>-<b>ﾃ</b> 、 <b>と</b>-<b>ﾄ</b> 、 <b>な</b>-<b>ﾅ</b> 、 <b>に</b>-<b>ﾆ</b> 、 <b>ぬ</b>-<b>ﾇ</b> 、 <b>ね</b>-<b>ﾈ</b> 、 <b>の</b>-<b>ﾉ</b> 、 <b>は</b>-<b>ﾊ</b> 、 <b>ひ</b>-<b>ﾋ</b> 、 <b>ふ</b>-<b>ﾌ</b> 、 <b>へ</b>-<b>ﾍ</b> 、 <b>ほ</b>-<b>ﾎ</b> 、 <b>ま</b>-<b>ﾏ</b> 、 <b>み</b>-<b>ﾐ</b> 、 <b>む</b>-<b>ﾑ</b> 、 <b>め</b>-<b>ﾒ</b> 、 <b>も</b>-<b>ﾓ</b> 、 <b>や</b>-<b>ﾔ</b> 、 <b>ゆ</b>-<b>ﾕ</b> 、 <b>よ</b>-<b>ﾖ</b> 、 <b>ら</b>-<b>ﾗ</b> 、 <b>り</b>-<b>ﾘ</b> 、 <b>る</b>-<b>ﾙ</b> 、 <b>れ</b>-<b>ﾚ</b> 、 <b>ろ</b>-<b>ﾛ</b> 、 <b>わ</b>-<b>ﾜ</b> 、 <b>を</b>-<b>ｦ</b> 、 <b>ん</b>-<b>ﾝ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぁ</b>-<b>ｧ</b> 、 <b>ぃ</b>-<b>ｨ</b> 、 <b>ぅ</b>-<b>ｩ</b> 、 <b>ぇ</b>-<b>ｪ</b> 、 <b>ぉ</b>-<b>ｫ</b> 、 <b>っ</b>-<b>ｯ</b> 、 <b>ゃ</b>-<b>ｬ</b> 、 <b>ゅ</b>-<b>ｭ</b> 、 <b>ょ</b>-<b>ｮ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>か゛</b>⇢<b>が</b> 、 <b>き゛</b>⇢<b>ぎ</b> 、 <b>く゛</b>⇢<b>ぐ</b> 、 <b>け゛</b>⇢<b>げ</b> 、 <b>こ゛</b>⇢<b>ご</b> 、 <b>さ゛</b>⇢<b>ざ</b> 、 <b>し゛</b>⇢<b>じ</b> 、 <b>す゛</b>⇢<b>ず</b> 、 <b>せ゛</b>⇢<b>ぜ</b> 、 <b>そ゛</b>⇢<b>ぞ</b> 、 <b>た゛</b>⇢<b>だ</b> 、 <b>ち゛</b>⇢<b>ぢ</b> 、 <b>つ゛</b>⇢<b>づ</b> 、 <b>て゛</b>⇢<b>で</b> 、 <b>と゛</b>⇢<b>ど</b> 、 <b>は゛</b>⇢<b>ば</b> 、 <b>ひ゛</b>⇢<b>び</b> 、 <b>ふ゛</b>⇢<b>ぶ</b> 、 <b>へ゛</b>⇢<b>べ</b> 、 <b>ほ゛</b>⇢<b>ぼ</b> 、 <b>う゛</b>⇢<b>ゔ</b> 、 <b>は゜</b>⇢<b>ぱ</b> 、 <b>ひ゜</b>⇢<b>ぴ</b> 、 <b>ふ゜</b>⇢<b>ぷ</b> 、 <b>へ゜</b>⇢<b>ぺ</b> 、 <b>ほ゜</b>⇢<b>ぽ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>かﾞ</b>⇢<b>が</b> 、 <b>きﾞ</b>⇢<b>ぎ</b> 、 <b>くﾞ</b>⇢<b>ぐ</b> 、 <b>けﾞ</b>⇢<b>げ</b> 、 <b>こﾞ</b>⇢<b>ご</b> 、 <b>さﾞ</b>⇢<b>ざ</b> 、 <b>しﾞ</b>⇢<b>じ</b> 、 <b>すﾞ</b>⇢<b>ず</b> 、 <b>せﾞ</b>⇢<b>ぜ</b> 、 <b>そﾞ</b>⇢<b>ぞ</b> 、 <b>たﾞ</b>⇢<b>だ</b> 、 <b>ちﾞ</b>⇢<b>ぢ</b> 、 <b>つﾞ</b>⇢<b>づ</b> 、 <b>てﾞ</b>⇢<b>で</b> 、 <b>とﾞ</b>⇢<b>ど</b> 、 <b>はﾞ</b>⇢<b>ば</b> 、 <b>ひﾞ</b>⇢<b>び</b> 、 <b>ふﾞ</b>⇢<b>ぶ</b> 、 <b>へﾞ</b>⇢<b>べ</b> 、 <b>ほﾞ</b>⇢<b>ぼ</b> 、 <b>うﾞ</b>⇢<b>ゔ</b> 、 <b>はﾟ</b>⇢<b>ぱ</b> 、 <b>ひﾟ</b>⇢<b>ぴ</b> 、 <b>ふﾟ</b>⇢<b>ぷ</b> 、 <b>へﾟ</b>⇢<b>ぺ</b> 、 <b>ほﾟ</b>⇢<b>ぽ</b></remarks>
-    internal record GroupOf_Kana_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class GroupOf_Kana_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>GroupOf - Kana - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>が</b>-<b>ｶﾞ</b> 、 <b>ぎ</b>-<b>ｷﾞ</b> 、 <b>ぐ</b>-<b>ｸﾞ</b> 、 <b>げ</b>-<b>ｹﾞ</b> 、 <b>ご</b>-<b>ｺﾞ</b> 、 <b>ざ</b>-<b>ｻﾞ</b> 、 <b>じ</b>-<b>ｼﾞ</b> 、 <b>ず</b>-<b>ｽﾞ</b> 、 <b>ぜ</b>-<b>ｾﾞ</b> 、 <b>ぞ</b>-<b>ｿﾞ</b> 、 <b>だ</b>-<b>ﾀﾞ</b> 、 <b>ぢ</b>-<b>ﾁﾞ</b> 、 <b>づ</b>-<b>ﾂﾞ</b> 、 <b>で</b>-<b>ﾃﾞ</b> 、 <b>ど</b>-<b>ﾄﾞ</b> 、 <b>ば</b>-<b>ﾊﾞ</b> 、 <b>び</b>-<b>ﾋﾞ</b> 、 <b>ぶ</b>-<b>ﾌﾞ</b> 、 <b>べ</b>-<b>ﾍﾞ</b> 、 <b>ぼ</b>-<b>ﾎﾞ</b> 、 <b>ゔ</b>-<b>ｳﾞ</b> 、 <b>ぱ</b>-<b>ﾊﾟ</b> 、 <b>ぴ</b>-<b>ﾋﾟ</b> 、 <b>ぷ</b>-<b>ﾌﾟ</b> 、 <b>ぺ</b>-<b>ﾍﾟ</b> 、 <b>ぽ</b>-<b>ﾎﾟ</b> 、 <b>あ</b>-<b>ｱ</b> 、 <b>い</b>-<b>ｲ</b> 、 <b>う</b>-<b>ｳ</b> 、 <b>え</b>-<b>ｴ</b> 、 <b>お</b>-<b>ｵ</b> 、 <b>か</b>-<b>ｶ</b> 、 <b>き</b>-<b>ｷ</b> 、 <b>く</b>-<b>ｸ</b> 、 <b>け</b>-<b>ｹ</b> 、 <b>こ</b>-<b>ｺ</b> 、 <b>さ</b>-<b>ｻ</b> 、 <b>し</b>-<b>ｼ</b> 、 <b>す</b>-<b>ｽ</b> 、 <b>せ</b>-<b>ｾ</b> 、 <b>そ</b>-<b>ｿ</b> 、 <b>た</b>-<b>ﾀ</b> 、 <b>ち</b>-<b>ﾁ</b> 、 <b>つ</b>-<b>ﾂ</b> 、 <b>て</b>-<b>ﾃ</b> 、 <b>と</b>-<b>ﾄ</b> 、 <b>な</b>-<b>ﾅ</b> 、 <b>に</b>-<b>ﾆ</b> 、 <b>ぬ</b>-<b>ﾇ</b> 、 <b>ね</b>-<b>ﾈ</b> 、 <b>の</b>-<b>ﾉ</b> 、 <b>は</b>-<b>ﾊ</b> 、 <b>ひ</b>-<b>ﾋ</b> 、 <b>ふ</b>-<b>ﾌ</b> 、 <b>へ</b>-<b>ﾍ</b> 、 <b>ほ</b>-<b>ﾎ</b> 、 <b>ま</b>-<b>ﾏ</b> 、 <b>み</b>-<b>ﾐ</b> 、 <b>む</b>-<b>ﾑ</b> 、 <b>め</b>-<b>ﾒ</b> 、 <b>も</b>-<b>ﾓ</b> 、 <b>や</b>-<b>ﾔ</b> 、 <b>ゆ</b>-<b>ﾕ</b> 、 <b>よ</b>-<b>ﾖ</b> 、 <b>ら</b>-<b>ﾗ</b> 、 <b>り</b>-<b>ﾘ</b> 、 <b>る</b>-<b>ﾙ</b> 、 <b>れ</b>-<b>ﾚ</b> 、 <b>ろ</b>-<b>ﾛ</b> 、 <b>わ</b>-<b>ﾜ</b> 、 <b>を</b>-<b>ｦ</b> 、 <b>ん</b>-<b>ﾝ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぁ</b>-<b>ｧ</b> 、 <b>ぃ</b>-<b>ｨ</b> 、 <b>ぅ</b>-<b>ｩ</b> 、 <b>ぇ</b>-<b>ｪ</b> 、 <b>ぉ</b>-<b>ｫ</b> 、 <b>っ</b>-<b>ｯ</b> 、 <b>ゃ</b>-<b>ｬ</b> 、 <b>ゅ</b>-<b>ｭ</b> 、 <b>ょ</b>-<b>ｮ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>か゛</b>⇢<b>が</b> 、 <b>き゛</b>⇢<b>ぎ</b> 、 <b>く゛</b>⇢<b>ぐ</b> 、 <b>け゛</b>⇢<b>げ</b> 、 <b>こ゛</b>⇢<b>ご</b> 、 <b>さ゛</b>⇢<b>ざ</b> 、 <b>し゛</b>⇢<b>じ</b> 、 <b>す゛</b>⇢<b>ず</b> 、 <b>せ゛</b>⇢<b>ぜ</b> 、 <b>そ゛</b>⇢<b>ぞ</b> 、 <b>た゛</b>⇢<b>だ</b> 、 <b>ち゛</b>⇢<b>ぢ</b> 、 <b>つ゛</b>⇢<b>づ</b> 、 <b>て゛</b>⇢<b>で</b> 、 <b>と゛</b>⇢<b>ど</b> 、 <b>は゛</b>⇢<b>ば</b> 、 <b>ひ゛</b>⇢<b>び</b> 、 <b>ふ゛</b>⇢<b>ぶ</b> 、 <b>へ゛</b>⇢<b>べ</b> 、 <b>ほ゛</b>⇢<b>ぼ</b> 、 <b>う゛</b>⇢<b>ゔ</b> 、 <b>は゜</b>⇢<b>ぱ</b> 、 <b>ひ゜</b>⇢<b>ぴ</b> 、 <b>ふ゜</b>⇢<b>ぷ</b> 、 <b>へ゜</b>⇢<b>ぺ</b> 、 <b>ほ゜</b>⇢<b>ぽ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>かﾞ</b>⇢<b>が</b> 、 <b>きﾞ</b>⇢<b>ぎ</b> 、 <b>くﾞ</b>⇢<b>ぐ</b> 、 <b>けﾞ</b>⇢<b>げ</b> 、 <b>こﾞ</b>⇢<b>ご</b> 、 <b>さﾞ</b>⇢<b>ざ</b> 、 <b>しﾞ</b>⇢<b>じ</b> 、 <b>すﾞ</b>⇢<b>ず</b> 、 <b>せﾞ</b>⇢<b>ぜ</b> 、 <b>そﾞ</b>⇢<b>ぞ</b> 、 <b>たﾞ</b>⇢<b>だ</b> 、 <b>ちﾞ</b>⇢<b>ぢ</b> 、 <b>つﾞ</b>⇢<b>づ</b> 、 <b>てﾞ</b>⇢<b>で</b> 、 <b>とﾞ</b>⇢<b>ど</b> 、 <b>はﾞ</b>⇢<b>ば</b> 、 <b>ひﾞ</b>⇢<b>び</b> 、 <b>ふﾞ</b>⇢<b>ぶ</b> 、 <b>へﾞ</b>⇢<b>べ</b> 、 <b>ほﾞ</b>⇢<b>ぼ</b> 、 <b>うﾞ</b>⇢<b>ゔ</b> 、 <b>はﾟ</b>⇢<b>ぱ</b> 、 <b>ひﾟ</b>⇢<b>ぴ</b> 、 <b>ふﾟ</b>⇢<b>ぷ</b> 、 <b>へﾟ</b>⇢<b>ぺ</b> 、 <b>ほﾟ</b>⇢<b>ぽ</b></remarks>
         public static GroupOf_Kana_Hira Instance { get; } = new();
 
@@ -1575,7 +1573,7 @@ internal partial class Define {
         public GroupOf_Kana_Hira_ZH ZH { get; } = GroupOf_Kana_Hira_ZH.Instance;
     }
     /// <summary>GroupOf - Kana - Hira - Large</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>が</b>-<b>ｶﾞ</b> 、 <b>ぎ</b>-<b>ｷﾞ</b> 、 <b>ぐ</b>-<b>ｸﾞ</b> 、 <b>げ</b>-<b>ｹﾞ</b> 、 <b>ご</b>-<b>ｺﾞ</b> 、 <b>ざ</b>-<b>ｻﾞ</b> 、 <b>じ</b>-<b>ｼﾞ</b> 、 <b>ず</b>-<b>ｽﾞ</b> 、 <b>ぜ</b>-<b>ｾﾞ</b> 、 <b>ぞ</b>-<b>ｿﾞ</b> 、 <b>だ</b>-<b>ﾀﾞ</b> 、 <b>ぢ</b>-<b>ﾁﾞ</b> 、 <b>づ</b>-<b>ﾂﾞ</b> 、 <b>で</b>-<b>ﾃﾞ</b> 、 <b>ど</b>-<b>ﾄﾞ</b> 、 <b>ば</b>-<b>ﾊﾞ</b> 、 <b>び</b>-<b>ﾋﾞ</b> 、 <b>ぶ</b>-<b>ﾌﾞ</b> 、 <b>べ</b>-<b>ﾍﾞ</b> 、 <b>ぼ</b>-<b>ﾎﾞ</b> 、 <b>ゔ</b>-<b>ｳﾞ</b> 、 <b>ぱ</b>-<b>ﾊﾟ</b> 、 <b>ぴ</b>-<b>ﾋﾟ</b> 、 <b>ぷ</b>-<b>ﾌﾟ</b> 、 <b>ぺ</b>-<b>ﾍﾟ</b> 、 <b>ぽ</b>-<b>ﾎﾟ</b> 、 <b>あ</b>-<b>ｱ</b> 、 <b>い</b>-<b>ｲ</b> 、 <b>う</b>-<b>ｳ</b> 、 <b>え</b>-<b>ｴ</b> 、 <b>お</b>-<b>ｵ</b> 、 <b>か</b>-<b>ｶ</b> 、 <b>き</b>-<b>ｷ</b> 、 <b>く</b>-<b>ｸ</b> 、 <b>け</b>-<b>ｹ</b> 、 <b>こ</b>-<b>ｺ</b> 、 <b>さ</b>-<b>ｻ</b> 、 <b>し</b>-<b>ｼ</b> 、 <b>す</b>-<b>ｽ</b> 、 <b>せ</b>-<b>ｾ</b> 、 <b>そ</b>-<b>ｿ</b> 、 <b>た</b>-<b>ﾀ</b> 、 <b>ち</b>-<b>ﾁ</b> 、 <b>つ</b>-<b>ﾂ</b> 、 <b>て</b>-<b>ﾃ</b> 、 <b>と</b>-<b>ﾄ</b> 、 <b>な</b>-<b>ﾅ</b> 、 <b>に</b>-<b>ﾆ</b> 、 <b>ぬ</b>-<b>ﾇ</b> 、 <b>ね</b>-<b>ﾈ</b> 、 <b>の</b>-<b>ﾉ</b> 、 <b>は</b>-<b>ﾊ</b> 、 <b>ひ</b>-<b>ﾋ</b> 、 <b>ふ</b>-<b>ﾌ</b> 、 <b>へ</b>-<b>ﾍ</b> 、 <b>ほ</b>-<b>ﾎ</b> 、 <b>ま</b>-<b>ﾏ</b> 、 <b>み</b>-<b>ﾐ</b> 、 <b>む</b>-<b>ﾑ</b> 、 <b>め</b>-<b>ﾒ</b> 、 <b>も</b>-<b>ﾓ</b> 、 <b>や</b>-<b>ﾔ</b> 、 <b>ゆ</b>-<b>ﾕ</b> 、 <b>よ</b>-<b>ﾖ</b> 、 <b>ら</b>-<b>ﾗ</b> 、 <b>り</b>-<b>ﾘ</b> 、 <b>る</b>-<b>ﾙ</b> 、 <b>れ</b>-<b>ﾚ</b> 、 <b>ろ</b>-<b>ﾛ</b> 、 <b>わ</b>-<b>ﾜ</b> 、 <b>を</b>-<b>ｦ</b> 、 <b>ん</b>-<b>ﾝ</b></remarks>
-    internal record GroupOf_Kana_Hira_Large : IZenHanConverterToHanToZen {
+    internal sealed class GroupOf_Kana_Hira_Large : IZenHanConverterToHanToZen {
         /// <summary>GroupOf - Kana - Hira - Large</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>が</b>-<b>ｶﾞ</b> 、 <b>ぎ</b>-<b>ｷﾞ</b> 、 <b>ぐ</b>-<b>ｸﾞ</b> 、 <b>げ</b>-<b>ｹﾞ</b> 、 <b>ご</b>-<b>ｺﾞ</b> 、 <b>ざ</b>-<b>ｻﾞ</b> 、 <b>じ</b>-<b>ｼﾞ</b> 、 <b>ず</b>-<b>ｽﾞ</b> 、 <b>ぜ</b>-<b>ｾﾞ</b> 、 <b>ぞ</b>-<b>ｿﾞ</b> 、 <b>だ</b>-<b>ﾀﾞ</b> 、 <b>ぢ</b>-<b>ﾁﾞ</b> 、 <b>づ</b>-<b>ﾂﾞ</b> 、 <b>で</b>-<b>ﾃﾞ</b> 、 <b>ど</b>-<b>ﾄﾞ</b> 、 <b>ば</b>-<b>ﾊﾞ</b> 、 <b>び</b>-<b>ﾋﾞ</b> 、 <b>ぶ</b>-<b>ﾌﾞ</b> 、 <b>べ</b>-<b>ﾍﾞ</b> 、 <b>ぼ</b>-<b>ﾎﾞ</b> 、 <b>ゔ</b>-<b>ｳﾞ</b> 、 <b>ぱ</b>-<b>ﾊﾟ</b> 、 <b>ぴ</b>-<b>ﾋﾟ</b> 、 <b>ぷ</b>-<b>ﾌﾟ</b> 、 <b>ぺ</b>-<b>ﾍﾟ</b> 、 <b>ぽ</b>-<b>ﾎﾟ</b> 、 <b>あ</b>-<b>ｱ</b> 、 <b>い</b>-<b>ｲ</b> 、 <b>う</b>-<b>ｳ</b> 、 <b>え</b>-<b>ｴ</b> 、 <b>お</b>-<b>ｵ</b> 、 <b>か</b>-<b>ｶ</b> 、 <b>き</b>-<b>ｷ</b> 、 <b>く</b>-<b>ｸ</b> 、 <b>け</b>-<b>ｹ</b> 、 <b>こ</b>-<b>ｺ</b> 、 <b>さ</b>-<b>ｻ</b> 、 <b>し</b>-<b>ｼ</b> 、 <b>す</b>-<b>ｽ</b> 、 <b>せ</b>-<b>ｾ</b> 、 <b>そ</b>-<b>ｿ</b> 、 <b>た</b>-<b>ﾀ</b> 、 <b>ち</b>-<b>ﾁ</b> 、 <b>つ</b>-<b>ﾂ</b> 、 <b>て</b>-<b>ﾃ</b> 、 <b>と</b>-<b>ﾄ</b> 、 <b>な</b>-<b>ﾅ</b> 、 <b>に</b>-<b>ﾆ</b> 、 <b>ぬ</b>-<b>ﾇ</b> 、 <b>ね</b>-<b>ﾈ</b> 、 <b>の</b>-<b>ﾉ</b> 、 <b>は</b>-<b>ﾊ</b> 、 <b>ひ</b>-<b>ﾋ</b> 、 <b>ふ</b>-<b>ﾌ</b> 、 <b>へ</b>-<b>ﾍ</b> 、 <b>ほ</b>-<b>ﾎ</b> 、 <b>ま</b>-<b>ﾏ</b> 、 <b>み</b>-<b>ﾐ</b> 、 <b>む</b>-<b>ﾑ</b> 、 <b>め</b>-<b>ﾒ</b> 、 <b>も</b>-<b>ﾓ</b> 、 <b>や</b>-<b>ﾔ</b> 、 <b>ゆ</b>-<b>ﾕ</b> 、 <b>よ</b>-<b>ﾖ</b> 、 <b>ら</b>-<b>ﾗ</b> 、 <b>り</b>-<b>ﾘ</b> 、 <b>る</b>-<b>ﾙ</b> 、 <b>れ</b>-<b>ﾚ</b> 、 <b>ろ</b>-<b>ﾛ</b> 、 <b>わ</b>-<b>ﾜ</b> 、 <b>を</b>-<b>ｦ</b> 、 <b>ん</b>-<b>ﾝ</b></remarks>
         public static GroupOf_Kana_Hira_Large Instance { get; } = new();
 
@@ -1730,7 +1728,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_Large_N N { get; } = Leaf_Kana_Hira_Large_N.Instance;
     }
     /// <summary>GroupOf - Kana - Hira - Small</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぁ</b>-<b>ｧ</b> 、 <b>ぃ</b>-<b>ｨ</b> 、 <b>ぅ</b>-<b>ｩ</b> 、 <b>ぇ</b>-<b>ｪ</b> 、 <b>ぉ</b>-<b>ｫ</b> 、 <b>っ</b>-<b>ｯ</b> 、 <b>ゃ</b>-<b>ｬ</b> 、 <b>ゅ</b>-<b>ｭ</b> 、 <b>ょ</b>-<b>ｮ</b></remarks>
-    internal record GroupOf_Kana_Hira_Small : IZenHanConverterToHanToZen {
+    internal sealed class GroupOf_Kana_Hira_Small : IZenHanConverterToHanToZen {
         /// <summary>GroupOf - Kana - Hira - Small</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぁ</b>-<b>ｧ</b> 、 <b>ぃ</b>-<b>ｨ</b> 、 <b>ぅ</b>-<b>ｩ</b> 、 <b>ぇ</b>-<b>ｪ</b> 、 <b>ぉ</b>-<b>ｫ</b> 、 <b>っ</b>-<b>ｯ</b> 、 <b>ゃ</b>-<b>ｬ</b> 、 <b>ゅ</b>-<b>ｭ</b> 、 <b>ょ</b>-<b>ｮ</b></remarks>
         public static GroupOf_Kana_Hira_Small Instance { get; } = new();
 
@@ -1759,7 +1757,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_Small_YO YO { get; } = Leaf_Kana_Hira_Small_YO.Instance;
     }
     /// <summary>GroupOf - Kana - Hira - ZZ</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>か゛</b>⇢<b>が</b> 、 <b>き゛</b>⇢<b>ぎ</b> 、 <b>く゛</b>⇢<b>ぐ</b> 、 <b>け゛</b>⇢<b>げ</b> 、 <b>こ゛</b>⇢<b>ご</b> 、 <b>さ゛</b>⇢<b>ざ</b> 、 <b>し゛</b>⇢<b>じ</b> 、 <b>す゛</b>⇢<b>ず</b> 、 <b>せ゛</b>⇢<b>ぜ</b> 、 <b>そ゛</b>⇢<b>ぞ</b> 、 <b>た゛</b>⇢<b>だ</b> 、 <b>ち゛</b>⇢<b>ぢ</b> 、 <b>つ゛</b>⇢<b>づ</b> 、 <b>て゛</b>⇢<b>で</b> 、 <b>と゛</b>⇢<b>ど</b> 、 <b>は゛</b>⇢<b>ば</b> 、 <b>ひ゛</b>⇢<b>び</b> 、 <b>ふ゛</b>⇢<b>ぶ</b> 、 <b>へ゛</b>⇢<b>べ</b> 、 <b>ほ゛</b>⇢<b>ぼ</b> 、 <b>う゛</b>⇢<b>ゔ</b> 、 <b>は゜</b>⇢<b>ぱ</b> 、 <b>ひ゜</b>⇢<b>ぴ</b> 、 <b>ふ゜</b>⇢<b>ぷ</b> 、 <b>へ゜</b>⇢<b>ぺ</b> 、 <b>ほ゜</b>⇢<b>ぽ</b></remarks>
-    internal record GroupOf_Kana_Hira_ZZ : IZenHanConverterCompose {
+    internal sealed class GroupOf_Kana_Hira_ZZ : IZenHanConverterCompose {
         /// <summary>GroupOf - Kana - Hira - ZZ</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>か゛</b>⇢<b>が</b> 、 <b>き゛</b>⇢<b>ぎ</b> 、 <b>く゛</b>⇢<b>ぐ</b> 、 <b>け゛</b>⇢<b>げ</b> 、 <b>こ゛</b>⇢<b>ご</b> 、 <b>さ゛</b>⇢<b>ざ</b> 、 <b>し゛</b>⇢<b>じ</b> 、 <b>す゛</b>⇢<b>ず</b> 、 <b>せ゛</b>⇢<b>ぜ</b> 、 <b>そ゛</b>⇢<b>ぞ</b> 、 <b>た゛</b>⇢<b>だ</b> 、 <b>ち゛</b>⇢<b>ぢ</b> 、 <b>つ゛</b>⇢<b>づ</b> 、 <b>て゛</b>⇢<b>で</b> 、 <b>と゛</b>⇢<b>ど</b> 、 <b>は゛</b>⇢<b>ば</b> 、 <b>ひ゛</b>⇢<b>び</b> 、 <b>ふ゛</b>⇢<b>ぶ</b> 、 <b>へ゛</b>⇢<b>べ</b> 、 <b>ほ゛</b>⇢<b>ぼ</b> 、 <b>う゛</b>⇢<b>ゔ</b> 、 <b>は゜</b>⇢<b>ぱ</b> 、 <b>ひ゜</b>⇢<b>ぴ</b> 、 <b>ふ゜</b>⇢<b>ぷ</b> 、 <b>へ゜</b>⇢<b>ぺ</b> 、 <b>ほ゜</b>⇢<b>ぽ</b></remarks>
         public static GroupOf_Kana_Hira_ZZ Instance { get; } = new();
 
@@ -1820,7 +1818,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZZ_PO PO { get; } = Leaf_Kana_Hira_ZZ_PO.Instance;
     }
     /// <summary>GroupOf - Kana - Hira - ZH</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>かﾞ</b>⇢<b>が</b> 、 <b>きﾞ</b>⇢<b>ぎ</b> 、 <b>くﾞ</b>⇢<b>ぐ</b> 、 <b>けﾞ</b>⇢<b>げ</b> 、 <b>こﾞ</b>⇢<b>ご</b> 、 <b>さﾞ</b>⇢<b>ざ</b> 、 <b>しﾞ</b>⇢<b>じ</b> 、 <b>すﾞ</b>⇢<b>ず</b> 、 <b>せﾞ</b>⇢<b>ぜ</b> 、 <b>そﾞ</b>⇢<b>ぞ</b> 、 <b>たﾞ</b>⇢<b>だ</b> 、 <b>ちﾞ</b>⇢<b>ぢ</b> 、 <b>つﾞ</b>⇢<b>づ</b> 、 <b>てﾞ</b>⇢<b>で</b> 、 <b>とﾞ</b>⇢<b>ど</b> 、 <b>はﾞ</b>⇢<b>ば</b> 、 <b>ひﾞ</b>⇢<b>び</b> 、 <b>ふﾞ</b>⇢<b>ぶ</b> 、 <b>へﾞ</b>⇢<b>べ</b> 、 <b>ほﾞ</b>⇢<b>ぼ</b> 、 <b>うﾞ</b>⇢<b>ゔ</b> 、 <b>はﾟ</b>⇢<b>ぱ</b> 、 <b>ひﾟ</b>⇢<b>ぴ</b> 、 <b>ふﾟ</b>⇢<b>ぷ</b> 、 <b>へﾟ</b>⇢<b>ぺ</b> 、 <b>ほﾟ</b>⇢<b>ぽ</b></remarks>
-    internal record GroupOf_Kana_Hira_ZH : IZenHanConverterCompose {
+    internal sealed class GroupOf_Kana_Hira_ZH : IZenHanConverterCompose {
         /// <summary>GroupOf - Kana - Hira - ZH</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>かﾞ</b>⇢<b>が</b> 、 <b>きﾞ</b>⇢<b>ぎ</b> 、 <b>くﾞ</b>⇢<b>ぐ</b> 、 <b>けﾞ</b>⇢<b>げ</b> 、 <b>こﾞ</b>⇢<b>ご</b> 、 <b>さﾞ</b>⇢<b>ざ</b> 、 <b>しﾞ</b>⇢<b>じ</b> 、 <b>すﾞ</b>⇢<b>ず</b> 、 <b>せﾞ</b>⇢<b>ぜ</b> 、 <b>そﾞ</b>⇢<b>ぞ</b> 、 <b>たﾞ</b>⇢<b>だ</b> 、 <b>ちﾞ</b>⇢<b>ぢ</b> 、 <b>つﾞ</b>⇢<b>づ</b> 、 <b>てﾞ</b>⇢<b>で</b> 、 <b>とﾞ</b>⇢<b>ど</b> 、 <b>はﾞ</b>⇢<b>ば</b> 、 <b>ひﾞ</b>⇢<b>び</b> 、 <b>ふﾞ</b>⇢<b>ぶ</b> 、 <b>へﾞ</b>⇢<b>べ</b> 、 <b>ほﾞ</b>⇢<b>ぼ</b> 、 <b>うﾞ</b>⇢<b>ゔ</b> 、 <b>はﾟ</b>⇢<b>ぱ</b> 、 <b>ひﾟ</b>⇢<b>ぴ</b> 、 <b>ふﾟ</b>⇢<b>ぷ</b> 、 <b>へﾟ</b>⇢<b>ぺ</b> 、 <b>ほﾟ</b>⇢<b>ぽ</b></remarks>
         public static GroupOf_Kana_Hira_ZH Instance { get; } = new();
 
@@ -1881,7 +1879,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_PO PO { get; } = Leaf_Kana_Hira_ZH_PO.Instance;
     }
     /// <summary>GroupOf - Kana - Symbol</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/>  <br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>゛</b>-<b>ﾞ</b> 、 <b>゜</b>-<b>ﾟ</b> 、 <b>ー</b>-<b>ｰ</b><br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>・</b>-<b>･</b> 、 <b>「</b>-<b>｢</b> 、 <b>」</b>-<b>｣</b> 、 <b>。</b>-<b>｡</b> 、 <b>、</b>-<b>､</b><br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ー</b>-<b>-</b> 、 <b>、</b>-<b>,</b> 、 <b>。</b>-<b>.</b><br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ｰ</b>-<b>-</b> 、 <b>､</b>-<b>,</b> 、 <b>｡</b>-<b>.</b></remarks>
-    internal record GroupOf_Kana_Symbol : IZenHanConverterToHanToZen, IZenHanConverterToAsciiFromAscii {
+    internal sealed class GroupOf_Kana_Symbol : IZenHanConverterToHanToZen, IZenHanConverterToAsciiFromAscii {
         /// <summary>GroupOf - Kana - Symbol</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/>  <br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>゛</b>-<b>ﾞ</b> 、 <b>゜</b>-<b>ﾟ</b> 、 <b>ー</b>-<b>ｰ</b><br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>・</b>-<b>･</b> 、 <b>「</b>-<b>｢</b> 、 <b>」</b>-<b>｣</b> 、 <b>。</b>-<b>｡</b> 、 <b>、</b>-<b>､</b><br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ー</b>-<b>-</b> 、 <b>、</b>-<b>,</b> 、 <b>。</b>-<b>.</b><br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ｰ</b>-<b>-</b> 、 <b>､</b>-<b>,</b> 、 <b>｡</b>-<b>.</b></remarks>
         public static GroupOf_Kana_Symbol Instance { get; } = new();
 
@@ -1904,7 +1902,7 @@ internal partial class Define {
         public GroupOf_Kana_Symbol_Han Han { get; } = GroupOf_Kana_Symbol_Han.Instance;
     }
     /// <summary>GroupOf - Kana - Symbol - Voice</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Voice</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>゛</b>-<b>ﾞ</b> 、 <b>゜</b>-<b>ﾟ</b> 、 <b>ー</b>-<b>ｰ</b></remarks>
-    internal record GroupOf_Kana_Symbol_Voice : IZenHanConverterToHanToZen {
+    internal sealed class GroupOf_Kana_Symbol_Voice : IZenHanConverterToHanToZen {
         /// <summary>GroupOf - Kana - Symbol - Voice</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Voice</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>゛</b>-<b>ﾞ</b> 、 <b>゜</b>-<b>ﾟ</b> 、 <b>ー</b>-<b>ｰ</b></remarks>
         public static GroupOf_Kana_Symbol_Voice Instance { get; } = new();
 
@@ -1921,7 +1919,7 @@ internal partial class Define {
         public Leaf_Kana_Symbol_Voice_Prolong Prolong { get; } = Leaf_Kana_Symbol_Voice_Prolong.Instance;
     }
     /// <summary>GroupOf - Kana - Symbol - Punc</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>・</b>-<b>･</b> 、 <b>「</b>-<b>｢</b> 、 <b>」</b>-<b>｣</b> 、 <b>。</b>-<b>｡</b> 、 <b>、</b>-<b>､</b></remarks>
-    internal record GroupOf_Kana_Symbol_Punc : IZenHanConverterToHanToZen {
+    internal sealed class GroupOf_Kana_Symbol_Punc : IZenHanConverterToHanToZen {
         /// <summary>GroupOf - Kana - Symbol - Punc</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>・</b>-<b>･</b> 、 <b>「</b>-<b>｢</b> 、 <b>」</b>-<b>｣</b> 、 <b>。</b>-<b>｡</b> 、 <b>、</b>-<b>､</b></remarks>
         public static GroupOf_Kana_Symbol_Punc Instance { get; } = new();
 
@@ -1942,7 +1940,7 @@ internal partial class Define {
         public Leaf_Kana_Symbol_Punc_Comma Comma { get; } = Leaf_Kana_Symbol_Punc_Comma.Instance;
     }
     /// <summary>GroupOf - Kana - Symbol - Zen</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ー</b>-<b>-</b> 、 <b>、</b>-<b>,</b> 、 <b>。</b>-<b>.</b></remarks>
-    internal record GroupOf_Kana_Symbol_Zen : IZenHanConverterToAsciiFromAscii {
+    internal sealed class GroupOf_Kana_Symbol_Zen : IZenHanConverterToAsciiFromAscii {
         /// <summary>GroupOf - Kana - Symbol - Zen</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ー</b>-<b>-</b> 、 <b>、</b>-<b>,</b> 、 <b>。</b>-<b>.</b></remarks>
         public static GroupOf_Kana_Symbol_Zen Instance { get; } = new();
 
@@ -1959,7 +1957,7 @@ internal partial class Define {
         public Leaf_Kana_Symbol_Zen_Period Period { get; } = Leaf_Kana_Symbol_Zen_Period.Instance;
     }
     /// <summary>GroupOf - Kana - Symbol - Han</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ｰ</b>-<b>-</b> 、 <b>､</b>-<b>,</b> 、 <b>｡</b>-<b>.</b></remarks>
-    internal record GroupOf_Kana_Symbol_Han : IZenHanConverterToAsciiFromAscii {
+    internal sealed class GroupOf_Kana_Symbol_Han : IZenHanConverterToAsciiFromAscii {
         /// <summary>GroupOf - Kana - Symbol - Han</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ｰ</b>-<b>-</b> 、 <b>､</b>-<b>,</b> 、 <b>｡</b>-<b>.</b></remarks>
         public static GroupOf_Kana_Symbol_Han Instance { get; } = new();
 
@@ -1976,7 +1974,7 @@ internal partial class Define {
         public Leaf_Kana_Symbol_Han_Period Period { get; } = Leaf_Kana_Symbol_Han_Period.Instance;
     }
     /// <summary>GroupOf - Kana - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ガ</b>-<b>が</b> 、 <b>ギ</b>-<b>ぎ</b> 、 <b>グ</b>-<b>ぐ</b> 、 <b>ゲ</b>-<b>げ</b> 、 <b>ゴ</b>-<b>ご</b> 、 <b>ザ</b>-<b>ざ</b> 、 <b>ジ</b>-<b>じ</b> 、 <b>ズ</b>-<b>ず</b> 、 <b>ゼ</b>-<b>ぜ</b> 、 <b>ゾ</b>-<b>ぞ</b> 、 <b>ダ</b>-<b>だ</b> 、 <b>ヂ</b>-<b>ぢ</b> 、 <b>ヅ</b>-<b>づ</b> 、 <b>デ</b>-<b>で</b> 、 <b>ド</b>-<b>ど</b> 、 <b>バ</b>-<b>ば</b> 、 <b>ビ</b>-<b>び</b> 、 <b>ブ</b>-<b>ぶ</b> 、 <b>ベ</b>-<b>べ</b> 、 <b>ボ</b>-<b>ぼ</b> 、 <b>ヴ</b>-<b>ゔ</b> 、 <b>パ</b>-<b>ぱ</b> 、 <b>ピ</b>-<b>ぴ</b> 、 <b>プ</b>-<b>ぷ</b> 、 <b>ペ</b>-<b>ぺ</b> 、 <b>ポ</b>-<b>ぽ</b> 、 <b>ア</b>-<b>あ</b> 、 <b>イ</b>-<b>い</b> 、 <b>ウ</b>-<b>う</b> 、 <b>エ</b>-<b>え</b> 、 <b>オ</b>-<b>お</b> 、 <b>カ</b>-<b>か</b> 、 <b>キ</b>-<b>き</b> 、 <b>ク</b>-<b>く</b> 、 <b>ケ</b>-<b>け</b> 、 <b>コ</b>-<b>こ</b> 、 <b>サ</b>-<b>さ</b> 、 <b>シ</b>-<b>し</b> 、 <b>ス</b>-<b>す</b> 、 <b>セ</b>-<b>せ</b> 、 <b>ソ</b>-<b>そ</b> 、 <b>タ</b>-<b>た</b> 、 <b>チ</b>-<b>ち</b> 、 <b>ツ</b>-<b>つ</b> 、 <b>テ</b>-<b>て</b> 、 <b>ト</b>-<b>と</b> 、 <b>ナ</b>-<b>な</b> 、 <b>ニ</b>-<b>に</b> 、 <b>ヌ</b>-<b>ぬ</b> 、 <b>ネ</b>-<b>ね</b> 、 <b>ノ</b>-<b>の</b> 、 <b>ハ</b>-<b>は</b> 、 <b>ヒ</b>-<b>ひ</b> 、 <b>フ</b>-<b>ふ</b> 、 <b>ヘ</b>-<b>へ</b> 、 <b>ホ</b>-<b>ほ</b> 、 <b>マ</b>-<b>ま</b> 、 <b>ミ</b>-<b>み</b> 、 <b>ム</b>-<b>む</b> 、 <b>メ</b>-<b>め</b> 、 <b>モ</b>-<b>も</b> 、 <b>ヤ</b>-<b>や</b> 、 <b>ユ</b>-<b>ゆ</b> 、 <b>ヨ</b>-<b>よ</b> 、 <b>ラ</b>-<b>ら</b> 、 <b>リ</b>-<b>り</b> 、 <b>ル</b>-<b>る</b> 、 <b>レ</b>-<b>れ</b> 、 <b>ロ</b>-<b>ろ</b> 、 <b>ワ</b>-<b>わ</b> 、 <b>ヲ</b>-<b>を</b> 、 <b>ン</b>-<b>ん</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ァ</b>-<b>ぁ</b> 、 <b>ィ</b>-<b>ぃ</b> 、 <b>ゥ</b>-<b>ぅ</b> 、 <b>ェ</b>-<b>ぇ</b> 、 <b>ォ</b>-<b>ぉ</b> 、 <b>ッ</b>-<b>っ</b> 、 <b>ャ</b>-<b>ゃ</b> 、 <b>ュ</b>-<b>ゅ</b> 、 <b>ョ</b>-<b>ょ</b></remarks>
-    internal record GroupOf_Kana_Case : IZenHanConverterToHiraToKata {
+    internal sealed class GroupOf_Kana_Case : IZenHanConverterToHiraToKata {
         /// <summary>GroupOf - Kana - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ガ</b>-<b>が</b> 、 <b>ギ</b>-<b>ぎ</b> 、 <b>グ</b>-<b>ぐ</b> 、 <b>ゲ</b>-<b>げ</b> 、 <b>ゴ</b>-<b>ご</b> 、 <b>ザ</b>-<b>ざ</b> 、 <b>ジ</b>-<b>じ</b> 、 <b>ズ</b>-<b>ず</b> 、 <b>ゼ</b>-<b>ぜ</b> 、 <b>ゾ</b>-<b>ぞ</b> 、 <b>ダ</b>-<b>だ</b> 、 <b>ヂ</b>-<b>ぢ</b> 、 <b>ヅ</b>-<b>づ</b> 、 <b>デ</b>-<b>で</b> 、 <b>ド</b>-<b>ど</b> 、 <b>バ</b>-<b>ば</b> 、 <b>ビ</b>-<b>び</b> 、 <b>ブ</b>-<b>ぶ</b> 、 <b>ベ</b>-<b>べ</b> 、 <b>ボ</b>-<b>ぼ</b> 、 <b>ヴ</b>-<b>ゔ</b> 、 <b>パ</b>-<b>ぱ</b> 、 <b>ピ</b>-<b>ぴ</b> 、 <b>プ</b>-<b>ぷ</b> 、 <b>ペ</b>-<b>ぺ</b> 、 <b>ポ</b>-<b>ぽ</b> 、 <b>ア</b>-<b>あ</b> 、 <b>イ</b>-<b>い</b> 、 <b>ウ</b>-<b>う</b> 、 <b>エ</b>-<b>え</b> 、 <b>オ</b>-<b>お</b> 、 <b>カ</b>-<b>か</b> 、 <b>キ</b>-<b>き</b> 、 <b>ク</b>-<b>く</b> 、 <b>ケ</b>-<b>け</b> 、 <b>コ</b>-<b>こ</b> 、 <b>サ</b>-<b>さ</b> 、 <b>シ</b>-<b>し</b> 、 <b>ス</b>-<b>す</b> 、 <b>セ</b>-<b>せ</b> 、 <b>ソ</b>-<b>そ</b> 、 <b>タ</b>-<b>た</b> 、 <b>チ</b>-<b>ち</b> 、 <b>ツ</b>-<b>つ</b> 、 <b>テ</b>-<b>て</b> 、 <b>ト</b>-<b>と</b> 、 <b>ナ</b>-<b>な</b> 、 <b>ニ</b>-<b>に</b> 、 <b>ヌ</b>-<b>ぬ</b> 、 <b>ネ</b>-<b>ね</b> 、 <b>ノ</b>-<b>の</b> 、 <b>ハ</b>-<b>は</b> 、 <b>ヒ</b>-<b>ひ</b> 、 <b>フ</b>-<b>ふ</b> 、 <b>ヘ</b>-<b>へ</b> 、 <b>ホ</b>-<b>ほ</b> 、 <b>マ</b>-<b>ま</b> 、 <b>ミ</b>-<b>み</b> 、 <b>ム</b>-<b>む</b> 、 <b>メ</b>-<b>め</b> 、 <b>モ</b>-<b>も</b> 、 <b>ヤ</b>-<b>や</b> 、 <b>ユ</b>-<b>ゆ</b> 、 <b>ヨ</b>-<b>よ</b> 、 <b>ラ</b>-<b>ら</b> 、 <b>リ</b>-<b>り</b> 、 <b>ル</b>-<b>る</b> 、 <b>レ</b>-<b>れ</b> 、 <b>ロ</b>-<b>ろ</b> 、 <b>ワ</b>-<b>わ</b> 、 <b>ヲ</b>-<b>を</b> 、 <b>ン</b>-<b>ん</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ァ</b>-<b>ぁ</b> 、 <b>ィ</b>-<b>ぃ</b> 、 <b>ゥ</b>-<b>ぅ</b> 、 <b>ェ</b>-<b>ぇ</b> 、 <b>ォ</b>-<b>ぉ</b> 、 <b>ッ</b>-<b>っ</b> 、 <b>ャ</b>-<b>ゃ</b> 、 <b>ュ</b>-<b>ゅ</b> 、 <b>ョ</b>-<b>ょ</b></remarks>
         public static GroupOf_Kana_Case Instance { get; } = new();
 
@@ -1991,7 +1989,7 @@ internal partial class Define {
         public GroupOf_Kana_Case_Small Small { get; } = GroupOf_Kana_Case_Small.Instance;
     }
     /// <summary>GroupOf - Kana - Case - Large</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ガ</b>-<b>が</b> 、 <b>ギ</b>-<b>ぎ</b> 、 <b>グ</b>-<b>ぐ</b> 、 <b>ゲ</b>-<b>げ</b> 、 <b>ゴ</b>-<b>ご</b> 、 <b>ザ</b>-<b>ざ</b> 、 <b>ジ</b>-<b>じ</b> 、 <b>ズ</b>-<b>ず</b> 、 <b>ゼ</b>-<b>ぜ</b> 、 <b>ゾ</b>-<b>ぞ</b> 、 <b>ダ</b>-<b>だ</b> 、 <b>ヂ</b>-<b>ぢ</b> 、 <b>ヅ</b>-<b>づ</b> 、 <b>デ</b>-<b>で</b> 、 <b>ド</b>-<b>ど</b> 、 <b>バ</b>-<b>ば</b> 、 <b>ビ</b>-<b>び</b> 、 <b>ブ</b>-<b>ぶ</b> 、 <b>ベ</b>-<b>べ</b> 、 <b>ボ</b>-<b>ぼ</b> 、 <b>ヴ</b>-<b>ゔ</b> 、 <b>パ</b>-<b>ぱ</b> 、 <b>ピ</b>-<b>ぴ</b> 、 <b>プ</b>-<b>ぷ</b> 、 <b>ペ</b>-<b>ぺ</b> 、 <b>ポ</b>-<b>ぽ</b> 、 <b>ア</b>-<b>あ</b> 、 <b>イ</b>-<b>い</b> 、 <b>ウ</b>-<b>う</b> 、 <b>エ</b>-<b>え</b> 、 <b>オ</b>-<b>お</b> 、 <b>カ</b>-<b>か</b> 、 <b>キ</b>-<b>き</b> 、 <b>ク</b>-<b>く</b> 、 <b>ケ</b>-<b>け</b> 、 <b>コ</b>-<b>こ</b> 、 <b>サ</b>-<b>さ</b> 、 <b>シ</b>-<b>し</b> 、 <b>ス</b>-<b>す</b> 、 <b>セ</b>-<b>せ</b> 、 <b>ソ</b>-<b>そ</b> 、 <b>タ</b>-<b>た</b> 、 <b>チ</b>-<b>ち</b> 、 <b>ツ</b>-<b>つ</b> 、 <b>テ</b>-<b>て</b> 、 <b>ト</b>-<b>と</b> 、 <b>ナ</b>-<b>な</b> 、 <b>ニ</b>-<b>に</b> 、 <b>ヌ</b>-<b>ぬ</b> 、 <b>ネ</b>-<b>ね</b> 、 <b>ノ</b>-<b>の</b> 、 <b>ハ</b>-<b>は</b> 、 <b>ヒ</b>-<b>ひ</b> 、 <b>フ</b>-<b>ふ</b> 、 <b>ヘ</b>-<b>へ</b> 、 <b>ホ</b>-<b>ほ</b> 、 <b>マ</b>-<b>ま</b> 、 <b>ミ</b>-<b>み</b> 、 <b>ム</b>-<b>む</b> 、 <b>メ</b>-<b>め</b> 、 <b>モ</b>-<b>も</b> 、 <b>ヤ</b>-<b>や</b> 、 <b>ユ</b>-<b>ゆ</b> 、 <b>ヨ</b>-<b>よ</b> 、 <b>ラ</b>-<b>ら</b> 、 <b>リ</b>-<b>り</b> 、 <b>ル</b>-<b>る</b> 、 <b>レ</b>-<b>れ</b> 、 <b>ロ</b>-<b>ろ</b> 、 <b>ワ</b>-<b>わ</b> 、 <b>ヲ</b>-<b>を</b> 、 <b>ン</b>-<b>ん</b></remarks>
-    internal record GroupOf_Kana_Case_Large : IZenHanConverterToHiraToKata {
+    internal sealed class GroupOf_Kana_Case_Large : IZenHanConverterToHiraToKata {
         /// <summary>GroupOf - Kana - Case - Large</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ガ</b>-<b>が</b> 、 <b>ギ</b>-<b>ぎ</b> 、 <b>グ</b>-<b>ぐ</b> 、 <b>ゲ</b>-<b>げ</b> 、 <b>ゴ</b>-<b>ご</b> 、 <b>ザ</b>-<b>ざ</b> 、 <b>ジ</b>-<b>じ</b> 、 <b>ズ</b>-<b>ず</b> 、 <b>ゼ</b>-<b>ぜ</b> 、 <b>ゾ</b>-<b>ぞ</b> 、 <b>ダ</b>-<b>だ</b> 、 <b>ヂ</b>-<b>ぢ</b> 、 <b>ヅ</b>-<b>づ</b> 、 <b>デ</b>-<b>で</b> 、 <b>ド</b>-<b>ど</b> 、 <b>バ</b>-<b>ば</b> 、 <b>ビ</b>-<b>び</b> 、 <b>ブ</b>-<b>ぶ</b> 、 <b>ベ</b>-<b>べ</b> 、 <b>ボ</b>-<b>ぼ</b> 、 <b>ヴ</b>-<b>ゔ</b> 、 <b>パ</b>-<b>ぱ</b> 、 <b>ピ</b>-<b>ぴ</b> 、 <b>プ</b>-<b>ぷ</b> 、 <b>ペ</b>-<b>ぺ</b> 、 <b>ポ</b>-<b>ぽ</b> 、 <b>ア</b>-<b>あ</b> 、 <b>イ</b>-<b>い</b> 、 <b>ウ</b>-<b>う</b> 、 <b>エ</b>-<b>え</b> 、 <b>オ</b>-<b>お</b> 、 <b>カ</b>-<b>か</b> 、 <b>キ</b>-<b>き</b> 、 <b>ク</b>-<b>く</b> 、 <b>ケ</b>-<b>け</b> 、 <b>コ</b>-<b>こ</b> 、 <b>サ</b>-<b>さ</b> 、 <b>シ</b>-<b>し</b> 、 <b>ス</b>-<b>す</b> 、 <b>セ</b>-<b>せ</b> 、 <b>ソ</b>-<b>そ</b> 、 <b>タ</b>-<b>た</b> 、 <b>チ</b>-<b>ち</b> 、 <b>ツ</b>-<b>つ</b> 、 <b>テ</b>-<b>て</b> 、 <b>ト</b>-<b>と</b> 、 <b>ナ</b>-<b>な</b> 、 <b>ニ</b>-<b>に</b> 、 <b>ヌ</b>-<b>ぬ</b> 、 <b>ネ</b>-<b>ね</b> 、 <b>ノ</b>-<b>の</b> 、 <b>ハ</b>-<b>は</b> 、 <b>ヒ</b>-<b>ひ</b> 、 <b>フ</b>-<b>ふ</b> 、 <b>ヘ</b>-<b>へ</b> 、 <b>ホ</b>-<b>ほ</b> 、 <b>マ</b>-<b>ま</b> 、 <b>ミ</b>-<b>み</b> 、 <b>ム</b>-<b>む</b> 、 <b>メ</b>-<b>め</b> 、 <b>モ</b>-<b>も</b> 、 <b>ヤ</b>-<b>や</b> 、 <b>ユ</b>-<b>ゆ</b> 、 <b>ヨ</b>-<b>よ</b> 、 <b>ラ</b>-<b>ら</b> 、 <b>リ</b>-<b>り</b> 、 <b>ル</b>-<b>る</b> 、 <b>レ</b>-<b>れ</b> 、 <b>ロ</b>-<b>ろ</b> 、 <b>ワ</b>-<b>わ</b> 、 <b>ヲ</b>-<b>を</b> 、 <b>ン</b>-<b>ん</b></remarks>
         public static GroupOf_Kana_Case_Large Instance { get; } = new();
 
@@ -2146,7 +2144,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_N N { get; } = Leaf_Kana_Case_Large_N.Instance;
     }
     /// <summary>GroupOf - Kana - Case - Small</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ァ</b>-<b>ぁ</b> 、 <b>ィ</b>-<b>ぃ</b> 、 <b>ゥ</b>-<b>ぅ</b> 、 <b>ェ</b>-<b>ぇ</b> 、 <b>ォ</b>-<b>ぉ</b> 、 <b>ッ</b>-<b>っ</b> 、 <b>ャ</b>-<b>ゃ</b> 、 <b>ュ</b>-<b>ゅ</b> 、 <b>ョ</b>-<b>ょ</b></remarks>
-    internal record GroupOf_Kana_Case_Small : IZenHanConverterToHiraToKata {
+    internal sealed class GroupOf_Kana_Case_Small : IZenHanConverterToHiraToKata {
         /// <summary>GroupOf - Kana - Case - Small</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ァ</b>-<b>ぁ</b> 、 <b>ィ</b>-<b>ぃ</b> 、 <b>ゥ</b>-<b>ぅ</b> 、 <b>ェ</b>-<b>ぇ</b> 、 <b>ォ</b>-<b>ぉ</b> 、 <b>ッ</b>-<b>っ</b> 、 <b>ャ</b>-<b>ゃ</b> 、 <b>ュ</b>-<b>ゅ</b> 、 <b>ョ</b>-<b>ょ</b></remarks>
         public static GroupOf_Kana_Case_Small Instance { get; } = new();
 
@@ -2181,7 +2179,7 @@ internal partial class Define {
 #region Define NameOf 変換定義を名前別に纏めたクラス
 internal partial class Define {
     /// <summary>NameOf - Ascii</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u> (数字) &lt;全角-半角 変換&gt;</u>)：  <b>０</b>-<b>0</b> 、 <b>１</b>-<b>1</b> 、 <b>２</b>-<b>2</b> 、 <b>３</b>-<b>3</b> 、 <b>４</b>-<b>4</b> 、 <b>５</b>-<b>5</b> 、 <b>６</b>-<b>6</b> 、 <b>７</b>-<b>7</b> 、 <b>８</b>-<b>8</b> 、 <b>９</b>-<b>9</b><br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ａ</b>-<b>A</b> 、 <b>Ｂ</b>-<b>B</b> 、 <b>Ｃ</b>-<b>C</b> 、 <b>Ｄ</b>-<b>D</b> 、 <b>Ｅ</b>-<b>E</b> 、 <b>Ｆ</b>-<b>F</b> 、 <b>Ｇ</b>-<b>G</b> 、 <b>Ｈ</b>-<b>H</b> 、 <b>Ｉ</b>-<b>I</b> 、 <b>Ｊ</b>-<b>J</b> 、 <b>Ｋ</b>-<b>K</b> 、 <b>Ｌ</b>-<b>L</b> 、 <b>Ｍ</b>-<b>M</b> 、 <b>Ｎ</b>-<b>N</b> 、 <b>Ｏ</b>-<b>O</b> 、 <b>Ｐ</b>-<b>P</b> 、 <b>Ｑ</b>-<b>Q</b> 、 <b>Ｒ</b>-<b>R</b> 、 <b>Ｓ</b>-<b>S</b> 、 <b>Ｔ</b>-<b>T</b> 、 <b>Ｕ</b>-<b>U</b> 、 <b>Ｖ</b>-<b>V</b> 、 <b>Ｗ</b>-<b>W</b> 、 <b>Ｘ</b>-<b>X</b> 、 <b>Ｙ</b>-<b>Y</b> 、 <b>Ｚ</b>-<b>Z</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ａ</b>-<b>a</b> 、 <b>ｂ</b>-<b>b</b> 、 <b>ｃ</b>-<b>c</b> 、 <b>ｄ</b>-<b>d</b> 、 <b>ｅ</b>-<b>e</b> 、 <b>ｆ</b>-<b>f</b> 、 <b>ｇ</b>-<b>g</b> 、 <b>ｈ</b>-<b>h</b> 、 <b>ｉ</b>-<b>i</b> 、 <b>ｊ</b>-<b>j</b> 、 <b>ｋ</b>-<b>k</b> 、 <b>ｌ</b>-<b>l</b> 、 <b>ｍ</b>-<b>m</b> 、 <b>ｎ</b>-<b>n</b> 、 <b>ｏ</b>-<b>o</b> 、 <b>ｐ</b>-<b>p</b> 、 <b>ｑ</b>-<b>q</b> 、 <b>ｒ</b>-<b>r</b> 、 <b>ｓ</b>-<b>s</b> 、 <b>ｔ</b>-<b>t</b> 、 <b>ｕ</b>-<b>u</b> 、 <b>ｖ</b>-<b>v</b> 、 <b>ｗ</b>-<b>w</b> 、 <b>ｘ</b>-<b>x</b> 、 <b>ｙ</b>-<b>y</b> 、 <b>ｚ</b>-<b>z</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ａ</b>-<b>ａ</b> 、 <b>Ｂ</b>-<b>ｂ</b> 、 <b>Ｃ</b>-<b>ｃ</b> 、 <b>Ｄ</b>-<b>ｄ</b> 、 <b>Ｅ</b>-<b>ｅ</b> 、 <b>Ｆ</b>-<b>ｆ</b> 、 <b>Ｇ</b>-<b>ｇ</b> 、 <b>Ｈ</b>-<b>ｈ</b> 、 <b>Ｉ</b>-<b>ｉ</b> 、 <b>Ｊ</b>-<b>ｊ</b> 、 <b>Ｋ</b>-<b>ｋ</b> 、 <b>Ｌ</b>-<b>ｌ</b> 、 <b>Ｍ</b>-<b>ｍ</b> 、 <b>Ｎ</b>-<b>ｎ</b> 、 <b>Ｏ</b>-<b>ｏ</b> 、 <b>Ｐ</b>-<b>ｐ</b> 、 <b>Ｑ</b>-<b>ｑ</b> 、 <b>Ｒ</b>-<b>ｒ</b> 、 <b>Ｓ</b>-<b>ｓ</b> 、 <b>Ｔ</b>-<b>ｔ</b> 、 <b>Ｕ</b>-<b>ｕ</b> 、 <b>Ｖ</b>-<b>ｖ</b> 、 <b>Ｗ</b>-<b>ｗ</b> 、 <b>Ｘ</b>-<b>ｘ</b> 、 <b>Ｙ</b>-<b>ｙ</b> 、 <b>Ｚ</b>-<b>ｚ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>A</b>-<b>a</b> 、 <b>B</b>-<b>b</b> 、 <b>C</b>-<b>c</b> 、 <b>D</b>-<b>d</b> 、 <b>E</b>-<b>e</b> 、 <b>F</b>-<b>f</b> 、 <b>G</b>-<b>g</b> 、 <b>H</b>-<b>h</b> 、 <b>I</b>-<b>i</b> 、 <b>J</b>-<b>j</b> 、 <b>K</b>-<b>k</b> 、 <b>L</b>-<b>l</b> 、 <b>M</b>-<b>m</b> 、 <b>N</b>-<b>n</b> 、 <b>O</b>-<b>o</b> 、 <b>P</b>-<b>p</b> 、 <b>Q</b>-<b>q</b> 、 <b>R</b>-<b>r</b> 、 <b>S</b>-<b>s</b> 、 <b>T</b>-<b>t</b> 、 <b>U</b>-<b>u</b> 、 <b>V</b>-<b>v</b> 、 <b>W</b>-<b>w</b> 、 <b>X</b>-<b>x</b> 、 <b>Y</b>-<b>y</b> 、 <b>Z</b>-<b>z</b><br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>（</b>-<b>(</b> 、 <b>）</b>-<b>)</b> 、 <b>［</b>-<b>[</b> 、 <b>］</b>-<b>]</b> 、 <b>｛</b>-<b>{</b> 、 <b>｝</b>-<b>}</b><br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>”</b>-<b>&quot;</b> 、 <b>’</b>-<b>&apos;</b> 、 <b>‘</b>-<b>`</b> 、 <b>，</b>-<b>,</b> 、 <b>．</b>-<b>.</b> 、 <b>：</b>-<b>:</b> 、 <b>；</b>-<b>;</b><br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＜</b>-<b>&lt;</b> 、 <b>＞</b>-<b>&gt;</b> 、 <b>＝</b>-<b>=</b> 、 <b>＋</b>-<b>+</b> 、 <b>－</b>-<b>-</b> 、 <b>？</b>-<b>?</b> 、 <b>！</b>-<b>!</b> 、 <b>＆</b>-<b>&amp;</b> 、 <b>＠</b>-<b>@</b> 、 <b>＊</b>-<b>*</b> 、 <b>＾</b>-<b>^</b> 、 <b>＿</b>-<b>_</b> 、 <b>｜</b>-<b>|</b> 、 <b>～</b>-<b>~</b> 、 <b>／</b>-<b>/</b> 、 <b>＼</b>-<b>\\</b><br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＃</b>-<b>#</b> 、 <b>＄</b>-<b>$</b> 、 <b>％</b>-<b>%</b> 、 <b>￥</b>-<b>¥</b><br/>(<u>Symbol-Space</u>, <u><b>ToHan-ToZen</b></u>, <u>スペース (記号) &lt;全角-半角 変換&gt;</u>)：  <b>u3000</b>-<b>u0020</b><br/>(<u>Replace-Fringe</u>, <u><b>ToASpace</b></u>, <u>  /  U+0020 スペース</u>)：  <b>u00A0</b>⇢<b>u0020</b> 、 <b>u00AD</b>⇢<b>u0020</b> 、 <b>u2000</b>⇢<b>u0020</b> 、 <b>u2001</b>⇢<b>u0020</b> 、 <b>u2002</b>⇢<b>u0020</b> 、 <b>u2003</b>⇢<b>u0020</b> 、 <b>u2004</b>⇢<b>u0020</b> 、 <b>u2005</b>⇢<b>u0020</b> 、 <b>u2006</b>⇢<b>u0020</b> 、 <b>u2007</b>⇢<b>u0020</b> 、 <b>u2008</b>⇢<b>u0020</b> 、 <b>u2009</b>⇢<b>u0020</b> 、 <b>u200A</b>⇢<b>u0020</b> 、 <b>u202F</b>⇢<b>u0020</b> 、 <b>u205F</b>⇢<b>u0020</b><br/>(<u>Replace-Fringe</u>, <u><b>ToAHyphen</b></u>, <u>  /  U+002D - ハイフン</u>)：  <b>u2010</b>⇢<b>u002D</b> 、 <b>u2011</b>⇢<b>u002D</b> 、 <b>u2013</b>⇢<b>u002D</b> 、 <b>u2014</b>⇢<b>u002D</b> 、 <b>u2212</b>⇢<b>u002D</b><br/>(<u>Replace-Fringe</u>, <u><b>ToSpaceFromTab</b></u>, <u>u0009 水平タブ  /  U+0020 スペース</u>)：  <b>u0009</b>⇢<b>u0020</b><br/>(<u>Replace-Zen</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;全角-文字変更&gt;</u>)：  <b>￥</b>⇢<b>＼</b><br/>(<u>Replace-Zen</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;全角-文字変更&gt;</u>)：  <b>＼</b>⇢<b>￥</b><br/>(<u>Replace-Han</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;半角-文字変更&gt;</u>)：  <b>¥</b>⇢<b>\\</b><br/>(<u>Replace-Han</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;半角-文字変更&gt;</u>)：  <b>\\</b>⇢<b>¥</b></remarks>
-    internal record NameOf_Ascii : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper, IZenHanConverterToASpace, IZenHanConverterToAHyphen, IZenHanConverterToSpaceFromTab, IZenHanConverterToBslashFromYen, IZenHanConverterToYenFromBslash {
+    internal sealed class NameOf_Ascii : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper, IZenHanConverterToASpace, IZenHanConverterToAHyphen, IZenHanConverterToSpaceFromTab, IZenHanConverterToBslashFromYen, IZenHanConverterToYenFromBslash {
         /// <summary>NameOf - Ascii</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u> (数字) &lt;全角-半角 変換&gt;</u>)：  <b>０</b>-<b>0</b> 、 <b>１</b>-<b>1</b> 、 <b>２</b>-<b>2</b> 、 <b>３</b>-<b>3</b> 、 <b>４</b>-<b>4</b> 、 <b>５</b>-<b>5</b> 、 <b>６</b>-<b>6</b> 、 <b>７</b>-<b>7</b> 、 <b>８</b>-<b>8</b> 、 <b>９</b>-<b>9</b><br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ａ</b>-<b>A</b> 、 <b>Ｂ</b>-<b>B</b> 、 <b>Ｃ</b>-<b>C</b> 、 <b>Ｄ</b>-<b>D</b> 、 <b>Ｅ</b>-<b>E</b> 、 <b>Ｆ</b>-<b>F</b> 、 <b>Ｇ</b>-<b>G</b> 、 <b>Ｈ</b>-<b>H</b> 、 <b>Ｉ</b>-<b>I</b> 、 <b>Ｊ</b>-<b>J</b> 、 <b>Ｋ</b>-<b>K</b> 、 <b>Ｌ</b>-<b>L</b> 、 <b>Ｍ</b>-<b>M</b> 、 <b>Ｎ</b>-<b>N</b> 、 <b>Ｏ</b>-<b>O</b> 、 <b>Ｐ</b>-<b>P</b> 、 <b>Ｑ</b>-<b>Q</b> 、 <b>Ｒ</b>-<b>R</b> 、 <b>Ｓ</b>-<b>S</b> 、 <b>Ｔ</b>-<b>T</b> 、 <b>Ｕ</b>-<b>U</b> 、 <b>Ｖ</b>-<b>V</b> 、 <b>Ｗ</b>-<b>W</b> 、 <b>Ｘ</b>-<b>X</b> 、 <b>Ｙ</b>-<b>Y</b> 、 <b>Ｚ</b>-<b>Z</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ａ</b>-<b>a</b> 、 <b>ｂ</b>-<b>b</b> 、 <b>ｃ</b>-<b>c</b> 、 <b>ｄ</b>-<b>d</b> 、 <b>ｅ</b>-<b>e</b> 、 <b>ｆ</b>-<b>f</b> 、 <b>ｇ</b>-<b>g</b> 、 <b>ｈ</b>-<b>h</b> 、 <b>ｉ</b>-<b>i</b> 、 <b>ｊ</b>-<b>j</b> 、 <b>ｋ</b>-<b>k</b> 、 <b>ｌ</b>-<b>l</b> 、 <b>ｍ</b>-<b>m</b> 、 <b>ｎ</b>-<b>n</b> 、 <b>ｏ</b>-<b>o</b> 、 <b>ｐ</b>-<b>p</b> 、 <b>ｑ</b>-<b>q</b> 、 <b>ｒ</b>-<b>r</b> 、 <b>ｓ</b>-<b>s</b> 、 <b>ｔ</b>-<b>t</b> 、 <b>ｕ</b>-<b>u</b> 、 <b>ｖ</b>-<b>v</b> 、 <b>ｗ</b>-<b>w</b> 、 <b>ｘ</b>-<b>x</b> 、 <b>ｙ</b>-<b>y</b> 、 <b>ｚ</b>-<b>z</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ａ</b>-<b>ａ</b> 、 <b>Ｂ</b>-<b>ｂ</b> 、 <b>Ｃ</b>-<b>ｃ</b> 、 <b>Ｄ</b>-<b>ｄ</b> 、 <b>Ｅ</b>-<b>ｅ</b> 、 <b>Ｆ</b>-<b>ｆ</b> 、 <b>Ｇ</b>-<b>ｇ</b> 、 <b>Ｈ</b>-<b>ｈ</b> 、 <b>Ｉ</b>-<b>ｉ</b> 、 <b>Ｊ</b>-<b>ｊ</b> 、 <b>Ｋ</b>-<b>ｋ</b> 、 <b>Ｌ</b>-<b>ｌ</b> 、 <b>Ｍ</b>-<b>ｍ</b> 、 <b>Ｎ</b>-<b>ｎ</b> 、 <b>Ｏ</b>-<b>ｏ</b> 、 <b>Ｐ</b>-<b>ｐ</b> 、 <b>Ｑ</b>-<b>ｑ</b> 、 <b>Ｒ</b>-<b>ｒ</b> 、 <b>Ｓ</b>-<b>ｓ</b> 、 <b>Ｔ</b>-<b>ｔ</b> 、 <b>Ｕ</b>-<b>ｕ</b> 、 <b>Ｖ</b>-<b>ｖ</b> 、 <b>Ｗ</b>-<b>ｗ</b> 、 <b>Ｘ</b>-<b>ｘ</b> 、 <b>Ｙ</b>-<b>ｙ</b> 、 <b>Ｚ</b>-<b>ｚ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u> (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>A</b>-<b>a</b> 、 <b>B</b>-<b>b</b> 、 <b>C</b>-<b>c</b> 、 <b>D</b>-<b>d</b> 、 <b>E</b>-<b>e</b> 、 <b>F</b>-<b>f</b> 、 <b>G</b>-<b>g</b> 、 <b>H</b>-<b>h</b> 、 <b>I</b>-<b>i</b> 、 <b>J</b>-<b>j</b> 、 <b>K</b>-<b>k</b> 、 <b>L</b>-<b>l</b> 、 <b>M</b>-<b>m</b> 、 <b>N</b>-<b>n</b> 、 <b>O</b>-<b>o</b> 、 <b>P</b>-<b>p</b> 、 <b>Q</b>-<b>q</b> 、 <b>R</b>-<b>r</b> 、 <b>S</b>-<b>s</b> 、 <b>T</b>-<b>t</b> 、 <b>U</b>-<b>u</b> 、 <b>V</b>-<b>v</b> 、 <b>W</b>-<b>w</b> 、 <b>X</b>-<b>x</b> 、 <b>Y</b>-<b>y</b> 、 <b>Z</b>-<b>z</b><br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>（</b>-<b>(</b> 、 <b>）</b>-<b>)</b> 、 <b>［</b>-<b>[</b> 、 <b>］</b>-<b>]</b> 、 <b>｛</b>-<b>{</b> 、 <b>｝</b>-<b>}</b><br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>”</b>-<b>&quot;</b> 、 <b>’</b>-<b>&apos;</b> 、 <b>‘</b>-<b>`</b> 、 <b>，</b>-<b>,</b> 、 <b>．</b>-<b>.</b> 、 <b>：</b>-<b>:</b> 、 <b>；</b>-<b>;</b><br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＜</b>-<b>&lt;</b> 、 <b>＞</b>-<b>&gt;</b> 、 <b>＝</b>-<b>=</b> 、 <b>＋</b>-<b>+</b> 、 <b>－</b>-<b>-</b> 、 <b>？</b>-<b>?</b> 、 <b>！</b>-<b>!</b> 、 <b>＆</b>-<b>&amp;</b> 、 <b>＠</b>-<b>@</b> 、 <b>＊</b>-<b>*</b> 、 <b>＾</b>-<b>^</b> 、 <b>＿</b>-<b>_</b> 、 <b>｜</b>-<b>|</b> 、 <b>～</b>-<b>~</b> 、 <b>／</b>-<b>/</b> 、 <b>＼</b>-<b>\\</b><br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u> (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＃</b>-<b>#</b> 、 <b>＄</b>-<b>$</b> 、 <b>％</b>-<b>%</b> 、 <b>￥</b>-<b>¥</b><br/>(<u>Symbol-Space</u>, <u><b>ToHan-ToZen</b></u>, <u>スペース (記号) &lt;全角-半角 変換&gt;</u>)：  <b>u3000</b>-<b>u0020</b><br/>(<u>Replace-Fringe</u>, <u><b>ToASpace</b></u>, <u>  /  U+0020 スペース</u>)：  <b>u00A0</b>⇢<b>u0020</b> 、 <b>u00AD</b>⇢<b>u0020</b> 、 <b>u2000</b>⇢<b>u0020</b> 、 <b>u2001</b>⇢<b>u0020</b> 、 <b>u2002</b>⇢<b>u0020</b> 、 <b>u2003</b>⇢<b>u0020</b> 、 <b>u2004</b>⇢<b>u0020</b> 、 <b>u2005</b>⇢<b>u0020</b> 、 <b>u2006</b>⇢<b>u0020</b> 、 <b>u2007</b>⇢<b>u0020</b> 、 <b>u2008</b>⇢<b>u0020</b> 、 <b>u2009</b>⇢<b>u0020</b> 、 <b>u200A</b>⇢<b>u0020</b> 、 <b>u202F</b>⇢<b>u0020</b> 、 <b>u205F</b>⇢<b>u0020</b><br/>(<u>Replace-Fringe</u>, <u><b>ToAHyphen</b></u>, <u>  /  U+002D - ハイフン</u>)：  <b>u2010</b>⇢<b>u002D</b> 、 <b>u2011</b>⇢<b>u002D</b> 、 <b>u2013</b>⇢<b>u002D</b> 、 <b>u2014</b>⇢<b>u002D</b> 、 <b>u2212</b>⇢<b>u002D</b><br/>(<u>Replace-Fringe</u>, <u><b>ToSpaceFromTab</b></u>, <u>u0009 水平タブ  /  U+0020 スペース</u>)：  <b>u0009</b>⇢<b>u0020</b><br/>(<u>Replace-Zen</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;全角-文字変更&gt;</u>)：  <b>￥</b>⇢<b>＼</b><br/>(<u>Replace-Zen</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;全角-文字変更&gt;</u>)：  <b>＼</b>⇢<b>￥</b><br/>(<u>Replace-Han</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;半角-文字変更&gt;</u>)：  <b>¥</b>⇢<b>\\</b><br/>(<u>Replace-Han</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;半角-文字変更&gt;</u>)：  <b>\\</b>⇢<b>¥</b></remarks>
         public static NameOf_Ascii Instance { get; } = new();
 
@@ -2350,7 +2348,7 @@ internal partial class Define {
         public Leaf_Ascii_Replace_Fringe_Tab Tab { get; } = Leaf_Ascii_Replace_Fringe_Tab.Instance;
     }
     /// <summary>NameOf - Ascii - A - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ａ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ａ</b>-<b>A</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ａ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ａ</b>-<b>a</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ａ↔ａ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ａ</b>-<b>ａ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>A↔a (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>A</b>-<b>a</b></remarks>
-    internal record NameOf_Ascii_A_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_A_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - A - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ａ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ａ</b>-<b>A</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ａ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ａ</b>-<b>a</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ａ↔ａ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ａ</b>-<b>ａ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>A↔a (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>A</b>-<b>a</b></remarks>
         public static NameOf_Ascii_A_Alphabet Instance { get; } = new();
 
@@ -2373,7 +2371,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_A Han { get; } = Leaf_Ascii_Alphabet_Han_A.Instance;
     }
     /// <summary>NameOf - Ascii - B - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｂ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｂ</b>-<b>B</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｂ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｂ</b>-<b>b</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｂ↔ｂ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｂ</b>-<b>ｂ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>B↔b (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>B</b>-<b>b</b></remarks>
-    internal record NameOf_Ascii_B_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_B_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - B - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｂ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｂ</b>-<b>B</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｂ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｂ</b>-<b>b</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｂ↔ｂ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｂ</b>-<b>ｂ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>B↔b (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>B</b>-<b>b</b></remarks>
         public static NameOf_Ascii_B_Alphabet Instance { get; } = new();
 
@@ -2396,7 +2394,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_B Han { get; } = Leaf_Ascii_Alphabet_Han_B.Instance;
     }
     /// <summary>NameOf - Ascii - C - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｃ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｃ</b>-<b>C</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｃ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｃ</b>-<b>c</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｃ↔ｃ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｃ</b>-<b>ｃ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>C↔c (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>C</b>-<b>c</b></remarks>
-    internal record NameOf_Ascii_C_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_C_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - C - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｃ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｃ</b>-<b>C</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｃ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｃ</b>-<b>c</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｃ↔ｃ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｃ</b>-<b>ｃ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>C↔c (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>C</b>-<b>c</b></remarks>
         public static NameOf_Ascii_C_Alphabet Instance { get; } = new();
 
@@ -2419,7 +2417,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_C Han { get; } = Leaf_Ascii_Alphabet_Han_C.Instance;
     }
     /// <summary>NameOf - Ascii - D - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｄ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｄ</b>-<b>D</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｄ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｄ</b>-<b>d</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｄ↔ｄ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｄ</b>-<b>ｄ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>D↔d (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>D</b>-<b>d</b></remarks>
-    internal record NameOf_Ascii_D_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_D_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - D - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｄ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｄ</b>-<b>D</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｄ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｄ</b>-<b>d</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｄ↔ｄ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｄ</b>-<b>ｄ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>D↔d (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>D</b>-<b>d</b></remarks>
         public static NameOf_Ascii_D_Alphabet Instance { get; } = new();
 
@@ -2442,7 +2440,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_D Han { get; } = Leaf_Ascii_Alphabet_Han_D.Instance;
     }
     /// <summary>NameOf - Ascii - E - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｅ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｅ</b>-<b>E</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｅ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｅ</b>-<b>e</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｅ↔ｅ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｅ</b>-<b>ｅ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>E↔e (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>E</b>-<b>e</b></remarks>
-    internal record NameOf_Ascii_E_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_E_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - E - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｅ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｅ</b>-<b>E</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｅ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｅ</b>-<b>e</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｅ↔ｅ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｅ</b>-<b>ｅ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>E↔e (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>E</b>-<b>e</b></remarks>
         public static NameOf_Ascii_E_Alphabet Instance { get; } = new();
 
@@ -2465,7 +2463,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_E Han { get; } = Leaf_Ascii_Alphabet_Han_E.Instance;
     }
     /// <summary>NameOf - Ascii - F - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｆ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｆ</b>-<b>F</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｆ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｆ</b>-<b>f</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｆ↔ｆ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｆ</b>-<b>ｆ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>F↔f (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>F</b>-<b>f</b></remarks>
-    internal record NameOf_Ascii_F_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_F_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - F - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｆ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｆ</b>-<b>F</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｆ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｆ</b>-<b>f</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｆ↔ｆ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｆ</b>-<b>ｆ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>F↔f (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>F</b>-<b>f</b></remarks>
         public static NameOf_Ascii_F_Alphabet Instance { get; } = new();
 
@@ -2488,7 +2486,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_F Han { get; } = Leaf_Ascii_Alphabet_Han_F.Instance;
     }
     /// <summary>NameOf - Ascii - G - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｇ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｇ</b>-<b>G</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｇ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｇ</b>-<b>g</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｇ↔ｇ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｇ</b>-<b>ｇ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>G↔g (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>G</b>-<b>g</b></remarks>
-    internal record NameOf_Ascii_G_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_G_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - G - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｇ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｇ</b>-<b>G</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｇ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｇ</b>-<b>g</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｇ↔ｇ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｇ</b>-<b>ｇ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>G↔g (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>G</b>-<b>g</b></remarks>
         public static NameOf_Ascii_G_Alphabet Instance { get; } = new();
 
@@ -2511,7 +2509,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_G Han { get; } = Leaf_Ascii_Alphabet_Han_G.Instance;
     }
     /// <summary>NameOf - Ascii - H - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｈ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｈ</b>-<b>H</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｈ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｈ</b>-<b>h</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｈ↔ｈ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｈ</b>-<b>ｈ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>H↔h (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>H</b>-<b>h</b></remarks>
-    internal record NameOf_Ascii_H_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_H_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - H - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｈ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｈ</b>-<b>H</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｈ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｈ</b>-<b>h</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｈ↔ｈ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｈ</b>-<b>ｈ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>H↔h (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>H</b>-<b>h</b></remarks>
         public static NameOf_Ascii_H_Alphabet Instance { get; } = new();
 
@@ -2534,7 +2532,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_H Han { get; } = Leaf_Ascii_Alphabet_Han_H.Instance;
     }
     /// <summary>NameOf - Ascii - I - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｉ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｉ</b>-<b>I</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｉ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｉ</b>-<b>i</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｉ↔ｉ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｉ</b>-<b>ｉ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>I↔i (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>I</b>-<b>i</b></remarks>
-    internal record NameOf_Ascii_I_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_I_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - I - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｉ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｉ</b>-<b>I</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｉ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｉ</b>-<b>i</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｉ↔ｉ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｉ</b>-<b>ｉ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>I↔i (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>I</b>-<b>i</b></remarks>
         public static NameOf_Ascii_I_Alphabet Instance { get; } = new();
 
@@ -2557,7 +2555,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_I Han { get; } = Leaf_Ascii_Alphabet_Han_I.Instance;
     }
     /// <summary>NameOf - Ascii - J - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｊ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｊ</b>-<b>J</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｊ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｊ</b>-<b>j</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｊ↔ｊ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｊ</b>-<b>ｊ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>J↔j (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>J</b>-<b>j</b></remarks>
-    internal record NameOf_Ascii_J_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_J_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - J - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｊ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｊ</b>-<b>J</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｊ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｊ</b>-<b>j</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｊ↔ｊ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｊ</b>-<b>ｊ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>J↔j (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>J</b>-<b>j</b></remarks>
         public static NameOf_Ascii_J_Alphabet Instance { get; } = new();
 
@@ -2580,7 +2578,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_J Han { get; } = Leaf_Ascii_Alphabet_Han_J.Instance;
     }
     /// <summary>NameOf - Ascii - K - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｋ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｋ</b>-<b>K</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｋ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｋ</b>-<b>k</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｋ↔ｋ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｋ</b>-<b>ｋ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>K↔k (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>K</b>-<b>k</b></remarks>
-    internal record NameOf_Ascii_K_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_K_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - K - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｋ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｋ</b>-<b>K</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｋ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｋ</b>-<b>k</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｋ↔ｋ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｋ</b>-<b>ｋ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>K↔k (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>K</b>-<b>k</b></remarks>
         public static NameOf_Ascii_K_Alphabet Instance { get; } = new();
 
@@ -2603,7 +2601,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_K Han { get; } = Leaf_Ascii_Alphabet_Han_K.Instance;
     }
     /// <summary>NameOf - Ascii - L - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｌ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｌ</b>-<b>L</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｌ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｌ</b>-<b>l</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｌ↔ｌ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｌ</b>-<b>ｌ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>L↔l (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>L</b>-<b>l</b></remarks>
-    internal record NameOf_Ascii_L_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_L_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - L - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｌ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｌ</b>-<b>L</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｌ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｌ</b>-<b>l</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｌ↔ｌ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｌ</b>-<b>ｌ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>L↔l (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>L</b>-<b>l</b></remarks>
         public static NameOf_Ascii_L_Alphabet Instance { get; } = new();
 
@@ -2626,7 +2624,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_L Han { get; } = Leaf_Ascii_Alphabet_Han_L.Instance;
     }
     /// <summary>NameOf - Ascii - M - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｍ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｍ</b>-<b>M</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｍ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｍ</b>-<b>m</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｍ↔ｍ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｍ</b>-<b>ｍ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>M↔m (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>M</b>-<b>m</b></remarks>
-    internal record NameOf_Ascii_M_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_M_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - M - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｍ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｍ</b>-<b>M</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｍ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｍ</b>-<b>m</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｍ↔ｍ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｍ</b>-<b>ｍ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>M↔m (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>M</b>-<b>m</b></remarks>
         public static NameOf_Ascii_M_Alphabet Instance { get; } = new();
 
@@ -2649,7 +2647,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_M Han { get; } = Leaf_Ascii_Alphabet_Han_M.Instance;
     }
     /// <summary>NameOf - Ascii - N - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｎ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｎ</b>-<b>N</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｎ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｎ</b>-<b>n</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｎ↔ｎ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｎ</b>-<b>ｎ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>N↔n (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>N</b>-<b>n</b></remarks>
-    internal record NameOf_Ascii_N_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_N_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - N - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｎ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｎ</b>-<b>N</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｎ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｎ</b>-<b>n</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｎ↔ｎ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｎ</b>-<b>ｎ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>N↔n (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>N</b>-<b>n</b></remarks>
         public static NameOf_Ascii_N_Alphabet Instance { get; } = new();
 
@@ -2672,7 +2670,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_N Han { get; } = Leaf_Ascii_Alphabet_Han_N.Instance;
     }
     /// <summary>NameOf - Ascii - O - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｏ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｏ</b>-<b>O</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｏ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｏ</b>-<b>o</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｏ↔ｏ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｏ</b>-<b>ｏ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>O↔o (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>O</b>-<b>o</b></remarks>
-    internal record NameOf_Ascii_O_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_O_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - O - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｏ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｏ</b>-<b>O</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｏ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｏ</b>-<b>o</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｏ↔ｏ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｏ</b>-<b>ｏ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>O↔o (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>O</b>-<b>o</b></remarks>
         public static NameOf_Ascii_O_Alphabet Instance { get; } = new();
 
@@ -2695,7 +2693,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_O Han { get; } = Leaf_Ascii_Alphabet_Han_O.Instance;
     }
     /// <summary>NameOf - Ascii - P - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｐ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｐ</b>-<b>P</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｐ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｐ</b>-<b>p</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｐ↔ｐ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｐ</b>-<b>ｐ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>P↔p (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>P</b>-<b>p</b></remarks>
-    internal record NameOf_Ascii_P_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_P_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - P - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｐ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｐ</b>-<b>P</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｐ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｐ</b>-<b>p</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｐ↔ｐ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｐ</b>-<b>ｐ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>P↔p (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>P</b>-<b>p</b></remarks>
         public static NameOf_Ascii_P_Alphabet Instance { get; } = new();
 
@@ -2718,7 +2716,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_P Han { get; } = Leaf_Ascii_Alphabet_Han_P.Instance;
     }
     /// <summary>NameOf - Ascii - Q - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｑ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｑ</b>-<b>Q</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｑ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｑ</b>-<b>q</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｑ↔ｑ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｑ</b>-<b>ｑ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>Q↔q (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Q</b>-<b>q</b></remarks>
-    internal record NameOf_Ascii_Q_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_Q_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - Q - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｑ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｑ</b>-<b>Q</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｑ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｑ</b>-<b>q</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｑ↔ｑ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｑ</b>-<b>ｑ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>Q↔q (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Q</b>-<b>q</b></remarks>
         public static NameOf_Ascii_Q_Alphabet Instance { get; } = new();
 
@@ -2741,7 +2739,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_Q Han { get; } = Leaf_Ascii_Alphabet_Han_Q.Instance;
     }
     /// <summary>NameOf - Ascii - R - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｒ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｒ</b>-<b>R</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｒ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｒ</b>-<b>r</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｒ↔ｒ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｒ</b>-<b>ｒ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>R↔r (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>R</b>-<b>r</b></remarks>
-    internal record NameOf_Ascii_R_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_R_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - R - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｒ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｒ</b>-<b>R</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｒ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｒ</b>-<b>r</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｒ↔ｒ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｒ</b>-<b>ｒ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>R↔r (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>R</b>-<b>r</b></remarks>
         public static NameOf_Ascii_R_Alphabet Instance { get; } = new();
 
@@ -2764,7 +2762,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_R Han { get; } = Leaf_Ascii_Alphabet_Han_R.Instance;
     }
     /// <summary>NameOf - Ascii - S - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｓ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｓ</b>-<b>S</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｓ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｓ</b>-<b>s</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｓ↔ｓ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｓ</b>-<b>ｓ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>S↔s (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>S</b>-<b>s</b></remarks>
-    internal record NameOf_Ascii_S_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_S_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - S - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｓ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｓ</b>-<b>S</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｓ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｓ</b>-<b>s</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｓ↔ｓ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｓ</b>-<b>ｓ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>S↔s (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>S</b>-<b>s</b></remarks>
         public static NameOf_Ascii_S_Alphabet Instance { get; } = new();
 
@@ -2787,7 +2785,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_S Han { get; } = Leaf_Ascii_Alphabet_Han_S.Instance;
     }
     /// <summary>NameOf - Ascii - T - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｔ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｔ</b>-<b>T</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｔ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｔ</b>-<b>t</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｔ↔ｔ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｔ</b>-<b>ｔ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>T↔t (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>T</b>-<b>t</b></remarks>
-    internal record NameOf_Ascii_T_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_T_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - T - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｔ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｔ</b>-<b>T</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｔ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｔ</b>-<b>t</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｔ↔ｔ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｔ</b>-<b>ｔ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>T↔t (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>T</b>-<b>t</b></remarks>
         public static NameOf_Ascii_T_Alphabet Instance { get; } = new();
 
@@ -2810,7 +2808,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_T Han { get; } = Leaf_Ascii_Alphabet_Han_T.Instance;
     }
     /// <summary>NameOf - Ascii - U - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｕ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｕ</b>-<b>U</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｕ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｕ</b>-<b>u</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｕ↔ｕ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｕ</b>-<b>ｕ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>U↔u (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>U</b>-<b>u</b></remarks>
-    internal record NameOf_Ascii_U_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_U_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - U - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｕ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｕ</b>-<b>U</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｕ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｕ</b>-<b>u</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｕ↔ｕ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｕ</b>-<b>ｕ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>U↔u (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>U</b>-<b>u</b></remarks>
         public static NameOf_Ascii_U_Alphabet Instance { get; } = new();
 
@@ -2833,7 +2831,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_U Han { get; } = Leaf_Ascii_Alphabet_Han_U.Instance;
     }
     /// <summary>NameOf - Ascii - V - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｖ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｖ</b>-<b>V</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｖ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｖ</b>-<b>v</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｖ↔ｖ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｖ</b>-<b>ｖ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>V↔v (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>V</b>-<b>v</b></remarks>
-    internal record NameOf_Ascii_V_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_V_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - V - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｖ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｖ</b>-<b>V</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｖ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｖ</b>-<b>v</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｖ↔ｖ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｖ</b>-<b>ｖ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>V↔v (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>V</b>-<b>v</b></remarks>
         public static NameOf_Ascii_V_Alphabet Instance { get; } = new();
 
@@ -2856,7 +2854,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_V Han { get; } = Leaf_Ascii_Alphabet_Han_V.Instance;
     }
     /// <summary>NameOf - Ascii - W - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｗ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｗ</b>-<b>W</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｗ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｗ</b>-<b>w</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｗ↔ｗ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｗ</b>-<b>ｗ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>W↔w (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>W</b>-<b>w</b></remarks>
-    internal record NameOf_Ascii_W_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_W_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - W - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｗ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｗ</b>-<b>W</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｗ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｗ</b>-<b>w</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｗ↔ｗ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｗ</b>-<b>ｗ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>W↔w (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>W</b>-<b>w</b></remarks>
         public static NameOf_Ascii_W_Alphabet Instance { get; } = new();
 
@@ -2879,7 +2877,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_W Han { get; } = Leaf_Ascii_Alphabet_Han_W.Instance;
     }
     /// <summary>NameOf - Ascii - X - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｘ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｘ</b>-<b>X</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｘ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｘ</b>-<b>x</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｘ↔ｘ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｘ</b>-<b>ｘ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>X↔x (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>X</b>-<b>x</b></remarks>
-    internal record NameOf_Ascii_X_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_X_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - X - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｘ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｘ</b>-<b>X</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｘ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｘ</b>-<b>x</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｘ↔ｘ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｘ</b>-<b>ｘ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>X↔x (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>X</b>-<b>x</b></remarks>
         public static NameOf_Ascii_X_Alphabet Instance { get; } = new();
 
@@ -2902,7 +2900,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_X Han { get; } = Leaf_Ascii_Alphabet_Han_X.Instance;
     }
     /// <summary>NameOf - Ascii - Y - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｙ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｙ</b>-<b>Y</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｙ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｙ</b>-<b>y</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｙ↔ｙ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｙ</b>-<b>ｙ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>Y↔y (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Y</b>-<b>y</b></remarks>
-    internal record NameOf_Ascii_Y_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_Y_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - Y - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｙ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｙ</b>-<b>Y</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｙ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｙ</b>-<b>y</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｙ↔ｙ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｙ</b>-<b>ｙ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>Y↔y (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Y</b>-<b>y</b></remarks>
         public static NameOf_Ascii_Y_Alphabet Instance { get; } = new();
 
@@ -2925,7 +2923,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_Y Han { get; } = Leaf_Ascii_Alphabet_Han_Y.Instance;
     }
     /// <summary>NameOf - Ascii - Z - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｚ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｚ</b>-<b>Z</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｚ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｚ</b>-<b>z</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｚ↔ｚ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｚ</b>-<b>ｚ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>Z↔z (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Z</b>-<b>z</b></remarks>
-    internal record NameOf_Ascii_Z_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
+    internal sealed class NameOf_Ascii_Z_Alphabet : IZenHanConverterToHanToZen, IZenHanConverterToLowerToUpper {
         /// <summary>NameOf - Ascii - Z - Alphabet</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｚ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｚ</b>-<b>Z</b><br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｚ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｚ</b>-<b>z</b><br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｚ↔ｚ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｚ</b>-<b>ｚ</b><br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>Z↔z (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Z</b>-<b>z</b></remarks>
         public static NameOf_Ascii_Z_Alphabet Instance { get; } = new();
 
@@ -2948,7 +2946,7 @@ internal partial class Define {
         public Leaf_Ascii_Alphabet_Han_Z Han { get; } = Leaf_Ascii_Alphabet_Han_Z.Instance;
     }
     /// <summary>NameOf - Ascii - Bslash</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>逆斜線 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＼</b>-<b>\\</b><br/>(<u>Replace-Zen</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;全角-文字変更&gt;</u>)：  <b>＼</b>⇢<b>￥</b><br/>(<u>Replace-Han</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;半角-文字変更&gt;</u>)：  <b>\\</b>⇢<b>¥</b></remarks>
-    internal record NameOf_Ascii_Bslash : IZenHanConverterToHanToZen, IZenHanConverterToYenFromBslash {
+    internal sealed class NameOf_Ascii_Bslash : IZenHanConverterToHanToZen, IZenHanConverterToYenFromBslash {
         /// <summary>NameOf - Ascii - Bslash</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>逆斜線 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＼</b>-<b>\\</b><br/>(<u>Replace-Zen</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;全角-文字変更&gt;</u>)：  <b>＼</b>⇢<b>￥</b><br/>(<u>Replace-Han</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;半角-文字変更&gt;</u>)：  <b>\\</b>⇢<b>¥</b></remarks>
         public static NameOf_Ascii_Bslash Instance { get; } = new();
 
@@ -2965,7 +2963,7 @@ internal partial class Define {
         public NameOf_Ascii_Bslash_Replace Replace { get; } = NameOf_Ascii_Bslash_Replace.Instance;
     }
     /// <summary>NameOf - Ascii - Bslash - Replace</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/>  <br/>(<u>Replace-Zen</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;全角-文字変更&gt;</u>)：  <b>＼</b>⇢<b>￥</b><br/>(<u>Replace-Han</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;半角-文字変更&gt;</u>)：  <b>\\</b>⇢<b>¥</b></remarks>
-    internal record NameOf_Ascii_Bslash_Replace : IZenHanConverterToYenFromBslash {
+    internal sealed class NameOf_Ascii_Bslash_Replace : IZenHanConverterToYenFromBslash {
         /// <summary>NameOf - Ascii - Bslash - Replace</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/>  <br/>(<u>Replace-Zen</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;全角-文字変更&gt;</u>)：  <b>＼</b>⇢<b>￥</b><br/>(<u>Replace-Han</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;半角-文字変更&gt;</u>)：  <b>\\</b>⇢<b>¥</b></remarks>
         public static NameOf_Ascii_Bslash_Replace Instance { get; } = new();
 
@@ -2978,7 +2976,7 @@ internal partial class Define {
         public Leaf_Ascii_Replace_Han_Bslash Han { get; } = Leaf_Ascii_Replace_Han_Bslash.Instance;
     }
     /// <summary>NameOf - Ascii - Yen</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/>  <br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u>円 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>￥</b>-<b>¥</b><br/>(<u>Replace-Zen</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;全角-文字変更&gt;</u>)：  <b>￥</b>⇢<b>＼</b><br/>(<u>Replace-Han</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;半角-文字変更&gt;</u>)：  <b>¥</b>⇢<b>\\</b></remarks>
-    internal record NameOf_Ascii_Yen : IZenHanConverterToHanToZen, IZenHanConverterToBslashFromYen {
+    internal sealed class NameOf_Ascii_Yen : IZenHanConverterToHanToZen, IZenHanConverterToBslashFromYen {
         /// <summary>NameOf - Ascii - Yen</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/>  <br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u>円 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>￥</b>-<b>¥</b><br/>(<u>Replace-Zen</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;全角-文字変更&gt;</u>)：  <b>￥</b>⇢<b>＼</b><br/>(<u>Replace-Han</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;半角-文字変更&gt;</u>)：  <b>¥</b>⇢<b>\\</b></remarks>
         public static NameOf_Ascii_Yen Instance { get; } = new();
 
@@ -2995,7 +2993,7 @@ internal partial class Define {
         public NameOf_Ascii_Yen_Replace Replace { get; } = NameOf_Ascii_Yen_Replace.Instance;
     }
     /// <summary>NameOf - Ascii - Yen - Replace</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/>  <br/>(<u>Replace-Zen</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;全角-文字変更&gt;</u>)：  <b>￥</b>⇢<b>＼</b><br/>(<u>Replace-Han</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;半角-文字変更&gt;</u>)：  <b>¥</b>⇢<b>\\</b></remarks>
-    internal record NameOf_Ascii_Yen_Replace : IZenHanConverterToBslashFromYen {
+    internal sealed class NameOf_Ascii_Yen_Replace : IZenHanConverterToBslashFromYen {
         /// <summary>NameOf - Ascii - Yen - Replace</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/>  <br/>(<u>Replace-Zen</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;全角-文字変更&gt;</u>)：  <b>￥</b>⇢<b>＼</b><br/>(<u>Replace-Han</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;半角-文字変更&gt;</u>)：  <b>¥</b>⇢<b>\\</b></remarks>
         public static NameOf_Ascii_Yen_Replace Instance { get; } = new();
 
@@ -3008,7 +3006,7 @@ internal partial class Define {
         public Leaf_Ascii_Replace_Han_Yen Han { get; } = Leaf_Ascii_Replace_Han_Yen.Instance;
     }
     /// <summary>NameOf - Ascii - Space</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/>  <br/>(<u>Symbol-Space</u>, <u><b>ToHan-ToZen</b></u>, <u>スペース (記号) &lt;全角-半角 変換&gt;</u>)：  <b>u3000</b>-<b>u0020</b><br/>(<u>Replace-Fringe</u>, <u><b>ToASpace</b></u>, <u>  /  U+0020 スペース</u>)：  <b>u00A0</b>⇢<b>u0020</b> 、 <b>u00AD</b>⇢<b>u0020</b> 、 <b>u2000</b>⇢<b>u0020</b> 、 <b>u2001</b>⇢<b>u0020</b> 、 <b>u2002</b>⇢<b>u0020</b> 、 <b>u2003</b>⇢<b>u0020</b> 、 <b>u2004</b>⇢<b>u0020</b> 、 <b>u2005</b>⇢<b>u0020</b> 、 <b>u2006</b>⇢<b>u0020</b> 、 <b>u2007</b>⇢<b>u0020</b> 、 <b>u2008</b>⇢<b>u0020</b> 、 <b>u2009</b>⇢<b>u0020</b> 、 <b>u200A</b>⇢<b>u0020</b> 、 <b>u202F</b>⇢<b>u0020</b> 、 <b>u205F</b>⇢<b>u0020</b></remarks>
-    internal record NameOf_Ascii_Space : IZenHanConverterToHanToZen, IZenHanConverterToASpace {
+    internal sealed class NameOf_Ascii_Space : IZenHanConverterToHanToZen, IZenHanConverterToASpace {
         /// <summary>NameOf - Ascii - Space</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/>  <br/>(<u>Symbol-Space</u>, <u><b>ToHan-ToZen</b></u>, <u>スペース (記号) &lt;全角-半角 変換&gt;</u>)：  <b>u3000</b>-<b>u0020</b><br/>(<u>Replace-Fringe</u>, <u><b>ToASpace</b></u>, <u>  /  U+0020 スペース</u>)：  <b>u00A0</b>⇢<b>u0020</b> 、 <b>u00AD</b>⇢<b>u0020</b> 、 <b>u2000</b>⇢<b>u0020</b> 、 <b>u2001</b>⇢<b>u0020</b> 、 <b>u2002</b>⇢<b>u0020</b> 、 <b>u2003</b>⇢<b>u0020</b> 、 <b>u2004</b>⇢<b>u0020</b> 、 <b>u2005</b>⇢<b>u0020</b> 、 <b>u2006</b>⇢<b>u0020</b> 、 <b>u2007</b>⇢<b>u0020</b> 、 <b>u2008</b>⇢<b>u0020</b> 、 <b>u2009</b>⇢<b>u0020</b> 、 <b>u200A</b>⇢<b>u0020</b> 、 <b>u202F</b>⇢<b>u0020</b> 、 <b>u205F</b>⇢<b>u0020</b></remarks>
         public static NameOf_Ascii_Space Instance { get; } = new();
 
@@ -3025,7 +3023,7 @@ internal partial class Define {
         public Leaf_Ascii_Replace_Fringe_Space Replace { get; } = Leaf_Ascii_Replace_Fringe_Space.Instance;
     }
     /// <summary>NameOf - Kana</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ガ</b>-<b>ｶﾞ</b> 、 <b>ギ</b>-<b>ｷﾞ</b> 、 <b>グ</b>-<b>ｸﾞ</b> 、 <b>ゲ</b>-<b>ｹﾞ</b> 、 <b>ゴ</b>-<b>ｺﾞ</b> 、 <b>ザ</b>-<b>ｻﾞ</b> 、 <b>ジ</b>-<b>ｼﾞ</b> 、 <b>ズ</b>-<b>ｽﾞ</b> 、 <b>ゼ</b>-<b>ｾﾞ</b> 、 <b>ゾ</b>-<b>ｿﾞ</b> 、 <b>ダ</b>-<b>ﾀﾞ</b> 、 <b>ヂ</b>-<b>ﾁﾞ</b> 、 <b>ヅ</b>-<b>ﾂﾞ</b> 、 <b>デ</b>-<b>ﾃﾞ</b> 、 <b>ド</b>-<b>ﾄﾞ</b> 、 <b>バ</b>-<b>ﾊﾞ</b> 、 <b>ビ</b>-<b>ﾋﾞ</b> 、 <b>ブ</b>-<b>ﾌﾞ</b> 、 <b>ベ</b>-<b>ﾍﾞ</b> 、 <b>ボ</b>-<b>ﾎﾞ</b> 、 <b>ヴ</b>-<b>ｳﾞ</b> 、 <b>パ</b>-<b>ﾊﾟ</b> 、 <b>ピ</b>-<b>ﾋﾟ</b> 、 <b>プ</b>-<b>ﾌﾟ</b> 、 <b>ペ</b>-<b>ﾍﾟ</b> 、 <b>ポ</b>-<b>ﾎﾟ</b> 、 <b>ア</b>-<b>ｱ</b> 、 <b>イ</b>-<b>ｲ</b> 、 <b>ウ</b>-<b>ｳ</b> 、 <b>エ</b>-<b>ｴ</b> 、 <b>オ</b>-<b>ｵ</b> 、 <b>カ</b>-<b>ｶ</b> 、 <b>キ</b>-<b>ｷ</b> 、 <b>ク</b>-<b>ｸ</b> 、 <b>ケ</b>-<b>ｹ</b> 、 <b>コ</b>-<b>ｺ</b> 、 <b>サ</b>-<b>ｻ</b> 、 <b>シ</b>-<b>ｼ</b> 、 <b>ス</b>-<b>ｽ</b> 、 <b>セ</b>-<b>ｾ</b> 、 <b>ソ</b>-<b>ｿ</b> 、 <b>タ</b>-<b>ﾀ</b> 、 <b>チ</b>-<b>ﾁ</b> 、 <b>ツ</b>-<b>ﾂ</b> 、 <b>テ</b>-<b>ﾃ</b> 、 <b>ト</b>-<b>ﾄ</b> 、 <b>ナ</b>-<b>ﾅ</b> 、 <b>ニ</b>-<b>ﾆ</b> 、 <b>ヌ</b>-<b>ﾇ</b> 、 <b>ネ</b>-<b>ﾈ</b> 、 <b>ノ</b>-<b>ﾉ</b> 、 <b>ハ</b>-<b>ﾊ</b> 、 <b>ヒ</b>-<b>ﾋ</b> 、 <b>フ</b>-<b>ﾌ</b> 、 <b>ヘ</b>-<b>ﾍ</b> 、 <b>ホ</b>-<b>ﾎ</b> 、 <b>マ</b>-<b>ﾏ</b> 、 <b>ミ</b>-<b>ﾐ</b> 、 <b>ム</b>-<b>ﾑ</b> 、 <b>メ</b>-<b>ﾒ</b> 、 <b>モ</b>-<b>ﾓ</b> 、 <b>ヤ</b>-<b>ﾔ</b> 、 <b>ユ</b>-<b>ﾕ</b> 、 <b>ヨ</b>-<b>ﾖ</b> 、 <b>ラ</b>-<b>ﾗ</b> 、 <b>リ</b>-<b>ﾘ</b> 、 <b>ル</b>-<b>ﾙ</b> 、 <b>レ</b>-<b>ﾚ</b> 、 <b>ロ</b>-<b>ﾛ</b> 、 <b>ワ</b>-<b>ﾜ</b> 、 <b>ヲ</b>-<b>ｦ</b> 、 <b>ン</b>-<b>ﾝ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ァ</b>-<b>ｧ</b> 、 <b>ィ</b>-<b>ｨ</b> 、 <b>ゥ</b>-<b>ｩ</b> 、 <b>ェ</b>-<b>ｪ</b> 、 <b>ォ</b>-<b>ｫ</b> 、 <b>ッ</b>-<b>ｯ</b> 、 <b>ャ</b>-<b>ｬ</b> 、 <b>ュ</b>-<b>ｭ</b> 、 <b>ョ</b>-<b>ｮ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>が</b>-<b>ｶﾞ</b> 、 <b>ぎ</b>-<b>ｷﾞ</b> 、 <b>ぐ</b>-<b>ｸﾞ</b> 、 <b>げ</b>-<b>ｹﾞ</b> 、 <b>ご</b>-<b>ｺﾞ</b> 、 <b>ざ</b>-<b>ｻﾞ</b> 、 <b>じ</b>-<b>ｼﾞ</b> 、 <b>ず</b>-<b>ｽﾞ</b> 、 <b>ぜ</b>-<b>ｾﾞ</b> 、 <b>ぞ</b>-<b>ｿﾞ</b> 、 <b>だ</b>-<b>ﾀﾞ</b> 、 <b>ぢ</b>-<b>ﾁﾞ</b> 、 <b>づ</b>-<b>ﾂﾞ</b> 、 <b>で</b>-<b>ﾃﾞ</b> 、 <b>ど</b>-<b>ﾄﾞ</b> 、 <b>ば</b>-<b>ﾊﾞ</b> 、 <b>び</b>-<b>ﾋﾞ</b> 、 <b>ぶ</b>-<b>ﾌﾞ</b> 、 <b>べ</b>-<b>ﾍﾞ</b> 、 <b>ぼ</b>-<b>ﾎﾞ</b> 、 <b>ゔ</b>-<b>ｳﾞ</b> 、 <b>ぱ</b>-<b>ﾊﾟ</b> 、 <b>ぴ</b>-<b>ﾋﾟ</b> 、 <b>ぷ</b>-<b>ﾌﾟ</b> 、 <b>ぺ</b>-<b>ﾍﾟ</b> 、 <b>ぽ</b>-<b>ﾎﾟ</b> 、 <b>あ</b>-<b>ｱ</b> 、 <b>い</b>-<b>ｲ</b> 、 <b>う</b>-<b>ｳ</b> 、 <b>え</b>-<b>ｴ</b> 、 <b>お</b>-<b>ｵ</b> 、 <b>か</b>-<b>ｶ</b> 、 <b>き</b>-<b>ｷ</b> 、 <b>く</b>-<b>ｸ</b> 、 <b>け</b>-<b>ｹ</b> 、 <b>こ</b>-<b>ｺ</b> 、 <b>さ</b>-<b>ｻ</b> 、 <b>し</b>-<b>ｼ</b> 、 <b>す</b>-<b>ｽ</b> 、 <b>せ</b>-<b>ｾ</b> 、 <b>そ</b>-<b>ｿ</b> 、 <b>た</b>-<b>ﾀ</b> 、 <b>ち</b>-<b>ﾁ</b> 、 <b>つ</b>-<b>ﾂ</b> 、 <b>て</b>-<b>ﾃ</b> 、 <b>と</b>-<b>ﾄ</b> 、 <b>な</b>-<b>ﾅ</b> 、 <b>に</b>-<b>ﾆ</b> 、 <b>ぬ</b>-<b>ﾇ</b> 、 <b>ね</b>-<b>ﾈ</b> 、 <b>の</b>-<b>ﾉ</b> 、 <b>は</b>-<b>ﾊ</b> 、 <b>ひ</b>-<b>ﾋ</b> 、 <b>ふ</b>-<b>ﾌ</b> 、 <b>へ</b>-<b>ﾍ</b> 、 <b>ほ</b>-<b>ﾎ</b> 、 <b>ま</b>-<b>ﾏ</b> 、 <b>み</b>-<b>ﾐ</b> 、 <b>む</b>-<b>ﾑ</b> 、 <b>め</b>-<b>ﾒ</b> 、 <b>も</b>-<b>ﾓ</b> 、 <b>や</b>-<b>ﾔ</b> 、 <b>ゆ</b>-<b>ﾕ</b> 、 <b>よ</b>-<b>ﾖ</b> 、 <b>ら</b>-<b>ﾗ</b> 、 <b>り</b>-<b>ﾘ</b> 、 <b>る</b>-<b>ﾙ</b> 、 <b>れ</b>-<b>ﾚ</b> 、 <b>ろ</b>-<b>ﾛ</b> 、 <b>わ</b>-<b>ﾜ</b> 、 <b>を</b>-<b>ｦ</b> 、 <b>ん</b>-<b>ﾝ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぁ</b>-<b>ｧ</b> 、 <b>ぃ</b>-<b>ｨ</b> 、 <b>ぅ</b>-<b>ｩ</b> 、 <b>ぇ</b>-<b>ｪ</b> 、 <b>ぉ</b>-<b>ｫ</b> 、 <b>っ</b>-<b>ｯ</b> 、 <b>ゃ</b>-<b>ｬ</b> 、 <b>ゅ</b>-<b>ｭ</b> 、 <b>ょ</b>-<b>ｮ</b><br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>゛</b>-<b>ﾞ</b> 、 <b>゜</b>-<b>ﾟ</b> 、 <b>ー</b>-<b>ｰ</b><br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>・</b>-<b>･</b> 、 <b>「</b>-<b>｢</b> 、 <b>」</b>-<b>｣</b> 、 <b>。</b>-<b>｡</b> 、 <b>、</b>-<b>､</b><br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ー</b>-<b>-</b> 、 <b>、</b>-<b>,</b> 、 <b>。</b>-<b>.</b><br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ｰ</b>-<b>-</b> 、 <b>､</b>-<b>,</b> 、 <b>｡</b>-<b>.</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ガ</b>-<b>が</b> 、 <b>ギ</b>-<b>ぎ</b> 、 <b>グ</b>-<b>ぐ</b> 、 <b>ゲ</b>-<b>げ</b> 、 <b>ゴ</b>-<b>ご</b> 、 <b>ザ</b>-<b>ざ</b> 、 <b>ジ</b>-<b>じ</b> 、 <b>ズ</b>-<b>ず</b> 、 <b>ゼ</b>-<b>ぜ</b> 、 <b>ゾ</b>-<b>ぞ</b> 、 <b>ダ</b>-<b>だ</b> 、 <b>ヂ</b>-<b>ぢ</b> 、 <b>ヅ</b>-<b>づ</b> 、 <b>デ</b>-<b>で</b> 、 <b>ド</b>-<b>ど</b> 、 <b>バ</b>-<b>ば</b> 、 <b>ビ</b>-<b>び</b> 、 <b>ブ</b>-<b>ぶ</b> 、 <b>ベ</b>-<b>べ</b> 、 <b>ボ</b>-<b>ぼ</b> 、 <b>ヴ</b>-<b>ゔ</b> 、 <b>パ</b>-<b>ぱ</b> 、 <b>ピ</b>-<b>ぴ</b> 、 <b>プ</b>-<b>ぷ</b> 、 <b>ペ</b>-<b>ぺ</b> 、 <b>ポ</b>-<b>ぽ</b> 、 <b>ア</b>-<b>あ</b> 、 <b>イ</b>-<b>い</b> 、 <b>ウ</b>-<b>う</b> 、 <b>エ</b>-<b>え</b> 、 <b>オ</b>-<b>お</b> 、 <b>カ</b>-<b>か</b> 、 <b>キ</b>-<b>き</b> 、 <b>ク</b>-<b>く</b> 、 <b>ケ</b>-<b>け</b> 、 <b>コ</b>-<b>こ</b> 、 <b>サ</b>-<b>さ</b> 、 <b>シ</b>-<b>し</b> 、 <b>ス</b>-<b>す</b> 、 <b>セ</b>-<b>せ</b> 、 <b>ソ</b>-<b>そ</b> 、 <b>タ</b>-<b>た</b> 、 <b>チ</b>-<b>ち</b> 、 <b>ツ</b>-<b>つ</b> 、 <b>テ</b>-<b>て</b> 、 <b>ト</b>-<b>と</b> 、 <b>ナ</b>-<b>な</b> 、 <b>ニ</b>-<b>に</b> 、 <b>ヌ</b>-<b>ぬ</b> 、 <b>ネ</b>-<b>ね</b> 、 <b>ノ</b>-<b>の</b> 、 <b>ハ</b>-<b>は</b> 、 <b>ヒ</b>-<b>ひ</b> 、 <b>フ</b>-<b>ふ</b> 、 <b>ヘ</b>-<b>へ</b> 、 <b>ホ</b>-<b>ほ</b> 、 <b>マ</b>-<b>ま</b> 、 <b>ミ</b>-<b>み</b> 、 <b>ム</b>-<b>む</b> 、 <b>メ</b>-<b>め</b> 、 <b>モ</b>-<b>も</b> 、 <b>ヤ</b>-<b>や</b> 、 <b>ユ</b>-<b>ゆ</b> 、 <b>ヨ</b>-<b>よ</b> 、 <b>ラ</b>-<b>ら</b> 、 <b>リ</b>-<b>り</b> 、 <b>ル</b>-<b>る</b> 、 <b>レ</b>-<b>れ</b> 、 <b>ロ</b>-<b>ろ</b> 、 <b>ワ</b>-<b>わ</b> 、 <b>ヲ</b>-<b>を</b> 、 <b>ン</b>-<b>ん</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ァ</b>-<b>ぁ</b> 、 <b>ィ</b>-<b>ぃ</b> 、 <b>ゥ</b>-<b>ぅ</b> 、 <b>ェ</b>-<b>ぇ</b> 、 <b>ォ</b>-<b>ぉ</b> 、 <b>ッ</b>-<b>っ</b> 、 <b>ャ</b>-<b>ゃ</b> 、 <b>ュ</b>-<b>ゅ</b> 、 <b>ョ</b>-<b>ょ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>カ゛</b>⇢<b>ガ</b> 、 <b>キ゛</b>⇢<b>ギ</b> 、 <b>ク゛</b>⇢<b>グ</b> 、 <b>ケ゛</b>⇢<b>ゲ</b> 、 <b>コ゛</b>⇢<b>ゴ</b> 、 <b>サ゛</b>⇢<b>ザ</b> 、 <b>シ゛</b>⇢<b>ジ</b> 、 <b>ス゛</b>⇢<b>ズ</b> 、 <b>セ゛</b>⇢<b>ゼ</b> 、 <b>ソ゛</b>⇢<b>ゾ</b> 、 <b>タ゛</b>⇢<b>ダ</b> 、 <b>チ゛</b>⇢<b>ヂ</b> 、 <b>ツ゛</b>⇢<b>ヅ</b> 、 <b>テ゛</b>⇢<b>デ</b> 、 <b>ト゛</b>⇢<b>ド</b> 、 <b>ハ゛</b>⇢<b>バ</b> 、 <b>ヒ゛</b>⇢<b>ビ</b> 、 <b>フ゛</b>⇢<b>ブ</b> 、 <b>ヘ゛</b>⇢<b>ベ</b> 、 <b>ホ゛</b>⇢<b>ボ</b> 、 <b>ウ゛</b>⇢<b>ヴ</b> 、 <b>ハ゜</b>⇢<b>パ</b> 、 <b>ヒ゜</b>⇢<b>ピ</b> 、 <b>フ゜</b>⇢<b>プ</b> 、 <b>ヘ゜</b>⇢<b>ペ</b> 、 <b>ホ゜</b>⇢<b>ポ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>カﾞ</b>⇢<b>ガ</b> 、 <b>キﾞ</b>⇢<b>ギ</b> 、 <b>クﾞ</b>⇢<b>グ</b> 、 <b>ケﾞ</b>⇢<b>ゲ</b> 、 <b>コﾞ</b>⇢<b>ゴ</b> 、 <b>サﾞ</b>⇢<b>ザ</b> 、 <b>シﾞ</b>⇢<b>ジ</b> 、 <b>スﾞ</b>⇢<b>ズ</b> 、 <b>セﾞ</b>⇢<b>ゼ</b> 、 <b>ソﾞ</b>⇢<b>ゾ</b> 、 <b>タﾞ</b>⇢<b>ダ</b> 、 <b>チﾞ</b>⇢<b>ヂ</b> 、 <b>ツﾞ</b>⇢<b>ヅ</b> 、 <b>テﾞ</b>⇢<b>デ</b> 、 <b>トﾞ</b>⇢<b>ド</b> 、 <b>ハﾞ</b>⇢<b>バ</b> 、 <b>ヒﾞ</b>⇢<b>ビ</b> 、 <b>フﾞ</b>⇢<b>ブ</b> 、 <b>ヘﾞ</b>⇢<b>ベ</b> 、 <b>ホﾞ</b>⇢<b>ボ</b> 、 <b>ウﾞ</b>⇢<b>ヴ</b> 、 <b>ハﾟ</b>⇢<b>パ</b> 、 <b>ヒﾟ</b>⇢<b>ピ</b> 、 <b>フﾟ</b>⇢<b>プ</b> 、 <b>ヘﾟ</b>⇢<b>ペ</b> 、 <b>ホﾟ</b>⇢<b>ポ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｶ゛</b>⇢<b>ｶﾞ</b> 、 <b>ｷ゛</b>⇢<b>ｷﾞ</b> 、 <b>ｸ゛</b>⇢<b>ｸﾞ</b> 、 <b>ｹ゛</b>⇢<b>ｹﾞ</b> 、 <b>ｺ゛</b>⇢<b>ｺﾞ</b> 、 <b>ｻ゛</b>⇢<b>ｻﾞ</b> 、 <b>ｼ゛</b>⇢<b>ｼﾞ</b> 、 <b>ｽ゛</b>⇢<b>ｽﾞ</b> 、 <b>ｾ゛</b>⇢<b>ｾﾞ</b> 、 <b>ｿ゛</b>⇢<b>ｿﾞ</b> 、 <b>ﾀ゛</b>⇢<b>ﾀﾞ</b> 、 <b>ﾁ゛</b>⇢<b>ﾁﾞ</b> 、 <b>ﾂ゛</b>⇢<b>ﾂﾞ</b> 、 <b>ﾃ゛</b>⇢<b>ﾃﾞ</b> 、 <b>ﾄ゛</b>⇢<b>ﾄﾞ</b> 、 <b>ﾊ゛</b>⇢<b>ﾊﾞ</b> 、 <b>ﾋ゛</b>⇢<b>ﾋﾞ</b> 、 <b>ﾌ゛</b>⇢<b>ﾌﾞ</b> 、 <b>ﾍ゛</b>⇢<b>ﾍﾞ</b> 、 <b>ﾎ゛</b>⇢<b>ﾎﾞ</b> 、 <b>ｳ゛</b>⇢<b>ｳﾞ</b> 、 <b>ﾊ゜</b>⇢<b>ﾊﾟ</b> 、 <b>ﾋ゜</b>⇢<b>ﾋﾟ</b> 、 <b>ﾌ゜</b>⇢<b>ﾌﾟ</b> 、 <b>ﾍ゜</b>⇢<b>ﾍﾟ</b> 、 <b>ﾎ゜</b>⇢<b>ﾎﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>か゛</b>⇢<b>が</b> 、 <b>き゛</b>⇢<b>ぎ</b> 、 <b>く゛</b>⇢<b>ぐ</b> 、 <b>け゛</b>⇢<b>げ</b> 、 <b>こ゛</b>⇢<b>ご</b> 、 <b>さ゛</b>⇢<b>ざ</b> 、 <b>し゛</b>⇢<b>じ</b> 、 <b>す゛</b>⇢<b>ず</b> 、 <b>せ゛</b>⇢<b>ぜ</b> 、 <b>そ゛</b>⇢<b>ぞ</b> 、 <b>た゛</b>⇢<b>だ</b> 、 <b>ち゛</b>⇢<b>ぢ</b> 、 <b>つ゛</b>⇢<b>づ</b> 、 <b>て゛</b>⇢<b>で</b> 、 <b>と゛</b>⇢<b>ど</b> 、 <b>は゛</b>⇢<b>ば</b> 、 <b>ひ゛</b>⇢<b>び</b> 、 <b>ふ゛</b>⇢<b>ぶ</b> 、 <b>へ゛</b>⇢<b>べ</b> 、 <b>ほ゛</b>⇢<b>ぼ</b> 、 <b>う゛</b>⇢<b>ゔ</b> 、 <b>は゜</b>⇢<b>ぱ</b> 、 <b>ひ゜</b>⇢<b>ぴ</b> 、 <b>ふ゜</b>⇢<b>ぷ</b> 、 <b>へ゜</b>⇢<b>ぺ</b> 、 <b>ほ゜</b>⇢<b>ぽ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>かﾞ</b>⇢<b>が</b> 、 <b>きﾞ</b>⇢<b>ぎ</b> 、 <b>くﾞ</b>⇢<b>ぐ</b> 、 <b>けﾞ</b>⇢<b>げ</b> 、 <b>こﾞ</b>⇢<b>ご</b> 、 <b>さﾞ</b>⇢<b>ざ</b> 、 <b>しﾞ</b>⇢<b>じ</b> 、 <b>すﾞ</b>⇢<b>ず</b> 、 <b>せﾞ</b>⇢<b>ぜ</b> 、 <b>そﾞ</b>⇢<b>ぞ</b> 、 <b>たﾞ</b>⇢<b>だ</b> 、 <b>ちﾞ</b>⇢<b>ぢ</b> 、 <b>つﾞ</b>⇢<b>づ</b> 、 <b>てﾞ</b>⇢<b>で</b> 、 <b>とﾞ</b>⇢<b>ど</b> 、 <b>はﾞ</b>⇢<b>ば</b> 、 <b>ひﾞ</b>⇢<b>び</b> 、 <b>ふﾞ</b>⇢<b>ぶ</b> 、 <b>へﾞ</b>⇢<b>べ</b> 、 <b>ほﾞ</b>⇢<b>ぼ</b> 、 <b>うﾞ</b>⇢<b>ゔ</b> 、 <b>はﾟ</b>⇢<b>ぱ</b> 、 <b>ひﾟ</b>⇢<b>ぴ</b> 、 <b>ふﾟ</b>⇢<b>ぷ</b> 、 <b>へﾟ</b>⇢<b>ぺ</b> 、 <b>ほﾟ</b>⇢<b>ぽ</b></remarks>
-    internal record NameOf_Kana : IZenHanConverterToHanToZen, IZenHanConverterToAsciiFromAscii, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana : IZenHanConverterToHanToZen, IZenHanConverterToAsciiFromAscii, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ガ</b>-<b>ｶﾞ</b> 、 <b>ギ</b>-<b>ｷﾞ</b> 、 <b>グ</b>-<b>ｸﾞ</b> 、 <b>ゲ</b>-<b>ｹﾞ</b> 、 <b>ゴ</b>-<b>ｺﾞ</b> 、 <b>ザ</b>-<b>ｻﾞ</b> 、 <b>ジ</b>-<b>ｼﾞ</b> 、 <b>ズ</b>-<b>ｽﾞ</b> 、 <b>ゼ</b>-<b>ｾﾞ</b> 、 <b>ゾ</b>-<b>ｿﾞ</b> 、 <b>ダ</b>-<b>ﾀﾞ</b> 、 <b>ヂ</b>-<b>ﾁﾞ</b> 、 <b>ヅ</b>-<b>ﾂﾞ</b> 、 <b>デ</b>-<b>ﾃﾞ</b> 、 <b>ド</b>-<b>ﾄﾞ</b> 、 <b>バ</b>-<b>ﾊﾞ</b> 、 <b>ビ</b>-<b>ﾋﾞ</b> 、 <b>ブ</b>-<b>ﾌﾞ</b> 、 <b>ベ</b>-<b>ﾍﾞ</b> 、 <b>ボ</b>-<b>ﾎﾞ</b> 、 <b>ヴ</b>-<b>ｳﾞ</b> 、 <b>パ</b>-<b>ﾊﾟ</b> 、 <b>ピ</b>-<b>ﾋﾟ</b> 、 <b>プ</b>-<b>ﾌﾟ</b> 、 <b>ペ</b>-<b>ﾍﾟ</b> 、 <b>ポ</b>-<b>ﾎﾟ</b> 、 <b>ア</b>-<b>ｱ</b> 、 <b>イ</b>-<b>ｲ</b> 、 <b>ウ</b>-<b>ｳ</b> 、 <b>エ</b>-<b>ｴ</b> 、 <b>オ</b>-<b>ｵ</b> 、 <b>カ</b>-<b>ｶ</b> 、 <b>キ</b>-<b>ｷ</b> 、 <b>ク</b>-<b>ｸ</b> 、 <b>ケ</b>-<b>ｹ</b> 、 <b>コ</b>-<b>ｺ</b> 、 <b>サ</b>-<b>ｻ</b> 、 <b>シ</b>-<b>ｼ</b> 、 <b>ス</b>-<b>ｽ</b> 、 <b>セ</b>-<b>ｾ</b> 、 <b>ソ</b>-<b>ｿ</b> 、 <b>タ</b>-<b>ﾀ</b> 、 <b>チ</b>-<b>ﾁ</b> 、 <b>ツ</b>-<b>ﾂ</b> 、 <b>テ</b>-<b>ﾃ</b> 、 <b>ト</b>-<b>ﾄ</b> 、 <b>ナ</b>-<b>ﾅ</b> 、 <b>ニ</b>-<b>ﾆ</b> 、 <b>ヌ</b>-<b>ﾇ</b> 、 <b>ネ</b>-<b>ﾈ</b> 、 <b>ノ</b>-<b>ﾉ</b> 、 <b>ハ</b>-<b>ﾊ</b> 、 <b>ヒ</b>-<b>ﾋ</b> 、 <b>フ</b>-<b>ﾌ</b> 、 <b>ヘ</b>-<b>ﾍ</b> 、 <b>ホ</b>-<b>ﾎ</b> 、 <b>マ</b>-<b>ﾏ</b> 、 <b>ミ</b>-<b>ﾐ</b> 、 <b>ム</b>-<b>ﾑ</b> 、 <b>メ</b>-<b>ﾒ</b> 、 <b>モ</b>-<b>ﾓ</b> 、 <b>ヤ</b>-<b>ﾔ</b> 、 <b>ユ</b>-<b>ﾕ</b> 、 <b>ヨ</b>-<b>ﾖ</b> 、 <b>ラ</b>-<b>ﾗ</b> 、 <b>リ</b>-<b>ﾘ</b> 、 <b>ル</b>-<b>ﾙ</b> 、 <b>レ</b>-<b>ﾚ</b> 、 <b>ロ</b>-<b>ﾛ</b> 、 <b>ワ</b>-<b>ﾜ</b> 、 <b>ヲ</b>-<b>ｦ</b> 、 <b>ン</b>-<b>ﾝ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ァ</b>-<b>ｧ</b> 、 <b>ィ</b>-<b>ｨ</b> 、 <b>ゥ</b>-<b>ｩ</b> 、 <b>ェ</b>-<b>ｪ</b> 、 <b>ォ</b>-<b>ｫ</b> 、 <b>ッ</b>-<b>ｯ</b> 、 <b>ャ</b>-<b>ｬ</b> 、 <b>ュ</b>-<b>ｭ</b> 、 <b>ョ</b>-<b>ｮ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>が</b>-<b>ｶﾞ</b> 、 <b>ぎ</b>-<b>ｷﾞ</b> 、 <b>ぐ</b>-<b>ｸﾞ</b> 、 <b>げ</b>-<b>ｹﾞ</b> 、 <b>ご</b>-<b>ｺﾞ</b> 、 <b>ざ</b>-<b>ｻﾞ</b> 、 <b>じ</b>-<b>ｼﾞ</b> 、 <b>ず</b>-<b>ｽﾞ</b> 、 <b>ぜ</b>-<b>ｾﾞ</b> 、 <b>ぞ</b>-<b>ｿﾞ</b> 、 <b>だ</b>-<b>ﾀﾞ</b> 、 <b>ぢ</b>-<b>ﾁﾞ</b> 、 <b>づ</b>-<b>ﾂﾞ</b> 、 <b>で</b>-<b>ﾃﾞ</b> 、 <b>ど</b>-<b>ﾄﾞ</b> 、 <b>ば</b>-<b>ﾊﾞ</b> 、 <b>び</b>-<b>ﾋﾞ</b> 、 <b>ぶ</b>-<b>ﾌﾞ</b> 、 <b>べ</b>-<b>ﾍﾞ</b> 、 <b>ぼ</b>-<b>ﾎﾞ</b> 、 <b>ゔ</b>-<b>ｳﾞ</b> 、 <b>ぱ</b>-<b>ﾊﾟ</b> 、 <b>ぴ</b>-<b>ﾋﾟ</b> 、 <b>ぷ</b>-<b>ﾌﾟ</b> 、 <b>ぺ</b>-<b>ﾍﾟ</b> 、 <b>ぽ</b>-<b>ﾎﾟ</b> 、 <b>あ</b>-<b>ｱ</b> 、 <b>い</b>-<b>ｲ</b> 、 <b>う</b>-<b>ｳ</b> 、 <b>え</b>-<b>ｴ</b> 、 <b>お</b>-<b>ｵ</b> 、 <b>か</b>-<b>ｶ</b> 、 <b>き</b>-<b>ｷ</b> 、 <b>く</b>-<b>ｸ</b> 、 <b>け</b>-<b>ｹ</b> 、 <b>こ</b>-<b>ｺ</b> 、 <b>さ</b>-<b>ｻ</b> 、 <b>し</b>-<b>ｼ</b> 、 <b>す</b>-<b>ｽ</b> 、 <b>せ</b>-<b>ｾ</b> 、 <b>そ</b>-<b>ｿ</b> 、 <b>た</b>-<b>ﾀ</b> 、 <b>ち</b>-<b>ﾁ</b> 、 <b>つ</b>-<b>ﾂ</b> 、 <b>て</b>-<b>ﾃ</b> 、 <b>と</b>-<b>ﾄ</b> 、 <b>な</b>-<b>ﾅ</b> 、 <b>に</b>-<b>ﾆ</b> 、 <b>ぬ</b>-<b>ﾇ</b> 、 <b>ね</b>-<b>ﾈ</b> 、 <b>の</b>-<b>ﾉ</b> 、 <b>は</b>-<b>ﾊ</b> 、 <b>ひ</b>-<b>ﾋ</b> 、 <b>ふ</b>-<b>ﾌ</b> 、 <b>へ</b>-<b>ﾍ</b> 、 <b>ほ</b>-<b>ﾎ</b> 、 <b>ま</b>-<b>ﾏ</b> 、 <b>み</b>-<b>ﾐ</b> 、 <b>む</b>-<b>ﾑ</b> 、 <b>め</b>-<b>ﾒ</b> 、 <b>も</b>-<b>ﾓ</b> 、 <b>や</b>-<b>ﾔ</b> 、 <b>ゆ</b>-<b>ﾕ</b> 、 <b>よ</b>-<b>ﾖ</b> 、 <b>ら</b>-<b>ﾗ</b> 、 <b>り</b>-<b>ﾘ</b> 、 <b>る</b>-<b>ﾙ</b> 、 <b>れ</b>-<b>ﾚ</b> 、 <b>ろ</b>-<b>ﾛ</b> 、 <b>わ</b>-<b>ﾜ</b> 、 <b>を</b>-<b>ｦ</b> 、 <b>ん</b>-<b>ﾝ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u> (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぁ</b>-<b>ｧ</b> 、 <b>ぃ</b>-<b>ｨ</b> 、 <b>ぅ</b>-<b>ｩ</b> 、 <b>ぇ</b>-<b>ｪ</b> 、 <b>ぉ</b>-<b>ｫ</b> 、 <b>っ</b>-<b>ｯ</b> 、 <b>ゃ</b>-<b>ｬ</b> 、 <b>ゅ</b>-<b>ｭ</b> 、 <b>ょ</b>-<b>ｮ</b><br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>゛</b>-<b>ﾞ</b> 、 <b>゜</b>-<b>ﾟ</b> 、 <b>ー</b>-<b>ｰ</b><br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>) &lt;全角-半角 変換&gt;</u>)：  <b>・</b>-<b>･</b> 、 <b>「</b>-<b>｢</b> 、 <b>」</b>-<b>｣</b> 、 <b>。</b>-<b>｡</b> 、 <b>、</b>-<b>､</b><br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ー</b>-<b>-</b> 、 <b>、</b>-<b>,</b> 、 <b>。</b>-<b>.</b><br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u></u>)：  <b>ｰ</b>-<b>-</b> 、 <b>､</b>-<b>,</b> 、 <b>｡</b>-<b>.</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ガ</b>-<b>が</b> 、 <b>ギ</b>-<b>ぎ</b> 、 <b>グ</b>-<b>ぐ</b> 、 <b>ゲ</b>-<b>げ</b> 、 <b>ゴ</b>-<b>ご</b> 、 <b>ザ</b>-<b>ざ</b> 、 <b>ジ</b>-<b>じ</b> 、 <b>ズ</b>-<b>ず</b> 、 <b>ゼ</b>-<b>ぜ</b> 、 <b>ゾ</b>-<b>ぞ</b> 、 <b>ダ</b>-<b>だ</b> 、 <b>ヂ</b>-<b>ぢ</b> 、 <b>ヅ</b>-<b>づ</b> 、 <b>デ</b>-<b>で</b> 、 <b>ド</b>-<b>ど</b> 、 <b>バ</b>-<b>ば</b> 、 <b>ビ</b>-<b>び</b> 、 <b>ブ</b>-<b>ぶ</b> 、 <b>ベ</b>-<b>べ</b> 、 <b>ボ</b>-<b>ぼ</b> 、 <b>ヴ</b>-<b>ゔ</b> 、 <b>パ</b>-<b>ぱ</b> 、 <b>ピ</b>-<b>ぴ</b> 、 <b>プ</b>-<b>ぷ</b> 、 <b>ペ</b>-<b>ぺ</b> 、 <b>ポ</b>-<b>ぽ</b> 、 <b>ア</b>-<b>あ</b> 、 <b>イ</b>-<b>い</b> 、 <b>ウ</b>-<b>う</b> 、 <b>エ</b>-<b>え</b> 、 <b>オ</b>-<b>お</b> 、 <b>カ</b>-<b>か</b> 、 <b>キ</b>-<b>き</b> 、 <b>ク</b>-<b>く</b> 、 <b>ケ</b>-<b>け</b> 、 <b>コ</b>-<b>こ</b> 、 <b>サ</b>-<b>さ</b> 、 <b>シ</b>-<b>し</b> 、 <b>ス</b>-<b>す</b> 、 <b>セ</b>-<b>せ</b> 、 <b>ソ</b>-<b>そ</b> 、 <b>タ</b>-<b>た</b> 、 <b>チ</b>-<b>ち</b> 、 <b>ツ</b>-<b>つ</b> 、 <b>テ</b>-<b>て</b> 、 <b>ト</b>-<b>と</b> 、 <b>ナ</b>-<b>な</b> 、 <b>ニ</b>-<b>に</b> 、 <b>ヌ</b>-<b>ぬ</b> 、 <b>ネ</b>-<b>ね</b> 、 <b>ノ</b>-<b>の</b> 、 <b>ハ</b>-<b>は</b> 、 <b>ヒ</b>-<b>ひ</b> 、 <b>フ</b>-<b>ふ</b> 、 <b>ヘ</b>-<b>へ</b> 、 <b>ホ</b>-<b>ほ</b> 、 <b>マ</b>-<b>ま</b> 、 <b>ミ</b>-<b>み</b> 、 <b>ム</b>-<b>む</b> 、 <b>メ</b>-<b>め</b> 、 <b>モ</b>-<b>も</b> 、 <b>ヤ</b>-<b>や</b> 、 <b>ユ</b>-<b>ゆ</b> 、 <b>ヨ</b>-<b>よ</b> 、 <b>ラ</b>-<b>ら</b> 、 <b>リ</b>-<b>り</b> 、 <b>ル</b>-<b>る</b> 、 <b>レ</b>-<b>れ</b> 、 <b>ロ</b>-<b>ろ</b> 、 <b>ワ</b>-<b>わ</b> 、 <b>ヲ</b>-<b>を</b> 、 <b>ン</b>-<b>ん</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u> (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ァ</b>-<b>ぁ</b> 、 <b>ィ</b>-<b>ぃ</b> 、 <b>ゥ</b>-<b>ぅ</b> 、 <b>ェ</b>-<b>ぇ</b> 、 <b>ォ</b>-<b>ぉ</b> 、 <b>ッ</b>-<b>っ</b> 、 <b>ャ</b>-<b>ゃ</b> 、 <b>ュ</b>-<b>ゅ</b> 、 <b>ョ</b>-<b>ょ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>カ゛</b>⇢<b>ガ</b> 、 <b>キ゛</b>⇢<b>ギ</b> 、 <b>ク゛</b>⇢<b>グ</b> 、 <b>ケ゛</b>⇢<b>ゲ</b> 、 <b>コ゛</b>⇢<b>ゴ</b> 、 <b>サ゛</b>⇢<b>ザ</b> 、 <b>シ゛</b>⇢<b>ジ</b> 、 <b>ス゛</b>⇢<b>ズ</b> 、 <b>セ゛</b>⇢<b>ゼ</b> 、 <b>ソ゛</b>⇢<b>ゾ</b> 、 <b>タ゛</b>⇢<b>ダ</b> 、 <b>チ゛</b>⇢<b>ヂ</b> 、 <b>ツ゛</b>⇢<b>ヅ</b> 、 <b>テ゛</b>⇢<b>デ</b> 、 <b>ト゛</b>⇢<b>ド</b> 、 <b>ハ゛</b>⇢<b>バ</b> 、 <b>ヒ゛</b>⇢<b>ビ</b> 、 <b>フ゛</b>⇢<b>ブ</b> 、 <b>ヘ゛</b>⇢<b>ベ</b> 、 <b>ホ゛</b>⇢<b>ボ</b> 、 <b>ウ゛</b>⇢<b>ヴ</b> 、 <b>ハ゜</b>⇢<b>パ</b> 、 <b>ヒ゜</b>⇢<b>ピ</b> 、 <b>フ゜</b>⇢<b>プ</b> 、 <b>ヘ゜</b>⇢<b>ペ</b> 、 <b>ホ゜</b>⇢<b>ポ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>カﾞ</b>⇢<b>ガ</b> 、 <b>キﾞ</b>⇢<b>ギ</b> 、 <b>クﾞ</b>⇢<b>グ</b> 、 <b>ケﾞ</b>⇢<b>ゲ</b> 、 <b>コﾞ</b>⇢<b>ゴ</b> 、 <b>サﾞ</b>⇢<b>ザ</b> 、 <b>シﾞ</b>⇢<b>ジ</b> 、 <b>スﾞ</b>⇢<b>ズ</b> 、 <b>セﾞ</b>⇢<b>ゼ</b> 、 <b>ソﾞ</b>⇢<b>ゾ</b> 、 <b>タﾞ</b>⇢<b>ダ</b> 、 <b>チﾞ</b>⇢<b>ヂ</b> 、 <b>ツﾞ</b>⇢<b>ヅ</b> 、 <b>テﾞ</b>⇢<b>デ</b> 、 <b>トﾞ</b>⇢<b>ド</b> 、 <b>ハﾞ</b>⇢<b>バ</b> 、 <b>ヒﾞ</b>⇢<b>ビ</b> 、 <b>フﾞ</b>⇢<b>ブ</b> 、 <b>ヘﾞ</b>⇢<b>ベ</b> 、 <b>ホﾞ</b>⇢<b>ボ</b> 、 <b>ウﾞ</b>⇢<b>ヴ</b> 、 <b>ハﾟ</b>⇢<b>パ</b> 、 <b>ヒﾟ</b>⇢<b>ピ</b> 、 <b>フﾟ</b>⇢<b>プ</b> 、 <b>ヘﾟ</b>⇢<b>ペ</b> 、 <b>ホﾟ</b>⇢<b>ポ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u> (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｶ゛</b>⇢<b>ｶﾞ</b> 、 <b>ｷ゛</b>⇢<b>ｷﾞ</b> 、 <b>ｸ゛</b>⇢<b>ｸﾞ</b> 、 <b>ｹ゛</b>⇢<b>ｹﾞ</b> 、 <b>ｺ゛</b>⇢<b>ｺﾞ</b> 、 <b>ｻ゛</b>⇢<b>ｻﾞ</b> 、 <b>ｼ゛</b>⇢<b>ｼﾞ</b> 、 <b>ｽ゛</b>⇢<b>ｽﾞ</b> 、 <b>ｾ゛</b>⇢<b>ｾﾞ</b> 、 <b>ｿ゛</b>⇢<b>ｿﾞ</b> 、 <b>ﾀ゛</b>⇢<b>ﾀﾞ</b> 、 <b>ﾁ゛</b>⇢<b>ﾁﾞ</b> 、 <b>ﾂ゛</b>⇢<b>ﾂﾞ</b> 、 <b>ﾃ゛</b>⇢<b>ﾃﾞ</b> 、 <b>ﾄ゛</b>⇢<b>ﾄﾞ</b> 、 <b>ﾊ゛</b>⇢<b>ﾊﾞ</b> 、 <b>ﾋ゛</b>⇢<b>ﾋﾞ</b> 、 <b>ﾌ゛</b>⇢<b>ﾌﾞ</b> 、 <b>ﾍ゛</b>⇢<b>ﾍﾞ</b> 、 <b>ﾎ゛</b>⇢<b>ﾎﾞ</b> 、 <b>ｳ゛</b>⇢<b>ｳﾞ</b> 、 <b>ﾊ゜</b>⇢<b>ﾊﾟ</b> 、 <b>ﾋ゜</b>⇢<b>ﾋﾟ</b> 、 <b>ﾌ゜</b>⇢<b>ﾌﾟ</b> 、 <b>ﾍ゜</b>⇢<b>ﾍﾟ</b> 、 <b>ﾎ゜</b>⇢<b>ﾎﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>か゛</b>⇢<b>が</b> 、 <b>き゛</b>⇢<b>ぎ</b> 、 <b>く゛</b>⇢<b>ぐ</b> 、 <b>け゛</b>⇢<b>げ</b> 、 <b>こ゛</b>⇢<b>ご</b> 、 <b>さ゛</b>⇢<b>ざ</b> 、 <b>し゛</b>⇢<b>じ</b> 、 <b>す゛</b>⇢<b>ず</b> 、 <b>せ゛</b>⇢<b>ぜ</b> 、 <b>そ゛</b>⇢<b>ぞ</b> 、 <b>た゛</b>⇢<b>だ</b> 、 <b>ち゛</b>⇢<b>ぢ</b> 、 <b>つ゛</b>⇢<b>づ</b> 、 <b>て゛</b>⇢<b>で</b> 、 <b>と゛</b>⇢<b>ど</b> 、 <b>は゛</b>⇢<b>ば</b> 、 <b>ひ゛</b>⇢<b>び</b> 、 <b>ふ゛</b>⇢<b>ぶ</b> 、 <b>へ゛</b>⇢<b>べ</b> 、 <b>ほ゛</b>⇢<b>ぼ</b> 、 <b>う゛</b>⇢<b>ゔ</b> 、 <b>は゜</b>⇢<b>ぱ</b> 、 <b>ひ゜</b>⇢<b>ぴ</b> 、 <b>ふ゜</b>⇢<b>ぷ</b> 、 <b>へ゜</b>⇢<b>ぺ</b> 、 <b>ほ゜</b>⇢<b>ぽ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u> (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>かﾞ</b>⇢<b>が</b> 、 <b>きﾞ</b>⇢<b>ぎ</b> 、 <b>くﾞ</b>⇢<b>ぐ</b> 、 <b>けﾞ</b>⇢<b>げ</b> 、 <b>こﾞ</b>⇢<b>ご</b> 、 <b>さﾞ</b>⇢<b>ざ</b> 、 <b>しﾞ</b>⇢<b>じ</b> 、 <b>すﾞ</b>⇢<b>ず</b> 、 <b>せﾞ</b>⇢<b>ぜ</b> 、 <b>そﾞ</b>⇢<b>ぞ</b> 、 <b>たﾞ</b>⇢<b>だ</b> 、 <b>ちﾞ</b>⇢<b>ぢ</b> 、 <b>つﾞ</b>⇢<b>づ</b> 、 <b>てﾞ</b>⇢<b>で</b> 、 <b>とﾞ</b>⇢<b>ど</b> 、 <b>はﾞ</b>⇢<b>ば</b> 、 <b>ひﾞ</b>⇢<b>び</b> 、 <b>ふﾞ</b>⇢<b>ぶ</b> 、 <b>へﾞ</b>⇢<b>べ</b> 、 <b>ほﾞ</b>⇢<b>ぼ</b> 、 <b>うﾞ</b>⇢<b>ゔ</b> 、 <b>はﾟ</b>⇢<b>ぱ</b> 、 <b>ひﾟ</b>⇢<b>ぴ</b> 、 <b>ふﾟ</b>⇢<b>ぷ</b> 、 <b>へﾟ</b>⇢<b>ぺ</b> 、 <b>ほﾟ</b>⇢<b>ぽ</b></remarks>
         public static NameOf_Kana Instance { get; } = new();
 
@@ -3206,7 +3204,7 @@ internal partial class Define {
         public NameOf_Kana_Comma_Symbol Comma { get; } = NameOf_Kana_Comma_Symbol.Instance;
     }
     /// <summary>NameOf - Kana - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ガ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ガ</b>-<b>ｶﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>が (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>が</b>-<b>ｶﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ガ↔が (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ガ</b>-<b>が</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>カ゛</b>⇢<b>ガ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>カﾞ</b>⇢<b>ガ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｶ゛</b>⇢<b>ｶﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>が (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>か゛</b>⇢<b>が</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>が (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>かﾞ</b>⇢<b>が</b></remarks>
-    internal record NameOf_Kana_GA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_GA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ガ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ガ</b>-<b>ｶﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>が (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>が</b>-<b>ｶﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ガ↔が (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ガ</b>-<b>が</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>カ゛</b>⇢<b>ガ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>カﾞ</b>⇢<b>ガ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｶ゛</b>⇢<b>ｶﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>が (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>か゛</b>⇢<b>が</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>が (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>かﾞ</b>⇢<b>が</b></remarks>
         public static NameOf_Kana_GA Instance { get; } = new();
 
@@ -3229,7 +3227,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_GA Case { get; } = Leaf_Kana_Case_Large_GA.Instance;
     }
     /// <summary>NameOf - Kana - GA - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ガ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ガ</b>-<b>ｶﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>カ゛</b>⇢<b>ガ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>カﾞ</b>⇢<b>ガ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｶ゛</b>⇢<b>ｶﾞ</b></remarks>
-    internal record NameOf_Kana_GA_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_GA_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - GA - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ガ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ガ</b>-<b>ｶﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>カ゛</b>⇢<b>ガ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>カﾞ</b>⇢<b>ガ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｶ゛</b>⇢<b>ｶﾞ</b></remarks>
         public static NameOf_Kana_GA_Kata Instance { get; } = new();
 
@@ -3250,7 +3248,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_GA HZ { get; } = Leaf_Kana_Kata_HZ_GA.Instance;
     }
     /// <summary>NameOf - Kana - GA - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>が (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>が</b>-<b>ｶﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>が (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>か゛</b>⇢<b>が</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>が (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>かﾞ</b>⇢<b>が</b></remarks>
-    internal record NameOf_Kana_GA_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_GA_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - GA - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>が (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>が</b>-<b>ｶﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>が (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>か゛</b>⇢<b>が</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>が (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>かﾞ</b>⇢<b>が</b></remarks>
         public static NameOf_Kana_GA_Hira Instance { get; } = new();
 
@@ -3269,7 +3267,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_GA ZH { get; } = Leaf_Kana_Hira_ZH_GA.Instance;
     }
     /// <summary>NameOf - Kana - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ギ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ギ</b>-<b>ｷﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぎ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぎ</b>-<b>ｷﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ギ↔ぎ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ギ</b>-<b>ぎ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>キ゛</b>⇢<b>ギ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>キﾞ</b>⇢<b>ギ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｷ゛</b>⇢<b>ｷﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぎ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>き゛</b>⇢<b>ぎ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぎ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>きﾞ</b>⇢<b>ぎ</b></remarks>
-    internal record NameOf_Kana_GI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_GI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ギ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ギ</b>-<b>ｷﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぎ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぎ</b>-<b>ｷﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ギ↔ぎ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ギ</b>-<b>ぎ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>キ゛</b>⇢<b>ギ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>キﾞ</b>⇢<b>ギ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｷ゛</b>⇢<b>ｷﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぎ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>き゛</b>⇢<b>ぎ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぎ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>きﾞ</b>⇢<b>ぎ</b></remarks>
         public static NameOf_Kana_GI Instance { get; } = new();
 
@@ -3292,7 +3290,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_GI Case { get; } = Leaf_Kana_Case_Large_GI.Instance;
     }
     /// <summary>NameOf - Kana - GI - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ギ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ギ</b>-<b>ｷﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>キ゛</b>⇢<b>ギ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>キﾞ</b>⇢<b>ギ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｷ゛</b>⇢<b>ｷﾞ</b></remarks>
-    internal record NameOf_Kana_GI_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_GI_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - GI - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ギ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ギ</b>-<b>ｷﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>キ゛</b>⇢<b>ギ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>キﾞ</b>⇢<b>ギ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｷ゛</b>⇢<b>ｷﾞ</b></remarks>
         public static NameOf_Kana_GI_Kata Instance { get; } = new();
 
@@ -3313,7 +3311,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_GI HZ { get; } = Leaf_Kana_Kata_HZ_GI.Instance;
     }
     /// <summary>NameOf - Kana - GI - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぎ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぎ</b>-<b>ｷﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぎ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>き゛</b>⇢<b>ぎ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぎ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>きﾞ</b>⇢<b>ぎ</b></remarks>
-    internal record NameOf_Kana_GI_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_GI_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - GI - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぎ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぎ</b>-<b>ｷﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぎ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>き゛</b>⇢<b>ぎ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぎ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>きﾞ</b>⇢<b>ぎ</b></remarks>
         public static NameOf_Kana_GI_Hira Instance { get; } = new();
 
@@ -3332,7 +3330,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_GI ZH { get; } = Leaf_Kana_Hira_ZH_GI.Instance;
     }
     /// <summary>NameOf - Kana - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>グ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>グ</b>-<b>ｸﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぐ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぐ</b>-<b>ｸﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>グ↔ぐ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>グ</b>-<b>ぐ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ク゛</b>⇢<b>グ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>クﾞ</b>⇢<b>グ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｸ゛</b>⇢<b>ｸﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぐ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>く゛</b>⇢<b>ぐ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぐ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>くﾞ</b>⇢<b>ぐ</b></remarks>
-    internal record NameOf_Kana_GU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_GU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>グ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>グ</b>-<b>ｸﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぐ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぐ</b>-<b>ｸﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>グ↔ぐ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>グ</b>-<b>ぐ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ク゛</b>⇢<b>グ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>クﾞ</b>⇢<b>グ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｸ゛</b>⇢<b>ｸﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぐ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>く゛</b>⇢<b>ぐ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぐ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>くﾞ</b>⇢<b>ぐ</b></remarks>
         public static NameOf_Kana_GU Instance { get; } = new();
 
@@ -3355,7 +3353,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_GU Case { get; } = Leaf_Kana_Case_Large_GU.Instance;
     }
     /// <summary>NameOf - Kana - GU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>グ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>グ</b>-<b>ｸﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ク゛</b>⇢<b>グ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>クﾞ</b>⇢<b>グ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｸ゛</b>⇢<b>ｸﾞ</b></remarks>
-    internal record NameOf_Kana_GU_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_GU_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - GU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>グ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>グ</b>-<b>ｸﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ク゛</b>⇢<b>グ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>クﾞ</b>⇢<b>グ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｸ゛</b>⇢<b>ｸﾞ</b></remarks>
         public static NameOf_Kana_GU_Kata Instance { get; } = new();
 
@@ -3376,7 +3374,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_GU HZ { get; } = Leaf_Kana_Kata_HZ_GU.Instance;
     }
     /// <summary>NameOf - Kana - GU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぐ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぐ</b>-<b>ｸﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぐ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>く゛</b>⇢<b>ぐ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぐ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>くﾞ</b>⇢<b>ぐ</b></remarks>
-    internal record NameOf_Kana_GU_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_GU_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - GU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぐ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぐ</b>-<b>ｸﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぐ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>く゛</b>⇢<b>ぐ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぐ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>くﾞ</b>⇢<b>ぐ</b></remarks>
         public static NameOf_Kana_GU_Hira Instance { get; } = new();
 
@@ -3395,7 +3393,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_GU ZH { get; } = Leaf_Kana_Hira_ZH_GU.Instance;
     }
     /// <summary>NameOf - Kana - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゲ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゲ</b>-<b>ｹﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>げ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>げ</b>-<b>ｹﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゲ↔げ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゲ</b>-<b>げ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ケ゛</b>⇢<b>ゲ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ケﾞ</b>⇢<b>ゲ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｹ゛</b>⇢<b>ｹﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>げ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>け゛</b>⇢<b>げ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>げ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>けﾞ</b>⇢<b>げ</b></remarks>
-    internal record NameOf_Kana_GE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_GE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゲ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゲ</b>-<b>ｹﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>げ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>げ</b>-<b>ｹﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゲ↔げ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゲ</b>-<b>げ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ケ゛</b>⇢<b>ゲ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ケﾞ</b>⇢<b>ゲ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｹ゛</b>⇢<b>ｹﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>げ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>け゛</b>⇢<b>げ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>げ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>けﾞ</b>⇢<b>げ</b></remarks>
         public static NameOf_Kana_GE Instance { get; } = new();
 
@@ -3418,7 +3416,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_GE Case { get; } = Leaf_Kana_Case_Large_GE.Instance;
     }
     /// <summary>NameOf - Kana - GE - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゲ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゲ</b>-<b>ｹﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ケ゛</b>⇢<b>ゲ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ケﾞ</b>⇢<b>ゲ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｹ゛</b>⇢<b>ｹﾞ</b></remarks>
-    internal record NameOf_Kana_GE_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_GE_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - GE - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゲ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゲ</b>-<b>ｹﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ケ゛</b>⇢<b>ゲ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ケﾞ</b>⇢<b>ゲ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｹ゛</b>⇢<b>ｹﾞ</b></remarks>
         public static NameOf_Kana_GE_Kata Instance { get; } = new();
 
@@ -3439,7 +3437,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_GE HZ { get; } = Leaf_Kana_Kata_HZ_GE.Instance;
     }
     /// <summary>NameOf - Kana - GE - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>げ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>げ</b>-<b>ｹﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>げ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>け゛</b>⇢<b>げ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>げ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>けﾞ</b>⇢<b>げ</b></remarks>
-    internal record NameOf_Kana_GE_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_GE_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - GE - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>げ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>げ</b>-<b>ｹﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>げ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>け゛</b>⇢<b>げ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>げ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>けﾞ</b>⇢<b>げ</b></remarks>
         public static NameOf_Kana_GE_Hira Instance { get; } = new();
 
@@ -3458,7 +3456,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_GE ZH { get; } = Leaf_Kana_Hira_ZH_GE.Instance;
     }
     /// <summary>NameOf - Kana - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゴ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゴ</b>-<b>ｺﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ご (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ご</b>-<b>ｺﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゴ↔ご (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゴ</b>-<b>ご</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>コ゛</b>⇢<b>ゴ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>コﾞ</b>⇢<b>ゴ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｺ゛</b>⇢<b>ｺﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ご (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>こ゛</b>⇢<b>ご</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ご (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>こﾞ</b>⇢<b>ご</b></remarks>
-    internal record NameOf_Kana_GO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_GO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゴ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゴ</b>-<b>ｺﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ご (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ご</b>-<b>ｺﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゴ↔ご (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゴ</b>-<b>ご</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>コ゛</b>⇢<b>ゴ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>コﾞ</b>⇢<b>ゴ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｺ゛</b>⇢<b>ｺﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ご (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>こ゛</b>⇢<b>ご</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ご (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>こﾞ</b>⇢<b>ご</b></remarks>
         public static NameOf_Kana_GO Instance { get; } = new();
 
@@ -3481,7 +3479,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_GO Case { get; } = Leaf_Kana_Case_Large_GO.Instance;
     }
     /// <summary>NameOf - Kana - GO - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゴ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゴ</b>-<b>ｺﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>コ゛</b>⇢<b>ゴ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>コﾞ</b>⇢<b>ゴ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｺ゛</b>⇢<b>ｺﾞ</b></remarks>
-    internal record NameOf_Kana_GO_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_GO_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - GO - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゴ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゴ</b>-<b>ｺﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>コ゛</b>⇢<b>ゴ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>コﾞ</b>⇢<b>ゴ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｺ゛</b>⇢<b>ｺﾞ</b></remarks>
         public static NameOf_Kana_GO_Kata Instance { get; } = new();
 
@@ -3502,7 +3500,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_GO HZ { get; } = Leaf_Kana_Kata_HZ_GO.Instance;
     }
     /// <summary>NameOf - Kana - GO - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ご (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ご</b>-<b>ｺﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ご (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>こ゛</b>⇢<b>ご</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ご (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>こﾞ</b>⇢<b>ご</b></remarks>
-    internal record NameOf_Kana_GO_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_GO_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - GO - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ご (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ご</b>-<b>ｺﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ご (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>こ゛</b>⇢<b>ご</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ご (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>こﾞ</b>⇢<b>ご</b></remarks>
         public static NameOf_Kana_GO_Hira Instance { get; } = new();
 
@@ -3521,7 +3519,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_GO ZH { get; } = Leaf_Kana_Hira_ZH_GO.Instance;
     }
     /// <summary>NameOf - Kana - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ザ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ザ</b>-<b>ｻﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ざ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ざ</b>-<b>ｻﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ザ↔ざ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ザ</b>-<b>ざ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>サ゛</b>⇢<b>ザ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>サﾞ</b>⇢<b>ザ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｻ゛</b>⇢<b>ｻﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ざ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>さ゛</b>⇢<b>ざ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ざ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>さﾞ</b>⇢<b>ざ</b></remarks>
-    internal record NameOf_Kana_ZA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_ZA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ザ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ザ</b>-<b>ｻﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ざ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ざ</b>-<b>ｻﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ザ↔ざ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ザ</b>-<b>ざ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>サ゛</b>⇢<b>ザ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>サﾞ</b>⇢<b>ザ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｻ゛</b>⇢<b>ｻﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ざ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>さ゛</b>⇢<b>ざ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ざ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>さﾞ</b>⇢<b>ざ</b></remarks>
         public static NameOf_Kana_ZA Instance { get; } = new();
 
@@ -3544,7 +3542,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_ZA Case { get; } = Leaf_Kana_Case_Large_ZA.Instance;
     }
     /// <summary>NameOf - Kana - ZA - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ザ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ザ</b>-<b>ｻﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>サ゛</b>⇢<b>ザ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>サﾞ</b>⇢<b>ザ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｻ゛</b>⇢<b>ｻﾞ</b></remarks>
-    internal record NameOf_Kana_ZA_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_ZA_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - ZA - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ザ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ザ</b>-<b>ｻﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>サ゛</b>⇢<b>ザ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>サﾞ</b>⇢<b>ザ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｻ゛</b>⇢<b>ｻﾞ</b></remarks>
         public static NameOf_Kana_ZA_Kata Instance { get; } = new();
 
@@ -3565,7 +3563,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_ZA HZ { get; } = Leaf_Kana_Kata_HZ_ZA.Instance;
     }
     /// <summary>NameOf - Kana - ZA - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ざ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ざ</b>-<b>ｻﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ざ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>さ゛</b>⇢<b>ざ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ざ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>さﾞ</b>⇢<b>ざ</b></remarks>
-    internal record NameOf_Kana_ZA_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_ZA_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - ZA - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ざ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ざ</b>-<b>ｻﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ざ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>さ゛</b>⇢<b>ざ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ざ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>さﾞ</b>⇢<b>ざ</b></remarks>
         public static NameOf_Kana_ZA_Hira Instance { get; } = new();
 
@@ -3584,7 +3582,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_ZA ZH { get; } = Leaf_Kana_Hira_ZH_ZA.Instance;
     }
     /// <summary>NameOf - Kana - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ジ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ジ</b>-<b>ｼﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>じ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>じ</b>-<b>ｼﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ジ↔じ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ジ</b>-<b>じ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>シ゛</b>⇢<b>ジ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>シﾞ</b>⇢<b>ジ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｼ゛</b>⇢<b>ｼﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>じ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>し゛</b>⇢<b>じ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>じ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>しﾞ</b>⇢<b>じ</b></remarks>
-    internal record NameOf_Kana_JI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_JI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ジ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ジ</b>-<b>ｼﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>じ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>じ</b>-<b>ｼﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ジ↔じ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ジ</b>-<b>じ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>シ゛</b>⇢<b>ジ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>シﾞ</b>⇢<b>ジ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｼ゛</b>⇢<b>ｼﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>じ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>し゛</b>⇢<b>じ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>じ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>しﾞ</b>⇢<b>じ</b></remarks>
         public static NameOf_Kana_JI Instance { get; } = new();
 
@@ -3607,7 +3605,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_JI Case { get; } = Leaf_Kana_Case_Large_JI.Instance;
     }
     /// <summary>NameOf - Kana - JI - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ジ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ジ</b>-<b>ｼﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>シ゛</b>⇢<b>ジ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>シﾞ</b>⇢<b>ジ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｼ゛</b>⇢<b>ｼﾞ</b></remarks>
-    internal record NameOf_Kana_JI_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_JI_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - JI - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ジ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ジ</b>-<b>ｼﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>シ゛</b>⇢<b>ジ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>シﾞ</b>⇢<b>ジ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｼ゛</b>⇢<b>ｼﾞ</b></remarks>
         public static NameOf_Kana_JI_Kata Instance { get; } = new();
 
@@ -3628,7 +3626,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_JI HZ { get; } = Leaf_Kana_Kata_HZ_JI.Instance;
     }
     /// <summary>NameOf - Kana - JI - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>じ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>じ</b>-<b>ｼﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>じ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>し゛</b>⇢<b>じ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>じ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>しﾞ</b>⇢<b>じ</b></remarks>
-    internal record NameOf_Kana_JI_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_JI_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - JI - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>じ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>じ</b>-<b>ｼﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>じ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>し゛</b>⇢<b>じ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>じ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>しﾞ</b>⇢<b>じ</b></remarks>
         public static NameOf_Kana_JI_Hira Instance { get; } = new();
 
@@ -3647,7 +3645,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_JI ZH { get; } = Leaf_Kana_Hira_ZH_JI.Instance;
     }
     /// <summary>NameOf - Kana - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ズ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ズ</b>-<b>ｽﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ず (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ず</b>-<b>ｽﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ズ↔ず (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ズ</b>-<b>ず</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ス゛</b>⇢<b>ズ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>スﾞ</b>⇢<b>ズ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｽ゛</b>⇢<b>ｽﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ず (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>す゛</b>⇢<b>ず</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ず (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>すﾞ</b>⇢<b>ず</b></remarks>
-    internal record NameOf_Kana_ZU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_ZU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ズ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ズ</b>-<b>ｽﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ず (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ず</b>-<b>ｽﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ズ↔ず (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ズ</b>-<b>ず</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ス゛</b>⇢<b>ズ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>スﾞ</b>⇢<b>ズ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｽ゛</b>⇢<b>ｽﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ず (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>す゛</b>⇢<b>ず</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ず (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>すﾞ</b>⇢<b>ず</b></remarks>
         public static NameOf_Kana_ZU Instance { get; } = new();
 
@@ -3670,7 +3668,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_ZU Case { get; } = Leaf_Kana_Case_Large_ZU.Instance;
     }
     /// <summary>NameOf - Kana - ZU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ズ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ズ</b>-<b>ｽﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ス゛</b>⇢<b>ズ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>スﾞ</b>⇢<b>ズ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｽ゛</b>⇢<b>ｽﾞ</b></remarks>
-    internal record NameOf_Kana_ZU_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_ZU_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - ZU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ズ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ズ</b>-<b>ｽﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ス゛</b>⇢<b>ズ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>スﾞ</b>⇢<b>ズ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｽ゛</b>⇢<b>ｽﾞ</b></remarks>
         public static NameOf_Kana_ZU_Kata Instance { get; } = new();
 
@@ -3691,7 +3689,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_ZU HZ { get; } = Leaf_Kana_Kata_HZ_ZU.Instance;
     }
     /// <summary>NameOf - Kana - ZU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ず (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ず</b>-<b>ｽﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ず (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>す゛</b>⇢<b>ず</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ず (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>すﾞ</b>⇢<b>ず</b></remarks>
-    internal record NameOf_Kana_ZU_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_ZU_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - ZU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ず (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ず</b>-<b>ｽﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ず (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>す゛</b>⇢<b>ず</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ず (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>すﾞ</b>⇢<b>ず</b></remarks>
         public static NameOf_Kana_ZU_Hira Instance { get; } = new();
 
@@ -3710,7 +3708,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_ZU ZH { get; } = Leaf_Kana_Hira_ZH_ZU.Instance;
     }
     /// <summary>NameOf - Kana - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゼ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゼ</b>-<b>ｾﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぜ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぜ</b>-<b>ｾﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゼ↔ぜ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゼ</b>-<b>ぜ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>セ゛</b>⇢<b>ゼ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>セﾞ</b>⇢<b>ゼ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｾ゛</b>⇢<b>ｾﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぜ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>せ゛</b>⇢<b>ぜ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぜ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>せﾞ</b>⇢<b>ぜ</b></remarks>
-    internal record NameOf_Kana_ZE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_ZE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゼ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゼ</b>-<b>ｾﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぜ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぜ</b>-<b>ｾﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゼ↔ぜ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゼ</b>-<b>ぜ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>セ゛</b>⇢<b>ゼ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>セﾞ</b>⇢<b>ゼ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｾ゛</b>⇢<b>ｾﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぜ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>せ゛</b>⇢<b>ぜ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぜ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>せﾞ</b>⇢<b>ぜ</b></remarks>
         public static NameOf_Kana_ZE Instance { get; } = new();
 
@@ -3733,7 +3731,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_ZE Case { get; } = Leaf_Kana_Case_Large_ZE.Instance;
     }
     /// <summary>NameOf - Kana - ZE - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゼ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゼ</b>-<b>ｾﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>セ゛</b>⇢<b>ゼ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>セﾞ</b>⇢<b>ゼ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｾ゛</b>⇢<b>ｾﾞ</b></remarks>
-    internal record NameOf_Kana_ZE_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_ZE_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - ZE - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゼ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゼ</b>-<b>ｾﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>セ゛</b>⇢<b>ゼ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>セﾞ</b>⇢<b>ゼ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｾ゛</b>⇢<b>ｾﾞ</b></remarks>
         public static NameOf_Kana_ZE_Kata Instance { get; } = new();
 
@@ -3754,7 +3752,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_ZE HZ { get; } = Leaf_Kana_Kata_HZ_ZE.Instance;
     }
     /// <summary>NameOf - Kana - ZE - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぜ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぜ</b>-<b>ｾﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぜ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>せ゛</b>⇢<b>ぜ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぜ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>せﾞ</b>⇢<b>ぜ</b></remarks>
-    internal record NameOf_Kana_ZE_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_ZE_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - ZE - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぜ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぜ</b>-<b>ｾﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぜ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>せ゛</b>⇢<b>ぜ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぜ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>せﾞ</b>⇢<b>ぜ</b></remarks>
         public static NameOf_Kana_ZE_Hira Instance { get; } = new();
 
@@ -3773,7 +3771,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_ZE ZH { get; } = Leaf_Kana_Hira_ZH_ZE.Instance;
     }
     /// <summary>NameOf - Kana - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゾ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゾ</b>-<b>ｿﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぞ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぞ</b>-<b>ｿﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゾ↔ぞ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゾ</b>-<b>ぞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ソ゛</b>⇢<b>ゾ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ソﾞ</b>⇢<b>ゾ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｿ゛</b>⇢<b>ｿﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぞ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>そ゛</b>⇢<b>ぞ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぞ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>そﾞ</b>⇢<b>ぞ</b></remarks>
-    internal record NameOf_Kana_ZO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_ZO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゾ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゾ</b>-<b>ｿﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぞ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぞ</b>-<b>ｿﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゾ↔ぞ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゾ</b>-<b>ぞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ソ゛</b>⇢<b>ゾ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ソﾞ</b>⇢<b>ゾ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｿ゛</b>⇢<b>ｿﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぞ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>そ゛</b>⇢<b>ぞ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぞ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>そﾞ</b>⇢<b>ぞ</b></remarks>
         public static NameOf_Kana_ZO Instance { get; } = new();
 
@@ -3796,7 +3794,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_ZO Case { get; } = Leaf_Kana_Case_Large_ZO.Instance;
     }
     /// <summary>NameOf - Kana - ZO - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゾ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゾ</b>-<b>ｿﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ソ゛</b>⇢<b>ゾ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ソﾞ</b>⇢<b>ゾ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｿ゛</b>⇢<b>ｿﾞ</b></remarks>
-    internal record NameOf_Kana_ZO_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_ZO_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - ZO - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゾ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゾ</b>-<b>ｿﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ソ゛</b>⇢<b>ゾ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ソﾞ</b>⇢<b>ゾ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｿ゛</b>⇢<b>ｿﾞ</b></remarks>
         public static NameOf_Kana_ZO_Kata Instance { get; } = new();
 
@@ -3817,7 +3815,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_ZO HZ { get; } = Leaf_Kana_Kata_HZ_ZO.Instance;
     }
     /// <summary>NameOf - Kana - ZO - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぞ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぞ</b>-<b>ｿﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぞ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>そ゛</b>⇢<b>ぞ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぞ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>そﾞ</b>⇢<b>ぞ</b></remarks>
-    internal record NameOf_Kana_ZO_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_ZO_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - ZO - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぞ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぞ</b>-<b>ｿﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぞ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>そ゛</b>⇢<b>ぞ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぞ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>そﾞ</b>⇢<b>ぞ</b></remarks>
         public static NameOf_Kana_ZO_Hira Instance { get; } = new();
 
@@ -3836,7 +3834,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_ZO ZH { get; } = Leaf_Kana_Hira_ZH_ZO.Instance;
     }
     /// <summary>NameOf - Kana - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ダ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ダ</b>-<b>ﾀﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>だ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>だ</b>-<b>ﾀﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ダ↔だ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ダ</b>-<b>だ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>タ゛</b>⇢<b>ダ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>タﾞ</b>⇢<b>ダ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾀ゛</b>⇢<b>ﾀﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>だ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>た゛</b>⇢<b>だ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>だ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>たﾞ</b>⇢<b>だ</b></remarks>
-    internal record NameOf_Kana_DA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_DA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ダ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ダ</b>-<b>ﾀﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>だ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>だ</b>-<b>ﾀﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ダ↔だ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ダ</b>-<b>だ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>タ゛</b>⇢<b>ダ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>タﾞ</b>⇢<b>ダ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾀ゛</b>⇢<b>ﾀﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>だ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>た゛</b>⇢<b>だ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>だ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>たﾞ</b>⇢<b>だ</b></remarks>
         public static NameOf_Kana_DA Instance { get; } = new();
 
@@ -3859,7 +3857,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_DA Case { get; } = Leaf_Kana_Case_Large_DA.Instance;
     }
     /// <summary>NameOf - Kana - DA - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ダ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ダ</b>-<b>ﾀﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>タ゛</b>⇢<b>ダ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>タﾞ</b>⇢<b>ダ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾀ゛</b>⇢<b>ﾀﾞ</b></remarks>
-    internal record NameOf_Kana_DA_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_DA_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - DA - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ダ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ダ</b>-<b>ﾀﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>タ゛</b>⇢<b>ダ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>タﾞ</b>⇢<b>ダ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾀ゛</b>⇢<b>ﾀﾞ</b></remarks>
         public static NameOf_Kana_DA_Kata Instance { get; } = new();
 
@@ -3880,7 +3878,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_DA HZ { get; } = Leaf_Kana_Kata_HZ_DA.Instance;
     }
     /// <summary>NameOf - Kana - DA - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>だ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>だ</b>-<b>ﾀﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>だ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>た゛</b>⇢<b>だ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>だ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>たﾞ</b>⇢<b>だ</b></remarks>
-    internal record NameOf_Kana_DA_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_DA_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - DA - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>だ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>だ</b>-<b>ﾀﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>だ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>た゛</b>⇢<b>だ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>だ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>たﾞ</b>⇢<b>だ</b></remarks>
         public static NameOf_Kana_DA_Hira Instance { get; } = new();
 
@@ -3899,7 +3897,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_DA ZH { get; } = Leaf_Kana_Hira_ZH_DA.Instance;
     }
     /// <summary>NameOf - Kana - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヂ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヂ</b>-<b>ﾁﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぢ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぢ</b>-<b>ﾁﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヂ↔ぢ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヂ</b>-<b>ぢ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>チ゛</b>⇢<b>ヂ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>チﾞ</b>⇢<b>ヂ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾁ゛</b>⇢<b>ﾁﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぢ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ち゛</b>⇢<b>ぢ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぢ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ちﾞ</b>⇢<b>ぢ</b></remarks>
-    internal record NameOf_Kana_DI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_DI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヂ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヂ</b>-<b>ﾁﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぢ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぢ</b>-<b>ﾁﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヂ↔ぢ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヂ</b>-<b>ぢ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>チ゛</b>⇢<b>ヂ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>チﾞ</b>⇢<b>ヂ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾁ゛</b>⇢<b>ﾁﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぢ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ち゛</b>⇢<b>ぢ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぢ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ちﾞ</b>⇢<b>ぢ</b></remarks>
         public static NameOf_Kana_DI Instance { get; } = new();
 
@@ -3922,7 +3920,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_DI Case { get; } = Leaf_Kana_Case_Large_DI.Instance;
     }
     /// <summary>NameOf - Kana - DI - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヂ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヂ</b>-<b>ﾁﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>チ゛</b>⇢<b>ヂ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>チﾞ</b>⇢<b>ヂ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾁ゛</b>⇢<b>ﾁﾞ</b></remarks>
-    internal record NameOf_Kana_DI_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_DI_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - DI - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヂ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヂ</b>-<b>ﾁﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>チ゛</b>⇢<b>ヂ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>チﾞ</b>⇢<b>ヂ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾁ゛</b>⇢<b>ﾁﾞ</b></remarks>
         public static NameOf_Kana_DI_Kata Instance { get; } = new();
 
@@ -3943,7 +3941,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_DI HZ { get; } = Leaf_Kana_Kata_HZ_DI.Instance;
     }
     /// <summary>NameOf - Kana - DI - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぢ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぢ</b>-<b>ﾁﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぢ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ち゛</b>⇢<b>ぢ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぢ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ちﾞ</b>⇢<b>ぢ</b></remarks>
-    internal record NameOf_Kana_DI_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_DI_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - DI - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぢ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぢ</b>-<b>ﾁﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぢ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ち゛</b>⇢<b>ぢ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぢ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ちﾞ</b>⇢<b>ぢ</b></remarks>
         public static NameOf_Kana_DI_Hira Instance { get; } = new();
 
@@ -3962,7 +3960,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_DI ZH { get; } = Leaf_Kana_Hira_ZH_DI.Instance;
     }
     /// <summary>NameOf - Kana - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヅ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヅ</b>-<b>ﾂﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>づ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>づ</b>-<b>ﾂﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヅ↔づ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヅ</b>-<b>づ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ツ゛</b>⇢<b>ヅ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ツﾞ</b>⇢<b>ヅ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾂ゛</b>⇢<b>ﾂﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>づ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>つ゛</b>⇢<b>づ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>づ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>つﾞ</b>⇢<b>づ</b></remarks>
-    internal record NameOf_Kana_DU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_DU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヅ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヅ</b>-<b>ﾂﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>づ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>づ</b>-<b>ﾂﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヅ↔づ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヅ</b>-<b>づ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ツ゛</b>⇢<b>ヅ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ツﾞ</b>⇢<b>ヅ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾂ゛</b>⇢<b>ﾂﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>づ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>つ゛</b>⇢<b>づ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>づ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>つﾞ</b>⇢<b>づ</b></remarks>
         public static NameOf_Kana_DU Instance { get; } = new();
 
@@ -3985,7 +3983,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_DU Case { get; } = Leaf_Kana_Case_Large_DU.Instance;
     }
     /// <summary>NameOf - Kana - DU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヅ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヅ</b>-<b>ﾂﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ツ゛</b>⇢<b>ヅ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ツﾞ</b>⇢<b>ヅ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾂ゛</b>⇢<b>ﾂﾞ</b></remarks>
-    internal record NameOf_Kana_DU_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_DU_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - DU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヅ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヅ</b>-<b>ﾂﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ツ゛</b>⇢<b>ヅ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ツﾞ</b>⇢<b>ヅ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾂ゛</b>⇢<b>ﾂﾞ</b></remarks>
         public static NameOf_Kana_DU_Kata Instance { get; } = new();
 
@@ -4006,7 +4004,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_DU HZ { get; } = Leaf_Kana_Kata_HZ_DU.Instance;
     }
     /// <summary>NameOf - Kana - DU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>づ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>づ</b>-<b>ﾂﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>づ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>つ゛</b>⇢<b>づ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>づ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>つﾞ</b>⇢<b>づ</b></remarks>
-    internal record NameOf_Kana_DU_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_DU_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - DU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>づ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>づ</b>-<b>ﾂﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>づ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>つ゛</b>⇢<b>づ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>づ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>つﾞ</b>⇢<b>づ</b></remarks>
         public static NameOf_Kana_DU_Hira Instance { get; } = new();
 
@@ -4025,7 +4023,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_DU ZH { get; } = Leaf_Kana_Hira_ZH_DU.Instance;
     }
     /// <summary>NameOf - Kana - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>デ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>デ</b>-<b>ﾃﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>で (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>で</b>-<b>ﾃﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>デ↔で (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>デ</b>-<b>で</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>テ゛</b>⇢<b>デ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>テﾞ</b>⇢<b>デ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾃ゛</b>⇢<b>ﾃﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>で (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>て゛</b>⇢<b>で</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>で (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>てﾞ</b>⇢<b>で</b></remarks>
-    internal record NameOf_Kana_DE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_DE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>デ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>デ</b>-<b>ﾃﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>で (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>で</b>-<b>ﾃﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>デ↔で (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>デ</b>-<b>で</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>テ゛</b>⇢<b>デ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>テﾞ</b>⇢<b>デ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾃ゛</b>⇢<b>ﾃﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>で (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>て゛</b>⇢<b>で</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>で (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>てﾞ</b>⇢<b>で</b></remarks>
         public static NameOf_Kana_DE Instance { get; } = new();
 
@@ -4048,7 +4046,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_DE Case { get; } = Leaf_Kana_Case_Large_DE.Instance;
     }
     /// <summary>NameOf - Kana - DE - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>デ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>デ</b>-<b>ﾃﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>テ゛</b>⇢<b>デ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>テﾞ</b>⇢<b>デ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾃ゛</b>⇢<b>ﾃﾞ</b></remarks>
-    internal record NameOf_Kana_DE_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_DE_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - DE - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>デ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>デ</b>-<b>ﾃﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>テ゛</b>⇢<b>デ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>テﾞ</b>⇢<b>デ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾃ゛</b>⇢<b>ﾃﾞ</b></remarks>
         public static NameOf_Kana_DE_Kata Instance { get; } = new();
 
@@ -4069,7 +4067,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_DE HZ { get; } = Leaf_Kana_Kata_HZ_DE.Instance;
     }
     /// <summary>NameOf - Kana - DE - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>で (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>で</b>-<b>ﾃﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>で (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>て゛</b>⇢<b>で</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>で (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>てﾞ</b>⇢<b>で</b></remarks>
-    internal record NameOf_Kana_DE_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_DE_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - DE - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>で (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>で</b>-<b>ﾃﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>で (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>て゛</b>⇢<b>で</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>で (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>てﾞ</b>⇢<b>で</b></remarks>
         public static NameOf_Kana_DE_Hira Instance { get; } = new();
 
@@ -4088,7 +4086,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_DE ZH { get; } = Leaf_Kana_Hira_ZH_DE.Instance;
     }
     /// <summary>NameOf - Kana - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ド (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ド</b>-<b>ﾄﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ど (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ど</b>-<b>ﾄﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ド↔ど (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ド</b>-<b>ど</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ト゛</b>⇢<b>ド</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>トﾞ</b>⇢<b>ド</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾄ゛</b>⇢<b>ﾄﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ど (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>と゛</b>⇢<b>ど</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ど (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>とﾞ</b>⇢<b>ど</b></remarks>
-    internal record NameOf_Kana_DO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_DO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ド (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ド</b>-<b>ﾄﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ど (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ど</b>-<b>ﾄﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ド↔ど (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ド</b>-<b>ど</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ト゛</b>⇢<b>ド</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>トﾞ</b>⇢<b>ド</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾄ゛</b>⇢<b>ﾄﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ど (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>と゛</b>⇢<b>ど</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ど (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>とﾞ</b>⇢<b>ど</b></remarks>
         public static NameOf_Kana_DO Instance { get; } = new();
 
@@ -4111,7 +4109,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_DO Case { get; } = Leaf_Kana_Case_Large_DO.Instance;
     }
     /// <summary>NameOf - Kana - DO - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ド (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ド</b>-<b>ﾄﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ト゛</b>⇢<b>ド</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>トﾞ</b>⇢<b>ド</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾄ゛</b>⇢<b>ﾄﾞ</b></remarks>
-    internal record NameOf_Kana_DO_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_DO_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - DO - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ド (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ド</b>-<b>ﾄﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ト゛</b>⇢<b>ド</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>トﾞ</b>⇢<b>ド</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾄ゛</b>⇢<b>ﾄﾞ</b></remarks>
         public static NameOf_Kana_DO_Kata Instance { get; } = new();
 
@@ -4132,7 +4130,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_DO HZ { get; } = Leaf_Kana_Kata_HZ_DO.Instance;
     }
     /// <summary>NameOf - Kana - DO - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ど (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ど</b>-<b>ﾄﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ど (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>と゛</b>⇢<b>ど</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ど (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>とﾞ</b>⇢<b>ど</b></remarks>
-    internal record NameOf_Kana_DO_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_DO_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - DO - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ど (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ど</b>-<b>ﾄﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ど (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>と゛</b>⇢<b>ど</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ど (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>とﾞ</b>⇢<b>ど</b></remarks>
         public static NameOf_Kana_DO_Hira Instance { get; } = new();
 
@@ -4151,7 +4149,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_DO ZH { get; } = Leaf_Kana_Hira_ZH_DO.Instance;
     }
     /// <summary>NameOf - Kana - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>バ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>バ</b>-<b>ﾊﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ば (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ば</b>-<b>ﾊﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>バ↔ば (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>バ</b>-<b>ば</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ハ゛</b>⇢<b>バ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ハﾞ</b>⇢<b>バ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾊ゛</b>⇢<b>ﾊﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ば (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>は゛</b>⇢<b>ば</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ば (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>はﾞ</b>⇢<b>ば</b></remarks>
-    internal record NameOf_Kana_BA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_BA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>バ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>バ</b>-<b>ﾊﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ば (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ば</b>-<b>ﾊﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>バ↔ば (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>バ</b>-<b>ば</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ハ゛</b>⇢<b>バ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ハﾞ</b>⇢<b>バ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾊ゛</b>⇢<b>ﾊﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ば (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>は゛</b>⇢<b>ば</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ば (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>はﾞ</b>⇢<b>ば</b></remarks>
         public static NameOf_Kana_BA Instance { get; } = new();
 
@@ -4174,7 +4172,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_BA Case { get; } = Leaf_Kana_Case_Large_BA.Instance;
     }
     /// <summary>NameOf - Kana - BA - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>バ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>バ</b>-<b>ﾊﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ハ゛</b>⇢<b>バ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ハﾞ</b>⇢<b>バ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾊ゛</b>⇢<b>ﾊﾞ</b></remarks>
-    internal record NameOf_Kana_BA_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_BA_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - BA - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>バ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>バ</b>-<b>ﾊﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ハ゛</b>⇢<b>バ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ハﾞ</b>⇢<b>バ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾊ゛</b>⇢<b>ﾊﾞ</b></remarks>
         public static NameOf_Kana_BA_Kata Instance { get; } = new();
 
@@ -4195,7 +4193,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_BA HZ { get; } = Leaf_Kana_Kata_HZ_BA.Instance;
     }
     /// <summary>NameOf - Kana - BA - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ば (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ば</b>-<b>ﾊﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ば (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>は゛</b>⇢<b>ば</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ば (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>はﾞ</b>⇢<b>ば</b></remarks>
-    internal record NameOf_Kana_BA_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_BA_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - BA - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ば (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ば</b>-<b>ﾊﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ば (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>は゛</b>⇢<b>ば</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ば (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>はﾞ</b>⇢<b>ば</b></remarks>
         public static NameOf_Kana_BA_Hira Instance { get; } = new();
 
@@ -4214,7 +4212,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_BA ZH { get; } = Leaf_Kana_Hira_ZH_BA.Instance;
     }
     /// <summary>NameOf - Kana - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ビ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ビ</b>-<b>ﾋﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>び (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>び</b>-<b>ﾋﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ビ↔び (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ビ</b>-<b>び</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヒ゛</b>⇢<b>ビ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヒﾞ</b>⇢<b>ビ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾋ゛</b>⇢<b>ﾋﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>び (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ひ゛</b>⇢<b>び</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>び (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ひﾞ</b>⇢<b>び</b></remarks>
-    internal record NameOf_Kana_BI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_BI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ビ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ビ</b>-<b>ﾋﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>び (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>び</b>-<b>ﾋﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ビ↔び (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ビ</b>-<b>び</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヒ゛</b>⇢<b>ビ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヒﾞ</b>⇢<b>ビ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾋ゛</b>⇢<b>ﾋﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>び (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ひ゛</b>⇢<b>び</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>び (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ひﾞ</b>⇢<b>び</b></remarks>
         public static NameOf_Kana_BI Instance { get; } = new();
 
@@ -4237,7 +4235,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_BI Case { get; } = Leaf_Kana_Case_Large_BI.Instance;
     }
     /// <summary>NameOf - Kana - BI - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ビ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ビ</b>-<b>ﾋﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヒ゛</b>⇢<b>ビ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヒﾞ</b>⇢<b>ビ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾋ゛</b>⇢<b>ﾋﾞ</b></remarks>
-    internal record NameOf_Kana_BI_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_BI_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - BI - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ビ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ビ</b>-<b>ﾋﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヒ゛</b>⇢<b>ビ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヒﾞ</b>⇢<b>ビ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾋ゛</b>⇢<b>ﾋﾞ</b></remarks>
         public static NameOf_Kana_BI_Kata Instance { get; } = new();
 
@@ -4258,7 +4256,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_BI HZ { get; } = Leaf_Kana_Kata_HZ_BI.Instance;
     }
     /// <summary>NameOf - Kana - BI - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>び (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>び</b>-<b>ﾋﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>び (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ひ゛</b>⇢<b>び</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>び (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ひﾞ</b>⇢<b>び</b></remarks>
-    internal record NameOf_Kana_BI_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_BI_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - BI - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>び (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>び</b>-<b>ﾋﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>び (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ひ゛</b>⇢<b>び</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>び (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ひﾞ</b>⇢<b>び</b></remarks>
         public static NameOf_Kana_BI_Hira Instance { get; } = new();
 
@@ -4277,7 +4275,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_BI ZH { get; } = Leaf_Kana_Hira_ZH_BI.Instance;
     }
     /// <summary>NameOf - Kana - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ブ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ブ</b>-<b>ﾌﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぶ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぶ</b>-<b>ﾌﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ブ↔ぶ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ブ</b>-<b>ぶ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>フ゛</b>⇢<b>ブ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>フﾞ</b>⇢<b>ブ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾌ゛</b>⇢<b>ﾌﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぶ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ふ゛</b>⇢<b>ぶ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぶ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ふﾞ</b>⇢<b>ぶ</b></remarks>
-    internal record NameOf_Kana_BU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_BU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ブ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ブ</b>-<b>ﾌﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぶ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぶ</b>-<b>ﾌﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ブ↔ぶ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ブ</b>-<b>ぶ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>フ゛</b>⇢<b>ブ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>フﾞ</b>⇢<b>ブ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾌ゛</b>⇢<b>ﾌﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぶ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ふ゛</b>⇢<b>ぶ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぶ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ふﾞ</b>⇢<b>ぶ</b></remarks>
         public static NameOf_Kana_BU Instance { get; } = new();
 
@@ -4300,7 +4298,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_BU Case { get; } = Leaf_Kana_Case_Large_BU.Instance;
     }
     /// <summary>NameOf - Kana - BU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ブ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ブ</b>-<b>ﾌﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>フ゛</b>⇢<b>ブ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>フﾞ</b>⇢<b>ブ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾌ゛</b>⇢<b>ﾌﾞ</b></remarks>
-    internal record NameOf_Kana_BU_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_BU_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - BU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ブ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ブ</b>-<b>ﾌﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>フ゛</b>⇢<b>ブ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>フﾞ</b>⇢<b>ブ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾌ゛</b>⇢<b>ﾌﾞ</b></remarks>
         public static NameOf_Kana_BU_Kata Instance { get; } = new();
 
@@ -4321,7 +4319,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_BU HZ { get; } = Leaf_Kana_Kata_HZ_BU.Instance;
     }
     /// <summary>NameOf - Kana - BU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぶ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぶ</b>-<b>ﾌﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぶ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ふ゛</b>⇢<b>ぶ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぶ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ふﾞ</b>⇢<b>ぶ</b></remarks>
-    internal record NameOf_Kana_BU_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_BU_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - BU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぶ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぶ</b>-<b>ﾌﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぶ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ふ゛</b>⇢<b>ぶ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぶ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ふﾞ</b>⇢<b>ぶ</b></remarks>
         public static NameOf_Kana_BU_Hira Instance { get; } = new();
 
@@ -4340,7 +4338,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_BU ZH { get; } = Leaf_Kana_Hira_ZH_BU.Instance;
     }
     /// <summary>NameOf - Kana - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ベ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ベ</b>-<b>ﾍﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>べ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>べ</b>-<b>ﾍﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ベ↔べ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ベ</b>-<b>べ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヘ゛</b>⇢<b>ベ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヘﾞ</b>⇢<b>ベ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾍ゛</b>⇢<b>ﾍﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>べ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>へ゛</b>⇢<b>べ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>べ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>へﾞ</b>⇢<b>べ</b></remarks>
-    internal record NameOf_Kana_BE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_BE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ベ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ベ</b>-<b>ﾍﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>べ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>べ</b>-<b>ﾍﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ベ↔べ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ベ</b>-<b>べ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヘ゛</b>⇢<b>ベ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヘﾞ</b>⇢<b>ベ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾍ゛</b>⇢<b>ﾍﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>べ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>へ゛</b>⇢<b>べ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>べ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>へﾞ</b>⇢<b>べ</b></remarks>
         public static NameOf_Kana_BE Instance { get; } = new();
 
@@ -4363,7 +4361,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_BE Case { get; } = Leaf_Kana_Case_Large_BE.Instance;
     }
     /// <summary>NameOf - Kana - BE - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ベ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ベ</b>-<b>ﾍﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヘ゛</b>⇢<b>ベ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヘﾞ</b>⇢<b>ベ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾍ゛</b>⇢<b>ﾍﾞ</b></remarks>
-    internal record NameOf_Kana_BE_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_BE_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - BE - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ベ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ベ</b>-<b>ﾍﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヘ゛</b>⇢<b>ベ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヘﾞ</b>⇢<b>ベ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾍ゛</b>⇢<b>ﾍﾞ</b></remarks>
         public static NameOf_Kana_BE_Kata Instance { get; } = new();
 
@@ -4384,7 +4382,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_BE HZ { get; } = Leaf_Kana_Kata_HZ_BE.Instance;
     }
     /// <summary>NameOf - Kana - BE - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>べ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>べ</b>-<b>ﾍﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>べ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>へ゛</b>⇢<b>べ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>べ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>へﾞ</b>⇢<b>べ</b></remarks>
-    internal record NameOf_Kana_BE_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_BE_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - BE - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>べ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>べ</b>-<b>ﾍﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>べ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>へ゛</b>⇢<b>べ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>べ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>へﾞ</b>⇢<b>べ</b></remarks>
         public static NameOf_Kana_BE_Hira Instance { get; } = new();
 
@@ -4403,7 +4401,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_BE ZH { get; } = Leaf_Kana_Hira_ZH_BE.Instance;
     }
     /// <summary>NameOf - Kana - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ボ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ボ</b>-<b>ﾎﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぼ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぼ</b>-<b>ﾎﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ボ↔ぼ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ボ</b>-<b>ぼ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ホ゛</b>⇢<b>ボ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ホﾞ</b>⇢<b>ボ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾎ゛</b>⇢<b>ﾎﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぼ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ほ゛</b>⇢<b>ぼ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぼ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ほﾞ</b>⇢<b>ぼ</b></remarks>
-    internal record NameOf_Kana_BO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_BO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ボ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ボ</b>-<b>ﾎﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぼ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぼ</b>-<b>ﾎﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ボ↔ぼ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ボ</b>-<b>ぼ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ホ゛</b>⇢<b>ボ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ホﾞ</b>⇢<b>ボ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾎ゛</b>⇢<b>ﾎﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぼ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ほ゛</b>⇢<b>ぼ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぼ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ほﾞ</b>⇢<b>ぼ</b></remarks>
         public static NameOf_Kana_BO Instance { get; } = new();
 
@@ -4426,7 +4424,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_BO Case { get; } = Leaf_Kana_Case_Large_BO.Instance;
     }
     /// <summary>NameOf - Kana - BO - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ボ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ボ</b>-<b>ﾎﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ホ゛</b>⇢<b>ボ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ホﾞ</b>⇢<b>ボ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾎ゛</b>⇢<b>ﾎﾞ</b></remarks>
-    internal record NameOf_Kana_BO_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_BO_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - BO - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ボ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ボ</b>-<b>ﾎﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ホ゛</b>⇢<b>ボ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ホﾞ</b>⇢<b>ボ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾎ゛</b>⇢<b>ﾎﾞ</b></remarks>
         public static NameOf_Kana_BO_Kata Instance { get; } = new();
 
@@ -4447,7 +4445,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_BO HZ { get; } = Leaf_Kana_Kata_HZ_BO.Instance;
     }
     /// <summary>NameOf - Kana - BO - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぼ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぼ</b>-<b>ﾎﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぼ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ほ゛</b>⇢<b>ぼ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぼ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ほﾞ</b>⇢<b>ぼ</b></remarks>
-    internal record NameOf_Kana_BO_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_BO_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - BO - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぼ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぼ</b>-<b>ﾎﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぼ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ほ゛</b>⇢<b>ぼ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぼ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ほﾞ</b>⇢<b>ぼ</b></remarks>
         public static NameOf_Kana_BO_Hira Instance { get; } = new();
 
@@ -4466,7 +4464,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_BO ZH { get; } = Leaf_Kana_Hira_ZH_BO.Instance;
     }
     /// <summary>NameOf - Kana - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヴ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヴ</b>-<b>ｳﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゔ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ゔ</b>-<b>ｳﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヴ↔ゔ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヴ</b>-<b>ゔ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ウ゛</b>⇢<b>ヴ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ウﾞ</b>⇢<b>ヴ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｳ゛</b>⇢<b>ｳﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>う゛</b>⇢<b>ゔ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ヴ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>うﾞ</b>⇢<b>ゔ</b></remarks>
-    internal record NameOf_Kana_VU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_VU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヴ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヴ</b>-<b>ｳﾞ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゔ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ゔ</b>-<b>ｳﾞ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヴ↔ゔ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヴ</b>-<b>ゔ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ウ゛</b>⇢<b>ヴ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ウﾞ</b>⇢<b>ヴ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｳ゛</b>⇢<b>ｳﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>う゛</b>⇢<b>ゔ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ヴ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>うﾞ</b>⇢<b>ゔ</b></remarks>
         public static NameOf_Kana_VU Instance { get; } = new();
 
@@ -4489,7 +4487,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_VU Case { get; } = Leaf_Kana_Case_Large_VU.Instance;
     }
     /// <summary>NameOf - Kana - VU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヴ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヴ</b>-<b>ｳﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ウ゛</b>⇢<b>ヴ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ウﾞ</b>⇢<b>ヴ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｳ゛</b>⇢<b>ｳﾞ</b></remarks>
-    internal record NameOf_Kana_VU_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_VU_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - VU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヴ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヴ</b>-<b>ｳﾞ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ウ゛</b>⇢<b>ヴ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ウﾞ</b>⇢<b>ヴ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｳ゛</b>⇢<b>ｳﾞ</b></remarks>
         public static NameOf_Kana_VU_Kata Instance { get; } = new();
 
@@ -4510,7 +4508,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_VU HZ { get; } = Leaf_Kana_Kata_HZ_VU.Instance;
     }
     /// <summary>NameOf - Kana - VU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゔ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ゔ</b>-<b>ｳﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>う゛</b>⇢<b>ゔ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ヴ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>うﾞ</b>⇢<b>ゔ</b></remarks>
-    internal record NameOf_Kana_VU_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_VU_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - VU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゔ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ゔ</b>-<b>ｳﾞ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>う゛</b>⇢<b>ゔ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ヴ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>うﾞ</b>⇢<b>ゔ</b></remarks>
         public static NameOf_Kana_VU_Hira Instance { get; } = new();
 
@@ -4529,7 +4527,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_VU ZH { get; } = Leaf_Kana_Hira_ZH_VU.Instance;
     }
     /// <summary>NameOf - Kana - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>パ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>パ</b>-<b>ﾊﾟ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぱ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぱ</b>-<b>ﾊﾟ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>パ↔ぱ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>パ</b>-<b>ぱ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ハ゜</b>⇢<b>パ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ハﾟ</b>⇢<b>パ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾊ゜</b>⇢<b>ﾊﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぱ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>は゜</b>⇢<b>ぱ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぱ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>はﾟ</b>⇢<b>ぱ</b></remarks>
-    internal record NameOf_Kana_PA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_PA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>パ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>パ</b>-<b>ﾊﾟ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぱ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぱ</b>-<b>ﾊﾟ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>パ↔ぱ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>パ</b>-<b>ぱ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ハ゜</b>⇢<b>パ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ハﾟ</b>⇢<b>パ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾊ゜</b>⇢<b>ﾊﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぱ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>は゜</b>⇢<b>ぱ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぱ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>はﾟ</b>⇢<b>ぱ</b></remarks>
         public static NameOf_Kana_PA Instance { get; } = new();
 
@@ -4552,7 +4550,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_PA Case { get; } = Leaf_Kana_Case_Large_PA.Instance;
     }
     /// <summary>NameOf - Kana - PA - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>パ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>パ</b>-<b>ﾊﾟ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ハ゜</b>⇢<b>パ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ハﾟ</b>⇢<b>パ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾊ゜</b>⇢<b>ﾊﾟ</b></remarks>
-    internal record NameOf_Kana_PA_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_PA_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - PA - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>パ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>パ</b>-<b>ﾊﾟ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ハ゜</b>⇢<b>パ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ハﾟ</b>⇢<b>パ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾊ゜</b>⇢<b>ﾊﾟ</b></remarks>
         public static NameOf_Kana_PA_Kata Instance { get; } = new();
 
@@ -4573,7 +4571,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_PA HZ { get; } = Leaf_Kana_Kata_HZ_PA.Instance;
     }
     /// <summary>NameOf - Kana - PA - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぱ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぱ</b>-<b>ﾊﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぱ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>は゜</b>⇢<b>ぱ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぱ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>はﾟ</b>⇢<b>ぱ</b></remarks>
-    internal record NameOf_Kana_PA_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_PA_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - PA - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぱ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぱ</b>-<b>ﾊﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぱ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>は゜</b>⇢<b>ぱ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぱ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>はﾟ</b>⇢<b>ぱ</b></remarks>
         public static NameOf_Kana_PA_Hira Instance { get; } = new();
 
@@ -4592,7 +4590,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_PA ZH { get; } = Leaf_Kana_Hira_ZH_PA.Instance;
     }
     /// <summary>NameOf - Kana - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ピ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ピ</b>-<b>ﾋﾟ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぴ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぴ</b>-<b>ﾋﾟ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ピ↔ぴ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ピ</b>-<b>ぴ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヒ゜</b>⇢<b>ピ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヒﾟ</b>⇢<b>ピ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾋ゜</b>⇢<b>ﾋﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぴ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ひ゜</b>⇢<b>ぴ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぴ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ひﾟ</b>⇢<b>ぴ</b></remarks>
-    internal record NameOf_Kana_PI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_PI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ピ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ピ</b>-<b>ﾋﾟ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぴ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぴ</b>-<b>ﾋﾟ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ピ↔ぴ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ピ</b>-<b>ぴ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヒ゜</b>⇢<b>ピ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヒﾟ</b>⇢<b>ピ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾋ゜</b>⇢<b>ﾋﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぴ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ひ゜</b>⇢<b>ぴ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぴ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ひﾟ</b>⇢<b>ぴ</b></remarks>
         public static NameOf_Kana_PI Instance { get; } = new();
 
@@ -4615,7 +4613,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_PI Case { get; } = Leaf_Kana_Case_Large_PI.Instance;
     }
     /// <summary>NameOf - Kana - PI - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ピ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ピ</b>-<b>ﾋﾟ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヒ゜</b>⇢<b>ピ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヒﾟ</b>⇢<b>ピ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾋ゜</b>⇢<b>ﾋﾟ</b></remarks>
-    internal record NameOf_Kana_PI_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_PI_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - PI - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ピ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ピ</b>-<b>ﾋﾟ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヒ゜</b>⇢<b>ピ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヒﾟ</b>⇢<b>ピ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾋ゜</b>⇢<b>ﾋﾟ</b></remarks>
         public static NameOf_Kana_PI_Kata Instance { get; } = new();
 
@@ -4636,7 +4634,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_PI HZ { get; } = Leaf_Kana_Kata_HZ_PI.Instance;
     }
     /// <summary>NameOf - Kana - PI - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぴ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぴ</b>-<b>ﾋﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぴ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ひ゜</b>⇢<b>ぴ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぴ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ひﾟ</b>⇢<b>ぴ</b></remarks>
-    internal record NameOf_Kana_PI_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_PI_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - PI - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぴ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぴ</b>-<b>ﾋﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぴ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ひ゜</b>⇢<b>ぴ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぴ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ひﾟ</b>⇢<b>ぴ</b></remarks>
         public static NameOf_Kana_PI_Hira Instance { get; } = new();
 
@@ -4655,7 +4653,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_PI ZH { get; } = Leaf_Kana_Hira_ZH_PI.Instance;
     }
     /// <summary>NameOf - Kana - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>プ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>プ</b>-<b>ﾌﾟ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぷ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぷ</b>-<b>ﾌﾟ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>プ↔ぷ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>プ</b>-<b>ぷ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>フ゜</b>⇢<b>プ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>フﾟ</b>⇢<b>プ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾌ゜</b>⇢<b>ﾌﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぷ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ふ゜</b>⇢<b>ぷ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぷ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ふﾟ</b>⇢<b>ぷ</b></remarks>
-    internal record NameOf_Kana_PU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_PU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>プ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>プ</b>-<b>ﾌﾟ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぷ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぷ</b>-<b>ﾌﾟ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>プ↔ぷ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>プ</b>-<b>ぷ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>フ゜</b>⇢<b>プ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>フﾟ</b>⇢<b>プ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾌ゜</b>⇢<b>ﾌﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぷ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ふ゜</b>⇢<b>ぷ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぷ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ふﾟ</b>⇢<b>ぷ</b></remarks>
         public static NameOf_Kana_PU Instance { get; } = new();
 
@@ -4678,7 +4676,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_PU Case { get; } = Leaf_Kana_Case_Large_PU.Instance;
     }
     /// <summary>NameOf - Kana - PU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>プ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>プ</b>-<b>ﾌﾟ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>フ゜</b>⇢<b>プ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>フﾟ</b>⇢<b>プ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾌ゜</b>⇢<b>ﾌﾟ</b></remarks>
-    internal record NameOf_Kana_PU_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_PU_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - PU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>プ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>プ</b>-<b>ﾌﾟ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>フ゜</b>⇢<b>プ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>フﾟ</b>⇢<b>プ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾌ゜</b>⇢<b>ﾌﾟ</b></remarks>
         public static NameOf_Kana_PU_Kata Instance { get; } = new();
 
@@ -4699,7 +4697,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_PU HZ { get; } = Leaf_Kana_Kata_HZ_PU.Instance;
     }
     /// <summary>NameOf - Kana - PU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぷ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぷ</b>-<b>ﾌﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぷ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ふ゜</b>⇢<b>ぷ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぷ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ふﾟ</b>⇢<b>ぷ</b></remarks>
-    internal record NameOf_Kana_PU_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_PU_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - PU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぷ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぷ</b>-<b>ﾌﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぷ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ふ゜</b>⇢<b>ぷ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぷ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ふﾟ</b>⇢<b>ぷ</b></remarks>
         public static NameOf_Kana_PU_Hira Instance { get; } = new();
 
@@ -4718,7 +4716,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_PU ZH { get; } = Leaf_Kana_Hira_ZH_PU.Instance;
     }
     /// <summary>NameOf - Kana - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ペ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ペ</b>-<b>ﾍﾟ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぺ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぺ</b>-<b>ﾍﾟ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ペ↔ぺ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ペ</b>-<b>ぺ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヘ゜</b>⇢<b>ペ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヘﾟ</b>⇢<b>ペ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾍ゜</b>⇢<b>ﾍﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぺ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>へ゜</b>⇢<b>ぺ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぺ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>へﾟ</b>⇢<b>ぺ</b></remarks>
-    internal record NameOf_Kana_PE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_PE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ペ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ペ</b>-<b>ﾍﾟ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぺ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぺ</b>-<b>ﾍﾟ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ペ↔ぺ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ペ</b>-<b>ぺ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヘ゜</b>⇢<b>ペ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヘﾟ</b>⇢<b>ペ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾍ゜</b>⇢<b>ﾍﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぺ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>へ゜</b>⇢<b>ぺ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぺ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>へﾟ</b>⇢<b>ぺ</b></remarks>
         public static NameOf_Kana_PE Instance { get; } = new();
 
@@ -4741,7 +4739,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_PE Case { get; } = Leaf_Kana_Case_Large_PE.Instance;
     }
     /// <summary>NameOf - Kana - PE - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ペ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ペ</b>-<b>ﾍﾟ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヘ゜</b>⇢<b>ペ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヘﾟ</b>⇢<b>ペ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾍ゜</b>⇢<b>ﾍﾟ</b></remarks>
-    internal record NameOf_Kana_PE_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_PE_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - PE - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ペ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ペ</b>-<b>ﾍﾟ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヘ゜</b>⇢<b>ペ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヘﾟ</b>⇢<b>ペ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾍ゜</b>⇢<b>ﾍﾟ</b></remarks>
         public static NameOf_Kana_PE_Kata Instance { get; } = new();
 
@@ -4762,7 +4760,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_PE HZ { get; } = Leaf_Kana_Kata_HZ_PE.Instance;
     }
     /// <summary>NameOf - Kana - PE - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぺ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぺ</b>-<b>ﾍﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぺ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>へ゜</b>⇢<b>ぺ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぺ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>へﾟ</b>⇢<b>ぺ</b></remarks>
-    internal record NameOf_Kana_PE_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_PE_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - PE - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぺ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぺ</b>-<b>ﾍﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぺ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>へ゜</b>⇢<b>ぺ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぺ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>へﾟ</b>⇢<b>ぺ</b></remarks>
         public static NameOf_Kana_PE_Hira Instance { get; } = new();
 
@@ -4781,7 +4779,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_PE ZH { get; } = Leaf_Kana_Hira_ZH_PE.Instance;
     }
     /// <summary>NameOf - Kana - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ポ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ポ</b>-<b>ﾎﾟ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぽ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぽ</b>-<b>ﾎﾟ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ポ↔ぽ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ポ</b>-<b>ぽ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ホ゜</b>⇢<b>ポ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ホﾟ</b>⇢<b>ポ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾎ゜</b>⇢<b>ﾎﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぽ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ほ゜</b>⇢<b>ぽ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぽ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ほﾟ</b>⇢<b>ぽ</b></remarks>
-    internal record NameOf_Kana_PO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_PO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ポ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ポ</b>-<b>ﾎﾟ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぽ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぽ</b>-<b>ﾎﾟ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ポ↔ぽ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ポ</b>-<b>ぽ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ホ゜</b>⇢<b>ポ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ホﾟ</b>⇢<b>ポ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾎ゜</b>⇢<b>ﾎﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぽ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ほ゜</b>⇢<b>ぽ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぽ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ほﾟ</b>⇢<b>ぽ</b></remarks>
         public static NameOf_Kana_PO Instance { get; } = new();
 
@@ -4804,7 +4802,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_PO Case { get; } = Leaf_Kana_Case_Large_PO.Instance;
     }
     /// <summary>NameOf - Kana - PO - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ポ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ポ</b>-<b>ﾎﾟ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ホ゜</b>⇢<b>ポ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ホﾟ</b>⇢<b>ポ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾎ゜</b>⇢<b>ﾎﾟ</b></remarks>
-    internal record NameOf_Kana_PO_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_PO_Kata : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - PO - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ポ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ポ</b>-<b>ﾎﾟ</b><br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ホ゜</b>⇢<b>ポ</b><br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ホﾟ</b>⇢<b>ポ</b><br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾎ゜</b>⇢<b>ﾎﾟ</b></remarks>
         public static NameOf_Kana_PO_Kata Instance { get; } = new();
 
@@ -4825,7 +4823,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_HZ_PO HZ { get; } = Leaf_Kana_Kata_HZ_PO.Instance;
     }
     /// <summary>NameOf - Kana - PO - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぽ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぽ</b>-<b>ﾎﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぽ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ほ゜</b>⇢<b>ぽ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぽ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ほﾟ</b>⇢<b>ぽ</b></remarks>
-    internal record NameOf_Kana_PO_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
+    internal sealed class NameOf_Kana_PO_Hira : IZenHanConverterToHanToZen, IZenHanConverterCompose {
         /// <summary>NameOf - Kana - PO - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぽ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぽ</b>-<b>ﾎﾟ</b><br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぽ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ほ゜</b>⇢<b>ぽ</b><br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぽ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ほﾟ</b>⇢<b>ぽ</b></remarks>
         public static NameOf_Kana_PO_Hira Instance { get; } = new();
 
@@ -4844,7 +4842,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_ZH_PO ZH { get; } = Leaf_Kana_Hira_ZH_PO.Instance;
     }
     /// <summary>NameOf - Kana - A</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ア (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ア</b>-<b>ｱ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ァ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ァ</b>-<b>ｧ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>あ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>あ</b>-<b>ｱ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぁ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぁ</b>-<b>ｧ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ア↔あ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ア</b>-<b>あ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ァ↔ぁ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ァ</b>-<b>ぁ</b></remarks>
-    internal record NameOf_Kana_A : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_A : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - A</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ア (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ア</b>-<b>ｱ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ァ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ァ</b>-<b>ｧ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>あ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>あ</b>-<b>ｱ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぁ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぁ</b>-<b>ｧ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ア↔あ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ア</b>-<b>あ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ァ↔ぁ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ァ</b>-<b>ぁ</b></remarks>
         public static NameOf_Kana_A Instance { get; } = new();
 
@@ -4865,7 +4863,7 @@ internal partial class Define {
         public NameOf_Kana_A_Case Case { get; } = NameOf_Kana_A_Case.Instance;
     }
     /// <summary>NameOf - Kana - A - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ア (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ア</b>-<b>ｱ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ァ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ァ</b>-<b>ｧ</b></remarks>
-    internal record NameOf_Kana_A_Kata : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_A_Kata : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - A - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ア (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ア</b>-<b>ｱ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ァ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ァ</b>-<b>ｧ</b></remarks>
         public static NameOf_Kana_A_Kata Instance { get; } = new();
 
@@ -4880,7 +4878,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_Small_A Small { get; } = Leaf_Kana_Kata_Small_A.Instance;
     }
     /// <summary>NameOf - Kana - A - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>あ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>あ</b>-<b>ｱ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぁ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぁ</b>-<b>ｧ</b></remarks>
-    internal record NameOf_Kana_A_Hira : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_A_Hira : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - A - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>あ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>あ</b>-<b>ｱ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぁ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぁ</b>-<b>ｧ</b></remarks>
         public static NameOf_Kana_A_Hira Instance { get; } = new();
 
@@ -4895,7 +4893,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_Small_A Small { get; } = Leaf_Kana_Hira_Small_A.Instance;
     }
     /// <summary>NameOf - Kana - A - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ア↔あ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ア</b>-<b>あ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ァ↔ぁ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ァ</b>-<b>ぁ</b></remarks>
-    internal record NameOf_Kana_A_Case : IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_A_Case : IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - A - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ア↔あ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ア</b>-<b>あ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ァ↔ぁ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ァ</b>-<b>ぁ</b></remarks>
         public static NameOf_Kana_A_Case Instance { get; } = new();
 
@@ -4910,7 +4908,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Small_A Small { get; } = Leaf_Kana_Case_Small_A.Instance;
     }
     /// <summary>NameOf - Kana - I</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>イ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>イ</b>-<b>ｲ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ィ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ィ</b>-<b>ｨ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>い (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>い</b>-<b>ｲ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぃ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぃ</b>-<b>ｨ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>イ↔い (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>イ</b>-<b>い</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ィ↔ぃ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ィ</b>-<b>ぃ</b></remarks>
-    internal record NameOf_Kana_I : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_I : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - I</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>イ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>イ</b>-<b>ｲ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ィ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ィ</b>-<b>ｨ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>い (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>い</b>-<b>ｲ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぃ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぃ</b>-<b>ｨ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>イ↔い (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>イ</b>-<b>い</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ィ↔ぃ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ィ</b>-<b>ぃ</b></remarks>
         public static NameOf_Kana_I Instance { get; } = new();
 
@@ -4931,7 +4929,7 @@ internal partial class Define {
         public NameOf_Kana_I_Case Case { get; } = NameOf_Kana_I_Case.Instance;
     }
     /// <summary>NameOf - Kana - I - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>イ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>イ</b>-<b>ｲ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ィ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ィ</b>-<b>ｨ</b></remarks>
-    internal record NameOf_Kana_I_Kata : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_I_Kata : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - I - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>イ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>イ</b>-<b>ｲ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ィ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ィ</b>-<b>ｨ</b></remarks>
         public static NameOf_Kana_I_Kata Instance { get; } = new();
 
@@ -4946,7 +4944,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_Small_I Small { get; } = Leaf_Kana_Kata_Small_I.Instance;
     }
     /// <summary>NameOf - Kana - I - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>い (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>い</b>-<b>ｲ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぃ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぃ</b>-<b>ｨ</b></remarks>
-    internal record NameOf_Kana_I_Hira : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_I_Hira : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - I - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>い (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>い</b>-<b>ｲ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぃ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぃ</b>-<b>ｨ</b></remarks>
         public static NameOf_Kana_I_Hira Instance { get; } = new();
 
@@ -4961,7 +4959,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_Small_I Small { get; } = Leaf_Kana_Hira_Small_I.Instance;
     }
     /// <summary>NameOf - Kana - I - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>イ↔い (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>イ</b>-<b>い</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ィ↔ぃ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ィ</b>-<b>ぃ</b></remarks>
-    internal record NameOf_Kana_I_Case : IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_I_Case : IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - I - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>イ↔い (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>イ</b>-<b>い</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ィ↔ぃ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ィ</b>-<b>ぃ</b></remarks>
         public static NameOf_Kana_I_Case Instance { get; } = new();
 
@@ -4976,7 +4974,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Small_I Small { get; } = Leaf_Kana_Case_Small_I.Instance;
     }
     /// <summary>NameOf - Kana - U</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ウ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ウ</b>-<b>ｳ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゥ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゥ</b>-<b>ｩ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>う (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>う</b>-<b>ｳ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぅ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぅ</b>-<b>ｩ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ウ↔う (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ウ</b>-<b>う</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ゥ↔ぅ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゥ</b>-<b>ぅ</b></remarks>
-    internal record NameOf_Kana_U : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_U : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - U</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ウ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ウ</b>-<b>ｳ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゥ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゥ</b>-<b>ｩ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>う (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>う</b>-<b>ｳ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぅ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぅ</b>-<b>ｩ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ウ↔う (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ウ</b>-<b>う</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ゥ↔ぅ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゥ</b>-<b>ぅ</b></remarks>
         public static NameOf_Kana_U Instance { get; } = new();
 
@@ -4997,7 +4995,7 @@ internal partial class Define {
         public NameOf_Kana_U_Case Case { get; } = NameOf_Kana_U_Case.Instance;
     }
     /// <summary>NameOf - Kana - U - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ウ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ウ</b>-<b>ｳ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゥ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゥ</b>-<b>ｩ</b></remarks>
-    internal record NameOf_Kana_U_Kata : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_U_Kata : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - U - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ウ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ウ</b>-<b>ｳ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゥ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゥ</b>-<b>ｩ</b></remarks>
         public static NameOf_Kana_U_Kata Instance { get; } = new();
 
@@ -5012,7 +5010,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_Small_U Small { get; } = Leaf_Kana_Kata_Small_U.Instance;
     }
     /// <summary>NameOf - Kana - U - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>う (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>う</b>-<b>ｳ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぅ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぅ</b>-<b>ｩ</b></remarks>
-    internal record NameOf_Kana_U_Hira : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_U_Hira : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - U - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>う (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>う</b>-<b>ｳ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぅ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぅ</b>-<b>ｩ</b></remarks>
         public static NameOf_Kana_U_Hira Instance { get; } = new();
 
@@ -5027,7 +5025,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_Small_U Small { get; } = Leaf_Kana_Hira_Small_U.Instance;
     }
     /// <summary>NameOf - Kana - U - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ウ↔う (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ウ</b>-<b>う</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ゥ↔ぅ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゥ</b>-<b>ぅ</b></remarks>
-    internal record NameOf_Kana_U_Case : IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_U_Case : IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - U - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ウ↔う (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ウ</b>-<b>う</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ゥ↔ぅ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゥ</b>-<b>ぅ</b></remarks>
         public static NameOf_Kana_U_Case Instance { get; } = new();
 
@@ -5042,7 +5040,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Small_U Small { get; } = Leaf_Kana_Case_Small_U.Instance;
     }
     /// <summary>NameOf - Kana - E</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>エ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>エ</b>-<b>ｴ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ェ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ェ</b>-<b>ｪ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>え (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>え</b>-<b>ｴ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぇ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぇ</b>-<b>ｪ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>エ↔え (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>エ</b>-<b>え</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ェ↔ぇ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ェ</b>-<b>ぇ</b></remarks>
-    internal record NameOf_Kana_E : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_E : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - E</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>エ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>エ</b>-<b>ｴ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ェ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ェ</b>-<b>ｪ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>え (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>え</b>-<b>ｴ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぇ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぇ</b>-<b>ｪ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>エ↔え (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>エ</b>-<b>え</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ェ↔ぇ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ェ</b>-<b>ぇ</b></remarks>
         public static NameOf_Kana_E Instance { get; } = new();
 
@@ -5063,7 +5061,7 @@ internal partial class Define {
         public NameOf_Kana_E_Case Case { get; } = NameOf_Kana_E_Case.Instance;
     }
     /// <summary>NameOf - Kana - E - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>エ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>エ</b>-<b>ｴ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ェ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ェ</b>-<b>ｪ</b></remarks>
-    internal record NameOf_Kana_E_Kata : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_E_Kata : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - E - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>エ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>エ</b>-<b>ｴ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ェ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ェ</b>-<b>ｪ</b></remarks>
         public static NameOf_Kana_E_Kata Instance { get; } = new();
 
@@ -5078,7 +5076,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_Small_E Small { get; } = Leaf_Kana_Kata_Small_E.Instance;
     }
     /// <summary>NameOf - Kana - E - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>え (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>え</b>-<b>ｴ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぇ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぇ</b>-<b>ｪ</b></remarks>
-    internal record NameOf_Kana_E_Hira : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_E_Hira : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - E - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>え (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>え</b>-<b>ｴ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぇ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぇ</b>-<b>ｪ</b></remarks>
         public static NameOf_Kana_E_Hira Instance { get; } = new();
 
@@ -5093,7 +5091,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_Small_E Small { get; } = Leaf_Kana_Hira_Small_E.Instance;
     }
     /// <summary>NameOf - Kana - E - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>エ↔え (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>エ</b>-<b>え</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ェ↔ぇ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ェ</b>-<b>ぇ</b></remarks>
-    internal record NameOf_Kana_E_Case : IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_E_Case : IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - E - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>エ↔え (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>エ</b>-<b>え</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ェ↔ぇ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ェ</b>-<b>ぇ</b></remarks>
         public static NameOf_Kana_E_Case Instance { get; } = new();
 
@@ -5108,7 +5106,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Small_E Small { get; } = Leaf_Kana_Case_Small_E.Instance;
     }
     /// <summary>NameOf - Kana - O</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>オ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>オ</b>-<b>ｵ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ォ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ォ</b>-<b>ｫ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>お (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>お</b>-<b>ｵ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぉ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぉ</b>-<b>ｫ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>オ↔お (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>オ</b>-<b>お</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ォ↔ぉ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ォ</b>-<b>ぉ</b></remarks>
-    internal record NameOf_Kana_O : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_O : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - O</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>オ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>オ</b>-<b>ｵ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ォ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ォ</b>-<b>ｫ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>お (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>お</b>-<b>ｵ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぉ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぉ</b>-<b>ｫ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>オ↔お (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>オ</b>-<b>お</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ォ↔ぉ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ォ</b>-<b>ぉ</b></remarks>
         public static NameOf_Kana_O Instance { get; } = new();
 
@@ -5129,7 +5127,7 @@ internal partial class Define {
         public NameOf_Kana_O_Case Case { get; } = NameOf_Kana_O_Case.Instance;
     }
     /// <summary>NameOf - Kana - O - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>オ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>オ</b>-<b>ｵ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ォ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ォ</b>-<b>ｫ</b></remarks>
-    internal record NameOf_Kana_O_Kata : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_O_Kata : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - O - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>オ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>オ</b>-<b>ｵ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ォ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ォ</b>-<b>ｫ</b></remarks>
         public static NameOf_Kana_O_Kata Instance { get; } = new();
 
@@ -5144,7 +5142,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_Small_O Small { get; } = Leaf_Kana_Kata_Small_O.Instance;
     }
     /// <summary>NameOf - Kana - O - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>お (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>お</b>-<b>ｵ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぉ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぉ</b>-<b>ｫ</b></remarks>
-    internal record NameOf_Kana_O_Hira : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_O_Hira : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - O - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>お (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>お</b>-<b>ｵ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぉ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぉ</b>-<b>ｫ</b></remarks>
         public static NameOf_Kana_O_Hira Instance { get; } = new();
 
@@ -5159,7 +5157,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_Small_O Small { get; } = Leaf_Kana_Hira_Small_O.Instance;
     }
     /// <summary>NameOf - Kana - O - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>オ↔お (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>オ</b>-<b>お</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ォ↔ぉ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ォ</b>-<b>ぉ</b></remarks>
-    internal record NameOf_Kana_O_Case : IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_O_Case : IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - O - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>オ↔お (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>オ</b>-<b>お</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ォ↔ぉ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ォ</b>-<b>ぉ</b></remarks>
         public static NameOf_Kana_O_Case Instance { get; } = new();
 
@@ -5174,7 +5172,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Small_O Small { get; } = Leaf_Kana_Case_Small_O.Instance;
     }
     /// <summary>NameOf - Kana - KA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>カ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>カ</b>-<b>ｶ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>か (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>か</b>-<b>ｶ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>カ↔か (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>カ</b>-<b>か</b></remarks>
-    internal record NameOf_Kana_KA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_KA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - KA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>カ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>カ</b>-<b>ｶ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>か (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>か</b>-<b>ｶ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>カ↔か (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>カ</b>-<b>か</b></remarks>
         public static NameOf_Kana_KA Instance { get; } = new();
 
@@ -5195,7 +5193,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_KA Case { get; } = Leaf_Kana_Case_Large_KA.Instance;
     }
     /// <summary>NameOf - Kana - KI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>キ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>キ</b>-<b>ｷ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>き (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>き</b>-<b>ｷ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>キ↔き (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>キ</b>-<b>き</b></remarks>
-    internal record NameOf_Kana_KI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_KI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - KI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>キ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>キ</b>-<b>ｷ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>き (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>き</b>-<b>ｷ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>キ↔き (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>キ</b>-<b>き</b></remarks>
         public static NameOf_Kana_KI Instance { get; } = new();
 
@@ -5216,7 +5214,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_KI Case { get; } = Leaf_Kana_Case_Large_KI.Instance;
     }
     /// <summary>NameOf - Kana - KU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ク (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ク</b>-<b>ｸ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>く (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>く</b>-<b>ｸ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ク↔く (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ク</b>-<b>く</b></remarks>
-    internal record NameOf_Kana_KU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_KU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - KU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ク (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ク</b>-<b>ｸ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>く (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>く</b>-<b>ｸ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ク↔く (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ク</b>-<b>く</b></remarks>
         public static NameOf_Kana_KU Instance { get; } = new();
 
@@ -5237,7 +5235,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_KU Case { get; } = Leaf_Kana_Case_Large_KU.Instance;
     }
     /// <summary>NameOf - Kana - KE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ケ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ケ</b>-<b>ｹ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>け (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>け</b>-<b>ｹ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ケ↔け (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ケ</b>-<b>け</b></remarks>
-    internal record NameOf_Kana_KE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_KE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - KE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ケ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ケ</b>-<b>ｹ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>け (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>け</b>-<b>ｹ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ケ↔け (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ケ</b>-<b>け</b></remarks>
         public static NameOf_Kana_KE Instance { get; } = new();
 
@@ -5258,7 +5256,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_KE Case { get; } = Leaf_Kana_Case_Large_KE.Instance;
     }
     /// <summary>NameOf - Kana - KO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>コ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>コ</b>-<b>ｺ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>こ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>こ</b>-<b>ｺ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>コ↔こ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>コ</b>-<b>こ</b></remarks>
-    internal record NameOf_Kana_KO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_KO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - KO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>コ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>コ</b>-<b>ｺ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>こ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>こ</b>-<b>ｺ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>コ↔こ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>コ</b>-<b>こ</b></remarks>
         public static NameOf_Kana_KO Instance { get; } = new();
 
@@ -5279,7 +5277,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_KO Case { get; } = Leaf_Kana_Case_Large_KO.Instance;
     }
     /// <summary>NameOf - Kana - SA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>サ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>サ</b>-<b>ｻ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>さ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>さ</b>-<b>ｻ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>サ↔さ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>サ</b>-<b>さ</b></remarks>
-    internal record NameOf_Kana_SA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_SA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - SA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>サ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>サ</b>-<b>ｻ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>さ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>さ</b>-<b>ｻ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>サ↔さ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>サ</b>-<b>さ</b></remarks>
         public static NameOf_Kana_SA Instance { get; } = new();
 
@@ -5300,7 +5298,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_SA Case { get; } = Leaf_Kana_Case_Large_SA.Instance;
     }
     /// <summary>NameOf - Kana - SHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>シ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>シ</b>-<b>ｼ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>し (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>し</b>-<b>ｼ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>シ↔し (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>シ</b>-<b>し</b></remarks>
-    internal record NameOf_Kana_SHI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_SHI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - SHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>シ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>シ</b>-<b>ｼ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>し (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>し</b>-<b>ｼ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>シ↔し (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>シ</b>-<b>し</b></remarks>
         public static NameOf_Kana_SHI Instance { get; } = new();
 
@@ -5321,7 +5319,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_SHI Case { get; } = Leaf_Kana_Case_Large_SHI.Instance;
     }
     /// <summary>NameOf - Kana - SU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ス (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ス</b>-<b>ｽ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>す (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>す</b>-<b>ｽ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ス↔す (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ス</b>-<b>す</b></remarks>
-    internal record NameOf_Kana_SU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_SU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - SU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ス (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ス</b>-<b>ｽ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>す (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>す</b>-<b>ｽ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ス↔す (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ス</b>-<b>す</b></remarks>
         public static NameOf_Kana_SU Instance { get; } = new();
 
@@ -5342,7 +5340,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_SU Case { get; } = Leaf_Kana_Case_Large_SU.Instance;
     }
     /// <summary>NameOf - Kana - SE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>セ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>セ</b>-<b>ｾ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>せ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>せ</b>-<b>ｾ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>セ↔せ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>セ</b>-<b>せ</b></remarks>
-    internal record NameOf_Kana_SE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_SE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - SE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>セ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>セ</b>-<b>ｾ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>せ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>せ</b>-<b>ｾ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>セ↔せ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>セ</b>-<b>せ</b></remarks>
         public static NameOf_Kana_SE Instance { get; } = new();
 
@@ -5363,7 +5361,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_SE Case { get; } = Leaf_Kana_Case_Large_SE.Instance;
     }
     /// <summary>NameOf - Kana - SO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ソ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ソ</b>-<b>ｿ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>そ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>そ</b>-<b>ｿ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ソ↔そ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ソ</b>-<b>そ</b></remarks>
-    internal record NameOf_Kana_SO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_SO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - SO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ソ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ソ</b>-<b>ｿ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>そ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>そ</b>-<b>ｿ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ソ↔そ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ソ</b>-<b>そ</b></remarks>
         public static NameOf_Kana_SO Instance { get; } = new();
 
@@ -5384,7 +5382,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_SO Case { get; } = Leaf_Kana_Case_Large_SO.Instance;
     }
     /// <summary>NameOf - Kana - TA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>タ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>タ</b>-<b>ﾀ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>た (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>た</b>-<b>ﾀ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>タ↔た (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>タ</b>-<b>た</b></remarks>
-    internal record NameOf_Kana_TA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_TA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - TA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>タ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>タ</b>-<b>ﾀ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>た (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>た</b>-<b>ﾀ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>タ↔た (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>タ</b>-<b>た</b></remarks>
         public static NameOf_Kana_TA Instance { get; } = new();
 
@@ -5405,7 +5403,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_TA Case { get; } = Leaf_Kana_Case_Large_TA.Instance;
     }
     /// <summary>NameOf - Kana - CHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>チ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>チ</b>-<b>ﾁ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ち (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ち</b>-<b>ﾁ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>チ↔ち (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>チ</b>-<b>ち</b></remarks>
-    internal record NameOf_Kana_CHI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_CHI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - CHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>チ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>チ</b>-<b>ﾁ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ち (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ち</b>-<b>ﾁ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>チ↔ち (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>チ</b>-<b>ち</b></remarks>
         public static NameOf_Kana_CHI Instance { get; } = new();
 
@@ -5426,7 +5424,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_CHI Case { get; } = Leaf_Kana_Case_Large_CHI.Instance;
     }
     /// <summary>NameOf - Kana - TSU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ツ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ツ</b>-<b>ﾂ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ッ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ッ</b>-<b>ｯ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>つ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>つ</b>-<b>ﾂ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>っ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>っ</b>-<b>ｯ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ツ↔つ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ツ</b>-<b>つ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ッ↔っ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ッ</b>-<b>っ</b></remarks>
-    internal record NameOf_Kana_TSU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_TSU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - TSU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ツ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ツ</b>-<b>ﾂ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ッ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ッ</b>-<b>ｯ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>つ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>つ</b>-<b>ﾂ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>っ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>っ</b>-<b>ｯ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ツ↔つ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ツ</b>-<b>つ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ッ↔っ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ッ</b>-<b>っ</b></remarks>
         public static NameOf_Kana_TSU Instance { get; } = new();
 
@@ -5447,7 +5445,7 @@ internal partial class Define {
         public NameOf_Kana_TSU_Case Case { get; } = NameOf_Kana_TSU_Case.Instance;
     }
     /// <summary>NameOf - Kana - TSU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ツ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ツ</b>-<b>ﾂ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ッ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ッ</b>-<b>ｯ</b></remarks>
-    internal record NameOf_Kana_TSU_Kata : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_TSU_Kata : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - TSU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ツ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ツ</b>-<b>ﾂ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ッ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ッ</b>-<b>ｯ</b></remarks>
         public static NameOf_Kana_TSU_Kata Instance { get; } = new();
 
@@ -5462,7 +5460,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_Small_TSU Small { get; } = Leaf_Kana_Kata_Small_TSU.Instance;
     }
     /// <summary>NameOf - Kana - TSU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>つ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>つ</b>-<b>ﾂ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>っ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>っ</b>-<b>ｯ</b></remarks>
-    internal record NameOf_Kana_TSU_Hira : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_TSU_Hira : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - TSU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>つ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>つ</b>-<b>ﾂ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>っ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>っ</b>-<b>ｯ</b></remarks>
         public static NameOf_Kana_TSU_Hira Instance { get; } = new();
 
@@ -5477,7 +5475,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_Small_TSU Small { get; } = Leaf_Kana_Hira_Small_TSU.Instance;
     }
     /// <summary>NameOf - Kana - TSU - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ツ↔つ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ツ</b>-<b>つ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ッ↔っ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ッ</b>-<b>っ</b></remarks>
-    internal record NameOf_Kana_TSU_Case : IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_TSU_Case : IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - TSU - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ツ↔つ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ツ</b>-<b>つ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ッ↔っ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ッ</b>-<b>っ</b></remarks>
         public static NameOf_Kana_TSU_Case Instance { get; } = new();
 
@@ -5492,7 +5490,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Small_TSU Small { get; } = Leaf_Kana_Case_Small_TSU.Instance;
     }
     /// <summary>NameOf - Kana - TE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>テ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>テ</b>-<b>ﾃ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>て (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>て</b>-<b>ﾃ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>テ↔て (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>テ</b>-<b>て</b></remarks>
-    internal record NameOf_Kana_TE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_TE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - TE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>テ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>テ</b>-<b>ﾃ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>て (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>て</b>-<b>ﾃ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>テ↔て (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>テ</b>-<b>て</b></remarks>
         public static NameOf_Kana_TE Instance { get; } = new();
 
@@ -5513,7 +5511,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_TE Case { get; } = Leaf_Kana_Case_Large_TE.Instance;
     }
     /// <summary>NameOf - Kana - TO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ト (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ト</b>-<b>ﾄ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>と (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>と</b>-<b>ﾄ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ト↔と (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ト</b>-<b>と</b></remarks>
-    internal record NameOf_Kana_TO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_TO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - TO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ト (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ト</b>-<b>ﾄ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>と (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>と</b>-<b>ﾄ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ト↔と (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ト</b>-<b>と</b></remarks>
         public static NameOf_Kana_TO Instance { get; } = new();
 
@@ -5534,7 +5532,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_TO Case { get; } = Leaf_Kana_Case_Large_TO.Instance;
     }
     /// <summary>NameOf - Kana - NA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ナ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ナ</b>-<b>ﾅ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>な (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>な</b>-<b>ﾅ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ナ↔な (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ナ</b>-<b>な</b></remarks>
-    internal record NameOf_Kana_NA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_NA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - NA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ナ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ナ</b>-<b>ﾅ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>な (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>な</b>-<b>ﾅ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ナ↔な (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ナ</b>-<b>な</b></remarks>
         public static NameOf_Kana_NA Instance { get; } = new();
 
@@ -5555,7 +5553,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_NA Case { get; } = Leaf_Kana_Case_Large_NA.Instance;
     }
     /// <summary>NameOf - Kana - NI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ニ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ニ</b>-<b>ﾆ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>に (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>に</b>-<b>ﾆ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ニ↔に (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ニ</b>-<b>に</b></remarks>
-    internal record NameOf_Kana_NI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_NI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - NI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ニ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ニ</b>-<b>ﾆ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>に (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>に</b>-<b>ﾆ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ニ↔に (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ニ</b>-<b>に</b></remarks>
         public static NameOf_Kana_NI Instance { get; } = new();
 
@@ -5576,7 +5574,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_NI Case { get; } = Leaf_Kana_Case_Large_NI.Instance;
     }
     /// <summary>NameOf - Kana - NU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヌ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヌ</b>-<b>ﾇ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぬ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぬ</b>-<b>ﾇ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヌ↔ぬ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヌ</b>-<b>ぬ</b></remarks>
-    internal record NameOf_Kana_NU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_NU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - NU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヌ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヌ</b>-<b>ﾇ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぬ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぬ</b>-<b>ﾇ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヌ↔ぬ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヌ</b>-<b>ぬ</b></remarks>
         public static NameOf_Kana_NU Instance { get; } = new();
 
@@ -5597,7 +5595,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_NU Case { get; } = Leaf_Kana_Case_Large_NU.Instance;
     }
     /// <summary>NameOf - Kana - NE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ネ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ネ</b>-<b>ﾈ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ね (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ね</b>-<b>ﾈ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ネ↔ね (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ネ</b>-<b>ね</b></remarks>
-    internal record NameOf_Kana_NE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_NE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - NE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ネ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ネ</b>-<b>ﾈ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ね (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ね</b>-<b>ﾈ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ネ↔ね (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ネ</b>-<b>ね</b></remarks>
         public static NameOf_Kana_NE Instance { get; } = new();
 
@@ -5618,7 +5616,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_NE Case { get; } = Leaf_Kana_Case_Large_NE.Instance;
     }
     /// <summary>NameOf - Kana - NO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ノ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ノ</b>-<b>ﾉ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>の (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>の</b>-<b>ﾉ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ノ↔の (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ノ</b>-<b>の</b></remarks>
-    internal record NameOf_Kana_NO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_NO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - NO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ノ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ノ</b>-<b>ﾉ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>の (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>の</b>-<b>ﾉ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ノ↔の (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ノ</b>-<b>の</b></remarks>
         public static NameOf_Kana_NO Instance { get; } = new();
 
@@ -5639,7 +5637,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_NO Case { get; } = Leaf_Kana_Case_Large_NO.Instance;
     }
     /// <summary>NameOf - Kana - HA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ハ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ハ</b>-<b>ﾊ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>は (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>は</b>-<b>ﾊ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ハ↔は (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ハ</b>-<b>は</b></remarks>
-    internal record NameOf_Kana_HA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_HA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - HA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ハ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ハ</b>-<b>ﾊ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>は (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>は</b>-<b>ﾊ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ハ↔は (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ハ</b>-<b>は</b></remarks>
         public static NameOf_Kana_HA Instance { get; } = new();
 
@@ -5660,7 +5658,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_HA Case { get; } = Leaf_Kana_Case_Large_HA.Instance;
     }
     /// <summary>NameOf - Kana - HI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヒ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヒ</b>-<b>ﾋ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ひ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ひ</b>-<b>ﾋ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヒ↔ひ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヒ</b>-<b>ひ</b></remarks>
-    internal record NameOf_Kana_HI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_HI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - HI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヒ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヒ</b>-<b>ﾋ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ひ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ひ</b>-<b>ﾋ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヒ↔ひ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヒ</b>-<b>ひ</b></remarks>
         public static NameOf_Kana_HI Instance { get; } = new();
 
@@ -5681,7 +5679,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_HI Case { get; } = Leaf_Kana_Case_Large_HI.Instance;
     }
     /// <summary>NameOf - Kana - FU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>フ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>フ</b>-<b>ﾌ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ふ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ふ</b>-<b>ﾌ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>フ↔ふ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>フ</b>-<b>ふ</b></remarks>
-    internal record NameOf_Kana_FU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_FU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - FU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>フ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>フ</b>-<b>ﾌ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ふ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ふ</b>-<b>ﾌ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>フ↔ふ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>フ</b>-<b>ふ</b></remarks>
         public static NameOf_Kana_FU Instance { get; } = new();
 
@@ -5702,7 +5700,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_FU Case { get; } = Leaf_Kana_Case_Large_FU.Instance;
     }
     /// <summary>NameOf - Kana - HE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヘ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヘ</b>-<b>ﾍ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>へ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>へ</b>-<b>ﾍ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヘ↔へ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヘ</b>-<b>へ</b></remarks>
-    internal record NameOf_Kana_HE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_HE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - HE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヘ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヘ</b>-<b>ﾍ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>へ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>へ</b>-<b>ﾍ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヘ↔へ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヘ</b>-<b>へ</b></remarks>
         public static NameOf_Kana_HE Instance { get; } = new();
 
@@ -5723,7 +5721,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_HE Case { get; } = Leaf_Kana_Case_Large_HE.Instance;
     }
     /// <summary>NameOf - Kana - HO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ホ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ホ</b>-<b>ﾎ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ほ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ほ</b>-<b>ﾎ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ホ↔ほ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ホ</b>-<b>ほ</b></remarks>
-    internal record NameOf_Kana_HO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_HO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - HO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ホ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ホ</b>-<b>ﾎ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ほ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ほ</b>-<b>ﾎ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ホ↔ほ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ホ</b>-<b>ほ</b></remarks>
         public static NameOf_Kana_HO Instance { get; } = new();
 
@@ -5744,7 +5742,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_HO Case { get; } = Leaf_Kana_Case_Large_HO.Instance;
     }
     /// <summary>NameOf - Kana - MA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>マ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>マ</b>-<b>ﾏ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ま (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ま</b>-<b>ﾏ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>マ↔ま (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>マ</b>-<b>ま</b></remarks>
-    internal record NameOf_Kana_MA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_MA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - MA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>マ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>マ</b>-<b>ﾏ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ま (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ま</b>-<b>ﾏ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>マ↔ま (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>マ</b>-<b>ま</b></remarks>
         public static NameOf_Kana_MA Instance { get; } = new();
 
@@ -5765,7 +5763,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_MA Case { get; } = Leaf_Kana_Case_Large_MA.Instance;
     }
     /// <summary>NameOf - Kana - MI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ミ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ミ</b>-<b>ﾐ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>み (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>み</b>-<b>ﾐ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ミ↔み (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ミ</b>-<b>み</b></remarks>
-    internal record NameOf_Kana_MI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_MI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - MI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ミ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ミ</b>-<b>ﾐ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>み (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>み</b>-<b>ﾐ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ミ↔み (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ミ</b>-<b>み</b></remarks>
         public static NameOf_Kana_MI Instance { get; } = new();
 
@@ -5786,7 +5784,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_MI Case { get; } = Leaf_Kana_Case_Large_MI.Instance;
     }
     /// <summary>NameOf - Kana - MU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ム (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ム</b>-<b>ﾑ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>む (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>む</b>-<b>ﾑ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ム↔む (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ム</b>-<b>む</b></remarks>
-    internal record NameOf_Kana_MU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_MU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - MU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ム (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ム</b>-<b>ﾑ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>む (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>む</b>-<b>ﾑ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ム↔む (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ム</b>-<b>む</b></remarks>
         public static NameOf_Kana_MU Instance { get; } = new();
 
@@ -5807,7 +5805,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_MU Case { get; } = Leaf_Kana_Case_Large_MU.Instance;
     }
     /// <summary>NameOf - Kana - ME</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>メ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>メ</b>-<b>ﾒ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>め (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>め</b>-<b>ﾒ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>メ↔め (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>メ</b>-<b>め</b></remarks>
-    internal record NameOf_Kana_ME : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_ME : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - ME</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>メ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>メ</b>-<b>ﾒ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>め (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>め</b>-<b>ﾒ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>メ↔め (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>メ</b>-<b>め</b></remarks>
         public static NameOf_Kana_ME Instance { get; } = new();
 
@@ -5828,7 +5826,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_ME Case { get; } = Leaf_Kana_Case_Large_ME.Instance;
     }
     /// <summary>NameOf - Kana - MO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>モ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>モ</b>-<b>ﾓ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>も (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>も</b>-<b>ﾓ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>モ↔も (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>モ</b>-<b>も</b></remarks>
-    internal record NameOf_Kana_MO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_MO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - MO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>モ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>モ</b>-<b>ﾓ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>も (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>も</b>-<b>ﾓ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>モ↔も (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>モ</b>-<b>も</b></remarks>
         public static NameOf_Kana_MO Instance { get; } = new();
 
@@ -5849,7 +5847,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_MO Case { get; } = Leaf_Kana_Case_Large_MO.Instance;
     }
     /// <summary>NameOf - Kana - YA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヤ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヤ</b>-<b>ﾔ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ャ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ャ</b>-<b>ｬ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>や (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>や</b>-<b>ﾔ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゃ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゃ</b>-<b>ｬ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヤ↔や (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヤ</b>-<b>や</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ャ↔ゃ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ャ</b>-<b>ゃ</b></remarks>
-    internal record NameOf_Kana_YA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_YA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - YA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヤ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヤ</b>-<b>ﾔ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ャ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ャ</b>-<b>ｬ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>や (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>や</b>-<b>ﾔ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゃ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゃ</b>-<b>ｬ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヤ↔や (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヤ</b>-<b>や</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ャ↔ゃ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ャ</b>-<b>ゃ</b></remarks>
         public static NameOf_Kana_YA Instance { get; } = new();
 
@@ -5870,7 +5868,7 @@ internal partial class Define {
         public NameOf_Kana_YA_Case Case { get; } = NameOf_Kana_YA_Case.Instance;
     }
     /// <summary>NameOf - Kana - YA - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヤ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヤ</b>-<b>ﾔ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ャ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ャ</b>-<b>ｬ</b></remarks>
-    internal record NameOf_Kana_YA_Kata : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_YA_Kata : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - YA - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヤ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヤ</b>-<b>ﾔ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ャ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ャ</b>-<b>ｬ</b></remarks>
         public static NameOf_Kana_YA_Kata Instance { get; } = new();
 
@@ -5885,7 +5883,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_Small_YA Small { get; } = Leaf_Kana_Kata_Small_YA.Instance;
     }
     /// <summary>NameOf - Kana - YA - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>や (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>や</b>-<b>ﾔ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゃ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゃ</b>-<b>ｬ</b></remarks>
-    internal record NameOf_Kana_YA_Hira : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_YA_Hira : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - YA - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>や (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>や</b>-<b>ﾔ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゃ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゃ</b>-<b>ｬ</b></remarks>
         public static NameOf_Kana_YA_Hira Instance { get; } = new();
 
@@ -5900,7 +5898,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_Small_YA Small { get; } = Leaf_Kana_Hira_Small_YA.Instance;
     }
     /// <summary>NameOf - Kana - YA - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヤ↔や (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヤ</b>-<b>や</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ャ↔ゃ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ャ</b>-<b>ゃ</b></remarks>
-    internal record NameOf_Kana_YA_Case : IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_YA_Case : IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - YA - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヤ↔や (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヤ</b>-<b>や</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ャ↔ゃ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ャ</b>-<b>ゃ</b></remarks>
         public static NameOf_Kana_YA_Case Instance { get; } = new();
 
@@ -5915,7 +5913,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Small_YA Small { get; } = Leaf_Kana_Case_Small_YA.Instance;
     }
     /// <summary>NameOf - Kana - YU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ユ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ユ</b>-<b>ﾕ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ュ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ュ</b>-<b>ｭ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゆ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ゆ</b>-<b>ﾕ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゅ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゅ</b>-<b>ｭ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ユ↔ゆ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ユ</b>-<b>ゆ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ュ↔ゅ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ュ</b>-<b>ゅ</b></remarks>
-    internal record NameOf_Kana_YU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_YU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - YU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ユ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ユ</b>-<b>ﾕ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ュ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ュ</b>-<b>ｭ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゆ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ゆ</b>-<b>ﾕ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゅ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゅ</b>-<b>ｭ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ユ↔ゆ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ユ</b>-<b>ゆ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ュ↔ゅ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ュ</b>-<b>ゅ</b></remarks>
         public static NameOf_Kana_YU Instance { get; } = new();
 
@@ -5936,7 +5934,7 @@ internal partial class Define {
         public NameOf_Kana_YU_Case Case { get; } = NameOf_Kana_YU_Case.Instance;
     }
     /// <summary>NameOf - Kana - YU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ユ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ユ</b>-<b>ﾕ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ュ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ュ</b>-<b>ｭ</b></remarks>
-    internal record NameOf_Kana_YU_Kata : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_YU_Kata : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - YU - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ユ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ユ</b>-<b>ﾕ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ュ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ュ</b>-<b>ｭ</b></remarks>
         public static NameOf_Kana_YU_Kata Instance { get; } = new();
 
@@ -5951,7 +5949,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_Small_YU Small { get; } = Leaf_Kana_Kata_Small_YU.Instance;
     }
     /// <summary>NameOf - Kana - YU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゆ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ゆ</b>-<b>ﾕ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゅ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゅ</b>-<b>ｭ</b></remarks>
-    internal record NameOf_Kana_YU_Hira : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_YU_Hira : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - YU - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゆ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ゆ</b>-<b>ﾕ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゅ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゅ</b>-<b>ｭ</b></remarks>
         public static NameOf_Kana_YU_Hira Instance { get; } = new();
 
@@ -5966,7 +5964,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_Small_YU Small { get; } = Leaf_Kana_Hira_Small_YU.Instance;
     }
     /// <summary>NameOf - Kana - YU - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ユ↔ゆ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ユ</b>-<b>ゆ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ュ↔ゅ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ュ</b>-<b>ゅ</b></remarks>
-    internal record NameOf_Kana_YU_Case : IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_YU_Case : IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - YU - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ユ↔ゆ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ユ</b>-<b>ゆ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ュ↔ゅ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ュ</b>-<b>ゅ</b></remarks>
         public static NameOf_Kana_YU_Case Instance { get; } = new();
 
@@ -5981,7 +5979,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Small_YU Small { get; } = Leaf_Kana_Case_Small_YU.Instance;
     }
     /// <summary>NameOf - Kana - YO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヨ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヨ</b>-<b>ﾖ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ョ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ョ</b>-<b>ｮ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>よ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>よ</b>-<b>ﾖ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ょ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ょ</b>-<b>ｮ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヨ↔よ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヨ</b>-<b>よ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ョ↔ょ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ョ</b>-<b>ょ</b></remarks>
-    internal record NameOf_Kana_YO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_YO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - YO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヨ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヨ</b>-<b>ﾖ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ョ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ョ</b>-<b>ｮ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>よ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>よ</b>-<b>ﾖ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ょ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ょ</b>-<b>ｮ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヨ↔よ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヨ</b>-<b>よ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ョ↔ょ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ョ</b>-<b>ょ</b></remarks>
         public static NameOf_Kana_YO Instance { get; } = new();
 
@@ -6002,7 +6000,7 @@ internal partial class Define {
         public NameOf_Kana_YO_Case Case { get; } = NameOf_Kana_YO_Case.Instance;
     }
     /// <summary>NameOf - Kana - YO - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヨ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヨ</b>-<b>ﾖ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ョ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ョ</b>-<b>ｮ</b></remarks>
-    internal record NameOf_Kana_YO_Kata : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_YO_Kata : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - YO - Kata</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヨ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヨ</b>-<b>ﾖ</b><br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ョ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ョ</b>-<b>ｮ</b></remarks>
         public static NameOf_Kana_YO_Kata Instance { get; } = new();
 
@@ -6017,7 +6015,7 @@ internal partial class Define {
         public Leaf_Kana_Kata_Small_YO Small { get; } = Leaf_Kana_Kata_Small_YO.Instance;
     }
     /// <summary>NameOf - Kana - YO - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>よ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>よ</b>-<b>ﾖ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ょ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ょ</b>-<b>ｮ</b></remarks>
-    internal record NameOf_Kana_YO_Hira : IZenHanConverterToHanToZen {
+    internal sealed class NameOf_Kana_YO_Hira : IZenHanConverterToHanToZen {
         /// <summary>NameOf - Kana - YO - Hira</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>よ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>よ</b>-<b>ﾖ</b><br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ょ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ょ</b>-<b>ｮ</b></remarks>
         public static NameOf_Kana_YO_Hira Instance { get; } = new();
 
@@ -6032,7 +6030,7 @@ internal partial class Define {
         public Leaf_Kana_Hira_Small_YO Small { get; } = Leaf_Kana_Hira_Small_YO.Instance;
     }
     /// <summary>NameOf - Kana - YO - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヨ↔よ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヨ</b>-<b>よ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ョ↔ょ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ョ</b>-<b>ょ</b></remarks>
-    internal record NameOf_Kana_YO_Case : IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_YO_Case : IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - YO - Case</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヨ↔よ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヨ</b>-<b>よ</b><br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ョ↔ょ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ョ</b>-<b>ょ</b></remarks>
         public static NameOf_Kana_YO_Case Instance { get; } = new();
 
@@ -6047,7 +6045,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Small_YO Small { get; } = Leaf_Kana_Case_Small_YO.Instance;
     }
     /// <summary>NameOf - Kana - RA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ラ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ラ</b>-<b>ﾗ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ら (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ら</b>-<b>ﾗ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ラ↔ら (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ラ</b>-<b>ら</b></remarks>
-    internal record NameOf_Kana_RA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_RA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - RA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ラ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ラ</b>-<b>ﾗ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ら (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ら</b>-<b>ﾗ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ラ↔ら (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ラ</b>-<b>ら</b></remarks>
         public static NameOf_Kana_RA Instance { get; } = new();
 
@@ -6068,7 +6066,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_RA Case { get; } = Leaf_Kana_Case_Large_RA.Instance;
     }
     /// <summary>NameOf - Kana - RI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>リ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>リ</b>-<b>ﾘ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>り (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>り</b>-<b>ﾘ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>リ↔り (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>リ</b>-<b>り</b></remarks>
-    internal record NameOf_Kana_RI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_RI : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - RI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>リ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>リ</b>-<b>ﾘ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>り (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>り</b>-<b>ﾘ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>リ↔り (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>リ</b>-<b>り</b></remarks>
         public static NameOf_Kana_RI Instance { get; } = new();
 
@@ -6089,7 +6087,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_RI Case { get; } = Leaf_Kana_Case_Large_RI.Instance;
     }
     /// <summary>NameOf - Kana - RU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ル (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ル</b>-<b>ﾙ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>る (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>る</b>-<b>ﾙ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ル↔る (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ル</b>-<b>る</b></remarks>
-    internal record NameOf_Kana_RU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_RU : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - RU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ル (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ル</b>-<b>ﾙ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>る (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>る</b>-<b>ﾙ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ル↔る (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ル</b>-<b>る</b></remarks>
         public static NameOf_Kana_RU Instance { get; } = new();
 
@@ -6110,7 +6108,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_RU Case { get; } = Leaf_Kana_Case_Large_RU.Instance;
     }
     /// <summary>NameOf - Kana - RE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>レ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>レ</b>-<b>ﾚ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>れ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>れ</b>-<b>ﾚ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>レ↔れ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>レ</b>-<b>れ</b></remarks>
-    internal record NameOf_Kana_RE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_RE : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - RE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>レ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>レ</b>-<b>ﾚ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>れ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>れ</b>-<b>ﾚ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>レ↔れ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>レ</b>-<b>れ</b></remarks>
         public static NameOf_Kana_RE Instance { get; } = new();
 
@@ -6131,7 +6129,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_RE Case { get; } = Leaf_Kana_Case_Large_RE.Instance;
     }
     /// <summary>NameOf - Kana - RO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ロ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ロ</b>-<b>ﾛ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ろ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ろ</b>-<b>ﾛ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ロ↔ろ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ロ</b>-<b>ろ</b></remarks>
-    internal record NameOf_Kana_RO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_RO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - RO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ロ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ロ</b>-<b>ﾛ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ろ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ろ</b>-<b>ﾛ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ロ↔ろ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ロ</b>-<b>ろ</b></remarks>
         public static NameOf_Kana_RO Instance { get; } = new();
 
@@ -6152,7 +6150,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_RO Case { get; } = Leaf_Kana_Case_Large_RO.Instance;
     }
     /// <summary>NameOf - Kana - WA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ワ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ワ</b>-<b>ﾜ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>わ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>わ</b>-<b>ﾜ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ワ↔わ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ワ</b>-<b>わ</b></remarks>
-    internal record NameOf_Kana_WA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_WA : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - WA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ワ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ワ</b>-<b>ﾜ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>わ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>わ</b>-<b>ﾜ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ワ↔わ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ワ</b>-<b>わ</b></remarks>
         public static NameOf_Kana_WA Instance { get; } = new();
 
@@ -6173,7 +6171,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_WA Case { get; } = Leaf_Kana_Case_Large_WA.Instance;
     }
     /// <summary>NameOf - Kana - WO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヲ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヲ</b>-<b>ｦ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>を (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>を</b>-<b>ｦ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヲ↔を (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヲ</b>-<b>を</b></remarks>
-    internal record NameOf_Kana_WO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_WO : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - WO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヲ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヲ</b>-<b>ｦ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>を (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>を</b>-<b>ｦ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヲ↔を (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヲ</b>-<b>を</b></remarks>
         public static NameOf_Kana_WO Instance { get; } = new();
 
@@ -6194,7 +6192,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_WO Case { get; } = Leaf_Kana_Case_Large_WO.Instance;
     }
     /// <summary>NameOf - Kana - N</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ン (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ン</b>-<b>ﾝ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ん (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ん</b>-<b>ﾝ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ン↔ん (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ン</b>-<b>ん</b></remarks>
-    internal record NameOf_Kana_N : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
+    internal sealed class NameOf_Kana_N : IZenHanConverterToHanToZen, IZenHanConverterToHiraToKata {
         /// <summary>NameOf - Kana - N</summary>  <remarks><b><u>Kana</u></b> (Category)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ン (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ン</b>-<b>ﾝ</b><br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ん (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ん</b>-<b>ﾝ</b><br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ン↔ん (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ン</b>-<b>ん</b></remarks>
         public static NameOf_Kana_N Instance { get; } = new();
 
@@ -6215,7 +6213,7 @@ internal partial class Define {
         public Leaf_Kana_Case_Large_N Case { get; } = Leaf_Kana_Case_Large_N.Instance;
     }
     /// <summary>NameOf - Kana - Prolong - Symbol</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/>  <br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>ー (かな 長音記号) &lt;全角-半角 変換&gt;</u>)：  <b>ー</b>-<b>ｰ</b><br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u>u30FC ー 全角の長音記号  /  U+002D ハイフンマイナス</u>)：  <b>ー</b>-<b>-</b><br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u>uFF70 ｰ 半角の長音記号  /  U+002D ハイフンマイナス</u>)：  <b>ｰ</b>-<b>-</b></remarks>
-    internal record NameOf_Kana_Prolong_Symbol : IZenHanConverterToHanToZen, IZenHanConverterToAsciiFromAscii {
+    internal sealed class NameOf_Kana_Prolong_Symbol : IZenHanConverterToHanToZen, IZenHanConverterToAsciiFromAscii {
         /// <summary>NameOf - Kana - Prolong - Symbol</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/>  <br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>ー (かな 長音記号) &lt;全角-半角 変換&gt;</u>)：  <b>ー</b>-<b>ｰ</b><br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u>u30FC ー 全角の長音記号  /  U+002D ハイフンマイナス</u>)：  <b>ー</b>-<b>-</b><br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u>uFF70 ｰ 半角の長音記号  /  U+002D ハイフンマイナス</u>)：  <b>ｰ</b>-<b>-</b></remarks>
         public static NameOf_Kana_Prolong_Symbol Instance { get; } = new();
 
@@ -6236,7 +6234,7 @@ internal partial class Define {
         public Leaf_Kana_Symbol_Han_Prolong Han { get; } = Leaf_Kana_Symbol_Han_Prolong.Instance;
     }
     /// <summary>NameOf - Kana - Period - Symbol</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>。 (かな Punctuation 読点) &lt;全角-半角 変換&gt;</u>)：  <b>。</b>-<b>｡</b><br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u>u3002 。 全角の句点  /  U+002E ピリオド</u>)：  <b>。</b>-<b>.</b><br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u>uFF61 ｡ 半角の句点  /  U+002E ピリオド</u>)：  <b>｡</b>-<b>.</b></remarks>
-    internal record NameOf_Kana_Period_Symbol : IZenHanConverterToHanToZen, IZenHanConverterToAsciiFromAscii {
+    internal sealed class NameOf_Kana_Period_Symbol : IZenHanConverterToHanToZen, IZenHanConverterToAsciiFromAscii {
         /// <summary>NameOf - Kana - Period - Symbol</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>。 (かな Punctuation 読点) &lt;全角-半角 変換&gt;</u>)：  <b>。</b>-<b>｡</b><br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u>u3002 。 全角の句点  /  U+002E ピリオド</u>)：  <b>。</b>-<b>.</b><br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u>uFF61 ｡ 半角の句点  /  U+002E ピリオド</u>)：  <b>｡</b>-<b>.</b></remarks>
         public static NameOf_Kana_Period_Symbol Instance { get; } = new();
 
@@ -6257,7 +6255,7 @@ internal partial class Define {
         public Leaf_Kana_Symbol_Han_Period Han { get; } = Leaf_Kana_Symbol_Han_Period.Instance;
     }
     /// <summary>NameOf - Kana - Comma - Symbol</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>、 (かな Punctuation 句点) &lt;全角-半角 変換&gt;</u>)：  <b>、</b>-<b>､</b><br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u>u3001 、 全角の読点  /  U+002C カンマ</u>)：  <b>、</b>-<b>,</b><br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u>uFF64 ､ 半角の読点  /  U+002C カンマ</u>)：  <b>､</b>-<b>,</b></remarks>
-    internal record NameOf_Kana_Comma_Symbol : IZenHanConverterToHanToZen, IZenHanConverterToAsciiFromAscii {
+    internal sealed class NameOf_Kana_Comma_Symbol : IZenHanConverterToHanToZen, IZenHanConverterToAsciiFromAscii {
         /// <summary>NameOf - Kana - Comma - Symbol</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>、 (かな Punctuation 句点) &lt;全角-半角 変換&gt;</u>)：  <b>、</b>-<b>､</b><br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u>u3001 、 全角の読点  /  U+002C カンマ</u>)：  <b>、</b>-<b>,</b><br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u>uFF64 ､ 半角の読点  /  U+002C カンマ</u>)：  <b>､</b>-<b>,</b></remarks>
         public static NameOf_Kana_Comma_Symbol Instance { get; } = new();
 
@@ -6284,7 +6282,7 @@ internal partial class Define {
 #region Define Leaf 変換定義の一覧
 internal partial class Define {
     /// <summary>Leaf - Ascii - Numeric - Number - n0</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>０ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>０</b>-<b>0</b></remarks>
-    internal record Leaf_Ascii_Numeric_Number_n0 : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Numeric_Number_n0 : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Numeric - Number - n0</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>０ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>０</b>-<b>0</b></remarks>
         public static Leaf_Ascii_Numeric_Number_n0 Instance { get; } = new();
 
@@ -6294,7 +6292,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Numeric|Number|n0");
     }
     /// <summary>Leaf - Ascii - Numeric - Number - n1</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>１ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>１</b>-<b>1</b></remarks>
-    internal record Leaf_Ascii_Numeric_Number_n1 : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Numeric_Number_n1 : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Numeric - Number - n1</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>１ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>１</b>-<b>1</b></remarks>
         public static Leaf_Ascii_Numeric_Number_n1 Instance { get; } = new();
 
@@ -6304,7 +6302,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Numeric|Number|n1");
     }
     /// <summary>Leaf - Ascii - Numeric - Number - n2</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>２ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>２</b>-<b>2</b></remarks>
-    internal record Leaf_Ascii_Numeric_Number_n2 : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Numeric_Number_n2 : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Numeric - Number - n2</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>２ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>２</b>-<b>2</b></remarks>
         public static Leaf_Ascii_Numeric_Number_n2 Instance { get; } = new();
 
@@ -6314,7 +6312,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Numeric|Number|n2");
     }
     /// <summary>Leaf - Ascii - Numeric - Number - n3</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>３ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>３</b>-<b>3</b></remarks>
-    internal record Leaf_Ascii_Numeric_Number_n3 : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Numeric_Number_n3 : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Numeric - Number - n3</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>３ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>３</b>-<b>3</b></remarks>
         public static Leaf_Ascii_Numeric_Number_n3 Instance { get; } = new();
 
@@ -6324,7 +6322,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Numeric|Number|n3");
     }
     /// <summary>Leaf - Ascii - Numeric - Number - n4</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>４ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>４</b>-<b>4</b></remarks>
-    internal record Leaf_Ascii_Numeric_Number_n4 : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Numeric_Number_n4 : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Numeric - Number - n4</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>４ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>４</b>-<b>4</b></remarks>
         public static Leaf_Ascii_Numeric_Number_n4 Instance { get; } = new();
 
@@ -6334,7 +6332,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Numeric|Number|n4");
     }
     /// <summary>Leaf - Ascii - Numeric - Number - n5</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>５ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>５</b>-<b>5</b></remarks>
-    internal record Leaf_Ascii_Numeric_Number_n5 : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Numeric_Number_n5 : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Numeric - Number - n5</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>５ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>５</b>-<b>5</b></remarks>
         public static Leaf_Ascii_Numeric_Number_n5 Instance { get; } = new();
 
@@ -6344,7 +6342,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Numeric|Number|n5");
     }
     /// <summary>Leaf - Ascii - Numeric - Number - n6</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>６ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>６</b>-<b>6</b></remarks>
-    internal record Leaf_Ascii_Numeric_Number_n6 : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Numeric_Number_n6 : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Numeric - Number - n6</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>６ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>６</b>-<b>6</b></remarks>
         public static Leaf_Ascii_Numeric_Number_n6 Instance { get; } = new();
 
@@ -6354,7 +6352,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Numeric|Number|n6");
     }
     /// <summary>Leaf - Ascii - Numeric - Number - n7</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>７ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>７</b>-<b>7</b></remarks>
-    internal record Leaf_Ascii_Numeric_Number_n7 : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Numeric_Number_n7 : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Numeric - Number - n7</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>７ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>７</b>-<b>7</b></remarks>
         public static Leaf_Ascii_Numeric_Number_n7 Instance { get; } = new();
 
@@ -6364,7 +6362,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Numeric|Number|n7");
     }
     /// <summary>Leaf - Ascii - Numeric - Number - n8</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>８ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>８</b>-<b>8</b></remarks>
-    internal record Leaf_Ascii_Numeric_Number_n8 : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Numeric_Number_n8 : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Numeric - Number - n8</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>８ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>８</b>-<b>8</b></remarks>
         public static Leaf_Ascii_Numeric_Number_n8 Instance { get; } = new();
 
@@ -6374,7 +6372,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Numeric|Number|n8");
     }
     /// <summary>Leaf - Ascii - Numeric - Number - n9</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>９ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>９</b>-<b>9</b></remarks>
-    internal record Leaf_Ascii_Numeric_Number_n9 : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Numeric_Number_n9 : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Numeric - Number - n9</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Numeric</u></b> (Group)<br/><b><u>Number</u></b> (SubGroup)<br/>  <br/>(<u>Numeric-Number</u>, <u><b>ToHan-ToZen</b></u>, <u>９ (数字) &lt;全角-半角 変換&gt;</u>)：  <b>９</b>-<b>9</b></remarks>
         public static Leaf_Ascii_Numeric_Number_n9 Instance { get; } = new();
 
@@ -6384,7 +6382,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Numeric|Number|n9");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - A</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ａ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ａ</b>-<b>A</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_A : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_A : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - A</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ａ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ａ</b>-<b>A</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_A Instance { get; } = new();
 
@@ -6394,7 +6392,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|A");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - B</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｂ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｂ</b>-<b>B</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_B : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_B : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - B</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｂ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｂ</b>-<b>B</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_B Instance { get; } = new();
 
@@ -6404,7 +6402,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|B");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - C</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｃ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｃ</b>-<b>C</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_C : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_C : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - C</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｃ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｃ</b>-<b>C</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_C Instance { get; } = new();
 
@@ -6414,7 +6412,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|C");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - D</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｄ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｄ</b>-<b>D</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_D : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_D : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - D</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｄ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｄ</b>-<b>D</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_D Instance { get; } = new();
 
@@ -6424,7 +6422,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|D");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - E</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｅ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｅ</b>-<b>E</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_E : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_E : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - E</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｅ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｅ</b>-<b>E</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_E Instance { get; } = new();
 
@@ -6434,7 +6432,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|E");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - F</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｆ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｆ</b>-<b>F</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_F : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_F : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - F</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｆ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｆ</b>-<b>F</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_F Instance { get; } = new();
 
@@ -6444,7 +6442,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|F");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - G</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｇ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｇ</b>-<b>G</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_G : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_G : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - G</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｇ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｇ</b>-<b>G</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_G Instance { get; } = new();
 
@@ -6454,7 +6452,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|G");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - H</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｈ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｈ</b>-<b>H</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_H : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_H : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - H</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｈ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｈ</b>-<b>H</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_H Instance { get; } = new();
 
@@ -6464,7 +6462,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|H");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - I</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｉ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｉ</b>-<b>I</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_I : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_I : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - I</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｉ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｉ</b>-<b>I</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_I Instance { get; } = new();
 
@@ -6474,7 +6472,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|I");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - J</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｊ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｊ</b>-<b>J</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_J : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_J : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - J</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｊ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｊ</b>-<b>J</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_J Instance { get; } = new();
 
@@ -6484,7 +6482,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|J");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - K</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｋ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｋ</b>-<b>K</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_K : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_K : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - K</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｋ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｋ</b>-<b>K</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_K Instance { get; } = new();
 
@@ -6494,7 +6492,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|K");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - L</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｌ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｌ</b>-<b>L</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_L : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_L : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - L</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｌ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｌ</b>-<b>L</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_L Instance { get; } = new();
 
@@ -6504,7 +6502,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|L");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - M</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｍ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｍ</b>-<b>M</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_M : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_M : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - M</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｍ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｍ</b>-<b>M</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_M Instance { get; } = new();
 
@@ -6514,7 +6512,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|M");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - N</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｎ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｎ</b>-<b>N</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_N : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_N : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - N</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｎ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｎ</b>-<b>N</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_N Instance { get; } = new();
 
@@ -6524,7 +6522,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|N");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - O</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｏ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｏ</b>-<b>O</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_O : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_O : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - O</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｏ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｏ</b>-<b>O</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_O Instance { get; } = new();
 
@@ -6534,7 +6532,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|O");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - P</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｐ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｐ</b>-<b>P</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_P : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_P : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - P</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｐ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｐ</b>-<b>P</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_P Instance { get; } = new();
 
@@ -6544,7 +6542,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|P");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - Q</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｑ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｑ</b>-<b>Q</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_Q : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_Q : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - Q</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｑ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｑ</b>-<b>Q</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_Q Instance { get; } = new();
 
@@ -6554,7 +6552,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|Q");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - R</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｒ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｒ</b>-<b>R</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_R : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_R : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - R</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｒ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｒ</b>-<b>R</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_R Instance { get; } = new();
 
@@ -6564,7 +6562,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|R");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - S</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｓ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｓ</b>-<b>S</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_S : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_S : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - S</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｓ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｓ</b>-<b>S</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_S Instance { get; } = new();
 
@@ -6574,7 +6572,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|S");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - T</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｔ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｔ</b>-<b>T</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_T : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_T : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - T</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｔ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｔ</b>-<b>T</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_T Instance { get; } = new();
 
@@ -6584,7 +6582,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|T");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - U</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｕ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｕ</b>-<b>U</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_U : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_U : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - U</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｕ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｕ</b>-<b>U</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_U Instance { get; } = new();
 
@@ -6594,7 +6592,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|U");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - V</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｖ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｖ</b>-<b>V</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_V : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_V : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - V</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｖ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｖ</b>-<b>V</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_V Instance { get; } = new();
 
@@ -6604,7 +6602,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|V");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - W</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｗ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｗ</b>-<b>W</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_W : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_W : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - W</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｗ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｗ</b>-<b>W</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_W Instance { get; } = new();
 
@@ -6614,7 +6612,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|W");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - X</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｘ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｘ</b>-<b>X</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_X : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_X : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - X</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｘ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｘ</b>-<b>X</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_X Instance { get; } = new();
 
@@ -6624,7 +6622,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|X");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - Y</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｙ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｙ</b>-<b>Y</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_Y : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_Y : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - Y</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｙ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｙ</b>-<b>Y</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_Y Instance { get; } = new();
 
@@ -6634,7 +6632,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|Y");
     }
     /// <summary>Leaf - Ascii - Alphabet - Large - Z</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｚ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｚ</b>-<b>Z</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Large_Z : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Large_Z : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Large - Z</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>Ｚ (英大文字) &lt;全角-半角 変換&gt;</u>)：  <b>Ｚ</b>-<b>Z</b></remarks>
         public static Leaf_Ascii_Alphabet_Large_Z Instance { get; } = new();
 
@@ -6644,7 +6642,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Large|Z");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - A</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ａ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ａ</b>-<b>a</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_A : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_A : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - A</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ａ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ａ</b>-<b>a</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_A Instance { get; } = new();
 
@@ -6654,7 +6652,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|A");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - B</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｂ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｂ</b>-<b>b</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_B : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_B : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - B</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｂ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｂ</b>-<b>b</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_B Instance { get; } = new();
 
@@ -6664,7 +6662,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|B");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - C</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｃ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｃ</b>-<b>c</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_C : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_C : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - C</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｃ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｃ</b>-<b>c</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_C Instance { get; } = new();
 
@@ -6674,7 +6672,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|C");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - D</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｄ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｄ</b>-<b>d</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_D : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_D : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - D</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｄ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｄ</b>-<b>d</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_D Instance { get; } = new();
 
@@ -6684,7 +6682,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|D");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - E</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｅ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｅ</b>-<b>e</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_E : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_E : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - E</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｅ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｅ</b>-<b>e</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_E Instance { get; } = new();
 
@@ -6694,7 +6692,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|E");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - F</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｆ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｆ</b>-<b>f</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_F : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_F : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - F</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｆ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｆ</b>-<b>f</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_F Instance { get; } = new();
 
@@ -6704,7 +6702,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|F");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - G</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｇ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｇ</b>-<b>g</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_G : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_G : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - G</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｇ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｇ</b>-<b>g</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_G Instance { get; } = new();
 
@@ -6714,7 +6712,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|G");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - H</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｈ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｈ</b>-<b>h</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_H : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_H : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - H</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｈ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｈ</b>-<b>h</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_H Instance { get; } = new();
 
@@ -6724,7 +6722,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|H");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - I</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｉ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｉ</b>-<b>i</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_I : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_I : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - I</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｉ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｉ</b>-<b>i</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_I Instance { get; } = new();
 
@@ -6734,7 +6732,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|I");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - J</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｊ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｊ</b>-<b>j</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_J : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_J : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - J</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｊ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｊ</b>-<b>j</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_J Instance { get; } = new();
 
@@ -6744,7 +6742,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|J");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - K</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｋ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｋ</b>-<b>k</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_K : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_K : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - K</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｋ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｋ</b>-<b>k</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_K Instance { get; } = new();
 
@@ -6754,7 +6752,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|K");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - L</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｌ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｌ</b>-<b>l</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_L : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_L : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - L</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｌ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｌ</b>-<b>l</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_L Instance { get; } = new();
 
@@ -6764,7 +6762,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|L");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - M</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｍ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｍ</b>-<b>m</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_M : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_M : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - M</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｍ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｍ</b>-<b>m</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_M Instance { get; } = new();
 
@@ -6774,7 +6772,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|M");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - N</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｎ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｎ</b>-<b>n</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_N : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_N : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - N</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｎ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｎ</b>-<b>n</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_N Instance { get; } = new();
 
@@ -6784,7 +6782,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|N");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - O</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｏ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｏ</b>-<b>o</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_O : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_O : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - O</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｏ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｏ</b>-<b>o</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_O Instance { get; } = new();
 
@@ -6794,7 +6792,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|O");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - P</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｐ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｐ</b>-<b>p</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_P : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_P : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - P</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｐ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｐ</b>-<b>p</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_P Instance { get; } = new();
 
@@ -6804,7 +6802,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|P");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - Q</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｑ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｑ</b>-<b>q</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_Q : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_Q : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - Q</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｑ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｑ</b>-<b>q</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_Q Instance { get; } = new();
 
@@ -6814,7 +6812,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|Q");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - R</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｒ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｒ</b>-<b>r</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_R : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_R : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - R</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｒ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｒ</b>-<b>r</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_R Instance { get; } = new();
 
@@ -6824,7 +6822,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|R");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - S</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｓ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｓ</b>-<b>s</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_S : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_S : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - S</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｓ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｓ</b>-<b>s</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_S Instance { get; } = new();
 
@@ -6834,7 +6832,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|S");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - T</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｔ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｔ</b>-<b>t</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_T : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_T : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - T</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｔ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｔ</b>-<b>t</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_T Instance { get; } = new();
 
@@ -6844,7 +6842,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|T");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - U</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｕ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｕ</b>-<b>u</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_U : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_U : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - U</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｕ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｕ</b>-<b>u</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_U Instance { get; } = new();
 
@@ -6854,7 +6852,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|U");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - V</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｖ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｖ</b>-<b>v</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_V : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_V : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - V</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｖ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｖ</b>-<b>v</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_V Instance { get; } = new();
 
@@ -6864,7 +6862,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|V");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - W</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｗ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｗ</b>-<b>w</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_W : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_W : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - W</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｗ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｗ</b>-<b>w</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_W Instance { get; } = new();
 
@@ -6874,7 +6872,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|W");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - X</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｘ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｘ</b>-<b>x</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_X : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_X : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - X</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｘ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｘ</b>-<b>x</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_X Instance { get; } = new();
 
@@ -6884,7 +6882,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|X");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - Y</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｙ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｙ</b>-<b>y</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_Y : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_Y : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - Y</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｙ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｙ</b>-<b>y</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_Y Instance { get; } = new();
 
@@ -6894,7 +6892,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|Y");
     }
     /// <summary>Leaf - Ascii - Alphabet - Small - Z</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｚ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｚ</b>-<b>z</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Small_Z : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Alphabet_Small_Z : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Alphabet - Small - Z</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ｚ (英小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ｚ</b>-<b>z</b></remarks>
         public static Leaf_Ascii_Alphabet_Small_Z Instance { get; } = new();
 
@@ -6904,7 +6902,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Alphabet|Small|Z");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - A</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ａ↔ａ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ａ</b>-<b>ａ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_A : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_A : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - A</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ａ↔ａ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ａ</b>-<b>ａ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_A Instance { get; } = new();
 
@@ -6914,7 +6912,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|A");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - B</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｂ↔ｂ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｂ</b>-<b>ｂ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_B : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_B : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - B</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｂ↔ｂ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｂ</b>-<b>ｂ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_B Instance { get; } = new();
 
@@ -6924,7 +6922,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|B");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - C</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｃ↔ｃ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｃ</b>-<b>ｃ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_C : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_C : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - C</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｃ↔ｃ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｃ</b>-<b>ｃ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_C Instance { get; } = new();
 
@@ -6934,7 +6932,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|C");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - D</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｄ↔ｄ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｄ</b>-<b>ｄ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_D : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_D : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - D</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｄ↔ｄ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｄ</b>-<b>ｄ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_D Instance { get; } = new();
 
@@ -6944,7 +6942,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|D");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - E</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｅ↔ｅ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｅ</b>-<b>ｅ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_E : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_E : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - E</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｅ↔ｅ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｅ</b>-<b>ｅ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_E Instance { get; } = new();
 
@@ -6954,7 +6952,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|E");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - F</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｆ↔ｆ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｆ</b>-<b>ｆ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_F : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_F : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - F</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｆ↔ｆ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｆ</b>-<b>ｆ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_F Instance { get; } = new();
 
@@ -6964,7 +6962,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|F");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - G</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｇ↔ｇ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｇ</b>-<b>ｇ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_G : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_G : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - G</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｇ↔ｇ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｇ</b>-<b>ｇ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_G Instance { get; } = new();
 
@@ -6974,7 +6972,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|G");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - H</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｈ↔ｈ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｈ</b>-<b>ｈ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_H : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_H : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - H</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｈ↔ｈ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｈ</b>-<b>ｈ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_H Instance { get; } = new();
 
@@ -6984,7 +6982,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|H");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - I</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｉ↔ｉ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｉ</b>-<b>ｉ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_I : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_I : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - I</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｉ↔ｉ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｉ</b>-<b>ｉ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_I Instance { get; } = new();
 
@@ -6994,7 +6992,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|I");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - J</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｊ↔ｊ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｊ</b>-<b>ｊ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_J : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_J : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - J</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｊ↔ｊ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｊ</b>-<b>ｊ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_J Instance { get; } = new();
 
@@ -7004,7 +7002,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|J");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - K</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｋ↔ｋ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｋ</b>-<b>ｋ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_K : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_K : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - K</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｋ↔ｋ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｋ</b>-<b>ｋ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_K Instance { get; } = new();
 
@@ -7014,7 +7012,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|K");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - L</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｌ↔ｌ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｌ</b>-<b>ｌ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_L : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_L : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - L</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｌ↔ｌ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｌ</b>-<b>ｌ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_L Instance { get; } = new();
 
@@ -7024,7 +7022,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|L");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - M</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｍ↔ｍ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｍ</b>-<b>ｍ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_M : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_M : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - M</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｍ↔ｍ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｍ</b>-<b>ｍ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_M Instance { get; } = new();
 
@@ -7034,7 +7032,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|M");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - N</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｎ↔ｎ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｎ</b>-<b>ｎ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_N : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_N : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - N</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｎ↔ｎ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｎ</b>-<b>ｎ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_N Instance { get; } = new();
 
@@ -7044,7 +7042,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|N");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - O</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｏ↔ｏ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｏ</b>-<b>ｏ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_O : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_O : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - O</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｏ↔ｏ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｏ</b>-<b>ｏ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_O Instance { get; } = new();
 
@@ -7054,7 +7052,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|O");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - P</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｐ↔ｐ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｐ</b>-<b>ｐ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_P : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_P : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - P</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｐ↔ｐ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｐ</b>-<b>ｐ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_P Instance { get; } = new();
 
@@ -7064,7 +7062,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|P");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - Q</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｑ↔ｑ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｑ</b>-<b>ｑ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_Q : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_Q : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - Q</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｑ↔ｑ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｑ</b>-<b>ｑ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_Q Instance { get; } = new();
 
@@ -7074,7 +7072,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|Q");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - R</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｒ↔ｒ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｒ</b>-<b>ｒ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_R : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_R : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - R</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｒ↔ｒ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｒ</b>-<b>ｒ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_R Instance { get; } = new();
 
@@ -7084,7 +7082,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|R");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - S</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｓ↔ｓ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｓ</b>-<b>ｓ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_S : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_S : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - S</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｓ↔ｓ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｓ</b>-<b>ｓ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_S Instance { get; } = new();
 
@@ -7094,7 +7092,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|S");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - T</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｔ↔ｔ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｔ</b>-<b>ｔ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_T : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_T : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - T</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｔ↔ｔ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｔ</b>-<b>ｔ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_T Instance { get; } = new();
 
@@ -7104,7 +7102,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|T");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - U</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｕ↔ｕ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｕ</b>-<b>ｕ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_U : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_U : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - U</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｕ↔ｕ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｕ</b>-<b>ｕ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_U Instance { get; } = new();
 
@@ -7114,7 +7112,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|U");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - V</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｖ↔ｖ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｖ</b>-<b>ｖ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_V : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_V : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - V</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｖ↔ｖ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｖ</b>-<b>ｖ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_V Instance { get; } = new();
 
@@ -7124,7 +7122,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|V");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - W</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｗ↔ｗ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｗ</b>-<b>ｗ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_W : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_W : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - W</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｗ↔ｗ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｗ</b>-<b>ｗ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_W Instance { get; } = new();
 
@@ -7134,7 +7132,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|W");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - X</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｘ↔ｘ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｘ</b>-<b>ｘ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_X : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_X : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - X</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｘ↔ｘ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｘ</b>-<b>ｘ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_X Instance { get; } = new();
 
@@ -7144,7 +7142,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|X");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - Y</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｙ↔ｙ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｙ</b>-<b>ｙ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_Y : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_Y : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - Y</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｙ↔ｙ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｙ</b>-<b>ｙ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_Y Instance { get; } = new();
 
@@ -7154,7 +7152,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|Y");
     }
     /// <summary>Leaf - Ascii - Alphabet - Zen - Z</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｚ↔ｚ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｚ</b>-<b>ｚ</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Zen_Z : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Zen_Z : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Zen - Z</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Zen</u>, <u><b>ToLower-ToUpper</b></u>, <u>Ｚ↔ｚ (英字 全角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Ｚ</b>-<b>ｚ</b></remarks>
         public static Leaf_Ascii_Alphabet_Zen_Z Instance { get; } = new();
 
@@ -7164,7 +7162,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Zen|Z");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - A</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>A↔a (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>A</b>-<b>a</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_A : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_A : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - A</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>A↔a (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>A</b>-<b>a</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_A Instance { get; } = new();
 
@@ -7174,7 +7172,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|A");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - B</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>B↔b (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>B</b>-<b>b</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_B : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_B : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - B</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>B↔b (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>B</b>-<b>b</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_B Instance { get; } = new();
 
@@ -7184,7 +7182,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|B");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - C</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>C↔c (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>C</b>-<b>c</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_C : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_C : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - C</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>C↔c (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>C</b>-<b>c</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_C Instance { get; } = new();
 
@@ -7194,7 +7192,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|C");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - D</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>D↔d (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>D</b>-<b>d</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_D : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_D : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - D</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>D↔d (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>D</b>-<b>d</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_D Instance { get; } = new();
 
@@ -7204,7 +7202,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|D");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - E</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>E↔e (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>E</b>-<b>e</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_E : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_E : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - E</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>E↔e (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>E</b>-<b>e</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_E Instance { get; } = new();
 
@@ -7214,7 +7212,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|E");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - F</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>F↔f (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>F</b>-<b>f</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_F : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_F : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - F</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>F↔f (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>F</b>-<b>f</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_F Instance { get; } = new();
 
@@ -7224,7 +7222,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|F");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - G</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>G↔g (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>G</b>-<b>g</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_G : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_G : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - G</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>G↔g (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>G</b>-<b>g</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_G Instance { get; } = new();
 
@@ -7234,7 +7232,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|G");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - H</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>H↔h (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>H</b>-<b>h</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_H : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_H : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - H</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>H↔h (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>H</b>-<b>h</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_H Instance { get; } = new();
 
@@ -7244,7 +7242,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|H");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - I</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>I↔i (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>I</b>-<b>i</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_I : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_I : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - I</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>I↔i (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>I</b>-<b>i</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_I Instance { get; } = new();
 
@@ -7254,7 +7252,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|I");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - J</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>J↔j (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>J</b>-<b>j</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_J : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_J : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - J</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>J↔j (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>J</b>-<b>j</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_J Instance { get; } = new();
 
@@ -7264,7 +7262,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|J");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - K</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>K↔k (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>K</b>-<b>k</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_K : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_K : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - K</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>K↔k (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>K</b>-<b>k</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_K Instance { get; } = new();
 
@@ -7274,7 +7272,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|K");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - L</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>L↔l (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>L</b>-<b>l</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_L : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_L : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - L</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>L↔l (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>L</b>-<b>l</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_L Instance { get; } = new();
 
@@ -7284,7 +7282,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|L");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - M</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>M↔m (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>M</b>-<b>m</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_M : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_M : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - M</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>M↔m (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>M</b>-<b>m</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_M Instance { get; } = new();
 
@@ -7294,7 +7292,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|M");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - N</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>N↔n (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>N</b>-<b>n</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_N : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_N : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - N</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>N↔n (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>N</b>-<b>n</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_N Instance { get; } = new();
 
@@ -7304,7 +7302,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|N");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - O</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>O↔o (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>O</b>-<b>o</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_O : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_O : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - O</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>O↔o (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>O</b>-<b>o</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_O Instance { get; } = new();
 
@@ -7314,7 +7312,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|O");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - P</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>P↔p (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>P</b>-<b>p</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_P : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_P : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - P</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>P↔p (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>P</b>-<b>p</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_P Instance { get; } = new();
 
@@ -7324,7 +7322,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|P");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - Q</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>Q↔q (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Q</b>-<b>q</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_Q : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_Q : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - Q</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>Q↔q (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Q</b>-<b>q</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_Q Instance { get; } = new();
 
@@ -7334,7 +7332,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|Q");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - R</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>R↔r (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>R</b>-<b>r</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_R : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_R : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - R</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>R↔r (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>R</b>-<b>r</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_R Instance { get; } = new();
 
@@ -7344,7 +7342,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|R");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - S</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>S↔s (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>S</b>-<b>s</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_S : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_S : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - S</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>S↔s (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>S</b>-<b>s</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_S Instance { get; } = new();
 
@@ -7354,7 +7352,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|S");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - T</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>T↔t (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>T</b>-<b>t</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_T : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_T : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - T</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>T↔t (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>T</b>-<b>t</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_T Instance { get; } = new();
 
@@ -7364,7 +7362,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|T");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - U</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>U↔u (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>U</b>-<b>u</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_U : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_U : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - U</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>U↔u (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>U</b>-<b>u</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_U Instance { get; } = new();
 
@@ -7374,7 +7372,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|U");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - V</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>V↔v (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>V</b>-<b>v</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_V : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_V : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - V</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>V↔v (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>V</b>-<b>v</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_V Instance { get; } = new();
 
@@ -7384,7 +7382,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|V");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - W</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>W↔w (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>W</b>-<b>w</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_W : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_W : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - W</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>W↔w (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>W</b>-<b>w</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_W Instance { get; } = new();
 
@@ -7394,7 +7392,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|W");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - X</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>X↔x (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>X</b>-<b>x</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_X : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_X : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - X</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>X↔x (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>X</b>-<b>x</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_X Instance { get; } = new();
 
@@ -7404,7 +7402,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|X");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - Y</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>Y↔y (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Y</b>-<b>y</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_Y : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_Y : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - Y</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>Y↔y (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Y</b>-<b>y</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_Y Instance { get; } = new();
 
@@ -7414,7 +7412,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|Y");
     }
     /// <summary>Leaf - Ascii - Alphabet - Han - Z</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>Z↔z (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Z</b>-<b>z</b></remarks>
-    internal record Leaf_Ascii_Alphabet_Han_Z : IZenHanConverterToLowerToUpper {
+    internal sealed class Leaf_Ascii_Alphabet_Han_Z : IZenHanConverterToLowerToUpper {
         /// <summary>Leaf - Ascii - Alphabet - Han - Z</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Alphabet</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Alphabet-Han</u>, <u><b>ToLower-ToUpper</b></u>, <u>Z↔z (英字 半角) &lt;大文字-小文字 変換&gt;</u>)：  <b>Z</b>-<b>z</b></remarks>
         public static Leaf_Ascii_Alphabet_Han_Z Instance { get; } = new();
 
@@ -7424,7 +7422,7 @@ internal partial class Define {
         public ConvertPairs ToUpperMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToLower|Ascii|Alphabet|Han|Z");
     }
     /// <summary>Leaf - Ascii - Symbol - Bracket - ParenthesisLeft</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Bracket</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u>丸括弧 左 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>（</b>-<b>(</b></remarks>
-    internal record Leaf_Ascii_Symbol_Bracket_ParenthesisLeft : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Bracket_ParenthesisLeft : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Bracket - ParenthesisLeft</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Bracket</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u>丸括弧 左 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>（</b>-<b>(</b></remarks>
         public static Leaf_Ascii_Symbol_Bracket_ParenthesisLeft Instance { get; } = new();
 
@@ -7434,7 +7432,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Bracket|ParenthesisLeft");
     }
     /// <summary>Leaf - Ascii - Symbol - Bracket - ParenthesisRight</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Bracket</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u>丸括弧 右 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>）</b>-<b>)</b></remarks>
-    internal record Leaf_Ascii_Symbol_Bracket_ParenthesisRight : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Bracket_ParenthesisRight : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Bracket - ParenthesisRight</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Bracket</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u>丸括弧 右 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>）</b>-<b>)</b></remarks>
         public static Leaf_Ascii_Symbol_Bracket_ParenthesisRight Instance { get; } = new();
 
@@ -7444,7 +7442,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Bracket|ParenthesisRight");
     }
     /// <summary>Leaf - Ascii - Symbol - Bracket - SquareBracketLeft</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Bracket</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u>角括弧 左 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>［</b>-<b>[</b></remarks>
-    internal record Leaf_Ascii_Symbol_Bracket_SquareBracketLeft : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Bracket_SquareBracketLeft : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Bracket - SquareBracketLeft</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Bracket</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u>角括弧 左 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>［</b>-<b>[</b></remarks>
         public static Leaf_Ascii_Symbol_Bracket_SquareBracketLeft Instance { get; } = new();
 
@@ -7454,7 +7452,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Bracket|SquareBracketLeft");
     }
     /// <summary>Leaf - Ascii - Symbol - Bracket - SquareBracketRight</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Bracket</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u>角括弧 右 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>］</b>-<b>]</b></remarks>
-    internal record Leaf_Ascii_Symbol_Bracket_SquareBracketRight : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Bracket_SquareBracketRight : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Bracket - SquareBracketRight</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Bracket</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u>角括弧 右 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>］</b>-<b>]</b></remarks>
         public static Leaf_Ascii_Symbol_Bracket_SquareBracketRight Instance { get; } = new();
 
@@ -7464,7 +7462,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Bracket|SquareBracketRight");
     }
     /// <summary>Leaf - Ascii - Symbol - Bracket - CurlyBracketLeft</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Bracket</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u>波括弧 左 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>｛</b>-<b>{</b></remarks>
-    internal record Leaf_Ascii_Symbol_Bracket_CurlyBracketLeft : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Bracket_CurlyBracketLeft : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Bracket - CurlyBracketLeft</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Bracket</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u>波括弧 左 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>｛</b>-<b>{</b></remarks>
         public static Leaf_Ascii_Symbol_Bracket_CurlyBracketLeft Instance { get; } = new();
 
@@ -7474,7 +7472,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Bracket|CurlyBracketLeft");
     }
     /// <summary>Leaf - Ascii - Symbol - Bracket - CurlyBracketRight</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Bracket</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u>波括弧 右 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>｝</b>-<b>}</b></remarks>
-    internal record Leaf_Ascii_Symbol_Bracket_CurlyBracketRight : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Bracket_CurlyBracketRight : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Bracket - CurlyBracketRight</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Bracket</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Bracket</u>, <u><b>ToHan-ToZen</b></u>, <u>波括弧 右 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>｝</b>-<b>}</b></remarks>
         public static Leaf_Ascii_Symbol_Bracket_CurlyBracketRight Instance { get; } = new();
 
@@ -7484,7 +7482,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Bracket|CurlyBracketRight");
     }
     /// <summary>Leaf - Ascii - Symbol - Punc - DoubleQuote</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>ダブルクォート (記号) &lt;全角-半角 変換&gt;</u>)：  <b>”</b>-<b>&quot;</b></remarks>
-    internal record Leaf_Ascii_Symbol_Punc_DoubleQuote : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Punc_DoubleQuote : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Punc - DoubleQuote</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>ダブルクォート (記号) &lt;全角-半角 変換&gt;</u>)：  <b>”</b>-<b>&quot;</b></remarks>
         public static Leaf_Ascii_Symbol_Punc_DoubleQuote Instance { get; } = new();
 
@@ -7494,7 +7492,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Punc|DoubleQuote");
     }
     /// <summary>Leaf - Ascii - Symbol - Punc - SingleQuote</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>シングルクォート (記号) &lt;全角-半角 変換&gt;</u>)：  <b>’</b>-<b>&apos;</b></remarks>
-    internal record Leaf_Ascii_Symbol_Punc_SingleQuote : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Punc_SingleQuote : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Punc - SingleQuote</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>シングルクォート (記号) &lt;全角-半角 変換&gt;</u>)：  <b>’</b>-<b>&apos;</b></remarks>
         public static Leaf_Ascii_Symbol_Punc_SingleQuote Instance { get; } = new();
 
@@ -7504,7 +7502,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Punc|SingleQuote");
     }
     /// <summary>Leaf - Ascii - Symbol - Punc - Backquote</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>バッククォート (記号) &lt;全角-半角 変換&gt;</u>)：  <b>‘</b>-<b>`</b></remarks>
-    internal record Leaf_Ascii_Symbol_Punc_Backquote : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Punc_Backquote : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Punc - Backquote</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>バッククォート (記号) &lt;全角-半角 変換&gt;</u>)：  <b>‘</b>-<b>`</b></remarks>
         public static Leaf_Ascii_Symbol_Punc_Backquote Instance { get; } = new();
 
@@ -7514,7 +7512,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Punc|Backquote");
     }
     /// <summary>Leaf - Ascii - Symbol - Punc - Comma</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>カンマ (記号) &lt;全角-半角 変換&gt;</u>)：  <b>，</b>-<b>,</b></remarks>
-    internal record Leaf_Ascii_Symbol_Punc_Comma : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Punc_Comma : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Punc - Comma</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>カンマ (記号) &lt;全角-半角 変換&gt;</u>)：  <b>，</b>-<b>,</b></remarks>
         public static Leaf_Ascii_Symbol_Punc_Comma Instance { get; } = new();
 
@@ -7524,7 +7522,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Punc|Comma");
     }
     /// <summary>Leaf - Ascii - Symbol - Punc - Period</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>ピリオド (記号) &lt;全角-半角 変換&gt;</u>)：  <b>．</b>-<b>.</b></remarks>
-    internal record Leaf_Ascii_Symbol_Punc_Period : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Punc_Period : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Punc - Period</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>ピリオド (記号) &lt;全角-半角 変換&gt;</u>)：  <b>．</b>-<b>.</b></remarks>
         public static Leaf_Ascii_Symbol_Punc_Period Instance { get; } = new();
 
@@ -7534,7 +7532,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Punc|Period");
     }
     /// <summary>Leaf - Ascii - Symbol - Punc - Colon</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>コロン (記号) &lt;全角-半角 変換&gt;</u>)：  <b>：</b>-<b>:</b></remarks>
-    internal record Leaf_Ascii_Symbol_Punc_Colon : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Punc_Colon : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Punc - Colon</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>コロン (記号) &lt;全角-半角 変換&gt;</u>)：  <b>：</b>-<b>:</b></remarks>
         public static Leaf_Ascii_Symbol_Punc_Colon Instance { get; } = new();
 
@@ -7544,7 +7542,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Punc|Colon");
     }
     /// <summary>Leaf - Ascii - Symbol - Punc - Semicolon</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>セミコロン (記号) &lt;全角-半角 変換&gt;</u>)：  <b>；</b>-<b>;</b></remarks>
-    internal record Leaf_Ascii_Symbol_Punc_Semicolon : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Punc_Semicolon : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Punc - Semicolon</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>セミコロン (記号) &lt;全角-半角 変換&gt;</u>)：  <b>；</b>-<b>;</b></remarks>
         public static Leaf_Ascii_Symbol_Punc_Semicolon Instance { get; } = new();
 
@@ -7554,7 +7552,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Punc|Semicolon");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - LessThan</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>不等号 小 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＜</b>-<b>&lt;</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_LessThan : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_LessThan : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - LessThan</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>不等号 小 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＜</b>-<b>&lt;</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_LessThan Instance { get; } = new();
 
@@ -7564,7 +7562,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|LessThan");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - GreaterThan</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>不等号 大 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＞</b>-<b>&gt;</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_GreaterThan : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_GreaterThan : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - GreaterThan</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>不等号 大 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＞</b>-<b>&gt;</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_GreaterThan Instance { get; } = new();
 
@@ -7574,7 +7572,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|GreaterThan");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - Equal</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>等号 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＝</b>-<b>=</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_Equal : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_Equal : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - Equal</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>等号 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＝</b>-<b>=</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_Equal Instance { get; } = new();
 
@@ -7584,7 +7582,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|Equal");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - Plus</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>プラス (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＋</b>-<b>+</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_Plus : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_Plus : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - Plus</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>プラス (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＋</b>-<b>+</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_Plus Instance { get; } = new();
 
@@ -7594,7 +7592,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|Plus");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - HyphenMinus</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>ハイフン (記号) &lt;全角-半角 変換&gt;</u>)：  <b>－</b>-<b>-</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_HyphenMinus : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_HyphenMinus : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - HyphenMinus</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>ハイフン (記号) &lt;全角-半角 変換&gt;</u>)：  <b>－</b>-<b>-</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_HyphenMinus Instance { get; } = new();
 
@@ -7604,7 +7602,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|HyphenMinus");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - Question</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>はてな (記号) &lt;全角-半角 変換&gt;</u>)：  <b>？</b>-<b>?</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_Question : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_Question : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - Question</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>はてな (記号) &lt;全角-半角 変換&gt;</u>)：  <b>？</b>-<b>?</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_Question Instance { get; } = new();
 
@@ -7614,7 +7612,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|Question");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - Exclamation</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>感嘆符 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>！</b>-<b>!</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_Exclamation : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_Exclamation : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - Exclamation</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>感嘆符 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>！</b>-<b>!</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_Exclamation Instance { get; } = new();
 
@@ -7624,7 +7622,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|Exclamation");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - Ampersand</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>アンパサンド (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＆</b>-<b>&amp;</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_Ampersand : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_Ampersand : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - Ampersand</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>アンパサンド (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＆</b>-<b>&amp;</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_Ampersand Instance { get; } = new();
 
@@ -7634,7 +7632,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|Ampersand");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - At</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>アットマーク (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＠</b>-<b>@</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_At : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_At : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - At</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>アットマーク (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＠</b>-<b>@</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_At Instance { get; } = new();
 
@@ -7644,7 +7642,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|At");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - Asterisk</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>アスタリスク (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＊</b>-<b>*</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_Asterisk : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_Asterisk : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - Asterisk</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>アスタリスク (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＊</b>-<b>*</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_Asterisk Instance { get; } = new();
 
@@ -7654,7 +7652,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|Asterisk");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - Caret</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>キャレット (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＾</b>-<b>^</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_Caret : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_Caret : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - Caret</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>キャレット (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＾</b>-<b>^</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_Caret Instance { get; } = new();
 
@@ -7664,7 +7662,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|Caret");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - UnderBar</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>アンダーバー (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＿</b>-<b>_</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_UnderBar : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_UnderBar : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - UnderBar</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>アンダーバー (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＿</b>-<b>_</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_UnderBar Instance { get; } = new();
 
@@ -7674,7 +7672,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|UnderBar");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - VerticalBar</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>縦棒 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>｜</b>-<b>|</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_VerticalBar : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_VerticalBar : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - VerticalBar</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>縦棒 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>｜</b>-<b>|</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_VerticalBar Instance { get; } = new();
 
@@ -7684,7 +7682,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|VerticalBar");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - Tilde</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>チルダ (記号) &lt;全角-半角 変換&gt;</u>)：  <b>～</b>-<b>~</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_Tilde : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_Tilde : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - Tilde</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>チルダ (記号) &lt;全角-半角 変換&gt;</u>)：  <b>～</b>-<b>~</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_Tilde Instance { get; } = new();
 
@@ -7694,7 +7692,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|Tilde");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - Slash</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>スラッシュ (記号) &lt;全角-半角 変換&gt;</u>)：  <b>／</b>-<b>/</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_Slash : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_Slash : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - Slash</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>スラッシュ (記号) &lt;全角-半角 変換&gt;</u>)：  <b>／</b>-<b>/</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_Slash Instance { get; } = new();
 
@@ -7704,7 +7702,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|Slash");
     }
     /// <summary>Leaf - Ascii - Symbol - Ope - Bslash</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>逆斜線 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＼</b>-<b>\\</b></remarks>
-    internal record Leaf_Ascii_Symbol_Ope_Bslash : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Ope_Bslash : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Ope - Bslash</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Ope</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Ope</u>, <u><b>ToHan-ToZen</b></u>, <u>逆斜線 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＼</b>-<b>\\</b></remarks>
         public static Leaf_Ascii_Symbol_Ope_Bslash Instance { get; } = new();
 
@@ -7714,7 +7712,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Ope|Bslash");
     }
     /// <summary>Leaf - Ascii - Symbol - Fin - Sharp</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Fin</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u>シャープ (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＃</b>-<b>#</b></remarks>
-    internal record Leaf_Ascii_Symbol_Fin_Sharp : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Fin_Sharp : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Fin - Sharp</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Fin</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u>シャープ (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＃</b>-<b>#</b></remarks>
         public static Leaf_Ascii_Symbol_Fin_Sharp Instance { get; } = new();
 
@@ -7724,7 +7722,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Fin|Sharp");
     }
     /// <summary>Leaf - Ascii - Symbol - Fin - Dollar</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Fin</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u>ドル (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＄</b>-<b>$</b></remarks>
-    internal record Leaf_Ascii_Symbol_Fin_Dollar : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Fin_Dollar : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Fin - Dollar</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Fin</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u>ドル (記号) &lt;全角-半角 変換&gt;</u>)：  <b>＄</b>-<b>$</b></remarks>
         public static Leaf_Ascii_Symbol_Fin_Dollar Instance { get; } = new();
 
@@ -7734,7 +7732,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Fin|Dollar");
     }
     /// <summary>Leaf - Ascii - Symbol - Fin - Percent</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Fin</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u>パーセント (記号) &lt;全角-半角 変換&gt;</u>)：  <b>％</b>-<b>%</b></remarks>
-    internal record Leaf_Ascii_Symbol_Fin_Percent : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Fin_Percent : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Fin - Percent</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Fin</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u>パーセント (記号) &lt;全角-半角 変換&gt;</u>)：  <b>％</b>-<b>%</b></remarks>
         public static Leaf_Ascii_Symbol_Fin_Percent Instance { get; } = new();
 
@@ -7744,7 +7742,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Fin|Percent");
     }
     /// <summary>Leaf - Ascii - Symbol - Fin - Yen</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Fin</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u>円 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>￥</b>-<b>¥</b></remarks>
-    internal record Leaf_Ascii_Symbol_Fin_Yen : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Fin_Yen : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Fin - Yen</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Fin</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Fin</u>, <u><b>ToHan-ToZen</b></u>, <u>円 (記号) &lt;全角-半角 変換&gt;</u>)：  <b>￥</b>-<b>¥</b></remarks>
         public static Leaf_Ascii_Symbol_Fin_Yen Instance { get; } = new();
 
@@ -7754,7 +7752,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Fin|Yen");
     }
     /// <summary>Leaf - Ascii - Symbol - Space - Space</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Space</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Space</u>, <u><b>ToHan-ToZen</b></u>, <u>スペース (記号) &lt;全角-半角 変換&gt;</u>)：  <b>u3000</b>-<b>u0020</b></remarks>
-    internal record Leaf_Ascii_Symbol_Space_Space : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Ascii_Symbol_Space_Space : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Ascii - Symbol - Space - Space</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Space</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Space</u>, <u><b>ToHan-ToZen</b></u>, <u>スペース (記号) &lt;全角-半角 変換&gt;</u>)：  <b>u3000</b>-<b>u0020</b></remarks>
         public static Leaf_Ascii_Symbol_Space_Space Instance { get; } = new();
 
@@ -7764,7 +7762,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Ascii|Symbol|Space|Space");
     }
     /// <summary>Leaf - Ascii - Replace - Fringe - Space</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Fringe</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Fringe</u>, <u><b>ToASpace</b></u>, <u>  /  U+0020 スペース</u>)：  <b>u00A0</b>⇢<b>u0020</b> 、 <b>u00AD</b>⇢<b>u0020</b> 、 <b>u2000</b>⇢<b>u0020</b> 、 <b>u2001</b>⇢<b>u0020</b> 、 <b>u2002</b>⇢<b>u0020</b> 、 <b>u2003</b>⇢<b>u0020</b> 、 <b>u2004</b>⇢<b>u0020</b> 、 <b>u2005</b>⇢<b>u0020</b> 、 <b>u2006</b>⇢<b>u0020</b> 、 <b>u2007</b>⇢<b>u0020</b> 、 <b>u2008</b>⇢<b>u0020</b> 、 <b>u2009</b>⇢<b>u0020</b> 、 <b>u200A</b>⇢<b>u0020</b> 、 <b>u202F</b>⇢<b>u0020</b> 、 <b>u205F</b>⇢<b>u0020</b></remarks>
-    internal record Leaf_Ascii_Replace_Fringe_Space : IZenHanConverterToASpace {
+    internal sealed class Leaf_Ascii_Replace_Fringe_Space : IZenHanConverterToASpace {
         /// <summary>Leaf - Ascii - Replace - Fringe - Space</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Fringe</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Fringe</u>, <u><b>ToASpace</b></u>, <u>  /  U+0020 スペース</u>)：  <b>u00A0</b>⇢<b>u0020</b> 、 <b>u00AD</b>⇢<b>u0020</b> 、 <b>u2000</b>⇢<b>u0020</b> 、 <b>u2001</b>⇢<b>u0020</b> 、 <b>u2002</b>⇢<b>u0020</b> 、 <b>u2003</b>⇢<b>u0020</b> 、 <b>u2004</b>⇢<b>u0020</b> 、 <b>u2005</b>⇢<b>u0020</b> 、 <b>u2006</b>⇢<b>u0020</b> 、 <b>u2007</b>⇢<b>u0020</b> 、 <b>u2008</b>⇢<b>u0020</b> 、 <b>u2009</b>⇢<b>u0020</b> 、 <b>u200A</b>⇢<b>u0020</b> 、 <b>u202F</b>⇢<b>u0020</b> 、 <b>u205F</b>⇢<b>u0020</b></remarks>
         public static Leaf_Ascii_Replace_Fringe_Space Instance { get; } = new();
 
@@ -7772,7 +7770,7 @@ internal partial class Define {
         public ConvertPairs ToASpaceMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|ToASpace|Ascii|Replace|Fringe|Space");
     }
     /// <summary>Leaf - Ascii - Replace - Fringe - Hyphen</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Fringe</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Fringe</u>, <u><b>ToAHyphen</b></u>, <u>  /  U+002D - ハイフン</u>)：  <b>u2010</b>⇢<b>u002D</b> 、 <b>u2011</b>⇢<b>u002D</b> 、 <b>u2013</b>⇢<b>u002D</b> 、 <b>u2014</b>⇢<b>u002D</b> 、 <b>u2212</b>⇢<b>u002D</b></remarks>
-    internal record Leaf_Ascii_Replace_Fringe_Hyphen : IZenHanConverterToAHyphen {
+    internal sealed class Leaf_Ascii_Replace_Fringe_Hyphen : IZenHanConverterToAHyphen {
         /// <summary>Leaf - Ascii - Replace - Fringe - Hyphen</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Fringe</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Fringe</u>, <u><b>ToAHyphen</b></u>, <u>  /  U+002D - ハイフン</u>)：  <b>u2010</b>⇢<b>u002D</b> 、 <b>u2011</b>⇢<b>u002D</b> 、 <b>u2013</b>⇢<b>u002D</b> 、 <b>u2014</b>⇢<b>u002D</b> 、 <b>u2212</b>⇢<b>u002D</b></remarks>
         public static Leaf_Ascii_Replace_Fringe_Hyphen Instance { get; } = new();
 
@@ -7780,7 +7778,7 @@ internal partial class Define {
         public ConvertPairs ToAHyphenMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|ToAHyphen|Ascii|Replace|Fringe|Hyphen");
     }
     /// <summary>Leaf - Ascii - Replace - Fringe - Tab</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Fringe</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Fringe</u>, <u><b>ToSpaceFromTab</b></u>, <u>u0009 水平タブ  /  U+0020 スペース</u>)：  <b>u0009</b>⇢<b>u0020</b></remarks>
-    internal record Leaf_Ascii_Replace_Fringe_Tab : IZenHanConverterToSpaceFromTab {
+    internal sealed class Leaf_Ascii_Replace_Fringe_Tab : IZenHanConverterToSpaceFromTab {
         /// <summary>Leaf - Ascii - Replace - Fringe - Tab</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Fringe</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Fringe</u>, <u><b>ToSpaceFromTab</b></u>, <u>u0009 水平タブ  /  U+0020 スペース</u>)：  <b>u0009</b>⇢<b>u0020</b></remarks>
         public static Leaf_Ascii_Replace_Fringe_Tab Instance { get; } = new();
 
@@ -7788,7 +7786,7 @@ internal partial class Define {
         public ConvertPairs ToSpaceFromTabMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|ToSpaceFromTab|Ascii|Replace|Fringe|Tab");
     }
     /// <summary>Leaf - Ascii - Replace - Zen - Yen</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Zen</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;全角-文字変更&gt;</u>)：  <b>￥</b>⇢<b>＼</b></remarks>
-    internal record Leaf_Ascii_Replace_Zen_Yen : IZenHanConverterToBslashFromYen {
+    internal sealed class Leaf_Ascii_Replace_Zen_Yen : IZenHanConverterToBslashFromYen {
         /// <summary>Leaf - Ascii - Replace - Zen - Yen</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Zen</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;全角-文字変更&gt;</u>)：  <b>￥</b>⇢<b>＼</b></remarks>
         public static Leaf_Ascii_Replace_Zen_Yen Instance { get; } = new();
 
@@ -7796,7 +7794,7 @@ internal partial class Define {
         public ConvertPairs ToBslashFromYenMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|ToBslashFromYen|Ascii|Replace|Zen|Yen");
     }
     /// <summary>Leaf - Ascii - Replace - Zen - Bslash</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Zen</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;全角-文字変更&gt;</u>)：  <b>＼</b>⇢<b>￥</b></remarks>
-    internal record Leaf_Ascii_Replace_Zen_Bslash : IZenHanConverterToYenFromBslash {
+    internal sealed class Leaf_Ascii_Replace_Zen_Bslash : IZenHanConverterToYenFromBslash {
         /// <summary>Leaf - Ascii - Replace - Zen - Bslash</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Zen</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;全角-文字変更&gt;</u>)：  <b>＼</b>⇢<b>￥</b></remarks>
         public static Leaf_Ascii_Replace_Zen_Bslash Instance { get; } = new();
 
@@ -7804,7 +7802,7 @@ internal partial class Define {
         public ConvertPairs ToYenFromBslashMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|ToYenFromBslash|Ascii|Replace|Zen|Bslash");
     }
     /// <summary>Leaf - Ascii - Replace - Han - Yen</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Han</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;半角-文字変更&gt;</u>)：  <b>¥</b>⇢<b>\\</b></remarks>
-    internal record Leaf_Ascii_Replace_Han_Yen : IZenHanConverterToBslashFromYen {
+    internal sealed class Leaf_Ascii_Replace_Han_Yen : IZenHanConverterToBslashFromYen {
         /// <summary>Leaf - Ascii - Replace - Han - Yen</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Han</u>, <u><b>ToBslashFromYen</b></u>, <u>円 → 逆斜線 (記号) &lt;半角-文字変更&gt;</u>)：  <b>¥</b>⇢<b>\\</b></remarks>
         public static Leaf_Ascii_Replace_Han_Yen Instance { get; } = new();
 
@@ -7812,7 +7810,7 @@ internal partial class Define {
         public ConvertPairs ToBslashFromYenMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|ToBslashFromYen|Ascii|Replace|Han|Yen");
     }
     /// <summary>Leaf - Ascii - Replace - Han - Bslash</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Han</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;半角-文字変更&gt;</u>)：  <b>\\</b>⇢<b>¥</b></remarks>
-    internal record Leaf_Ascii_Replace_Han_Bslash : IZenHanConverterToYenFromBslash {
+    internal sealed class Leaf_Ascii_Replace_Han_Bslash : IZenHanConverterToYenFromBslash {
         /// <summary>Leaf - Ascii - Replace - Han - Bslash</summary>  <remarks><b><u>Ascii</u></b> (Category)<br/><b><u>Replace</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Replace-Han</u>, <u><b>ToYenFromBslash</b></u>, <u>逆斜線 → 円 (記号) &lt;半角-文字変更&gt;</u>)：  <b>\\</b>⇢<b>¥</b></remarks>
         public static Leaf_Ascii_Replace_Han_Bslash Instance { get; } = new();
 
@@ -7820,7 +7818,7 @@ internal partial class Define {
         public ConvertPairs ToYenFromBslashMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|ToYenFromBslash|Ascii|Replace|Han|Bslash");
     }
     /// <summary>Leaf - Kana - Kata - Large - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ガ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ガ</b>-<b>ｶﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_GA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_GA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ガ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ガ</b>-<b>ｶﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_GA Instance { get; } = new();
 
@@ -7830,7 +7828,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|GA");
     }
     /// <summary>Leaf - Kana - Kata - Large - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ギ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ギ</b>-<b>ｷﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_GI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_GI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ギ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ギ</b>-<b>ｷﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_GI Instance { get; } = new();
 
@@ -7840,7 +7838,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|GI");
     }
     /// <summary>Leaf - Kana - Kata - Large - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>グ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>グ</b>-<b>ｸﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_GU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_GU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>グ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>グ</b>-<b>ｸﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_GU Instance { get; } = new();
 
@@ -7850,7 +7848,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|GU");
     }
     /// <summary>Leaf - Kana - Kata - Large - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゲ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゲ</b>-<b>ｹﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_GE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_GE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゲ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゲ</b>-<b>ｹﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_GE Instance { get; } = new();
 
@@ -7860,7 +7858,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|GE");
     }
     /// <summary>Leaf - Kana - Kata - Large - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゴ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゴ</b>-<b>ｺﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_GO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_GO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゴ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゴ</b>-<b>ｺﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_GO Instance { get; } = new();
 
@@ -7870,7 +7868,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|GO");
     }
     /// <summary>Leaf - Kana - Kata - Large - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ザ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ザ</b>-<b>ｻﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_ZA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_ZA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ザ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ザ</b>-<b>ｻﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_ZA Instance { get; } = new();
 
@@ -7880,7 +7878,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|ZA");
     }
     /// <summary>Leaf - Kana - Kata - Large - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ジ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ジ</b>-<b>ｼﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_JI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_JI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ジ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ジ</b>-<b>ｼﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_JI Instance { get; } = new();
 
@@ -7890,7 +7888,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|JI");
     }
     /// <summary>Leaf - Kana - Kata - Large - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ズ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ズ</b>-<b>ｽﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_ZU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_ZU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ズ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ズ</b>-<b>ｽﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_ZU Instance { get; } = new();
 
@@ -7900,7 +7898,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|ZU");
     }
     /// <summary>Leaf - Kana - Kata - Large - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゼ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゼ</b>-<b>ｾﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_ZE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_ZE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゼ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゼ</b>-<b>ｾﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_ZE Instance { get; } = new();
 
@@ -7910,7 +7908,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|ZE");
     }
     /// <summary>Leaf - Kana - Kata - Large - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゾ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゾ</b>-<b>ｿﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_ZO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_ZO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゾ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ゾ</b>-<b>ｿﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_ZO Instance { get; } = new();
 
@@ -7920,7 +7918,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|ZO");
     }
     /// <summary>Leaf - Kana - Kata - Large - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ダ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ダ</b>-<b>ﾀﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_DA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_DA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ダ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ダ</b>-<b>ﾀﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_DA Instance { get; } = new();
 
@@ -7930,7 +7928,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|DA");
     }
     /// <summary>Leaf - Kana - Kata - Large - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヂ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヂ</b>-<b>ﾁﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_DI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_DI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヂ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヂ</b>-<b>ﾁﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_DI Instance { get; } = new();
 
@@ -7940,7 +7938,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|DI");
     }
     /// <summary>Leaf - Kana - Kata - Large - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヅ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヅ</b>-<b>ﾂﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_DU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_DU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヅ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヅ</b>-<b>ﾂﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_DU Instance { get; } = new();
 
@@ -7950,7 +7948,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|DU");
     }
     /// <summary>Leaf - Kana - Kata - Large - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>デ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>デ</b>-<b>ﾃﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_DE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_DE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>デ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>デ</b>-<b>ﾃﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_DE Instance { get; } = new();
 
@@ -7960,7 +7958,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|DE");
     }
     /// <summary>Leaf - Kana - Kata - Large - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ド (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ド</b>-<b>ﾄﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_DO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_DO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ド (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ド</b>-<b>ﾄﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_DO Instance { get; } = new();
 
@@ -7970,7 +7968,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|DO");
     }
     /// <summary>Leaf - Kana - Kata - Large - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>バ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>バ</b>-<b>ﾊﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_BA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_BA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>バ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>バ</b>-<b>ﾊﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_BA Instance { get; } = new();
 
@@ -7980,7 +7978,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|BA");
     }
     /// <summary>Leaf - Kana - Kata - Large - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ビ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ビ</b>-<b>ﾋﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_BI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_BI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ビ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ビ</b>-<b>ﾋﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_BI Instance { get; } = new();
 
@@ -7990,7 +7988,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|BI");
     }
     /// <summary>Leaf - Kana - Kata - Large - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ブ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ブ</b>-<b>ﾌﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_BU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_BU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ブ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ブ</b>-<b>ﾌﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_BU Instance { get; } = new();
 
@@ -8000,7 +7998,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|BU");
     }
     /// <summary>Leaf - Kana - Kata - Large - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ベ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ベ</b>-<b>ﾍﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_BE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_BE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ベ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ベ</b>-<b>ﾍﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_BE Instance { get; } = new();
 
@@ -8010,7 +8008,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|BE");
     }
     /// <summary>Leaf - Kana - Kata - Large - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ボ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ボ</b>-<b>ﾎﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_BO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_BO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ボ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ボ</b>-<b>ﾎﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_BO Instance { get; } = new();
 
@@ -8020,7 +8018,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|BO");
     }
     /// <summary>Leaf - Kana - Kata - Large - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヴ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヴ</b>-<b>ｳﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_VU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_VU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヴ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヴ</b>-<b>ｳﾞ</b></remarks>
         public static Leaf_Kana_Kata_Large_VU Instance { get; } = new();
 
@@ -8030,7 +8028,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|VU");
     }
     /// <summary>Leaf - Kana - Kata - Large - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>パ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>パ</b>-<b>ﾊﾟ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_PA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_PA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>パ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>パ</b>-<b>ﾊﾟ</b></remarks>
         public static Leaf_Kana_Kata_Large_PA Instance { get; } = new();
 
@@ -8040,7 +8038,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|PA");
     }
     /// <summary>Leaf - Kana - Kata - Large - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ピ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ピ</b>-<b>ﾋﾟ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_PI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_PI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ピ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ピ</b>-<b>ﾋﾟ</b></remarks>
         public static Leaf_Kana_Kata_Large_PI Instance { get; } = new();
 
@@ -8050,7 +8048,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|PI");
     }
     /// <summary>Leaf - Kana - Kata - Large - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>プ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>プ</b>-<b>ﾌﾟ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_PU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_PU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>プ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>プ</b>-<b>ﾌﾟ</b></remarks>
         public static Leaf_Kana_Kata_Large_PU Instance { get; } = new();
 
@@ -8060,7 +8058,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|PU");
     }
     /// <summary>Leaf - Kana - Kata - Large - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ペ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ペ</b>-<b>ﾍﾟ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_PE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_PE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ペ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ペ</b>-<b>ﾍﾟ</b></remarks>
         public static Leaf_Kana_Kata_Large_PE Instance { get; } = new();
 
@@ -8070,7 +8068,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|PE");
     }
     /// <summary>Leaf - Kana - Kata - Large - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ポ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ポ</b>-<b>ﾎﾟ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_PO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_PO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ポ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ポ</b>-<b>ﾎﾟ</b></remarks>
         public static Leaf_Kana_Kata_Large_PO Instance { get; } = new();
 
@@ -8080,7 +8078,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|PO");
     }
     /// <summary>Leaf - Kana - Kata - Large - A</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ア (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ア</b>-<b>ｱ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_A : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_A : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - A</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ア (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ア</b>-<b>ｱ</b></remarks>
         public static Leaf_Kana_Kata_Large_A Instance { get; } = new();
 
@@ -8090,7 +8088,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|A");
     }
     /// <summary>Leaf - Kana - Kata - Large - I</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>イ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>イ</b>-<b>ｲ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_I : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_I : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - I</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>イ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>イ</b>-<b>ｲ</b></remarks>
         public static Leaf_Kana_Kata_Large_I Instance { get; } = new();
 
@@ -8100,7 +8098,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|I");
     }
     /// <summary>Leaf - Kana - Kata - Large - U</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ウ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ウ</b>-<b>ｳ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_U : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_U : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - U</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ウ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ウ</b>-<b>ｳ</b></remarks>
         public static Leaf_Kana_Kata_Large_U Instance { get; } = new();
 
@@ -8110,7 +8108,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|U");
     }
     /// <summary>Leaf - Kana - Kata - Large - E</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>エ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>エ</b>-<b>ｴ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_E : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_E : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - E</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>エ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>エ</b>-<b>ｴ</b></remarks>
         public static Leaf_Kana_Kata_Large_E Instance { get; } = new();
 
@@ -8120,7 +8118,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|E");
     }
     /// <summary>Leaf - Kana - Kata - Large - O</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>オ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>オ</b>-<b>ｵ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_O : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_O : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - O</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>オ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>オ</b>-<b>ｵ</b></remarks>
         public static Leaf_Kana_Kata_Large_O Instance { get; } = new();
 
@@ -8130,7 +8128,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|O");
     }
     /// <summary>Leaf - Kana - Kata - Large - KA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>カ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>カ</b>-<b>ｶ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_KA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_KA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - KA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>カ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>カ</b>-<b>ｶ</b></remarks>
         public static Leaf_Kana_Kata_Large_KA Instance { get; } = new();
 
@@ -8140,7 +8138,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|KA");
     }
     /// <summary>Leaf - Kana - Kata - Large - KI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>キ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>キ</b>-<b>ｷ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_KI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_KI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - KI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>キ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>キ</b>-<b>ｷ</b></remarks>
         public static Leaf_Kana_Kata_Large_KI Instance { get; } = new();
 
@@ -8150,7 +8148,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|KI");
     }
     /// <summary>Leaf - Kana - Kata - Large - KU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ク (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ク</b>-<b>ｸ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_KU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_KU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - KU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ク (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ク</b>-<b>ｸ</b></remarks>
         public static Leaf_Kana_Kata_Large_KU Instance { get; } = new();
 
@@ -8160,7 +8158,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|KU");
     }
     /// <summary>Leaf - Kana - Kata - Large - KE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ケ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ケ</b>-<b>ｹ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_KE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_KE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - KE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ケ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ケ</b>-<b>ｹ</b></remarks>
         public static Leaf_Kana_Kata_Large_KE Instance { get; } = new();
 
@@ -8170,7 +8168,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|KE");
     }
     /// <summary>Leaf - Kana - Kata - Large - KO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>コ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>コ</b>-<b>ｺ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_KO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_KO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - KO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>コ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>コ</b>-<b>ｺ</b></remarks>
         public static Leaf_Kana_Kata_Large_KO Instance { get; } = new();
 
@@ -8180,7 +8178,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|KO");
     }
     /// <summary>Leaf - Kana - Kata - Large - SA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>サ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>サ</b>-<b>ｻ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_SA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_SA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - SA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>サ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>サ</b>-<b>ｻ</b></remarks>
         public static Leaf_Kana_Kata_Large_SA Instance { get; } = new();
 
@@ -8190,7 +8188,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|SA");
     }
     /// <summary>Leaf - Kana - Kata - Large - SHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>シ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>シ</b>-<b>ｼ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_SHI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_SHI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - SHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>シ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>シ</b>-<b>ｼ</b></remarks>
         public static Leaf_Kana_Kata_Large_SHI Instance { get; } = new();
 
@@ -8200,7 +8198,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|SHI");
     }
     /// <summary>Leaf - Kana - Kata - Large - SU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ス (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ス</b>-<b>ｽ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_SU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_SU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - SU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ス (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ス</b>-<b>ｽ</b></remarks>
         public static Leaf_Kana_Kata_Large_SU Instance { get; } = new();
 
@@ -8210,7 +8208,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|SU");
     }
     /// <summary>Leaf - Kana - Kata - Large - SE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>セ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>セ</b>-<b>ｾ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_SE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_SE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - SE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>セ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>セ</b>-<b>ｾ</b></remarks>
         public static Leaf_Kana_Kata_Large_SE Instance { get; } = new();
 
@@ -8220,7 +8218,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|SE");
     }
     /// <summary>Leaf - Kana - Kata - Large - SO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ソ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ソ</b>-<b>ｿ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_SO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_SO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - SO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ソ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ソ</b>-<b>ｿ</b></remarks>
         public static Leaf_Kana_Kata_Large_SO Instance { get; } = new();
 
@@ -8230,7 +8228,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|SO");
     }
     /// <summary>Leaf - Kana - Kata - Large - TA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>タ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>タ</b>-<b>ﾀ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_TA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_TA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - TA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>タ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>タ</b>-<b>ﾀ</b></remarks>
         public static Leaf_Kana_Kata_Large_TA Instance { get; } = new();
 
@@ -8240,7 +8238,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|TA");
     }
     /// <summary>Leaf - Kana - Kata - Large - CHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>チ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>チ</b>-<b>ﾁ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_CHI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_CHI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - CHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>チ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>チ</b>-<b>ﾁ</b></remarks>
         public static Leaf_Kana_Kata_Large_CHI Instance { get; } = new();
 
@@ -8250,7 +8248,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|CHI");
     }
     /// <summary>Leaf - Kana - Kata - Large - TSU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ツ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ツ</b>-<b>ﾂ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_TSU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_TSU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - TSU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ツ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ツ</b>-<b>ﾂ</b></remarks>
         public static Leaf_Kana_Kata_Large_TSU Instance { get; } = new();
 
@@ -8260,7 +8258,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|TSU");
     }
     /// <summary>Leaf - Kana - Kata - Large - TE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>テ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>テ</b>-<b>ﾃ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_TE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_TE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - TE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>テ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>テ</b>-<b>ﾃ</b></remarks>
         public static Leaf_Kana_Kata_Large_TE Instance { get; } = new();
 
@@ -8270,7 +8268,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|TE");
     }
     /// <summary>Leaf - Kana - Kata - Large - TO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ト (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ト</b>-<b>ﾄ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_TO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_TO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - TO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ト (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ト</b>-<b>ﾄ</b></remarks>
         public static Leaf_Kana_Kata_Large_TO Instance { get; } = new();
 
@@ -8280,7 +8278,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|TO");
     }
     /// <summary>Leaf - Kana - Kata - Large - NA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ナ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ナ</b>-<b>ﾅ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_NA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_NA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - NA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ナ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ナ</b>-<b>ﾅ</b></remarks>
         public static Leaf_Kana_Kata_Large_NA Instance { get; } = new();
 
@@ -8290,7 +8288,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|NA");
     }
     /// <summary>Leaf - Kana - Kata - Large - NI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ニ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ニ</b>-<b>ﾆ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_NI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_NI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - NI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ニ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ニ</b>-<b>ﾆ</b></remarks>
         public static Leaf_Kana_Kata_Large_NI Instance { get; } = new();
 
@@ -8300,7 +8298,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|NI");
     }
     /// <summary>Leaf - Kana - Kata - Large - NU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヌ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヌ</b>-<b>ﾇ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_NU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_NU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - NU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヌ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヌ</b>-<b>ﾇ</b></remarks>
         public static Leaf_Kana_Kata_Large_NU Instance { get; } = new();
 
@@ -8310,7 +8308,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|NU");
     }
     /// <summary>Leaf - Kana - Kata - Large - NE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ネ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ネ</b>-<b>ﾈ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_NE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_NE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - NE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ネ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ネ</b>-<b>ﾈ</b></remarks>
         public static Leaf_Kana_Kata_Large_NE Instance { get; } = new();
 
@@ -8320,7 +8318,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|NE");
     }
     /// <summary>Leaf - Kana - Kata - Large - NO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ノ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ノ</b>-<b>ﾉ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_NO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_NO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - NO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ノ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ノ</b>-<b>ﾉ</b></remarks>
         public static Leaf_Kana_Kata_Large_NO Instance { get; } = new();
 
@@ -8330,7 +8328,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|NO");
     }
     /// <summary>Leaf - Kana - Kata - Large - HA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ハ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ハ</b>-<b>ﾊ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_HA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_HA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - HA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ハ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ハ</b>-<b>ﾊ</b></remarks>
         public static Leaf_Kana_Kata_Large_HA Instance { get; } = new();
 
@@ -8340,7 +8338,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|HA");
     }
     /// <summary>Leaf - Kana - Kata - Large - HI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヒ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヒ</b>-<b>ﾋ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_HI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_HI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - HI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヒ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヒ</b>-<b>ﾋ</b></remarks>
         public static Leaf_Kana_Kata_Large_HI Instance { get; } = new();
 
@@ -8350,7 +8348,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|HI");
     }
     /// <summary>Leaf - Kana - Kata - Large - FU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>フ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>フ</b>-<b>ﾌ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_FU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_FU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - FU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>フ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>フ</b>-<b>ﾌ</b></remarks>
         public static Leaf_Kana_Kata_Large_FU Instance { get; } = new();
 
@@ -8360,7 +8358,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|FU");
     }
     /// <summary>Leaf - Kana - Kata - Large - HE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヘ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヘ</b>-<b>ﾍ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_HE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_HE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - HE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヘ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヘ</b>-<b>ﾍ</b></remarks>
         public static Leaf_Kana_Kata_Large_HE Instance { get; } = new();
 
@@ -8370,7 +8368,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|HE");
     }
     /// <summary>Leaf - Kana - Kata - Large - HO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ホ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ホ</b>-<b>ﾎ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_HO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_HO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - HO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ホ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ホ</b>-<b>ﾎ</b></remarks>
         public static Leaf_Kana_Kata_Large_HO Instance { get; } = new();
 
@@ -8380,7 +8378,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|HO");
     }
     /// <summary>Leaf - Kana - Kata - Large - MA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>マ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>マ</b>-<b>ﾏ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_MA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_MA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - MA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>マ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>マ</b>-<b>ﾏ</b></remarks>
         public static Leaf_Kana_Kata_Large_MA Instance { get; } = new();
 
@@ -8390,7 +8388,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|MA");
     }
     /// <summary>Leaf - Kana - Kata - Large - MI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ミ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ミ</b>-<b>ﾐ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_MI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_MI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - MI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ミ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ミ</b>-<b>ﾐ</b></remarks>
         public static Leaf_Kana_Kata_Large_MI Instance { get; } = new();
 
@@ -8400,7 +8398,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|MI");
     }
     /// <summary>Leaf - Kana - Kata - Large - MU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ム (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ム</b>-<b>ﾑ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_MU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_MU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - MU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ム (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ム</b>-<b>ﾑ</b></remarks>
         public static Leaf_Kana_Kata_Large_MU Instance { get; } = new();
 
@@ -8410,7 +8408,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|MU");
     }
     /// <summary>Leaf - Kana - Kata - Large - ME</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>メ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>メ</b>-<b>ﾒ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_ME : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_ME : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - ME</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>メ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>メ</b>-<b>ﾒ</b></remarks>
         public static Leaf_Kana_Kata_Large_ME Instance { get; } = new();
 
@@ -8420,7 +8418,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|ME");
     }
     /// <summary>Leaf - Kana - Kata - Large - MO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>モ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>モ</b>-<b>ﾓ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_MO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_MO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - MO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>モ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>モ</b>-<b>ﾓ</b></remarks>
         public static Leaf_Kana_Kata_Large_MO Instance { get; } = new();
 
@@ -8430,7 +8428,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|MO");
     }
     /// <summary>Leaf - Kana - Kata - Large - YA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヤ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヤ</b>-<b>ﾔ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_YA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_YA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - YA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヤ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヤ</b>-<b>ﾔ</b></remarks>
         public static Leaf_Kana_Kata_Large_YA Instance { get; } = new();
 
@@ -8440,7 +8438,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|YA");
     }
     /// <summary>Leaf - Kana - Kata - Large - YU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ユ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ユ</b>-<b>ﾕ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_YU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_YU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - YU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ユ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ユ</b>-<b>ﾕ</b></remarks>
         public static Leaf_Kana_Kata_Large_YU Instance { get; } = new();
 
@@ -8450,7 +8448,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|YU");
     }
     /// <summary>Leaf - Kana - Kata - Large - YO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヨ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヨ</b>-<b>ﾖ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_YO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_YO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - YO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヨ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヨ</b>-<b>ﾖ</b></remarks>
         public static Leaf_Kana_Kata_Large_YO Instance { get; } = new();
 
@@ -8460,7 +8458,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|YO");
     }
     /// <summary>Leaf - Kana - Kata - Large - RA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ラ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ラ</b>-<b>ﾗ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_RA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_RA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - RA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ラ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ラ</b>-<b>ﾗ</b></remarks>
         public static Leaf_Kana_Kata_Large_RA Instance { get; } = new();
 
@@ -8470,7 +8468,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|RA");
     }
     /// <summary>Leaf - Kana - Kata - Large - RI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>リ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>リ</b>-<b>ﾘ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_RI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_RI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - RI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>リ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>リ</b>-<b>ﾘ</b></remarks>
         public static Leaf_Kana_Kata_Large_RI Instance { get; } = new();
 
@@ -8480,7 +8478,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|RI");
     }
     /// <summary>Leaf - Kana - Kata - Large - RU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ル (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ル</b>-<b>ﾙ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_RU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_RU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - RU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ル (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ル</b>-<b>ﾙ</b></remarks>
         public static Leaf_Kana_Kata_Large_RU Instance { get; } = new();
 
@@ -8490,7 +8488,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|RU");
     }
     /// <summary>Leaf - Kana - Kata - Large - RE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>レ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>レ</b>-<b>ﾚ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_RE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_RE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - RE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>レ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>レ</b>-<b>ﾚ</b></remarks>
         public static Leaf_Kana_Kata_Large_RE Instance { get; } = new();
 
@@ -8500,7 +8498,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|RE");
     }
     /// <summary>Leaf - Kana - Kata - Large - RO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ロ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ロ</b>-<b>ﾛ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_RO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_RO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - RO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ロ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ロ</b>-<b>ﾛ</b></remarks>
         public static Leaf_Kana_Kata_Large_RO Instance { get; } = new();
 
@@ -8510,7 +8508,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|RO");
     }
     /// <summary>Leaf - Kana - Kata - Large - WA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ワ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ワ</b>-<b>ﾜ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_WA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_WA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - WA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ワ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ワ</b>-<b>ﾜ</b></remarks>
         public static Leaf_Kana_Kata_Large_WA Instance { get; } = new();
 
@@ -8520,7 +8518,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|WA");
     }
     /// <summary>Leaf - Kana - Kata - Large - WO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヲ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヲ</b>-<b>ｦ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_WO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_WO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - WO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ヲ (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ヲ</b>-<b>ｦ</b></remarks>
         public static Leaf_Kana_Kata_Large_WO Instance { get; } = new();
 
@@ -8530,7 +8528,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|WO");
     }
     /// <summary>Leaf - Kana - Kata - Large - N</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ン (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ン</b>-<b>ﾝ</b></remarks>
-    internal record Leaf_Kana_Kata_Large_N : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Large_N : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Large - N</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ン (カタカナ) &lt;全角-半角 変換&gt;</u>)：  <b>ン</b>-<b>ﾝ</b></remarks>
         public static Leaf_Kana_Kata_Large_N Instance { get; } = new();
 
@@ -8540,7 +8538,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Large|N");
     }
     /// <summary>Leaf - Kana - Kata - Small - A</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ァ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ァ</b>-<b>ｧ</b></remarks>
-    internal record Leaf_Kana_Kata_Small_A : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Small_A : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Small - A</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ァ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ァ</b>-<b>ｧ</b></remarks>
         public static Leaf_Kana_Kata_Small_A Instance { get; } = new();
 
@@ -8550,7 +8548,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Small|A");
     }
     /// <summary>Leaf - Kana - Kata - Small - I</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ィ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ィ</b>-<b>ｨ</b></remarks>
-    internal record Leaf_Kana_Kata_Small_I : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Small_I : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Small - I</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ィ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ィ</b>-<b>ｨ</b></remarks>
         public static Leaf_Kana_Kata_Small_I Instance { get; } = new();
 
@@ -8560,7 +8558,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Small|I");
     }
     /// <summary>Leaf - Kana - Kata - Small - U</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゥ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゥ</b>-<b>ｩ</b></remarks>
-    internal record Leaf_Kana_Kata_Small_U : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Small_U : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Small - U</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゥ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゥ</b>-<b>ｩ</b></remarks>
         public static Leaf_Kana_Kata_Small_U Instance { get; } = new();
 
@@ -8570,7 +8568,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Small|U");
     }
     /// <summary>Leaf - Kana - Kata - Small - E</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ェ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ェ</b>-<b>ｪ</b></remarks>
-    internal record Leaf_Kana_Kata_Small_E : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Small_E : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Small - E</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ェ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ェ</b>-<b>ｪ</b></remarks>
         public static Leaf_Kana_Kata_Small_E Instance { get; } = new();
 
@@ -8580,7 +8578,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Small|E");
     }
     /// <summary>Leaf - Kana - Kata - Small - O</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ォ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ォ</b>-<b>ｫ</b></remarks>
-    internal record Leaf_Kana_Kata_Small_O : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Small_O : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Small - O</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ォ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ォ</b>-<b>ｫ</b></remarks>
         public static Leaf_Kana_Kata_Small_O Instance { get; } = new();
 
@@ -8590,7 +8588,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Small|O");
     }
     /// <summary>Leaf - Kana - Kata - Small - TSU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ッ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ッ</b>-<b>ｯ</b></remarks>
-    internal record Leaf_Kana_Kata_Small_TSU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Small_TSU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Small - TSU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ッ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ッ</b>-<b>ｯ</b></remarks>
         public static Leaf_Kana_Kata_Small_TSU Instance { get; } = new();
 
@@ -8600,7 +8598,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Small|TSU");
     }
     /// <summary>Leaf - Kana - Kata - Small - YA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ャ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ャ</b>-<b>ｬ</b></remarks>
-    internal record Leaf_Kana_Kata_Small_YA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Small_YA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Small - YA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ャ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ャ</b>-<b>ｬ</b></remarks>
         public static Leaf_Kana_Kata_Small_YA Instance { get; } = new();
 
@@ -8610,7 +8608,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Small|YA");
     }
     /// <summary>Leaf - Kana - Kata - Small - YU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ュ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ュ</b>-<b>ｭ</b></remarks>
-    internal record Leaf_Kana_Kata_Small_YU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Small_YU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Small - YU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ュ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ュ</b>-<b>ｭ</b></remarks>
         public static Leaf_Kana_Kata_Small_YU Instance { get; } = new();
 
@@ -8620,7 +8618,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Small|YU");
     }
     /// <summary>Leaf - Kana - Kata - Small - YO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ョ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ョ</b>-<b>ｮ</b></remarks>
-    internal record Leaf_Kana_Kata_Small_YO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Kata_Small_YO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Kata - Small - YO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Kata-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ョ (カタカナ 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ョ</b>-<b>ｮ</b></remarks>
         public static Leaf_Kana_Kata_Small_YO Instance { get; } = new();
 
@@ -8630,7 +8628,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Kata|Small|YO");
     }
     /// <summary>Leaf - Kana - Hira - Large - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>が (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>が</b>-<b>ｶﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_GA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_GA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>が (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>が</b>-<b>ｶﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_GA Instance { get; } = new();
 
@@ -8640,7 +8638,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|GA");
     }
     /// <summary>Leaf - Kana - Hira - Large - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぎ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぎ</b>-<b>ｷﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_GI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_GI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぎ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぎ</b>-<b>ｷﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_GI Instance { get; } = new();
 
@@ -8650,7 +8648,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|GI");
     }
     /// <summary>Leaf - Kana - Hira - Large - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぐ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぐ</b>-<b>ｸﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_GU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_GU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぐ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぐ</b>-<b>ｸﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_GU Instance { get; } = new();
 
@@ -8660,7 +8658,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|GU");
     }
     /// <summary>Leaf - Kana - Hira - Large - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>げ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>げ</b>-<b>ｹﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_GE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_GE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>げ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>げ</b>-<b>ｹﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_GE Instance { get; } = new();
 
@@ -8670,7 +8668,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|GE");
     }
     /// <summary>Leaf - Kana - Hira - Large - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ご (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ご</b>-<b>ｺﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_GO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_GO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ご (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ご</b>-<b>ｺﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_GO Instance { get; } = new();
 
@@ -8680,7 +8678,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|GO");
     }
     /// <summary>Leaf - Kana - Hira - Large - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ざ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ざ</b>-<b>ｻﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_ZA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_ZA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ざ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ざ</b>-<b>ｻﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_ZA Instance { get; } = new();
 
@@ -8690,7 +8688,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|ZA");
     }
     /// <summary>Leaf - Kana - Hira - Large - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>じ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>じ</b>-<b>ｼﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_JI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_JI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>じ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>じ</b>-<b>ｼﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_JI Instance { get; } = new();
 
@@ -8700,7 +8698,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|JI");
     }
     /// <summary>Leaf - Kana - Hira - Large - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ず (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ず</b>-<b>ｽﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_ZU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_ZU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ず (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ず</b>-<b>ｽﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_ZU Instance { get; } = new();
 
@@ -8710,7 +8708,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|ZU");
     }
     /// <summary>Leaf - Kana - Hira - Large - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぜ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぜ</b>-<b>ｾﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_ZE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_ZE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぜ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぜ</b>-<b>ｾﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_ZE Instance { get; } = new();
 
@@ -8720,7 +8718,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|ZE");
     }
     /// <summary>Leaf - Kana - Hira - Large - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぞ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぞ</b>-<b>ｿﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_ZO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_ZO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぞ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぞ</b>-<b>ｿﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_ZO Instance { get; } = new();
 
@@ -8730,7 +8728,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|ZO");
     }
     /// <summary>Leaf - Kana - Hira - Large - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>だ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>だ</b>-<b>ﾀﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_DA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_DA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>だ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>だ</b>-<b>ﾀﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_DA Instance { get; } = new();
 
@@ -8740,7 +8738,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|DA");
     }
     /// <summary>Leaf - Kana - Hira - Large - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぢ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぢ</b>-<b>ﾁﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_DI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_DI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぢ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぢ</b>-<b>ﾁﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_DI Instance { get; } = new();
 
@@ -8750,7 +8748,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|DI");
     }
     /// <summary>Leaf - Kana - Hira - Large - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>づ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>づ</b>-<b>ﾂﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_DU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_DU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>づ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>づ</b>-<b>ﾂﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_DU Instance { get; } = new();
 
@@ -8760,7 +8758,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|DU");
     }
     /// <summary>Leaf - Kana - Hira - Large - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>で (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>で</b>-<b>ﾃﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_DE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_DE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>で (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>で</b>-<b>ﾃﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_DE Instance { get; } = new();
 
@@ -8770,7 +8768,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|DE");
     }
     /// <summary>Leaf - Kana - Hira - Large - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ど (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ど</b>-<b>ﾄﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_DO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_DO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ど (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ど</b>-<b>ﾄﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_DO Instance { get; } = new();
 
@@ -8780,7 +8778,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|DO");
     }
     /// <summary>Leaf - Kana - Hira - Large - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ば (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ば</b>-<b>ﾊﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_BA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_BA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ば (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ば</b>-<b>ﾊﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_BA Instance { get; } = new();
 
@@ -8790,7 +8788,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|BA");
     }
     /// <summary>Leaf - Kana - Hira - Large - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>び (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>び</b>-<b>ﾋﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_BI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_BI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>び (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>び</b>-<b>ﾋﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_BI Instance { get; } = new();
 
@@ -8800,7 +8798,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|BI");
     }
     /// <summary>Leaf - Kana - Hira - Large - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぶ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぶ</b>-<b>ﾌﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_BU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_BU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぶ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぶ</b>-<b>ﾌﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_BU Instance { get; } = new();
 
@@ -8810,7 +8808,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|BU");
     }
     /// <summary>Leaf - Kana - Hira - Large - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>べ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>べ</b>-<b>ﾍﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_BE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_BE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>べ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>べ</b>-<b>ﾍﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_BE Instance { get; } = new();
 
@@ -8820,7 +8818,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|BE");
     }
     /// <summary>Leaf - Kana - Hira - Large - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぼ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぼ</b>-<b>ﾎﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_BO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_BO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぼ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぼ</b>-<b>ﾎﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_BO Instance { get; } = new();
 
@@ -8830,7 +8828,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|BO");
     }
     /// <summary>Leaf - Kana - Hira - Large - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゔ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ゔ</b>-<b>ｳﾞ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_VU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_VU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゔ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ゔ</b>-<b>ｳﾞ</b></remarks>
         public static Leaf_Kana_Hira_Large_VU Instance { get; } = new();
 
@@ -8840,7 +8838,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|VU");
     }
     /// <summary>Leaf - Kana - Hira - Large - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぱ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぱ</b>-<b>ﾊﾟ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_PA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_PA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぱ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぱ</b>-<b>ﾊﾟ</b></remarks>
         public static Leaf_Kana_Hira_Large_PA Instance { get; } = new();
 
@@ -8850,7 +8848,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|PA");
     }
     /// <summary>Leaf - Kana - Hira - Large - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぴ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぴ</b>-<b>ﾋﾟ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_PI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_PI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぴ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぴ</b>-<b>ﾋﾟ</b></remarks>
         public static Leaf_Kana_Hira_Large_PI Instance { get; } = new();
 
@@ -8860,7 +8858,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|PI");
     }
     /// <summary>Leaf - Kana - Hira - Large - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぷ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぷ</b>-<b>ﾌﾟ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_PU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_PU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぷ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぷ</b>-<b>ﾌﾟ</b></remarks>
         public static Leaf_Kana_Hira_Large_PU Instance { get; } = new();
 
@@ -8870,7 +8868,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|PU");
     }
     /// <summary>Leaf - Kana - Hira - Large - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぺ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぺ</b>-<b>ﾍﾟ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_PE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_PE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぺ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぺ</b>-<b>ﾍﾟ</b></remarks>
         public static Leaf_Kana_Hira_Large_PE Instance { get; } = new();
 
@@ -8880,7 +8878,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|PE");
     }
     /// <summary>Leaf - Kana - Hira - Large - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぽ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぽ</b>-<b>ﾎﾟ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_PO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_PO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぽ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぽ</b>-<b>ﾎﾟ</b></remarks>
         public static Leaf_Kana_Hira_Large_PO Instance { get; } = new();
 
@@ -8890,7 +8888,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|PO");
     }
     /// <summary>Leaf - Kana - Hira - Large - A</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>あ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>あ</b>-<b>ｱ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_A : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_A : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - A</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>あ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>あ</b>-<b>ｱ</b></remarks>
         public static Leaf_Kana_Hira_Large_A Instance { get; } = new();
 
@@ -8900,7 +8898,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|A");
     }
     /// <summary>Leaf - Kana - Hira - Large - I</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>い (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>い</b>-<b>ｲ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_I : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_I : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - I</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>い (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>い</b>-<b>ｲ</b></remarks>
         public static Leaf_Kana_Hira_Large_I Instance { get; } = new();
 
@@ -8910,7 +8908,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|I");
     }
     /// <summary>Leaf - Kana - Hira - Large - U</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>う (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>う</b>-<b>ｳ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_U : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_U : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - U</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>う (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>う</b>-<b>ｳ</b></remarks>
         public static Leaf_Kana_Hira_Large_U Instance { get; } = new();
 
@@ -8920,7 +8918,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|U");
     }
     /// <summary>Leaf - Kana - Hira - Large - E</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>え (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>え</b>-<b>ｴ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_E : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_E : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - E</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>え (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>え</b>-<b>ｴ</b></remarks>
         public static Leaf_Kana_Hira_Large_E Instance { get; } = new();
 
@@ -8930,7 +8928,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|E");
     }
     /// <summary>Leaf - Kana - Hira - Large - O</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>お (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>お</b>-<b>ｵ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_O : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_O : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - O</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>お (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>お</b>-<b>ｵ</b></remarks>
         public static Leaf_Kana_Hira_Large_O Instance { get; } = new();
 
@@ -8940,7 +8938,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|O");
     }
     /// <summary>Leaf - Kana - Hira - Large - KA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>か (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>か</b>-<b>ｶ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_KA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_KA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - KA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>か (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>か</b>-<b>ｶ</b></remarks>
         public static Leaf_Kana_Hira_Large_KA Instance { get; } = new();
 
@@ -8950,7 +8948,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|KA");
     }
     /// <summary>Leaf - Kana - Hira - Large - KI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>き (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>き</b>-<b>ｷ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_KI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_KI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - KI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>き (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>き</b>-<b>ｷ</b></remarks>
         public static Leaf_Kana_Hira_Large_KI Instance { get; } = new();
 
@@ -8960,7 +8958,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|KI");
     }
     /// <summary>Leaf - Kana - Hira - Large - KU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>く (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>く</b>-<b>ｸ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_KU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_KU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - KU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>く (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>く</b>-<b>ｸ</b></remarks>
         public static Leaf_Kana_Hira_Large_KU Instance { get; } = new();
 
@@ -8970,7 +8968,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|KU");
     }
     /// <summary>Leaf - Kana - Hira - Large - KE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>け (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>け</b>-<b>ｹ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_KE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_KE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - KE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>け (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>け</b>-<b>ｹ</b></remarks>
         public static Leaf_Kana_Hira_Large_KE Instance { get; } = new();
 
@@ -8980,7 +8978,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|KE");
     }
     /// <summary>Leaf - Kana - Hira - Large - KO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>こ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>こ</b>-<b>ｺ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_KO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_KO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - KO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>こ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>こ</b>-<b>ｺ</b></remarks>
         public static Leaf_Kana_Hira_Large_KO Instance { get; } = new();
 
@@ -8990,7 +8988,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|KO");
     }
     /// <summary>Leaf - Kana - Hira - Large - SA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>さ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>さ</b>-<b>ｻ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_SA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_SA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - SA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>さ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>さ</b>-<b>ｻ</b></remarks>
         public static Leaf_Kana_Hira_Large_SA Instance { get; } = new();
 
@@ -9000,7 +8998,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|SA");
     }
     /// <summary>Leaf - Kana - Hira - Large - SHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>し (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>し</b>-<b>ｼ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_SHI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_SHI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - SHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>し (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>し</b>-<b>ｼ</b></remarks>
         public static Leaf_Kana_Hira_Large_SHI Instance { get; } = new();
 
@@ -9010,7 +9008,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|SHI");
     }
     /// <summary>Leaf - Kana - Hira - Large - SU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>す (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>す</b>-<b>ｽ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_SU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_SU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - SU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>す (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>す</b>-<b>ｽ</b></remarks>
         public static Leaf_Kana_Hira_Large_SU Instance { get; } = new();
 
@@ -9020,7 +9018,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|SU");
     }
     /// <summary>Leaf - Kana - Hira - Large - SE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>せ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>せ</b>-<b>ｾ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_SE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_SE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - SE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>せ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>せ</b>-<b>ｾ</b></remarks>
         public static Leaf_Kana_Hira_Large_SE Instance { get; } = new();
 
@@ -9030,7 +9028,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|SE");
     }
     /// <summary>Leaf - Kana - Hira - Large - SO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>そ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>そ</b>-<b>ｿ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_SO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_SO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - SO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>そ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>そ</b>-<b>ｿ</b></remarks>
         public static Leaf_Kana_Hira_Large_SO Instance { get; } = new();
 
@@ -9040,7 +9038,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|SO");
     }
     /// <summary>Leaf - Kana - Hira - Large - TA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>た (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>た</b>-<b>ﾀ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_TA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_TA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - TA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>た (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>た</b>-<b>ﾀ</b></remarks>
         public static Leaf_Kana_Hira_Large_TA Instance { get; } = new();
 
@@ -9050,7 +9048,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|TA");
     }
     /// <summary>Leaf - Kana - Hira - Large - CHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ち (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ち</b>-<b>ﾁ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_CHI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_CHI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - CHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ち (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ち</b>-<b>ﾁ</b></remarks>
         public static Leaf_Kana_Hira_Large_CHI Instance { get; } = new();
 
@@ -9060,7 +9058,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|CHI");
     }
     /// <summary>Leaf - Kana - Hira - Large - TSU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>つ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>つ</b>-<b>ﾂ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_TSU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_TSU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - TSU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>つ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>つ</b>-<b>ﾂ</b></remarks>
         public static Leaf_Kana_Hira_Large_TSU Instance { get; } = new();
 
@@ -9070,7 +9068,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|TSU");
     }
     /// <summary>Leaf - Kana - Hira - Large - TE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>て (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>て</b>-<b>ﾃ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_TE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_TE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - TE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>て (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>て</b>-<b>ﾃ</b></remarks>
         public static Leaf_Kana_Hira_Large_TE Instance { get; } = new();
 
@@ -9080,7 +9078,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|TE");
     }
     /// <summary>Leaf - Kana - Hira - Large - TO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>と (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>と</b>-<b>ﾄ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_TO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_TO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - TO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>と (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>と</b>-<b>ﾄ</b></remarks>
         public static Leaf_Kana_Hira_Large_TO Instance { get; } = new();
 
@@ -9090,7 +9088,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|TO");
     }
     /// <summary>Leaf - Kana - Hira - Large - NA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>な (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>な</b>-<b>ﾅ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_NA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_NA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - NA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>な (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>な</b>-<b>ﾅ</b></remarks>
         public static Leaf_Kana_Hira_Large_NA Instance { get; } = new();
 
@@ -9100,7 +9098,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|NA");
     }
     /// <summary>Leaf - Kana - Hira - Large - NI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>に (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>に</b>-<b>ﾆ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_NI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_NI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - NI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>に (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>に</b>-<b>ﾆ</b></remarks>
         public static Leaf_Kana_Hira_Large_NI Instance { get; } = new();
 
@@ -9110,7 +9108,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|NI");
     }
     /// <summary>Leaf - Kana - Hira - Large - NU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぬ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぬ</b>-<b>ﾇ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_NU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_NU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - NU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ぬ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ぬ</b>-<b>ﾇ</b></remarks>
         public static Leaf_Kana_Hira_Large_NU Instance { get; } = new();
 
@@ -9120,7 +9118,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|NU");
     }
     /// <summary>Leaf - Kana - Hira - Large - NE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ね (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ね</b>-<b>ﾈ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_NE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_NE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - NE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ね (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ね</b>-<b>ﾈ</b></remarks>
         public static Leaf_Kana_Hira_Large_NE Instance { get; } = new();
 
@@ -9130,7 +9128,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|NE");
     }
     /// <summary>Leaf - Kana - Hira - Large - NO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>の (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>の</b>-<b>ﾉ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_NO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_NO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - NO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>の (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>の</b>-<b>ﾉ</b></remarks>
         public static Leaf_Kana_Hira_Large_NO Instance { get; } = new();
 
@@ -9140,7 +9138,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|NO");
     }
     /// <summary>Leaf - Kana - Hira - Large - HA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>は (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>は</b>-<b>ﾊ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_HA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_HA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - HA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>は (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>は</b>-<b>ﾊ</b></remarks>
         public static Leaf_Kana_Hira_Large_HA Instance { get; } = new();
 
@@ -9150,7 +9148,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|HA");
     }
     /// <summary>Leaf - Kana - Hira - Large - HI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ひ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ひ</b>-<b>ﾋ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_HI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_HI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - HI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ひ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ひ</b>-<b>ﾋ</b></remarks>
         public static Leaf_Kana_Hira_Large_HI Instance { get; } = new();
 
@@ -9160,7 +9158,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|HI");
     }
     /// <summary>Leaf - Kana - Hira - Large - FU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ふ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ふ</b>-<b>ﾌ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_FU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_FU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - FU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ふ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ふ</b>-<b>ﾌ</b></remarks>
         public static Leaf_Kana_Hira_Large_FU Instance { get; } = new();
 
@@ -9170,7 +9168,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|FU");
     }
     /// <summary>Leaf - Kana - Hira - Large - HE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>へ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>へ</b>-<b>ﾍ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_HE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_HE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - HE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>へ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>へ</b>-<b>ﾍ</b></remarks>
         public static Leaf_Kana_Hira_Large_HE Instance { get; } = new();
 
@@ -9180,7 +9178,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|HE");
     }
     /// <summary>Leaf - Kana - Hira - Large - HO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ほ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ほ</b>-<b>ﾎ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_HO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_HO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - HO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ほ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ほ</b>-<b>ﾎ</b></remarks>
         public static Leaf_Kana_Hira_Large_HO Instance { get; } = new();
 
@@ -9190,7 +9188,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|HO");
     }
     /// <summary>Leaf - Kana - Hira - Large - MA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ま (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ま</b>-<b>ﾏ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_MA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_MA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - MA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ま (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ま</b>-<b>ﾏ</b></remarks>
         public static Leaf_Kana_Hira_Large_MA Instance { get; } = new();
 
@@ -9200,7 +9198,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|MA");
     }
     /// <summary>Leaf - Kana - Hira - Large - MI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>み (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>み</b>-<b>ﾐ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_MI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_MI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - MI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>み (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>み</b>-<b>ﾐ</b></remarks>
         public static Leaf_Kana_Hira_Large_MI Instance { get; } = new();
 
@@ -9210,7 +9208,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|MI");
     }
     /// <summary>Leaf - Kana - Hira - Large - MU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>む (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>む</b>-<b>ﾑ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_MU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_MU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - MU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>む (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>む</b>-<b>ﾑ</b></remarks>
         public static Leaf_Kana_Hira_Large_MU Instance { get; } = new();
 
@@ -9220,7 +9218,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|MU");
     }
     /// <summary>Leaf - Kana - Hira - Large - ME</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>め (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>め</b>-<b>ﾒ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_ME : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_ME : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - ME</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>め (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>め</b>-<b>ﾒ</b></remarks>
         public static Leaf_Kana_Hira_Large_ME Instance { get; } = new();
 
@@ -9230,7 +9228,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|ME");
     }
     /// <summary>Leaf - Kana - Hira - Large - MO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>も (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>も</b>-<b>ﾓ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_MO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_MO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - MO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>も (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>も</b>-<b>ﾓ</b></remarks>
         public static Leaf_Kana_Hira_Large_MO Instance { get; } = new();
 
@@ -9240,7 +9238,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|MO");
     }
     /// <summary>Leaf - Kana - Hira - Large - YA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>や (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>や</b>-<b>ﾔ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_YA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_YA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - YA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>や (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>や</b>-<b>ﾔ</b></remarks>
         public static Leaf_Kana_Hira_Large_YA Instance { get; } = new();
 
@@ -9250,7 +9248,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|YA");
     }
     /// <summary>Leaf - Kana - Hira - Large - YU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゆ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ゆ</b>-<b>ﾕ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_YU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_YU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - YU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ゆ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ゆ</b>-<b>ﾕ</b></remarks>
         public static Leaf_Kana_Hira_Large_YU Instance { get; } = new();
 
@@ -9260,7 +9258,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|YU");
     }
     /// <summary>Leaf - Kana - Hira - Large - YO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>よ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>よ</b>-<b>ﾖ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_YO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_YO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - YO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>よ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>よ</b>-<b>ﾖ</b></remarks>
         public static Leaf_Kana_Hira_Large_YO Instance { get; } = new();
 
@@ -9270,7 +9268,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|YO");
     }
     /// <summary>Leaf - Kana - Hira - Large - RA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ら (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ら</b>-<b>ﾗ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_RA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_RA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - RA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ら (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ら</b>-<b>ﾗ</b></remarks>
         public static Leaf_Kana_Hira_Large_RA Instance { get; } = new();
 
@@ -9280,7 +9278,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|RA");
     }
     /// <summary>Leaf - Kana - Hira - Large - RI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>り (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>り</b>-<b>ﾘ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_RI : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_RI : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - RI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>り (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>り</b>-<b>ﾘ</b></remarks>
         public static Leaf_Kana_Hira_Large_RI Instance { get; } = new();
 
@@ -9290,7 +9288,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|RI");
     }
     /// <summary>Leaf - Kana - Hira - Large - RU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>る (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>る</b>-<b>ﾙ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_RU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_RU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - RU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>る (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>る</b>-<b>ﾙ</b></remarks>
         public static Leaf_Kana_Hira_Large_RU Instance { get; } = new();
 
@@ -9300,7 +9298,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|RU");
     }
     /// <summary>Leaf - Kana - Hira - Large - RE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>れ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>れ</b>-<b>ﾚ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_RE : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_RE : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - RE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>れ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>れ</b>-<b>ﾚ</b></remarks>
         public static Leaf_Kana_Hira_Large_RE Instance { get; } = new();
 
@@ -9310,7 +9308,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|RE");
     }
     /// <summary>Leaf - Kana - Hira - Large - RO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ろ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ろ</b>-<b>ﾛ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_RO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_RO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - RO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ろ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ろ</b>-<b>ﾛ</b></remarks>
         public static Leaf_Kana_Hira_Large_RO Instance { get; } = new();
 
@@ -9320,7 +9318,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|RO");
     }
     /// <summary>Leaf - Kana - Hira - Large - WA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>わ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>わ</b>-<b>ﾜ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_WA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_WA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - WA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>わ (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>わ</b>-<b>ﾜ</b></remarks>
         public static Leaf_Kana_Hira_Large_WA Instance { get; } = new();
 
@@ -9330,7 +9328,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|WA");
     }
     /// <summary>Leaf - Kana - Hira - Large - WO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>を (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>を</b>-<b>ｦ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_WO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_WO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - WO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>を (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>を</b>-<b>ｦ</b></remarks>
         public static Leaf_Kana_Hira_Large_WO Instance { get; } = new();
 
@@ -9340,7 +9338,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|WO");
     }
     /// <summary>Leaf - Kana - Hira - Large - N</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ん (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ん</b>-<b>ﾝ</b></remarks>
-    internal record Leaf_Kana_Hira_Large_N : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Large_N : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Large - N</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Large</u>, <u><b>ToHan-ToZen</b></u>, <u>ん (ひらがな) &lt;全角-半角 変換&gt;</u>)：  <b>ん</b>-<b>ﾝ</b></remarks>
         public static Leaf_Kana_Hira_Large_N Instance { get; } = new();
 
@@ -9350,7 +9348,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Large|N");
     }
     /// <summary>Leaf - Kana - Hira - Small - A</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぁ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぁ</b>-<b>ｧ</b></remarks>
-    internal record Leaf_Kana_Hira_Small_A : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Small_A : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Small - A</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぁ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぁ</b>-<b>ｧ</b></remarks>
         public static Leaf_Kana_Hira_Small_A Instance { get; } = new();
 
@@ -9360,7 +9358,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Small|A");
     }
     /// <summary>Leaf - Kana - Hira - Small - I</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぃ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぃ</b>-<b>ｨ</b></remarks>
-    internal record Leaf_Kana_Hira_Small_I : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Small_I : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Small - I</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぃ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぃ</b>-<b>ｨ</b></remarks>
         public static Leaf_Kana_Hira_Small_I Instance { get; } = new();
 
@@ -9370,7 +9368,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Small|I");
     }
     /// <summary>Leaf - Kana - Hira - Small - U</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぅ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぅ</b>-<b>ｩ</b></remarks>
-    internal record Leaf_Kana_Hira_Small_U : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Small_U : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Small - U</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぅ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぅ</b>-<b>ｩ</b></remarks>
         public static Leaf_Kana_Hira_Small_U Instance { get; } = new();
 
@@ -9380,7 +9378,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Small|U");
     }
     /// <summary>Leaf - Kana - Hira - Small - E</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぇ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぇ</b>-<b>ｪ</b></remarks>
-    internal record Leaf_Kana_Hira_Small_E : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Small_E : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Small - E</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぇ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぇ</b>-<b>ｪ</b></remarks>
         public static Leaf_Kana_Hira_Small_E Instance { get; } = new();
 
@@ -9390,7 +9388,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Small|E");
     }
     /// <summary>Leaf - Kana - Hira - Small - O</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぉ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぉ</b>-<b>ｫ</b></remarks>
-    internal record Leaf_Kana_Hira_Small_O : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Small_O : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Small - O</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ぉ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ぉ</b>-<b>ｫ</b></remarks>
         public static Leaf_Kana_Hira_Small_O Instance { get; } = new();
 
@@ -9400,7 +9398,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Small|O");
     }
     /// <summary>Leaf - Kana - Hira - Small - TSU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>っ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>っ</b>-<b>ｯ</b></remarks>
-    internal record Leaf_Kana_Hira_Small_TSU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Small_TSU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Small - TSU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>っ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>っ</b>-<b>ｯ</b></remarks>
         public static Leaf_Kana_Hira_Small_TSU Instance { get; } = new();
 
@@ -9410,7 +9408,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Small|TSU");
     }
     /// <summary>Leaf - Kana - Hira - Small - YA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゃ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゃ</b>-<b>ｬ</b></remarks>
-    internal record Leaf_Kana_Hira_Small_YA : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Small_YA : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Small - YA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゃ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゃ</b>-<b>ｬ</b></remarks>
         public static Leaf_Kana_Hira_Small_YA Instance { get; } = new();
 
@@ -9420,7 +9418,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Small|YA");
     }
     /// <summary>Leaf - Kana - Hira - Small - YU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゅ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゅ</b>-<b>ｭ</b></remarks>
-    internal record Leaf_Kana_Hira_Small_YU : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Small_YU : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Small - YU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ゅ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ゅ</b>-<b>ｭ</b></remarks>
         public static Leaf_Kana_Hira_Small_YU Instance { get; } = new();
 
@@ -9430,7 +9428,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Small|YU");
     }
     /// <summary>Leaf - Kana - Hira - Small - YO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ょ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ょ</b>-<b>ｮ</b></remarks>
-    internal record Leaf_Kana_Hira_Small_YO : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Hira_Small_YO : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Hira - Small - YO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Hira-Small</u>, <u><b>ToHan-ToZen</b></u>, <u>ょ (ひらがな 小文字) &lt;全角-半角 変換&gt;</u>)：  <b>ょ</b>-<b>ｮ</b></remarks>
         public static Leaf_Kana_Hira_Small_YO Instance { get; } = new();
 
@@ -9440,7 +9438,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Hira|Small|YO");
     }
     /// <summary>Leaf - Kana - Symbol - Voice - Voice</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Voice</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>゛ (かな 濁点) &lt;全角-半角 変換&gt;</u>)：  <b>゛</b>-<b>ﾞ</b></remarks>
-    internal record Leaf_Kana_Symbol_Voice_Voice : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Symbol_Voice_Voice : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Symbol - Voice - Voice</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Voice</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>゛ (かな 濁点) &lt;全角-半角 変換&gt;</u>)：  <b>゛</b>-<b>ﾞ</b></remarks>
         public static Leaf_Kana_Symbol_Voice_Voice Instance { get; } = new();
 
@@ -9450,7 +9448,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Symbol|Voice|Voice");
     }
     /// <summary>Leaf - Kana - Symbol - Voice - SemiVoice</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Voice</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>゜ (かな 半濁点) &lt;全角-半角 変換&gt;</u>)：  <b>゜</b>-<b>ﾟ</b></remarks>
-    internal record Leaf_Kana_Symbol_Voice_SemiVoice : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Symbol_Voice_SemiVoice : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Symbol - Voice - SemiVoice</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Voice</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>゜ (かな 半濁点) &lt;全角-半角 変換&gt;</u>)：  <b>゜</b>-<b>ﾟ</b></remarks>
         public static Leaf_Kana_Symbol_Voice_SemiVoice Instance { get; } = new();
 
@@ -9460,7 +9458,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Symbol|Voice|SemiVoice");
     }
     /// <summary>Leaf - Kana - Symbol - Voice - Prolong</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Voice</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>ー (かな 長音記号) &lt;全角-半角 変換&gt;</u>)：  <b>ー</b>-<b>ｰ</b></remarks>
-    internal record Leaf_Kana_Symbol_Voice_Prolong : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Symbol_Voice_Prolong : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Symbol - Voice - Prolong</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Voice</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Voice</u>, <u><b>ToHan-ToZen</b></u>, <u>ー (かな 長音記号) &lt;全角-半角 変換&gt;</u>)：  <b>ー</b>-<b>ｰ</b></remarks>
         public static Leaf_Kana_Symbol_Voice_Prolong Instance { get; } = new();
 
@@ -9470,7 +9468,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Symbol|Voice|Prolong");
     }
     /// <summary>Leaf - Kana - Symbol - Punc - MiddleDot</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>・ (かな Punctuation 中点) &lt;全角-半角 変換&gt;</u>)：  <b>・</b>-<b>･</b></remarks>
-    internal record Leaf_Kana_Symbol_Punc_MiddleDot : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Symbol_Punc_MiddleDot : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Symbol - Punc - MiddleDot</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>・ (かな Punctuation 中点) &lt;全角-半角 変換&gt;</u>)：  <b>・</b>-<b>･</b></remarks>
         public static Leaf_Kana_Symbol_Punc_MiddleDot Instance { get; } = new();
 
@@ -9480,7 +9478,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Symbol|Punc|MiddleDot");
     }
     /// <summary>Leaf - Kana - Symbol - Punc - LeftCornerBracket</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>「 (かな Punctuation 左上括弧) &lt;全角-半角 変換&gt;</u>)：  <b>「</b>-<b>｢</b></remarks>
-    internal record Leaf_Kana_Symbol_Punc_LeftCornerBracket : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Symbol_Punc_LeftCornerBracket : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Symbol - Punc - LeftCornerBracket</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>「 (かな Punctuation 左上括弧) &lt;全角-半角 変換&gt;</u>)：  <b>「</b>-<b>｢</b></remarks>
         public static Leaf_Kana_Symbol_Punc_LeftCornerBracket Instance { get; } = new();
 
@@ -9490,7 +9488,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Symbol|Punc|LeftCornerBracket");
     }
     /// <summary>Leaf - Kana - Symbol - Punc - RightCornerBracket</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>」 (かな Punctuation 右下括弧) &lt;全角-半角 変換&gt;</u>)：  <b>」</b>-<b>｣</b></remarks>
-    internal record Leaf_Kana_Symbol_Punc_RightCornerBracket : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Symbol_Punc_RightCornerBracket : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Symbol - Punc - RightCornerBracket</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>」 (かな Punctuation 右下括弧) &lt;全角-半角 変換&gt;</u>)：  <b>」</b>-<b>｣</b></remarks>
         public static Leaf_Kana_Symbol_Punc_RightCornerBracket Instance { get; } = new();
 
@@ -9500,7 +9498,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Symbol|Punc|RightCornerBracket");
     }
     /// <summary>Leaf - Kana - Symbol - Punc - Period</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>。 (かな Punctuation 読点) &lt;全角-半角 変換&gt;</u>)：  <b>。</b>-<b>｡</b></remarks>
-    internal record Leaf_Kana_Symbol_Punc_Period : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Symbol_Punc_Period : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Symbol - Punc - Period</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>。 (かな Punctuation 読点) &lt;全角-半角 変換&gt;</u>)：  <b>。</b>-<b>｡</b></remarks>
         public static Leaf_Kana_Symbol_Punc_Period Instance { get; } = new();
 
@@ -9510,7 +9508,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Symbol|Punc|Period");
     }
     /// <summary>Leaf - Kana - Symbol - Punc - Comma</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>、 (かな Punctuation 句点) &lt;全角-半角 変換&gt;</u>)：  <b>、</b>-<b>､</b></remarks>
-    internal record Leaf_Kana_Symbol_Punc_Comma : IZenHanConverterToHanToZen {
+    internal sealed class Leaf_Kana_Symbol_Punc_Comma : IZenHanConverterToHanToZen {
         /// <summary>Leaf - Kana - Symbol - Punc - Comma</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Punc</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Punc</u>, <u><b>ToHan-ToZen</b></u>, <u>、 (かな Punctuation 句点) &lt;全角-半角 変換&gt;</u>)：  <b>、</b>-<b>､</b></remarks>
         public static Leaf_Kana_Symbol_Punc_Comma Instance { get; } = new();
 
@@ -9520,7 +9518,7 @@ internal partial class Define {
         public ConvertPairs ToZenMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHan|Kana|Symbol|Punc|Comma");
     }
     /// <summary>Leaf - Kana - Symbol - Zen - Prolong</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u>u30FC ー 全角の長音記号  /  U+002D ハイフンマイナス</u>)：  <b>ー</b>-<b>-</b></remarks>
-    internal record Leaf_Kana_Symbol_Zen_Prolong : IZenHanConverterToAsciiFromAscii {
+    internal sealed class Leaf_Kana_Symbol_Zen_Prolong : IZenHanConverterToAsciiFromAscii {
         /// <summary>Leaf - Kana - Symbol - Zen - Prolong</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u>u30FC ー 全角の長音記号  /  U+002D ハイフンマイナス</u>)：  <b>ー</b>-<b>-</b></remarks>
         public static Leaf_Kana_Symbol_Zen_Prolong Instance { get; } = new();
 
@@ -9530,7 +9528,7 @@ internal partial class Define {
         public ConvertPairs FromAsciiMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToAscii|Kana|Symbol|Zen|Prolong");
     }
     /// <summary>Leaf - Kana - Symbol - Zen - Comma</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u>u3001 、 全角の読点  /  U+002C カンマ</u>)：  <b>、</b>-<b>,</b></remarks>
-    internal record Leaf_Kana_Symbol_Zen_Comma : IZenHanConverterToAsciiFromAscii {
+    internal sealed class Leaf_Kana_Symbol_Zen_Comma : IZenHanConverterToAsciiFromAscii {
         /// <summary>Leaf - Kana - Symbol - Zen - Comma</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u>u3001 、 全角の読点  /  U+002C カンマ</u>)：  <b>、</b>-<b>,</b></remarks>
         public static Leaf_Kana_Symbol_Zen_Comma Instance { get; } = new();
 
@@ -9540,7 +9538,7 @@ internal partial class Define {
         public ConvertPairs FromAsciiMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToAscii|Kana|Symbol|Zen|Comma");
     }
     /// <summary>Leaf - Kana - Symbol - Zen - Period</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u>u3002 。 全角の句点  /  U+002E ピリオド</u>)：  <b>。</b>-<b>.</b></remarks>
-    internal record Leaf_Kana_Symbol_Zen_Period : IZenHanConverterToAsciiFromAscii {
+    internal sealed class Leaf_Kana_Symbol_Zen_Period : IZenHanConverterToAsciiFromAscii {
         /// <summary>Leaf - Kana - Symbol - Zen - Period</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Zen</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Zen</u>, <u><b>ToAscii-FromAscii</b></u>, <u>u3002 。 全角の句点  /  U+002E ピリオド</u>)：  <b>。</b>-<b>.</b></remarks>
         public static Leaf_Kana_Symbol_Zen_Period Instance { get; } = new();
 
@@ -9550,7 +9548,7 @@ internal partial class Define {
         public ConvertPairs FromAsciiMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToAscii|Kana|Symbol|Zen|Period");
     }
     /// <summary>Leaf - Kana - Symbol - Han - Prolong</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u>uFF70 ｰ 半角の長音記号  /  U+002D ハイフンマイナス</u>)：  <b>ｰ</b>-<b>-</b></remarks>
-    internal record Leaf_Kana_Symbol_Han_Prolong : IZenHanConverterToAsciiFromAscii {
+    internal sealed class Leaf_Kana_Symbol_Han_Prolong : IZenHanConverterToAsciiFromAscii {
         /// <summary>Leaf - Kana - Symbol - Han - Prolong</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u>uFF70 ｰ 半角の長音記号  /  U+002D ハイフンマイナス</u>)：  <b>ｰ</b>-<b>-</b></remarks>
         public static Leaf_Kana_Symbol_Han_Prolong Instance { get; } = new();
 
@@ -9560,7 +9558,7 @@ internal partial class Define {
         public ConvertPairs FromAsciiMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToAscii|Kana|Symbol|Han|Prolong");
     }
     /// <summary>Leaf - Kana - Symbol - Han - Comma</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u>uFF64 ､ 半角の読点  /  U+002C カンマ</u>)：  <b>､</b>-<b>,</b></remarks>
-    internal record Leaf_Kana_Symbol_Han_Comma : IZenHanConverterToAsciiFromAscii {
+    internal sealed class Leaf_Kana_Symbol_Han_Comma : IZenHanConverterToAsciiFromAscii {
         /// <summary>Leaf - Kana - Symbol - Han - Comma</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u>uFF64 ､ 半角の読点  /  U+002C カンマ</u>)：  <b>､</b>-<b>,</b></remarks>
         public static Leaf_Kana_Symbol_Han_Comma Instance { get; } = new();
 
@@ -9570,7 +9568,7 @@ internal partial class Define {
         public ConvertPairs FromAsciiMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToAscii|Kana|Symbol|Han|Comma");
     }
     /// <summary>Leaf - Kana - Symbol - Han - Period</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u>uFF61 ｡ 半角の句点  /  U+002E ピリオド</u>)：  <b>｡</b>-<b>.</b></remarks>
-    internal record Leaf_Kana_Symbol_Han_Period : IZenHanConverterToAsciiFromAscii {
+    internal sealed class Leaf_Kana_Symbol_Han_Period : IZenHanConverterToAsciiFromAscii {
         /// <summary>Leaf - Kana - Symbol - Han - Period</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Symbol</u></b> (Group)<br/><b><u>Han</u></b> (SubGroup)<br/>  <br/>(<u>Symbol-Han</u>, <u><b>ToAscii-FromAscii</b></u>, <u>uFF61 ｡ 半角の句点  /  U+002E ピリオド</u>)：  <b>｡</b>-<b>.</b></remarks>
         public static Leaf_Kana_Symbol_Han_Period Instance { get; } = new();
 
@@ -9580,7 +9578,7 @@ internal partial class Define {
         public ConvertPairs FromAsciiMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToAscii|Kana|Symbol|Han|Period");
     }
     /// <summary>Leaf - Kana - Case - Large - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ガ↔が (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ガ</b>-<b>が</b></remarks>
-    internal record Leaf_Kana_Case_Large_GA : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_GA : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ガ↔が (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ガ</b>-<b>が</b></remarks>
         public static Leaf_Kana_Case_Large_GA Instance { get; } = new();
 
@@ -9590,7 +9588,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|GA");
     }
     /// <summary>Leaf - Kana - Case - Large - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ギ↔ぎ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ギ</b>-<b>ぎ</b></remarks>
-    internal record Leaf_Kana_Case_Large_GI : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_GI : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ギ↔ぎ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ギ</b>-<b>ぎ</b></remarks>
         public static Leaf_Kana_Case_Large_GI Instance { get; } = new();
 
@@ -9600,7 +9598,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|GI");
     }
     /// <summary>Leaf - Kana - Case - Large - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>グ↔ぐ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>グ</b>-<b>ぐ</b></remarks>
-    internal record Leaf_Kana_Case_Large_GU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_GU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>グ↔ぐ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>グ</b>-<b>ぐ</b></remarks>
         public static Leaf_Kana_Case_Large_GU Instance { get; } = new();
 
@@ -9610,7 +9608,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|GU");
     }
     /// <summary>Leaf - Kana - Case - Large - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゲ↔げ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゲ</b>-<b>げ</b></remarks>
-    internal record Leaf_Kana_Case_Large_GE : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_GE : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゲ↔げ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゲ</b>-<b>げ</b></remarks>
         public static Leaf_Kana_Case_Large_GE Instance { get; } = new();
 
@@ -9620,7 +9618,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|GE");
     }
     /// <summary>Leaf - Kana - Case - Large - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゴ↔ご (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゴ</b>-<b>ご</b></remarks>
-    internal record Leaf_Kana_Case_Large_GO : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_GO : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゴ↔ご (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゴ</b>-<b>ご</b></remarks>
         public static Leaf_Kana_Case_Large_GO Instance { get; } = new();
 
@@ -9630,7 +9628,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|GO");
     }
     /// <summary>Leaf - Kana - Case - Large - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ザ↔ざ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ザ</b>-<b>ざ</b></remarks>
-    internal record Leaf_Kana_Case_Large_ZA : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_ZA : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ザ↔ざ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ザ</b>-<b>ざ</b></remarks>
         public static Leaf_Kana_Case_Large_ZA Instance { get; } = new();
 
@@ -9640,7 +9638,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|ZA");
     }
     /// <summary>Leaf - Kana - Case - Large - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ジ↔じ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ジ</b>-<b>じ</b></remarks>
-    internal record Leaf_Kana_Case_Large_JI : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_JI : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ジ↔じ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ジ</b>-<b>じ</b></remarks>
         public static Leaf_Kana_Case_Large_JI Instance { get; } = new();
 
@@ -9650,7 +9648,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|JI");
     }
     /// <summary>Leaf - Kana - Case - Large - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ズ↔ず (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ズ</b>-<b>ず</b></remarks>
-    internal record Leaf_Kana_Case_Large_ZU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_ZU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ズ↔ず (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ズ</b>-<b>ず</b></remarks>
         public static Leaf_Kana_Case_Large_ZU Instance { get; } = new();
 
@@ -9660,7 +9658,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|ZU");
     }
     /// <summary>Leaf - Kana - Case - Large - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゼ↔ぜ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゼ</b>-<b>ぜ</b></remarks>
-    internal record Leaf_Kana_Case_Large_ZE : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_ZE : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゼ↔ぜ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゼ</b>-<b>ぜ</b></remarks>
         public static Leaf_Kana_Case_Large_ZE Instance { get; } = new();
 
@@ -9670,7 +9668,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|ZE");
     }
     /// <summary>Leaf - Kana - Case - Large - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゾ↔ぞ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゾ</b>-<b>ぞ</b></remarks>
-    internal record Leaf_Kana_Case_Large_ZO : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_ZO : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ゾ↔ぞ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゾ</b>-<b>ぞ</b></remarks>
         public static Leaf_Kana_Case_Large_ZO Instance { get; } = new();
 
@@ -9680,7 +9678,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|ZO");
     }
     /// <summary>Leaf - Kana - Case - Large - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ダ↔だ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ダ</b>-<b>だ</b></remarks>
-    internal record Leaf_Kana_Case_Large_DA : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_DA : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ダ↔だ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ダ</b>-<b>だ</b></remarks>
         public static Leaf_Kana_Case_Large_DA Instance { get; } = new();
 
@@ -9690,7 +9688,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|DA");
     }
     /// <summary>Leaf - Kana - Case - Large - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヂ↔ぢ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヂ</b>-<b>ぢ</b></remarks>
-    internal record Leaf_Kana_Case_Large_DI : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_DI : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヂ↔ぢ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヂ</b>-<b>ぢ</b></remarks>
         public static Leaf_Kana_Case_Large_DI Instance { get; } = new();
 
@@ -9700,7 +9698,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|DI");
     }
     /// <summary>Leaf - Kana - Case - Large - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヅ↔づ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヅ</b>-<b>づ</b></remarks>
-    internal record Leaf_Kana_Case_Large_DU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_DU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヅ↔づ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヅ</b>-<b>づ</b></remarks>
         public static Leaf_Kana_Case_Large_DU Instance { get; } = new();
 
@@ -9710,7 +9708,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|DU");
     }
     /// <summary>Leaf - Kana - Case - Large - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>デ↔で (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>デ</b>-<b>で</b></remarks>
-    internal record Leaf_Kana_Case_Large_DE : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_DE : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>デ↔で (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>デ</b>-<b>で</b></remarks>
         public static Leaf_Kana_Case_Large_DE Instance { get; } = new();
 
@@ -9720,7 +9718,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|DE");
     }
     /// <summary>Leaf - Kana - Case - Large - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ド↔ど (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ド</b>-<b>ど</b></remarks>
-    internal record Leaf_Kana_Case_Large_DO : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_DO : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ド↔ど (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ド</b>-<b>ど</b></remarks>
         public static Leaf_Kana_Case_Large_DO Instance { get; } = new();
 
@@ -9730,7 +9728,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|DO");
     }
     /// <summary>Leaf - Kana - Case - Large - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>バ↔ば (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>バ</b>-<b>ば</b></remarks>
-    internal record Leaf_Kana_Case_Large_BA : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_BA : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>バ↔ば (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>バ</b>-<b>ば</b></remarks>
         public static Leaf_Kana_Case_Large_BA Instance { get; } = new();
 
@@ -9740,7 +9738,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|BA");
     }
     /// <summary>Leaf - Kana - Case - Large - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ビ↔び (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ビ</b>-<b>び</b></remarks>
-    internal record Leaf_Kana_Case_Large_BI : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_BI : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ビ↔び (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ビ</b>-<b>び</b></remarks>
         public static Leaf_Kana_Case_Large_BI Instance { get; } = new();
 
@@ -9750,7 +9748,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|BI");
     }
     /// <summary>Leaf - Kana - Case - Large - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ブ↔ぶ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ブ</b>-<b>ぶ</b></remarks>
-    internal record Leaf_Kana_Case_Large_BU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_BU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ブ↔ぶ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ブ</b>-<b>ぶ</b></remarks>
         public static Leaf_Kana_Case_Large_BU Instance { get; } = new();
 
@@ -9760,7 +9758,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|BU");
     }
     /// <summary>Leaf - Kana - Case - Large - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ベ↔べ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ベ</b>-<b>べ</b></remarks>
-    internal record Leaf_Kana_Case_Large_BE : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_BE : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ベ↔べ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ベ</b>-<b>べ</b></remarks>
         public static Leaf_Kana_Case_Large_BE Instance { get; } = new();
 
@@ -9770,7 +9768,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|BE");
     }
     /// <summary>Leaf - Kana - Case - Large - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ボ↔ぼ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ボ</b>-<b>ぼ</b></remarks>
-    internal record Leaf_Kana_Case_Large_BO : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_BO : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ボ↔ぼ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ボ</b>-<b>ぼ</b></remarks>
         public static Leaf_Kana_Case_Large_BO Instance { get; } = new();
 
@@ -9780,7 +9778,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|BO");
     }
     /// <summary>Leaf - Kana - Case - Large - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヴ↔ゔ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヴ</b>-<b>ゔ</b></remarks>
-    internal record Leaf_Kana_Case_Large_VU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_VU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヴ↔ゔ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヴ</b>-<b>ゔ</b></remarks>
         public static Leaf_Kana_Case_Large_VU Instance { get; } = new();
 
@@ -9790,7 +9788,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|VU");
     }
     /// <summary>Leaf - Kana - Case - Large - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>パ↔ぱ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>パ</b>-<b>ぱ</b></remarks>
-    internal record Leaf_Kana_Case_Large_PA : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_PA : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>パ↔ぱ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>パ</b>-<b>ぱ</b></remarks>
         public static Leaf_Kana_Case_Large_PA Instance { get; } = new();
 
@@ -9800,7 +9798,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|PA");
     }
     /// <summary>Leaf - Kana - Case - Large - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ピ↔ぴ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ピ</b>-<b>ぴ</b></remarks>
-    internal record Leaf_Kana_Case_Large_PI : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_PI : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ピ↔ぴ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ピ</b>-<b>ぴ</b></remarks>
         public static Leaf_Kana_Case_Large_PI Instance { get; } = new();
 
@@ -9810,7 +9808,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|PI");
     }
     /// <summary>Leaf - Kana - Case - Large - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>プ↔ぷ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>プ</b>-<b>ぷ</b></remarks>
-    internal record Leaf_Kana_Case_Large_PU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_PU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>プ↔ぷ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>プ</b>-<b>ぷ</b></remarks>
         public static Leaf_Kana_Case_Large_PU Instance { get; } = new();
 
@@ -9820,7 +9818,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|PU");
     }
     /// <summary>Leaf - Kana - Case - Large - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ペ↔ぺ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ペ</b>-<b>ぺ</b></remarks>
-    internal record Leaf_Kana_Case_Large_PE : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_PE : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ペ↔ぺ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ペ</b>-<b>ぺ</b></remarks>
         public static Leaf_Kana_Case_Large_PE Instance { get; } = new();
 
@@ -9830,7 +9828,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|PE");
     }
     /// <summary>Leaf - Kana - Case - Large - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ポ↔ぽ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ポ</b>-<b>ぽ</b></remarks>
-    internal record Leaf_Kana_Case_Large_PO : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_PO : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ポ↔ぽ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ポ</b>-<b>ぽ</b></remarks>
         public static Leaf_Kana_Case_Large_PO Instance { get; } = new();
 
@@ -9840,7 +9838,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|PO");
     }
     /// <summary>Leaf - Kana - Case - Large - A</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ア↔あ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ア</b>-<b>あ</b></remarks>
-    internal record Leaf_Kana_Case_Large_A : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_A : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - A</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ア↔あ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ア</b>-<b>あ</b></remarks>
         public static Leaf_Kana_Case_Large_A Instance { get; } = new();
 
@@ -9850,7 +9848,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|A");
     }
     /// <summary>Leaf - Kana - Case - Large - I</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>イ↔い (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>イ</b>-<b>い</b></remarks>
-    internal record Leaf_Kana_Case_Large_I : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_I : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - I</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>イ↔い (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>イ</b>-<b>い</b></remarks>
         public static Leaf_Kana_Case_Large_I Instance { get; } = new();
 
@@ -9860,7 +9858,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|I");
     }
     /// <summary>Leaf - Kana - Case - Large - U</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ウ↔う (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ウ</b>-<b>う</b></remarks>
-    internal record Leaf_Kana_Case_Large_U : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_U : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - U</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ウ↔う (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ウ</b>-<b>う</b></remarks>
         public static Leaf_Kana_Case_Large_U Instance { get; } = new();
 
@@ -9870,7 +9868,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|U");
     }
     /// <summary>Leaf - Kana - Case - Large - E</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>エ↔え (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>エ</b>-<b>え</b></remarks>
-    internal record Leaf_Kana_Case_Large_E : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_E : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - E</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>エ↔え (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>エ</b>-<b>え</b></remarks>
         public static Leaf_Kana_Case_Large_E Instance { get; } = new();
 
@@ -9880,7 +9878,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|E");
     }
     /// <summary>Leaf - Kana - Case - Large - O</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>オ↔お (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>オ</b>-<b>お</b></remarks>
-    internal record Leaf_Kana_Case_Large_O : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_O : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - O</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>オ↔お (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>オ</b>-<b>お</b></remarks>
         public static Leaf_Kana_Case_Large_O Instance { get; } = new();
 
@@ -9890,7 +9888,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|O");
     }
     /// <summary>Leaf - Kana - Case - Large - KA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>カ↔か (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>カ</b>-<b>か</b></remarks>
-    internal record Leaf_Kana_Case_Large_KA : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_KA : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - KA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>カ↔か (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>カ</b>-<b>か</b></remarks>
         public static Leaf_Kana_Case_Large_KA Instance { get; } = new();
 
@@ -9900,7 +9898,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|KA");
     }
     /// <summary>Leaf - Kana - Case - Large - KI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>キ↔き (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>キ</b>-<b>き</b></remarks>
-    internal record Leaf_Kana_Case_Large_KI : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_KI : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - KI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>キ↔き (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>キ</b>-<b>き</b></remarks>
         public static Leaf_Kana_Case_Large_KI Instance { get; } = new();
 
@@ -9910,7 +9908,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|KI");
     }
     /// <summary>Leaf - Kana - Case - Large - KU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ク↔く (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ク</b>-<b>く</b></remarks>
-    internal record Leaf_Kana_Case_Large_KU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_KU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - KU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ク↔く (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ク</b>-<b>く</b></remarks>
         public static Leaf_Kana_Case_Large_KU Instance { get; } = new();
 
@@ -9920,7 +9918,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|KU");
     }
     /// <summary>Leaf - Kana - Case - Large - KE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ケ↔け (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ケ</b>-<b>け</b></remarks>
-    internal record Leaf_Kana_Case_Large_KE : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_KE : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - KE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ケ↔け (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ケ</b>-<b>け</b></remarks>
         public static Leaf_Kana_Case_Large_KE Instance { get; } = new();
 
@@ -9930,7 +9928,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|KE");
     }
     /// <summary>Leaf - Kana - Case - Large - KO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>コ↔こ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>コ</b>-<b>こ</b></remarks>
-    internal record Leaf_Kana_Case_Large_KO : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_KO : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - KO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>コ↔こ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>コ</b>-<b>こ</b></remarks>
         public static Leaf_Kana_Case_Large_KO Instance { get; } = new();
 
@@ -9940,7 +9938,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|KO");
     }
     /// <summary>Leaf - Kana - Case - Large - SA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>サ↔さ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>サ</b>-<b>さ</b></remarks>
-    internal record Leaf_Kana_Case_Large_SA : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_SA : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - SA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>サ↔さ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>サ</b>-<b>さ</b></remarks>
         public static Leaf_Kana_Case_Large_SA Instance { get; } = new();
 
@@ -9950,7 +9948,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|SA");
     }
     /// <summary>Leaf - Kana - Case - Large - SHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>シ↔し (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>シ</b>-<b>し</b></remarks>
-    internal record Leaf_Kana_Case_Large_SHI : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_SHI : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - SHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>シ↔し (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>シ</b>-<b>し</b></remarks>
         public static Leaf_Kana_Case_Large_SHI Instance { get; } = new();
 
@@ -9960,7 +9958,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|SHI");
     }
     /// <summary>Leaf - Kana - Case - Large - SU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ス↔す (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ス</b>-<b>す</b></remarks>
-    internal record Leaf_Kana_Case_Large_SU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_SU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - SU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ス↔す (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ス</b>-<b>す</b></remarks>
         public static Leaf_Kana_Case_Large_SU Instance { get; } = new();
 
@@ -9970,7 +9968,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|SU");
     }
     /// <summary>Leaf - Kana - Case - Large - SE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>セ↔せ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>セ</b>-<b>せ</b></remarks>
-    internal record Leaf_Kana_Case_Large_SE : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_SE : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - SE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>セ↔せ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>セ</b>-<b>せ</b></remarks>
         public static Leaf_Kana_Case_Large_SE Instance { get; } = new();
 
@@ -9980,7 +9978,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|SE");
     }
     /// <summary>Leaf - Kana - Case - Large - SO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ソ↔そ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ソ</b>-<b>そ</b></remarks>
-    internal record Leaf_Kana_Case_Large_SO : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_SO : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - SO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ソ↔そ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ソ</b>-<b>そ</b></remarks>
         public static Leaf_Kana_Case_Large_SO Instance { get; } = new();
 
@@ -9990,7 +9988,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|SO");
     }
     /// <summary>Leaf - Kana - Case - Large - TA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>タ↔た (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>タ</b>-<b>た</b></remarks>
-    internal record Leaf_Kana_Case_Large_TA : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_TA : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - TA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>タ↔た (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>タ</b>-<b>た</b></remarks>
         public static Leaf_Kana_Case_Large_TA Instance { get; } = new();
 
@@ -10000,7 +9998,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|TA");
     }
     /// <summary>Leaf - Kana - Case - Large - CHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>チ↔ち (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>チ</b>-<b>ち</b></remarks>
-    internal record Leaf_Kana_Case_Large_CHI : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_CHI : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - CHI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>チ↔ち (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>チ</b>-<b>ち</b></remarks>
         public static Leaf_Kana_Case_Large_CHI Instance { get; } = new();
 
@@ -10010,7 +10008,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|CHI");
     }
     /// <summary>Leaf - Kana - Case - Large - TSU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ツ↔つ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ツ</b>-<b>つ</b></remarks>
-    internal record Leaf_Kana_Case_Large_TSU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_TSU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - TSU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ツ↔つ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ツ</b>-<b>つ</b></remarks>
         public static Leaf_Kana_Case_Large_TSU Instance { get; } = new();
 
@@ -10020,7 +10018,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|TSU");
     }
     /// <summary>Leaf - Kana - Case - Large - TE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>テ↔て (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>テ</b>-<b>て</b></remarks>
-    internal record Leaf_Kana_Case_Large_TE : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_TE : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - TE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>テ↔て (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>テ</b>-<b>て</b></remarks>
         public static Leaf_Kana_Case_Large_TE Instance { get; } = new();
 
@@ -10030,7 +10028,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|TE");
     }
     /// <summary>Leaf - Kana - Case - Large - TO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ト↔と (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ト</b>-<b>と</b></remarks>
-    internal record Leaf_Kana_Case_Large_TO : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_TO : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - TO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ト↔と (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ト</b>-<b>と</b></remarks>
         public static Leaf_Kana_Case_Large_TO Instance { get; } = new();
 
@@ -10040,7 +10038,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|TO");
     }
     /// <summary>Leaf - Kana - Case - Large - NA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ナ↔な (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ナ</b>-<b>な</b></remarks>
-    internal record Leaf_Kana_Case_Large_NA : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_NA : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - NA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ナ↔な (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ナ</b>-<b>な</b></remarks>
         public static Leaf_Kana_Case_Large_NA Instance { get; } = new();
 
@@ -10050,7 +10048,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|NA");
     }
     /// <summary>Leaf - Kana - Case - Large - NI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ニ↔に (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ニ</b>-<b>に</b></remarks>
-    internal record Leaf_Kana_Case_Large_NI : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_NI : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - NI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ニ↔に (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ニ</b>-<b>に</b></remarks>
         public static Leaf_Kana_Case_Large_NI Instance { get; } = new();
 
@@ -10060,7 +10058,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|NI");
     }
     /// <summary>Leaf - Kana - Case - Large - NU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヌ↔ぬ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヌ</b>-<b>ぬ</b></remarks>
-    internal record Leaf_Kana_Case_Large_NU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_NU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - NU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヌ↔ぬ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヌ</b>-<b>ぬ</b></remarks>
         public static Leaf_Kana_Case_Large_NU Instance { get; } = new();
 
@@ -10070,7 +10068,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|NU");
     }
     /// <summary>Leaf - Kana - Case - Large - NE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ネ↔ね (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ネ</b>-<b>ね</b></remarks>
-    internal record Leaf_Kana_Case_Large_NE : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_NE : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - NE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ネ↔ね (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ネ</b>-<b>ね</b></remarks>
         public static Leaf_Kana_Case_Large_NE Instance { get; } = new();
 
@@ -10080,7 +10078,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|NE");
     }
     /// <summary>Leaf - Kana - Case - Large - NO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ノ↔の (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ノ</b>-<b>の</b></remarks>
-    internal record Leaf_Kana_Case_Large_NO : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_NO : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - NO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ノ↔の (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ノ</b>-<b>の</b></remarks>
         public static Leaf_Kana_Case_Large_NO Instance { get; } = new();
 
@@ -10090,7 +10088,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|NO");
     }
     /// <summary>Leaf - Kana - Case - Large - HA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ハ↔は (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ハ</b>-<b>は</b></remarks>
-    internal record Leaf_Kana_Case_Large_HA : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_HA : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - HA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ハ↔は (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ハ</b>-<b>は</b></remarks>
         public static Leaf_Kana_Case_Large_HA Instance { get; } = new();
 
@@ -10100,7 +10098,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|HA");
     }
     /// <summary>Leaf - Kana - Case - Large - HI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヒ↔ひ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヒ</b>-<b>ひ</b></remarks>
-    internal record Leaf_Kana_Case_Large_HI : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_HI : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - HI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヒ↔ひ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヒ</b>-<b>ひ</b></remarks>
         public static Leaf_Kana_Case_Large_HI Instance { get; } = new();
 
@@ -10110,7 +10108,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|HI");
     }
     /// <summary>Leaf - Kana - Case - Large - FU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>フ↔ふ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>フ</b>-<b>ふ</b></remarks>
-    internal record Leaf_Kana_Case_Large_FU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_FU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - FU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>フ↔ふ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>フ</b>-<b>ふ</b></remarks>
         public static Leaf_Kana_Case_Large_FU Instance { get; } = new();
 
@@ -10120,7 +10118,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|FU");
     }
     /// <summary>Leaf - Kana - Case - Large - HE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヘ↔へ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヘ</b>-<b>へ</b></remarks>
-    internal record Leaf_Kana_Case_Large_HE : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_HE : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - HE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヘ↔へ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヘ</b>-<b>へ</b></remarks>
         public static Leaf_Kana_Case_Large_HE Instance { get; } = new();
 
@@ -10130,7 +10128,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|HE");
     }
     /// <summary>Leaf - Kana - Case - Large - HO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ホ↔ほ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ホ</b>-<b>ほ</b></remarks>
-    internal record Leaf_Kana_Case_Large_HO : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_HO : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - HO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ホ↔ほ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ホ</b>-<b>ほ</b></remarks>
         public static Leaf_Kana_Case_Large_HO Instance { get; } = new();
 
@@ -10140,7 +10138,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|HO");
     }
     /// <summary>Leaf - Kana - Case - Large - MA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>マ↔ま (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>マ</b>-<b>ま</b></remarks>
-    internal record Leaf_Kana_Case_Large_MA : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_MA : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - MA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>マ↔ま (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>マ</b>-<b>ま</b></remarks>
         public static Leaf_Kana_Case_Large_MA Instance { get; } = new();
 
@@ -10150,7 +10148,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|MA");
     }
     /// <summary>Leaf - Kana - Case - Large - MI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ミ↔み (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ミ</b>-<b>み</b></remarks>
-    internal record Leaf_Kana_Case_Large_MI : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_MI : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - MI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ミ↔み (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ミ</b>-<b>み</b></remarks>
         public static Leaf_Kana_Case_Large_MI Instance { get; } = new();
 
@@ -10160,7 +10158,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|MI");
     }
     /// <summary>Leaf - Kana - Case - Large - MU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ム↔む (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ム</b>-<b>む</b></remarks>
-    internal record Leaf_Kana_Case_Large_MU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_MU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - MU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ム↔む (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ム</b>-<b>む</b></remarks>
         public static Leaf_Kana_Case_Large_MU Instance { get; } = new();
 
@@ -10170,7 +10168,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|MU");
     }
     /// <summary>Leaf - Kana - Case - Large - ME</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>メ↔め (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>メ</b>-<b>め</b></remarks>
-    internal record Leaf_Kana_Case_Large_ME : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_ME : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - ME</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>メ↔め (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>メ</b>-<b>め</b></remarks>
         public static Leaf_Kana_Case_Large_ME Instance { get; } = new();
 
@@ -10180,7 +10178,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|ME");
     }
     /// <summary>Leaf - Kana - Case - Large - MO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>モ↔も (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>モ</b>-<b>も</b></remarks>
-    internal record Leaf_Kana_Case_Large_MO : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_MO : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - MO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>モ↔も (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>モ</b>-<b>も</b></remarks>
         public static Leaf_Kana_Case_Large_MO Instance { get; } = new();
 
@@ -10190,7 +10188,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|MO");
     }
     /// <summary>Leaf - Kana - Case - Large - YA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヤ↔や (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヤ</b>-<b>や</b></remarks>
-    internal record Leaf_Kana_Case_Large_YA : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_YA : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - YA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヤ↔や (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヤ</b>-<b>や</b></remarks>
         public static Leaf_Kana_Case_Large_YA Instance { get; } = new();
 
@@ -10200,7 +10198,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|YA");
     }
     /// <summary>Leaf - Kana - Case - Large - YU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ユ↔ゆ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ユ</b>-<b>ゆ</b></remarks>
-    internal record Leaf_Kana_Case_Large_YU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_YU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - YU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ユ↔ゆ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ユ</b>-<b>ゆ</b></remarks>
         public static Leaf_Kana_Case_Large_YU Instance { get; } = new();
 
@@ -10210,7 +10208,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|YU");
     }
     /// <summary>Leaf - Kana - Case - Large - YO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヨ↔よ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヨ</b>-<b>よ</b></remarks>
-    internal record Leaf_Kana_Case_Large_YO : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_YO : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - YO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヨ↔よ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヨ</b>-<b>よ</b></remarks>
         public static Leaf_Kana_Case_Large_YO Instance { get; } = new();
 
@@ -10220,7 +10218,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|YO");
     }
     /// <summary>Leaf - Kana - Case - Large - RA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ラ↔ら (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ラ</b>-<b>ら</b></remarks>
-    internal record Leaf_Kana_Case_Large_RA : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_RA : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - RA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ラ↔ら (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ラ</b>-<b>ら</b></remarks>
         public static Leaf_Kana_Case_Large_RA Instance { get; } = new();
 
@@ -10230,7 +10228,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|RA");
     }
     /// <summary>Leaf - Kana - Case - Large - RI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>リ↔り (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>リ</b>-<b>り</b></remarks>
-    internal record Leaf_Kana_Case_Large_RI : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_RI : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - RI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>リ↔り (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>リ</b>-<b>り</b></remarks>
         public static Leaf_Kana_Case_Large_RI Instance { get; } = new();
 
@@ -10240,7 +10238,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|RI");
     }
     /// <summary>Leaf - Kana - Case - Large - RU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ル↔る (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ル</b>-<b>る</b></remarks>
-    internal record Leaf_Kana_Case_Large_RU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_RU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - RU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ル↔る (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ル</b>-<b>る</b></remarks>
         public static Leaf_Kana_Case_Large_RU Instance { get; } = new();
 
@@ -10250,7 +10248,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|RU");
     }
     /// <summary>Leaf - Kana - Case - Large - RE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>レ↔れ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>レ</b>-<b>れ</b></remarks>
-    internal record Leaf_Kana_Case_Large_RE : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_RE : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - RE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>レ↔れ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>レ</b>-<b>れ</b></remarks>
         public static Leaf_Kana_Case_Large_RE Instance { get; } = new();
 
@@ -10260,7 +10258,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|RE");
     }
     /// <summary>Leaf - Kana - Case - Large - RO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ロ↔ろ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ロ</b>-<b>ろ</b></remarks>
-    internal record Leaf_Kana_Case_Large_RO : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_RO : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - RO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ロ↔ろ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ロ</b>-<b>ろ</b></remarks>
         public static Leaf_Kana_Case_Large_RO Instance { get; } = new();
 
@@ -10270,7 +10268,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|RO");
     }
     /// <summary>Leaf - Kana - Case - Large - WA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ワ↔わ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ワ</b>-<b>わ</b></remarks>
-    internal record Leaf_Kana_Case_Large_WA : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_WA : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - WA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ワ↔わ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ワ</b>-<b>わ</b></remarks>
         public static Leaf_Kana_Case_Large_WA Instance { get; } = new();
 
@@ -10280,7 +10278,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|WA");
     }
     /// <summary>Leaf - Kana - Case - Large - WO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヲ↔を (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヲ</b>-<b>を</b></remarks>
-    internal record Leaf_Kana_Case_Large_WO : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_WO : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - WO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ヲ↔を (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ヲ</b>-<b>を</b></remarks>
         public static Leaf_Kana_Case_Large_WO Instance { get; } = new();
 
@@ -10290,7 +10288,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|WO");
     }
     /// <summary>Leaf - Kana - Case - Large - N</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ン↔ん (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ン</b>-<b>ん</b></remarks>
-    internal record Leaf_Kana_Case_Large_N : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Large_N : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Large - N</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Large</u></b> (SubGroup)<br/>  <br/>(<u>Case-Large</u>, <u><b>ToHira-ToKata</b></u>, <u>ン↔ん (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ン</b>-<b>ん</b></remarks>
         public static Leaf_Kana_Case_Large_N Instance { get; } = new();
 
@@ -10300,7 +10298,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Large|N");
     }
     /// <summary>Leaf - Kana - Case - Small - A</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ァ↔ぁ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ァ</b>-<b>ぁ</b></remarks>
-    internal record Leaf_Kana_Case_Small_A : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Small_A : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Small - A</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ァ↔ぁ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ァ</b>-<b>ぁ</b></remarks>
         public static Leaf_Kana_Case_Small_A Instance { get; } = new();
 
@@ -10310,7 +10308,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Small|A");
     }
     /// <summary>Leaf - Kana - Case - Small - I</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ィ↔ぃ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ィ</b>-<b>ぃ</b></remarks>
-    internal record Leaf_Kana_Case_Small_I : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Small_I : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Small - I</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ィ↔ぃ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ィ</b>-<b>ぃ</b></remarks>
         public static Leaf_Kana_Case_Small_I Instance { get; } = new();
 
@@ -10320,7 +10318,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Small|I");
     }
     /// <summary>Leaf - Kana - Case - Small - U</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ゥ↔ぅ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゥ</b>-<b>ぅ</b></remarks>
-    internal record Leaf_Kana_Case_Small_U : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Small_U : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Small - U</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ゥ↔ぅ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ゥ</b>-<b>ぅ</b></remarks>
         public static Leaf_Kana_Case_Small_U Instance { get; } = new();
 
@@ -10330,7 +10328,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Small|U");
     }
     /// <summary>Leaf - Kana - Case - Small - E</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ェ↔ぇ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ェ</b>-<b>ぇ</b></remarks>
-    internal record Leaf_Kana_Case_Small_E : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Small_E : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Small - E</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ェ↔ぇ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ェ</b>-<b>ぇ</b></remarks>
         public static Leaf_Kana_Case_Small_E Instance { get; } = new();
 
@@ -10340,7 +10338,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Small|E");
     }
     /// <summary>Leaf - Kana - Case - Small - O</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ォ↔ぉ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ォ</b>-<b>ぉ</b></remarks>
-    internal record Leaf_Kana_Case_Small_O : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Small_O : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Small - O</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ォ↔ぉ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ォ</b>-<b>ぉ</b></remarks>
         public static Leaf_Kana_Case_Small_O Instance { get; } = new();
 
@@ -10350,7 +10348,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Small|O");
     }
     /// <summary>Leaf - Kana - Case - Small - TSU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ッ↔っ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ッ</b>-<b>っ</b></remarks>
-    internal record Leaf_Kana_Case_Small_TSU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Small_TSU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Small - TSU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ッ↔っ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ッ</b>-<b>っ</b></remarks>
         public static Leaf_Kana_Case_Small_TSU Instance { get; } = new();
 
@@ -10360,7 +10358,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Small|TSU");
     }
     /// <summary>Leaf - Kana - Case - Small - YA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ャ↔ゃ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ャ</b>-<b>ゃ</b></remarks>
-    internal record Leaf_Kana_Case_Small_YA : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Small_YA : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Small - YA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ャ↔ゃ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ャ</b>-<b>ゃ</b></remarks>
         public static Leaf_Kana_Case_Small_YA Instance { get; } = new();
 
@@ -10370,7 +10368,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Small|YA");
     }
     /// <summary>Leaf - Kana - Case - Small - YU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ュ↔ゅ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ュ</b>-<b>ゅ</b></remarks>
-    internal record Leaf_Kana_Case_Small_YU : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Small_YU : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Small - YU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ュ↔ゅ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ュ</b>-<b>ゅ</b></remarks>
         public static Leaf_Kana_Case_Small_YU Instance { get; } = new();
 
@@ -10380,7 +10378,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Small|YU");
     }
     /// <summary>Leaf - Kana - Case - Small - YO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ョ↔ょ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ョ</b>-<b>ょ</b></remarks>
-    internal record Leaf_Kana_Case_Small_YO : IZenHanConverterToHiraToKata {
+    internal sealed class Leaf_Kana_Case_Small_YO : IZenHanConverterToHiraToKata {
         /// <summary>Leaf - Kana - Case - Small - YO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Case</u></b> (Group)<br/><b><u>Small</u></b> (SubGroup)<br/>  <br/>(<u>Case-Small</u>, <u><b>ToHira-ToKata</b></u>, <u>ョ↔ょ (かな) &lt;カタカナ-ひらがな 変換&gt;</u>)：  <b>ョ</b>-<b>ょ</b></remarks>
         public static Leaf_Kana_Case_Small_YO Instance { get; } = new();
 
@@ -10390,7 +10388,7 @@ internal partial class Define {
         public ConvertPairs ToKataMap { get; } = ConvertPairs.FromInverse($"ZenHanConverter|ToHira|Kana|Case|Small|YO");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>カ゛</b>⇢<b>ガ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_GA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_GA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>カ゛</b>⇢<b>ガ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_GA Instance { get; } = new();
 
@@ -10398,7 +10396,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|GA");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>キ゛</b>⇢<b>ギ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_GI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_GI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>キ゛</b>⇢<b>ギ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_GI Instance { get; } = new();
 
@@ -10406,7 +10404,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|GI");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ク゛</b>⇢<b>グ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_GU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_GU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ク゛</b>⇢<b>グ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_GU Instance { get; } = new();
 
@@ -10414,7 +10412,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|GU");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ケ゛</b>⇢<b>ゲ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_GE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_GE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ケ゛</b>⇢<b>ゲ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_GE Instance { get; } = new();
 
@@ -10422,7 +10420,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|GE");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>コ゛</b>⇢<b>ゴ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_GO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_GO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>コ゛</b>⇢<b>ゴ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_GO Instance { get; } = new();
 
@@ -10430,7 +10428,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|GO");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>サ゛</b>⇢<b>ザ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_ZA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_ZA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>サ゛</b>⇢<b>ザ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_ZA Instance { get; } = new();
 
@@ -10438,7 +10436,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|ZA");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>シ゛</b>⇢<b>ジ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_JI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_JI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>シ゛</b>⇢<b>ジ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_JI Instance { get; } = new();
 
@@ -10446,7 +10444,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|JI");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ス゛</b>⇢<b>ズ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_ZU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_ZU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ス゛</b>⇢<b>ズ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_ZU Instance { get; } = new();
 
@@ -10454,7 +10452,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|ZU");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>セ゛</b>⇢<b>ゼ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_ZE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_ZE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>セ゛</b>⇢<b>ゼ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_ZE Instance { get; } = new();
 
@@ -10462,7 +10460,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|ZE");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ソ゛</b>⇢<b>ゾ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_ZO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_ZO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ソ゛</b>⇢<b>ゾ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_ZO Instance { get; } = new();
 
@@ -10470,7 +10468,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|ZO");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>タ゛</b>⇢<b>ダ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_DA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_DA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>タ゛</b>⇢<b>ダ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_DA Instance { get; } = new();
 
@@ -10478,7 +10476,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|DA");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>チ゛</b>⇢<b>ヂ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_DI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_DI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>チ゛</b>⇢<b>ヂ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_DI Instance { get; } = new();
 
@@ -10486,7 +10484,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|DI");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ツ゛</b>⇢<b>ヅ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_DU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_DU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ツ゛</b>⇢<b>ヅ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_DU Instance { get; } = new();
 
@@ -10494,7 +10492,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|DU");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>テ゛</b>⇢<b>デ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_DE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_DE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>テ゛</b>⇢<b>デ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_DE Instance { get; } = new();
 
@@ -10502,7 +10500,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|DE");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ト゛</b>⇢<b>ド</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_DO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_DO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ト゛</b>⇢<b>ド</b></remarks>
         public static Leaf_Kana_Kata_ZZ_DO Instance { get; } = new();
 
@@ -10510,7 +10508,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|DO");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ハ゛</b>⇢<b>バ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_BA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_BA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ハ゛</b>⇢<b>バ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_BA Instance { get; } = new();
 
@@ -10518,7 +10516,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|BA");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヒ゛</b>⇢<b>ビ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_BI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_BI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヒ゛</b>⇢<b>ビ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_BI Instance { get; } = new();
 
@@ -10526,7 +10524,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|BI");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>フ゛</b>⇢<b>ブ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_BU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_BU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>フ゛</b>⇢<b>ブ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_BU Instance { get; } = new();
 
@@ -10534,7 +10532,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|BU");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヘ゛</b>⇢<b>ベ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_BE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_BE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヘ゛</b>⇢<b>ベ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_BE Instance { get; } = new();
 
@@ -10542,7 +10540,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|BE");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ホ゛</b>⇢<b>ボ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_BO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_BO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ホ゛</b>⇢<b>ボ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_BO Instance { get; } = new();
 
@@ -10550,7 +10548,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|BO");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ウ゛</b>⇢<b>ヴ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_VU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_VU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ウ゛</b>⇢<b>ヴ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_VU Instance { get; } = new();
 
@@ -10558,7 +10556,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|VU");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ハ゜</b>⇢<b>パ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_PA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_PA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ハ゜</b>⇢<b>パ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_PA Instance { get; } = new();
 
@@ -10566,7 +10564,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|PA");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヒ゜</b>⇢<b>ピ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_PI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_PI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヒ゜</b>⇢<b>ピ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_PI Instance { get; } = new();
 
@@ -10574,7 +10572,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|PI");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>フ゜</b>⇢<b>プ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_PU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_PU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>フ゜</b>⇢<b>プ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_PU Instance { get; } = new();
 
@@ -10582,7 +10580,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|PU");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヘ゜</b>⇢<b>ペ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_PE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_PE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ヘ゜</b>⇢<b>ペ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_PE Instance { get; } = new();
 
@@ -10590,7 +10588,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|PE");
     }
     /// <summary>Leaf - Kana - Kata - ZZ - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ホ゜</b>⇢<b>ポ</b></remarks>
-    internal record Leaf_Kana_Kata_ZZ_PO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZZ_PO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZZ - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZZ</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 全-全) &lt;文字結合&gt;</u>)：  <b>ホ゜</b>⇢<b>ポ</b></remarks>
         public static Leaf_Kana_Kata_ZZ_PO Instance { get; } = new();
 
@@ -10598,7 +10596,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZZ|PO");
     }
     /// <summary>Leaf - Kana - Kata - ZH - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>カﾞ</b>⇢<b>ガ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_GA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_GA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>カﾞ</b>⇢<b>ガ</b></remarks>
         public static Leaf_Kana_Kata_ZH_GA Instance { get; } = new();
 
@@ -10606,7 +10604,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|GA");
     }
     /// <summary>Leaf - Kana - Kata - ZH - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>キﾞ</b>⇢<b>ギ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_GI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_GI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>キﾞ</b>⇢<b>ギ</b></remarks>
         public static Leaf_Kana_Kata_ZH_GI Instance { get; } = new();
 
@@ -10614,7 +10612,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|GI");
     }
     /// <summary>Leaf - Kana - Kata - ZH - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>クﾞ</b>⇢<b>グ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_GU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_GU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>クﾞ</b>⇢<b>グ</b></remarks>
         public static Leaf_Kana_Kata_ZH_GU Instance { get; } = new();
 
@@ -10622,7 +10620,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|GU");
     }
     /// <summary>Leaf - Kana - Kata - ZH - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ケﾞ</b>⇢<b>ゲ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_GE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_GE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ケﾞ</b>⇢<b>ゲ</b></remarks>
         public static Leaf_Kana_Kata_ZH_GE Instance { get; } = new();
 
@@ -10630,7 +10628,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|GE");
     }
     /// <summary>Leaf - Kana - Kata - ZH - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>コﾞ</b>⇢<b>ゴ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_GO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_GO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>コﾞ</b>⇢<b>ゴ</b></remarks>
         public static Leaf_Kana_Kata_ZH_GO Instance { get; } = new();
 
@@ -10638,7 +10636,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|GO");
     }
     /// <summary>Leaf - Kana - Kata - ZH - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>サﾞ</b>⇢<b>ザ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_ZA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_ZA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>サﾞ</b>⇢<b>ザ</b></remarks>
         public static Leaf_Kana_Kata_ZH_ZA Instance { get; } = new();
 
@@ -10646,7 +10644,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|ZA");
     }
     /// <summary>Leaf - Kana - Kata - ZH - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>シﾞ</b>⇢<b>ジ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_JI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_JI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>シﾞ</b>⇢<b>ジ</b></remarks>
         public static Leaf_Kana_Kata_ZH_JI Instance { get; } = new();
 
@@ -10654,7 +10652,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|JI");
     }
     /// <summary>Leaf - Kana - Kata - ZH - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>スﾞ</b>⇢<b>ズ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_ZU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_ZU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>スﾞ</b>⇢<b>ズ</b></remarks>
         public static Leaf_Kana_Kata_ZH_ZU Instance { get; } = new();
 
@@ -10662,7 +10660,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|ZU");
     }
     /// <summary>Leaf - Kana - Kata - ZH - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>セﾞ</b>⇢<b>ゼ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_ZE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_ZE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>セﾞ</b>⇢<b>ゼ</b></remarks>
         public static Leaf_Kana_Kata_ZH_ZE Instance { get; } = new();
 
@@ -10670,7 +10668,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|ZE");
     }
     /// <summary>Leaf - Kana - Kata - ZH - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ソﾞ</b>⇢<b>ゾ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_ZO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_ZO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ソﾞ</b>⇢<b>ゾ</b></remarks>
         public static Leaf_Kana_Kata_ZH_ZO Instance { get; } = new();
 
@@ -10678,7 +10676,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|ZO");
     }
     /// <summary>Leaf - Kana - Kata - ZH - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>タﾞ</b>⇢<b>ダ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_DA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_DA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>タﾞ</b>⇢<b>ダ</b></remarks>
         public static Leaf_Kana_Kata_ZH_DA Instance { get; } = new();
 
@@ -10686,7 +10684,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|DA");
     }
     /// <summary>Leaf - Kana - Kata - ZH - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>チﾞ</b>⇢<b>ヂ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_DI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_DI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>チﾞ</b>⇢<b>ヂ</b></remarks>
         public static Leaf_Kana_Kata_ZH_DI Instance { get; } = new();
 
@@ -10694,7 +10692,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|DI");
     }
     /// <summary>Leaf - Kana - Kata - ZH - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ツﾞ</b>⇢<b>ヅ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_DU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_DU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ツﾞ</b>⇢<b>ヅ</b></remarks>
         public static Leaf_Kana_Kata_ZH_DU Instance { get; } = new();
 
@@ -10702,7 +10700,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|DU");
     }
     /// <summary>Leaf - Kana - Kata - ZH - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>テﾞ</b>⇢<b>デ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_DE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_DE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>テﾞ</b>⇢<b>デ</b></remarks>
         public static Leaf_Kana_Kata_ZH_DE Instance { get; } = new();
 
@@ -10710,7 +10708,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|DE");
     }
     /// <summary>Leaf - Kana - Kata - ZH - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>トﾞ</b>⇢<b>ド</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_DO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_DO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>トﾞ</b>⇢<b>ド</b></remarks>
         public static Leaf_Kana_Kata_ZH_DO Instance { get; } = new();
 
@@ -10718,7 +10716,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|DO");
     }
     /// <summary>Leaf - Kana - Kata - ZH - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ハﾞ</b>⇢<b>バ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_BA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_BA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ハﾞ</b>⇢<b>バ</b></remarks>
         public static Leaf_Kana_Kata_ZH_BA Instance { get; } = new();
 
@@ -10726,7 +10724,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|BA");
     }
     /// <summary>Leaf - Kana - Kata - ZH - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヒﾞ</b>⇢<b>ビ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_BI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_BI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヒﾞ</b>⇢<b>ビ</b></remarks>
         public static Leaf_Kana_Kata_ZH_BI Instance { get; } = new();
 
@@ -10734,7 +10732,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|BI");
     }
     /// <summary>Leaf - Kana - Kata - ZH - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>フﾞ</b>⇢<b>ブ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_BU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_BU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>フﾞ</b>⇢<b>ブ</b></remarks>
         public static Leaf_Kana_Kata_ZH_BU Instance { get; } = new();
 
@@ -10742,7 +10740,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|BU");
     }
     /// <summary>Leaf - Kana - Kata - ZH - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヘﾞ</b>⇢<b>ベ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_BE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_BE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヘﾞ</b>⇢<b>ベ</b></remarks>
         public static Leaf_Kana_Kata_ZH_BE Instance { get; } = new();
 
@@ -10750,7 +10748,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|BE");
     }
     /// <summary>Leaf - Kana - Kata - ZH - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ホﾞ</b>⇢<b>ボ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_BO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_BO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ホﾞ</b>⇢<b>ボ</b></remarks>
         public static Leaf_Kana_Kata_ZH_BO Instance { get; } = new();
 
@@ -10758,7 +10756,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|BO");
     }
     /// <summary>Leaf - Kana - Kata - ZH - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ウﾞ</b>⇢<b>ヴ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_VU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_VU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ウﾞ</b>⇢<b>ヴ</b></remarks>
         public static Leaf_Kana_Kata_ZH_VU Instance { get; } = new();
 
@@ -10766,7 +10764,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|VU");
     }
     /// <summary>Leaf - Kana - Kata - ZH - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ハﾟ</b>⇢<b>パ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_PA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_PA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ハﾟ</b>⇢<b>パ</b></remarks>
         public static Leaf_Kana_Kata_ZH_PA Instance { get; } = new();
 
@@ -10774,7 +10772,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|PA");
     }
     /// <summary>Leaf - Kana - Kata - ZH - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヒﾟ</b>⇢<b>ピ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_PI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_PI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヒﾟ</b>⇢<b>ピ</b></remarks>
         public static Leaf_Kana_Kata_ZH_PI Instance { get; } = new();
 
@@ -10782,7 +10780,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|PI");
     }
     /// <summary>Leaf - Kana - Kata - ZH - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>フﾟ</b>⇢<b>プ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_PU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_PU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>フﾟ</b>⇢<b>プ</b></remarks>
         public static Leaf_Kana_Kata_ZH_PU Instance { get; } = new();
 
@@ -10790,7 +10788,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|PU");
     }
     /// <summary>Leaf - Kana - Kata - ZH - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヘﾟ</b>⇢<b>ペ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_PE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_PE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ヘﾟ</b>⇢<b>ペ</b></remarks>
         public static Leaf_Kana_Kata_ZH_PE Instance { get; } = new();
 
@@ -10798,7 +10796,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|PE");
     }
     /// <summary>Leaf - Kana - Kata - ZH - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ホﾟ</b>⇢<b>ポ</b></remarks>
-    internal record Leaf_Kana_Kata_ZH_PO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_ZH_PO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - ZH - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Kata-ZH</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 全-半) &lt;文字結合&gt;</u>)：  <b>ホﾟ</b>⇢<b>ポ</b></remarks>
         public static Leaf_Kana_Kata_ZH_PO Instance { get; } = new();
 
@@ -10806,7 +10804,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|ZH|PO");
     }
     /// <summary>Leaf - Kana - Kata - HZ - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｶ゛</b>⇢<b>ｶﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_GA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_GA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ガ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｶ゛</b>⇢<b>ｶﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_GA Instance { get; } = new();
 
@@ -10814,7 +10812,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|GA");
     }
     /// <summary>Leaf - Kana - Kata - HZ - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｷ゛</b>⇢<b>ｷﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_GI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_GI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ギ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｷ゛</b>⇢<b>ｷﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_GI Instance { get; } = new();
 
@@ -10822,7 +10820,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|GI");
     }
     /// <summary>Leaf - Kana - Kata - HZ - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｸ゛</b>⇢<b>ｸﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_GU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_GU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>グ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｸ゛</b>⇢<b>ｸﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_GU Instance { get; } = new();
 
@@ -10830,7 +10828,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|GU");
     }
     /// <summary>Leaf - Kana - Kata - HZ - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｹ゛</b>⇢<b>ｹﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_GE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_GE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゲ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｹ゛</b>⇢<b>ｹﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_GE Instance { get; } = new();
 
@@ -10838,7 +10836,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|GE");
     }
     /// <summary>Leaf - Kana - Kata - HZ - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｺ゛</b>⇢<b>ｺﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_GO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_GO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゴ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｺ゛</b>⇢<b>ｺﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_GO Instance { get; } = new();
 
@@ -10846,7 +10844,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|GO");
     }
     /// <summary>Leaf - Kana - Kata - HZ - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｻ゛</b>⇢<b>ｻﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_ZA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_ZA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ザ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｻ゛</b>⇢<b>ｻﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_ZA Instance { get; } = new();
 
@@ -10854,7 +10852,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|ZA");
     }
     /// <summary>Leaf - Kana - Kata - HZ - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｼ゛</b>⇢<b>ｼﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_JI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_JI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ジ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｼ゛</b>⇢<b>ｼﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_JI Instance { get; } = new();
 
@@ -10862,7 +10860,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|JI");
     }
     /// <summary>Leaf - Kana - Kata - HZ - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｽ゛</b>⇢<b>ｽﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_ZU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_ZU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ズ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｽ゛</b>⇢<b>ｽﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_ZU Instance { get; } = new();
 
@@ -10870,7 +10868,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|ZU");
     }
     /// <summary>Leaf - Kana - Kata - HZ - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｾ゛</b>⇢<b>ｾﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_ZE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_ZE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゼ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｾ゛</b>⇢<b>ｾﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_ZE Instance { get; } = new();
 
@@ -10878,7 +10876,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|ZE");
     }
     /// <summary>Leaf - Kana - Kata - HZ - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｿ゛</b>⇢<b>ｿﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_ZO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_ZO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ゾ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｿ゛</b>⇢<b>ｿﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_ZO Instance { get; } = new();
 
@@ -10886,7 +10884,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|ZO");
     }
     /// <summary>Leaf - Kana - Kata - HZ - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾀ゛</b>⇢<b>ﾀﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_DA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_DA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ダ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾀ゛</b>⇢<b>ﾀﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_DA Instance { get; } = new();
 
@@ -10894,7 +10892,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|DA");
     }
     /// <summary>Leaf - Kana - Kata - HZ - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾁ゛</b>⇢<b>ﾁﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_DI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_DI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヂ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾁ゛</b>⇢<b>ﾁﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_DI Instance { get; } = new();
 
@@ -10902,7 +10900,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|DI");
     }
     /// <summary>Leaf - Kana - Kata - HZ - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾂ゛</b>⇢<b>ﾂﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_DU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_DU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヅ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾂ゛</b>⇢<b>ﾂﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_DU Instance { get; } = new();
 
@@ -10910,7 +10908,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|DU");
     }
     /// <summary>Leaf - Kana - Kata - HZ - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾃ゛</b>⇢<b>ﾃﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_DE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_DE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>デ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾃ゛</b>⇢<b>ﾃﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_DE Instance { get; } = new();
 
@@ -10918,7 +10916,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|DE");
     }
     /// <summary>Leaf - Kana - Kata - HZ - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾄ゛</b>⇢<b>ﾄﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_DO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_DO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ド (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾄ゛</b>⇢<b>ﾄﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_DO Instance { get; } = new();
 
@@ -10926,7 +10924,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|DO");
     }
     /// <summary>Leaf - Kana - Kata - HZ - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾊ゛</b>⇢<b>ﾊﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_BA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_BA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>バ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾊ゛</b>⇢<b>ﾊﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_BA Instance { get; } = new();
 
@@ -10934,7 +10932,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|BA");
     }
     /// <summary>Leaf - Kana - Kata - HZ - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾋ゛</b>⇢<b>ﾋﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_BI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_BI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ビ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾋ゛</b>⇢<b>ﾋﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_BI Instance { get; } = new();
 
@@ -10942,7 +10940,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|BI");
     }
     /// <summary>Leaf - Kana - Kata - HZ - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾌ゛</b>⇢<b>ﾌﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_BU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_BU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ブ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾌ゛</b>⇢<b>ﾌﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_BU Instance { get; } = new();
 
@@ -10950,7 +10948,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|BU");
     }
     /// <summary>Leaf - Kana - Kata - HZ - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾍ゛</b>⇢<b>ﾍﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_BE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_BE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ベ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾍ゛</b>⇢<b>ﾍﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_BE Instance { get; } = new();
 
@@ -10958,7 +10956,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|BE");
     }
     /// <summary>Leaf - Kana - Kata - HZ - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾎ゛</b>⇢<b>ﾎﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_BO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_BO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ボ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾎ゛</b>⇢<b>ﾎﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_BO Instance { get; } = new();
 
@@ -10966,7 +10964,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|BO");
     }
     /// <summary>Leaf - Kana - Kata - HZ - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｳ゛</b>⇢<b>ｳﾞ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_VU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_VU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ｳ゛</b>⇢<b>ｳﾞ</b></remarks>
         public static Leaf_Kana_Kata_HZ_VU Instance { get; } = new();
 
@@ -10974,7 +10972,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|VU");
     }
     /// <summary>Leaf - Kana - Kata - HZ - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾊ゜</b>⇢<b>ﾊﾟ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_PA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_PA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>パ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾊ゜</b>⇢<b>ﾊﾟ</b></remarks>
         public static Leaf_Kana_Kata_HZ_PA Instance { get; } = new();
 
@@ -10982,7 +10980,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|PA");
     }
     /// <summary>Leaf - Kana - Kata - HZ - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾋ゜</b>⇢<b>ﾋﾟ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_PI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_PI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ピ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾋ゜</b>⇢<b>ﾋﾟ</b></remarks>
         public static Leaf_Kana_Kata_HZ_PI Instance { get; } = new();
 
@@ -10990,7 +10988,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|PI");
     }
     /// <summary>Leaf - Kana - Kata - HZ - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾌ゜</b>⇢<b>ﾌﾟ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_PU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_PU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>プ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾌ゜</b>⇢<b>ﾌﾟ</b></remarks>
         public static Leaf_Kana_Kata_HZ_PU Instance { get; } = new();
 
@@ -10998,7 +10996,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|PU");
     }
     /// <summary>Leaf - Kana - Kata - HZ - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾍ゜</b>⇢<b>ﾍﾟ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_PE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_PE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ペ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾍ゜</b>⇢<b>ﾍﾟ</b></remarks>
         public static Leaf_Kana_Kata_HZ_PE Instance { get; } = new();
 
@@ -11006,7 +11004,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|PE");
     }
     /// <summary>Leaf - Kana - Kata - HZ - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾎ゜</b>⇢<b>ﾎﾟ</b></remarks>
-    internal record Leaf_Kana_Kata_HZ_PO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Kata_HZ_PO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Kata - HZ - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Kata</u></b> (Group)<br/><b><u>HZ</u></b> (SubGroup)<br/>  <br/>(<u>Kata-HZ</u>, <u><b>Compose</b></u>, <u>ポ (分離カタカナ 半-全) &lt;文字結合&gt;</u>)：  <b>ﾎ゜</b>⇢<b>ﾎﾟ</b></remarks>
         public static Leaf_Kana_Kata_HZ_PO Instance { get; } = new();
 
@@ -11014,7 +11012,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Kata|HZ|PO");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>が (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>か゛</b>⇢<b>が</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_GA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_GA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>が (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>か゛</b>⇢<b>が</b></remarks>
         public static Leaf_Kana_Hira_ZZ_GA Instance { get; } = new();
 
@@ -11022,7 +11020,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|GA");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぎ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>き゛</b>⇢<b>ぎ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_GI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_GI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぎ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>き゛</b>⇢<b>ぎ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_GI Instance { get; } = new();
 
@@ -11030,7 +11028,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|GI");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぐ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>く゛</b>⇢<b>ぐ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_GU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_GU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぐ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>く゛</b>⇢<b>ぐ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_GU Instance { get; } = new();
 
@@ -11038,7 +11036,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|GU");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>げ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>け゛</b>⇢<b>げ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_GE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_GE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>げ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>け゛</b>⇢<b>げ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_GE Instance { get; } = new();
 
@@ -11046,7 +11044,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|GE");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ご (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>こ゛</b>⇢<b>ご</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_GO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_GO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ご (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>こ゛</b>⇢<b>ご</b></remarks>
         public static Leaf_Kana_Hira_ZZ_GO Instance { get; } = new();
 
@@ -11054,7 +11052,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|GO");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ざ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>さ゛</b>⇢<b>ざ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_ZA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_ZA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ざ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>さ゛</b>⇢<b>ざ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_ZA Instance { get; } = new();
 
@@ -11062,7 +11060,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|ZA");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>じ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>し゛</b>⇢<b>じ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_JI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_JI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>じ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>し゛</b>⇢<b>じ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_JI Instance { get; } = new();
 
@@ -11070,7 +11068,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|JI");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ず (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>す゛</b>⇢<b>ず</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_ZU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_ZU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ず (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>す゛</b>⇢<b>ず</b></remarks>
         public static Leaf_Kana_Hira_ZZ_ZU Instance { get; } = new();
 
@@ -11078,7 +11076,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|ZU");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぜ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>せ゛</b>⇢<b>ぜ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_ZE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_ZE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぜ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>せ゛</b>⇢<b>ぜ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_ZE Instance { get; } = new();
 
@@ -11086,7 +11084,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|ZE");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぞ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>そ゛</b>⇢<b>ぞ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_ZO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_ZO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぞ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>そ゛</b>⇢<b>ぞ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_ZO Instance { get; } = new();
 
@@ -11094,7 +11092,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|ZO");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>だ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>た゛</b>⇢<b>だ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_DA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_DA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>だ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>た゛</b>⇢<b>だ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_DA Instance { get; } = new();
 
@@ -11102,7 +11100,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|DA");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぢ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ち゛</b>⇢<b>ぢ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_DI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_DI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぢ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ち゛</b>⇢<b>ぢ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_DI Instance { get; } = new();
 
@@ -11110,7 +11108,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|DI");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>づ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>つ゛</b>⇢<b>づ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_DU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_DU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>づ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>つ゛</b>⇢<b>づ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_DU Instance { get; } = new();
 
@@ -11118,7 +11116,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|DU");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>で (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>て゛</b>⇢<b>で</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_DE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_DE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>で (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>て゛</b>⇢<b>で</b></remarks>
         public static Leaf_Kana_Hira_ZZ_DE Instance { get; } = new();
 
@@ -11126,7 +11124,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|DE");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ど (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>と゛</b>⇢<b>ど</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_DO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_DO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ど (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>と゛</b>⇢<b>ど</b></remarks>
         public static Leaf_Kana_Hira_ZZ_DO Instance { get; } = new();
 
@@ -11134,7 +11132,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|DO");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ば (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>は゛</b>⇢<b>ば</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_BA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_BA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ば (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>は゛</b>⇢<b>ば</b></remarks>
         public static Leaf_Kana_Hira_ZZ_BA Instance { get; } = new();
 
@@ -11142,7 +11140,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|BA");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>び (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ひ゛</b>⇢<b>び</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_BI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_BI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>び (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ひ゛</b>⇢<b>び</b></remarks>
         public static Leaf_Kana_Hira_ZZ_BI Instance { get; } = new();
 
@@ -11150,7 +11148,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|BI");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぶ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ふ゛</b>⇢<b>ぶ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_BU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_BU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぶ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ふ゛</b>⇢<b>ぶ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_BU Instance { get; } = new();
 
@@ -11158,7 +11156,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|BU");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>べ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>へ゛</b>⇢<b>べ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_BE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_BE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>べ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>へ゛</b>⇢<b>べ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_BE Instance { get; } = new();
 
@@ -11166,7 +11164,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|BE");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぼ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ほ゛</b>⇢<b>ぼ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_BO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_BO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぼ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ほ゛</b>⇢<b>ぼ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_BO Instance { get; } = new();
 
@@ -11174,7 +11172,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|BO");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>う゛</b>⇢<b>ゔ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_VU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_VU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ヴ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>う゛</b>⇢<b>ゔ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_VU Instance { get; } = new();
 
@@ -11182,7 +11180,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|VU");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぱ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>は゜</b>⇢<b>ぱ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_PA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_PA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぱ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>は゜</b>⇢<b>ぱ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_PA Instance { get; } = new();
 
@@ -11190,7 +11188,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|PA");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぴ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ひ゜</b>⇢<b>ぴ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_PI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_PI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぴ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ひ゜</b>⇢<b>ぴ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_PI Instance { get; } = new();
 
@@ -11198,7 +11196,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|PI");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぷ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ふ゜</b>⇢<b>ぷ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_PU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_PU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぷ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ふ゜</b>⇢<b>ぷ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_PU Instance { get; } = new();
 
@@ -11206,7 +11204,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|PU");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぺ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>へ゜</b>⇢<b>ぺ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_PE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_PE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぺ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>へ゜</b>⇢<b>ぺ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_PE Instance { get; } = new();
 
@@ -11214,7 +11212,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|PE");
     }
     /// <summary>Leaf - Kana - Hira - ZZ - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぽ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ほ゜</b>⇢<b>ぽ</b></remarks>
-    internal record Leaf_Kana_Hira_ZZ_PO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZZ_PO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZZ - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZZ</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZZ</u>, <u><b>Compose</b></u>, <u>ぽ (分離ひらがな 全-全) &lt;文字結合&gt;</u>)：  <b>ほ゜</b>⇢<b>ぽ</b></remarks>
         public static Leaf_Kana_Hira_ZZ_PO Instance { get; } = new();
 
@@ -11222,7 +11220,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZZ|PO");
     }
     /// <summary>Leaf - Kana - Hira - ZH - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>が (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>かﾞ</b>⇢<b>が</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_GA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_GA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - GA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>が (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>かﾞ</b>⇢<b>が</b></remarks>
         public static Leaf_Kana_Hira_ZH_GA Instance { get; } = new();
 
@@ -11230,7 +11228,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|GA");
     }
     /// <summary>Leaf - Kana - Hira - ZH - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぎ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>きﾞ</b>⇢<b>ぎ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_GI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_GI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - GI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぎ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>きﾞ</b>⇢<b>ぎ</b></remarks>
         public static Leaf_Kana_Hira_ZH_GI Instance { get; } = new();
 
@@ -11238,7 +11236,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|GI");
     }
     /// <summary>Leaf - Kana - Hira - ZH - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぐ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>くﾞ</b>⇢<b>ぐ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_GU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_GU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - GU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぐ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>くﾞ</b>⇢<b>ぐ</b></remarks>
         public static Leaf_Kana_Hira_ZH_GU Instance { get; } = new();
 
@@ -11246,7 +11244,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|GU");
     }
     /// <summary>Leaf - Kana - Hira - ZH - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>げ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>けﾞ</b>⇢<b>げ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_GE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_GE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - GE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>げ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>けﾞ</b>⇢<b>げ</b></remarks>
         public static Leaf_Kana_Hira_ZH_GE Instance { get; } = new();
 
@@ -11254,7 +11252,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|GE");
     }
     /// <summary>Leaf - Kana - Hira - ZH - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ご (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>こﾞ</b>⇢<b>ご</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_GO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_GO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - GO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ご (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>こﾞ</b>⇢<b>ご</b></remarks>
         public static Leaf_Kana_Hira_ZH_GO Instance { get; } = new();
 
@@ -11262,7 +11260,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|GO");
     }
     /// <summary>Leaf - Kana - Hira - ZH - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ざ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>さﾞ</b>⇢<b>ざ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_ZA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_ZA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - ZA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ざ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>さﾞ</b>⇢<b>ざ</b></remarks>
         public static Leaf_Kana_Hira_ZH_ZA Instance { get; } = new();
 
@@ -11270,7 +11268,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|ZA");
     }
     /// <summary>Leaf - Kana - Hira - ZH - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>じ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>しﾞ</b>⇢<b>じ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_JI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_JI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - JI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>じ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>しﾞ</b>⇢<b>じ</b></remarks>
         public static Leaf_Kana_Hira_ZH_JI Instance { get; } = new();
 
@@ -11278,7 +11276,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|JI");
     }
     /// <summary>Leaf - Kana - Hira - ZH - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ず (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>すﾞ</b>⇢<b>ず</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_ZU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_ZU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - ZU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ず (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>すﾞ</b>⇢<b>ず</b></remarks>
         public static Leaf_Kana_Hira_ZH_ZU Instance { get; } = new();
 
@@ -11286,7 +11284,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|ZU");
     }
     /// <summary>Leaf - Kana - Hira - ZH - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぜ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>せﾞ</b>⇢<b>ぜ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_ZE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_ZE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - ZE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぜ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>せﾞ</b>⇢<b>ぜ</b></remarks>
         public static Leaf_Kana_Hira_ZH_ZE Instance { get; } = new();
 
@@ -11294,7 +11292,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|ZE");
     }
     /// <summary>Leaf - Kana - Hira - ZH - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぞ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>そﾞ</b>⇢<b>ぞ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_ZO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_ZO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - ZO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぞ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>そﾞ</b>⇢<b>ぞ</b></remarks>
         public static Leaf_Kana_Hira_ZH_ZO Instance { get; } = new();
 
@@ -11302,7 +11300,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|ZO");
     }
     /// <summary>Leaf - Kana - Hira - ZH - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>だ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>たﾞ</b>⇢<b>だ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_DA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_DA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - DA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>だ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>たﾞ</b>⇢<b>だ</b></remarks>
         public static Leaf_Kana_Hira_ZH_DA Instance { get; } = new();
 
@@ -11310,7 +11308,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|DA");
     }
     /// <summary>Leaf - Kana - Hira - ZH - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぢ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ちﾞ</b>⇢<b>ぢ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_DI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_DI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - DI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぢ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ちﾞ</b>⇢<b>ぢ</b></remarks>
         public static Leaf_Kana_Hira_ZH_DI Instance { get; } = new();
 
@@ -11318,7 +11316,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|DI");
     }
     /// <summary>Leaf - Kana - Hira - ZH - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>づ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>つﾞ</b>⇢<b>づ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_DU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_DU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - DU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>づ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>つﾞ</b>⇢<b>づ</b></remarks>
         public static Leaf_Kana_Hira_ZH_DU Instance { get; } = new();
 
@@ -11326,7 +11324,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|DU");
     }
     /// <summary>Leaf - Kana - Hira - ZH - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>で (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>てﾞ</b>⇢<b>で</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_DE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_DE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - DE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>で (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>てﾞ</b>⇢<b>で</b></remarks>
         public static Leaf_Kana_Hira_ZH_DE Instance { get; } = new();
 
@@ -11334,7 +11332,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|DE");
     }
     /// <summary>Leaf - Kana - Hira - ZH - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ど (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>とﾞ</b>⇢<b>ど</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_DO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_DO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - DO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ど (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>とﾞ</b>⇢<b>ど</b></remarks>
         public static Leaf_Kana_Hira_ZH_DO Instance { get; } = new();
 
@@ -11342,7 +11340,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|DO");
     }
     /// <summary>Leaf - Kana - Hira - ZH - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ば (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>はﾞ</b>⇢<b>ば</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_BA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_BA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - BA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ば (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>はﾞ</b>⇢<b>ば</b></remarks>
         public static Leaf_Kana_Hira_ZH_BA Instance { get; } = new();
 
@@ -11350,7 +11348,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|BA");
     }
     /// <summary>Leaf - Kana - Hira - ZH - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>び (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ひﾞ</b>⇢<b>び</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_BI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_BI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - BI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>び (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ひﾞ</b>⇢<b>び</b></remarks>
         public static Leaf_Kana_Hira_ZH_BI Instance { get; } = new();
 
@@ -11358,7 +11356,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|BI");
     }
     /// <summary>Leaf - Kana - Hira - ZH - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぶ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ふﾞ</b>⇢<b>ぶ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_BU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_BU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - BU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぶ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ふﾞ</b>⇢<b>ぶ</b></remarks>
         public static Leaf_Kana_Hira_ZH_BU Instance { get; } = new();
 
@@ -11366,7 +11364,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|BU");
     }
     /// <summary>Leaf - Kana - Hira - ZH - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>べ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>へﾞ</b>⇢<b>べ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_BE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_BE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - BE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>べ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>へﾞ</b>⇢<b>べ</b></remarks>
         public static Leaf_Kana_Hira_ZH_BE Instance { get; } = new();
 
@@ -11374,7 +11372,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|BE");
     }
     /// <summary>Leaf - Kana - Hira - ZH - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぼ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ほﾞ</b>⇢<b>ぼ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_BO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_BO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - BO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぼ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ほﾞ</b>⇢<b>ぼ</b></remarks>
         public static Leaf_Kana_Hira_ZH_BO Instance { get; } = new();
 
@@ -11382,7 +11380,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|BO");
     }
     /// <summary>Leaf - Kana - Hira - ZH - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ヴ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>うﾞ</b>⇢<b>ゔ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_VU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_VU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - VU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ヴ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>うﾞ</b>⇢<b>ゔ</b></remarks>
         public static Leaf_Kana_Hira_ZH_VU Instance { get; } = new();
 
@@ -11390,7 +11388,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|VU");
     }
     /// <summary>Leaf - Kana - Hira - ZH - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぱ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>はﾟ</b>⇢<b>ぱ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_PA : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_PA : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - PA</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぱ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>はﾟ</b>⇢<b>ぱ</b></remarks>
         public static Leaf_Kana_Hira_ZH_PA Instance { get; } = new();
 
@@ -11398,7 +11396,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|PA");
     }
     /// <summary>Leaf - Kana - Hira - ZH - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぴ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ひﾟ</b>⇢<b>ぴ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_PI : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_PI : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - PI</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぴ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ひﾟ</b>⇢<b>ぴ</b></remarks>
         public static Leaf_Kana_Hira_ZH_PI Instance { get; } = new();
 
@@ -11406,7 +11404,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|PI");
     }
     /// <summary>Leaf - Kana - Hira - ZH - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぷ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ふﾟ</b>⇢<b>ぷ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_PU : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_PU : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - PU</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぷ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ふﾟ</b>⇢<b>ぷ</b></remarks>
         public static Leaf_Kana_Hira_ZH_PU Instance { get; } = new();
 
@@ -11414,7 +11412,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|PU");
     }
     /// <summary>Leaf - Kana - Hira - ZH - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぺ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>へﾟ</b>⇢<b>ぺ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_PE : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_PE : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - PE</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぺ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>へﾟ</b>⇢<b>ぺ</b></remarks>
         public static Leaf_Kana_Hira_ZH_PE Instance { get; } = new();
 
@@ -11422,7 +11420,7 @@ internal partial class Define {
         public ConvertPairs ComposeMap { get; } = ConvertPairs.FromForward($"ZenHanConverter|Compose|Kana|Hira|ZH|PE");
     }
     /// <summary>Leaf - Kana - Hira - ZH - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぽ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ほﾟ</b>⇢<b>ぽ</b></remarks>
-    internal record Leaf_Kana_Hira_ZH_PO : IZenHanConverterCompose {
+    internal sealed class Leaf_Kana_Hira_ZH_PO : IZenHanConverterCompose {
         /// <summary>Leaf - Kana - Hira - ZH - PO</summary>  <remarks><b><u>Kana</u></b> (Category)<br/><b><u>Hira</u></b> (Group)<br/><b><u>ZH</u></b> (SubGroup)<br/>  <br/>(<u>Hira-ZH</u>, <u><b>Compose</b></u>, <u>ぽ (分離ひらがな 全-半) &lt;文字結合&gt;</u>)：  <b>ほﾟ</b>⇢<b>ぽ</b></remarks>
         public static Leaf_Kana_Hira_ZH_PO Instance { get; } = new();
 

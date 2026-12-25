@@ -17,7 +17,7 @@
 
 ## 1. システム概要
 
-**変換の定義（データ）と変換の手順（コード）を分けています**。 定義は `ConvertDefine.csv` が単一所有し、T4（`Generated.tt`）が C# の不変リスト（`Define.AllList`）と、カテゴリ・グループごとの集まり（`Define.GroupOf_*`）を生成します。
+**変換の定義（データ）と変換の手順（コード）を分けています**。 定義は `ConvertDefine.csv` が単一所有し、T4（`Generated.tt`）が C# の配列（`Define.AllList`）と、カテゴリ・グループごとの集まり（`Define.GroupOf_*`）を生成します。
 
 公開する変換は、定義の集まりを `ConvertPairs`（変換元 → 変換先の組）へ写し、文字列へ順に適用するだけです。 複合メソッド（`ToHan` / `ToZenWithKatakana` など）は「どの集まりを、どの順に適用するか」だけを持ちます。
 
@@ -77,7 +77,7 @@ sequenceDiagram
     C->>C: ToNormalize(text)（前処理）
     C->>P: FromForward(Define.GroupOf_…)
     P->>R: 定義を引く（キャッシュ）
-    P->>P: 変換元がすべて 1 文字なら文字の対応表、そうでなければ正規表現で置換
+    P->>P: 変換元がすべて 1 文字なら文字の対応表、そうでなければ文字列トライで長い並びを優先
     P-->>C: 置換した文字列
     C-->>U: 変換後の文字列
 ```
@@ -87,9 +87,9 @@ sequenceDiagram
 | 変換元 | 適用方法 | 理由 |
 | --- | --- | --- |
 | すべて 1 文字 | 文字の対応表（1 文字ずつ引いて置換） | 1 文字ずつ置き換えても結果が変わらない。 変換する文字が無ければ渡された文字列をそのまま返す |
-| 2 文字以上を含む | 正規表現（変換元を `\|` で連結し、`RegexOptions.NonBacktracking` で照合） | かなと濁点の合成など、長い並びを優先する必要がある（1 文字ずつ置き換えると組み合わせを壊す） |
+| 2 文字以上を含む | 文字列トライ（現在位置から最も長く一致する変換元を取得） | かなと濁点の合成など、長い並びを優先する必要がある（1 文字ずつ置き換えると組み合わせを壊す） |
 
-同一の変換元が複数ある場合は**初出の変換先**を使います。 正規表現は初回の変換時に 1 度だけ構築し、以降は同じインスタンスを使います。
+同一の変換元が複数ある場合は**初出の変換先**を使います。 文字列トライと文字の対応表は変換ペアの初回組み立て時に 1 度だけ構築し、以降は同じインスタンスを使います。
 
 **モード変換では、エンジンが設定から組み立てた変換ペアを使います**:
 
@@ -109,7 +109,7 @@ sequenceDiagram
     Note over E,B: 変換ペアは初回に ConversionPairBuilder.Build で生成し、以降は同じインスタンスを使う
 ```
 
-連続する半角・全角スペースは `MultiSpaceMode` に従い、1 文字の半角スペース・全角スペースへまとめるか除去します。 ユーザー定義の置換ルールは通常の文字列置換と正規表現置換を定義順に適用し、不正な正規表現のルールは無視します。 正規表現パターンの検証は `ZenHanReplacementRule.TryValidate` が所有し、既定タイムアウトは `ZenHanReplacementRule.DefaultRegexMatchTimeout` が所有します。 正規表現はパターンごとに組み立てたインスタンスをキャッシュし、一致判定の時間は `ZenHanConversionOptions.RegexMatchTimeout` で制限します。
+連続する半角・全角スペースは `MultiSpaceMode` に従い、文字列走査で 1 文字の半角スペース・全角スペースへまとめるか除去します。 ユーザー定義の置換ルールは通常の文字列置換と正規表現置換を定義順に適用し、不正な正規表現のルールは無視します。 正規表現パターンの検証は `ZenHanReplacementRule.TryValidate` が所有し、既定タイムアウトは `ZenHanReplacementRule.DefaultRegexMatchTimeout` が所有します。 エンジンは有効な正規表現をインスタンス内の配列へ一度だけ保持し、一致判定の時間は `ZenHanConversionOptions.RegexMatchTimeout` で制限します。
 
 ## 4. コンポーネント構成
 
@@ -146,7 +146,7 @@ EsUtil/Feature.ZenHan.Core/
 | モード変換エンジン | `EsUtil/Feature.ZenHan.Core/src/ZenHanConversionEngine.cs` | モード設定に従う変換の実行（正規化・ペア置換・連続スペース整形・置換ルール適用）と変換ペアのキャッシュ |
 | 変換設定 | `EsUtil/Feature.ZenHan.Core/src/ZenHanConversionOptions.cs` | カテゴリ別の変換方向・置換ルール・正規表現タイムアウトの保持 |
 | 変換モード | `EsUtil/Feature.ZenHan.Core/src/ZenHanConversionMode.cs` ほか | 文字種別ごとの変換方向の列挙型（`ZenHanConversionMode` / `ZenHanKanaConversionMode` / `ZenHanPunctuationMode` / `ZenHanYenConversionMode` / `ZenHanSpecialConversionMode`） |
-| 置換ルール | `EsUtil/Feature.ZenHan.Core/src/ZenHanReplacementRule.cs` | ユーザー定義の置換ルール（置換元・置換先・正規表現かどうか・既定タイムアウト・検証入口） |
+| 置換ルール | `EsUtil/Feature.ZenHan.Core/src/ZenHanReplacementRule.cs` | ユーザー定義の置換ルール（`readonly record struct`。 置換元・置換先・正規表現かどうか・既定タイムアウト・検証入口） |
 | 変換ペアの組み立て | `EsUtil/Feature.ZenHan.Core/src/Core/Internal/ConversionPairBuilder.cs` | モード設定から `ConvertPairs` を組み立てる（内部） |
 | 変換ペア（内部） | `EsUtil/Feature.ZenHan.Core/src/Core/Internal/ConvertPairs.cs` | 変換ペアの集合（キャッシュ付き） |
 | 定義（内部） | `EsUtil/Feature.ZenHan.Core/src/Core/Internal/EntryRecord.cs` | 1 件分の定義・キーによる取得・キャッシュ |
@@ -156,7 +156,7 @@ EsUtil/Feature.ZenHan.Core/
 
 ## 5. 依存関係
 
-- **EsUtil のパッケージを参照しません**。 外部の NuGet パッケージも参照しません（`System.Collections.Immutable` は .NET に含まれます）。
+- **EsUtil のパッケージを参照しません**。 外部の NuGet パッケージも参照しません。
 - **利用側**: 特定のアプリに依存しません（テキスト処理の汎用ライブラリ）。
 - 許可範囲の規則は [`.github/依存関係.md`](../../../.github/依存関係.md)。
 

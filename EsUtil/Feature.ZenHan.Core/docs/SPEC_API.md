@@ -133,7 +133,7 @@
 
 ### 2.10 `ZenHanReplacementRule`
 
-変換後に適用するユーザー定義の置換ルール（`record`）です。
+変換後に適用するユーザー定義の置換ルール（`readonly record struct`）です。
 
 | メンバー | 内容 |
 | --- | --- |

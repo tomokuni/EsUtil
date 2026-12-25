@@ -1,26 +1,97 @@
-using System.Text.RegularExpressions;
+using System.Globalization;
+using System.Text;
 
 namespace EsUtil.Feature.ZenHan.Core.Internal;
 
 
 /// <summary>ユーティリティ系の補助メソッドをまとめて提供する静的ユーティリティクラスです。</summary>
-internal static partial class Helper
+internal static class Helper
 {
     /// <summary>"U+XXXX" 形式の文字列を対応する Unicode 文字列に変換します。</summary>
-    /// <remarks>32 ビットのコードポイント範囲（0x0000～0x10FFFF）をサポートし、不正な定義はそのまま保持します。<br/></remarks>
-    /// <param name="s">変換対象の文字列（例: "U+3042" または "U+3042 U+3044"）</param>
-    /// <returns>変換後の文字列</returns>
+    /// <param name="s">変換対象の文字列（例: "U+3042" または "U+3042 U+3044"）。</param>
+    /// <returns>変換後の文字列。不正な定義はそのまま保持します。</returns>
     public static string DecodeUnicodeNotation(string s)
-        => DecodeUnicodeNotationRegex().Replace(s, static m =>
+    {
+        if (string.IsNullOrEmpty(s))
         {
-            // 捕捉した 16 進表記を string 化せず ReadOnlySpan<char> のまま解析し、割り当てを 1 件分削減する
-            var hex = m.Groups["hex"].ValueSpan;
-            return int.TryParse(hex, System.Globalization.NumberStyles.HexNumber, null, out int cp)
-                && cp <= 0x10FFFF && (cp < 0xD800 || cp > 0xDFFF)
-                ? char.ConvertFromUtf32(cp)
-                : m.Value;
-        });
+            return s;
+        }
 
-    [GeneratedRegex(@"[Uu]\+(?<hex>[0-9A-Fa-f]{4,6})(?: |\z)", RegexOptions.Compiled, matchTimeoutMilliseconds: 500)]
-    private static partial Regex DecodeUnicodeNotationRegex();
+        StringBuilder? builder = null;
+        var unchangedStart = 0;
+        var position = 0;
+        while (position < s.Length)
+        {
+            if ((s[position] is 'U' or 'u')
+                && position + 2 < s.Length
+                && s[position + 1] == '+')
+            {
+                var hexStart = position + 2;
+                var hexLength = 0;
+                while (hexLength < 6
+                    && hexStart + hexLength < s.Length
+                    && IsHexDigit(s[hexStart + hexLength]))
+                {
+                    hexLength++;
+                }
+
+                if (hexLength >= 4)
+                {
+                    var following = hexStart + hexLength;
+                    if (following == s.Length || s[following] == ' ')
+                    {
+                        builder ??= new StringBuilder(s.Length);
+                        builder.Append(s, unchangedStart, position - unchangedStart);
+
+                        var isValid = int.TryParse(
+                            s.AsSpan(hexStart, hexLength),
+                            NumberStyles.HexNumber,
+                            CultureInfo.InvariantCulture,
+                            out var codePoint)
+                            && codePoint <= 0x10FFFF
+                            && (codePoint < 0xD800 || codePoint > 0xDFFF);
+
+                        if (isValid)
+                        {
+                            builder.Append(char.ConvertFromUtf32(codePoint));
+                            position = following;
+                            if (position < s.Length && s[position] == ' ')
+                            {
+                                position++;
+                            }
+                        }
+                        else
+                        {
+                            var matchEnd = following;
+                            if (matchEnd < s.Length && s[matchEnd] == ' ')
+                            {
+                                matchEnd++;
+                            }
+
+                            builder.Append(s, position, matchEnd - position);
+                            position = matchEnd;
+                        }
+
+                        unchangedStart = position;
+                        continue;
+                    }
+                }
+            }
+
+            position++;
+        }
+
+        if (builder is null)
+        {
+            return s;
+        }
+
+        builder.Append(s, unchangedStart, s.Length - unchangedStart);
+        return builder.ToString();
+    }
+
+    private static bool IsHexDigit(char c)
+        => c is >= '0' and <= '9'
+            or >= 'A' and <= 'F'
+            or >= 'a' and <= 'f';
 }

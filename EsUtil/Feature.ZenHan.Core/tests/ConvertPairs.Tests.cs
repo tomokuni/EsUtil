@@ -193,4 +193,43 @@ public class ConvertPairsTests
         Assert.Equal("が", pairs.Convert("か\u3099"));
         Assert.Equal("カ", pairs.Convert("か"));
     }
+
+    [Fact]
+    internal void Convert_複数文字の未一致は元文字列を返す()
+    {
+        var pairs = new ConvertPairs([("か\u3099", "が"), ("か", "カ")]);
+        var original = "xyz";
+
+        Assert.Same(original, pairs.Convert(original));
+    }
+
+    [Fact]
+    internal void Convert_並行して同じ変換を実行する()
+    {
+        var pairs = new ConvertPairs([("か\u3099", "が"), ("か", "カ")]);
+        var results = new string[16];
+        using var start = new Barrier(results.Length);
+
+        var threads = new Thread[results.Length];
+        for (var index = 0; index < threads.Length; index++)
+        {
+            var slot = index;
+            threads[slot] = new Thread(() =>
+            {
+                start.SignalAndWait();
+                results[slot] = pairs.Convert("か\u3099か");
+            })
+            {
+                IsBackground = true,
+            };
+            threads[slot].Start();
+        }
+
+        foreach (var thread in threads)
+        {
+            thread.Join();
+        }
+
+        Assert.All(results, result => Assert.Equal("がカ", result));
+    }
 }

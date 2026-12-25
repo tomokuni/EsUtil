@@ -6,7 +6,7 @@ namespace EsUtil.Feature.ZenHan;
 /// <param name="Search">置換元の文字列です。 空文字または null のルールは変換時に無視されます。</param>
 /// <param name="Replace">置換先の文字列です。</param>
 /// <param name="IsRegex">正規表現として扱う場合は true です。</param>
-public sealed record ZenHanReplacementRule(string Search, string Replace, bool IsRegex = false)
+public readonly record struct ZenHanReplacementRule(string Search, string Replace, bool IsRegex = false)
 {
     /// <summary>ユーザー定義の正規表現に許す既定の一致判定時間です。</summary>
     public static TimeSpan DefaultRegexMatchTimeout { get; } = TimeSpan.FromSeconds(1);

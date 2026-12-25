@@ -1,6 +1,4 @@
 // Auto-generated from Genetated.tt, ConvertDefine.csv
-using System.Collections.Immutable;
-
 using static EsUtil.Feature.ZenHan.Core.Internal.Define;
 
 namespace EsUtil.Feature.ZenHan.Core.Internal;
@@ -18,15 +16,15 @@ internal partial class Define
 {
     /// <summary>CSV から生成した変換定義の一覧（初回アクセス時に 1 度だけ生成する）。</summary>
     /// <remarks>並行アクセスでも 1 つだけ生成します（<see cref="Lazy{T}"/> の既定の動作。 <c>??=</c> だけでは 2 つ作られます）。</remarks>
-    private static readonly Lazy<ImmutableList<EntryRecord>> s_allList = new(CreateAllList);
+    private static readonly Lazy<EntryRecord[]> s_allList = new(CreateAllList);
 
     /// <summary>CSV から生成した変換定義の一覧</summary>
     /// <remarks>初回アクセス時に生成し、以降は同じインスタンスを返します。<br/></remarks>
-    public static ImmutableList<EntryRecord> AllList => s_allList.Value;
+    public static EntryRecord[] AllList => s_allList.Value;
 
     /// <summary>CSV から生成した変換定義の一覧を生成します。</summary>
-    /// <returns>CSV の全エントリを含む不変リスト</returns>
-    private static ImmutableList<EntryRecord> CreateAllList() =>
+    /// <returns>CSV の全エントリを含む配列</returns>
+    private static EntryRecord[] CreateAllList() =>
     [
         // Category, Group, SubGroup, Forward, Inverse, Source, Target, Name, Summary
 <# foreach (var e in Entries) { #>
@@ -129,7 +127,7 @@ void RenderEntryLevel(EntryContext ctx, IEnumerable<EntryRecord> entries) {
     }
 #>
     /// <summary><#= cls.smy #></summary>  <remarks><#= cls.rmk #></remarks>
-    internal record <#= cls.cls #><#= string.IsNullOrEmpty(cls.iface) ? "" : " : " + cls.iface #> {
+    internal sealed class <#= cls.cls #><#= string.IsNullOrEmpty(cls.iface) ? "" : " : " + cls.iface #> {
         /// <summary><#= cls.smy #></summary>  <remarks><#= cls.rmk #></remarks>
         public static <#= cls.cls #> Instance { get; } = new();
 
@@ -206,7 +204,7 @@ internal class EntryRecord
 }
 
 
-internal record EntryContext {
+internal sealed class EntryContext {
     public string Prefix { get; set; } = "";
     public string Name { get; set; } = "";
     public string Category { get; set; } = "";
@@ -229,17 +227,28 @@ internal record EntryContext {
     /// <summary>次のレベルのコンテキストを取得します。</summary>
     public EntryContext Next(string key) {
         if (Prefix == "GroupOf") {
-            if (string.IsNullOrEmpty(Group)) return this with { Group = key };
-            if (string.IsNullOrEmpty(SubGroup)) return this with { SubGroup = key };
-            if (string.IsNullOrEmpty(Name)) return this with { Name = key };
+            if (string.IsNullOrEmpty(Group)) { var copy = Copy(); copy.Group = key; return copy; }
+            if (string.IsNullOrEmpty(SubGroup)) { var copy = Copy(); copy.SubGroup = key; return copy; }
+            if (string.IsNullOrEmpty(Name)) { var copy = Copy(); copy.Name = key; return copy; }
         }
         else if (Prefix == "NameOf") {
-            if (string.IsNullOrEmpty(Name)) return this with { Name = key };
-            if (string.IsNullOrEmpty(Group)) return this with { Group = key };
-            if (string.IsNullOrEmpty(SubGroup)) return this with { SubGroup = key };
+            if (string.IsNullOrEmpty(Name)) { var copy = Copy(); copy.Name = key; return copy; }
+            if (string.IsNullOrEmpty(Group)) { var copy = Copy(); copy.Group = key; return copy; }
+            if (string.IsNullOrEmpty(SubGroup)) { var copy = Copy(); copy.SubGroup = key; return copy; }
         }
         throw new InvalidOperationException("No further nesting supported.");
     }
+
+    private EntryContext Copy()
+        => new EntryContext {
+            Prefix = Prefix,
+            Name = Name,
+            Category = Category,
+            Group = Group,
+            SubGroup = SubGroup,
+            Forward = Forward,
+            Inverse = Inverse,
+        };
 
     /// <summary>次のレベルのコンテキストをショートカットで取得します。</summary>
     public EntryContext NextShortcut(string key, IEnumerable<EntryRecord> entries) {

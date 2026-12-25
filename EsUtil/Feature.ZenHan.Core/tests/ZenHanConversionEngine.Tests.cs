@@ -133,6 +133,41 @@ public class ZenHanConversionEngineTests
         Assert.Equal(",.:;", engine.Convert("，．：；"));
     }
 
+    [Fact]
+    internal void Convert_並行して同じ変換を実行する()
+    {
+        var engine = new ZenHanConversionEngine(new ZenHanConversionOptions
+        {
+            NumberMode = ZenHanConversionMode.ToHan,
+            AlphabetMode = ZenHanConversionMode.ToHan,
+            KanaHanMode = ZenHanKanaConversionMode.ToZenKatakana,
+        });
+        var results = new string[16];
+        using var start = new Barrier(results.Length);
+
+        var threads = new Thread[results.Length];
+        for (var index = 0; index < threads.Length; index++)
+        {
+            var slot = index;
+            threads[slot] = new Thread(() =>
+            {
+                start.SignalAndWait();
+                results[slot] = engine.Convert("ＡＢＣ１２３ｱｲｳ");
+            })
+            {
+                IsBackground = true,
+            };
+            threads[slot].Start();
+        }
+
+        foreach (var thread in threads)
+        {
+            thread.Join();
+        }
+
+        Assert.All(results, result => Assert.Equal("ABC123アイウ", result));
+    }
+
     [Theory]
     [InlineData(ZenHanKanaConversionMode.ToZenKatakana, "ｱｲｳｴｵ", "アイウエオ")]
     [InlineData(ZenHanKanaConversionMode.ToZenHiragana, "ｱｲｳｴｵ", "あいうえお")]

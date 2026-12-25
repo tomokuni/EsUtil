@@ -5,30 +5,16 @@ using EsUtil.Feature.ZenHan.Core.Internal;
 namespace EsUtil.Feature.ZenHan;
 
 /// <summary>モード設定に従って文字列の全角・半角・かな変換を行う変換エンジンです。</summary>
-/// <remarks>
-/// 変換は次の順序で行います。<br/>
-/// 1. <see cref="ZenHanConverter.ToNormalize"/> による正規化<br/>
-/// 2. モード設定から組み立てた変換ペアによる置換<br/>
-/// 3. 連続するスペースの整形<br/>
-/// 4. ユーザー定義の置換ルールの順次適用<br/>
-/// <br/>
-/// 変換ペアはインスタンス内で遅延生成して使い回します。<br/>
-/// インスタンスのメソッドは複数スレッドから同時に呼び出せます。
-/// </remarks>
-public sealed partial class ZenHanConversionEngine
+public sealed class ZenHanConversionEngine
 {
-    /// <summary>正規表現のキャッシュに保持する最大件数です。</summary>
-    private const int MaxCachedRegexes = 256;
-
     private readonly ZenHanConversionOptions _options;
-    private readonly IReadOnlyList<ZenHanReplacementRule> _replacementRules;
+    private readonly ZenHanReplacementRule[] _replacementRules;
+    private readonly Regex?[] _replacementRegexes;
     private readonly Lazy<ConvertPairs> _pairs;
-    private readonly Dictionary<string, Regex?> _regexCache = new(StringComparer.Ordinal);
-    private readonly Lock _regexCacheLock = new();
 
     /// <summary><see cref="ZenHanConversionEngine"/> の新しいインスタンスを初期化します。</summary>
     /// <param name="options">変換のモード設定。</param>
-    /// <exception cref="ArgumentNullException"><paramref name="options"/> が null の場合、またはその <see cref="ZenHanConversionOptions.ReplacementRules"/> が null の場合。</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> が null の場合、または <see cref="ZenHanConversionOptions.ReplacementRules"/> が null の場合。</exception>
     /// <exception cref="ArgumentOutOfRangeException"><see cref="ZenHanConversionOptions.RegexMatchTimeout"/> が正の値でない場合。</exception>
     public ZenHanConversionEngine(ZenHanConversionOptions options)
     {
@@ -38,17 +24,41 @@ public sealed partial class ZenHanConversionEngine
         ZenHanReplacementRule.ValidateRegexMatchTimeout(options.RegexMatchTimeout);
 
         _options = options;
-        _replacementRules = [.. options.ReplacementRules];
+        _replacementRules = options.ReplacementRules is ZenHanReplacementRule[] array
+            ? (ZenHanReplacementRule[])array.Clone()
+            : [.. options.ReplacementRules];
+        _replacementRegexes = new Regex?[_replacementRules.Length];
+
+        for (var index = 0; index < _replacementRules.Length; index++)
+        {
+            var rule = _replacementRules[index];
+            if (!rule.IsRegex || string.IsNullOrEmpty(rule.Search))
+            {
+                continue;
+            }
+
+            try
+            {
+                _replacementRegexes[index] = new Regex(
+                    rule.Search,
+                    RegexOptions.CultureInvariant,
+                    options.RegexMatchTimeout);
+            }
+            catch (ArgumentException)
+            {
+                // 不正な正規表現は無視し、ほかの置換ルールと変換処理を継続する。
+            }
+        }
+
         _pairs = new Lazy<ConvertPairs>(() => ConversionPairBuilder.Build(_options));
     }
 
     /// <summary>現在の設定に基づく変換ペアを取得します。</summary>
-    /// <returns>設定から組み立てた変換ペア。 同じインスタンスでは同じインスタンスを返します。</returns>
     internal ConvertPairs GetConvertPairs() => _pairs.Value;
 
     /// <summary>設定に基づいて文字列を変換します。</summary>
-    /// <param name="text">変換対象の文字列。 空文字の場合はそのまま返します。</param>
-    /// <returns>変換後の文字列。 null の場合は空文字を返します。</returns>
+    /// <param name="text">変換対象の文字列。空文字の場合はそのまま返します。</param>
+    /// <returns>変換後の文字列。null の場合は空文字を返します。</returns>
     public string Convert(string? text)
     {
         if (string.IsNullOrEmpty(text))
@@ -58,82 +68,129 @@ public sealed partial class ZenHanConversionEngine
 
         var result = ZenHanConverter.ToNormalize(text);
         result = GetConvertPairs().Convert(result);
-        result = _options.MultiSpaceMode switch
-        {
-            ZenHanSpecialConversionMode.ToHanSpace => MultiSpaceRegex().Replace(result, " "),
-            ZenHanSpecialConversionMode.ToZenSpace => MultiSpaceRegex().Replace(result, "　"),
-            ZenHanSpecialConversionMode.Remove => MultiSpaceRegex().Replace(result, ""),
-            _ => result,
-        };
-
+        result = ApplyMultiSpace(result, _options.MultiSpaceMode);
         return ApplyReplacements(result);
     }
 
+    /// <summary>連続するスペースを指定モードで整形します。</summary>
+    private static string ApplyMultiSpace(string text, ZenHanSpecialConversionMode mode)
+    {
+        if (mode is ZenHanSpecialConversionMode.None
+            or not (ZenHanSpecialConversionMode.ToHanSpace
+                or ZenHanSpecialConversionMode.ToZenSpace
+                or ZenHanSpecialConversionMode.Remove))
+        {
+            return text;
+        }
+
+        var outputLength = text.Length;
+        var changed = false;
+        var position = 0;
+        while (position < text.Length)
+        {
+            if (text[position] is not (' ' or '　'))
+            {
+                position++;
+                continue;
+            }
+
+            var end = position + 1;
+            while (end < text.Length && text[end] is ' ' or '　')
+            {
+                end++;
+            }
+
+            if (end - position >= 2)
+            {
+                changed = true;
+                var replacementLength = mode switch
+                {
+                    ZenHanSpecialConversionMode.ToHanSpace or ZenHanSpecialConversionMode.ToZenSpace => 1,
+                    ZenHanSpecialConversionMode.Remove => 0,
+                    _ => end - position,
+                };
+                outputLength += replacementLength - (end - position);
+            }
+
+            position = end;
+        }
+
+        if (!changed)
+        {
+            return text;
+        }
+
+        return string.Create(
+            outputLength,
+            (Text: text, Mode: mode),
+            static (span, state) =>
+            {
+                var position = 0;
+                var textPosition = 0;
+                while (textPosition < state.Text.Length)
+                {
+                    if (state.Text[textPosition] is not (' ' or '　'))
+                    {
+                        span[position++] = state.Text[textPosition++];
+                        continue;
+                    }
+
+                    var end = textPosition + 1;
+                    while (end < state.Text.Length && state.Text[end] is ' ' or '　')
+                    {
+                        end++;
+                    }
+
+                    if (end - textPosition >= 2)
+                    {
+                        if (state.Mode == ZenHanSpecialConversionMode.ToHanSpace)
+                        {
+                            span[position++] = ' ';
+                        }
+                        else if (state.Mode == ZenHanSpecialConversionMode.ToZenSpace)
+                        {
+                            span[position++] = '　';
+                        }
+                    }
+                    else
+                    {
+                        while (textPosition < end)
+                        {
+                            span[position++] = state.Text[textPosition++];
+                        }
+                        continue;
+                    }
+
+                    textPosition = end;
+                }
+            });
+    }
+
     /// <summary>ユーザー定義の置換ルールを定義順に適用します。</summary>
-    /// <param name="text">置換対象の文字列。</param>
-    /// <returns>置換後の文字列。</returns>
     private string ApplyReplacements(string text)
     {
-        foreach (var rule in _replacementRules)
+        for (var index = 0; index < _replacementRules.Length; index++)
         {
+            var rule = _replacementRules[index];
             if (string.IsNullOrEmpty(rule.Search))
             {
                 continue;
             }
 
-            var replace = rule.Replace ?? string.Empty;
+            var replacement = rule.Replace ?? string.Empty;
             if (!rule.IsRegex)
             {
-                text = text.Replace(rule.Search, replace, StringComparison.Ordinal);
+                text = text.Replace(rule.Search, replacement, StringComparison.Ordinal);
                 continue;
             }
 
-            var regex = GetOrAddRegex(rule.Search);
+            var regex = _replacementRegexes[index];
             if (regex is not null)
             {
-                text = regex.Replace(text, replace);
+                text = regex.Replace(text, replacement);
             }
         }
 
         return text;
     }
-
-    /// <summary>パターンに対応する正規表現を取得します（無ければ組み立てます）。</summary>
-    /// <param name="pattern">正規表現のパターン。</param>
-    /// <returns>組み立てた正規表現。 パターンが不正な場合は null。</returns>
-    private Regex? GetOrAddRegex(string pattern)
-    {
-        lock (_regexCacheLock)
-        {
-            if (_regexCache.TryGetValue(pattern, out var cached))
-            {
-                return cached;
-            }
-
-            if (!ZenHanReplacementRule.TryValidate(pattern, true, _options.RegexMatchTimeout, out _))
-            {
-                if (_regexCache.Count >= MaxCachedRegexes)
-                {
-                    _regexCache.Clear();
-                }
-
-                _regexCache[pattern] = null;
-                return null;
-            }
-
-            var regex = new Regex(pattern, RegexOptions.None, _options.RegexMatchTimeout);
-
-            if (_regexCache.Count >= MaxCachedRegexes)
-            {
-                _regexCache.Clear();
-            }
-
-            _regexCache[pattern] = regex;
-            return regex;
-        }
-    }
-
-    /// <summary>連続するスペース（半角・全角混在）を検出する正規表現です。</summary>
-    [GeneratedRegex("[ 　]{2,}", RegexOptions.None, 1000)]
-    private static partial Regex MultiSpaceRegex();
 }
