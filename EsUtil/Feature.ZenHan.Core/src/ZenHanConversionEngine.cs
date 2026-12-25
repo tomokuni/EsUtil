@@ -41,7 +41,7 @@ public sealed class ZenHanConversionEngine
             {
                 _replacementRegexes[index] = new Regex(
                     rule.Search,
-                    RegexOptions.CultureInvariant,
+                    RegexOptions.None,
                     options.RegexMatchTimeout);
             }
             catch (ArgumentException)
