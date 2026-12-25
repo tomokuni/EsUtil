@@ -18,6 +18,9 @@ public sealed class StyledTextControlTests
 
         Assert.False(source.Contains("ItemsSource =", StringComparison.Ordinal));
         Assert.Contains("foreach (var font in _fonts)", source, StringComparison.Ordinal);
+        Assert.True(
+            source.IndexOf("foreach (var font in _fonts)", StringComparison.Ordinal)
+                < source.IndexOf("_font.SelectedIndex = 0", StringComparison.Ordinal));
     }
 
     private static string ReadSource(params string[] segments)
