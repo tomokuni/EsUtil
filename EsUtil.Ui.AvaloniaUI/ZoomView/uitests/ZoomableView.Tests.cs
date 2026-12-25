@@ -103,6 +103,26 @@ public class ZoomableViewTests
         Assert.Null(view.ImageControl.RenderTransform);
     }
 
+    /// <summary>Fit と左上寄せの余白を画像の表示矩形へ反映することを検証する。</summary>
+    [Fact]
+    internal void FitInset付きの左上寄せは表示矩形へ余白を反映する()
+    {
+        var view = CreateView(CreateBitmap(400, 200));
+        view.Session.SetAppearance(view.Session.Appearance with { FitInset = 10 });
+        view.Session.SetCenterAlign(EsUtil.Feature.ZoomView.ZoomAlignment.Start);
+
+        var area = view.Session.ImageRect;
+
+        Assert.Equal(10.0, area.X, 3);
+        Assert.Equal(10.0, area.Y, 3);
+        Assert.Equal(180.0, area.Width, 3);
+        Assert.Equal(90.0, area.Height, 3);
+        Assert.Equal(10.0, view.ImageControl.Margin.Left, 3);
+        Assert.Equal(10.0, view.ImageControl.Margin.Top, 3);
+        Assert.Equal(180.0, view.ImageControl.Width, 3);
+        Assert.Equal(90.0, view.ImageControl.Height, 3);
+    }
+
     /// <summary>固定倍率では元サイズのまま RenderTransform が設定されることを検証する。</summary>
     [Fact]
     internal void 固定倍率ではRenderTransformを設定する()

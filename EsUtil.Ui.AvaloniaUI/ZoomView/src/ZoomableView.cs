@@ -331,13 +331,15 @@ internal sealed class ZoomableView : Panel
             // Stretch.Uniform + 上限だけの指定ではビューポートいっぱいまで広がってしまうため、
             // コアの表示サイズをそのまま使う（他の UI 版と同じ倍率・同じ余白になる）。
             var display = _session.DisplaySize;
+            var area = _session.ImageRect;
             _image.Stretch = Stretch.Uniform;
             _image.Width = display.Width > 0 ? display.Width : double.NaN;
             _image.Height = display.Height > 0 ? display.Height : double.NaN;
             _image.MaxWidth = bounds.Width;
             _image.MaxHeight = bounds.Height;
-            _image.HorizontalAlignment = _session.IsCenterAlign ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-            _image.VerticalAlignment = _session.IsCenterAlign ? VerticalAlignment.Center : VerticalAlignment.Top;
+            _image.HorizontalAlignment = HorizontalAlignment.Left;
+            _image.VerticalAlignment = VerticalAlignment.Top;
+            _image.Margin = new Thickness(area.X, area.Y, 0, 0);
             _image.RenderTransform = null;
             return;
         }
@@ -350,6 +352,7 @@ internal sealed class ZoomableView : Panel
         _image.MaxHeight = double.PositiveInfinity;
         _image.HorizontalAlignment = HorizontalAlignment.Left;
         _image.VerticalAlignment = VerticalAlignment.Top;
+        _image.Margin = new Thickness(0);
         _image.RenderTransform = _transformGroup;
     }
 
