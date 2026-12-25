@@ -19,6 +19,9 @@ public sealed class AnnotationLayerControlTests
 
         Assert.False(source.Contains("ItemsSource =", StringComparison.Ordinal));
         Assert.Contains("foreach (var option in options)", source, StringComparison.Ordinal);
+        Assert.True(
+            source.IndexOf("foreach (var option in options)", StringComparison.Ordinal)
+                < source.IndexOf("combo.SelectedIndex =", StringComparison.Ordinal));
     }
 
     private static string ReadSource(params string[] segments)
