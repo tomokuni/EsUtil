@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Collections;
 using System.Collections.Concurrent;
 
@@ -273,11 +274,16 @@ internal sealed class ConvertPairs : IReadOnlyList<(string Source, string Target
     {
         private readonly Dictionary<char, string>? _chars;
         private readonly TrieNode? _trie;
+        private readonly SearchValues<char>? _trieStarts;
 
-        private ConvertPlan(Dictionary<char, string>? chars, TrieNode? trie)
+        private ConvertPlan(
+            Dictionary<char, string>? chars,
+            TrieNode? trie,
+            SearchValues<char>? trieStarts)
         {
             _chars = chars;
             _trie = trie;
+            _trieStarts = trieStarts;
         }
 
         /// <summary>変換ペアから変換手順を生成します。</summary>
@@ -311,7 +317,7 @@ internal sealed class ConvertPairs : IReadOnlyList<(string Source, string Target
                     chars.TryAdd(source[0], target ?? string.Empty);
                 }
 
-                return chars.Count == 0 ? null : new ConvertPlan(chars, null);
+                return chars.Count == 0 ? null : new ConvertPlan(chars, null, null);
             }
 
             var mixedChars = new Dictionary<char, string>(pairs.Length);
@@ -338,18 +344,36 @@ internal sealed class ConvertPairs : IReadOnlyList<(string Source, string Target
                 node.Replacement ??= target ?? string.Empty;
             }
 
-            return mixedChars.Count == 0 && trie.Children is null
-                ? null
-                : new ConvertPlan(mixedChars.Count == 0 ? null : mixedChars, trie.Children is null ? null : trie);
+            if (mixedChars.Count == 0 && trie.Children is null)
+            {
+                return null;
+            }
+
+            SearchValues<char>? trieStarts = null;
+            if (trie.Children is not null)
+            {
+                var starts = new char[trie.Children.Count];
+                var index = 0;
+                foreach (var start in trie.Children.Keys)
+                {
+                    starts[index++] = start;
+                }
+                trieStarts = SearchValues.Create(starts);
+            }
+
+            return new ConvertPlan(
+                mixedChars.Count == 0 ? null : mixedChars,
+                trie.Children is null ? null : trie,
+                trieStarts);
         }
 
         /// <summary>変換を適用します。</summary>
         public string Apply(string text)
-            => (_chars, _trie) switch
+            => (_chars, _trie, _trieStarts) switch
             {
-                ({ } chars, null) => ApplyChars(text, chars),
-                (null, { } trie) => ApplyTrie(text, trie),
-                ({ } chars, { } trie) => ApplyMixed(text, chars, trie),
+                ({ } chars, null, _) => ApplyChars(text, chars),
+                (null, { } trie, _) => ApplyTrie(text, trie),
+                ({ } chars, { } trie, { } trieStarts) => ApplyMixed(text, chars, trie, trieStarts),
                 _ => text,
             };
 
@@ -446,14 +470,16 @@ internal sealed class ConvertPairs : IReadOnlyList<(string Source, string Target
         private static string ApplyMixed(
             string text,
             Dictionary<char, string> chars,
-            TrieNode trie)
+            TrieNode trie,
+            SearchValues<char> trieStarts)
         {
             var outputLength = text.Length;
             var changed = false;
             var position = 0;
             while (position < text.Length)
             {
-                if (TryMatchMixed(text, position, trie, out var replacement, out var matchLength))
+                if (trieStarts.Contains(text[position])
+                    && TryMatchMixed(text, position, trie, out var replacement, out var matchLength))
                 {
                     changed = true;
                     outputLength += replacement.Length - matchLength;
@@ -482,19 +508,20 @@ internal sealed class ConvertPairs : IReadOnlyList<(string Source, string Target
 
             return string.Create(
                 outputLength,
-                (Text: text, Chars: chars, Trie: trie),
+                (Text: text, Chars: chars, Trie: trie, TrieStarts: trieStarts),
                 static (span, state) =>
                 {
                     var position = 0;
                     var textPosition = 0;
                     while (textPosition < state.Text.Length)
                     {
-                        if (TryMatchMixed(
-                            state.Text,
-                            textPosition,
-                            state.Trie,
-                            out var replacement,
-                            out var matchLength))
+                        if (state.TrieStarts.Contains(state.Text[textPosition])
+                            && TryMatchMixed(
+                                state.Text,
+                                textPosition,
+                                state.Trie,
+                                out var replacement,
+                                out var matchLength))
                         {
                             replacement.AsSpan().CopyTo(span[position..]);
                             position += replacement.Length;
