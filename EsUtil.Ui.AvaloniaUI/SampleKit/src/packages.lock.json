@@ -112,7 +112,7 @@
       "esutil.feature.colorselector.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.1, )"
+          "EsUtil.Platform.Core": "[0.16.2, )"
         }
       },
       "esutil.platform.core": {
@@ -123,9 +123,9 @@
         "dependencies": {
           "Avalonia": "[12.1.6, )",
           "Avalonia.Controls.ColorPicker": "[12.1.6, )",
-          "EsUtil.Feature.ColorSelector.Core": "[0.16.1, )",
-          "EsUtil.Platform.Core": "[0.16.1, )",
-          "EsUtil.Ui.AvaloniaUI.Interop": "[0.16.1, )",
+          "EsUtil.Feature.ColorSelector.Core": "[0.16.2, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
+          "EsUtil.Ui.AvaloniaUI.Interop": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -133,7 +133,7 @@
         "type": "Project",
         "dependencies": {
           "Avalonia": "[12.1.6, )",
-          "EsUtil.Platform.Core": "[0.16.1, )"
+          "EsUtil.Platform.Core": "[0.16.2, )"
         }
       },
       "Avalonia.Controls.ColorPicker": {

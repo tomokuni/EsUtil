@@ -43,30 +43,30 @@
       "esutil.feature.areaselector.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.16.1, )",
-          "EsUtil.Feature.Marquee.Core": "[0.16.1, )",
-          "EsUtil.Platform.Core": "[0.16.1, )",
+          "EsUtil.Feature.Loupe.Core": "[0.16.2, )",
+          "EsUtil.Feature.Marquee.Core": "[0.16.2, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.loupe.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.1, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.1, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.zoomview.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.1, )",
+          "EsUtil.Platform.Core": "[0.16.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },

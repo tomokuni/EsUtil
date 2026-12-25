@@ -5,11 +5,17 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
-## 0.16.1（2026-12-25）
+## 0.16.2（2026-12-25）
 
 ### 修正
 
 - **WinUI 3 の Native AOT 配布で書式バーを作ると例外で起動ウィンドウが表示されない不具合を修正しました**。 StyledText と注釈の選択肢一覧を `ComboBox.ItemsSource`へ managed collection で渡さず、`Items.Add`で直接追加します（Native AOTでは managed collectionをItemsSourceへ渡せない）。
+
+## 0.16.1（2026-12-25）
+
+### 修正
+
+- **WinUI 3 の書式バーと注釈パネルで選択項目の初期位置を項目追加後に設定するようにしました**。 `SelectedIndex` を空の `ComboBox`へ設定する順序を避け、初期選択のずれをなくします。
 
 ## 0.16.0（2026-12-25）
 

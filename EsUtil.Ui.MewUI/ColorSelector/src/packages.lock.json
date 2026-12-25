@@ -49,7 +49,7 @@
       "esutil.feature.colorselector.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.16.1, )"
+          "EsUtil.Platform.Core": "[0.16.2, )"
         }
       },
       "esutil.platform.core": {
@@ -59,7 +59,7 @@
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Platform.Core": "[0.16.1, )"
+          "EsUtil.Platform.Core": "[0.16.2, )"
         }
       }
     }
