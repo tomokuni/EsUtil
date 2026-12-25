@@ -203,11 +203,14 @@ internal static class AnnotationEditorControls
     {
         var combo = new ComboBox
         {
-            ItemsSource = options,
             SelectedIndex = Math.Clamp(selectedIndex, 0, Math.Max(0, options.Count - 1)),
             Width = FieldWidth,
             FontSize = FontSize,
         };
+        foreach (var option in options)
+        {
+            combo.Items.Add(option);
+        }
 
         combo.SelectionChanged += (_, _) => apply(combo.SelectedIndex);
         return BuildRow(label, combo);
