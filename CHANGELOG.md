@@ -5,6 +5,12 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 0.16.3（2026-12-28）
+
+### 修正
+
+- **WinUI 3 の利用側アプリが新しい `Microsoft.WindowsAppSDK` を直接参照するとき、ライブラリの推移依存をアプリの版へ統合できるようにしました**。利用側自身の`Directory.Packages.props`へ`CentralPackageTransitivePinningEnabled=false`を設定し、推移依存を固定せずアプリが選択した版へ合わせます。この設定はライブラリのNuGetパッケージから利用側へ自動伝播しないため、利用側で明示する必要があります。ライブラリの下限は2.0.1で維持し、アプリ側の要求版は`WindowsAppRuntimeBootstrapOptions.RequiredVersion`へ明示します。
+
 ## 0.16.2（2026-12-25）
 
 ### 修正
