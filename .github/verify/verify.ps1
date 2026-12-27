@@ -302,7 +302,8 @@ if (-not $SkipRepoChecks) {
     # 2a) パッケージの版の単一所有（Central Package Management）と完全一致
     #     規則の所有者は .github/ビルド設定規約.md §8。
     #       - 版は Directory.Packages.props だけが持ち、各 .csproj は Version を書かない（NU1008）。
-    #       - 版は完全一致で書く（範囲・浮動版を書くと、同じコミットでも復元した時点の最新が入る）。
+    #       - 通常の依存は完全一致で書く。
+    #       - Microsoft.WindowsAppSDK はライブラリの下限レンジ [2.0.1,) だけを許可する。
     $packagesPropsPath = Join-Path $repoRoot 'Directory.Packages.props'
     $packagesPropsText = if (Test-Path -LiteralPath $packagesPropsPath) { [IO.File]::ReadAllText($packagesPropsPath, $enc) } else { '' }
     $packageIssues = [System.Collections.Generic.List[string]]::new()
@@ -310,8 +311,11 @@ if (-not $SkipRepoChecks) {
         $packageIssues.Add('Directory.Packages.props に ManagePackageVersionsCentrally=true が無い')
     }
     foreach ($m in [regex]::Matches($packagesPropsText, '<PackageVersion\s+Include="(?<id>[^"]+)"\s+Version="(?<v>[^"]+)"')) {
-        if ($m.Groups['v'].Value -notmatch '^\d+\.\d+\.\d+') {
-            $packageIssues.Add(("{0}: 版が完全一致ではありません（範囲・浮動版は使わない）: {1}" -f $m.Groups['id'].Value, $m.Groups['v'].Value))
+        $id = $m.Groups['id'].Value
+        $version = $m.Groups['v'].Value
+        $isWindowsAppSdkRange = $id -eq 'Microsoft.WindowsAppSDK' -and $version -eq '[2.0.1,)'
+        if (-not $isWindowsAppSdkRange -and $version -notmatch '^\d+\.\d+\.\d+') {
+            $packageIssues.Add(("{0}: 版が完全一致ではありません（Microsoft.WindowsAppSDK以外の範囲・浮動版は使わない）: {1}" -f $id, $version))
         }
     }
     # .csproj と Directory.Build.props の PackageReference に Version を書いていないか
