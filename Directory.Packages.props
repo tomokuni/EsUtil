@@ -14,7 +14,7 @@
        ============================================================ -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <!-- ライブラリの下限版を固定せず、利用側アプリの最新 Microsoft.WindowsAppSDK を推移依存へ統合する。 -->
+    <!-- このリポジトリの復元用設定であり、利用側へ自動伝播しない。利用側アプリは自身の Directory.Packages.propsへ同じ設定を持つ。 -->
     <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
 

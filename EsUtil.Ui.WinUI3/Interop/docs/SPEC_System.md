@@ -57,7 +57,7 @@ graph LR
 `EsUtil.Platform.Core` と `Microsoft.WindowsAppSDK` を参照します。 参照してよいプロジェクトの規則は [`.github/依存関係.md`](../../../.github/依存関係.md) §3 が定めます。
 
 - **ランタイムの版は参照しているパッケージから取ります**（`Microsoft.WindowsAppSDK.Release` / `Runtime.Version` の定数を `WindowsAppSdkIncludeVersionInfo` で取り込む）。 ライブラリ側に版や配布 URL の版を書きません（パッケージを上げれば追随する）。
-- ライブラリの下限は2.0.1で維持します。利用側アプリが新しい版を直接参照する場合は推移依存を固定せず、アプリが選択した版へ統合します。アプリは`WindowsAppRuntimeBootstrapOptions.RequiredVersion`へ自身のビルド版を渡し、初期化するランタイムとマネージドアセンブリを一致させます。
+- ライブラリの下限は2.0.1で維持します。利用側アプリが新しい版を直接参照する場合は、利用側自身の`Directory.Packages.props`へ`CentralPackageTransitivePinningEnabled=false`を設定し、推移依存を固定せずアプリが選択した版へ統合します。この設定はライブラリのNuGetパッケージへ同封されず利用側へ自動伝播しません。アプリは`WindowsAppRuntimeBootstrapOptions.RequiredVersion`へ自身のビルド版を渡し、初期化するランタイムとマネージドアセンブリを一致させます。
 - **インストール済みの版は OS のパッケージ マネージャーから列挙します**（`Windows.Management.Deployment.PackageManager.FindPackagesForUser`。 パッケージ ID を持たないアプリからも呼べることを）。 フレームワーク パッケージのファミリ名はパッケージの定数（`Runtime.Packages.Framework.PackageFamilyName`）から取ります。
 - **案内 UI は Win32 のタスク ダイアログ**（`TaskDialogIndirect`。 CsWin32 が生成）で出します。 WinUI の初期化前でも表示できるようにするため XAML を使いません。 `TaskDialogIndirect` は ComCtl32 v6（`app.manifest` の `Microsoft.Windows.Common-Controls` の宣言）でしか解決できないため、**使えない場合はメッセージ ボックスへ落とします**（3 択の意味は本文に書く）。
 - **Bootstrapper の呼び出しはソース生成の P/Invoke**（`LibraryImport`）です。 探索先はアプリのフォルダーに限り（`DefaultDllImportSearchPaths(SafeDirectories)`）、インストーラーの取得は `HttpClient` と `Process` だけで行います（リフレクションを使わないため Native AOT で動作する。 WinRT の列挙も AOT で発行したアプリから動作することを）。

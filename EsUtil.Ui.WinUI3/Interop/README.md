@@ -78,7 +78,7 @@ WindowsAppRuntimeBootstrap.Shutdown();
   - `BootstrapUi` … **案内 UI を出し、選択に従います**（§3.3）。
   - `None` … 初期化だけを試します。
 - **版**は参照している `Microsoft.WindowsAppSDK` のパッケージが決めます（ライブラリ側に版を書きません）。
-- 利用側アプリが新しい `Microsoft.WindowsAppSDK` を直接参照する場合は、`CentralPackageTransitivePinningEnabled=false`で推移依存を固定せず、アプリの版へ統合します。ライブラリの下限は2.0.1で維持し、アプリ側の要求版は`WindowsAppRuntimeBootstrapOptions.RequiredVersion`へ明示します。
+- 利用側アプリが新しい `Microsoft.WindowsAppSDK` を直接参照する場合は、利用側自身の `Directory.Packages.props`へ`CentralPackageTransitivePinningEnabled=false`を設定し、推移依存を固定せずアプリの版へ統合します。この設定はNuGetパッケージへ同封されずライブラリから利用側へ自動伝播しないため、設定の追加は利用側の責任です。ライブラリの下限は2.0.1で維持し、アプリ側の要求版は`WindowsAppRuntimeBootstrapOptions.RequiredVersion`へ明示します。
 - **自己完結の配置**（`WindowsAppSDKSelfContained=true`）と **MSIX** では初期化は不要であり、呼んでも成功します（`Shutdown` は何もしません）。
 - 自動初期化を**止めない**場合（既定）は、本クラスを呼ぶ必要はありません（`Main` より前に SDK が初期化します）。
 

@@ -9,7 +9,7 @@
 
 ### 修正
 
-- **WinUI 3 の利用側アプリが新しい `Microsoft.WindowsAppSDK` を直接参照するとき、ライブラリの推移依存がアプリの版へ統合されるようにしました**。 `CentralPackageTransitivePinningEnabled=false`で推移依存を固定せず、ライブラリの下限 2.0.1 を維持しつつアプリが選択した版へ合わせます。
+- **WinUI 3 の利用側アプリが新しい `Microsoft.WindowsAppSDK` を直接参照するとき、ライブラリの推移依存をアプリの版へ統合できるようにしました**。利用側自身の`Directory.Packages.props`へ`CentralPackageTransitivePinningEnabled=false`を設定し、推移依存を固定せずアプリが選択した版へ合わせます。この設定はライブラリのNuGetパッケージから利用側へ自動伝播しないため、利用側で明示する必要があります。ライブラリの下限は2.0.1で維持し、アプリ側の要求版は`WindowsAppRuntimeBootstrapOptions.RequiredVersion`へ明示します。
 
 ## 0.16.2（2026-12-25）
 
