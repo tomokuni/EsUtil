@@ -14,6 +14,8 @@
        ============================================================ -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- ライブラリの下限版を固定せず、利用側アプリの最新 Microsoft.WindowsAppSDK を推移依存へ統合する。 -->
+    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
 
   <ItemGroup Label="共通基盤">
