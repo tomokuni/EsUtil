@@ -9,7 +9,7 @@
 #
 # 手順の全体:
 #   1. Pull Request の時点で dry-run が自動で走る（版・CHANGELOG・タグ・ブランチの検証）
-#   2. 問題が無ければ main へマージし、**同じツリー**で mode=release を実行する
+#   2. 問題が無ければ main へマージし、**同じコミット SHAの成功した DryRun 実行**があることを確認して mode=release を実行する
 #      （公開物の中身まで確かめたいときは、マージ前に mode=dry-run-pack を実行する）
 #   3. release は「配布物の作成（`pack.yml`）→ 配布物の検証 → 承認（`environment: release`）→ 公開 → タグ付け」の順に進む
 #
@@ -84,6 +84,9 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
     outputs:
       # 実行モード（Pull Request は常に dry-run）
       mode: ${{ steps.mode.outputs.mode }}
@@ -178,6 +181,7 @@ jobs:
         env:
           MODE: ${{ steps.mode.outputs.mode }}
           INPUT_VERSION: ${{ inputs.version }}
+          REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
         run: |
           $ErrorActionPreference = 'Stop'
@@ -217,6 +221,25 @@ jobs:
               throw "$reason は既に存在します（同じ版を再リリースできません）。版を上げてコミットしてください。"
             }
             Write-Host "::warning::$reason は既に存在します。release モードでは失敗します（版を上げてください）。 dry-run 系のため続行します。"
+          }
+
+          # release は「同じコミットの成功した DryRun 実行」が存在することを前提にする。
+          # 表示名は run-name の値を使う。 workflow name は `Release` のため判定へ使わない。
+          if ($env:MODE -eq 'release') {
+            $runs = @(gh run list `
+              --repo $env:REPO `
+              --workflow release.yml `
+              --commit $env:SHA `
+              --limit 50 `
+              --json displayTitle,conclusion |
+              ConvertFrom-Json)
+            $dryRuns = @($runs | Where-Object {
+              $_.displayTitle -like 'DryRun*' -and
+              $_.conclusion -eq 'success'
+            })
+            if ($dryRuns.Count -eq 0) {
+              throw "このコミット（$($env:SHA)）の DryRun の成功実行がありません。先に mode=dry-run または mode=dry-run-pack を実行してください。"
+            }
           }
 
           $changed = if ($lastTag) { @(git diff --name-only "$lastTag...$($env:SHA)").Count -gt 0 } else { $true }
