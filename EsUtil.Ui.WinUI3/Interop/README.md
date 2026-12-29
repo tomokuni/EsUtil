@@ -28,6 +28,7 @@ UI フレームワーク非依存の値型と抽象は `EsUtil.Platform.Core` �
 | `EsWindowStateInterop` | `EsWindowState` ↔ WinUI 3 のウィンドウ状態 |
 | `EsPlatformHandleInterop` | `EsPlatformHandle` ↔ WinUI 3 のウィンドウ ハンドル |
 | `OverlayWindowPlacer` | 撮影用オーバーレイ ウィンドウを対象の矩形へ配置する（枠を測れなかった場合は `onFallback` へ例外を渡す） |
+| `Imaging.EsBitmapExtensions` | コアの読み取り専用画像を表示用の `WriteableBitmap`へ複製する |
 | `Coord.ScreenConverter` | コントロール ローカルの DIP ↔ 画面物理ピクセル |
 | `Coord.XamlRootInterop` | `XamlRoot` / ウィンドウ ID からウィンドウ ハンドルを解決する |
 | `EsWindowPlacementMath`（コア） | 設定の物理ピクセル ↔ WinUI 3 の DIP の換算 |

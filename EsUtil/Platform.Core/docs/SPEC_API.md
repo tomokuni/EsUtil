@@ -120,7 +120,7 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
 | `.Caching` | `CapacityLimitedCache<TKey, TValue>` | 生成にコストがかかる値をキー単位で共有する容量制限付きのキャッシュ（汎用の単一所有者。 UI コントロールは複製せず本型を使う） |
 | `.Svg` | `SvgIconSource` / `SvgIcon` / `SvgPathParser` / `SvgPathFigure` / `SvgPathSegment` / `SvgPathRasterizer` | SVG アイコンの読み込み元・解析結果・パス データの解析・図形の画素への展開 |
 | `.Native.Win.Wic` | `WinWicFactory`（COM の生成・解放・画素の入出力）/ `WinWicFormats`（OS のエンコーダーから作る形式の一覧）/ `WinWicImageCodec`（符号化・復号） | WIC（windowscodecs）の実装 |
-| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `PollingClipboardChangeMonitor` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinClipboardImage` / `WinRecycleBin` / `WinKnownFolder` / `WinFileDialog` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `WinTaskbarScope` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
+| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `PollingClipboardChangeMonitor` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinClipboardImage` / `WinRecycleBin` / `WinKnownFolder` / `WinFileDialog` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `WinTaskbarScope` / `SystemWindowCommands` / `WinSystemMenu` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
 
 可視性は public のみを記載します（`internal` は [`SPEC_System.md`](SPEC_System.md) の可視性ポリシーを参照）。
 
@@ -1001,8 +1001,14 @@ public readonly record struct ElementFinderResults(
 | --- | --- |
 | `TryBeginMove(EsPlatformHandle)` | ウィンドウの移動を開始する（`WM_SYSCOMMAND` / `SC_MOVE`） |
 | `TryBeginSize(EsPlatformHandle)` | ウィンドウのサイズ変更を開始する（`WM_SYSCOMMAND` / `SC_SIZE`） |
+| `TryRestore(EsPlatformHandle)` | ウィンドウを通常状態へ戻す（`WM_SYSCOMMAND` / `SC_RESTORE`） |
+| `TryMinimize(EsPlatformHandle)` | ウィンドウを最小化する（`WM_SYSCOMMAND` / `SC_MINIMIZE`） |
+| `TryMaximize(EsPlatformHandle)` | ウィンドウを最大化する（`WM_SYSCOMMAND` / `SC_MAXIMIZE`） |
+| `TryClose(EsPlatformHandle)` | ウィンドウを閉じる（`WM_SYSCOMMAND` / `SC_CLOSE`） |
 
 **失敗しても例外にしない**（コマンドを送れなかった場合は `false`）。 操作できない状態でもウィンドウは動作し続けます。
+
+`Native.Win.WinSystemMenu.TryShow(EsPlatformHandle, EsPointInt?)` は標準システムメニューを表示し、選択された操作を実行します。表示位置を省略した場合はカーソル位置を使います。無効なハンドルまたはメニュー取得に失敗した場合は `false` を返します。
 
 ### 2.41 `Caching.CapacityLimitedCache<TKey, TValue>`（sealed class）
 
@@ -1214,13 +1220,14 @@ OS のユーザー設定（操作の感覚に影響する値）を抽象化し�
 
 | メンバー | シグネチャ | 説明 |
 | --- | --- | --- |
-| `DoubleClickIntervalMilliseconds` | `long DoubleClickIntervalMilliseconds { get; }` | ダブルクリックと見なす時間の上限（ミリ秒。 OS の設定値。 既定は 500） |
+| `DoubleClickIntervalMilliseconds` | `long DoubleClickIntervalMilliseconds { get; }` | ダブルクリックと見なす時間の上限（ミリ秒。 OS の設定値） |
+| `TryResolveSystemDarkMode` | `bool TryResolveSystemDarkMode(out bool isDarkMode)` | アプリケーション表示テーマを OS の設定から解決する。設定を取得できた場合だけ `true` を返し、暗色テーマは `isDarkMode = true` とする |
 
 **固定値を使わない理由**: コントロールが固定値を決めると、OS の設定を変えた利用者と操作の感覚が食い違うためです（値を照会して使います）。
 
 ### 2.55 `Native.Win.WinUserPreferenceService`（sealed class : `IUserPreferenceService`）
 
-`IUserPreferenceService` の Windows 実装です（`GetDoubleClickTime` を呼びます）。 継承不可。
+`IUserPreferenceService` の Windows 実装です（ダブルクリックの時間は `GetDoubleClickTime`、アプリケーション表示テーマはレジストリの `AppsUseLightTheme` を照会します）。 継承不可。
 
 ### 2.56 `Native.Win.WinTaskDialog`（static class）
 

@@ -7,7 +7,6 @@ namespace EsUtil.Ui.AvaloniaUI.Interop;
 /// <summary>UI フレームワーク非依存の <see cref="EsWindowState"/> と Avalonia の <see cref="AvaloniaWindowState"/> を相互変換する。</summary>
 /// <remarks>
 /// 両者はメンバー名が一致するように設計されているため、数値の一致には依存せず名前ベースで変換する<br/>
-/// （将来 Avalonia 側に別名メンバーが追加されても、名前で変換すればずれない）。<br/>
 /// メンバー数が 4 と少ないため、未定義値（<c>(EsWindowState)999</c> 等）は <see cref="EnumCanonical"/> で検出し、<br/>
 /// 既定値（<c>Normal</c>）へフォールバックする（<c>Enum.TryParse</c> は数値文字列を許容するため、名前解決の成否だけでは未定義値を検出できない）。
 /// </remarks>

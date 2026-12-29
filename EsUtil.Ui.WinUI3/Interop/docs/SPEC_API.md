@@ -44,6 +44,7 @@ WinUI 3 と EsUtil の型の相互変換が提供する公開 API です。 使�
 | `Drawing.CompositionImageView` | コアの画像を Composition で描く表示ビュー。 無圧縮 BMP は `EsUtil.Platform.Core.Imaging.BmpStreamBuilder` が組み立てる。 `WaitForSourceReadyAsync()` は**サーフェスの読み込み完了**を待つ（`LoadedImageSurface` は段階的に復号するため、完了前に表示すると縮小された内容が見える） |
 | `Drawing.RectShapeLayer` | 矩形（角丸を含む）を Composition の図形として描く |
 | `Drawing.DrawList` / `DrawRect` / `DrawRoundRect` | 描く図形の一覧（UI 非依存の値） |
+| `Imaging.EsBitmapExtensions` | コアの読み取り専用画像を WinUI 3 の `WriteableBitmap`へ複製する |
 | `Bootstrapping.WindowsAppRuntimeBootstrap` | Windows App Runtime の初期化と導入（Bootstrapper API）。 版は参照している `Microsoft.WindowsAppSDK` が決める |
 | `Bootstrapping.WindowsAppRuntimeInventory` | インストール済みの版（`GetInstalledVersions` は新しい順、`TryGetInstalledVersion` は最新。 このプロセスのアーキテクチャのみ）と `RequiredVersion`（必要とする版）を返す。 `IsRequiredVersionInstalled` で導入の有無を判定する。 **`TryGetLoadedVersion` は「実際に読み込んでいる版」**を返す（インストール済みの一覧とは別。 食い違うと描画の不具合になる） |
 | `Bootstrapping.WindowsAppRuntimeBootstrapOptions` / `WindowsAppRuntimeInstallMode` | 導入の方法（`Download`（既定）/ `BootstrapUi`（案内 UI）/ `None`）・取得先・制限時間・案内 UI の差し替え（`Prompt`）・**要求する版（`RequiredVersion`）** |

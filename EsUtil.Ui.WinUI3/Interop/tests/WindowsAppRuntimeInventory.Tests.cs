@@ -54,7 +54,7 @@ public class WindowsAppRuntimeInventoryTests
     [Fact]
     internal void IsVersionInstalled_は存在しない版を偽とする()
     {
-        // 現在のランタイムより確実に大きい版（将来も含めて用意されていない値）
+        // 現在のランタイムで存在しないことが確実な版
         Assert.False(WindowsAppRuntimeInventory.IsVersionInstalled(new Version(int.MaxValue, int.MaxValue)));
 
         // 下限 0.0 は「1 件でも入っていれば真」（一覧と一致する）

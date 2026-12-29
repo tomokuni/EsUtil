@@ -75,15 +75,17 @@ graph LR
 | `EsUtil/Platform.Core/src/Native/IDialogService.cs` | OS のダイアログ（タスク ダイアログ・メッセージ ボックス）の抽象 |
 | `EsUtil/Platform.Core/src/Native/EsDialogButton.cs` | タスク ダイアログのボタン（識別子と表題） |
 | `EsUtil/Platform.Core/src/Native/EsDialogResult.cs` | メッセージ ボックスで押されたボタン（はい / いいえ / キャンセル。 閉じられた場合もキャンセル） |
-| `EsUtil/Platform.Core/src/Native/IUserPreferenceService.cs` | OS のユーザー設定（ダブルクリックと見なす時間）の抽象 |
+| `EsUtil/Platform.Core/src/Native/IUserPreferenceService.cs` | OS のユーザー設定（ダブルクリックと見なす時間・アプリケーション表示テーマ）の抽象 |
 | `EsUtil/Platform.Core/src/Native/Win/WinMonitorDpi.cs` | `IMonitorDpi` の Windows 実装（4 つの UI 版が使う単一所有。 WinForms 版の `MonitorDpi` も本クラスへ委譲する） |
 | `EsUtil/Platform.Core/src/Native/Win/WinWindowFrame.cs` | `IWindowFrameMetrics` の Windows 実装（枠の太さの解決。 最小サイズの計算に使う） |
 | `EsUtil/Platform.Core/src/Native/Win/WinAppUserModelId.cs` | プロセスのアプリ ユーザー モデル ID の設定（タスク バーのグループ分け。 値はアプリが決める） |
 | `EsUtil/Platform.Core/src/Native/Win/WinMessageBox.cs` | XAML などの初期化前に使えるエラー表示と、はい / いいえ / キャンセルの確認（起動できない理由・導入手順を利用者へ示す） |
 | `EsUtil/Platform.Core/src/Native/Win/WinTaskDialog.cs` | 起動前の案内 UI（ComCtl32 v6 のタスク ダイアログ。 使えない環境では `false` を返し、呼び出し側がメッセージ ボックスへ落ちる） |
 | `EsUtil/Platform.Core/src/Native/Win/WinDialogService.cs` | `IDialogService` の Windows 実装（タスク ダイアログとメッセージ ボックスを 1 つの入口にまとめる） |
-| `EsUtil/Platform.Core/src/Native/Win/WinUserPreferenceService.cs` | `IUserPreferenceService` の Windows 実装（ダブルクリックと見なす時間の照会） |
+| `EsUtil/Platform.Core/src/Native/Win/WinUserPreferenceService.cs` | `IUserPreferenceService` の Windows 実装（ダブルクリックと見なす時間・アプリケーション表示テーマの照会） |
 | `EsUtil/Platform.Core/src/Native/Win/WinProcessDpi.cs` | プロセスの DPI 対応（Per-Monitor V2。 UI フレームワークを持たないホスト向け） |
+| `EsUtil/Platform.Core/src/Native/Win/SystemWindowCommands.cs` | ウィンドウの移動・サイズ変更・通常化・最小化・最大化・終了の標準コマンド送信 |
+| `EsUtil/Platform.Core/src/Native/Win/WinSystemMenu.cs` | 標準システムメニューの表示と選択コマンドの送信 |
 | `EsUtil/Platform.Core/src/Native/Win/WinClipboard.cs` | `IClipboardService` の Windows 実装（DIB の生データの読み書きとテキストの読み書き、変更の検出。 開く・ロック・解放の順序を単一所有し、解放漏れを作らない） |
 | `EsUtil/Platform.Core/src/Native/Win/WinClipboardImage.cs` | クリップボードとの画像（`CF_DIB`）の受け渡し（読み取り・書き込み・ファイルからの書き込み。 書き込みは他アプリが使用中のとき短い間隔で再試行する） |
 | `EsUtil/Platform.Core/src/Native/Win/WinClipboardDib.cs` | `CF_DIB` の内容の解釈（32 / 24 / 16 / 8 bpp・上下反転・アルファ乗算済みへの変換）と DIB の組み立て（32bpp・圧縮なし・下から上） |
