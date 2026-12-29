@@ -47,7 +47,10 @@ public static class WinSystemMenu
             }
         }
 
-        _ = PInvoke.SetForegroundWindow(hwnd);
+        if (!PInvoke.SetForegroundWindow(hwnd))
+        {
+            return false;
+        }
         var command = PInvoke.TrackPopupMenu(
             menu,
             TRACK_POPUP_MENU_FLAGS.TPM_RIGHTBUTTON | TRACK_POPUP_MENU_FLAGS.TPM_RETURNCMD,
@@ -56,6 +59,10 @@ public static class WinSystemMenu
             0,
             hwnd,
             null);
+
+        // TrackPopupMenu の後に前面ウィンドウへ WM_NULL を送ると、次回のシステムメニュー表示で
+        // 前回の前面化状態を引き継いだまま閉じてしまうことを防ぐ。
+        _ = PInvoke.PostMessage(hwnd, PInvoke.WM_NULL, default, default);
 
         if (command.Value == 0)
         {

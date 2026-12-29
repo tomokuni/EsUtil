@@ -178,6 +178,7 @@ jobs:
           INPUT_VERSION: ${{ inputs.version }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
 
@@ -203,41 +204,86 @@ jobs:
           $tag = "v$version"
           $lastTag = @(git tag --list 'v*' --sort=-v:refname) | Select-Object -First 1
           $exactTag = @(git tag --list "v$version") | Select-Object -First 1
+          $recoverExistingTag = $false
 
           # 同じ版は再リリースできない（公開済みの版は不変）。 **dry-run 系では止めない**。
           # 版を上げていないだけの状態でも「それ以外の条件が通る」ことを確認できるようにする
           # （その確認が dry-run の役目。 公開（release）では失敗させる）。
           # 移行前の版グループ別タグ（`<グループ>/v<版>`）も「公開済み」と見なす（二重に公開しない）。
           $legacyTag = @(git tag --list "*/v$version") | Select-Object -First 1
-          $alreadyReleased = [bool]$exactTag -or [bool]$legacyTag
+          $alreadyReleased = [bool]$legacyTag
           if ($alreadyReleased) {
-            $reason = if ($legacyTag) { "タグ $legacyTag（移行前の版グループ別タグ）" } else { "タグ $tag" }
+            $reason = "タグ $legacyTag（移行前の版グループ別タグ）"
             if ($env:MODE -eq 'release') {
-              throw "$reason は既に存在します（同じ版を再リリースできません）。版を上げてコミットしてください。"
+              throw "$reason は既に存在します（同じ版を再リースできません）。版を上げてコミットしてください。"
             }
             Write-Host "::warning::$reason は既に存在します。release モードでは失敗します（版を上げてください）。 dry-run 系のため続行します。"
           }
 
-          # release は「同じコミットの成功した DryRun 実行」が存在することを前提にする。
-          # 表示名は run-name の値を使う。 workflow name は `Release` のため判定へ使わない。
-          if ($env:MODE -eq 'release') {
-            $runs = @(gh run list `
-              --repo $env:REPO `
-              --workflow release.yml `
-              --commit $env:SHA `
-              --limit 50 `
-              --json displayTitle,conclusion |
-              ConvertFrom-Json)
-            $dryRuns = @($runs | Where-Object {
-              $_.displayTitle -like 'DryRun*' -and
-              $_.conclusion -eq 'success'
-            })
-            if ($dryRuns.Count -eq 0) {
-              throw "このコミット（$($env:SHA)）の DryRun の成功実行がありません。先に mode=dry-run または mode=dry-run-pack を実行してください。"
+          if ($exactTag) {
+            $tagSha = git rev-list -n 1 $tag
+            if ($LASTEXITCODE -ne 0 -or -not $tagSha) {
+              throw "既存タグ $tag の対象コミットを取得できません"
+            }
+            if ($tagSha.Trim() -ne $env:SHA) {
+              throw "既存タグ $tag の対象コミット $($tagSha.Trim()) が実行コミット $($env:SHA) と一致しません"
+            }
+            if ($env:MODE -eq 'release') {
+              Write-Host "::warning::タグ $tag は既に存在します。公開済みの成果物は公開ジョブで省略し、GitHub Release が無ければ tag ジョブで復旧します。"
+              $recoverExistingTag = $true
+            } else {
+              Write-Host "::warning::タグ $tag は既に存在します。dry-run 系ではタグの対象コミットだけを検証して続行します。"
             }
           }
 
-          $changed = if ($lastTag) { @(git diff --name-only "$lastTag...$($env:SHA)").Count -gt 0 } else { $true }
+          # release は、テスト済みツリーに対応する成功した DryRun 実行が存在することを前提にする。
+          # main へ merge した後のコミットと、PR の merge ref では SHA が一致しない。
+          # main の merge commit の第 2 親は PR の head（dev tip）であるため、その SHA を照合対象にする。
+          if ($env:MODE -eq 'release') {
+            $testedSha = $env:SHA
+            $commitParts = @(git rev-list --parents -n 1 $env:SHA)
+            if ($LASTEXITCODE -ne 0) {
+              throw "対象コミットの親を取得できませんでした: $($env:SHA)"
+            }
+            $commitFields = @($commitParts[0] -split '\s+' | Where-Object { $_ })
+            if ($commitFields.Count -ge 3) {
+              $testedSha = $commitFields[2]
+            }
+
+            $candidateShas = @($env:SHA, $testedSha) | Sort-Object -Unique
+            $runs = @()
+            foreach ($candidateSha in $candidateShas) {
+              $found = @(gh run list `
+                --repo $env:REPO `
+                --workflow release.yml `
+                --commit $candidateSha `
+                --limit 50 `
+                --json databaseId,displayTitle,conclusion,headSha,headBranch,event,status,createdAt |
+                ConvertFrom-Json)
+              $runs += $found
+            }
+
+            $matchingRuns = @($runs | Where-Object {
+              $_.event -eq 'pull_request' -and
+              ($candidateShas -contains $_.headSha)
+            } | Sort-Object { [datetime]$_.createdAt } -Descending)
+            $latestRun = $matchingRuns | Select-Object -First 1
+            $dryRunSucceeded = $latestRun -and
+              $latestRun.status -eq 'completed' -and
+              $latestRun.conclusion -eq 'success' -and
+              $latestRun.displayTitle -like 'DryRun*'
+            if (-not $dryRunSucceeded) {
+              throw "テスト済みツリー（PR head $testedSha）の成功した DryRun 実行がありません。先に mode=dry-run または mode=dry-run-pack を実行してください。"
+            }
+          }
+
+          $changed = if ($recoverExistingTag) {
+            $true
+          } elseif ($lastTag) {
+            @(git diff --name-only "$lastTag...$($env:SHA)").Count -gt 0
+          } else {
+            $true
+          }
           if (-not $changed) { Write-Host "前回のタグ（$lastTag）から変更がありません（リリースしません）。" }
 
           $json = $list | ConvertTo-Json -Compress -AsArray
@@ -459,6 +505,7 @@ jobs:
           VERSION: ${{ needs.verify.outputs.version }}
           TAG: ${{ needs.verify.outputs.tag }}
           SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
         run: |
           $ErrorActionPreference = 'Stop'
 
@@ -477,9 +524,23 @@ jobs:
             "一覧: https://www.nuget.org/profiles/tomokuni"
           ) -join "`n"
 
-          & gh release create $env:TAG --target $env:SHA --title "v$($env:VERSION)" --notes $notes --latest @($sboms.FullName)
-          if ($LASTEXITCODE -ne 0) { throw "タグと Release の作成が失敗しました: $($env:TAG)" }
-          Write-Host "作成しました: $($env:TAG)（添付: $($sboms.Count) 件）"
+          & gh release view $env:TAG --repo $env:REPO
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "GitHub Release は既に存在します。既存の Release に SBOM を添付します: $($env:TAG)"
+            $tagRef = git ls-remote --tags origin "refs/tags/$($env:TAG)"
+            if ($LASTEXITCODE -ne 0 -or -not $tagRef) {
+              git tag $env:TAG $env:SHA
+              if ($LASTEXITCODE -ne 0) { throw "既存 Release のタグを再作成できませんでした: $($env:TAG)" }
+              git push origin "refs/tags/$($env:TAG)"
+              if ($LASTEXITCODE -ne 0) { throw "再作成したタグの push に失敗しました: $($env:TAG)" }
+            }
+            & gh release upload $env:TAG @($sboms.FullName) --repo $env:REPO --clobber
+            if ($LASTEXITCODE -ne 0) { throw "既存 Release への SBOM 添付が失敗しました: $($env:TAG)" }
+          } else {
+            & gh release create $env:TAG --repo $env:REPO --target $env:SHA --title "v$($env:VERSION)" --notes $notes --latest @($sboms.FullName)
+            if ($LASTEXITCODE -ne 0) { throw "タグと Release の作成が失敗しました: $($env:TAG)" }
+            Write-Host "作成しました: $($env:TAG)（添付: $($sboms.Count) 件）"
+          }
 
   # ────────────────────────────────────────────────────────────
   # 公開したコミットへ `dev` を進める（`dev` → `main` をマージコミットで入れたときの後始末）。

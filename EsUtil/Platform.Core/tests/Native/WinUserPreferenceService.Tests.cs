@@ -1,4 +1,5 @@
 using EsUtil.Platform.Core.Native.Win;
+using EsUtil.Platform.Core.Native;
 using Xunit;
 
 namespace EsUtil.Platform.Core.Tests.Native;
@@ -11,6 +12,12 @@ namespace EsUtil.Platform.Core.Tests.Native;
 /// </remarks>
 public class WinUserPreferenceServiceTests
 {
+    /// <summary>既存の実装だけを持つ利用側互換テストを検証するための最小実装。</summary>
+    private sealed class ExistingUserPreferenceService : IUserPreferenceService
+    {
+        public long DoubleClickIntervalMilliseconds => 500;
+    }
+
     /// <summary>ダブルクリックと見なす時間が OS の有効な範囲で返ることを検証する。</summary>
     [Fact]
     internal void DoubleClickIntervalMilliseconds_OSの設定値を返す()
@@ -42,5 +49,15 @@ public class WinUserPreferenceServiceTests
             Assert.False(succeeded);
             Assert.False(isDarkMode);
         }
+    }
+
+    /// <summary>既存実装へ既定実装を追加してもテーマ照会で互換性を保つことを検証する。</summary>
+    [Fact]
+    internal void IUserPreferenceService_既定実装はテーマ照会をfalseへ解決する()
+    {
+        IUserPreferenceService preferences = new ExistingUserPreferenceService();
+
+        Assert.False(preferences.TryResolveSystemDarkMode(out var isDarkMode));
+        Assert.False(isDarkMode);
     }
 }

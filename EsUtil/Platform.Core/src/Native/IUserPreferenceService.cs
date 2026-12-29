@@ -17,5 +17,9 @@ public interface IUserPreferenceService
     /// <summary>OS のアプリケーション表示テーマを解決する。</summary>
     /// <param name="isDarkMode">暗色テーマの場合は <see langword="true"/>。</param>
     /// <returns>設定を取得できた場合は <see langword="true"/>。</returns>
-    bool TryResolveSystemDarkMode(out bool isDarkMode);
+    bool TryResolveSystemDarkMode(out bool isDarkMode)
+    {
+        isDarkMode = false;
+        return false;
+    }
 }
