@@ -1,43 +1,35 @@
 # ビルドワークフロー
-#
 # 実行契機は次のとおり（**フル検証は Pull Request の 1 回だけ**）。
 #   main 向け Pull Request … フル検証（唯一のゲート。 必須チェックは `ci`）
 #   手動実行（workflow_dispatch） … 任意のブランチで確認する場合に使用する
-#
 # **push では実行しない**。 `main` へ入るのは Pull Request だけであり（ruleset）、Pull Request の検証は
 # **マージ後に `main` へ載るツリーそのもの**（`refs/pull/<番号>/merge`）を対象にする。 同じツリーを
 # マージ後にもう一度検証しても結果は変わらないため、`dev` への push と `main` への push では実行しない
-# （実測 2026-11-02: 1 変更あたり最大 3 回、windows ランナー 5 本ずつ走っていた）。
+# 。
 # 作業ブランチで早く壊れを見つけたいときは、手元の `.github/verify/verify.ps1` か workflow_dispatch を使う。
-#
 # **変更のあったソリューションだけを検証する**（paths フィルタ）。
 # 共通基盤（`EsUtil/`）・ビルド設定・スクリプト・文書を変えたときは 5 本すべてを検証する。
 # 検証の中身は .github/verify/verify.ps1 が単一所有し、合否基準は .github/検証規約.md が定める。
-#
-# **ジョブは同時に走らせる**（直列だと 1 ジョブ 8 分だった。 実測 2026-10-26）。
+# **ジョブは同時に走らせる**（直列だと 1 ジョブ 8 分だった。
 #   verify … ソリューションごとに 1 ジョブ（マトリクス）。 ビルドとテスト（走査とリポジトリ全体の検査は除く）
 #   package … 配布物の検証と SBOM（`verify` の後。 パッケージへ影響する変更のときだけ。 `ci` には入れない）
 #   repo   … リポジトリ全体の検査と NuGet の監査（5 ジョブで繰り返さず、ここで 1 回だけ実行する）
 #   docs   … 文書とコードの走査（復元もビルドも要らない。 ubuntu で走らせる）
 # ソリューションは互いに独立しているため、分けても検証の意味は変わらない（壁時計は最も遅い 1 本になる）。
-#
 # **配布物（パッケージ）は本ワークフローで作る**（`verify` が Release ビルドの出力から
 # `dotnet pack --no-build` で作り、`package` ジョブが `pack.yml`（再利用可能ワークフロー）を呼んで
 # 集めて検証と SBOM を行う。 同じ `pack.yml` を `release.yml` も自分の実行から呼ぶ）。
 # 以前は DryRun（release.yml）の `pack` ジョブが同じツリーを全 5 ソリューション分ビルドし直しており、
-# 二重のビルドになっていた（実測 2026-11-06: pack ジョブ 213 秒 = 復元 42 / 作成 114 / 検証 14 / SBOM 10）。
+# 二重のビルドになっていた。
 # **パッケージへ影響しない変更（文書・workflow・テストだけ）では作らない**（`changes` の `packaging`）。
 # `package` ジョブは `ci` の needs に**入れない**（必須チェックを遅らせない。 扱いは .github/リリース規約.md §6）。
-#
 # .NET SDK のバージョンはリポジトリルートの global.json が単一所有する（ワークフローでは指定しない）。
 # .NET SDK のバージョンはリポジトリルートの global.json が単一所有する（ワークフローでは指定しない）。
 # **ランナー イメージには .NET 11 SDK がまだ含まれないため、actions/setup-dotnet で導入する**
-# （実測 2026-11-13: `windows-2025` のイメージは 10.0.4xx まで。 版は global.json から読む）。
+# 。
 # キャッシュは NuGet の復元と npm（markdownlint）だけを対象にする。
-#
 # **ビルドとテスト、リポジトリ全体の検査は windows-latest**（Win32 API の P/Invoke と、Windows 向けの
 # 復元を伴う NuGet の監査を含む）、**文書の走査だけは ubuntu-latest**（OS に依存しない）。
-#
 # README の「build」バッジは `?event=pull_request` を指定する（既定は**既定ブランチの最新実行**であり、
 # push では実行しないため、`dev` の古い push の結果が残って Pull Request の失敗を表示できない）。
 name: Build
@@ -66,11 +58,11 @@ jobs:
       solutions: ${{ steps.plan.outputs.solutions }}
       # **パッケージへ影響する変更か**（配布物を作るか。 release.yml の `pack` はこの結果に依存する）
       packaging: ${{ steps.plan.outputs.packaging }}
-      # **UI 操作テスト（uitests/）を走らせるか**（UI のコードを変えたときだけ true。 実測: 日常の検証から
+      # **UI 操作テスト（uitests/）を走らせるか**（UI のコードを変えたときだけ true。
       # 外しているため、UI の変更でだけ回す。 .github/検証規約.md §4）
       ui: ${{ steps.plan.outputs.ui }}
       # **UI 操作テストを持つソリューション**（`*.UiTests.csproj` を含むものだけ。 持たないソリューションで
-      # `-UiTests` を回すと 0 プロジェクトになり不合格になる。 実測 2026-12-08）
+      # `-UiTests` を回すと 0 プロジェクトになり不合格になる。
       uitestSolutions: ${{ steps.plan.outputs.uitestSolutions }}
     steps:
       - name: チェックアウト
@@ -92,7 +84,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
 
           # core.quotepath=false: 日本語のファイル名を \342\200\246 の形で引用させない（引用されると
-          # 先頭の .github/ が一致せず、リポジトリ全体の変更を取りこぼす。 実測 2026-10-27）。
+          # 先頭の .github/ が一致せず、リポジトリ全体の変更を取りこぼす。
           # **取れなければ空を返す**（空は「すべて対象」として扱う。 取りこぼして検証を飛ばすより安全）。
           # 差分が取れたかどうかは $script:diffAvailable で下へ伝える（空と「取れなかった」を区別する。
           # 区別しないと、文書だけの変更（差分は取れたが対象 0 件）を「すべて対象」と誤判定する）。
@@ -122,7 +114,7 @@ jobs:
 
           $changed = @(Get-ChangedFiles)
 
-          # **文書（.md）だけの変更ではビルドもテストも要らない**（実測 2026-10-27: 文書だけの変更に
+          # **文書（.md）だけの変更ではビルドもテストも要らない**
           # 8 分かけていた）。 文書の検査は docs ジョブ（verifyDocs.ps1）が持つ。
           $code = @($changed | Where-Object { $_ -notmatch '\.md$' })
           $repoWide = ($changed.Count -eq 0) -or (@($code | Where-Object {
@@ -141,7 +133,7 @@ jobs:
           $targets = @($targets | Sort-Object -Unique)
 
           # 対象が無いときは `[]` を書く（空の配列をパイプすると何も出力されず、出力が空文字になる。
-          # 空文字は `[]` と一致しないため、下流の if が「対象あり」と誤判定する。 実測 2026-10-27）
+          # 空文字は `[]` と一致しないため、下流の if が「対象あり」と誤判定する。
           $json = if ($targets.Count -eq 0) { '[]' } else { $targets | ConvertTo-Json -Compress -AsArray }
           "solutions=$json" >> $env:GITHUB_OUTPUT
 
@@ -155,7 +147,7 @@ jobs:
 
           # **UI 操作テストを持つソリューションだけ**を `uitests` の対象にする（`uitests/` の
           # `*.UiTests.csproj` をソリューションが含むかで判定する）。 持たないソリューションで
-          # `-UiTests` を回すと 0 プロジェクトになり、不合格になる（実測 2026-12-08）。
+          # `-UiTests` を回すと 0 プロジェクトになり、不合格になる。
           # 空の配列は `[]` と書く（空文字は下流の if が「対象あり」と誤判定する）。
           $uitestTargets = @($targets | Where-Object {
               (Get-Content -LiteralPath $_ -Raw) -match 'UiTests\.csproj'
@@ -185,7 +177,7 @@ jobs:
   # 2. 検証（verify.ps1 が単一所有する）
   # ────────────────────────────────────────────────────────────
   # **ソリューションごとに 1 ジョブ**にする（マトリクス）。 ローカルでは 1 プロセスで順に検証するが、
-  # 5 本を直列に回すと CI で 8 分かかっていた（実測 2026-10-26）。 ソリューションは互いに独立している
+  # 5 本を直列に回すと CI で 8 分かかっていた。 ソリューションは互いに独立している
   # （共通基盤を ProjectReference で持つだけ）ため、ジョブを分ければ**壁時計は最も遅い 1 本**になる。
   # 走査とパッケージングは別ジョブへ出し、3 ジョブを同時に走らせる（同じ検査を 2 回走らせない）。
   verify:
@@ -212,7 +204,7 @@ jobs:
           global-json-file: global.json
 
       # パッケージの対象は net10.0 のため、apphost / targeting pack を提供する .NET 10 SDK も入れる
-      # （ビルドに使う SDK は global.json の 11.0.100。 実測 2026-11-13: 11 だけでは net10 の apphost が
+      # （ビルドに使う SDK は global.json の 11.0.100。
       #  見つからず MSB3030 で失敗する）。
       - name: .NET 10 SDK を導入（net10 の apphost）
         uses: actions/setup-dotnet@v6
@@ -220,13 +212,13 @@ jobs:
           dotnet-version: 10.0.x
 
       # NuGet のグローバル パッケージ フォルダは**ソリューションごと**にキャッシュする。
-      # 5 ジョブが同時に走るため、共通の大きなキャッシュ（実測 1.45 GB）を 5 重に復元すると
+      # 5 ジョブが同時に走るため、共通の大きなキャッシュを 5 重に復元すると
       # 1 ジョブあたり 43 秒かかり、ディスクも 7 GB を超える。 ソリューションごとに分けると
       # 復元量が必要な分だけになる（キーの識別子は `.slnx` の内容のハッシュ。 変更しても
       # restore-keys で同じソリューションの直前のキャッシュへ戻る）。
       # **2 つ目の識別子は「取得するパッケージの集合」で決める**（`packages.lock.json` と
       # `Directory.Packages.props`）。 `**/*.csproj` を混ぜると、パッケージが変わらない変更でも
-      # キーが変わり、キャッシュを保存し直す（実測 2026-11-05: 復元 28〜35 秒）。
+      # キーが変わり、キャッシュを保存し直す。
       - name: NuGet をキャッシュ
         uses: actions/cache@v6
         with:
@@ -238,7 +230,7 @@ jobs:
       # 検証は .github/verify/verify.ps1 が単一所有する（合否基準は .github/検証規約.md が所有者）。
       # 走査（-SkipDocs）・パッケージング（-SkipPackaging）・リポジトリ全体の検査（-SkipRepoChecks）・
       # NuGet の監査（-SkipPackage）は別ジョブが代表して 1 回だけ実行する（5 ジョブで同じ検査を
-      # 繰り返さない。 実測 2026-11-05: 1 ジョブあたり 10〜30 秒の重複があった）。
+      # 繰り返さない。
       - name: 検証（Release）
         shell: pwsh
         run: |
@@ -366,7 +358,7 @@ jobs:
           global-json-file: global.json
 
       # パッケージの対象は net10.0 のため、apphost / targeting pack を提供する .NET 10 SDK も入れる
-      # （ビルドに使う SDK は global.json の 11.0.100。 実測 2026-11-13: 11 だけでは net10 の apphost が
+      # （ビルドに使う SDK は global.json の 11.0.100。
       #  見つからず MSB3030 で失敗する）。
       - name: .NET 10 SDK を導入（net10 の apphost）
         uses: actions/setup-dotnet@v6
@@ -407,14 +399,14 @@ jobs:
           global-json-file: global.json
 
       # パッケージの対象は net10.0 のため、apphost / targeting pack を提供する .NET 10 SDK も入れる
-      # （ビルドに使う SDK は global.json の 11.0.100。 実測 2026-11-13: 11 だけでは net10 の apphost が
+      # （ビルドに使う SDK は global.json の 11.0.100。
       #  見つからず MSB3030 で失敗する）。
       - name: .NET 10 SDK を導入（net10 の apphost）
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
-      # markdownlint は npx で取る（毎回ダウンロードすると 2 分近くかかる。 実測 2026-10-26: 走査 125 秒）
+      # markdownlint は npx で取る（毎回ダウンロードすると 2 分近くかかる。
       - name: npm をキャッシュ
         uses: actions/cache@v6
         with:
@@ -438,7 +430,6 @@ jobs:
   # 必須チェック（ruleset `Protect main`）は**このジョブ名**を要求する。
   # `verify` は条件（`if`）でスキップされ得るため、そのまま必須にするとスキップ時に
   # 「Expected」のまま残ってマージできなくなる。 常に走る集約ジョブで受ける。
-  #
   # **`package`（配布物の検証と SBOM）はここに入れない**。 必須チェックを遅らせないためである
   # （ruleset が要求するのは `ci` だけ。 パッケージングの失敗はワークフローの失敗として見える）。
   ci:

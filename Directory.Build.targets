@@ -13,11 +13,11 @@
   <!-- SDK が暗黙に参照するパッケージの版を固定する。 IsAotCompatible のプロジェクトへ SDK が
        Microsoft.NET.ILLink.Tasks（トリム・AOT の解析）を注入し、その版は SDK に追従して変わる。
        版を固定しないと packages.lock.json の要求範囲が SDK の版で変わり、SDK の版が違う環境で NU1004 になる
-       （実測: SDK 10.0.403 で [10.0.14, )、ランナー イメージの SDK で [10.0.13, )）。
+       、ランナー イメージの SDK で [10.0.13, )）。
        プロジェクトの値（IsAotCompatible）で条件を付けるため、.csproj より後に評価されるこのファイルに置く。
        **AOT・トリム・単一ファイルで発行するプロジェクト（`PublishAot` / `PublishTrimmed` / `PublishSingleFile`。 サンプル等）も対象にする**:
        暗黙の参照が加わるのに版だけが PackageVersion にあると、中央パッケージ管理が NU1009 で復元を止める
-       （実測 2026-11-05: サンプルを `-p:PublishAot=true` で発行すると NU1009。 実測 2026-11-30: 利用側アプリの
+
        単一ファイル公開でも同じ）。
        規則は .github/ビルド設定規約.md §8。 -->
   <ItemGroup Condition="'$(IsAotCompatible)' == 'true' Or '$(PublishAot)' == 'true' Or '$(PublishTrimmed)' == 'true' Or '$(PublishSingleFile)' == 'true'">
@@ -27,7 +27,7 @@
   <!-- ソリューション経由のビルドでは、**ソリューションの外にあるプロジェクトへ構成が伝わらない**。
        UI ソリューション（`EsUtil.Ui.<UI>`）は共通基盤（`EsUtil/`）を ProjectReference で参照するが、
        共通基盤はそのソリューションに含まれないため、`dotnet build <UI>.slnx -c Release` でも
-       **参照先だけが Debug でビルドされる**（実測 2026-11-05: `EsUtil.Feature.*.Core` と
+       **参照先だけが Debug でビルドされる**
        `EsUtil.Platform.Core` が `bin/Debug` へ出力され、pack が共有の `obj/Debug` を取り合って失敗した）。
        理由は 2 つある: (1) ソリューションの構成は **ローカル プロパティ**（`AdditionalProperties`）として
        渡るため、参照先へは継承されない。 (2) `AssignProjectConfiguration` がソリューション外の参照へ

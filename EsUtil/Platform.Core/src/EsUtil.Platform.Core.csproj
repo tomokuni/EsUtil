@@ -8,7 +8,7 @@
     <!-- EsBitmap がピクセルバッファへ直接アクセスするため unsafe を許可する -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- CsWin32 の生成対象のアーキテクチャ。 SetWindowLongPtrW / GetWindowLongPtrW はメタデータ上
-         「特定の CPU アーキテクチャでのみ利用可能」とされており、AnyCPU では生成されない（実測: PInvoke005）。
+         「特定の CPU アーキテクチャでのみ利用可能」とされており、AnyCPU では生成されない。
          本ライブラリは IL（AnyCPU）であり x64 / arm64 のどちらのプロセスでも動くため、
          生成するのは 64 ビット共通の宣言だけに固定する。
          生成されるのは user32 の P/Invoke 宣言だけであり、公開面は変わらない。 -->

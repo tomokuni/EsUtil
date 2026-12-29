@@ -1,18 +1,15 @@
 # リリース ワークフロー
-#
 # 実行契機:
 #   main 向け Pull Request … **dry-run を自動実行する**（版・タグ・ブランチ・CHANGELOG の検証だけ。 公開もタグも作らない）
 #   手動実行（workflow_dispatch）… mode で 3 段階から選ぶ
 #     mode=dry-run      … 検証だけ（配布物は作らない。 最も軽い）
 #     mode=dry-run-pack … 検証 + 配布物の作成と検証（`pack.yml`）。 **公開とタグ付けはしない**
 #     mode=release      … 配布物の作成・検証・公開・タグ付け
-#
 # 手順の全体:
 #   1. Pull Request の時点で dry-run が自動で走る（版・CHANGELOG・タグ・ブランチの検証）
 #   2. 問題が無ければ main へマージし、**同じコミット SHAの成功した DryRun 実行**があることを確認して mode=release を実行する
 #      （公開物の中身まで確かめたいときは、マージ前に mode=dry-run-pack を実行する）
 #   3. release は「配布物の作成（`pack.yml`）→ 配布物の検証 → 承認（`environment: release`）→ 公開 → タグ付け」の順に進む
-#
 # 設計の要点:
 #   - **版は人が Directory.Build.props の VersionPrefix へ書いてコミットしておく**（自動採番しない）。
 #     入力 `version` は確認用であり、ツリーの値と一致しなければ失敗する。
@@ -35,14 +32,12 @@
 #     作ったかを後から検証できる。 `actions/attest-build-provenance`）。
 #   - **実行できるブランチはモードで変わる**（dry-run / dry-run-pack は main / dev と main 向け Pull Request、
 #     公開は main のみ）。 一覧は .github/release-config.json が単一所有する（開発〜dry-run の確認は dev で行う）。
-#
 # **ジョブの実行条件は既定の `success()` に任せる**（`!cancelled()` や `needs.*.result` を手で書かない）。
 #   ただし **`publish` だけは明示の `if` を持つ**: `dry-run-pack` でも `pack` が走るため、
 #   既定の `success()` だけでは **dry-run-pack が公開まで進んでしまう**。
 #   `pack` は `release` / `dry-run-pack` のとき走り、`validate`（配布物の検証）はその後に、
 #   `publish` は `release` のときだけ、`tag` は `publish` の後に置く。
 #   **スキップされた `needs` を持つジョブは既定でスキップされる**ため、dry-run 系では公開もタグ付けも走らない。
-#
 # **手順の所有者は .github/リリース規約.md**（本ファイルはその実装）。 版の規則は .github/ビルド設定規約.md §4、
 # パッケージの合否基準は .github/検証規約.md §9 が持つ。
 name: Release
@@ -277,7 +272,7 @@ jobs:
     timeout-minutes: 10
     steps:
       # 検証が**リポジトリのプロジェクト一覧**（`git ls-files`）を読むため、チェックアウトする
-      # （成果物の取得だけでは一覧が空になり、全パッケージが「想定外」と誤判定される。 実測 2026-11-03）。
+      # （成果物の取得だけでは一覧が空になり、全パッケージが「想定外」と誤判定される。
       - name: チェックアウト
         uses: actions/checkout@v7
 
@@ -304,7 +299,7 @@ jobs:
               ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_) } |
               Sort-Object -Unique)
           # **一覧が空なら止める**: `git ls-files` はチェックアウトが無いと空を返すため、
-          # そのまま進めると全パッケージを「想定外」と誤判定する（実測 2026-11-03）。
+          # そのまま進めると全パッケージを「想定外」と誤判定する。
           if ($expected.Count -eq 0) { throw '検証の対象（*.csproj）を取得できません（チェックアウトを確認してください）。' }
           $actual = @(Get-ChildItem -Path 'artifacts' -Recurse -File -Filter '*.nupkg' |
               ForEach-Object {
@@ -371,7 +366,7 @@ jobs:
 
       # 既に同じ版がある場合は「公開済み」として扱う（nuget.org の版は不変であり、上書きは拒否される）。
       # **シンボル パッケージ（.snupkg）は明示的に送らない**: `dotnet nuget push <nupkg>` が同じフォルダの
-      # `.snupkg` を自動で送るため、送ると 409（既に検証待ちの複製がある）で失敗する（実測 2026-10-26）。
+      # `.snupkg` を自動で送るため、送ると 409（既に検証待ちの複製がある）で失敗する。
       - name: 公開
         shell: pwsh
         env:

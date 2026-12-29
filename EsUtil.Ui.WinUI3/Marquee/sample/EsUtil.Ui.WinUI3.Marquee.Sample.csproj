@@ -10,11 +10,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- アンパッケージ（MSIX を使わない）で実行するため、パッケージ化せず Windows App SDK を同封する -->
     <!-- EnableMsixTooling は付けない。 付けると publish は自身の .pri を発行するが、
-         ソリューションのビルド順によっては参照側の .pri が未生成のまま PRI252 で失敗する（実測 2026-10-26）。
+         ソリューションのビルド順によっては参照側の .pri が未生成のまま PRI252 で失敗する。
          サンプルは配布しないため、通常のビルドが出力する .pri で足りる。
          配布するときは publish へ -p:EnableMsixTooling=true を渡す。 -->
     <WindowsPackageType>None</WindowsPackageType>
-    <!-- 自己完結配置（Windows App SDK を同封する）は RID を要求する（実測: 未指定は
+    <!-- 自己完結配置（Windows App SDK を同封する）は RID を要求する
          `WindowsAppSDKSelfContained requires a supported Windows architecture.` で失敗する）。
          RID を渡したとき（publish の -r）だけ自己完結にし、通常のビルドは AnyCPU（フレームワーク依存。
          実行にはインストール済みの Windows App Runtime を使う）にする。 -->

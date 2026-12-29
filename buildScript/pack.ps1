@@ -59,7 +59,7 @@ $enc = [Text.UTF8Encoding]::new($false)
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 
 # MSBuild のノードを残さない（残したノードは obj/bin のファイルを 15 分開いたままにし、
-# 次のビルドが MSB3026 / CS2012（別のプロセスが使用中）で落ちる。 実測 2026-12-04）。
+# 次のビルドが MSB3026 / CS2012（別のプロセスが使用中）で落ちる。
 # 規則は .github/検証規約.md §14。
 $env:MSBUILDDISABLENODEREUSE = '1'
 Set-Location $repoRoot
@@ -181,7 +181,7 @@ $propsText = [IO.File]::ReadAllText($propsPath, $enc)
 # 記録の形: { "suffix": <n>, "fingerprints": { "<ソリューション>": "<指紋>" } }
 # **ローカル識別子はフィード全体で 1 つ**である。 ソリューションごとに変えると、同じフィードへ入れた
 # パッケージの依存（ProjectReference の版）と実際のパッケージの版が食い違い、参照側の復元が
-# NU1102 で失敗する（実測 2026-10-26）。
+# NU1102 で失敗する。
 $previousSuffix = 0
 $recordedFingerprints = @{}
 if (Test-Path -LiteralPath $recordPath) {
@@ -266,15 +266,14 @@ $failedNames = [System.Collections.Generic.HashSet[string]]::new()
 $packed = 0
 
 # **ソリューションごとに 1 回 pack する**（プロジェクトごとに `dotnet pack` を起動すると
-# 30 回のプロセス起動とビルド評価が積み上がる。 実測 2026-10-27: 86 秒 → 23 秒）。
+# 30 回のプロセス起動とビルド評価が積み上がる。
 # ソリューションの全プロジェクトは同じ版（版の所有者は Directory.Build.props）なので、
 # 版の上書きは 1 回で足りる。 MSBuild がソリューション内を並列に pack する。
-#
 # **ソリューション同士は並列にしない**: UI ソリューションは共通基盤を `ProjectReference` で参照するが
 # 共通基盤をソリューションへ含まないため、同時に pack すると共有の `EsUtil/*/obj/Release` と
 # `bin/Release` を書き合って `GenerateDepsFile` が「別のプロセスが使用中」で失敗する
-# （実測 2026-11-05: CI で再現）。 出力をソリューションごとに隔離する案も試したが、参照先の
-# 再ビルドが増えて直列より遅かった（実測 2026-11-05: 直列 44.0 秒 / 隔離した並列 41.6 秒 →
+# 。 出力をソリューションごとに隔離する案も試したが、参照先の
+# 再ビルドが増えて直列より遅かった
 # 構成の伝播を直した後は直列 18.9 秒）。 直列のままにする。
 foreach ($item in $plan) {
     $solutionProjects = @($projects | Where-Object { $_.Solution -eq $item.Solution })

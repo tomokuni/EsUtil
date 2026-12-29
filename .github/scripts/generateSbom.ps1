@@ -1,11 +1,8 @@
 # SBOM（CycloneDX）を作る。
-#
 # 目的: 配布物（zip）からは「どの依存のどの版を使ったか」が分からないため、
 # リリースへ SBOM を添付して追跡できるようにする（規則の所有者は .github/リリース規約.md）。
-#
 # ツールの版は .config/dotnet-tools.json が単一所有する（`dotnet tool restore` で揃う。 CI とローカルで同じものを使う）。
 # 出力は `-Output` のフォルダへ `<Product>.<Version>.sbom.cdx.json` として置く（ファイル名で対象が分かる）。
-#
 # 使い方:
 #   pwsh -NoProfile -File .github/scripts/generateSbom.ps1
 #   pwsh -NoProfile -File .github/scripts/generateSbom.ps1 -Output sbom -Version 0.2.0
@@ -13,7 +10,6 @@
 #   pwsh -NoProfile -File .github/scripts/generateSbom.ps1 -Solution <solution>.slnx -SkipToolRestore
 #   # 呼び出し側が既に復元しているとき（pack の直後。 解析だけを行う）
 #   pwsh -NoProfile -File .github/scripts/generateSbom.ps1 -SkipToolRestore -SkipPackageRestore
-#
 # ソリューション ファイルと製品名の既定は .github/release-config.json が単一所有する
 # （スクリプトの本文へリポジトリ固有の名前を書かない）。
 
@@ -26,7 +22,7 @@ param(
     # 呼び出し側が `dotnet tool restore` を済ませている場合に、復元を省く（複数の SBOM を並列に作るとき）。
     [switch]$SkipToolRestore,
     # 呼び出し側が対象の復元を済ませている場合に、ツール自身の復元を省く（`--disable-package-restore`）。
-    # **費用の大半は復元**である（実測 2026-11-06: 復元込み 11.8 秒 → 復元なし 1.0 秒）。
+    # **費用の大半は復元**である。
     [switch]$SkipPackageRestore
 )
 

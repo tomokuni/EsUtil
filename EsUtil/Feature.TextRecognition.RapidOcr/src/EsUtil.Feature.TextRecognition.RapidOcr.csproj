@@ -5,7 +5,7 @@
     <RootNamespace>EsUtil.Feature.TextRecognition.RapidOcr</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- Native AOT 互換を宣言する（トリム/AOT の警告をビルドで検出する）。 ONNX Runtime の推論 API は AOT で動く（実測 2026-12-01）。 -->
+    <!-- Native AOT 互換を宣言する（トリム/AOT の警告をビルドで検出する）。 ONNX Runtime の推論 API は AOT で動く。 -->
     <IsAotCompatible>true</IsAotCompatible>
     <Description>文字認識（RapidOCR / ONNX Runtime）の UI 非依存の実装。</Description>
   </PropertyGroup>

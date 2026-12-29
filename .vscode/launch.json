@@ -8,11 +8,11 @@
     // 既定がデバッグ実行のため、書かなくてもブレークポイント・ステップ実行は効く）。
     // 種別は coreclr を使う（`dotnet` は不可）。 `dotnet` は読み込み済みソリューションのプロジェクトしか
     // 解決できず、`dotnet.defaultSolution` は共通基盤だけの EsUtil.slnx を指すため、UI 層のサンプルは
-    // "Unable to determine debug settings for project ..." で起動できない（実測 2026-10-30）。
+    // "Unable to determine debug settings for project ..." で起動できない。
     // program には apphost（.exe）を指す。 WinUI 3 は .dll を直接起動すると manifest が無く
     // 0xC000027B で終了する（実測）。 TFM は各 csproj の TargetFramework に追随させる。
     // preLaunchTask は**サンプル 1 つ分のプロジェクト**だけを増分ビルドする（ソリューション全体を
-    // 毎回評価すると 4 秒前後かかる。 プロジェクト 1 つなら 2 秒弱。 実測 2026-10-31）。
+    // 毎回評価すると 4 秒前後かかる。 プロジェクト 1 つなら 2 秒弱。
     // 出力は `logging.moduleLoad: false` と `justMyCode: false` で抑える（最適化されたモジュールの
     // シンボル読み込みの案内は問題のない情報のため）。
     // 根拠は .github/検証規約.md §14。
