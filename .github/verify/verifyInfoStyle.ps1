@@ -9,13 +9,13 @@
 
 - 既定は**検出のみ**（`--verify-no-changes`）。 ファイルは変更しない。
 - **`-Fix` を付けると自動修正する**（`dotnet format` の修正を適用する）。
-  - **修正後に必ずビルドと `verify.ps1` を実行する**（自動修正が新しい違反を生むことがある。 実測:
+  - **修正後に必ずビルドと `verify.ps1` を実行する**（自動修正が新しい違反を生むことがある。
     情報レベルの修正（`IDE0019` のパターン マッチへの書き換え）が未使用の変数（`IDE0059`）を生み、
     ビルドがエラーになった）。
   - アナライザーが直せない項目（`CA1305` 等）は手で直す。
 - 対象は種類（`-Kind`）で分ける。 既定は `Style`（`IDExxxx`。 `dotnet format style`）。
   `Analyzer` は `CAxxxx` / `MAxxxx`（`dotnet format analyzers`）で、**採用していない規則の提案が大量に出る**
-  （実測: 881 件）ため、規則の採用を判断するときに使う。
+  ため、規則の採用を判断するときに使う。
 
 .PARAMETER Solution
 対象のソリューション ファイル（既定: release-config.json の solutionFile）。

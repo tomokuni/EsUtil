@@ -14,7 +14,7 @@
 
          （公開する版には含めない。 ローカル フィード専用の識別子である）。 -->
 
-    <VersionPrefix>0.16.3</VersionPrefix>
+    <VersionPrefix>0.17.0</VersionPrefix>
   </PropertyGroup>
 
 
@@ -163,7 +163,7 @@
 
          `ProjectReference` の版が書き込まれ、版を上げるたびに機械的な差分だけが大量に出る
 
-         （実測 2026-11-03: 56 ファイル・330 行のうち 44 ファイルがテスト・サンプル）。 -->
+         。 -->
 
     <RestorePackagesWithLockFile Condition="'$(_SeIsTestOrSample)' != 'true'">true</RestorePackagesWithLockFile>
 

@@ -11,7 +11,7 @@ $script:Results = [System.Collections.Generic.List[object]]::new()
 # ネイティブ コマンド（git / dotnet / npx）の出力は UTF-8 である。 一方、PowerShell の `& <コマンド>` は
 # その出力を [Console]::OutputEncoding で復号する。 この値は**コンソールの出力コードページ**（日本語環境の
 # 既定は CP932）であり、`-NoProfile` で起動すると UTF-8 の出力が文字化けする。
-# 文字化けは表示だけの問題ではない（実測: 日本語で書いた除外条件が一致しなくなり、verifyDocs.ps1 の
+# 文字化けは表示だけの問題ではない
 # 「文書の引用」が誤検出になり、verify.ps1 が `dotnet test` の件数を読めずに 0/0 になった）。
 # 復号は Invoke-NativeText が単一所有する（コンソールの表示側＝本スクリプト自身の出力は変えない）。
 $script:NativeEncoding = [Text.UTF8Encoding]::new($false)
@@ -53,13 +53,13 @@ function Invoke-NativeText([string]$Command, [string[]]$Arguments) {
 }
 
 # 同じビルド対象（隣のリポジトリのソースを含む）を 2 つのプロセスが同時にビルドすると、obj/ と bin/ を
-# 奪い合って MSB3026 / CS2012 / GenerateAvaloniaResourcesTask で落ちる（実測 2026-12-04: 検証を 2 本
+# 奪い合って MSB3026 / CS2012 / GenerateAvaloniaResourcesTask で落ちる
 # 同時に走らせたときに再現）。 リポジトリをまたいで**同じ名前**の Mutex を使い、ビルドを伴う処理を直列化する。
 # **名前をパスから作らない**: 同じフォルダーがジャンクションで別のドライブからも見えるため、
-# パスが違うと同じ対象でも別の鍵になる（実測 2026-12-04）。 規則は .github/検証規約.md §14。
+# パスが違うと同じ対象でも別の鍵になる。 規則は .github/検証規約.md §14。
 function Enter-BuildLock([int]$TimeoutSeconds = 3600) {
     # **祖先が既に取得している場合は取り直さない**（同じ鍵を子プロセスが待つと、祖先が子の終了を待って
-    # 互いに待ち続ける。 実測 2026-12-04: verify.ps1 → verifyPackaging.ps1 → pack.ps1 が 3600 秒待って止まった）。
+    # 互いに待ち続ける。
     # 取得したプロセスが環境変数を立て、子プロセスはそれを継承して素通りする。
     if ($env:ESUTIL_BUILD_LOCK_HELD -eq '1') { return $null }
 
@@ -95,7 +95,7 @@ function Exit-BuildLock([Threading.Mutex]$Mutex) {
 }
 # ビルドの失敗が**ファイル ロック**（別のプロセスが同じ obj/ や bin/ を使用中）によるものかを判定する。
 # リポジトリの外のプロセス（エディターの拡張のデザインタイム ビルド等）が同じ出力を触ると、
-# MSB3026 / MSB3101 / CS2012 / APPX0002 / GenerateAvaloniaResourcesTask で落ちる（実測 2026-12-04）。
+# MSB3026 / MSB3101 / CS2012 / APPX0002 / GenerateAvaloniaResourcesTask で落ちる。
 # これらの失敗は**待てば直る**ため、呼び出し側は 1 回だけやり直す（やり直したことは出力へ残す）。
 function Test-TransientFileLock([string]$Text) {
     if ([string]::IsNullOrEmpty($Text)) { return $false }
@@ -115,7 +115,7 @@ function Add-Info([string]$Name, [string]$Detail) {
 }
 
 # ファイルの中身とリポジトリのファイル一覧は多数の検査が共有するため、1 回だけ読んで使い回す
-# （実測: 検査ごとに `*.cs` を列挙して読み直すと 51 秒かかっていた。 ディスクからの読み直しを無くす）。
+# 。
 # 自動修正（markdownlint --fix / dotnet format）の後は Clear-FileCache で捨てる（古い内容で判定しないため）。
 $script:LineCache = [System.Collections.Generic.Dictionary[string, string[]]]::new()
 $script:TextCache = [System.Collections.Generic.Dictionary[string, string]]::new()

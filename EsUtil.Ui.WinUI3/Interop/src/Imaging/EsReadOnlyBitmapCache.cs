@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices.WindowsRuntime;
 using EsUtil.Platform.Core.Caching;
 using EsUtil.Platform.Core.Imaging;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -27,7 +26,7 @@ internal sealed class EsReadOnlyBitmapCache
 
     /// <summary>変換結果の容量制限付きキャッシュ（画像で一意）。</summary>
     private readonly CapacityLimitedCache<EsReadOnlyBitmap, WriteableBitmap> _cache =
-        new(static image => CreateBitmap(image), Capacity);
+        new(static image => image.ToWinUIWriteableBitmap(), Capacity);
 
     /// <summary>画像に対応する表示用の画像を取得する（未変換なら変換する）。</summary>
     /// <param name="image">元の画像。</param>
@@ -37,17 +36,5 @@ internal sealed class EsReadOnlyBitmapCache
     {
         ArgumentNullException.ThrowIfNull(image);
         return _cache.GetOrAdd(image);
-    }
-
-    private static WriteableBitmap CreateBitmap(EsReadOnlyBitmap image)
-    {
-        var bitmap = new WriteableBitmap(image.Width, image.Height);
-        using (var target = bitmap.PixelBuffer.AsStream())
-        {
-            target.Write(image.ReadOnlyPixels);
-        }
-
-        bitmap.Invalidate();
-        return bitmap;
     }
 }

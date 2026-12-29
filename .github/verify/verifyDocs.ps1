@@ -67,7 +67,7 @@ $docs = @(
     Get-ChildItem -Path (@($rootPaths) + @(Join-Path $repoRoot '.github')) -Recurse -File -Filter '*.md'
 ) | Where-Object { $_.FullName -notmatch '[\\/](obj|bin|archive)[\\/]' }
 
-# パスの照合（8a）はスクリプトのコメントも対象にする（実測: 削除済みの検証スクリプトを
+# パスの照合（8a）はスクリプトのコメントも対象にする
 # 指す参照が buildScript/*.bat のコメントに残っていた）
 $scriptDocs = @($scriptRoots | ForEach-Object {
         $dir = Join-Path $repoRoot $_
@@ -108,7 +108,7 @@ foreach ($root in $externalSrcRoots) {
 # パッケージ参照の型（`PackageReference` で参照している同一組織のパッケージ）は、
 # パッケージに同封された XML ドキュメントから型名と名前空間を読む（ソースは手元に無い）。
 # 読まないと、`ICaptureService.CaptureVirtualScreen` のような**実在する型**を「実在しない」と誤判定する
-# （実測 2026-10-26: ProjectReference を PackageReference へ変えたときに 2 件の誤検出が出た）。
+# 。
 $externalPackageTypes = @{}
 $lockFiles = @(Get-ChildItem -Path $repoRoot -Recurse -File -Filter 'packages.lock.json' |
         Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })
@@ -188,7 +188,7 @@ $repoParent = Split-Path $repoRoot -Parent
 $rxLink = [regex]'\]\((?<t>[^)\s]+)\)'
 # `](パス)` がリンクかどうかを、左側の同じ行に釣り合う `[` があるかで判定する（入れ子は深さで数える）。
 # **`](...)` だけの並びは文書の例示であり、リンクではない**（コード片の対応が崩れた文書に残る `]` を
-# 存在しないパスとして報告しないため。 実測 2026-11-08: 検証規約の `` `](...)` `` で誤検出し、Windows は
+# 存在しないパスとして報告しないため。
 # `Test-Path` が末尾の `.` を落として `...` を存在扱いしたため、CI（Linux）だけが不合格になった）。
 function Test-Link([string]$Text, [int]$CloseBracket) {
     $depth = 0
@@ -263,7 +263,7 @@ foreach ($f in $docs) {
         if (Test-Path -LiteralPath $full) { continue }
         # 隣接リポジトリ（`../../EsUtil/...`）への参照は、そのリポジトリを取得していない環境
         # （CI の単一リポジトリ チェックアウト）では解決できない。 ただし **このリポジトリの文書が
-        # リポジトリの外を指すのはパスの段数が 1 つ多い誤り**（実測: `../../../.github/...` が
+        # リポジトリの外を指すのはパスの段数が 1 つ多い誤り**
         # 「隣接リポジトリが無い」として見逃されていた）。 段数が外側を指す場合は違反として報告する。
         if (-not $full.StartsWith($repoRoot, [StringComparison]::OrdinalIgnoreCase)) {
             $escapingLinks.Add("$($f.FullName.Substring($repoRoot.Length + 1)) -> $target")
@@ -282,7 +282,7 @@ $brokenLinks | Select-Object -First 10 | ForEach-Object { "      $_" }
 # 7. 名前空間（フォルダへの追従）
 # ============================================================
 # 検査はビルドが担う（IDE0130: 名前空間がフォルダー構造と一致しない）。
-# 実測で IDE0130 が期待どおりに検出することを確かめてあり、自作の照合は持たない。
+#。
 Write-Output '== 7. 名前空間（ビルドの IDE0130 が強制する） =='
 Add-Info '名前空間' 'ビルドの IDE0130 が強制する（不一致はビルドが失敗する）'
 
@@ -381,7 +381,7 @@ $stalePatterns = @([IO.File]::ReadAllLines($stalePatternsPath, $enc) |
 $skipStale = $stalePatterns.Count -eq 0
 $stale = [System.Collections.Generic.List[string]]::new()
 # 走査は 1 回にする（パターンごとに `git grep` を起動すると、パターン数だけリポジトリ全体を走査する。
-# 実測: 8 パターンで 8 回 → 1 回にまとめた）。 当たったパターンは一致部分から特定する。
+#。 当たったパターンは一致部分から特定する。
 $rxStale = if ($skipStale) { $null } else { [regex]('(?<p>' + ($stalePatterns -join '|') + ')') }
 $staleHits = if ($skipStale) { @() } else { Get-GitList @('-c', 'core.quotepath=false', 'grep', '--untracked', '-n', '-E', '--', ($stalePatterns -join '|')) }
 foreach ($hit in $staleHits) {
@@ -420,7 +420,7 @@ $stale | Select-Object -First 8 | ForEach-Object { "      $_" }
 
 # 8d) 文書へ陳腐化する統計（テスト件数など）を書いていないか
 #     「（41 件）」「テストは **577 件**」のような実測値はコードを変えるたびに古くなる。
-#     .github/ドキュメント規約.md §10 が「書かない」と定めており、実測は verify.ps1 が出力する。
+#     .github/ドキュメント規約.md §10 が「書かない」と定めており、。
 #     検査を説明する本手順だけは例として引用するため対象外にする（8c と同じ扱い）。
 $rxStatistic = [regex]'（[1-9]\d* 件）|テストは \*\*[1-9]\d* 件'
 $statistic = [System.Collections.Generic.List[string]]::new()
@@ -438,7 +438,7 @@ $statistic | Select-Object -First 10 | ForEach-Object { "      $_" }
 # 8e) 文書が引用する型名の接頭辞（実在しない名前空間を書かない）
 #     文書は型を「ルート名前空間の型 = 接頭辞なし」「下位名前空間の型 = 名前空間の末尾セグメントを接頭辞」で書く
 #     （`Logging.MarqueeLogMessage`）。 フォルダ名を名前空間として書いた `Drawing.MarqueeGeometry` のような
-#     陳腐化は、名前の実在検査（8a / 8b）では見つからない（型名は実在するため。 実測: 4 文書 24 箇所が該当した）。
+#     陳腐化は、名前の実在検査（8a / 8b）では見つからない（型名は実在するため。。
 #     - 判定は「点で修飾された名前の**末尾が実在の型名**」のものだけを対象にする（`MarqueeNotice.Kind` 等は対象外）。
 #     - 修飾子が「名前空間の接尾辞（セグメント単位）」または「外側の型名（入れ子型）」なら適合とする。
 #     - 修飾子が小文字始まり（`e.Rect` のようなローカル変数・引数のメンバー参照）は対象外にする。
@@ -468,7 +468,7 @@ $rxTypeRef = [regex]'(?<![\w.])((?:[A-Za-z_]\w*\.)+[A-Za-z_]\w*)(?![\w./\\-])'
 $rxExternalRoot = [regex]'^(System|Microsoft|Avalonia|SkiaSharp|Serilog|Xunit|Newtonsoft|Windows|Moq|NSubstitute|Aprillz|ShimSkiaSharp|HarfBuzz|CommunityToolkit)\b'
 # **参照先の型を 1 つも解決できないときは判定しない**（INFO）。 文書は隣のリポジトリ（EsUtil）の型を
 # 引用するため、そのソースもパッケージの XML ドキュメントも無い環境では「実在しない」と誤判定する
-# （実測 2026-10-27: 文書だけの変更で復元を省略した CI が 2 件を誤検出した）。
+# 。
 $externalTypesAvailable = ($externalCs.Count -gt 0) -or ($externalPackageTypes.Count -gt 0)
 $typeRefIssues = [System.Collections.Generic.List[string]]::new()
 foreach ($f in $(if ($externalTypesAvailable) { $docs } else { @() })) {
@@ -622,7 +622,7 @@ $styleIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8g) パス記法（規約 §8: プロジェクト内のパスは `src/<プロジェクト名>/…` から書く）
 #     プロジェクト内のフォルダ名（`src/<プロジェクト>/src|tests|sample` の直下）で始まる `` `A/B` `` 形式の
-#     引用は、どのプロジェクトのものか読めない（実測: `Native/Win` のような記述が残っていた）。
+#     引用は、どのプロジェクトのものか読めない。
 #     リポジトリ ルートのフォルダ（`publish/` / `.work/` 等）、リンクの表示文、コードフェンス内は対象外にする。
 $innerFolders = [System.Collections.Generic.HashSet[string]]::new()
 foreach ($root in $rootNames) {
@@ -781,7 +781,7 @@ $codeIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8j-2) フィールドとインターフェースの命名（[.editorconfig] の命名規則を機械検査へ写したもの）
 #     命名規則（`dotnet_naming_rule.*`）は **ビルドでは報告されない**（`dotnet format` だけが検出する）。
-#     検査を本スクリプトへ写すことで `dotnet format`（実測 20 秒）を既定の経路から外せる。
+#     検査を本スクリプトへ写すことで `dotnet format`を既定の経路から外せる。
 #     規則の所有者は [.editorconfig] であり、規則を足したら本検査も足す（ずれは本検査の不合格として現れる）。
 $rxFieldDecl = [regex]'^\s*(?<access>private|private\s+protected|protected\s+private)\s+(?<mods>(?:(?:static|readonly|const|volatile|event|new|unsafe|required)\s+)+)?(?<type>[\w\.\<\>\[\]\?\,\s]+?)\s+(?<name>[A-Za-z_]\w*)\s*(?:=[^=>]|;|\{)'
 $rxTypeKeyword = [regex]'\b(class|struct|record|interface|enum|delegate)\b'
@@ -833,7 +833,6 @@ $namingIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8j-3) 識別子は ASCII（命名規約 §1「コメントとドキュメントは日本語で書き、識別子は英語にする」）
 #     コメントと文字列・文字リテラルを除いた残りに非 ASCII が在れば、それは識別子である。
-#     （実測 2026-11-15: ログ文言の日本語化で、文字列だけでなく公開イベント名まで置換され、
 #       `CancelRequested` が日本語の識別子になったまま公開された）。
 #     テストとサンプルは対象外（テスト メソッド名は日本語のタイトルを使う。 [テスト規約]）。
 $asciiIssues = [System.Collections.Generic.List[string]]::new()
@@ -1353,12 +1352,12 @@ $areaSelectorPrefixIssues | Select-Object -First 10 | ForEach-Object { "      $_
 $buildRulesPath = Join-Path $repoRoot '.github/ビルド設定規約.md'
 $buildRules = if (Test-Path -LiteralPath $buildRulesPath) { [IO.File]::ReadAllText($buildRulesPath, $enc) } else { $null }
 $suppressSites = [System.Collections.Generic.List[object]]::new()
-# 列挙は 8j で作った一覧を再利用する（`-Include` は obj/bin まで全ファイルを走査してから絞るため遅い。 実測 6 秒 → 0.5 秒）
+# 列挙は 8j で作った一覧を再利用する（`-Include` は obj/bin まで全ファイルを走査してから絞るため遅い。
 foreach ($f in @($allCs + $allCsproj)) {
     $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
     $lines = Get-Lines $f.FullName
     for ($i = 0; $i -lt $lines.Count; $i++) {
-        # 抑止の記述が無い行は正規表現を走らせない（実測: 2.5 秒 → 1 秒未満）
+        # 抑止の記述が無い行は正規表現を走らせない
         if ($lines[$i].IndexOf('pragma') -lt 0 -and $lines[$i].IndexOf('SuppressMessage') -lt 0 -and $lines[$i].IndexOf('NoWarn') -lt 0) { continue }
         $m = [regex]::Match($lines[$i], '#pragma\s+warning\s+disable\s+(?<c>[A-Z]+\d+)')
         if ($m.Success) { $suppressSites.Add([pscustomobject]@{ File = $rel; Line = $i + 1; Code = $m.Groups['c'].Value }) }
@@ -1734,7 +1733,7 @@ Add-Result 'UI の SPEC_System の依存の記載' ($uiSysDepIssues.Count -eq 0)
 $uiSysDepIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8v) ワークフローの失敗の握りつぶし（例外の記録（8p）と同じ考え方。 規則は .github/検証規約.md）
-#     `run:` の中で失敗を無視すると、**検証が通ったように見える**（実測 2026-11-06: 展開済みキャッシュの
+#     `run:` の中で失敗を無視すると、**検証が通ったように見える**
 #     削除に失敗しても続行したため、古いパッケージで検証が通った）。 失敗は隠さず、ワークフローを止める。
 $rxSuppressFailure = [regex]'(?i)-ErrorAction\s+(SilentlyContinue|Ignore)|\|\|\s*true(?=\s|$)|2>\s*\$null|continue-on-error:\s*true'
 $workflowIssues = [System.Collections.Generic.List[string]]::new()
@@ -1819,7 +1818,7 @@ $batIssues | Select-Object -First 5 | ForEach-Object { "      $_" }
 # 10. フォルダ（空フォルダ / 孤立した bin・obj）
 # ============================================================
 Write-Output '== 10. フォルダ =='
-# .gitignore が無視するパスは検査の対象外にする（リポジトリの構造を成さないため。 実測: C# Dev Kit が作る
+# .gitignore が無視するパスは検査の対象外にする（リポジトリの構造を成さないため。
 # src/obj を孤立 bin・obj と誤認していた）。 入れ子の .gitignore と否定規則の解釈は git に委ねる。
 $ignoredDirs = @(Get-GitList @('ls-files', '--others', '--ignored', '--exclude-standard', '--directory') |
         Where-Object { $_ -match '/$' } |
@@ -1995,7 +1994,6 @@ $uiFacadeIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 10a) ソリューションの網羅（起点フォルダ直下のプロジェクトは、すべてそのソリューションに入れる）
 #      入れ忘れると、ビルド・テスト・パッケージ作成が静かにそのプロジェクトを飛ばす
-#      （実測 2026-10-26: Interop が 4 つの UI ソリューションから漏れ、テストは 26 プロジェクト・
 #       パッケージは 26 個しか作られなかった）。 規則は .github/命名規約.md §2。
 $solutionFiles = @(if ($repoConfig.solutions) { $repoConfig.solutions } elseif ($repoConfig.solutionFile) { $repoConfig.solutionFile })
 $solutionMissing = [System.Collections.Generic.List[string]]::new()
@@ -2023,7 +2021,7 @@ $solutionMissing | Select-Object -First 10 | ForEach-Object { "      $_（.slnx 
 
 # 10b) テスト ファイル名（`.` を挟まない `{対象}Tests.cs` を使わない）
 #      ファイル名は `{対象}.Tests.cs`、クラス名は `{対象}Tests` とする（命名規約）。 クラス名だけから
-#      作った `{対象}Tests.cs` は、ファイル名とクラス名の対応が崩れる（実測: 17 ファイルを統一した）
+#      作った `{対象}Tests.cs` は、ファイル名とクラス名の対応が崩れる
 $testNameIssues = [System.Collections.Generic.List[string]]::new()
 foreach ($f in (Get-GitList @('-c', 'core.quotepath=false', 'ls-files'))) {
     if ($f -notmatch '/(tests|uitests)/' -or $f -notmatch '\.cs$') { continue }

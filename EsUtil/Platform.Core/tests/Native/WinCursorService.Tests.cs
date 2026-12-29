@@ -44,7 +44,7 @@ public class WinCursorServiceTests
 
         var moved = service.TrySetCursorScreenPoint(new EsPointInt(before.X + 5, before.Y + 5));
 
-        // ロック中のデスクトップ・非対話セッションでは、OS がカーソル移動を拒否する（実測: 同じ環境で
+        // ロック中のデスクトップ・非対話セッションでは、OS がカーソル移動を拒否する
         // Win32 の `SetCursorPos` が false を返す）。 環境要因であって実装の不具合ではないため、
         // 不合格にせずスキップとして記録する（対話セッションで再実行すれば判定できる）。
         Assert.SkipUnless(moved, "この環境では OS がカーソル移動を拒否した（ロック中・非対話セッション）");

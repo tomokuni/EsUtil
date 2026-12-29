@@ -1,18 +1,15 @@
 # 配布物（nupkg）と SBOM の作成・検証（再利用可能ワークフロー）
-#
 # 呼び出し元と役割:
 #   build.yml   … Pull Request の検証。 `verify`（matrix）が Release ビルドから作ったパッケージを集め、
 #                 この実行でビルドしていないソリューションの分だけ作り足して、`verifyPackaging.ps1` と
 #                 SBOM を実行する
 #   release.yml … 公開する配布物を作る（`release` のときだけ）。 **この実行で作ったバイト列をそのまま公開する**
-#
 # **検証したバイト列と公開するバイト列を一致させる**ため、公開する側は**別の実行の成果物を探さない**。
 # 自分の実行からこのワークフローを呼び、成果物は同じ実行の中だけで受け渡す
 # （`actions/download-artifact` に `run-id` を渡さない）。
-#
 # **NuGet のグローバル パッケージ フォルダ（`~/.nuget/packages`）はキャッシュしない**: 同じ ID・版の
 # EsUtil パッケージが残っていると、`verifyPackaging.ps1` の復元が**別のビルドのパッケージ**を再利用し、
-# 新しい nupkg の欠陥を検出できない（実測 2026-11-06: 空のフィードでも復元が 109 ms で成功した）。
+# 新しい nupkg の欠陥を検出できない。
 # 復元は 40 秒程度であり、検証の正しさと引き換えにする価値はない。
 name: Pack
 
@@ -50,7 +47,7 @@ jobs:
           global-json-file: global.json
 
       # パッケージの対象は net10.0 のため、apphost / targeting pack を提供する .NET 10 SDK も入れる
-      # （ビルドに使う SDK は global.json の 11.0.100。 実測 2026-11-13: 11 だけでは net10 の apphost が
+      # （ビルドに使う SDK は global.json の 11.0.100。
       #  見つからず MSB3030 で失敗する）。
       - name: .NET 10 SDK を導入（net10 の apphost）
         uses: actions/setup-dotnet@v6
@@ -112,7 +109,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "パッケージングの検証が失敗しました（exit $LASTEXITCODE）" }
 
       # SBOM の解析は復元を伴う。 **5 本を並列に走らせたまま復元させない**: 共有プロジェクトの
-      # `obj/` を取り合って失敗する（実測 2026-11-05: 別ジョブで 5 本がそれぞれ復元し直して 140 秒）。
+      # `obj/` を取り合って失敗する。
       # 復元はここで 1 回だけ直列に行い、SBOM は `-SkipPackageRestore` で解析だけを行う。
       - name: 復元する（SBOM の解析のため）
         shell: pwsh

@@ -7,7 +7,7 @@
     <RootNamespace>EsUtil.Ui.WinUI3.Marquee</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- Native AOT 互換を宣言する（トリム/AOT の警告をビルドで検出する。 実測 2026-10-24: 警告 0）。
+    <!-- Native AOT 互換を宣言する（トリム/AOT の警告をビルドで検出する。
          本コントロールを AOT で発行したサンプルが起動することを確認済み（失敗していたのはサンプルの
          `ItemsSource` の使い方であり、コントロール側の問題ではなかった）。 -->
     <IsAotCompatible>true</IsAotCompatible>

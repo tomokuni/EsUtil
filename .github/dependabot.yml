@@ -1,14 +1,12 @@
 # 依存関係（GitHub Actions と NuGet パッケージ）の更新を検知し、Pull Request を作成する。
-#
 # 作成された Pull Request は build.yml（main 向け PR）でビルドとテストが実行される。
 # 内容を確認して main へマージする（方式は Merge commit。 検証したマージ結果と同じ親・同じツリーのコミットを main の HEAD にするため）。
-#
 # 注意事項:
 # - Dependabot の Pull Request は fork 相当（読み取り専用トークン・シークレット無し）で実行される。
 #   本リポジトリの build.yml はシークレットを使用しないため、CI はそのまま動作する。
 # - **NuGet は版の単一所有（Directory.Packages.props）のフォルダだけを対象にする**。 版は Central Package
 #   Management で 1 ファイルが持つため、プロジェクトごとに列挙する必要はない。 列挙すると Dependabot が
-#   フォルダごとに依存を解決して実行が長引く（実測 2026-11-02: 85 フォルダで 12〜56 分。 時間切れで
+#   フォルダごとに依存を解決して実行が長引く
 #   Pull Request が作られないことがあった）。 登録漏れは verify.ps1 §2e が不合格にする
 #   （規則の所有者は .github/検証規約.md §8）。
 # - **lock（packages.lock.json）の更新は locks.yml が行う**（この Pull Request のブランチへ自動コミットする）。
@@ -37,7 +35,7 @@ updates:
   # ─── NuGet（パッケージの版）───
   # **版の単一所有である Directory.Packages.props のフォルダだけを対象にする**（Central Package Management）。
   # プロジェクトのフォルダを列挙すると、Dependabot がフォルダごとに依存を解決して実行が長引き、
-  # 時間切れで Pull Request が作られないことがある（実測 2026-11-02: 85 フォルダで 12〜56 分。
+  # 時間切れで Pull Request が作られないことがある
   # 1 フォルダなら数分）。 版は 1 ファイルが持つため、得られる結果は同じである。
   # 規則の所有者は .github/検証規約.md §8（検査は verify.ps1 §2e）。
   - package-ecosystem: "nuget"

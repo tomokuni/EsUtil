@@ -23,6 +23,26 @@ public static class SystemWindowCommands
     /// <returns>コマンドを送れた場合は <see langword="true"/>。</returns>
     public static bool TryBeginSize(EsPlatformHandle handle) => SendCommand(handle, PInvoke.SC_SIZE);
 
+    /// <summary>ウィンドウを通常状態へ戻す。</summary>
+    /// <param name="handle">対象ウィンドウの識別子。</param>
+    /// <returns>コマンドを送れた場合は <see langword="true"/>。</returns>
+    public static bool TryRestore(EsPlatformHandle handle) => SendCommand(handle, PInvoke.SC_RESTORE);
+
+    /// <summary>ウィンドウを最小化する。</summary>
+    /// <param name="handle">対象ウィンドウの識別子。</param>
+    /// <returns>コマンドを送れた場合は <see langword="true"/>。</returns>
+    public static bool TryMinimize(EsPlatformHandle handle) => SendCommand(handle, PInvoke.SC_MINIMIZE);
+
+    /// <summary>ウィンドウを最大化する。</summary>
+    /// <param name="handle">対象ウィンドウの識別子。</param>
+    /// <returns>コマンドを送れた場合は <see langword="true"/>。</returns>
+    public static bool TryMaximize(EsPlatformHandle handle) => SendCommand(handle, PInvoke.SC_MAXIMIZE);
+
+    /// <summary>ウィンドウを閉じる。</summary>
+    /// <param name="handle">対象ウィンドウの識別子。</param>
+    /// <returns>コマンドを送れた場合は <see langword="true"/>。</returns>
+    public static bool TryClose(EsPlatformHandle handle) => SendCommand(handle, PInvoke.SC_CLOSE);
+
     /// <summary>システム コマンドをウィンドウへ送る。</summary>
     /// <param name="handle">対象ウィンドウの識別子。</param>
     /// <param name="command">システム コマンド。</param>

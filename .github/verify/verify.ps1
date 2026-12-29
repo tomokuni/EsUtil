@@ -45,8 +45,8 @@ NuGet の健全性（既知の脆弱性。 推移的依存を含む）の検査�
 .PARAMETER FullBuild
 `--no-incremental` を付けて**全プロジェクトを必ず作り直す**（既定は付けない）。
 既定で付けない理由: MSBuild の最新性チェックは`.editorconfig` / `Directory.Build.props` / 参照の変更も入力に含むため
-（実測 2026-10-27: `.editorconfig` を変えると再コンパイルされる）、CI の新規チェックアウト（`obj` が空）では
-`--no-incremental` と結果が同じで、無駄に時間を使うだけだった（実測: 5 本で 43 秒 → 増分 23 秒）。
+、CI の新規チェックアウト（`obj` が空）では
+`--no-incremental` と結果が同じで、無駄に時間を使うだけだった。
 **キャッシュを疑うときだけ**付ける。
 
 .PARAMETER SkipDocs
@@ -89,7 +89,7 @@ $enc = [Text.UTF8Encoding]::new($false)
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 
 # MSBuild のノードを残さない（残したノードは obj/bin のファイルを 15 分開いたままにし、
-# 次のビルドが MSB3026 / CS2012（別のプロセスが使用中）で落ちる。 実測 2026-12-04）。
+# 次のビルドが MSB3026 / CS2012（別のプロセスが使用中）で落ちる。
 # 共有コンパイル（VBCSCompiler）は切らない（コールド ビルドが 6 倍遅くなる。 同上）。
 # 規則は .github/検証規約.md §14。
 $env:MSBUILDDISABLENODEREUSE = '1'
@@ -126,7 +126,7 @@ function Invoke-DotNet([string[]]$Arguments) {
 }
 
 # 文書とコードの走査（5〜10 節）は .github/verify/verifyDocs.ps1 が所有する。
-# 走査は 1 ファイルずつ読む独立した作業であり、ビルド・テストと重ねられる（実測: 全体 47 秒 → 34 秒）。
+# 走査は 1 ファイルずつ読む独立した作業であり、ビルド・テストと重ねられる。
 # **先に起動してからビルドへ進む**（起動が遅れると重ならない）。
 # 自動修正（-Fix）のときは直列にする（修正と判定の順序が決まっているため。 重ねない）。
 function Start-DocsVerification {
@@ -186,7 +186,7 @@ function Receive-DocsVerification($Background) {
         Add-Result '文書とコードの走査' $false '走査を完了できなかった（.github/verify/verifyDocs.ps1 の起動または実行に失敗した）'
     }
 }
-# ネットワーク照会や MSBuild の評価は待ち時間が長い（実測: NuGet の照会 35 秒 / dotnet format 20 秒）ため、
+# ネットワーク照会や MSBuild の評価は待ち時間が長いため、
 # 背景へ投入して他の検査と重ねる。 `Start-Job`（PowerShell をもう 1 つ立ち上げる）より軽く、出力は一時ファイルへ書き出す。
 function Start-BackgroundDotNet([string[]]$Arguments) {
     $base = Join-Path ([IO.Path]::GetTempPath()) ("se_verify_" + [Guid]::NewGuid().ToString('N'))
@@ -302,7 +302,8 @@ if (-not $SkipRepoChecks) {
     # 2a) パッケージの版の単一所有（Central Package Management）と完全一致
     #     規則の所有者は .github/ビルド設定規約.md §8。
     #       - 版は Directory.Packages.props だけが持ち、各 .csproj は Version を書かない（NU1008）。
-    #       - 版は完全一致で書く（範囲・浮動版を書くと、同じコミットでも復元した時点の最新が入る）。
+    #       - 通常の依存は完全一致で書く。
+    #       - Microsoft.WindowsAppSDK はライブラリの下限レンジ [2.0.1,) だけを許可する。
     $packagesPropsPath = Join-Path $repoRoot 'Directory.Packages.props'
     $packagesPropsText = if (Test-Path -LiteralPath $packagesPropsPath) { [IO.File]::ReadAllText($packagesPropsPath, $enc) } else { '' }
     $packageIssues = [System.Collections.Generic.List[string]]::new()
@@ -310,8 +311,11 @@ if (-not $SkipRepoChecks) {
         $packageIssues.Add('Directory.Packages.props に ManagePackageVersionsCentrally=true が無い')
     }
     foreach ($m in [regex]::Matches($packagesPropsText, '<PackageVersion\s+Include="(?<id>[^"]+)"\s+Version="(?<v>[^"]+)"')) {
-        if ($m.Groups['v'].Value -notmatch '^\d+\.\d+\.\d+') {
-            $packageIssues.Add(("{0}: 版が完全一致ではありません（範囲・浮動版は使わない）: {1}" -f $m.Groups['id'].Value, $m.Groups['v'].Value))
+        $id = $m.Groups['id'].Value
+        $version = $m.Groups['v'].Value
+        $isWindowsAppSdkRange = $id -eq 'Microsoft.WindowsAppSDK' -and $version -eq '[2.0.1,)'
+        if (-not $isWindowsAppSdkRange -and $version -notmatch '^\d+\.\d+\.\d+') {
+            $packageIssues.Add(("{0}: 版が完全一致ではありません（Microsoft.WindowsAppSDK以外の範囲・浮動版は使わない）: {1}" -f $id, $version))
         }
     }
     # .csproj と Directory.Build.props の PackageReference に Version を書いていないか
@@ -379,7 +383,7 @@ if (-not $SkipRepoChecks) {
 
     # 2c) ログの有効判定を定義側で行っているか（呼び出し側で IsEnabled を書かない）
     #     判定はログ定義（<対象>LogMessage / AppLog）が単一所有する。 呼び出し側に書くと、レベルを変えるたびに
-    #     全呼び出し元を直すことになり、雑音にもなる（実測: 7 箇所のゲートを定義側へ移した）。
+    #     全呼び出し元を直すことになり、雑音にもなる。
     #     --untracked: 新規ファイル（未コミット）も対象にする（無視対象の obj / bin は走査されない）。
     $callSiteGates = [System.Collections.Generic.List[string]]::new()
     foreach ($hit in @(git -c core.quotepath=false grep --untracked -n -E '\bIsEnabled\s*\(\s*LogLevel\.' -- 'EsUtil*' 2>$null)) {
@@ -393,7 +397,7 @@ if (-not $SkipRepoChecks) {
 
     # 2d) WinUI 3 + Native AOT で起動できる形を保つ（managed コレクションを ItemsSource へ渡さない）
     #     WinRT へ managed コレクションを渡すと、AOT では CsWinRT が COM ラッパーを作れず
-    #     起動時に `E_INVALIDARG`（0xC000027B）で落ちる（実測 2026-10-24）。 一覧へは `Items.Add` で 1 件ずつ渡す
+    #     起動時に `E_INVALIDARG`（0xC000027B）で落ちる。 一覧へは `Items.Add` で 1 件ずつ渡す
     #     （規則の所有者は .github/ビルド設定規約.md §6.1）。
     $itemsSourceAssignments = [System.Collections.Generic.List[string]]::new()
     foreach ($hit in @(git -c core.quotepath=false grep --untracked -n -E '\.ItemsSource\s*=' -- 'EsUtil.Ui.WinUI3' 2>$null)) {
@@ -406,7 +410,7 @@ if (-not $SkipRepoChecks) {
     # 2e) Dependabot の対象（版の単一所有である Directory.Packages.props のフォルダが列挙されているか）
     #     版は Central Package Management で 1 ファイルが持つため、依存の置き場所は 1 つである。
     #     プロジェクトのフォルダを列挙すると、Dependabot がフォルダごとに依存を解決して実行が長引き、
-    #     時間切れで Pull Request が作られないことがある（実測 2026-11-02: 85 フォルダで 12〜56 分）。
+    #     時間切れで Pull Request が作られないことがある。
     #     規則の所有者は .github/検証規約.md §8。
     $dependabotPath = Join-Path $repoRoot '.github/dependabot.yml'
     $packagesPropsRelative = 'Directory.Packages.props'
@@ -729,7 +733,7 @@ if (-not $SkipTests) {
 # ============================================================
 if (-not $SkipPackage) {
     Write-Output '== 4. NuGet の健全性 =='
-    # 脆弱性は復元の NuGet 監査で検出する（推移的依存も対象。 実測 2.7 秒。 同じ結果を
+    # 脆弱性は復元の NuGet 監査で検出する（推移的依存も対象。。 同じ結果を
     # `dotnet package list --vulnerable --include-transitive` で取ると 35 秒かかる）。
     # `--force-evaluate` は「復元は最新」と判定されたときにも監査を走らせるために付ける
     # （付けないと監査が省略され、0 件と誤判定する）。 監査は検査そのものなので、-NoRestore は適用しない。
@@ -803,7 +807,7 @@ Add-SectionTiming '走査（背景で実行。 ビルド・テストと重なる
 # （規則の実効的な強制は「ビルド」と「走査」が担い、`dotnet format` は自動修正の手段として残す）。
 #   - IDE / CA の規則（`IDE0044` / `IDE0055` / `CA1805` 等）は**ビルドが報告する**
 #     （`EnforceCodeStyleInBuild` + `TreatWarningsAsErrors`。 書式（`IDE0055`）もビルドが出すことを実測で確認した）。
-#   - **命名規則（`IDE1006`）だけはビルドが報告しない**（実測: `dotnet format` が 4 種類の違反を出し、
+#   - **命名規則（`IDE1006`）だけはビルドが報告しない**
 #     ビルドは 0 件だった）。 これは走査（`verifyDocs.ps1` の「フィールドとインターフェースの命名」）が
 #     `.editorconfig` の 4 規則をそのまま検査する（同じ 4 件を検出することを実測で確認した）。
 # `-FullFormat` を付けると従来どおり `dotnet format` を実行する（規則を足したときの確認に使う）。

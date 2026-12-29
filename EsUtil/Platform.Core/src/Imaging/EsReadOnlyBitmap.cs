@@ -391,9 +391,8 @@ public sealed class EsReadOnlyBitmap : IDisposable
     /// <returns>生成された画像（書き換え可能）。 所有権は呼び出し側へ移る。</returns>
     /// <remarks>
     /// <b>用途</b>: 大きな画像を小さく扱う場面（一覧のサムネイル・プレビュー等）。 元の寸法の複製を保持すると
-    /// 4K 1 枚で数十 MB になるため、表示や転送の前に本メソッドで縮小します。<br/>
-    /// <b>名前が <c>Resize</c> である理由</b>: 将来の拡大対応を見込んで双方向の名前を残しています（現在の実装は縮小だけを
-    /// 行います）。 拡大が必要な要求は黙って等倍を返さず <see cref="NotSupportedException"/> にします（「拡大された」と
+    /// 元画像の画素バッファ分のメモリを保持するため、表示や転送の前に本メソッドで縮小します。<br/>
+    /// <b>縮小だけを行う</b>: 拡大が必要な要求は黙って等倍を返さず <see cref="NotSupportedException"/> にします（「拡大された」と
     /// 誤解されるため）。 長辺と上限が一致する場合は縮小不要のため<b>等倍の複製</b>を返します。<br/>
     /// <b>縮小の方法は <see cref="EsImageScalingMode"/> が選びます</b>: <c>Wic</c> で始まる方法は WIC が計算し
     /// （<c>Low</c> 最近傍 / <c>Mid</c> 双線形 / <c>High</c> Fant）、<b>デコード時の縮小（<see cref="Load(string, int)"/>）と

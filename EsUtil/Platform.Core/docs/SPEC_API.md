@@ -120,7 +120,7 @@ UI フレームワーク非依存の共有ライブラリが提供する公開 A
 | `.Caching` | `CapacityLimitedCache<TKey, TValue>` | 生成にコストがかかる値をキー単位で共有する容量制限付きのキャッシュ（汎用の単一所有者。 UI コントロールは複製せず本型を使う） |
 | `.Svg` | `SvgIconSource` / `SvgIcon` / `SvgPathParser` / `SvgPathFigure` / `SvgPathSegment` / `SvgPathRasterizer` | SVG アイコンの読み込み元・解析結果・パス データの解析・図形の画素への展開 |
 | `.Native.Win.Wic` | `WinWicFactory`（COM の生成・解放・画素の入出力）/ `WinWicFormats`（OS のエンコーダーから作る形式の一覧）/ `WinWicImageCodec`（符号化・復号） | WIC（windowscodecs）の実装 |
-| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `PollingClipboardChangeMonitor` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinClipboardImage` / `WinRecycleBin` / `WinKnownFolder` / `WinFileDialog` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `WinTaskbarScope` / `SystemWindowCommands` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
+| `.Native.Win` | `WinCaptureService` / `WinGraphicsCaptureService` / `CaptureServiceFactory` / `WinCursorService` / `PollingClipboardChangeMonitor` / `WinWindowService` / `WinElementFinder` / `WinCursorOverrideGuard` / `WinGlobalHotKeyService<T>` / `WinClipboard` / `WinClipboardImage` / `WinRecycleBin` / `WinKnownFolder` / `WinFileDialog` / `WinMonitorDpi` / `WinMonitorWorkArea` / `WinWindowFrame` / `WinDialogService` / `WinTaskDialog` / `WinMessageBox` / `WinVirtualScreen` / `WinAppUserModelId` / `WinVirtualKey` / `WinUserPreferenceService` / `WinProcessDpi` / `WinOcrTextRecognizer` / `WinTaskbarScope` / `SystemWindowCommands` / `WinSystemMenu` | 上記抽象の Windows 実装（ホストが生成して注入する）と、ウィンドウの標準メニューから実行する操作・起動前の案内 UI・状態を持たない補助（静的クラス） |
 
 可視性は public のみを記載します（`internal` は [`SPEC_System.md`](SPEC_System.md) の可視性ポリシーを参照）。
 
@@ -789,7 +789,7 @@ public readonly record struct ElementFinderResults(
 - **同じ実装を 2 型のメンバーとして公開します（拡張メソッドにしません）**: 実装は内部の 1 か所（`EsBitmapBuffer` / `EsBitmapOperations` / `EsImageCodec`）に置き、公開の入口は**両方の型のメンバー**にします。 拡張メソッドにすると、**同じ操作が型の外へ 2 組並び**、型自身の能力（`Copy` / `GetPixel` / `Load` 等）と置き場所が分かれます（IntelliSense でも 1 か所にまとまりません）。 **共通の面（interface）は作りません**（復活させると、書き換え可能な画像を読み取り専用の面として**保持・後読みできる経路**ができ、兄弟にした理由（[2.39](#239-画像型の設計上の判断兄弟と借用を選んだ理由)）が崩れます）。
   - **代償**: 宣言が型ごとに必要です（**実装は 1 つのまま**）。 それぞれの型の `Crop` / `Resize` / `ReduceColors` / `Save` は内部の実装へ転送するだけであり、規則の記述（備考）は読み取り専用側（`EsReadOnlyBitmap`）が単一所有します。
 - **縮小の方法は `EsImageScalingMode` が選びます**: `Wic` で始まる 5 つは `IWICBitmapScaler`（WIC）が、`Es` で始まる 3 つは**本ライブラリ**が計算します。 減色は `IWICPalette`（中央値分割）と `IWICFormatConverter`（8bpp）が行い、**本ライブラリは減色の計算を持ちません**（読み込み・保存と同じ実装を使うため、経路によって画素が変わりません）。 減色の比較の記録は §2.38 を参照してください。
-- **減色の所要は元画像の画素数に比例します**: パレットの生成（中央値分割）と画素の割り当ては WIC が行い、**途中で打ち切る入口はありません**（打ち切ると色数が指定どおりになりません）。 所要の実測値は [`Result_Measurement.md`](Result_Measurement.md) が単一所有します。 **縮小にも時間の上限を設けていません**（反復も収束も無い 1 回の走査であり、途中で打ち切ると画像の一部が書かれないまま返るため。 費用は寸法から予測できます）。
+- **減色の所要は元画像の画素数に比例します**: パレットの生成（中央値分割）と画素の割り当ては WIC が行い、**途中で打ち切る入口はありません**（打ち切ると色数が指定どおりになりません）。 所要の。 **縮小にも時間の上限を設けていません**（反復も収束も無い 1 回の走査であり、途中で打ち切ると画像の一部が書かれないまま返るため。 費用は寸法から予測できます）。
 - **書き換え可能な画像を渡しても凍結しません**: 画素を読むだけの操作であるためです（`Save` / `Crop` / `Resize` / `ReduceColors` の後も書き続けられます）。 0 コピーで安定した内容を渡したい場合は、書き終えた時点で `SetReadOnly` を呼びます。
 - **戻り値は書き換え可能な画像**です（生成した側が所有し、破棄します）。 読み取り専用で足りる場合は `Copy`（複製）または `ToPixmap`（0 コピーのビュー）を使います。
 - **切り出しは 2 通りあります**: 画像の外側を含み**透明で埋めたい**場合は `Crop`（複製）、**内側だけ**を複製せずに読みたい場合は `ToPixmap`（0 コピーのビュー）です。
@@ -1001,8 +1001,14 @@ public readonly record struct ElementFinderResults(
 | --- | --- |
 | `TryBeginMove(EsPlatformHandle)` | ウィンドウの移動を開始する（`WM_SYSCOMMAND` / `SC_MOVE`） |
 | `TryBeginSize(EsPlatformHandle)` | ウィンドウのサイズ変更を開始する（`WM_SYSCOMMAND` / `SC_SIZE`） |
+| `TryRestore(EsPlatformHandle)` | ウィンドウを通常状態へ戻す（`WM_SYSCOMMAND` / `SC_RESTORE`） |
+| `TryMinimize(EsPlatformHandle)` | ウィンドウを最小化する（`WM_SYSCOMMAND` / `SC_MINIMIZE`） |
+| `TryMaximize(EsPlatformHandle)` | ウィンドウを最大化する（`WM_SYSCOMMAND` / `SC_MAXIMIZE`） |
+| `TryClose(EsPlatformHandle)` | ウィンドウを閉じる（`WM_SYSCOMMAND` / `SC_CLOSE`） |
 
 **失敗しても例外にしない**（コマンドを送れなかった場合は `false`）。 操作できない状態でもウィンドウは動作し続けます。
+
+`Native.Win.WinSystemMenu.TryShow(EsPlatformHandle, EsPointInt?)` は標準システムメニューを表示し、選択された操作を実行します。表示位置を省略した場合はカーソル位置を使います。無効なハンドルまたはメニュー取得に失敗した場合は `false` を返します。
 
 ### 2.41 `Caching.CapacityLimitedCache<TKey, TValue>`（sealed class）
 
@@ -1214,13 +1220,14 @@ OS のユーザー設定（操作の感覚に影響する値）を抽象化し�
 
 | メンバー | シグネチャ | 説明 |
 | --- | --- | --- |
-| `DoubleClickIntervalMilliseconds` | `long DoubleClickIntervalMilliseconds { get; }` | ダブルクリックと見なす時間の上限（ミリ秒。 OS の設定値。 既定は 500） |
+| `DoubleClickIntervalMilliseconds` | `long DoubleClickIntervalMilliseconds { get; }` | ダブルクリックと見なす時間の上限（ミリ秒。 OS の設定値） |
+| `TryResolveSystemDarkMode` | `bool TryResolveSystemDarkMode(out bool isDarkMode)` | アプリケーション表示テーマを OS の設定から解決する。設定を取得できた場合だけ `true` を返し、暗色テーマは `isDarkMode = true` とする |
 
 **固定値を使わない理由**: コントロールが固定値を決めると、OS の設定を変えた利用者と操作の感覚が食い違うためです（値を照会して使います）。
 
 ### 2.55 `Native.Win.WinUserPreferenceService`（sealed class : `IUserPreferenceService`）
 
-`IUserPreferenceService` の Windows 実装です（`GetDoubleClickTime` を呼びます）。 継承不可。
+`IUserPreferenceService` の Windows 実装です（ダブルクリックの時間は `GetDoubleClickTime`、アプリケーション表示テーマはレジストリの `AppsUseLightTheme` を照会します）。 継承不可。
 
 ### 2.56 `Native.Win.WinTaskDialog`（static class）
 

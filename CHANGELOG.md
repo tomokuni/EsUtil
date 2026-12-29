@@ -5,6 +5,18 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 0.17.0（2026-12-30）
+
+### 追加
+
+- **OS のアプリケーション表示テーマを照会する公開 API を追加しました**（`IUserPreferenceService.TryResolveSystemDarkMode`）。 `WinUserPreferenceService` は `AppsUseLightTheme` を読み、設定を取得できた場合だけ成否を返します。
+- **ウィンドウ操作と標準システムメニューの Windows 実装を追加しました**（`SystemWindowCommands.TryRestore` / `TryMinimize` / `TryMaximize` / `TryClose` と `WinSystemMenu.TryShow`）。
+- **WinUI 3 の表示用画像へ変換する公開 API を追加しました**（`EsBitmapExtensions.ToWinUIWriteableBitmap`）。
+
+### 修正
+
+- **既存の `IUserPreferenceService` 実装との互換性を保ちました**。 新しい表示テーマ照会メンバーは既定実装を持ち、既存実装からはテーマ照会が利用できないとして処理を継続します。
+
 ## 0.16.3（2026-12-28）
 
 ### 修正
