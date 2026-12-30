@@ -323,7 +323,7 @@ foreach ($f in ($docs + $scriptDocs)) {
             $cands = @()
             foreach ($root in $rootNames) {
                 foreach ($p in $projectNames) {
-                    foreach ($pre in @('', 'src/', 'tests/', 'uitests/', 'sample/')) {
+                    foreach ($pre in @('', 'src/', 'tests/', 'uitests/', 'uitests_manual/', 'sample/')) {
                         if ($tracked.ContainsKey("$root/$p/$pre$norm")) { $cands += "$root/$p/$pre$norm" }
                     }
                 }
@@ -626,7 +626,7 @@ $styleIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 #     リポジトリ ルートのフォルダ（`publish/` / `.work/` 等）、リンクの表示文、コードフェンス内は対象外にする。
 $innerFolders = [System.Collections.Generic.HashSet[string]]::new()
 foreach ($root in $rootNames) {
-    foreach ($p in (Get-GitList @('ls-files', "$root/*/src/*", "$root/*/tests/*", "$root/*/uitests/*", "$root/*/sample/*"))) {
+    foreach ($p in (Get-GitList @('ls-files', "$root/*/src/*", "$root/*/tests/*", "$root/*/uitests/*", "$root/*/uitests_manual/*", "$root/*/sample/*"))) {
         $segments = $p.Split('/')
         if ($segments.Count -ge 5) { [void]$innerFolders.Add($segments[3]) }
     }
@@ -1753,7 +1753,7 @@ $workflowIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8w) GUI を持つプロジェクトの手動確認書（ドキュメント規約 §12）
 #     `EsUtil.Feature.<機能>.<UI>` のうち、変換だけの `EsUtil.Platform.<UI>` とサンプル共通の `EsUtil.SampleKit.<UI>` を除く
-#    プロジェクトは GUI（コントロール）を持つため、`uitests/SPEC_ManualTest.md` を必ず置く。
+#    プロジェクトは GUI（コントロール）を持つため、`uitests_manual/SPEC_ManualTest.md` を必ず置く。
 #     H1 は `<プロジェクト名> 手動確認書` にする（体裁は 8f、H1 の形式は 8n が見る）。
 $manualIssues = [System.Collections.Generic.List[string]]::new()
 $manualChecked = 0
@@ -1762,7 +1762,7 @@ foreach ($f in @($allCsproj)) {
     if ($full -notmatch '/EsUtil\.Feature/[^/]+/(AvaloniaUI|MewUI|WinUI3|WinForms)/src/[^/]+\.csproj$') { continue }
     $manualChecked++
     $project = [IO.Path]::GetFileNameWithoutExtension($f.Name)
-    $docPath = Join-Path (Split-Path (Split-Path $f.FullName -Parent) -Parent) 'uitests/SPEC_ManualTest.md'
+    $docPath = Join-Path (Split-Path (Split-Path $f.FullName -Parent) -Parent) 'uitests_manual/SPEC_ManualTest.md'
     $rel = $docPath.Substring($repoRoot.Length + 1).Replace('\', '/')
     if (-not (Test-Path -LiteralPath $docPath)) { $manualIssues.Add(("{0}  GUI を持つが手動確認書が無い（{1}）" -f $rel, $project)); continue }
     $docHeadings = Get-MdHeadings $docPath
@@ -1783,6 +1783,66 @@ foreach ($f in @($allCsproj)) {
 }
 Add-Result 'GUI の手動確認書' ($manualIssues.Count -eq 0) "対象 $manualChecked 件 / 不備 $($manualIssues.Count) 件"
 $manualIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
+# 8x) AvaloniaUI・MewUI・WinUI3 の機能テストの対等性
+#     3 UI の機能が同じ階層を持ち、単体テスト・UI 操作テスト・手動確認書が欠落しないことを検査する。
+$testParityIssues = [System.Collections.Generic.List[string]]::new()
+$featureNames = @(
+    'Annotation', 'AreaSelector', 'ColorSelector', 'ColumnPacking', 'CropView',
+    'Loupe', 'Marquee', 'StyledText', 'TextRecognition', 'Thumbnail', 'ZoomView')
+$uiNames = @('AvaloniaUI', 'MewUI', 'WinUI3')
+foreach ($featureName in $featureNames) {
+    foreach ($uiName in $uiNames) {
+        $featureDirectory = Join-Path $repoRoot ("EsUtil.Feature/$featureName/$uiName")
+        $srcDirectory = Join-Path $featureDirectory 'src'
+        if (-not (Test-Path -LiteralPath $srcDirectory)) { continue }
+
+        $testsProjects = @(Get-ChildItem -Path (Join-Path $featureDirectory 'tests') -Recurse -File -Filter '*.Tests.csproj' -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]'})
+        $uiTestProjects = @(Get-ChildItem -Path (Join-Path $featureDirectory 'uitests') -Recurse -File -Filter '*.UiTests.csproj' -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]'})
+
+        $featureUi = "$featureName/$uiName"
+        if ($testsProjects.Count -eq 0) {
+            $testParityIssues.Add(("$featureUi  tests/ の *.Tests.csproj が無い"))
+        }
+        if ($uiTestProjects.Count -eq 0) {
+            $testParityIssues.Add(("$featureUi  uitests/ の *.UiTests.csproj が無い"))
+        }
+
+        foreach ($testsProject in $testsProjects) {
+            $testsDirectory = Split-Path $testsProject.FullName -Parent
+            $hasUnitCase = $false
+            foreach ($testSource in @(Get-ChildItem -Path $testsDirectory -Recurse -File -Filter '*.cs' -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })) {
+                if ((Get-Text $testSource.FullName) -match '\[(Fact|Theory)(\(|\])') {
+                    $hasUnitCase = $true
+                    break
+                }
+            }
+            if (-not $hasUnitCase) {
+                $testParityIssues.Add(("$featureUi  tests/ に [Fact] または [Theory] が無い"))
+            }
+        }
+
+        foreach ($uiTestProject in $uiTestProjects) {
+            $uiTestsDirectory = Split-Path $uiTestProject.FullName -Parent
+            $hasUiCase = $false
+            foreach ($testSource in @(Get-ChildItem -Path $uiTestsDirectory -Recurse -File -Filter '*.cs' -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })) {
+                if ((Get-Text $testSource.FullName) -match '\[(Fact|Theory)(\(|\])') {
+                    $hasUiCase = $true
+                    break
+                }
+            }
+            if (-not $hasUiCase) {
+                $testParityIssues.Add(("$featureUi  uitests/ に [Fact] または [Theory] が無い"))
+            }
+        }
+    }
+}
+Add-Result 'UI テストの対等性' ($testParityIssues.Count -eq 0) "AvaloniaUI/MewUI/WinUI3 の機能ごとの3階層 $($featureNames.Count * $uiNames.Count) 組 / 不備 $($testParityIssues.Count) 件"
+$testParityIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # ============================================================
 # 9. 改行コード
