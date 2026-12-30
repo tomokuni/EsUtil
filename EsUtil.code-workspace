@@ -6,6 +6,6 @@
 	],
 	"settings": {
 		"powershell.scriptAnalysis.settingsPath": ".vscode/PSScriptAnalyzerSettings.psd1",
-		"dotnet.defaultSolution": "EsUtil/EsUtil.slnx"
+		"dotnet.defaultSolution": "EsUtil.slnx"
 	}
 }
