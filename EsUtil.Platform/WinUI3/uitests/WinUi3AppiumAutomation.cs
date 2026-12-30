@@ -16,12 +16,14 @@ internal sealed class WinUi3AppiumAutomation : IAsyncDisposable
     private readonly HttpClient _client;
     private readonly string _sessionId;
     private readonly Process _appProcess;
+    private readonly Semaphore _globalGate;
 
-    private WinUi3AppiumAutomation(HttpClient client, string sessionId, Process appProcess)
+    private WinUi3AppiumAutomation(HttpClient client, string sessionId, Process appProcess, Semaphore globalGate)
     {
         _client = client;
         _sessionId = sessionId;
         _appProcess = appProcess;
+        _globalGate = globalGate;
     }
 
     /// <summary>サンプル アプリを起動してセッションを作成する。</summary>
@@ -30,6 +32,14 @@ internal sealed class WinUi3AppiumAutomation : IAsyncDisposable
         string executableName)
     {
         await s_gate.WaitAsync();
+        var globalGate = new Semaphore(initialCount: 1, maximumCount: 1, "Global\\EsUtil.WinUI3.UiTests.Appium");
+        if (!globalGate.WaitOne(TimeSpan.FromMinutes(10)))
+        {
+            globalGate.Dispose();
+            s_gate.Release();
+            throw new TimeoutException("WinUI3 UI テストの Appium セッションを直列化できませんでした。");
+        }
+
         try
         {
             var repositoryRoot = FindRepositoryRoot();
@@ -119,7 +129,14 @@ internal sealed class WinUi3AppiumAutomation : IAsyncDisposable
                 throw new InvalidOperationException("Appium のセッション ID を取得できませんでした。");
             }
 
-            return new WinUi3AppiumAutomation(client, sessionId, appProcess);
+            return new WinUi3AppiumAutomation(client, sessionId, appProcess, globalGate);
+        }
+        catch
+        {
+            // セッション作成が失敗しても、プロセス間ゲートを確保したまま残さず元の例外を送出する。
+            globalGate.Release();
+            globalGate.Dispose();
+            throw;
         }
         finally
         {
@@ -224,6 +241,8 @@ internal sealed class WinUi3AppiumAutomation : IAsyncDisposable
         }
         finally
         {
+            _globalGate.Release();
+            _globalGate.Dispose();
             s_gate.Release();
         }
     }
@@ -408,10 +427,12 @@ internal sealed class WinUi3AppiumAutomation : IAsyncDisposable
         }
         catch (HttpRequestException)
         {
+            // Appium サーバーが起動前・停止中なら未準備として次の起動処理へ進む。
             return false;
         }
         catch (TaskCanceledException)
         {
+            // 応答期限内にサーバーが返答しなければ未準備として次の起動処理へ進む。
             return false;
         }
     }

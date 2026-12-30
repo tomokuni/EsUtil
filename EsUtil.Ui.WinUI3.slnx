@@ -3,56 +3,67 @@
     <Project Path="EsUtil.Feature/Annotation/WinUI3/sample/EsUtil.Feature.Annotation.WinUI3.Sample.csproj" />
     <Project Path="EsUtil.Feature/Annotation/WinUI3/src/EsUtil.Feature.Annotation.WinUI3.csproj" />
     <Project Path="EsUtil.Feature/Annotation/WinUI3/tests/EsUtil.Feature.Annotation.WinUI3.Tests.csproj" />
+    <Project Path="EsUtil.Feature/Annotation/WinUI3/uitests/EsUtil.Feature.Annotation.WinUI3.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Feature.AreaSelector/">
     <Project Path="EsUtil.Feature/AreaSelector/WinUI3/sample/EsUtil.Feature.AreaSelector.WinUI3.Sample.csproj" />
     <Project Path="EsUtil.Feature/AreaSelector/WinUI3/src/EsUtil.Feature.AreaSelector.WinUI3.csproj" />
     <Project Path="EsUtil.Feature/AreaSelector/WinUI3/tests/EsUtil.Feature.AreaSelector.WinUI3.Tests.csproj" />
+    <Project Path="EsUtil.Feature/AreaSelector/WinUI3/uitests/EsUtil.Feature.AreaSelector.WinUI3.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Feature.ColorSelector/">
     <Project Path="EsUtil.Feature/ColorSelector/WinUI3/sample/EsUtil.Feature.ColorSelector.WinUI3.Sample.csproj" />
     <Project Path="EsUtil.Feature/ColorSelector/WinUI3/src/EsUtil.Feature.ColorSelector.WinUI3.csproj" />
     <Project Path="EsUtil.Feature/ColorSelector/WinUI3/tests/EsUtil.Feature.ColorSelector.WinUI3.Tests.csproj" />
+    <Project Path="EsUtil.Feature/ColorSelector/WinUI3/uitests/EsUtil.Feature.ColorSelector.WinUI3.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Feature.ColumnPacking/">
     <Project Path="EsUtil.Feature/ColumnPacking/WinUI3/sample/EsUtil.Feature.ColumnPacking.WinUI3.Sample.csproj" />
     <Project Path="EsUtil.Feature/ColumnPacking/WinUI3/src/EsUtil.Feature.ColumnPacking.WinUI3.csproj" />
     <Project Path="EsUtil.Feature/ColumnPacking/WinUI3/tests/EsUtil.Feature.ColumnPacking.WinUI3.Tests.csproj" />
+    <Project Path="EsUtil.Feature/ColumnPacking/WinUI3/uitests/EsUtil.Feature.ColumnPacking.WinUI3.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Feature.CropView/">
     <Project Path="EsUtil.Feature/CropView/WinUI3/sample/EsUtil.Feature.CropView.WinUI3.Sample.csproj" />
     <Project Path="EsUtil.Feature/CropView/WinUI3/src/EsUtil.Feature.CropView.WinUI3.csproj" />
     <Project Path="EsUtil.Feature/CropView/WinUI3/tests/EsUtil.Feature.CropView.WinUI3.Tests.csproj" />
+    <Project Path="EsUtil.Feature/CropView/WinUI3/uitests/EsUtil.Feature.CropView.WinUI3.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Feature.Loupe/">
     <Project Path="EsUtil.Feature/Loupe/WinUI3/sample/EsUtil.Feature.Loupe.WinUI3.Sample.csproj" />
     <Project Path="EsUtil.Feature/Loupe/WinUI3/src/EsUtil.Feature.Loupe.WinUI3.csproj" />
     <Project Path="EsUtil.Feature/Loupe/WinUI3/tests/EsUtil.Feature.Loupe.WinUI3.Tests.csproj" />
+    <Project Path="EsUtil.Feature/Loupe/WinUI3/uitests/EsUtil.Feature.Loupe.WinUI3.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Feature.Marquee/">
     <Project Path="EsUtil.Feature/Marquee/WinUI3/sample/EsUtil.Feature.Marquee.WinUI3.Sample.csproj" />
     <Project Path="EsUtil.Feature/Marquee/WinUI3/src/EsUtil.Feature.Marquee.WinUI3.csproj" />
     <Project Path="EsUtil.Feature/Marquee/WinUI3/tests/EsUtil.Feature.Marquee.WinUI3.Tests.csproj" />
+    <Project Path="EsUtil.Feature/Marquee/WinUI3/uitests/EsUtil.Feature.Marquee.WinUI3.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Feature.StyledText/">
     <Project Path="EsUtil.Feature/StyledText/WinUI3/sample/EsUtil.Feature.StyledText.WinUI3.Sample.csproj" />
     <Project Path="EsUtil.Feature/StyledText/WinUI3/src/EsUtil.Feature.StyledText.WinUI3.csproj" />
     <Project Path="EsUtil.Feature/StyledText/WinUI3/tests/EsUtil.Feature.StyledText.WinUI3.Tests.csproj" />
+    <Project Path="EsUtil.Feature/StyledText/WinUI3/uitests/EsUtil.Feature.StyledText.WinUI3.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Feature.TextRecognition/">
     <Project Path="EsUtil.Feature/TextRecognition/WinUI3/sample/EsUtil.Feature.TextRecognition.WinUI3.Sample.csproj" />
     <Project Path="EsUtil.Feature/TextRecognition/WinUI3/src/EsUtil.Feature.TextRecognition.WinUI3.csproj" />
     <Project Path="EsUtil.Feature/TextRecognition/WinUI3/tests/EsUtil.Feature.TextRecognition.WinUI3.Tests.csproj" />
+    <Project Path="EsUtil.Feature/TextRecognition/WinUI3/uitests/EsUtil.Feature.TextRecognition.WinUI3.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Feature.Thumbnail/">
     <Project Path="EsUtil.Feature/Thumbnail/WinUI3/sample/EsUtil.Feature.Thumbnail.WinUI3.Sample.csproj" />
     <Project Path="EsUtil.Feature/Thumbnail/WinUI3/src/EsUtil.Feature.Thumbnail.WinUI3.csproj" />
     <Project Path="EsUtil.Feature/Thumbnail/WinUI3/tests/EsUtil.Feature.Thumbnail.WinUI3.Tests.csproj" />
+    <Project Path="EsUtil.Feature/Thumbnail/WinUI3/uitests/EsUtil.Feature.Thumbnail.WinUI3.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Feature.ZoomView/">
     <Project Path="EsUtil.Feature/ZoomView/WinUI3/sample/EsUtil.Feature.ZoomView.WinUI3.Sample.csproj" />
     <Project Path="EsUtil.Feature/ZoomView/WinUI3/src/EsUtil.Feature.ZoomView.WinUI3.csproj" />
     <Project Path="EsUtil.Feature/ZoomView/WinUI3/tests/EsUtil.Feature.ZoomView.WinUI3.Tests.csproj" />
+    <Project Path="EsUtil.Feature/ZoomView/WinUI3/uitests/EsUtil.Feature.ZoomView.WinUI3.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Platform/">
     <Project Path="EsUtil.Platform/WinUI3/src/EsUtil.Platform.WinUI3.csproj" />

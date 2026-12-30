@@ -9,7 +9,7 @@ namespace EsUtil.Feature.ColorSelector.WinUI3.Tests;
 /// WinUI のコントロールは XAML ランタイム（<c>Application</c>）を必要とするため、コントロールを生成せずに
 /// 検証できる範囲（ポップアップの位置計算・入力欄の外観・ログ定義）を対象にする。<br/>
 /// 一覧のタブ・表示テキスト・幅の計算は Core（<c>EsUtil.Feature.ColorSelector.Core</c>）のテストが検証する。<br/>
-/// 実際の入力と表示はサンプル アプリと手動確認書（<c>uitests/SPEC_ManualTest.md</c>）で確認する。
+/// 実際の入力と表示はサンプル アプリと手動確認書（<c>uitests_manual/SPEC_ManualTest.md</c>）で確認する。
 /// </remarks>
 public class ColorSelectorControlTests
 {
