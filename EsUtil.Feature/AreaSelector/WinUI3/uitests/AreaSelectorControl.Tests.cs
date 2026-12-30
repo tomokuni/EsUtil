@@ -1,5 +1,5 @@
-using EsUtil.Platform.WinUI3.Tests;
 using Xunit;
+using EsUtil.Platform.WinUI3.Tests;
 
 namespace EsUtil.Feature.AreaSelector.WinUI3.Tests;
 
@@ -7,19 +7,15 @@ namespace EsUtil.Feature.AreaSelector.WinUI3.Tests;
 [Collection("WinUI3DesktopUi")]
 public sealed class AreaSelectorControlTests
 {
-    /// <summary>サンプルを起動し、選択矩形を設定できることを検証する。</summary>
+    /// <summary>FlaUI.UIA3でサンプルを起動し、選択矩形を設定できることを検証する。</summary>
     [Fact]
-    internal async Task サンプル_起動して選択矩形を設定する()
+    internal void FlaUI_UIA3でサンプルを起動して選択矩形を設定する()
     {
-        await using var automation = await WinUi3AppiumAutomation.CreateAsync(
+        using var automation = FlaUiWinUi3Automation.Create(
             "EsUtil.Feature/AreaSelector/WinUI3/sample",
             "EsUtil.Feature.AreaSelector.WinUI3.Sample.exe");
-
-        var source = await automation.GetSourceAsync();
-        Assert.Contains("AreaSelector サンプル (WinUI 3)", source, StringComparison.Ordinal);
-
-        await automation.ClickByNameAsync("選択矩形を設定（SetSelection）");
-        var afterClick = await automation.GetSourceAsync();
-        Assert.Contains("AreaSelector サンプル (WinUI 3)", afterClick, StringComparison.Ordinal);
+        Assert.Contains("AreaSelector サンプル (WinUI 3)", automation.Window.Title, StringComparison.Ordinal);
+        automation.ClickByText("選択矩形を設定（SetSelection）");
+        Assert.True(automation.Window.IsAvailable);
     }
 }

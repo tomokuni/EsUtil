@@ -7,19 +7,15 @@ namespace EsUtil.Feature.Thumbnail.WinUI3.Tests;
 [Collection("WinUI3DesktopUi")]
 public sealed class ThumbnailControlTests
 {
-    /// <summary>サンプルを起動し、項目を追加できることを検証する。</summary>
+    /// <summary>FlaUI.UIA3でサンプルを起動し、項目を追加できることを検証する。</summary>
     [Fact]
-    internal async Task サンプル_起動して項目を追加する()
+    internal void FlaUI_UIA3でサンプルを起動して項目を追加する()
     {
-        await using var automation = await WinUi3AppiumAutomation.CreateAsync(
+        using var automation = FlaUiWinUi3Automation.Create(
             "EsUtil.Feature/Thumbnail/WinUI3/sample",
             "EsUtil.Feature.Thumbnail.WinUI3.Sample.exe");
-
-        var source = await automation.GetSourceAsync();
-        Assert.Contains("Thumbnail サンプル (WinUI 3)", source, StringComparison.Ordinal);
-
-        await automation.ClickByNameAsync("追加");
-        var afterClick = await automation.GetSourceAsync();
-        Assert.Contains("Thumbnail サンプル (WinUI 3)", afterClick, StringComparison.Ordinal);
+        Assert.Contains("Thumbnail サンプル (WinUI 3)", automation.Window.Title, StringComparison.Ordinal);
+        automation.ClickByText("追加");
+        Assert.True(automation.Window.IsAvailable);
     }
 }

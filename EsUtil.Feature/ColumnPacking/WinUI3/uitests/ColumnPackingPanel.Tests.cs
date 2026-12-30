@@ -1,5 +1,5 @@
-using EsUtil.Platform.WinUI3.Tests;
 using Xunit;
+using EsUtil.Platform.WinUI3.Tests;
 
 namespace EsUtil.Feature.ColumnPacking.WinUI3.Tests;
 
@@ -7,19 +7,15 @@ namespace EsUtil.Feature.ColumnPacking.WinUI3.Tests;
 [Collection("WinUI3DesktopUi")]
 public sealed class ColumnPackingPanelTests
 {
-    /// <summary>サンプルを起動し、項目の再設定を実行できることを検証する。</summary>
+    /// <summary>FlaUI.UIA3でサンプルを起動し、項目の再設定を実行できることを検証する。</summary>
     [Fact]
-    internal async Task サンプル_起動して項目を再設定する()
+    internal void FlaUI_UIA3でサンプルを起動して項目を再設定する()
     {
-        await using var automation = await WinUi3AppiumAutomation.CreateAsync(
+        using var automation = FlaUiWinUi3Automation.Create(
             "EsUtil.Feature/ColumnPacking/WinUI3/sample",
             "EsUtil.Feature.ColumnPacking.WinUI3.Sample.exe");
-
-        var source = await automation.GetSourceAsync();
-        Assert.Contains("ColumnPacking サンプル (WinUI 3)", source, StringComparison.Ordinal);
-
-        await automation.ClickByNameAsync("項目を再設定（SetItems）");
-        var afterClick = await automation.GetSourceAsync();
-        Assert.Contains("ColumnPacking サンプル (WinUI 3)", afterClick, StringComparison.Ordinal);
+        Assert.Contains("ColumnPacking サンプル (WinUI 3)", automation.Window.Title, StringComparison.Ordinal);
+        automation.ClickByText("項目を再設定（SetItems）");
+        Assert.True(automation.Window.IsAvailable);
     }
 }

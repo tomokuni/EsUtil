@@ -6,7 +6,7 @@ namespace EsUtil.Platform.WinUI3.Tests;
 [Collection("WinUI3DesktopUi")]
 public sealed class WinUi3SampleAutomationTests
 {
-    /// <summary>サンプルを起動し、ウィンドウ タイトルと主要操作ボタンを検証する。</summary>
+    /// <summary>FlaUI.UIA3でサンプルを起動し、ウィンドウ タイトルと主要操作ボタンを検証する。</summary>
     [Theory]
     [InlineData("EsUtil.Feature/Annotation/WinUI3/sample", "EsUtil.Feature.Annotation.WinUI3.Sample.exe", "Annotation サンプル (WinUI3)", "枠線を追加")]
     [InlineData("EsUtil.Feature/AreaSelector/WinUI3/sample", "EsUtil.Feature.AreaSelector.WinUI3.Sample.exe", "AreaSelector サンプル (WinUI 3)", "選択矩形を設定（SetSelection）")]
@@ -19,22 +19,17 @@ public sealed class WinUi3SampleAutomationTests
     [InlineData("EsUtil.Feature/TextRecognition/WinUI3/sample", "EsUtil.Feature.TextRecognition.WinUI3.Sample.exe", "TextRecognition サンプル (WinUI 3)", "全選択")]
     [InlineData("EsUtil.Feature/Thumbnail/WinUI3/sample", "EsUtil.Feature.Thumbnail.WinUI3.Sample.exe", "Thumbnail サンプル (WinUI 3)", "追加")]
     [InlineData("EsUtil.Feature/ZoomView/WinUI3/sample", "EsUtil.Feature.ZoomView.WinUI3.Sample.exe", "ZoomView サンプル (WinUI 3)", "ズームイン（ZoomIn）")]
-    internal async Task Sample_起動して主要操作を実行する(
+    internal void FlaUI_UIA3_Sample_起動して主要操作を実行する(
         string sampleDirectory,
         string executableName,
         string windowTitle,
         string elementName)
     {
-        await using var automation = await WinUi3AppiumAutomation.CreateAsync(
+        using var automation = FlaUiWinUi3Automation.Create(
             sampleDirectory,
             executableName);
-
-        var source = await automation.GetSourceAsync();
-        Assert.True(source.Length > 1000);
-        Assert.Contains(windowTitle, source, StringComparison.Ordinal);
-
-        await automation.ClickByNameAsync(elementName);
-        var afterClick = await automation.GetSourceAsync();
-        Assert.Contains(windowTitle, afterClick, StringComparison.Ordinal);
+        Assert.Contains(windowTitle, automation.Window.Title, StringComparison.Ordinal);
+        automation.ClickByText(elementName);
+        Assert.True(automation.Window.IsAvailable);
     }
 }

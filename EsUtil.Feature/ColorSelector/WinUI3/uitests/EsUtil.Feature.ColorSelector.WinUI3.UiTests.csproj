@@ -13,6 +13,8 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="FlaUI.Core" />
+    <PackageReference Include="FlaUI.UIA3" />
   </ItemGroup>
 
   <ItemGroup>
@@ -20,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\..\..\..\EsUtil.Platform\WinUI3\uitests\WinUi3AppiumAutomation.cs" Link="WinUi3AppiumAutomation.cs" />
+    <Compile Include="..\..\..\..\EsUtil.Platform\WinUI3\uitests\FlaUiWinUi3Automation.cs" Link="FlaUiWinUi3Automation.cs" />
     <Compile Include="..\..\..\..\EsUtil.Platform\WinUI3\uitests\WinUi3DesktopUiGroup.cs" Link="WinUi3DesktopUiGroup.cs" />
     <Compile Include="..\..\..\..\EsUtil.Platform\WinUI3\uitests\UiTestCategory.cs" Link="UiTestCategory.cs" />
   </ItemGroup>

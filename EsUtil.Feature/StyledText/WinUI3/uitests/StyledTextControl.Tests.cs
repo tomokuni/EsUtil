@@ -7,19 +7,15 @@ namespace EsUtil.Feature.StyledText.WinUI3.Tests;
 [Collection("WinUI3DesktopUi")]
 public sealed class StyledTextControlTests
 {
-    /// <summary>サンプルを起動し、編集を開始できることを検証する。</summary>
+    /// <summary>FlaUI.UIA3でサンプルを起動し、編集を開始できることを検証する。</summary>
     [Fact]
-    internal async Task サンプル_起動して編集を開始する()
+    internal void FlaUI_UIA3でサンプルを起動して編集を開始する()
     {
-        await using var automation = await WinUi3AppiumAutomation.CreateAsync(
+        using var automation = FlaUiWinUi3Automation.Create(
             "EsUtil.Feature/StyledText/WinUI3/sample",
             "EsUtil.Feature.StyledText.WinUI3.Sample.exe");
-
-        var source = await automation.GetSourceAsync();
-        Assert.Contains("StyledText サンプル (WinUI3)", source, StringComparison.Ordinal);
-
-        await automation.ClickByNameAsync("編集を開始");
-        var afterClick = await automation.GetSourceAsync();
-        Assert.Contains("StyledText サンプル (WinUI3)", afterClick, StringComparison.Ordinal);
+        Assert.Contains("StyledText サンプル (WinUI3)", automation.Window.Title, StringComparison.Ordinal);
+        automation.ClickByText("編集を開始");
+        Assert.True(automation.Window.IsAvailable);
     }
 }

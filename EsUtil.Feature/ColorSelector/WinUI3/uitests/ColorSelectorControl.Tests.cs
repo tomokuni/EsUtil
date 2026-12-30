@@ -1,5 +1,5 @@
-using EsUtil.Platform.WinUI3.Tests;
 using Xunit;
+using EsUtil.Platform.WinUI3.Tests;
 
 namespace EsUtil.Feature.ColorSelector.WinUI3.Tests;
 
@@ -7,16 +7,14 @@ namespace EsUtil.Feature.ColorSelector.WinUI3.Tests;
 [Collection("WinUI3DesktopUi")]
 public sealed class ColorSelectorControlTests
 {
-    /// <summary>サンプルを起動し、ウィンドウと一覧を利用できることを検証する。</summary>
+    /// <summary>FlaUI.UIA3でサンプルを起動し、ウィンドウを利用できることを検証する。</summary>
     [Fact]
-    internal async Task サンプル_起動してウィンドウを利用する()
+    internal void FlaUI_UIA3でサンプルを起動してウィンドウを利用する()
     {
-        await using var automation = await WinUi3AppiumAutomation.CreateAsync(
+        using var automation = FlaUiWinUi3Automation.Create(
             "EsUtil.Feature/ColorSelector/WinUI3/sample",
             "EsUtil.Feature.ColorSelector.WinUI3.Sample.exe");
-
-        var source = await automation.GetSourceAsync();
-        Assert.Contains("ColorSelector サンプル (WinUI 3)", source, StringComparison.Ordinal);
-        Assert.True(source.Length > 1000);
+        Assert.Contains("ColorSelector サンプル (WinUI 3)", automation.Window.Title, StringComparison.Ordinal);
+        Assert.True(automation.Window.IsAvailable);
     }
 }

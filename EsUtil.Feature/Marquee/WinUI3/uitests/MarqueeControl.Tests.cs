@@ -7,19 +7,15 @@ namespace EsUtil.Feature.Marquee.WinUI3.Tests;
 [Collection("WinUI3DesktopUi")]
 public sealed class MarqueeControlTests
 {
-    /// <summary>サンプルを起動し、選択をクリアできることを検証する。</summary>
+    /// <summary>FlaUI.UIA3でサンプルを起動し、選択をクリアできることを検証する。</summary>
     [Fact]
-    internal async Task サンプル_起動して選択をクリアする()
+    internal void FlaUI_UIA3でサンプルを起動して選択をクリアする()
     {
-        await using var automation = await WinUi3AppiumAutomation.CreateAsync(
+        using var automation = FlaUiWinUi3Automation.Create(
             "EsUtil.Feature/Marquee/WinUI3/sample",
             "EsUtil.Feature.Marquee.WinUI3.Sample.exe");
-
-        var source = await automation.GetSourceAsync();
-        Assert.Contains("Marquee サンプル (WinUI 3)", source, StringComparison.Ordinal);
-
-        await automation.ClickByNameAsync("選択をクリア");
-        var afterClick = await automation.GetSourceAsync();
-        Assert.Contains("Marquee サンプル (WinUI 3)", afterClick, StringComparison.Ordinal);
+        Assert.Contains("Marquee サンプル (WinUI 3)", automation.Window.Title, StringComparison.Ordinal);
+        automation.ClickByText("選択をクリア");
+        Assert.True(automation.Window.IsAvailable);
     }
 }

@@ -189,13 +189,13 @@ EsUtil.Feature/TextRecognition/WinUI3/
 ├── docs/                                             # SPEC_API.md / SPEC_System.md
 ├── sample/                                           # サンプルアプリ（sample/README.md 参照）
 tests/                                              # 単体テスト（XAML ランタイム不要の範囲。 要素の並びの解決を検証）
-├── uitests/                                         # UI 操作テスト（Appium 4 + Wincore）
+├── uitests/                                         # UI 操作テスト（FlaUI.UIA3）
 └── uitests_manual/                                  # 手動確認書（SPEC_ManualTest.md）
 ```
 
 ## 13. テスト
 
-`tests/`（xUnit v3 + MTP）で、`TextRecognitionDrawPlan.ResolveDrawItems()` が返す行の下地 → 選択 → 枠線 → 文字の並びを検証します（XAML の実行環境を要する描画は `uitests_manual/SPEC_ManualTest.md` で確認します）。
+`tests/`（xUnit v3 + MTP）で、`TextRecognitionDrawPlan.ResolveDrawItems()` が返す行の下地 → 選択 → 枠線 → 文字の並びを検証します（XAML の実行環境を要する描画は `EsUtil.Feature/TextRecognition/WinUI3/uitests_manual/SPEC_ManualTest.md` で確認します）。
 
 ```powershell
 dotnet test --project EsUtil.Feature/TextRecognition/WinUI3/tests/EsUtil.Feature.TextRecognition.WinUI3.Tests.csproj

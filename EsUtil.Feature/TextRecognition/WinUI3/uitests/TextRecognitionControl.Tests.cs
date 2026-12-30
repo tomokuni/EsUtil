@@ -7,19 +7,15 @@ namespace EsUtil.Feature.TextRecognition.WinUI3.Tests;
 [Collection("WinUI3DesktopUi")]
 public sealed class TextRecognitionControlTests
 {
-    /// <summary>サンプルを起動し、文字の全選択を実行できることを検証する。</summary>
+    /// <summary>FlaUI.UIA3でサンプルを起動し、文字の全選択を実行できることを検証する。</summary>
     [Fact]
-    internal async Task サンプル_起動して全選択する()
+    internal void FlaUI_UIA3でサンプルを起動して全選択する()
     {
-        await using var automation = await WinUi3AppiumAutomation.CreateAsync(
+        using var automation = FlaUiWinUi3Automation.Create(
             "EsUtil.Feature/TextRecognition/WinUI3/sample",
             "EsUtil.Feature.TextRecognition.WinUI3.Sample.exe");
-
-        var source = await automation.GetSourceAsync();
-        Assert.Contains("TextRecognition サンプル (WinUI 3)", source, StringComparison.Ordinal);
-
-        await automation.ClickByNameAsync("全選択");
-        var afterClick = await automation.GetSourceAsync();
-        Assert.Contains("TextRecognition サンプル (WinUI 3)", afterClick, StringComparison.Ordinal);
+        Assert.Contains("TextRecognition サンプル (WinUI 3)", automation.Window.Title, StringComparison.Ordinal);
+        automation.ClickByText("全選択");
+        Assert.True(automation.Window.IsAvailable);
     }
 }

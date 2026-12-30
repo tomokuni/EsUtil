@@ -7,19 +7,15 @@ namespace EsUtil.Feature.ZoomView.WinUI3.Tests;
 [Collection("WinUI3DesktopUi")]
 public sealed class ZoomViewControlTests
 {
-    /// <summary>サンプルを起動し、ズームインできることを検証する。</summary>
+    /// <summary>FlaUI.UIA3でサンプルを起動し、ズームインできることを検証する。</summary>
     [Fact]
-    internal async Task サンプル_起動してズームインする()
+    internal void FlaUI_UIA3でサンプルを起動してズームインする()
     {
-        await using var automation = await WinUi3AppiumAutomation.CreateAsync(
+        using var automation = FlaUiWinUi3Automation.Create(
             "EsUtil.Feature/ZoomView/WinUI3/sample",
             "EsUtil.Feature.ZoomView.WinUI3.Sample.exe");
-
-        var source = await automation.GetSourceAsync();
-        Assert.Contains("ZoomView サンプル (WinUI 3)", source, StringComparison.Ordinal);
-
-        await automation.ClickByNameAsync("ズームイン（ZoomIn）");
-        var afterClick = await automation.GetSourceAsync();
-        Assert.Contains("ZoomView サンプル (WinUI 3)", afterClick, StringComparison.Ordinal);
+        Assert.Contains("ZoomView サンプル (WinUI 3)", automation.Window.Title, StringComparison.Ordinal);
+        automation.ClickByText("ズームイン（ZoomIn）");
+        Assert.True(automation.Window.IsAvailable);
     }
 }
