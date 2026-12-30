@@ -241,7 +241,8 @@ EsUtil.Feature/ColorSelector/AvaloniaUI/
 ├── docs/                                             # SPEC_API.md / SPEC_System.md
 ├── sample/                                           # サンプルアプリ（sample/README.md 参照）
 ├── tests/                                            # 単体テスト（ウィンドウ不要の範囲）
-└── uitests/                                          # UI 操作テスト（Avalonia ヘッドレス）と手動確認書（SPEC_ManualTest.md）
+├── uitests/                                          # UI 操作テスト（Avalonia ヘッドレス）
+└── uitests_manual/                                   # 手動確認書（SPEC_ManualTest.md）
 ```
 
 ---

@@ -193,7 +193,8 @@ EsUtil.Feature/Thumbnail/MewUI/
 ├── docs/                                          # SPEC_API.md / SPEC_System.md
 ├── sample/                                        # サンプルアプリ（sample/README.md 参照）
 ├── tests/                                         # 単体テスト
-└── uitests/                                      # 手動確認書（SPEC_ManualTest.md）
+├── uitests/                                       # UI 操作テスト（MewUI Headless）
+└── uitests_manual/                                # 手動確認書（SPEC_ManualTest.md）
 ```
 
 ---

@@ -145,7 +145,7 @@ dotnet run --project EsUtil.Feature/AreaSelector/WinForms/sample/EsUtil.Feature.
 - [API リファレンス](docs/SPEC_API.md)
 - [システム仕様書](docs/SPEC_System.md)
 - [サンプルアプリケーション](sample/README.md)
-- [手動確認書](uitests/SPEC_ManualTest.md)
+- [手動確認書](uitests_manual/SPEC_ManualTest.md)
 - コア … [`EsUtil.Feature.AreaSelector.Core`](../Core/README.md)
 
 ## 13. プロジェクト構成
@@ -169,7 +169,7 @@ EsUtil.Feature/AreaSelector/WinForms/
 
 ## 14. テスト
 
-tests/ と uitests/SPEC_ManualTest.md にテストがあります。 実行手順と合否基準は [検証規約.md](../../../.github/検証規約.md) を参照してください。
+tests/ と uitests_manual/SPEC_ManualTest.md にテストがあります。 実行手順と合否基準は [検証規約.md](../../../.github/検証規約.md) を参照してください。
 
 ```powershell
 dotnet test --project EsUtil.Feature/AreaSelector/WinForms/tests/EsUtil.Feature.AreaSelector.WinForms.Tests.csproj

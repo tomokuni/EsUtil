@@ -140,4 +140,4 @@ EsUtil.Feature/CropView/AvaloniaUI/
 
 - コアの設定・状態・内包する領域選択コントロールへの値の解決は `EsUtil.Feature.CropView.Core` のテストが検証します。
 - 本プロジェクトのテストが UI 層の責務（設定の分配・状態の同期・イベントの転送・描画・ログ）を検証します。
-- 手動確認は [`uitests/SPEC_ManualTest.md`](../uitests/SPEC_ManualTest.md) を持ちます。
+- 手動確認は [`uitests_manual/SPEC_ManualTest.md`](../uitests_manual/SPEC_ManualTest.md) を持ちます。

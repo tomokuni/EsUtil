@@ -175,7 +175,7 @@ dotnet run --project EsUtil.Feature/TextRecognition/AvaloniaUI/sample/EsUtil.Fea
 
 - [API リファレンス](docs/SPEC_API.md)
 - [システム仕様書](docs/SPEC_System.md)
-- [手動確認書](uitests/SPEC_ManualTest.md)
+- [手動確認書](uitests_manual/SPEC_ManualTest.md)
 - [文字認識の計算層と提示層](../Core/README.md)
 
 ## 12. プロジェクト構成
@@ -188,7 +188,8 @@ EsUtil.Feature/TextRecognition/AvaloniaUI/
 │   ├── TextRecognitionTextMeasurer.cs                # 文字の実寸計測（internal）
 ├── docs/                                             # SPEC_API.md / SPEC_System.md
 ├── sample/                                           # サンプルアプリ（sample/README.md 参照）
-uitests/                                            # UI 操作テスト（Avalonia ヘッドレス）と手動確認書（SPEC_ManualTest.md）
+├── uitests/                                          # UI 操作テスト（Avalonia ヘッドレス）
+└── uitests_manual/                                   # 手動確認書（SPEC_ManualTest.md）
 ```
 
 ## 13. テスト

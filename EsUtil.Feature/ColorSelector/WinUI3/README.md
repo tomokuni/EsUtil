@@ -181,7 +181,8 @@ EsUtil.Feature/ColorSelector/WinUI3/
 ├── docs/                                     # SPEC_API.md / SPEC_System.md
 ├── sample/                                   # サンプルアプリ（sample/README.md 参照）
 ├── tests/                                    # 単体テスト（XAML ランタイム不要の範囲）
-└── uitests/                                 # 手動確認書（SPEC_ManualTest.md）
+├── uitests/                                  # UI 操作テスト（Appium 4 + Wincore）
+└── uitests_manual/                           # 手動確認書（SPEC_ManualTest.md）
 ```
 
 ---
@@ -192,7 +193,7 @@ EsUtil.Feature/ColorSelector/WinUI3/
 dotnet test --project EsUtil.Feature/ColorSelector/WinUI3/tests/EsUtil.Feature.ColorSelector.WinUI3.Tests.csproj
 ```
 
-WinUI のコントロールは XAML ランタイム（`Application`）を必要とするため、テストは**ポップアップの位置計算**（`ResolvePopupOffset`。 親ウィンドウの外へはみ出してよく、モニターの作業領域を基準に上下を決める配置）、**入力欄の左の四角の表示**（`TryResolveCurrentColorSwatch` / `TextLeftIndent`）、**リスト表示の行の余白**、**ログ定義**を対象にします。 一覧のタブ・格子の行数と幅・カスタム タブの色名の表示・一覧の幅は `EsUtil.Feature.ColorSelector.Core` のテストが検証します。 実表示（親ウィンドウの外へのはみ出しを含む）はサンプル アプリと手動確認書（[`uitests/SPEC_ManualTest.md`](uitests/SPEC_ManualTest.md)）で確認します。
+WinUI のコントロールは XAML ランタイム（`Application`）を必要とするため、テストは**ポップアップの位置計算**（`ResolvePopupOffset`。 親ウィンドウの外へはみ出してよく、モニターの作業領域を基準に上下を決める配置）、**入力欄の左の四角の表示**（`TryResolveCurrentColorSwatch` / `TextLeftIndent`）、**リスト表示の行の余白**、**ログ定義**を対象にします。 一覧のタブ・格子の行数と幅・カスタム タブの色名の表示・一覧の幅は `EsUtil.Feature.ColorSelector.Core` のテストが検証します。 実表示（親ウィンドウの外へのはみ出しを含む）はサンプル アプリと手動確認書（[`uitests_manual/SPEC_ManualTest.md`](uitests_manual/SPEC_ManualTest.md)）で確認します。
 
 ---
 

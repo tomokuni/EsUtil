@@ -16,7 +16,7 @@
 
 - **xUnit v3 の 4 系 + Microsoft Testing Platform（MTP）** を使う（`xunit.v3` パッケージを使用する。 VSTest のアダプターと `Microsoft.NET.Test.Sdk` は使わない）。
 - **日常の UnitTest は `<プロジェクト フォルダ>/tests/` に置き、`.csproj` は `<プロジェクト フォルダ>/tests/<プロジェクト名>.Tests.csproj` とする**。
-- **UI 操作テストは `<プロジェクト フォルダ>/uitests/` に置き、`.csproj` は `<プロジェクト名>.UiTests.csproj` とする**。 手動確認書（`SPEC_ManualTest.md`）も同じ `uitests/` に置く（[`documentation.md`](documentation.md)）。
+- **UI 操作テストは `<プロジェクト フォルダ>/uitests/` に置き、`.csproj` は `<プロジェクト名>.UiTests.csproj` とする**。 手動確認書（`SPEC_ManualTest.md`）は自動テストから分離し、`<プロジェクト フォルダ>/uitests_manual/` に置く（[`documentation.md`](documentation.md)）。
 - **テスト プロジェクトは `InternalsVisibleTo` で `internal` 型を検証できるようにする**（対象アセンブリ側の `.csproj` に記載する）。
 - テスト プロジェクトの `RootNamespace` は `<対象の名前空間>.Tests` とする（**ビルドの検査が強制する**。 例: `<機能>.Core.Tests` の対象は `<機能>` のため、`<機能>.Tests` になる）。 **UI 操作テストも同じ `RootNamespace` を使う**（アセンブリ名は `.UiTests` で分かれ、名前空間は `tests/` と共通になる。 型名が衝突しないよう、`uitests/` のテストクラス名は `tests/` と重ねない）。
 

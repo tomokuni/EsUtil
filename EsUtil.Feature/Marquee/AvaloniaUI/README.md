@@ -275,7 +275,8 @@ EsUtil.Feature/Marquee/AvaloniaUI/
 ├── docs/                                    # SPEC_API.md（API リファレンス）/ SPEC_System.md（システム仕様書）
 ├── sample/                                  # サンプルアプリ（sample/README.md 参照）
 ├── tests/                                   # 単体テスト（公開 API 経由）
-└── uitests/                                # UI 操作テストと手動確認書（SPEC_ManualTest.md）
+├── uitests/                                 # UI 操作テスト（Avalonia Headless）
+└── uitests_manual/                          # 手動確認書（SPEC_ManualTest.md）
 ```
 
 ### 14.1 共有機能アセンブリ（`EsUtil.Feature.Marquee.Core`。 コアと提示層）

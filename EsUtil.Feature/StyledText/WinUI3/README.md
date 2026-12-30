@@ -143,7 +143,7 @@ editor.TryApplyStyle(TextDefaults.DefaultStyle with { IsBold = true });
 
 ## 13. テスト
 
-本プロジェクトは単体テストを持ちません（WinUI 3 のコントロールは XAML の実行環境を要するため、ヘッドレスで生成できません）。 編集の規則は `EsUtil.Feature.StyledText.Core` のテストが固定し、外観と入力は [uitests/SPEC_ManualTest.md](../../Annotation/WinUI3/uitests/SPEC_ManualTest.md) で確認します。 手順と合否基準は [`.github/検証規約.md`](../../../.github/検証規約.md) が単一所有します。
+本プロジェクトは単体テストを持ちません（WinUI 3 のコントロールは XAML の実行環境を要するため、ヘッドレスで生成できません）。 編集の規則は `EsUtil.Feature.StyledText.Core` のテストが固定し、外観と入力は [uitests_manual/SPEC_ManualTest.md](../../Annotation/WinUI3/uitests_manual/SPEC_ManualTest.md) で確認します。 手順と合否基準は [`.github/検証規約.md`](../../../.github/検証規約.md) が単一所有します。
 
 ## 14. ライセンス
 

@@ -215,7 +215,8 @@ EsUtil.Feature/Loupe/WinUI3/
     ├── LoupeShapePlan.Tests.cs         # 矩形の並び（形状の計画）の検証
     ├── LoupeLogMessage.Tests.cs        # ログの出力書式
     └── LoupeRenderedEventArgs.Tests.cs # 描画完了通知の引数
-└── uitests/
+├── uitests/                            # UI 操作テスト
+└── uitests_manual/
     └── SPEC_ManualTest.md              # 手動確認書
 ```
 

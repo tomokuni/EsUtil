@@ -227,7 +227,7 @@ dotnet run --project EsUtil.Feature/Annotation/WinForms/sample/EsUtil.Feature.An
 | --- | --- |
 | `src/` | コントロール本体（`AnnotationLayerControl` / `AnnotationEditorPanel` / 書式バー / 描画） |
 | `tests/` | 単体テスト（コントロールとコアの接続・合成画像・実寸の測定） |
-| `uitests/` | 手動確認書（`SPEC_ManualTest.md`） |
+| `uitests_manual/` | 手動確認書（`SPEC_ManualTest.md`） |
 | `sample/` | 動作を確認するサンプル アプリ |
 | `docs/` | API リファレンスとシステム仕様書 |
 

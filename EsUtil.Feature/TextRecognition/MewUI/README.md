@@ -175,7 +175,7 @@ dotnet run --project EsUtil.Feature/TextRecognition/MewUI/sample/EsUtil.Feature.
 
 - [API リファレンス](docs/SPEC_API.md)
 - [システム仕様書](docs/SPEC_System.md)
-- [手動確認書](uitests/SPEC_ManualTest.md)
+- [手動確認書](uitests_manual/SPEC_ManualTest.md)
 - [文字認識の計算層と提示層](../Core/README.md)
 
 ## 12. プロジェクト構成
@@ -189,7 +189,8 @@ EsUtil.Feature/TextRecognition/MewUI/
 ├── docs/                                             # SPEC_API.md / SPEC_System.md
 ├── sample/                                           # サンプルアプリ（sample/README.md 参照）
 tests/                                              # 単体テスト（ウィンドウ不要の範囲。 オフスクリーン描画の画素を検証）
-└── uitests/                                          # 手動確認書（SPEC_ManualTest.md）
+├── uitests/                                         # UI 操作テスト（MewUI Headless）
+└── uitests_manual/                                  # 手動確認書（SPEC_ManualTest.md）
 ```
 
 ## 13. テスト

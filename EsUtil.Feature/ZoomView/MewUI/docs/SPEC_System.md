@@ -82,7 +82,8 @@ EsUtil.Feature/ZoomView/MewUI/
 │       └── ZoomViewLogMessage.cs（内部）
 ├── sample/
 ├── tests/
-└── uitests/
+├── uitests/
+└── uitests_manual/
 ```
 
 | コンポーネント | 内容 |
@@ -120,4 +121,4 @@ EsUtil.Feature/ZoomView/MewUI/
 
 - コアの状態遷移・計算は `EsUtil.Feature.ZoomView.Core` のテストが検証します。
 - 本プロジェクトの `tests/`（MewUI の要素生成を直列化） が UI 層の責務（入力の反映・通知・描画・ログ）を検証します。
-- 手動確認は [`uitests/SPEC_ManualTest.md`](../uitests/SPEC_ManualTest.md) を持ちます。
+- 手動確認は [`uitests_manual/SPEC_ManualTest.md`](../uitests_manual/SPEC_ManualTest.md) を持ちます。

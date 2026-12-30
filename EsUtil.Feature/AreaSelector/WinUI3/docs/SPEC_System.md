@@ -85,7 +85,8 @@ EsUtil.Feature/AreaSelector/WinUI3/
 │       └── AreaSelectorLogMessage.cs
 ├── sample/
 ├── tests/
-└── uitests/
+├── uitests/
+└── uitests_manual/
 ```
 
 | コンポーネント | 内容 |
@@ -128,4 +129,4 @@ EsUtil.Feature/AreaSelector/WinUI3/
 
 - コアの設定・状態・破線の幾何・ラベル配置は `EsUtil.Feature.AreaSelector.Core` のテストが検証します。
 - 本プロジェクトの tests/（xUnit v3 + MTP） が UI 層の責務（設定の分配・状態の同期・イベントの転送・描画・ログ）を検証します。
-- 手動確認は [`uitests/SPEC_ManualTest.md`](../uitests/SPEC_ManualTest.md) を持ちます。
+- 手動確認は [`uitests_manual/SPEC_ManualTest.md`](../uitests_manual/SPEC_ManualTest.md) を持ちます。

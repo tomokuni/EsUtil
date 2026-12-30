@@ -149,7 +149,7 @@ dotnet run --project EsUtil.Feature/ZoomView/WinUI3/sample/EsUtil.Feature.ZoomVi
 - [API リファレンス](docs/SPEC_API.md)
 - [システム仕様書](docs/SPEC_System.md)
 - [サンプルアプリケーション](sample/README.md)
-- [手動確認書](uitests/SPEC_ManualTest.md)
+- [手動確認書](uitests_manual/SPEC_ManualTest.md)
 
 ## 13. プロジェクト構成
 

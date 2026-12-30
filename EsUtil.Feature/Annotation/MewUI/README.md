@@ -231,7 +231,8 @@ dotnet run --project EsUtil.Feature/Annotation/MewUI/sample/EsUtil.Feature.Annot
 | --- | --- |
 | `src/` | コントロール本体（`AnnotationLayerControl` / `AnnotationEditorPanel` / 書式バー / 描画） |
 | `tests/` | 単体テスト |
-| `uitests/` | 手動確認書（`SPEC_ManualTest.md`） |
+| `uitests/` | UI 操作テスト（MewUI Headless） |
+| `uitests_manual/` | 手動確認書（`SPEC_ManualTest.md`） |
 | `sample/` | 動作を確認するサンプル アプリ |
 | `docs/` | API リファレンスとシステム仕様書 |
 

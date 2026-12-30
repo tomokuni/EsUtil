@@ -166,7 +166,8 @@ EsUtil.Feature/ColumnPacking/WinUI3/
 ├── sample/
 ├── src/
 ├── tests/
-└── uitests/
+├── uitests/
+└── uitests_manual/
 ```
 
 ## 14. テスト

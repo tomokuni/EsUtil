@@ -82,7 +82,8 @@ EsUtil.Feature/ZoomView/WinForms/
 │       └── ZoomViewLogMessage.cs（内部）
 ├── sample/
 ├── tests/
-└── uitests/
+├── uitests/
+└── uitests_manual/
 ```
 
 | コンポーネント | 内容 |
@@ -120,4 +121,4 @@ EsUtil.Feature/ZoomView/WinForms/
 
 - コアの状態遷移・計算は `EsUtil.Feature.ZoomView.Core` のテストが検証します。
 - 本プロジェクトの `tests/`（ハンドルなしで検証できる範囲） が UI 層の責務（入力の反映・通知・描画・ログ）を検証します。
-- 手動確認は [`uitests/SPEC_ManualTest.md`](../uitests/SPEC_ManualTest.md) を持ちます。
+- 手動確認は [`uitests_manual/SPEC_ManualTest.md`](../uitests_manual/SPEC_ManualTest.md) を持ちます。

@@ -252,7 +252,8 @@ EsUtil.Feature/Marquee/MewUI/
 ├── docs/                                    # SPEC_API.md / SPEC_System.md
 ├── sample/                                  # サンプルアプリ（sample/README.md 参照）
 ├── tests/                                   # コントロールの状態・ログ・描画計画のテスト
-└── uitests/                                 # 手動確認書（SPEC_ManualTest.md）
+├── uitests/                                 # UI 操作テスト（MewUI Headless）
+└── uitests_manual/                          # 手動確認書（SPEC_ManualTest.md）
 ```
 
 ---

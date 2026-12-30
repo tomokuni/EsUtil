@@ -286,9 +286,9 @@
 - **ColorSelector の設定変更ログの書式を 3 UI で同じにしました**（`設定: <設定名> <旧> → <新>`）。 AvaloniaUI だけが固定の題名（`選択色`）で記録し、ほかの 2 UI と出力が食い違っていました。
 - **`OcrEngineChain` が試行の結果を記録するようにしました**（`ILogger` を渡した場合。 飛ばした・文字が無いエンジンは `Debug`、失敗は `Warning`）。 リリース後にログ レベルを上げれば、どのエンジンがなぜ使われなかったかを確認できます。
 - **エンジンの指定と可用性の扱いを契約に合わせました**（`TextRecognizerFactory` / `OcrEngineChain`）。 指定したエンジンが使えないときも優先順の残りへ進み、`ActiveEngine` は実際に使うエンジンと一致します。 `Create()` は同じ指定の間は同じ実装を返し、利用できないエンジンの記録が認識のたびに繰り返されません。 どれも使えない場合の `GetAvailability()` は各エンジンの理由をまとめて返します。
-- **UI 操作テストと手動確認書を `uitests/` へ分けました**（UI フレームワークの実行時を必要とするテストだけを移しました）。
+- **UI 操作テストと手動確認書を `uitests/` と `uitests_manual/`へ分けました**（UI フレームワークの実行時を必要とするテストだけを `uitests/`へ置きました）。
   - プロジェクトは `<プロジェクト名>.UiTests` で、`[assembly: Trait("Category", "UI")]` を宣言します。 既定の検証は **`Category!=UI` でこれらを除き**、`verify.ps1 -UiTests` が UI 操作テストだけを実行します（UI を変えたとき・指示されたときだけ回します。 CI も UI のコードを変えたときだけ `uitests` ジョブを走らせます）。
-  - **`SPEC_ManualTest.md` は `<プロジェクト>/uitests/` へ移しました**（`docs/` ではありません）。
+  - **`SPEC_ManualTest.md` は `<プロジェクト>/uitests_manual/` へ移しました**（`docs/` と `uitests/` ではありません）。
   - `tests/` に日常の単体テストが 1 件も残らないプロジェクトは `tests/` を持ちません（Avalonia の `Annotation` / `Loupe` / `StyledText` / `TextRecognition` / `Thumbnail`）。
 
 ### 修正
@@ -322,7 +322,7 @@
 
 ### 手動確認
 
-- 4 つの UI 版のサンプルで項目 67〜72（選択枠の色・ハンドルの大きさと枠線の太さ・しっぽの辺の下と自動・既定の透明・不透明度の表示）を実施し、すべて 〇 でした（`docs/SPEC_ManualTest.md`）。
+- 4 つの UI 版のサンプルで項目 67〜72（選択枠の色・ハンドルの大きさと枠線の太さ・しっぽの辺の下と自動・既定の透明・不透明度の表示）を実施し、すべて 〇 でした（`uitests_manual/SPEC_ManualTest.md`）。
 
 ## 0.9.0（2026-11-29）
 

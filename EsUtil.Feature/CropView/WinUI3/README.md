@@ -149,7 +149,7 @@ dotnet run --project EsUtil.Feature/CropView/WinUI3/sample/EsUtil.Feature.CropVi
 - [API リファレンス](docs/SPEC_API.md)
 - [システム仕様書](docs/SPEC_System.md)
 - [サンプルアプリケーション](sample/README.md)
-- [手動確認書](uitests/SPEC_ManualTest.md)
+- [手動確認書](uitests_manual/SPEC_ManualTest.md)
 - コア … [`EsUtil.Feature.CropView.Core`](../Core/README.md)
 
 ## 13. プロジェクト構成

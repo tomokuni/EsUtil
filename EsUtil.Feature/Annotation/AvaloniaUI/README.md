@@ -247,7 +247,8 @@ dotnet run --project EsUtil.Feature/Annotation/AvaloniaUI/sample/EsUtil.Feature.
 | フォルダ | 内容 |
 | --- | --- |
 | `src/` | コントロール本体（`AnnotationLayerControl` / `AnnotationEditorPanel` / 書式バー / 描画） |
-| `uitests/` | UI 操作テスト（コントロールの組立てと描画の写像）と手動確認書 |
+| `uitests/` | UI 操作テスト（コントロールの組立てと描画の写像） |
+| `uitests_manual/` | 手動確認書（`SPEC_ManualTest.md`） |
 | `sample/` | 動作を確認するサンプル アプリ |
 | `docs/` | API リファレンスとシステム仕様書 |
 

@@ -229,7 +229,8 @@ dotnet run --project EsUtil.Feature/Annotation/WinUI3/sample/EsUtil.Feature.Anno
 | --- | --- |
 | `src/` | コントロール本体（`AnnotationLayerControl` / `AnnotationEditorPanel` / 書式バー / 描画） |
 | `tests/` | 単体テスト（色・フォント・実寸の近似） |
-| `uitests/` | 手動確認書（`SPEC_ManualTest.md`） |
+| `uitests/` | UI 操作テスト（Appium 4 + Wincore） |
+| `uitests_manual/` | 手動確認書（`SPEC_ManualTest.md`） |
 | `sample/` | 動作を確認するサンプル アプリ |
 | `docs/` | API リファレンスとシステム仕様書 |
 

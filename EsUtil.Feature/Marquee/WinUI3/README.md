@@ -257,7 +257,8 @@ EsUtil.Feature/Marquee/WinUI3/
 ├── docs/                                     # SPEC_API.md / SPEC_System.md
 ├── sample/                                   # サンプルアプリ（sample/README.md 参照）
 ├── tests/                                    # 単体テスト
-└── uitests/                                 # 手動確認書（SPEC_ManualTest.md）
+├── uitests/                                  # UI 操作テスト（Appium 4 + Wincore）
+└── uitests_manual/                           # 手動確認書（SPEC_ManualTest.md）
 ```
 
 ---

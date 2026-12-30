@@ -214,7 +214,7 @@ dotnet run --project EsUtil.Feature/Loupe/WinForms/sample/EsUtil.Feature.Loupe.W
 | `EsUtil.Feature/Loupe/WinForms/src/LoupeRenderedEventArgs.cs` | 描画完了の通知 |
 | `EsUtil.Feature/Loupe/WinForms/src/Logging/LoupeLogMessage.cs` | ログ定義（本プロジェクトが所有する拡大元画像の変更・描画の例外） |
 | `EsUtil.Feature/Loupe/WinForms/tests/EsUtil.Feature.Loupe.WinForms.Tests.csproj` | 単体テスト |
-| `EsUtil.Feature/Loupe/WinForms/uitests/` | 手動確認書（`SPEC_ManualTest.md`） |
+| `EsUtil.Feature/Loupe/WinForms/uitests_manual/` | 手動確認書（`SPEC_ManualTest.md`） |
 | `EsUtil.Feature/Loupe/WinForms/sample/` | 独立サンプルアプリ（[`sample/README.md`](sample/README.md) を参照） |
 
 ---

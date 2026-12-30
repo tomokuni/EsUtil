@@ -148,7 +148,7 @@ dotnet run --project EsUtil.Feature/ZoomView/WinForms/sample/EsUtil.Feature.Zoom
 - [API リファレンス](docs/SPEC_API.md)
 - [システム仕様書](docs/SPEC_System.md)
 - [サンプルアプリケーション](sample/README.md)
-- [手動確認書](uitests/SPEC_ManualTest.md)
+- [手動確認書](uitests_manual/SPEC_ManualTest.md)
 
 ## 13. プロジェクト構成
 

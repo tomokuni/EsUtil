@@ -206,7 +206,8 @@ EsUtil.Feature/Loupe/MewUI/
     ├── RecordingLogger.cs              # ログ収集（テスト用）
     ├── LoupeControl.Tests.cs           # プロパティ補正・レイアウト
     └── LoupeRenderedEventArgs.Tests.cs # 描画完了通知の引数
-└── uitests/
+├── uitests/                            # UI 操作テスト
+└── uitests_manual/
     └── SPEC_ManualTest.md              # 手動確認書
 ```
 

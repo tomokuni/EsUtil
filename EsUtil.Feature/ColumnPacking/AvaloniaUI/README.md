@@ -167,7 +167,8 @@ EsUtil.Feature/ColumnPacking/AvaloniaUI/
 ├── sample/
 ├── src/
 ├── tests/
-└── uitests/
+├── uitests/
+└── uitests_manual/
 ```
 
 ## 14. テスト

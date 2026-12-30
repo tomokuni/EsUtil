@@ -182,7 +182,7 @@ EsUtil.Feature/Thumbnail/WinForms/
 ├── docs/                                          # SPEC_API.md / SPEC_System.md
 ├── sample/                                        # サンプルアプリ（sample/README.md 参照）
 ├── tests/                                         # 単体テスト（GDI+ の画素を検査）
-└── uitests/                                      # 手動確認書（SPEC_ManualTest.md）
+└── uitests_manual/                                      # 手動確認書（SPEC_ManualTest.md）
 ```
 
 ---
