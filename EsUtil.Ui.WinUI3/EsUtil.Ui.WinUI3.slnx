@@ -98,11 +98,11 @@
   <Folder Name="/EsUtil.Feature.ZoomView.WinUI3.Tests/">
     <Project Path="../EsUtil.Feature/ZoomView/WinUI3/tests/EsUtil.Feature.ZoomView.WinUI3.Tests.csproj" />
   </Folder>
-  <Folder Name="/EsUtil.Interop.WinUI3/">
-    <Project Path="../EsUtil.Interop/WinUI3/src/EsUtil.Interop.WinUI3.csproj" />
+  <Folder Name="/EsUtil.Platform.WinUI3/">
+    <Project Path="../EsUtil.Platform/WinUI3/src/EsUtil.Platform.WinUI3.csproj" />
   </Folder>
-  <Folder Name="/EsUtil.Interop.WinUI3.Tests/">
-    <Project Path="../EsUtil.Interop/WinUI3/tests/EsUtil.Interop.WinUI3.Tests.csproj" />
+  <Folder Name="/EsUtil.Platform.WinUI3.Tests/">
+    <Project Path="../EsUtil.Platform/WinUI3/tests/EsUtil.Platform.WinUI3.Tests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.SampleKit.WinUI3/">
     <Project Path="../EsUtil.SampleKit/WinUI3/src/EsUtil.SampleKit.WinUI3.csproj" />

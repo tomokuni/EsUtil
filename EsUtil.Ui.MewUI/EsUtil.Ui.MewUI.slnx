@@ -116,11 +116,11 @@
   <Folder Name="/EsUtil.Feature.ZoomView.MewUI.Tests/">
     <Project Path="../EsUtil.Feature/ZoomView/MewUI/tests/EsUtil.Feature.ZoomView.MewUI.Tests.csproj" />
   </Folder>
-  <Folder Name="/EsUtil.Interop.MewUI/">
-    <Project Path="../EsUtil.Interop/MewUI/src/EsUtil.Interop.MewUI.csproj" />
+  <Folder Name="/EsUtil.Platform.MewUI/">
+    <Project Path="../EsUtil.Platform/MewUI/src/EsUtil.Platform.MewUI.csproj" />
   </Folder>
-  <Folder Name="/EsUtil.Interop.MewUI.Tests/">
-    <Project Path="../EsUtil.Interop/MewUI/tests/EsUtil.Interop.MewUI.Tests.csproj" />
+  <Folder Name="/EsUtil.Platform.MewUI.Tests/">
+    <Project Path="../EsUtil.Platform/MewUI/tests/EsUtil.Platform.MewUI.Tests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.SampleKit.MewUI/">
     <Project Path="../EsUtil.SampleKit/MewUI/src/EsUtil.SampleKit.MewUI.csproj" />

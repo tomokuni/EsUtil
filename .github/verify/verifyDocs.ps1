@@ -1752,7 +1752,7 @@ Add-Result 'ワークフローの失敗の握りつぶし' ($workflowIssues.Coun
 $workflowIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8w) GUI を持つプロジェクトの手動確認書（ドキュメント規約 §12）
-#     `EsUtil.Feature.<機能>.<UI>` のうち、変換だけの `EsUtil.Interop.<UI>` とサンプル共通の `EsUtil.SampleKit.<UI>` を除く
+#     `EsUtil.Feature.<機能>.<UI>` のうち、変換だけの `EsUtil.Platform.<UI>` とサンプル共通の `EsUtil.SampleKit.<UI>` を除く
 #    プロジェクトは GUI（コントロール）を持つため、`uitests/SPEC_ManualTest.md` を必ず置く。
 #     H1 は `<プロジェクト名> 手動確認書` にする（体裁は 8f、H1 の形式は 8n が見る）。
 $manualIssues = [System.Collections.Generic.List[string]]::new()
@@ -2009,7 +2009,8 @@ foreach ($solution in $solutionFiles) {
     $scopeProjects = [System.Collections.Generic.List[System.IO.FileInfo]]::new()
     if ($solution -eq 'EsUtil/EsUtil.slnx') {
         foreach ($csproj in @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'EsUtil.Platform') -Recurse -File -Filter '*.csproj' |
-                Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })) {
+                Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' } |
+                Where-Object { $_.FullName -match '[\\/]EsUtil\.Platform[\\/](Core|Windows)[\\/]' })) {
             $scopeProjects.Add($csproj)
         }
         foreach ($csproj in @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'EsUtil.Feature') -Recurse -File -Filter '*.csproj' |
@@ -2030,7 +2031,7 @@ foreach ($solution in $solutionFiles) {
                     Where-Object { $_.FullName -match ("[\\\\/]$([regex]::Escape($uiName))[\\\\/]") })) {
                 $scopeProjects.Add($csproj)
             }
-            foreach ($rootName in @('EsUtil.Interop', 'EsUtil.SampleKit')) {
+            foreach ($rootName in @('EsUtil.Platform', 'EsUtil.SampleKit')) {
                 $root = Join-Path $repoRoot ($rootName + '/' + $uiName)
                 if (-not (Test-Path -LiteralPath $root)) { continue }
                 foreach ($csproj in @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.csproj' |

@@ -107,11 +107,11 @@
   <Folder Name="/EsUtil.Feature.ZoomView.WinForms.UiTests/">
     <Project Path="../EsUtil.Feature/ZoomView/WinForms/uitests/EsUtil.Feature.ZoomView.WinForms.UiTests.csproj" />
   </Folder>
-  <Folder Name="/EsUtil.Interop.WinForms/">
-    <Project Path="../EsUtil.Interop/WinForms/src/EsUtil.Interop.WinForms.csproj" />
+  <Folder Name="/EsUtil.Platform.WinForms/">
+    <Project Path="../EsUtil.Platform/WinForms/src/EsUtil.Platform.WinForms.csproj" />
   </Folder>
-  <Folder Name="/EsUtil.Interop.WinForms.Tests/">
-    <Project Path="../EsUtil.Interop/WinForms/tests/EsUtil.Interop.WinForms.Tests.csproj" />
+  <Folder Name="/EsUtil.Platform.WinForms.Tests/">
+    <Project Path="../EsUtil.Platform/WinForms/tests/EsUtil.Platform.WinForms.Tests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.SampleKit.WinForms/">
     <Project Path="../EsUtil.SampleKit/WinForms/src/EsUtil.SampleKit.WinForms.csproj" />

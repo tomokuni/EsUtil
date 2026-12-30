@@ -42,7 +42,7 @@ function Get-SolutionName([string]$projectName) {
     if ($projectName -match '^EsUtil\.Feature\.[A-Za-z][A-Za-z0-9]*\.(?<ui>AvaloniaUI|MewUI|WinUI3|WinForms)$') {
         return "EsUtil.Ui.$($Matches['ui'])"
     }
-    if ($projectName -match '^EsUtil\.Interop\.(?<ui>AvaloniaUI|MewUI|WinUI3|WinForms)$') {
+    if ($projectName -match '^EsUtil\.Platform\.(?<ui>AvaloniaUI|MewUI|WinUI3|WinForms)$') {
         return "EsUtil.Ui.$($Matches['ui'])"
     }
     if ($projectName -match '^EsUtil\.SampleKit\.') { return '' }
