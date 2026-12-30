@@ -15,6 +15,7 @@
     <Project Path="EsUtil.Feature/ColorSelector/AvaloniaUI/src/EsUtil.Feature.ColorSelector.AvaloniaUI.csproj" />
     <Project Path="EsUtil.Feature/ColorSelector/AvaloniaUI/tests/EsUtil.Feature.ColorSelector.AvaloniaUI.Tests.csproj" />
     <Project Path="EsUtil.Feature/ColorSelector/AvaloniaUI/uitests/EsUtil.Feature.ColorSelector.AvaloniaUI.UiTests.csproj" />  </Folder>
+  </Folder>
   <Folder Name="/EsUtil.Feature.ColumnPacking/">
     <Project Path="EsUtil.Feature/ColumnPacking/AvaloniaUI/sample/EsUtil.Feature.ColumnPacking.AvaloniaUI.Sample.csproj" />
     <Project Path="EsUtil.Feature/ColumnPacking/AvaloniaUI/src/EsUtil.Feature.ColumnPacking.AvaloniaUI.csproj" />
