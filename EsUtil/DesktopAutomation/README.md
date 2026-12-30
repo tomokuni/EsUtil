@@ -2,7 +2,7 @@
 
 ## 1. 概要
 
-Loupeサンプルの実デスクトップ操作を、FlaUIとAppium 4 + WinCoreで検証するUIUnitTestです。
+Loupeサンプルの実デスクトップ操作を、FlaUIとAppium 4 + WinCoreで検証するデスクトップE2Eです。FlaUIは既定の実デスクトップ UIUnitTest、AppiumはUnit/UIUnitTestで確認できない項目のフォールバックです。
 
 ## 2. 標準の実行
 

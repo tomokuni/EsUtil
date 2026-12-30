@@ -10,10 +10,35 @@ namespace EsUtil.Ui.MewUI.Annotation.Tests;
 [Collection("MewUI")]
 public class AnnotationEditorPanelUiTests
 {
+    private static readonly Lock s_headlessLock = new();
+    private static bool s_gdiRegistered;
+
+    private static void EnsureHeadlessBackend()
+    {
+        lock (s_headlessLock)
+        {
+            if (s_gdiRegistered)
+            {
+                return;
+            }
+
+            try
+            {
+                GdiBackend.Register();
+                s_gdiRegistered = true;
+            }
+            catch (InvalidOperationException ex) when (ex.Message.Contains("already registered", StringComparison.OrdinalIgnoreCase))
+            {
+                // テスト プロジェクト内ですでに登録済みのバックエンドを再登録せず、同じプロセスの設定を共有する。
+                s_gdiRegistered = true;
+            }
+        }
+    }
+
     [Fact]
     internal void 書式バー_中身の希望寸法までパネルを作れる()
     {
-        GdiBackend.Register();
+        EnsureHeadlessBackend();
 
         using var session = HeadlessSession.Start(new HeadlessOptions
         {
