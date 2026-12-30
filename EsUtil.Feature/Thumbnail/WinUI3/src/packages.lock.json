@@ -173,16 +173,16 @@
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
-      "esutil.interop.winui3": {
+      "esutil.platform.core": {
+        "type": "Project"
+      },
+      "esutil.platform.winui3": {
         "type": "Project",
         "dependencies": {
           "EsUtil.Platform.Core": "[0.17.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
-      },
-      "esutil.platform.core": {
-        "type": "Project"
       }
     }
   }

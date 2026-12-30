@@ -183,8 +183,8 @@
           "EsUtil.Feature.Loupe.WinUI3": "[0.17.0, )",
           "EsUtil.Feature.Marquee.Core": "[0.17.0, )",
           "EsUtil.Feature.Marquee.WinUI3": "[0.17.0, )",
-          "EsUtil.Interop.WinUI3": "[0.17.0, )",
           "EsUtil.Platform.Core": "[0.17.0, )",
+          "EsUtil.Platform.WinUI3": "[0.17.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
@@ -212,8 +212,8 @@
         "type": "Project",
         "dependencies": {
           "EsUtil.Feature.Loupe.Core": "[0.17.0, )",
-          "EsUtil.Interop.WinUI3": "[0.17.0, )",
           "EsUtil.Platform.Core": "[0.17.0, )",
+          "EsUtil.Platform.WinUI3": "[0.17.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
@@ -230,8 +230,8 @@
         "type": "Project",
         "dependencies": {
           "EsUtil.Feature.Marquee.Core": "[0.17.0, )",
-          "EsUtil.Interop.WinUI3": "[0.17.0, )",
           "EsUtil.Platform.Core": "[0.17.0, )",
+          "EsUtil.Platform.WinUI3": "[0.17.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
@@ -248,23 +248,23 @@
         "type": "Project",
         "dependencies": {
           "EsUtil.Feature.ZoomView.Core": "[0.17.0, )",
-          "EsUtil.Interop.WinUI3": "[0.17.0, )",
           "EsUtil.Platform.Core": "[0.17.0, )",
+          "EsUtil.Platform.WinUI3": "[0.17.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )",
-          "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
-          "Microsoft.WindowsAppSDK": "[2.0.1, )"
-        }
-      },
-      "esutil.interop.winui3": {
-        "type": "Project",
-        "dependencies": {
-          "EsUtil.Platform.Core": "[0.17.0, )",
           "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
       },
       "esutil.platform.core": {
         "type": "Project"
+      },
+      "esutil.platform.winui3": {
+        "type": "Project",
+        "dependencies": {
+          "EsUtil.Platform.Core": "[0.17.0, )",
+          "Microsoft.Windows.SDK.BuildTools": "[10.0.28000.2957, )",
+          "Microsoft.WindowsAppSDK": "[2.0.1, )"
+        }
       }
     }
   }

@@ -80,7 +80,7 @@
         "dependencies": {
           "Avalonia": "[12.1.6, )",
           "EsUtil.Feature.Loupe.Core": "[0.17.0, )",
-          "EsUtil.Interop.AvaloniaUI": "[0.17.0, )",
+          "EsUtil.Platform.AvaloniaUI": "[0.17.0, )",
           "EsUtil.Platform.Core": "[0.17.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
@@ -97,7 +97,7 @@
         "dependencies": {
           "Avalonia": "[12.1.6, )",
           "EsUtil.Feature.Marquee.Core": "[0.17.0, )",
-          "EsUtil.Interop.AvaloniaUI": "[0.17.0, )",
+          "EsUtil.Platform.AvaloniaUI": "[0.17.0, )",
           "EsUtil.Platform.Core": "[0.17.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
@@ -109,7 +109,7 @@
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
-      "esutil.interop.avaloniaui": {
+      "esutil.platform.avaloniaui": {
         "type": "Project",
         "dependencies": {
           "Avalonia": "[12.1.6, )",
