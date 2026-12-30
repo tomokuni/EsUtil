@@ -282,7 +282,7 @@ EsUtil.Feature/Marquee/AvaloniaUI/
 
 UI 非依存の幾何計算・状態機械・入力の解釈は `EsUtil.Feature/Marquee/Core` が単一所有し、描画計画（層の順序・装飾矩形・文言・配置）と外観（`MarqueeAppearance`）は `EsUtil.Feature/Marquee/Core` が単一所有します（Avalonia / MewUI で共有）。 UI 層は描画計画を自 UI の描画 API で描き、ラベル要素の配置を担います。
 
-本コントロールの層構成（Core / Presenter / UI）は [`EsUtil/README.md`](../../../EsUtil/README.md) を参照してください。
+本コントロールの層構成（Core / Presenter / UI）は [`ARCHITECTURE.md`](../../../ARCHITECTURE.md) を参照してください。
 
 ```text
 EsUtil.Feature/Marquee/Core/

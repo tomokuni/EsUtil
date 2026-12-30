@@ -414,7 +414,7 @@ static void DrawPlan(DrawingContext context, EsReadOnlyBitmap? source, in LoupeD
 
 **既定の描画をホストへ提供する入口**です（ホストが任意のタイミングと順序で既定の描画を行えます）。 拡大元はコアの画像であるため、ホストは元画像の型を判定しなくてよい（変換はホストが 1 回行う）。
 
-`display` は**拡大元と寸法が一致するときだけ**使われ、一致しない場合（未指定を含む）はコア画像から描きます（[`../../../EsUtil/README.md`](../../../../EsUtil/README.md) §5）。 計画を必要とする場合は `Rendered` の `Content` を使います。
+`display` は**拡大元と寸法が一致するときだけ**使われ、一致しない場合（未指定を含む）はコア画像から描きます（[`../../../ARCHITECTURE.md`](../../../../ARCHITECTURE.md) §5）。 計画を必要とする場合は `Rendered` の `Content` を使います。
 
 ### 5.3 表示位置・サイズの自己計算（座標変換ポート方式）
 

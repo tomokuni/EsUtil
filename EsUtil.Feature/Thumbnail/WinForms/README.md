@@ -165,7 +165,7 @@ dotnet run --project EsUtil.Feature/Thumbnail/WinForms/sample/EsUtil.Feature.Thu
 
 ## 12. ドキュメント
 
-- 層の帰属 … [`../../EsUtil/README.md`](../../../EsUtil/README.md)
+- 層の帰属 … [`../../ARCHITECTURE.md`](../../../ARCHITECTURE.md)
 - API リファレンス … [`docs/SPEC_API.md`](docs/SPEC_API.md)
 - システム仕様書 … [`docs/SPEC_System.md`](docs/SPEC_System.md)
 

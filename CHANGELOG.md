@@ -335,7 +335,7 @@
 
 - **注釈の外観・しっぽの変更を `TryTransformSelectedAppearance` / `TryTransformSelectedTail` に改名しました**（`AnnotationEditSession` と 4 つの UI 版の `AnnotationLayerControl`）。 関数を受け取って新しい値を返す操作は `TryTransformStyle` と同じ語に揃えます（同じ役割に同じ名前を使う）。
 - **`AnnotationLayerControl.SetPreviewImageRect(rect)` を削除し、`PreviewImageRect` を取得または設定できるプロパティにしました**（4 つの UI 版）。 同じ値を取得するプロパティと設定するメソッドを並べないためです。
-- **AvaloniaUI の `AnnotationLayerControl.Source` を `EsReadOnlyBitmap?` にしました**（従来は `IImage?`）。 拡大元・切り出し元の画像を 4 つの UI 版で同じ契約にするためです（`EsUtil/README.md` §5）。 表示境界の画像しか持たないホストは、コアの画像へ変換してから設定します。
+- **AvaloniaUI の `AnnotationLayerControl.Source` を `EsReadOnlyBitmap?` にしました**（従来は `IImage?`）。 拡大元・切り出し元の画像を 4 つの UI 版で同じ契約にするためです（`ARCHITECTURE.md` §5）。 表示境界の画像しか持たないホストは、コアの画像へ変換してから設定します。
 - **書式付き文字列の編集操作をログへ記録するようにしました**（`TextLogMessage`。 4 つの UI 版の `StyledTextControl` に `Logger` / `LogPrefix` を追加）。 定義はコアが単一所有し、接頭辞は `[StyledText]` です。 本文は先頭 100 文字へ切り詰めて記録します。
 - **`PasteAsync` が貼り付けた文字列を返すようにしました**（`Task<string?>`。 貼り付ける文字列が無い場合は `null`）。 呼び出し側の `_ = PasteAsync()` はそのまま使えます。
 - **WinUI 3 の `AnnotationLayerControl.MeasureText` を削除しました**（本文の実寸は描画に使うテキスト エンジンが決めるため、ホストが差し替える入口を置きません）。
@@ -364,8 +364,8 @@
 - **`WinAppUserModelId.SetProcessId` を `TrySetProcessAppUserModelId` に改名しました**（設定するのはプロセス ID ではなくアプリ ユーザー モデル ID であり、成否を返すため `Try` を付ける）。
 - **`CoordTransform.ClientToSource` を `CreateClientToSource` に改名しました**（生成は動詞 `Create` で始める規則に合わせる）。
 - **`AnnotationLogMessage.LogOperationError` を公開しました**（UI 層が公開操作の例外を Error で記録して再スローできるようにする。 ログ定義はアセンブリに 1 つという規則を保つ）。
-- **書式バーの表示可否を提示層へ移しました**（`EsUtil.Feature.StyledText.Presenter.Formatting.TextFormatBarVisibility`）。 **表示可否はコアに置かない**規則（`EsUtil/README.md` §3）に合わせるためです。 次の公開 API を削除しました: `TextEditor.ShowFormatBarWhileEditing` / `TextEditor.ShouldShowFormatBar` / `TextEditState.ShouldShowFormatBar(bool)` / `TextEditState.FormatBarMinimumSelectionLength`。 UI コントロール（`StyledTextControl`）の `ShowFormatBarWhileEditing` / `ShouldShowFormatBar` はそのまま使えます（条件は本判定が単一所有する）。
-- **本文の選択と書式の公開面を .NET の慣例へ揃えました**（値の設定で別の操作を起こさない。 `EsUtil/README.md` §9）。
+- **書式バーの表示可否を提示層へ移しました**（`EsUtil.Feature.StyledText.Presenter.Formatting.TextFormatBarVisibility`）。 **表示可否はコアに置かない**規則（`ARCHITECTURE.md` §3）に合わせるためです。 次の公開 API を削除しました: `TextEditor.ShowFormatBarWhileEditing` / `TextEditor.ShouldShowFormatBar` / `TextEditState.ShouldShowFormatBar(bool)` / `TextEditState.FormatBarMinimumSelectionLength`。 UI コントロール（`StyledTextControl`）の `ShowFormatBarWhileEditing` / `ShouldShowFormatBar` はそのまま使えます（条件は本判定が単一所有する）。
+- **本文の選択と書式の公開面を .NET の慣例へ揃えました**（値の設定で別の操作を起こさない。 `ARCHITECTURE.md` §9）。
   - `AnnotationEditSession.SelectedTextStyle` / 4 つの UI の `AnnotationLayerControl.SelectedTextStyle` の setter を削除しました（書式は `TryApplyStyle(style)` で適用する）。
   - `AnnotationEditSession.TextSelectionRange` / 4 つの UI の `TextSelectionRange` の setter を削除し、`Select(start, length)` を追加しました（選択は意図を表すメソッドで指定する）。
 - **`AddFrameAt` / `AddBubbleAt` / `HitTestAt` の引数を 4 つの UI 版とも `EsPoint`（ローカル DIP）にしました**（フレームワークの `Point` を公開 API へ出さない。 UI を替えても同じコードで呼べ、座標の意味も 1 つに定まる）。 呼び出し側はフレームワークの点を `new EsPoint(x, y)` で渡します。

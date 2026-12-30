@@ -27,7 +27,7 @@
 | 検証（ビルド・テスト・走査の手順と合否基準） | 汎用: [`standards/verification.md`](standards/verification.md) / 固有: [`検証規約.md`](検証規約.md) |
 | リリース（公開・タグ・配布物・失敗時の復旧） | 汎用: [`standards/release.md`](standards/release.md) / 固有: [`リリース規約.md`](リリース規約.md) |
 | 開発の進め方（前提・ビルド・変更の種類ごとの手順） | [`開発手順.md`](開発手順.md) |
-| 層の帰属（Core / Presenter / UI のどれに置くか） | [`../EsUtil/README.md`](../EsUtil/README.md) |
+| 層の帰属（Core / Presenter / UI のどれに置くか） | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) |
 
 **スキル（手順だけを持つ。 規則は上表が持つ）**: `.github/skills/dotnet-library-add-control` / `.github/skills/dotnet-library-layer-placement` / `.github/skills/dotnet-library-verify` / `.github/skills/dotnet-library-code-review`。
 
@@ -75,9 +75,9 @@
 | 文字認識（OCR。 OneOCR と RapidOCR と Windows の OCR） | `EsUtil.Platform.Core`（`Ocr.IOcrEngine` / `Ocr.OcrAvailabilityCache` / `Native.Win.WinOcrTextRecognizer`）/ `EsUtil.Feature.TextRecognition.Core`（計算層 + 提示層。 `OcrEngineChain` が順に試す）/ `EsUtil.Feature.TextRecognition.OneOcr`（Snipping Tool の `oneocr.dll` の実装）/ `EsUtil.Feature.TextRecognition.RapidOcr`（ONNX Runtime の実装。 モデルと DLL は要求されたときに取得する）/ `EsUtil.Feature.TextRecognition.<UI>`（結果の重ね表示。 描画計画を写し、文字の実寸を `ITextRecognitionTextMeasurer` として測る） |
 
 - **`<UI>` は `AvaloniaUI` / `MewUI` / `WinUI3` / `WinForms`** である（UI 層は UI ごとのソリューションへ分かれる）。
-- **ソリューションは 5 本**（`EsUtil/EsUtil.slnx` と `EsUtil.Ui.<UI>/EsUtil.Ui.<UI>.slnx`）。 `.slnx` は各ソリューション フォルダーの直下に置く。
+- **ソリューションは 5 本**（`EsUtil.slnx` と `EsUtil.Ui.<UI>.slnx`）。 `.slnx` はリポジトリのルート直下に置く。
 
-**層の帰属（Core / Presenter / UI のどれに置くか）・名前空間とフォルダの関係は [`../EsUtil/README.md`](../EsUtil/README.md) と [`命名規約.md`](命名規約.md) が所有する**（本節は要約しない）。
+**層の帰属（Core / Presenter / UI のどれに置くか）・名前空間とフォルダの関係は [`../ARCHITECTURE.md`](../ARCHITECTURE.md) と [`命名規約.md`](命名規約.md) が所有する**（本節は要約しない）。
 
 | 知りたいこと | 所有者 |
 | --- | --- |

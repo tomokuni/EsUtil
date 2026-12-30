@@ -238,7 +238,7 @@ dotnet run --project EsUtil.Feature/Marquee/WinUI3/sample/EsUtil.Feature.Marquee
 | [`docs/SPEC_API.md`](docs/SPEC_API.md) | 公開 API（プロパティ・メソッド・イベント・操作仕様・使用例） |
 | [`docs/SPEC_System.md`](docs/SPEC_System.md) | 構造・依存・設計判断（開発者向け） |
 | [`sample/README.md`](sample/README.md) | サンプル アプリの実行方法と確認項目 |
-| [`../../EsUtil/README.md`](../../../EsUtil/README.md) | 層の帰属（Core / Presenter / UI のどこに何を置くか） |
+| [`../../ARCHITECTURE.md`](../../../ARCHITECTURE.md) | 層の帰属（Core / Presenter / UI のどこに何を置くか） |
 
 ---
 

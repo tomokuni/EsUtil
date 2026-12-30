@@ -61,7 +61,7 @@ var brush = SolidColorBrushCache.GetOrCreate(System.Drawing.Color.Red);
 
 - API リファレンス … [`docs/SPEC_API.md`](docs/SPEC_API.md)
 - システム仕様書 … [`docs/SPEC_System.md`](docs/SPEC_System.md)
-- 層の帰属 … [`../../EsUtil/README.md`](../../EsUtil/README.md)
+- 層の帰属 … [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md)
 
 ## 7. ライセンス
 

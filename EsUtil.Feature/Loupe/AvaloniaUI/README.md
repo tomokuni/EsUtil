@@ -271,7 +271,7 @@ dotnet run --project sample/EsUtil.Feature.Loupe.AvaloniaUI.Sample.csproj
 
 ## 12. プロジェクト構成
 
-本コントロールは、UI フレームワーク非依存のロジックと設定を `EsUtil.Feature.Loupe.Core` へ、描画計画と外観を `EsUtil.Feature.Loupe.Core` へ分離しています（マルチ UI 対応）。 層構成（Core / Presenter / UI）の全体像は [`EsUtil/README.md`](../../../EsUtil/README.md) を参照してください。
+本コントロールは、UI フレームワーク非依存のロジックと設定を `EsUtil.Feature.Loupe.Core` へ、描画計画と外観を `EsUtil.Feature.Loupe.Core` へ分離しています（マルチ UI 対応）。 層構成（Core / Presenter / UI）の全体像は [`ARCHITECTURE.md`](../../../ARCHITECTURE.md) を参照してください。
 
 ```text
 EsUtil.Feature/Loupe/AvaloniaUI/

@@ -39,7 +39,7 @@ public sealed partial class AnnotationLayerControl : Control, Avalonia.Rendering
     /// <summary>画像を取得または設定する（コアの読み取り専用画像。 Binding で与える）。</summary>
     /// <value>背景に表示する画像。 null の場合は注釈だけを描く。</value>
     /// <remarks>
-    /// <b>型はコアの具象型である</b>（4 つの UI 版で同じ契約。 `EsUtil/README.md` §5）: ホストは表示境界の画像を
+    /// <b>型はコアの具象型である</b>（4 つの UI 版で同じ契約。 `ARCHITECTURE.md` §5）: ホストは表示境界の画像を
     /// コアの画像へ変換して渡す。 <b>本コントロールは破棄しない</b>（所有権はホストにある）。
     /// </remarks>
     public static readonly StyledProperty<EsReadOnlyBitmap?> SourceProperty =

@@ -10,7 +10,7 @@
 ![License](https://img.shields.io/badge/License-MIT-3DA639)
 
 `MarqueeControl`（リサイズ可能なドラッグ矩形）の **MewUI 版**です。 Avalonia 版と同一の UI 非依存の機能アセンブリ（`EsUtil.Feature.Marquee.Core`。 コアと提示層）を使い、
-入力の受付と効果の適用・カーソル制御・描画ポートの適合のみを MewUI で実装しています。 層構成（Core / Presenter / UI）の全体像は [`EsUtil/README.md`](../../../EsUtil/README.md) を参照してください。
+入力の受付と効果の適用・カーソル制御・描画ポートの適合のみを MewUI で実装しています。 層構成（Core / Presenter / UI）の全体像は [`ARCHITECTURE.md`](../../../ARCHITECTURE.md) を参照してください。
 
 ## 目次 <!-- omit from toc -->
 

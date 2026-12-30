@@ -174,7 +174,7 @@ dotnet run --project EsUtil.Feature/Thumbnail/AvaloniaUI/sample/EsUtil.Feature.T
 
 ## 12. ドキュメント
 
-- 層の帰属 … [`../../EsUtil/README.md`](../../../EsUtil/README.md)
+- 層の帰属 … [`../../ARCHITECTURE.md`](../../../ARCHITECTURE.md)
 - 配置の規則 … [`EsUtil.Feature.Thumbnail.Core`](../Core/README.md)
 - API リファレンス … [`docs/SPEC_API.md`](docs/SPEC_API.md)
 - システム仕様書 … [`docs/SPEC_System.md`](docs/SPEC_System.md)

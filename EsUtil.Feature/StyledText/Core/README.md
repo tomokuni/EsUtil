@@ -120,7 +120,7 @@ dotnet test --project EsUtil.Feature/StyledText/Core/tests/EsUtil.Feature.Styled
 
 - API リファレンス … [`docs/SPEC_API.md`](docs/SPEC_API.md)
 - システム仕様書 … [`docs/SPEC_System.md`](docs/SPEC_System.md)
-- 層の帰属 … [`EsUtil/README.md`](../../../EsUtil/README.md)
+- 層の帰属 … [`ARCHITECTURE.md`](../../../ARCHITECTURE.md)
 - 依存の許可範囲 … [`.github/依存関係.md`](../../../.github/依存関係.md)
 
 ## 7. ライセンス

@@ -1854,7 +1854,7 @@ $emptyDirs | Select-Object -First 5 | ForEach-Object { "      $($_.FullName.Subs
 $orphanBins | Select-Object -First 5 | ForEach-Object { "      $($_.FullName.Substring($repoRoot.Length + 1))" }
 
 # Feature.*.Core は公開面を src/ 直下へ置き、Core / Presenter の内部手順を src/Core / src/Presenter へ分ける。
-# コアだけを持つ機能は Presenter を要求しない（規則は .github/命名規約.md §1・EsUtil/README.md §2）。
+# コアだけを持つ機能は Presenter を要求しない（規則は .github/命名規約.md §1・ARCHITECTURE.md §2）。
 $featureLayerIssues = [System.Collections.Generic.List[string]]::new()
 $featureRoot = Join-Path $repoRoot 'EsUtil.Feature'
 $presenterFeatures = @(
@@ -2007,7 +2007,7 @@ foreach ($solution in $solutionFiles) {
         [void]$declared.Add([IO.Path]::GetFullPath((Join-Path $slnxDir $m.Groups['p'].Value)))
     }
     $scopeProjects = [System.Collections.Generic.List[System.IO.FileInfo]]::new()
-    if ($solution -eq 'EsUtil/EsUtil.slnx') {
+    if ($solution -eq 'EsUtil.slnx') {
         foreach ($csproj in @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'EsUtil.Platform') -Recurse -File -Filter '*.csproj' |
                 Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' } |
                 Where-Object { $_.FullName -match '[\\/]EsUtil\.Platform[\\/](Core|Windows)[\\/]' })) {
@@ -2023,7 +2023,7 @@ foreach ($solution in $solutionFiles) {
         }
     }
     else {
-        $uiMatch = [regex]::Match($solution, '^EsUtil\.Ui\.(AvaloniaUI|MewUI|WinUI3|WinForms)/')
+        $uiMatch = [regex]::Match($solution, '^EsUtil\.Ui\.(AvaloniaUI|MewUI|WinUI3|WinForms)\.slnx$')
         if ($uiMatch.Success) {
             $uiName = $uiMatch.Groups[1].Value
             foreach ($csproj in @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'EsUtil.Feature') -Recurse -File -Filter '*.csproj' |

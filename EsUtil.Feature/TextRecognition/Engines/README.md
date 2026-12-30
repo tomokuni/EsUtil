@@ -84,7 +84,7 @@ if (!factory.GetRapidOcrStatus().IsReady)
 
 - [API リファレンス](docs/SPEC_API.md)
 - [システム仕様書](docs/SPEC_System.md)
-- 層の帰属 … [`../README.md`](../../../EsUtil/README.md)
+- 層の帰属 … [`../README.md`](../../../ARCHITECTURE.md)
 - 依存の許可範囲 … [`.github/依存関係.md`](../../../.github/依存関係.md)
 - 文字認識の計算層と提示層 … [`../Feature.TextRecognition.Core/README.md`](../Core/README.md)
 - 共通基盤（画像・`IOcrEngine`） … [`../Core/README.md`](../Core/README.md)

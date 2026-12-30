@@ -86,7 +86,7 @@ var result = core.Solve(
 
 ## 7. ドキュメント
 
-- 層の帰属 … [`../README.md`](../../../EsUtil/README.md)
+- 層の帰属 … [`../README.md`](../../../ARCHITECTURE.md)
 - 依存の許可範囲 … [`.github/依存関係.md`](../../../.github/依存関係.md)
 - API リファレンス … [`docs/SPEC_API.md`](docs/SPEC_API.md)
 - システム仕様書 … [`docs/SPEC_System.md`](docs/SPEC_System.md)

@@ -33,7 +33,7 @@
 
 ルーペのロジック（数値の安全域補正・切り出し領域の計算・表示レイアウト）は `EsUtil.Feature.Loupe.Core` が単一所有し、描画計画（層の順序・装飾の矩形・ラベルの文言と配置）と外観（色・枠線の太さ・表示可否）は UI 非依存の提示層（`EsUtil.Feature.Loupe.Core` の `LoupePresenter` / `LoupeAppearance`）が単一所有します。
 本プロジェクトはその計画を `IGraphicsContext` へ **フレームワーク標準の描画で写すだけ** の層です。
-そのため Avalonia 版と**同じ設定・同じ見た目**になり、同じ外観の設定を両 UI で共用できます。 層構成（Core / Presenter / UI）の全体像は [`EsUtil/README.md`](../../../EsUtil/README.md) を参照してください。
+そのため Avalonia 版と**同じ設定・同じ見た目**になり、同じ外観の設定を両 UI で共用できます。 層構成（Core / Presenter / UI）の全体像は [`ARCHITECTURE.md`](../../../ARCHITECTURE.md) を参照してください。
 
 ---
 

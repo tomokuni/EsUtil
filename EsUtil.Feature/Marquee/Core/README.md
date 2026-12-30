@@ -96,7 +96,7 @@ var plan = presenter.ResolveDrawPlan(clientSize, measureText, isPointerOver: tru
 - UI フレームワークを参照しません。
 - **Core と Presenter は同じアセンブリ**にあり、依存方向は「Presenter → Core → `EsUtil.Platform.Core`」の一方向です（コアは提示層を参照しません）。
 
-層の全体像は [`../README.md`](../../../EsUtil/README.md) を参照してください。
+層の全体像は [`../README.md`](../../../ARCHITECTURE.md) を参照してください。
 
 ## 5. カスタマイズ
 

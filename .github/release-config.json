@@ -1,15 +1,15 @@
 {
   "product": "EsUtil",
-  "solutionFile": "EsUtil/EsUtil.slnx",
+  "solutionFile": "EsUtil.slnx",
   "solutions": [
-    "EsUtil/EsUtil.slnx",
-    "EsUtil.Ui.AvaloniaUI/EsUtil.Ui.AvaloniaUI.slnx",
-    "EsUtil.Ui.MewUI/EsUtil.Ui.MewUI.slnx",
-    "EsUtil.Ui.WinUI3/EsUtil.Ui.WinUI3.slnx",
-    "EsUtil.Ui.WinForms/EsUtil.Ui.WinForms.slnx"
+    "EsUtil.slnx",
+    "EsUtil.Ui.AvaloniaUI.slnx",
+    "EsUtil.Ui.MewUI.slnx",
+    "EsUtil.Ui.WinUI3.slnx",
+    "EsUtil.Ui.WinForms.slnx"
   ],
   "layout": {
-    "roots": ["EsUtil", "EsUtil.Feature", "EsUtil.Platform", "EsUtil.SampleKit", "EsUtil.Ui.*"],
+    "roots": ["EsUtil.Feature", "EsUtil.Platform", "EsUtil.SampleKit"],
     "projectTitleStyle": "path",
     "portablePrefixes": ["EsUtil."],
     "scriptRoots": ["buildScript", ".github"],

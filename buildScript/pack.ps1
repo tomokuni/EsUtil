@@ -96,7 +96,7 @@ function Get-VersionPrefix([string]$text) {
     return $value
 }
 
-# ソリューション フォルダは機能フォルダ（EsUtil.Feature）とは別に、5 本の検証ソリューションだけを持つ。
+# ソリューション ファイルはリポジトリのルート直下に置き、検証ソリューションは 5 本だけを持つ。
 $solutionRoots = @(
     'EsUtil',
     'EsUtil.Ui.AvaloniaUI',
@@ -166,10 +166,10 @@ function Get-PackageProjects {
 # ============================================================
 # ソースの指紋（ソリューション単位）
 # ============================================================
-# ソリューションのソリューション フォルダ配下の全ファイル（生成物を除く）から作る。
+# ソリューションに登録されたプロジェクト配下の全ファイル（生成物を除く）から作る。
 # ソリューションは同時に公開する単位であるため、1 プロジェクトの変更でソリューション全体を同じ識別子で作り直す。
 function Get-SolutionFingerprint([string]$solution) {
-    $solutionFile = Join-Path $repoRoot ("{0}/{0}.slnx" -f $solution)
+    $solutionFile = Join-Path $repoRoot ("{0}.slnx" -f $solution)
     if (-not (Test-Path -LiteralPath $solutionFile)) { throw "ソリューションがありません: $solutionFile" }
     $slnxDir = Split-Path -Parent $solutionFile
     $files = [System.Collections.Generic.Dictionary[string, System.IO.FileInfo]]::new([System.StringComparer]::OrdinalIgnoreCase)
@@ -310,7 +310,7 @@ foreach ($item in $plan) {
     $solutionProjects = @($projects | Where-Object { $_.Solution -eq $item.Solution })
     if ($solutionProjects.Count -eq 0) { continue }
 
-    $solution = Join-Path $repoRoot ("{0}/{0}.slnx" -f $item.Solution)
+    $solution = Join-Path $repoRoot ("{0}.slnx" -f $item.Solution)
     $targetsToPack = if (Test-Path -LiteralPath $solution) { @($solution) } else { @($solutionProjects | ForEach-Object { $_.Project }) }
 
     foreach ($target in $targetsToPack) {

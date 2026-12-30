@@ -54,16 +54,16 @@ Avalonia UI / MewUI / WinUI 3 / WinForms の 4 つの UI 実装で、同じ計�
 
 ## 3. ソリューションとプロジェクト
 
-リポジトリ直下のフォルダが**ソリューション フォルダ**であり、その直下のフォルダが**プロジェクト フォルダ**です（プロジェクトはソリューションの中にだけ置きます）。  
+リポジトリ直下のフォルダが**プロジェクト フォルダ**であり、ルート直下の 5 つの `.slnx` が対象プロジェクトを束ねます。
 **使い方（インストール・クイックスタート）は各プロジェクトの `README.md` が持ちます**（版は nuget.org のバッジで示します。 公開前は「not found」と表示されます）。
 
-**層の帰属（Core / Presenter / UI のどれに置くか）は [`EsUtil/README.md`](EsUtil/README.md) が、参照の許可範囲は [`.github/依存関係.md`](.github/依存関係.md) が単一所有します**（本節は分類だけを示します）。
+**層の帰属（Core / Presenter / UI のどれに置くか）は [`ARCHITECTURE.md`](ARCHITECTURE.md) が、参照の許可範囲は [`.github/依存関係.md`](.github/依存関係.md) が単一所有します**（本節は分類だけを示します）。
 
 ### 3.1 `EsUtil`（共通基盤・機能層）
 
 UI に依存しない層です。 4 つの UI 版が共有します。
 
-ソリューション: [`EsUtil.slnx`](EsUtil/EsUtil.slnx)
+ソリューション: [`EsUtil.slnx`](EsUtil.slnx)
 
 | プロジェクト | 内容 | 版 |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 
 ### 3.2 `EsUtil.Ui.AvaloniaUI`（Avalonia UI 版）
 
-ソリューション: [`EsUtil.Ui.AvaloniaUI.slnx`](EsUtil.Ui.AvaloniaUI/EsUtil.Ui.AvaloniaUI.slnx)
+ソリューション: [`EsUtil.Ui.AvaloniaUI.slnx`](EsUtil.Ui.AvaloniaUI.slnx)
 
 | プロジェクト | 内容 | 版 |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 
 ### 3.3 `EsUtil.Ui.MewUI`（MewUI 版）
 
-ソリューション: [`EsUtil.Ui.MewUI.slnx`](EsUtil.Ui.MewUI/EsUtil.Ui.MewUI.slnx)
+ソリューション: [`EsUtil.Ui.MewUI.slnx`](EsUtil.Ui.MewUI.slnx)
 
 | プロジェクト | 内容 | 版 |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 
 ### 3.4 `EsUtil.Ui.WinUI3`（WinUI 3 版）
 
-ソリューション: [`EsUtil.Ui.WinUI3.slnx`](EsUtil.Ui.WinUI3/EsUtil.Ui.WinUI3.slnx)
+ソリューション: [`EsUtil.Ui.WinUI3.slnx`](EsUtil.Ui.WinUI3.slnx)
 
 | プロジェクト | 内容 | 版 |
 | --- | --- | --- |
@@ -144,7 +144,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 
 ### 3.5 `EsUtil.Ui.WinForms`（WinForms 版）
 
-ソリューション: [`EsUtil.Ui.WinForms.slnx`](EsUtil.Ui.WinForms/EsUtil.Ui.WinForms.slnx)
+ソリューション: [`EsUtil.Ui.WinForms.slnx`](EsUtil.Ui.WinForms.slnx)
 
 | プロジェクト | 内容 | 版 |
 | --- | --- | --- |
@@ -171,7 +171,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | 検証の手順と合否基準 | 汎用: [`.github/standards/verification.md`](.github/standards/verification.md) / 固有: [`.github/検証規約.md`](.github/検証規約.md) |
 | リリースの手順（公開・タグ・SBOM・失敗時の復旧） | 汎用: [`.github/standards/release.md`](.github/standards/release.md) / 固有: [`.github/リリース規約.md`](.github/リリース規約.md) |
 | 変更履歴 | [`CHANGELOG.md`](CHANGELOG.md) |
-| 各プロジェクトの仕様 | `<ソリューション フォルダ>/<プロジェクト フォルダ>/docs/SPEC_API.md` / `SPEC_System.md`（例: `EsUtil.Feature/Loupe/AvaloniaUI/docs/SPEC_API.md`） |
+| 各プロジェクトの仕様 | `<プロジェクト フォルダ>/docs/SPEC_API.md` / `SPEC_System.md`（例: `EsUtil.Feature/Loupe/AvaloniaUI/docs/SPEC_API.md`） |
 
 ## 5. 対応フレームワークと Native AOT
 
@@ -225,7 +225,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | 知りたいこと | 行き先 |
 | --- | --- |
 | 不具合・要望 | [Issues](https://github.com/tomokuni/EsUtil/issues) |
-| 公開パッケージの利用方法 | 各パッケージの `README.md`（`<ソリューション フォルダ>/<プロジェクト フォルダ>/README.md`） |
+| 公開パッケージの利用方法 | 各パッケージの `README.md`（`<プロジェクト フォルダ>/README.md`） |
 | 開発への参加 | [`.github/copilot-instructions.md`](.github/copilot-instructions.md)（規約の索引）・[`.github/開発手順.md`](.github/開発手順.md)・[`.github/検証規約.md`](.github/検証規約.md) |
 | ライセンス | MIT（[`LICENSE`](LICENSE)） |
 
