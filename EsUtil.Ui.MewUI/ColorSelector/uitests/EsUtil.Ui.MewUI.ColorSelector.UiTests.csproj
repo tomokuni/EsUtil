@@ -18,8 +18,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- ウィンドウを表示して入力の模擬を行うため、Win32 プラットフォームと描画バックエンドを使う（サンプルと同じ構成） -->
-    <PackageReference Include="Aprillz.MewUI.Windows" />
+    <!-- Headless を使うため、実デスクトップの Win32 プラットフォームは参照しない。 -->
+    <PackageReference Include="Aprillz.MewUI.Backend.Gdi" />
+    <PackageReference Include="Aprillz.MewUI.Headless" />
   </ItemGroup>
 
   <ItemGroup>

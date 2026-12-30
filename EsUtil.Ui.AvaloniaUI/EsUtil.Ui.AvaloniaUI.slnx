@@ -18,6 +18,7 @@
   <Folder Name="/Loupe/">
     <Project Path="Loupe/sample/EsUtil.Ui.AvaloniaUI.Loupe.Sample.csproj" />
     <Project Path="Loupe/src/EsUtil.Ui.AvaloniaUI.Loupe.csproj" />
+    <Project Path="Loupe/tests/EsUtil.Ui.AvaloniaUI.Loupe.Tests.csproj" />
     <Project Path="Loupe/uitests/EsUtil.Ui.AvaloniaUI.Loupe.UiTests.csproj" />
   </Folder>
   <Folder Name="/Marquee/">
@@ -34,6 +35,7 @@
   <Folder Name="/Thumbnail/">
     <Project Path="Thumbnail/sample/EsUtil.Ui.AvaloniaUI.Thumbnail.Sample.csproj" />
     <Project Path="Thumbnail/src/EsUtil.Ui.AvaloniaUI.Thumbnail.csproj" />
+    <Project Path="Thumbnail/tests/EsUtil.Ui.AvaloniaUI.Thumbnail.Tests.csproj" />
     <Project Path="Thumbnail/uitests/EsUtil.Ui.AvaloniaUI.Thumbnail.UiTests.csproj" />
   </Folder>
   <Folder Name="/StyledText/">

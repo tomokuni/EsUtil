@@ -18,8 +18,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- 書式バーのウィンドウ表示と実寸の検証に Win32 プラットフォームと描画バックエンドを使う。 -->
-    <PackageReference Include="Aprillz.MewUI.Windows" />
+    <!-- Headless を使うため、実デスクトップの Win32 プラットフォームは参照しない。 -->
+    <PackageReference Include="Aprillz.MewUI.Backend.Gdi" />
+    <PackageReference Include="Aprillz.MewUI.Headless" />
   </ItemGroup>
 
   <ItemGroup>

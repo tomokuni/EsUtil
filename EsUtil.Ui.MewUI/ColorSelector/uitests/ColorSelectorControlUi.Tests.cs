@@ -1,6 +1,6 @@
-using System.Reflection;
 using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
+using Aprillz.MewUI.Headless;
 using EsUtil.Feature.ColorSelector;
 using Xunit;
 
@@ -15,6 +15,31 @@ namespace EsUtil.Ui.MewUI.ColorSelector.Tests;
 [Collection("MewUI")]
 public class ColorSelectorControlUiTests
 {
+    private static readonly Lock s_headlessLock = new();
+    private static bool s_gdiRegistered;
+
+    private static void EnsureHeadlessBackend()
+    {
+        lock (s_headlessLock)
+        {
+            if (s_gdiRegistered)
+            {
+                return;
+            }
+
+            try
+            {
+                GdiBackend.Register();
+                s_gdiRegistered = true;
+            }
+            catch (InvalidOperationException ex) when (ex.Message.Contains("already registered", StringComparison.OrdinalIgnoreCase))
+            {
+                // テスト プロジェクト内ですでに登録済みのバックエンドを再登録せず、同じプロセスの設定を共有する。
+                s_gdiRegistered = true;
+            }
+        }
+    }
+
     /// <summary>設定タブの行（タブごとの行）を取得する。</summary>
     /// <param name="control">対象のコントロール。</param>
     /// <returns>行の一覧。</returns>
@@ -35,73 +60,52 @@ public class ColorSelectorControlUiTests
     private static Border RowGrip(ColorSelectorControl control, int index)
         => Assert.IsType<Border>(Assert.IsType<StackPanel>(Assert.IsType<Border>(SettingsRows(control)[index]).Child!).Children[0]);
 
-    /// <summary>MewUI の内部入力メソッド（<c>RaiseMouse*</c>）を呼ぶ。</summary>
-    /// <param name="target">対象の要素。</param>
-    /// <param name="name">メソッド名（<c>RaiseMouseDown</c> / <c>RaiseMouseMove</c> / <c>RaiseMouseUp</c>）。</param>
-    /// <param name="args">マウスの引数。</param>
-    private static void RaiseMouse(UIElement target, string name, MouseEventArgs args)
-    {
-        var method = typeof(UIElement).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)
-            ?? throw new MissingMethodException(typeof(UIElement).FullName, name);
-        _ = method.Invoke(target, [args]);
-    }
-
-    /// <summary>指定したウィンドウ座標のマウス引数を作る。</summary>
-    /// <param name="x">ウィンドウ座標の X。</param>
-    /// <param name="y">ウィンドウ座標の Y。</param>
-    /// <param name="leftButton">左ボタンを押しているかどうか。</param>
-    /// <returns>マウスの引数。</returns>
-    private static MouseEventArgs Mouse(double x, double y, bool leftButton)
-        => new(
-            new Point(x, y),
-            new Point(x, y),
-            MouseButton.Left,
-            leftButton,
-            false,
-            false,
-            1,
-            ModifierKeys.None);
-
     [Fact]
     internal void 設定タブ_つまみをドラッグすると並び順が変わる()
     {
-        var control = new ColorSelectorControl
+        EnsureHeadlessBackend();
+
+        using var session = HeadlessSession.Start(new HeadlessOptions
+        {
+            Rendering = HeadlessRendering.MeasureOnly,
+            Dpi = 96,
+            Clock = HeadlessClock.Virtual,
+        });
+
+        var control = session.Run(() => new ColorSelectorControl
         {
             ShowThemeColorTab = false,
             CustomTabs = [new ColorSelectorCustomTab("枠線", [new ColorSelectorCustomColor("赤", "#FFDC2626")])],
-        };
-        // e.GetPosition はウィンドウへの接続を要求するため、実際のウィンドウを表示して一覧（ポップアップ）を開く
-        DragResult result = default;
-        using (var window = new Window { WindowSize = WindowSize.Fixed(400, 600), Content = control })
-        {
-            Application.Run(window, _ =>
-            {
-                window.Loaded += () =>
-                {
-                    try
-                    {
-                        control.ToggleList();
-                        control.ApplySettings();
-                        var dragged = DragFirstRowTo(control, 2);
+        });
 
-                        // 並び替えた後、通常のタブ（2 番目の「色名」）を選ぶと設定タブが閉じてそのタブが開く
-                        var normalTab = Assert.IsType<ToggleButton>(control.TabStrip[1]);
-                        var settingsOpenBeforeSelect = control.IsSettingsOpen;
-                        normalTab.IsChecked = true;
-                        result = dragged with
-                        {
-                            SettingsOpenBeforeSelect = settingsOpenBeforeSelect,
-                            SettingsOpenAfterSelect = control.IsSettingsOpen,
-                            SelectedNormalTabChecked = normalTab.IsChecked == true,
-                        };
-                    }
-                    finally
-                    {
-                        window.Close();
-                    }
-                };
-            });
-        }
+        var window = session.Run(() =>
+        {
+            var created = new Window
+            {
+                WindowSize = WindowSize.Fixed(400, 600),
+                Content = control,
+            };
+            created.Show();
+            control.ToggleList();
+            control.ApplySettings();
+            return created;
+        });
+
+        var result = session.Run(() =>
+        {
+            var dragged = DragFirstRowTo(window, control, 2);
+
+            var normalTab = Assert.IsType<ToggleButton>(control.TabStrip[1]);
+            var settingsOpenBeforeSelect = control.IsSettingsOpen;
+            normalTab.IsChecked = true;
+
+            return dragged with
+            {
+                SettingsOpenBeforeSelect = settingsOpenBeforeSelect,
+                SettingsOpenAfterSelect = control.IsSettingsOpen,
+                SelectedNormalTabChecked = normalTab.IsChecked == true,
+            };
+        });
 
         // ドラッグ中は行が入れ替わる（先頭行は元の 2 番目の行 = 代表になる）。 離す前はタブの並びに反映されない
         Assert.NotNull(result.TabsBeforeRelease);
@@ -124,6 +128,15 @@ public class ColorSelectorControlUiTests
     [Fact]
     internal void テーマの色を選ぶと変更が通知され直接の色設定で識別子が外れる()
     {
+        EnsureHeadlessBackend();
+
+        using var session = HeadlessSession.Start(new HeadlessOptions
+        {
+            Rendering = HeadlessRendering.MeasureOnly,
+            Dpi = 96,
+            Clock = HeadlessClock.Virtual,
+        });
+
         string? expectedTheme = null;
         string? colorAfterTheme = null;
         int raisedAfterTheme = -1;
@@ -131,35 +144,22 @@ public class ColorSelectorControlUiTests
         string? colorAfterDirect = null;
         int raisedAfterDirect = -1;
 
-        var control = new ColorSelectorControl { SelectedColor = "#FF123456" };
-        using (var window = new Window { WindowSize = WindowSize.Fixed(400, 600), Content = control })
+        session.Run(() =>
         {
-            Application.Run(window, _ =>
-            {
-                window.Loaded += () =>
-                {
-                    try
-                    {
-                        var raised = 0;
-                        control.SelectedColorChanged += (_, _) => raised++;
-                        Assert.True(control.TryResolveThemeColor("背景", out expectedTheme));
+            var control = new ColorSelectorControl { SelectedColor = "#FF123456" };
+            var raised = 0;
+            control.SelectedColorChanged += (_, _) => raised++;
+            Assert.True(control.TryResolveThemeColor("背景", out expectedTheme));
 
-                        control.SelectedThemeColor = "背景";
-                        colorAfterTheme = control.SelectedColor;
-                        raisedAfterTheme = raised;
+            control.SelectedThemeColor = "背景";
+            colorAfterTheme = control.SelectedColor;
+            raisedAfterTheme = raised;
 
-                        control.SelectedColor = "Red";
-                        themeKeyAfterDirect = control.SelectedThemeColor;
-                        colorAfterDirect = control.SelectedColor;
-                        raisedAfterDirect = raised;
-                    }
-                    finally
-                    {
-                        window.Close();
-                    }
-                };
-            });
-        }
+            control.SelectedColor = "Red";
+            themeKeyAfterDirect = control.SelectedThemeColor;
+            colorAfterDirect = control.SelectedColor;
+            raisedAfterDirect = raised;
+        });
 
         Assert.NotNull(expectedTheme);
         Assert.Equal(expectedTheme, colorAfterTheme);
@@ -187,29 +187,31 @@ public class ColorSelectorControlUiTests
         bool SelectedNormalTabChecked = false);
 
     /// <summary>設定タブの先頭行のつまみを掴んで、指定した行の位置へドラッグして離す。</summary>
+    /// <param name="window">Headless ウィンドウ。</param>
     /// <param name="control">対象のコントロール。</param>
     /// <param name="targetRow">移動先の行の位置（0 始まり）。</param>
     /// <returns>ドラッグ中の状態と前後のタブの並び。</returns>
-    private static DragResult DragFirstRowTo(ColorSelectorControl control, int targetRow)
+    private static DragResult DragFirstRowTo(Window window, ColorSelectorControl control, int targetRow)
     {
         var rows = SettingsRows(control);
         var grip = RowGrip(control, 0);
         var checks = Enumerable.Range(0, rows.Count).Select(index => RowCheckBox(control, index)).ToArray();
 
-        // ウィンドウ座標 = rows のウィンドウ内の原点 + rows 内のローカル座標（GetPosition(rows) の戻り値から原点を求める）
-        var origin = Mouse(0, 0, leftButton: false).GetPosition(rows);
-        var rowsOrigin = new Point(-origin.X, -origin.Y);
+        var rowsBounds = rows.Bounds;
+        var gripBounds = grip.Bounds;
         const double rowHeight = 26;
         const double rowSpacing = 2;
         var startLocalY = (rowHeight / 2) + 0.5;
         var targetLocalY = (targetRow * (rowHeight + rowSpacing)) + (rowHeight / 2) + 0.5;
 
-        RaiseMouse(grip, "RaiseMouseDown", Mouse(rowsOrigin.X + 4, rowsOrigin.Y + startLocalY, leftButton: true));
-        RaiseMouse(grip, "RaiseMouseMove", Mouse(rowsOrigin.X + 6, rowsOrigin.Y + targetLocalY, leftButton: true));
+        var start = new Point(gripBounds.X + 4, rowsBounds.Y + startLocalY);
+        var move = new Point(gripBounds.X + 6, rowsBounds.Y + targetLocalY);
+        window.SendMouseDown(start, MouseButton.Left);
+        window.SendMouseMove(move);
         var firstRowCheckWhileDragging = RowCheckBox(control, 0);
         var tabsBeforeRelease = control.CreateTabs().Select(tab => tab.Key).ToArray();
 
-        RaiseMouse(grip, "RaiseMouseUp", Mouse(rowsOrigin.X + 6, rowsOrigin.Y + targetLocalY, leftButton: false));
+        window.SendMouseUp(move, MouseButton.Left);
         var tabsAfterRelease = control.CreateTabs().Select(tab => tab.Key).ToArray();
         return new DragResult(checks, firstRowCheckWhileDragging, tabsBeforeRelease, tabsAfterRelease);
     }
