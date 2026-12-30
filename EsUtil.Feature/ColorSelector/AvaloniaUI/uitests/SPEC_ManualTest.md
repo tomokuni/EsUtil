@@ -1,6 +1,6 @@
 # EsUtil.Feature.ColorSelector.AvaloniaUI 手動確認書
 
-**自動テストへ移行済みです。** ボタン、タブ、テキスト、リスト、スクロールはUIUnitTestまたはデスクトップE2Eへ移します。
+**自動テストへ移行済みです。** ボタン、タブ、テキスト、リスト、スクロールはUIUnitTestまたはUIUnitTest（AvaloniaUI Headless）へ移します。
 
 ## 目次
 

@@ -1,6 +1,6 @@
 # EsUtil.Feature.ColorSelector.MewUI 手動確認書
 
-**自動テストへ移行済みです。** 描画、ウィンドウ、入力、リスト、スクロールの項目はUIUnitTestまたはデスクトップE2Eへ移します。
+**自動テストへ移行済みです。** 描画、ウィンドウ、入力、リスト、スクロールの項目はUIUnitTestまたはUIUnitTest（MewUI Headless）へ移します。
 
 ## 目次
 

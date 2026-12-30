@@ -1,6 +1,6 @@
 # EsUtil.Feature.ColumnPacking.AvaloniaUI 手動確認書
 
-**自動テストへ移行済みです。** レイアウトとスクロールの項目はUIUnitTestまたはデスクトップE2Eへ移します。
+**自動テストへ移行済みです。** レイアウトとスクロールの項目はUIUnitTestまたはUIUnitTest（AvaloniaUI Headless）へ移します。
 
 ## 目次
 

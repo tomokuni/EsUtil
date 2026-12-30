@@ -1,6 +1,6 @@
 # EsUtil.Feature.Loupe.AvaloniaUI 手動確認書
 
-**自動テストへ移行済みです。** 描画、配置、DPIの項目はUIUnitTestまたはデスクトップE2Eへ移します。
+**自動テストへ移行済みです。** 描画、配置、DPIの項目はUIUnitTestまたはUIUnitTest（AvaloniaUI Headless）へ移します。
 
 ## 目次
 

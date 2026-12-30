@@ -1,6 +1,6 @@
 # EsUtil.Feature.AreaSelector.AvaloniaUI 手動確認書
 
-**主観的な連続操作の確認だけを残します。** DPI・入力・描画の項目はデスクトップE2Eへ移行済みです。
+**主観的な連続操作の確認だけを残します。** DPI・入力・描画の項目はUIUnitTest（AvaloniaUI Headless）へ移行済みです。
 
 ## 目次
 
@@ -9,7 +9,7 @@
 
 ## 1. AI が実施できる項目（画面キャプチャ）
 
-現在、手動確認項目はありません。DPI・ドラッグ位置・選択矩形はデスクトップE2Eへ移行済みです。
+現在、手動確認項目はありません。DPI・ドラッグ位置・選択矩形はUIUnitTest（AvaloniaUI Headless）へ移行済みです。
 
 ## 2. 人が実施する項目（AI は実施できない）
 
