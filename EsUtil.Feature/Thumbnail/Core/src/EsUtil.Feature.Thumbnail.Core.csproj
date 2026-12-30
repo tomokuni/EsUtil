@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <RootNamespace>EsUtil.Feature.Thumbnail</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Native AOT 互換を宣言する（トリム/AOT の警告をビルドで検出する）。 -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>サムネイル一覧（折り返し配置・選択・可視範囲）の UI 非依存の計算層と提示層（外観・描画計画）。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 選択（コアが単一所有する状態）の変更ログ定義（LoggerMessage ソース生成）を持つ。
+         EsUtil.Platform.Core 経由の推移参照でも解決できるが、本コアが直接使う依存のため明示する。 -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 内部手順（配置の計算）は単体テストにのみ公開する。 -->
+    <InternalsVisibleTo Include="EsUtil.Feature.Thumbnail.Core.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.Thumbnail.AvaloniaUI" />
+    <InternalsVisibleTo Include="EsUtil.Feature.Thumbnail.AvaloniaUI.UiTests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.Thumbnail.MewUI" />
+    <InternalsVisibleTo Include="EsUtil.Feature.Thumbnail.MewUI.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.Thumbnail.WinUI3" />
+    <InternalsVisibleTo Include="EsUtil.Feature.Thumbnail.WinUI3.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.Thumbnail.WinForms" />
+    <InternalsVisibleTo Include="EsUtil.Feature.Thumbnail.WinForms.Tests" />
+  </ItemGroup>
+
+</Project>

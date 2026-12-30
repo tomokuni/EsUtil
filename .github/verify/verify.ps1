@@ -400,7 +400,7 @@ if (-not $SkipRepoChecks) {
     #     起動時に `E_INVALIDARG`（0xC000027B）で落ちる。 一覧へは `Items.Add` で 1 件ずつ渡す
     #     （規則の所有者は .github/ビルド設定規約.md §6.1）。
     $itemsSourceAssignments = [System.Collections.Generic.List[string]]::new()
-    foreach ($hit in @(git -c core.quotepath=false grep --untracked -n -E '\.ItemsSource\s*=' -- 'EsUtil.Ui.WinUI3' 2>$null)) {
+    foreach ($hit in @(git -c core.quotepath=false grep --untracked -n -E '\.ItemsSource\s*=' -- 'EsUtil.Feature/*/WinUI3' 2>$null)) {
         if ($hit -match '\\tests\\' -or $hit -match '\\uitests\\' -or $hit -match '/(tests|uitests)/') { continue }
         $itemsSourceAssignments.Add($hit)
     }
@@ -514,11 +514,11 @@ if (-not $SkipRepoChecks) {
     $facadeTypes = @('AnnotationCore', 'ColorSelectorPresenter')
     $layerViolations = [System.Collections.Generic.List[string]]::new()
     foreach ($feature in @(
-            @{ Name = 'EsUtil/Feature.Loupe.Core'; Namespace = 'EsUtil.Feature.Loupe.Presenter' },
-            @{ Name = 'EsUtil/Feature.Marquee.Core'; Namespace = 'EsUtil.Feature.Marquee.Presenter' },
-            @{ Name = 'EsUtil/Feature.Thumbnail.Core'; Namespace = 'EsUtil.Feature.Thumbnail.Presenter' },
-            @{ Name = 'EsUtil/Feature.Annotation.Core'; Namespace = 'EsUtil.Feature.Annotation.Presenter' },
-            @{ Name = 'EsUtil/Feature.ColorSelector.Core'; Namespace = 'EsUtil.Feature.ColorSelector.Presenter' })) {
+            @{ Name = 'EsUtil.Feature/Loupe/Core'; Namespace = 'EsUtil.Feature.Loupe.Presenter' },
+            @{ Name = 'EsUtil.Feature/Marquee/Core'; Namespace = 'EsUtil.Feature.Marquee.Presenter' },
+            @{ Name = 'EsUtil.Feature/Thumbnail/Core'; Namespace = 'EsUtil.Feature.Thumbnail.Presenter' },
+            @{ Name = 'EsUtil.Feature/Annotation/Core'; Namespace = 'EsUtil.Feature.Annotation.Presenter' },
+            @{ Name = 'EsUtil.Feature/ColorSelector/Core'; Namespace = 'EsUtil.Feature.ColorSelector.Presenter' })) {
         $srcRoot = Join-Path $repoRoot ($feature.Name + '/src')
         if (-not (Test-Path -LiteralPath $srcRoot)) { continue }
 

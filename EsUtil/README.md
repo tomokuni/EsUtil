@@ -10,9 +10,9 @@
 
 ```mermaid
 flowchart TB
-    CTRL["UI 層<br/>EsUtil.Ui.Xxx（UI ごとに別ソリューション・別アセンブリ）"]
+    CTRL["UI 層<br/>EsUtil.Feature.Xxx.<UI>（機能ごとに Core と UI をまとめる）"]
     FEATURE["機能アセンブリ<br/>EsUtil.Feature.Xxx.Core<br/>Core（計算）+ Presenter（提示）"]
-    PLAT["共通基盤<br/>EsUtil.Platform.Core（このリポジトリ以外でも使える値型・抽象）<br/>EsUtil.Platform.Core.Windows（Windows 専用の相互変換）"]
+    PLAT["共通基盤<br/>EsUtil.Platform.Core（このリポジトリ以外でも使える値型・抽象）<br/>EsUtil.Platform.Windows（Windows 専用の相互変換）"]
     CTRL --> FEATURE
     FEATURE --> PLAT
 ```
@@ -29,7 +29,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    UI["UI 層<br/>EsUtil.Ui.Xxx（UI ごとに別ソリューション・別アセンブリ）<br/>入力の受付・描画（自 UI の API）・ラベル要素の配置・ホスト結線"]
+    UI["UI 層<br/>EsUtil.Feature.Xxx.<UI>（機能ごとに UI をまとめる）<br/>入力の受付・描画（自 UI の API）・ラベル要素の配置・ホスト結線"]
     UB["Presenter<br/>提示（XxxPresenter：幾何＋外観 → 描画計画）<br/>＋ 外観（XxxAppearance）"]
     CORE["Core<br/>何を描くか（幾何）+ 計算<br/>（状態・値・純粋計算）"]
     UI --> UB
@@ -119,7 +119,7 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 
 | 機能 | パッケージ | UI |
 | --- | --- | --- |
-| 複数列の配置（最大列高さの最小化） | `EsUtil.Feature.ColumnPacking.Core` | `EsUtil.Ui.AvaloniaUI.ColumnPacking` / `EsUtil.Ui.MewUI.ColumnPacking` / `EsUtil.Ui.WinUI3.ColumnPacking` |
+| 複数列の配置（最大列高さの最小化） | `EsUtil.Feature.ColumnPacking.Core` | `EsUtil.Feature.ColumnPacking.AvaloniaUI` / `EsUtil.Feature.ColumnPacking.MewUI` / `EsUtil.Feature.ColumnPacking.WinUI3` |
 | 全角・半角・かなの変換 | `EsUtil.Feature.ZenHan.Core` | なし（UI を持たない） |
 
 **コントロール化を前提とした処理は UI が持ちます**: ホイール操作（どの入力がズーム・パンかを決める）・ビューポートの変化の追従・組み込み先の概念は、コントロールを何かへ組み込んで初めて必要になるためです。
@@ -128,29 +128,29 @@ UI 層に残すのは「フレームワーク固有の型を使うもの」と�
 
 | コントロール | 機能アセンブリ（Core / Presenter） |
 | --- | --- |
-| Marquee | [`EsUtil.Feature.Marquee.Core`](../EsUtil/Feature.Marquee.Core/README.md)（[Core API](../EsUtil/Feature.Marquee.Core/docs/SPEC_API.md) / [Presenter API](../EsUtil/Feature.Marquee.Core/docs/SPEC_Presenter_API.md)） |
-| Loupe | [`EsUtil.Feature.Loupe.Core`](../EsUtil/Feature.Loupe.Core/README.md)（[Core API](../EsUtil/Feature.Loupe.Core/docs/SPEC_API.md) / [Presenter API](../EsUtil/Feature.Loupe.Core/docs/SPEC_Presenter_API.md)） |
-| ZoomView | [`EsUtil.Feature.ZoomView.Core`](../EsUtil/Feature.ZoomView.Core/README.md)（[API](../EsUtil/Feature.ZoomView.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.ZoomView.Core/docs/SPEC_System.md)） |
-| AreaSelector | [`EsUtil.Feature.AreaSelector.Core`](../EsUtil/Feature.AreaSelector.Core/README.md)（[API](../EsUtil/Feature.AreaSelector.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.AreaSelector.Core/docs/SPEC_System.md)） |
-| CropView | [`EsUtil.Feature.CropView.Core`](../EsUtil/Feature.CropView.Core/README.md)（[API](../EsUtil/Feature.CropView.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.CropView.Core/docs/SPEC_System.md)） |
-| Thumbnail | [`EsUtil.Feature.Thumbnail.Core`](../EsUtil/Feature.Thumbnail.Core/README.md)（[Core API](../EsUtil/Feature.Thumbnail.Core/docs/SPEC_API.md) / [Presenter API](../EsUtil/Feature.Thumbnail.Core/docs/SPEC_Presenter_API.md)） |
-| Annotation | [`EsUtil.Feature.Annotation.Core`](../EsUtil/Feature.Annotation.Core/README.md)（[API](../EsUtil/Feature.Annotation.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.Annotation.Core/docs/SPEC_System.md)） |
-| ColorSelector | [`EsUtil.Feature.ColorSelector.Core`](../EsUtil/Feature.ColorSelector.Core/README.md)（[API](../EsUtil/Feature.ColorSelector.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.ColorSelector.Core/docs/SPEC_System.md)） |
-| ColumnPacking | [`EsUtil.Feature.ColumnPacking.Core`](../EsUtil/Feature.ColumnPacking.Core/README.md)（Core のみ） |
-| ZenHan | [`EsUtil.Feature.ZenHan.Core`](../EsUtil/Feature.ZenHan.Core/README.md)（Core のみ） |
-| StyledText | [`EsUtil.Feature.StyledText.Core`](../EsUtil/Feature.StyledText.Core/README.md)（Core + Presenter） |
-| TextRecognition | [`EsUtil.Feature.TextRecognition.Core`](../EsUtil/Feature.TextRecognition.Core/README.md)（[API](../EsUtil/Feature.TextRecognition.Core/docs/SPEC_API.md) / [System](../EsUtil/Feature.TextRecognition.Core/docs/SPEC_System.md)） / [`EsUtil.Feature.TextRecognition.Engines`](../EsUtil/Feature.TextRecognition.Engines/README.md) / [`EsUtil.Feature.TextRecognition.OneOcr`](../EsUtil/Feature.TextRecognition.OneOcr/README.md) / [`EsUtil.Feature.TextRecognition.RapidOcr`](../EsUtil/Feature.TextRecognition.RapidOcr/README.md) / [`EsUtil.Ui.AvaloniaUI.TextRecognition`](../EsUtil.Ui.AvaloniaUI/TextRecognition/README.md)（認識と結果の重ね表示） |
+| Marquee | [`EsUtil.Feature.Marquee.Core`](../EsUtil.Feature/Marquee/Core/README.md)（[Core API](../EsUtil.Feature/Marquee/Core/docs/SPEC_API.md) / [Presenter API](../EsUtil.Feature/Marquee/Core/docs/SPEC_Presenter_API.md)） |
+| Loupe | [`EsUtil.Feature.Loupe.Core`](../EsUtil.Feature/Loupe/Core/README.md)（[Core API](../EsUtil.Feature/Loupe/Core/docs/SPEC_API.md) / [Presenter API](../EsUtil.Feature/Loupe/Core/docs/SPEC_Presenter_API.md)） |
+| ZoomView | [`EsUtil.Feature.ZoomView.Core`](../EsUtil.Feature/ZoomView/Core/README.md)（[API](../EsUtil.Feature/ZoomView/Core/docs/SPEC_API.md) / [System](../EsUtil.Feature/ZoomView/Core/docs/SPEC_System.md)） |
+| AreaSelector | [`EsUtil.Feature.AreaSelector.Core`](../EsUtil.Feature/AreaSelector/Core/README.md)（[API](../EsUtil.Feature/AreaSelector/Core/docs/SPEC_API.md) / [System](../EsUtil.Feature/AreaSelector/Core/docs/SPEC_System.md)） |
+| CropView | [`EsUtil.Feature.CropView.Core`](../EsUtil.Feature/CropView/Core/README.md)（[API](../EsUtil.Feature/CropView/Core/docs/SPEC_API.md) / [System](../EsUtil.Feature/CropView/Core/docs/SPEC_System.md)） |
+| Thumbnail | [`EsUtil.Feature.Thumbnail.Core`](../EsUtil.Feature/Thumbnail/Core/README.md)（[Core API](../EsUtil.Feature/Thumbnail/Core/docs/SPEC_API.md) / [Presenter API](../EsUtil.Feature/Thumbnail/Core/docs/SPEC_Presenter_API.md)） |
+| Annotation | [`EsUtil.Feature.Annotation.Core`](../EsUtil.Feature/Annotation/Core/README.md)（[API](../EsUtil.Feature/Annotation/Core/docs/SPEC_API.md) / [System](../EsUtil.Feature/Annotation/Core/docs/SPEC_System.md)） |
+| ColorSelector | [`EsUtil.Feature.ColorSelector.Core`](../EsUtil.Feature/ColorSelector/Core/README.md)（[API](../EsUtil.Feature/ColorSelector/Core/docs/SPEC_API.md) / [System](../EsUtil.Feature/ColorSelector/Core/docs/SPEC_System.md)） |
+| ColumnPacking | [`EsUtil.Feature.ColumnPacking.Core`](../EsUtil.Feature/ColumnPacking/Core/README.md)（Core のみ） |
+| ZenHan | [`EsUtil.Feature.ZenHan.Core`](../EsUtil.Feature/ZenHan/Core/README.md)（Core のみ） |
+| StyledText | [`EsUtil.Feature.StyledText.Core`](../EsUtil.Feature/StyledText/Core/README.md)（Core + Presenter） |
+| TextRecognition | [`EsUtil.Feature.TextRecognition.Core`](../EsUtil.Feature/TextRecognition/Core/README.md)（[API](../EsUtil.Feature/TextRecognition/Core/docs/SPEC_API.md) / [System](../EsUtil.Feature/TextRecognition/Core/docs/SPEC_System.md)） / [`EsUtil.Feature.TextRecognition.Engines`](../EsUtil.Feature/TextRecognition/Engines/README.md) / [`EsUtil.Feature.TextRecognition.OneOcr`](../EsUtil.Feature/TextRecognition/OneOcr/README.md) / [`EsUtil.Feature.TextRecognition.RapidOcr`](../EsUtil.Feature/TextRecognition/RapidOcr/README.md) / [`EsUtil.Feature.TextRecognition.AvaloniaUI`](../EsUtil.Feature/TextRecognition/AvaloniaUI/README.md)（認識と結果の重ね表示） |
 
-UI 層は [`EsUtil.Ui.AvaloniaUI.ColorSelector`](../EsUtil.Ui.AvaloniaUI/ColorSelector/README.md) / [`EsUtil.Ui.MewUI.ColorSelector`](../EsUtil.Ui.MewUI/ColorSelector/README.md) / [`EsUtil.Ui.WinUI3.ColorSelector`](../EsUtil.Ui.WinUI3/ColorSelector/README.md) /
-[`EsUtil.Ui.AvaloniaUI.Marquee`](../EsUtil.Ui.AvaloniaUI/Marquee/README.md) / [`EsUtil.Ui.MewUI.Marquee`](../EsUtil.Ui.MewUI/Marquee/README.md) / [`EsUtil.Ui.WinUI3.Marquee`](../EsUtil.Ui.WinUI3/Marquee/README.md) / [`EsUtil.Ui.WinForms.Marquee`](../EsUtil.Ui.WinForms/Marquee/README.md) /
-[`EsUtil.Ui.AvaloniaUI.Loupe`](../EsUtil.Ui.AvaloniaUI/Loupe/README.md) / [`EsUtil.Ui.MewUI.Loupe`](../EsUtil.Ui.MewUI/Loupe/README.md) / [`EsUtil.Ui.WinUI3.Loupe`](../EsUtil.Ui.WinUI3/Loupe/README.md) / [`EsUtil.Ui.WinForms.Loupe`](../EsUtil.Ui.WinForms/Loupe/README.md) /
-[`EsUtil.Ui.AvaloniaUI.Thumbnail`](../EsUtil.Ui.AvaloniaUI/Thumbnail/README.md) / [`EsUtil.Ui.MewUI.Thumbnail`](../EsUtil.Ui.MewUI/Thumbnail/README.md) / [`EsUtil.Ui.WinUI3.Thumbnail`](../EsUtil.Ui.WinUI3/Thumbnail/README.md) / [`EsUtil.Ui.WinForms.Thumbnail`](../EsUtil.Ui.WinForms/Thumbnail/README.md) /
-[`EsUtil.Ui.AvaloniaUI.ZoomView`](../EsUtil.Ui.AvaloniaUI/ZoomView/README.md) / [`EsUtil.Ui.MewUI.ZoomView`](../EsUtil.Ui.MewUI/ZoomView/README.md) / [`EsUtil.Ui.WinUI3.ZoomView`](../EsUtil.Ui.WinUI3/ZoomView/README.md) / [`EsUtil.Ui.WinForms.ZoomView`](../EsUtil.Ui.WinForms/ZoomView/README.md) /
-[`EsUtil.Ui.AvaloniaUI.AreaSelector`](../EsUtil.Ui.AvaloniaUI/AreaSelector/README.md) / [`EsUtil.Ui.MewUI.AreaSelector`](../EsUtil.Ui.MewUI/AreaSelector/README.md) / [`EsUtil.Ui.WinUI3.AreaSelector`](../EsUtil.Ui.WinUI3/AreaSelector/README.md) / [`EsUtil.Ui.WinForms.AreaSelector`](../EsUtil.Ui.WinForms/AreaSelector/README.md) /
-[`EsUtil.Ui.AvaloniaUI.CropView`](../EsUtil.Ui.AvaloniaUI/CropView/README.md) / [`EsUtil.Ui.MewUI.CropView`](../EsUtil.Ui.MewUI/CropView/README.md) / [`EsUtil.Ui.WinUI3.CropView`](../EsUtil.Ui.WinUI3/CropView/README.md) / [`EsUtil.Ui.WinForms.CropView`](../EsUtil.Ui.WinForms/CropView/README.md) /
-[`EsUtil.Ui.AvaloniaUI.TextRecognition`](../EsUtil.Ui.AvaloniaUI/TextRecognition/README.md) / [`EsUtil.Ui.MewUI.TextRecognition`](../EsUtil.Ui.MewUI/TextRecognition/README.md) / [`EsUtil.Ui.WinUI3.TextRecognition`](../EsUtil.Ui.WinUI3/TextRecognition/README.md) / [`EsUtil.Ui.WinForms.TextRecognition`](../EsUtil.Ui.WinForms/TextRecognition/README.md)（文字認識（OCR）の結果の重ね表示）
-[`EsUtil.Ui.AvaloniaUI.StyledText`](../EsUtil.Ui.AvaloniaUI/StyledText/README.md) / [`EsUtil.Ui.MewUI.StyledText`](../EsUtil.Ui.MewUI/StyledText/README.md) / [`EsUtil.Ui.WinUI3.StyledText`](../EsUtil.Ui.WinUI3/StyledText/README.md) / [`EsUtil.Ui.WinForms.StyledText`](../EsUtil.Ui.WinForms/StyledText/README.md) / [`EsUtil.Ui.AvaloniaUI.Annotation`](../EsUtil.Ui.AvaloniaUI/Annotation/README.md) / [`EsUtil.Ui.MewUI.Annotation`](../EsUtil.Ui.MewUI/Annotation/README.md) / [`EsUtil.Ui.WinUI3.Annotation`](../EsUtil.Ui.WinUI3/Annotation/README.md) / [`EsUtil.Ui.WinForms.Annotation`](../EsUtil.Ui.WinForms/Annotation/README.md)、
-共通基盤は [`EsUtil.Platform.Core`](../EsUtil/Platform.Core/README.md) / [`EsUtil.Platform.Core.Windows`](../EsUtil/Platform.Core.Windows/README.md) を参照してください。
+UI 層は [`EsUtil.Feature.ColorSelector.AvaloniaUI`](../EsUtil.Feature/ColorSelector/AvaloniaUI/README.md) / [`EsUtil.Feature.ColorSelector.MewUI`](../EsUtil.Feature/ColorSelector/MewUI/README.md) / [`EsUtil.Feature.ColorSelector.WinUI3`](../EsUtil.Feature/ColorSelector/WinUI3/README.md) /
+[`EsUtil.Feature.Marquee.AvaloniaUI`](../EsUtil.Feature/Marquee/AvaloniaUI/README.md) / [`EsUtil.Feature.Marquee.MewUI`](../EsUtil.Feature/Marquee/MewUI/README.md) / [`EsUtil.Feature.Marquee.WinUI3`](../EsUtil.Feature/Marquee/WinUI3/README.md) / [`EsUtil.Feature.Marquee.WinForms`](../EsUtil.Feature/Marquee/WinForms/README.md) /
+[`EsUtil.Feature.Loupe.AvaloniaUI`](../EsUtil.Feature/Loupe/AvaloniaUI/README.md) / [`EsUtil.Feature.Loupe.MewUI`](../EsUtil.Feature/Loupe/MewUI/README.md) / [`EsUtil.Feature.Loupe.WinUI3`](../EsUtil.Feature/Loupe/WinUI3/README.md) / [`EsUtil.Feature.Loupe.WinForms`](../EsUtil.Feature/Loupe/WinForms/README.md) /
+[`EsUtil.Feature.Thumbnail.AvaloniaUI`](../EsUtil.Feature/Thumbnail/AvaloniaUI/README.md) / [`EsUtil.Feature.Thumbnail.MewUI`](../EsUtil.Feature/Thumbnail/MewUI/README.md) / [`EsUtil.Feature.Thumbnail.WinUI3`](../EsUtil.Feature/Thumbnail/WinUI3/README.md) / [`EsUtil.Feature.Thumbnail.WinForms`](../EsUtil.Feature/Thumbnail/WinForms/README.md) /
+[`EsUtil.Feature.ZoomView.AvaloniaUI`](../EsUtil.Feature/ZoomView/AvaloniaUI/README.md) / [`EsUtil.Feature.ZoomView.MewUI`](../EsUtil.Feature/ZoomView/MewUI/README.md) / [`EsUtil.Feature.ZoomView.WinUI3`](../EsUtil.Feature/ZoomView/WinUI3/README.md) / [`EsUtil.Feature.ZoomView.WinForms`](../EsUtil.Feature/ZoomView/WinForms/README.md) /
+[`EsUtil.Feature.AreaSelector.AvaloniaUI`](../EsUtil.Feature/AreaSelector/AvaloniaUI/README.md) / [`EsUtil.Feature.AreaSelector.MewUI`](../EsUtil.Feature/AreaSelector/MewUI/README.md) / [`EsUtil.Feature.AreaSelector.WinUI3`](../EsUtil.Feature/AreaSelector/WinUI3/README.md) / [`EsUtil.Feature.AreaSelector.WinForms`](../EsUtil.Feature/AreaSelector/WinForms/README.md) /
+[`EsUtil.Feature.CropView.AvaloniaUI`](../EsUtil.Feature/CropView/AvaloniaUI/README.md) / [`EsUtil.Feature.CropView.MewUI`](../EsUtil.Feature/CropView/MewUI/README.md) / [`EsUtil.Feature.CropView.WinUI3`](../EsUtil.Feature/CropView/WinUI3/README.md) / [`EsUtil.Feature.CropView.WinForms`](../EsUtil.Feature/CropView/WinForms/README.md) /
+[`EsUtil.Feature.TextRecognition.AvaloniaUI`](../EsUtil.Feature/TextRecognition/AvaloniaUI/README.md) / [`EsUtil.Feature.TextRecognition.MewUI`](../EsUtil.Feature/TextRecognition/MewUI/README.md) / [`EsUtil.Feature.TextRecognition.WinUI3`](../EsUtil.Feature/TextRecognition/WinUI3/README.md) / [`EsUtil.Feature.TextRecognition.WinForms`](../EsUtil.Feature/TextRecognition/WinForms/README.md)（文字認識（OCR）の結果の重ね表示）
+[`EsUtil.Feature.StyledText.AvaloniaUI`](../EsUtil.Feature/StyledText/AvaloniaUI/README.md) / [`EsUtil.Feature.StyledText.MewUI`](../EsUtil.Feature/StyledText/MewUI/README.md) / [`EsUtil.Feature.StyledText.WinUI3`](../EsUtil.Feature/StyledText/WinUI3/README.md) / [`EsUtil.Feature.StyledText.WinForms`](../EsUtil.Feature/StyledText/WinForms/README.md) / [`EsUtil.Feature.Annotation.AvaloniaUI`](../EsUtil.Feature/Annotation/AvaloniaUI/README.md) / [`EsUtil.Feature.Annotation.MewUI`](../EsUtil.Feature/Annotation/MewUI/README.md) / [`EsUtil.Feature.Annotation.WinUI3`](../EsUtil.Feature/Annotation/WinUI3/README.md) / [`EsUtil.Feature.Annotation.WinForms`](../EsUtil.Feature/Annotation/WinForms/README.md)、
+共通基盤は [`EsUtil.Platform.Core`](../EsUtil.Platform/Core/README.md) / [`EsUtil.Platform.Windows`](../EsUtil.Platform/Windows/README.md) を参照してください。
 
 ## 8. 名前空間とフォルダ
 

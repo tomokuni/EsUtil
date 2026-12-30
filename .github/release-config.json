@@ -9,7 +9,7 @@
     "EsUtil.Ui.WinForms/EsUtil.Ui.WinForms.slnx"
   ],
   "layout": {
-    "roots": ["EsUtil", "EsUtil.Ui.AvaloniaUI", "EsUtil.Ui.MewUI", "EsUtil.Ui.WinForms", "EsUtil.Ui.WinUI3"],
+    "roots": ["EsUtil", "EsUtil.Feature", "EsUtil.Platform", "EsUtil.Interop", "EsUtil.SampleKit", "EsUtil.Ui.*"],
     "projectTitleStyle": "path",
     "portablePrefixes": ["EsUtil."],
     "scriptRoots": ["buildScript", ".github"],

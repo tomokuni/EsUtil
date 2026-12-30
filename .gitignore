@@ -61,7 +61,5 @@ FolderProfile.pubxml.user
 *.ckpt
 **/weights/
 
-# Node.js（Appium PoC の依存）
-node_modules/
 # SBOM などの生成物（CI がアップロードする。 コミットしない）
 /artifacts/

@@ -28,8 +28,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（AvaloniaUI / Annotation）",
-            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Annotation/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.Annotation.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Annotation/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Annotation/AvaloniaUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Annotation.AvaloniaUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Annotation/AvaloniaUI/sample"
         },
         {
             "name": "AvaloniaUI / ColorSelector",
@@ -39,8 +39,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（AvaloniaUI / ColorSelector）",
-            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ColorSelector/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.ColorSelector.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ColorSelector/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/ColorSelector/AvaloniaUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.ColorSelector.AvaloniaUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/ColorSelector/AvaloniaUI/sample"
         },
         {
             "name": "AvaloniaUI / ColumnPacking",
@@ -50,8 +50,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（AvaloniaUI / ColumnPacking）",
-            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ColumnPacking/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.ColumnPacking.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ColumnPacking/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/ColumnPacking/AvaloniaUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.ColumnPacking.AvaloniaUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/ColumnPacking/AvaloniaUI/sample"
         },
         {
             "name": "AvaloniaUI / Loupe",
@@ -61,8 +61,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（AvaloniaUI / Loupe）",
-            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Loupe/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.Loupe.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Loupe/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Loupe/AvaloniaUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Loupe.AvaloniaUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Loupe/AvaloniaUI/sample"
         },
         {
             "name": "AvaloniaUI / Marquee",
@@ -72,8 +72,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（AvaloniaUI / Marquee）",
-            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Marquee/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.Marquee.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Marquee/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Marquee/AvaloniaUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Marquee.AvaloniaUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Marquee/AvaloniaUI/sample"
         },
         {
             "name": "AvaloniaUI / StyledText",
@@ -83,8 +83,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（AvaloniaUI / StyledText）",
-            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/StyledText/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.StyledText.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/StyledText/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/StyledText/AvaloniaUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.StyledText.AvaloniaUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/StyledText/AvaloniaUI/sample"
         },
         {
             "name": "AvaloniaUI / TextRecognition",
@@ -94,8 +94,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（AvaloniaUI / TextRecognition）",
-            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/TextRecognition/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.TextRecognition.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/TextRecognition/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/TextRecognition/AvaloniaUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.TextRecognition.AvaloniaUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/TextRecognition/AvaloniaUI/sample"
         },
         {
             "name": "AvaloniaUI / Thumbnail",
@@ -105,8 +105,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（AvaloniaUI / Thumbnail）",
-            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Thumbnail/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.Thumbnail.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/Thumbnail/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Thumbnail/AvaloniaUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Thumbnail.AvaloniaUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Thumbnail/AvaloniaUI/sample"
         },
         // MewUI
         {
@@ -117,8 +117,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（MewUI / Annotation）",
-            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/Annotation/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.Annotation.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/Annotation/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Annotation/MewUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Annotation.MewUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Annotation/MewUI/sample"
         },        {
             "name": "MewUI / ColorSelector",
             "presentation": { "group": "MewUI", "order": 1 },
@@ -127,8 +127,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（MewUI / ColorSelector）",
-            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/ColorSelector/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.ColorSelector.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/ColorSelector/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/ColorSelector/MewUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.ColorSelector.MewUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/ColorSelector/MewUI/sample"
         },
         {
             "name": "MewUI / ColumnPacking",
@@ -138,8 +138,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（MewUI / ColumnPacking）",
-            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/ColumnPacking/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.ColumnPacking.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/ColumnPacking/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/ColumnPacking/MewUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.ColumnPacking.MewUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/ColumnPacking/MewUI/sample"
         },
         {
             "name": "MewUI / Loupe",
@@ -149,8 +149,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（MewUI / Loupe）",
-            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/Loupe/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.Loupe.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/Loupe/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Loupe/MewUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Loupe.MewUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Loupe/MewUI/sample"
         },
         {
             "name": "MewUI / Marquee",
@@ -160,8 +160,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（MewUI / Marquee）",
-            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/Marquee/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.Marquee.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/Marquee/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Marquee/MewUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Marquee.MewUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Marquee/MewUI/sample"
         },
         {
             "name": "MewUI / StyledText",
@@ -171,8 +171,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（MewUI / StyledText）",
-            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/StyledText/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.StyledText.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/StyledText/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/StyledText/MewUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.StyledText.MewUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/StyledText/MewUI/sample"
         },
         {
             "name": "MewUI / TextRecognition",
@@ -182,8 +182,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（MewUI / TextRecognition）",
-            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/TextRecognition/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.TextRecognition.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/TextRecognition/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/TextRecognition/MewUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.TextRecognition.MewUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/TextRecognition/MewUI/sample"
         },
         {
             "name": "MewUI / Thumbnail",
@@ -193,8 +193,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（MewUI / Thumbnail）",
-            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/Thumbnail/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.Thumbnail.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/Thumbnail/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Thumbnail/MewUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Thumbnail.MewUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Thumbnail/MewUI/sample"
         },
         // WinUI3
         {
@@ -205,8 +205,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / Annotation）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/Annotation/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.Annotation.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/Annotation/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Annotation/WinUI3/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Annotation.WinUI3.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Annotation/WinUI3/sample"
         },        {
             "name": "WinUI3 / ColorSelector",
             "presentation": { "group": "WinUI3", "order": 1 },
@@ -215,8 +215,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / ColorSelector）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/ColorSelector/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.ColorSelector.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/ColorSelector/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/ColorSelector/WinUI3/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.ColorSelector.WinUI3.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/ColorSelector/WinUI3/sample"
         },
         {
             "name": "WinUI3 / ColumnPacking",
@@ -226,8 +226,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / ColumnPacking）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/ColumnPacking/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.ColumnPacking.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/ColumnPacking/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/ColumnPacking/WinUI3/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.ColumnPacking.WinUI3.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/ColumnPacking/WinUI3/sample"
         },
         {
             "name": "WinUI3 / Loupe",
@@ -237,8 +237,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / Loupe）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/Loupe/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.Loupe.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/Loupe/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Loupe/WinUI3/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Loupe.WinUI3.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Loupe/WinUI3/sample"
         },
         {
             "name": "WinUI3 / Marquee",
@@ -248,8 +248,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / Marquee）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/Marquee/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.Marquee.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/Marquee/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Marquee/WinUI3/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Marquee.WinUI3.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Marquee/WinUI3/sample"
         },
         {
             "name": "WinUI3 / StyledText",
@@ -259,8 +259,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / StyledText）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/StyledText/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.StyledText.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/StyledText/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/StyledText/WinUI3/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.StyledText.WinUI3.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/StyledText/WinUI3/sample"
         },
         {
             "name": "WinUI3 / TextRecognition",
@@ -270,8 +270,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / TextRecognition）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/TextRecognition/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.TextRecognition.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/TextRecognition/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/TextRecognition/WinUI3/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.TextRecognition.WinUI3.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/TextRecognition/WinUI3/sample"
         },
         {
             "name": "WinUI3 / Thumbnail",
@@ -281,8 +281,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / Thumbnail）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/Thumbnail/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.Thumbnail.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/Thumbnail/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Thumbnail/WinUI3/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Thumbnail.WinUI3.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Thumbnail/WinUI3/sample"
         },
         // WinForms
         {
@@ -293,8 +293,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinForms / Annotation）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/Annotation/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.Annotation.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/Annotation/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Annotation/WinForms/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Annotation.WinForms.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Annotation/WinForms/sample"
         },        {
             "name": "WinForms / Loupe",
             "presentation": { "group": "WinForms", "order": 3 },
@@ -303,8 +303,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinForms / Loupe）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/Loupe/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.Loupe.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/Loupe/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Loupe/WinForms/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Loupe.WinForms.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Loupe/WinForms/sample"
         },
         {
             "name": "WinForms / Marquee",
@@ -314,8 +314,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinForms / Marquee）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/Marquee/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.Marquee.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/Marquee/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Marquee/WinForms/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Marquee.WinForms.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Marquee/WinForms/sample"
         },
         {
             "name": "WinForms / StyledText",
@@ -325,8 +325,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinForms / StyledText）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/StyledText/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.StyledText.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/StyledText/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/StyledText/WinForms/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.StyledText.WinForms.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/StyledText/WinForms/sample"
         },
         {
             "name": "WinForms / TextRecognition",
@@ -336,8 +336,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinForms / TextRecognition）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/TextRecognition/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.TextRecognition.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/TextRecognition/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/TextRecognition/WinForms/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.TextRecognition.WinForms.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/TextRecognition/WinForms/sample"
         },
         {
             "name": "WinForms / Thumbnail",
@@ -347,8 +347,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinForms / Thumbnail）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/Thumbnail/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.Thumbnail.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/Thumbnail/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/Thumbnail/WinForms/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.Thumbnail.WinForms.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/Thumbnail/WinForms/sample"
         },
         {
             "name": "AvaloniaUI / ZoomView",
@@ -358,8 +358,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（AvaloniaUI / ZoomView）",
-            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ZoomView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.ZoomView.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/ZoomView/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/ZoomView/AvaloniaUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.ZoomView.AvaloniaUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/ZoomView/AvaloniaUI/sample"
         },
         {
             "name": "MewUI / ZoomView",
@@ -369,8 +369,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（MewUI / ZoomView）",
-            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/ZoomView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.ZoomView.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/ZoomView/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/ZoomView/MewUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.ZoomView.MewUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/ZoomView/MewUI/sample"
         },
         {
             "name": "WinUI3 / ZoomView",
@@ -380,8 +380,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / ZoomView）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/ZoomView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.ZoomView.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/ZoomView/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/ZoomView/WinUI3/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.ZoomView.WinUI3.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/ZoomView/WinUI3/sample"
         },
         {
             "name": "WinForms / ZoomView",
@@ -391,8 +391,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinForms / ZoomView）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/ZoomView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.ZoomView.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/ZoomView/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/ZoomView/WinForms/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.ZoomView.WinForms.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/ZoomView/WinForms/sample"
         },
         {
             "name": "AvaloniaUI / AreaSelector",
@@ -402,8 +402,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（AvaloniaUI / AreaSelector）",
-            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/AreaSelector/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.AreaSelector.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/AreaSelector/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/AreaSelector/AvaloniaUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.AreaSelector.AvaloniaUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/AreaSelector/AvaloniaUI/sample"
         },
         {
             "name": "MewUI / AreaSelector",
@@ -413,8 +413,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（MewUI / AreaSelector）",
-            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/AreaSelector/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.AreaSelector.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/AreaSelector/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/AreaSelector/MewUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.AreaSelector.MewUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/AreaSelector/MewUI/sample"
         },
         {
             "name": "WinUI3 / AreaSelector",
@@ -424,8 +424,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / AreaSelector）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/AreaSelector/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.AreaSelector.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/AreaSelector/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/AreaSelector/WinUI3/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.AreaSelector.WinUI3.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/AreaSelector/WinUI3/sample"
         },
         {
             "name": "WinForms / AreaSelector",
@@ -435,8 +435,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinForms / AreaSelector）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/AreaSelector/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.AreaSelector.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/AreaSelector/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/AreaSelector/WinForms/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.AreaSelector.WinForms.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/AreaSelector/WinForms/sample"
         },
         {
             "name": "AvaloniaUI / CropView",
@@ -446,8 +446,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（AvaloniaUI / CropView）",
-            "program": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/CropView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.AvaloniaUI.CropView.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.AvaloniaUI/CropView/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/CropView/AvaloniaUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.CropView.AvaloniaUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/CropView/AvaloniaUI/sample"
         },
         {
             "name": "MewUI / CropView",
@@ -457,8 +457,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（MewUI / CropView）",
-            "program": "${workspaceFolder}/EsUtil.Ui.MewUI/CropView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.MewUI.CropView.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.MewUI/CropView/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/CropView/MewUI/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.CropView.MewUI.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/CropView/MewUI/sample"
         },
         {
             "name": "WinUI3 / CropView",
@@ -468,8 +468,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinUI3 / CropView）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinUI3/CropView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinUI3.CropView.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinUI3/CropView/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/CropView/WinUI3/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.CropView.WinUI3.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/CropView/WinUI3/sample"
         },
         {
             "name": "WinForms / CropView",
@@ -479,8 +479,8 @@
             "justMyCode": false,
             "logging": { "moduleLoad": false },
             "preLaunchTask": "ビルド（WinForms / CropView）",
-            "program": "${workspaceFolder}/EsUtil.Ui.WinForms/CropView/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Ui.WinForms.CropView.Sample.exe",
-            "cwd": "${workspaceFolder}/EsUtil.Ui.WinForms/CropView/sample"
+            "program": "${workspaceFolder}/EsUtil.Feature/CropView/WinForms/sample/bin/Debug/net10.0-windows10.0.17763.0/EsUtil.Feature.CropView.WinForms.Sample.exe",
+            "cwd": "${workspaceFolder}/EsUtil.Feature/CropView/WinForms/sample"
         }
     ]
 }

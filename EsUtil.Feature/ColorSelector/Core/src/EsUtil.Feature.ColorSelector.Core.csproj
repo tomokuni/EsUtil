@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <RootNamespace>EsUtil.Feature.ColorSelector</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>色選択コントロールの UI 非依存の計算層と提示層（タブ構成・表示テキスト・適用計画・レイアウト計算）。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EsUtil.Feature.ColorSelector.Core.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.ColorSelector.AvaloniaUI" />
+    <InternalsVisibleTo Include="EsUtil.Feature.ColorSelector.AvaloniaUI.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.ColorSelector.AvaloniaUI.UiTests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.ColorSelector.MewUI" />
+    <InternalsVisibleTo Include="EsUtil.Feature.ColorSelector.MewUI.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.ColorSelector.MewUI.UiTests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.ColorSelector.WinUI3" />
+    <InternalsVisibleTo Include="EsUtil.Feature.ColorSelector.WinUI3.Tests" />
+  </ItemGroup>
+
+</Project>

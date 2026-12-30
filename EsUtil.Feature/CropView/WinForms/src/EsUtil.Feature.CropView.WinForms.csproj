@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>EsUtil.Feature.CropView.WinForms</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Description>画像の表示と領域選択（ズームビュー + 領域選択コントロール）を組み合わせる WinForms 版の複合コントロール。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\src\EsUtil.Feature.CropView.Core.csproj" />
+    <ProjectReference Include="..\..\..\AreaSelector\Core\src\EsUtil.Feature.AreaSelector.Core.csproj" />
+    <ProjectReference Include="..\..\..\Marquee\Core\src\EsUtil.Feature.Marquee.Core.csproj" />
+    <ProjectReference Include="..\..\..\Loupe\Core\src\EsUtil.Feature.Loupe.Core.csproj" />
+    <ProjectReference Include="..\..\..\ZoomView\Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Interop\WinForms\src\EsUtil.Interop.WinForms.csproj" />
+    <ProjectReference Include="..\..\..\AreaSelector\WinForms\src\EsUtil.Feature.AreaSelector.WinForms.csproj" />
+    <ProjectReference Include="..\..\..\ZoomView\WinForms\src\EsUtil.Feature.ZoomView.WinForms.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.WinForms.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="EsUtil.Feature.CropView" />
+  </ItemGroup>
+
+</Project>

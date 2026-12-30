@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <RootNamespace>EsUtil.Feature.TextRecognition.MewUI</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- MewUI は API が安定化中（0.x）。破壊的変更を避けるためバージョンを固定する。 -->
+    <MewUIVersion>0.23.0</MewUIVersion>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>文字認識（OCR）の結果を画像へ重ねる MewUI 版コントロール。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aprillz.MewUI.Core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- UnitTest と UIUnitTest から internal 型へアクセスできるようにする -->
+    <InternalsVisibleTo Include="EsUtil.Feature.TextRecognition.MewUI.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.TextRecognition.MewUI.UiTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
+    <!-- 描画計画（行ごとの文字と大きさ・選択の矩形）と外観。 コアは公開面に現れるため推移参照で解決する -->
+    <ProjectReference Include="..\..\Core\src\EsUtil.Feature.TextRecognition.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Interop\MewUI\src\EsUtil.Interop.MewUI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 機能のルート名前空間（描画計画・外観の公開面）を取り込む。 -->
+    <Using Include="EsUtil.Feature.TextRecognition" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,90 @@
+# EsUtil.Feature.ColumnPacking.WinUI3 API リファレンス
+
+`EsUtil.Feature.ColumnPacking.WinUI3` の公開 API です。
+
+## 目次 <!-- omit from toc -->
+
+- [1. 前提条件](#1-前提条件)
+- [2. 公開 API](#2-公開-api)
+  - [2.1 `ColumnPackingPanel`](#21-columnpackingpanel)
+  - [2.2 `DualSourceItemsPanel`（基底）](#22-dualsourceitemspanel基底)
+- [3. 契約（利用者が守る・受け取る値）](#3-契約利用者が守る受け取る値)
+- [4. 使用例](#4-使用例)
+- [5. 制限事項](#5-制限事項)
+
+## 1. 前提条件
+
+- **単位**: すべて DIP です（WinUI 3 の座標系）。
+- **名前空間**: `EsUtil.Feature.ColumnPacking.WinUI3`（アセンブリ名も同じ）。 型 `ColumnPackingPanel` はパッケージ名と一致しません（名前空間のセグメントと型名を一致させない規則 `MA0049` のためです）。
+- **ItemsSource**: `ItemsSource` を使う場合は `ItemTemplate` も設定してください（どちらかが null の間は要素を作りません）。
+- **Native AOT では `SetItems` を使ってください**: `ItemsSource` は依存関係プロパティのため、managed コレクションを渡すと AOT では起動時に落ちます（`E_INVALIDARG`。 [`.github/ビルド設定規約.md`](../../../../.github/ビルド設定規約.md) §6.1）。 `SetItems` は managed のリストをそのまま保持します。
+- **初回の再構築に直接の子を含めてください**: 直接の子は最初の再構築時に保存されます（`ItemTemplate` を設定するとその時点で再構築されるため、`ItemTemplate` → 直接の子 → `SetItems` の順で設定します）。
+- **レイアウトの実行**: 配置は WinUI 3 のレイアウト パス（`Measure` / `Arrange`）で行います。 パネルを `ScrollViewer` の中に置くと、幅の上限が確定してから計算されます。
+
+## 2. 公開 API
+
+### 2.1 `ColumnPackingPanel`
+
+`DualSourceItemsPanel` を継承した、複数列の配置を行うパネルです。
+
+| メンバー | 内容 |
+| --- | --- |
+| `double RowSpace { get; set; }` | 行間（DIP）。 既定は 8。 |
+| `double ColumnSpace { get; set; }` | 列間（DIP）。 既定は 8。 |
+| `int ColumnLimit { get; set; }` | 列数の上限。 既定は 10。 |
+| `ColumnPackingAlgorithm Algorithm { get; set; }` | 配置の算法（`DynamicProgramming` / `Greedy` / `BinarySearch`）。 既定は `BinarySearch`。 |
+| `double? LayoutUsedWidth { get; }` | 直前の配置で使った幅。 未計算の間は null。 |
+| `double? LayoutMinHeight { get; }` | 直前の配置の最大列高さ（最小化された値）。 未計算の間は null。 |
+| `int? LayoutColumnCount { get; }` | 直前の配置の列数。 未計算の間は null。 |
+| `string? LayoutColumnSegments { get; }` | 直前の配置の列の区切り（`0-4, 5-9, …` 形式）。 未計算の間は null。 |
+| `event EventHandler? LayoutResultChanged` | レイアウト結果が解決されるたびに通知します。 |
+| `protected override Size MeasureOverride(Size availableSize)` | 幅の上限から配置を計算します。 |
+| `protected override Size ArrangeOverride(Size finalSize)` | 計算した矩形へ子を配置します。 |
+
+### 2.2 `DualSourceItemsPanel`（基底）
+
+`ItemsSource` から作る要素と、XAML に直接書いた子要素を同時に扱う抽象パネルです。
+
+| メンバー | 内容 |
+| --- | --- |
+| `object? ItemsSource { get; set; }` | 並べるデータ。 変更すると子を作り直します。 |
+| `DataTemplate? ItemTemplate { get; set; }` | `ItemsSource` の各項目から要素を作るテンプレート。 |
+| `void SetItems(IEnumerable<object?>? items)` | データの並びを渡して子を作り直す（**依存関係プロパティを介さない。 Native AOT でも使える**）。 null は `ItemsSource` 経由へ戻す |
+| `bool IsItemsSourceFirst { get; set; }` | true なら `ItemsSource` の要素を先に置きます（既定は true）。 |
+| `bool IsItemsSourceConnected { get; }` | `ItemsSource` と `ItemTemplate` の両方が設定されているか。 |
+| `protected void RebuildItems()` | 子を作り直します。 |
+| `protected virtual void OnItemsSourceChangedInternal()` | `ItemsSource` の変更時に呼ばれます（派生クラスで上書きできます）。 |
+| `protected virtual void OnItemTemplateChangedInternal()` | `ItemTemplate` の変更時に呼ばれます。 |
+| `protected virtual void OnIsItemsSourceFirstChangedInternal()` | `IsItemsSourceFirst` の変更時に呼ばれます。 |
+| `protected virtual void OnDependencyPropertyChangedInternal(DependencyPropertyChangedEventArgs e)` | 依存関係プロパティの変更時に呼ばれます。 |
+
+## 3. 契約（利用者が守る・受け取る値）
+
+- **`ItemsSource` を設定する前に置いた子は「直接の子」として保存**され、`ItemsSource` の要素と一緒に並びます。
+- **`ItemsSource` と `ItemTemplate` の両方が必要**です（片方だけでは要素を作りません）。
+- **`Layout*` のプロパティは読み取り専用**です（設定すると例外になります）。 値は配置のたびに更新されます。
+- **レイアウト結果は配置の後**に確定します（`Loaded` の直後は null のことがあります）。
+- **幅が確定しないパス（無限大・0 以下）**では、直前に確定した幅で計算します（親が内容を 2 通りの幅で測る場合に、レイアウトが交互に変わらないようにするため）。
+
+## 4. 使用例
+
+```xml
+<ScrollViewer>
+    <panel:ColumnPackingPanel ColumnLimit="3" RowSpace="8" ColumnSpace="8"
+                            ItemsSource="{x:Bind Items}" ItemTemplate="{StaticResource ItemTemplate}">
+        <Border Height="64"><TextBlock Text="固定の要素" Margin="8,4" /></Border>
+    </panel:ColumnPackingPanel>
+</ScrollViewer>
+```
+
+```xml
+<!-- レイアウト結果を表示する -->
+<TextBlock Text="{x:Bind Panel.LayoutMinHeight, Mode=OneWay}" />
+```
+
+## 5. 制限事項
+
+- **子の仮想化は行いません**（`ItemsSource` の全件を要素として保持します）。 大量の項目には向きません。
+- **列の高さは指定できません**（常に最大列高さを最小化します）。
+- **列の幅は子の幅で決まります**（等幅にそろえる機能はありません）。
+- **パネル自身の配置は単体テストで検証できません**（XAML のランタイムが必要なため）。 サンプル アプリで確認します。

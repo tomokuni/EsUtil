@@ -1,71 +1,131 @@
 <Solution>
-  <Folder Name="/Annotation/">
-    <Project Path="Annotation/sample/EsUtil.Ui.MewUI.Annotation.Sample.csproj" />
-    <Project Path="Annotation/src/EsUtil.Ui.MewUI.Annotation.csproj" />
-    <Project Path="Annotation/tests/EsUtil.Ui.MewUI.Annotation.Tests.csproj" />
-    <Project Path="Annotation/uitests/EsUtil.Ui.MewUI.Annotation.UiTests.csproj" />
+  <Folder Name="/EsUtil.Feature.Annotation.MewUI.Sample/">
+    <Project Path="../EsUtil.Feature/Annotation/MewUI/sample/EsUtil.Feature.Annotation.MewUI.Sample.csproj" />
   </Folder>
-  <Folder Name="/ColorSelector/">
-    <Project Path="ColorSelector/sample/EsUtil.Ui.MewUI.ColorSelector.Sample.csproj" />
-    <Project Path="ColorSelector/src/EsUtil.Ui.MewUI.ColorSelector.csproj" />
-    <Project Path="ColorSelector/tests/EsUtil.Ui.MewUI.ColorSelector.Tests.csproj" />
-    <Project Path="ColorSelector/uitests/EsUtil.Ui.MewUI.ColorSelector.UiTests.csproj" />
+  <Folder Name="/EsUtil.Feature.Annotation.MewUI/">
+    <Project Path="../EsUtil.Feature/Annotation/MewUI/src/EsUtil.Feature.Annotation.MewUI.csproj" />
   </Folder>
-  <Folder Name="/ColumnPacking/">
-    <Project Path="ColumnPacking/sample/EsUtil.Ui.MewUI.ColumnPacking.Sample.csproj" />
-    <Project Path="ColumnPacking/src/EsUtil.Ui.MewUI.ColumnPacking.csproj" />
-    <Project Path="ColumnPacking/tests/EsUtil.Ui.MewUI.ColumnPacking.Tests.csproj" />
+  <Folder Name="/EsUtil.Feature.Annotation.MewUI.Tests/">
+    <Project Path="../EsUtil.Feature/Annotation/MewUI/tests/EsUtil.Feature.Annotation.MewUI.Tests.csproj" />
   </Folder>
-  <Folder Name="/Loupe/">
-    <Project Path="Loupe/sample/EsUtil.Ui.MewUI.Loupe.Sample.csproj" />
-    <Project Path="Loupe/src/EsUtil.Ui.MewUI.Loupe.csproj" />
-    <Project Path="Loupe/tests/EsUtil.Ui.MewUI.Loupe.Tests.csproj" />
-    <Project Path="Loupe/uitests/EsUtil.Ui.MewUI.Loupe.UiTests.csproj" />
+  <Folder Name="/EsUtil.Feature.Annotation.MewUI.UiTests/">
+    <Project Path="../EsUtil.Feature/Annotation/MewUI/uitests/EsUtil.Feature.Annotation.MewUI.UiTests.csproj" />
   </Folder>
-  <Folder Name="/Marquee/">
-    <Project Path="Marquee/sample/EsUtil.Ui.MewUI.Marquee.Sample.csproj" />
-    <Project Path="Marquee/src/EsUtil.Ui.MewUI.Marquee.csproj" />
-    <Project Path="Marquee/tests/EsUtil.Ui.MewUI.Marquee.Tests.csproj" />
-    <Project Path="Marquee/uitests/EsUtil.Ui.MewUI.Marquee.UiTests.csproj" />
+  <Folder Name="/EsUtil.Feature.AreaSelector.MewUI.Sample/">
+    <Project Path="../EsUtil.Feature/AreaSelector/MewUI/sample/EsUtil.Feature.AreaSelector.MewUI.Sample.csproj" />
   </Folder>
-  <Folder Name="/TextRecognition/">
-    <Project Path="TextRecognition/sample/EsUtil.Ui.MewUI.TextRecognition.Sample.csproj" />
-    <Project Path="TextRecognition/src/EsUtil.Ui.MewUI.TextRecognition.csproj" />
-    <Project Path="TextRecognition/tests/EsUtil.Ui.MewUI.TextRecognition.Tests.csproj" />
-    <Project Path="TextRecognition/uitests/EsUtil.Ui.MewUI.TextRecognition.UiTests.csproj" />
+  <Folder Name="/EsUtil.Feature.AreaSelector.MewUI/">
+    <Project Path="../EsUtil.Feature/AreaSelector/MewUI/src/EsUtil.Feature.AreaSelector.MewUI.csproj" />
   </Folder>
-  <Folder Name="/Thumbnail/">
-    <Project Path="Thumbnail/sample/EsUtil.Ui.MewUI.Thumbnail.Sample.csproj" />
-    <Project Path="Thumbnail/src/EsUtil.Ui.MewUI.Thumbnail.csproj" />
-    <Project Path="Thumbnail/tests/EsUtil.Ui.MewUI.Thumbnail.Tests.csproj" />
-    <Project Path="Thumbnail/uitests/EsUtil.Ui.MewUI.Thumbnail.UiTests.csproj" />
+  <Folder Name="/EsUtil.Feature.AreaSelector.MewUI.Tests/">
+    <Project Path="../EsUtil.Feature/AreaSelector/MewUI/tests/EsUtil.Feature.AreaSelector.MewUI.Tests.csproj" />
   </Folder>
-  <Folder Name="/StyledText/">
-    <Project Path="StyledText/sample/EsUtil.Ui.MewUI.StyledText.Sample.csproj" />
-    <Project Path="StyledText/src/EsUtil.Ui.MewUI.StyledText.csproj" />
-    <Project Path="StyledText/tests/EsUtil.Ui.MewUI.StyledText.Tests.csproj" />
+  <Folder Name="/EsUtil.Feature.ColorSelector.MewUI.Sample/">
+    <Project Path="../EsUtil.Feature/ColorSelector/MewUI/sample/EsUtil.Feature.ColorSelector.MewUI.Sample.csproj" />
   </Folder>
-  <Folder Name="/SampleKit/">
-    <Project Path="SampleKit/src/EsUtil.Ui.MewUI.SampleKit.csproj" />
-    <Project Path="SampleKit/tests/EsUtil.Ui.MewUI.SampleKit.Tests.csproj" />
+  <Folder Name="/EsUtil.Feature.ColorSelector.MewUI/">
+    <Project Path="../EsUtil.Feature/ColorSelector/MewUI/src/EsUtil.Feature.ColorSelector.MewUI.csproj" />
   </Folder>
-  <Folder Name="/Interop/">
-    <Project Path="Interop/src/EsUtil.Ui.MewUI.Interop.csproj" />
-    <Project Path="Interop/tests/EsUtil.Ui.MewUI.Interop.Tests.csproj" />
+  <Folder Name="/EsUtil.Feature.ColorSelector.MewUI.Tests/">
+    <Project Path="../EsUtil.Feature/ColorSelector/MewUI/tests/EsUtil.Feature.ColorSelector.MewUI.Tests.csproj" />
   </Folder>
-  <Folder Name="/AreaSelector/">
-    <Project Path="AreaSelector/sample/EsUtil.Ui.MewUI.AreaSelector.Sample.csproj" />
-    <Project Path="AreaSelector/src/EsUtil.Ui.MewUI.AreaSelector.csproj" />
-    <Project Path="AreaSelector/tests/EsUtil.Ui.MewUI.AreaSelector.Tests.csproj" />
+  <Folder Name="/EsUtil.Feature.ColorSelector.MewUI.UiTests/">
+    <Project Path="../EsUtil.Feature/ColorSelector/MewUI/uitests/EsUtil.Feature.ColorSelector.MewUI.UiTests.csproj" />
   </Folder>
-  <Folder Name="/ZoomView/">
-    <Project Path="ZoomView/sample/EsUtil.Ui.MewUI.ZoomView.Sample.csproj" />
-    <Project Path="ZoomView/src/EsUtil.Ui.MewUI.ZoomView.csproj" />
-    <Project Path="ZoomView/tests/EsUtil.Ui.MewUI.ZoomView.Tests.csproj" />
+  <Folder Name="/EsUtil.Feature.ColumnPacking.MewUI.Sample/">
+    <Project Path="../EsUtil.Feature/ColumnPacking/MewUI/sample/EsUtil.Feature.ColumnPacking.MewUI.Sample.csproj" />
   </Folder>
-  <Folder Name="/CropView/">
-    <Project Path="CropView/sample/EsUtil.Ui.MewUI.CropView.Sample.csproj" />
-    <Project Path="CropView/src/EsUtil.Ui.MewUI.CropView.csproj" />
-    <Project Path="CropView/tests/EsUtil.Ui.MewUI.CropView.Tests.csproj" />
+  <Folder Name="/EsUtil.Feature.ColumnPacking.MewUI/">
+    <Project Path="../EsUtil.Feature/ColumnPacking/MewUI/src/EsUtil.Feature.ColumnPacking.MewUI.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.ColumnPacking.MewUI.Tests/">
+    <Project Path="../EsUtil.Feature/ColumnPacking/MewUI/tests/EsUtil.Feature.ColumnPacking.MewUI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.CropView.MewUI.Sample/">
+    <Project Path="../EsUtil.Feature/CropView/MewUI/sample/EsUtil.Feature.CropView.MewUI.Sample.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.CropView.MewUI/">
+    <Project Path="../EsUtil.Feature/CropView/MewUI/src/EsUtil.Feature.CropView.MewUI.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.CropView.MewUI.Tests/">
+    <Project Path="../EsUtil.Feature/CropView/MewUI/tests/EsUtil.Feature.CropView.MewUI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Loupe.MewUI.Sample/">
+    <Project Path="../EsUtil.Feature/Loupe/MewUI/sample/EsUtil.Feature.Loupe.MewUI.Sample.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Loupe.MewUI/">
+    <Project Path="../EsUtil.Feature/Loupe/MewUI/src/EsUtil.Feature.Loupe.MewUI.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Loupe.MewUI.Tests/">
+    <Project Path="../EsUtil.Feature/Loupe/MewUI/tests/EsUtil.Feature.Loupe.MewUI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Loupe.MewUI.UiTests/">
+    <Project Path="../EsUtil.Feature/Loupe/MewUI/uitests/EsUtil.Feature.Loupe.MewUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Marquee.MewUI.Sample/">
+    <Project Path="../EsUtil.Feature/Marquee/MewUI/sample/EsUtil.Feature.Marquee.MewUI.Sample.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Marquee.MewUI/">
+    <Project Path="../EsUtil.Feature/Marquee/MewUI/src/EsUtil.Feature.Marquee.MewUI.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Marquee.MewUI.Tests/">
+    <Project Path="../EsUtil.Feature/Marquee/MewUI/tests/EsUtil.Feature.Marquee.MewUI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Marquee.MewUI.UiTests/">
+    <Project Path="../EsUtil.Feature/Marquee/MewUI/uitests/EsUtil.Feature.Marquee.MewUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.StyledText.MewUI.Sample/">
+    <Project Path="../EsUtil.Feature/StyledText/MewUI/sample/EsUtil.Feature.StyledText.MewUI.Sample.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.StyledText.MewUI/">
+    <Project Path="../EsUtil.Feature/StyledText/MewUI/src/EsUtil.Feature.StyledText.MewUI.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.StyledText.MewUI.Tests/">
+    <Project Path="../EsUtil.Feature/StyledText/MewUI/tests/EsUtil.Feature.StyledText.MewUI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.TextRecognition.MewUI.Sample/">
+    <Project Path="../EsUtil.Feature/TextRecognition/MewUI/sample/EsUtil.Feature.TextRecognition.MewUI.Sample.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.TextRecognition.MewUI/">
+    <Project Path="../EsUtil.Feature/TextRecognition/MewUI/src/EsUtil.Feature.TextRecognition.MewUI.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.TextRecognition.MewUI.Tests/">
+    <Project Path="../EsUtil.Feature/TextRecognition/MewUI/tests/EsUtil.Feature.TextRecognition.MewUI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.TextRecognition.MewUI.UiTests/">
+    <Project Path="../EsUtil.Feature/TextRecognition/MewUI/uitests/EsUtil.Feature.TextRecognition.MewUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Thumbnail.MewUI.Sample/">
+    <Project Path="../EsUtil.Feature/Thumbnail/MewUI/sample/EsUtil.Feature.Thumbnail.MewUI.Sample.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Thumbnail.MewUI/">
+    <Project Path="../EsUtil.Feature/Thumbnail/MewUI/src/EsUtil.Feature.Thumbnail.MewUI.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Thumbnail.MewUI.Tests/">
+    <Project Path="../EsUtil.Feature/Thumbnail/MewUI/tests/EsUtil.Feature.Thumbnail.MewUI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Thumbnail.MewUI.UiTests/">
+    <Project Path="../EsUtil.Feature/Thumbnail/MewUI/uitests/EsUtil.Feature.Thumbnail.MewUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.ZoomView.MewUI.Sample/">
+    <Project Path="../EsUtil.Feature/ZoomView/MewUI/sample/EsUtil.Feature.ZoomView.MewUI.Sample.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.ZoomView.MewUI/">
+    <Project Path="../EsUtil.Feature/ZoomView/MewUI/src/EsUtil.Feature.ZoomView.MewUI.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.ZoomView.MewUI.Tests/">
+    <Project Path="../EsUtil.Feature/ZoomView/MewUI/tests/EsUtil.Feature.ZoomView.MewUI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Interop.MewUI/">
+    <Project Path="../EsUtil.Interop/MewUI/src/EsUtil.Interop.MewUI.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Interop.MewUI.Tests/">
+    <Project Path="../EsUtil.Interop/MewUI/tests/EsUtil.Interop.MewUI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.SampleKit.MewUI/">
+    <Project Path="../EsUtil.SampleKit/MewUI/src/EsUtil.SampleKit.MewUI.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.SampleKit.MewUI.Tests/">
+    <Project Path="../EsUtil.SampleKit/MewUI/tests/EsUtil.SampleKit.MewUI.Tests.csproj" />
   </Folder>
 </Solution>

@@ -8,7 +8,7 @@
 # 。
 # 作業ブランチで早く壊れを見つけたいときは、手元の `.github/verify/verify.ps1` か workflow_dispatch を使う。
 # **変更のあったソリューションだけを検証する**（paths フィルタ）。
-# 共通基盤（`EsUtil/`）・ビルド設定・スクリプト・文書を変えたときは 5 本すべてを検証する。
+# 共通基盤（`EsUtil.Platform/`）・機能 Core（`EsUtil.Feature/*/Core/`）・ビルド設定・スクリプト・文書を変えたときは 5 本すべてを検証する。
 # 検証の中身は .github/verify/verify.ps1 が単一所有し、合否基準は .github/検証規約.md が定める。
 # **ジョブは同時に走らせる**（直列だと 1 ジョブ 8 分だった。
 #   verify … ソリューションごとに 1 ジョブ（マトリクス）。 ビルドとテスト（走査とリポジトリ全体の検査は除く）
@@ -120,14 +120,29 @@ jobs:
           $repoWide = ($changed.Count -eq 0) -or (@($code | Where-Object {
                 $_ -match '^(Directory\.|buildScript/|\.github/|global\.json|NuGet\.config|\.editorconfig|\.gitattributes)'
               }).Count -gt 0)
+          if (@($code | Where-Object {
+                $_ -match '^EsUtil/' -or
+                $_ -match '^EsUtil\.Platform/' -or
+                $_ -match '^EsUtil\.Feature/[^/]+/Core/' -or
+                $_ -match '^EsUtil\.Feature/TextRecognition/(Engines|OneOcr|RapidOcr)/'
+              }).Count -gt 0) {
+            $repoWide = $true
+          }
 
           $targets = @()
-          if ($repoWide -or @($code | Where-Object { $_ -match '^EsUtil/' }).Count -gt 0) {
+          if ($repoWide) {
             $targets = @($solutions.Values)
           }
           else {
-            foreach ($group in $solutions.Keys) {
-              if (@($code | Where-Object { $_ -like "$group/*" }).Count -gt 0) { $targets += $solutions[$group] }
+            foreach ($ui in @('AvaloniaUI', 'MewUI', 'WinUI3', 'WinForms')) {
+              $group = "EsUtil.Ui.$ui"
+              if (@($code | Where-Object {
+                    $_ -match "^EsUtil\.Feature/[^/]+/$([regex]::Escape($ui))/" -or
+                      $_ -match "^EsUtil\.Interop/$([regex]::Escape($ui))/" -or
+                      $_ -match "^EsUtil\.SampleKit/$([regex]::Escape($ui))/"
+                  }).Count -gt 0) {
+                $targets += $solutions[$group]
+              }
             }
           }
           $targets = @($targets | Sort-Object -Unique)
@@ -141,7 +156,11 @@ jobs:
           # 検証から外している。 UI のコードを変えたときだけ回す）。 判定できないときは回す（安全側）。
           $ui = $true
           if ($script:diffAvailable -and -not $repoWide) {
-            $ui = (@($code | Where-Object { $_ -match '^EsUtil\.Ui\.' }).Count -gt 0)
+            $ui = (@($code | Where-Object {
+                  $_ -match '^EsUtil\.Feature/[^/]+/(AvaloniaUI|MewUI|WinUI3|WinForms)/' -or
+                  $_ -match '^EsUtil\.Interop/(AvaloniaUI|MewUI|WinUI3|WinForms)/' -or
+                  $_ -match '^EsUtil\.SampleKit/(AvaloniaUI|MewUI|WinUI3|WinForms)/'
+                }).Count -gt 0)
           }
           "ui=$($ui.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
 
