@@ -27,8 +27,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- 単体テスト（tests/）からのみ internal 型へアクセスできるようにする -->
+    <!-- UnitTest と UIUnitTest から internal 型へアクセスできるようにする -->
     <InternalsVisibleTo Include="EsUtil.Feature.ColumnPacking.MewUI.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.ColumnPacking.MewUI.UiTests" />
   </ItemGroup>
 
   <ItemGroup>

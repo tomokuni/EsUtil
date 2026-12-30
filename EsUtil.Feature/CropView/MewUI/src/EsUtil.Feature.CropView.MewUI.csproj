@@ -29,6 +29,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="EsUtil.Feature.CropView.MewUI.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.MewUI.UiTests" />
   </ItemGroup>
 
   <ItemGroup>

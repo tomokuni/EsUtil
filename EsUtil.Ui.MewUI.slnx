@@ -9,6 +9,7 @@
     <Project Path="EsUtil.Feature/AreaSelector/MewUI/sample/EsUtil.Feature.AreaSelector.MewUI.Sample.csproj" />
     <Project Path="EsUtil.Feature/AreaSelector/MewUI/src/EsUtil.Feature.AreaSelector.MewUI.csproj" />
     <Project Path="EsUtil.Feature/AreaSelector/MewUI/tests/EsUtil.Feature.AreaSelector.MewUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/AreaSelector/MewUI/uitests/EsUtil.Feature.AreaSelector.MewUI.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Feature.ColorSelector/">
     <Project Path="EsUtil.Feature/ColorSelector/MewUI/sample/EsUtil.Feature.ColorSelector.MewUI.Sample.csproj" />
@@ -20,11 +21,13 @@
     <Project Path="EsUtil.Feature/ColumnPacking/MewUI/sample/EsUtil.Feature.ColumnPacking.MewUI.Sample.csproj" />
     <Project Path="EsUtil.Feature/ColumnPacking/MewUI/src/EsUtil.Feature.ColumnPacking.MewUI.csproj" />
     <Project Path="EsUtil.Feature/ColumnPacking/MewUI/tests/EsUtil.Feature.ColumnPacking.MewUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/ColumnPacking/MewUI/uitests/EsUtil.Feature.ColumnPacking.MewUI.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Feature.CropView/">
     <Project Path="EsUtil.Feature/CropView/MewUI/sample/EsUtil.Feature.CropView.MewUI.Sample.csproj" />
     <Project Path="EsUtil.Feature/CropView/MewUI/src/EsUtil.Feature.CropView.MewUI.csproj" />
     <Project Path="EsUtil.Feature/CropView/MewUI/tests/EsUtil.Feature.CropView.MewUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/CropView/MewUI/uitests/EsUtil.Feature.CropView.MewUI.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Feature.Loupe/">
     <Project Path="EsUtil.Feature/Loupe/MewUI/sample/EsUtil.Feature.Loupe.MewUI.Sample.csproj" />
@@ -42,6 +45,7 @@
     <Project Path="EsUtil.Feature/StyledText/MewUI/sample/EsUtil.Feature.StyledText.MewUI.Sample.csproj" />
     <Project Path="EsUtil.Feature/StyledText/MewUI/src/EsUtil.Feature.StyledText.MewUI.csproj" />
     <Project Path="EsUtil.Feature/StyledText/MewUI/tests/EsUtil.Feature.StyledText.MewUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/StyledText/MewUI/uitests/EsUtil.Feature.StyledText.MewUI.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Feature.TextRecognition/">
     <Project Path="EsUtil.Feature/TextRecognition/MewUI/sample/EsUtil.Feature.TextRecognition.MewUI.Sample.csproj" />
@@ -59,6 +63,7 @@
     <Project Path="EsUtil.Feature/ZoomView/MewUI/sample/EsUtil.Feature.ZoomView.MewUI.Sample.csproj" />
     <Project Path="EsUtil.Feature/ZoomView/MewUI/src/EsUtil.Feature.ZoomView.MewUI.csproj" />
     <Project Path="EsUtil.Feature/ZoomView/MewUI/tests/EsUtil.Feature.ZoomView.MewUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/ZoomView/MewUI/uitests/EsUtil.Feature.ZoomView.MewUI.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Platform/">
     <Project Path="EsUtil.Platform/MewUI/src/EsUtil.Platform.MewUI.csproj" />

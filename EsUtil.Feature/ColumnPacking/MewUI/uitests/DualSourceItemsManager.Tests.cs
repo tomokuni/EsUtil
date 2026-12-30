@@ -5,6 +5,7 @@ using EsUtil.Feature.ColumnPacking.MewUI.Internal;
 namespace EsUtil.Feature.ColumnPacking.MewUI.Tests;
 
 /// <summary><see cref="DualSourceItemsManager"/> の単体テスト。</summary>
+[Collection("MewUI")]
 public class DualSourceItemsManagerTests
 {
     /// <summary>IsItemsSourceFirst_既定は true</summary>

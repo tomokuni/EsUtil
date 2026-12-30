@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="EsUtil.Feature.AreaSelector.MewUI.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.AreaSelector.MewUI.UiTests" />
   </ItemGroup>
 
   <ItemGroup>

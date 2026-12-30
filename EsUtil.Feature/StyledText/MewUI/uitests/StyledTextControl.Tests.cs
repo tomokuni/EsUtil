@@ -8,6 +8,7 @@ namespace EsUtil.Feature.StyledText.MewUI.Tests;
 /// 状態と規則は <c>TextEditState</c>（EsUtil.Feature.StyledText.Core）が単一所有するため、ここでは
 /// 「コントロールの API がその規則へ正しくつながっているか」と「本文の書き戻しと通知」を検証する。
 /// </remarks>
+[Collection("MewUI")]
 public class StyledTextControlTests
 {
     /// <summary>編集を始めるとキャレットが本文の末尾へ置かれることを検証する。</summary>

@@ -25,8 +25,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- 単体テスト（tests/）からのみ internal 型へアクセスできるようにする -->
+    <!-- UnitTest と UIUnitTest から internal 型へアクセスできるようにする -->
     <InternalsVisibleTo Include="EsUtil.Feature.StyledText.MewUI.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.StyledText.MewUI.UiTests" />
     <!-- 注釈は本文の描画を本アセンブリの RichTextPainter へ委ねる（写しを持つと見た目が食い違う） -->
     <InternalsVisibleTo Include="EsUtil.Feature.Annotation.MewUI" />
   </ItemGroup>
