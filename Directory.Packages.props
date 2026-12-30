@@ -46,6 +46,12 @@
     <PackageVersion Include="Aprillz.MewUI.Windows" Version="0.23.0" />
   </ItemGroup>
 
+  <ItemGroup Label="FlaUI（Windows UI Automation）">
+    <PackageVersion Include="FlaUI.Core" Version="5.0.0" />
+    <PackageVersion Include="FlaUI.UIA2" Version="5.0.0" />
+    <PackageVersion Include="FlaUI.UIA3" Version="5.0.0" />
+  </ItemGroup>
+
   <ItemGroup Label="WinUI 3（Windows App SDK）">
     <!-- ライブラリ側の下限。利用側アプリが直接選択した版へ推移依存を統合する。 -->
     <PackageVersion Include="Microsoft.WindowsAppSDK" Version="[2.0.1,)" />

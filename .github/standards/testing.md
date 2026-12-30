@@ -7,7 +7,7 @@
 
 - **UnitTest**: UI を表示せず、マウス・キー・OS の表示状態を操作せず、短時間に実行できるテスト。UI 型やヘルパーを使う場合も、前景操作や重いランタイムを必要としなければ `tests/`へ置き、全ビルドで実行する。
 - **UIUnitTest**: 実GUI表示・マウス・キー・ウィンドウ・DPI・OS 表示状態・描画の確認、または重いUIランタイムの起動を必要とするテスト。`uitests/`へ置き、`Category=UI`を付ける。UIを変更したとき、影響範囲の確認時、リリース指示時のローカル実行、GitHub Actions のリリース前確認で実行する。
-- **UIUnitTest の基礎層**は、可能な UI はヘッドレス基盤を使う。 Avalonia は `Avalonia.Headless`、MewUI は `Aprillz.MewUI.Headless`を使い、ウィンドウを使わずに描画・配置・入力を検証する。 WinUI3 は公式の XAML ヘッドレス基盤を持たないため、実サンプル アプリを起動して Windows UI Automation経由で操作するデスクトップ UI テストを `uitests/`へ置く。
+- **UIUnitTest の基礎層**は、可能な UI はヘッドレス基盤を使う。 Avalonia は `Avalonia.Headless`、MewUI は `Aprillz.MewUI.Headless`を使い、ウィンドウを使わずに描画・配置・入力を検証する。 WinUI3 は FlaUI.UIA3、WinForms は FlaUI.UIA2とFlaUI.UIA3の別プロセステスト、AvaloniaUIとMewUIはヘッドレスで足りないデスクトップ操作だけFlaUI.UIA2とFlaUI.UIA3で補う。
 - **SPEC_ManualTest.md**: 実描画、OS表示、入力の感触など自動テストで確認できない操作を記録する手動確認書。**AI モデルによる実施を基本**とし（画面キャプチャとキー・ポインターの自動入力で実施する）、AI では実施できない項目は人が実施する場合がある。AI へ指示されたとき、または人が実施する場合だけ実行し、通常のビルド・UnitTest・UIUnitTestでは実行しない。
 
 - **段階の混在を許さない**。マウスやポインターを含む操作を UnitTest の `tests/`へ置かない。UIUnitTestへ移せるものは SPEC_ManualTest.mdへだけ残さない。自動テストで確認できない場合だけ手動確認へ回す。

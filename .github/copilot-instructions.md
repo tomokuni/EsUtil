@@ -42,7 +42,7 @@
 - **実測してから書く**（推測でドキュメント・規約を書かない）。
 - **検証は `pwsh -NoProfile -File .github/verify/verify.ps1` を 1 回実行する**（合否基準は [`検証規約.md`](検証規約.md) が所有する。 手順を手作業で書き起こさない）。
 - **UI 操作テスト（`uitests/`）は既定では実行しない**（UI を変更したとき・指示されたときだけ `pwsh -NoProfile -File .github/verify/verify.ps1 -UiTests` で実行する。 [`検証規約.md`](検証規約.md) §4）。
-- **手動確認書（`uitests_manual/SPEC_ManualTest.md`）の実施は AI モデルを基本とする**（画面キャプチャとキー・ポインターの自動入力で実施し、AI では実施できない項目だけ人が実施する場合がある。 規則の所有者は [`.github/standards/documentation.md`](standards/documentation.md) §12）。
+- **手動確認書（`<プロジェクト>/uitests_manual/SPEC_ManualTest.md`）の実施は AI モデルを基本とする**（画面キャプチャとキー・ポインターの自動入力で実施し、AI では実施できない項目だけ人が実施する場合がある。 規則の所有者は [`.github/standards/documentation.md`](standards/documentation.md) §12）。
 - **パッケージへ影響する変更のあとは `pwsh -NoProfile -File .github/verify/verifyPackaging.ps1` を実行する**（パッケージ参照だけで復元・ビルド・起動できるかを確かめる。 合否基準は [`検証規約.md`](検証規約.md) §9）。 通常のビルドは `ProjectReference` のため pack は不要である（未公開の版を利用側のアプリで試すときだけ `pack.ps1` を使う。 判定だけ見るときは `-WhatIf`）。
 - **リリースできる状態に整えるときは、版の確定と `CHANGELOG.md` の更新だけでなく、各ドキュメントとコード中のドキュメント コメント・コード コメントが陳腐化していないかを AI にてチェックする**（[`リリース規約.md`](リリース規約.md) §1。 ドキュメントの直し方は [`ドキュメント規約.md`](ドキュメント規約.md)、コメントの直し方は [`コーディング規約.md`](コーディング規約.md)）。
 - **GitHub の Pull Request レビューには `MAI Code 2 Flash` を指定する**（[`リファクタリング指針.md`](リファクタリング指針.md) §3。 レビュー用のエージェント定義はリポジトリへ置かない）。
