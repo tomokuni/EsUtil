@@ -121,7 +121,7 @@ var bounds = list.GetSlotBounds(index);
 ## 7. 依存
 
 `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / Windows App SDK /
-`EsUtil.Interop.WinUI3`（画像と文字の測定）。 規則は [`.github/依存関係.md`](../../../.github/依存関係.md)。
+`EsUtil.Platform.WinUI3`（画像と文字の測定）。 規則は [`.github/依存関係.md`](../../../.github/依存関係.md)。
 
 ---
 

@@ -66,7 +66,7 @@
 <ProjectReference Include="..\EsUtil.Feature\\Loupe\\WinForms\src\EsUtil.Feature.Loupe.WinForms.csproj" />
 ```
 
-本プロジェクトは `EsUtil.Platform.Windows`（Windows 向けの画像変換）を参照しません（依存関係の規約により UI 層からは参照できない）。 画像変換・幾何変換は同一 UI の変換ブリッジ（`EsUtil.Interop.WinForms`）を使います。
+本プロジェクトは `EsUtil.Platform.Windows`（Windows 向けの画像変換）を参照しません（依存関係の規約により UI 層からは参照できない）。 画像変換・幾何変換は同一 UI の変換ブリッジ（`EsUtil.Platform.WinForms`）を使います。
 
 ---
 

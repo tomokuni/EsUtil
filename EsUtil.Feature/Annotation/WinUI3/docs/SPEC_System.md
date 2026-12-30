@@ -26,7 +26,7 @@ WinUI 3 版の注釈レイヤーの構成と、他アセンブリとの関係を
 | 項目 | 内容 |
 | --- | --- |
 | UI | WinUI 3（`Microsoft.WindowsAppSDK`） |
-| 画像 | `EsUtil.Interop.WinUI3` の `CompositionImageView` |
+| 画像 | `EsUtil.Platform.WinUI3` の `CompositionImageView` |
 | 選択枠 | `EsUtil.Feature.Marquee.Core` の提示層 |
 | 色の選択 | `EsUtil.Feature.ColorSelector.WinUI3` |
 | 合成画像 | `System.Drawing.Common`（GDI+。 元画像ピクセルの 1:1 で焼き込む） |
@@ -80,7 +80,7 @@ flowchart LR
 
 | 方向 | 内容 |
 | --- | --- |
-| 許可 | 本アセンブリ → `EsUtil.Feature.Annotation.Core` / `EsUtil.Feature.ColorSelector.Core` / `EsUtil.Feature.Marquee.Core` / `EsUtil.Platform.Core` / `EsUtil.Interop.WinUI3` / `EsUtil.Feature.StyledText.WinUI3` / `EsUtil.Feature.ColorSelector.WinUI3` |
+| 許可 | 本アセンブリ → `EsUtil.Feature.Annotation.Core` / `EsUtil.Feature.ColorSelector.Core` / `EsUtil.Feature.Marquee.Core` / `EsUtil.Platform.Core` / `EsUtil.Platform.WinUI3` / `EsUtil.Feature.StyledText.WinUI3` / `EsUtil.Feature.ColorSelector.WinUI3` |
 | 禁止 | 本アセンブリ → ホスト（アプリ。 本アセンブリは上位の層に依存しない） |
 | 禁止 | 本アセンブリ → 本アセンブリの外の層（撮影セッション等。 本アセンブリは可搬でなければならない） |
 

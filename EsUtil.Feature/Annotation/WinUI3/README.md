@@ -164,7 +164,7 @@ composed.Save(AnnotationCore.GetComposedPath(imagePath)); // PNG
 
 ## 11. 含まれるもの
 
-`EsUtil.Feature.Annotation.Core`（コアと提示層）、`EsUtil.Feature.Marquee.Core`（選択枠）、`EsUtil.Feature.ColorSelector.WinUI3`（色の選択）、`EsUtil.Interop.WinUI3`（画像の変換）、`EsUtil.Platform.Core`。
+`EsUtil.Feature.Annotation.Core`（コアと提示層）、`EsUtil.Feature.Marquee.Core`（選択枠）、`EsUtil.Feature.ColorSelector.WinUI3`（色の選択）、`EsUtil.Platform.WinUI3`（画像の変換）、`EsUtil.Platform.Core`。
 
 ---
 

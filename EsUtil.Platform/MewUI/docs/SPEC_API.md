@@ -1,4 +1,4 @@
-# EsUtil.Interop.MewUI API リファレンス
+# EsUtil.Platform.MewUI API リファレンス
 
 MewUI と EsUtil の型の相互変換が提供する公開 API です。 使い方は [../README.md](../README.md)、構造と設計判断は [SPEC_System.md](SPEC_System.md) を参照してください。
 
@@ -6,7 +6,7 @@ MewUI と EsUtil の型の相互変換が提供する公開 API です。 使い
 
 - [1. 前提条件](#1-前提条件)
 - [2. 公開 API](#2-公開-api)
-  - [2.1 ルート名前空間 `EsUtil.Interop.MewUI`](#21-ルート名前空間-esutilinteropmewui)
+  - [2.1 ルート名前空間 `EsUtil.Platform.MewUI`](#21-ルート名前空間-esutilplatformmewui)
   - [2.2 部分名前空間](#22-部分名前空間)
 - [3. 制限事項](#3-制限事項)
 - [4. 例外](#4-例外)
@@ -16,12 +16,12 @@ MewUI と EsUtil の型の相互変換が提供する公開 API です。 使い
 
 - 対象フレームワークは `net10.0-windows10.0.17763.0` です（バージョンの範囲はプロジェクト ファイルが持つ）。
 - UI フレームワーク非依存の値型（`EsKey` / `EsPoint` / `EsRect` / `EsReadOnlyBitmap` など）は `EsUtil.Platform.Core` が提供します。
-- 変換は**拡張メソッド**として提供します（`using EsUtil.Interop.MewUI;` で使えます）。
+- 変換は**拡張メソッド**として提供します（`using EsUtil.Platform.MewUI;` で使えます）。
 - 単位は **DIP** です（物理ピクセルを扱う API は名前で区別します）。
 
 ## 2. 公開 API
 
-### 2.1 ルート名前空間 `EsUtil.Interop.MewUI`
+### 2.1 ルート名前空間 `EsUtil.Platform.MewUI`
 
 | 型 | 内容 |
 | --- | --- |
@@ -62,7 +62,7 @@ MewUI と EsUtil の型の相互変換が提供する公開 API です。 使い
 
 ```csharp
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Interop.MewUI;
+using EsUtil.Platform.MewUI;
 
 EsPoint point = new Aprillz.MewUI.Point(10, 20).ToEsPoint();
 Aprillz.MewUI.Point back = point.ToMewUIPoint();

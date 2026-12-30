@@ -1,6 +1,6 @@
-# EsUtil.Interop.WinForms
+# EsUtil.Platform.WinForms
 
-![NuGet](https://img.shields.io/nuget/v/EsUtil.Interop.WinForms.svg)
+![NuGet](https://img.shields.io/nuget/v/EsUtil.Platform.WinForms.svg)
 ![Release](https://github.com/tomokuni/EsUtil/actions/workflows/release.yml/badge.svg)
 ![Build](https://github.com/tomokuni/EsUtil/actions/workflows/build.yml/badge.svg?branch=main)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20(1809%2C%2017763)%2B-0078D6)

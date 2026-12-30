@@ -54,7 +54,7 @@ flowchart LR
 | --- | --- |
 | `EsUtil.Platform.Core` | 座標型（`EsRect`）と DPI の倍率。 |
 | `EsUtil.Feature.TextRecognition.Core` | 認識の窓口（`TextRecognitionCore`）・提示層（`TextRecognitionPresenter`）・描画計画・外観（公開面に現れるため推移参照で解決する）。 エンジンの実装は参照しない（`Factory` としてホストが渡す）。 |
-| `EsUtil.Interop.MewUI` | 矩形・色の写像。 |
+| `EsUtil.Platform.MewUI` | 矩形・色の写像。 |
 
 **利用側のプラットフォーム層は参照しません**（独立したパッケージとして配布するため）。
 

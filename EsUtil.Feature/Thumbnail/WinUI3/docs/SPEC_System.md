@@ -33,7 +33,7 @@ WinUI 3 版のサムネイル一覧コントロールの構造・依存・設計
 | 言語 / フレームワーク | C# / .NET 10（`net10.0-windows10.0.17763.0`） |
 | UI フレームワーク | WinUI 3（Windows App SDK。 `Grid` / `ScrollViewer` / `Panel`） |
 | 表示 | XAML の要素（`Rectangle` / `Image`） |
-| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `EsUtil.Interop.WinUI3` / `Microsoft.WindowsAppSDK` |
+| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `EsUtil.Platform.WinUI3` / `Microsoft.WindowsAppSDK` |
 | テスト | xUnit v3 + MTP（`EsUtil.Feature.Thumbnail.WinUI3.Tests`。 ログ定義と影の描画手順を検証する。 コントロールは XAML の初期化を必要とするため配布物の起動で確認する） |
 
 ## 3. アーキテクチャ
@@ -54,7 +54,7 @@ flowchart TD
 ```
 
 - **依存は一方向**です（コアも提示層も WinUI 3 を知りません）。
-- **本体プロジェクトは同一リポジトリのプロジェクトを `ProjectReference` で参照します**（`EsUtil.Feature/Thumbnail/Core` / `EsUtil.Platform/Core` / `EsUtil.Interop/WinUI3`）。
+- **本体プロジェクトは同一リポジトリのプロジェクトを `ProjectReference` で参照します**（`EsUtil.Feature/Thumbnail/Core` / `EsUtil.Platform/Core` / `EsUtil.Platform/WinUI3`）。
 
 ### 3.2 責務の分担
 
@@ -65,7 +65,7 @@ flowchart TD
 | ポインターの受付・選択の決定・2 回押しの通知 | `ThumbnailControl` |
 | スクロール（`ScrollViewer` の保持と通知） | `ThumbnailControl` |
 | 項目の描画（背景・影・画像・名前） | `ThumbnailTile`（内部） |
-| コアの画像 ⇔ 表示用の画像の変換 | `EsUtil.Interop.WinUI3.Imaging.EsReadOnlyBitmapCache` |
+| コアの画像 ⇔ 表示用の画像の変換 | `EsUtil.Platform.WinUI3.Imaging.EsReadOnlyBitmapCache` |
 | 背景・影・画像の反映 | `Internal.ThumbnailVisualLayer` |
 
 ### 3.3 設計判断
@@ -93,7 +93,7 @@ EsUtil.Feature/Thumbnail/WinUI3/
 | コントロール | `EsUtil.Feature/Thumbnail/WinUI3/src/ThumbnailControl.cs` | 公開面。 入力の受付・選択・スクロール・キャンバスへの配置 |
 | 項目の要素 | `EsUtil.Feature/Thumbnail/WinUI3/src/ThumbnailTile.cs` | 表示の層と名前の要素（内部） |
 | イベント引数 | `EsUtil.Feature/Thumbnail/WinUI3/src/ThumbnailActivatedEventArgs.cs` | 2 回押しの通知（公開） |
-| 画像の変換 | `EsUtil.Interop/WinUI3/src/Imaging/EsReadOnlyBitmapCache.cs` | コアの画像を表示用の画像へ変換する（Interop の内部型） |
+| 画像の変換 | `EsUtil.Platform/WinUI3/src/Imaging/EsReadOnlyBitmapCache.cs` | コアの画像を表示用の画像へ変換する（Interop の内部型） |
 | 背景・影・画像の反映 | `EsUtil.Feature/Thumbnail/WinUI3/src/Internal/ThumbnailVisualLayer.cs` | 計画の矩形を要素へ写す（内部） |
 
 ### 4.1 可視性
@@ -170,7 +170,7 @@ sequenceDiagram
 ## 7. 影と画像の描画
 
 - **影**: `Internal.ThumbnailVisualLayer` が 4 辺（`IThumbnailShadowPlan.Edges` の停止点 → `LinearGradientBrush`）と 4 隅（`IThumbnailShadowPlan.CornerStops` → `RadialGradientBrush`）を `Rectangle` 8 個として画像の背面へ置きます。 ブラシは `Internal.ThumbnailShadowBrushes` が計画ごとに 1 組だけ作って共有します。 辺の矩形は画像の内側へ 1 画素だけ延ばし、画像が端の画素を塗り残したときに背景が 1 画素の線として見えるのを防ぎます。
-- **画像**: コアの画像を `WriteableBitmap` へ変換し（`EsUtil.Interop.WinUI3.Imaging.EsReadOnlyBitmapCache`）、`Image` 要素で表示します。 変換結果は画像ごとにキャッシュします。
+- **画像**: コアの画像を `WriteableBitmap` へ変換し（`EsUtil.Platform.WinUI3.Imaging.EsReadOnlyBitmapCache`）、`Image` 要素で表示します。 変換結果は画像ごとにキャッシュします。
 - **名前**: 要素（テキスト）として重ねます。 計画の `Bounds` をそのまま割り当てます。
 
 ## 8. エラー処理ポリシー

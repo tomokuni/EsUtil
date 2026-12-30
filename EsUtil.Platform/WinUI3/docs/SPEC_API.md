@@ -1,4 +1,4 @@
-# EsUtil.Interop.WinUI3 API リファレンス
+# EsUtil.Platform.WinUI3 API リファレンス
 
 WinUI 3 と EsUtil の型の相互変換が提供する公開 API です。 使い方は [../README.md](../README.md)、構造と設計判断は [SPEC_System.md](SPEC_System.md) を参照してください。
 
@@ -6,7 +6,7 @@ WinUI 3 と EsUtil の型の相互変換が提供する公開 API です。 使�
 
 - [1. 前提条件](#1-前提条件)
 - [2. 公開 API](#2-公開-api)
-  - [2.1 ルート名前空間 `EsUtil.Interop.WinUI3`](#21-ルート名前空間-esutilinteropwinui3)
+  - [2.1 ルート名前空間 `EsUtil.Platform.WinUI3`](#21-ルート名前空間-esutilplatformwinui3)
   - [2.2 部分名前空間](#22-部分名前空間)
 - [3. 制限事項](#3-制限事項)
 - [4. 例外](#4-例外)
@@ -16,12 +16,12 @@ WinUI 3 と EsUtil の型の相互変換が提供する公開 API です。 使�
 
 - 対象フレームワークは `net10.0-windows10.0.17763.0` です（バージョンの範囲はプロジェクト ファイルが持つ）。
 - UI フレームワーク非依存の値型（`EsKey` / `EsPoint` / `EsRect` / `EsReadOnlyBitmap` など）は `EsUtil.Platform.Core` が提供します。
-- 変換は**拡張メソッド**として提供します（`using EsUtil.Interop.WinUI3;` で使えます）。
+- 変換は**拡張メソッド**として提供します（`using EsUtil.Platform.WinUI3;` で使えます）。
 - 単位は **DIP** です（物理ピクセルを扱う API は名前で区別します）。
 
 ## 2. 公開 API
 
-### 2.1 ルート名前空間 `EsUtil.Interop.WinUI3`
+### 2.1 ルート名前空間 `EsUtil.Platform.WinUI3`
 
 | 型 | 内容 |
 | --- | --- |
@@ -73,7 +73,7 @@ WinUI 3 と EsUtil の型の相互変換が提供する公開 API です。 使�
 
 ```csharp
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Interop.WinUI3;
+using EsUtil.Platform.WinUI3;
 
 EsPoint point = new Windows.Foundation.Point(10, 20).ToEsPoint();
 Windows.Foundation.Point back = point.ToWinUIPoint();

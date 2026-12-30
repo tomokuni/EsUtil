@@ -93,7 +93,7 @@ EsUtil.Feature/Marquee/AvaloniaUI/sample/
 ├── app.manifest                   # Windows DPI 設定（PerMonitorV2）
 ├── Program.cs                     # エントリポイント
 ├── App.axaml / App.axaml.cs       # アプリケーション定義（FluentTheme）
-├── Internal/                      # このサンプルだけが使う複製（internal。 依存関係.md §4.1。 変換は EsUtil.Interop.AvaloniaUI を使う）
+├── Internal/                      # このサンプルだけが使う複製（internal。 依存関係.md §4.1。 変換は EsUtil.Platform.AvaloniaUI を使う）
 │   ├── EsBitmapAvaloniaAdapter.cs # コアの画像を表示面（IImage）として公開し、コアの画像は GetEsBitmap() で取り出すアダプタ
 │   └── EsBitmapAvaloniaExtensions.cs # コアの画像 ⇔ Avalonia の画像の変換
 ├── Presentation/

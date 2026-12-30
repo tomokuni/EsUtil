@@ -35,8 +35,8 @@
 | 言語 | C# 14 |
 | UI フレームワーク | Windows Forms（基底クラスは `System.Windows.Forms.Control`） |
 | 描画 | System.Drawing（GDI+。 描画実装 `LoupeGraphicsPainter` が `Graphics` へ描く） |
-| 依存パッケージ | `EsUtil.Feature.Loupe.Core` / `EsUtil.Platform.Core` / `EsUtil.Interop.WinForms` / `Microsoft.Extensions.Logging.Abstractions` |
-| 参照しないパッケージ | `EsUtil.Platform.Windows`（UI 層からは参照できない。 画像変換・幾何変換は `EsUtil.Interop.WinForms` を使う） |
+| 依存パッケージ | `EsUtil.Feature.Loupe.Core` / `EsUtil.Platform.Core` / `EsUtil.Platform.WinForms` / `Microsoft.Extensions.Logging.Abstractions` |
+| 参照しないパッケージ | `EsUtil.Platform.Windows`（UI 層からは参照できない。 画像変換・幾何変換は `EsUtil.Platform.WinForms` を使う） |
 
 ## 3. アーキテクチャ
 
@@ -50,7 +50,7 @@ UI 層（Avalonia / MewUI / WinUI 3 / WinForms の実装）
     ├──> EsUtil.Feature.Loupe.Core   どう描くか（描画計画の解決と外観の保持）
     │      └──> EsUtil.Feature.Loupe.Core   何を描くか + 判断（状態・値・純粋計算・幾何）
     │             └──> EsUtil.Platform.Core（Es* 値型・DpiScaler・ICoordTransform）
-    └──> EsUtil.Interop.WinForms（画像・幾何の変換。 `EsBitmapDrawingInterop` / `EsGeometryInterop`）
+    └──> EsUtil.Platform.WinForms（画像・幾何の変換。 `EsBitmapDrawingInterop` / `EsGeometryInterop`）
 ※ Core は Presenter / UI を参照しない（依存は UI → Presenter → Core の一方向）。
 ```
 
@@ -82,13 +82,13 @@ UI 版の間には依存がありません（互いを参照しません）。 �
 | --- | --- | --- |
 | `LoupeControl` | 公開 | プロパティの受付と変更の記録、描画計画の解決（1 フレーム 1 回）、GDI+ による描画の起動、`Rendered` の通知、DPI への追従、`ResolveLayout` の転送、DIP ↔ 物理ピクセルの換算（`ToClientPixel` / `ToDipSize`） |
 | `LoupeGraphicsPainter` | 内部 | 描画計画を GDI+ へ写す（層の順序は計画に従う）。 拡大画像の切り出しの複製、十字線・枠線の塗り、ラベルの背景と文字の描画 |
-| `LoupeRegionCache`（参照。 `EsUtil.Interop.WinForms.Imaging`） | 内部 | 同じ拡大元と切り出し矩形の GDI+ ビットマップを再利用する。 ソースまたは矩形が変わると置き換える |
+| `LoupeRegionCache`（参照。 `EsUtil.Platform.WinForms.Imaging`） | 内部 | 同じ拡大元と切り出し矩形の GDI+ ビットマップを再利用する。 ソースまたは矩形が変わると置き換える |
 | `LoupeRenderedEventArgs` | 公開 | 描画完了の通知の引数（描画面と描画計画） |
 | `LoupeLogMessage` | 内部 | 本プロジェクトが所有する値（拡大元画像）の変更・描画の例外・描画中の拡大元の破棄のログ定義 |
 | `DpiScaler.ResolveClientScale` | コア | クライアント領域（物理ピクセル）と DIP から実効倍率を解決する（コアが単一所有。 各 UI は複製しない） |
-| `EsBitmapDrawingInterop` | 参照（`EsUtil.Interop.WinForms`） | コアの画像の指定領域を GDI+ のビットマップへ複製する |
-| `EsGeometryInterop` | 参照（`EsUtil.Interop.WinForms`） | コアの幾何型を GDI+ の型へ変換する |
-| `GdiText` / `GdiFill` | 参照（`EsUtil.Interop.WinForms`） | ラベルの文字の実寸測定と描画（表示倍率を適用する。 測る API と描く API を同じ体裁設定にする）と背景の塗り |
+| `EsBitmapDrawingInterop` | 参照（`EsUtil.Platform.WinForms`） | コアの画像の指定領域を GDI+ のビットマップへ複製する |
+| `EsGeometryInterop` | 参照（`EsUtil.Platform.WinForms`） | コアの幾何型を GDI+ の型へ変換する |
+| `GdiText` / `GdiFill` | 参照（`EsUtil.Platform.WinForms`） | ラベルの文字の実寸測定と描画（表示倍率を適用する。 測る API と描く API を同じ体裁設定にする）と背景の塗り |
 
 利用側から見た型とメンバーは [`SPEC_API.md`](SPEC_API.md) を参照してください。
 

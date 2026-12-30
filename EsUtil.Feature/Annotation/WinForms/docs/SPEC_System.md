@@ -27,7 +27,7 @@ WinForms 版の注釈レイヤーの構成と、他アセンブリとの関係�
 | --- | --- |
 | UI | WinForms（`UseWindowsForms`） |
 | 描画 | GDI+（`System.Drawing`。 画面と保存で同じ手順を使う） |
-| 画像 | `EsUtil.Interop.WinForms` の `EsBitmapDrawingInterop` |
+| 画像 | `EsUtil.Platform.WinForms` の `EsBitmapDrawingInterop` |
 | 選択枠 | `EsUtil.Feature.Marquee.Core` の提示層 |
 | 対象 | `net10.0-windows10.0.17763.0` |
 
@@ -78,7 +78,7 @@ flowchart LR
 
 | 方向 | 内容 |
 | --- | --- |
-| 許可 | 本アセンブリ → `EsUtil.Feature.Annotation.Core` / `EsUtil.Feature.Marquee.Core` / `EsUtil.Platform.Core` / `EsUtil.Interop.WinForms` / `EsUtil.Feature.StyledText.WinForms` |
+| 許可 | 本アセンブリ → `EsUtil.Feature.Annotation.Core` / `EsUtil.Feature.Marquee.Core` / `EsUtil.Platform.Core` / `EsUtil.Platform.WinForms` / `EsUtil.Feature.StyledText.WinForms` |
 | 禁止 | 本アセンブリ → ホスト（アプリ。 本アセンブリは上位の層に依存しない） |
 | 禁止 | 本アセンブリ → 本アセンブリの外の層（撮影セッション等。 本アセンブリは可搬でなければならない） |
 

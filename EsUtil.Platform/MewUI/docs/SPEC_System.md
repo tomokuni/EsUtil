@@ -1,4 +1,4 @@
-# EsUtil.Interop.MewUI システム仕様書
+# EsUtil.Platform.MewUI システム仕様書
 
 MewUI と EsUtil の型の境界を担うアセンブリの構造・依存・設計判断を扱います。 開発者向けの文書です。
 
@@ -29,7 +29,7 @@ MewUI の型と EsUtil の型の**境界**を担うアセンブリです。 UI �
 
 ```mermaid
 graph LR
-  APP[アプリ（MewUI）] --> BRIDGE[EsUtil.Interop.MewUI]
+  APP[アプリ（MewUI）] --> BRIDGE[EsUtil.Platform.MewUI]
   BRIDGE --> CORE[EsUtil.Platform.Core]
   BRIDGE --> UI[`Aprillz.MewUI.Core`（0.23.0 固定）]
 ```

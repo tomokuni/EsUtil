@@ -95,6 +95,6 @@
 - **文字コードは UTF-8（BOM なし）**で統一する（[`.editorconfig`](../.editorconfig) の `charset = utf-8`）。
 - **作業ツリーの改行コードは CRLF**（[`.editorconfig`](../.editorconfig) の `end_of_line = crlf`。 リポジトリのブロブは [`.gitattributes`](../.gitattributes) が LF へ正規化する）。
 - **生成した XML ドキュメントはパッケージへ同封する**（`CopyDocumentationFileToOutputDirectory` を `false` にすると `pack.ps1` が NU5026 で失敗する。 実測）。
-- **`EsUtil.Feature.*.*` は利用側のプラットフォーム層を参照しない**。 変換・描画ヘルパーは同一 UI の変換ブリッジ（`EsUtil.Interop.<UI>`）を参照し、変換ブリッジに無い UI 固有の補助だけを各プロジェクトの `Internal/` へ `internal` でコピーして複製元を 1 行のコメントへ残す（[`依存関係.md`](依存関係.md) §4.1）。
+- **`EsUtil.Feature.*.*` は利用側のプラットフォーム層を参照しない**。 変換・描画ヘルパーは同一 UI のプラットフォーム アダプター（`EsUtil.Platform.<UI>`）を参照し、アダプターに無い UI 固有の補助だけを各プロジェクトの `Internal/` へ `internal` でコピーして複製元を 1 行のコメントへ残す（[`依存関係.md`](依存関係.md) §4.1）。
 - **CI は 5 ソリューションの検証を paths フィルタで回す**（`.github/workflows/build.yml`。 変更のあったソリューションだけを実行し、共通基盤を変えたときは全部を実行する）。 **実行契機は `main` 向け Pull Request だけ**である（push では実行しない。 理由と一覧は [`リリース規約.md`](リリース規約.md)）。
 - **本リポジトリは利用側のデスクトップ アプリから使われる**。

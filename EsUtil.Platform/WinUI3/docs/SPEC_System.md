@@ -1,4 +1,4 @@
-# EsUtil.Interop.WinUI3 システム仕様書
+# EsUtil.Platform.WinUI3 システム仕様書
 
 WinUI 3 と EsUtil の型の境界を担うアセンブリの構造・依存・設計判断を扱います。 開発者向けの文書です。
 
@@ -29,7 +29,7 @@ WinUI 3 の型と EsUtil の型の**境界**を担うアセンブリです。 UI
 
 ```mermaid
 graph LR
-  APP[アプリ（WinUI 3）] --> BRIDGE[EsUtil.Interop.WinUI3]
+  APP[アプリ（WinUI 3）] --> BRIDGE[EsUtil.Platform.WinUI3]
   BRIDGE --> CORE[EsUtil.Platform.Core]
   BRIDGE --> UI[`Microsoft.WindowsAppSDK`]
 ```

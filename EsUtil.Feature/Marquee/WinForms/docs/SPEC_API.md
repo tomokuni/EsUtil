@@ -48,7 +48,7 @@
 | --- | --- |
 | フレームワーク | `net10.0-windows10.0.17763.0`（`UseWindowsForms`） |
 | パッケージ | `EsUtil.Feature.Marquee.Core` / `EsUtil.Platform.Core`（推移参照でコアも解決する） / `Microsoft.Extensions.Logging.Abstractions` |
-| 変換ブリッジ | `EsUtil.Interop.WinForms`（幾何・キーの変換、GDI+ の塗りとテキスト） |
+| 変換ブリッジ | `EsUtil.Platform.WinForms`（幾何・キーの変換、GDI+ の塗りとテキスト） |
 | 標準ライブラリ | `System.Drawing`（GDI+ による描画） |
 
 機能アセンブリ（`EsUtil.Feature.Marquee.Core`。 コアと提示層）の API は各プロジェクトの API リファレンスを参照してください。
@@ -203,7 +203,7 @@
 
 ### 6.4 `EsGeometryInterop`（変換ブリッジ）
 
-`EsUtil.Interop.WinForms`（`EsUtil.Interop/WinForms/src/EsGeometryInterop.cs`）が提供する、コア幾何型と GDI+ の座標型の相互変換です（拡張メソッド）。
+`EsUtil.Platform.WinForms`（`EsUtil.Platform/WinForms/src/EsGeometryInterop.cs`）が提供する、コア幾何型と GDI+ の座標型の相互変換です（拡張メソッド）。
 
 | 変換 | 説明 |
 | --- | --- |
@@ -216,7 +216,7 @@
 
 ### 6.5 `EsKeyInterop`（変換ブリッジ）
 
-`EsUtil.Interop.WinForms`（`EsUtil.Interop/WinForms/src/EsKeyInterop.cs`）が提供する、UI フレームワーク非依存の `EsKey` と WinForms の `Keys` の**名前ベース**の相互変換です。
+`EsUtil.Platform.WinForms`（`EsUtil.Platform/WinForms/src/EsKeyInterop.cs`）が提供する、UI フレームワーク非依存の `EsKey` と WinForms の `Keys` の**名前ベース**の相互変換です。
 
 | メソッド | 説明 |
 | --- | --- |
@@ -229,7 +229,7 @@
 
 ### 6.6 `GdiFill`（変換ブリッジ）
 
-`EsUtil.Interop.WinForms`（`EsUtil.Interop/WinForms/src/Imaging/GdiFill.cs`）が提供する、GDI+ の矩形塗り（単色）です。
+`EsUtil.Platform.WinForms`（`EsUtil.Platform/WinForms/src/Imaging/GdiFill.cs`）が提供する、GDI+ の矩形塗り（単色）です。
 
 | メソッド | 説明 |
 | --- | --- |
@@ -239,7 +239,7 @@
 
 ### 6.7 `GdiText`（変換ブリッジ）
 
-`EsUtil.Interop.WinForms`（`EsUtil.Interop/WinForms/src/Imaging/GdiText.cs`）が提供する、GDI+ のテキスト描画（フォント解決・実寸測定・描画）です。
+`EsUtil.Platform.WinForms`（`EsUtil.Platform/WinForms/src/Imaging/GdiText.cs`）が提供する、GDI+ のテキスト描画（フォント解決・実寸測定・描画）です。
 
 | メソッド | 説明 |
 | --- | --- |

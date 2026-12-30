@@ -67,7 +67,7 @@ UI 層（WinUI 3 の実装）
 | --- | --- | --- |
 | `EsUtil.Feature.Loupe.WinUI3` | `EsUtil.Feature.Loupe.Core` | 描画計画（層の順序・矩形・ラベルの文言と配置）と外観の解決 |
 | `EsUtil.Feature.Loupe.WinUI3` | `EsUtil.Platform.Core` | コア型（`EsReadOnlyBitmap` / `EsPoint` / `EsRect` / `DpiScaler` / `ICoordTransform`） |
-| `EsUtil.Feature.Loupe.WinUI3` | `EsUtil.Interop.WinUI3` | 矩形の列（`DrawList`）・ブラシのキャッシュ（`SolidColorBrushCache`）・テキスト計測（`TextMeasure`）・画像の切り出し |
+| `EsUtil.Feature.Loupe.WinUI3` | `EsUtil.Platform.WinUI3` | 矩形の列（`DrawList`）・ブラシのキャッシュ（`SolidColorBrushCache`）・テキスト計測（`TextMeasure`）・画像の切り出し |
 
 ### 3.2 責務の分担
 
@@ -96,7 +96,7 @@ UI 層（WinUI 3 の実装）
 | 表示の実装（内部） | 描画計画（`LoupeDrawPlan`）を要素へ写す。 層の順序は計画に従い、中心座標ラベルも置く。 **層の大きさをルーペの表示サイズへ合わせる**（`Canvas` の子は既定で 0×0 になり、拡大画像の層は自身の大きさで切り取るため、大きさを与えないと画像が 1 枚も描かれない） | `LoupeVisualLayer` |
 | 描画完了の通知 | 追加描画の入力先（`AddRect` で矩形を追加する）と実際に使われた描画計画を渡す | `LoupeRenderedEventArgs` |
 | ログ定義 | 拡大元画像の差し替え、描画の例外、公開 API の例外、文字計測の近似への切り替えの出力書式 | `LoupeLogMessage` |
-| 表示の補助（内部） | 矩形の列、要素への反映、テキストの実寸測定、拡大画像の画素の切り出し、表示領域からの実効倍率の解決 | `LoupeShapeLayer` / `TextMeasure`（`EsUtil.Interop.WinUI3`） / `EsImageMagnifierSampler`（コア） / `LoupeImageView` / `DpiScaler.ResolveClientScale`（コア） |
+| 表示の補助（内部） | 矩形の列、要素への反映、テキストの実寸測定、拡大画像の画素の切り出し、表示領域からの実効倍率の解決 | `LoupeShapeLayer` / `TextMeasure`（`EsUtil.Platform.WinUI3`） / `EsImageMagnifierSampler`（コア） / `LoupeImageView` / `DpiScaler.ResolveClientScale`（コア） |
 | テスト | 矩形の列の検証（描画計画の写像）、変換と補助の検証、ログの出力書式、イベント引数の保持 | `LoupeShapePlanTests` ほか |
 
 `LoupeControl` の役割:
@@ -227,7 +227,7 @@ sequenceDiagram
 | 実効倍率を描画のたびに描画面から実測する | DPI の変更通知は追加直後のコントロールへ届かないことがある（保持値だけでは拡大画像と図形の倍率が食い違う） | `ClientToPixelScaling` はホストが明示しなくても正しい値へ追従する |
 | 位置を持たない | 位置の計算（オフセット・親領域内への補正）はコアのファサードが単一所有する | ホストが `ResolveLayout` の結果で配置する（`Canvas` 等の親へ置く） |
 | `MeasureOverride` で一辺 `RequestedSize` の正方形を返す | ルーペは正方形であり、要求サイズを親へ伝える | 親が余白を決める場合でも要求サイズが伝わる（配置はホストが行う） |
-| 共有する変換は `EsUtil.Interop.WinUI3` を参照し、WinUI 3 固有の補助型（矩形の列の組み立てと要素への反映など）を Internal へ持つ | 型変換・ブラシのキャッシュ・テキスト計測は同一 UI の他のコントロールと共有し、重複や食い違いを作らない（[依存関係.md](../../../../.github/依存関係.md) §4.1） | 共有ヘルパー（`DrawList` / `SolidColorBrushCache` / `TextMeasure` など）は `EsUtil.Interop.WinUI3` が単一所有し、`Internal` の型は `internal` とする |
+| 共有する変換は `EsUtil.Platform.WinUI3` を参照し、WinUI 3 固有の補助型（矩形の列の組み立てと要素への反映など）を Internal へ持つ | 型変換・ブラシのキャッシュ・テキスト計測は同一 UI の他のコントロールと共有し、重複や食い違いを作らない（[依存関係.md](../../../../.github/依存関係.md) §4.1） | 共有ヘルパー（`DrawList` / `SolidColorBrushCache` / `TextMeasure` など）は `EsUtil.Platform.WinUI3` が単一所有し、`Internal` の型は `internal` とする |
 
 ## 9. テスト方針
 

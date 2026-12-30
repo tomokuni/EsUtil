@@ -48,9 +48,9 @@
 | `LoupeGraphicsPainter`（内部・描画実装） | 描画計画を GDI+ へ写す（`LoupeControl.DrawPlan` の実体） |
 | `LoupeLogMessage`（内部・ログ定義） | 拡大元画像の変更・描画の例外・描画中の拡大元の破棄のログ定義（`internal`） |
 | `DpiScaler.ResolveClientScale`（コア・DPI 換算） | クライアント領域（物理ピクセル）と DIP から実効倍率を解決する（コアが単一所有。 本プロジェクトは複製しない） |
-| `EsBitmapDrawingInterop`（`EsUtil.Interop.WinForms`・画像変換） | コアの画像の一部を GDI+ のビットマップへ複製する |
-| `EsGeometryInterop`（`EsUtil.Interop.WinForms`・幾何変換） | コアの幾何型を GDI+ の型へ変換する |
-| `GdiText` / `GdiFill`（`EsUtil.Interop.WinForms`・文字と塗り） | ラベルの文字の実寸測定と描画（表示倍率を適用する。 測る API と描く API を揃える）と背景の塗り |
+| `EsBitmapDrawingInterop`（`EsUtil.Platform.WinForms`・画像変換） | コアの画像の一部を GDI+ のビットマップへ複製する |
+| `EsGeometryInterop`（`EsUtil.Platform.WinForms`・幾何変換） | コアの幾何型を GDI+ の型へ変換する |
+| `GdiText` / `GdiFill`（`EsUtil.Platform.WinForms`・文字と塗り） | ラベルの文字の実寸測定と描画（表示倍率を適用する。 測る API と描く API を揃える）と背景の塗り |
 
 ## 3. LoupeControl
 

@@ -53,7 +53,7 @@ flowchart TB
 
 - 判断・設定・状態・破線の幾何は `EsUtil.Feature.AreaSelector.Core` が単一所有します。
 - 本コントロールは設定とモードを内包する選択矩形とルーペへ分配し、入力の受付・通知の転送・描画を担います。 破線は `AreaSelectorOutlineContextRenderer` が描画先へ描きます。
-- 変換は `EsUtil.Interop.AvaloniaUI` と `EsUtil.Platform.Core` のヘルパーを使います。
+- 変換は `EsUtil.Platform.AvaloniaUI` と `EsUtil.Platform.Core` のヘルパーを使います。
 
 ### 3.2 入力から描画まで
 
@@ -106,7 +106,7 @@ EsUtil.Feature/AreaSelector/AvaloniaUI/
 - `EsUtil.Feature.Marquee.Core`（選択矩形の設定・外観・描画計画）
 - `EsUtil.Feature.Loupe.Core`（ルーペの設定・外観・描画計画）
 - `EsUtil.Platform.Core`（`EsPoint` / `EsRect` / `EsSize` と `ICoordTransform` / `ICursorService` / `EsReadOnlyBitmap`）
-- `EsUtil.Interop.AvaloniaUI`（画像・色・幾何の変換と計測）
+- `EsUtil.Platform.AvaloniaUI`（画像・色・幾何の変換と計測）
 - `EsUtil.Feature.Marquee.AvaloniaUI`（内包する選択矩形コントロール）
 - `EsUtil.Feature.Loupe.AvaloniaUI`（内包するルーペ コントロール）
 - 許可範囲の規則は [`.github/依存関係.md`](../../../../.github/依存関係.md) を参照してください。

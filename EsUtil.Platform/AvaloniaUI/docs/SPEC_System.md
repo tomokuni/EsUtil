@@ -1,4 +1,4 @@
-# EsUtil.Interop.AvaloniaUI システム仕様書
+# EsUtil.Platform.AvaloniaUI システム仕様書
 
 Avalonia UI と EsUtil の型の境界を担うアセンブリの構造・依存・設計判断を扱います。 開発者向けの文書です。
 
@@ -29,7 +29,7 @@ Avalonia UI の型と EsUtil の型の**境界**を担うアセンブリです�
 
 ```mermaid
 graph LR
-  APP[アプリ（Avalonia UI）] --> BRIDGE[EsUtil.Interop.AvaloniaUI]
+  APP[アプリ（Avalonia UI）] --> BRIDGE[EsUtil.Platform.AvaloniaUI]
   BRIDGE --> CORE[EsUtil.Platform.Core]
   BRIDGE --> UI[`Avalonia`]
 ```

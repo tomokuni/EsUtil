@@ -34,7 +34,7 @@ WinForms 版のサムネイル一覧コントロールの構造・依存・設�
 | 言語 / フレームワーク | C# / .NET 10（`net10.0-windows10.0.17763.0`） |
 | UI フレームワーク | WinForms（`ScrollableControl` を継承する） |
 | 描画 | GDI+（`System.Drawing.Graphics`。 `System.Drawing.Common` は WinForms と共に解決される） |
-| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `EsUtil.Interop.WinForms` |
+| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `EsUtil.Platform.WinForms` |
 | テスト | xUnit v3 + MTP（`EsUtil.Feature.Thumbnail.WinForms.Tests`。 公開 API・ログ・描画（`Bitmap` 上の画素）を検証する） |
 
 ## 3. アーキテクチャ
@@ -55,7 +55,7 @@ flowchart TD
 ```
 
 - **依存は一方向**です（コアも提示層も WinForms を知りません）。
-- **本体プロジェクトは同一リポジトリのプロジェクトを `ProjectReference` で参照します**（`EsUtil.Feature/Thumbnail/Core` / `EsUtil.Platform/Core` / `EsUtil.Interop/WinForms`）。
+- **本体プロジェクトは同一リポジトリのプロジェクトを `ProjectReference` で参照します**（`EsUtil.Feature/Thumbnail/Core` / `EsUtil.Platform/Core` / `EsUtil.Platform/WinForms`）。
 
 ### 3.2 責務の分担
 

@@ -33,7 +33,7 @@ MewUI 版のサムネイル一覧コントロールの構造・依存・設計�
 | 言語 / フレームワーク | C# / .NET 10（`net10.0-windows10.0.17763.0`） |
 | UI フレームワーク | MewUI（`Panel` / `ScrollViewer` / `Control.OnRender`）。 **バージョンは固定**（API が安定化中（0.x）のため） |
 | 描画 | フレームワーク標準（`IGraphicsContext`。 `Aprillz.MewUI.Core`） |
-| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `EsUtil.Interop.MewUI` / `Aprillz.MewUI.Core` |
+| 参照パッケージ | `EsUtil.Feature.Thumbnail.Core` / `EsUtil.Platform.Core` / `EsUtil.Platform.MewUI` / `Aprillz.MewUI.Core` |
 | テスト | xUnit v3 + MTP（`EsUtil.Feature.Thumbnail.MewUI.Tests`。 公開 API とログを検証する） |
 
 ## 3. アーキテクチャ
@@ -54,7 +54,7 @@ flowchart TD
 ```
 
 - **依存は一方向**です（コアも提示層も MewUI を知りません）。
-- **本体プロジェクトは同一リポジトリのプロジェクトを `ProjectReference` で参照します**（`EsUtil.Feature/Thumbnail/Core` / `EsUtil.Platform/Core` / `EsUtil.Interop/MewUI`）。
+- **本体プロジェクトは同一リポジトリのプロジェクトを `ProjectReference` で参照します**（`EsUtil.Feature/Thumbnail/Core` / `EsUtil.Platform/Core` / `EsUtil.Platform/MewUI`）。
 
 ### 3.2 責務の分担
 
@@ -67,7 +67,7 @@ flowchart TD
 | 項目の描画（背景・影・画像・名前） | `ThumbnailTile`（内部） |
 | 内容の配置（レイアウトの結果を子へ割り当てる） | `ThumbnailContent`（内部） |
 | DIP → 物理ピクセルの倍率の解決 | `DpiScaler.ResolveClientScale`（コア） |
-| コアの画像 ⇔ MewUI の画像の変換 | `Imaging.ImageBinding`（`EsUtil.Interop.MewUI`） |
+| コアの画像 ⇔ MewUI の画像の変換 | `Imaging.ImageBinding`（`EsUtil.Platform.MewUI`） |
 | 影の帯の描画 | `ThumbnailViewport`（`FillRectangle`） |
 
 ### 3.3 設計判断
@@ -97,7 +97,7 @@ EsUtil.Feature/Thumbnail/MewUI/
 | 項目の要素 | `EsUtil.Feature/Thumbnail/MewUI/src/ThumbnailTile.cs` / `ThumbnailViewport.cs` | 描画の層と名前の要素（内部） |
 | イベント引数 | `EsUtil.Feature/Thumbnail/MewUI/src/ThumbnailActivatedEventArgs.cs` | 2 回押しの通知（公開） |
 | 倍率の解決 | `EsUtil.Platform/Core/src/Coord/DpiScaler.cs` | 描画面と割り当て領域から倍率を求める（コアが単一所有。 各 UI は複製しない） |
-| 画像の変換 | `EsUtil.Interop/MewUI/src/Imaging/ImageBinding.cs` | コアの画像を MewUI の画像として保持する（変換ブリッジが単一所有） |
+| 画像の変換 | `EsUtil.Platform/MewUI/src/Imaging/ImageBinding.cs` | コアの画像を MewUI の画像として保持する（変換ブリッジが単一所有） |
 | 影の描画 | `EsUtil.Feature/Thumbnail/MewUI/src/ThumbnailViewport.cs` | 帯を単色で塗る（内部） |
 
 ### 4.1 可視性

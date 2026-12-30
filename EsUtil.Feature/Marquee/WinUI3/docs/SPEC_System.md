@@ -31,7 +31,7 @@
 | 機能コア | `EsUtil.Feature.Marquee.Core` | 選択の状態機械・入力の解釈・注目矩形の決定・幾何の計算（本コントロールは判断を持ちません） |
 | 提示層 | `EsUtil.Feature.Marquee.Core` | 外観（色・体裁・表示可否）と描画計画（層の順序・装飾の矩形・ラベル配置）の解決 |
 | 共通基盤 | `EsUtil.Platform.Core` | コア幾何型・座標変換ポート・DPI 換算・カーソル サービス |
-| 変換ブリッジ | `EsUtil.Interop.WinUI3` | 矩形の列（`DrawList`）・ブラシのキャッシュ（`SolidColorBrushCache`）・テキスト計測（`TextMeasure`） |
+| 変換ブリッジ | `EsUtil.Platform.WinUI3` | 矩形の列（`DrawList`）・ブラシのキャッシュ（`SolidColorBrushCache`）・テキスト計測（`TextMeasure`） |
 | UI 層 | `EsUtil.Feature.Marquee.WinUI3` | 入力の受付・効果の適用・通知の転送・描画（本プロジェクト） |
 
 ## 2. 技術スタック
@@ -99,7 +99,7 @@ flowchart TB
 | ダブルクリックを OS の設定値で判定する | WinUI 3 のポインター イベントはクリック数を報告しない。 固定値をコントロールが決めると OS の設定と食い違う |
 | 画面座標の変換だけを Win32 に委ねる | XAML のルートは表示倍率とコンテンツ内の相対座標までしか与えない（nudge でカーソルを動かすには画面物理座標が要る） |
 | Win32 の宣言を共通基盤へ委ねる | 画面座標の変換は `IWindowService` の実装（CsWin32 が生成する `PInvoke`）、ダブルクリックの時間は `IUserPreferenceService` の実装へ委ねる。 WinUI 3 のプロジェクトへ宣言を持たない |
-| 共有する変換・描画のヘルパーは `EsUtil.Interop.WinUI3` を参照し、WinUI 3 固有の補助だけを `Internal` へ置く | 型変換・ブラシのキャッシュ・テキスト計測は同一 UI の他のコントロールと共有し、重複を作らない（[`.github/依存関係.md`](../../../../.github/依存関係.md) §4.1） |
+| 共有する変換・描画のヘルパーは `EsUtil.Platform.WinUI3` を参照し、WinUI 3 固有の補助だけを `Internal` へ置く | 型変換・ブラシのキャッシュ・テキスト計測は同一 UI の他のコントロールと共有し、重複を作らない（[`.github/依存関係.md`](../../../../.github/依存関係.md) §4.1） |
 
 ## 4. コンポーネント構成
 

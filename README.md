@@ -91,7 +91,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 
 | プロジェクト | 内容 | 版 |
 | --- | --- | --- |
-| [`EsUtil.Interop.AvaloniaUI`](EsUtil.Interop/AvaloniaUI/README.md) | Avalonia UI の型とコアの型の相互変換・描画の補助 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Interop.AvaloniaUI.svg)](https://www.nuget.org/packages/EsUtil.Interop.AvaloniaUI) |
+| [`EsUtil.Platform.AvaloniaUI`](EsUtil.Platform/AvaloniaUI/README.md) | Avalonia UI の型とコアの型の相互変換・描画の補助 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Platform.AvaloniaUI.svg)](https://www.nuget.org/packages/EsUtil.Platform.AvaloniaUI) |
 | [`EsUtil.Feature.ColorSelector.AvaloniaUI`](EsUtil.Feature/ColorSelector/AvaloniaUI/README.md) | 色選択（色名・16 進・ピッカー） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.ColorSelector.AvaloniaUI.svg)](https://www.nuget.org/packages/EsUtil.Feature.ColorSelector.AvaloniaUI) |
 | [`EsUtil.Feature.Loupe.AvaloniaUI`](EsUtil.Feature/Loupe/AvaloniaUI/README.md) | ルーペ（拡大鏡） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.Loupe.AvaloniaUI.svg)](https://www.nuget.org/packages/EsUtil.Feature.Loupe.AvaloniaUI) |
 | [`EsUtil.Feature.Marquee.AvaloniaUI`](EsUtil.Feature/Marquee/AvaloniaUI/README.md) | マーキー（ドラッグ矩形） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.Marquee.AvaloniaUI.svg)](https://www.nuget.org/packages/EsUtil.Feature.Marquee.AvaloniaUI) |
@@ -110,7 +110,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 
 | プロジェクト | 内容 | 版 |
 | --- | --- | --- |
-| [`EsUtil.Interop.MewUI`](EsUtil.Interop/MewUI/README.md) | MewUI の型とコアの型の相互変換・描画の補助 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Interop.MewUI.svg)](https://www.nuget.org/packages/EsUtil.Interop.MewUI) |
+| [`EsUtil.Platform.MewUI`](EsUtil.Platform/MewUI/README.md) | MewUI の型とコアの型の相互変換・描画の補助 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Platform.MewUI.svg)](https://www.nuget.org/packages/EsUtil.Platform.MewUI) |
 | [`EsUtil.Feature.ColorSelector.MewUI`](EsUtil.Feature/ColorSelector/MewUI/README.md) | 色選択（色名・16 進・ピッカー） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.ColorSelector.MewUI.svg)](https://www.nuget.org/packages/EsUtil.Feature.ColorSelector.MewUI) |
 | [`EsUtil.Feature.Loupe.MewUI`](EsUtil.Feature/Loupe/MewUI/README.md) | ルーペ（拡大鏡） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.Loupe.MewUI.svg)](https://www.nuget.org/packages/EsUtil.Feature.Loupe.MewUI) |
 | [`EsUtil.Feature.Marquee.MewUI`](EsUtil.Feature/Marquee/MewUI/README.md) | マーキー（ドラッグ矩形） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.Marquee.MewUI.svg)](https://www.nuget.org/packages/EsUtil.Feature.Marquee.MewUI) |
@@ -129,7 +129,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 
 | プロジェクト | 内容 | 版 |
 | --- | --- | --- |
-| [`EsUtil.Interop.WinUI3`](EsUtil.Interop/WinUI3/README.md) | WinUI 3 の型とコアの型の相互変換・描画の補助 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Interop.WinUI3.svg)](https://www.nuget.org/packages/EsUtil.Interop.WinUI3) |
+| [`EsUtil.Platform.WinUI3`](EsUtil.Platform/WinUI3/README.md) | WinUI 3 の型とコアの型の相互変換・描画の補助 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Platform.WinUI3.svg)](https://www.nuget.org/packages/EsUtil.Platform.WinUI3) |
 | [`EsUtil.Feature.ColorSelector.WinUI3`](EsUtil.Feature/ColorSelector/WinUI3/README.md) | 色選択（色名・16 進・ピッカー） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.ColorSelector.WinUI3.svg)](https://www.nuget.org/packages/EsUtil.Feature.ColorSelector.WinUI3) |
 | [`EsUtil.Feature.Loupe.WinUI3`](EsUtil.Feature/Loupe/WinUI3/README.md) | ルーペ（拡大鏡） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.Loupe.WinUI3.svg)](https://www.nuget.org/packages/EsUtil.Feature.Loupe.WinUI3) |
 | [`EsUtil.Feature.Marquee.WinUI3`](EsUtil.Feature/Marquee/WinUI3/README.md) | マーキー（ドラッグ矩形） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.Marquee.WinUI3.svg)](https://www.nuget.org/packages/EsUtil.Feature.Marquee.WinUI3) |
@@ -148,7 +148,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 
 | プロジェクト | 内容 | 版 |
 | --- | --- | --- |
-| [`EsUtil.Interop.WinForms`](EsUtil.Interop/WinForms/README.md) | WinForms の型とコアの型の相互変換・描画の補助 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Interop.WinForms.svg)](https://www.nuget.org/packages/EsUtil.Interop.WinForms) |
+| [`EsUtil.Platform.WinForms`](EsUtil.Platform/WinForms/README.md) | WinForms の型とコアの型の相互変換・描画の補助 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Platform.WinForms.svg)](https://www.nuget.org/packages/EsUtil.Platform.WinForms) |
 | [`EsUtil.Feature.Loupe.WinForms`](EsUtil.Feature/Loupe/WinForms/README.md) | ルーペ（拡大鏡） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.Loupe.WinForms.svg)](https://www.nuget.org/packages/EsUtil.Feature.Loupe.WinForms) |
 | [`EsUtil.Feature.Marquee.WinForms`](EsUtil.Feature/Marquee/WinForms/README.md) | マーキー（ドラッグ矩形） | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.Marquee.WinForms.svg)](https://www.nuget.org/packages/EsUtil.Feature.Marquee.WinForms) |
 | [`EsUtil.Feature.Thumbnail.WinForms`](EsUtil.Feature/Thumbnail/WinForms/README.md) | サムネイル一覧 | [![NuGet](https://img.shields.io/nuget/v/EsUtil.Feature.Thumbnail.WinForms.svg)](https://www.nuget.org/packages/EsUtil.Feature.Thumbnail.WinForms) |
@@ -181,10 +181,10 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | --- | --- | --- |
 | 共通基盤 | `net10.0-windows10.0.17763.0` | `EsUtil.Platform.Core` / `EsUtil.Platform.Windows` |
 | 機能層 | `net10.0-windows10.0.17763.0` | `EsUtil.Feature.*` |
-| Avalonia UI 層 | `net10.0-windows10.0.17763.0` | `EsUtil.Feature.*.AvaloniaUI` / `EsUtil.Interop.AvaloniaUI` |
-| MewUI 層 | `net10.0-windows10.0.17763.0` | `EsUtil.Feature.*.MewUI` / `EsUtil.Interop.MewUI` |
-| WinUI 3 層 | `net10.0-windows10.0.17763.0` | `EsUtil.Feature.*.WinUI3` / `EsUtil.Interop.WinUI3` |
-| WinForms 層 | `net10.0-windows10.0.17763.0` | `EsUtil.Feature.*.WinForms` / `EsUtil.Interop.WinForms` |
+| Avalonia UI 層 | `net10.0-windows10.0.17763.0` | `EsUtil.Feature.*.AvaloniaUI` / `EsUtil.Platform.AvaloniaUI` |
+| MewUI 層 | `net10.0-windows10.0.17763.0` | `EsUtil.Feature.*.MewUI` / `EsUtil.Platform.MewUI` |
+| WinUI 3 層 | `net10.0-windows10.0.17763.0` | `EsUtil.Feature.*.WinUI3` / `EsUtil.Platform.WinUI3` |
+| WinForms 層 | `net10.0-windows10.0.17763.0` | `EsUtil.Feature.*.WinForms` / `EsUtil.Platform.WinForms` |
 
 - **Windows の下限は Windows 10 バージョン 1809（ビルド 17763）**です（Windows Server 2019 も同じビルド 17763）。
 - WinUI 3 層が要求する Windows App Runtime は **2.0.1 以降**（`Directory.Packages.props` の `Microsoft.WindowsAppSDK` の版）です。 **ランタイムの MSIX も 17763 を要求します**（OS の下限とランタイムの下限は同じです）。

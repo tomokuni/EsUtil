@@ -1,6 +1,6 @@
-# EsUtil.Interop.WinUI3
+# EsUtil.Platform.WinUI3
 
-![NuGet](https://img.shields.io/nuget/v/EsUtil.Interop.WinUI3.svg)
+![NuGet](https://img.shields.io/nuget/v/EsUtil.Platform.WinUI3.svg)
 ![Release](https://github.com/tomokuni/EsUtil/actions/workflows/release.yml/badge.svg)
 ![Build](https://github.com/tomokuni/EsUtil/actions/workflows/build.yml/badge.svg?branch=main)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20(1809%2C%2017763)%2B-0078D6)
@@ -55,14 +55,14 @@ var key = Windows.System.VirtualKey.A.ToEsKey();
 **前提**: 既定のアンパッケージ アプリは、Windows App SDK の**自動初期化**（モジュール読み込み時に動く Bootstrapper）が `Main` より先に走ります。 ランタイムが無い PC では**そこへ到達する前に失敗する**ため、本クラスへ導入を任せる場合は `.csproj` で自動初期化を止めてください。
 
 ```xml
-<!-- 導入の判断を EsUtil.Interop.WinUI3 の Bootstrapper へ任せる（既定の自動初期化を止める） -->
+<!-- 導入の判断を EsUtil.Platform.WinUI3 の Bootstrapper へ任せる（既定の自動初期化を止める） -->
 <WindowsAppSdkBootstrapInitialize>false</WindowsAppSdkBootstrapInitialize>
 ```
 
 そのうえで、**WinUI の型へ触れる前**（`Application` の生成より前）に 1 回呼びます。
 
 ```csharp
-using EsUtil.Interop.WinUI3.Bootstrapping;
+using EsUtil.Platform.WinUI3.Bootstrapping;
 
 // 無ければ公式インストーラーを取得して黙って導入し、Bootstrapper で初期化する（既定）
 if (!await WindowsAppRuntimeBootstrap.TryEnsureAvailableAsync())
@@ -88,7 +88,7 @@ WindowsAppRuntimeBootstrap.Shutdown();
 `WindowsAppRuntimeInventory` で状態を調べ、必要だと分かってから導入します（確認なしにインストールを始めません）。
 
 ```csharp
-using EsUtil.Interop.WinUI3.Bootstrapping;
+using EsUtil.Platform.WinUI3.Bootstrapping;
 
 var required = WindowsAppRuntimeInventory.RequiredVersion;                  // 例: 2.0.1.0
 var installed = WindowsAppRuntimeInventory.GetInstalledVersions();          // 新しい順（このプロセスのアーキテクチャのみ）

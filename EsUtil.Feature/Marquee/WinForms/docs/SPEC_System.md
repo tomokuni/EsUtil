@@ -37,7 +37,7 @@ WinForms 版の選択矩形コントロールの構造・依存・設計判断�
 | 言語 / フレームワーク | C# / .NET 10（`net10.0-windows10.0.17763.0`） |
 | UI フレームワーク | WinForms（`UseWindowsForms`。 `System.Windows.Forms.Control` を継承する） |
 | 描画 | GDI+（`System.Drawing.Graphics`。 `System.Drawing.Common` は WinForms と共に解決される） |
-| 参照パッケージ | `EsUtil.Feature.Marquee.Core` / `EsUtil.Platform.Core` / `EsUtil.Interop.WinForms` / `Microsoft.Extensions.Logging.Abstractions` |
+| 参照パッケージ | `EsUtil.Feature.Marquee.Core` / `EsUtil.Platform.Core` / `EsUtil.Platform.WinForms` / `Microsoft.Extensions.Logging.Abstractions` |
 | テスト | xUnit v3 + MTP（`net10.0-windows10.0.17763.0`。 ウィンドウを作らず `Bitmap` 上で描画を検証する） |
 | サンプル | WinForms アプリケーション（`WinExe`） |
 
@@ -60,8 +60,8 @@ flowchart TD
 ```
 
 - **依存は一方向**です（コアは UI を知りません。 提示層はフレームワーク非依存です）。
-- 本アセンブリは**同一機能のコアと提示層、同一 UI の変換ブリッジ（`EsUtil.Interop.WinForms`）**を参照します（他の機能や利用側のプラットフォーム層へは依存しません）。 変換・描画ヘルパーは変換ブリッジを参照し、本プロジェクトへ複製しません。
-- **本体プロジェクトは同一リポジトリのプロジェクトを `ProjectReference` で参照します**（`EsUtil.Feature/Marquee/Core` / `EsUtil.Platform/Core` / `EsUtil.Interop/WinForms`）。 テストとサンプルも `ProjectReference` で参照します。
+- 本アセンブリは**同一機能のコアと提示層、同一 UI の変換ブリッジ（`EsUtil.Platform.WinForms`）**を参照します（他の機能や利用側のプラットフォーム層へは依存しません）。 変換・描画ヘルパーは変換ブリッジを参照し、本プロジェクトへ複製しません。
+- **本体プロジェクトは同一リポジトリのプロジェクトを `ProjectReference` で参照します**（`EsUtil.Feature/Marquee/Core` / `EsUtil.Platform/Core` / `EsUtil.Platform/WinForms`）。 テストとサンプルも `ProjectReference` で参照します。
 
 ### 3.2 責務の分担
 
@@ -71,8 +71,8 @@ flowchart TD
 | 描画計画（層の順序・装飾の矩形・ラベルの文言と配置）・外観（色・体裁・表示可否） | `EsUtil.Feature.Marquee.Core` |
 | 入力の受付（メッセージ → コア型への変換） / 効果の適用 / 通知の転送 / 描画 | 本アセンブリ（`MarqueeControl`） |
 | 描画計画の GDI+ への写像 | `MarqueeGraphicsPainter`（内部） |
-| コア型と GDI+ の型の変換 | `EsGeometryInterop` / `EsKeyInterop`（`EsUtil.Interop.WinForms`） |
-| 矩形の塗り・テキストの測定と描画 | `GdiFill` / `GdiText`（`EsUtil.Interop.WinForms`） |
+| コア型と GDI+ の型の変換 | `EsGeometryInterop` / `EsKeyInterop`（`EsUtil.Platform.WinForms`） |
+| 矩形の塗り・テキストの測定と描画 | `GdiFill` / `GdiText`（`EsUtil.Platform.WinForms`） |
 | 描画面と表示領域からの倍率の解決 | `DpiScaler.ResolveClientScale`（コア） |
 | ログの定義（接頭辞・書式） | `MarqueeLogMessage`（内部） |
 
@@ -80,7 +80,7 @@ flowchart TD
 
 - **描画は `Graphics` だけを要求する**: 描画実装（`MarqueeGraphicsPainter`）は `Graphics` と `MarqueeDrawPlan` だけを受け取ります。 これにより、ウィンドウを持たない単体テストでも `Bitmap` 上の実寸の画素を検査できます（見た目の検証可能性を最優先した判断です）。
 - **背景を透明にする**: 下の画像を透かすため、背景を透明にして親の描画を自分の背景として使います。 透明のコントロールは**親の描画**だけを使うため、利用側は画像を持つコントロールの子として重ねます。
-- **文字は本コントロールが描く**: 他の UI 版はテキスト要素を子に置きますが、WinForms の子コントロールは透過の合成が親の描画に依存するため、文字も同じ描画面へ描きます。 実寸の測定（`GdiText.Measure`。 `EsUtil.Interop.WinForms`）と描画が同じ API になり、測定と描画の不一致が起きません。
+- **文字は本コントロールが描く**: 他の UI 版はテキスト要素を子に置きますが、WinForms の子コントロールは透過の合成が親の描画に依存するため、文字も同じ描画面へ描きます。 実寸の測定（`GdiText.Measure`。 `EsUtil.Platform.WinForms`）と描画が同じ API になり、測定と描画の不一致が起きません。
 - **DPI の倍率は描画面の DPI から解決する**: DPI の通知はハンドル生成より前に届かず、オフスクリーンの描画面は基準 DPI を報告します。 描画面の DPI を実測として使い、DPI の通知から保持した係数を代替値にします。
 - **矢印キーを入力キーにする**: WinForms は矢印キーをダイアログ キー（フォーカス移動）として扱うため、`IsInputKey` を上書きして nudge が届くようにします。
 - **マウス キャプチャを使う**: ドラッグ中にポインターがコントロールの外へ出ても移動を受け取るため、押下時に `Control.Capture` を設定します（コアが要求する効果として適用します）。
@@ -108,10 +108,10 @@ EsUtil.Feature/Marquee/WinForms/
 | イベント引数 | `EsUtil.Feature/Marquee/WinForms/src/SelectionRectEventArgs.cs` | 選択矩形の通知（公開）。 |
 | イベント引数 | `EsUtil.Feature/Marquee/WinForms/src/MarqueeRenderedEventArgs.cs` | 描画完了の通知（公開）。 |
 | 倍率の解決 | `EsUtil.Platform/Core/src/Coord/DpiScaler.cs` | 描画面と表示領域からの倍率の解決（コアが単一所有。 各 UI は複製しない）。 |
-| 幾何の変換 | `EsUtil.Interop/WinForms/src/EsGeometryInterop.cs` | コア幾何型 ⇔ GDI+ の型（変換ブリッジが単一所有。 本プロジェクトは複製しない）。 |
-| キーの変換 | `EsUtil.Interop/WinForms/src/EsKeyInterop.cs` | `EsKey` ⇔ `Keys`（変換ブリッジが単一所有）。 |
-| 塗り | `EsUtil.Interop/WinForms/src/Imaging/GdiFill.cs` | 矩形の単色塗り（変換ブリッジが単一所有）。 |
-| テキスト | `EsUtil.Interop/WinForms/src/Imaging/GdiText.cs` | 実寸の測定と描画（変換ブリッジが単一所有）。 |
+| 幾何の変換 | `EsUtil.Platform/WinForms/src/EsGeometryInterop.cs` | コア幾何型 ⇔ GDI+ の型（変換ブリッジが単一所有。 本プロジェクトは複製しない）。 |
+| キーの変換 | `EsUtil.Platform/WinForms/src/EsKeyInterop.cs` | `EsKey` ⇔ `Keys`（変換ブリッジが単一所有）。 |
+| 塗り | `EsUtil.Platform/WinForms/src/Imaging/GdiFill.cs` | 矩形の単色塗り（変換ブリッジが単一所有）。 |
+| テキスト | `EsUtil.Platform/WinForms/src/Imaging/GdiText.cs` | 実寸の測定と描画（変換ブリッジが単一所有）。 |
 | テスト | `EsUtil.Feature/Marquee/WinForms/tests/` | 描画の画素検査・公開 API の検証。 |
 | サンプル | `EsUtil.Feature/Marquee/WinForms/sample/` | 画像へ重ねる操作の確認。 |
 
@@ -163,7 +163,7 @@ classDiagram
     }
 
     class GdiText {
-        <<EsUtil.Interop.WinForms>>
+        <<EsUtil.Platform.WinForms>>
         +Measure(string, double)
         +Draw(Graphics, string, double, double, double, Color)
     }

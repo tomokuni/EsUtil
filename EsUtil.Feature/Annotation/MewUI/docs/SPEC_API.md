@@ -108,7 +108,7 @@ MewUI 版の注釈レイヤーが公開する API の一覧です。 操作と�
 - 対象フレームワークは `net10.0-windows10.0.17763.0` です。
 - 画像はコアの `EsReadOnlyBitmap` で渡します（表示境界の画像から変換してから設定します）。
 - 注釈の矩形・ポイントは元画像のピクセル、コントロールの配置と表示は DIP です。
-- 色は `System.Drawing.Color` で扱います（色型の変換は `EsUtil.Interop.MewUI` を使います）。
+- 色は `System.Drawing.Color` で扱います（色型の変換は `EsUtil.Platform.MewUI` を使います）。
 
 ## 7. 使用例
 

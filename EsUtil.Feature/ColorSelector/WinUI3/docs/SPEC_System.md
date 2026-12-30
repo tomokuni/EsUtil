@@ -86,4 +86,4 @@ graph TD
 
 ## 6. 依存関係
 
-`EsUtil.Feature.ColorSelector.Core`・`EsUtil.Platform.Core`・`EsUtil.Interop.WinUI3` と Windows App SDK、ログ抽象だけを参照します（参照の許可範囲は [`依存関係.md`](../../../../.github/依存関係.md)）。
+`EsUtil.Feature.ColorSelector.Core`・`EsUtil.Platform.Core`・`EsUtil.Platform.WinUI3` と Windows App SDK、ログ抽象だけを参照します（参照の許可範囲は [`依存関係.md`](../../../../.github/依存関係.md)）。

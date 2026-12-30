@@ -1,4 +1,4 @@
-# EsUtil.Interop.WinForms システム仕様書
+# EsUtil.Platform.WinForms システム仕様書
 
 Windows Forms と EsUtil の型の境界を担うアセンブリの構造・依存・設計判断を扱います。 開発者向けの文書です。
 
@@ -28,7 +28,7 @@ Windows Forms の型と EsUtil の型の**境界**を担うアセンブリです
 
 ```mermaid
 graph LR
-  APP[アプリ（Windows Forms）] --> BRIDGE[EsUtil.Interop.WinForms]
+  APP[アプリ（Windows Forms）] --> BRIDGE[EsUtil.Platform.WinForms]
   BRIDGE --> CORE[EsUtil.Platform.Core]
   BRIDGE --> UI[（`UseWindowsForms`。 追加のパッケージ参照は無し）]
 ```

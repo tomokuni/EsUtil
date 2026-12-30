@@ -110,7 +110,7 @@
   - `ThumbnailLayoutResult.VisibleRange(offsetY, viewportHeight)` を `GetVisibleRange` に変更しました。
   - `ThumbnailShadowPlan.Edge(side)` を `GetEdge` に変更しました。
   - `ThumbnailControl.SlotBounds(index)` を `GetSlotBounds(index)` に変更しました（4 つの UI 版）。
-  - WinForms の `EsUtil.Interop.WinForms` の `GdiFill.Rect` / `Rects` / `RoundRect` を `FillRect` / `FillRects` / `FillRoundRect` に変更しました。
+  - WinForms の `EsUtil.Platform.WinForms` の `GdiFill.Rect` / `Rects` / `RoundRect` を `FillRect` / `FillRects` / `FillRoundRect` に変更しました。
 - **色選択のテーマの色の表示名から接頭辞「テーマ: 」を削除し、`ColorSelectorThemeColors.LabelPrefix` と `GetLabel` を削除しました**（AvaloniaUI / MewUI / WinUI 3）。 一覧・入力欄のテーマの色の表示名とツールチップの表示色名は識別子そのまま（例: `背景`）になります。 分類は `ColorSelectorCategory.Theme` が持つため、表示名で分類を判別する必要はありません。
 - **色選択の共通化に伴い、公開型と名前空間を変更しました**。 `ColorSelectorCustomTab` / `ColorSelectorCustomColor` は `EsUtil.Feature.ColorSelector.Core` パッケージの `EsUtil.Feature.ColorSelector` 名前空間へ移りました。 利用側は `EsUtil.Feature.ColorSelector` の参照（`using`）が必要です。 `EsUtil.Feature.ColorSelector.<UI>` は `EsUtil.Feature.ColorSelector.Core` を参照するようになりました。
 - **色選択の内部型を共通コアへ移動しました**。 `ColorSelectorCategory` / `ColorSelectorItem` / `ColorSelectorTabSpec` は `EsUtil.Feature.ColorSelector` の公開型になり、WinUI 3 版の `ColorApplyPlan` は `ColorSelectorApplyPlan` に置き換わりました。
@@ -118,10 +118,10 @@
 ### 追加
 
 - **`EsUtil.Platform.Core` に画像の切り出しと保存形式の共通 API を追加しました**。 `EsImageDrawMath.ClipToImage`（切り出し矩形を画像の内側へ切り詰め、対応する描画先の矩形を求める）と `EsImageDrawMath.IsSameSize`（表示用の射影と拡大元の寸法比較）を追加し、3 UI のルーペに重複していた `ClipToImage` と射影の寸法判定を一本化しました。 `EsImageMagnifierSampler`（拡大画像を最近傍で切り出す画素計算）を WinUI 3 版ルーペの内部から移しました。 `EsPointJsonConverter` / `EsRectJsonConverter` / `DrawingColorJsonConverter` を `EsRectIntJsonConverter` と同じ保存形式の公開型として追加しました（注釈の内部クラスから移行）。
-- **`EsUtil.Interop.MewUI` に描画・画像結び付けの共通ヘルパーを追加しました**。 `Imaging.MewFill`（矩形・角丸矩形の塗り）、`Imaging.MewText`（レイアウトをキャッシュする 1 行の文字描画）、`Imaging.ImageBinding`（公開型に変更し、切り出し矩形を描画先へ描く `Draw` と表示用の射影の判定を追加）を追加し、MewUI の Loupe / Marquee / Thumbnail の `Internal/` に重複していたコピーを削除しました。
-- **`EsUtil.Interop.WinUI3` に画面座標の変換を追加しました**。 `Coord.ScreenConverter`（コントロール ローカルの DIP ↔ 画面物理ピクセル）と `Coord.XamlRootInterop`（`XamlRoot` / ウィンドウ ID からウィンドウ ハンドルを解決する）を追加し、Marquee の内部ヘルパーを移しました（ColorSelector と `OverlayWindowPlacer` も同じ解決処理を使います）。
-- **`EsUtil.Interop.WinForms` の `GdiText` に表示倍率を適用した `Measure` / `Draw` を追加しました**。 WinForms 版ルーペの内部ヘルパー（`DrawingLabelText`）を削除し、ラベルの実寸測定と描画を `GdiText` に統一しました。
-- **`EsUtil.Interop.AvaloniaUI` の `SolidColorBrushCache.GetOrCreate(uint argb)` を追加しました**。 パックした ARGB（`0xAARRGGBB`）からブラシを取得できるようにし、サムネイルと文字認識の直接のブラシ生成をキャッシュへ置き換えました。
+- **`EsUtil.Platform.MewUI` に描画・画像結び付けの共通ヘルパーを追加しました**。 `Imaging.MewFill`（矩形・角丸矩形の塗り）、`Imaging.MewText`（レイアウトをキャッシュする 1 行の文字描画）、`Imaging.ImageBinding`（公開型に変更し、切り出し矩形を描画先へ描く `Draw` と表示用の射影の判定を追加）を追加し、MewUI の Loupe / Marquee / Thumbnail の `Internal/` に重複していたコピーを削除しました。
+- **`EsUtil.Platform.WinUI3` に画面座標の変換を追加しました**。 `Coord.ScreenConverter`（コントロール ローカルの DIP ↔ 画面物理ピクセル）と `Coord.XamlRootInterop`（`XamlRoot` / ウィンドウ ID からウィンドウ ハンドルを解決する）を追加し、Marquee の内部ヘルパーを移しました（ColorSelector と `OverlayWindowPlacer` も同じ解決処理を使います）。
+- **`EsUtil.Platform.WinForms` の `GdiText` に表示倍率を適用した `Measure` / `Draw` を追加しました**。 WinForms 版ルーペの内部ヘルパー（`DrawingLabelText`）を削除し、ラベルの実寸測定と描画を `GdiText` に統一しました。
+- **`EsUtil.Platform.AvaloniaUI` の `SolidColorBrushCache.GetOrCreate(uint argb)` を追加しました**。 パックした ARGB（`0xAARRGGBB`）からブラシを取得できるようにし、サムネイルと文字認識の直接のブラシ生成をキャッシュへ置き換えました。
 
 - **ルーペの表示用の射影（`DisplaySource`）を MewUI / WinForms にも追加しました**。 `LoupeControl.DisplaySource`（MewUI は `IImage?`、WinForms は `Image?`）を追加し、`LoupeControl.DrawPlan` に省略可能な `display` 引数を追加しました。 拡大元と寸法（画素）が一致するときだけ使い、一致しない場合と破棄済みの場合は無視して拡大元から描きます（AvaloniaUI 版と同じ契約。 WinUI 3 版はコアの画像の画素を切り出して `WriteableBitmap` へ書くため持ちません）。
 - **書式付きテキスト コントロールに `HasInputFocus` を追加しました**（AvaloniaUI / MewUI / WinForms。 WinUI 3 版には既にあります）。 キーと IME の宛先が本コントロールにあるかを取得でき、ホストがフォーカスを戻すかの判断に使えます。
@@ -130,12 +130,12 @@
 - **色選択コントロールのタブ設定を API から取得・設定できるようにしました**。 3 UI の `ColorSelectorControl.TabSettings`（`ColorSelectorTabSettings`）で、設定タブの表示・非表示と並び順の実効設定を取得し、表示・非表示と並び順を一括で設定できます。 設定は同じ `Tag` の共有設定へ書き込まれ、このコントロールに無いタブの設定は残します。 `ColorSelectorTabSettings.Empty` で表示と未設定の並びへ戻します。
 - **色選択のタブの表示・非表示と並び順を利用者が設定できるようにしました**（AvaloniaUI / MewUI / WinUI 3）。 タブの行の右端に歯車ボタンを置き、押すと設定タブが開きます。 設定タブでは各タブ（カスタム タブを含む）の表示・非表示をチェック ボックスで切り替え、行の左端のつまみのドラッグで並び順を変更でき、並び順は一覧のタブへ反映されます。 最後の色を選べるタブは非表示にできません（Picker だけになると一覧を開けず、設定タブへ戻れなくなるため）。 設定は同じ `Tag` を持つコントロールでは同じプロセス内で共有し、`Tag` が null の場合はインスタンス固有です（永続化しません）。 タブの構成は API でも指定できます。 基準の並び順は `TabOrder`（識別子は `ColorSelectorTabKeys`）、設定タブ（歯車ボタン）の表示は `ShowSettingsTab`、設定タブ内のドラッグ並べ替えの許可は `AllowTabReorder` です。 利用者が設定できるのは API が指定した範囲内で、利用者が並べ替えた並びは API の基準の並びより優先します。 `EsUtil.Feature.ColorSelector.Core` へ `ColorSelectorTabSettings` / `ColorSelectorTabSetting`、`ColorSelectorTabSettingsStore`、`ColorSelectorTabKeys`、`ColorSelectorMetrics.TabSettingsButtonWidth`、`ColorSelectorLayoutMath` の右端のボタン幅（`trailingWidth`）を追加しました。
 - **`EsUtil.Feature.ColorSelector.Core` を追加しました**。 一覧のタブ構成・表示テキスト・適用計画・レイアウト計算・テーマの色の共通カタログを単一所有し、AvaloniaUI / MewUI / WinUI 3 の色選択コントロールが共有します。
-- **失敗・フォールバックの記録を追加しました**。 `ThumbnailImageLoader.Load` に省略可能な `ILogger?` 引数を追加し、読み込み失敗を Warning で記録するようにしました（`EsUtil.Feature.Thumbnail.Core`）。 `EsUtil.Interop.WinUI3` の `Imaging.TextMeasure.Measure` / `MeasureWrapped` に近似へ切り替えた例外を受け取る `out` オーバーロードを追加し、`OverlayWindowPlacer.MoveClientArea` に枠を測れなかった例外を受け取る省略可能な `onFallback` を追加しました。 `AnnotationLogMessage.LogPositionFallback` を追加しました。
+- **失敗・フォールバックの記録を追加しました**。 `ThumbnailImageLoader.Load` に省略可能な `ILogger?` 引数を追加し、読み込み失敗を Warning で記録するようにしました（`EsUtil.Feature.Thumbnail.Core`）。 `EsUtil.Platform.WinUI3` の `Imaging.TextMeasure.Measure` / `MeasureWrapped` に近似へ切り替えた例外を受け取る `out` オーバーロードを追加し、`OverlayWindowPlacer.MoveClientArea` に枠を測れなかった例外を受け取る省略可能な `onFallback` を追加しました。 `AnnotationLogMessage.LogPositionFallback` を追加しました。
 
 ### 変更
 
 - **色選択のカスタム タブは題名を一意にしました**。 題名がタブの識別子（`custom:<題名>`）になるため、同じ題名のタブを複数指定すると `ArgumentException` を送出します。 カスタム タブは設定で追加した順に先頭へ並び、その後に標準タブ（代表 → 色名 → テーマ → Picker）が続きます。
-- **UI 層に重複していた描画・変換の補助を Interop とコアへ集約しました**。 UI コントロールは自前の色・座標・キー変換を持たず、同一 UI の `EsUtil.Interop.<UI>`（色・幾何・キー・画像・描画）と `EsUtil.Platform.Core`（画像の切り出し・ダブルクリック判定・ドラッグ閾値・ログの文字列整形）を呼ぶようにしました。 主な変更: MewUI の StyledText / Annotation / ColorSelector と AvaloniaUI / WinUI 3 の ColorSelector が `EsUtil.Interop.<UI>` を参照するようになりました（MewUI の `ToMewColor` / `ToColor` / `ToDipPoint` / `ToEsKey`、各 UI の `ToEsRect`・`ToWinUIColor`・`ToAvalonia`、手書きの `Color.FromArgb` / `MewColor.FromArgb` / `DrawingColor.FromArgb` の変換を削除）。 WinUI 3 Marquee のダブルクリック判定を `DoubleClickTracker` に、ColorSelector の行の並び替えの開始閾値を `DragThreshold` に、ARGB 値のパックの手書きを `ToPackedArgb` に、ColumnPacking のログのプレビュー整形を `LogText.ToPreview` に、Thumbnail の設定値ログの数値整形を `NumberText.Format` に置き換えました。
+- **UI 層に重複していた描画・変換の補助を Interop とコアへ集約しました**。 UI コントロールは自前の色・座標・キー変換を持たず、同一 UI の `EsUtil.Platform.<UI>`（色・幾何・キー・画像・描画）と `EsUtil.Platform.Core`（画像の切り出し・ダブルクリック判定・ドラッグ閾値・ログの文字列整形）を呼ぶようにしました。 主な変更: MewUI の StyledText / Annotation / ColorSelector と AvaloniaUI / WinUI 3 の ColorSelector が `EsUtil.Platform.<UI>` を参照するようになりました（MewUI の `ToMewColor` / `ToColor` / `ToDipPoint` / `ToEsKey`、各 UI の `ToEsRect`・`ToWinUIColor`・`ToAvalonia`、手書きの `Color.FromArgb` / `MewColor.FromArgb` / `DrawingColor.FromArgb` の変換を削除）。 WinUI 3 Marquee のダブルクリック判定を `DoubleClickTracker` に、ColorSelector の行の並び替えの開始閾値を `DragThreshold` に、ARGB 値のパックの手書きを `ToPackedArgb` に、ColumnPacking のログのプレビュー整形を `LogText.ToPreview` に、Thumbnail の設定値ログの数値整形を `NumberText.Format` に置き換えました。
 
 - **各 UI コントロールに重複していた UI 非依存の処理を、機能アセンブリ（コア / 提示層）へ移しました**。 公開 API と挙動は変わりません。
   - **注釈**: キーの割り当て（`AnnotationKeyPolicy`）、右クリックの振り分け（`AnnotationContextMenuPolicy`）、選択枠との選択状態の同期（`AnnotationMarqueeSelection`）、書式バーの接続（`AnnotationFormatBarContext`）、クリップボード操作のログ（`AnnotationClipboard`）、パネル種別ごとの外観の解決（`AnnotationPanelAppearance.Resolve`）を `EsUtil.Feature.Annotation.Core` へ追加し、4 UI は共通処理を呼ぶだけにしました。 矢印キーによる nudge 後に変更を確定する処理を全 UI でそろえました。
@@ -225,7 +225,7 @@
 - **`ColumnPacker.BinarySearchOptions.IsValid()` を `Validate()` へ改名しました**。 `Is*` は真偽値を返す述語にだけ使い、検証（失敗は例外）は動詞 `Validate` にしました。 あわせて例外を `ArgumentException` から `ArgumentOutOfRangeException`（パラメーター名と実際の値を持つ）へ変え、ドキュメントの記載と一致させました。
 - **`MarqueeRenderedEventArgs.Graphics` / `LoupeRenderedEventArgs.Graphics`（WinForms）を `Context` へ改名しました**。 同じ役割のメンバーを 4 UI で同じ名前にするためです（型は `System.Drawing.Graphics` のまま）。
 - **`MarqueeRenderedEventArgs.DrawText(text, x, y, ...)`**（MewUI） を **`AddText(x, y, text, ...)`** へ改名しました。 WinUI 3 と同じ名前・同じ引数の順にし、付加情報を置く手段を 4 UI で読み替え不要にしました。
-- **MewUI と WinUI 3 の `Interop` で色の変換を `EsGeometryInterop` から `ColorInterop` へ移しました**（`EsGeometryInterop.ToMewUIColor` / `ToDrawingColor`（MewUI）、`EsGeometryInterop.ToWinUIColor` / `ToDrawingColor`（WinUI 3））。 拡張メソッドとして呼ぶ利用者は `using EsUtil.Interop.<UI>;` のままで動きます。 **型名を書いて静的に呼ぶ利用者**は `ColorInterop` へ呼び先を変えてください（幾何の変換と色の変換を概念ごとに分けたため。 AvaloniaUI の `ColorInterop` と同じ形）。
+- **MewUI と WinUI 3 の `Interop` で色の変換を `EsGeometryInterop` から `ColorInterop` へ移しました**（`EsGeometryInterop.ToMewUIColor` / `ToDrawingColor`（MewUI）、`EsGeometryInterop.ToWinUIColor` / `ToDrawingColor`（WinUI 3））。 拡張メソッドとして呼ぶ利用者は `using EsUtil.Platform.<UI>;` のままで動きます。 **型名を書いて静的に呼ぶ利用者**は `ColorInterop` へ呼び先を変えてください（幾何の変換と色の変換を概念ごとに分けたため。 AvaloniaUI の `ColorInterop` と同じ形）。
 - **WinUI 3 の `Interop.Drawing.SolidBrushCache` を `SolidColorBrushCache` へ改名し、`Get` を `GetOrCreate` へ統一しました**。 ブラシのキャッシュの名前は 4 UI で 1 つ（`SolidColorBrushCache`）とし、容量制限付きの `CapacityLimitedCache` を使うようにしました（旧実装は無制限の辞書でした）。
 
 ### 変更
@@ -259,7 +259,7 @@
 - **`ICursorClipper` / `WinCursorClipper` を追加しました**（`ClipCursor`）。 選択中にポインターを指定した画面の範囲へ閉じ込め、破棄で解除します（マルチモニターで別のモニターへ出て誤操作するのを防ぐ。 PowerToys の `CursorClipper` と同じ対策）。
 - **`Ocr.TextRecognitionLine` に `Text`（エンジンが返した行の文字列）を追加しました**。 英語・コードの単語の区切りを保つため、行の文字列の組み立てを機能アセンブリが言語ごとに選べるようにしました（既定は空文字で、単語だけを使う既存の実装はそのまま動きます）。
 - **`EsUtil.Platform.Core` に文字認識の抽象と Windows 実装を追加しました**（`Ocr.*` / `Native.Win.WinOcrTextRecognizer`）。 位置は画像ピクセルで返し、失敗（言語が無い・結果が得られない）は例外にせず値で表します。
-- **SVG のパス解析の対応コマンドを広げ、WinForms の Interop に GDI+ のパスへの変換を追加しました**。 `Svg.SvgPathParser`（`EsUtil.Platform.Core`）が滑らかな 3 次ベジェ（`S`）と 2 次ベジェ（`Q` / `T`）を解釈します（2 次ベジェは等価な 3 次ベジェへ変換して返し、図形の種別は増やしません）。 `EsUtil.Interop.WinForms` の `SvgPathInterop` が解析結果を `GraphicsPath` へ写します（塗りは SVG の既定に合わせ `FillMode.Winding`。 解析できないデータは例外にせず空のパスを返します）。
+- **SVG のパス解析の対応コマンドを広げ、WinForms の Interop に GDI+ のパスへの変換を追加しました**。 `Svg.SvgPathParser`（`EsUtil.Platform.Core`）が滑らかな 3 次ベジェ（`S`）と 2 次ベジェ（`Q` / `T`）を解釈します（2 次ベジェは等価な 3 次ベジェへ変換して返し、図形の種別は増やしません）。 `EsUtil.Platform.WinForms` の `SvgPathInterop` が解析結果を `GraphicsPath` へ写します（塗りは SVG の既定に合わせ `FillMode.Winding`。 解析できないデータは例外にせず空のパスを返します）。
 - **`Coord.DpiScaler.ToDpi(double scaling)` を追加しました**。 スケーリング係数を DPI へ戻す逆変換で、`ToScaling` と基準値の所有者を 1 か所にまとめます（無効な係数は基準 DPI へ正規化します）。
 - **WinForms の Interop に `Imaging.GdiFill.CreateRoundRect` を追加しました**。 角丸矩形の輪郭を作る処理で、塗りと枠線が同じ弧の置き方を使います（半径は短辺の半分へクランプします）。
 
@@ -775,8 +775,8 @@
 
 - **利用できないエンジンを理由つきで Warning へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
-- **`EsUtil.Interop.WinUI3` に `Bootstrapping.WindowsAppRuntimeBootstrap` を追加しました**。 Windows App Runtime が無い PC でも起動できるよう、Bootstrapper API（`MddBootstrapInitialize2`）で初期化し、見つからない場合は公式インストーラーを取得して黙って導入します。 導入の方法は `WindowsAppRuntimeBootstrapOptions.InstallMode`（`Download`（既定）/ `BootstrapUi` / `None`）で選べます。 初期化に使う版は参照している `Microsoft.WindowsAppSDK` のパッケージが決めます（ライブラリ側に版を書きません）。 自己完結の配置と MSIX では初期化しません。
-- **`EsUtil.Interop.WinUI3` に `Bootstrapping.WindowsAppRuntimeInventory` を追加しました**。 インストール済みの Windows App Runtime の版（`GetInstalledVersions`。 このプロセスのアーキテクチャのみ、新しい順）と、EsUtil の WinUI 3 版が必要とする版（`RequiredVersion`）を返し、`IsRequiredVersionInstalled` で導入の有無を判定します。 **利用者へ確認してから導入する**場合は、この判定が false のときだけ `TryInstall` / `TryInstallAsync` を呼びます（新しく公開しました）。
+- **`EsUtil.Platform.WinUI3` に `Bootstrapping.WindowsAppRuntimeBootstrap` を追加しました**。 Windows App Runtime が無い PC でも起動できるよう、Bootstrapper API（`MddBootstrapInitialize2`）で初期化し、見つからない場合は公式インストーラーを取得して黙って導入します。 導入の方法は `WindowsAppRuntimeBootstrapOptions.InstallMode`（`Download`（既定）/ `BootstrapUi` / `None`）で選べます。 初期化に使う版は参照している `Microsoft.WindowsAppSDK` のパッケージが決めます（ライブラリ側に版を書きません）。 自己完結の配置と MSIX では初期化しません。
+- **`EsUtil.Platform.WinUI3` に `Bootstrapping.WindowsAppRuntimeInventory` を追加しました**。 インストール済みの Windows App Runtime の版（`GetInstalledVersions`。 このプロセスのアーキテクチャのみ、新しい順）と、EsUtil の WinUI 3 版が必要とする版（`RequiredVersion`）を返し、`IsRequiredVersionInstalled` で導入の有無を判定します。 **利用者へ確認してから導入する**場合は、この判定が false のときだけ `TryInstall` / `TryInstallAsync` を呼びます（新しく公開しました）。
 
 ### 変更
 
@@ -885,18 +885,18 @@
   （ドロップダウン本体は別の面へ出るため、切り取りの影響を受けません）。
 - **Avalonia UI 版の一覧を自前の `ListBox`（Flyout）にしました**。 選択後にテキストが全選択されたままにならず、
   行の見た目（スウォッチ + 表記）をコントロール側で決められます。
-- **`EsUtil.Interop.WinUI3` に `SolidBrushCache` を追加しました**。 ARGB ごとに `SolidColorBrush` を
+- **`EsUtil.Platform.WinUI3` に `SolidBrushCache` を追加しました**。 ARGB ごとに `SolidColorBrush` を
   使い回します。 マーキー / ルーペの図形の層は毎フレーム数十個の矩形へ色を設定するため、
   反映のたびに `new SolidColorBrush(...)` で作ると WinRT の割り当てが積み上がり、
   ドラッグ中の描画が重くなっていました。
 - **MewUI の `ColorSelector` に入力欄の文字サイズ（`TextFontSize`）を追加しました**。 MewUI の要素は
   文字サイズを継承しないため、周囲の入力欄より 1 回り小さく表示されていました（他の UI は親の
   `FontSize` を継承するため揃います）。 ホストが同じ値を設定できます。
-- **`EsUtil.Interop.WinUI3` の `CompositionImageView` に `WaitForSourceReadyAsync()` を追加しました**。
+- **`EsUtil.Platform.WinUI3` の `CompositionImageView` に `WaitForSourceReadyAsync()` を追加しました**。
   `LoadedImageSurface` は**段階的に復号する**ため、読み込みの完了前に表示すると縮小された内容が
   表示が一時的にずれて見えます（キャプチャのオーバーレイが一瞬だけ小さく出る原因）。
 - **入力欄の表記を選べるようになりました**: `EsUtil.Platform.Core.Palette.ColorTextFormat`（`NameWithAlpha` = 色名 + 不透明度 / `HexCode` = `#AARRGGBB`）を追加し、`ColorString.ToText(text, format)` と窓口 `EsColor.ToText` を追加しました。 `ColorSelector`（Avalonia / MewUI / WinUI 3）の `TextFormat` プロパティから切り替えられます。
-- `EsUtil.Interop.*` に `TextMeasure` / `GdiFill.Rects` / `EsBitmapDrawingInterop.CopyRegion` / `DrawList` / `DrawRect` を追加（UI コントロールが持っていた複製を置き換えるため）。
+- `EsUtil.Platform.*` に `TextMeasure` / `GdiFill.Rects` / `EsBitmapDrawingInterop.CopyRegion` / `DrawList` / `DrawRect` を追加（UI コントロールが持っていた複製を置き換えるため）。
 - `EsUtil.Platform.Core`:
   - `EsInput` / `EsWindow` / `EsCapture` / `EsErrors` / `EsCallbacks`（機能の窓口）。
   - `Input.HotKeyParser`（ホットキー文字列の解釈）/ `Window.EsWindowPlacementMath`（ウィンドウ配置の規則）/ `Geometry.EsRectIntJsonConverter`（設定ファイルの保存形式）/ `Native.Win.WinVirtualScreen`。
@@ -955,8 +955,8 @@
   - ホットキー文字列の解釈 → `Input.HotKeyParser`
   - `EsRectInt` の JSON コンバーター → `Geometry.EsRectIntJsonConverter`
   - 影の余白（4 辺の `double`）→ `Geometry.EsThickness`
-- `EsUtil.Feature.Loupe.WinUI3` / `EsUtil.Feature.Marquee.WinUI3` の `LoupeRect` / `LoupeRectList` / `MarqueeRect` / `MarqueeRectList` を削除しました。 追加描画は `EsUtil.Interop.WinUI3.Drawing.DrawRect` / `DrawList` を使います（公開メソッド `AddRect(x, y, width, height, argb)` の形は変わりません）。
-- UI コントロールが持っていた変換・描画の複製（18 型）を削除し、`EsUtil.Interop.<UI>` を参照するようにしました。 **UI 層は同一 UI の `Interop` を参照できます**（[依存関係](.github/依存関係.md) §3）。
+- `EsUtil.Feature.Loupe.WinUI3` / `EsUtil.Feature.Marquee.WinUI3` の `LoupeRect` / `LoupeRectList` / `MarqueeRect` / `MarqueeRectList` を削除しました。 追加描画は `EsUtil.Platform.WinUI3.Drawing.DrawRect` / `DrawList` を使います（公開メソッド `AddRect(x, y, width, height, argb)` の形は変わりません）。
+- UI コントロールが持っていた変換・描画の複製（18 型）を削除し、`EsUtil.Platform.<UI>` を参照するようにしました。 **UI 層は同一 UI の `Interop` を参照できます**（[依存関係](.github/依存関係.md) §3）。
 
 ### 修正
 
@@ -1039,7 +1039,7 @@
 
 ### 既知の制限
 
-- `EsUtil.Feature.*.WinForms` / `EsUtil.Interop.WinForms`: Windows Forms がトリミング/AOT に対応しないため、Native AOT では使用できません。
+- `EsUtil.Feature.*.WinForms` / `EsUtil.Platform.WinForms`: Windows Forms がトリミング/AOT に対応しないため、Native AOT では使用できません。
 - **WinUI 3 + Native AOT では managed コレクションを `ItemsSource` に渡せません**（`Items.Add` を使う。 ライブラリ側ではなく WinRT の制約です）。
 
 ## 公開前の版（0.x）

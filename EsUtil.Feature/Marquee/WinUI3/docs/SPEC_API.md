@@ -241,4 +241,4 @@ Marquee.LogPrefix = "[Marquee]";
 | `MarqueeShapePlan`（内部） | 描画計画（図形の層とラベル）を矩形と配置指示の列へ写します |
 | `MarqueeVisualLayer`（内部・表示の実装） | 矩形を `Rectangle` へ、ラベルを `Border` + `TextBlock` へ反映します |
 | `MarqueeLogMessage`（内部・ログ定義） | 本コントロールのログ定義（接頭辞と操作の例外・描画の例外・文字計測の近似への切り替えの記録） |
-| `Internal` 名前空間のヘルパー（内部・WinUI 3 固有の補助） | 要素の並びの解決（`MarqueeShapePlan` / `MarqueeVisualLayer` / `OverlayText`）。 共有の変換・描画（`DrawList` / `SolidColorBrushCache` / `TextMeasure` / `EsKeyInterop` / 画面座標の `ScreenConverter` / ウィンドウ ハンドルの `XamlRootInterop`）は `EsUtil.Interop.WinUI3` が、ダブルクリックの判定（`DoubleClickTracker`）・`DpiScaler` はコアが単一所有する |
+| `Internal` 名前空間のヘルパー（内部・WinUI 3 固有の補助） | 要素の並びの解決（`MarqueeShapePlan` / `MarqueeVisualLayer` / `OverlayText`）。 共有の変換・描画（`DrawList` / `SolidColorBrushCache` / `TextMeasure` / `EsKeyInterop` / 画面座標の `ScreenConverter` / ウィンドウ ハンドルの `XamlRootInterop`）は `EsUtil.Platform.WinUI3` が、ダブルクリックの判定（`DoubleClickTracker`）・`DpiScaler` はコアが単一所有する |

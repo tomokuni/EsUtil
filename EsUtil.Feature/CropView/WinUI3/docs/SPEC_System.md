@@ -61,7 +61,7 @@ flowchart TB
 
 - 判断・設定・状態は `EsUtil.Feature.CropView.Core` と `EsUtil.Feature.AreaSelector.Core` が単一所有します。
 - 本コントロールは設定（表示スイッチ）を内包する領域選択コントロールへ分配し、ズームビューの表示変換から座標変換ポートを組み立てます。 領域選択コントロールが受け取ったホイールは `ZoomWheelIntent` で解釈してズームビューへ転送します。
-- 描画（破線・ラベル・ルーペ）は `EsUtil.Feature.AreaSelector.WinUI3` が担います。 変換は `EsUtil.Interop.WinUI3` と `EsUtil.Platform.Core` のヘルパーを使います。
+- 描画（破線・ラベル・ルーペ）は `EsUtil.Feature.AreaSelector.WinUI3` が担います。 変換は `EsUtil.Platform.WinUI3` と `EsUtil.Platform.Core` のヘルパーを使います。
 
 ### 3.2 入力から描画まで
 
@@ -116,7 +116,7 @@ EsUtil.Feature/CropView/WinUI3/
 - `EsUtil.Feature.Loupe.Core`（ルーペの設定・外観・描画計画）
 - `EsUtil.Feature.ZoomView.Core`（ズームの状態・遷移・外観）
 - `EsUtil.Platform.Core`（`EsPoint` / `EsRect` / `EsSize` と `ICoordTransform` / `ICursorService` / `EsReadOnlyBitmap`）
-- `EsUtil.Interop.WinUI3`（画像・色・幾何の変換と計測）
+- `EsUtil.Platform.WinUI3`（画像・色・幾何の変換と計測）
 - `EsUtil.Feature.AreaSelector.WinUI3`（内包する領域選択コントロール）
 - `EsUtil.Feature.ZoomView.WinUI3`（内包するズームビュー コントロール）
 - 許可範囲の規則は [`.github/依存関係.md`](../../../../.github/依存関係.md) を参照してください。

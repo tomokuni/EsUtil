@@ -43,7 +43,7 @@ flowchart TB
     UI["EsUtil.Feature.ZoomView.AvaloniaUI"]
     CORE["EsUtil.Feature.ZoomView.Core"]
     PC["EsUtil.Platform.Core"]
-    INTEROP["EsUtil.Interop.AvaloniaUI"]
+    INTEROP["EsUtil.Platform.AvaloniaUI"]
     UI --> CORE
     UI --> PC
     UI --> INTEROP
@@ -51,7 +51,7 @@ flowchart TB
 
 - 判断・値・計算は `EsUtil.Feature.ZoomView.Core` の `ZoomViewCore` が単一所有します。
 - 本コントロールは入力の受付・効果の適用・通知の転送・描画だけを担います（描画は Avalonia の標準 `Image` と `ScrollBar` を使い、内部ビューポート（`ZoomableView`）が担当する）。
-- 変換は `EsUtil.Interop.AvaloniaUI` と `EsUtil.Platform.Core` のヘルパーを使います。
+- 変換は `EsUtil.Platform.AvaloniaUI` と `EsUtil.Platform.Core` のヘルパーを使います。
 
 ### 3.2 入力から描画まで
 
@@ -98,7 +98,7 @@ EsUtil.Feature/ZoomView/AvaloniaUI/
 
 - `EsUtil.Feature.ZoomView.Core`（状態管理・遷移計算・外観）
 - `EsUtil.Platform.Core`（`EsPoint` などの幾何型・`EsReadOnlyBitmap`）
-- `EsUtil.Interop.AvaloniaUI`（画像・色・幾何の変換）
+- `EsUtil.Platform.AvaloniaUI`（画像・色・幾何の変換）
 - 許可範囲の規則は [`.github/依存関係.md`](../../../../.github/依存関係.md) を参照してください。
 
 ## 6. 例外処理ポリシー
