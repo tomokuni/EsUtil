@@ -20,21 +20,25 @@
     <Project Path="Loupe/sample/EsUtil.Ui.MewUI.Loupe.Sample.csproj" />
     <Project Path="Loupe/src/EsUtil.Ui.MewUI.Loupe.csproj" />
     <Project Path="Loupe/tests/EsUtil.Ui.MewUI.Loupe.Tests.csproj" />
+    <Project Path="Loupe/uitests/EsUtil.Ui.MewUI.Loupe.UiTests.csproj" />
   </Folder>
   <Folder Name="/Marquee/">
     <Project Path="Marquee/sample/EsUtil.Ui.MewUI.Marquee.Sample.csproj" />
     <Project Path="Marquee/src/EsUtil.Ui.MewUI.Marquee.csproj" />
     <Project Path="Marquee/tests/EsUtil.Ui.MewUI.Marquee.Tests.csproj" />
+    <Project Path="Marquee/uitests/EsUtil.Ui.MewUI.Marquee.UiTests.csproj" />
   </Folder>
   <Folder Name="/TextRecognition/">
     <Project Path="TextRecognition/sample/EsUtil.Ui.MewUI.TextRecognition.Sample.csproj" />
     <Project Path="TextRecognition/src/EsUtil.Ui.MewUI.TextRecognition.csproj" />
     <Project Path="TextRecognition/tests/EsUtil.Ui.MewUI.TextRecognition.Tests.csproj" />
+    <Project Path="TextRecognition/uitests/EsUtil.Ui.MewUI.TextRecognition.UiTests.csproj" />
   </Folder>
   <Folder Name="/Thumbnail/">
     <Project Path="Thumbnail/sample/EsUtil.Ui.MewUI.Thumbnail.Sample.csproj" />
     <Project Path="Thumbnail/src/EsUtil.Ui.MewUI.Thumbnail.csproj" />
     <Project Path="Thumbnail/tests/EsUtil.Ui.MewUI.Thumbnail.Tests.csproj" />
+    <Project Path="Thumbnail/uitests/EsUtil.Ui.MewUI.Thumbnail.UiTests.csproj" />
   </Folder>
   <Folder Name="/StyledText/">
     <Project Path="StyledText/sample/EsUtil.Ui.MewUI.StyledText.Sample.csproj" />

@@ -14,6 +14,7 @@ namespace EsUtil.Ui.MewUI.Loupe.Tests;
 /// 画素の検証はオフスクリーンの表面（<see cref="TestCanvas"/>）で行うため、ウィンドウなしで実行できる。<br/>
 /// 色・表示可否は外観（<see cref="LoupeAppearance"/>）が単一所有する。
 /// </remarks>
+[Collection("MewUI")]
 public class LoupePainterTests
 {
     /// <summary>ペーストボード（画像外）の色（赤・不透明）。</summary>

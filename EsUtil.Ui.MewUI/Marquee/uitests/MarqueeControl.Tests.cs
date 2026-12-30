@@ -47,6 +47,7 @@ internal sealed class CursorServiceSpy : ICursorService
 /// 入力（マウス・キー）はウィンドウを必要とするため、公開 API 経由で検証できる範囲に限定する。<br/>
 /// カーソルサービスはスパイを注入する（Win32 実装を生成しない）。
 /// </remarks>
+[Collection("MewUI")]
 public class MarqueeControlTests
 {
     /// <summary>テスト用の MarqueeControl を生成する。</summary>

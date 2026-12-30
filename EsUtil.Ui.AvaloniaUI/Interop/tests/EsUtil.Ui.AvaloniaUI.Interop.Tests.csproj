@@ -10,27 +10,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
-
-    <!-- 実際の描画（RenderTargetBitmap / Bitmap）を伴うテストがあるため、ヘッドレス + Skia を入れる -->
-    <PackageReference Include="Avalonia.Headless" />
-
-    <PackageReference Include="Avalonia.Skia" />
-
-
-
-
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\src\EsUtil.Ui.AvaloniaUI.Interop.csproj" />
-  </ItemGroup>
-
-  <!-- xUnit 並列化設定（Avalonia ヘッドレスアセンブリ間の静的競合を防ぐためアセンブリ間の並列を無効化） -->
-  <ItemGroup>
-    <None Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

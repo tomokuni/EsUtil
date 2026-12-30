@@ -15,6 +15,7 @@ namespace EsUtil.Ui.MewUI.Loupe.Tests;
 /// MewUI の要素生成はプラットフォームホストの登録を必要としないため、UI を表示せずに検証できる。<br/>
 /// 描画結果の検証は <c>EsUtil.Feature.Loupe.Core</c> のテストが担う。
 /// </remarks>
+[Collection("MewUI")]
 public class LoupeControlTests
 {
     /// <summary>既定値がコアの既定値と一致することを検証する。</summary>

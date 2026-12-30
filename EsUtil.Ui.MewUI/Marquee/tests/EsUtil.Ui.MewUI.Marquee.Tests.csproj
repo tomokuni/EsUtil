@@ -24,11 +24,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- 画素を読み戻せるオフスクリーン表面（GDI バックエンド）をテストの土台に使う -->
-    <PackageReference Include="Aprillz.MewUI.Backend.Gdi" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\src\EsUtil.Ui.MewUI.Marquee.csproj" />
   </ItemGroup>
 

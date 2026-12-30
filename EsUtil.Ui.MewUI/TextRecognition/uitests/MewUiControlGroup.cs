@@ -4,8 +4,7 @@ namespace EsUtil.Ui.MewUI.TextRecognition.Tests;
 
 /// <summary>MewUI のコントロールを作るテストのコレクション。</summary>
 /// <remarks>
-/// <b>並列実行しない</b>: MewUI のコントロールは生成のたびに要素の親をたどるため、
-/// 同時に生成すると <see cref="NullReferenceException"/> になる。
+/// 並列実行しない。MewUI のコントロールは要素の親をたどる処理がスレッド セーフでない。
 /// </remarks>
 [CollectionDefinition("MewUiControl", DisableParallelization = true)]
 public sealed class MewUiControlGroup;

@@ -8,6 +8,7 @@ namespace EsUtil.Ui.MewUI.Loupe.Tests;
 /// イベントの発火は実際の描画（ウィンドウ）を必要とするため、引数の契約（保持する値）のみを検証する。<br/>
 /// 描画完了時のオーバーレイ描画はホスト（上位のアプリの合成コントロール）のテストが担う。
 /// </remarks>
+[Collection("MewUI")]
 public class LoupeRenderedEventArgsTests
 {
     /// <summary>保持した値がそのまま取得できることを検証する。</summary>
