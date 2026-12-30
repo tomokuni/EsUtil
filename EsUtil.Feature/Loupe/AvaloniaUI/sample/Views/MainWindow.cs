@@ -1,8 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using EsUtil.Interop.AvaloniaUI;
-using EsUtil.Interop.AvaloniaUI.Imaging;
+using EsUtil.Platform.AvaloniaUI;
+using EsUtil.Platform.AvaloniaUI.Imaging;
 using EsUtil.Feature.Loupe.AvaloniaUI.Sample.Imaging;
 using EsUtil.Feature.Loupe.AvaloniaUI.Sample.Presentation;
 using EsUtil.SampleKit.AvaloniaUI;

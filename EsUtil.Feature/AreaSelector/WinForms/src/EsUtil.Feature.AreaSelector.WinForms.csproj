@@ -18,7 +18,7 @@
     <ProjectReference Include="..\..\..\Marquee\Core\src\EsUtil.Feature.Marquee.Core.csproj" />
     <ProjectReference Include="..\..\..\Loupe\Core\src\EsUtil.Feature.Loupe.Core.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\WinForms\src\EsUtil.Interop.WinForms.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\WinForms\src\EsUtil.Platform.WinForms.csproj" />
     <ProjectReference Include="..\..\..\Marquee\WinForms\src\EsUtil.Feature.Marquee.WinForms.csproj" />
     <ProjectReference Include="..\..\..\Loupe\WinForms\src\EsUtil.Feature.Loupe.WinForms.csproj" />
   </ItemGroup>

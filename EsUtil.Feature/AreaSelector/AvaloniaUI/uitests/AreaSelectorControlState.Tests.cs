@@ -4,7 +4,7 @@ using EsUtil.Feature.Marquee;
 using EsUtil.Feature.Marquee.AvaloniaUI;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Interop.AvaloniaUI.Imaging;
+using EsUtil.Platform.AvaloniaUI.Imaging;
 using Xunit;
 
 namespace EsUtil.Feature.AreaSelector.AvaloniaUI.Tests;

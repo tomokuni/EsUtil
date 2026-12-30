@@ -19,7 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Core\src\EsUtil.Feature.StyledText.Core.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\MewUI\src\EsUtil.Interop.MewUI.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\MewUI\src\EsUtil.Platform.MewUI.csproj" />
     <!-- 書式バーの色の選択は UI の色選択コントロールを使う -->
     <ProjectReference Include="..\..\..\ColorSelector\MewUI\src\EsUtil.Feature.ColorSelector.MewUI.csproj" />
   </ItemGroup>

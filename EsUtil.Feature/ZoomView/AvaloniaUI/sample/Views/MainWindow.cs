@@ -2,7 +2,7 @@ using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Media;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Interop.AvaloniaUI.Imaging;
+using EsUtil.Platform.AvaloniaUI.Imaging;
 using EsUtil.SampleKit.AvaloniaUI;
 using EsUtil.Feature.ZoomView.AvaloniaUI.Sample.Imaging;
 using Microsoft.Extensions.Logging;

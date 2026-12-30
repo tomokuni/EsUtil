@@ -2,7 +2,7 @@ using System.Globalization;
 using EsUtil.Feature.Marquee;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Interop.WinForms.Imaging;
+using EsUtil.Platform.WinForms.Imaging;
 using EsUtil.SampleKit.WinForms;
 using EsUtil.Feature.AreaSelector.WinForms.Sample.Imaging;
 using Microsoft.Extensions.Logging;

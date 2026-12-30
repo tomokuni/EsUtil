@@ -1,6 +1,6 @@
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Feature.AreaSelector.Core.Internal;
-using EsUtil.Interop.WinForms.Imaging;
+using EsUtil.Platform.WinForms.Imaging;
 
 namespace EsUtil.Feature.AreaSelector.WinForms;
 

@@ -3,7 +3,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Media;
 using EsUtil.Platform.Core.Caching;
 using CoreColorString = EsUtil.Platform.Core.Palette.ColorString;
-using EsUtil.Interop.AvaloniaUI;
+using EsUtil.Platform.AvaloniaUI;
 
 namespace EsUtil.Feature.ColorSelector.AvaloniaUI;
 

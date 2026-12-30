@@ -49,7 +49,7 @@ internal static class RichTextPainter
     /// <param name="color">色。</param>
     /// <returns>単色のブラシ。</returns>
     internal static SolidColorBrush ToBrush(System.Drawing.Color color)
-        => EsUtil.Interop.WinUI3.Drawing.SolidColorBrushCache.GetOrCreate(color);
+        => EsUtil.Platform.WinUI3.Drawing.SolidColorBrushCache.GetOrCreate(color);
 
     /// <summary>区間の文字を置く要素を作る。</summary>
     /// <param name="segment">区間。</param>

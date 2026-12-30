@@ -26,7 +26,7 @@
     <!-- コア（LoupeOptions / 幾何）と描画手順。 コアは提示層の公開面に現れるため推移参照で解決する -->
     <ProjectReference Include="..\..\Core\src\EsUtil.Feature.Loupe.Core.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\MewUI\src\EsUtil.Interop.MewUI.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\MewUI\src\EsUtil.Platform.MewUI.csproj" />
   </ItemGroup>
 
 

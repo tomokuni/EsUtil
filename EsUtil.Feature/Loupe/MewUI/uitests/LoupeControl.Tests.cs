@@ -1,5 +1,5 @@
 using System.Globalization;
-using EsUtil.Interop.MewUI.Imaging;
+using EsUtil.Platform.MewUI.Imaging;
 using Aprillz.MewUI;
 using Aprillz.MewUI.Controls;
 using EsUtil.Platform.Core.Geometry;

@@ -8,7 +8,7 @@ using EsUtil.Platform.Core;
 using EsUtil.Feature.AreaSelector.Logging;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Feature.AreaSelector.Core.Internal;
-using EsUtil.Interop.WinForms.Imaging;
+using EsUtil.Platform.WinForms.Imaging;
 using EsUtil.Feature.Loupe.WinForms;
 using EsUtil.Feature.Marquee.WinForms;
 using Microsoft.Extensions.Logging;

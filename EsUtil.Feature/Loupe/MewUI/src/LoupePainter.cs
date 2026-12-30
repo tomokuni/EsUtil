@@ -1,6 +1,6 @@
 using Aprillz.MewUI.Rendering;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Interop.MewUI.Imaging;
+using EsUtil.Platform.MewUI.Imaging;
 using EsUtil.Feature.Loupe.MewUI.Logging;
 using Microsoft.Extensions.Logging;
 

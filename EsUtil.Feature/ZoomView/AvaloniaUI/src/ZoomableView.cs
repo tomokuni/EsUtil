@@ -8,8 +8,8 @@ using Avalonia.Media.Imaging;
 using EsUtil.Platform.Core;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Interop.AvaloniaUI;
-using EsUtil.Interop.AvaloniaUI.Imaging;
+using EsUtil.Platform.AvaloniaUI;
+using EsUtil.Platform.AvaloniaUI.Imaging;
 
 namespace EsUtil.Feature.ZoomView.AvaloniaUI;
 

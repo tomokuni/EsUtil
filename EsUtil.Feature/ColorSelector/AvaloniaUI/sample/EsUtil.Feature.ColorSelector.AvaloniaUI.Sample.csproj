@@ -24,7 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\src\EsUtil.Feature.ColorSelector.AvaloniaUI.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\AvaloniaUI\src\EsUtil.Interop.AvaloniaUI.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\AvaloniaUI\src\EsUtil.Platform.AvaloniaUI.csproj" />
     <!-- サンプル共通のレイアウトとログ（Serilog） -->
     <ProjectReference Include="..\..\..\..\EsUtil.SampleKit\AvaloniaUI\src\EsUtil.SampleKit.AvaloniaUI.csproj" />
   </ItemGroup>

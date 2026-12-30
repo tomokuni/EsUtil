@@ -1,6 +1,6 @@
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Interop.WinUI3.Drawing;
+using EsUtil.Platform.WinUI3.Drawing;
 using EsUtil.Feature.Marquee.WinUI3.Internal;
 
 // 本コントロールだけが使う複製（独立パッケージのため。 .github/依存関係.md §4.1）

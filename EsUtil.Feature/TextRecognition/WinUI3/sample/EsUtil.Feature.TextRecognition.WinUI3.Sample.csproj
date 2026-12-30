@@ -28,7 +28,7 @@
     <!-- サンプル共通のレイアウトとログ（Serilog） -->
     <ProjectReference Include="..\..\..\..\EsUtil.SampleKit\WinUI3\src\EsUtil.SampleKit.WinUI3.csproj" />
     <!-- コアの画像を PNG のストリームへ変換する -->
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\WinUI3\src\EsUtil.Interop.WinUI3.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\WinUI3\src\EsUtil.Platform.WinUI3.csproj" />
   </ItemGroup>
 
   <ItemGroup>

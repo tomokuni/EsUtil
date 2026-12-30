@@ -5,7 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using EsUtil.Platform.Core.Palette;
-using EsUtil.Interop.AvaloniaUI;
+using EsUtil.Platform.AvaloniaUI;
 using EsUtil.SampleKit.AvaloniaUI;
 using Microsoft.Extensions.Logging;
 using DrawingColor = System.Drawing.Color;

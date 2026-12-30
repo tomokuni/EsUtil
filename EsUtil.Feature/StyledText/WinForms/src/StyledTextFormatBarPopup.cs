@@ -1,6 +1,6 @@
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
-using EsUtil.Interop.WinForms;
+using EsUtil.Platform.WinForms;
 
 namespace EsUtil.Feature.StyledText.WinForms;
 

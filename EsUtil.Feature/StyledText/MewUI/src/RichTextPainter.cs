@@ -3,7 +3,7 @@ using Aprillz.MewUI.Rendering;
 using Aprillz.MewUI.Text;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Caching;
-using EsUtil.Interop.MewUI;
+using EsUtil.Platform.MewUI;
 
 namespace EsUtil.Feature.StyledText.MewUI;
 

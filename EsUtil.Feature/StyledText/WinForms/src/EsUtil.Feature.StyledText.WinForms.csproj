@@ -13,7 +13,7 @@
     <ProjectReference Include="..\..\Core\src\EsUtil.Feature.StyledText.Core.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
     <!-- IME（imm32）の P/Invoke と構造体は Interop が単一所有する -->
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\WinForms\src\EsUtil.Interop.WinForms.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\WinForms\src\EsUtil.Platform.WinForms.csproj" />
   </ItemGroup>
 
   <ItemGroup>

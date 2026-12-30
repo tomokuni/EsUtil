@@ -1,7 +1,7 @@
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core;
-using EsUtil.Interop.WinUI3.Drawing;
-using EsUtil.Interop.WinUI3.Imaging;
+using EsUtil.Platform.WinUI3.Drawing;
+using EsUtil.Platform.WinUI3.Imaging;
 using EsUtil.Feature.Marquee.WinUI3.Internal;
 using EsUtil.Feature.Marquee.WinUI3.Logging;
 using Microsoft.UI.Xaml;

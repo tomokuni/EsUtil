@@ -1,6 +1,6 @@
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Interop.WinUI3.Drawing;
-using EsUtil.Interop.WinUI3.Imaging;
+using EsUtil.Platform.WinUI3.Drawing;
+using EsUtil.Platform.WinUI3.Imaging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;

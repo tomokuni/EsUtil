@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using EsUtil.Feature.StyledText.Logging;
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Interop.AvaloniaUI;
+using EsUtil.Platform.AvaloniaUI;
 using EsUtil.Feature.StyledText.AvaloniaUI.Internal;
 
 namespace EsUtil.Feature.StyledText.AvaloniaUI;

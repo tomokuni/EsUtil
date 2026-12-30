@@ -249,14 +249,14 @@ internal static class AnnotationEditorControls
 
     /// <summary>パネルの背景を作る。</summary>
     /// <returns>背景のブラシ。</returns>
-    internal static Brush PanelBackground() => EsUtil.Interop.WinUI3.Drawing.SolidColorBrushCache.GetOrCreate(0xF2FAFAFAu);
+    internal static Brush PanelBackground() => EsUtil.Platform.WinUI3.Drawing.SolidColorBrushCache.GetOrCreate(0xF2FAFAFAu);
 
     /// <summary>区切り線を作る。</summary>
     /// <returns>区切り線の要素。</returns>
     internal static Rectangle Divider() => new()
     {
         Height = 1,
-        Fill = EsUtil.Interop.WinUI3.Drawing.SolidColorBrushCache.GetOrCreate(0x3C000000u),
+        Fill = EsUtil.Platform.WinUI3.Drawing.SolidColorBrushCache.GetOrCreate(0x3C000000u),
         Margin = new Thickness(0, 3, 0, 3),
     };
 }

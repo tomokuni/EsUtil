@@ -24,7 +24,7 @@
     <!-- サンプル共通のレイアウトとログ（Serilog） -->
     <ProjectReference Include="..\..\..\..\EsUtil.SampleKit\AvaloniaUI\src\EsUtil.SampleKit.AvaloniaUI.csproj" />
     <!-- 動作確認用の画像を Avalonia の画像へ写す -->
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\AvaloniaUI\src\EsUtil.Interop.AvaloniaUI.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\AvaloniaUI\src\EsUtil.Platform.AvaloniaUI.csproj" />
   </ItemGroup>
 
   <ItemGroup>

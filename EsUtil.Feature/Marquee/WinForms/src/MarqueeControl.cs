@@ -6,9 +6,9 @@ using EsUtil.Platform.Core.Input;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
-using EsUtil.Interop.WinForms;
-using EsUtil.Interop.WinForms.Coord;
-using EsUtil.Interop.WinForms.Imaging;
+using EsUtil.Platform.WinForms;
+using EsUtil.Platform.WinForms.Coord;
+using EsUtil.Platform.WinForms.Imaging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 

@@ -6,7 +6,7 @@ using EsUtil.Platform.Core.Palette;
 using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Feature.StyledText;
 using EsUtil.Feature.StyledText.WinForms;
-using EsUtil.Interop.WinForms.Native;
+using EsUtil.Platform.WinForms.Native;
 using EsUtil.Feature.Annotation.Core.Internal;
 using EsUtil.Feature.Annotation.Presenter.Drawing;
 

@@ -8,8 +8,8 @@ using DrawingInterpolationMode = System.Drawing.Drawing2D.InterpolationMode;
 using DrawingPixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode;
 using DrawingRectangleF = System.Drawing.RectangleF;
 using DrawingSmoothingMode = System.Drawing.Drawing2D.SmoothingMode;
-using EsUtil.Interop.WinForms;
-using EsUtil.Interop.WinForms.Imaging;
+using EsUtil.Platform.WinForms;
+using EsUtil.Platform.WinForms.Imaging;
 using EsUtil.Feature.Loupe.WinForms.Logging;
 using Microsoft.Extensions.Logging;
 using EsUtil.Platform.Core.Coord;
@@ -25,7 +25,7 @@ namespace EsUtil.Feature.Loupe.WinForms;
 /// <br/>
 /// <b>キャンバスの抽象化を持たない</b>: 描画 API は本クラスが直接呼ぶ（UI フレームワークをまたぐ描画の抽象は、<br/>
 /// フレームワークごとの描画モデルの差を吸収しきれないため導入しない）。 共有できるプリミティブは<br/>
-/// <see cref="EsGeometryInterop"/>（<c>EsUtil.Interop.WinForms</c>）と、<see cref="GdiText"/> が所有する。<br/>
+/// <see cref="EsGeometryInterop"/>（<c>EsUtil.Platform.WinForms</c>）と、<see cref="GdiText"/> が所有する。<br/>
 /// <br/>
 /// <b>文字も本クラスが描く</b>: WinForms の子コントロールは半透明の背景を持てないため、<br/>
 /// ラベルを要素として置くと背景のアルファ（既定は黒 60%）を再現できない。 したがって<br/>

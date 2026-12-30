@@ -1,4 +1,4 @@
-using EsUtil.Interop.WinForms.Imaging;
+using EsUtil.Platform.WinForms.Imaging;
 
 namespace EsUtil.Feature.ZoomView.WinForms;
 

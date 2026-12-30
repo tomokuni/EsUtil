@@ -4,7 +4,7 @@ using Aprillz.MewUI.Rendering;
 using EsUtil.Feature.StyledText.Logging;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Native.Win;
-using EsUtil.Interop.MewUI;
+using EsUtil.Platform.MewUI;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using EsUtil.Feature.StyledText.MewUI.Internal;

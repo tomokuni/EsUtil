@@ -5,7 +5,7 @@ using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
 using EsUtil.Feature.Annotation.Logging;
-using EsUtil.Interop.WinForms;
+using EsUtil.Platform.WinForms;
 
 namespace EsUtil.Feature.Annotation.WinForms;
 

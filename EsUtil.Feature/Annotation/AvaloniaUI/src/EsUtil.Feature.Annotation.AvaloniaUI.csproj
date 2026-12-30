@@ -24,7 +24,7 @@
     <ProjectReference Include="..\..\..\Marquee\Core\src\EsUtil.Feature.Marquee.Core.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
     <!-- 色からブラシへの変換は同一 UI の変換ブリッジが単一所有する（写しを持つとキャッシュが二重になる） -->
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\AvaloniaUI\src\EsUtil.Interop.AvaloniaUI.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\AvaloniaUI\src\EsUtil.Platform.AvaloniaUI.csproj" />
     <!-- 本文の表示と編集は書式付き文字列の編集コントロールを使う（4 つの UI 版で同じ振る舞いにする） -->
     <ProjectReference Include="..\..\..\StyledText\AvaloniaUI\src\EsUtil.Feature.StyledText.AvaloniaUI.csproj" />
     <!-- 色の選択は UI の色選択コントロールを使う（色名・16 進・ピッカーの解釈を 1 つに集約する） -->

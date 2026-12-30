@@ -22,7 +22,7 @@
     <!-- 本文の表示と編集は書式付き文字列の編集コントロールを使う（4 つの UI 版で同じ振る舞いにする） -->
     <ProjectReference Include="..\..\..\StyledText\WinForms\src\EsUtil.Feature.StyledText.WinForms.csproj" />
     <!-- コア型 ⇔ GDI+ 型・画像の変換 -->
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\WinForms\src\EsUtil.Interop.WinForms.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\WinForms\src\EsUtil.Platform.WinForms.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -2,7 +2,7 @@ using Avalonia;
 using EsUtil.Feature.ZoomView;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Interop.AvaloniaUI.Imaging;
+using EsUtil.Platform.AvaloniaUI.Imaging;
 using Xunit;
 
 namespace EsUtil.Feature.CropView.AvaloniaUI.Tests;

@@ -10,7 +10,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Palette;
 using System.ComponentModel;
-using EsUtil.Interop.WinForms.Imaging;
+using EsUtil.Platform.WinForms.Imaging;
 using EsUtil.Feature.StyledText;
 using EsUtil.Feature.Annotation.Core.Internal;
 using EsUtil.Feature.Annotation.Presenter.Drawing;

@@ -18,7 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\AvaloniaUI\src\EsUtil.Interop.AvaloniaUI.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\AvaloniaUI\src\EsUtil.Platform.AvaloniaUI.csproj" />
   </ItemGroup>
 
   <ItemGroup>

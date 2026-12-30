@@ -1,6 +1,6 @@
 using Avalonia;
-using EsUtil.Interop.AvaloniaUI;
-using EsUtil.Interop.AvaloniaUI.Imaging;
+using EsUtil.Platform.AvaloniaUI;
+using EsUtil.Platform.AvaloniaUI.Imaging;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;

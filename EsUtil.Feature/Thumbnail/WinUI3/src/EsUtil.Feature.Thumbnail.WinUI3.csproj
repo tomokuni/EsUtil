@@ -21,7 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Core\src\EsUtil.Feature.Thumbnail.Core.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\WinUI3\src\EsUtil.Interop.WinUI3.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\WinUI3\src\EsUtil.Platform.WinUI3.csproj" />
     <!-- 本コントロールが単一所有する値（画像・項目数）の変更ログ（LoggerMessage ソース生成）を持つ -->
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>

@@ -102,7 +102,7 @@ internal static class RichTextPainter
     /// <param name="color">色。</param>
     /// <returns>単色のブラシ。</returns>
     internal static IBrush ToBrush(DrawingColor color)
-        => EsUtil.Interop.AvaloniaUI.Imaging.SolidColorBrushCache.GetOrCreate(color);
+        => EsUtil.Platform.AvaloniaUI.Imaging.SolidColorBrushCache.GetOrCreate(color);
 
     /// <summary>使うフォント ファミリを解決する（無い場合は優先順の次のフォント）。</summary>
     /// <param name="fontFamily">指定されたフォント ファミリ名。</param>

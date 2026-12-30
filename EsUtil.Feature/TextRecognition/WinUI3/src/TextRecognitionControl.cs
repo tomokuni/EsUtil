@@ -2,7 +2,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Ocr;
 using EsUtil.Platform.Core.Native.Win;
-using EsUtil.Interop.WinUI3;
+using EsUtil.Platform.WinUI3;
 using EsUtil.Feature.TextRecognition.WinUI3.Logging;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;

@@ -20,7 +20,7 @@
     <!-- 色名の表・色文字列の解釈・並び順はコアが単一所有する（UI ごとに規則を持たない） -->
     <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
     <ProjectReference Include="..\..\Core\src\EsUtil.Feature.ColorSelector.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\WinUI3\src\EsUtil.Interop.WinUI3.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\WinUI3\src\EsUtil.Platform.WinUI3.csproj" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 

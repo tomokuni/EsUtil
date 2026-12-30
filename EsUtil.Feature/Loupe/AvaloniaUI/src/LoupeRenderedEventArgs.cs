@@ -1,6 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
-using EsUtil.Interop.AvaloniaUI.Imaging;
+using EsUtil.Platform.AvaloniaUI.Imaging;
 
 namespace EsUtil.Feature.Loupe.AvaloniaUI;
 

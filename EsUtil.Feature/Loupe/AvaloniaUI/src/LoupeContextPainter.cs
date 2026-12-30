@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Media;
-using EsUtil.Interop.AvaloniaUI;
-using EsUtil.Interop.AvaloniaUI.Imaging;
+using EsUtil.Platform.AvaloniaUI;
+using EsUtil.Platform.AvaloniaUI.Imaging;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Feature.Loupe.AvaloniaUI.Logging;

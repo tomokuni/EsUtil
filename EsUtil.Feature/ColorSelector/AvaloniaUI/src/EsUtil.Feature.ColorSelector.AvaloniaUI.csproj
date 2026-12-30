@@ -19,7 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
     <ProjectReference Include="..\..\Core\src\EsUtil.Feature.ColorSelector.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\AvaloniaUI\src\EsUtil.Interop.AvaloniaUI.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\AvaloniaUI\src\EsUtil.Platform.AvaloniaUI.csproj" />
   </ItemGroup>
 
   <ItemGroup>

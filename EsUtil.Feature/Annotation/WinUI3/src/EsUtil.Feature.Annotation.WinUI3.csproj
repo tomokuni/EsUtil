@@ -31,7 +31,7 @@
     <ProjectReference Include="..\..\..\Marquee\Core\src\EsUtil.Feature.Marquee.Core.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
     <!-- 画像の表示・コア型の変換 -->
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\WinUI3\src\EsUtil.Interop.WinUI3.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\WinUI3\src\EsUtil.Platform.WinUI3.csproj" />
     <!-- 色の選択は UI の色選択コントロールを使う -->
     <ProjectReference Include="..\..\..\ColorSelector\WinUI3\src\EsUtil.Feature.ColorSelector.WinUI3.csproj" />
   </ItemGroup>

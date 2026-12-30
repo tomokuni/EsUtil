@@ -5,7 +5,7 @@ using EsUtil.Platform.Core.Input;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core;
-using EsUtil.Interop.WinUI3.Coord;
+using EsUtil.Platform.WinUI3.Coord;
 using EsUtil.Feature.Marquee.WinUI3.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;

@@ -3,7 +3,7 @@ using EsUtil.Feature.StyledText.AvaloniaUI;
 using EsUtil.Platform.Core.Geometry;
 using DrawingColor = System.Drawing.Color;
 using EsUtil.Feature.StyledText;
-using EsUtil.Interop.AvaloniaUI;
+using EsUtil.Platform.AvaloniaUI;
 
 namespace EsUtil.Feature.Annotation.AvaloniaUI;
 

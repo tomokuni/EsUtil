@@ -14,9 +14,9 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Input;
 using DrawingColor = System.Drawing.Color;
-using EsUtil.Interop.WinUI3;
-using EsUtil.Interop.WinUI3.Coord;
-using EsUtil.Interop.WinUI3.Imaging;
+using EsUtil.Platform.WinUI3;
+using EsUtil.Platform.WinUI3.Coord;
+using EsUtil.Platform.WinUI3.Imaging;
 using EsUtil.Feature.ColorSelector.Core.Internal;
 
 namespace EsUtil.Feature.ColorSelector.WinUI3;

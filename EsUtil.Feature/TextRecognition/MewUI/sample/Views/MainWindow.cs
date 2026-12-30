@@ -3,7 +3,7 @@ using Aprillz.MewUI.Controls;
 using Aprillz.MewUI.Rendering;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Interop.MewUI.Imaging;
+using EsUtil.Platform.MewUI.Imaging;
 using EsUtil.SampleKit.MewUI;
 using Microsoft.Extensions.Logging;
 using DrawingColor = System.Drawing.Color;

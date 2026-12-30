@@ -1,4 +1,4 @@
-using EsUtil.Interop.WinUI3.Drawing;
+using EsUtil.Platform.WinUI3.Drawing;
 using EsUtil.Platform.Core.Imaging;
 
 namespace EsUtil.Feature.Loupe.WinUI3;

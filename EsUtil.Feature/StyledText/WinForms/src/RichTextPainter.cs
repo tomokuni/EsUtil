@@ -1,7 +1,7 @@
 using System.Drawing.Text;
 using EsUtil.Platform.Core.Caching;
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Interop.WinForms.Imaging;
+using EsUtil.Platform.WinForms.Imaging;
 
 namespace EsUtil.Feature.StyledText.WinForms;
 

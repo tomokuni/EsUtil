@@ -12,7 +12,7 @@ using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core.Native;
 using EsUtil.Platform.Core.Native.Win;
 using EsUtil.Platform.Core.Palette;
-using EsUtil.Interop.MewUI;
+using EsUtil.Platform.MewUI;
 using EsUtil.Feature.Annotation.Core.Internal;
 using EsUtil.Feature.Annotation.Presenter.Drawing;
 

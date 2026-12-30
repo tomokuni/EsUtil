@@ -3,7 +3,7 @@ using EsUtil.Feature.StyledText.MewUI.Internal;
 using Aprillz.MewUI.Controls;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
-using EsUtil.Interop.MewUI;
+using EsUtil.Platform.MewUI;
 
 namespace EsUtil.Feature.StyledText.MewUI;
 

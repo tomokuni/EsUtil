@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 using Windows.UI;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Interop.WinUI3;
+using EsUtil.Platform.WinUI3;
 
 namespace EsUtil.Feature.Thumbnail.WinUI3.Internal;
 

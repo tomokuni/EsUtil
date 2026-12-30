@@ -1,8 +1,8 @@
 using Avalonia.Media;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Feature.AreaSelector.Core.Internal;
-using EsUtil.Interop.AvaloniaUI.Imaging;
-using EsUtil.Interop.AvaloniaUI;
+using EsUtil.Platform.AvaloniaUI.Imaging;
+using EsUtil.Platform.AvaloniaUI;
 using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Feature.AreaSelector.AvaloniaUI;

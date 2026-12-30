@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Media;
 using EsUtil.Platform.Core.Palette;
-using EsUtil.Interop.AvaloniaUI;
+using EsUtil.Platform.AvaloniaUI;
 
 namespace EsUtil.Feature.ColorSelector.AvaloniaUI;
 

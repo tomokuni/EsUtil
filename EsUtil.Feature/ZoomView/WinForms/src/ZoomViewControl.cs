@@ -4,7 +4,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core;
 using EsUtil.Feature.ZoomView.WinForms.Logging;
-using EsUtil.Interop.WinForms.Imaging;
+using EsUtil.Platform.WinForms.Imaging;
 using Microsoft.Extensions.Logging;
 
 namespace EsUtil.Feature.ZoomView.WinForms;

@@ -20,7 +20,7 @@
     <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
     <!-- 描画計画（行ごとの文字と大きさ・選択の矩形）と外観。 コアは公開面に現れるため推移参照で解決する -->
     <ProjectReference Include="..\..\Core\src\EsUtil.Feature.TextRecognition.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\WinUI3\src\EsUtil.Interop.WinUI3.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\WinUI3\src\EsUtil.Platform.WinUI3.csproj" />
   </ItemGroup>
 
   <ItemGroup>

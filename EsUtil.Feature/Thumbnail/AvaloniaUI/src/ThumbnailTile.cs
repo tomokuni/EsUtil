@@ -4,7 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Interop.AvaloniaUI.Imaging;
+using EsUtil.Platform.AvaloniaUI.Imaging;
 
 namespace EsUtil.Feature.Thumbnail.AvaloniaUI;
 

@@ -5,7 +5,7 @@ using EsUtil.Feature.Marquee;
 using EsUtil.Feature.AreaSelector;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Feature.CropView.AvaloniaUI.Sample.Imaging;
-using EsUtil.Interop.AvaloniaUI.Imaging;
+using EsUtil.Platform.AvaloniaUI.Imaging;
 using EsUtil.SampleKit.AvaloniaUI;
 using Microsoft.Extensions.Logging;
 

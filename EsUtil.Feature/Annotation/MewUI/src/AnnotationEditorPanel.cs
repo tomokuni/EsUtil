@@ -8,7 +8,7 @@ using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Feature.StyledText;
 using EsUtil.Feature.StyledText.MewUI;
 using EsUtil.Feature.ColorSelector.MewUI;
-using EsUtil.Interop.MewUI;
+using EsUtil.Platform.MewUI;
 using EsUtil.Feature.Annotation.Core.Internal;
 using EsUtil.Feature.Annotation.Presenter.Drawing;
 

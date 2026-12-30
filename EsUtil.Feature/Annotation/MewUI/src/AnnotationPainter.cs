@@ -2,7 +2,7 @@ using Aprillz.MewUI;
 using EsUtil.Feature.StyledText.MewUI;
 using Aprillz.MewUI.Rendering;
 using Aprillz.MewUI.Text;
-using EsUtil.Interop.MewUI;
+using EsUtil.Platform.MewUI;
 using EsUtil.Feature.StyledText;
 
 namespace EsUtil.Feature.Annotation.MewUI;

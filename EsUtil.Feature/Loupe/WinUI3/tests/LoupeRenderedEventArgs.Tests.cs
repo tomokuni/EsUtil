@@ -1,5 +1,5 @@
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Interop.WinUI3.Drawing;
+using EsUtil.Platform.WinUI3.Drawing;
 using Xunit;
 
 namespace EsUtil.Feature.Loupe.WinUI3.Tests;

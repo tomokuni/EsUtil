@@ -4,7 +4,7 @@ using Aprillz.MewUI.Rendering;
 using EsUtil.Feature.Marquee;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Feature.Annotation.Logging;
-using EsUtil.Interop.MewUI;
+using EsUtil.Platform.MewUI;
 using EsUtil.Feature.StyledText.MewUI;
 
 namespace EsUtil.Feature.Annotation.MewUI;

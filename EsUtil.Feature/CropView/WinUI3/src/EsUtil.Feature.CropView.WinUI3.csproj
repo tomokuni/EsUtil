@@ -24,7 +24,7 @@
     <ProjectReference Include="..\..\..\Loupe\Core\src\EsUtil.Feature.Loupe.Core.csproj" />
     <ProjectReference Include="..\..\..\ZoomView\Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\WinUI3\src\EsUtil.Interop.WinUI3.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\WinUI3\src\EsUtil.Platform.WinUI3.csproj" />
     <ProjectReference Include="..\..\..\AreaSelector\WinUI3\src\EsUtil.Feature.AreaSelector.WinUI3.csproj" />
     <ProjectReference Include="..\..\..\ZoomView\WinUI3\src\EsUtil.Feature.ZoomView.WinUI3.csproj" />
   </ItemGroup>

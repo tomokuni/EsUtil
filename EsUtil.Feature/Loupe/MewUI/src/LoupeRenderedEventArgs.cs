@@ -1,5 +1,5 @@
 using Aprillz.MewUI.Rendering;
-using EsUtil.Interop.MewUI;
+using EsUtil.Platform.MewUI;
 using EsUtil.Platform.Core.Imaging;
 
 namespace EsUtil.Feature.Loupe.MewUI;

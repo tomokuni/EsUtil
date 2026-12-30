@@ -16,7 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Core\src\EsUtil.Feature.Loupe.Core.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\WinForms\src\EsUtil.Interop.WinForms.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\WinForms\src\EsUtil.Platform.WinForms.csproj" />
   </ItemGroup>
 
   <ItemGroup>

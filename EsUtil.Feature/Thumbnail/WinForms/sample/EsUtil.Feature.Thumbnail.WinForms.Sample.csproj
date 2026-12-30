@@ -19,7 +19,7 @@
     <!-- サンプル共通のレイアウトとログ（Serilog） -->
     <ProjectReference Include="..\..\..\..\EsUtil.SampleKit\WinForms\src\EsUtil.SampleKit.WinForms.csproj" />
     <!-- 動作確認用の画像はコアの型で作り、変換ブリッジで GDI+ の型へ写す（サンプルは参照してよい）。 -->
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\WinForms\src\EsUtil.Interop.WinForms.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\WinForms\src\EsUtil.Platform.WinForms.csproj" />
   </ItemGroup>
 
   <ItemGroup>

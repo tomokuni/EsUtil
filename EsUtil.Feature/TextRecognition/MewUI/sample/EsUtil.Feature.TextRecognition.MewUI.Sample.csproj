@@ -22,7 +22,7 @@
     <!-- サンプル共通のレイアウトとログ（Serilog） -->
     <ProjectReference Include="..\..\..\..\EsUtil.SampleKit\MewUI\src\EsUtil.SampleKit.MewUI.csproj" />
     <!-- コアの画像をそのまま表示する（サンプルは参照してよい） -->
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\MewUI\src\EsUtil.Interop.MewUI.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\MewUI\src\EsUtil.Platform.MewUI.csproj" />
   </ItemGroup>
 
   <ItemGroup>

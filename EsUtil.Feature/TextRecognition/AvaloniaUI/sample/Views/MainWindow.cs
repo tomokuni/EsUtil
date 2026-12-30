@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Interop.AvaloniaUI.Imaging;
+using EsUtil.Platform.AvaloniaUI.Imaging;
 using EsUtil.SampleKit.AvaloniaUI;
 using Microsoft.Extensions.Logging;
 using DrawingColor = System.Drawing.Color;

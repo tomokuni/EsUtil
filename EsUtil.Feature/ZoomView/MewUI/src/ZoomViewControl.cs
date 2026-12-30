@@ -6,7 +6,7 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.Core;
 using EsUtil.Feature.ZoomView.MewUI.Logging;
-using EsUtil.Interop.MewUI;
+using EsUtil.Platform.MewUI;
 using Microsoft.Extensions.Logging;
 
 

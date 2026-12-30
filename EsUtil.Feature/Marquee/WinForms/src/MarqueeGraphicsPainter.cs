@@ -1,5 +1,5 @@
-using EsUtil.Interop.WinForms;
-using EsUtil.Interop.WinForms.Imaging;
+using EsUtil.Platform.WinForms;
+using EsUtil.Platform.WinForms.Imaging;
 
 namespace EsUtil.Feature.Marquee.WinForms;
 

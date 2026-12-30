@@ -4,7 +4,7 @@ using EsUtil.Feature.ZoomView;
 using EsUtil.Platform.Core.Coord;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Imaging;
-using EsUtil.Interop.WinUI3;
+using EsUtil.Platform.WinUI3;
 using EsUtil.Feature.Loupe.WinUI3;
 using EsUtil.Feature.ZoomView.WinUI3;
 using Microsoft.Extensions.Logging;

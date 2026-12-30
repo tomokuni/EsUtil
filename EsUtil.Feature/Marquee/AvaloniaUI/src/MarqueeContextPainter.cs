@@ -1,8 +1,8 @@
 using Avalonia.Media;
 using EsUtil.Platform.Core.Caching;
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Interop.AvaloniaUI;
-using EsUtil.Interop.AvaloniaUI.Imaging;
+using EsUtil.Platform.AvaloniaUI;
+using EsUtil.Platform.AvaloniaUI.Imaging;
 using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Feature.Marquee.AvaloniaUI;

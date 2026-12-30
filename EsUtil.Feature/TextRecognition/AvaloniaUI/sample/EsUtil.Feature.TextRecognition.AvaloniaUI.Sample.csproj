@@ -26,7 +26,7 @@
     <!-- エンジンの実装（OneOCR / RapidOCR / Windows の OCR）を選ぶ仕組み -->
     <ProjectReference Include="..\..\Engines\src\EsUtil.Feature.TextRecognition.Engines.csproj" />
     <!-- コアの画像を表示境界（Avalonia）の画像として公開する -->
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\AvaloniaUI\src\EsUtil.Interop.AvaloniaUI.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\AvaloniaUI\src\EsUtil.Platform.AvaloniaUI.csproj" />
     <!-- サンプル共通のレイアウトとログ（Serilog） -->
     <ProjectReference Include="..\..\..\..\EsUtil.SampleKit\AvaloniaUI\src\EsUtil.SampleKit.AvaloniaUI.csproj" />
   </ItemGroup>

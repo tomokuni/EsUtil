@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
-using EsUtil.Interop.AvaloniaUI;
+using EsUtil.Platform.AvaloniaUI;
 using Xunit;
 
 namespace EsUtil.Feature.ColorSelector.AvaloniaUI.Tests;

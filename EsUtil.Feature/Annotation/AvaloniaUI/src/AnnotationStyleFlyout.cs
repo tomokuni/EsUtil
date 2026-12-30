@@ -50,7 +50,7 @@ internal static class AnnotationStyleFlyout
     private static Control Separator() => new Border
     {
         Height = 1,
-        Background = EsUtil.Interop.AvaloniaUI.Imaging.SolidColorBrushCache.GetOrCreate(
+        Background = EsUtil.Platform.AvaloniaUI.Imaging.SolidColorBrushCache.GetOrCreate(
             System.Drawing.Color.FromArgb(64, 128, 128, 128)),
     };
 

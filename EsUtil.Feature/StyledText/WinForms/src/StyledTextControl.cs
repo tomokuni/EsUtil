@@ -1,6 +1,6 @@
 using System.Text;
 using EsUtil.Feature.StyledText.Logging;
-using EsUtil.Interop.WinForms.Native;
+using EsUtil.Platform.WinForms.Native;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Native.Win;
 using Microsoft.Extensions.Logging;
@@ -787,7 +787,7 @@ public sealed class StyledTextControl : Control
             var selectionColor = TextEditorAppearance.SelectionColor;
             foreach (var rect in index.ResolveSelectionRects(SelectionStart, SelectionEnd, TextMeasurer))
             {
-                EsUtil.Interop.WinForms.Imaging.GdiFill.FillRect(
+                EsUtil.Platform.WinForms.Imaging.GdiFill.FillRect(
                     graphics,
                     rect,
                     Color.FromArgb(selectionColor.A, selectionColor.R, selectionColor.G, selectionColor.B));
@@ -804,7 +804,7 @@ public sealed class StyledTextControl : Control
             // 表示倍率だけで割る（描画面へ掛ける拡大は表示倍率 × DPI のため）
             var thickness = TextEditorAppearance.CaretThicknessDip
                 / EsUtil.Platform.Core.Coord.DpiScaler.NormalizeScaling(SourceToClientScaling);
-            EsUtil.Interop.WinForms.Imaging.GdiFill.FillRect(
+            EsUtil.Platform.WinForms.Imaging.GdiFill.FillRect(
                 graphics,
                 new EsUtil.Platform.Core.Geometry.EsRect(caret.X, caret.Y, thickness, caret.Height),
                 Color.FromArgb(color.A, color.R, color.G, color.B));

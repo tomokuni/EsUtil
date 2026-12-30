@@ -12,7 +12,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using EsUtil.Feature.StyledText;
-using EsUtil.Interop.WinUI3;
+using EsUtil.Platform.WinUI3;
 using EsUtil.Feature.Annotation.Core.Internal;
 using EsUtil.Feature.Annotation.Presenter.Drawing;
 

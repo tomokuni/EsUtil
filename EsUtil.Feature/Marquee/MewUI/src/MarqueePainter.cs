@@ -1,6 +1,6 @@
 using Aprillz.MewUI.Rendering;
-using EsUtil.Interop.MewUI;
-using EsUtil.Interop.MewUI.Imaging;
+using EsUtil.Platform.MewUI;
+using EsUtil.Platform.MewUI.Imaging;
 
 namespace EsUtil.Feature.Marquee.MewUI;
 

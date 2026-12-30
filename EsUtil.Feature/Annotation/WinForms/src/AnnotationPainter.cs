@@ -1,7 +1,7 @@
 using System.Drawing.Drawing2D;
 using EsUtil.Feature.StyledText.WinForms;
 using EsUtil.Platform.Core.Geometry;
-using EsUtil.Interop.WinForms.Imaging;
+using EsUtil.Platform.WinForms.Imaging;
 
 namespace EsUtil.Feature.Annotation.WinForms;
 

@@ -10,7 +10,7 @@ using EsUtil.Feature.Annotation.Logging;
 using EsUtil.Feature.StyledText;
 using EsUtil.Feature.StyledText.WinUI3;
 using EsUtil.Feature.ColorSelector.WinUI3;
-using EsUtil.Interop.WinUI3;
+using EsUtil.Platform.WinUI3;
 using EsUtil.Feature.Annotation.Core.Internal;
 using EsUtil.Feature.Annotation.Presenter.Drawing;
 

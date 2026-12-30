@@ -22,7 +22,7 @@
     <ProjectReference Include="..\..\..\Loupe\Core\src\EsUtil.Feature.Loupe.Core.csproj" />
     <ProjectReference Include="..\..\..\ZoomView\Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
     <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
-    <ProjectReference Include="..\..\..\..\EsUtil.Interop\MewUI\src\EsUtil.Interop.MewUI.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\MewUI\src\EsUtil.Platform.MewUI.csproj" />
     <ProjectReference Include="..\..\..\AreaSelector\MewUI\src\EsUtil.Feature.AreaSelector.MewUI.csproj" />
     <ProjectReference Include="..\..\..\ZoomView\MewUI\src\EsUtil.Feature.ZoomView.MewUI.csproj" />
   </ItemGroup>

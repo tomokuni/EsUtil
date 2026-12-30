@@ -1,7 +1,7 @@
 using Aprillz.MewUI.Rendering;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Feature.AreaSelector.Core.Internal;
-using EsUtil.Interop.MewUI;
+using EsUtil.Platform.MewUI;
 using DrawingColor = System.Drawing.Color;
 
 namespace EsUtil.Feature.AreaSelector.MewUI;

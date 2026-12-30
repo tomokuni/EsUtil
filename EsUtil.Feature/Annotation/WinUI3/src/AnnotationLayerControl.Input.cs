@@ -11,7 +11,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.System;
 using EsUtil.Feature.Annotation.Logging;
-using EsUtil.Interop.WinUI3;
+using EsUtil.Platform.WinUI3;
 
 namespace EsUtil.Feature.Annotation.WinUI3;
 

@@ -2,8 +2,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Input;
-using EsUtil.Interop.AvaloniaUI;
-using EsUtil.Interop.AvaloniaUI.Coord;
+using EsUtil.Platform.AvaloniaUI;
+using EsUtil.Platform.AvaloniaUI.Coord;
 
 namespace EsUtil.Feature.Marquee.AvaloniaUI;
 
