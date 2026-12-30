@@ -11,6 +11,7 @@ namespace EsUtil.Platform.WinForms.Tests;
 /// 行の並び（<c>Stride</c>）と色成分の順序は、行列を入れ替えても気づきにくいため<br/>
 /// <b>隅ごとに異なる色</b>を置いて検証する。
 /// </remarks>
+[Collection("WinFormsBitmapInterop")]
 public sealed class EsBitmapDrawingInteropTests
 {
     /// <summary>複製のサイズが元画像と一致することを検証する。</summary>
