@@ -56,6 +56,8 @@
   <Folder Name="/EsUtil.Platform/">
     <Project Path="EsUtil.Platform/WinForms/src/EsUtil.Platform.WinForms.csproj" />
     <Project Path="EsUtil.Platform/WinForms/tests/EsUtil.Platform.WinForms.Tests.csproj" />
+    <Project Path="EsUtil.Platform/WinForms/uitests/Uia2/EsUtil.Platform.WinForms.Uia2.UiTests.csproj" />
+    <Project Path="EsUtil.Platform/WinForms/uitests/Uia3/EsUtil.Platform.WinForms.Uia3.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.SampleKit/">
     <Project Path="EsUtil.SampleKit/WinForms/src/EsUtil.SampleKit.WinForms.csproj" />
