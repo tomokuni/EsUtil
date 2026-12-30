@@ -34,6 +34,8 @@
     <Project Path="EsUtil.Feature/Loupe/AvaloniaUI/src/EsUtil.Feature.Loupe.AvaloniaUI.csproj" />
     <Project Path="EsUtil.Feature/Loupe/AvaloniaUI/tests/EsUtil.Feature.Loupe.AvaloniaUI.Tests.csproj" />
     <Project Path="EsUtil.Feature/Loupe/AvaloniaUI/uitests/EsUtil.Feature.Loupe.AvaloniaUI.UiTests.csproj" />
+    <Project Path="EsUtil.Feature/Loupe/AvaloniaUI/uitests/FlaUI2Poc/EsUtil.Feature.Loupe.AvaloniaUI.Uia2Poc.UiTests.csproj" />
+    <Project Path="EsUtil.Feature/Loupe/AvaloniaUI/uitests/FlaUI3Poc/EsUtil.Feature.Loupe.AvaloniaUI.Uia3Poc.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.Feature.Marquee/">
     <Project Path="EsUtil.Feature/Marquee/AvaloniaUI/sample/EsUtil.Feature.Marquee.AvaloniaUI.Sample.csproj" />

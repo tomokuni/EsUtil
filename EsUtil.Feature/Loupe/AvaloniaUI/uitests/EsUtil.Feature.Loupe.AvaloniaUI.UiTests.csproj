@@ -12,6 +12,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="FlaUI2Poc/**/*.cs" />
+    <Compile Remove="FlaUI3Poc/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
 
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
