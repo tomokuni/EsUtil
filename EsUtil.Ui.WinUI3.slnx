@@ -57,6 +57,7 @@
   <Folder Name="/EsUtil.Platform/">
     <Project Path="EsUtil.Platform/WinUI3/src/EsUtil.Platform.WinUI3.csproj" />
     <Project Path="EsUtil.Platform/WinUI3/tests/EsUtil.Platform.WinUI3.Tests.csproj" />
+    <Project Path="EsUtil.Platform/WinUI3/uitests/EsUtil.Platform.WinUI3.UiTests.csproj" />
   </Folder>
   <Folder Name="/EsUtil.SampleKit/">
     <Project Path="EsUtil.SampleKit/WinUI3/src/EsUtil.SampleKit.WinUI3.csproj" />

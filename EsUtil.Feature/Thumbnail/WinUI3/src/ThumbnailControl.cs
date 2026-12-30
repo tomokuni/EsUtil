@@ -3,7 +3,6 @@ using EsUtil.Platform.Core.Geometry;
 using EsUtil.Platform.Core.Logging;
 using EsUtil.Platform.Core.Imaging;
 using EsUtil.Platform.WinUI3;
-using EsUtil.Platform.WinUI3.Imaging;
 using EsUtil.Feature.Thumbnail.WinUI3.Logging;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
@@ -58,9 +57,6 @@ public sealed partial class ThumbnailControl : Grid
 
     /// <summary>ログの出力先（未設定は <see cref="NullLogger"/>）。</summary>
     private ILogger _log = NullLogger.Instance;
-
-    /// <summary>描画計画の解決で使う文字の実寸の測定（計測の失敗をログへ記録する）。</summary>
-    private ThumbnailTextMeasure? _measureText;
 
     /// <summary>ログの接頭辞（未設定は null。 既定値は定義クラスが持つ）。</summary>
     private string? _logPrefix;
@@ -209,23 +205,6 @@ public sealed partial class ThumbnailControl : Grid
     /// </remarks>
     private bool IsDarkTheme => ActualTheme == ElementTheme.Dark;
 
-    /// <summary>テーマが決めた文字色を <c>0xAARRGGBB</c> で取得する。</summary>
-    /// <param name="tile">対象の項目（名前の要素が実効の文字色を持つ）。</param>
-    /// <returns>文字色（解決できない場合は 0）。</returns>
-    private static uint ResolveTextColorArgb(ThumbnailTile tile)
-        => tile.LabelForeground is SolidColorBrush brush ? ToArgb(brush.Color) : 0u;
-
-    /// <summary>テーマが決めたアクセント色を <c>0xAARRGGBB</c> で取得する。</summary>
-    /// <returns>アクセント色（解決できない場合は 0）。</returns>
-    private static uint ResolveAccentColorArgb()
-        => Application.Current?.Resources["SystemAccentColor"] is Windows.UI.Color accent ? ToArgb(accent) : 0u;
-
-    /// <summary>色を <c>0xAARRGGBB</c> にする。</summary>
-    /// <param name="color">色。</param>
-    /// <returns>色（<c>0xAARRGGBB</c>）。</returns>
-    private static uint ToArgb(Windows.UI.Color color)
-        => color.ToPackedArgb();
-
     /// <summary>画像の幅（DIP）を取得または設定する。</summary>
     /// <value>表示モードの一辺。 0 以下の指定は既定の下限へ引き上げる。</value>
     /// <remarks>変更すると配置を解決し直す（画像の高さと行の高さが変わる）。</remarks>
@@ -252,12 +231,6 @@ public sealed partial class ThumbnailControl : Grid
 
     /// <summary>現在保持する可視要素数（テスト用）。</summary>
     internal int VirtualItemCount => _canvas.VisibleTileCount;
-
-    /// <summary>再利用待ちの要素数（テスト用）。</summary>
-    internal int VirtualTilePoolCount => _canvas.VirtualTilePoolCount;
-
-    /// <summary>プールから再利用した要素数（テスト用）。</summary>
-    internal int VirtualTileReuseCount => _canvas.VirtualTileReuseCount;
 
     /// <summary>選択中の添字を取得または設定する。</summary>
     /// <value>項目の添字。 選択が無い場合は -1。</value>
@@ -300,7 +273,6 @@ public sealed partial class ThumbnailControl : Grid
     {
         var previous = _items.Count;
         _items.Add(new ThumbnailItem(image, caption, toolTip, tag));
-        _canvas.Invalidate();
         _log.LogItemCountChanged(previous, _items.Count, prefix: _logPrefix);
         return _items.Count - 1;
     }
@@ -369,6 +341,7 @@ public sealed partial class ThumbnailControl : Grid
         _canvas.RefreshVirtualItems();
     }
 
+
     /// <summary>ポインターが移動したときにホバーを切り替える。</summary>
     /// <param name="sender">イベントの発生元。</param>
     /// <param name="e">ポインターのイベント引数。</param>
@@ -428,44 +401,13 @@ public sealed partial class ThumbnailControl : Grid
     /// <param name="index">項目の添字。 範囲外は無視する。</param>
     private void ApplyState(int index)
     {
-        if (_canvas.Layout is not { } layout || index < 0 || index >= _items.Count)
+        if (_canvas.Layout is null || index < 0 || index >= _items.Count)
         {
             return;
         }
 
-        var tile = _canvas.GetVisibleTile(index);
-        if (tile is null)
-        {
-            return;
-        }
+        _canvas.UpdateVisibleItem(index);
 
-        var item = _items[index];
-        var plan = Presentation.ResolveDrawPlan(
-            layout, index, item.Caption, _selection.Index, _hoveredIndex, _measureText ??= MeasureText);
-        plan = DrawPlanResolver?.Invoke(plan) ?? plan;
-        // 帯の色は UI のテーマが決める（要素が解決した文字色と、テーマのアクセント色を使う）
-        var highlight = Presentation.Appearance.ResolveHighlightArgb(
-            plan.Highlight, ResolveTextColorArgb(tile), ResolveAccentColorArgb());
-        tile.Apply(plan, Presentation.Options, highlight);
-
-    }
-
-    /// <summary>折り返した名前の実寸を測る（測定の実装は <see cref="TextMeasure"/> が単一所有する）。</summary>
-    /// <param name="text">測る文言。</param>
-    /// <param name="maxWidth">折り返す幅（DIP）。</param>
-    /// <param name="fontSize">文字サイズ（DIP）。</param>
-    /// <param name="isBold">太字で描くかどうか。</param>
-    /// <returns>折り返した後の実寸（DIP）。</returns>
-    /// <remarks>エンジンを使えない場合は例外をログへ記録して近似値を返す。</remarks>
-    private EsSize MeasureText(string text, double maxWidth, double fontSize, bool isBold)
-    {
-        var size = TextMeasure.MeasureWrapped(text, fontSize, isBold, maxWidth, out var failure);
-        if (failure is not null)
-        {
-            _log.LogMeasureFallback(failure, text.Length, prefix: _logPrefix);
-        }
-
-        return size;
     }
 
     /// <summary>指定した 2 件の見た目を解決し直す（ホバー・選択の切り替え）。</summary>
@@ -498,19 +440,13 @@ public sealed partial class ThumbnailControl : Grid
     {
         /// <summary>行の高さの作業領域（計測のたびに確保しない）。</summary>
         private double[] _heights = [];
-        private readonly Dictionary<int, ThumbnailTile> _visibleTiles = [];
-        private readonly List<ThumbnailTile> _tilePool = [];
+        private readonly Dictionary<int, Border> _visibleTiles = [];
         private readonly List<int> _removeIndices = [];
-        private int _tileReuseCount;
 
         /// <summary>最後に解決した配置。</summary>
         public ThumbnailLayoutResult? Layout { get; private set; }
 
         public int VisibleTileCount => _visibleTiles.Count;
-
-        public int VirtualTilePoolCount => _tilePool.Count;
-
-        public int VirtualTileReuseCount => _tileReuseCount;
 
         /// <summary>配置を無効化する（次の計測で解き直す）。</summary>
         /// <remarks>解き直すまでの間は「未レイアウト」として扱う（古い配置で項目を引かない）。</remarks>
@@ -522,11 +458,9 @@ public sealed partial class ThumbnailControl : Grid
 
         public void Clear()
         {
-            foreach (var tile in _visibleTiles.Values)
+            foreach (var element in _visibleTiles.Values)
             {
-                tile.SetImage(null);
-                Children.Remove(tile);
-                _tilePool.Add(tile);
+                Children.Remove(element);
             }
 
             _visibleTiles.Clear();
@@ -536,20 +470,20 @@ public sealed partial class ThumbnailControl : Grid
 
         public void RefreshVirtualItems()
         {
-            if (Layout is not { } layout)
+            if (Layout is null)
             {
                 return;
             }
 
-            SynchronizeVirtualItems(layout);
+            SynchronizeVirtualItems();
         }
 
-        public ThumbnailTile? GetVisibleTile(int index)
-            => _visibleTiles.TryGetValue(index, out var tile) ? tile : null;
+        public FrameworkElement? GetVisibleTile(int index)
+            => _visibleTiles.TryGetValue(index, out var element) ? element : null;
 
         public void UpdateVisibleItem(int index)
         {
-            if (!_visibleTiles.TryGetValue(index, out var tile)
+            if (!_visibleTiles.TryGetValue(index, out var element)
                 || index < 0
                 || index >= owner._items.Count)
             {
@@ -557,8 +491,10 @@ public sealed partial class ThumbnailControl : Grid
             }
 
             var item = owner._items[index];
-            tile.SetContent(item.Image, item.Caption, item.ToolTip, item.Tag);
-            owner.ApplyState(index);
+            if (element.Child is TextBlock text)
+            {
+                text.Text = item.Caption;
+            }
         }
 
         /// <summary>配置を解決して子要素を計測する。</summary>
@@ -587,7 +523,7 @@ public sealed partial class ThumbnailControl : Grid
 
             var layout = owner.Presentation.ResolveLayout(width, owner.ImageWidth, heights);
             Layout = layout;
-            SynchronizeVirtualItems(layout);
+            SynchronizeVirtualItems();
 
             foreach (var pair in _visibleTiles)
             {
@@ -611,7 +547,7 @@ public sealed partial class ThumbnailControl : Grid
                 return finalSize;
             }
 
-            SynchronizeVirtualItems(layout);
+            SynchronizeVirtualItems();
 
             foreach (var pair in _visibleTiles)
             {
@@ -625,43 +561,31 @@ public sealed partial class ThumbnailControl : Grid
             return finalSize;
         }
 
-        private void SynchronizeVirtualItems(ThumbnailLayoutResult layout)
+        private void SynchronizeVirtualItems()
         {
             if (owner._items.Count == 0)
             {
-                foreach (var tile in _visibleTiles.Values)
+                foreach (var element in _visibleTiles.Values)
                 {
-                    tile.SetImage(null);
-                    Children.Remove(tile);
-                    _tilePool.Add(tile);
+                    Children.Remove(element);
                 }
 
                 _visibleTiles.Clear();
                 return;
             }
 
-            var visible = layout.GetVisibleRange(owner._scroll.VerticalOffset, owner._scroll.ViewportHeight);
-            if (visible.IsEmpty)
+            foreach (var pair in _visibleTiles)
             {
-                foreach (var tile in _visibleTiles.Values)
+                if (pair.Key >= owner._items.Count)
                 {
-                    tile.SetImage(null);
-                    Children.Remove(tile);
-                    _tilePool.Add(tile);
+                    Children.Remove(pair.Value);
                 }
-
-                _visibleTiles.Clear();
-                return;
             }
-
-            var buffer = Math.Max(1, layout.Columns);
-            var first = Math.Max(0, visible.First - buffer);
-            var last = Math.Min(owner._items.Count - 1, visible.Last + buffer);
 
             _removeIndices.Clear();
             foreach (var pair in _visibleTiles)
             {
-                if (pair.Key < first || pair.Key > last)
+                if (pair.Key >= owner._items.Count)
                 {
                     _removeIndices.Add(pair.Key);
                 }
@@ -669,41 +593,49 @@ public sealed partial class ThumbnailControl : Grid
 
             foreach (var index in _removeIndices)
             {
-                var tile = _visibleTiles[index];
-                tile.SetImage(null);
-                Children.Remove(tile);
-                _tilePool.Add(tile);
+                var element = _visibleTiles[index];
+                Children.Remove(element);
                 _visibleTiles.Remove(index);
             }
 
-            for (var i = first; i <= last; i++)
+            for (var i = 0; i < owner._items.Count; i++)
             {
-                if (_visibleTiles.TryGetValue(i, out var tile))
+                if (_visibleTiles.TryGetValue(i, out var element))
                 {
-                    UpdateVisibleItem(i, tile);
+                    UpdateVisibleItem(i, element);
                     continue;
                 }
 
                 var item = owner._items[i];
-                tile = _tilePool.Count > 0 ? _tilePool[^1] : null;
-                if (tile is not null)
+                var slot = Layout?.GetSlot(i) ?? EsRect.Empty;
+                var text = new TextBlock
                 {
-                    _tilePool.RemoveAt(_tilePool.Count - 1);
-                    _tileReuseCount++;
-                }
-                else
+                    Text = item.Caption,
+                    TextAlignment = TextAlignment.Center,
+                    TextWrapping = TextWrapping.Wrap,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    FontSize = 11,
+                    Padding = new Thickness(4),
+                };
+                var border = new Border
                 {
-                    tile = new ThumbnailTile(item.Image, item.Caption, item.ToolTip, item.Tag);
-                }
-
-                tile.SetContent(item.Image, item.Caption, item.ToolTip, item.Tag);
-                Children.Add(tile);
-                _visibleTiles[i] = tile;
-                owner.ApplyState(i);
+                    Width = slot.Width,
+                    Height = slot.Height,
+                    Background = new SolidColorBrush(Microsoft.UI.Colors.WhiteSmoke),
+                    BorderBrush = new SolidColorBrush(Microsoft.UI.Colors.Gray),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(4),
+                    Child = text,
+                };
+                Canvas.SetLeft(border, slot.X);
+                Canvas.SetTop(border, slot.Y);
+                Children.Add(border);
+                _visibleTiles[i] = border;
             }
         }
 
-        private void UpdateVisibleItem(int index, ThumbnailTile tile)
+        private void UpdateVisibleItem(int index, Border element)
         {
             if (index < 0 || index >= owner._items.Count)
             {
@@ -711,8 +643,10 @@ public sealed partial class ThumbnailControl : Grid
             }
 
             var item = owner._items[index];
-            tile.SetContent(item.Image, item.Caption, item.ToolTip, item.Tag);
-            owner.ApplyState(index);
+            if (element.Child is TextBlock text)
+            {
+                text.Text = item.Caption;
+            }
         }
     }
 }
