@@ -16,17 +16,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\EsUtil.Feature\Annotation\WinUI3\sample\EsUtil.Feature.Annotation.WinUI3.Sample.csproj" />
-    <ProjectReference Include="..\..\..\EsUtil.Feature\AreaSelector\WinUI3\sample\EsUtil.Feature.AreaSelector.WinUI3.Sample.csproj" />
-    <ProjectReference Include="..\..\..\EsUtil.Feature\ColorSelector\WinUI3\sample\EsUtil.Feature.ColorSelector.WinUI3.Sample.csproj" />
-    <ProjectReference Include="..\..\..\EsUtil.Feature\ColumnPacking\WinUI3\sample\EsUtil.Feature.ColumnPacking.WinUI3.Sample.csproj" />
-    <ProjectReference Include="..\..\..\EsUtil.Feature\CropView\WinUI3\sample\EsUtil.Feature.CropView.WinUI3.Sample.csproj" />
-    <ProjectReference Include="..\..\..\EsUtil.Feature\Loupe\WinUI3\sample\EsUtil.Feature.Loupe.WinUI3.Sample.csproj" />
-    <ProjectReference Include="..\..\..\EsUtil.Feature\Marquee\WinUI3\sample\EsUtil.Feature.Marquee.WinUI3.Sample.csproj" />
-    <ProjectReference Include="..\..\..\EsUtil.Feature\StyledText\WinUI3\sample\EsUtil.Feature.StyledText.WinUI3.Sample.csproj" />
-    <ProjectReference Include="..\..\..\EsUtil.Feature\TextRecognition\WinUI3\sample\EsUtil.Feature.TextRecognition.WinUI3.Sample.csproj" />
-    <ProjectReference Include="..\..\..\EsUtil.Feature\Thumbnail\WinUI3\sample\EsUtil.Feature.Thumbnail.WinUI3.Sample.csproj" />
-    <ProjectReference Include="..\..\..\EsUtil.Feature\ZoomView\WinUI3\sample\EsUtil.Feature.ZoomView.WinUI3.Sample.csproj" />
+    <ProjectReference Include="..\..\..\EsUtil.Feature\Annotation\WinUI3\sample\EsUtil.Feature.Annotation.WinUI3.Sample.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\EsUtil.Feature\AreaSelector\WinUI3\sample\EsUtil.Feature.AreaSelector.WinUI3.Sample.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\EsUtil.Feature\ColorSelector\WinUI3\sample\EsUtil.Feature.ColorSelector.WinUI3.Sample.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\EsUtil.Feature\ColumnPacking\WinUI3\sample\EsUtil.Feature.ColumnPacking.WinUI3.Sample.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\EsUtil.Feature\CropView\WinUI3\sample\EsUtil.Feature.CropView.WinUI3.Sample.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\EsUtil.Feature\Loupe\WinUI3\sample\EsUtil.Feature.Loupe.WinUI3.Sample.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\EsUtil.Feature\Marquee\WinUI3\sample\EsUtil.Feature.Marquee.WinUI3.Sample.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\EsUtil.Feature\StyledText\WinUI3\sample\EsUtil.Feature.StyledText.WinUI3.Sample.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\EsUtil.Feature\TextRecognition\WinUI3\sample\EsUtil.Feature.TextRecognition.WinUI3.Sample.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\EsUtil.Feature\Thumbnail\WinUI3\sample\EsUtil.Feature.Thumbnail.WinUI3.Sample.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\EsUtil.Feature\ZoomView\WinUI3\sample\EsUtil.Feature.ZoomView.WinUI3.Sample.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

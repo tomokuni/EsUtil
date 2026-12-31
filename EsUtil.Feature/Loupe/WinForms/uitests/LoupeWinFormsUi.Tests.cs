@@ -80,7 +80,7 @@ public sealed class LoupeWinFormsUiTests
         var directoryPath = Path.Combine(directory.FullName, sampleDirectory);
         var executablePath = Directory
             .EnumerateFiles(directoryPath, executableName, SearchOption.AllDirectories)
-            .FirstOrDefault(path => path.Contains("\\bin\\Debug\\", StringComparison.OrdinalIgnoreCase));
+            .FirstOrDefault(path => path.Contains("\\bin\\", StringComparison.OrdinalIgnoreCase));
 
         Assert.True(
             executablePath is not null,
