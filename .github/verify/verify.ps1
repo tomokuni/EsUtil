@@ -665,7 +665,13 @@ if (-not $SkipTests) {
             foreach ($m in [regex]::Matches($test.Text, '(?:合格|Passed|成功|Succeeded):\s*(\d+)', 'IgnoreCase')) { $passed += [int]$m.Groups[1].Value }
             foreach ($m in [regex]::Matches($test.Text, '(?:失敗|Failed):\s*(\d+)', 'IgnoreCase')) { $failed += [int]$m.Groups[1].Value }
             $projects++
-            if ($test.ExitCode -ne 0) { $testExit = $test.ExitCode }
+            if ($test.ExitCode -ne 0) {
+                $testExit = $test.ExitCode
+                Write-Output ("      テストプロジェクト: {0}" -f $uiProject.FullName)
+                ($test.Text -split "`r?`n" | Select-Object -First 40 | ForEach-Object {
+                    if ($_.Trim()) { "      $_" }
+                })
+            }
         }
     } else {
         foreach ($sln in $Solution) {
