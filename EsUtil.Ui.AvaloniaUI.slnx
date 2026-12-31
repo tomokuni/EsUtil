@@ -1,0 +1,78 @@
+<Solution>
+  <Folder Name="/EsUtil.Feature.Annotation/">
+    <Project Path="EsUtil.Feature/Annotation/AvaloniaUI/sample/EsUtil.Feature.Annotation.AvaloniaUI.Sample.csproj" />
+    <Project Path="EsUtil.Feature/Annotation/AvaloniaUI/src/EsUtil.Feature.Annotation.AvaloniaUI.csproj" />
+    <Project Path="EsUtil.Feature/Annotation/AvaloniaUI/tests/EsUtil.Feature.Annotation.AvaloniaUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/Annotation/AvaloniaUI/uitests/EsUtil.Feature.Annotation.AvaloniaUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.AreaSelector/">
+    <Project Path="EsUtil.Feature/AreaSelector/AvaloniaUI/sample/EsUtil.Feature.AreaSelector.AvaloniaUI.Sample.csproj" />
+    <Project Path="EsUtil.Feature/AreaSelector/AvaloniaUI/src/EsUtil.Feature.AreaSelector.AvaloniaUI.csproj" />
+    <Project Path="EsUtil.Feature/AreaSelector/AvaloniaUI/tests/EsUtil.Feature.AreaSelector.AvaloniaUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/AreaSelector/AvaloniaUI/uitests/EsUtil.Feature.AreaSelector.AvaloniaUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.ColorSelector/">
+    <Project Path="EsUtil.Feature/ColorSelector/AvaloniaUI/sample/EsUtil.Feature.ColorSelector.AvaloniaUI.Sample.csproj" />
+    <Project Path="EsUtil.Feature/ColorSelector/AvaloniaUI/src/EsUtil.Feature.ColorSelector.AvaloniaUI.csproj" />
+    <Project Path="EsUtil.Feature/ColorSelector/AvaloniaUI/tests/EsUtil.Feature.ColorSelector.AvaloniaUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/ColorSelector/AvaloniaUI/uitests/EsUtil.Feature.ColorSelector.AvaloniaUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.ColumnPacking/">
+    <Project Path="EsUtil.Feature/ColumnPacking/AvaloniaUI/sample/EsUtil.Feature.ColumnPacking.AvaloniaUI.Sample.csproj" />
+    <Project Path="EsUtil.Feature/ColumnPacking/AvaloniaUI/src/EsUtil.Feature.ColumnPacking.AvaloniaUI.csproj" />
+    <Project Path="EsUtil.Feature/ColumnPacking/AvaloniaUI/tests/EsUtil.Feature.ColumnPacking.AvaloniaUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/ColumnPacking/AvaloniaUI/uitests/EsUtil.Feature.ColumnPacking.AvaloniaUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.CropView/">
+    <Project Path="EsUtil.Feature/CropView/AvaloniaUI/sample/EsUtil.Feature.CropView.AvaloniaUI.Sample.csproj" />
+    <Project Path="EsUtil.Feature/CropView/AvaloniaUI/src/EsUtil.Feature.CropView.AvaloniaUI.csproj" />
+    <Project Path="EsUtil.Feature/CropView/AvaloniaUI/tests/EsUtil.Feature.CropView.AvaloniaUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/CropView/AvaloniaUI/uitests/EsUtil.Feature.CropView.AvaloniaUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Loupe/">
+    <Project Path="EsUtil.Feature/Loupe/AvaloniaUI/sample/EsUtil.Feature.Loupe.AvaloniaUI.Sample.csproj" />
+    <Project Path="EsUtil.Feature/Loupe/AvaloniaUI/src/EsUtil.Feature.Loupe.AvaloniaUI.csproj" />
+    <Project Path="EsUtil.Feature/Loupe/AvaloniaUI/tests/EsUtil.Feature.Loupe.AvaloniaUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/Loupe/AvaloniaUI/uitests/EsUtil.Feature.Loupe.AvaloniaUI.UiTests.csproj" />
+    <Project Path="EsUtil.Feature/Loupe/AvaloniaUI/uitests/Uia3/EsUtil.Feature.Loupe.AvaloniaUI.Uia3.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Marquee/">
+    <Project Path="EsUtil.Feature/Marquee/AvaloniaUI/sample/EsUtil.Feature.Marquee.AvaloniaUI.Sample.csproj" />
+    <Project Path="EsUtil.Feature/Marquee/AvaloniaUI/src/EsUtil.Feature.Marquee.AvaloniaUI.csproj" />
+    <Project Path="EsUtil.Feature/Marquee/AvaloniaUI/tests/EsUtil.Feature.Marquee.AvaloniaUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/Marquee/AvaloniaUI/uitests/EsUtil.Feature.Marquee.AvaloniaUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.StyledText/">
+    <Project Path="EsUtil.Feature/StyledText/AvaloniaUI/sample/EsUtil.Feature.StyledText.AvaloniaUI.Sample.csproj" />
+    <Project Path="EsUtil.Feature/StyledText/AvaloniaUI/src/EsUtil.Feature.StyledText.AvaloniaUI.csproj" />
+    <Project Path="EsUtil.Feature/StyledText/AvaloniaUI/tests/EsUtil.Feature.StyledText.AvaloniaUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/StyledText/AvaloniaUI/uitests/EsUtil.Feature.StyledText.AvaloniaUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.TextRecognition/">
+    <Project Path="EsUtil.Feature/TextRecognition/AvaloniaUI/sample/EsUtil.Feature.TextRecognition.AvaloniaUI.Sample.csproj" />
+    <Project Path="EsUtil.Feature/TextRecognition/AvaloniaUI/src/EsUtil.Feature.TextRecognition.AvaloniaUI.csproj" />
+    <Project Path="EsUtil.Feature/TextRecognition/AvaloniaUI/tests/EsUtil.Feature.TextRecognition.AvaloniaUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/TextRecognition/AvaloniaUI/uitests/EsUtil.Feature.TextRecognition.AvaloniaUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Thumbnail/">
+    <Project Path="EsUtil.Feature/Thumbnail/AvaloniaUI/sample/EsUtil.Feature.Thumbnail.AvaloniaUI.Sample.csproj" />
+    <Project Path="EsUtil.Feature/Thumbnail/AvaloniaUI/src/EsUtil.Feature.Thumbnail.AvaloniaUI.csproj" />
+    <Project Path="EsUtil.Feature/Thumbnail/AvaloniaUI/tests/EsUtil.Feature.Thumbnail.AvaloniaUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/Thumbnail/AvaloniaUI/uitests/EsUtil.Feature.Thumbnail.AvaloniaUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.ZoomView/">
+    <Project Path="EsUtil.Feature/ZoomView/AvaloniaUI/sample/EsUtil.Feature.ZoomView.AvaloniaUI.Sample.csproj" />
+    <Project Path="EsUtil.Feature/ZoomView/AvaloniaUI/src/EsUtil.Feature.ZoomView.AvaloniaUI.csproj" />
+    <Project Path="EsUtil.Feature/ZoomView/AvaloniaUI/tests/EsUtil.Feature.ZoomView.AvaloniaUI.Tests.csproj" />
+    <Project Path="EsUtil.Feature/ZoomView/AvaloniaUI/uitests/EsUtil.Feature.ZoomView.AvaloniaUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Platform/">
+    <Project Path="EsUtil.Platform/AvaloniaUI/src/EsUtil.Platform.AvaloniaUI.csproj" />
+    <Project Path="EsUtil.Platform/AvaloniaUI/tests/EsUtil.Platform.AvaloniaUI.Tests.csproj" />
+    <Project Path="EsUtil.Platform/AvaloniaUI/uitests/EsUtil.Platform.AvaloniaUI.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.SampleKit/">
+    <Project Path="EsUtil.SampleKit/AvaloniaUI/src/EsUtil.SampleKit.AvaloniaUI.csproj" />
+    <Project Path="EsUtil.SampleKit/AvaloniaUI/tests/EsUtil.SampleKit.AvaloniaUI.Tests.csproj" />
+  </Folder>
+</Solution>

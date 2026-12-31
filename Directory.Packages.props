@@ -5,8 +5,8 @@
        規則の所有者は .github/ビルド設定規約.md §4 であり、本ファイルはその実装である。
 
        - 版は**本ファイルだけ**が持つ（各 .csproj の PackageReference には Version を書かない）。
-       - 版は**完全一致**で書く（`[12.*,)` のような範囲・浮動版を使わない）。 範囲を書くと、
-         同じコミットでも復元した時点の最新が入り、タグを打っても中身が変わる。
+       - 公開面へ影響する実行時依存は互換性を示す下限レンジへできる（例: `[10.0.0,)`）。
+         ビルド専用・テスト専用・サンプル専用の依存は完全一致へする（浮動版・ワイルドカードは使わない）。
          「新しい版へ上げる」は Dependabot の Pull Request で行う。
        - 復元結果は packages.lock.json でも固定する（Directory.Build.props の RestorePackagesWithLockFile）。
        - **公開する nuspec の依存は最小版**として書かれる（`PackageReference` の版は nuspec で最小版になる）。
@@ -20,62 +20,63 @@
 
   <ItemGroup Label="共通基盤">
     <!-- ログの抽象（機能層と UI 層が使う。 実装はホストが持ち込む） -->
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
-    <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="[10.0.0,)" />
     <!-- 色（System.Drawing.Color）の値型だけを使う（描画は OS と UI が行う） -->
-    <PackageVersion Include="System.Drawing.Common" Version="10.0.0" />
+    <PackageVersion Include="System.Drawing.Common" Version="[10.0.0,)" />
+    <!-- 機械学習の推論エンジン -->
+    <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="[1.20.0,)" />
   </ItemGroup>
 
   <ItemGroup Label="Avalonia UI">
-    <PackageVersion Include="Avalonia" Version="12.1.6" />
-    <PackageVersion Include="Avalonia.Desktop" Version="12.1.6" />
-    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.6" />
-    <PackageVersion Include="Avalonia.Skia" Version="12.1.6" />
-    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.1.6" />
-    <PackageVersion Include="Avalonia.Controls.ColorPicker" Version="12.1.6" />
-    <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
-    <!-- テスト（ヘッドレスで描画する） -->
-    <PackageVersion Include="Avalonia.Headless" Version="12.1.6" />
+    <PackageVersion Include="Avalonia" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Controls.ColorPicker" Version="12.2.2" />
   </ItemGroup>
 
   <ItemGroup Label="MewUI">
     <!-- API が安定化中（0.x）のため、版は固定して手動で更新する（Dependabot の ignore も同じ理由） -->
     <PackageVersion Include="Aprillz.MewUI.Core" Version="0.23.0" />
-    <PackageVersion Include="Aprillz.MewUI.Backend.Gdi" Version="0.23.0" />
-    <PackageVersion Include="Aprillz.MewUI.Windows" Version="0.23.0" />
   </ItemGroup>
 
   <ItemGroup Label="WinUI 3（Windows App SDK）">
     <!-- ライブラリ側の下限。利用側アプリが直接選択した版へ推移依存を統合する。 -->
     <PackageVersion Include="Microsoft.WindowsAppSDK" Version="[2.0.1,)" />
-    <!-- CsWin32 が wincodec.h などから P/Invoke の宣言を生成する（ビルド時だけ使う） -->
-    <PackageVersion Include="Microsoft.Windows.CsWin32" Version="0.3.371" />
-    <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
   </ItemGroup>
 
-  <ItemGroup Label="MVVM">
+  <ItemGroup Label="ビルド・テスト・サンプル専用（EsUtil の参照側へ公開しない）">
+    <!-- ビルド時だけ使うソース生成・解析・AOT 資産 -->
+    <PackageVersion Include="Microsoft.Windows.CsWin32" Version="0.3.382" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
+    <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.367" />
+    <PackageVersion Include="Microsoft.NET.ILLink.Tasks" Version="11.0.1" />
+
+    <!-- AvaloniaUI のサンプル・ヘッドレステストだけが使う -->
+    <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Skia" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
+    <PackageVersion Include="Avalonia.Headless" Version="12.2.2" />
+
+    <!-- MewUI のサンプル・テストだけが使う -->
+    <PackageVersion Include="Aprillz.MewUI.Backend.Gdi" Version="0.23.0" />
+    <PackageVersion Include="Aprillz.MewUI.Headless" Version="0.23.0" />
+    <PackageVersion Include="Aprillz.MewUI.Windows" Version="0.23.0" />
+
+    <!-- Windows UI Automation のテストだけが使う -->
+    <PackageVersion Include="FlaUI.Core" Version="5.0.0" />
+    <PackageVersion Include="FlaUI.UIA2" Version="5.0.0" />
+    <PackageVersion Include="FlaUI.UIA3" Version="5.0.0" />
+
+    <!-- サンプルの MVVM とログ -->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-  </ItemGroup>
-
-  <ItemGroup Label="ログ（サンプルのみ。 本体は Microsoft.Extensions.Logging.Abstractions だけを使う）">
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.0" />
-    <PackageVersion Include="Serilog" Version="4.4.0" />
+    <PackageVersion Include="Serilog" Version="4.4.2" />
     <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
-  </ItemGroup>
 
-  <ItemGroup Label="テスト">
+    <!-- テスト基盤 -->
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
-  </ItemGroup>
-
-  <ItemGroup Label="アナライザー（全プロジェクトが Directory.Build.props で参照する）">
-    <!-- SDK が注入する版に追従させない（packages.lock.json を SDK 非依存に保つ。 ビルド設定規約 §8）。 -->
-      <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
-    <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" />
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.339" />
-    <!-- 明示の PackageReference（Directory.Build.targets）が使う版。 AOT・トリム・単一ファイルの公開で SDK が
-         暗黙の参照を加えるときに `NU1009` にならないよう、公開の条件にも同じ参照を置く。 -->
-    <PackageVersion Include="Microsoft.NET.ILLink.Tasks" Version="11.0.0" />
   </ItemGroup>
 
 </Project>

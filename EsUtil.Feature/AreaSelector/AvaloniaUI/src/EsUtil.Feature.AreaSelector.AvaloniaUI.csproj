@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <RootNamespace>EsUtil.Feature.AreaSelector.AvaloniaUI</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>領域選択の複合コントロール（選択矩形 + 暗転マスク + ルーペ）の Avalonia UI 版コントロール。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\src\EsUtil.Feature.AreaSelector.Core.csproj" />
+    <ProjectReference Include="..\..\..\Marquee\Core\src\EsUtil.Feature.Marquee.Core.csproj" />
+    <ProjectReference Include="..\..\..\Loupe\Core\src\EsUtil.Feature.Loupe.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\AvaloniaUI\src\EsUtil.Platform.AvaloniaUI.csproj" />
+    <ProjectReference Include="..\..\..\Marquee\AvaloniaUI\src\EsUtil.Feature.Marquee.AvaloniaUI.csproj" />
+    <ProjectReference Include="..\..\..\Loupe\AvaloniaUI\src\EsUtil.Feature.Loupe.AvaloniaUI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EsUtil.Feature.AreaSelector.AvaloniaUI.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.AreaSelector.AvaloniaUI.UiTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 機能のルート名前空間（ファサードの公開面）を取り込む。 -->
+    <Using Include="EsUtil.Feature.AreaSelector" />
+  </ItemGroup>
+
+</Project>

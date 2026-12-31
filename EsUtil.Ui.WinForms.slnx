@@ -1,0 +1,66 @@
+<Solution>
+  <Folder Name="/EsUtil.Feature.Annotation/">
+    <Project Path="EsUtil.Feature/Annotation/WinForms/sample/EsUtil.Feature.Annotation.WinForms.Sample.csproj" />
+    <Project Path="EsUtil.Feature/Annotation/WinForms/src/EsUtil.Feature.Annotation.WinForms.csproj" />
+    <Project Path="EsUtil.Feature/Annotation/WinForms/tests/EsUtil.Feature.Annotation.WinForms.Tests.csproj" />
+    <Project Path="EsUtil.Feature/Annotation/WinForms/uitests/EsUtil.Feature.Annotation.WinForms.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.AreaSelector/">
+    <Project Path="EsUtil.Feature/AreaSelector/WinForms/sample/EsUtil.Feature.AreaSelector.WinForms.Sample.csproj" />
+    <Project Path="EsUtil.Feature/AreaSelector/WinForms/src/EsUtil.Feature.AreaSelector.WinForms.csproj" />
+    <Project Path="EsUtil.Feature/AreaSelector/WinForms/tests/EsUtil.Feature.AreaSelector.WinForms.Tests.csproj" />
+    <Project Path="EsUtil.Feature/AreaSelector/WinForms/uitests/EsUtil.Feature.AreaSelector.WinForms.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.CropView/">
+    <Project Path="EsUtil.Feature/CropView/WinForms/sample/EsUtil.Feature.CropView.WinForms.Sample.csproj" />
+    <Project Path="EsUtil.Feature/CropView/WinForms/src/EsUtil.Feature.CropView.WinForms.csproj" />
+    <Project Path="EsUtil.Feature/CropView/WinForms/tests/EsUtil.Feature.CropView.WinForms.Tests.csproj" />
+    <Project Path="EsUtil.Feature/CropView/WinForms/uitests/EsUtil.Feature.CropView.WinForms.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Loupe/">
+    <Project Path="EsUtil.Feature/Loupe/WinForms/sample/EsUtil.Feature.Loupe.WinForms.Sample.csproj" />
+    <Project Path="EsUtil.Feature/Loupe/WinForms/src/EsUtil.Feature.Loupe.WinForms.csproj" />
+    <Project Path="EsUtil.Feature/Loupe/WinForms/tests/EsUtil.Feature.Loupe.WinForms.Tests.csproj" />
+    <Project Path="EsUtil.Feature/Loupe/WinForms/uitests/EsUtil.Feature.Loupe.WinForms.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Marquee/">
+    <Project Path="EsUtil.Feature/Marquee/WinForms/sample/EsUtil.Feature.Marquee.WinForms.Sample.csproj" />
+    <Project Path="EsUtil.Feature/Marquee/WinForms/src/EsUtil.Feature.Marquee.WinForms.csproj" />
+    <Project Path="EsUtil.Feature/Marquee/WinForms/tests/EsUtil.Feature.Marquee.WinForms.Tests.csproj" />
+    <Project Path="EsUtil.Feature/Marquee/WinForms/uitests/EsUtil.Feature.Marquee.WinForms.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.StyledText/">
+    <Project Path="EsUtil.Feature/StyledText/WinForms/sample/EsUtil.Feature.StyledText.WinForms.Sample.csproj" />
+    <Project Path="EsUtil.Feature/StyledText/WinForms/src/EsUtil.Feature.StyledText.WinForms.csproj" />
+    <Project Path="EsUtil.Feature/StyledText/WinForms/tests/EsUtil.Feature.StyledText.WinForms.Tests.csproj" />
+    <Project Path="EsUtil.Feature/StyledText/WinForms/uitests/EsUtil.Feature.StyledText.WinForms.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.TextRecognition/">
+    <Project Path="EsUtil.Feature/TextRecognition/WinForms/sample/EsUtil.Feature.TextRecognition.WinForms.Sample.csproj" />
+    <Project Path="EsUtil.Feature/TextRecognition/WinForms/src/EsUtil.Feature.TextRecognition.WinForms.csproj" />
+    <Project Path="EsUtil.Feature/TextRecognition/WinForms/tests/EsUtil.Feature.TextRecognition.WinForms.Tests.csproj" />
+    <Project Path="EsUtil.Feature/TextRecognition/WinForms/uitests/EsUtil.Feature.TextRecognition.WinForms.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Thumbnail/">
+    <Project Path="EsUtil.Feature/Thumbnail/WinForms/sample/EsUtil.Feature.Thumbnail.WinForms.Sample.csproj" />
+    <Project Path="EsUtil.Feature/Thumbnail/WinForms/src/EsUtil.Feature.Thumbnail.WinForms.csproj" />
+    <Project Path="EsUtil.Feature/Thumbnail/WinForms/tests/EsUtil.Feature.Thumbnail.WinForms.Tests.csproj" />
+    <Project Path="EsUtil.Feature/Thumbnail/WinForms/uitests/EsUtil.Feature.Thumbnail.WinForms.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.ZoomView/">
+    <Project Path="EsUtil.Feature/ZoomView/WinForms/sample/EsUtil.Feature.ZoomView.WinForms.Sample.csproj" />
+    <Project Path="EsUtil.Feature/ZoomView/WinForms/src/EsUtil.Feature.ZoomView.WinForms.csproj" />
+    <Project Path="EsUtil.Feature/ZoomView/WinForms/tests/EsUtil.Feature.ZoomView.WinForms.Tests.csproj" />
+    <Project Path="EsUtil.Feature/ZoomView/WinForms/uitests/EsUtil.Feature.ZoomView.WinForms.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Platform/">
+    <Project Path="EsUtil.Platform/WinForms/src/EsUtil.Platform.WinForms.csproj" />
+    <Project Path="EsUtil.Platform/WinForms/tests/EsUtil.Platform.WinForms.Tests.csproj" />
+    <Project Path="EsUtil.Platform/WinForms/uitests/Uia2/EsUtil.Platform.WinForms.Uia2.UiTests.csproj" />
+    <Project Path="EsUtil.Platform/WinForms/uitests/Uia3/EsUtil.Platform.WinForms.Uia3.UiTests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.SampleKit/">
+    <Project Path="EsUtil.SampleKit/WinForms/src/EsUtil.SampleKit.WinForms.csproj" />
+    <Project Path="EsUtil.SampleKit/WinForms/tests/EsUtil.SampleKit.WinForms.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,62 @@
+<Solution>
+  <Folder Name="/EsUtil.Feature.Annotation/">
+    <Project Path="EsUtil.Feature/Annotation/Core/src/EsUtil.Feature.Annotation.Core.csproj" />
+    <Project Path="EsUtil.Feature/Annotation/Core/tests/EsUtil.Feature.Annotation.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.AreaSelector/">
+    <Project Path="EsUtil.Feature/AreaSelector/Core/src/EsUtil.Feature.AreaSelector.Core.csproj" />
+    <Project Path="EsUtil.Feature/AreaSelector/Core/tests/EsUtil.Feature.AreaSelector.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.ColorSelector/">
+    <Project Path="EsUtil.Feature/ColorSelector/Core/src/EsUtil.Feature.ColorSelector.Core.csproj" />
+    <Project Path="EsUtil.Feature/ColorSelector/Core/tests/EsUtil.Feature.ColorSelector.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.ColumnPacking/">
+    <Project Path="EsUtil.Feature/ColumnPacking/Core/src/EsUtil.Feature.ColumnPacking.Core.csproj" />
+    <Project Path="EsUtil.Feature/ColumnPacking/Core/tests/EsUtil.Feature.ColumnPacking.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.CropView/">
+    <Project Path="EsUtil.Feature/CropView/Core/src/EsUtil.Feature.CropView.Core.csproj" />
+    <Project Path="EsUtil.Feature/CropView/Core/tests/EsUtil.Feature.CropView.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Loupe/">
+    <Project Path="EsUtil.Feature/Loupe/Core/src/EsUtil.Feature.Loupe.Core.csproj" />
+    <Project Path="EsUtil.Feature/Loupe/Core/tests/EsUtil.Feature.Loupe.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Marquee/">
+    <Project Path="EsUtil.Feature/Marquee/Core/src/EsUtil.Feature.Marquee.Core.csproj" />
+    <Project Path="EsUtil.Feature/Marquee/Core/tests/EsUtil.Feature.Marquee.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.StyledText/">
+    <Project Path="EsUtil.Feature/StyledText/Core/src/EsUtil.Feature.StyledText.Core.csproj" />
+    <Project Path="EsUtil.Feature/StyledText/Core/tests/EsUtil.Feature.StyledText.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.TextRecognition/">
+    <Project Path="EsUtil.Feature/TextRecognition/Core/src/EsUtil.Feature.TextRecognition.Core.csproj" />
+    <Project Path="EsUtil.Feature/TextRecognition/Core/tests/EsUtil.Feature.TextRecognition.Core.Tests.csproj" />
+    <Project Path="EsUtil.Feature/TextRecognition/Engines/src/EsUtil.Feature.TextRecognition.Engines.csproj" />
+    <Project Path="EsUtil.Feature/TextRecognition/Engines/tests/EsUtil.Feature.TextRecognition.Engines.Tests.csproj" />
+    <Project Path="EsUtil.Feature/TextRecognition/OneOcr/src/EsUtil.Feature.TextRecognition.OneOcr.csproj" />
+    <Project Path="EsUtil.Feature/TextRecognition/OneOcr/tests/EsUtil.Feature.TextRecognition.OneOcr.Tests.csproj" />
+    <Project Path="EsUtil.Feature/TextRecognition/RapidOcr/src/EsUtil.Feature.TextRecognition.RapidOcr.csproj" />
+    <Project Path="EsUtil.Feature/TextRecognition/RapidOcr/tests/EsUtil.Feature.TextRecognition.RapidOcr.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.Thumbnail/">
+    <Project Path="EsUtil.Feature/Thumbnail/Core/src/EsUtil.Feature.Thumbnail.Core.csproj" />
+    <Project Path="EsUtil.Feature/Thumbnail/Core/tests/EsUtil.Feature.Thumbnail.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.ZenHan/">
+    <Project Path="EsUtil.Feature/ZenHan/Core/src/EsUtil.Feature.ZenHan.Core.csproj" />
+    <Project Path="EsUtil.Feature/ZenHan/Core/tests/EsUtil.Feature.ZenHan.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Feature.ZoomView/">
+    <Project Path="EsUtil.Feature/ZoomView/Core/src/EsUtil.Feature.ZoomView.Core.csproj" />
+    <Project Path="EsUtil.Feature/ZoomView/Core/tests/EsUtil.Feature.ZoomView.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/EsUtil.Platform/">
+    <Project Path="EsUtil.Platform/Core/src/EsUtil.Platform.Core.csproj" />
+    <Project Path="EsUtil.Platform/Core/tests/EsUtil.Platform.Core.Tests.csproj" />
+    <Project Path="EsUtil.Platform/Windows/src/EsUtil.Platform.Windows.csproj" />
+    <Project Path="EsUtil.Platform/Windows/tests/EsUtil.Platform.Windows.Tests.csproj" />
+  </Folder>
+</Solution>

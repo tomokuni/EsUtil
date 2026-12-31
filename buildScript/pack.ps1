@@ -76,9 +76,13 @@ $buildLock = Enter-BuildLock
 # ============================================================
 # ソリューションはプロジェクト名から導出する（Directory.Build.props の VersionPrefix と同じ規則）。
 function Get-SolutionName([string]$projectName) {
-    if ($projectName -match '^EsUtil\.Ui\.(?<ui>AvaloniaUI|MewUI|WinUI3|WinForms)\.') {
+    if ($projectName -match '^EsUtil\.Feature\.[A-Za-z][A-Za-z0-9]*\.(?<ui>AvaloniaUI|MewUI|WinUI3|WinForms)$') {
         return "EsUtil.Ui.$($Matches['ui'])"
     }
+    if ($projectName -match '^EsUtil\.Platform\.(?<ui>AvaloniaUI|MewUI|WinUI3|WinForms)$') {
+        return "EsUtil.Ui.$($Matches['ui'])"
+    }
+    if ($projectName -match '^EsUtil\.SampleKit\.') { return '' }
     if ($projectName -match '^EsUtil\.(Platform|Feature)\.') { return 'EsUtil' }
     throw "ソリューションを判定できません: $projectName"
 }
@@ -92,10 +96,14 @@ function Get-VersionPrefix([string]$text) {
     return $value
 }
 
-# ソリューション フォルダ（ルート直下の EsUtil*）の名前もソリューション名と一致する
-$solutionRoots = @(Get-ChildItem -Path $repoRoot -Directory |
-        Where-Object { $_.Name -like 'EsUtil*' } |
-        Select-Object -ExpandProperty Name)
+# ソリューション ファイルはリポジトリのルート直下に置き、検証ソリューションは 5 本だけを持つ。
+$solutionRoots = @(
+    'EsUtil',
+    'EsUtil.Ui.AvaloniaUI',
+    'EsUtil.Ui.MewUI',
+    'EsUtil.Ui.WinUI3',
+    'EsUtil.Ui.WinForms'
+)
 
 # ============================================================
 # 対象（本体プロジェクト）と依存順
@@ -107,7 +115,11 @@ function Get-PackageProjects {
     $all = @(Get-ChildItem -Path $repoRoot -Directory |
         Where-Object { $_.Name -like 'EsUtil*' } |
         ForEach-Object { Get-ChildItem -Path $_.FullName -Recurse -File -Filter '*.csproj' } |
-        Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' -and $_.Name -notmatch '\.(Tests|UiTests|Sample|SampleKit)\.csproj$' })
+        Where-Object {
+            $_.FullName -notmatch '[\\/](obj|bin)[\\/]' -and
+            $_.Name -notmatch '\.(Tests|UiTests|Sample|SampleKit)\.csproj$' -and
+            $_.BaseName -notmatch '^EsUtil\.SampleKit\.'
+        })
 
     # 各プロジェクトが参照する同一リポジトリのプロジェクト（ファイル名 = プロジェクト名）
     $deps = @{}
@@ -154,16 +166,35 @@ function Get-PackageProjects {
 # ============================================================
 # ソースの指紋（ソリューション単位）
 # ============================================================
-# ソリューションのソリューション フォルダ配下の全ファイル（生成物を除く）から作る。
+# ソリューションに登録されたプロジェクト配下の全ファイル（生成物を除く）から作る。
 # ソリューションは同時に公開する単位であるため、1 プロジェクトの変更でソリューション全体を同じ識別子で作り直す。
 function Get-SolutionFingerprint([string]$solution) {
-    $root = Join-Path $repoRoot $solution
-    if (-not (Test-Path -LiteralPath $root)) { throw "ソリューションのフォルダがありません: $solution" }
-    $files = @(Get-ChildItem -Path $root -Recurse -File |
-        Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' } |
-        Sort-Object FullName)
+    $solutionFile = Join-Path $repoRoot ("{0}.slnx" -f $solution)
+    if (-not (Test-Path -LiteralPath $solutionFile)) { throw "ソリューションがありません: $solutionFile" }
+    $slnxDir = Split-Path -Parent $solutionFile
+    $files = [System.Collections.Generic.Dictionary[string, System.IO.FileInfo]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($file in @(Get-Item -LiteralPath $solutionFile)) {
+        $files[$file.FullName] = $file
+    }
+    $slnxText = [IO.File]::ReadAllText($solutionFile, $enc)
+    foreach ($match in [regex]::Matches($slnxText, 'Project\s+Path="(?<path>[^"]+\.csproj)"')) {
+        $project = [IO.Path]::GetFullPath((Join-Path $slnxDir $match.Groups['path'].Value))
+        if (-not (Test-Path -LiteralPath $project)) { continue }
+        $projectDir = Split-Path -Parent $project
+        $projectName = Split-Path -Leaf $projectDir
+        $root = if ($projectName -in @('src', 'tests', 'uitests', 'sample', 'docs')) {
+            Split-Path -Parent $projectDir
+        } else {
+            $projectDir
+        }
+        foreach ($file in @(Get-ChildItem -LiteralPath $root -Recurse -File -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })) {
+            $files[$file.FullName] = $file
+        }
+    }
+    $orderedFiles = @($files.Values | Sort-Object FullName)
     $sb = [Text.StringBuilder]::new()
-    foreach ($file in $files) {
+    foreach ($file in $orderedFiles) {
         $relative = $file.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
         [void]$sb.Append($relative).Append(':').Append((Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash).Append("`n")
     }
@@ -279,7 +310,7 @@ foreach ($item in $plan) {
     $solutionProjects = @($projects | Where-Object { $_.Solution -eq $item.Solution })
     if ($solutionProjects.Count -eq 0) { continue }
 
-    $solution = Join-Path $repoRoot ("{0}/{0}.slnx" -f $item.Solution)
+    $solution = Join-Path $repoRoot ("{0}.slnx" -f $item.Solution)
     $targetsToPack = if (Test-Path -LiteralPath $solution) { @($solution) } else { @($solutionProjects | ForEach-Object { $_.Project }) }
 
     foreach ($target in $targetsToPack) {

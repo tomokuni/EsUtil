@@ -7,6 +7,7 @@
 
 - **UnitTest**: UI を表示せず、マウス・キー・OS の表示状態を操作せず、短時間に実行できるテスト。UI 型やヘルパーを使う場合も、前景操作や重いランタイムを必要としなければ `tests/`へ置き、全ビルドで実行する。
 - **UIUnitTest**: 実GUI表示・マウス・キー・ウィンドウ・DPI・OS 表示状態・描画の確認、または重いUIランタイムの起動を必要とするテスト。`uitests/`へ置き、`Category=UI`を付ける。UIを変更したとき、影響範囲の確認時、リリース指示時のローカル実行、GitHub Actions のリリース前確認で実行する。
+- **UIUnitTest の基礎層**は、可能な UI はヘッドレス基盤を使う。 AvaloniaUIは`Avalonia.Headless`を基幹とし、ヘッドレスで確認できないデスクトップ操作をFlaUI.UIA3で補う。 MewUIは`Aprillz.MewUI.Headless`を基幹とする。 WinUI3はFlaUI.UIA3を正式採用する。 WinFormsはFlaUI.UIA2とFlaUI.UIA3を別プロセスで保持する。
 - **SPEC_ManualTest.md**: 実描画、OS表示、入力の感触など自動テストで確認できない操作を記録する手動確認書。**AI モデルによる実施を基本**とし（画面キャプチャとキー・ポインターの自動入力で実施する）、AI では実施できない項目は人が実施する場合がある。AI へ指示されたとき、または人が実施する場合だけ実行し、通常のビルド・UnitTest・UIUnitTestでは実行しない。
 
 - **段階の混在を許さない**。マウスやポインターを含む操作を UnitTest の `tests/`へ置かない。UIUnitTestへ移せるものは SPEC_ManualTest.mdへだけ残さない。自動テストで確認できない場合だけ手動確認へ回す。
@@ -14,8 +15,8 @@
 ## 1. フレームワークと構成
 
 - **xUnit v3 の 4 系 + Microsoft Testing Platform（MTP）** を使う（`xunit.v3` パッケージを使用する。 VSTest のアダプターと `Microsoft.NET.Test.Sdk` は使わない）。
-- **日常の UnitTest は `<ソリューション フォルダ>/<プロジェクト フォルダ>/tests/` に置き、`.csproj` は `<ソリューション フォルダ>/<プロジェクト フォルダ>/tests/<プロジェクト名>.Tests.csproj` とする**。
-- **UI 操作テストは `<ソリューション フォルダ>/<プロジェクト フォルダ>/uitests/` に置き、`.csproj` は `<プロジェクト名>.UiTests.csproj` とする**。 手動確認書（`SPEC_ManualTest.md`）も同じ `uitests/` に置く（[`documentation.md`](documentation.md)）。
+- **日常の UnitTest は `<プロジェクト フォルダ>/tests/` に置き、`.csproj` は `<プロジェクト フォルダ>/tests/<プロジェクト名>.Tests.csproj` とする**。
+- **UI 操作テストは `<プロジェクト フォルダ>/uitests/` に置き、`.csproj` は `<プロジェクト名>.UiTests.csproj` とする**。 手動確認書（`SPEC_ManualTest.md`）は自動テストから分離し、`<プロジェクト フォルダ>/uitests_manual/` に置く（[`documentation.md`](documentation.md)）。
 - **テスト プロジェクトは `InternalsVisibleTo` で `internal` 型を検証できるようにする**（対象アセンブリ側の `.csproj` に記載する）。
 - テスト プロジェクトの `RootNamespace` は `<対象の名前空間>.Tests` とする（**ビルドの検査が強制する**。 例: `<機能>.Core.Tests` の対象は `<機能>` のため、`<機能>.Tests` になる）。 **UI 操作テストも同じ `RootNamespace` を使う**（アセンブリ名は `.UiTests` で分かれ、名前空間は `tests/` と共通になる。 型名が衝突しないよう、`uitests/` のテストクラス名は `tests/` と重ねない）。
 

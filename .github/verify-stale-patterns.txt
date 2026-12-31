@@ -9,7 +9,7 @@ MarqueePresenter\.ResolveContent
 App\.LineDetection
 App\.(Core|AvaloniaUI|MewUI)
 Parts\.(CapturePreview|LineDetection)
-Platform\.(Skia|AvaloniaUI|MewUI)
+Platform\.Skia
 ColorPickerControl\.AvaloniaUI
 SaveEvidence
 local-nuget

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>EsUtil.Platform.WinForms.Tests</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="FlaUI.Core" />
+    <PackageReference Include="FlaUI.UIA3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\EsUtil.Feature\Annotation\WinForms\sample\EsUtil.Feature.Annotation.WinForms.Sample.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Feature\AreaSelector\WinForms\sample\EsUtil.Feature.AreaSelector.WinForms.Sample.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Feature\CropView\WinForms\sample\EsUtil.Feature.CropView.WinForms.Sample.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Feature\Loupe\WinForms\sample\EsUtil.Feature.Loupe.WinForms.Sample.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Feature\Marquee\WinForms\sample\EsUtil.Feature.Marquee.WinForms.Sample.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Feature\StyledText\WinForms\sample\EsUtil.Feature.StyledText.WinForms.Sample.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Feature\TextRecognition\WinForms\sample\EsUtil.Feature.TextRecognition.WinForms.Sample.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Feature\Thumbnail\WinForms\sample\EsUtil.Feature.Thumbnail.WinForms.Sample.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Feature\ZoomView\WinForms\sample\EsUtil.Feature.ZoomView.WinForms.Sample.csproj" />
+  </ItemGroup>
+
+</Project>

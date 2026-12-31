@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <RootNamespace>EsUtil.Feature.CropView.MewUI</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <MewUIVersion>0.23.0</MewUIVersion>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>画像の表示と領域選択（ズームビュー + 領域選択コントロール）を組み合わせる MewUI 版の複合コントロール。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aprillz.MewUI.Core" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\src\EsUtil.Feature.CropView.Core.csproj" />
+    <ProjectReference Include="..\..\..\AreaSelector\Core\src\EsUtil.Feature.AreaSelector.Core.csproj" />
+    <ProjectReference Include="..\..\..\Marquee\Core\src\EsUtil.Feature.Marquee.Core.csproj" />
+    <ProjectReference Include="..\..\..\Loupe\Core\src\EsUtil.Feature.Loupe.Core.csproj" />
+    <ProjectReference Include="..\..\..\ZoomView\Core\src\EsUtil.Feature.ZoomView.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\MewUI\src\EsUtil.Platform.MewUI.csproj" />
+    <ProjectReference Include="..\..\..\AreaSelector\MewUI\src\EsUtil.Feature.AreaSelector.MewUI.csproj" />
+    <ProjectReference Include="..\..\..\ZoomView\MewUI\src\EsUtil.Feature.ZoomView.MewUI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.MewUI.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.MewUI.UiTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="EsUtil.Feature.CropView" />
+  </ItemGroup>
+
+</Project>

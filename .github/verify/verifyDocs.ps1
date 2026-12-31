@@ -323,7 +323,7 @@ foreach ($f in ($docs + $scriptDocs)) {
             $cands = @()
             foreach ($root in $rootNames) {
                 foreach ($p in $projectNames) {
-                    foreach ($pre in @('', 'src/', 'tests/', 'uitests/', 'sample/')) {
+                    foreach ($pre in @('', 'src/', 'tests/', 'uitests/', 'uitests_manual/', 'sample/')) {
                         if ($tracked.ContainsKey("$root/$p/$pre$norm")) { $cands += "$root/$p/$pre$norm" }
                     }
                 }
@@ -626,7 +626,7 @@ $styleIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 #     リポジトリ ルートのフォルダ（`publish/` / `.work/` 等）、リンクの表示文、コードフェンス内は対象外にする。
 $innerFolders = [System.Collections.Generic.HashSet[string]]::new()
 foreach ($root in $rootNames) {
-    foreach ($p in (Get-GitList @('ls-files', "$root/*/src/*", "$root/*/tests/*", "$root/*/uitests/*", "$root/*/sample/*"))) {
+    foreach ($p in (Get-GitList @('ls-files', "$root/*/src/*", "$root/*/tests/*", "$root/*/uitests/*", "$root/*/uitests_manual/*", "$root/*/sample/*"))) {
         $segments = $p.Split('/')
         if ($segments.Count -ge 5) { [void]$innerFolders.Add($segments[3]) }
     }
@@ -991,7 +991,7 @@ $canonicalChecks = @(
 )
 foreach ($uiName in $uiNames) {
     foreach ($check in $canonicalChecks) {
-        $file = Join-Path $repoRoot ("EsUtil.Ui.$uiName/$($check.Feature)/src/$($check.File)")
+        $file = Join-Path $repoRoot ("EsUtil.Feature/$($check.Feature)/$uiName/src/$($check.File)")
         if (-not (Test-Path -LiteralPath $file)) { continue }
         $text = [IO.File]::ReadAllText($file, $enc)
         foreach ($member in $check.Members) {
@@ -1004,7 +1004,7 @@ foreach ($uiName in $uiNames) {
 }
 
 foreach ($uiName in $uiNames) {
-    $styledTextRoot = Join-Path $repoRoot ("EsUtil.Ui.$uiName/StyledText/src")
+    $styledTextRoot = Join-Path $repoRoot ("EsUtil.Feature/StyledText/$uiName/src")
     $styledTextText = ''
     if (Test-Path -LiteralPath $styledTextRoot) {
         foreach ($file in @(Get-ChildItem -LiteralPath $styledTextRoot -Recurse -File -Filter '*.cs')) {
@@ -1013,15 +1013,15 @@ foreach ($uiName in $uiNames) {
         }
     }
     if ($styledTextText -notmatch '\bMatchesSelectedText\s*\(') {
-        $rel = "EsUtil.Ui.$uiName/StyledText/src"
+        $rel = "EsUtil.Feature/StyledText/$uiName/src"
         $publicApiIssues.Add(("${rel}: 正規 API 'MatchesSelectedText' がない"))
     }
 }
 
 $featureCanonicalChecks = @(
-    @{ File = 'EsUtil/Feature.Thumbnail.Core/src/Core/Internal/ThumbnailScheduler.cs'; Required = @('TryReprioritize'); Forbidden = @('Reprioritize') },
-    @{ File = 'EsUtil/Feature.StyledText.Core/src/RichText.cs'; Required = @('MatchesAll'); Forbidden = @('AllMatch') },
-    @{ File = 'EsUtil/Feature.StyledText.Core/src/TextEditor.cs'; Required = @('MatchesSelectedText'); Forbidden = @('SelectedTextMatches') }
+    @{ File = 'EsUtil.Feature/Thumbnail/Core/src/Core/Internal/ThumbnailScheduler.cs'; Required = @('TryReprioritize'); Forbidden = @('Reprioritize') },
+    @{ File = 'EsUtil.Feature/StyledText/Core/src/RichText.cs'; Required = @('MatchesAll'); Forbidden = @('AllMatch') },
+    @{ File = 'EsUtil.Feature/StyledText/Core/src/TextEditor.cs'; Required = @('MatchesSelectedText'); Forbidden = @('SelectedTextMatches') }
 )
 foreach ($check in $featureCanonicalChecks) {
     $file = Join-Path $repoRoot $check.File
@@ -1042,14 +1042,14 @@ foreach ($check in $featureCanonicalChecks) {
 }
 
 $styledTextFiles = @(
-    'EsUtil.Ui.AvaloniaUI/StyledText/src/StyledTextControl.cs',
-    'EsUtil.Ui.MewUI/StyledText/src/StyledTextControl.cs',
-    'EsUtil.Ui.WinUI3/StyledText/src/StyledTextControl.cs',
-    'EsUtil.Ui.WinForms/StyledText/src/StyledTextControl.cs',
-    'EsUtil.Ui.AvaloniaUI/StyledText/src/StyledTextFormatBarOptions.cs',
-    'EsUtil.Ui.MewUI/StyledText/src/StyledTextFormatBarOptions.cs',
-    'EsUtil.Ui.WinUI3/StyledText/src/StyledTextFormatBarOptions.cs',
-    'EsUtil.Ui.WinForms/StyledText/src/StyledTextFormatBarOptions.cs'
+    'EsUtil.Feature/StyledText/AvaloniaUI/src/StyledTextControl.cs',
+    'EsUtil.Feature/StyledText/MewUI/src/StyledTextControl.cs',
+    'EsUtil.Feature/StyledText/WinUI3/src/StyledTextControl.cs',
+    'EsUtil.Feature/StyledText/WinForms/src/StyledTextControl.cs',
+    'EsUtil.Feature/StyledText/AvaloniaUI/src/StyledTextFormatBarOptions.cs',
+    'EsUtil.Feature/StyledText/MewUI/src/StyledTextFormatBarOptions.cs',
+    'EsUtil.Feature/StyledText/WinUI3/src/StyledTextFormatBarOptions.cs',
+    'EsUtil.Feature/StyledText/WinForms/src/StyledTextFormatBarOptions.cs'
 )
 foreach ($rel in $styledTextFiles) {
     $file = Join-Path $repoRoot $rel
@@ -1130,7 +1130,7 @@ $uiApiChecks = @(
 )
 foreach ($uiName in $uiNames) {
     foreach ($check in $uiApiChecks) {
-        $file = Join-Path $repoRoot ("EsUtil.Ui.$uiName/$($check.Feature)/src/$($check.File)")
+        $file = Join-Path $repoRoot ("EsUtil.Feature/$($check.Feature)/$uiName/src/$($check.File)")
         if (-not (Test-Path -LiteralPath $file)) { continue }
         $text = [IO.File]::ReadAllText($file, $enc)
         foreach ($member in $check.Members) {
@@ -1141,8 +1141,8 @@ foreach ($uiName in $uiNames) {
         }
     }
 
-    $columnPackingPanel = Join-Path $repoRoot ("EsUtil.Ui.$uiName/ColumnPacking/src/ColumnPackingPanel.cs")
-    $columnPackingItems = Join-Path $repoRoot ("EsUtil.Ui.$uiName/ColumnPacking/src/DualSourceItemsPanel.cs")
+    $columnPackingPanel = Join-Path $repoRoot ("EsUtil.Feature/ColumnPacking/$uiName/src/ColumnPackingPanel.cs")
+    $columnPackingItems = Join-Path $repoRoot ("EsUtil.Feature/ColumnPacking/$uiName/src/DualSourceItemsPanel.cs")
     if (Test-Path -LiteralPath $columnPackingPanel) {
         $text = [IO.File]::ReadAllText($columnPackingPanel, $enc)
         foreach ($member in @(
@@ -1192,19 +1192,22 @@ $featureFacadeChecks = @{
     'Feature.ZenHan.Core' = @('ZenHanConverter', 'ZenHanConversionEngine')
 }
 $featureFacadeIssues = [System.Collections.Generic.List[string]]::new()
-$featureFacadeRoot = Join-Path $repoRoot 'EsUtil'
-foreach ($feature in @(Get-ChildItem -LiteralPath $featureFacadeRoot -Directory -Filter 'Feature.*.Core')) {
-    if (-not $featureFacadeChecks.ContainsKey($feature.Name)) { continue }
-    $srcRoot = Join-Path $feature.FullName 'src'
+$featureFacadeRoot = Join-Path $repoRoot 'EsUtil.Feature'
+foreach ($featureDir in @(Get-ChildItem -LiteralPath $featureFacadeRoot -Directory)) {
+    $coreDir = Join-Path $featureDir.FullName 'Core'
+    $projectName = "EsUtil.Feature.$($featureDir.Name).Core"
+    $checkName = "Feature.$($featureDir.Name).Core"
+    if (-not $featureFacadeChecks.ContainsKey($checkName)) { continue }
+    $srcRoot = Join-Path $coreDir 'src'
     if (-not (Test-Path -LiteralPath $srcRoot)) { continue }
     $text = ''
     foreach ($file in @(Get-ChildItem -LiteralPath $srcRoot -Recurse -File -Filter '*.cs')) {
         $text += [IO.File]::ReadAllText($file.FullName, $enc)
         $text += "`n"
     }
-    foreach ($typeName in $featureFacadeChecks[$feature.Name]) {
+    foreach ($typeName in $featureFacadeChecks[$checkName]) {
         if (-not (Test-PublicTypeDeclaration $text $typeName)) {
-            $featureFacadeIssues.Add(("${feature.Name}: ファサード '${typeName}' が公開されていない"))
+            $featureFacadeIssues.Add(("${projectName}: ファサード '${typeName}' が公開されていない"))
         }
     }
 
@@ -1221,7 +1224,7 @@ foreach ($feature in @(Get-ChildItem -LiteralPath $featureFacadeRoot -Directory 
         [void]$rootPublicTypes.Add($match.Groups[1].Value)
     }
 
-    foreach ($facadeName in $featureFacadeChecks[$feature.Name]) {
+    foreach ($facadeName in $featureFacadeChecks[$checkName]) {
         $facadeFile = Get-ChildItem -LiteralPath $srcRoot -File -Filter '*.cs' |
             Where-Object { [IO.File]::ReadAllText($_.FullName, $enc) -match "(?m)^public\s+(?:(?:sealed|static|partial|readonly|abstract|unsafe|ref)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+$([regex]::Escape($facadeName))\b" } |
             Select-Object -First 1
@@ -1333,7 +1336,7 @@ $logPrefixIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 # 8l-3) AreaSelector の接頭辞を内包する Marquee / Loupeへ伝播する
 $areaSelectorPrefixIssues = [System.Collections.Generic.List[string]]::new()
 foreach ($uiName in $uiNames) {
-    $file = Join-Path $repoRoot ("EsUtil.Ui.$uiName/AreaSelector/src/AreaSelectorControl.cs")
+    $file = Join-Path $repoRoot ("EsUtil.Feature/AreaSelector/$uiName/src/AreaSelectorControl.cs")
     if (-not (Test-Path -LiteralPath $file)) { continue }
     $text = [IO.File]::ReadAllText($file, $enc)
     $rel = $file.Substring($repoRoot.Length + 1).Replace('\', '/')
@@ -1538,7 +1541,7 @@ Add-Result 'README の必須節' ($readmeIssues.Count -eq 0) "$($readmeIssues.Co
 $readmeIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8r2) UI コントロールの README の節構成（ドキュメント規約 §3.2）
-#       `EsUtil.Ui.<UI>/<機能>/README.md` は 4 つの UI 版で同じ固定節を同じ順に置く。
+#       `EsUtil.Feature/<機能>/<UI>/README.md` は 4 つの UI 版で同じ固定節を同じ順に置く。
 #       `Interop` は UI コントロールではなく変換のブリッジのため対象外（ドキュメント規約 §1）。
 $uiReadmeFixed = @(
     '概要', '機能一覧', 'システム要件', 'インストール', 'クイックスタート',
@@ -1549,8 +1552,7 @@ $uiReadmeIssues = [System.Collections.Generic.List[string]]::new()
 foreach ($f in @(Get-ChildItem -Path $rootPaths -Recurse -File -Filter 'README.md' |
         Where-Object { $_.FullName -notmatch '[\\/](obj|bin|sample)[\\/]' })) {
     $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
-    if ($rel -notmatch '^EsUtil\.Ui\.[^/]+/(?<feature>[^/]+)/README\.md$') { continue }
-    if ($Matches['feature'] -eq 'Interop') { continue }
+    if ($rel -notmatch '^EsUtil\.Feature/(?<feature>[^/]+)/(AvaloniaUI|MewUI|WinUI3|WinForms)/README\.md$') { continue }
     $lines = @(Get-Lines $f.FullName)
     $hasToc = @($lines | Where-Object { $_ -match '^##\s+目次(\s|<!--|$)' }).Count -gt 0
     if (-not $hasToc) {
@@ -1697,7 +1699,7 @@ $uiSpecIssues = [System.Collections.Generic.List[string]]::new()
 foreach ($f in @(Get-ChildItem -Path $rootPaths -Recurse -File -Filter 'SPEC_API.md' |
         Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })) {
     $rel = $f.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
-    if ($rel -notmatch '^EsUtil\.Ui\.[^/]+/[^/]+/docs/SPEC_API\.md$') { continue }
+    if ($rel -notmatch '^EsUtil\.Feature/[^/]+/(AvaloniaUI|MewUI|WinUI3|WinForms)/docs/SPEC_API\.md$') { continue }
     $text = Get-Text $f.FullName
     foreach ($req in @(
             @{ Name = '前提条件（座標系・単位）'; Pattern = '前提' },
@@ -1714,7 +1716,7 @@ $uiSpecIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 $uiSysDepIssues = [System.Collections.Generic.List[string]]::new()
 foreach ($f in @($allCsproj)) {
     $full = $f.FullName.Replace('\', '/')
-    if ($full -notmatch '^.*/EsUtil\.Ui\.[^/]+/(?<feature>[^/]+)/src/[^/]+\.csproj$') { continue }
+    if ($full -notmatch '^.*/EsUtil\.Feature/[^/]+/(AvaloniaUI|MewUI|WinUI3|WinForms)/src/[^/]+\.csproj$') { continue }
     $projectDir = Split-Path $f.FullName -Parent
     $featureDir = Split-Path $projectDir -Parent
     $sysPath = Join-Path $featureDir 'docs/SPEC_System.md'
@@ -1750,19 +1752,17 @@ Add-Result 'ワークフローの失敗の握りつぶし' ($workflowIssues.Coun
 $workflowIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # 8w) GUI を持つプロジェクトの手動確認書（ドキュメント規約 §12）
-#     `EsUtil.Ui.<UI>.<機能>` のうち、変換だけの `Interop` とサンプル共通の `SampleKit` を除く
-#    プロジェクトは GUI（コントロール）を持つため、`uitests/SPEC_ManualTest.md` を必ず置く。
+#     `EsUtil.Feature.<機能>.<UI>` のうち、変換だけの `EsUtil.Platform.<UI>` とサンプル共通の `EsUtil.SampleKit.<UI>` を除く
+#    プロジェクトは GUI（コントロール）を持つため、`uitests_manual/SPEC_ManualTest.md` を必ず置く。
 #     H1 は `<プロジェクト名> 手動確認書` にする（体裁は 8f、H1 の形式は 8n が見る）。
 $manualIssues = [System.Collections.Generic.List[string]]::new()
 $manualChecked = 0
 foreach ($f in @($allCsproj)) {
     $full = $f.FullName.Replace('\', '/')
-    if ($full -notmatch '/EsUtil\.Ui\.[^/]+/(?<feature>[^/]+)/src/[^/]+\.csproj$') { continue }
-    $feature = $Matches['feature']
-    if ($feature -in @('Interop', 'SampleKit')) { continue }
+    if ($full -notmatch '/EsUtil\.Feature/[^/]+/(AvaloniaUI|MewUI|WinUI3|WinForms)/src/[^/]+\.csproj$') { continue }
     $manualChecked++
     $project = [IO.Path]::GetFileNameWithoutExtension($f.Name)
-    $docPath = Join-Path (Split-Path (Split-Path $f.FullName -Parent) -Parent) 'uitests/SPEC_ManualTest.md'
+    $docPath = Join-Path (Split-Path (Split-Path $f.FullName -Parent) -Parent) 'uitests_manual/SPEC_ManualTest.md'
     $rel = $docPath.Substring($repoRoot.Length + 1).Replace('\', '/')
     if (-not (Test-Path -LiteralPath $docPath)) { $manualIssues.Add(("{0}  GUI を持つが手動確認書が無い（{1}）" -f $rel, $project)); continue }
     $docHeadings = Get-MdHeadings $docPath
@@ -1783,6 +1783,66 @@ foreach ($f in @($allCsproj)) {
 }
 Add-Result 'GUI の手動確認書' ($manualIssues.Count -eq 0) "対象 $manualChecked 件 / 不備 $($manualIssues.Count) 件"
 $manualIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
+
+# 8x) AvaloniaUI・MewUI・WinUI3 の機能テストの対等性
+#     3 UI の機能が同じ階層を持ち、単体テスト・UI 操作テスト・手動確認書が欠落しないことを検査する。
+$testParityIssues = [System.Collections.Generic.List[string]]::new()
+$featureNames = @(
+    'Annotation', 'AreaSelector', 'ColorSelector', 'ColumnPacking', 'CropView',
+    'Loupe', 'Marquee', 'StyledText', 'TextRecognition', 'Thumbnail', 'ZoomView')
+$uiNames = @('AvaloniaUI', 'MewUI', 'WinUI3')
+foreach ($featureName in $featureNames) {
+    foreach ($uiName in $uiNames) {
+        $featureDirectory = Join-Path $repoRoot ("EsUtil.Feature/$featureName/$uiName")
+        $srcDirectory = Join-Path $featureDirectory 'src'
+        if (-not (Test-Path -LiteralPath $srcDirectory)) { continue }
+
+        $testsProjects = @(Get-ChildItem -Path (Join-Path $featureDirectory 'tests') -Recurse -File -Filter '*.Tests.csproj' -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]'})
+        $uiTestProjects = @(Get-ChildItem -Path (Join-Path $featureDirectory 'uitests') -Recurse -File -Filter '*.UiTests.csproj' -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]'})
+
+        $featureUi = "$featureName/$uiName"
+        if ($testsProjects.Count -eq 0) {
+            $testParityIssues.Add(("$featureUi  tests/ の *.Tests.csproj が無い"))
+        }
+        if ($uiTestProjects.Count -eq 0) {
+            $testParityIssues.Add(("$featureUi  uitests/ の *.UiTests.csproj が無い"))
+        }
+
+        foreach ($testsProject in $testsProjects) {
+            $testsDirectory = Split-Path $testsProject.FullName -Parent
+            $hasUnitCase = $false
+            foreach ($testSource in @(Get-ChildItem -Path $testsDirectory -Recurse -File -Filter '*.cs' -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })) {
+                if ((Get-Text $testSource.FullName) -match '\[(Fact|Theory)(\(|\])') {
+                    $hasUnitCase = $true
+                    break
+                }
+            }
+            if (-not $hasUnitCase) {
+                $testParityIssues.Add(("$featureUi  tests/ に [Fact] または [Theory] が無い"))
+            }
+        }
+
+        foreach ($uiTestProject in $uiTestProjects) {
+            $uiTestsDirectory = Split-Path $uiTestProject.FullName -Parent
+            $hasUiCase = $false
+            foreach ($testSource in @(Get-ChildItem -Path $uiTestsDirectory -Recurse -File -Filter '*.cs' -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })) {
+                if ((Get-Text $testSource.FullName) -match '\[(Fact|Theory)(\(|\])') {
+                    $hasUiCase = $true
+                    break
+                }
+            }
+            if (-not $hasUiCase) {
+                $testParityIssues.Add(("$featureUi  uitests/ に [Fact] または [Theory] が無い"))
+            }
+        }
+    }
+}
+Add-Result 'UI テストの対等性' ($testParityIssues.Count -eq 0) "AvaloniaUI/MewUI/WinUI3 の機能ごとの3階層 $($featureNames.Count * $uiNames.Count) 組 / 不備 $($testParityIssues.Count) 件"
+$testParityIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
 # ============================================================
 # 9. 改行コード
@@ -1854,29 +1914,30 @@ $emptyDirs | Select-Object -First 5 | ForEach-Object { "      $($_.FullName.Subs
 $orphanBins | Select-Object -First 5 | ForEach-Object { "      $($_.FullName.Substring($repoRoot.Length + 1))" }
 
 # Feature.*.Core は公開面を src/ 直下へ置き、Core / Presenter の内部手順を src/Core / src/Presenter へ分ける。
-# コアだけを持つ機能は Presenter を要求しない（規則は .github/命名規約.md §1・EsUtil/README.md §2）。
+# コアだけを持つ機能は Presenter を要求しない（規則は .github/命名規約.md §1・ARCHITECTURE.md §2）。
 $featureLayerIssues = [System.Collections.Generic.List[string]]::new()
-$featureRoot = Join-Path $repoRoot 'EsUtil'
+$featureRoot = Join-Path $repoRoot 'EsUtil.Feature'
 $presenterFeatures = @(
-    'Feature.Loupe.Core',
-    'Feature.Marquee.Core',
-    'Feature.Thumbnail.Core',
-    'Feature.Annotation.Core',
-    'Feature.AreaSelector.Core',
-    'Feature.StyledText.Core',
-    'Feature.TextRecognition.Core',
-    'Feature.ColorSelector.Core')
-foreach ($feature in @(Get-ChildItem -LiteralPath $featureRoot -Directory -Filter 'Feature.*.Core')) {
-    $srcRoot = Join-Path $feature.FullName 'src'
+    'Loupe',
+    'Marquee',
+    'Thumbnail',
+    'Annotation',
+    'AreaSelector',
+    'StyledText',
+    'TextRecognition',
+    'ColorSelector')
+foreach ($featureDir in @(Get-ChildItem -LiteralPath $featureRoot -Directory)) {
+    $coreDir = Join-Path $featureDir.FullName 'Core'
+    $srcRoot = Join-Path $coreDir 'src'
     if (-not (Test-Path -LiteralPath $srcRoot)) { continue }
     if (-not (Test-Path -LiteralPath (Join-Path $srcRoot 'Core'))) {
-        $featureLayerIssues.Add(("{0} に src/Core がありません" -f $feature.Name))
+        $featureLayerIssues.Add(("{0} に src/Core がありません" -f $coreDir))
     }
-    if ($presenterFeatures -contains $feature.Name -and -not (Test-Path -LiteralPath (Join-Path $srcRoot 'Presenter'))) {
-        $featureLayerIssues.Add(("{0} に src/Presenter がありません" -f $feature.Name))
+    if ($presenterFeatures -contains $featureDir.Name -and -not (Test-Path -LiteralPath (Join-Path $srcRoot 'Presenter'))) {
+        $featureLayerIssues.Add(("{0} に src/Presenter がありません" -f $coreDir))
     }
 
-    $featureName = $feature.Name -replace '\.Core$', '' -replace '^Feature\.', ''
+    $featureName = $featureDir.Name
     $namespacePrefix = "EsUtil.Feature.$featureName"
 
     foreach ($layer in @('Core', 'Presenter', 'Logging')) {
@@ -1925,7 +1986,7 @@ $featureLayerIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 # UI の公開プロパティへ Core / Presenter / Presentation を露出しない（コントロール自身をファサードにする）。
 $uiPublicLayerLeaks = [System.Collections.Generic.List[string]]::new()
 foreach ($file in @($allCs | Where-Object {
-        $_.FullName -match '[\\/]EsUtil\.Ui\.[^\\/]+[\\/][^\\/]+[\\/]src[\\/]' })) {
+        $_.FullName -match '[\\/]EsUtil\.Feature[\\/][^\\/]+[\\/](AvaloniaUI|MewUI|WinUI3|WinForms)[\\/]src[\\/]' })) {
     $text = [IO.File]::ReadAllText($file.FullName, $enc)
     foreach ($match in [regex]::Matches(
             $text,
@@ -1963,7 +2024,7 @@ $uiImplementationOnlyMembers = @(
 foreach ($uiName in $uiNames) {
     foreach ($feature in $uiPrimaryFacade.Keys) {
         if ($uiName -eq 'WinForms' -and $feature -in @('ColorSelector', 'ColumnPacking')) { continue }
-        $src = Join-Path $repoRoot ("EsUtil.Ui.$uiName/$feature/src")
+        $src = Join-Path $repoRoot ("EsUtil.Feature/$feature/$uiName/src")
         if (-not (Test-Path -LiteralPath $src)) { continue }
         $text = ''
         foreach ($f in @(Get-ChildItem -LiteralPath $src -Recurse -File -Filter '*.cs')) {
@@ -1973,18 +2034,18 @@ foreach ($uiName in $uiNames) {
         $facadeName = $uiPrimaryFacade[$feature]
         $n = [regex]::Escape($facadeName)
         if ($text -notmatch "(?m)^public\s+(?:(?:sealed|static|partial|readonly|abstract|unsafe|ref)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+$n\b") {
-            $uiFacadeIssues.Add(("EsUtil.Ui.${uiName}/${feature}: ファサード '${facadeName}' が公開されていない"))
+            $uiFacadeIssues.Add(("EsUtil.Feature/${feature}/${uiName}: ファサード '${facadeName}' が公開されていない"))
         }
         foreach ($typeName in $uiImplementationOnlyNames) {
             $tn = [regex]::Escape($typeName)
             if ($text -match "(?m)^public\s+(?:(?:sealed|static|partial|readonly|abstract|unsafe|ref)\s+)*(?:(?:record\s+(?:class|struct))|(?:class|struct|interface|enum)|delegate)\s+$tn\b") {
-                $uiFacadeIssues.Add(("EsUtil.Ui.${uiName}/${feature}: 公開面に実装専用型 '${typeName}' がある"))
+                $uiFacadeIssues.Add(("EsUtil.Feature/${feature}/${uiName}: 公開面に実装専用型 '${typeName}' がある"))
             }
         }
         foreach ($memberName in $uiImplementationOnlyMembers) {
             $mn = [regex]::Escape($memberName)
             if ($text -match "(?m)^\s*public\s+[^\r\n]+\s+$mn\b") {
-                $uiFacadeIssues.Add(("EsUtil.Ui.${uiName}/${feature}: 公開面に実装専用メンバー '${memberName}' がある"))
+                $uiFacadeIssues.Add(("EsUtil.Feature/${feature}/${uiName}: 公開面に実装専用メンバー '${memberName}' がある"))
             }
         }
     }
@@ -2001,18 +2062,48 @@ foreach ($solution in $solutionFiles) {
     $slnxPath = Join-Path $repoRoot $solution
     if (-not (Test-Path -LiteralPath $slnxPath)) { $solutionMissing.Add("$solution がありません"); continue }
     $slnxDir = Split-Path -Parent $slnxPath
-    # ソリューションが起点フォルダの外（リポジトリ ルート）にある場合は、起点フォルダ全体を対象にする
-    $scopeDirs = if ($slnxDir -eq $repoRoot) { $rootPaths } else { @($slnxDir) }
     $declared = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach ($m in [regex]::Matches((Get-Text $slnxPath), 'Project\s+Path="(?<p>[^"]+\.csproj)"')) {
         [void]$declared.Add([IO.Path]::GetFullPath((Join-Path $slnxDir $m.Groups['p'].Value)))
     }
-    foreach ($scopeDir in $scopeDirs) {
-        foreach ($csproj in @(Get-ChildItem -Path $scopeDir -Recurse -File -Filter '*.csproj' |
-                Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })) {
-            if (-not $declared.Contains($csproj.FullName)) {
-                $solutionMissing.Add($csproj.FullName.Substring($repoRoot.Length + 1))
+    $scopeProjects = [System.Collections.Generic.List[System.IO.FileInfo]]::new()
+    if ($solution -eq 'EsUtil.slnx') {
+        foreach ($csproj in @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'EsUtil.Platform') -Recurse -File -Filter '*.csproj' |
+                Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' } |
+                Where-Object { $_.FullName -match '[\\/]EsUtil\.Platform[\\/](Core|Windows)[\\/]' })) {
+            $scopeProjects.Add($csproj)
+        }
+        foreach ($csproj in @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'EsUtil.Feature') -Recurse -File -Filter '*.csproj' |
+                Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' } |
+                Where-Object {
+                    $_.FullName -match '[\\/]EsUtil\.Feature[\\/][^\\/]+[\\/]Core[\\/]' -or
+                    $_.FullName -match '[\\/]EsUtil\.Feature[\\/]TextRecognition[\\/](Engines|OneOcr|RapidOcr)[\\/]'
+                })) {
+            $scopeProjects.Add($csproj)
+        }
+    }
+    else {
+        $uiMatch = [regex]::Match($solution, '^EsUtil\.Ui\.(AvaloniaUI|MewUI|WinUI3|WinForms)\.slnx$')
+        if ($uiMatch.Success) {
+            $uiName = $uiMatch.Groups[1].Value
+            foreach ($csproj in @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'EsUtil.Feature') -Recurse -File -Filter '*.csproj' |
+                    Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' } |
+                    Where-Object { $_.FullName -match ("[\\\\/]$([regex]::Escape($uiName))[\\\\/]") })) {
+                $scopeProjects.Add($csproj)
             }
+            foreach ($rootName in @('EsUtil.Platform', 'EsUtil.SampleKit')) {
+                $root = Join-Path $repoRoot ($rootName + '/' + $uiName)
+                if (-not (Test-Path -LiteralPath $root)) { continue }
+                foreach ($csproj in @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.csproj' |
+                        Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' })) {
+                    $scopeProjects.Add($csproj)
+                }
+            }
+        }
+    }
+    foreach ($csproj in $scopeProjects) {
+        if (-not $declared.Contains($csproj.FullName)) {
+            $solutionMissing.Add($csproj.FullName.Substring($repoRoot.Length + 1))
         }
     }
 }

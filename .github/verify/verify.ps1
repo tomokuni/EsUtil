@@ -299,11 +299,11 @@ if (-not $SkipRepoChecks) {
     $missingProps | ForEach-Object { "      Directory.Build.props に無い: $_" }
     $duplicateProps | ForEach-Object { "      重複指定: $($_.FullName.Substring($repoRoot.Length + 1))" }
 
-    # 2a) パッケージの版の単一所有（Central Package Management）と完全一致
+    # 2a) パッケージの版の単一所有（Central Package Management）
     #     規則の所有者は .github/ビルド設定規約.md §8。
     #       - 版は Directory.Packages.props だけが持ち、各 .csproj は Version を書かない（NU1008）。
-    #       - 通常の依存は完全一致で書く。
-    #       - Microsoft.WindowsAppSDK はライブラリの下限レンジ [2.0.1,) だけを許可する。
+    #       - 公開面へ影響する実行時依存だけ下限レンジを許可する。
+    #       - ビルド専用・テスト専用・サンプル専用の依存は完全一致で書く。
     $packagesPropsPath = Join-Path $repoRoot 'Directory.Packages.props'
     $packagesPropsText = if (Test-Path -LiteralPath $packagesPropsPath) { [IO.File]::ReadAllText($packagesPropsPath, $enc) } else { '' }
     $packageIssues = [System.Collections.Generic.List[string]]::new()
@@ -313,16 +313,30 @@ if (-not $SkipRepoChecks) {
     foreach ($m in [regex]::Matches($packagesPropsText, '<PackageVersion\s+Include="(?<id>[^"]+)"\s+Version="(?<v>[^"]+)"')) {
         $id = $m.Groups['id'].Value
         $version = $m.Groups['v'].Value
-        $isWindowsAppSdkRange = $id -eq 'Microsoft.WindowsAppSDK' -and $version -eq '[2.0.1,)'
-        if (-not $isWindowsAppSdkRange -and $version -notmatch '^\d+\.\d+\.\d+') {
-            $packageIssues.Add(("{0}: 版が完全一致ではありません（Microsoft.WindowsAppSDK以外の範囲・浮動版は使わない）: {1}" -f $id, $version))
+        $rangeAllowedIds = @(
+            'Microsoft.Extensions.Logging.Abstractions',
+            'Microsoft.ML.OnnxRuntime',
+            'System.Drawing.Common',
+            'Avalonia',
+            'Avalonia.Controls.ColorPicker',
+            'Aprillz.MewUI.Core',
+            'Microsoft.WindowsAppSDK'
+        )
+        $isRange = $version -match '^\[(?<lower>\d+\.\d+\.\d+),\)$'
+        if ($isRange -and $rangeAllowedIds -notcontains $id) {
+            $packageIssues.Add(("{0}: 下限レンジは公開面へ影響する実行時依存だけに使う: {1}" -f $id, $version))
+        }
+        elseif (-not $isRange -and $version -notmatch '^\d+\.\d+\.\d+$') {
+            $packageIssues.Add(("{0}: 完全一致または許可された下限レンジで書く: {1}" -f $id, $version))
         }
     }
     # .csproj と Directory.Build.props の PackageReference に Version を書いていないか
     $versionInReference = @(git ls-files --cached --others --exclude-standard -- '*.csproj' 'Directory.Build.props' |
             Where-Object { $_ -notmatch '[\\/](obj|bin)[\\/]' } |
             ForEach-Object {
-                $text = [IO.File]::ReadAllText((Join-Path $repoRoot $_), $enc)
+                $fullPath = Join-Path $repoRoot $_
+                if (-not (Test-Path -LiteralPath $fullPath)) { return }
+                $text = [IO.File]::ReadAllText($fullPath, $enc)
                 foreach ($m in [regex]::Matches($text, '<PackageReference(?<attrs>[^>]*)>')) {
                     if ($m.Groups['attrs'].Value -match 'VersionOverride|Include="(?<id>[^"]+)"[^>]*\sVersion=') {
                         "{0}: {1}" -f $_, $m.Value.Trim()
@@ -400,7 +414,7 @@ if (-not $SkipRepoChecks) {
     #     起動時に `E_INVALIDARG`（0xC000027B）で落ちる。 一覧へは `Items.Add` で 1 件ずつ渡す
     #     （規則の所有者は .github/ビルド設定規約.md §6.1）。
     $itemsSourceAssignments = [System.Collections.Generic.List[string]]::new()
-    foreach ($hit in @(git -c core.quotepath=false grep --untracked -n -E '\.ItemsSource\s*=' -- 'EsUtil.Ui.WinUI3' 2>$null)) {
+    foreach ($hit in @(git -c core.quotepath=false grep --untracked -n -E '\.ItemsSource\s*=' -- 'EsUtil.Feature/*/WinUI3' 2>$null)) {
         if ($hit -match '\\tests\\' -or $hit -match '\\uitests\\' -or $hit -match '/(tests|uitests)/') { continue }
         $itemsSourceAssignments.Add($hit)
     }
@@ -514,11 +528,11 @@ if (-not $SkipRepoChecks) {
     $facadeTypes = @('AnnotationCore', 'ColorSelectorPresenter')
     $layerViolations = [System.Collections.Generic.List[string]]::new()
     foreach ($feature in @(
-            @{ Name = 'EsUtil/Feature.Loupe.Core'; Namespace = 'EsUtil.Feature.Loupe.Presenter' },
-            @{ Name = 'EsUtil/Feature.Marquee.Core'; Namespace = 'EsUtil.Feature.Marquee.Presenter' },
-            @{ Name = 'EsUtil/Feature.Thumbnail.Core'; Namespace = 'EsUtil.Feature.Thumbnail.Presenter' },
-            @{ Name = 'EsUtil/Feature.Annotation.Core'; Namespace = 'EsUtil.Feature.Annotation.Presenter' },
-            @{ Name = 'EsUtil/Feature.ColorSelector.Core'; Namespace = 'EsUtil.Feature.ColorSelector.Presenter' })) {
+            @{ Name = 'EsUtil.Feature/Loupe/Core'; Namespace = 'EsUtil.Feature.Loupe.Presenter' },
+            @{ Name = 'EsUtil.Feature/Marquee/Core'; Namespace = 'EsUtil.Feature.Marquee.Presenter' },
+            @{ Name = 'EsUtil.Feature/Thumbnail/Core'; Namespace = 'EsUtil.Feature.Thumbnail.Presenter' },
+            @{ Name = 'EsUtil.Feature/Annotation/Core'; Namespace = 'EsUtil.Feature.Annotation.Presenter' },
+            @{ Name = 'EsUtil.Feature/ColorSelector/Core'; Namespace = 'EsUtil.Feature.ColorSelector.Presenter' })) {
         $srcRoot = Join-Path $repoRoot ($feature.Name + '/src')
         if (-not (Test-Path -LiteralPath $srcRoot)) { continue }
 
@@ -651,7 +665,13 @@ if (-not $SkipTests) {
             foreach ($m in [regex]::Matches($test.Text, '(?:合格|Passed|成功|Succeeded):\s*(\d+)', 'IgnoreCase')) { $passed += [int]$m.Groups[1].Value }
             foreach ($m in [regex]::Matches($test.Text, '(?:失敗|Failed):\s*(\d+)', 'IgnoreCase')) { $failed += [int]$m.Groups[1].Value }
             $projects++
-            if ($test.ExitCode -ne 0) { $testExit = $test.ExitCode }
+            if ($test.ExitCode -ne 0) {
+                $testExit = $test.ExitCode
+                Write-Output ("      テストプロジェクト: {0}" -f $uiProject.FullName)
+                ($test.Text -split "`r?`n" | Select-Object -First 40 | ForEach-Object {
+                    if ($_.Trim()) { "      $_" }
+                })
+            }
         }
     } else {
         foreach ($sln in $Solution) {

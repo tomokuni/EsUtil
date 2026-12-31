@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <RootNamespace>EsUtil.Feature.AreaSelector</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Native AOT 互換を宣言する（トリム/AOT の警告をビルドで検出する）。 -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>領域選択の複合コントロール（選択矩形 + 暗転マスク + ルーペ）の UI 非依存の設定・状態・破線の幾何・付加情報ラベルの配置。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
+    <!-- 構成部品として内包する選択矩形とルーペの設定・外観・描画計画を参照する -->
+    <ProjectReference Include="..\..\..\Marquee\Core\src\EsUtil.Feature.Marquee.Core.csproj" />
+    <ProjectReference Include="..\..\..\Loupe\Core\src\EsUtil.Feature.Loupe.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 内部手順（モードから導出する状態・選択の可否・破線の幾何・ログ定義）は、UI 実装（描画の補助）と
+         単体テストだけに公開する。 -->
+    <InternalsVisibleTo Include="EsUtil.Feature.AreaSelector.Core.Tests" />
+    <!-- 構成部品として参照する CropView（コアと 4 UI）と、その単体テストへも公開する。 -->
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.Core" />
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.Core.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.AvaloniaUI" />
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.MewUI" />
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.WinForms" />
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.WinUI3" />
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.AvaloniaUI.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.AvaloniaUI.UiTests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.MewUI.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.WinForms.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.CropView.WinUI3.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.AreaSelector.AvaloniaUI" />
+    <InternalsVisibleTo Include="EsUtil.Feature.AreaSelector.MewUI" />
+    <InternalsVisibleTo Include="EsUtil.Feature.AreaSelector.WinForms" />
+    <InternalsVisibleTo Include="EsUtil.Feature.AreaSelector.WinUI3" />
+    <InternalsVisibleTo Include="EsUtil.Feature.AreaSelector.AvaloniaUI.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.AreaSelector.AvaloniaUI.UiTests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.AreaSelector.MewUI.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.AreaSelector.WinForms.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.AreaSelector.WinUI3.Tests" />
+  </ItemGroup>
+
+</Project>

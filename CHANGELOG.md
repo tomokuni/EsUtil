@@ -5,6 +5,23 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 0.18.0（2026-12-31）
+
+### 追加
+
+- **UnitTest・UIUnitTest・手動確認書の配置と実行方針を正式化しました**。 AvaloniaUIはHeadlessを基幹、必要なデスクトップ操作をFlaUI.UIA3で補完し、WinUI3はFlaUI.UIA3、WinFormsはFlaUI.UIA2とUIA3、MewUIはHeadlessを基準とします。
+
+### 変更
+
+- **EsUtilの公開パッケージ依存を利用側へ明示できる下限へ整えました**。 `Microsoft.Extensions.Logging.Abstractions` / `System.Drawing.Common` は10.0.0、`Microsoft.ML.OnnxRuntime`は1.20.0、Avaloniaは12.2.2、WindowsAppSDKは2.0.1を基準にします。
+- **ビルド専用・テスト専用・サンプル専用の依存を公開依存から分離しました**。 Analyzers・ILLink・FlaUI・Avalonia Headless・MewUI Headlessなどは専用の版を完全一致で保持します。
+- **WinUI3のBuildTools参照を推移依存へ委譲しました**。利用側はWindowsAppSDKの依存から必要なBuildToolsを解決します。
+
+### 修正
+
+- **AvaloniaとLoggingの依存競合を解消し、packages.lock.jsonを中央設定へ再同期しました**。
+- **RapidOCRの実行時依存をIRバージョン10を扱えるMicrosoft.ML.OnnxRuntime 1.20.0へ揃えました**。
+
 ## 0.17.0（2026-12-30）
 
 ### 追加
@@ -39,7 +56,7 @@
 
 ### 破壊的な変更
 
-- **領域選択の複合コントロールを `SelectionOverlay` から `AreaSelector` へ改名しました**。 プロジェクトと名前空間（`EsUtil.Feature.AreaSelector.Core` / `EsUtil.Ui.<UI>.AreaSelector`）、コントロールとすべての公開型（`AreaSelectorControl` / `AreaSelectorOptions` / `AreaSelectorLabelOptions` / `AreaSelectorChildValues` / `AreaSelectorLabelRenderer` / `AreaSelectorMode`）を改名しました。 `AreaSelectorMode` は `Select` / `Highlight` の 2 値にし（旧 `Crop` / `AreaSelect` は `Select`、旧 `ScreenSelect` / `WindowSelect` は `Highlight`）、ルーペの表示可否を `AreaSelectorOptions.ShowLoupe` で切り替えます（既定 `Select`、`ShowLoupe` は既定 true）。ログ接頭辞の既定は `[AreaSelector]` です。 `AreaSelectorControl.Marquee` / `AreaSelectorControl.Loupe` を公開プロパティにしました。
+- **領域選択の複合コントロールを `SelectionOverlay` から `AreaSelector` へ改名しました**。 プロジェクトと名前空間（`EsUtil.Feature.AreaSelector.Core` / `EsUtil.Feature.AreaSelector.<UI>`）、コントロールとすべての公開型（`AreaSelectorControl` / `AreaSelectorOptions` / `AreaSelectorLabelOptions` / `AreaSelectorChildValues` / `AreaSelectorLabelRenderer` / `AreaSelectorMode`）を改名しました。 `AreaSelectorMode` は `Select` / `Highlight` の 2 値にし（旧 `Crop` / `AreaSelect` は `Select`、旧 `ScreenSelect` / `WindowSelect` は `Highlight`）、ルーペの表示可否を `AreaSelectorOptions.ShowLoupe` で切り替えます（既定 `Select`、`ShowLoupe` は既定 true）。ログ接頭辞の既定は `[AreaSelector]` です。 `AreaSelectorControl.Marquee` / `AreaSelectorControl.Loupe` を公開プロパティにしました。
 - **CropView から `CropViewMode` を削除し、`IsSelectionEnabled` / `ShowLoupe` の 2 スイッチにしました**。 `CropViewOptions.Overlay` を `CropViewOptions.AreaSelector` へ改名しました。 `CropViewControl` は `ZoomViewControl` と `AreaSelectorControl` を結線する薄い複合コントロールにし、選択矩形・ラベル・破線・ルーペの描画は `AreaSelectorControl` に集約しました。 `CropViewControl.AreaSelector` を公開し、`Marquee` / `Loupe` は領域選択コントロールのものを返します。
 - **成否を返す公開 API の名前を .NET の慣例（`Try` + 動詞）へ揃えました**。 `AnnotationCore.RemoveCompanionFiles` は `TryRemoveCompanionFiles` にしました。 `AnnotationEditSession` と 4 UI の `AnnotationLayerControl` の `ApplyStyle` / `TransformStyle` / `BeginEdit` / `DeleteSelected` / `BringSelectedToFront` / `SendSelectedToBack` / `SetSelectedText` / `SetSelectedBodyPadding` / `TransformSelectedAppearance` / `TransformSelectedTail` / `Undo` / `Redo` は先頭へ `Try` を付け、`AnnotationEditSession.CommitTextEdit` / `SetBounds` / `SetTailTip` は `TryCommitTextEdit` / `TrySetBounds` / `TrySetTailTip` にしました。 `AnnotationMarqueeSelection.ApplyBounds` は `TryApplyBounds`、`AnnotationPanelController.CloseIfOutside` は `TryCloseIfOutside`、4 UI の `AnnotationEditorPanel` のコピー・切り取りは `CopyAsync` / `TryCopyAsync` / `CutAsync` / `TryCutAsync`、貼り付けは `PasteAsync` です。 `ITextFormatBarContext` と実装の `ApplyStyle` / `TransformStyle` は `TryApplyStyle` / `TryTransformStyle`、4 UI の `StyledTextControl` の `ApplyStyle` / `TransformStyle` / `ReplaceSelection` / `ReplaceRange` / `DeleteAtCaret` は `Try` 付き、`TextEditState.MoveByLine` は `TryMoveByLine`、`ThumbnailSelection.Select` / `Clear` は `TrySelect` / `TryClear`、`ColorSelectorTabReorderSession.Begin` は `TryBegin` にしました。
 - **`Try` を付けていたが成否の `bool` を返さない `TextEditor.TryExecute` を `Execute` へ改名しました**（戻り値は変更の種類を表す `TextEditChange`）。
@@ -52,9 +69,9 @@
 ### 追加
 
 - **仮想スクリーン取得の待ち方と撮影中のWindowsスコープを共通基盤へ追加しました**。 `EsCapture.AwaitVirtualScreenAsync`（タイムアウトと遅れて完了した未使用画像の破棄）、`CaptureOwnerScope` / `ICaptureOwnerWindow`（キャプチャ除外とオーナーウィンドウの退避・復帰）、`WinTaskbarScope`（タスクバーの非表示・反映待ち・復帰）を `EsUtil.Platform.Core` が提供します。
-- **画像表示と領域選択の複合コントロール（CropView）を追加しました**。 `EsUtil.Feature.CropView.Core`（設定から導出する状態・内包する領域選択コントロールへの値の解決）と、4 UI の `EsUtil.Ui.<UI>.CropView`（`CropViewControl`）です。 `ZoomViewControl` と `AreaSelectorControl` を結線する薄い複合コントロールとし、選択矩形を使うかどうか（`IsSelectionEnabled`）・ルーペを表示するかどうか（`ShowLoupe`）で表示を切り替えられます。 座標変換・ビューポート追従・ホイール転送・イベント中継は自動で結線します。
-- **ズーム・パン可能な画像表示ビューポートの機能（`ZoomView`）を追加しました**。 `EsUtil.Feature.ZoomView.Core`（状態管理・段階ズームとホイール ズーム・パン・スクロールバーの幾何・外観）と、4 UI の `EsUtil.Ui.<UI>.ZoomView`（`ZoomViewControl`）です。 画像の Fit 表示・⊖⊕ の段階ズーム・Ctrl+ホイールのズーム・ドラッグ／ホイールのパン・オーバーレイ スクロールバーを提供し、実効ズーム率と可否を `ZoomChanged` で通知します。
-- **領域選択の複合コントロール（AreaSelector）を追加しました**。 `EsUtil.Feature.AreaSelector.Core`（設定・モードから導出する状態・ルーペ画像上の選択矩形の破線の幾何・付加情報ラベルの配置）と、4 UI の `EsUtil.Ui.<UI>.AreaSelector`（`AreaSelectorControl`）です。 選択矩形のドラッグ選択（`AreaSelectorMode.Select`）と既定領域のハイライト表示（`AreaSelectorMode.Highlight`）の 2 用途を持ち、ルーペ・暗転マスク・選択矩形の破線・操作／情報ラベルを提供します。 ルーペの表示可否は `AreaSelectorOptions.ShowLoupe` で切り替えられます。
+- **画像表示と領域選択の複合コントロール（CropView）を追加しました**。 `EsUtil.Feature.CropView.Core`（設定から導出する状態・内包する領域選択コントロールへの値の解決）と、4 UI の `EsUtil.Feature.CropView.<UI>`（`CropViewControl`）です。 `ZoomViewControl` と `AreaSelectorControl` を結線する薄い複合コントロールとし、選択矩形を使うかどうか（`IsSelectionEnabled`）・ルーペを表示するかどうか（`ShowLoupe`）で表示を切り替えられます。 座標変換・ビューポート追従・ホイール転送・イベント中継は自動で結線します。
+- **ズーム・パン可能な画像表示ビューポートの機能（`ZoomView`）を追加しました**。 `EsUtil.Feature.ZoomView.Core`（状態管理・段階ズームとホイール ズーム・パン・スクロールバーの幾何・外観）と、4 UI の `EsUtil.Feature.ZoomView.<UI>`（`ZoomViewControl`）です。 画像の Fit 表示・⊖⊕ の段階ズーム・Ctrl+ホイールのズーム・ドラッグ／ホイールのパン・オーバーレイ スクロールバーを提供し、実効ズーム率と可否を `ZoomChanged` で通知します。
+- **領域選択の複合コントロール（AreaSelector）を追加しました**。 `EsUtil.Feature.AreaSelector.Core`（設定・モードから導出する状態・ルーペ画像上の選択矩形の破線の幾何・付加情報ラベルの配置）と、4 UI の `EsUtil.Feature.AreaSelector.<UI>`（`AreaSelectorControl`）です。 選択矩形のドラッグ選択（`AreaSelectorMode.Select`）と既定領域のハイライト表示（`AreaSelectorMode.Highlight`）の 2 用途を持ち、ルーペ・暗転マスク・選択矩形の破線・操作／情報ラベルを提供します。 ルーペの表示可否は `AreaSelectorOptions.ShowLoupe` で切り替えられます。
 - **モード設定に従う全角・半角・かな変換エンジンを `EsUtil.Feature.ZenHan.Core` に追加しました**。 `ZenHanConversionOptions`（カテゴリ別の変換方向と置換ルール）、`ZenHanConversionEngine`（正規化・変換ペアの適用・連続スペースの整形・置換ルールの適用）、変換モードの列挙型（`ZenHanConversionMode` / `ZenHanKanaConversionMode` / `ZenHanPunctuationMode` / `ZenHanYenConversionMode` / `ZenHanSpecialConversionMode`）、`ZenHanReplacementRule` です。 アプリの設定モデルから変換方向を写して使えます。
 - **ウィンドウ・タスク バーの Win32 操作を `EsUtil.Platform.Core` の `Native.Win` に追加しました**。 `WinTaskbar`（タスク バーの検索・非表示・アクティブ化しない再表示）、`WinWindowDpi`（`GetDpiForWindow` による DPI・表示倍率）、`WinWindowDrag`（枠なしウィンドウのドラッグ開始。 `ReleaseCapture` と `WM_NCLBUTTONDOWN`）です。 宣言は CsWin32 が生成します。
 - **SVG の図形から複数サイズのウィンドウ アイコン（ICO）を組み立てる `Svg.SvgIconFile.CreateIco` と、画像をメモリ上でエンコードする `EsImageCodec.Encode` を追加しました**。 ICO の各エントリは PNG（WIC で符号化）で持ちます。
@@ -110,18 +127,18 @@
   - `ThumbnailLayoutResult.VisibleRange(offsetY, viewportHeight)` を `GetVisibleRange` に変更しました。
   - `ThumbnailShadowPlan.Edge(side)` を `GetEdge` に変更しました。
   - `ThumbnailControl.SlotBounds(index)` を `GetSlotBounds(index)` に変更しました（4 つの UI 版）。
-  - WinForms の `EsUtil.Ui.WinForms.Interop` の `GdiFill.Rect` / `Rects` / `RoundRect` を `FillRect` / `FillRects` / `FillRoundRect` に変更しました。
+  - WinForms の `EsUtil.Platform.WinForms` の `GdiFill.Rect` / `Rects` / `RoundRect` を `FillRect` / `FillRects` / `FillRoundRect` に変更しました。
 - **色選択のテーマの色の表示名から接頭辞「テーマ: 」を削除し、`ColorSelectorThemeColors.LabelPrefix` と `GetLabel` を削除しました**（AvaloniaUI / MewUI / WinUI 3）。 一覧・入力欄のテーマの色の表示名とツールチップの表示色名は識別子そのまま（例: `背景`）になります。 分類は `ColorSelectorCategory.Theme` が持つため、表示名で分類を判別する必要はありません。
-- **色選択の共通化に伴い、公開型と名前空間を変更しました**。 `ColorSelectorCustomTab` / `ColorSelectorCustomColor` は `EsUtil.Feature.ColorSelector.Core` パッケージの `EsUtil.Feature.ColorSelector` 名前空間へ移りました。 利用側は `EsUtil.Feature.ColorSelector` の参照（`using`）が必要です。 `EsUtil.Ui.<UI>.ColorSelector` は `EsUtil.Feature.ColorSelector.Core` を参照するようになりました。
+- **色選択の共通化に伴い、公開型と名前空間を変更しました**。 `ColorSelectorCustomTab` / `ColorSelectorCustomColor` は `EsUtil.Feature.ColorSelector.Core` パッケージの `EsUtil.Feature.ColorSelector` 名前空間へ移りました。 利用側は `EsUtil.Feature.ColorSelector` の参照（`using`）が必要です。 `EsUtil.Feature.ColorSelector.<UI>` は `EsUtil.Feature.ColorSelector.Core` を参照するようになりました。
 - **色選択の内部型を共通コアへ移動しました**。 `ColorSelectorCategory` / `ColorSelectorItem` / `ColorSelectorTabSpec` は `EsUtil.Feature.ColorSelector` の公開型になり、WinUI 3 版の `ColorApplyPlan` は `ColorSelectorApplyPlan` に置き換わりました。
 
 ### 追加
 
 - **`EsUtil.Platform.Core` に画像の切り出しと保存形式の共通 API を追加しました**。 `EsImageDrawMath.ClipToImage`（切り出し矩形を画像の内側へ切り詰め、対応する描画先の矩形を求める）と `EsImageDrawMath.IsSameSize`（表示用の射影と拡大元の寸法比較）を追加し、3 UI のルーペに重複していた `ClipToImage` と射影の寸法判定を一本化しました。 `EsImageMagnifierSampler`（拡大画像を最近傍で切り出す画素計算）を WinUI 3 版ルーペの内部から移しました。 `EsPointJsonConverter` / `EsRectJsonConverter` / `DrawingColorJsonConverter` を `EsRectIntJsonConverter` と同じ保存形式の公開型として追加しました（注釈の内部クラスから移行）。
-- **`EsUtil.Ui.MewUI.Interop` に描画・画像結び付けの共通ヘルパーを追加しました**。 `Imaging.MewFill`（矩形・角丸矩形の塗り）、`Imaging.MewText`（レイアウトをキャッシュする 1 行の文字描画）、`Imaging.ImageBinding`（公開型に変更し、切り出し矩形を描画先へ描く `Draw` と表示用の射影の判定を追加）を追加し、MewUI の Loupe / Marquee / Thumbnail の `Internal/` に重複していたコピーを削除しました。
-- **`EsUtil.Ui.WinUI3.Interop` に画面座標の変換を追加しました**。 `Coord.ScreenConverter`（コントロール ローカルの DIP ↔ 画面物理ピクセル）と `Coord.XamlRootInterop`（`XamlRoot` / ウィンドウ ID からウィンドウ ハンドルを解決する）を追加し、Marquee の内部ヘルパーを移しました（ColorSelector と `OverlayWindowPlacer` も同じ解決処理を使います）。
-- **`EsUtil.Ui.WinForms.Interop` の `GdiText` に表示倍率を適用した `Measure` / `Draw` を追加しました**。 WinForms 版ルーペの内部ヘルパー（`DrawingLabelText`）を削除し、ラベルの実寸測定と描画を `GdiText` に統一しました。
-- **`EsUtil.Ui.AvaloniaUI.Interop` の `SolidColorBrushCache.GetOrCreate(uint argb)` を追加しました**。 パックした ARGB（`0xAARRGGBB`）からブラシを取得できるようにし、サムネイルと文字認識の直接のブラシ生成をキャッシュへ置き換えました。
+- **`EsUtil.Platform.MewUI` に描画・画像結び付けの共通ヘルパーを追加しました**。 `Imaging.MewFill`（矩形・角丸矩形の塗り）、`Imaging.MewText`（レイアウトをキャッシュする 1 行の文字描画）、`Imaging.ImageBinding`（公開型に変更し、切り出し矩形を描画先へ描く `Draw` と表示用の射影の判定を追加）を追加し、MewUI の Loupe / Marquee / Thumbnail の `Internal/` に重複していたコピーを削除しました。
+- **`EsUtil.Platform.WinUI3` に画面座標の変換を追加しました**。 `Coord.ScreenConverter`（コントロール ローカルの DIP ↔ 画面物理ピクセル）と `Coord.XamlRootInterop`（`XamlRoot` / ウィンドウ ID からウィンドウ ハンドルを解決する）を追加し、Marquee の内部ヘルパーを移しました（ColorSelector と `OverlayWindowPlacer` も同じ解決処理を使います）。
+- **`EsUtil.Platform.WinForms` の `GdiText` に表示倍率を適用した `Measure` / `Draw` を追加しました**。 WinForms 版ルーペの内部ヘルパー（`DrawingLabelText`）を削除し、ラベルの実寸測定と描画を `GdiText` に統一しました。
+- **`EsUtil.Platform.AvaloniaUI` の `SolidColorBrushCache.GetOrCreate(uint argb)` を追加しました**。 パックした ARGB（`0xAARRGGBB`）からブラシを取得できるようにし、サムネイルと文字認識の直接のブラシ生成をキャッシュへ置き換えました。
 
 - **ルーペの表示用の射影（`DisplaySource`）を MewUI / WinForms にも追加しました**。 `LoupeControl.DisplaySource`（MewUI は `IImage?`、WinForms は `Image?`）を追加し、`LoupeControl.DrawPlan` に省略可能な `display` 引数を追加しました。 拡大元と寸法（画素）が一致するときだけ使い、一致しない場合と破棄済みの場合は無視して拡大元から描きます（AvaloniaUI 版と同じ契約。 WinUI 3 版はコアの画像の画素を切り出して `WriteableBitmap` へ書くため持ちません）。
 - **書式付きテキスト コントロールに `HasInputFocus` を追加しました**（AvaloniaUI / MewUI / WinForms。 WinUI 3 版には既にあります）。 キーと IME の宛先が本コントロールにあるかを取得でき、ホストがフォーカスを戻すかの判断に使えます。
@@ -130,12 +147,12 @@
 - **色選択コントロールのタブ設定を API から取得・設定できるようにしました**。 3 UI の `ColorSelectorControl.TabSettings`（`ColorSelectorTabSettings`）で、設定タブの表示・非表示と並び順の実効設定を取得し、表示・非表示と並び順を一括で設定できます。 設定は同じ `Tag` の共有設定へ書き込まれ、このコントロールに無いタブの設定は残します。 `ColorSelectorTabSettings.Empty` で表示と未設定の並びへ戻します。
 - **色選択のタブの表示・非表示と並び順を利用者が設定できるようにしました**（AvaloniaUI / MewUI / WinUI 3）。 タブの行の右端に歯車ボタンを置き、押すと設定タブが開きます。 設定タブでは各タブ（カスタム タブを含む）の表示・非表示をチェック ボックスで切り替え、行の左端のつまみのドラッグで並び順を変更でき、並び順は一覧のタブへ反映されます。 最後の色を選べるタブは非表示にできません（Picker だけになると一覧を開けず、設定タブへ戻れなくなるため）。 設定は同じ `Tag` を持つコントロールでは同じプロセス内で共有し、`Tag` が null の場合はインスタンス固有です（永続化しません）。 タブの構成は API でも指定できます。 基準の並び順は `TabOrder`（識別子は `ColorSelectorTabKeys`）、設定タブ（歯車ボタン）の表示は `ShowSettingsTab`、設定タブ内のドラッグ並べ替えの許可は `AllowTabReorder` です。 利用者が設定できるのは API が指定した範囲内で、利用者が並べ替えた並びは API の基準の並びより優先します。 `EsUtil.Feature.ColorSelector.Core` へ `ColorSelectorTabSettings` / `ColorSelectorTabSetting`、`ColorSelectorTabSettingsStore`、`ColorSelectorTabKeys`、`ColorSelectorMetrics.TabSettingsButtonWidth`、`ColorSelectorLayoutMath` の右端のボタン幅（`trailingWidth`）を追加しました。
 - **`EsUtil.Feature.ColorSelector.Core` を追加しました**。 一覧のタブ構成・表示テキスト・適用計画・レイアウト計算・テーマの色の共通カタログを単一所有し、AvaloniaUI / MewUI / WinUI 3 の色選択コントロールが共有します。
-- **失敗・フォールバックの記録を追加しました**。 `ThumbnailImageLoader.Load` に省略可能な `ILogger?` 引数を追加し、読み込み失敗を Warning で記録するようにしました（`EsUtil.Feature.Thumbnail.Core`）。 `EsUtil.Ui.WinUI3.Interop` の `Imaging.TextMeasure.Measure` / `MeasureWrapped` に近似へ切り替えた例外を受け取る `out` オーバーロードを追加し、`OverlayWindowPlacer.MoveClientArea` に枠を測れなかった例外を受け取る省略可能な `onFallback` を追加しました。 `AnnotationLogMessage.LogPositionFallback` を追加しました。
+- **失敗・フォールバックの記録を追加しました**。 `ThumbnailImageLoader.Load` に省略可能な `ILogger?` 引数を追加し、読み込み失敗を Warning で記録するようにしました（`EsUtil.Feature.Thumbnail.Core`）。 `EsUtil.Platform.WinUI3` の `Imaging.TextMeasure.Measure` / `MeasureWrapped` に近似へ切り替えた例外を受け取る `out` オーバーロードを追加し、`OverlayWindowPlacer.MoveClientArea` に枠を測れなかった例外を受け取る省略可能な `onFallback` を追加しました。 `AnnotationLogMessage.LogPositionFallback` を追加しました。
 
 ### 変更
 
 - **色選択のカスタム タブは題名を一意にしました**。 題名がタブの識別子（`custom:<題名>`）になるため、同じ題名のタブを複数指定すると `ArgumentException` を送出します。 カスタム タブは設定で追加した順に先頭へ並び、その後に標準タブ（代表 → 色名 → テーマ → Picker）が続きます。
-- **UI 層に重複していた描画・変換の補助を Interop とコアへ集約しました**。 UI コントロールは自前の色・座標・キー変換を持たず、同一 UI の `EsUtil.Ui.<UI>.Interop`（色・幾何・キー・画像・描画）と `EsUtil.Platform.Core`（画像の切り出し・ダブルクリック判定・ドラッグ閾値・ログの文字列整形）を呼ぶようにしました。 主な変更: MewUI の StyledText / Annotation / ColorSelector と AvaloniaUI / WinUI 3 の ColorSelector が `EsUtil.Ui.<UI>.Interop` を参照するようになりました（MewUI の `ToMewColor` / `ToColor` / `ToDipPoint` / `ToEsKey`、各 UI の `ToEsRect`・`ToWinUIColor`・`ToAvalonia`、手書きの `Color.FromArgb` / `MewColor.FromArgb` / `DrawingColor.FromArgb` の変換を削除）。 WinUI 3 Marquee のダブルクリック判定を `DoubleClickTracker` に、ColorSelector の行の並び替えの開始閾値を `DragThreshold` に、ARGB 値のパックの手書きを `ToPackedArgb` に、ColumnPacking のログのプレビュー整形を `LogText.ToPreview` に、Thumbnail の設定値ログの数値整形を `NumberText.Format` に置き換えました。
+- **UI 層に重複していた描画・変換の補助を Interop とコアへ集約しました**。 UI コントロールは自前の色・座標・キー変換を持たず、同一 UI の `EsUtil.Platform.<UI>`（色・幾何・キー・画像・描画）と `EsUtil.Platform.Core`（画像の切り出し・ダブルクリック判定・ドラッグ閾値・ログの文字列整形）を呼ぶようにしました。 主な変更: MewUI の StyledText / Annotation / ColorSelector と AvaloniaUI / WinUI 3 の ColorSelector が `EsUtil.Platform.<UI>` を参照するようになりました（MewUI の `ToMewColor` / `ToColor` / `ToDipPoint` / `ToEsKey`、各 UI の `ToEsRect`・`ToWinUIColor`・`ToAvalonia`、手書きの `Color.FromArgb` / `MewColor.FromArgb` / `DrawingColor.FromArgb` の変換を削除）。 WinUI 3 Marquee のダブルクリック判定を `DoubleClickTracker` に、ColorSelector の行の並び替えの開始閾値を `DragThreshold` に、ARGB 値のパックの手書きを `ToPackedArgb` に、ColumnPacking のログのプレビュー整形を `LogText.ToPreview` に、Thumbnail の設定値ログの数値整形を `NumberText.Format` に置き換えました。
 
 - **各 UI コントロールに重複していた UI 非依存の処理を、機能アセンブリ（コア / 提示層）へ移しました**。 公開 API と挙動は変わりません。
   - **注釈**: キーの割り当て（`AnnotationKeyPolicy`）、右クリックの振り分け（`AnnotationContextMenuPolicy`）、選択枠との選択状態の同期（`AnnotationMarqueeSelection`）、書式バーの接続（`AnnotationFormatBarContext`）、クリップボード操作のログ（`AnnotationClipboard`）、パネル種別ごとの外観の解決（`AnnotationPanelAppearance.Resolve`）を `EsUtil.Feature.Annotation.Core` へ追加し、4 UI は共通処理を呼ぶだけにしました。 矢印キーによる nudge 後に変更を確定する処理を全 UI でそろえました。
@@ -147,7 +164,7 @@
 - **色選択コントロールの重複したロジックを削除しました**。 AvaloniaUI / MewUI / WinUI 3 は、タブ構成・表示テキスト・適用計画・レイアウト計算を `EsUtil.Feature.ColorSelector.Core` へ委譲し、フレームワーク固有の入力・描画・テーマ解決だけを持ちます。 テーマの色の並びは `ColorSelectorThemeColors.CommonKeys` を共通の並びとして、UI 固有の色を後ろへ足します。
 - **色選択の一覧（ポップアップ／フライアウト）が親ウィンドウの外へはみ出して表示できるようにしました**。 AvaloniaUI は `FlyoutPresenter` の `MaxWidth` を外し（`FlyoutThemeMaxWidth` による上限を撤廃）、MewUI はオーナー ウィンドウのクライアント幅に合わせる上限（`PopupMaxWidth`）を撤廃、WinUI 3 は `Popup.ShouldConstrainToRootBounds = false` で専用のトップレベル HWND に表示するようにしました（はみ出す場合も位置を切り詰めません）。
 - **色選択のテストを拡充しました**。 `EsUtil.Feature.ColorSelector.Core` の単体テストでタブ・表示テキスト・レイアウト計算の境界値と例外を網羅し、WinUI 3 はポップアップの位置計算（はみ出し・反転）を単体テストで検証、AvaloniaUI は狭いウィンドウでの一覧幅とログ（一覧表示・色確定・ピッカー閉鎖）をヘッドレス UI テストで検証します。 親ウィンドウの外へのはみ出し表示は 3 UI の手動確認書にも項目を追加しました。
-- **MewUI の色選択コントロールに UI 操作テスト（`EsUtil.Ui.MewUI.ColorSelector.UiTests`）を追加しました**。 設定タブのつまみのドラッグによる並び替えを、実際のウィンドウとマウス入力の模擬で検証します（`uitests/`・`Category=UI`。 既定の検証では除外し、`verify.ps1 -UiTests` で実行）。 ウィンドウを開かずに検証できる設定タブの開閉・チェック ボックスによる表示切替は `tests/`（UnitTest）へ追加し、既定の検証で実行します。 AvaloniaUI のヘッドレス UI 操作テストには、設定タブを開いている間に通常のタブを選ぶと設定タブが閉じる検証を追加しました。 MewUI の UI 操作テストでは、つまみのドラッグで並び替えた後に通常のタブを押すと設定タブが閉じてそのタブが選ばれることも検証します。
+- **MewUI の色選択コントロールに UI 操作テスト（`EsUtil.Feature.ColorSelector.MewUI.UiTests`）を追加しました**。 設定タブのつまみのドラッグによる並び替えを、実際のウィンドウとマウス入力の模擬で検証します（`uitests/`・`Category=UI`。 既定の検証では除外し、`verify.ps1 -UiTests` で実行）。 ウィンドウを開かずに検証できる設定タブの開閉・チェック ボックスによる表示切替は `tests/`（UnitTest）へ追加し、既定の検証で実行します。 AvaloniaUI のヘッドレス UI 操作テストには、設定タブを開いている間に通常のタブを選ぶと設定タブが閉じる検証を追加しました。 MewUI の UI 操作テストでは、つまみのドラッグで並び替えた後に通常のタブを押すと設定タブが閉じてそのタブが選ばれることも検証します。
 - **色選択のサンプル アプリ（AvaloniaUI / MewUI / WinUI 3）にウィンドウ操作と 20 列の格子タブを追加しました**。 サンプル設定の「ウィンドウの大きさ」（既定 1400×900 / 狭い 600×520 / 低い 1400×520）と「ウィンドウの位置」（既定 / 画面の右下へ寄せる）で、一覧の配置・幅・反転を実画面で確かめられます。 プロパティ設定には「20 列の格子タブを追加」を追加しました（20 列 × 3 行の色の四角を持つカスタム タブを `CustomTabs` へ設定します）。 狭いウィンドウでは右の内容を横スクロールして入力欄の右端（展開ボタン）へ届くようにしました。
 
 ### 修正
@@ -225,12 +242,12 @@
 - **`ColumnPacker.BinarySearchOptions.IsValid()` を `Validate()` へ改名しました**。 `Is*` は真偽値を返す述語にだけ使い、検証（失敗は例外）は動詞 `Validate` にしました。 あわせて例外を `ArgumentException` から `ArgumentOutOfRangeException`（パラメーター名と実際の値を持つ）へ変え、ドキュメントの記載と一致させました。
 - **`MarqueeRenderedEventArgs.Graphics` / `LoupeRenderedEventArgs.Graphics`（WinForms）を `Context` へ改名しました**。 同じ役割のメンバーを 4 UI で同じ名前にするためです（型は `System.Drawing.Graphics` のまま）。
 - **`MarqueeRenderedEventArgs.DrawText(text, x, y, ...)`**（MewUI） を **`AddText(x, y, text, ...)`** へ改名しました。 WinUI 3 と同じ名前・同じ引数の順にし、付加情報を置く手段を 4 UI で読み替え不要にしました。
-- **MewUI と WinUI 3 の `Interop` で色の変換を `EsGeometryInterop` から `ColorInterop` へ移しました**（`EsGeometryInterop.ToMewUIColor` / `ToDrawingColor`（MewUI）、`EsGeometryInterop.ToWinUIColor` / `ToDrawingColor`（WinUI 3））。 拡張メソッドとして呼ぶ利用者は `using EsUtil.Ui.<UI>.Interop;` のままで動きます。 **型名を書いて静的に呼ぶ利用者**は `ColorInterop` へ呼び先を変えてください（幾何の変換と色の変換を概念ごとに分けたため。 AvaloniaUI の `ColorInterop` と同じ形）。
+- **MewUI と WinUI 3 の `Interop` で色の変換を `EsGeometryInterop` から `ColorInterop` へ移しました**（`EsGeometryInterop.ToMewUIColor` / `ToDrawingColor`（MewUI）、`EsGeometryInterop.ToWinUIColor` / `ToDrawingColor`（WinUI 3））。 拡張メソッドとして呼ぶ利用者は `using EsUtil.Platform.<UI>;` のままで動きます。 **型名を書いて静的に呼ぶ利用者**は `ColorInterop` へ呼び先を変えてください（幾何の変換と色の変換を概念ごとに分けたため。 AvaloniaUI の `ColorInterop` と同じ形）。
 - **WinUI 3 の `Interop.Drawing.SolidBrushCache` を `SolidColorBrushCache` へ改名し、`Get` を `GetOrCreate` へ統一しました**。 ブラシのキャッシュの名前は 4 UI で 1 つ（`SolidColorBrushCache`）とし、容量制限付きの `CapacityLimitedCache` を使うようにしました（旧実装は無制限の辞書でした）。
 
 ### 変更
 
-- **UI 層のログ定義を `src/Logging/` へ移し、名前空間を `EsUtil.Ui.<UI>.<機能>.Logging` に揃えました**（Marquee / Thumbnail / Loupe / ColorSelector）。 `src/` 直下は公開面（ファサードとそのメンバーの型）だけを置く規則に合わせています。 ログの接頭辞と書式は変わりません。
+- **UI 層のログ定義を `src/Logging/` へ移し、名前空間を `EsUtil.Feature.<機能>.<UI>.Logging` に揃えました**（Marquee / Thumbnail / Loupe / ColorSelector）。 `src/` 直下は公開面（ファサードとそのメンバーの型）だけを置く規則に合わせています。 ログの接頭辞と書式は変わりません。
 - **`LogOperationErrorCore` の引数順を `prefix` → `Exception` に統一しました**（`this ILogger` の直後に `prefix` を置く規則に合わせる）。 ログの出力内容は変わりません。
 - **規約を「汎用」と「このリポジトリ固有」に分けました**（`.github/standards/` と `.github/*.md`）。 汎用（コーディング・例外処理・リファクタリング・テスト・文書）は複数のリポジトリで同じ内容を使い、`syncStandards.ps1` で配布してドリフトを検出します（`verify.ps1` の「汎用規約の同期」）。 **利用者に見える API の変化はありません**。
 - **スキルを `dotnet-library-*` へ改名しました**（`.github/skills/`）。 製品名を含めず、別のライブラリ リポジトリへコピーして使えるようにしました。
@@ -259,7 +276,7 @@
 - **`ICursorClipper` / `WinCursorClipper` を追加しました**（`ClipCursor`）。 選択中にポインターを指定した画面の範囲へ閉じ込め、破棄で解除します（マルチモニターで別のモニターへ出て誤操作するのを防ぐ。 PowerToys の `CursorClipper` と同じ対策）。
 - **`Ocr.TextRecognitionLine` に `Text`（エンジンが返した行の文字列）を追加しました**。 英語・コードの単語の区切りを保つため、行の文字列の組み立てを機能アセンブリが言語ごとに選べるようにしました（既定は空文字で、単語だけを使う既存の実装はそのまま動きます）。
 - **`EsUtil.Platform.Core` に文字認識の抽象と Windows 実装を追加しました**（`Ocr.*` / `Native.Win.WinOcrTextRecognizer`）。 位置は画像ピクセルで返し、失敗（言語が無い・結果が得られない）は例外にせず値で表します。
-- **SVG のパス解析の対応コマンドを広げ、WinForms の Interop に GDI+ のパスへの変換を追加しました**。 `Svg.SvgPathParser`（`EsUtil.Platform.Core`）が滑らかな 3 次ベジェ（`S`）と 2 次ベジェ（`Q` / `T`）を解釈します（2 次ベジェは等価な 3 次ベジェへ変換して返し、図形の種別は増やしません）。 `EsUtil.Ui.WinForms.Interop` の `SvgPathInterop` が解析結果を `GraphicsPath` へ写します（塗りは SVG の既定に合わせ `FillMode.Winding`。 解析できないデータは例外にせず空のパスを返します）。
+- **SVG のパス解析の対応コマンドを広げ、WinForms の Interop に GDI+ のパスへの変換を追加しました**。 `Svg.SvgPathParser`（`EsUtil.Platform.Core`）が滑らかな 3 次ベジェ（`S`）と 2 次ベジェ（`Q` / `T`）を解釈します（2 次ベジェは等価な 3 次ベジェへ変換して返し、図形の種別は増やしません）。 `EsUtil.Platform.WinForms` の `SvgPathInterop` が解析結果を `GraphicsPath` へ写します（塗りは SVG の既定に合わせ `FillMode.Winding`。 解析できないデータは例外にせず空のパスを返します）。
 - **`Coord.DpiScaler.ToDpi(double scaling)` を追加しました**。 スケーリング係数を DPI へ戻す逆変換で、`ToScaling` と基準値の所有者を 1 か所にまとめます（無効な係数は基準 DPI へ正規化します）。
 - **WinForms の Interop に `Imaging.GdiFill.CreateRoundRect` を追加しました**。 角丸矩形の輪郭を作る処理で、塗りと枠線が同じ弧の置き方を使います（半径は短辺の半分へクランプします）。
 
@@ -286,9 +303,9 @@
 - **ColorSelector の設定変更ログの書式を 3 UI で同じにしました**（`設定: <設定名> <旧> → <新>`）。 AvaloniaUI だけが固定の題名（`選択色`）で記録し、ほかの 2 UI と出力が食い違っていました。
 - **`OcrEngineChain` が試行の結果を記録するようにしました**（`ILogger` を渡した場合。 飛ばした・文字が無いエンジンは `Debug`、失敗は `Warning`）。 リリース後にログ レベルを上げれば、どのエンジンがなぜ使われなかったかを確認できます。
 - **エンジンの指定と可用性の扱いを契約に合わせました**（`TextRecognizerFactory` / `OcrEngineChain`）。 指定したエンジンが使えないときも優先順の残りへ進み、`ActiveEngine` は実際に使うエンジンと一致します。 `Create()` は同じ指定の間は同じ実装を返し、利用できないエンジンの記録が認識のたびに繰り返されません。 どれも使えない場合の `GetAvailability()` は各エンジンの理由をまとめて返します。
-- **UI 操作テストと手動確認書を `uitests/` へ分けました**（UI フレームワークの実行時を必要とするテストだけを移しました）。
+- **UI 操作テストと手動確認書を `uitests/` と `uitests_manual/`へ分けました**（UI フレームワークの実行時を必要とするテストだけを `uitests/`へ置きました）。
   - プロジェクトは `<プロジェクト名>.UiTests` で、`[assembly: Trait("Category", "UI")]` を宣言します。 既定の検証は **`Category!=UI` でこれらを除き**、`verify.ps1 -UiTests` が UI 操作テストだけを実行します（UI を変えたとき・指示されたときだけ回します。 CI も UI のコードを変えたときだけ `uitests` ジョブを走らせます）。
-  - **`SPEC_ManualTest.md` は `<プロジェクト>/uitests/` へ移しました**（`docs/` ではありません）。
+  - **`SPEC_ManualTest.md` は `<プロジェクト>/uitests_manual/` へ移しました**（`docs/` と `uitests/` ではありません）。
   - `tests/` に日常の単体テストが 1 件も残らないプロジェクトは `tests/` を持ちません（Avalonia の `Annotation` / `Loupe` / `StyledText` / `TextRecognition` / `Thumbnail`）。
 
 ### 修正
@@ -322,7 +339,7 @@
 
 ### 手動確認
 
-- 4 つの UI 版のサンプルで項目 67〜72（選択枠の色・ハンドルの大きさと枠線の太さ・しっぽの辺の下と自動・既定の透明・不透明度の表示）を実施し、すべて 〇 でした（`docs/SPEC_ManualTest.md`）。
+- 4 つの UI 版のサンプルで項目 67〜72（選択枠の色・ハンドルの大きさと枠線の太さ・しっぽの辺の下と自動・既定の透明・不透明度の表示）を実施し、すべて 〇 でした（各機能の手動確認書）。
 
 ## 0.9.0（2026-11-29）
 
@@ -335,7 +352,7 @@
 
 - **注釈の外観・しっぽの変更を `TryTransformSelectedAppearance` / `TryTransformSelectedTail` に改名しました**（`AnnotationEditSession` と 4 つの UI 版の `AnnotationLayerControl`）。 関数を受け取って新しい値を返す操作は `TryTransformStyle` と同じ語に揃えます（同じ役割に同じ名前を使う）。
 - **`AnnotationLayerControl.SetPreviewImageRect(rect)` を削除し、`PreviewImageRect` を取得または設定できるプロパティにしました**（4 つの UI 版）。 同じ値を取得するプロパティと設定するメソッドを並べないためです。
-- **AvaloniaUI の `AnnotationLayerControl.Source` を `EsReadOnlyBitmap?` にしました**（従来は `IImage?`）。 拡大元・切り出し元の画像を 4 つの UI 版で同じ契約にするためです（`EsUtil/README.md` §5）。 表示境界の画像しか持たないホストは、コアの画像へ変換してから設定します。
+- **AvaloniaUI の `AnnotationLayerControl.Source` を `EsReadOnlyBitmap?` にしました**（従来は `IImage?`）。 拡大元・切り出し元の画像を 4 つの UI 版で同じ契約にするためです（`ARCHITECTURE.md` §5）。 表示境界の画像しか持たないホストは、コアの画像へ変換してから設定します。
 - **書式付き文字列の編集操作をログへ記録するようにしました**（`TextLogMessage`。 4 つの UI 版の `StyledTextControl` に `Logger` / `LogPrefix` を追加）。 定義はコアが単一所有し、接頭辞は `[StyledText]` です。 本文は先頭 100 文字へ切り詰めて記録します。
 - **`PasteAsync` が貼り付けた文字列を返すようにしました**（`Task<string?>`。 貼り付ける文字列が無い場合は `null`）。 呼び出し側の `_ = PasteAsync()` はそのまま使えます。
 - **WinUI 3 の `AnnotationLayerControl.MeasureText` を削除しました**（本文の実寸は描画に使うテキスト エンジンが決めるため、ホストが差し替える入口を置きません）。
@@ -364,8 +381,8 @@
 - **`WinAppUserModelId.SetProcessId` を `TrySetProcessAppUserModelId` に改名しました**（設定するのはプロセス ID ではなくアプリ ユーザー モデル ID であり、成否を返すため `Try` を付ける）。
 - **`CoordTransform.ClientToSource` を `CreateClientToSource` に改名しました**（生成は動詞 `Create` で始める規則に合わせる）。
 - **`AnnotationLogMessage.LogOperationError` を公開しました**（UI 層が公開操作の例外を Error で記録して再スローできるようにする。 ログ定義はアセンブリに 1 つという規則を保つ）。
-- **書式バーの表示可否を提示層へ移しました**（`EsUtil.Feature.StyledText.Presenter.Formatting.TextFormatBarVisibility`）。 **表示可否はコアに置かない**規則（`EsUtil/README.md` §3）に合わせるためです。 次の公開 API を削除しました: `TextEditor.ShowFormatBarWhileEditing` / `TextEditor.ShouldShowFormatBar` / `TextEditState.ShouldShowFormatBar(bool)` / `TextEditState.FormatBarMinimumSelectionLength`。 UI コントロール（`StyledTextControl`）の `ShowFormatBarWhileEditing` / `ShouldShowFormatBar` はそのまま使えます（条件は本判定が単一所有する）。
-- **本文の選択と書式の公開面を .NET の慣例へ揃えました**（値の設定で別の操作を起こさない。 `EsUtil/README.md` §9）。
+- **書式バーの表示可否を提示層へ移しました**（`EsUtil.Feature.StyledText.Presenter.Formatting.TextFormatBarVisibility`）。 **表示可否はコアに置かない**規則（`ARCHITECTURE.md` §3）に合わせるためです。 次の公開 API を削除しました: `TextEditor.ShowFormatBarWhileEditing` / `TextEditor.ShouldShowFormatBar` / `TextEditState.ShouldShowFormatBar(bool)` / `TextEditState.FormatBarMinimumSelectionLength`。 UI コントロール（`StyledTextControl`）の `ShowFormatBarWhileEditing` / `ShouldShowFormatBar` はそのまま使えます（条件は本判定が単一所有する）。
+- **本文の選択と書式の公開面を .NET の慣例へ揃えました**（値の設定で別の操作を起こさない。 `ARCHITECTURE.md` §9）。
   - `AnnotationEditSession.SelectedTextStyle` / 4 つの UI の `AnnotationLayerControl.SelectedTextStyle` の setter を削除しました（書式は `TryApplyStyle(style)` で適用する）。
   - `AnnotationEditSession.TextSelectionRange` / 4 つの UI の `TextSelectionRange` の setter を削除し、`Select(start, length)` を追加しました（選択は意図を表すメソッドで指定する）。
 - **`AddFrameAt` / `AddBubbleAt` / `HitTestAt` の引数を 4 つの UI 版とも `EsPoint`（ローカル DIP）にしました**（フレームワークの `Point` を公開 API へ出さない。 UI を替えても同じコードで呼べ、座標の意味も 1 つに定まる）。 呼び出し側はフレームワークの点を `new EsPoint(x, y)` で渡します。
@@ -420,21 +437,21 @@
 - **書式バーの余白を 6 DIP から 24 DIP へ広げました**（FloatingPanelPlacement.FormatBarGap。 実寸のずれで対象に重なるのを防ぐ注釈の値へ揃える）。
 - **書式バーを本文コントロールが所有するようにしました**（4 つの UI 版の StyledTextControl）。 FormatBar（生成・項目の反映・キーとフォーカスの転送・内容の更新をコントロールが行う）・FormatBarFactory・FormatBarOptions・FormatBarHosting・IsFormatBarOpen を追加しました。 ホストは FormatBar.View を置くだけでよく、同じ配線を書き写す必要がありません。
 - **書式バーをポップアップで出せるようにしました**（4 つの UI 版。 TextFormatBarHosting.Popup）。 置く場所を用意しなくても、選択範囲の近くへ出ます（位置は提示層の TextFormatBarPlacement が単一所有し、4 つの UI 版で同じ規則）。 既定は Custom（従来どおりホストが置く）です。
-- **`StyledTextFormatBarContext` を追加しました**（4 つの UI 版の `EsUtil.Ui.<UI>.StyledText`）。 `StyledTextControl` の上に書式バーを置くための公開の適合（`ITextFormatBarContext`）です。 サンプルと同じ組み立てをホストが書けるようになります。
+- **`StyledTextFormatBarContext` を追加しました**（4 つの UI 版の `EsUtil.Feature.StyledText.<UI>`）。 `StyledTextControl` の上に書式バーを置くための公開の適合（`ITextFormatBarContext`）です。 サンプルと同じ組み立てをホストが書けるようになります。
 - **AvaloniaUI の `ColorSelectorControl` に `SelectedColorChanged` を追加しました**（他の UI 版と同じ契約。 同じ値では発生せず、同じ色を選び直したことは `ColorApplied` で知ります）。
 - **`EsUtil.Platform.Core.Input.DoubleClickTracker` を追加しました**。 入力の仕組みがクリック回数を返さない UI（WinForms / WinUI 3）が書き写していたダブルクリックの判定（500 ms・4 DIP）を 1 か所に集約します。
 - **`EsUtil.Platform.Core` に `WinMonitorWorkArea` を追加しました**（ウィンドウが載っているモニターの作業領域を画面物理ピクセルで返す）。 UI フレームワークごとに異なる API を 1 つの形へ揃え、フローティング パネルを画面の外へ出さない判定を共有します。
 - **本文の値と編集の状態を `EsUtil.Feature.StyledText.Core` の `TextEditor` へ集約しました**。 4 つの UI 版の `StyledTextControl` と注釈の `AnnotationEditSession` が同じ操作（入力・削除・キャレット・選択・書式・キーの実行・折り返しとキャレット位置の解決）を 1 つの型へ委ね、UI はフレームワーク固有の描画・入力・IME・クリップボードだけを、注釈は選択中の本文の差し替えと文書への書き戻しだけを持ちます。 改行の正規化は `TextInput.Normalize` が単一所有し、本文へ入れる入口（`ReplaceSelection` / `ReplaceRange`）が 1 回だけ適用します。
 - **書式バーの自動表示を `StyledTextControl.ShowFormatBarWhileEditing` で選べるようにし、表示の条件を「編集中・自動表示が有効・1 文字以上を選択」に揃えました**（`ShouldShowFormatBar` が単一所有する）。 注釈の編集パネルは `ShowFormatBarWhileEditing` を持ち、選択を畳むとバーを閉じます。
 - **本文のコピー・切り取り・貼り付けを `Debug` で記録するようにしました**（操作名・キャレット・選択範囲・本文の先頭 100 文字。 `AnnotationLogMessage.LogTextOperation`）。 書式バーの自動表示の変更は `Information` で記録します。
-- **本文の書式バー（文字単位の書式）を書式付き文字列の編集層へ移しました**。 `EsUtil.Ui.<UI>.StyledText` の `StyledTextFormatBar` が提供し、注釈は代表色の並びを渡して使います（注釈はバーを持ちません）。 **独自の GUI へ差し替えられます**: ホストは `IStyledTextFormatBarFactory` を実装して `FormatBarFactory` へ設定します（差し替えはバーを出す前に行います）。 並び順・寸法・フォントの並べ方も同層の `TextFormatBarLayout` / `TextEditorLayout` / `TextFontCatalog` が単一所有します。 **キー転送とフォーカスの戻しは 4 つの UI 版で同じ挙動**です（バーを操作した後もそのまま本文へ入力でき、バー内の入力欄では転送しません）。
-- **書式付き文字列の編集コントロール（`StyledTextControl`）を 4 つの UI 版へ追加しました**。 `EsUtil.Ui.AvaloniaUI.StyledText` / `EsUtil.Ui.MewUI.StyledText` / `EsUtil.Ui.WinUI3.StyledText` / `EsUtil.Ui.WinForms.StyledText` です。 本文を入力欄で覆わず自分で描き、その場で編集します（run 単位の書式が反映され、書式バーを操作してもフォーカスと選択が外れません）。 すべての操作（キャレット・選択・入力・削除・書式・クリップボード）を API で行えます。 折り返し・行の配置・キャレット・削除の単位・キーの割り当ては `EsUtil.Feature.StyledText.Core` が単一所有します。 IME だけは例外です（変換候補の表示は OS と入力方式が決めるため、位置と文字列を渡すだけにします）。
+- **本文の書式バー（文字単位の書式）を書式付き文字列の編集層へ移しました**。 `EsUtil.Feature.StyledText.<UI>` の `StyledTextFormatBar` が提供し、注釈は代表色の並びを渡して使います（注釈はバーを持ちません）。 **独自の GUI へ差し替えられます**: ホストは `IStyledTextFormatBarFactory` を実装して `FormatBarFactory` へ設定します（差し替えはバーを出す前に行います）。 並び順・寸法・フォントの並べ方も同層の `TextFormatBarLayout` / `TextEditorLayout` / `TextFontCatalog` が単一所有します。 **キー転送とフォーカスの戻しは 4 つの UI 版で同じ挙動**です（バーを操作した後もそのまま本文へ入力でき、バー内の入力欄では転送しません）。
+- **書式付き文字列の編集コントロール（`StyledTextControl`）を 4 つの UI 版へ追加しました**。 `EsUtil.Feature.StyledText.AvaloniaUI` / `EsUtil.Feature.StyledText.MewUI` / `EsUtil.Feature.StyledText.WinUI3` / `EsUtil.Feature.StyledText.WinForms` です。 本文を入力欄で覆わず自分で描き、その場で編集します（run 単位の書式が反映され、書式バーを操作してもフォーカスと選択が外れません）。 すべての操作（キャレット・選択・入力・削除・書式・クリップボード）を API で行えます。 折り返し・行の配置・キャレット・削除の単位・キーの割り当ては `EsUtil.Feature.StyledText.Core` が単一所有します。 IME だけは例外です（変換候補の表示は OS と入力方式が決めるため、位置と文字列を渡すだけにします）。
   - **注釈の本文の描画と編集はこのコントロールが担います**: 選択中の吹き出しの本文の上へ重ね、注釈のレイヤーは本文を描きません（同じ文字を二重に描かない）。 キャレットの点滅と変換中の文字列の描画もコントロールが持ちます。
   - **`AnnotationTextEditor` を `AnnotationEditorPanel` へ改名しました**（本文の編集コントロールと名前が紛らわしいため。 役割は変わりません）。
   - **キャレットと選択範囲の見た目を `EsUtil.Feature.StyledText.Core` の `TextEditorAppearance` へ移しました**（4 つの UI 版で同じ見た目にするため）。
 - **文字の書式と行の計算を `EsUtil.Feature.StyledText.Core` として分離しました**。 書式付きの文字列（`RichText` / `TextRun` / `TextStyle`）・折り返しと行の配置（`TextLayout`）・行と文字位置の対応（`TextLineIndex` / `TextLineLayout`）・書記素クラスタの境界（`TextCursor`）・入力の挿入（`TextStyleEdit`）を UI にも特定の機能にも依存しない層へ移しました。 名前空間は `EsUtil.Feature.StyledText` です。 注釈の本文はこの層を使うため、**注釈の機能から文字の型（`AnnotationTextStyle` / `AnnotationTextCursor` / `AnnotationTextLayout` 等）は無くなりました**（同じ型が接頭辞なしで `EsUtil.Feature.StyledText` にあります）。 文字の実寸の計測だけは UI が渡します（描画エンジンによって字幅が違うため）。 折り返し・行の配置・削除の単位を 1 か所で決めるため、4 つの UI 版で同じ位置に折り返し、絵文字（サロゲート ペア）と結合文字を半分に割りません。
 - **注釈の編集状態の入口を `AnnotationEditSession` に集約しました**。 本文の編集状態は `EsUtil.Feature.StyledText.Core` の `TextEditState` へ移し、文書も注釈の識別子も知らない状態機械にしました（文書への書き戻しは編集セッションが担います）。 キーの割り当て（`Control` + B / I / U、`Alt` + `Shift` + 5 の取り消し線、`Escape` と `Control` + `Enter` の終了、矢印と `Shift` の選択の拡張など）も同層の `TextEditKeyMap` が単一所有し、4 つの UI 版は自分のキーの型を写すだけにしました（割り当てを UI ごとに書かないため、UI 版で操作が食い違いません）。 文字の書式の適用は 1 経路になり、文書を受け取る `AnnotationSelectionPresenter.ApplyStyle` / `ResolveTextStyle` は削除しました（書式は `AnnotationEditSession.TryApplyStyle` / `TryTransformStyle` で変えます）。
-- **注釈（枠線・吹き出し）のコントロールを追加しました**。 `EsUtil.Feature.Annotation.Core`（Core / Presenter）と 4 つの UI 版（`EsUtil.Ui.AvaloniaUI.Annotation` / `EsUtil.Ui.MewUI.Annotation` / `EsUtil.Ui.WinUI3.Annotation` / `EsUtil.Ui.WinForms.Annotation`）です。 注釈は画像へ焼き込まず `*.annotations.json` として保存でき、保存時に `*.annotated.*`（合成画像）を書き出せます。 選択枠とハンドルは Marquee の提示層を、色の選択は ColorSelector を再利用します。
+- **注釈（枠線・吹き出し）のコントロールを追加しました**。 `EsUtil.Feature.Annotation.Core`（Core / Presenter）と 4 つの UI 版（`EsUtil.Feature.Annotation.AvaloniaUI` / `EsUtil.Feature.Annotation.MewUI` / `EsUtil.Feature.Annotation.WinUI3` / `EsUtil.Feature.Annotation.WinForms`）です。 注釈は画像へ焼き込まず `*.annotations.json` として保存でき、保存時に `*.annotated.*`（合成画像）を書き出せます。 選択枠とハンドルは Marquee の提示層を、色の選択は ColorSelector を再利用します。
   - **ファサード**: `AnnotationCore` が文書と注釈の生成・JSON の読み書き・ログを集約し、`AnnotationPresenter` を共有します。 公開面は `EsUtil.Feature.Annotation`（`src/` 直下）です。
   - **ログ**: `Logger` / `LogPrefix` で出力先と接頭辞（既定 `[Annotation]`）を設定します。 ファサードの生成・注釈ファイルの読み書きと付随ファイルの削除（`Information`）・注釈の追加（`Debug`）を記録します。
   - **保存の入口**: `SaveDocument(imagePath, document)` と `TryRemoveCompanionFiles(imagePath)` を追加しました。 注釈ファイルのパス・書式・文字コード・削除はコアが単一所有し、ホストは合成画像の描画だけを持ちます（ホストごとに保存の作法がずれません）。 `AnnotationJson.IsCompanionFile` は付随ファイルかどうかの判定です（保存フォルダーの一覧から合成画像を除く用途）。
@@ -775,8 +792,8 @@
 
 - **利用できないエンジンを理由つきで Warning へ記録するようにしました**。 画像認識のエンジンは環境によって必要なファイル（`oneocr.dll`・RapidOCR のモデルと `onnxruntime.dll`）が無いことがあり、その場合は**次のエンジンへ自動で切り替わります**（処理は失敗しません）。 記録は「エンジンを利用できません (engine=…, reason=… 必要なファイルがありません（ch_PP-OCRv5_det_mobile.onnx, …）)」の形で **1 回だけ**出し、`RefreshAvailability`（Snipping Tool の導入・モデルの取得の後）で測り直すと再び出します。 `TextRecognitionAvailability.UnavailableReason` に理由を持たせました。
 
-- **`EsUtil.Ui.WinUI3.Interop` に `Bootstrapping.WindowsAppRuntimeBootstrap` を追加しました**。 Windows App Runtime が無い PC でも起動できるよう、Bootstrapper API（`MddBootstrapInitialize2`）で初期化し、見つからない場合は公式インストーラーを取得して黙って導入します。 導入の方法は `WindowsAppRuntimeBootstrapOptions.InstallMode`（`Download`（既定）/ `BootstrapUi` / `None`）で選べます。 初期化に使う版は参照している `Microsoft.WindowsAppSDK` のパッケージが決めます（ライブラリ側に版を書きません）。 自己完結の配置と MSIX では初期化しません。
-- **`EsUtil.Ui.WinUI3.Interop` に `Bootstrapping.WindowsAppRuntimeInventory` を追加しました**。 インストール済みの Windows App Runtime の版（`GetInstalledVersions`。 このプロセスのアーキテクチャのみ、新しい順）と、EsUtil の WinUI 3 版が必要とする版（`RequiredVersion`）を返し、`IsRequiredVersionInstalled` で導入の有無を判定します。 **利用者へ確認してから導入する**場合は、この判定が false のときだけ `TryInstall` / `TryInstallAsync` を呼びます（新しく公開しました）。
+- **`EsUtil.Platform.WinUI3` に `Bootstrapping.WindowsAppRuntimeBootstrap` を追加しました**。 Windows App Runtime が無い PC でも起動できるよう、Bootstrapper API（`MddBootstrapInitialize2`）で初期化し、見つからない場合は公式インストーラーを取得して黙って導入します。 導入の方法は `WindowsAppRuntimeBootstrapOptions.InstallMode`（`Download`（既定）/ `BootstrapUi` / `None`）で選べます。 初期化に使う版は参照している `Microsoft.WindowsAppSDK` のパッケージが決めます（ライブラリ側に版を書きません）。 自己完結の配置と MSIX では初期化しません。
+- **`EsUtil.Platform.WinUI3` に `Bootstrapping.WindowsAppRuntimeInventory` を追加しました**。 インストール済みの Windows App Runtime の版（`GetInstalledVersions`。 このプロセスのアーキテクチャのみ、新しい順）と、EsUtil の WinUI 3 版が必要とする版（`RequiredVersion`）を返し、`IsRequiredVersionInstalled` で導入の有無を判定します。 **利用者へ確認してから導入する**場合は、この判定が false のときだけ `TryInstall` / `TryInstallAsync` を呼びます（新しく公開しました）。
 
 ### 変更
 
@@ -856,8 +873,8 @@
 
 ### 変更
 
-- **依存パッケージを更新しました**（`Microsoft.WindowsAppSDK` 2.6.4。 `EsUtil.Ui.WinUI3.*` の利用側が要求する Windows App SDK の下限が上がります）。 アナライザーとテスト ランナーの更新は配布物に含まれません（`PrivateAssets=all`）。
-- **`EsUtil.Ui.AvaloniaUI.Marquee` と `EsUtil.Ui.MewUI.Marquee` の対象フレームワークを `net10.0` へ戻しました**（`net10.0-windows10.0.17763.0` をやめます）。 Windows 専用なのは**引数なしコンストラクター**（`WinCursorService` を生成する既定構成）だけで、そこへ `[SupportedOSPlatform("windows10.0.17763")]` を付けます。 Windows 以外では `ICursorService` を渡すコンストラクターを使ってください（テストとサンプルは既定構築を使うため `net10.0-windows10.0.17763.0` のままです）。
+- **依存パッケージを更新しました**（`Microsoft.WindowsAppSDK` 2.6.4。 `EsUtil.Feature.*.WinUI3` の利用側が要求する Windows App SDK の下限が上がります）。 アナライザーとテスト ランナーの更新は配布物に含まれません（`PrivateAssets=all`）。
+- **`EsUtil.Feature.Marquee.AvaloniaUI` と `EsUtil.Feature.Marquee.MewUI` の対象フレームワークを `net10.0` へ戻しました**（`net10.0-windows10.0.17763.0` をやめます）。 Windows 専用なのは**引数なしコンストラクター**（`WinCursorService` を生成する既定構成）だけで、そこへ `[SupportedOSPlatform("windows10.0.17763")]` を付けます。 Windows 以外では `ICursorService` を渡すコンストラクターを使ってください（テストとサンプルは既定構築を使うため `net10.0-windows10.0.17763.0` のままです）。
 - **サンプルのアーキテクチャ固定をやめ、AnyCPU にしました**（`PlatformTarget` = `x64` と WinUI 3 の `RuntimeIdentifier` = `win-x64` を `.csproj` から外しました）。 WinUI 3 の自己完結配置（`WindowsAppSDKSelfContained`）は `-r` を渡したとき（publish）だけ有効になり、通常のビルドはインストール済みの Windows App SDK ランタイムを使います。
 
 ## 0.2.0（2026-10-28）
@@ -871,12 +888,12 @@
 - **3 つのパッケージを取り込みました**（別リポジトリで開発していたものを本リポジトリへ統合）。
   - **`EsUtil.Feature.ColumnPacking.Core`**: 複数のアイテムを複数列へ並べ、**最大列高さを最小化**する UI 非依存の計算層（動的計画法・貪欲法・二分探索）。 旧 `EsUtil.Algorithm` の `MultiColumnLayoutEngine`（旧パッケージ ID）を改名しました（**NuGet の ID が変わります**）。
   - **`EsUtil.Feature.ZenHan.Core`**: 全角・半角・ひらがな・カタカナ・記号の相互変換（定義は CSV から T4 で生成）。 旧 `EsUtil.Text` の `ZenHanConverter`（旧パッケージ ID）を改名しました（**NuGet の ID が変わります**）。
-  - **`EsUtil.Ui.WinUI3.ColumnPacking`**: 上記の計算を使う WinUI 3 のパネル（型 `ColumnPackingPanel`。 `ItemsSource` と直接の子を同時に並べる）。 旧 `EsUtil.WinUI3.Controls` の `MultiColumnPanel`（旧パッケージ ID）を改名しました（**NuGet の ID が変わります**）。 機能名と型名の語幹を揃えています（`ColumnPacking` / `ColumnPackingPanel`）。
-  - **パッケージ名（アセンブリ名）は機能名と一致させました**（`EsUtil.Feature.ColumnPacking.Core` / `EsUtil.Feature.ZenHan.Core` / `EsUtil.Ui.WinUI3.ColumnPacking`。 名前空間は層の接尾辞を付けず `EsUtil.Feature.ColumnPacking` / `EsUtil.Feature.ZenHan`）。 型名（`ColumnPacker` / `ZenHanConverter` / `ColumnPackingPanel`）をそのままパッケージ名にすると、**名前空間のセグメントと型名が一致**して配下から型を参照できなくなる（`MA0049`。 CS0118）ため、パッケージ名は機能名、型名は実装の名前です。
+  - **`EsUtil.Feature.ColumnPacking.WinUI3`**: 上記の計算を使う WinUI 3 のパネル（型 `ColumnPackingPanel`。 `ItemsSource` と直接の子を同時に並べる）。 旧 `EsUtil.WinUI3.Controls` の `MultiColumnPanel`（旧パッケージ ID）を改名しました（**NuGet の ID が変わります**）。 機能名と型名の語幹を揃えています（`ColumnPacking` / `ColumnPackingPanel`）。
+  - **パッケージ名（アセンブリ名）は機能名と一致させました**（`EsUtil.Feature.ColumnPacking.Core` / `EsUtil.Feature.ZenHan.Core` / `EsUtil.Feature.ColumnPacking.WinUI3`。 名前空間は層の接尾辞を付けず `EsUtil.Feature.ColumnPacking` / `EsUtil.Feature.ZenHan`）。 型名（`ColumnPacker` / `ZenHanConverter` / `ColumnPackingPanel`）をそのままパッケージ名にすると、**名前空間のセグメントと型名が一致**して配下から型を参照できなくなる（`MA0049`。 CS0118）ため、パッケージ名は機能名、型名は実装の名前です。
   - **機能名を `ColumnPacking`、型名を `ColumnPacker` にしました**（旧 `MultiColumn` / `MultiColumnLayoutEngine`）。 「複数列」は並べ方の説明で、解いている問題（最大列高さの最小化）を表さず、`EsUtil.Feature.Thumbnail.Core` の一覧も複数列に並ぶため機能名として弱いという判断です。 語幹を揃え（`ColumnPacking` = 行為 / `ColumnPacker` = 行為者）、規約の接尾辞表へ `Packer` を追加しました。 拡張メンバーのクラスは `ColumnPackerExtensions` です。
   - **UI 層が提示層を持たない機能のコア（`EsUtil.Feature.<機能>.Core`）を参照できる**ようにしました（`DEP0005` の許可を追加）。
   - 変換定義の生成物（`Generated.cs`）は CSV から機械的に作られるため、`CA1052` / `CA1707` / `IDE0055` / `MA0048` をファイル スコープで無効にし、付録 A へ理由付きで載せました。
-- `EsUtil.Ui.AvaloniaUI.ColorSelector`: 色名・16 進コードの入力とカラーピッカー（`ColorView` の Flyout）を統合した色選択コントロール。
+- `EsUtil.Feature.ColorSelector.AvaloniaUI`: 色名・16 進コードの入力とカラーピッカー（`ColorView` の Flyout）を統合した色選択コントロール。
 - **`ColorSelector`（Avalonia / MewUI / WinUI 3）のスウォッチと入力欄にツールチップを追加しました**
   （「色名 + 不透明度」と「`#AARRGGBB`」の 2 行）。
 - **MewUI の `ColorSelector` の「…」の上へ折り畳み時の見出し（「︿」）が出ていた**のを修正しました。
@@ -885,18 +902,18 @@
   （ドロップダウン本体は別の面へ出るため、切り取りの影響を受けません）。
 - **Avalonia UI 版の一覧を自前の `ListBox`（Flyout）にしました**。 選択後にテキストが全選択されたままにならず、
   行の見た目（スウォッチ + 表記）をコントロール側で決められます。
-- **`EsUtil.Ui.WinUI3.Interop` に `SolidBrushCache` を追加しました**。 ARGB ごとに `SolidColorBrush` を
+- **`EsUtil.Platform.WinUI3` に `SolidBrushCache` を追加しました**。 ARGB ごとに `SolidColorBrush` を
   使い回します。 マーキー / ルーペの図形の層は毎フレーム数十個の矩形へ色を設定するため、
   反映のたびに `new SolidColorBrush(...)` で作ると WinRT の割り当てが積み上がり、
   ドラッグ中の描画が重くなっていました。
 - **MewUI の `ColorSelector` に入力欄の文字サイズ（`TextFontSize`）を追加しました**。 MewUI の要素は
   文字サイズを継承しないため、周囲の入力欄より 1 回り小さく表示されていました（他の UI は親の
   `FontSize` を継承するため揃います）。 ホストが同じ値を設定できます。
-- **`EsUtil.Ui.WinUI3.Interop` の `CompositionImageView` に `WaitForSourceReadyAsync()` を追加しました**。
+- **`EsUtil.Platform.WinUI3` の `CompositionImageView` に `WaitForSourceReadyAsync()` を追加しました**。
   `LoadedImageSurface` は**段階的に復号する**ため、読み込みの完了前に表示すると縮小された内容が
   表示が一時的にずれて見えます（キャプチャのオーバーレイが一瞬だけ小さく出る原因）。
 - **入力欄の表記を選べるようになりました**: `EsUtil.Platform.Core.Palette.ColorTextFormat`（`NameWithAlpha` = 色名 + 不透明度 / `HexCode` = `#AARRGGBB`）を追加し、`ColorString.ToText(text, format)` と窓口 `EsColor.ToText` を追加しました。 `ColorSelector`（Avalonia / MewUI / WinUI 3）の `TextFormat` プロパティから切り替えられます。
-- `EsUtil.Ui.*.Interop` に `TextMeasure` / `GdiFill.Rects` / `EsBitmapDrawingInterop.CopyRegion` / `DrawList` / `DrawRect` を追加（UI コントロールが持っていた複製を置き換えるため）。
+- `EsUtil.Platform.*` に `TextMeasure` / `GdiFill.Rects` / `EsBitmapDrawingInterop.CopyRegion` / `DrawList` / `DrawRect` を追加（UI コントロールが持っていた複製を置き換えるため）。
 - `EsUtil.Platform.Core`:
   - `EsInput` / `EsWindow` / `EsCapture` / `EsErrors` / `EsCallbacks`（機能の窓口）。
   - `Input.HotKeyParser`（ホットキー文字列の解釈）/ `Window.EsWindowPlacementMath`（ウィンドウ配置の規則）/ `Geometry.EsRectIntJsonConverter`（設定ファイルの保存形式）/ `Native.Win.WinVirtualScreen`。
@@ -923,7 +940,7 @@
   - **`Es*` は本ライブラリの計算**です（最近傍・双線形・面積平均）。 縮小先に必要な画素だけを読むため **WIC より 3〜340 倍速い**一方、**読み込み経路（WIC）とは画素が一致しません**（`EsBilinear` は `WicLinear` と同じ算法で最大差 1、`EsBox` は `WicFant` と同じフィルタで整数倍なら最大差 1）。
   - **既定は `WicFant`** です（読み込み時の縮小と同じ補間であり、経路によって画素が変わらないため）。 **画面キャプチャを速く縮小したい場合は `EsBox`** を選びます（同じフィルタで 5.5 倍以上速く、リンギングも出ません）。
   - **`Resize` は Windows 専用のまま**です（`Wic*` に加えて `Es*` も WIC の初期化を伴うため）。
-  - 速度・画質の比較は [`Result_Measurement.md`](EsUtil/Platform.Core/docs/Result_Measurement.md) §11.3 に記録します。
+  - 速度・画質の比較は [`Result_Measurement.md`](EsUtil.Platform/Core/docs/Result_Measurement.md) §11.3 に記録します。
 
 - **`EsImageCodec` のパス受け取りのメンバーを削除し、`Imaging.EsImageFile` へ移しました**（`Decode(string, int)` / `Decode(string, int, Span<byte>)` / `ReadSize(string, int)`）。 パスの面を別に持つと、寸法を先に求めてから復号する呼び出しで**同じファイルを 2 回読む**経路ができます。 `EsImageFile.Open` が 1 回だけ読み、`GetSize` / `Decode` がその内容を使います（`EsImageCodec` は内容（`ReadOnlySpan<byte>`）を受ける面だけを持ちます）。
 
@@ -932,7 +949,7 @@
 - **README に「実行に必要な Windows の下限」を書きました**（[`ドキュメント規約.md`](.github/ドキュメント規約.md) §3.4）。
   - **パッケージの `README.md`**: バッジを `Platform-Windows 10 (1809)+`（ビルド 17763）/ `Platform-Windows 10 (2004)+`（ビルド 19041）/ `Platform-Portable`（OS 固有の対象フレームワークを持たない）に分け、本文の「システム要件」（節が無いものはバッジの直後）にも同じ値を書きました。
   - **「指定なし」を「どの OS でも動く」と書かないようにしました**。 `net10.0` の層も `EsUtil.Platform.Core`（Windows 専用の型を持つ）を参照するため、**Windows 以外での動作は未検証**と書きます（検証は Windows でだけ行っています）。
-  - **値は `.csproj` に記載された実効値**です。 `net10.0-windows10.0.17763.0` の層はビルド 17763、`EsUtil.Ui.WinUI3.*` は `<SupportedOSPlatformVersion>` = `10.0.19041.0` のため**ビルド 19041**（対象フレームワークの `22621` は API 面であり、実行の下限ではありません）、`net10.0` の層は下限なし（ただし **Windows 以外での動作は未検証**）です。 `EsUtil.Platform.Core` は Windows 専用の型（`Native.Win` 配下・画像の保存/読み込み）だけが 17763、`EsUtil.Feature.Thumbnail.Core` は `ThumbnailImageLoader`（WIC）だけが 17763 です。
+  - **値は `.csproj` に記載された実効値**です。 `net10.0-windows10.0.17763.0` の層はビルド 17763、`EsUtil.Feature.*.WinUI3` は `<SupportedOSPlatformVersion>` = `10.0.19041.0` のため**ビルド 19041**（対象フレームワークの `22621` は API 面であり、実行の下限ではありません）、`net10.0` の層は下限なし（ただし **Windows 以外での動作は未検証**）です。 `EsUtil.Platform.Core` は Windows 専用の型（`Native.Win` 配下・画像の保存/読み込み）だけが 17763、`EsUtil.Feature.Thumbnail.Core` は `ThumbnailImageLoader`（WIC）だけが 17763 です。
   - **ルート `README.md` §3** の表に「Windows の下限」の列を足し、層ごとの差（WinUI 3 だけ 2004 以降）を 1 か所で読めるようにしました。
 - **README のバッジを「その README が説明している対象に当てはまるものだけ」に整理しました**（[`ドキュメント規約.md`](.github/ドキュメント規約.md) §3.4）。
   - **共通基盤・機能層（`EsUtil.Platform.Core*` / `EsUtil.Feature.*`）から 4 つの UI バッジを外しました**。 UI を含まないパッケージに「Avalonia / MewUI / WinUI 3 / WinForms」を並べると、そのパッケージが UI を含むと読めてしまいます（4 つの UI 版から使えることはルート `README.md` の表が示します）。
@@ -940,23 +957,23 @@
   - **nuget.org の版のバッジのラベルを `Release` から `NuGet` へ変えました**（`Release` は `release.yml` の状態を指すため、同じラベルで 2 つの意味を持たせない）。 併せて `release.yml` のバッジをパッケージの README にも置きました。
   - 並び順は NuGet → Release → Build → Platform → .NET → AOT → 対応 UI → License です。
 - **ルート `README.md` を再編しました**: プロジェクトの一覧を**ソリューションごと**に並べ（版は nuget.org のバッジ）、`使い方` / `検証` の節を外しました（使い方は各プロジェクトの `README.md`、手順は `.github/開発手順.md` / `.github/検証規約.md` が所有します）。 **`CONTRIBUTING.md` を削除**し、内容を `.github/開発手順.md` へ移しました。
-- **WIC の相互運用を CsWin32 の生成物へ移行しました**（`EsUtil.Platform.Core` の内部実装。 公開 API は変わりません）。 手書きの `[GeneratedComInterface]` を削除し、`wincodec.h` から生成した型を生ポインターで使います。 これにより **vtable の位置ずれによるアクセス違反が構造的に起きなくなります**。 併せて `EsUtil/Platform.Core/src/NativeMethods.json` に `"allowMarshaling": false` を追加したため、Win32 の宣言から**実行時マーシャリングが無くなりました**（`string` の代わりに `PCWSTR` / `Span<char>`、デリゲートの代わりに `delegate* unmanaged` を使います）。
+- **WIC の相互運用を CsWin32 の生成物へ移行しました**（`EsUtil.Platform.Core` の内部実装。 公開 API は変わりません）。 手書きの `[GeneratedComInterface]` を削除し、`wincodec.h` から生成した型を生ポインターで使います。 これにより **vtable の位置ずれによるアクセス違反が構造的に起きなくなります**。 併せて `EsUtil.Platform/Core/src/NativeMethods.json` に `"allowMarshaling": false` を追加したため、Win32 の宣言から**実行時マーシャリングが無くなりました**（`string` の代わりに `PCWSTR` / `Span<char>`、デリゲートの代わりに `delegate* unmanaged` を使います）。
 - **減色の実装を WIC へ置き換えました**（`EsUtil.Platform.Core`）。 `EsReadOnlyBitmap.ReduceColors` / `EsBitmap.ReduceColors` / `EsPixmap.ReduceColors` は **WIC のパレット生成（中央値分割）と 8bpp インデックスへの変換**を使い、**自前の減色の計算（ヒストグラム・中央値分割・CIELAB の距離・ディザ）を削除しました**。 保存の `ColorCount` と同じパレットを使うため、**保存したファイルの画素と `ReduceColors` の結果が一致します**（テストが検証）。
 - **減色の API が変わりました（破壊的）**: 品質の指定を削除しました（WIC には品質の段階が無い）。 現在は `ReduceColors(int colorCount, EsDitherMode dither = None)` だけです。
 - **減色は Windows 専用になりました**: `ReduceColors` は `[SupportedOSPlatform("windows10.0.17763")]` です（WIC は Windows にのみ存在するため）。 `Save` / `Load` と同じ制約です。
 - **パレットの透過は「透明か不透明か」の 2 値になりました**: WIC のパレットは透明色を 1 つ持てるため、**完全透明はそのまま残り**、半透明は不透明な色へ寄ります（以前は 4 段階のアルファをパレットへ持てました）。
 - **`EsUtil.Platform.Core` のルート名前空間は機能の窓口だけになりました**。 型は機能フォルダ（`Input` / `Window` / `Capture` / `Common`）へ移りました。 型を名指しする利用側は、その機能の名前空間を `using` してください
   （例: `using EsUtil.Platform.Core.Input;` で `EsKey`。 `EsInput.TryParseKey` などの窓口は `using EsUtil.Platform.Core;` だけで使えます）。
-- `EsUtil.Ui.AvaloniaUI.ColorPicker` を **`EsUtil.Ui.AvaloniaUI.ColorSelector`** へ改名しました（型名 `ColorPickerControl` → `ColorSelectorControl`）。
+- `EsUtil.Feature.ColorPicker.AvaloniaUI` を **`EsUtil.Feature.ColorSelector.AvaloniaUI`** へ改名しました（型名 `ColorPickerControl` → `ColorSelectorControl`）。
 - **`ColorSelector`（Avalonia UI 版）のレイアウト用プロパティを改名しました（破壊的）**: `ComboBoxWidth` / `ComboBoxMinWidth` / `ComboBoxMaxWidth` / `ComboBoxPadding` / `ComboBoxMargin` → **`TextWidth` / `TextMinWidth` / `TextMaxWidth` / `TextPadding` / `TextMargin`**（枠線を 1 つにしたため、調整の対象は入力欄であることを名前に表す）。
-- **`EsUtil.Ui.AvaloniaUI.ColorSelector` から次の公開型を削除しました（破壊的）**: `ColorDisplayConverter`（表記の変換は `ColorTextFormat` と `ColorString.ToText` がコアで単一所有）と `TextBoxSelectionHelper`（一覧のポップアップを自前で持つため選択解除が不要）。
+- **`EsUtil.Feature.ColorSelector.AvaloniaUI` から次の公開型を削除しました（破壊的）**: `ColorDisplayConverter`（表記の変換は `ColorTextFormat` と `ColorString.ToText` がコアで単一所有）と `TextBoxSelectionHelper`（一覧のポップアップを自前で持つため選択解除が不要）。
 - 機能層・アプリ層にあった次の型を `EsUtil.Platform.Core` へ統合しました（利用側の実装は削除できます）。
   - ウィンドウ配置の復元規則 → `Window.EsWindowPlacementMath`
   - ホットキー文字列の解釈 → `Input.HotKeyParser`
   - `EsRectInt` の JSON コンバーター → `Geometry.EsRectIntJsonConverter`
   - 影の余白（4 辺の `double`）→ `Geometry.EsThickness`
-- `EsUtil.Ui.WinUI3` の `LoupeRect` / `LoupeRectList` / `MarqueeRect` / `MarqueeRectList` を削除しました。 追加描画は `Interop.Drawing.DrawRect` / `DrawList` を使います（公開メソッド `AddRect(x, y, width, height, argb)` の形は変わりません）。
-- UI コントロールが持っていた変換・描画の複製（18 型）を削除し、`EsUtil.Ui.<UI>.Interop` を参照するようにしました。 **UI 層は同一 UI の `Interop` を参照できます**（[依存関係](.github/依存関係.md) §3）。
+- `EsUtil.Feature.Loupe.WinUI3` / `EsUtil.Feature.Marquee.WinUI3` の `LoupeRect` / `LoupeRectList` / `MarqueeRect` / `MarqueeRectList` を削除しました。 追加描画は `EsUtil.Platform.WinUI3.Drawing.DrawRect` / `DrawList` を使います（公開メソッド `AddRect(x, y, width, height, argb)` の形は変わりません）。
+- UI コントロールが持っていた変換・描画の複製（18 型）を削除し、`EsUtil.Platform.<UI>` を参照するようにしました。 **UI 層は同一 UI の `Interop` を参照できます**（[依存関係](.github/依存関係.md) §3）。
 
 ### 修正
 
@@ -1039,7 +1056,7 @@
 
 ### 既知の制限
 
-- `EsUtil.Ui.WinForms.*`: Windows Forms がトリミング/AOT に対応しないため、Native AOT では使用できません。
+- `EsUtil.Feature.*.WinForms` / `EsUtil.Platform.WinForms`: Windows Forms がトリミング/AOT に対応しないため、Native AOT では使用できません。
 - **WinUI 3 + Native AOT では managed コレクションを `ItemsSource` に渡せません**（`Items.Add` を使う。 ライブラリ側ではなく WinRT の制約です）。
 
 ## 公開前の版（0.x）

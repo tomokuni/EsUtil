@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <UseWinUI>true</UseWinUI>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>EsUtil.Feature.StyledText.WinUI3</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- このライブラリは Windows 専用だが、Native AOT の解析（トリム/AOT 警告）は有効にする。 -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>書式付き文字列（run 単位の書式）を表示・編集する WinUI 3 版コントロール。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\src\EsUtil.Feature.StyledText.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
+    <!-- 色からブラシへの変換は同一 UI の変換ブリッジが単一所有する（写しを持つとキャッシュが二重になる） -->
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\WinUI3\src\EsUtil.Platform.WinUI3.csproj" />
+    <!-- 書式バーの色の選択は UI の色選択コントロールを使う -->
+    <ProjectReference Include="..\..\..\ColorSelector\WinUI3\src\EsUtil.Feature.ColorSelector.WinUI3.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 単体テスト（tests/）からのみ internal 型へアクセスできるようにする -->
+    <InternalsVisibleTo Include="EsUtil.Feature.StyledText.WinUI3.Tests" />
+    <InternalsVisibleTo Include="EsUtil.Feature.Annotation.WinUI3.Tests" />
+    <!-- 注釈は本文の描画と実寸を本アセンブリの RichTextMetrics へ委ねる（写しを持つと見た目が食い違う） -->
+    <InternalsVisibleTo Include="EsUtil.Feature.Annotation.WinUI3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="EsUtil.Feature.StyledText" />
+  </ItemGroup>
+
+</Project>

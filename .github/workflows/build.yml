@@ -8,7 +8,7 @@
 # 。
 # 作業ブランチで早く壊れを見つけたいときは、手元の `.github/verify/verify.ps1` か workflow_dispatch を使う。
 # **変更のあったソリューションだけを検証する**（paths フィルタ）。
-# 共通基盤（`EsUtil/`）・ビルド設定・スクリプト・文書を変えたときは 5 本すべてを検証する。
+# 共通基盤（`EsUtil.Platform/`）・機能 Core（`EsUtil.Feature/*/Core/`）・ビルド設定・スクリプト・文書を変えたときは 5 本すべてを検証する。
 # 検証の中身は .github/verify/verify.ps1 が単一所有し、合否基準は .github/検証規約.md が定める。
 # **ジョブは同時に走らせる**（直列だと 1 ジョブ 8 分だった。
 #   verify … ソリューションごとに 1 ジョブ（マトリクス）。 ビルドとテスト（走査とリポジトリ全体の検査は除く）
@@ -105,11 +105,11 @@ jobs:
           }
 
           $solutions = [ordered]@{
-            'EsUtil'               = 'EsUtil/EsUtil.slnx'
-            'EsUtil.Ui.AvaloniaUI' = 'EsUtil.Ui.AvaloniaUI/EsUtil.Ui.AvaloniaUI.slnx'
-            'EsUtil.Ui.MewUI'      = 'EsUtil.Ui.MewUI/EsUtil.Ui.MewUI.slnx'
-            'EsUtil.Ui.WinUI3'     = 'EsUtil.Ui.WinUI3/EsUtil.Ui.WinUI3.slnx'
-            'EsUtil.Ui.WinForms'   = 'EsUtil.Ui.WinForms/EsUtil.Ui.WinForms.slnx'
+            'EsUtil'               = 'EsUtil.slnx'
+            'EsUtil.Ui.AvaloniaUI' = 'EsUtil.Ui.AvaloniaUI.slnx'
+            'EsUtil.Ui.MewUI'      = 'EsUtil.Ui.MewUI.slnx'
+            'EsUtil.Ui.WinUI3'     = 'EsUtil.Ui.WinUI3.slnx'
+            'EsUtil.Ui.WinForms'   = 'EsUtil.Ui.WinForms.slnx'
           }
 
           $changed = @(Get-ChangedFiles)
@@ -120,14 +120,29 @@ jobs:
           $repoWide = ($changed.Count -eq 0) -or (@($code | Where-Object {
                 $_ -match '^(Directory\.|buildScript/|\.github/|global\.json|NuGet\.config|\.editorconfig|\.gitattributes)'
               }).Count -gt 0)
+          if (@($code | Where-Object {
+                $_ -match '^EsUtil/' -or
+                $_ -match '^EsUtil\.Platform/(Core|Windows)/' -or
+                $_ -match '^EsUtil\.Feature/[^/]+/Core/' -or
+                $_ -match '^EsUtil\.Feature/TextRecognition/(Engines|OneOcr|RapidOcr)/'
+              }).Count -gt 0) {
+            $repoWide = $true
+          }
 
           $targets = @()
-          if ($repoWide -or @($code | Where-Object { $_ -match '^EsUtil/' }).Count -gt 0) {
+          if ($repoWide) {
             $targets = @($solutions.Values)
           }
           else {
-            foreach ($group in $solutions.Keys) {
-              if (@($code | Where-Object { $_ -like "$group/*" }).Count -gt 0) { $targets += $solutions[$group] }
+            foreach ($ui in @('AvaloniaUI', 'MewUI', 'WinUI3', 'WinForms')) {
+              $group = "EsUtil.Ui.$ui"
+              if (@($code | Where-Object {
+                      $_ -match "^EsUtil\.Feature/[^/]+/$([regex]::Escape($ui))/" -or
+                      $_ -match "^EsUtil\.Platform/$([regex]::Escape($ui))/" -or
+                      $_ -match "^EsUtil\.SampleKit/$([regex]::Escape($ui))/"
+                  }).Count -gt 0) {
+                $targets += $solutions[$group]
+              }
             }
           }
           $targets = @($targets | Sort-Object -Unique)
@@ -141,7 +156,11 @@ jobs:
           # 検証から外している。 UI のコードを変えたときだけ回す）。 判定できないときは回す（安全側）。
           $ui = $true
           if ($script:diffAvailable -and -not $repoWide) {
-            $ui = (@($code | Where-Object { $_ -match '^EsUtil\.Ui\.' }).Count -gt 0)
+            $ui = (@($code | Where-Object {
+                  $_ -match '^EsUtil\.Feature/[^/]+/(AvaloniaUI|MewUI|WinUI3|WinForms)/' -or
+                  $_ -match '^EsUtil\.Platform/(AvaloniaUI|MewUI|WinUI3|WinForms)/' -or
+                  $_ -match '^EsUtil\.SampleKit/(AvaloniaUI|MewUI|WinUI3|WinForms)/'
+                }).Count -gt 0)
           }
           "ui=$($ui.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
 
@@ -311,6 +330,37 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles(matrix.solution) }}-${{ hashFiles('**/packages.lock.json', 'Directory.Packages.props') }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ hashFiles(matrix.solution) }}-
+
+      # WinUI 3 のサンプルはアンパッケージ実行であり、GitHub hosted runner に Windows App Runtime が
+      # 事前導入されているとは限らない。UI 操作テストだけへ公式のランタイムを導入し、機能ごとの
+      # UITest がランタイムの未導入で失敗しないようにする。
+      - name: Windows App Runtime を導入
+        if: contains(matrix.solution, 'WinUI3')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = Join-Path $env:TEMP 'windowsappruntimeinstall-x64.exe'
+          Invoke-WebRequest `
+            -Uri 'https://aka.ms/windowsappsdk/2.0/latest/windowsappruntimeinstall-x64.exe' `
+            -OutFile $installer
+          $process = Start-Process `
+            -FilePath $installer `
+            -ArgumentList '--quiet' `
+            -Wait `
+            -PassThru
+          if ($process.ExitCode -eq 0) {
+            Write-Host 'Windows App Runtime を導入しました。'
+            exit 0
+          }
+          if ($process.ExitCode -eq -2147024736) {
+            $runtimePackage = @(Get-AppxPackage -Name '*WinAppRuntime*' -ErrorAction Stop)
+            if ($runtimePackage.Count -gt 0) {
+              $runtimePackage | Select-Object -First 1 Name, Version | Format-Table -AutoSize
+              Write-Host 'Windows App Runtime は導入済みです。'
+              exit 0
+            }
+          }
+          throw "Windows App Runtime の導入に失敗しました（終了コード $($process.ExitCode)）"
 
       - name: UI 操作テスト（Release）
         shell: pwsh

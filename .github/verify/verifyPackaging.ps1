@@ -39,9 +39,13 @@ $propsText = [IO.File]::ReadAllText((Join-Path $repoRoot 'Directory.Build.props'
 $recordPath = Join-Path $repoRoot 'buildScript/local-versions.json'
 
 function Get-SolutionName([string]$projectName) {
-    if ($projectName -match '^EsUtil\.Ui\.(?<ui>AvaloniaUI|MewUI|WinUI3|WinForms)\.') {
+    if ($projectName -match '^EsUtil\.Feature\.[A-Za-z][A-Za-z0-9]*\.(?<ui>AvaloniaUI|MewUI|WinUI3|WinForms)$') {
         return "EsUtil.Ui.$($Matches['ui'])"
     }
+    if ($projectName -match '^EsUtil\.Platform\.(?<ui>AvaloniaUI|MewUI|WinUI3|WinForms)$') {
+        return "EsUtil.Ui.$($Matches['ui'])"
+    }
+    if ($projectName -match '^EsUtil\.SampleKit\.') { return '' }
     if ($projectName -match '^EsUtil\.(Platform|Feature)\.') { return 'EsUtil' }
     throw "ソリューションを判定できません: $projectName"
 }
@@ -51,7 +55,13 @@ function Get-VersionPrefix {
     return $m.Groups[1].Value.Trim()
 }
 
-$solutions = @(Get-ChildItem -Path $repoRoot -Directory | Where-Object { $_.Name -like 'EsUtil*' } | Select-Object -ExpandProperty Name | Sort-Object)
+$solutions = @(
+    'EsUtil',
+    'EsUtil.Ui.AvaloniaUI',
+    'EsUtil.Ui.MewUI',
+    'EsUtil.Ui.WinUI3',
+    'EsUtil.Ui.WinForms'
+)
 
 # ============================================================
 # 1. ローカル識別子（local.<n>）
@@ -65,7 +75,11 @@ $solutions = @(Get-ChildItem -Path $repoRoot -Directory | Where-Object { $_.Name
 $packages = @(Get-ChildItem -Path $repoRoot -Directory |
     Where-Object { $_.Name -like 'EsUtil*' } |
     ForEach-Object { Get-ChildItem -Path $_.FullName -Recurse -File -Filter '*.csproj' } |
-    Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' -and $_.Name -notmatch '\.(Tests|UiTests|Sample|SampleKit)\.csproj$' } |
+    Where-Object {
+        $_.FullName -notmatch '[\\/](obj|bin)[\\/]' -and
+        $_.Name -notmatch '\.(Tests|UiTests|Sample|SampleKit)\.csproj$' -and
+        $_.BaseName -notmatch '^EsUtil\.SampleKit\.'
+    } |
     ForEach-Object { [pscustomobject]@{ Name = $_.BaseName; Solution = (Get-SolutionName $_.BaseName) } } |
     Sort-Object Name)
 

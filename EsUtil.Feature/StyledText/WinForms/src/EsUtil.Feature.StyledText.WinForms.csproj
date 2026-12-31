@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>EsUtil.Feature.StyledText.WinForms</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Description>書式付き文字列（run 単位の書式）を表示・編集する WinForms 版コントロール。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\src\EsUtil.Feature.StyledText.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\Core\src\EsUtil.Platform.Core.csproj" />
+    <!-- IME（imm32）の P/Invoke と構造体は Interop が単一所有する -->
+    <ProjectReference Include="..\..\..\..\EsUtil.Platform\WinForms\src\EsUtil.Platform.WinForms.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 単体テスト（tests/）からのみ internal 型へアクセスできるようにする -->
+    <InternalsVisibleTo Include="EsUtil.Feature.StyledText.WinForms.Tests" />
+    <!-- 注釈は本文の描画を本アセンブリの RichTextPainter へ委ねる（写しを持つと見た目が食い違う） -->
+    <InternalsVisibleTo Include="EsUtil.Feature.Annotation.WinForms" />
+    <InternalsVisibleTo Include="EsUtil.Feature.Annotation.WinForms.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="EsUtil.Feature.StyledText" />
+  </ItemGroup>
+
+</Project>
