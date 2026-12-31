@@ -339,13 +339,6 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $runtimePackage = Get-AppxPackage -Name '*WinAppRuntime*' -ErrorAction Stop
-          if ($runtimePackage) {
-            $runtimePackage | Select-Object -First 1 Name, Version | Format-Table -AutoSize
-            Write-Host 'Windows App Runtime は導入済みです。'
-            exit 0
-          }
-
           $installer = Join-Path $env:TEMP 'windowsappruntimeinstall-x64.exe'
           Invoke-WebRequest `
             -Uri 'https://aka.ms/windowsappsdk/2.0/latest/windowsappruntimeinstall-x64.exe' `
@@ -355,13 +348,19 @@ jobs:
             -ArgumentList '/quiet', '/norestart' `
             -Wait `
             -PassThru
-          if ($process.ExitCode -in @(0, 3010, -2147024736)) {
-            Write-Host 'Windows App Runtime は導入済みか、導入不要です。'
+          if ($process.ExitCode -eq 0) {
+            Write-Host 'Windows App Runtime を導入しました。'
             exit 0
           }
-          if ($process.ExitCode -ne 0) {
-            throw "Windows App Runtime の導入に失敗しました（終了コード $($process.ExitCode)）"
+          if ($process.ExitCode -eq -2147024736) {
+            $runtimePackage = @(Get-AppxPackage -Name '*WinAppRuntime*' -ErrorAction Stop)
+            if ($runtimePackage.Count -gt 0) {
+              $runtimePackage | Select-Object -First 1 Name, Version | Format-Table -AutoSize
+              Write-Host 'Windows App Runtime は導入済みです。'
+              exit 0
+            }
           }
+          throw "Windows App Runtime の導入に失敗しました（終了コード $($process.ExitCode)）"
 
       - name: UI 操作テスト（Release）
         shell: pwsh
