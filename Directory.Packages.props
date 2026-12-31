@@ -28,8 +28,8 @@
   </ItemGroup>
 
   <ItemGroup Label="Avalonia UI">
-    <PackageVersion Include="Avalonia" Version="[12.2.0,)" />
-    <PackageVersion Include="Avalonia.Controls.ColorPicker" Version="[12.2.0,)" />
+    <PackageVersion Include="Avalonia" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Controls.ColorPicker" Version="12.2.2" />
   </ItemGroup>
 
   <ItemGroup Label="MewUI">
@@ -70,9 +70,9 @@
 
     <!-- サンプルの MVVM とログ -->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.0" />
     <PackageVersion Include="Serilog" Version="4.4.2" />
-    <PackageVersion Include="Serilog.Extensions.Logging" Version="11.0.1" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
 
     <!-- テスト基盤 -->
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />

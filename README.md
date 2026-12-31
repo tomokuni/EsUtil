@@ -200,7 +200,7 @@ UI に依存しない層です。 4 つの UI 版が共有します。
 | `Microsoft.Extensions.Logging.Abstractions` | **`[10.0.0,)`** | 本リポジトリが対象とする `net10.0` で動く下限を公開し、利用側の新しい版へ統合できるようにする |
 | `System.Drawing.Common` | **`[10.0.0,)`** | 同上（本リポジトリは色の値型だけを使う） |
 | `Microsoft.ML.OnnxRuntime` | **`[1.20.0,)`** | RapidOCRのモデルIRバージョンと推論出し口の互換性を満たす実測済み下限 |
-| `Avalonia` / `Avalonia.Controls.ColorPicker` | **`[12.1.4,)`** | Tmds.DBus.Protocolの脆弱性修正を含むAvalonia系パッケージ群へ安全に統合できる下限 |
+| `Avalonia` / `Avalonia.Controls.ColorPicker` | **12.2.2** | Tmds.DBus.Protocolの脆弱性修正と専用Avaloniaパッケージ群との整合を保つ固定版 |
 
 - **公開面へ影響する実行時依存は下限レンジへできます**（例: `[10.0.0,)`）。 利用側は下限以上の版を参照でき、互換性のある新しい版へNuGet統合できます。
 - ビルド専用・テスト専用・サンプル専用の依存は完全一致へします（[`ビルド設定規約.md`](.github/ビルド設定規約.md) §8）。 同じコミットでも復元が変わらないよう、配布する `src` プロジェクトは `packages.lock.json`で固定します。
