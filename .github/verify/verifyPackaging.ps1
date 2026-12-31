@@ -70,8 +70,7 @@ $solutions = @(
 # 本スクリプトが使うのは suffix だけである（識別子はフィード全体で 1 つ）。
 
 # パッケージの一覧（テスト・サンプル・配布しない共通部品は作らない）
-# `.csproj` が `<IsPackable>false</IsPackable>` を宣言している場合も対象外にする
-# （サンプルの共通部品はプロジェクト名が `*.Sample` で終わらないため、名前の判定だけでは漏れる）。
+# サンプルの共通部品は `EsUtil.SampleKit.<UI>` の名前で除外する。
 $packages = @(Get-ChildItem -Path $repoRoot -Directory |
     Where-Object { $_.Name -like 'EsUtil*' } |
     ForEach-Object { Get-ChildItem -Path $_.FullName -Recurse -File -Filter '*.csproj' } |

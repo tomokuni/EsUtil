@@ -302,8 +302,8 @@ if (-not $SkipRepoChecks) {
     # 2a) パッケージの版の単一所有（Central Package Management）
     #     規則の所有者は .github/ビルド設定規約.md §8。
     #       - 版は Directory.Packages.props だけが持ち、各 .csproj は Version を書かない（NU1008）。
-    #       - 公開面へ影響する実行時依存だけ下限レンジを許可する。
-    #       - ビルド専用・テスト専用・サンプル専用の依存は完全一致で書く。
+    #       - 完全一致または下限レンジを認める。
+    #       - 浮動版・ワイルドカードは認めない。
     $packagesPropsPath = Join-Path $repoRoot 'Directory.Packages.props'
     $packagesPropsText = if (Test-Path -LiteralPath $packagesPropsPath) { [IO.File]::ReadAllText($packagesPropsPath, $enc) } else { '' }
     $packageIssues = [System.Collections.Generic.List[string]]::new()
@@ -313,21 +313,9 @@ if (-not $SkipRepoChecks) {
     foreach ($m in [regex]::Matches($packagesPropsText, '<PackageVersion\s+Include="(?<id>[^"]+)"\s+Version="(?<v>[^"]+)"')) {
         $id = $m.Groups['id'].Value
         $version = $m.Groups['v'].Value
-        $rangeAllowedIds = @(
-            'Microsoft.Extensions.Logging.Abstractions',
-            'Microsoft.ML.OnnxRuntime',
-            'System.Drawing.Common',
-            'Avalonia',
-            'Avalonia.Controls.ColorPicker',
-            'Aprillz.MewUI.Core',
-            'Microsoft.WindowsAppSDK'
-        )
         $isRange = $version -match '^\[(?<lower>\d+\.\d+\.\d+),\)$'
-        if ($isRange -and $rangeAllowedIds -notcontains $id) {
-            $packageIssues.Add(("{0}: 下限レンジは公開面へ影響する実行時依存だけに使う: {1}" -f $id, $version))
-        }
-        elseif (-not $isRange -and $version -notmatch '^\d+\.\d+\.\d+$') {
-            $packageIssues.Add(("{0}: 完全一致または許可された下限レンジで書く: {1}" -f $id, $version))
+        if (-not $isRange -and $version -notmatch '^\d+\.\d+\.\d+$') {
+            $packageIssues.Add(("{0}: 完全一致または下限レンジで書く: {1}" -f $id, $version))
         }
     }
     # .csproj と Directory.Build.props の PackageReference に Version を書いていないか
@@ -355,13 +343,15 @@ if (-not $SkipRepoChecks) {
     $lockIssues = [System.Collections.Generic.List[string]]::new()
     foreach ($csproj in @(git ls-files --cached --others --exclude-standard -- '*.csproj')) {
         if ($csproj -match '[\\/](obj|bin)[\\/]') { continue }
+        $isPackable = $csproj -notmatch '\.(Tests|UiTests|Sample|SampleKit)\.csproj$' -and
+                      $csproj -notmatch '^EsUtil\.SampleKit[\\/]'
         $isSrc = (Split-Path $csproj -Parent) -match '(^|[\\/])src$'
         $lockPath = Join-Path $repoRoot (Join-Path (Split-Path $csproj -Parent) 'packages.lock.json')
         $hasLock = Test-Path -LiteralPath $lockPath
-        if ($isSrc -and -not $hasLock) { $lockIssues.Add("packages.lock.json が無い: $csproj（dotnet restore で作られる）") }
-        if (-not $isSrc -and $hasLock) { $lockIssues.Add("配布しないプロジェクトが lock を持つ: $lockPath（削除する。 版を上げるたびに機械的な差分が出る）") }
+        if ($isPackable -and $isSrc -and -not $hasLock) { $lockIssues.Add("packages.lock.json が無い: $csproj（dotnet restore で作られる）") }
+        if (-not $isPackable -and $hasLock) { $lockIssues.Add("配布しないプロジェクトが lock を持つ: $lockPath（削除する。 版を上げるたびに機械的な差分が出る）") }
     }
-    Add-Result 'ロックファイル' ($lockIssues.Count -eq 0) "不備 $($lockIssues.Count) 件（src のみ必須）"
+    Add-Result 'ロックファイル' ($lockIssues.Count -eq 0) "不備 $($lockIssues.Count) 件（配布する src のみ必須）"
     $lockIssues | Select-Object -First 10 | ForEach-Object { "      $_" }
 
     # 2b) アナライザー設定が .cs へ適用されているか

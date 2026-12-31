@@ -2,6 +2,13 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "クリーン（中間ファイル等）",
+      "detail": "bin / obj / TestResults / coverage / .nupkg / artifacts / .work を削除する",
+      "type": "shell",
+      "command": "pwsh -NoProfile -File .github/scripts/clean.ps1",
+      "problemMatcher": []
+    },
+    {
       "label": "検証（全体）",
       "type": "shell",
       "command": "pwsh -NoProfile -File .github/verify/verify.ps1",

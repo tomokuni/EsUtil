@@ -73,8 +73,8 @@
 
   <PropertyGroup>
     <!-- 復元結果を packages.lock.json で固定する（**配布するプロジェクト（src）だけ**が持ち、
-         直下に置いて**コミットする**）。 パッケージの版は Directory.Packages.props が完全一致で持ち、
-         その解決結果を lock が固定するため、同じコミットは常に同じ依存で復元される。 CI は
+         直下に置いて**コミットする**）。 パッケージの版は Directory.Packages.props が完全一致または
+         下限レンジで持ち、その解決結果を lock が固定するため、同じコミットは常に同じ依存で復元される。 CI は
          -p:RestoreLockedMode=true で lock どおりに復元し、食い違いを NU1004 で検出する。
          規則は .github/ビルド設定規約.md §8。
          **テスト・サンプルは lock を持たない**: 配布しないため再現性の対象外であり、lock を持つと

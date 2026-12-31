@@ -5,8 +5,8 @@
        規則の所有者は .github/ビルド設定規約.md §4 であり、本ファイルはその実装である。
 
        - 版は**本ファイルだけ**が持つ（各 .csproj の PackageReference には Version を書かない）。
-       - 公開面へ影響する実行時依存は互換性を示す下限レンジへできる（例: `[10.0.0,)`）。
-         ビルド専用・テスト専用・サンプル専用の依存は完全一致へする（浮動版・ワイルドカードは使わない）。
+       - 完全一致（例: `10.0.0`）と下限レンジ（例: `[10.0.0,)`）の両方を認める。
+         浮動版・ワイルドカードは使わない。
          「新しい版へ上げる」は Dependabot の Pull Request で行う。
        - 復元結果は packages.lock.json でも固定する（Directory.Build.props の RestorePackagesWithLockFile）。
        - **公開する nuspec の依存は最小版**として書かれる（`PackageReference` の版は nuspec で最小版になる）。
@@ -28,8 +28,8 @@
   </ItemGroup>
 
   <ItemGroup Label="Avalonia UI">
-    <PackageVersion Include="Avalonia" Version="12.2.2" />
-    <PackageVersion Include="Avalonia.Controls.ColorPicker" Version="12.2.2" />
+    <PackageVersion Include="Avalonia" Version="[12.2.2,)" />
+    <PackageVersion Include="Avalonia.Controls.ColorPicker" Version="[12.2.2,)" />
   </ItemGroup>
 
   <ItemGroup Label="MewUI">
