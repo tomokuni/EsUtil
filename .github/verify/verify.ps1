@@ -299,11 +299,11 @@ if (-not $SkipRepoChecks) {
     $missingProps | ForEach-Object { "      Directory.Build.props に無い: $_" }
     $duplicateProps | ForEach-Object { "      重複指定: $($_.FullName.Substring($repoRoot.Length + 1))" }
 
-    # 2a) パッケージの版の単一所有（Central Package Management）と完全一致
+    # 2a) パッケージの版の単一所有（Central Package Management）
     #     規則の所有者は .github/ビルド設定規約.md §8。
     #       - 版は Directory.Packages.props だけが持ち、各 .csproj は Version を書かない（NU1008）。
-    #       - 通常の依存は完全一致で書く。
-    #       - Microsoft.WindowsAppSDK はライブラリの下限レンジ [2.0.1,) だけを許可する。
+    #       - 公開面へ影響する実行時依存だけ下限レンジを許可する。
+    #       - ビルド専用・テスト専用・サンプル専用の依存は完全一致で書く。
     $packagesPropsPath = Join-Path $repoRoot 'Directory.Packages.props'
     $packagesPropsText = if (Test-Path -LiteralPath $packagesPropsPath) { [IO.File]::ReadAllText($packagesPropsPath, $enc) } else { '' }
     $packageIssues = [System.Collections.Generic.List[string]]::new()
@@ -313,9 +313,21 @@ if (-not $SkipRepoChecks) {
     foreach ($m in [regex]::Matches($packagesPropsText, '<PackageVersion\s+Include="(?<id>[^"]+)"\s+Version="(?<v>[^"]+)"')) {
         $id = $m.Groups['id'].Value
         $version = $m.Groups['v'].Value
-        $isWindowsAppSdkRange = $id -eq 'Microsoft.WindowsAppSDK' -and $version -eq '[2.0.1,)'
-        if (-not $isWindowsAppSdkRange -and $version -notmatch '^\d+\.\d+\.\d+') {
-            $packageIssues.Add(("{0}: 版が完全一致ではありません（Microsoft.WindowsAppSDK以外の範囲・浮動版は使わない）: {1}" -f $id, $version))
+        $rangeAllowedIds = @(
+            'Microsoft.Extensions.Logging.Abstractions',
+            'Microsoft.ML.OnnxRuntime',
+            'System.Drawing.Common',
+            'Avalonia',
+            'Avalonia.Controls.ColorPicker',
+            'Aprillz.MewUI.Core',
+            'Microsoft.WindowsAppSDK'
+        )
+        $isRange = $version -match '^\[(?<lower>\d+\.\d+\.\d+),\)$'
+        if ($isRange -and $rangeAllowedIds -notcontains $id) {
+            $packageIssues.Add(("{0}: 下限レンジは公開面へ影響する実行時依存だけに使う: {1}" -f $id, $version))
+        }
+        elseif (-not $isRange -and $version -notmatch '^\d+\.\d+\.\d+$') {
+            $packageIssues.Add(("{0}: 完全一致または許可された下限レンジで書く: {1}" -f $id, $version))
         }
     }
     # .csproj と Directory.Build.props の PackageReference に Version を書いていないか
