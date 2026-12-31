@@ -28,8 +28,8 @@
   </ItemGroup>
 
   <ItemGroup Label="Avalonia UI">
-    <PackageVersion Include="Avalonia" Version="[12.1.4,)" />
-    <PackageVersion Include="Avalonia.Controls.ColorPicker" Version="[12.1.4,)" />
+    <PackageVersion Include="Avalonia" Version="[12.2.0,)" />
+    <PackageVersion Include="Avalonia.Controls.ColorPicker" Version="[12.2.0,)" />
   </ItemGroup>
 
   <ItemGroup Label="MewUI">
@@ -51,12 +51,12 @@
     <PackageVersion Include="Microsoft.NET.ILLink.Tasks" Version="11.0.1" />
 
     <!-- AvaloniaUI のサンプル・ヘッドレステストだけが使う -->
-    <PackageVersion Include="Avalonia.Desktop" Version="12.1.4" />
-    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.4" />
-    <PackageVersion Include="Avalonia.Skia" Version="12.1.4" />
-    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Skia" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.2" />
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
-    <PackageVersion Include="Avalonia.Headless" Version="12.1.4" />
+    <PackageVersion Include="Avalonia.Headless" Version="12.2.2" />
 
     <!-- MewUI のサンプル・テストだけが使う -->
     <PackageVersion Include="Aprillz.MewUI.Backend.Gdi" Version="0.23.0" />
@@ -70,9 +70,9 @@
 
     <!-- サンプルの MVVM とログ -->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
     <PackageVersion Include="Serilog" Version="4.4.2" />
-    <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="11.0.1" />
 
     <!-- テスト基盤 -->
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
