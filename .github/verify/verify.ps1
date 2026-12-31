@@ -322,7 +322,9 @@ if (-not $SkipRepoChecks) {
     $versionInReference = @(git ls-files --cached --others --exclude-standard -- '*.csproj' 'Directory.Build.props' |
             Where-Object { $_ -notmatch '[\\/](obj|bin)[\\/]' } |
             ForEach-Object {
-                $text = [IO.File]::ReadAllText((Join-Path $repoRoot $_), $enc)
+                $fullPath = Join-Path $repoRoot $_
+                if (-not (Test-Path -LiteralPath $fullPath)) { return }
+                $text = [IO.File]::ReadAllText($fullPath, $enc)
                 foreach ($m in [regex]::Matches($text, '<PackageReference(?<attrs>[^>]*)>')) {
                     if ($m.Groups['attrs'].Value -match 'VersionOverride|Include="(?<id>[^"]+)"[^>]*\sVersion=') {
                         "{0}: {1}" -f $_, $m.Value.Trim()

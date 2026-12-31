@@ -12,8 +12,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="FlaUI2Poc/**/*.cs" />
-    <Compile Remove="FlaUI3Poc/**/*.cs" />
+    <Compile Remove="Uia3/**/*.cs" />
   </ItemGroup>
 
   <ItemGroup>

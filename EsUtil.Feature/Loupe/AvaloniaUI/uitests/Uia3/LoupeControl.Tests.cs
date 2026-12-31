@@ -5,7 +5,7 @@ using FlaApplication = FlaUI.Core.Application;
 
 namespace EsUtil.Feature.Loupe.AvaloniaUI.Tests;
 
-/// <summary>FlaUI.UIA3のAvaloniaUIデスクトップ補完POC。</summary>
+/// <summary>FlaUI.UIA3のAvaloniaUIデスクトップ補完テスト。</summary>
 public sealed class LoupeControlTests
 {
     /// <summary>サンプルウィンドウと再描画ボタンをUIA3で操作できることを検証する。</summary>

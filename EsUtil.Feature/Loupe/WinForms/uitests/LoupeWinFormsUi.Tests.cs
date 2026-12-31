@@ -14,7 +14,7 @@ public sealed class LoupeWinFormsUiTests
 {
     /// <summary>FlaUI.UIA2でWinFormsサンプルを起動し、ウィンドウとボタンを操作できることを検証する。</summary>
     [Fact]
-    internal void FlaUI_POC_UIA2でウィンドウとボタンを操作する()
+    internal void FlaUI_UIA2でウィンドウとボタンを操作する()
     {
         var executablePath = FindSampleExecutable(
             "EsUtil.Feature/Loupe/WinForms/sample",
