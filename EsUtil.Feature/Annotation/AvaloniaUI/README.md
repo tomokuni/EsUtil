@@ -72,7 +72,7 @@
 | --- | --- |
 | OS | Windows 10 バージョン 1809（ビルド 17763）以降 |
 | .NET | .NET 10 |
-| UI | Avalonia 12.1.6 |
+| UI | Avalonia 12.2.2 |
 | 対象フレームワーク | `net10.0-windows10.0.17763.0` |
 | Native AOT | 対応 |
 

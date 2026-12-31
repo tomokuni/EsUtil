@@ -69,9 +69,9 @@
       "esutil.feature.areaselector.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.Loupe.Core": "[0.17.0, )",
-          "EsUtil.Feature.Marquee.Core": "[0.17.0, )",
-          "EsUtil.Platform.Core": "[0.17.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.18.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.18.0, )",
+          "EsUtil.Platform.Core": "[0.18.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -79,16 +79,16 @@
         "type": "Project",
         "dependencies": {
           "Avalonia": "[12.2.2, )",
-          "EsUtil.Feature.Loupe.Core": "[0.17.0, )",
-          "EsUtil.Platform.AvaloniaUI": "[0.17.0, )",
-          "EsUtil.Platform.Core": "[0.17.0, )",
+          "EsUtil.Feature.Loupe.Core": "[0.18.0, )",
+          "EsUtil.Platform.AvaloniaUI": "[0.18.0, )",
+          "EsUtil.Platform.Core": "[0.18.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.loupe.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.17.0, )",
+          "EsUtil.Platform.Core": "[0.18.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -96,16 +96,16 @@
         "type": "Project",
         "dependencies": {
           "Avalonia": "[12.2.2, )",
-          "EsUtil.Feature.Marquee.Core": "[0.17.0, )",
-          "EsUtil.Platform.AvaloniaUI": "[0.17.0, )",
-          "EsUtil.Platform.Core": "[0.17.0, )",
+          "EsUtil.Feature.Marquee.Core": "[0.18.0, )",
+          "EsUtil.Platform.AvaloniaUI": "[0.18.0, )",
+          "EsUtil.Platform.Core": "[0.18.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.17.0, )",
+          "EsUtil.Platform.Core": "[0.18.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -113,7 +113,7 @@
         "type": "Project",
         "dependencies": {
           "Avalonia": "[12.2.2, )",
-          "EsUtil.Platform.Core": "[0.17.0, )"
+          "EsUtil.Platform.Core": "[0.18.0, )"
         }
       },
       "esutil.platform.core": {

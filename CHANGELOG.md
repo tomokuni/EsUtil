@@ -5,6 +5,23 @@
 - **公開する版は人が決めます**（`VersionPrefix` 1 行を書き換える）。
 - **版にローカル識別子（`-`）は含めません**。 ローカル フィードへ試しに出すときだけ [`buildScript/pack.ps1`](buildScript/pack.ps1) が `local.<n>` を付けます（公開物には含まれません）。
 
+## 0.18.0（2026-12-31）
+
+### 追加
+
+- **UnitTest・UIUnitTest・手動確認書の配置と実行方針を正式化しました**。 AvaloniaUIはHeadlessを基幹、必要なデスクトップ操作をFlaUI.UIA3で補完し、WinUI3はFlaUI.UIA3、WinFormsはFlaUI.UIA2とUIA3、MewUIはHeadlessを基準とします。
+
+### 変更
+
+- **EsUtilの公開パッケージ依存を利用側へ明示できる下限へ整えました**。 `Microsoft.Extensions.Logging.Abstractions` / `System.Drawing.Common` は10.0.0、`Microsoft.ML.OnnxRuntime`は1.20.0、Avaloniaは12.2.2、WindowsAppSDKは2.0.1を基準にします。
+- **ビルド専用・テスト専用・サンプル専用の依存を公開依存から分離しました**。 Analyzers・ILLink・FlaUI・Avalonia Headless・MewUI Headlessなどは専用の版を完全一致で保持します。
+- **WinUI3のBuildTools参照を推移依存へ委譲しました**。利用側はWindowsAppSDKの依存から必要なBuildToolsを解決します。
+
+### 修正
+
+- **AvaloniaとLoggingの依存競合を解消し、packages.lock.jsonを中央設定へ再同期しました**。
+- **RapidOCRの実行時依存をIRバージョン10を扱えるMicrosoft.ML.OnnxRuntime 1.20.0へ揃えました**。
+
 ## 0.17.0（2026-12-30）
 
 ### 追加

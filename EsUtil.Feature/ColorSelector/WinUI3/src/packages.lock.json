@@ -168,7 +168,7 @@
       "esutil.feature.colorselector.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.17.0, )"
+          "EsUtil.Platform.Core": "[0.18.0, )"
         }
       },
       "esutil.platform.core": {
@@ -177,7 +177,7 @@
       "esutil.platform.winui3": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.17.0, )",
+          "EsUtil.Platform.Core": "[0.18.0, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
       }

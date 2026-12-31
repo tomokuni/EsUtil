@@ -89,7 +89,7 @@ dotnet run -c Release --project EsUtil.Feature/Loupe/AvaloniaUI/sample/EsUtil.Fe
 
 ```text
 EsUtil.Feature/Loupe/AvaloniaUI/sample/
-├── EsUtil.Feature.Loupe.AvaloniaUI.Sample.csproj   # サンプルアプリのプロジェクト（net10.0-windows10.0.17763.0 / Avalonia 12.1.6）
+├── EsUtil.Feature.Loupe.AvaloniaUI.Sample.csproj   # サンプルアプリのプロジェクト（net10.0-windows10.0.17763.0 / Avalonia 12.2.2）
 ├── app.manifest                 # Windows DPI 設定（PerMonitorV2）
 ├── Program.cs                   # エントリポイント
 ├── App.axaml / App.axaml.cs     # アプリケーション定義（FluentTheme）
