@@ -345,7 +345,7 @@ jobs:
             -OutFile $installer
           $process = Start-Process `
             -FilePath $installer `
-            -ArgumentList '/quiet', '/norestart' `
+            -ArgumentList '--quiet' `
             -Wait `
             -PassThru
           if ($process.ExitCode -eq 0) {
