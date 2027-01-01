@@ -62,22 +62,22 @@
         "dependencies": {
           "Avalonia": "[12.2.0, )",
           "Avalonia.Controls.ColorPicker": "[12.2.0, )",
-          "EsUtil.Feature.ColorSelector.Core": "[0.18.1, )",
-          "EsUtil.Platform.AvaloniaUI": "[0.18.1, )",
-          "EsUtil.Platform.Core": "[0.18.1, )",
+          "EsUtil.Feature.ColorSelector.Core": "[0.18.2, )",
+          "EsUtil.Platform.AvaloniaUI": "[0.18.2, )",
+          "EsUtil.Platform.Core": "[0.18.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.colorselector.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.18.1, )"
+          "EsUtil.Platform.Core": "[0.18.2, )"
         }
       },
       "esutil.feature.styledtext.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.18.1, )",
+          "EsUtil.Platform.Core": "[0.18.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -85,7 +85,7 @@
         "type": "Project",
         "dependencies": {
           "Avalonia": "[12.2.0, )",
-          "EsUtil.Platform.Core": "[0.18.1, )"
+          "EsUtil.Platform.Core": "[0.18.2, )"
         }
       },
       "esutil.platform.core": {

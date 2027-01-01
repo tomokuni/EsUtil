@@ -78,14 +78,14 @@
       "esutil.feature.colorselector.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.18.1, )"
+          "EsUtil.Platform.Core": "[0.18.2, )"
         }
       },
       "esutil.platform.avaloniaui": {
         "type": "Project",
         "dependencies": {
           "Avalonia": "[12.2.0, )",
-          "EsUtil.Platform.Core": "[0.18.1, )"
+          "EsUtil.Platform.Core": "[0.18.2, )"
         }
       },
       "esutil.platform.core": {

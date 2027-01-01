@@ -5,7 +5,7 @@
          規則は .github/ビルド設定規約.md §4。
          ローカル フィードへ出すときだけ buildScript/pack.ps1 が VersionSuffix=local.<n> を付ける
          （公開する版には含めない。 ローカル フィード専用の識別子である）。 -->
-    <VersionPrefix>0.18.1</VersionPrefix>
+    <VersionPrefix>0.18.2</VersionPrefix>
   </PropertyGroup>
 
   <PropertyGroup>

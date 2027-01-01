@@ -159,7 +159,7 @@
       "esutil.feature.textrecognition.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.18.1, )",
+          "EsUtil.Platform.Core": "[0.18.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -169,7 +169,7 @@
       "esutil.platform.winui3": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.18.1, )",
+          "EsUtil.Platform.Core": "[0.18.2, )",
           "Microsoft.WindowsAppSDK": "[2.0.1, )"
         }
       },

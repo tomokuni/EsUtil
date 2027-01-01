@@ -37,7 +37,7 @@
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.18.1, )",
+          "EsUtil.Platform.Core": "[0.18.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -47,7 +47,7 @@
       "esutil.platform.winforms": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.18.1, )"
+          "EsUtil.Platform.Core": "[0.18.2, )"
         }
       }
     }
