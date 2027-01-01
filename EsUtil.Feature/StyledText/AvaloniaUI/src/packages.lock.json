@@ -4,12 +4,12 @@
     "net10.0-windows10.0.17763": {
       "Avalonia": {
         "type": "Direct",
-        "requested": "[12.2.2, )",
-        "resolved": "12.2.2",
-        "contentHash": "QQqkyzVA9f/jr01WP502B/2qIK77BVAGwW76Rzi2D4RgTO+0QOcN1udbmE2wCDxUg1yE1sko7xSQXBxqTyLd+A==",
+        "requested": "[12.2.0, )",
+        "resolved": "12.2.0",
+        "contentHash": "vNIbw+ZTxNovR+L3kDHKWWOXUHBK2sJ3Oi6h0nfbbTeDFVpV+LTepV4safQ2rGqp4gGMTD4TxxS81rr5NPlQhw==",
         "dependencies": {
           "Avalonia.BuildServices": "12.0.0",
-          "Avalonia.Remote.Protocol": "12.2.2",
+          "Avalonia.Remote.Protocol": "12.2.0",
           "MicroCom.Runtime": "0.11.7"
         }
       },
@@ -44,8 +44,8 @@
       },
       "Avalonia.Remote.Protocol": {
         "type": "Transitive",
-        "resolved": "12.2.2",
-        "contentHash": "B9GkI3TUEINRPs+zUWSZP9Qw2U9GWRb4KYNgcvy/V5s4yuPUDRfWGFwc/eq72oYAAaWjOGO0LgXYZE7zoEyvgw=="
+        "resolved": "12.2.0",
+        "contentHash": "YfJV4dxiz+vbCczf65MtfFB8UNgMDZ3yNXA0Kuw5jLVoj3LtDnz/xcJJUuCWe2LU2SNQm1lgaWPjA9eVv1T8Bg=="
       },
       "MicroCom.Runtime": {
         "type": "Transitive",
@@ -60,32 +60,32 @@
       "esutil.feature.colorselector.avaloniaui": {
         "type": "Project",
         "dependencies": {
-          "Avalonia": "[12.2.2, )",
-          "Avalonia.Controls.ColorPicker": "[12.2.2, )",
-          "EsUtil.Feature.ColorSelector.Core": "[0.18.0, )",
-          "EsUtil.Platform.AvaloniaUI": "[0.18.0, )",
-          "EsUtil.Platform.Core": "[0.18.0, )",
+          "Avalonia": "[12.2.0, )",
+          "Avalonia.Controls.ColorPicker": "[12.2.0, )",
+          "EsUtil.Feature.ColorSelector.Core": "[0.18.1, )",
+          "EsUtil.Platform.AvaloniaUI": "[0.18.1, )",
+          "EsUtil.Platform.Core": "[0.18.1, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.colorselector.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.18.0, )"
+          "EsUtil.Platform.Core": "[0.18.1, )"
         }
       },
       "esutil.feature.styledtext.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.18.0, )",
+          "EsUtil.Platform.Core": "[0.18.1, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.platform.avaloniaui": {
         "type": "Project",
         "dependencies": {
-          "Avalonia": "[12.2.2, )",
-          "EsUtil.Platform.Core": "[0.18.0, )"
+          "Avalonia": "[12.2.0, )",
+          "EsUtil.Platform.Core": "[0.18.1, )"
         }
       },
       "esutil.platform.core": {
@@ -93,11 +93,11 @@
       },
       "Avalonia.Controls.ColorPicker": {
         "type": "CentralTransitive",
-        "requested": "[12.2.2, )",
-        "resolved": "12.2.2",
-        "contentHash": "Fu+cBdj139V3eI/5yVJDKaCE3VnMp4fSjDePEDts1CbWo2Tl7UgwOvabF5O0UonF0yxDrU/K/AeHUJ4EuwWSAg==",
+        "requested": "[12.2.0, )",
+        "resolved": "12.2.0",
+        "contentHash": "B6Xwidq2+m0WHE4KReMemtvjAc6vSAYZ0RLgYZFvBD9ZqyphqHwe4vrgbvL+E1OXbZDZ50VmT0beWRsBXaSyAw==",
         "dependencies": {
-          "Avalonia": "12.2.2"
+          "Avalonia": "12.2.0"
         }
       },
       "Microsoft.Extensions.Logging.Abstractions": {

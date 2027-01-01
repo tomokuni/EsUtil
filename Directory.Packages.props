@@ -5,7 +5,8 @@
        規則の所有者は .github/ビルド設定規約.md §4 であり、本ファイルはその実装である。
 
        - 版は**本ファイルだけ**が持つ（各 .csproj の PackageReference には Version を書かない）。
-       - 完全一致（例: `10.0.0`）と下限レンジ（例: `[10.0.0,)`）の両方を認める。
+       - 公開DLL向けの依存は完全一致または下限レンジを認める。
+         サンプル App・テスト向けの依存は固定版を使う。
          浮動版・ワイルドカードは使わない。
          「新しい版へ上げる」は Dependabot の Pull Request で行う。
        - 復元結果は packages.lock.json でも固定する（Directory.Build.props の RestorePackagesWithLockFile）。
@@ -14,43 +15,52 @@
        ============================================================ -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <!-- このリポジトリの復元用設定であり、利用側へ自動伝播しない。利用側アプリは自身の Directory.Packages.propsへ同じ設定を持つ。 -->
-    <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+    <_EsUtilIsTestOrSample>false</_EsUtilIsTestOrSample>
+    <_EsUtilIsTestOrSample Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectName)', '(\.(Tests|UiTests|Sample|SampleKit)$|^EsUtil\.SampleKit\.)'))">true</_EsUtilIsTestOrSample>
   </PropertyGroup>
 
-  <ItemGroup Label="共通基盤">
-    <!-- ログの抽象（機能層と UI 層が使う。 実装はホストが持ち込む） -->
+  <PropertyGroup>
+    <!-- 公開DLLは利用側へ統合し、利用側アプリが要求する推移依存へ合わせる。 -->
+    <CentralPackageTransitivePinningEnabled Condition="'$(_EsUtilIsTestOrSample)' != 'true'">false</CentralPackageTransitivePinningEnabled>
+    <CentralPackageTransitivePinningEnabled Condition="'$(_EsUtilIsTestOrSample)' == 'true'">false</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup Label="公開DLLの共通基盤" Condition="'$(_EsUtilIsTestOrSample)' != 'true'">
+    <!-- 公開 DLL は .net 10 の抽象 DLL へ依存する。利用側は自身の解決で上位へ統合できる。 -->
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="[10.0.0,)" />
-    <!-- 色（System.Drawing.Color）の値型だけを使う（描画は OS と UI が行う） -->
     <PackageVersion Include="System.Drawing.Common" Version="[10.0.0,)" />
-    <!-- 機械学習の推論エンジン -->
     <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="[1.20.0,)" />
   </ItemGroup>
 
-  <ItemGroup Label="Avalonia UI">
-    <PackageVersion Include="Avalonia" Version="[12.2.2,)" />
-    <PackageVersion Include="Avalonia.Controls.ColorPicker" Version="[12.2.2,)" />
+  <ItemGroup Label="公開DLLのAvaloniaUI" Condition="'$(_EsUtilIsTestOrSample)' != 'true'">
+    <!-- 公開 DLL の AvaloniaUI 依存 -->
+    <PackageVersion Include="Avalonia" Version="[12.2.0,)" />
+    <PackageVersion Include="Avalonia.Controls.ColorPicker" Version="[12.2.0,)" />
   </ItemGroup>
 
-  <ItemGroup Label="MewUI">
-    <!-- API が安定化中（0.x）のため、版は固定して手動で更新する（Dependabot の ignore も同じ理由） -->
+  <ItemGroup Label="公開DLLのMewUI" Condition="'$(_EsUtilIsTestOrSample)' != 'true'">
+    <!-- 公開 DLL の MewUI 依存。 API が安定化中（0.x）のため、版は固定して手動で更新する（Dependabot の ignore も同じ理由） -->
     <PackageVersion Include="Aprillz.MewUI.Core" Version="0.23.0" />
   </ItemGroup>
 
-  <ItemGroup Label="WinUI 3（Windows App SDK）">
-    <!-- ライブラリ側の下限。利用側アプリが直接選択した版へ推移依存を統合する。 -->
+  <ItemGroup Label="公開DLLのWinUI3" Condition="'$(_EsUtilIsTestOrSample)' != 'true'">
+    <!-- 公開 DLL の WinUI3 依存。ライブラリ側の下限。利用側アプリが直接選択した版へ推移依存を統合する。 -->
     <PackageVersion Include="Microsoft.WindowsAppSDK" Version="[2.0.1,)" />
   </ItemGroup>
 
-  <ItemGroup Label="ビルド・テスト・サンプル専用（EsUtil の参照側へ公開しない）">
-    <!-- ビルド時だけ使うソース生成・解析・AOT 資産 -->
-    <PackageVersion Include="Microsoft.Windows.CsWin32" Version="0.3.382" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
-    <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.367" />
-    <PackageVersion Include="Microsoft.NET.ILLink.Tasks" Version="11.0.1" />
+  <ItemGroup Label="非公開プロジェクト固定依存" Condition="'$(_EsUtilIsTestOrSample)' == 'true'">
+    <!-- 非公開プロジェクトの共通基盤固定依存 -->
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="11.0.1" />
+    <PackageVersion Include="Serilog" Version="4.4.2" />
+    <PackageVersion Include="System.Drawing.Common" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 
-    <!-- AvaloniaUI のサンプル・ヘッドレステストだけが使う -->
+    <!-- 非公開プロジェクトの AvaloniaUI 固定依存 -->
+    <PackageVersion Include="Avalonia" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Controls.ColorPicker" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Skia" Version="12.2.2" />
@@ -58,25 +68,30 @@
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
     <PackageVersion Include="Avalonia.Headless" Version="12.2.2" />
 
-    <!-- MewUI のサンプル・テストだけが使う -->
+    <!-- 非公開プロジェクトの MewUI 固定依存 -->
+    <PackageVersion Include="Aprillz.MewUI.Core" Version="0.23.0" />
     <PackageVersion Include="Aprillz.MewUI.Backend.Gdi" Version="0.23.0" />
     <PackageVersion Include="Aprillz.MewUI.Headless" Version="0.23.0" />
     <PackageVersion Include="Aprillz.MewUI.Windows" Version="0.23.0" />
 
-    <!-- Windows UI Automation のテストだけが使う -->
+    <!-- 非公開プロジェクトの WindowsAppSDK 固定依存 -->
+    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+
+    <!-- 非公開プロジェクトの テスト 固定依存 -->
+    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="FlaUI.Core" Version="5.0.0" />
     <PackageVersion Include="FlaUI.UIA2" Version="5.0.0" />
     <PackageVersion Include="FlaUI.UIA3" Version="5.0.0" />
+  </ItemGroup>
 
-    <!-- サンプルの MVVM とログ -->
-    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.0" />
-    <PackageVersion Include="Serilog" Version="4.4.2" />
-    <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
-
-    <!-- テスト基盤 -->
-    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
-    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+  <ItemGroup Label="全プロジェクトのビルド専用依存">
+    <!-- ビルド時だけ使うソース生成・解析・AOT 資産 -->
+    <PackageVersion Include="Microsoft.Windows.CsWin32" Version="0.3.382" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
+    <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.367" />
+    <PackageVersion Include="Microsoft.NET.ILLink.Tasks" Version="11.0.1" />
   </ItemGroup>
 
 </Project>

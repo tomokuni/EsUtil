@@ -37,31 +37,31 @@
       "esutil.feature.annotation.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "[0.18.0, )",
-          "EsUtil.Platform.Core": "[0.18.0, )",
+          "EsUtil.Feature.StyledText.Core": "[0.18.1, )",
+          "EsUtil.Platform.Core": "[0.18.1, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.18.0, )",
+          "EsUtil.Platform.Core": "[0.18.1, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.styledtext.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.18.0, )",
+          "EsUtil.Platform.Core": "[0.18.1, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.styledtext.winforms": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "[0.18.0, )",
-          "EsUtil.Platform.Core": "[0.18.0, )",
-          "EsUtil.Platform.WinForms": "[0.18.0, )"
+          "EsUtil.Feature.StyledText.Core": "[0.18.1, )",
+          "EsUtil.Platform.Core": "[0.18.1, )",
+          "EsUtil.Platform.WinForms": "[0.18.1, )"
         }
       },
       "esutil.platform.core": {
@@ -70,7 +70,7 @@
       "esutil.platform.winforms": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.18.0, )"
+          "EsUtil.Platform.Core": "[0.18.1, )"
         }
       }
     }
