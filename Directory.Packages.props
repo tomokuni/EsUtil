@@ -20,11 +20,11 @@
 
   <ItemGroup Label="共通基盤">
     <!-- ログの抽象（機能層と UI 層が使う。 実装はホストが持ち込む） -->
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="[10.0.0,)" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
     <!-- 色（System.Drawing.Color）の値型だけを使う（描画は OS と UI が行う） -->
-    <PackageVersion Include="System.Drawing.Common" Version="[10.0.0,)" />
+    <PackageVersion Include="System.Drawing.Common" Version="10.0.16" />
     <!-- 機械学習の推論エンジン -->
-    <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="[1.20.0,)" />
+    <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
   </ItemGroup>
 
   <ItemGroup Label="Avalonia UI">
@@ -39,7 +39,7 @@
 
   <ItemGroup Label="WinUI 3（Windows App SDK）">
     <!-- ライブラリ側の下限。利用側アプリが直接選択した版へ推移依存を統合する。 -->
-    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="[2.0.1,)" />
+    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
   </ItemGroup>
 
   <ItemGroup Label="ビルド・テスト・サンプル専用（EsUtil の参照側へ公開しない）">
@@ -70,7 +70,7 @@
 
     <!-- サンプルの MVVM とログ -->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.16" />
     <PackageVersion Include="Serilog" Version="4.4.2" />
     <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
 
