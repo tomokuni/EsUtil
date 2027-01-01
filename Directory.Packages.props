@@ -44,7 +44,7 @@
   </ItemGroup>
 
   <ItemGroup Label="サンプル・テストの共通依存" Condition="'$(_EsUtilIsTestOrSample)' == 'true'">
-    <!-- サンプルとテストは公開DLLとは別に版を固定する。Logging 11.1 はその側のAbstractions 11.1へ揃える。 -->
+    <!-- サンプルとテストは公開DLLとは別に版を固定する。Logging 11.0.1 はその側のAbstractions 11.0.1へ揃える。 -->
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
     <PackageVersion Include="Serilog.Extensions.Logging" Version="11.0.1" />
