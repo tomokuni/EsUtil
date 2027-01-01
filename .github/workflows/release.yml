@@ -27,7 +27,7 @@
 #     ポリシーは「リポジトリ + ワークフロー ファイル + environment: release」に紐づける。
 #   - **前回のタグから変更が無ければリリースしない**（版を上げていないだけの状態で空振りしない）。
 #   - 公開する版にローカル識別子（`-`）を含めない。
-#   - **配布物には SBOM（CycloneDX）を添付する**（ソリューションごとに 1 ファイル。 使った依存を公開物から辿れる）。
+#   - **配布物には SBOM（CycloneDX）を添付する**（リリース全体の集約 SBOM を 1 ファイル。 ソリューション別 SBOM は診断用成果物として残す）。
 #   - **公開したパッケージには由来の証明（build provenance）を付ける**（どのワークフロー・どのコミットが
 #     作ったかを後から検証できる。 `actions/attest-build-provenance`）。
 #   - **実行できるブランチはモードで変わる**（dry-run / dry-run-pack は main / dev と main 向け Pull Request、
@@ -504,7 +504,6 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SOLUTIONS: ${{ needs.verify.outputs.solutions }}
           VERSION: ${{ needs.verify.outputs.version }}
           TAG: ${{ needs.verify.outputs.tag }}
           SHA: ${{ github.sha }}
@@ -512,19 +511,35 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
 
-          # 公開したソリューション（製品名）を列挙する。 パッケージ ID は製品名で始まるため、
-          # どの配布物がこの版に含まれるかが分かる。
-          $products = @(ConvertFrom-Json $env:SOLUTIONS | ForEach-Object { $_.product })
+          # ソリューションではなく、実際に公開した NuGet パッケージを列挙する。
+          $nupkgs = @(Get-ChildItem -Path 'assets' -Recurse -File -Filter '*.nupkg')
+          if ($nupkgs.Count -eq 0) { throw '公開パッケージがありません（assets/**/*.nupkg）' }
+          $suffix = ".$($env:VERSION)"
+          $packageIds = [System.Collections.Generic.SortedSet[string]]::new([System.StringComparer]::Ordinal)
+          foreach ($nupkg in $nupkgs) {
+            $baseName = [IO.Path]::GetFileNameWithoutExtension($nupkg.Name)
+            if (-not $baseName.EndsWith($suffix, [System.StringComparison]::Ordinal)) { continue }
+            $id = $baseName.Substring(0, $baseName.Length - $suffix.Length)
+            [void]$packageIds.Add($id)
+          }
+          if ($packageIds.Count -eq 0) { throw "公開パッケージ ID を求められません（版 $($env:VERSION)）" }
 
-          # ソリューションごとの SBOM をすべて添付する（名前は generateSbom.ps1 が決める）
-          $sboms = @(Get-ChildItem -Path 'assets' -File -Filter '*.sbom.cdx.json')
-          if ($sboms.Count -eq 0) { throw 'SBOM がありません（assets/*.sbom.cdx.json）' }
+          $aggregateSbomName = "EsUtil.$($env:VERSION).sbom.cdx.json"
+          $aggregateSboms = @(Get-ChildItem -Path 'assets' -Recurse -File -Filter $aggregateSbomName)
+          if ($aggregateSboms.Count -ne 1) {
+            throw "リリース用の集約 SBOM が 1 件ではありません（期待 1 / 実際 $($aggregateSboms.Count): $aggregateSbomName）"
+          }
+          $aggregateSbom = $aggregateSboms[0]
+          $aggregateSbomUrl = "https://github.com/$($env:REPO)/releases/download/$($env:TAG)/$($aggregateSbom.Name)"
 
           $notes = @(
             "公開したパッケージ（すべて v$($env:VERSION)）:"
-            ($products | ForEach-Object { "- $_" })
+            ($packageIds | ForEach-Object { "- [$($_)](https://www.nuget.org/packages/$($_)/$($env:VERSION))" })
             ''
-            "一覧: https://www.nuget.org/profiles/tomokuni"
+            "SBOM:"
+            "- [$($aggregateSbom.Name)]($aggregateSbomUrl)"
+            ''
+            "一覧: https://www.nuget.org/profiles/SEKIYA.Tomokuni"
           ) -join "`n"
 
           & gh release view $env:TAG --repo $env:REPO
@@ -537,12 +552,20 @@ jobs:
               git push origin "refs/tags/$($env:TAG)"
               if ($LASTEXITCODE -ne 0) { throw "再作成したタグの push に失敗しました: $($env:TAG)" }
             }
-            & gh release upload $env:TAG @($sboms.FullName) --repo $env:REPO --clobber
+            & gh release edit $env:TAG --repo $env:REPO --notes $notes
+            if ($LASTEXITCODE -ne 0) { throw "既存 Release の本文更新に失敗しました: $($env:TAG)" }
+            $oldSboms = @(& gh api "repos/$($env:REPO)/releases/tags/$($env:TAG)" --jq '.assets[].name' |
+              Where-Object { $_ -match '\.sbom\.cdx\.json$' -and $_ -ne $aggregateSbom.Name })
+            foreach ($oldSbom in $oldSboms) {
+              & gh release delete-asset $env:TAG $oldSbom --repo $env:REPO --yes
+              if ($LASTEXITCODE -ne 0) { throw "既存 Release の旧 SBOM 削除に失敗しました: $oldSbom" }
+            }
+            & gh release upload $env:TAG $aggregateSbom.FullName --repo $env:REPO --clobber
             if ($LASTEXITCODE -ne 0) { throw "既存 Release への SBOM 添付が失敗しました: $($env:TAG)" }
           } else {
-            & gh release create $env:TAG --repo $env:REPO --target $env:SHA --title "v$($env:VERSION)" --notes $notes --latest @($sboms.FullName)
+            & gh release create $env:TAG --repo $env:REPO --target $env:SHA --title "v$($env:VERSION)" --notes $notes --latest $aggregateSbom.FullName
             if ($LASTEXITCODE -ne 0) { throw "タグと Release の作成が失敗しました: $($env:TAG)" }
-            Write-Host "作成しました: $($env:TAG)（添付: $($sboms.Count) 件）"
+            Write-Host "作成しました: $($env:TAG)（添付: 集約 SBOM 1 件）"
           }
 
   # ────────────────────────────────────────────────────────────
