@@ -49,38 +49,38 @@
       "esutil.feature.annotation.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Feature.StyledText.Core": "[0.18.1, )",
-          "EsUtil.Platform.Core": "[0.18.1, )",
+          "EsUtil.Feature.StyledText.Core": "[0.18.2, )",
+          "EsUtil.Platform.Core": "[0.18.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.colorselector.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.18.1, )"
+          "EsUtil.Platform.Core": "[0.18.2, )"
         }
       },
       "esutil.feature.colorselector.mewui": {
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Feature.ColorSelector.Core": "[0.18.1, )",
-          "EsUtil.Platform.Core": "[0.18.1, )",
-          "EsUtil.Platform.MewUI": "[0.18.1, )",
+          "EsUtil.Feature.ColorSelector.Core": "[0.18.2, )",
+          "EsUtil.Platform.Core": "[0.18.2, )",
+          "EsUtil.Platform.MewUI": "[0.18.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.marquee.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.18.1, )",
+          "EsUtil.Platform.Core": "[0.18.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
       "esutil.feature.styledtext.core": {
         "type": "Project",
         "dependencies": {
-          "EsUtil.Platform.Core": "[0.18.1, )",
+          "EsUtil.Platform.Core": "[0.18.2, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
@@ -88,10 +88,10 @@
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Feature.ColorSelector.MewUI": "[0.18.1, )",
-          "EsUtil.Feature.StyledText.Core": "[0.18.1, )",
-          "EsUtil.Platform.Core": "[0.18.1, )",
-          "EsUtil.Platform.MewUI": "[0.18.1, )"
+          "EsUtil.Feature.ColorSelector.MewUI": "[0.18.2, )",
+          "EsUtil.Feature.StyledText.Core": "[0.18.2, )",
+          "EsUtil.Platform.Core": "[0.18.2, )",
+          "EsUtil.Platform.MewUI": "[0.18.2, )"
         }
       },
       "esutil.platform.core": {
@@ -101,7 +101,7 @@
         "type": "Project",
         "dependencies": {
           "Aprillz.MewUI.Core": "[0.23.0, )",
-          "EsUtil.Platform.Core": "[0.18.1, )"
+          "EsUtil.Platform.Core": "[0.18.2, )"
         }
       }
     }

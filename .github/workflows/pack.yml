@@ -121,8 +121,9 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "restore が失敗しました: $sln" }
           }
 
-      # SBOM（CycloneDX）はソリューションごとに 1 ファイル。 依存の解析は**復元済み**のため、
-      # 5 本を並列に走らせて解析だけを行う（ツールの復元も 1 回だけ行う）。
+      # SBOM（CycloneDX）はソリューションごとに 1 ファイルを作り、最後にリリース全体の 1 ファイルへ集約する。
+      # 依存の解析は**復元済み**のため、5 本を並列に走らせて解析だけを行う（ツールの復元も 1 回だけ行う）。
+      # 最後に全ソリューションを 1 本のリリース用 SBOMへ集約し、ソリューション別 SBOMを診断用に残す。
       - name: SBOM を作成
         shell: pwsh
         run: |
@@ -154,10 +155,16 @@ jobs:
             throw "SBOM の作成に失敗しました: $($failed.Product -join ', ')"
           }
 
-          $made = @(Get-ChildItem -Path $output -File)
+          $made = @(Get-ChildItem -Path $output -File -Filter '*.sbom.cdx.json')
           $made | ForEach-Object { $_.Name }
           if ($made.Count -ne $items.Count) {
             throw "SBOM の件数がソリューションの数と一致しません（期待 $($items.Count) / 実際 $($made.Count)）"
+          }
+
+          & pwsh -NoProfile -File (Join-Path $root '.github/scripts/mergeSboms.ps1') `
+            -InputDirectory $output -Output (Join-Path $output "EsUtil.Aggregated.$version.sbom.cdx.json")
+          if ($LASTEXITCODE -ne 0) {
+            throw "リリース用の集約 SBOM の作成に失敗しました（exit $LASTEXITCODE）"
           }
 
       - name: 配布物を保管
