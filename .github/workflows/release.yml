@@ -524,7 +524,7 @@ jobs:
           }
           if ($packageIds.Count -eq 0) { throw "公開パッケージ ID を求められません（版 $($env:VERSION)）" }
 
-          $aggregateSbomName = "EsUtil.$($env:VERSION).sbom.cdx.json"
+          $aggregateSbomName = "EsUtil.Aggregated.$($env:VERSION).sbom.cdx.json"
           $aggregateSboms = @(Get-ChildItem -Path 'assets' -Recurse -File -Filter $aggregateSbomName)
           if ($aggregateSboms.Count -ne 1) {
             throw "リリース用の集約 SBOM が 1 件ではありません（期待 1 / 実際 $($aggregateSboms.Count): $aggregateSbomName）"

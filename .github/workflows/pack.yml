@@ -155,15 +155,14 @@ jobs:
             throw "SBOM の作成に失敗しました: $($failed.Product -join ', ')"
           }
 
-          $made = @(Get-ChildItem -Path $output -File -Filter '*.sbom.cdx.json' |
-            Where-Object { $_.Name -notmatch '^EsUtil\.\d+\.\d+\.\d+\.sbom\.cdx\.json$' })
+          $made = @(Get-ChildItem -Path $output -File -Filter '*.sbom.cdx.json')
           $made | ForEach-Object { $_.Name }
           if ($made.Count -ne $items.Count) {
             throw "SBOM の件数がソリューションの数と一致しません（期待 $($items.Count) / 実際 $($made.Count)）"
           }
 
           & pwsh -NoProfile -File (Join-Path $root '.github/scripts/mergeSboms.ps1') `
-            -InputDirectory $output -Output (Join-Path $output "EsUtil.$version.sbom.cdx.json")
+            -InputDirectory $output -Output (Join-Path $output "EsUtil.Aggregated.$version.sbom.cdx.json")
           if ($LASTEXITCODE -ne 0) {
             throw "リリース用の集約 SBOM の作成に失敗しました（exit $LASTEXITCODE）"
           }

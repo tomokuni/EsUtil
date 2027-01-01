@@ -51,6 +51,7 @@ foreach ($file in $files) {
 
 $components = [ordered]@{}
 $dependencies = [ordered]@{}
+$refMap = [ordered]@{}
 $metadata = [ordered]@{}
 if ($documents[0].metadata) {
     foreach ($property in $documents[0].metadata.PSObject.Properties) {
@@ -61,7 +62,27 @@ if ($documents[0].metadata) {
 }
 $metadata['timestamp'] = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
 
+# ルートと依存コンポーネントを先に集約し、bom-ref を正規キーへリマップする。
 foreach ($document in $documents) {
+    if ($document.metadata -and $document.metadata.component) {
+        $root = $document.metadata.component
+        $rootPurl = ''
+        if ($root.PSObject.Properties.Name -contains 'purl') { $rootPurl = [string]$root.purl }
+        $rootBomRef = ''
+        if ($root.PSObject.Properties.Name -contains 'bom-ref') { $rootBomRef = [string]$root.'bom-ref' }
+        $rootName = [string]$root.name
+        $rootVersion = [string]$root.version
+        $rootKey = if ($rootPurl) { $rootPurl } elseif ($rootBomRef) { $rootBomRef } else { "name:$rootName@$rootVersion" }
+        if ($root.PSObject.Properties.Name -contains 'bom-ref') {
+            $root.'bom-ref' = $rootKey
+        } else {
+            $root | Add-Member -NotePropertyName 'bom-ref' -NotePropertyValue $rootKey
+        }
+        if (-not $components.Contains($rootKey)) { $components[$rootKey] = $root }
+        if ($rootBomRef) { $refMap[$rootBomRef] = $rootKey }
+        if ($rootPurl) { $refMap[$rootPurl] = $rootKey }
+    }
+
     foreach ($component in @($document.components)) {
         if ($null -eq $component) { continue }
         $name = [string]$component.name
@@ -71,36 +92,46 @@ foreach ($document in $documents) {
         $bomRef = ''
         if ($component.PSObject.Properties.Name -contains 'bom-ref') { $bomRef = [string]$component.'bom-ref' }
 
-        $key = if ($purl) { "purl:$purl" } elseif ($bomRef) { "ref:$bomRef" } else { "name:$name@$version" }
+        $key = if ($purl) { $purl } elseif ($bomRef) { $bomRef } else { "name:$name@$version" }
+        if ($component.PSObject.Properties.Name -contains 'bom-ref') {
+            $component.'bom-ref' = $key
+        } else {
+            $component | Add-Member -NotePropertyName 'bom-ref' -NotePropertyValue $key
+        }
         if (-not $components.Contains($key)) { $components[$key] = $component }
+        if ($bomRef) { $refMap[$bomRef] = $key }
+        if ($purl) { $refMap[$purl] = $key }
     }
+}
 
+foreach ($document in $documents) {
     foreach ($dependency in @($document.dependencies)) {
         if ($null -eq $dependency) { continue }
         $ref = [string]$dependency.ref
         if (-not $ref) { continue }
+        $refKey = if ($refMap.Contains($ref)) { [string]$refMap[$ref] } else { "ref:$ref" }
 
         $dependsOn = [ordered]@{}
         foreach ($value in @($dependency.dependsOn)) {
-            if ($value) { $dependsOn[[string]$value] = [string]$value }
+            if ($value) {
+                $raw = [string]$value
+                $dependsOnKey = if ($refMap.Contains($raw)) { [string]$refMap[$raw] } else { "ref:$raw" }
+                $dependsOn[$dependsOnKey] = $dependsOnKey
+            }
         }
 
-        if ($dependencies.Contains($ref)) {
-            foreach ($value in @($dependency.dependsOn)) {
-                if ($value) { $dependsOn[[string]$value] = [string]$value }
-            }
-        } else {
-            $dependencies[$ref] = [ordered]@{
-                ref = $ref
+        if (-not $dependencies.Contains($refKey)) {
+            $dependencies[$refKey] = [ordered]@{
+                ref = $refKey
                 dependsOn = @()
             }
         }
 
-        $existing = $dependencies[$ref].dependsOn
+        $existing = $dependencies[$refKey].dependsOn
         $combined = [ordered]@{}
         foreach ($value in @($existing)) { if ($value) { $combined[[string]$value] = [string]$value } }
         foreach ($value in @($dependsOn.Keys)) { if ($value) { $combined[$value] = $value } }
-        $dependencies[$ref].dependsOn = @($combined.Keys)
+        $dependencies[$refKey].dependsOn = @($combined.Keys)
     }
 }
 
