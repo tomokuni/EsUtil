@@ -310,6 +310,36 @@ if (-not $SkipRepoChecks) {
     if ($packagesPropsText -notmatch '<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>') {
         $packageIssues.Add('Directory.Packages.props に ManagePackageVersionsCentrally=true が無い')
     }
+    $packagesPropsXml = [xml][IO.File]::ReadAllText($packagesPropsPath, $enc)
+    $publicAbstractions = [System.Collections.Generic.List[string]]::new()
+    $privateAbstractions = [System.Collections.Generic.List[string]]::new()
+    $privateLogging = [System.Collections.Generic.List[string]]::new()
+    $privateSerilogLogging = [System.Collections.Generic.List[string]]::new()
+    foreach ($itemGroup in @($packagesPropsXml.Project.ItemGroup)) {
+        $isPublic = $itemGroup.Label -match '^公開DLL'
+        $isPrivate = $itemGroup.Label -match '^サンプル・テスト'
+        foreach ($packageVersion in @($itemGroup.PackageVersion)) {
+            if ($null -eq $packageVersion) { continue }
+            $id = [string]$packageVersion.Include
+            $version = [string]$packageVersion.Version
+            if ($isPublic -and $id -eq 'Microsoft.Extensions.Logging.Abstractions') { $publicAbstractions.Add($version) }
+            if ($isPrivate -and $id -eq 'Microsoft.Extensions.Logging.Abstractions') { $privateAbstractions.Add($version) }
+            if ($isPrivate -and $id -eq 'Microsoft.Extensions.Logging') { $privateLogging.Add($version) }
+            if ($isPrivate -and $id -eq 'Serilog.Extensions.Logging') { $privateSerilogLogging.Add($version) }
+        }
+    }
+    if (@($publicAbstractions).Count -ne 1 -or $publicAbstractions[0] -ne '[10.0.0,)') {
+        $packageIssues.Add('公開DLLのMicrosoft.Extensions.Logging.Abstractionsは下限レンジ[10.0.0,)へする')
+    }
+    if (@($privateAbstractions).Count -ne 1 -or $privateAbstractions[0] -ne '11.0.1') {
+        $packageIssues.Add('サンプル・テストのMicrosoft.Extensions.Logging.Abstractionsは11.0.1へする')
+    }
+    if (@($privateLogging).Count -ne 1 -or $privateLogging[0] -ne '11.0.1') {
+        $packageIssues.Add('サンプル・テストのMicrosoft.Extensions.Loggingは11.0.1へする')
+    }
+    if (@($privateSerilogLogging).Count -ne 1 -or $privateSerilogLogging[0] -ne '11.0.1') {
+        $packageIssues.Add('サンプル・テストのSerilog.Extensions.Loggingは11.0.1へする')
+    }
     foreach ($m in [regex]::Matches($packagesPropsText, '<PackageVersion\s+Include="(?<id>[^"]+)"\s+Version="(?<v>[^"]+)"')) {
         $id = $m.Groups['id'].Value
         $version = $m.Groups['v'].Value
