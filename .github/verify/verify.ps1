@@ -311,13 +311,36 @@ if (-not $SkipRepoChecks) {
         $packageIssues.Add('Directory.Packages.props に ManagePackageVersionsCentrally=true が無い')
     }
     $packagesPropsXml = [xml][IO.File]::ReadAllText($packagesPropsPath, $enc)
+    $transitivePinningNodes = [System.Collections.Generic.List[object]]::new()
+    foreach ($propertyGroup in @($packagesPropsXml.Project.PropertyGroup)) {
+        foreach ($node in @($propertyGroup.ChildNodes)) {
+            if ($null -ne $node.Name -and $node.Name -eq 'CentralPackageTransitivePinningEnabled') {
+                $transitivePinningNodes.Add([pscustomobject]@{
+                    Condition = [string]$node.GetAttribute('Condition')
+                    Value = [string]$node.InnerText.Trim()
+                })
+            }
+        }
+    }
+    $publicPinningOk = @($transitivePinningNodes | Where-Object {
+        $_.Condition -like "*!= 'true'" -and $_.Value -eq 'false'
+    }).Count -eq 1
+    $testPinningOk = @($transitivePinningNodes | Where-Object {
+        $_.Condition -like "*== 'true'" -and $_.Value -eq 'false'
+    }).Count -ge 1
+    if (-not $publicPinningOk) {
+        $packageIssues.Add('公開DLLはCentralPackageTransitivePinningEnabled=falseへする')
+    }
+    if (-not $testPinningOk) {
+        $packageIssues.Add('テストとサンプルは推移依存の固定を行わない')
+    }
     $publicAbstractions = [System.Collections.Generic.List[string]]::new()
     $privateAbstractions = [System.Collections.Generic.List[string]]::new()
     $privateLogging = [System.Collections.Generic.List[string]]::new()
     $privateSerilogLogging = [System.Collections.Generic.List[string]]::new()
     foreach ($itemGroup in @($packagesPropsXml.Project.ItemGroup)) {
         $isPublic = $itemGroup.Label -match '^公開DLL'
-        $isPrivate = $itemGroup.Label -match '^サンプル・テスト'
+        $isPrivate = $itemGroup.Label -eq '非公開プロジェクト固定依存'
         foreach ($packageVersion in @($itemGroup.PackageVersion)) {
             if ($null -eq $packageVersion) { continue }
             $id = [string]$packageVersion.Include
@@ -332,13 +355,13 @@ if (-not $SkipRepoChecks) {
         $packageIssues.Add('公開DLLのMicrosoft.Extensions.Logging.Abstractionsは下限レンジ[10.0.0,)へする')
     }
     if (@($privateAbstractions).Count -ne 1 -or $privateAbstractions[0] -ne '11.0.1') {
-        $packageIssues.Add('サンプル・テストのMicrosoft.Extensions.Logging.Abstractionsは11.0.1へする')
+        $packageIssues.Add('非公開プロジェクトのMicrosoft.Extensions.Logging.Abstractionsは11.0.1へする')
     }
     if (@($privateLogging).Count -ne 1 -or $privateLogging[0] -ne '11.0.1') {
-        $packageIssues.Add('サンプル・テストのMicrosoft.Extensions.Loggingは11.0.1へする')
+        $packageIssues.Add('非公開プロジェクトのMicrosoft.Extensions.Loggingは11.0.1へする')
     }
     if (@($privateSerilogLogging).Count -ne 1 -or $privateSerilogLogging[0] -ne '11.0.1') {
-        $packageIssues.Add('サンプル・テストのSerilog.Extensions.Loggingは11.0.1へする')
+        $packageIssues.Add('非公開プロジェクトのSerilog.Extensions.Loggingは11.0.1へする')
     }
     foreach ($m in [regex]::Matches($packagesPropsText, '<PackageVersion\s+Include="(?<id>[^"]+)"\s+Version="(?<v>[^"]+)"')) {
         $id = $m.Groups['id'].Value

@@ -2,7 +2,7 @@
   "version": 1,
   "generator": "syncStandards.ps1",
   "files": {
-    "build.md": "2842ad98e6e9bd00fd3ef67f38ca2e4fe1697abda8fe44cc040e0be68d93fd68",
+    "build.md": "f069ca1cf10cbd53fd30b1f4fe7a884525019556666cd1fe671fe04046ea5551",
     "coding.md": "9c95695b9e76f446876b7982af609307fb8e16f9cd4d6f327611b18752a479e8",
     "commits.md": "a07a214fa2b1e26640cecfcaeb4ba671c6fe949a7f1cdaa0009aedaeafbdcb1c",
     "documentation.md": "11842b5d76fddf96c18d5d6585f24df5070c5e4fc6adfaa79970ae2973651491",
